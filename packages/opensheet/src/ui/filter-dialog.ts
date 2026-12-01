@@ -1,5 +1,9 @@
 import { columnName, OpenSheetError, type FilterCriterion, type Workbook } from '@opensheetjs/core';
-import { currentWorkbookDialog, type WorkbookDialogFeedback } from './workbook-dialog.js';
+import {
+  currentWorkbookDialog,
+  startDialogOperation,
+  type WorkbookDialogFeedback,
+} from './workbook-dialog.js';
 
 const operators = {
   eq: 'Equals',
@@ -31,6 +35,7 @@ export function showFilterDialog(
     baseRevision = book.revision;
   const existing = sheet.filter && 'criteria' in sheet.filter ? sheet.filter : null;
   const form = document.createElement('form');
+  let pending = false;
   form.className = 'sort-form';
   const description = document.createElement('p');
   description.textContent =
@@ -184,12 +189,7 @@ export function showFilterDialog(
     render(true);
   };
   async function submit(reset: boolean) {
-    if (!currentWorkbookDialog(form, error, isTargetCurrent)) return;
-    const controls = [...form.querySelectorAll('button, input, select')] as (
-      | HTMLButtonElement
-      | HTMLInputElement
-      | HTMLSelectElement
-    )[];
+    if (pending || !currentWorkbookDialog(form, error, isTargetCurrent)) return;
     const criteria = items.map((item) => ({
       column: item.column,
       operator: item.operator,
@@ -211,22 +211,27 @@ export function showFilterDialog(
       error.textContent = 'Enter a finite number.';
       return;
     }
-    controls.forEach((control) => {
-      control.disabled = true;
-    });
-    error.textContent = 'Filtering…';
+    pending = true;
+    const operation = startDialogOperation(form, error, reset ? clear : apply, 'Cancel filter');
+    let retry = false;
+    error.textContent = reset ? 'Clearing filters…' : 'Filtering…';
     try {
-      await book.execute({
-        protocolVersion: 1,
-        commandId: crypto.randomUUID(),
-        workbookId: book.id,
-        baseRevision,
-        type: 'core.sheet.filter',
-        payload: {
-          sheetId,
-          filter: reset ? null : { mode: mode.value, headerRows: Number(headers.value), criteria },
+      await book.execute(
+        {
+          protocolVersion: 1,
+          commandId: crypto.randomUUID(),
+          workbookId: book.id,
+          baseRevision,
+          type: 'core.sheet.filter',
+          payload: {
+            sheetId,
+            filter: reset
+              ? null
+              : { mode: mode.value, headerRows: Number(headers.value), criteria },
+          },
         },
-      });
+        { signal: operation.signal },
+      );
       if (!currentWorkbookDialog(form, error, isCurrent)) return;
       form.closest('dialog')?.close();
       notice(reset ? 'Filters cleared' : 'Filter applied');
@@ -236,11 +241,16 @@ export function showFilterDialog(
         error.textContent = 'Workbook changed. Close this dialog and open the filter again.';
         return;
       }
-      error.textContent = reason instanceof Error ? reason.message : String(reason);
-      controls.forEach((control) => {
-        control.disabled = false;
-      });
-      render();
+      retry = true;
+      error.textContent =
+        operation.signal.aborted && reason instanceof OpenSheetError && reason.code === 'ABORTED'
+          ? 'Filter change cancelled.'
+          : reason instanceof Error
+            ? reason.message
+            : String(reason);
+    } finally {
+      pending = false;
+      operation.finish(retry);
     }
   }
   form.onsubmit = (event) => {

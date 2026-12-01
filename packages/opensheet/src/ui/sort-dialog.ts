@@ -7,7 +7,11 @@ import {
   type SortColumn,
   type Workbook,
 } from '@opensheetjs/core';
-import { currentWorkbookDialog, type WorkbookDialogFeedback } from './workbook-dialog.js';
+import {
+  currentWorkbookDialog,
+  startDialogOperation,
+  type WorkbookDialogFeedback,
+} from './workbook-dialog.js';
 
 export function showSortDialog(
   book: Workbook,
@@ -22,6 +26,7 @@ export function showSortDialog(
   let range = { ...selection };
   const baseRevision = book.revision;
   const form = document.createElement('form');
+  let pending = false;
   form.className = 'sort-form';
   const description = document.createElement('p');
   description.textContent = `Sort selected rows ${range.startRow + 1}–${range.endRow}, columns ${columnName(range.startColumn)}–${columnName(range.endColumn - 1)}. Levels are applied from top to bottom. Equal rows keep their original order.`;
@@ -145,7 +150,7 @@ export function showSortDialog(
   };
   form.onsubmit = async (event) => {
     event.preventDefault();
-    if (!currentWorkbookDialog(form, error, isTargetCurrent)) return;
+    if (pending || !currentWorkbookDialog(form, error, isTargetCurrent)) return;
     if (options.suggestRange) {
       try {
         changeRange();
@@ -167,33 +172,31 @@ export function showSortDialog(
       error.textContent = 'Select at least one data row below the header.';
       return;
     }
-    const controls = [...form.querySelectorAll('button, input, select')] as (
-      | HTMLButtonElement
-      | HTMLInputElement
-      | HTMLSelectElement
-    )[];
-    controls.forEach((control) => {
-      control.disabled = true;
-    });
+    pending = true;
+    const operation = startDialogOperation(form, error, apply, 'Cancel sort');
+    let retry = false;
     error.textContent = 'Sorting…';
     try {
-      await book.execute({
-        protocolVersion: 1,
-        commandId: crypto.randomUUID(),
-        workbookId: book.id,
-        baseRevision,
-        type: 'core.sheet.sort',
-        payload: {
-          sheetId: range.sheetId,
-          range: {
-            startRow,
-            endRow: range.endRow,
-            startColumn: range.startColumn,
-            endColumn: range.endColumn,
+      await book.execute(
+        {
+          protocolVersion: 1,
+          commandId: crypto.randomUUID(),
+          workbookId: book.id,
+          baseRevision,
+          type: 'core.sheet.sort',
+          payload: {
+            sheetId: range.sheetId,
+            range: {
+              startRow,
+              endRow: range.endRow,
+              startColumn: range.startColumn,
+              endColumn: range.endColumn,
+            },
+            keys,
           },
-          keys,
         },
-      });
+        { signal: operation.signal },
+      );
       if (!currentWorkbookDialog(form, error, isCurrent)) return;
       form.closest('dialog')?.close();
       notice('Selection sorted');
@@ -203,11 +206,16 @@ export function showSortDialog(
         error.textContent = 'Workbook changed. Close this dialog and select the rows again.';
         return;
       }
-      error.textContent = reason instanceof Error ? reason.message : String(reason);
-      controls.forEach((control) => {
-        control.disabled = false;
-      });
-      render();
+      retry = true;
+      error.textContent =
+        operation.signal.aborted && reason instanceof OpenSheetError && reason.code === 'ABORTED'
+          ? 'Sort cancelled.'
+          : reason instanceof Error
+            ? reason.message
+            : String(reason);
+    } finally {
+      pending = false;
+      operation.finish(retry);
     }
   };
   render();

@@ -16,6 +16,41 @@ export function currentWorkbookDialog(
   return false;
 }
 
+export function startDialogOperation(
+  form: HTMLFormElement,
+  status: HTMLElement,
+  trigger: HTMLButtonElement,
+  cancelLabel: string,
+) {
+  const controller = new AbortController();
+  const controls = form.querySelectorAll<HTMLButtonElement | HTMLInputElement | HTMLSelectElement>(
+    'button:enabled, input:enabled, select:enabled',
+  );
+  controls.forEach((control) => (control.disabled = true));
+  const cancel = document.createElement('button');
+  cancel.type = 'button';
+  cancel.textContent = cancelLabel;
+  cancel.onclick = () => {
+    cancel.disabled = true;
+    status.textContent = 'Cancelling…';
+    controller.abort();
+  };
+  form.append(cancel);
+  cancel.focus();
+  return {
+    signal: controller.signal,
+    finish(retry: boolean) {
+      const restoreFocus =
+        document.activeElement === cancel || document.activeElement === document.body;
+      cancel.remove();
+      if (retry) {
+        controls.forEach((control) => (control.disabled = false));
+        if (restoreFocus) trigger.focus();
+      }
+    },
+  };
+}
+
 export class WorkbookDialog {
   readonly element = document.createElement('dialog');
   private title = document.createElement('h2');
