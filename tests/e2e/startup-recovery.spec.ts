@@ -483,6 +483,34 @@ for (const format of ['json', 'opensheet'] as const) {
       return { id: book.id, chunks };
     }, format);
     const recovery = await context.newPage();
+    const stalledType = 'application/x-opensheet-stalled-restore';
+    await recovery.route(/^https?:\/\/.*\/engine\.worker\.js(?:\?.*)?$/, async (route) => {
+      const response = await route.fetch();
+      await route.fulfill({
+        response,
+        body:
+          (await response.text()) +
+          `
+const originalRestoreStream = Blob.prototype.stream;
+Blob.prototype.stream = function () {
+  if (this.type !== ${JSON.stringify(stalledType)}) return originalRestoreStream.call(this);
+  return new ReadableStream({
+    pull() { postMessage({ testRestoreReading: true }); return new Promise(() => {}); }
+  });
+};`,
+      });
+    });
+    await recovery.addInitScript(() => {
+      const NativeWorker = window.Worker;
+      window.Worker = class extends NativeWorker {
+        constructor(...args: ConstructorParameters<typeof Worker>) {
+          super(...args);
+          this.addEventListener('message', ({ data }) => {
+            if (data.testRestoreReading) document.body.dataset.testRestoreReading = 'true';
+          });
+        }
+      };
+    });
     await recovery.goto('/#budget');
     await expect(recovery.getByRole('heading', { name: 'Unable to open workbook' })).toBeVisible();
     const input = recovery.locator('#restore-backup-file');
@@ -502,6 +530,58 @@ for (const format of ['json', 'opensheet'] as const) {
         return keys.map(String).sort();
       });
     const headsBefore = await heads();
+    const storeSnapshot = () =>
+      recovery.evaluate(async () => {
+        const result = <T>(request: IDBRequest<T>) =>
+          new Promise<T>((resolve, reject) => {
+            request.onsuccess = () => resolve(request.result);
+            request.onerror = () => reject(request.error);
+          });
+        const db = await result(indexedDB.open('opensheet'));
+        const stores = ['heads', 'records', 'sizes', 'scratch'];
+        try {
+          const tx = db.transaction(stores);
+          return await Promise.all(
+            stores.map((name) => {
+              const store = tx.objectStore(name);
+              return Promise.all([result(store.getAllKeys()), result(store.getAll())]);
+            }),
+          );
+        } finally {
+          db.close();
+        }
+      });
+    const storesBefore = await storeSnapshot();
+    await input.setInputFiles({
+      name: `backup.${format}`,
+      mimeType: stalledType,
+      buffer: Buffer.from(fixture.chunks),
+    });
+    await expect(recovery.locator('body')).toHaveAttribute('data-test-restore-reading', 'true');
+    const cancelRestore = recovery.getByRole('button', { name: 'Cancel restore' });
+    await expect(cancelRestore).toBeFocused();
+    await expect(recovery.getByRole('button', { name: 'Restore backup' })).toBeDisabled();
+    const candidates = (await heads()).filter((id) => !headsBefore.includes(id));
+    expect(candidates).toHaveLength(1);
+    await cancelRestore.press('Enter');
+    await expect(recovery.locator('#startup-recovery-message')).toHaveText(
+      'Backup restore cancelled.',
+    );
+    await expect(recovery.locator('#cancel-restore')).toBeHidden();
+    await expect(recovery.getByRole('button', { name: 'Restore backup' })).toBeFocused();
+    expect(await storeSnapshot()).toEqual(storesBefore);
+    expect(
+      await recovery.evaluate(
+        async (id) => ({
+          reference: localStorage.getItem('opensheet.scene.budget'),
+          candidateLocked: (await navigator.locks.query()).held?.some(
+            (lock) => lock.name === `opensheet:opensheet:${id}`,
+          ),
+        }),
+        candidates[0],
+      ),
+    ).toEqual({ reference: fixture.id, candidateLocked: false });
+
     const verifyInput = recovery.locator('#verify-backup-file');
     const chooserPromise = recovery.waitForEvent('filechooser');
     await recovery.getByRole('button', { name: 'Verify backup' }).click();
@@ -1140,6 +1220,9 @@ for (const phase of ['before', 'after'] as const) {
       buffer: Buffer.from(fixture.json),
     });
     await expect.poll(() => recovery.evaluate(() => (window as any).attachReached)).toBe(true);
+    await expect(
+      recovery.getByRole('button', { name: 'Opening restored workbook…' }),
+    ).toBeDisabled();
     const published = await recovery.evaluate(() => localStorage.getItem('opensheet.scene.budget'));
     expect(published).not.toBeNull();
     expect(published).not.toBe(fixture.id);

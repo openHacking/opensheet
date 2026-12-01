@@ -131,11 +131,12 @@ const recovery = document.createElement('section');
 recovery.className = 'startup-recovery';
 recovery.hidden = true;
 recovery.setAttribute('role', 'alert');
-recovery.innerHTML = `<div><h1>Unable to open workbook</h1><p id="startup-recovery-message"></p><p>Check browser storage access or restore a backup if storage is damaged.</p><button class="button primary" type="button">Try again</button> <button class="button secondary" id="open-retained-backup" type="button" hidden>Open retained backup</button> <button class="button secondary" id="restore-backup" type="button">Restore backup</button> <button class="button secondary" id="verify-backup" type="button">Verify backup</button> <button class="button secondary" id="cancel-verification" type="button" hidden>Cancel verification</button> <button class="button secondary" id="recovery-budget" type="button" hidden>Open Budget Simulator</button><input id="restore-backup-file" type="file" accept=".opensheet,.json" hidden><input id="verify-backup-file" type="file" accept=".opensheet,.json" hidden><p id="verify-backup-status" role="status" aria-live="polite"></p></div>`;
+recovery.innerHTML = `<div><h1>Unable to open workbook</h1><p id="startup-recovery-message"></p><p>Check browser storage access or restore a backup if storage is damaged.</p><button class="button primary" type="button">Try again</button> <button class="button secondary" id="open-retained-backup" type="button" hidden>Open retained backup</button> <button class="button secondary" id="restore-backup" type="button">Restore backup</button> <button class="button secondary" id="cancel-restore" type="button" hidden>Cancel restore</button> <button class="button secondary" id="verify-backup" type="button">Verify backup</button> <button class="button secondary" id="cancel-verification" type="button" hidden>Cancel verification</button> <button class="button secondary" id="recovery-budget" type="button" hidden>Open Budget Simulator</button><input id="restore-backup-file" type="file" accept=".opensheet,.json" hidden><input id="verify-backup-file" type="file" accept=".opensheet,.json" hidden><p id="verify-backup-status" role="status" aria-live="polite"></p></div>`;
 document.body.append(recovery);
 const retry = recovery.querySelector<HTMLButtonElement>('button')!;
 const root = $<HTMLDivElement>('app');
 const restore = $<HTMLButtonElement>('restore-backup');
+const cancelRestore = $<HTMLButtonElement>('cancel-restore');
 const openRetained = $<HTMLButtonElement>('open-retained-backup');
 let retainedBackupId: string | undefined;
 const backupFile = $<HTMLInputElement>('restore-backup-file');
@@ -154,8 +155,8 @@ recoveryBudget.addEventListener(
   },
   { signal: bindings.signal },
 );
-const restoreController = new AbortController();
-bindings.signal.addEventListener('abort', () => restoreController.abort(), { once: true });
+let restoreController: AbortController | undefined;
+bindings.signal.addEventListener('abort', () => restoreController?.abort(), { once: true });
 async function start() {
   retry.disabled = true;
   restore.disabled = true;
@@ -205,21 +206,41 @@ openRetained.addEventListener(
   { signal: bindings.signal },
 );
 restore.addEventListener('click', () => backupFile.click(), { signal: bindings.signal });
+cancelRestore.addEventListener(
+  'click',
+  () => {
+    cancelRestore.disabled = true;
+    cancelRestore.textContent = 'Cancelling restore…';
+    restoreController?.abort();
+  },
+  { signal: bindings.signal },
+);
 backupFile.addEventListener(
   'change',
   async () => {
     const file = backupFile.files?.[0];
-    if (!file) return;
+    if (!file || restoreController) return;
+    const controller = new AbortController();
+    restoreController = controller;
     retry.disabled = true;
     restore.disabled = true;
     verify.disabled = true;
     openRetained.disabled = true;
+    recoveryBudget.disabled = true;
+    cancelRestore.textContent = 'Cancel restore';
+    cancelRestore.disabled = false;
+    cancelRestore.hidden = false;
+    cancelRestore.focus();
     try {
-      await routing.restoreBackup(file, restoreController.signal);
+      await routing.restoreBackup(file, controller.signal, () => {
+        cancelRestore.disabled = true;
+        cancelRestore.textContent = 'Opening restored workbook…';
+      });
       recovery.hidden = true;
       root.inert = false;
       retainedBackupId = undefined;
       openRetained.hidden = true;
+      app.getGrid()?.element.focus();
       noticeRestoreSuccess();
     } catch (error) {
       if (error instanceof RetainedBackupError) {
@@ -227,13 +248,22 @@ backupFile.addEventListener(
         openRetained.hidden = false;
       }
       $('startup-recovery-message').textContent =
-        error instanceof Error ? error.message : String(error);
+        controller.signal.aborted &&
+        (error === controller.signal.reason || (error as { code?: string })?.code === 'ABORTED')
+          ? 'Backup restore cancelled.'
+          : error instanceof Error
+            ? error.message
+            : String(error);
     } finally {
+      restoreController = undefined;
+      cancelRestore.hidden = true;
       backupFile.value = '';
       retry.disabled = false;
       restore.disabled = false;
       verify.disabled = false;
       openRetained.disabled = false;
+      recoveryBudget.disabled = false;
+      if (!bindings.signal.aborted && !recovery.hidden) restore.focus();
     }
   },
   { signal: bindings.signal },

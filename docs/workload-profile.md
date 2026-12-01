@@ -63,6 +63,8 @@ The playground distinguishes a browser quota failure while importing from exceed
 
 During native JSON and binary import, **Cancel import** waits for the storage Worker to confirm the outcome. Cancellation during the read or while the IndexedDB head transaction is still pending keeps the current workbook and lets the user retry. When the transaction has committed, the editor opens the committed revision. The [native cancellation tests](../tests/e2e/native-import-cancel.spec.ts) exercise these timings in three browsers.
 
+From the startup recovery screen, **Cancel restore** is available until the playground writes the saved scene reference. Cancellation removes the temporary workbook and returns focus to **Restore backup**. Once the reference is written, the playground finishes opening the restored workbook. The [startup recovery tests](../tests/e2e/startup-recovery.spec.ts) verify retry for both backup formats and reload during attachment.
+
 For converted files, **Cancel import** remains available after automatic conversion or confirmation of the compatibility report. Cancelling before attachment waits for the candidate to finish preparing and for its local data to be removed. The current workbook stays open and the file can be selected again. If attachment already succeeded, the converted workbook stays open. The [file-review tests](../tests/e2e/local-file-review.spec.ts) cover these outcomes with XLSX and CSV files.
 
 If local deletion fails, the playground reports the cancellation together with the ID of the temporary workbook that may remain. The warning also appears when switching demos cancelled the import. The selected demo and its controls remain available.

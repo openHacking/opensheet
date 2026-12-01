@@ -348,7 +348,7 @@ export function createRouting(
     { signal: bindings.signal },
   );
   return {
-    restoreBackup: async (file: File, signal: AbortSignal) => {
+    restoreBackup: async (file: File, signal: AbortSignal, onPublished: () => void) => {
       if (!/\.(opensheet|json)$/i.test(file.name))
         throw new Error('Choose a native or JSON backup');
       const scene = requestedScene();
@@ -376,16 +376,16 @@ export function createRouting(
           localStorage.getItem(key) !== reference
         )
           throw new Error('Workbook or saved scene changed during backup restore; try again');
+        signal.throwIfAborted();
         localStorage.setItem(key, candidate.id);
         referenceWritten = true;
-        signal.throwIfAborted();
+        // The saved reference is now visible to other tabs, so finish opening the candidate.
+        onPublished();
         await app.attachWorkbook(candidate);
         attached = true;
-        signal.throwIfAborted();
         state.currentScene = scene;
         completeScene(scene);
         showPage('spreadsheet');
-        signal.throwIfAborted();
       } catch (error) {
         try {
           if (!attached && app.getWorkbook() === candidate) attached = true;
