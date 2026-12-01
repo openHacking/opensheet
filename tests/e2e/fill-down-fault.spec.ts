@@ -1,5 +1,10 @@
 import { expect, test } from '@playwright/test';
 
+// The storage record starts with the binary tag followed by the uncompressed page magic, OSP.
+const checkRawFillPage = `
+const isRawFillPage = ([record]) => record instanceof Uint8Array &&
+  record[0] === 1 && record[1] === 79 && record[2] === 83 && record[3] === 80;`;
+
 test('cancelling paged fill after staged writes preserves and recovers all cells', async ({
   page,
 }) => {
@@ -11,12 +16,13 @@ test('cancelling paged fill after staged writes preserves and recovers all cells
       body:
         (await response.text()) +
         `
+${checkRawFillPage}
 let signalFillWrites = false, fillWrites = 0;
 addEventListener('message', ({data}) => { if (data.watchFillWrites) signalFillWrites = true; });
 const watchFillPut = IDBObjectStore.prototype.put;
 IDBObjectStore.prototype.put = function(...args) {
   const request = watchFillPut.apply(this, args);
-  if (signalFillWrites && this.name === 'records') {
+  if (signalFillWrites && this.name === 'records' && isRawFillPage(args)) {
     this.transaction.addEventListener('complete', () => {
       fillWrites++;
       if (fillWrites === 2) { signalFillWrites = false; postMessage({cancelFillNow: true}); }
@@ -131,12 +137,13 @@ for (const fault of ['page', 'head'] as const) {
         body:
           (await response.text()) +
           `
+${checkRawFillPage}
 let fillTermination, fillPageCount = 0;
 addEventListener('message', ({data}) => { if (data.fillTermination) fillTermination = data.fillTermination; });
 const terminateFillPut = IDBObjectStore.prototype.put;
 IDBObjectStore.prototype.put = function(...args) {
   const request = terminateFillPut.apply(this, args);
-  if (fillTermination === 'page' && this.name === 'records') {
+  if (fillTermination === 'page' && this.name === 'records' && isRawFillPage(args)) {
     fillPageCount++;
     if (fillPageCount === 2) {
       fillTermination = undefined;
@@ -276,6 +283,17 @@ IDBObjectStore.prototype.put = function(...args) {
 }
 
 test('late quota failure reclaims staged fill pages before retry', async ({ page }) => {
+  await page.addInitScript(() => {
+    const WorkerConstructor = Worker;
+    window.Worker = class extends WorkerConstructor {
+      constructor(script: URL | string, options?: WorkerOptions) {
+        const url = new URL(script, location.href);
+        if (url.pathname.endsWith('/engine.worker.js'))
+          url.searchParams.set('fillQuotaProbe', crypto.randomUUID());
+        super(url, options);
+      }
+    };
+  });
   await page.route('**/engine.worker.js*', async (route) => {
     const response = await route.fetch();
     await route.fulfill({
@@ -283,14 +301,21 @@ test('late quota failure reclaims staged fill pages before retry', async ({ page
       body:
         (await response.text()) +
         `
-let watchFillPages = false, committedFillPages = 0;
-addEventListener('message', ({data}) => { if (data.failThirdFillPage) watchFillPages = true; });
+${checkRawFillPage}
+let watchFillPages = false, fillPageAttempts = 0, committedFillPages = 0;
+addEventListener('message', ({data}) => {
+  if (data.failThirdFillPage) {
+    watchFillPages = true;
+    postMessage({ fillQuotaProbeReady: true });
+  }
+});
 const originalFillPagePut = IDBObjectStore.prototype.put;
 IDBObjectStore.prototype.put = function(...args) {
-  if (!watchFillPages || this.name !== 'records') return originalFillPagePut.apply(this, args);
-  if (committedFillPages === 2) {
+  if (!watchFillPages || this.name !== 'records' || !isRawFillPage(args))
+    return originalFillPagePut.apply(this, args);
+  if (++fillPageAttempts === 3) {
     watchFillPages = false;
-    postMessage({fillPagesBeforeQuota: committedFillPages});
+    setTimeout(() => postMessage({fillPagesBeforeQuota: committedFillPages}), 0);
     throw new DOMException('Injected quota after two fill pages', 'QuotaExceededError');
   }
   this.transaction.addEventListener('complete', () => { committedFillPages++; }, { once: true });
@@ -329,12 +354,23 @@ IDBObjectStore.prototype.put = function(...args) {
     const baseline = await raw();
     const original = await sheet.range('A1:A3').getValues();
     const revision = book.revision;
-    let committed = 0;
     const worker = (book as any).worker as Worker;
-    worker.addEventListener('message', ({ data }) => {
-      if (data.fillPagesBeforeQuota) committed = data.fillPagesBeforeQuota;
+    let committed: number | undefined;
+    const capture = ({ data }: MessageEvent) => {
+      if (typeof data.fillPagesBeforeQuota === 'number') committed = data.fillPagesBeforeQuota;
+    };
+    worker.addEventListener('message', capture);
+    await new Promise<void>((resolve, reject) => {
+      const timeout = setTimeout(() => reject(new Error('Fill quota probe did not start')), 5000);
+      const ready = ({ data }: MessageEvent) => {
+        if (!data.fillQuotaProbeReady) return;
+        clearTimeout(timeout);
+        worker.removeEventListener('message', ready);
+        resolve();
+      };
+      worker.addEventListener('message', ready);
+      worker.postMessage({ failThirdFillPage: true });
     });
-    worker.postMessage({ failThirdFillPage: true });
     const code = await sheet
       .range('A1:CV1000')
       .fillDown()
@@ -344,6 +380,22 @@ IDBObjectStore.prototype.put = function(...args) {
       );
     const failedRevision = book.revision;
     const failed = await raw();
+    if (code === 'QuotaExceededError' && committed === undefined) {
+      await new Promise<void>((resolve, reject) => {
+        const timeout = setTimeout(
+          () => reject(new Error('Missing fill quota probe result')),
+          5000,
+        );
+        const reported = ({ data }: MessageEvent) => {
+          if (typeof data.fillPagesBeforeQuota !== 'number') return;
+          clearTimeout(timeout);
+          worker.removeEventListener('message', reported);
+          resolve();
+        };
+        worker.addEventListener('message', reported);
+      });
+    }
+    worker.removeEventListener('message', capture);
     await app.open(book.id);
     book = app.getWorkbook();
     sheet = book.getSheets()[0];
@@ -365,8 +417,10 @@ IDBObjectStore.prototype.put = function(...args) {
       undone,
     };
   });
-  expect(result.committed).toBe(2);
-  expect(result.code).toBe('QuotaExceededError');
+  expect({ committed: result.committed, code: result.code }).toEqual({
+    committed: 2,
+    code: 'QuotaExceededError',
+  });
   expect(result.failedRevision).toBe(result.revision);
   expect(result.failed).toEqual(result.baseline);
   expect(result.reopened).toEqual(result.original);

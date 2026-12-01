@@ -384,6 +384,155 @@ for (const direction of ['up', 'left'] as const) {
   });
 }
 
+test('unchanged fills preserve the revision, storage and redo history', async ({ page }) => {
+  const result = await page.evaluate(async (url) => {
+    const { createWorkbookFile } = await import(/* @vite-ignore */ url);
+    const app = window.opensheet;
+    await app.load(
+      createWorkbookFile({ sheets: [{ name: 'Fill history', rows: 70, columns: 36 }] }),
+    );
+    let book = app.getWorkbook();
+    let sheet = book.getSheets()[0];
+    await sheet.range('F1').setValues([[7]]);
+    await sheet.range('B1').setFormulas([['$F$1']]);
+    await sheet.range('B1').setStyle({ bold: true, numberFormat: '0.00' });
+    await sheet.range('B1').setNote('same note');
+    await sheet.range('B1').setLink({ target: 'https://example.com/', tooltip: 'same link' });
+    await sheet.range('B1:C1').fillRight();
+    await sheet.range('B1:C70').fillDown();
+    await sheet.range('F2').setValues([['redo value']]);
+    await book.undo();
+
+    const state = async () => ({
+      revision: book.revision,
+      bytes: (await book.storageStats()).bytes,
+      canRedo: book.canRedo,
+      canUndo: book.canUndo,
+    });
+    const before = await state();
+    const range = sheet.range('B1:C70');
+    const requested = {
+      protocolVersion: 1 as const,
+      commandId: 'unchanged-fill-left',
+      workbookId: book.id,
+      baseRevision: book.revision,
+      type: 'core.cells.fillLeft',
+      payload: { sheetId: sheet.id, range: range.bounds },
+    };
+    const results = [
+      await book.execute(requested),
+      await range.fillDown(),
+      await range.fillUp(),
+      await range.fillRight(),
+    ];
+    await sheet.range('G1:AI70').fillRight();
+    await sheet.range('F1:G1').fillUp();
+    await book.transaction({}, async (tx) => {
+      const staged = tx.getSheetById(sheet.id)!;
+      await staged.range(range.bounds).fillDown();
+      await staged.range(range.bounds).fillLeft();
+    });
+    const after = await state();
+    book = await app.open(book.id);
+    sheet = book.getSheets()[0];
+    const reopened = await state();
+    const redone = await book.redo();
+    return {
+      before,
+      after,
+      reopened,
+      commits: results.filter(Boolean).length,
+      redone,
+      value: await sheet.range('F2').getValues(),
+    };
+  }, `/@fs${process.cwd()}/packages/core/src/index.ts`);
+  expect(result.before.canRedo).toBe(true);
+  expect(result.after).toEqual(result.before);
+  expect(result.reopened.revision).toBe(result.before.revision);
+  expect(result.reopened.canRedo).toBe(true);
+  expect(result.commits).toBe(0);
+  expect(result.redone).toBe(true);
+  expect(result.value).toEqual([['redo value']]);
+});
+
+test('fill still commits changes to cached results, signed zeros and cell metadata', async ({
+  page,
+}) => {
+  const result = await page.evaluate(async (url) => {
+    const { createWorkbookFile } = await import(/* @vite-ignore */ url);
+    const app = window.opensheet;
+    const file = createWorkbookFile({ sheets: [{ name: 'Fill changes', rows: 3, columns: 6 }] });
+    const link = 'https://example.com/';
+    file.sheets[0].blocks.push({
+      row: 0,
+      column: 0,
+      data: {
+        formulas: { positions: [0, 1], values: ['$F$1', '$F$1'] },
+        cached: { positions: [1], values: [{ type: 'number', value: 99 }] },
+        numbers: { positions: [5, 32, 33, 64, 65], values: [7, 0, 0, 9, 9] },
+        negativeZero: [32],
+        formats: { positions: [64, 65], values: ['0.00', '0'] },
+        notes: { positions: [64, 65], values: ['', 'previous note'] },
+        links: {
+          positions: [64, 65],
+          values: [{ target: link }, { target: link, tooltip: 'previous tooltip' }],
+        },
+      },
+    });
+    await app.load(file);
+    let book = app.getWorkbook();
+    const read = async () => {
+      const sheet = book.getSheets()[0];
+      const metadata = await book.getCell(sheet.id, 2, 1);
+      return {
+        cached: (await book.getCell(sheet.id, 0, 1))?.cached ?? null,
+        negativeZero: Object.is((await sheet.range('B2').getValues())[0][0], -0),
+        format: metadata?.numberFormat,
+        note: metadata?.note,
+        link: metadata?.link,
+      };
+    };
+    const before = await read();
+    const revision = book.revision;
+    const cachedCommit = await book.getSheets()[0].range('A1:B1').fillRight();
+    const metadataCommit = await book.getSheets()[0].range('A2:B3').fillRight();
+    const filled = await read();
+    await book.undo();
+    await book.undo();
+    const undone = await read();
+    await book.redo();
+    await book.redo();
+    book = await app.open(book.id);
+    return {
+      before,
+      filled,
+      undone,
+      reopened: await read(),
+      revision,
+      cachedRevision: cachedCommit?.revision,
+      metadataRevision: metadataCommit?.revision,
+    };
+  }, `/@fs${process.cwd()}/packages/core/src/index.ts`);
+  expect(result.before).toEqual({
+    cached: { type: 'number', value: 99 },
+    negativeZero: false,
+    format: '0',
+    note: 'previous note',
+    link: { target: 'https://example.com/', tooltip: 'previous tooltip' },
+  });
+  expect(result.filled).toEqual({
+    cached: null,
+    negativeZero: true,
+    format: '0.00',
+    note: '',
+    link: { target: 'https://example.com/' },
+  });
+  expect(result.cachedRevision).toBe(result.revision + 1);
+  expect(result.metadataRevision).toBe(result.revision + 2);
+  expect(result.undone).toEqual({ ...result.before, cached: null });
+  expect(result.reopened).toEqual(result.filled);
+});
+
 test('fill down follows reordered physical row and column ids after insertion', async ({
   page,
 }) => {

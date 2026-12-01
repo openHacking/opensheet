@@ -12,7 +12,6 @@ import {
   assert,
   LIMITS,
   key,
-  type CellInput,
   type CellRecord,
   type Command,
   type Rect,
@@ -24,25 +23,10 @@ import {
   guardMerges,
   iterate,
   offsetCellFormula,
+  sameInput,
   sheetFor,
   styleId,
 } from './helpers.js';
-function sameInput(a: CellInput | null, b: CellInput | null): boolean {
-  if (a === null || b === null) return a === b;
-  if (a.type !== b.type) return false;
-  switch (a.type) {
-    case 'blank':
-      return true;
-    case 'formula':
-      return b.type === 'formula' && a.expression === b.expression;
-    case 'error':
-      return b.type === 'error' && a.code === b.code;
-    case 'number':
-      return b.type === 'number' && Object.is(a.value, b.value);
-    default:
-      return 'value' in b && a.value === b.value;
-  }
-}
 export function cellsCommand(s: WorkbookSnapshot, command: Command): void {
   const p = command.payload as any; // Validated before dispatch.
   const sh = sheetFor(s, p.sheetId);

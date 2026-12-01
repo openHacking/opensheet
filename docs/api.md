@@ -318,6 +318,8 @@ TSV parsing supports quoted tabs, CR/LF, doubled quotes and ragged rows (blank p
 
 Outside a transaction, `copyTo` in `all` mode and the four directional fills reject with `BUSY` while another write is awaiting acknowledgement. Retry after the pending write finishes and refresh the selection. Inside a transaction, their commands apply in transaction order to the staged state.
 
+A fill that leaves every destination unchanged keeps the current revision and undo/redo history. This includes one-row vertical fills and one-column horizontal fills. The comparison includes relocated formula inputs, styles, number formats and annotations. Discarding an imported cached formula result also counts as a change.
+
 - `values` copies calculated scalar results (including ordinary errors and blanks), retaining destination formatting and annotations. Incomplete `#LIMIT!` calculations abort the operation.
 - `formulas` copies inputs, including literal cells and blanks, and adjusts relative/mixed formula references. Destination formatting and annotations remain intact.
 - `formats` replaces destination formatting with source formatting, including number formats; an unformatted source clears destination formatting. Values, formulas, notes and links are preserved.

@@ -41,6 +41,7 @@ import {
   createCellFormulaTransformer,
   structuralRangeReferences,
   offsetCellFormula,
+  sameInput,
   structuralReferences,
   styleId,
   type PasteCell,
@@ -2607,8 +2608,10 @@ export class Engine {
       }
       if (
         commands.length &&
-        commands.every((command) => command.type === 'core.cells.replace') &&
-        !this.changed.size
+        !this.changed.size &&
+        commands.every(
+          (command) => command.type === 'core.cells.replace' || fillDirection(command.type),
+        )
       ) {
         if (envelope) this.seen.set(envelope.commandId, { signature });
         return { view: this.view() };
@@ -3001,6 +3004,7 @@ export class Engine {
     const targetGroups = horizontal ? columnGroups : rowGroups;
     if (!targetGroups.size) return;
     // Each stripe reads a separate source page. Destination changes never overwrite its source line.
+    let checkpoint = performance.now();
     for (const sourceAxis of sourceGroups.values()) {
       this.check();
       const first = sourceAxis[0].id;
@@ -3011,33 +3015,57 @@ export class Engine {
       );
       const sourceCells = (await this.block(sourceAddress, next)).cells;
       for (const targetAxis of targetGroups.values()) {
+        if (performance.now() - checkpoint >= 8) {
+          await yieldToTask();
+          checkpoint = performance.now();
+        }
         this.check();
         const rows = horizontal ? sourceAxis : targetAxis;
         const columns = horizontal ? targetAxis : sourceAxis;
         const address = blockAddress(sheetId, rows[0].id, columns[0].id);
-        const cells = structuredClone((await this.block(address, next)).cells);
+        const cells = (await this.block(address, next)).cells;
+        let changed = false;
         for (const row of rows)
           for (const column of columns) {
             const position = key(row.id, column.id);
             const original =
               sourceCells[horizontal ? key(row.id, sourceId) : key(sourceId, column.id)];
+            const current = cells[position];
             if (!original) {
-              delete cells[position];
+              if (current) {
+                delete cells[position];
+                changed = true;
+              }
               continue;
             }
-            const value = structuredClone(original);
-            value.rowId = row.id;
-            value.columnId = column.id;
-            if (value.input.type === 'formula')
-              value.input.expression = offsetCellFormula(
-                value.input.expression,
-                horizontal ? 0 : row.index - source.startRow,
-                horizontal ? column.index - source.startColumn : 0,
-              );
+            const input =
+              original.input.type === 'formula'
+                ? {
+                    type: 'formula' as const,
+                    expression: offsetCellFormula(
+                      original.input.expression,
+                      horizontal ? 0 : row.index - source.startRow,
+                      horizontal ? column.index - source.startColumn : 0,
+                    ),
+                  }
+                : original.input;
+            if (
+              current &&
+              current.cached === undefined &&
+              sameInput(current.input, input) &&
+              current.styleId === original.styleId &&
+              current.numberFormat === original.numberFormat &&
+              current.note === original.note &&
+              current.link?.target === original.link?.target &&
+              current.link?.tooltip === original.link?.tooltip
+            )
+              continue;
+            const value = { ...original, rowId: row.id, columnId: column.id, input };
             delete value.cached;
             cells[position] = value;
+            changed = true;
           }
-        await this.storeBlock(address, cells, next, metadata);
+        if (changed) await this.storeBlock(address, cells, next, metadata);
       }
     }
   }

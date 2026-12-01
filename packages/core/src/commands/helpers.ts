@@ -19,6 +19,22 @@ import {
   type SheetSnapshot,
   type WorkbookSnapshot,
 } from '../types.js';
+export function sameInput(a: CellInput | null, b: CellInput | null): boolean {
+  if (a === null || b === null) return a === b;
+  if (a.type !== b.type) return false;
+  switch (a.type) {
+    case 'blank':
+      return true;
+    case 'formula':
+      return b.type === 'formula' && a.expression === b.expression;
+    case 'error':
+      return b.type === 'error' && a.code === b.code;
+    case 'number':
+      return b.type === 'number' && Object.is(a.value, b.value);
+    default:
+      return 'value' in b && a.value === b.value;
+  }
+}
 export function offsetCellFormula(expression: string, rows: number, columns: number): string {
   const result = offsetFormula(expression, rows, columns);
   assert(result.length <= LIMITS.text, 'LIMIT_EXCEEDED', 'Moved formula exceeds the text limit');
