@@ -12,6 +12,7 @@ import { tmpdir } from 'node:os';
 import { resolve, join, dirname } from 'node:path';
 import { createHash } from 'node:crypto';
 import assert from 'node:assert/strict';
+import { stripVTControlCharacters } from 'node:util';
 import { chromium, firefox, webkit } from '@playwright/test';
 import { sourceFingerprint } from './benchmark-fingerprint.mjs';
 const option = (name, fallback) =>
@@ -68,16 +69,24 @@ const readyServer = async (args, port) => {
     log += chunk;
   });
   const url = `http://127.0.0.1:${port}/embedded/sheets/`;
-  for (let i = 0; i < 300; i++) {
-    if (server.exitCode !== null) throw new Error(`Host server exited: ${log}`);
-    if (log.includes(`:${port}/`)) {
+  const deadline = Date.now() + 30_000;
+  let probeFailure = 'Vite did not announce its listener';
+  while (Date.now() < deadline) {
+    if (server.exitCode !== null || server.signalCode !== null)
+      throw new Error(`Host server exited (${server.exitCode ?? server.signalCode}): ${log}`);
+    if (stripVTControlCharacters(log).includes(url)) {
       try {
-        if ((await fetch(url)).ok) return url;
-      } catch {}
+        const response = await fetch(url, { signal: AbortSignal.timeout(1000) });
+        await response.body?.cancel();
+        if (response.ok) return url;
+        probeFailure = `HTTP ${response.status}`;
+      } catch (error) {
+        probeFailure = error.cause?.code ?? error.message;
+      }
     }
     await new Promise((resolve) => setTimeout(resolve, 100));
   }
-  throw new Error(`Host server timeout: ${log}`);
+  throw new Error(`Host server timeout at ${url} (${probeFailure}): ${log}`);
 };
 try {
   mkdirSync(join(consumer, 'tarballs'));
