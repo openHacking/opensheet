@@ -4,6 +4,7 @@ import { calendarSeries } from '../calendar-series.js';
 import { FormulaCalculation } from '../calculation.js';
 import { selectiveCopyCell } from '../selective-copy.js';
 import { replaceTextInputs } from '../replace-text.js';
+import { fillBounds, fillDirection } from '../fill-direction.js';
 import { validateCommand } from './schemas.js';
 import { intersects } from '../address.js';
 import { checkBounds } from '../model.js';
@@ -192,34 +193,33 @@ export function cellsCommand(s: WorkbookSnapshot, command: Command): void {
     }
     case 'core.cells.copy':
     case 'core.cells.fillDown':
-    case 'core.cells.fillRight': {
-      const down = command.type === 'core.cells.fillDown';
-      const right = command.type === 'core.cells.fillRight';
-      const source = p.range as Rect;
-      const target = down || right ? source : (p.target as Rect);
-      checkBounds(sh, source);
-      checkBounds(sh, target);
+    case 'core.cells.fillRight':
+    case 'core.cells.fillUp':
+    case 'core.cells.fillLeft': {
+      const direction = fillDirection(command.type);
+      const range = p.range as Rect;
+      checkBounds(sh, range);
+      const { horizontal, source, target } = direction
+        ? fillBounds(range, direction)
+        : { horizontal: false, source: range, target: p.target as Rect };
+      if (!direction) checkBounds(sh, target);
       assert(
-        !sh.merges.some((m) => intersects(m, source) || intersects(m, target)),
+        !sh.merges.some((m) => intersects(m, range) || (!direction && intersects(m, target))),
         'INVALID_RANGE',
         'Unmerge before copying or filling',
       );
       assert(
-        down ||
-          right ||
+        direction ||
           (source.endRow - source.startRow === target.endRow - target.startRow &&
             source.endColumn - source.startColumn === target.endColumn - target.startColumn),
         'INVALID_RANGE',
         'Copy ranges must have equal dimensions',
       );
+      if (target.startRow === target.endRow || target.startColumn === target.endColumn) break;
+      const vertical = !!direction && !horizontal;
       const original = new Map<string, CellRecord>();
       let hasFormula = false;
-      const snapshotRange = {
-        ...source,
-        endRow: down ? source.startRow + 1 : source.endRow,
-        endColumn: right ? source.startColumn + 1 : source.endColumn,
-      };
-      iterate(sh, snapshotRange, (r, c) => {
+      iterate(sh, source, (r, c) => {
         const value = sh.cells[key(sh.rowOrder[r], sh.columnOrder[c])];
         if (value) {
           original.set(`${r}:${c}`, structuredClone(value));
@@ -228,17 +228,15 @@ export function cellsCommand(s: WorkbookSnapshot, command: Command): void {
       });
       if (hasFormula)
         iterate(sh, target, (r, c) => {
-          if ((down && r === source.startRow) || (right && c === source.startColumn)) return;
-          const sr = down ? source.startRow : source.startRow + r - target.startRow;
-          const sc = right ? source.startColumn : source.startColumn + c - target.startColumn;
+          const sr = vertical ? source.startRow : source.startRow + r - target.startRow;
+          const sc = horizontal ? source.startColumn : source.startColumn + c - target.startColumn;
           const stored = original.get(`${sr}:${sc}`);
           if (stored?.input.type === 'formula')
             offsetCellFormula(stored.input.expression, r - sr, c - sc);
         });
       iterate(sh, target, (r, c) => {
-        if ((down && r === source.startRow) || (right && c === source.startColumn)) return;
-        const sr = down ? source.startRow : source.startRow + r - target.startRow;
-        const sc = right ? source.startColumn : source.startColumn + c - target.startColumn;
+        const sr = vertical ? source.startRow : source.startRow + r - target.startRow;
+        const sc = horizontal ? source.startColumn : source.startColumn + c - target.startColumn;
         const stored = original.get(`${sr}:${sc}`);
         const k = key(sh.rowOrder[r], sh.columnOrder[c]);
         if (!stored) {

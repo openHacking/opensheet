@@ -2,6 +2,7 @@ import { matchesFilter } from './filter.js';
 import { yieldToTask } from './task-yield.js';
 import { validateSearchArguments, validateSearchRange } from './search-validation.js';
 import { validateNavigationArguments } from './navigation-validation.js';
+import { fillBounds, fillDirection, type FillDirection } from './fill-direction.js';
 import { numericSeries } from './numeric-series.js';
 import { calendarSeries } from './calendar-series.js';
 import { createTileOffsetter, tileCell, validatePasteTile, type PasteTile } from './paste-tile.js';
@@ -2531,7 +2532,9 @@ export class Engine {
     try {
       for (const command of commands) {
         this.check();
+        const direction = fillDirection(command.type);
         metadataDirty ||=
+          !direction &&
           !(
             ['core.cells.paste', 'core.cells.pasteTile'].includes(command.type) &&
             !changesStyles(command)
@@ -2540,8 +2543,6 @@ export class Engine {
             'core.cells.set',
             'core.cells.annotation',
             'core.cells.copy',
-            'core.cells.fillDown',
-            'core.cells.fillRight',
             'core.cells.fillSeries',
             'core.cells.clear',
             'core.cells.replace',
@@ -2594,8 +2595,7 @@ export class Engine {
           await this.pasteTile(command, next, metadata);
         else if (command.type === 'core.cells.copySpecial')
           await this.copySpecial(command, next, metadata);
-        else if (command.type === 'core.cells.fillDown' || command.type === 'core.cells.fillRight')
-          await this.fill(command, next, metadata);
+        else if (direction) await this.fill(command, direction, next, metadata);
         else if (command.type === 'core.cells.fillSeries')
           await this.fillSeries(command, next, metadata);
         else if (command.type === 'core.cells.style')
@@ -2978,7 +2978,7 @@ export class Engine {
       }
     }
   }
-  private async fill(command: Command, next: Head, metadata: Metadata) {
+  private async fill(command: Command, direction: FillDirection, next: Head, metadata: Metadata) {
     const { sheetId, range } = command.payload as { sheetId: string; range: Rect };
     const sh = metadata.snapshot.sheets.find((sheet) => sheet.id === sheetId);
     assert(sh, 'INVALID_ARGUMENT', 'Sheet no longer exists');
@@ -2988,22 +2988,17 @@ export class Engine {
       'INVALID_RANGE',
       'Unmerge before copying or filling',
     );
-    const right = command.type === 'core.cells.fillRight';
-    const sourceId = right ? sh.columnOrder[range.startColumn] : sh.rowOrder[range.startRow];
-    const rowGroups = groupAxis(
-      sh.rowOrder,
-      range.startRow + (right ? 0 : 1),
-      range.endRow,
-      BLOCK_ROWS,
-    );
+    const { horizontal, source, target } = fillBounds(range, direction);
+    const sourceId = horizontal ? sh.columnOrder[source.startColumn] : sh.rowOrder[source.startRow];
+    const rowGroups = groupAxis(sh.rowOrder, target.startRow, target.endRow, BLOCK_ROWS);
     const columnGroups = groupAxis(
       sh.columnOrder,
-      range.startColumn + (right ? 1 : 0),
-      range.endColumn,
+      target.startColumn,
+      target.endColumn,
       BLOCK_COLUMNS,
     );
-    const sourceGroups = right ? rowGroups : columnGroups;
-    const targetGroups = right ? columnGroups : rowGroups;
+    const sourceGroups = horizontal ? rowGroups : columnGroups;
+    const targetGroups = horizontal ? columnGroups : rowGroups;
     if (!targetGroups.size) return;
     // Each stripe reads a separate source page. Destination changes never overwrite its source line.
     for (const sourceAxis of sourceGroups.values()) {
@@ -3011,20 +3006,21 @@ export class Engine {
       const first = sourceAxis[0].id;
       const sourceAddress = blockAddress(
         sheetId,
-        right ? first : sourceId,
-        right ? sourceId : first,
+        horizontal ? first : sourceId,
+        horizontal ? sourceId : first,
       );
-      const source = (await this.block(sourceAddress, next)).cells;
+      const sourceCells = (await this.block(sourceAddress, next)).cells;
       for (const targetAxis of targetGroups.values()) {
         this.check();
-        const rows = right ? sourceAxis : targetAxis;
-        const columns = right ? targetAxis : sourceAxis;
+        const rows = horizontal ? sourceAxis : targetAxis;
+        const columns = horizontal ? targetAxis : sourceAxis;
         const address = blockAddress(sheetId, rows[0].id, columns[0].id);
         const cells = structuredClone((await this.block(address, next)).cells);
         for (const row of rows)
           for (const column of columns) {
             const position = key(row.id, column.id);
-            const original = source[right ? key(row.id, sourceId) : key(sourceId, column.id)];
+            const original =
+              sourceCells[horizontal ? key(row.id, sourceId) : key(sourceId, column.id)];
             if (!original) {
               delete cells[position];
               continue;
@@ -3035,8 +3031,8 @@ export class Engine {
             if (value.input.type === 'formula')
               value.input.expression = offsetCellFormula(
                 value.input.expression,
-                right ? 0 : row.index - range.startRow,
-                right ? column.index - range.startColumn : 0,
+                horizontal ? 0 : row.index - source.startRow,
+                horizontal ? column.index - source.startColumn : 0,
               );
             delete value.cached;
             cells[position] = value;

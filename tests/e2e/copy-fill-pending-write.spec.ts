@@ -61,6 +61,14 @@ test('copy and fill reject while a structural write is awaiting acknowledgement'
         () => 'success',
         (error) => error.code,
       );
+    const reverse = await Promise.all(
+      [sheet.range('A1:B2').fillUp(), sheet.range('A1:B2').fillLeft()].map((action) =>
+        action.then(
+          () => 'success',
+          (error) => error.code,
+        ),
+      ),
+    );
     handler.call(worker, held);
     worker.postMessage = post;
     worker.onmessage = handler;
@@ -81,6 +89,7 @@ test('copy and fill reject while a structural write is awaiting acknowledgement'
       copy,
       fill,
       fillRight,
+      reverse,
       submitted,
       after,
       retried,
@@ -92,6 +101,7 @@ test('copy and fill reject while a structural write is awaiting acknowledgement'
     copy: 'BUSY',
     fill: 'BUSY',
     fillRight: 'BUSY',
+    reverse: ['BUSY', 'BUSY'],
     submitted: ['core.axis.insert'],
     after: [
       [null, null],

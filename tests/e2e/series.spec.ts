@@ -271,6 +271,119 @@ test('Fill right copies each row across reordered storage pages and retains hist
   expect(result.undoneTransaction).toEqual([[null, null, null, null]]);
 });
 
+for (const direction of ['up', 'left'] as const) {
+  test(`Fill ${direction} copies from the trailing edge and preserves negative reference semantics`, async ({
+    page,
+  }) => {
+    const vertical = direction === 'up';
+    const cells = vertical
+      ? {
+          range: 'B1:D70',
+          source: 'B70',
+          value: 'C70',
+          reference: 'A2+$F$1',
+          fixed: 'F1',
+          near: 'B69',
+          far: 'B1',
+          note: 'C1',
+          blank: 'D1',
+        }
+      : {
+          range: 'A2:AH4',
+          source: 'AH2',
+          value: 'AH3',
+          reference: 'B1+$A$6',
+          fixed: 'A6',
+          near: 'AG2',
+          far: 'A2',
+          note: 'A3',
+          blank: 'A4',
+        };
+    const fixture = await page.evaluate(
+      async ({ url, cells, vertical }) => {
+        const { createWorkbookFile } = await import(/* @vite-ignore */ url);
+        const app = window.opensheet;
+        await app.load(
+          createWorkbookFile({ sheets: [{ name: 'Reverse fill', rows: 70, columns: 34 }] }),
+        );
+        const book = app.getWorkbook();
+        const sheet = book.getSheets()[0];
+        if (vertical) {
+          await sheet.insertRows(69);
+          await sheet.setRowsHidden(63, 1, true);
+        } else {
+          await sheet.insertColumns(33);
+          await sheet.setColumnsHidden(31, 1, true);
+        }
+        await sheet.range('A1').setValues([[5]]);
+        await sheet.range(cells.fixed).setValues([[3]]);
+        await sheet.range(cells.source).setFormulas([[cells.reference]]);
+        await sheet.range(cells.value).setValues([['source']]);
+        await sheet.range(cells.value).setStyle({ bold: true });
+        await sheet.range(cells.value).setNote('trailing edge');
+        await sheet.range(cells.value).setLink({ target: 'https://example.com/' });
+        await sheet.range(cells.blank).setValues([['old']]);
+        app.selection.set({ sheetId: sheet.id, ...sheet.range(cells.range).bounds });
+        return { id: book.id, revision: book.revision };
+      },
+      { url: `/@fs${process.cwd()}/packages/core/src/index.ts`, cells, vertical },
+    );
+    await (await toolbarTool(page, `Fill ${direction}`)).press('Enter');
+    await expect
+      .poll(() => page.evaluate(() => window.opensheet.getWorkbook().revision))
+      .toBe(fixture.revision + 1);
+    const result = await page.evaluate(
+      async ({ cells, id }) => {
+        const app = window.opensheet;
+        let book = app.getWorkbook();
+        const read = async () => {
+          const sheet = book.getSheets()[0];
+          const value = async (address: string) => (await sheet.range(address).getValues())[0][0];
+          const note = sheet.range(cells.note);
+          const { startRow, startColumn } = note.bounds;
+          return {
+            near: await value(cells.near),
+            far: await value(cells.far),
+            source: (await sheet.range(cells.source).getFormulas())[0][0],
+            blank: await value(cells.blank),
+            label: await value(cells.note),
+            note: (await note.getNotes())[0][0],
+            link: (await note.getLinks())[0][0],
+            style: book.getStyle((await book.getCell(sheet.id, startRow, startColumn))?.styleId),
+          };
+        };
+        const filled = await read();
+        await book.undo();
+        const undone = await read();
+        await book.redo();
+        book = await app.open(id);
+        return { filled, undone, reopened: await read() };
+      },
+      { cells, id: fixture.id },
+    );
+    expect(result.filled).toEqual({
+      near: 8,
+      far: { error: '#REF!' },
+      source: cells.reference,
+      blank: null,
+      label: 'source',
+      note: 'trailing edge',
+      link: { target: 'https://example.com/' },
+      style: { bold: true },
+    });
+    expect(result.undone).toMatchObject({
+      near: null,
+      far: null,
+      source: cells.reference,
+      blank: 'old',
+      label: null,
+      note: null,
+      link: null,
+    });
+    expect(result.reopened).toEqual(result.filled);
+  });
+}
+
 test('fill down follows reordered physical row and column ids after insertion', async ({
   page,
 }) => {

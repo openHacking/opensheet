@@ -174,6 +174,12 @@ export class Range {
   fillRight() {
     return this.command('core.cells.fillRight');
   }
+  fillUp() {
+    return this.command('core.cells.fillUp');
+  }
+  fillLeft() {
+    return this.command('core.cells.fillLeft');
+  }
   setFormulas(values: string[][]) {
     return this.write(values, (expression) => ({
       type: 'formula',
