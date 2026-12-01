@@ -34,31 +34,64 @@ test('rejects an XLSX worksheet that the parser silently drops for an uncached d
   expect(parsed.SheetNames).toEqual(['Dates']);
   expect(parsed.Sheets.Dates).toBeUndefined();
   await page.goto('/#budget');
-  await expect(page.locator('#scene-title')).toHaveText('Budget Simulator');
-  const before = await page.evaluate(async () => {
+  await expect(page.locator('#scene-title')).toHaveText('Budget Simulator', { timeout: 20_000 });
+  await page.evaluate(async () => {
     const book = window.opensheet.getWorkbook(),
       sheet = book.getSheets()[0];
     await sheet.range('A1').setValues([[7]]);
     await sheet.range('A1').setValues([[8]]);
-    return { id: book.id, revision: book.revision, bytes: (await book.storageStats()).bytes };
   });
+  const readState = () =>
+    page.evaluate(async () => {
+      const book = window.opensheet.getWorkbook();
+      const file = await book.toJSON();
+      const { bytes } = await book.storageStats();
+      const read = <T>(request: IDBRequest<T>) =>
+        new Promise<T>((resolve, reject) => {
+          request.onsuccess = () => resolve(request.result);
+          request.onerror = () => reject(request.error);
+        });
+      const db = await read(indexedDB.open('opensheet'));
+      const stores = ['heads', 'records', 'sizes', 'scratch'];
+      try {
+        const tx = db.transaction(stores);
+        const [keys, heads] = await Promise.all([
+          Promise.all(stores.map((name) => read(tx.objectStore(name).getAllKeys()))),
+          read(tx.objectStore('heads').getAll()),
+        ]);
+        return {
+          id: book.id,
+          revision: book.revision,
+          scene: localStorage.getItem('opensheet.scene.budget'),
+          file,
+          keys,
+          heads,
+          bytes,
+        };
+      } finally {
+        db.close();
+      }
+    });
+  const { bytes: bytesBefore, ...before } = await readState();
   await page.locator('#file').setInputFiles({
     name: 'uncached-date.xlsx',
     mimeType: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
     buffer,
   });
-  await expect(page.locator('#notice')).toContainText('Missing worksheet "Dates"');
+  await expect(page.locator('#notice')).toContainText('Missing worksheet "Dates"', {
+    timeout: 20_000,
+  });
   await expect(page.locator('#notice')).toContainText('the parser could not read it');
+  const { bytes: bytesAfter, ...after } = await readState();
+  expect(after).toEqual(before);
+  // Idle compression replaces page bytes in place without changing the head or record keys.
+  expect(bytesAfter).toBeLessThanOrEqual(bytesBefore);
+
   const result = await page.evaluate(async () => {
     const app = window.opensheet;
     let book = app.getWorkbook(),
       sheet = book.getSheets()[0];
-    const unchanged = {
-      id: book.id,
-      revision: book.revision,
-      bytes: (await book.storageStats()).bytes,
-      value: await sheet.range('A1').getValues(),
-    };
+    const unchanged = await sheet.range('A1').getValues();
     const undo = await book.undo(),
       undone = await sheet.range('A1').getValues();
     const redo = await book.redo(),
@@ -68,7 +101,7 @@ test('rejects an XLSX worksheet that the parser silently drops for an uncached d
     sheet = book.getSheets()[0];
     return { unchanged, undo, undone, redo, redone, reopened: await sheet.range('A1').getValues() };
   });
-  expect(result.unchanged).toEqual({ ...before, value: [[8]] });
+  expect(result.unchanged).toEqual([[8]]);
   expect(result.undo).toBe(true);
   expect(result.undone).toEqual([[7]]);
   expect(result.redo).toBe(true);
