@@ -69,8 +69,7 @@ export function createFileActions(
       for await (const chunk of book.streamBinary()) parts.push(chunk as BlobPart);
       check();
       download(new Blob(parts), `${name()}.opensheet`, 'application/octet-stream');
-      state.dirty = false;
-      notice('Workbook downloaded');
+      notice('Backup download requested. Check your browser downloads.');
     } catch (error) {
       notice(String(error));
     }
@@ -87,8 +86,7 @@ export function createFileActions(
         `${name()}.opensheet.json`,
         'application/json',
       );
-      state.dirty = false;
-      notice('JSON downloaded');
+      notice('Backup download requested. Check your browser downloads.');
     } catch (error) {
       notice(String(error));
     }

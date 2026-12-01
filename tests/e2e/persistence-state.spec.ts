@@ -6,6 +6,77 @@ test.beforeEach(async ({ page }) => {
   await expect(page.locator('#save-state')).toHaveText('Saved locally');
 });
 
+for (const { button, extension } of [
+  { button: 'Save', extension: '.opensheet' },
+  { button: 'Export JSON', extension: '.opensheet.json' },
+]) {
+  test(`${button} keeps backup protection when the browser declines a download`, async ({
+    page,
+  }, testInfo) => {
+    const exportButton = page.getByRole('button', { name: button, exact: true });
+    const formula = page.getByRole('combobox', { name: 'Formula bar' });
+    const revision = await page.evaluate(() => window.opensheet.getWorkbook().revision);
+    await formula.fill('edited before export');
+    await formula.press('Enter');
+    await expect
+      .poll(() => page.evaluate(() => window.opensheet.getWorkbook().revision))
+      .toBe(revision + 1);
+    await expect(page.locator('#save-state')).toHaveText('Saved locally');
+    const current = await page.evaluate(() => {
+      const book = window.opensheet.getWorkbook();
+      const click = HTMLAnchorElement.prototype.click;
+      HTMLAnchorElement.prototype.click = function () {
+        if (this.href.startsWith('blob:') && this.download) {
+          HTMLAnchorElement.prototype.click = click;
+          return;
+        }
+        click.call(this);
+      };
+      return { id: book.id, revision: book.revision };
+    });
+    await exportButton.click();
+    await expect(page.locator('#notice')).toHaveText(
+      'Backup download requested. Check your browser downloads.',
+    );
+    expect(
+      await page.evaluate(async () => {
+        const event = new Event('beforeunload', { cancelable: true });
+        window.dispatchEvent(event);
+        const book = window.opensheet.getWorkbook();
+        const [[value]] = await book.getSheets()[0].range('A1').getValues();
+        return {
+          guarded: event.defaultPrevented,
+          id: book.id,
+          revision: book.revision,
+          value,
+        };
+      }),
+    ).toEqual({ ...current, guarded: true, value: 'edited before export' });
+    await expect(page.locator('#save-state')).toHaveText('Saved locally');
+
+    const download = page.waitForEvent('download');
+    await exportButton.click();
+    const backup = await download;
+    expect(backup.suggestedFilename()).toBe(`Launch budget${extension}`);
+    const path = testInfo.outputPath(`retry${extension}`);
+    await backup.saveAs(path);
+    await page.evaluate(() =>
+      window.opensheet
+        .getWorkbook()
+        .getSheets()[0]
+        .range('A1')
+        .setValues([['later edit']]),
+    );
+    await page.locator('#file').setInputFiles(path);
+    await expect(page.locator('#save-state')).toHaveText('Imported locally · Saved');
+    expect(
+      await page.evaluate(() =>
+        window.opensheet.getWorkbook().getSheets()[0].range('A1').getValues(),
+      ),
+    ).toEqual([['edited before export']]);
+  });
+}
+
 test('saving remains visible until every durable acknowledgement is received', async ({ page }) => {
   const snapshot = await page.evaluate(async () =>
     JSON.stringify(await window.opensheet.getWorkbook().toJSON()),
