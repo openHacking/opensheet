@@ -234,6 +234,64 @@ test('changing the replacement cancels a pending preview and discards its reply'
   await expect(dialog.getByRole('alert')).toBeEmpty();
 });
 
+for (const phase of ['shown', 'pending', 'reattached'] as const) {
+  test(`a workbook change invalidates a ${phase} replacement preview`, async ({ page }) => {
+    if (phase === 'pending') {
+      await page.evaluate(() => {
+        const book = window.opensheet.getWorkbook();
+        book.previewReplaceText = (_sheet, _query, _replacement, options) =>
+          new Promise((resolve) => {
+            Object.assign(window, {
+              finishPreview: () => {
+                resolve({ revision: book.revision, cells: 99 });
+                return options?.signal?.aborted;
+              },
+            });
+          });
+      });
+    }
+    await workbookTool(page, 'replace');
+    const dialog = page.getByRole('dialog', { name: 'Replace text' });
+    const preview = dialog.getByRole('button', { name: 'Preview', exact: true });
+    const submit = dialog.getByRole('button', { name: 'Replace all', exact: true });
+    const status = dialog.getByRole('alert');
+    await dialog.getByLabel('Find text').fill('Alpha');
+    await dialog.getByLabel('Replace with').fill('Omega');
+    await preview.click();
+    await expect(status).toHaveText(
+      phase === 'pending' ? 'Checking replacements…' : '1 cell will change.',
+    );
+
+    const revision = await page.evaluate(async (reattach) => {
+      const app = window.opensheet;
+      const book = app.getWorkbook();
+      if (reattach) await app.attachWorkbook(book);
+      else
+        await book
+          .getSheets()[0]
+          .range('A1')
+          .setValues([['edited']]);
+      return book.revision;
+    }, phase === 'reattached');
+    const stale =
+      phase === 'reattached'
+        ? 'Workbook changed. Check the previous operation before trying again.'
+        : 'Workbook changed. Close this dialog and try again.';
+    await expect(status).toHaveText(stale);
+    await expect(preview).toBeDisabled();
+    await expect(submit).toBeDisabled();
+    if (phase === 'pending') {
+      expect(
+        await page.evaluate(() =>
+          (window as Window & { finishPreview?: () => boolean }).finishPreview?.(),
+        ),
+      ).toBe(true);
+      await expect(status).toHaveText(stale);
+    }
+    expect(await page.evaluate(() => window.opensheet.getWorkbook().revision)).toBe(revision);
+  });
+}
+
 test('replacement with no changes preserves redo across reopen', async ({ page }) => {
   const before = await page.evaluate(async () => {
     const book = window.opensheet.getWorkbook();

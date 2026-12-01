@@ -12,7 +12,12 @@ export function showReplaceDialog(
   book: Workbook,
   selection: Selection,
   initialQuery: string,
-  { modal, notice, isCurrent }: WorkbookDialogFeedback,
+  {
+    modal,
+    notice,
+    isCurrent,
+    watchWorkbook,
+  }: WorkbookDialogFeedback & { watchWorkbook: (listener: () => void) => () => void },
   startWithinSelection = false,
 ) {
   const baseRevision = book.revision;
@@ -64,8 +69,11 @@ export function showReplaceDialog(
   const dialog = $<HTMLDialogElement>('dialog');
   const stale = 'Workbook changed. Close this dialog and try again.';
   let pendingPreview: AbortController | undefined;
+  let stopWatching: (() => void) | undefined;
   let showingPreview = false;
   const clearPreview = () => {
+    stopWatching?.();
+    stopWatching = undefined;
     pendingPreview?.abort();
     pendingPreview = undefined;
     if (showingPreview) status.textContent = '';
@@ -84,6 +92,12 @@ export function showReplaceDialog(
     pendingPreview = controller;
     showingPreview = true;
     status.textContent = 'Checking replacements…';
+    stopWatching = watchWorkbook(() => {
+      if (form.isConnected && dialog.open && isCurrent() && book.revision === baseRevision) return;
+      clearPreview();
+      disable(true);
+      if (currentWorkbookDialog(form, status, isCurrent)) status.textContent = stale;
+    });
     try {
       const { cells } = await book.previewReplaceText(sheetId, query.value, replacement.value, {
         range: scope.checked ? range : undefined,

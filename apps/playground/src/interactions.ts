@@ -240,6 +240,14 @@ export function createInteractions(
             return false;
           }
         },
+        watchWorkbook: (listener) => {
+          const stopCommit = app.on('workbook:committed', listener);
+          const stopPersistence = app.on('workbook:persistence', listener);
+          return () => {
+            stopCommit();
+            stopPersistence();
+          };
+        },
       },
       !!scope,
     );
