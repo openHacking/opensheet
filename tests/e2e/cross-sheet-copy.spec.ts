@@ -1,6 +1,130 @@
-import { expect, test } from '@playwright/test';
+import { expect, test, type Page } from '@playwright/test';
+import { toolbarTool } from './workbook-tools.js';
 
 const core = `/@fs${process.cwd()}/packages/core/src/index.ts`;
+
+async function openCopyDialog(page: Page) {
+  await page.goto('/#budget');
+  await expect(page.locator('#scene-title')).toHaveText('Budget Simulator');
+  const fixture = await page.evaluate(async (core) => {
+    const { createWorkbookFile } = await import(/* @vite-ignore */ core);
+    const app = window.opensheet;
+    await app.load(
+      createWorkbookFile({
+        sheets: [
+          { name: 'Source', rows: 4, columns: 4 },
+          { name: 'Destination', rows: 3, columns: 4 },
+        ],
+      }),
+    );
+    const book = app.getWorkbook();
+    const [source, target] = book.getSheets();
+    await source.range('A1:A2').setValues([[8], [9]]);
+    await target.range('B2:B3').setValues([[99], [88]]);
+    const selection = { sheetId: source.id, ...source.range('A1:A2').bounds };
+    app.selection.set(selection);
+    return { id: book.id, destinationId: target.id, selection, revision: book.revision };
+  }, core);
+  await (await toolbarTool(page, 'Cell actions')).press('Enter');
+  await page.getByRole('menuitem', { name: 'Copy to sheet…', exact: true }).press('Enter');
+  const dialog = page.getByRole('dialog', { name: 'Copy to sheet' });
+  await expect(dialog.getByLabel('Destination sheet')).toBeFocused();
+  await expect(dialog.getByLabel('Destination sheet')).toHaveValue(fixture.destinationId);
+  const start = dialog.getByLabel('Start cell');
+  const mode = dialog.getByLabel('Copy mode');
+  const submit = dialog.getByRole('button', { name: 'Copy range' });
+  return { fixture, dialog, start, mode, submit };
+}
+
+function copiedValues(page: Page) {
+  return page.evaluate(async () => {
+    const book = window.opensheet.getWorkbook();
+    return {
+      revision: book.revision,
+      values: await book.getSheets()[1].range('B2:B3').getValues(),
+    };
+  });
+}
+
+test('copy to sheet validates the destination and copies without switching sheets', async ({
+  page,
+}) => {
+  const { fixture, dialog, start, mode, submit } = await openCopyDialog(page);
+  await mode.selectOption('values');
+  await start.fill('B3');
+  await submit.press('Enter');
+  await expect(dialog.getByRole('alert')).toContainText('extend past the destination sheet');
+  await expect(start).toBeFocused();
+  expect(await copiedValues(page)).toEqual({ revision: fixture.revision, values: [[99], [88]] });
+  await start.fill('B2');
+  await submit.press('Enter');
+  await expect(dialog).toBeHidden();
+  await expect(page.locator('.os-toast')).toHaveText('Copied to Destination!B2:B3');
+  expect(await page.evaluate(() => window.opensheet.selection.get())).toEqual(fixture.selection);
+  await page.evaluate((id) => window.opensheet.open(id), fixture.id);
+  expect(await copiedValues(page)).toEqual({ revision: fixture.revision + 1, values: [[8], [9]] });
+  await page.evaluate(() => window.opensheet.getWorkbook().undo());
+  expect((await copiedValues(page)).values).toEqual([[99], [88]]);
+});
+
+test('copy to sheet refuses to overwrite cells after the workbook changes', async ({ page }) => {
+  const { fixture, dialog, start, submit } = await openCopyDialog(page);
+  await start.fill('B2');
+  await page.evaluate(() =>
+    window.opensheet
+      .getWorkbook()
+      .getSheets()[1]
+      .range('B2')
+      .setValues([[17]]),
+  );
+  await submit.press('Enter');
+  await expect(dialog.getByRole('alert')).toContainText('Workbook changed');
+  await expect(submit).toBeDisabled();
+  expect(await copiedValues(page)).toEqual({
+    revision: fixture.revision + 1,
+    values: [[17], [88]],
+  });
+});
+
+test('copy to sheet can cancel a selective read and retry without changing its settings', async ({
+  page,
+}) => {
+  const { fixture, dialog, start, mode, submit } = await openCopyDialog(page);
+  await page.evaluate(() => {
+    const book = window.opensheet.getWorkbook();
+    const read = book.readCells.bind(book);
+    book.readCells = async (...args) => {
+      const data = await read(...args);
+      if (!args[2]?.signal) return data;
+      book.readCells = read;
+      await new Promise<void>((resolve) =>
+        Object.assign(window, {
+          releaseCopyRead: () => {
+            resolve();
+            return args[2]?.signal?.aborted;
+          },
+        }),
+      );
+      return data;
+    };
+  });
+  await start.fill('B2');
+  await mode.selectOption('values');
+  await submit.press('Enter');
+  await page.waitForFunction(() => 'releaseCopyRead' in window);
+  const cancel = dialog.getByRole('button', { name: 'Cancel copy' });
+  await expect(cancel).toBeFocused();
+  await cancel.press('Enter');
+  expect(await page.evaluate(() => Reflect.get(window, 'releaseCopyRead')())).toBe(true);
+  await expect(dialog.getByRole('alert')).toHaveText('Copy cancelled.');
+  await expect(submit).toBeFocused();
+  await expect(start).toHaveValue('B2');
+  await expect(mode).toHaveValue('values');
+  expect(await copiedValues(page)).toEqual({ revision: fixture.revision, values: [[99], [88]] });
+  await submit.press('Enter');
+  await expect(dialog).toBeHidden();
+  expect(await copiedValues(page)).toEqual({ revision: fixture.revision + 1, values: [[8], [9]] });
+});
 
 for (const mode of ['all', 'values', 'formulas', 'formats'] as const) {
   test(`copies ${mode} between sheets with its own reference and metadata semantics`, async ({

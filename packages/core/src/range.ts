@@ -104,7 +104,7 @@ export class Range {
   }
   copyTo(
     target: string | Rect | Range,
-    options: { mode?: 'all' | 'values' | 'formulas' | 'formats' } = {},
+    options: { mode?: 'all' | 'values' | 'formulas' | 'formats'; signal?: AbortSignal } = {},
   ) {
     assert(
       !(target instanceof Range) || target.sheet.workbook === this.sheet.workbook,
@@ -114,16 +114,21 @@ export class Range {
     const destination = target instanceof Range ? target.bounds : target;
     const targetSheetId = target instanceof Range ? target.sheet.id : this.sheet.id;
     if (options.mode !== undefined && options.mode !== 'all')
-      return this.copySpecial(destination, targetSheetId, options.mode);
-    return this.command('core.cells.copy', {
-      target: parseRange(destination),
-      ...(targetSheetId !== this.sheet.id ? { targetSheetId } : {}),
-    });
+      return this.copySpecial(destination, targetSheetId, options.mode, options.signal);
+    return this.command(
+      'core.cells.copy',
+      {
+        target: parseRange(destination),
+        ...(targetSheetId !== this.sheet.id ? { targetSheetId } : {}),
+      },
+      { signal: options.signal },
+    );
   }
   private async copySpecial(
     target: string | Rect,
     targetSheetId: string,
     mode: 'values' | 'formulas' | 'formats',
+    signal?: AbortSignal,
   ) {
     assert(
       ['values', 'formulas', 'formats'].includes(mode),
@@ -134,16 +139,19 @@ export class Range {
       source = { ...this.bounds },
       book = this.sheet.workbook;
     if (book.isTransactionScope)
-      return book.execute({
-        type: 'core.cells.copySpecial',
-        payload: {
-          sheetId: this.sheet.id,
-          range: source,
-          target: destination,
-          ...(targetSheetId !== this.sheet.id ? { targetSheetId } : {}),
-          mode,
+      return book.execute(
+        {
+          type: 'core.cells.copySpecial',
+          payload: {
+            sheetId: this.sheet.id,
+            range: source,
+            target: destination,
+            ...(targetSheetId !== this.sheet.id ? { targetSheetId } : {}),
+            mode,
+          },
         },
-      });
+        { signal },
+      );
     const revision = book.revision;
     assert(
       destination.endRow - destination.startRow === source.endRow - source.startRow &&
@@ -166,19 +174,24 @@ export class Range {
     const data = await book.readCells(this.sheet.id, source, {
       fields:
         mode === 'values' ? ['value'] : mode === 'formulas' ? ['input'] : ['style', 'numberFormat'],
+      signal,
     });
+    assert(!signal?.aborted, 'ABORTED', 'Operation cancelled');
     assert(data.revision === revision, 'REVISION_CONFLICT', 'Workbook changed during copy');
     const dr = destination.startRow - source.startRow,
       dc = destination.startColumn - source.startColumn;
     const cells = data.cells.map((cell) => selectiveCopyCell(cell, mode, dr, dc));
-    return book.execute({
-      protocolVersion: 1,
-      commandId: crypto.randomUUID(),
-      workbookId: book.id,
-      baseRevision: data.revision,
-      type: 'core.cells.paste',
-      payload: { sheetId: targetSheetId, cells },
-    });
+    return book.execute(
+      {
+        protocolVersion: 1,
+        commandId: crypto.randomUUID(),
+        workbookId: book.id,
+        baseRevision: data.revision,
+        type: 'core.cells.paste',
+        payload: { sheetId: targetSheetId, cells },
+      },
+      { signal },
+    );
   }
   fillSeries(options: {
     start: number;

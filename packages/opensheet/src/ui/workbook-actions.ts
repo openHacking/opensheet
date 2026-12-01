@@ -9,6 +9,7 @@ import { ActionMenu, type MenuItem } from './action-menu.js';
 import { showAnnotationDialog } from './annotation-dialog.js';
 import { showAxisSizeDialog } from './axis-size-dialog.js';
 import { readClipboard } from './clipboard-access.js';
+import { showCopyRangeDialog } from './copy-range-dialog.js';
 import { showFilterDialog } from './filter-dialog.js';
 import { showPasteDialog } from './paste-dialog.js';
 import { showSeriesDialog } from './series-dialog.js';
@@ -199,6 +200,14 @@ export class WorkbookActions {
             paste('Paste from keyboard…', 'all', true),
           ],
         },
+        item(
+          'Copy to sheet…',
+          () => showCopyRangeDialog(book, selection, feedback),
+          true,
+          !book
+            .getSheets()
+            .some((candidate) => candidate.id !== sheet.id && !book.sheetData(candidate.id).hidden),
+        ),
         item('Clear contents', () => sheet.range(selection).clear()),
         item('Fill series…', () => showSeriesDialog(book, selection, feedback)),
         item('Note & link…', () => this.annotation(ctx, target), false),
