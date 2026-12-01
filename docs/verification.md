@@ -804,6 +804,7 @@ Final full unit run passed **383/383** across 21 files after the XLSX case; fina
 
 - The playground's find cursor is scoped to the workbook, revision, sheet, query and selected match. A query, manual selection, sheet or workbook change starts a fresh search; late results are ignored when their original context is no longer current. A superseded error is also suppressed, and disposal invalidates pending results.
 - A real Worker test verifies advancing and wrapping through matching cells. A controlled out-of-order response test verifies latest-query selection and cursor reset after manual movement and sheet changes. Both passed across Chromium, WebKit and Firefox (**6/6**); `pnpm check` passed **456/456** unit tests, architecture/types, smoke and build.
+- Merged-cell follow-up (2026-12-01): Find continues from the matching cell even when selection expands to a merged rectangle. [The browser regression](../tests/e2e/search-race.spec.ts) checks forward and reverse wraparound between a merged and a single-cell match, cursor reset after manual movement, and revision stability.
 - Adversarial review covered reordered results, query changes, manual selection changes, sheet changes and current-result errors. This does not complete UX-05: native assistive technology, high zoom, locale behavior, large-sheet search latency and broader find/replace workflows remain open.
 
 ### Find display values and replace boundaries — 2026-10-30

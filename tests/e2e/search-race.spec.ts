@@ -142,6 +142,49 @@ test('find advances and wraps through real Worker results', async ({ page }) => 
   ).toBe(0);
 });
 
+test('find advances in both directions when a match expands to a merged selection', async ({
+  page,
+}) => {
+  await page.goto('/#budget');
+  await expect(page.locator('#scene-title')).toHaveText('Budget Simulator');
+  const fixture = await page.evaluate(async () => {
+    const book = window.opensheet.getWorkbook();
+    const sheet = book.getSheets()[0];
+    await sheet.range('A45:B45').merge();
+    await sheet.range('A45').setValues([['merged needle']]);
+    await sheet.range('A47').setValues([['merged needle']]);
+    return { sheetId: sheet.id, revision: book.revision };
+  });
+  const merged = {
+    sheetId: fixture.sheetId,
+    startRow: 44,
+    endRow: 45,
+    startColumn: 0,
+    endColumn: 2,
+  };
+  const scalar = { ...merged, startRow: 46, endRow: 47, endColumn: 1 };
+  const find = page.getByRole('textbox', { name: 'Find in sheet', exact: true });
+  const selected = () => page.evaluate(() => window.opensheet.selection.get());
+  await find.fill('merged needle');
+  await find.press('Enter');
+  await expect.poll(selected).toEqual(merged);
+  await expect(page.locator('#notice')).toContainText('2 matching cells');
+  await find.press('Enter');
+  await expect.poll(selected).toEqual(scalar);
+  await find.press('Enter');
+  await expect.poll(selected).toEqual(merged);
+  await find.press('Shift+Enter');
+  await expect.poll(selected).toEqual(scalar);
+  await find.press('Shift+Enter');
+  await expect.poll(selected).toEqual(merged);
+  await page.evaluate((scalar) => window.opensheet.selection.set(scalar), scalar);
+  await page.evaluate((merged) => window.opensheet.selection.set(merged), merged);
+  await find.press('Enter');
+  await expect(page.locator('.search-wrap')).not.toHaveAttribute('aria-busy', 'true');
+  expect(await selected()).toEqual(merged);
+  expect(await page.evaluate(() => window.opensheet.getWorkbook().revision)).toBe(fixture.revision);
+});
+
 test('find ignores stale results and resets its cursor on sheet or selection changes', async ({
   page,
 }) => {

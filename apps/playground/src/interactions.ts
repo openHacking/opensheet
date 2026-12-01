@@ -1,9 +1,21 @@
-import { address, type OpenSheet } from 'opensheet';
+import { address, type OpenSheet, type Selection } from 'opensheet';
 import { showReplaceDialog } from './replace-dialog.js';
 import { createBindings } from './bindings.js';
 import { $ } from './dom.js';
 import type { Feedback } from './feedback.js';
 import type { PlaygroundState } from './state.js';
+
+function sameSelection(current: Selection | null, expected: Selection) {
+  return (
+    current !== null &&
+    current.sheetId === expected.sheetId &&
+    current.startRow === expected.startRow &&
+    current.endRow === expected.endRow &&
+    current.startColumn === expected.startColumn &&
+    current.endColumn === expected.endColumn
+  );
+}
+
 export function createInteractions(
   app: OpenSheet,
   state: PlaygroundState,
@@ -18,7 +30,15 @@ export function createInteractions(
   );
   let searchEpoch = 0;
   let activeSearch: AbortController | undefined;
-  let searchOrigin: ReturnType<OpenSheet['selection']['get']> = null;
+  let searchOrigin: Selection | null = null;
+  let previousSearch:
+    | {
+        book: ReturnType<OpenSheet['getWorkbook']>;
+        revision: number;
+        query: string;
+        selection: Selection;
+      }
+    | undefined;
   const findInput = $<HTMLInputElement>('find');
   const searchRegion = findInput.parentElement!;
   const pendingMessage = 'Searching… Press Escape to cancel.';
@@ -39,28 +59,11 @@ export function createInteractions(
     clearSearch();
   };
   const stopSelection = app.selection.onChange((selection) => {
-    if (
-      activeSearch &&
-      searchOrigin &&
-      (selection.sheetId !== searchOrigin.sheetId ||
-        selection.startRow !== searchOrigin.startRow ||
-        selection.endRow !== searchOrigin.endRow ||
-        selection.startColumn !== searchOrigin.startColumn ||
-        selection.endColumn !== searchOrigin.endColumn)
-    )
-      cancelStaleSearch();
+    if (searchOrigin && !sameSelection(selection, searchOrigin)) cancelStaleSearch();
+    if (previousSearch && !sameSelection(selection, previousSearch.selection))
+      previousSearch = undefined;
   });
   const stopCommit = app.on('workbook:committed', cancelStaleSearch);
-  let previousSearch:
-    | {
-        book: ReturnType<OpenSheet['getWorkbook']>;
-        revision: number;
-        sheet: string;
-        query: string;
-        row: number;
-        column: number;
-      }
-    | undefined;
   async function find(direction: 'next' | 'previous') {
     const query = findInput.value;
     cancelStaleSearch();
@@ -82,12 +85,8 @@ export function createInteractions(
         previousSearch &&
         previousSearch.book === book &&
         previousSearch.revision === revision &&
-        previousSearch.sheet === selection.sheetId &&
         previousSearch.query === query &&
-        previousSearch.row === selection.startRow &&
-        previousSearch.column === selection.startColumn &&
-        selection.endRow === selection.startRow + 1 &&
-        selection.endColumn === selection.startColumn + 1;
+        sameSelection(selection, previousSearch.selection);
       current = () => {
         try {
           const now = app.selection.get();
@@ -96,12 +95,7 @@ export function createInteractions(
             app.getWorkbook() === book &&
             book.revision === revision &&
             $<HTMLInputElement>('find').value === query &&
-            !!now &&
-            now.sheetId === selection.sheetId &&
-            now.startRow === selection.startRow &&
-            now.endRow === selection.endRow &&
-            now.startColumn === selection.startColumn &&
-            now.endColumn === selection.endColumn
+            sameSelection(now, selection)
           );
         } catch {
           return false;
@@ -120,8 +114,7 @@ export function createInteractions(
         return;
       }
       const { row, column } = result.match;
-      state.foundIndex = row * book.sheetData(selection.sheetId).columnOrder.length + column;
-      previousSearch = { book, revision, sheet: selection.sheetId, query, row, column };
+      const cursor = row * book.sheetData(selection.sheetId).columnOrder.length + column;
       clearSearch();
       app.selection.set({
         sheetId: selection.sheetId,
@@ -130,6 +123,16 @@ export function createInteractions(
         startColumn: column,
         endColumn: column + 1,
       });
+      const selected = app.selection.get();
+      if (
+        request === searchEpoch &&
+        selected?.sheetId === selection.sheetId &&
+        selected.startRow === row &&
+        selected.startColumn === column
+      ) {
+        state.foundIndex = cursor;
+        previousSearch = { book, revision, query, selection: selected };
+      }
       notice(`${result.count} matching cells`);
     } catch (error) {
       if (current()) notice(String(error));
