@@ -152,7 +152,10 @@ test('reviews a local XLSX before replacing the workbook and round-trips support
     'Formula uses a function that OpenSheet does not support',
   );
   await confirmImport.click();
-  await expect.poll(async () => (await currentWorkbook(page)).id).not.toBe(editedId);
+  await expect
+    .poll(() => page.evaluate(() => window.opensheet.getWorkbook().id))
+    .not.toBe(editedId);
+  await expect(page.getByRole('button', { name: 'Import file', exact: true })).toBeEnabled();
   expect(await inspectFile(page)).toEqual(edited);
   expect(
     createHash('sha256')
@@ -178,14 +181,32 @@ test('cancels a pending XLSX read, ignores late results and can retry the same f
         if (!String(url).includes('file.worker')) return;
         window.Worker = NativeWorker;
         const terminate = this.terminate.bind(this);
-        this.postMessage = () => {
+        const post = this.postMessage.bind(this);
+        this.postMessage = (
+          message: unknown,
+          options?: Transferable[] | StructuredSerializeOptions,
+        ) => {
           const deliver = this.onmessage?.bind(this);
+          if (!deliver) throw new Error('File Worker message handler was not installed');
+          this.onmessage = null;
           const terminateCount = { value: 0 };
           this.terminate = () => {
             terminateCount.value++;
             terminate();
           };
-          Object.assign(window, { deliverLateImport: deliver, terminateCount });
+          this.addEventListener(
+            'message',
+            (parsed) => {
+              Object.assign(window, {
+                deliverLateImport: () => deliver(parsed),
+                heldImportConverted: !!parsed.data.file && !parsed.data.error,
+                terminateCount,
+              });
+            },
+            { once: true },
+          );
+          if (Array.isArray(options)) post(message, options);
+          else post(message, options);
         };
       }
     };
@@ -194,26 +215,73 @@ test('cancels a pending XLSX read, ignores late results and can retry the same f
   await selectFile();
   await expect(cancel).toBeVisible();
   await expect.poll(() => page.evaluate(() => 'deliverLateImport' in window)).toBe(true);
+  expect(await page.evaluate(() => (window as any).heldImportConverted)).toBe(true);
   await cancel.focus();
   await cancel.press('Enter');
   await expect(cancel).toBeHidden();
   await expect(open).toBeFocused();
   await expect(page.locator('#notice')).toContainText('Import cancelled.');
   expect(await page.evaluate(() => (window as any).terminateCount.value)).toBe(1);
-  await page.evaluate(
-    (json) =>
-      (window as any).deliverLateImport(
-        new MessageEvent('message', { data: { file: JSON.parse(json) } }),
-      ),
-    JSON.stringify(before.file),
-  );
+  await page.evaluate(() => (window as any).deliverLateImport());
   await expect(page.getByRole('dialog', { name: 'Compatibility report' })).toBeHidden();
   expect(await currentWorkbook(page)).toEqual(before);
+  await expect(page.locator('#file')).toHaveValue('');
   await selectFile();
   await page.getByRole('button', { name: 'Import converted workbook' }).click();
   await expect(page.getByRole('tab', { name: 'Other', exact: true })).toBeVisible();
   await expect(cancel).toBeHidden();
 });
+
+for (const failure of ['startup', 'message'] as const) {
+  test(`XLSX Worker ${failure} failure preserves the workbook and allows retry`, async ({
+    page,
+  }) => {
+    await page.goto('/#budget');
+    await expect(page.locator('#scene-title')).toHaveText('Budget Simulator');
+    const before = await currentWorkbook(page);
+    const errors: Error[] = [];
+    page.on('pageerror', (error) => errors.push(error));
+    await page.evaluate((failure) => {
+      const NativeWorker = window.Worker;
+      window.Worker = class extends NativeWorker {
+        constructor(url: URL | string, options?: WorkerOptions) {
+          if (String(url).includes('file.worker')) {
+            window.Worker = NativeWorker;
+            if (failure === 'startup')
+              throw new DOMException('File Worker denied', 'SecurityError');
+          }
+          super(url, options);
+          if (!String(url).includes('file.worker')) return;
+          const terminate = this.terminate.bind(this);
+          this.terminate = () => {
+            Object.assign(window, { failedImportWorkerTerminated: true });
+            terminate();
+          };
+          this.postMessage = () => this.dispatchEvent(new MessageEvent('messageerror'));
+        }
+      };
+    }, failure);
+    const file = { name: sourceName, mimeType, buffer: await readFile(sourceURL) };
+    const input = page.locator('#file');
+    await input.setInputFiles(file);
+    await expect(page.locator('#notice')).toHaveText(
+      failure === 'startup'
+        ? 'Could not start the file reader.'
+        : 'Could not receive the converted file.',
+    );
+    await expect(page.getByRole('button', { name: 'Import file', exact: true })).toBeEnabled();
+    await expect(page.getByRole('button', { name: 'Cancel import', exact: true })).toBeHidden();
+    await expect(input).toHaveValue('');
+    if (failure === 'message')
+      expect(await page.evaluate(() => (window as any).failedImportWorkerTerminated)).toBe(true);
+    expect(await currentWorkbook(page)).toEqual(before);
+    expect(errors).toEqual([]);
+    await input.setInputFiles(file);
+    const report = page.getByRole('dialog', { name: 'Compatibility report' });
+    await report.getByRole('button', { name: 'Import converted workbook' }).click();
+    await expect(page.getByRole('tab', { name: 'Other', exact: true })).toBeVisible();
+  });
+}
 
 for (const [format, cleanupFails, changeScene] of [
   ['XLSX', false, false],

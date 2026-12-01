@@ -1,5 +1,15 @@
 # Verification
 
+## Local file Worker failures (2026-12-02)
+
+A [WebKit CI run](https://github.com/openHacking/opensheet/actions/runs/46767925008/job/143073503778) timed out waiting for the compatibility report after cancelling and reselecting the same XLSX. The snapshot showed the original workbook and an enabled Import file button. Eight subsequent WebKit repetitions of that fixture passed. The available evidence does not identify the cause of the CI timeout.
+
+Controlled tests reproduced two gaps in the foreign-file import flow. A synchronous Worker creation failure escaped the file handler. A Worker `messageerror` left the import waiting for its timeout. The playground now reports both failures promptly and resets the import controls. The [browser tests](../tests/e2e/local-file-review.spec.ts) check the original workbook, released Worker, cleared input and same-file retry. The cancellation test holds the result of a real XLSX conversion and delivers it after cancellation, then verifies the new file selection and compatibility review succeed.
+
+A [separate WebKit CI failure](https://github.com/openHacking/opensheet/actions/runs/46771444797/job/143085710348) came from the round-trip fixture reading a full snapshot while the old workbook was being closed. The fixture now polls only for the replacement ID and waits for the import button to be enabled before reading the imported workbook.
+
+All 51 cases in the three-browser import, export and preflight run passed. A two-worker WebKit repeat passed six cases and timed out twice while opening the demo, before file selection. A fresh single-worker WebKit run passed all eight cancellation and round-trip repetitions. The production build, type checking and documentation consistency checks passed.
+
 ## Transactional scene-reference migration (2026-12-02)
 
 The [scene-reference store](../apps/playground/src/scene-references.ts) can read a legacy key inside the initialization transaction, after checking for an existing record. Concurrent initializers invoke only one legacy reader. A denied read leaves the record absent for retry. A stored tombstone remains authoritative even when the old key still exists.

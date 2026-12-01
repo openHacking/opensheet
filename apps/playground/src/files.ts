@@ -335,7 +335,13 @@ export function createFileActions(
     const request = generation;
     const originalBook = app.getWorkbook();
     const originalRevision = originalBook.revision;
-    const worker = new Worker(new URL('./file.worker.ts', import.meta.url), { type: 'module' });
+    let worker: Worker;
+    try {
+      worker = new Worker(new URL('./file.worker.ts', import.meta.url), { type: 'module' });
+    } catch {
+      notice('Could not start the file reader.');
+      return;
+    }
     importWorker = worker;
     cancelFileImport.hidden = false;
     const active = () => request === generation && importWorker === worker;
@@ -346,6 +352,7 @@ export function createFileActions(
       if (!active()) return;
       worker.onmessage = null;
       worker.onerror = null;
+      worker.removeEventListener('messageerror', receiveFailed);
       worker.terminate();
       clearTimeout(importTimer);
       importTimer = undefined;
@@ -357,15 +364,18 @@ export function createFileActions(
       if (wasFocused) b.focus();
       $<HTMLInputElement>('file').value = '';
     };
-    importTimer = setTimeout(() => {
-      stop();
-      notice('Import timed out. Your current workbook is unchanged.');
-    }, 20000);
-    worker.onerror = () => {
+    const fail = (message: string) => {
       if (!active()) return;
       stop();
-      notice('Could not parse this file.');
+      notice(message);
     };
+    importTimer = setTimeout(
+      () => fail('Import timed out. Your current workbook is unchanged.'),
+      20000,
+    );
+    worker.onerror = () => fail('Could not parse this file.');
+    const receiveFailed = () => fail('Could not receive the converted file.');
+    worker.addEventListener('messageerror', receiveFailed);
     worker.onmessage = (
       event: MessageEvent<{
         error?: string;
@@ -445,9 +455,7 @@ export function createFileActions(
       if (!active()) return;
       worker.postMessage({ buffer, name: file.name }, [buffer]);
     } catch (e) {
-      if (!active()) return;
-      stop();
-      notice(String(e));
+      fail(String(e));
     }
   });
   return {
