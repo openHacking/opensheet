@@ -1,4 +1,4 @@
-import { address, type OpenSheet, type Selection } from 'opensheet';
+import { address, rangeAddress, type OpenSheet, type Rect, type Selection } from 'opensheet';
 import { showReplaceDialog } from './replace-dialog.js';
 import { createBindings } from './bindings.js';
 import { $ } from './dom.js';
@@ -31,6 +31,14 @@ export function createInteractions(
   let searchEpoch = 0;
   let activeSearch: AbortController | undefined;
   let searchOrigin: Selection | null = null;
+  let searchScope:
+    | {
+        book: ReturnType<OpenSheet['getWorkbook']>;
+        revision: number;
+        sheetId: string;
+        range: Rect;
+      }
+    | undefined;
   let previousSearch:
     | {
         book: ReturnType<OpenSheet['getWorkbook']>;
@@ -40,6 +48,7 @@ export function createInteractions(
       }
     | undefined;
   const findInput = $<HTMLInputElement>('find');
+  const scopeButton = $<HTMLButtonElement>('find-scope');
   const searchRegion = findInput.parentElement!;
   const pendingMessage = 'Searching… Press Escape to cancel.';
   let searchTimer: ReturnType<typeof setTimeout> | undefined;
@@ -58,29 +67,56 @@ export function createInteractions(
     activeSearch.abort();
     clearSearch();
   };
+  const setSearchScope = (scope?: typeof searchScope) => {
+    if (scope === searchScope) return;
+    cancelStaleSearch();
+    previousSearch = undefined;
+    searchScope = scope;
+    scopeButton.setAttribute('aria-pressed', String(!!scope));
+    const label = scope ? rangeAddress(scope.range) : 'Selection';
+    scopeButton.textContent = label;
+    scopeButton.title = scope ? `Find within ${label}` : 'Find within selection';
+  };
   const stopSelection = app.selection.onChange((selection) => {
     if (searchOrigin && !sameSelection(selection, searchOrigin)) cancelStaleSearch();
     if (previousSearch && !sameSelection(selection, previousSearch.selection))
       previousSearch = undefined;
+    if (
+      searchScope &&
+      (selection.sheetId !== searchScope.sheetId || app.getWorkbook() !== searchScope.book)
+    )
+      setSearchScope();
   });
-  const stopCommit = app.on('workbook:committed', cancelStaleSearch);
+  const stopCommit = app.on('workbook:committed', () => {
+    cancelStaleSearch();
+    setSearchScope();
+  });
   async function find(direction: 'next' | 'previous') {
     const query = findInput.value;
     cancelStaleSearch();
     if (!query) return;
-    const request = ++searchEpoch;
     const controller = new AbortController();
-    activeSearch = controller;
-    searchRegion.setAttribute('aria-busy', 'true');
-    searchTimer = setTimeout(() => {
-      if (activeSearch === controller) notice(pendingMessage);
-    }, 150);
+    let request = searchEpoch;
     let current = () => request === searchEpoch;
     try {
-      const selection = { ...app.selection.get()! },
-        book = app.getWorkbook();
-      searchOrigin = selection;
+      const selection = app.selection.get();
+      if (!selection) return;
+      const book = app.getWorkbook();
       const revision = book.revision;
+      if (
+        searchScope &&
+        (searchScope.book !== book ||
+          searchScope.revision !== revision ||
+          searchScope.sheetId !== selection.sheetId)
+      )
+        setSearchScope();
+      request = ++searchEpoch;
+      activeSearch = controller;
+      searchOrigin = selection;
+      searchRegion.setAttribute('aria-busy', 'true');
+      searchTimer = setTimeout(() => {
+        if (activeSearch === controller) notice(pendingMessage);
+      }, 150);
       const continuation =
         previousSearch &&
         previousSearch.book === book &&
@@ -105,7 +141,7 @@ export function createInteractions(
         selection.sheetId,
         query,
         continuation ? state.foundIndex : -1,
-        { signal: controller.signal, direction },
+        { signal: controller.signal, direction, range: searchScope?.range },
       );
       if (!current()) return;
       if (!result.match) {
@@ -146,6 +182,17 @@ export function createInteractions(
   };
   bindings.on($('find-next'), 'click', () => startFromButton('next'));
   bindings.on($('find-previous'), 'click', () => startFromButton('previous'));
+  bindings.on(scopeButton, 'click', () => {
+    if (searchScope) setSearchScope();
+    else {
+      const selection = app.selection.get();
+      if (selection) {
+        const book = app.getWorkbook();
+        const { sheetId, ...range } = selection;
+        setSearchScope({ sheetId, range, book, revision: book.revision });
+      }
+    }
+  });
   bindings.on(findInput, 'keydown', (e) => {
     if (e.isComposing || e.keyCode === 229) return;
     if (e.key === 'Escape' && activeSearch) {

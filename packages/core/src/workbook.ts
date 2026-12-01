@@ -1,5 +1,5 @@
 import { freeze } from 'immer';
-import { validateSearchArguments } from './search-validation.js';
+import { validateSearchArguments, validateSearchRange } from './search-validation.js';
 import { validateNavigationArguments } from './navigation-validation.js';
 import {
   encodeWorkbookFile,
@@ -1362,7 +1362,7 @@ export class Workbook {
     sheet: string,
     query: string,
     after = -1,
-    options: { signal?: AbortSignal; direction?: 'next' | 'previous' } = {},
+    options: { signal?: AbortSignal; direction?: 'next' | 'previous'; range?: Rect } = {},
   ) {
     assert(
       options && typeof options === 'object' && !Array.isArray(options),
@@ -1382,10 +1382,18 @@ export class Workbook {
     );
     const direction = options.direction;
     validateSearchArguments(sheet, query, after, direction);
-    return this.rpc('search', [sheet, query, after, !!signal, direction], [], signal) as Promise<{
-      match?: { row: number; column: number };
-      count: number;
-    }>;
+    const range = validateSearchRange(options.range);
+    if (range) {
+      const target = this.getSheetById(sheet);
+      assert(target, 'INVALID_ARGUMENT', 'Unknown search sheet');
+      target.range(range);
+    }
+    return this.rpc(
+      'search',
+      [sheet, query, after, !!signal, direction, range],
+      [],
+      signal,
+    ) as Promise<{ match?: { row: number; column: number }; count: number }>;
   }
   async generate(count: number, budget = this.view.budget) {
     assert(!this.isReadOnly, 'READ_ONLY', 'Workbook is read only');

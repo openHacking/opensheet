@@ -276,6 +276,69 @@ test('find advances in both directions when a match expands to a merged selectio
   expect(await page.evaluate(() => window.opensheet.getWorkbook().revision)).toBe(fixture.revision);
 });
 
+test('find keeps a captured range while moving between matches and clears it on edits', async ({
+  page,
+}) => {
+  await page.goto('/#budget');
+  await expect(page.locator('#scene-title')).toHaveText('Budget Simulator');
+  const selection = await page.evaluate(async () => {
+    const app = window.opensheet;
+    const sheet = app.getWorkbook().getSheets()[0];
+    await sheet
+      .range('A44:A48')
+      .setValues([['scope needle'], ['scope needle'], [null], ['scope needle'], ['scope needle']]);
+    const selection = {
+      sheetId: sheet.id,
+      startRow: 44,
+      endRow: 47,
+      startColumn: 0,
+      endColumn: 1,
+    };
+    app.selection.set(selection);
+    return selection;
+  });
+  const find = page.getByRole('textbox', { name: 'Find in sheet', exact: true });
+  const scope = page.getByRole('button', { name: 'Find within selection', exact: true });
+  const notice = page.locator('#notice');
+  const selectedRow = () => page.evaluate(() => window.opensheet.selection.get()?.startRow);
+  await find.fill('scope needle');
+  await find.press('Enter');
+  await expect(notice).toContainText('4 matching cells');
+  await expect.poll(selectedRow).toBe(43);
+  await page.evaluate((selection) => window.opensheet.selection.set(selection), selection);
+  await scope.press('Enter');
+  await expect(scope).toHaveAttribute('aria-pressed', 'true');
+  await expect(scope).toHaveText('A45:A47');
+  await find.press('Enter');
+  await expect(notice).toContainText('2 matching cells');
+  await expect.poll(selectedRow).toBe(44);
+  await find.press('Enter');
+  await expect.poll(selectedRow).toBe(46);
+  await find.press('Enter');
+  await expect.poll(selectedRow).toBe(44);
+  await find.press('Shift+Enter');
+  await expect.poll(selectedRow).toBe(46);
+  await expect(scope).toHaveText('A45:A47');
+  await scope.press('Enter');
+  await expect(scope).toHaveAttribute('aria-pressed', 'false');
+  await find.press('Enter');
+  await expect(notice).toContainText('4 matching cells');
+  await expect.poll(selectedRow).toBe(43);
+  await page.evaluate((selection) => window.opensheet.selection.set(selection), selection);
+  await scope.press('Enter');
+  await page.evaluate(async () => {
+    await window.opensheet
+      .getWorkbook()
+      .getSheets()[0]
+      .range('A46')
+      .setValues([['updated']]);
+  });
+  await expect(scope).toHaveAttribute('aria-pressed', 'false');
+  await scope.press('Enter');
+  await page.getByRole('tab', { name: 'Notes', exact: true }).click();
+  await expect(scope).toHaveAttribute('aria-pressed', 'false');
+});
+
 test('find ignores stale results and resets its cursor on sheet or selection changes', async ({
   page,
 }) => {

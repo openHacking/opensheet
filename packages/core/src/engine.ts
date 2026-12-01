@@ -1,6 +1,6 @@
 import { matchesFilter } from './filter.js';
 import { yieldToTask } from './task-yield.js';
-import { validateSearchArguments } from './search-validation.js';
+import { validateSearchArguments, validateSearchRange } from './search-validation.js';
 import { validateNavigationArguments } from './navigation-validation.js';
 import { numericSeries } from './numeric-series.js';
 import { calendarSeries } from './calendar-series.js';
@@ -183,7 +183,7 @@ export class Engine {
   private exportAddresses: string[] | undefined;
   private searchResults = new WeakMap<
     Head,
-    { sheetId: string; query: string; positions: Uint32Array }
+    { sheetId: string; query: string; scope: string; positions: Uint32Array }
   >();
   private compressionQueue = new Set<string>();
   private directoryEntries = new Map<string, Record<string, Pointer>>();
@@ -3043,7 +3043,7 @@ export class Engine {
       }
     }
   }
-  private replacementAxis(order: number[], start: number, end: number, pageSize: number) {
+  private blockAxisScope(order: number[], start: number, end: number, pageSize: number) {
     if (start === 0 && end === order.length) return;
     const pages = new Set<number>();
     for (let index = start; index < end; index++) pages.add(Math.floor(order[index] / pageSize));
@@ -3066,10 +3066,10 @@ export class Engine {
     if (range) checkBounds(sheet, range);
     if (query === replacement) return;
     const rows =
-      range && this.replacementAxis(sheet.rowOrder, range.startRow, range.endRow, BLOCK_ROWS);
+      range && this.blockAxisScope(sheet.rowOrder, range.startRow, range.endRow, BLOCK_ROWS);
     const columns =
       range &&
-      this.replacementAxis(sheet.columnOrder, range.startColumn, range.endColumn, BLOCK_COLUMNS);
+      this.blockAxisScope(sheet.columnOrder, range.startColumn, range.endColumn, BLOCK_COLUMNS);
     for (const a of Object.keys(next.blocks))
       if (a.startsWith(`${id}/`)) {
         this.check();
@@ -3552,6 +3552,7 @@ export class Engine {
     after = -1,
     cooperative = false,
     direction: 'next' | 'previous' = 'next',
+    rangeInput?: Rect,
   ) {
     this.check();
     validateSearchArguments(sheetId, query, after, direction);
@@ -3562,6 +3563,11 @@ export class Engine {
     );
     const sh = this.metadata.snapshot.sheets.find((s) => s.id === sheetId);
     assert(sh, 'INVALID_ARGUMENT', 'Unknown search sheet');
+    const range = validateSearchRange(rangeInput);
+    if (range) checkBounds(sh, range);
+    const scope = range
+      ? `${range.startRow}:${range.endRow}:${range.startColumn}:${range.endColumn}`
+      : '';
     const q = query.toLowerCase();
     const reverse = direction === 'previous';
     const precedes = (a: number, b: number) => (reverse ? a > b : a < b);
@@ -3576,7 +3582,7 @@ export class Engine {
     const head = this.head;
     const metadata = this.metadata;
     const cached = this.searchResults.get(head);
-    if (cached?.sheetId === sheetId && cached.query === q) {
+    if (cached?.sheetId === sheetId && cached.query === q && cached.scope === scope) {
       const { positions } = cached;
       let low = 0,
         high = positions.length;
@@ -3621,10 +3627,23 @@ export class Engine {
       count = 0;
     const rows = this.axis(sh.rowOrder),
       cols = this.axis(sh.columnOrder);
+    const rowScope =
+      range && this.blockAxisScope(sh.rowOrder, range.startRow, range.endRow, BLOCK_ROWS);
+    const columnScope =
+      range &&
+      this.blockAxisScope(sh.columnOrder, range.startColumn, range.endColumn, BLOCK_COLUMNS);
     let visited = 0,
       textUnits = 0;
     for (const [a] of Object.entries(this.head.blocks))
-      if (a.startsWith(`${sheetId}/`))
+      if (a.startsWith(`${sheetId}/`)) {
+        if (rowScope || columnScope) {
+          const [, rowPage, columnPage] = a.split('/');
+          if (
+            (rowScope && !rowScope.pages.has(Number(rowPage))) ||
+            (columnScope && !columnScope.pages.has(Number(columnPage)))
+          )
+            continue;
+        }
         for (const cell of (await this.block(a)).records()) {
           if (cooperative && ++visited % 16384 === 0) {
             await new Promise<void>((resolve) => setTimeout(resolve, 0));
@@ -3633,6 +3652,14 @@ export class Engine {
           this.check();
           const row = rows.get(cell.rowId)!,
             column = cols.get(cell.columnId)!;
+          if (
+            range &&
+            (row < range.startRow ||
+              row >= range.endRow ||
+              column < range.startColumn ||
+              column >= range.endColumn)
+          )
+            continue;
           const value =
             cell.input.type === 'formula'
               ? await calculate(sheetId, row, column)
@@ -3679,12 +3706,14 @@ export class Engine {
           if (precedes(after, position) && (next === undefined || precedes(position, next)))
             next = position;
         }
+      }
     this.check();
     // Row-major positions fit uint32 under the workbook dimension limits.
     if (positions && this.head === head)
       this.searchResults.set(head, {
         sheetId,
         query: q,
+        scope,
         positions: Uint32Array.from(positions).sort(),
       });
     return toResult(next ?? wrap, count);

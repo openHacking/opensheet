@@ -1,4 +1,15 @@
-import { assert } from './types.js';
+import { validateRect } from './address.js';
+import { assert, rectSchema } from './types.js';
+
+const searchRangeSchema = rectSchema.strict();
+
+export function validateSearchRange(range: unknown) {
+  if (range === undefined) return;
+  const parsed = searchRangeSchema.safeParse(range);
+  assert(parsed.success, 'INVALID_RANGE', 'Invalid search range');
+  validateRect(parsed.data);
+  return parsed.data;
+}
 
 /** Validate before sending to a Worker and again at the Worker boundary. */
 export function validateSearchArguments(

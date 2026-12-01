@@ -391,6 +391,7 @@ h1 span {
   display: flex;
   gap: 7px;
   align-items: center;
+  max-width: 100%;
   color: #92a388;
 }
 .search-wrap span {
@@ -402,6 +403,7 @@ h1 span {
   background: none;
   font-size: 10px;
   width: 150px;
+  min-width: 0;
   color: #576e4c;
 }
 .search-wrap input::placeholder {
@@ -415,6 +417,14 @@ h1 span {
   border: 0;
   background: transparent;
   color: #98a48f;
+}
+#find-scope {
+  font-size: 10px;
+  padding: 3px 5px;
+}
+#find-scope[aria-pressed='true'] {
+  color: #176849;
+  background: #e1f0e7;
 }
 .utility-controls {
   display: flex;

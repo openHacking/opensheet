@@ -44,6 +44,12 @@ test('search rejects exhausted calculation without caching partial results', asy
           (error: { code: string }) => error.code,
         ),
       );
+    const scoped = await book.search(sheet.id, '#LIMIT!', -1, {
+      range: { startRow: 0, endRow: 1, startColumn: 1, endColumn: 2 },
+    });
+    const differentScope = await book.search(sheet.id, '#LIMIT!', -1, {
+      range: { startRow: 1, endRow: 2, startColumn: 1, endColumn: 2 },
+    });
     await sheet.range('A1').clear();
     const complete = await book.search(sheet.id, '#LIMIT!');
     await book.undo();
@@ -51,10 +57,12 @@ test('search rejects exhausted calculation without caching partial results', asy
       () => 'success',
       (error: { code: string }) => error.code,
     );
-    return { codes, complete, afterUndo };
+    return { codes, scoped, differentScope, complete, afterUndo };
   });
   expect(result).toEqual({
     codes: ['LIMIT_EXCEEDED', 'LIMIT_EXCEEDED'],
+    scoped: { count: 1, match: { row: 0, column: 1 } },
+    differentScope: { count: 0, match: undefined },
     complete: { count: 1, match: { row: 0, column: 1 } },
     afterUndo: 'LIMIT_EXCEEDED',
   });
