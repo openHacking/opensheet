@@ -1,30 +1,40 @@
-import { expect, firefox, test, type BrowserContext, type Page } from '@playwright/test';
-import { mkdtemp, rm } from 'node:fs/promises';
+import { chromium, expect, firefox, test, type BrowserContext, type Page } from '@playwright/test';
+import { copyFile, mkdtemp, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
-test('Firefox private browsing keeps edits through reload and discards them at session end', async ({
+test('private browsing keeps edits through reload and discards them at session end', async ({
   browserName,
   baseURL,
 }, testInfo) => {
-  test.skip(browserName !== 'firefox', 'Uses the Firefox private window startup flag');
+  test.skip(browserName === 'webkit', 'Requires a browser with a private-window startup flag');
   test.setTimeout(90_000);
-  const profile = await mkdtemp(join(tmpdir(), 'opensheet-firefox-profile-'));
   const backupPath = testInfo.outputPath('private-workbook.opensheet.json');
+  const downloadsPath = testInfo.outputPath('downloads');
+  const profile = await mkdtemp(join(tmpdir(), `opensheet-${browserName}-profile-`));
   const cell = 'L40';
   const regularValue = 'regular session';
   const privateValue = 'private session';
   const open = async (privateBrowsing: boolean) => {
-    const context = await firefox.launchPersistentContext(profile, {
-      baseURL,
-      ...(privateBrowsing && {
-        args: ['-private-window', 'about:privatebrowsing'],
-        ignoreDefaultArgs: ['about:blank'],
-      }),
-    });
+    const context =
+      browserName === 'chromium'
+        ? await chromium.launchPersistentContext(profile, {
+            baseURL,
+            channel: 'chromium',
+            downloadsPath,
+            args: privateBrowsing ? ['--incognito'] : [],
+          })
+        : await firefox.launchPersistentContext(profile, {
+            baseURL,
+            ...(privateBrowsing && {
+              args: ['-private-window', 'about:privatebrowsing'],
+              ignoreDefaultArgs: ['about:blank'],
+            }),
+          });
     try {
       const page = context.pages()[0] ?? (await context.newPage());
-      if (privateBrowsing) await expect(page).toHaveURL('about:privatebrowsing');
+      if (privateBrowsing && browserName === 'firefox')
+        await expect(page).toHaveURL('about:privatebrowsing');
       await page.goto('/#budget');
       await expect(page.locator('#scene-title')).toHaveText('Budget Simulator');
       return { context, page };
@@ -68,9 +78,25 @@ test('Firefox private browsing keeps edits through reload and discards them at s
     await privateSession.page.reload();
     await expect(privateSession.page.locator('#scene-title')).toHaveText('Budget Simulator');
     expect(await read(privateSession.page)).toEqual(savedPrivate);
+    if (browserName === 'chromium') {
+      // Target the incognito window rather than Playwright's default download context.
+      const session = await context.newCDPSession(privateSession.page);
+      try {
+        await session.send('Page.setDownloadBehavior', {
+          behavior: 'allow',
+          downloadPath: downloadsPath,
+        });
+      } finally {
+        await session.detach();
+      }
+    }
     const download = privateSession.page.waitForEvent('download');
     await privateSession.page.getByRole('button', { name: 'Export JSON' }).click();
-    await (await download).saveAs(backupPath);
+    const backup = await download;
+    if (browserName === 'chromium') {
+      expect(await backup.failure()).toBeNull();
+      await copyFile(join(downloadsPath, backup.suggestedFilename()), backupPath);
+    } else await backup.saveAs(backupPath);
     await context.close();
 
     const nextPrivate = await open(true);
