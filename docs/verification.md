@@ -1,5 +1,13 @@
 # Verification
 
+## Backup reference publication on tab close (2026-12-02)
+
+The [browser tests](../tests/e2e/backup-reference-termination.spec.ts) restore an actual JSON or native backup while the original workbook stays open in another tab. An injected open denial exposes the recovery screen without changing the original head. The test closes the recovery tab either after the reference `put` succeeds inside a held transaction, or after the transaction commits while the route is still waiting for the completion callback.
+
+Before commit, a new tab opens the original workbook with its latest values and formula. The fully imported candidate still exists and can be opened by ID after its writer lock releases. Retrying the same backup publishes a different workbook. After commit, a new tab opens the published candidate as the writer and reads the backup values and formula. In both cases the original open tab retains its workbook, revision, values and writer. These are controlled tab closures. Automatic reclamation of the unreferenced candidate and physical interruption remain open.
+
+The 12 end-to-end restore cases and 12 reference-transaction cases passed across Chromium, WebKit and Firefox. Type checking and all eight documentation consistency checks passed.
+
 ## Local file Worker failures (2026-12-02)
 
 A [WebKit CI run](https://github.com/openHacking/opensheet/actions/runs/46767925008/job/143073503778) timed out waiting for the compatibility report after cancelling and reselecting the same XLSX. The snapshot showed the original workbook and an enabled Import file button. Eight subsequent WebKit repetitions of that fixture passed. The available evidence does not identify the cause of the CI timeout.
