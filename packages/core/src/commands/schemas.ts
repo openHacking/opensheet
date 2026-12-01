@@ -149,6 +149,7 @@ export const commandSchemas = {
     })
     .strict(),
   'core.cells.fillDown': z.object({ ...base, range: rectSchema }),
+  'core.cells.fillRight': z.object({ ...base, range: rectSchema }),
   'core.axis.insert': z.object({
     ...base,
     axis: z.enum(['row', 'column']),

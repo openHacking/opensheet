@@ -66,6 +66,7 @@
     "core.cells.copySpecial",
     "core.cells.fillSeries",
     "core.cells.fillDown",
+    "core.cells.fillRight",
     "core.axis.insert",
     "core.axis.delete",
     "core.axis.resize",

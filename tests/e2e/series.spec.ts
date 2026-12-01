@@ -1,4 +1,4 @@
-import { workbookTool } from './workbook-tools.js';
+import { toolbarTool, workbookTool } from './workbook-tools.js';
 import { test, expect } from '@playwright/test';
 import { createWorkbookFile } from '@opensheetjs/core';
 
@@ -159,6 +159,116 @@ test('fill down uses the first row and survives undo, redo and reopen', async ({
     [8, 'old2', null],
   ]);
   expect(result.reopened).toEqual(result.filled);
+});
+
+test('Fill right copies each row across reordered storage pages and retains history', async ({
+  page,
+}) => {
+  const fixture = await page.evaluate(async (url) => {
+    const { createWorkbookFile } = await import(/* @vite-ignore */ url);
+    const app = window.opensheet;
+    await app.load(
+      createWorkbookFile({ sheets: [{ name: 'Fill right test', rows: 70, columns: 36 }] }),
+    );
+    const book = app.getWorkbook();
+    const sheet = book.getSheets()[0];
+    await sheet.insertColumns(30);
+    await sheet.insertRows(63);
+    await sheet.range('B1:E1').setValues([[10, 20, 30, 40]]);
+    await sheet.range('A63').setValues([[7]]);
+    await sheet.range('AE63').setFormulas([['$A63+B$1']]);
+    await sheet.range('AE64').setValues([['source']]);
+    await sheet.range('AE64').setStyle({ bold: true, numberFormat: '0.00' });
+    await sheet.range('AE64').setNote('source note');
+    await sheet.range('AE64').setLink({ target: 'https://example.com/' });
+    await sheet.range('AF65:AH65').setValues([['old AF', 'old AG', 'old AH']]);
+    await sheet.range('AH65').setNote('removed on fill');
+    await sheet.range('AI64').setValues([['outside']]);
+    await sheet.setColumnsHidden(32, 1, true);
+    app.selection.set({ sheetId: sheet.id, ...sheet.range('AE63:AH65').bounds });
+    return { id: book.id, revision: book.revision };
+  }, `/@fs${process.cwd()}/packages/core/src/index.ts`);
+
+  await (await toolbarTool(page, 'Fill right')).press('Enter');
+  await expect
+    .poll(() => page.evaluate(() => window.opensheet.getWorkbook().revision))
+    .toBe(fixture.revision + 1);
+  const result = await page.evaluate(async (id) => {
+    const app = window.opensheet;
+    let book = app.getWorkbook();
+    const read = async () => {
+      const sheet = book.getSheets()[0];
+      const target = sheet.range('AH64');
+      return {
+        values: await sheet.range('AE63:AH65').getValues(),
+        expression: (await sheet.range('AH63').getFormulas())[0][0],
+        style: book.getStyle((await book.getCell(sheet.id, 63, 33))?.styleId),
+        note: (await target.getNotes())[0][0],
+        link: (await target.getLinks())[0][0],
+        blankNote: (await sheet.range('AH65').getNotes())[0][0],
+        outside: (await sheet.range('AI64').getValues())[0][0],
+      };
+    };
+    const filled = await read();
+    await book.undo();
+    const undone = await read();
+    await book.redo();
+    book = await app.open(id);
+    const reopened = await read();
+    const sheet = book.getSheets()[0];
+    await sheet.range('B2:C2').merge();
+    const revision = book.revision;
+    const failure = await sheet
+      .range('A2:D2')
+      .fillRight()
+      .then(
+        () => null,
+        (error) => error.code,
+      );
+    const rejectedRevision = book.revision;
+    await book.transaction({}, async (tx) => {
+      const target = tx.getSheetById(sheet.id)!;
+      await target.range('A3').setValues([[8]]);
+      await target.range('A3:D3').fillRight();
+      await target.range('D3').setValues([[9]]);
+    });
+    const transaction = await sheet.range('A3:D3').getValues();
+    await book.undo();
+    return {
+      filled,
+      undone,
+      reopened,
+      failure,
+      revision,
+      rejectedRevision,
+      transaction,
+      undoneTransaction: await sheet.range('A3:D3').getValues(),
+    };
+  }, fixture.id);
+  expect(result.filled).toEqual({
+    values: [
+      [17, 27, 37, 47],
+      ['source', 'source', 'source', 'source'],
+      [null, null, null, null],
+    ],
+    expression: '($A63+E$1)',
+    style: { bold: true, numberFormat: '0.00' },
+    note: 'source note',
+    link: { target: 'https://example.com/' },
+    blankNote: null,
+    outside: 'outside',
+  });
+  expect(result.undone.values).toEqual([
+    [17, null, null, null],
+    ['source', null, null, null],
+    [null, 'old AF', 'old AG', 'old AH'],
+  ]);
+  expect(result.undone.blankNote).toBe('removed on fill');
+  expect(result.reopened).toEqual(result.filled);
+  expect(result.failure).toBe('INVALID_RANGE');
+  expect(result.rejectedRevision).toBe(result.revision);
+  expect(result.transaction).toEqual([[8, 8, 8, 9]]);
+  expect(result.undoneTransaction).toEqual([[null, null, null, null]]);
 });
 
 test('fill down follows reordered physical row and column ids after insertion', async ({

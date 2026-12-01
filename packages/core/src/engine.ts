@@ -2541,6 +2541,7 @@ export class Engine {
             'core.cells.annotation',
             'core.cells.copy',
             'core.cells.fillDown',
+            'core.cells.fillRight',
             'core.cells.fillSeries',
             'core.cells.clear',
             'core.cells.replace',
@@ -2593,8 +2594,8 @@ export class Engine {
           await this.pasteTile(command, next, metadata);
         else if (command.type === 'core.cells.copySpecial')
           await this.copySpecial(command, next, metadata);
-        else if (command.type === 'core.cells.fillDown')
-          await this.fillDown(command, next, metadata);
+        else if (command.type === 'core.cells.fillDown' || command.type === 'core.cells.fillRight')
+          await this.fill(command, next, metadata);
         else if (command.type === 'core.cells.fillSeries')
           await this.fillSeries(command, next, metadata);
         else if (command.type === 'core.cells.style')
@@ -2977,7 +2978,7 @@ export class Engine {
       }
     }
   }
-  private async fillDown(command: Command, next: Head, metadata: Metadata) {
+  private async fill(command: Command, next: Head, metadata: Metadata) {
     const { sheetId, range } = command.payload as { sheetId: string; range: Rect };
     const sh = metadata.snapshot.sheets.find((sheet) => sheet.id === sheetId);
     assert(sh, 'INVALID_ARGUMENT', 'Sheet no longer exists');
@@ -2987,42 +2988,43 @@ export class Engine {
       'INVALID_RANGE',
       'Unmerge before copying or filling',
     );
-    const rowGroups = new Map<number, { index: number; id: number }[]>();
-    const columnGroups = new Map<number, { index: number; id: number }[]>();
-    for (let index = range.startRow + 1; index < range.endRow; index++) {
-      const id = sh.rowOrder[index],
-        group = Math.floor(id / BLOCK_ROWS);
-      let values = rowGroups.get(group);
-      if (!values) rowGroups.set(group, (values = []));
-      values.push({ index, id });
-    }
-    for (let index = range.startColumn; index < range.endColumn; index++) {
-      const id = sh.columnOrder[index],
-        group = Math.floor(id / BLOCK_COLUMNS);
-      let values = columnGroups.get(group);
-      if (!values) columnGroups.set(group, (values = []));
-      values.push({ index, id });
-    }
-    const source = new Map<number, CellRecord>();
-    const sourceId = sh.rowOrder[range.startRow];
-    for (const columns of columnGroups.values()) {
+    const right = command.type === 'core.cells.fillRight';
+    const sourceId = right ? sh.columnOrder[range.startColumn] : sh.rowOrder[range.startRow];
+    const rowGroups = groupAxis(
+      sh.rowOrder,
+      range.startRow + (right ? 0 : 1),
+      range.endRow,
+      BLOCK_ROWS,
+    );
+    const columnGroups = groupAxis(
+      sh.columnOrder,
+      range.startColumn + (right ? 1 : 0),
+      range.endColumn,
+      BLOCK_COLUMNS,
+    );
+    const sourceGroups = right ? rowGroups : columnGroups;
+    const targetGroups = right ? columnGroups : rowGroups;
+    if (!targetGroups.size) return;
+    // Each stripe reads a separate source page. Destination changes never overwrite its source line.
+    for (const sourceAxis of sourceGroups.values()) {
       this.check();
-      const block = await this.block(blockAddress(sheetId, sourceId, columns[0].id), next);
-      const cells = block.cells;
-      for (const column of columns) {
-        const value = cells[key(sourceId, column.id)];
-        if (value) source.set(column.id, structuredClone(value));
-      }
-    }
-    for (const rows of rowGroups.values()) {
-      for (const columns of columnGroups.values()) {
+      const first = sourceAxis[0].id;
+      const sourceAddress = blockAddress(
+        sheetId,
+        right ? first : sourceId,
+        right ? sourceId : first,
+      );
+      const source = (await this.block(sourceAddress, next)).cells;
+      for (const targetAxis of targetGroups.values()) {
         this.check();
+        const rows = right ? sourceAxis : targetAxis;
+        const columns = right ? targetAxis : sourceAxis;
         const address = blockAddress(sheetId, rows[0].id, columns[0].id);
         const cells = structuredClone((await this.block(address, next)).cells);
         for (const row of rows)
           for (const column of columns) {
             const position = key(row.id, column.id);
-            const original = source.get(column.id);
+            const original = source[right ? key(row.id, sourceId) : key(sourceId, column.id)];
             if (!original) {
               delete cells[position];
               continue;
@@ -3033,8 +3035,8 @@ export class Engine {
             if (value.input.type === 'formula')
               value.input.expression = offsetCellFormula(
                 value.input.expression,
-                row.index - range.startRow,
-                0,
+                right ? 0 : row.index - range.startRow,
+                right ? column.index - range.startColumn : 0,
               );
             delete value.cached;
             cells[position] = value;

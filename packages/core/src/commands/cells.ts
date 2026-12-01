@@ -191,9 +191,12 @@ export function cellsCommand(s: WorkbookSnapshot, command: Command): void {
       break;
     }
     case 'core.cells.copy':
-    case 'core.cells.fillDown': {
+    case 'core.cells.fillDown':
+    case 'core.cells.fillRight': {
+      const down = command.type === 'core.cells.fillDown';
+      const right = command.type === 'core.cells.fillRight';
       const source = p.range as Rect;
-      const target = (command.type === 'core.cells.fillDown' ? p.range : p.target) as Rect;
+      const target = down || right ? source : (p.target as Rect);
       checkBounds(sh, source);
       checkBounds(sh, target);
       assert(
@@ -201,9 +204,9 @@ export function cellsCommand(s: WorkbookSnapshot, command: Command): void {
         'INVALID_RANGE',
         'Unmerge before copying or filling',
       );
-      const fill = command.type === 'core.cells.fillDown';
       assert(
-        fill ||
+        down ||
+          right ||
           (source.endRow - source.startRow === target.endRow - target.startRow &&
             source.endColumn - source.startColumn === target.endColumn - target.startColumn),
         'INVALID_RANGE',
@@ -211,7 +214,11 @@ export function cellsCommand(s: WorkbookSnapshot, command: Command): void {
       );
       const original = new Map<string, CellRecord>();
       let hasFormula = false;
-      const snapshotRange = fill ? { ...source, endRow: source.startRow + 1 } : source;
+      const snapshotRange = {
+        ...source,
+        endRow: down ? source.startRow + 1 : source.endRow,
+        endColumn: right ? source.startColumn + 1 : source.endColumn,
+      };
       iterate(sh, snapshotRange, (r, c) => {
         const value = sh.cells[key(sh.rowOrder[r], sh.columnOrder[c])];
         if (value) {
@@ -221,17 +228,17 @@ export function cellsCommand(s: WorkbookSnapshot, command: Command): void {
       });
       if (hasFormula)
         iterate(sh, target, (r, c) => {
-          if (fill && r === source.startRow) return;
-          const sr = fill ? source.startRow : source.startRow + r - target.startRow;
-          const sc = source.startColumn + c - target.startColumn;
+          if ((down && r === source.startRow) || (right && c === source.startColumn)) return;
+          const sr = down ? source.startRow : source.startRow + r - target.startRow;
+          const sc = right ? source.startColumn : source.startColumn + c - target.startColumn;
           const stored = original.get(`${sr}:${sc}`);
           if (stored?.input.type === 'formula')
             offsetCellFormula(stored.input.expression, r - sr, c - sc);
         });
       iterate(sh, target, (r, c) => {
-        if (fill && r === source.startRow) return;
-        const sr = fill ? source.startRow : source.startRow + r - target.startRow;
-        const sc = source.startColumn + c - target.startColumn;
+        if ((down && r === source.startRow) || (right && c === source.startColumn)) return;
+        const sr = down ? source.startRow : source.startRow + r - target.startRow;
+        const sc = right ? source.startColumn : source.startColumn + c - target.startColumn;
         const stored = original.get(`${sr}:${sc}`);
         const k = key(sh.rowOrder[r], sh.columnOrder[c]);
         if (!stored) {

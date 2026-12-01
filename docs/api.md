@@ -314,7 +314,9 @@ TSV parsing supports quoted tabs, CR/LF, doubled quotes and ragged rows (blank p
 
 `sourceRange.copyTo(targetRange, { mode })` supports `all` (the existing default), `values`, `formulas` and `formats` within the same sheet. Source and destination must have equal dimensions and no merged-cell intersections. Hidden rows are included by physical range position.
 
-Outside a transaction, `copyTo` in `all` mode and `fillDown` reject with `BUSY` while another write is awaiting acknowledgement; retry after the pending write finishes and refresh the selection. Inside a transaction, their commands apply in transaction order to the staged state.
+`range.fillDown()` copies the first row into each subsequent row. `range.fillRight()` copies the first column into each subsequent column. Both copy the source inputs, styles and annotations, adjust relative formula references along the fill direction, and clear destinations whose source cell is empty. Hidden axes are included. Both leave the source cells intact, reject any merged-cell intersection and stage the fill as one undoable command. The toolbar exposes **Fill down** and **Fill right**. The corresponding commands are `core.cells.fillDown` and `core.cells.fillRight` with `{ sheetId, range }`.
+
+Outside a transaction, `copyTo` in `all` mode, `fillDown` and `fillRight` reject with `BUSY` while another write is awaiting acknowledgement. Retry after the pending write finishes and refresh the selection. Inside a transaction, their commands apply in transaction order to the staged state.
 
 - `values` copies calculated scalar results (including ordinary errors and blanks), retaining destination formatting and annotations. Incomplete `#LIMIT!` calculations abort the operation.
 - `formulas` copies inputs, including literal cells and blanks, and adjusts relative/mixed formula references. Destination formatting and annotations remain intact.

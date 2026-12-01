@@ -1113,7 +1113,7 @@ export class Workbook {
       }
     }
     assert(!this.transactionRunning, 'BUSY', 'Use the scoped workbook inside a transaction');
-    if (input.type === 'core.cells.copy' || input.type === 'core.cells.fillDown')
+    if (['core.cells.copy', 'core.cells.fillDown', 'core.cells.fillRight'].includes(input.type))
       assert(this.pendingWrites === 0, 'BUSY', 'Wait for pending writes before copying or filling');
     let signature = '';
     const commandId = 'protocolVersion' in input ? input.commandId : undefined;

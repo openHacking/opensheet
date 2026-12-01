@@ -54,6 +54,13 @@ test('copy and fill reject while a structural write is awaiting acknowledgement'
         () => 'success',
         (error) => error.code,
       );
+    const fillRight = await sheet
+      .range('A1:B2')
+      .fillRight()
+      .then(
+        () => 'success',
+        (error) => error.code,
+      );
     handler.call(worker, held);
     worker.postMessage = post;
     worker.onmessage = handler;
@@ -73,6 +80,7 @@ test('copy and fill reject while a structural write is awaiting acknowledgement'
     return {
       copy,
       fill,
+      fillRight,
       submitted,
       after,
       retried,
@@ -83,6 +91,7 @@ test('copy and fill reject while a structural write is awaiting acknowledgement'
   expect(result).toEqual({
     copy: 'BUSY',
     fill: 'BUSY',
+    fillRight: 'BUSY',
     submitted: ['core.axis.insert'],
     after: [
       [null, null],

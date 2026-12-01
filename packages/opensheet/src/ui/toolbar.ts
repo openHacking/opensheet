@@ -4,6 +4,7 @@ import {
   AlignLeft,
   AlignRight,
   ArrowDown,
+  ArrowRight,
   Bold,
   Ellipsis,
   ArrowDownUp,
@@ -322,6 +323,7 @@ export class Toolbar {
       this.button('Borders', () => style({ border: true }), 'Borders', Square),
       this.button('Wrap', () => toggle('wrap'), 'Wrap text', WrapText),
       this.button('Fill', async () => await range().fillDown(), 'Fill down', ArrowDown),
+      this.button('', async () => await range().fillRight(), 'Fill right', ArrowRight),
     );
   }
   updateDataTools(canEdit: boolean, filtered: boolean) {
