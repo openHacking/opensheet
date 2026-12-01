@@ -2,7 +2,16 @@
 export interface SceneReference {
   value: string | null;
   revision: number;
+  generation?: string;
 }
+
+export class CorruptSceneReferenceError extends Error {
+  constructor() {
+    super('Corrupt scene reference');
+  }
+}
+
+export const corruptSceneReference = Symbol('corrupt scene reference');
 
 const databaseName = 'opensheet-playground-references';
 const storeName = 'references';
@@ -24,16 +33,30 @@ function checkKey(key: string) {
 
 function checkedReference(value: unknown): SceneReference {
   if (!value || typeof value !== 'object' || Array.isArray(value))
-    throw new Error('Corrupt scene reference');
+    throw new CorruptSceneReferenceError();
   const record = value as Record<string, unknown>;
+  const keys = Object.keys(record).sort().join(',');
   if (
-    Object.keys(record).sort().join(',') !== 'revision,value' ||
+    (keys !== 'revision,value' &&
+      (keys !== 'generation,revision,value' ||
+        typeof record.generation !== 'string' ||
+        !/^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/.test(record.generation))) ||
     !validValue(record.value) ||
     !Number.isSafeInteger(record.revision) ||
     (record.revision as number) < 0
   )
-    throw new Error('Corrupt scene reference');
-  return { value: record.value, revision: record.revision as number };
+    throw new CorruptSceneReferenceError();
+  const reference: SceneReference = { value: record.value, revision: record.revision as number };
+  if (typeof record.generation === 'string') reference.generation = record.generation;
+  return reference;
+}
+
+export function sameSceneReference(left: SceneReference | null, right: SceneReference | null) {
+  return (
+    left?.revision === right?.revision &&
+    left?.value === right?.value &&
+    left?.generation === right?.generation
+  );
 }
 
 async function openReferences(): Promise<IDBDatabase> {
@@ -117,38 +140,43 @@ export async function initializeSceneReference(
   return result;
 }
 
-/** Compares a versioned or absent record before running the synchronous write guard. */
+/** Compares a versioned, absent, or explicitly corrupt record before the write guard. */
 export async function compareSceneReference(
   key: string,
-  expected: SceneReference | null,
+  expected: SceneReference | null | typeof corruptSceneReference,
   next: string | null,
   options: { signal?: AbortSignal; beforeWrite?: () => undefined } = {},
 ): Promise<{ updated: boolean; current: SceneReference | null }> {
   checkKey(key);
-  const snapshot = expected === null ? null : checkedReference(expected);
+  const snapshot =
+    expected === null || expected === corruptSceneReference ? expected : checkedReference(expected);
   if (!validValue(next)) throw new Error('Invalid scene reference value');
   let updated = false;
   const current = await update(
     key,
-    (existing) => {
-      if (existing?.revision !== snapshot?.revision || existing?.value !== snapshot?.value)
+    (existing, corrupt) => {
+      if (snapshot === corruptSceneReference ? !corrupt : !sameSceneReference(existing, snapshot))
         return existing;
       const revision = existing?.revision ?? -1;
       if (revision === Number.MAX_SAFE_INTEGER)
         throw new Error('Scene reference revision exhausted');
       options.beforeWrite?.();
       updated = true;
-      return { value: next, revision: revision + 1 };
+      // A repaired counter must never match a token captured before corruption.
+      if (corrupt) return { value: next, revision: 0, generation: crypto.randomUUID() };
+      return { ...existing, value: next, revision: revision + 1 };
     },
     options.signal,
+    snapshot === corruptSceneReference,
   );
   return { updated, current };
 }
 
 async function update(
   key: string,
-  transform: (current: SceneReference | null) => SceneReference | null,
+  transform: (current: SceneReference | null, corrupt: boolean) => SceneReference | null,
   signal?: AbortSignal,
+  allowRepair = false,
 ): Promise<SceneReference | null> {
   signal?.throwIfAborted();
   const db = await openReferences();
@@ -182,14 +210,18 @@ async function update(
       const request = store.get(key);
       request.onsuccess = () => {
         try {
-          const current = request.result === undefined ? null : checkedReference(request.result);
-          result = transform(current);
-          if (
-            !cancelled &&
-            result &&
-            (!current || result.value !== current.value || result.revision !== current.revision)
-          )
-            store.put(result, key);
+          let current: SceneReference | null = null;
+          let corrupt = false;
+          if (request.result !== undefined) {
+            try {
+              current = checkedReference(request.result);
+            } catch (error) {
+              if (!allowRepair || !(error instanceof CorruptSceneReferenceError)) throw error;
+              corrupt = true;
+            }
+          }
+          result = transform(current, corrupt);
+          if (!cancelled && result && !sameSceneReference(result, current)) store.put(result, key);
         } catch (error) {
           failure = error;
           if (!cancelled) tx.abort();

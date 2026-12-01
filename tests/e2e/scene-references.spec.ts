@@ -431,7 +431,7 @@ test('corrupt or exhausted scene reference records are rejected without rewritin
     const path = '/src/scene-references.ts';
     const api = await import(/* @vite-ignore */ path);
     const key = `broken-${Date.now()}`;
-    await api.initializeSceneReference(key, null);
+    const original = await api.initializeSceneReference(key, 'old');
     const db = await new Promise<IDBDatabase>((resolve, reject) => {
       const request = indexedDB.open('opensheet-playground-references', 1);
       request.onsuccess = () => resolve(request.result);
@@ -474,14 +474,42 @@ test('corrupt or exhausted scene reference records are rejected without rewritin
       limit = (error as Error).message;
     }
     const afterExhausted = await read();
+    const refusedRepair = await api.compareSceneReference(key, api.corruptSceneReference, 'wrong');
+    await write(corrupt);
+    const repaired = await api.compareSceneReference(
+      key,
+      api.corruptSceneReference,
+      original.value,
+    );
+    const stale = await api.compareSceneReference(key, original, 'wrong');
+    const next = await api.compareSceneReference(key, repaired.current, 'next');
     db.close();
-    return { corruption, readCorruption, afterCorrupt, limit, afterExhausted };
+    return {
+      corruption,
+      readCorruption,
+      afterCorrupt,
+      limit,
+      afterExhausted,
+      refusedRepair,
+      repaired,
+      stale,
+      next,
+    };
   });
-  expect(result).toEqual({
+  expect(result).toMatchObject({
     corruption: 'Corrupt scene reference',
     readCorruption: 'Corrupt scene reference',
     afterCorrupt: { value: 'old', revision: 4, extra: true },
     limit: 'Scene reference revision exhausted',
     afterExhausted: { value: 'old', revision: Number.MAX_SAFE_INTEGER },
+    refusedRepair: { updated: false, current: { value: 'old', revision: Number.MAX_SAFE_INTEGER } },
+    repaired: {
+      updated: true,
+      current: { value: 'old', revision: 0, generation: expect.any(String) },
+    },
+    stale: { updated: false },
+    next: { updated: true, current: { value: 'next', revision: 1 } },
   });
+  expect(result.stale.current).toEqual(result.repaired.current);
+  expect(result.next.current.generation).toBe(result.repaired.current.generation);
 });

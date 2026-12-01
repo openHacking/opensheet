@@ -20,9 +20,17 @@ The 405-case local run recorded 401 passes, two platform skips and two failures 
 
 A malformed legacy key previously blocked both startup and backup restore. Explicit restore now reads the legacy value without migrating it when IndexedDB has no record. After import it publishes only if the record is still absent and the legacy value visible in the recovery tab still matches. The old key stays intact. Any already published IndexedDB record, including a tombstone, wins over a pending restore that expected absence.
 
-The [browser tests](../tests/e2e/legacy-scene-recovery.spec.ts) check rejected JSON, cancellation after the candidate has imported, a legacy repair visible in the recovery tab, and a competing IndexedDB publication. They verify candidate head removal and writer release, preserve the original workbook, and reopen a successful restore after reload. The legacy-key check still depends on Web Storage visibility across tabs running old code. Corruption of an existing IndexedDB reference is a separate recovery case.
+The [browser tests](../tests/e2e/legacy-scene-recovery.spec.ts) check rejected JSON, cancellation after the candidate has imported, a legacy repair visible in the recovery tab, and a competing IndexedDB publication. They verify candidate head removal and writer release, preserve the original workbook, and reopen a successful restore after reload. The legacy-key check still depends on Web Storage visibility across tabs running old code.
 
 The malformed-key restore reproduced on the previous commit. A broader regression run passed 145 of 147 cases. Both failures used a button name that changed as soon as cancellation started. With that locator corrected, all 12 focused cases passed across Chromium, WebKit and Firefox on a fresh server. Type checking and all eight documentation consistency checks passed.
+
+### Recovery from a corrupt IndexedDB reference
+
+An explicit restore can replace an existing corrupt reference after the backup has imported. Ordinary startup still reports corruption. The write transaction requires a record that still fails validation. A valid record published by another tab wins, including a tombstone. The replacement starts a fresh generation, so a token from before corruption cannot match even when the workbook ID and counter are identical. Subsequent publications keep that generation. A cross-origin frame links to the top-level workbook and rejects attempts to publish a replacement.
+
+The [recovery tests](../tests/e2e/corrupt-scene-recovery.spec.ts) exercise quota rejection and retry, cancellation after import, a competing repair, and the cross-origin restriction. The [store tests](../tests/e2e/scene-references.spec.ts) verify that ordinary initialization rejects corrupt data, that explicit repair refuses valid but exhausted records, and that a token with the old generation fails after repair. Repair treats all records that fail validation as corrupt. The original workbook remains available in local storage, and the saved scene opens the restored workbook.
+
+Chromium, WebKit and Firefox passed all 102 cases in the reference and backup regression run, followed by all 12 focused corrupt-reference cases on a fresh server. Type checking, architecture checks and the eight documentation consistency checks passed.
 
 ## Saved-scene cross-tab visibility (2026-12-02)
 

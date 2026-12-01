@@ -7,8 +7,11 @@ import type { PlaygroundState } from './state.js';
 import { refreshPersistence } from './persistence.js';
 import {
   compareSceneReference,
+  CorruptSceneReferenceError,
+  corruptSceneReference,
   initializeSceneReference,
   readSceneReference,
+  sameSceneReference,
   type SceneReference,
 } from './scene-references.js';
 
@@ -57,17 +60,19 @@ async function loadSceneReference(scene: SceneId) {
 }
 
 async function readRecoveryReference(scene: SceneId) {
-  const record = await readStoredSceneReference(scene);
   try {
+    const record = await readStoredSceneReference(scene);
     return { record, value: record ? record.value : readLegacySceneReference(scene) };
   } catch (error) {
+    if (error instanceof CorruptSceneReferenceError)
+      return { record: corruptSceneReference, value: null } as const;
     throw sceneReferenceFailure(error);
   }
 }
 
 async function publishSceneReference(
   scene: SceneId,
-  expected: SceneReference | null,
+  expected: SceneReference | null | typeof corruptSceneReference,
   candidateId: string,
   beforeWrite: () => undefined,
   signal?: AbortSignal,
@@ -112,18 +117,19 @@ export function createRouting(
     }
   })();
   const openedSceneReferences = new Map<SceneId, string>();
-  function requiresTopLevelRestore(scene: SceneId, reference: string | null) {
-    return crossOriginFrame && reference !== null && openedSceneReferences.get(scene) !== reference;
+  type RecoveryReference = Awaited<ReturnType<typeof readRecoveryReference>>;
+  function requiresTopLevelRestore(scene: SceneId, reference: RecoveryReference) {
+    return (
+      crossOriginFrame &&
+      (reference.record === corruptSceneReference ||
+        (reference.value !== null && openedSceneReferences.get(scene) !== reference.value))
+    );
   }
-  function checkRestoreAccess(scene: SceneId, reference: string | null) {
+  function checkRestoreAccess(scene: SceneId, reference: RecoveryReference) {
     if (requiresTopLevelRestore(scene, reference)) throw new Error(topLevelRestoreMessage);
   }
-  function checkRecoveryReference(
-    scene: SceneId,
-    reference: Awaited<ReturnType<typeof readRecoveryReference>>,
-    conflict: string,
-  ) {
-    checkRestoreAccess(scene, reference.value);
+  function checkRecoveryReference(scene: SceneId, reference: RecoveryReference, conflict: string) {
+    checkRestoreAccess(scene, reference);
     if (!reference.record && readLegacySceneReference(scene) !== reference.value)
       throw new Error(conflict);
   }
@@ -236,7 +242,7 @@ export function createRouting(
             revision,
             'Workbook changed while opening the saved scene; try again',
           );
-          if (latest.value !== saved || latest.revision !== reference.revision)
+          if (!sameSceneReference(latest, reference))
             throw new Error('Saved scene changed while opening; try again');
           if (crossOriginFrame) openedSceneReferences.set(id, saved);
           if (candidate === previous) await app.ready();
@@ -466,7 +472,7 @@ export function createRouting(
       const scene = requestedScene();
       try {
         const reference = await readRecoveryReference(scene);
-        return requiresTopLevelRestore(scene, reference.value);
+        return requiresTopLevelRestore(scene, reference);
       } catch {
         // A frame with no access to the reference cannot safely replace it.
         return true;
@@ -484,7 +490,7 @@ export function createRouting(
       const revision = previous?.revision;
       const reference = await readRecoveryReference(scene);
       signal.throwIfAborted();
-      checkRestoreAccess(scene, reference.value);
+      checkRestoreAccess(scene, reference);
       const candidate = await createWorkbook();
       let attached = false;
       let referenceWritten = false;
@@ -545,7 +551,7 @@ export function createRouting(
         throw new Error('Finish or cancel editing before opening the retained backup');
       const revision = previous?.revision;
       const reference = await readRecoveryReference(scene);
-      checkRestoreAccess(scene, reference.value);
+      checkRestoreAccess(scene, reference);
       const candidate = previous?.id === id ? previous : await openWorkbook(id);
       let published = false;
       try {
