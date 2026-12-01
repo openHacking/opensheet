@@ -67,6 +67,8 @@ From the startup recovery screen, **Cancel restore** is available until the play
 
 If startup restoration exceeds browser quota, free browser storage or try a smaller backup. If it exceeds the OpenSheet storage budget, try a smaller backup. The tests inject a quota error while writing the candidate head and lower the candidate's storage budget during startup restoration. Both cases preserve the prior reference and allow a retry.
 
+If the browser denies access to the saved scene reference, enable site storage and retry. If the browser quota is exhausted while writing the reference, free up browser storage and retry. The reference contains a workbook ID, so the size of the backup does not change the space needed for that write.
+
 For converted files, **Cancel import** remains available after automatic conversion or confirmation of the compatibility report. Cancelling before attachment waits for the candidate to finish preparing and for its local data to be removed. The current workbook stays open and the file can be selected again. If attachment already succeeded, the converted workbook stays open. The [file-review tests](../tests/e2e/local-file-review.spec.ts) cover these outcomes with XLSX and CSV files.
 
 If local deletion fails, the playground reports the cancellation together with the ID of the temporary workbook that may remain. The warning also appears when switching demos cancelled the import. The selected demo and its controls remain available.

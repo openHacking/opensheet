@@ -14,7 +14,9 @@ test('first startup can retry after scene reference storage is restored', async 
   });
   await page.goto('/#budget');
   await expect(page.getByRole('heading', { name: 'Unable to open workbook' })).toBeVisible();
-  await expect(page.locator('#startup-recovery-message')).toContainText('Reference denied');
+  await expect(page.locator('#startup-recovery-message')).toHaveText(
+    'There is not enough browser storage for the saved scene reference. Free up space and try again.',
+  );
   const failed = await page.evaluate(() => ({
     candidate: (window as any).failedInitialCandidate as string,
     reference: localStorage.getItem('opensheet.scene.budget'),
@@ -52,7 +54,9 @@ test('a failed first scene reference keeps the current workbook and removes its 
   });
   page.once('dialog', (dialog) => dialog.accept());
   await page.locator('#scene-select').selectOption('sales');
-  await expect(page.locator('#notice')).toContainText('Reference denied');
+  await expect(page.locator('#notice')).toHaveText(
+    'There is not enough browser storage for the saved scene reference. Free up space and try again.',
+  );
   expect(await page.locator('#scene-title').textContent()).toBe('Budget Simulator');
   const failed = await page.evaluate(async () => {
     const book = window.opensheet.getWorkbook();

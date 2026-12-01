@@ -1,5 +1,47 @@
 import { expect, test } from '@playwright/test';
 
+test('denied scene reference access preserves the workbook until retry', async ({
+  page,
+  context,
+}) => {
+  await page.goto('/#budget');
+  await expect(page.locator('#scene-title')).toHaveText('Budget Simulator');
+  const id = await page.evaluate(async () => {
+    const book = window.opensheet.getWorkbook();
+    await book
+      .getSheets()[0]
+      .range('A1')
+      .setValues([[8642]]);
+    await book.close();
+    return book.id;
+  });
+  const recovery = await context.newPage();
+  await recovery.addInitScript(() => {
+    const descriptor = Object.getOwnPropertyDescriptor(window, 'localStorage')!;
+    Object.defineProperty(window, 'localStorage', {
+      configurable: true,
+      get() {
+        Object.defineProperty(window, 'localStorage', descriptor);
+        throw new DOMException('Scene storage denied', 'SecurityError');
+      },
+    });
+  });
+  await recovery.goto('/#budget');
+  await expect(recovery.getByRole('heading', { name: 'Unable to open workbook' })).toBeVisible();
+  await expect(recovery.locator('#startup-recovery-message')).toHaveText(
+    'Enable site storage in your browser to access the saved scene.',
+  );
+  expect(await recovery.evaluate(() => localStorage.getItem('opensheet.scene.budget'))).toBe(id);
+  await recovery.getByRole('button', { name: 'Try again' }).click();
+  await expect(recovery.locator('#scene-title')).toHaveText('Budget Simulator');
+  expect(
+    await recovery.evaluate(async () => {
+      const book = window.opensheet.getWorkbook();
+      return { id: book.id, value: await book.getSheets()[0].range('A1').getValues() };
+    }),
+  ).toEqual({ id, value: [[8642]] });
+});
+
 test('startup reports a changed saved scene and retries its newer reference', async ({
   page,
   context,
@@ -665,7 +707,8 @@ Blob.prototype.stream = function () {
           Storage.prototype.setItem = original;
         };
         Storage.prototype.setItem = function (key, value) {
-          if (key === 'opensheet.scene.budget') throw new Error('Injected reference failure');
+          if (key === 'opensheet.scene.budget')
+            throw new DOMException('Injected reference quota', 'QuotaExceededError');
           return original.call(this, key, value);
         };
       });
@@ -675,7 +718,7 @@ Blob.prototype.stream = function () {
         buffer: Buffer.from(fixture.chunks),
       });
       await expect(recovery.locator('#startup-recovery-message')).toHaveText(
-        'Injected reference failure',
+        'There is not enough browser storage for the saved scene reference. Free up space and try again.',
       );
       await expect(
         recovery.getByRole('heading', { name: 'Unable to open workbook' }),

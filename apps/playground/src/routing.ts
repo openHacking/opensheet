@@ -5,6 +5,38 @@ import { $ } from './dom.js';
 import { createScene, scenes, type SceneId } from './scenes.js';
 import type { PlaygroundState } from './state.js';
 import { refreshPersistence } from './persistence.js';
+
+function sceneReferenceFailure(error: unknown) {
+  if (error instanceof DOMException) {
+    if (error.name === 'SecurityError')
+      return new Error('Enable site storage in your browser to access the saved scene.', {
+        cause: error,
+      });
+    if (error.name === 'QuotaExceededError')
+      return new Error(
+        'There is not enough browser storage for the saved scene reference. Free up space and try again.',
+        { cause: error },
+      );
+  }
+  return error;
+}
+
+function readSceneReference(key: string) {
+  try {
+    return localStorage.getItem(key);
+  } catch (error) {
+    throw sceneReferenceFailure(error);
+  }
+}
+
+function writeSceneReference(key: string, id: string) {
+  try {
+    localStorage.setItem(key, id);
+  } catch (error) {
+    throw sceneReferenceFailure(error);
+  }
+}
+
 export class RetainedBackupError extends Error {
   constructor(
     readonly workbookId: string,
@@ -108,7 +140,7 @@ export function createRouting(
     if (id === 'performance') await startPerformance();
     else {
       const key = `opensheet.scene.${id}`;
-      const saved = localStorage.getItem(key);
+      const saved = readSceneReference(key);
       if (saved) {
         const previous = currentWorkbook();
         if (app.hasDraft || previous?.persistenceState.pending)
@@ -123,7 +155,7 @@ export function createRouting(
             app.hasDraft
           )
             throw new Error('Workbook changed while opening the saved scene; try again');
-          if (localStorage.getItem(key) !== saved)
+          if (readSceneReference(key) !== saved)
             throw new Error('Saved scene changed while opening; try again');
           if (candidate === previous) await app.ready();
           else await app.attachWorkbook(candidate);
@@ -164,9 +196,9 @@ export function createRouting(
             app.hasDraft
           )
             throw new Error('Workbook changed during scene creation; try again');
-          if (localStorage.getItem(key) !== saved)
+          if (readSceneReference(key) !== saved)
             throw new Error('Saved scene changed during creation; try again');
-          localStorage.setItem(key, candidate.id);
+          writeSceneReference(key, candidate.id);
           published = true;
           await app.attachWorkbook(candidate);
         } catch (error) {
@@ -242,7 +274,7 @@ export function createRouting(
         const previous = app.getWorkbook();
         const revision = previous.revision;
         const key = `opensheet.scene.${scene}`;
-        const reference = localStorage.getItem(key);
+        const reference = readSceneReference(key);
         const snapshot = scene === 'budget' ? await sample() : await createScene(scene);
         candidate = new Workbook({ ...snapshot, workbookId: `wb-${crypto.randomUUID()}` });
         await candidate.ready();
@@ -253,9 +285,9 @@ export function createRouting(
           app.hasDraft
         )
           throw new Error('Workbook changed during reset; try again');
-        if (localStorage.getItem(key) !== reference)
+        if (readSceneReference(key) !== reference)
           throw new Error('Saved scene changed during reset; try again');
-        localStorage.setItem(key, candidate.id);
+        writeSceneReference(key, candidate.id);
         published = true;
         await app.attachWorkbook(candidate);
         completeScene(scene);
@@ -359,7 +391,7 @@ export function createRouting(
         throw new Error('Finish or cancel editing before restoring a backup');
       const revision = previous?.revision;
       const key = `opensheet.scene.${scene}`;
-      const reference = localStorage.getItem(key);
+      const reference = readSceneReference(key);
       const candidate = await createWorkbook();
       let attached = false;
       let referenceWritten = false;
@@ -373,11 +405,11 @@ export function createRouting(
           previous?.persistenceState.pending ||
           app.hasDraft ||
           requestedScene() !== scene ||
-          localStorage.getItem(key) !== reference
+          readSceneReference(key) !== reference
         )
           throw new Error('Workbook or saved scene changed during backup restore; try again');
         signal.throwIfAborted();
-        localStorage.setItem(key, candidate.id);
+        writeSceneReference(key, candidate.id);
         referenceWritten = true;
         // The saved reference is now visible to other tabs, so finish opening the candidate.
         onPublished();
@@ -413,7 +445,7 @@ export function createRouting(
         throw new Error('Finish or cancel editing before opening the retained backup');
       const revision = previous?.revision;
       const key = `opensheet.scene.${scene}`;
-      const reference = localStorage.getItem(key);
+      const reference = readSceneReference(key);
       const candidate = previous?.id === id ? previous : await openWorkbook(id);
       let published = false;
       try {
@@ -423,12 +455,12 @@ export function createRouting(
           previous?.persistenceState.pending ||
           app.hasDraft ||
           requestedScene() !== scene ||
-          localStorage.getItem(key) !== reference
+          readSceneReference(key) !== reference
         )
           throw new Error(
             'Workbook or saved scene changed while opening the retained backup; try again',
           );
-        localStorage.setItem(key, id);
+        writeSceneReference(key, id);
         published = true;
         if (candidate !== previous) await app.attachWorkbook(candidate);
         else await app.ready();
