@@ -136,7 +136,9 @@ for (const operation of ['initial', 'reset'] as const) {
       };
       (window as any).resumeSceneReference();
     }, key);
-    await expect(page.locator('#notice')).toContainText('Reference read denied');
+    await expect(page.locator('#notice')).toHaveText(
+      'Enable site storage in your browser to access the saved scene.',
+    );
     const result = await page.evaluate(async (key) => {
       const candidate = (window as any).preparedSceneId as string;
       const request = indexedDB.open('opensheet');

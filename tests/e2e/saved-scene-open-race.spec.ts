@@ -105,7 +105,7 @@ for (const race of ['reference', 'reference-cleanup', 'edit', 'draft', 'read-err
         ? 'Saved scene changed'
         : race === 'edit' || race === 'draft'
           ? 'Workbook changed'
-          : 'Reference read denied',
+          : 'Enable site storage in your browser to access the saved scene.',
       { timeout: 5000 },
     );
     await expect(page.locator('#scene-title')).toHaveText('Budget Simulator');
