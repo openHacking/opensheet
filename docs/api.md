@@ -143,6 +143,8 @@ Concurrent writes through the parent workbook are rejected while a transaction c
 
 Transactions require pending writes to finish before they start. Bulk generation is exclusive: it cannot start inside a transaction or while a write is pending, and edits, imports, history operations and deletion return `BUSY` until it completes.
 
+Use `book.transaction({ signal }, fn)` to cancel the transaction as a unit. An already aborted signal prevents `fn` from running. If the signal aborts while `fn` is collecting commands, OpenSheet waits for the callback to settle and discards its commands. After submission, cancellation targets the transaction's Worker request. An aborted publication preserves the old revision. If publication has committed, the transaction still resolves with the callback's return value.
+
 The workbook permits one writer across tabs, coordinated by Web Locks. Other tabs are read-only and receive revision invalidations through BroadcastChannel. A read-only instance can call `tryAcquireWriteLock()` to attempt a nonblocking handover; it returns `false` while another writer holds the lock. On success it reloads the latest committed head and recovers storage before enabling writes. `canRequestWriteLock` distinguishes lock contention from an explicit read-only mode. `isReadOnly` reflects the lock as well as application mode and enforced workbook restrictions.
 
 ## Native JSON and binary I/O
@@ -321,6 +323,8 @@ Outside a transaction, `copyTo` in `all` mode and the four directional fills rej
 A fill that leaves every destination unchanged keeps the current revision and undo/redo history. This includes one-row vertical fills and one-column horizontal fills. The comparison includes relocated formula inputs, styles, number formats and annotations. Discarding an imported cached formula result also counts as a change.
 
 Pass `{ signal }` to a directional fill, include `signal` in `fillSeries` options, or call `book.execute(command, { signal })` to cancel one request. Cancelling before the head transaction commits rejects with `ABORTED` and preserves the prior saved state. A cancellation received after the head commits returns the committed result. The Worker may need to finish an in-flight storage request before it can stop. Individual commands inside `book.transaction` cannot take a signal because they share one publication boundary.
+
+The **Fill series** dialog offers **Cancel fill** while writing numbers or dates. A successful cancellation keeps the dialog open for retry. Date values and their number formatting publish together. If the operation has already committed, the dialog closes and reports success.
 
 - `values` copies calculated scalar results (including ordinary errors and blanks), retaining destination formatting and annotations. Incomplete `#LIMIT!` calculations abort the operation.
 - `formulas` copies inputs, including literal cells and blanks, and adjusts relative/mixed formula references. Destination formatting and annotations remain intact.

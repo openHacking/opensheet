@@ -1168,7 +1168,7 @@ export class Workbook {
     }
   }
   async transaction<T>(
-    options: { label?: string },
+    options: { label?: string; signal?: AbortSignal },
     fn: (workbook: Workbook) => T | Promise<T>,
   ): Promise<T> {
     assert(
@@ -1181,6 +1181,9 @@ export class Workbook {
       'BUSY',
       'Another write operation is running',
     );
+    const { signal } = options;
+    validateAbortSignal(signal, 'Invalid transaction abort signal');
+    assert(!signal?.aborted, 'ABORTED', 'Transaction cancelled');
     this.transactionRunning = true;
     this.transactionCancelled = false;
     this.pendingWrites++;
@@ -1255,11 +1258,17 @@ export class Workbook {
       throw new OpenSheetError('INVALID_ARGUMENT', 'Cannot dispose a transaction scope');
     };
     try {
+      assert(!signal?.aborted, 'ABORTED', 'Transaction cancelled');
       const value = await fn(scoped);
       assert(!scoped.poisoned, 'INVALID_ARGUMENT', 'Transaction contains a failed command');
-      assert(!this.transactionCancelled, 'ABORTED', 'Transaction cancelled');
+      assert(!this.transactionCancelled && !signal?.aborted, 'ABORTED', 'Transaction cancelled');
       if (scoped.batch.length) {
-        const result = await this.rpc('execute', [scoped.batch, options.label ?? 'transaction']);
+        const result = await this.rpc(
+          'execute',
+          [scoped.batch, options.label ?? 'transaction'],
+          [],
+          signal,
+        );
         try {
           this.accept(result);
         } finally {
@@ -1268,8 +1277,10 @@ export class Workbook {
       }
       return value;
     } catch (error) {
-      this.writeFailure = error;
-      this.emitPersistence();
+      if (!requestedCancellation(error, signal)) {
+        this.writeFailure = error;
+        this.emitPersistence();
+      }
       throw error;
     } finally {
       scoped.batch = undefined;

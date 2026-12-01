@@ -63,6 +63,16 @@ export async function showSeriesDialog(
   save.tabIndex = 0;
   save.type = 'submit';
   save.textContent = 'Fill series';
+  const cancel = document.createElement('button');
+  cancel.type = 'button';
+  cancel.textContent = 'Cancel fill';
+  let pending: AbortController | undefined;
+  cancel.onclick = () => {
+    if (!pending || pending.signal.aborted) return;
+    cancel.disabled = true;
+    status.textContent = 'Cancelling…';
+    pending.abort();
+  };
   const controls = [kind, start, date, step, axis, save];
   const disable = (value: boolean) =>
     controls.forEach((control) => {
@@ -72,7 +82,7 @@ export async function showSeriesDialog(
   dateField.hidden = true;
   form.onsubmit = async (event) => {
     event.preventDefault();
-    if (!currentWorkbookDialog(form, status, isTargetCurrent)) return;
+    if (pending || !currentWorkbookDialog(form, status, isTargetCurrent)) return;
     const dates = kind.value !== 'number';
     let initial = start.valueAsNumber;
     if (
@@ -100,8 +110,14 @@ export async function showSeriesDialog(
       }
     }
     if (!Number.isFinite(initial)) return;
+    const controller = new AbortController();
+    pending = controller;
+    const { signal } = controller;
     disable(true);
     status.textContent = 'Filling…';
+    cancel.disabled = false;
+    form.append(cancel);
+    cancel.focus();
     try {
       const command = {
         type: 'core.cells.fillSeries' as const,
@@ -119,7 +135,7 @@ export async function showSeriesDialog(
       if (dates) {
         if (book.revision !== baseRevision)
           throw new OpenSheetError('REVISION_CONFLICT', 'Workbook changed');
-        await book.transaction({ label: 'fill date series' }, async (tx) => {
+        await book.transaction({ label: 'fill date series', signal }, async (tx) => {
           await tx.execute(command);
           await tx.execute({
             type: 'core.cells.style',
@@ -127,13 +143,16 @@ export async function showSeriesDialog(
           });
         });
       } else
-        await book.execute({
-          protocolVersion: 1,
-          commandId: crypto.randomUUID(),
-          workbookId: book.id,
-          baseRevision,
-          ...command,
-        });
+        await book.execute(
+          {
+            protocolVersion: 1,
+            commandId: crypto.randomUUID(),
+            workbookId: book.id,
+            baseRevision,
+            ...command,
+          },
+          { signal },
+        );
       if (!currentWorkbookDialog(form, status, isCurrent)) return;
       form.closest('dialog')?.close();
       notice(dates ? 'Date series filled' : 'Numeric series filled');
@@ -143,13 +162,26 @@ export async function showSeriesDialog(
         status.textContent = 'Workbook changed. Close this dialog and select the range again.';
         return;
       }
-      status.textContent = reason instanceof Error ? reason.message : String(reason);
+      status.textContent =
+        signal.aborted && reason instanceof OpenSheetError && reason.code === 'ABORTED'
+          ? 'Fill cancelled.'
+          : reason instanceof Error
+            ? reason.message
+            : String(reason);
       try {
         disable(book.isReadOnly);
         if (!book.isReadOnly) updateKind();
       } catch {
         /* Replaced workbook stays disabled. */
       }
+      if (
+        !save.disabled &&
+        (document.activeElement === cancel || document.activeElement === document.body)
+      )
+        save.focus();
+    } finally {
+      pending = undefined;
+      cancel.remove();
     }
   };
   form.append(
