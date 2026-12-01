@@ -30,11 +30,16 @@ jobs:
   browser:
     runs-on: ubuntu-latest
     timeout-minutes: 45
+    container: ${{ matrix.image || '' }}
     strategy:
       fail-fast: false
       matrix:
         browser: [chromium, webkit, firefox]
         shard: [1, 2]
+        include:
+          - browser: webkit
+            # Match @playwright/test in pnpm-lock.yaml when updating the image.
+            image: mcr.microsoft.com/playwright:v1.63.0-noble@sha256:eff16c30e6f3f4af0a03fa4b706120d5e9b0891c344a27d64559aff5900a4a27
     env:
       PLAYWRIGHT_BROWSER: ${{ matrix.browser }}
       PLAYWRIGHT_SHARD: ${{ matrix.shard }}
@@ -48,7 +53,8 @@ jobs:
           node-version: 22
           cache: pnpm
       - run: pnpm install --frozen-lockfile
-      - run: pnpm exec playwright install --with-deps "$PLAYWRIGHT_BROWSER"
+      - if: matrix.image == ''
+        run: pnpm exec playwright install --with-deps "$PLAYWRIGHT_BROWSER"
       - run: pnpm test:e2e --project="$PLAYWRIGHT_BROWSER" --shard="$PLAYWRIGHT_SHARD/2"
       - uses: actions/upload-artifact@v4
         if: failure()
