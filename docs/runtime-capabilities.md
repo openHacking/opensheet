@@ -29,6 +29,12 @@ On 2026-12-02, headless Playwright Chromium 153.0.8010.12 and Firefox 155.0 on m
 
 Run `CI=1 pnpm exec playwright test tests/e2e/private-storage.spec.ts --project=chromium --project=firefox` to repeat the private-window trial with a fresh local server.
 
+### Firefox site-data denial
+
+The [site-data denial test](../tests/e2e/blocked-site-storage.spec.ts) saves two edits in a disposable Firefox profile and relaunches that profile with `network.cookie.cookieBehavior` set to `2` (`BEHAVIOR_REJECT`). It checks Firefox's native `SecurityError` for access to the saved scene reference, the recovery screen and a retry while the policy is still in force. The workspace must stay closed and start no workbook Worker. Relaunching the same profile with site data allowed must reopen the same workbook and revision, retain both edits, and preserve Undo, Redo and reload. [Firefox policy values](https://searchfox.org/firefox-main/source/netwerk/cookie/nsICookieService.idl#152-160) · [Firefox site-data settings](https://support.mozilla.org/en-US/kb/block-websites-storing-cookies-site-data-firefox)
+
+On 2026-12-02, the case passed on Playwright 1.63.0's headless Firefox 155.0 on macOS 26.5 arm64. Run `CI=1 pnpm exec playwright test tests/e2e/blocked-site-storage.spec.ts --project=firefox --workers=1` to exercise the top-level playground URL on a fresh local server. The case covers Firefox's restriction on access to the saved scene reference. Other browser policies and embedded storage configurations require their own runs.
+
 ### Native Safari private-window trial
 
 Safari 26.5 on macOS 26.5 (25F71) arm64 was tested manually against `852fd76` at `http://127.0.0.1:5417/#budget`. Start the fixture with `pnpm dev --port 5417 --strictPort` and create separate normal and private Safari windows at that URL. The following values were observed in the formula bar and the selected cell.
