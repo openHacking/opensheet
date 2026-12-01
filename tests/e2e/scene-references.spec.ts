@@ -1,5 +1,46 @@
 import { expect, test } from '@playwright/test';
 
+test('migration reads legacy storage only while the transactional record is absent', async ({
+  page,
+}) => {
+  await page.goto('/#budget');
+  await expect(page.locator('#scene-title')).toHaveText('Budget Simulator');
+  const result = await page.evaluate(async () => {
+    const path = '/src/scene-references.ts';
+    const api = await import(/* @vite-ignore */ path);
+    const key = 'migration-test';
+    const legacyKey = `opensheet.scene.${key}`;
+    const denied = new DOMException('Legacy storage denied', 'SecurityError');
+    const readDenied = () => {
+      throw denied;
+    };
+    const failure = await api
+      .initializeSceneReference(key, readDenied)
+      .catch((error: unknown) => error);
+    const afterFailure = await api.readSceneReference(key);
+    localStorage.setItem(legacyKey, 'legacy-workbook');
+    const migrated = await api.initializeSceneReference(key, () => localStorage.getItem(legacyKey));
+    const removed = await api.compareSceneReference(key, migrated, null);
+    const afterRemoval = await api.initializeSceneReference(key, readDenied);
+    return {
+      sameError: failure === denied,
+      afterFailure,
+      migrated,
+      removed: removed.updated,
+      afterRemoval,
+      legacy: localStorage.getItem(legacyKey),
+    };
+  });
+  expect(result).toEqual({
+    sameError: true,
+    afterFailure: null,
+    migrated: { value: 'legacy-workbook', revision: 0 },
+    removed: true,
+    afterRemoval: { value: null, revision: 1 },
+    legacy: 'legacy-workbook',
+  });
+});
+
 test('reading scene references does not initialize or depend on legacy storage', async ({
   page,
 }) => {
@@ -47,16 +88,20 @@ test('transactional scene references serialize competing updates and reject ABA 
       async ({ key, legacy }) => {
         const path = '/src/scene-references.ts';
         const api = await import(/* @vite-ignore */ path);
-        return api.initializeSceneReference(key, legacy);
+        let reads = 0;
+        const reference = await api.initializeSceneReference(key, () => {
+          reads++;
+          return legacy;
+        });
+        return { reference, reads };
       },
       { key, legacy },
     );
-  const [first, second] = await Promise.all([
-    initialize(page, 'old-a'),
-    initialize(other, 'old-b'),
-  ]);
-  expect(first).toEqual(second);
-  expect(['old-a', 'old-b']).toContain(first.value);
+  const [aInit, bInit] = await Promise.all([initialize(page, 'old-a'), initialize(other, 'old-b')]);
+  const first = aInit.reference;
+  expect(first).toEqual(bInit.reference);
+  expect(aInit.reads + bInit.reads).toBe(1);
+  expect(first.value).toBe(aInit.reads === 1 ? 'old-a' : 'old-b');
   expect(first.revision).toBe(0);
   const swap = (p: typeof page, expected: typeof first, next: string | null) =>
     p.evaluate(
@@ -69,14 +114,14 @@ test('transactional scene references serialize competing updates and reject ABA 
     );
   const [a, b] = await Promise.all([swap(page, first, 'new-a'), swap(other, first, 'new-b')]);
   expect([a.updated, b.updated].filter(Boolean)).toHaveLength(1);
-  const current = await initialize(page, null);
+  const { reference: current } = await initialize(page, null);
   expect(current.revision).toBe(1);
   expect(['new-a', 'new-b']).toContain(current.value);
   const back = await swap(other, current, first.value);
   expect(back).toEqual({ updated: true, current: { value: first.value, revision: 2 } });
   expect(await swap(page, first, 'stale')).toEqual({ updated: false, current: back.current });
   await other.reload();
-  expect(await initialize(other, 'ignored')).toEqual(back.current);
+  expect(await initialize(other, 'ignored')).toEqual({ reference: back.current, reads: 0 });
   await other.close();
 });
 
@@ -114,6 +159,106 @@ test('aborted scene reference writes preserve the previous record', async ({ pag
     return { reached, rejected, after: await api.initializeSceneReference(key, null) };
   });
   expect(result).toEqual({ reached: true, rejected: true, after: { value: 'old', revision: 0 } });
+});
+
+test('a queued publication rechecks its guard before writing the matched reference', async ({
+  page,
+}) => {
+  const pageErrors: Error[] = [];
+  page.on('pageerror', (error) => pageErrors.push(error));
+  await page.goto('/#budget');
+  await expect(page.locator('#scene-title')).toHaveText('Budget Simulator');
+  const result = await page.evaluate(async () => {
+    const path = '/src/scene-references.ts';
+    const api = await import(/* @vite-ignore */ path);
+    const key = 'guarded-publication';
+    const initial = await api.initializeSceneReference(key, 'old');
+    const book = window.opensheet.getWorkbook();
+    const cell = book.getSheets()[0].range('A1');
+    let expectedRevision = book.revision;
+    const db = await new Promise<IDBDatabase>((resolve, reject) => {
+      const request = indexedDB.open('opensheet-playground-references', 1);
+      request.onsuccess = () => resolve(request.result);
+      request.onerror = () => reject(request.error);
+    });
+    const blocker = db.transaction('references', 'readwrite');
+    const store = blocker.objectStore('references');
+    let release = false;
+    let started!: () => void;
+    const active = new Promise<void>((resolve) => (started = resolve));
+    const hold = () => {
+      store.get(key).onsuccess = () => {
+        started();
+        if (!release) hold();
+      };
+    };
+    hold();
+    await active;
+    let queued!: () => void;
+    const waiting = new Promise<void>((resolve) => (queued = resolve));
+    const transaction = IDBDatabase.prototype.transaction;
+    IDBDatabase.prototype.transaction = function (...args) {
+      const next = transaction.apply(this, args);
+      if (this.name === db.name && next.mode === 'readwrite') queued();
+      return next;
+    };
+    let calls = 0;
+    const changed = new Error('Workbook changed while waiting to publish');
+    const beforeWrite = (): undefined => {
+      calls++;
+      if (book.revision !== expectedRevision) throw changed;
+    };
+    const pending = api
+      .compareSceneReference(key, initial, 'candidate', { beforeWrite })
+      .catch((error: unknown) => error);
+    await waiting;
+    const callsWhileQueued = calls;
+    IDBDatabase.prototype.transaction = transaction;
+    try {
+      await cell.setValues([[7241]]);
+    } finally {
+      release = true;
+      db.close();
+    }
+    const failure = await pending;
+    const afterFailure = await api.readSceneReference(key);
+    const controller = new AbortController();
+    const cancellation = new Error('Cancelled before write');
+    const aborted = await api
+      .compareSceneReference(key, initial, 'cancelled', {
+        signal: controller.signal,
+        beforeWrite: () => controller.abort(cancellation),
+      })
+      .catch((error: unknown) => error);
+    const afterAbort = await api.readSceneReference(key);
+    expectedRevision = book.revision;
+    const retry = await api.compareSceneReference(key, initial, 'retry', { beforeWrite });
+    const stale = await api.compareSceneReference(key, initial, 'stale', { beforeWrite });
+    return {
+      callsWhileQueued,
+      sameError: failure === changed,
+      afterFailure,
+      sameAbort: aborted === cancellation,
+      afterAbort,
+      value: await cell.getValues(),
+      retry,
+      stale,
+      calls,
+    };
+  });
+  const saved = { value: 'retry', revision: 1 };
+  expect(result).toEqual({
+    callsWhileQueued: 0,
+    sameError: true,
+    afterFailure: { value: 'old', revision: 0 },
+    sameAbort: true,
+    afterAbort: { value: 'old', revision: 0 },
+    value: [[7241]],
+    retry: { updated: true, current: saved },
+    stale: { updated: false, current: saved },
+    calls: 2,
+  });
+  expect(pageErrors).toEqual([]);
 });
 
 test('cancellation aborts a pending reference write but not an already committed write', async ({

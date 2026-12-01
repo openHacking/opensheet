@@ -1,5 +1,13 @@
 # Verification
 
+## Transactional scene-reference migration (2026-12-02)
+
+The [scene-reference store](../apps/playground/src/scene-references.ts) can read a legacy key inside the initialization transaction, after checking for an existing record. Concurrent initializers invoke only one legacy reader. A denied read leaves the record absent for retry. A stored tombstone remains authoritative even when the old key still exists.
+
+A compare-and-swap can also run a synchronous guard after matching the expected record and immediately before writing. The [browser test](../tests/e2e/scene-references.spec.ts) holds a reference transaction open, queues publication, commits a real edit to the active workbook and releases the queue. The guard rejects publication and preserves the original reference and edit. Retrying with the current workbook revision succeeds. A stale compare skips the guard, and cancellation inside the guard preserves the previous reference and returns the original reason.
+
+All 36 scene-reference and page-termination cases passed across Chromium, WebKit and Firefox. These checks cover the storage primitive. Playground routing still uses localStorage. Routing integration must verify candidate cleanup, coexistence with older tabs, and changes between reference commit and editor attachment.
+
 ## Saved-scene cross-tab visibility (2026-12-02)
 
 The WebKit [CI run](https://github.com/openHacking/opensheet/actions/runs/46760372746/job/143047078077) timed out waiting for the saved-scene conflict notice. The failed page snapshot showed Sales Dashboard open. The fixture had confirmed a replacement write in the second tab and resumed the switch without confirming that the switching tab could read it. The failure is consistent with the delayed visibility observed in the earlier WebKit storage diagnostic.

@@ -94,29 +94,35 @@ export async function readSceneReference(key: string): Promise<SceneReference | 
   });
 }
 
-/** Atomically initializes a missing record from a caller-captured legacy value. */
+/** Initializes a missing record. A legacy reader runs only after the transaction finds no record. */
 export async function initializeSceneReference(
   key: string,
-  legacy: string | null,
+  legacy: string | null | (() => string | null),
   options: { signal?: AbortSignal } = {},
 ): Promise<SceneReference> {
   checkKey(key);
-  if (!validValue(legacy)) throw new Error('Invalid legacy scene reference');
+  if (typeof legacy !== 'function' && !validValue(legacy))
+    throw new Error('Invalid legacy scene reference');
   const result = await update(
     key,
-    (current) => current ?? { value: legacy, revision: 0 },
+    (current) => {
+      if (current) return current;
+      const value = typeof legacy === 'function' ? legacy() : legacy;
+      if (!validValue(value)) throw new Error('Invalid legacy scene reference');
+      return { value, revision: 0 };
+    },
     options.signal,
   );
   if (!result) throw new Error('Scene reference initialization failed');
   return result;
 }
 
-/** Compares the full versioned record, preventing a stale update after an ABA change. */
+/** Compares the full versioned record. The synchronous guard may throw before a matched write. */
 export async function compareSceneReference(
   key: string,
   expected: SceneReference,
   next: string | null,
-  options: { signal?: AbortSignal } = {},
+  options: { signal?: AbortSignal; beforeWrite?: () => undefined } = {},
 ): Promise<{ updated: boolean; current: SceneReference | null }> {
   checkKey(key);
   const snapshot = checkedReference(expected);
@@ -129,6 +135,7 @@ export async function compareSceneReference(
         return existing;
       if (existing.revision === Number.MAX_SAFE_INTEGER)
         throw new Error('Scene reference revision exhausted');
+      options.beforeWrite?.();
       updated = true;
       return { value: next, revision: existing.revision + 1 };
     },
@@ -177,13 +184,14 @@ async function update(
           const current = request.result === undefined ? null : checkedReference(request.result);
           result = transform(current);
           if (
+            !cancelled &&
             result &&
             (!current || result.value !== current.value || result.revision !== current.revision)
           )
             store.put(result, key);
         } catch (error) {
           failure = error;
-          tx.abort();
+          if (!cancelled) tx.abort();
         }
       };
       tx.oncomplete = () => {
