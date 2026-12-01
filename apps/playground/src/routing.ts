@@ -47,6 +47,8 @@ export class RetainedBackupError extends Error {
     this.name = 'RetainedBackupError';
   }
 }
+export const topLevelRestoreMessage = 'Open the workbook directly to restore a backup.';
+
 export function createRouting(
   app: OpenSheet,
   state: PlaygroundState,
@@ -60,6 +62,20 @@ export function createRouting(
   notice: (message: string) => void,
 ) {
   const bindings = createBindings();
+  const crossOriginFrame = (() => {
+    try {
+      return window.top?.location.origin !== location.origin;
+    } catch {
+      return true;
+    }
+  })();
+  const openedSceneReferences = new Map<SceneId, string>();
+  function requiresTopLevelRestore(scene: SceneId, reference: string | null) {
+    return crossOriginFrame && reference !== null && openedSceneReferences.get(scene) !== reference;
+  }
+  function checkRestoreAccess(scene: SceneId, reference: string | null) {
+    if (requiresTopLevelRestore(scene, reference)) throw new Error(topLevelRestoreMessage);
+  }
   function currentWorkbook() {
     try {
       return app.getWorkbook();
@@ -146,6 +162,8 @@ export function createRouting(
         if (app.hasDraft || previous?.persistenceState.pending)
           throw new Error('Finish or cancel editing before changing scenes');
         const revision = previous?.revision;
+        // A frame can see the saved reference while its workbook database is partitioned.
+        if (crossOriginFrame && previous?.id !== saved) openedSceneReferences.delete(id);
         const candidate = previous && previous.id === saved ? previous : await openWorkbook(saved);
         try {
           if (
@@ -157,6 +175,7 @@ export function createRouting(
             throw new Error('Workbook changed while opening the saved scene; try again');
           if (readSceneReference(key) !== saved)
             throw new Error('Saved scene changed while opening; try again');
+          if (crossOriginFrame) openedSceneReferences.set(id, saved);
           if (candidate === previous) await app.ready();
           else await app.attachWorkbook(candidate);
         } catch (error) {
@@ -380,6 +399,16 @@ export function createRouting(
     { signal: bindings.signal },
   );
   return {
+    requiresTopLevelRestore: () => {
+      if (!crossOriginFrame) return false;
+      const scene = requestedScene();
+      try {
+        return requiresTopLevelRestore(scene, readSceneReference(`opensheet.scene.${scene}`));
+      } catch {
+        // A frame with no access to the reference cannot safely replace it.
+        return true;
+      }
+    },
     restoreBackup: async (file: File, signal: AbortSignal, onPublished: () => void) => {
       if (!/\.(opensheet|json)$/i.test(file.name))
         throw new Error('Choose a native or JSON backup');
@@ -392,6 +421,7 @@ export function createRouting(
       const revision = previous?.revision;
       const key = `opensheet.scene.${scene}`;
       const reference = readSceneReference(key);
+      checkRestoreAccess(scene, reference);
       const candidate = await createWorkbook();
       let attached = false;
       let referenceWritten = false;
@@ -409,7 +439,9 @@ export function createRouting(
         )
           throw new Error('Workbook or saved scene changed during backup restore; try again');
         signal.throwIfAborted();
+        checkRestoreAccess(scene, reference);
         writeSceneReference(key, candidate.id);
+        if (crossOriginFrame) openedSceneReferences.set(scene, candidate.id);
         referenceWritten = true;
         // The saved reference is now visible to other tabs, so finish opening the candidate.
         onPublished();
@@ -446,6 +478,7 @@ export function createRouting(
       const revision = previous?.revision;
       const key = `opensheet.scene.${scene}`;
       const reference = readSceneReference(key);
+      checkRestoreAccess(scene, reference);
       const candidate = previous?.id === id ? previous : await openWorkbook(id);
       let published = false;
       try {
@@ -460,7 +493,9 @@ export function createRouting(
           throw new Error(
             'Workbook or saved scene changed while opening the retained backup; try again',
           );
+        checkRestoreAccess(scene, reference);
         writeSceneReference(key, id);
+        if (crossOriginFrame) openedSceneReferences.set(scene, id);
         published = true;
         if (candidate !== previous) await app.attachWorkbook(candidate);
         else await app.ready();

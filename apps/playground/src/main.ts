@@ -13,7 +13,7 @@ import { createInteractions } from './interactions.js';
 import { createWorkbench } from './layout.js';
 import { mountPage } from './page.js';
 import { showPersistence, storageCapacityMessage } from './persistence.js';
-import { createRouting, RetainedBackupError } from './routing.js';
+import { createRouting, RetainedBackupError, topLevelRestoreMessage } from './routing.js';
 import { createState } from './state.js';
 import './style.css';
 import { sumPlugin } from './sum-plugin.js';
@@ -131,7 +131,7 @@ const recovery = document.createElement('section');
 recovery.className = 'startup-recovery';
 recovery.hidden = true;
 recovery.setAttribute('role', 'alert');
-recovery.innerHTML = `<div><h1>Unable to open workbook</h1><p id="startup-recovery-message"></p><p>Check browser storage access or restore a backup if storage is damaged.</p><button class="button primary" type="button">Try again</button> <button class="button secondary" id="open-retained-backup" type="button" hidden>Open retained backup</button> <button class="button secondary" id="restore-backup" type="button">Restore backup</button> <button class="button secondary" id="cancel-restore" type="button" hidden>Cancel restore</button> <button class="button secondary" id="verify-backup" type="button">Verify backup</button> <button class="button secondary" id="cancel-verification" type="button" hidden>Cancel verification</button> <button class="button secondary" id="recovery-budget" type="button" hidden>Open Budget Simulator</button><input id="restore-backup-file" type="file" accept=".opensheet,.json" hidden><input id="verify-backup-file" type="file" accept=".opensheet,.json" hidden><p id="verify-backup-status" role="status" aria-live="polite"></p></div>`;
+recovery.innerHTML = `<div><h1>Unable to open workbook</h1><p id="startup-recovery-message"></p><p id="startup-recovery-hint">Check browser storage access or restore a backup if storage is damaged.</p><button class="button primary" type="button">Try again</button> <button class="button secondary" id="open-retained-backup" type="button" hidden>Open retained backup</button> <button class="button secondary" id="restore-backup" type="button">Restore backup</button> <button class="button secondary" id="cancel-restore" type="button" hidden>Cancel restore</button> <button class="button secondary" id="verify-backup" type="button">Verify backup</button> <button class="button secondary" id="cancel-verification" type="button" hidden>Cancel verification</button> <button class="button secondary" id="recovery-budget" type="button" hidden>Open Budget Simulator</button><input id="restore-backup-file" type="file" accept=".opensheet,.json" hidden><input id="verify-backup-file" type="file" accept=".opensheet,.json" hidden><p id="verify-backup-status" role="status" aria-live="polite"></p></div>`;
 document.body.append(recovery);
 const retry = recovery.querySelector<HTMLButtonElement>('button')!;
 const openDirectly = document.createElement('a');
@@ -177,7 +177,14 @@ async function start() {
   } catch (error) {
     const code = (error as { code?: string })?.code;
     const message = error instanceof Error ? error.message : String(error);
-    $('startup-recovery-message').textContent = code ? `${code}: ${message}` : message;
+    const detail = code ? `${code}: ${message}` : message;
+    const requiresTopLevel = routing.requiresTopLevelRestore();
+    restore.hidden = requiresTopLevel || !recoveryBudget.hidden;
+    openRetained.hidden = requiresTopLevel || !retainedBackupId;
+    $('startup-recovery-hint').hidden = requiresTopLevel;
+    $('startup-recovery-message').textContent = requiresTopLevel
+      ? `${detail.replace(/\.$/, '')}. ${topLevelRestoreMessage}`
+      : detail;
     openDirectly.href = location.href;
     root.inert = true;
     recovery.hidden = false;
@@ -269,7 +276,9 @@ backupFile.addEventListener(
       verify.disabled = false;
       openRetained.disabled = false;
       recoveryBudget.disabled = false;
-      if (!bindings.signal.aborted && !recovery.hidden) restore.focus();
+      if (!bindings.signal.aborted && !recovery.hidden) {
+        (routing.requiresTopLevelRestore() ? openDirectly : restore).focus();
+      }
     }
   },
   { signal: bindings.signal },

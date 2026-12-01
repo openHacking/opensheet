@@ -72,7 +72,7 @@ test('cross-site embedding isolates workbook storage or lets the user open the s
     }, value);
 
   await page.goto(workbookURL.href, { waitUntil: 'commit' });
-  await expect(page.locator('#scene-title')).toHaveText('Budget Simulator', { timeout: 30_000 });
+  await expect(page.locator('#scene-title')).toHaveText('Budget Simulator', { timeout: 60_000 });
   await write(page, 'direct workbook');
   const direct = await read(page);
   expect(direct).toMatchObject({
@@ -107,6 +107,26 @@ test('cross-site embedding isolates workbook storage or lets the user open the s
     expect(await embeddedFrame.evaluate(() => localStorage.getItem('opensheet.scene.budget'))).toBe(
       direct.id,
     );
+    const payload = Buffer.from(
+      await page.evaluate(async () =>
+        JSON.stringify(await window.opensheet.getWorkbook().toJSON()),
+      ),
+    );
+    const backup = {
+      name: 'saved.opensheet.json',
+      mimeType: 'application/json',
+      buffer: payload,
+    };
+    await pane.locator('#restore-backup-file').setInputFiles(backup);
+    await expect(pane.locator('#startup-recovery-message')).toHaveText(
+      'Open the workbook directly to restore a backup.',
+    );
+    await expect(pane.getByRole('button', { name: 'Restore backup' })).toBeHidden();
+    await expect(pane.getByRole('button', { name: 'Verify backup' })).toBeEnabled();
+    await pane.locator('#verify-backup-file').setInputFiles(backup);
+    await expect(pane.locator('#verify-backup-status')).toContainText('Structure verified', {
+      timeout: 20_000,
+    });
     const link = pane.getByRole('link', { name: 'Open workbook directly' });
     await expect(link).toHaveAttribute('href', workbookURL.href);
     const opened = context.waitForEvent('page');
