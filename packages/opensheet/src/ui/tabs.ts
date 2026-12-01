@@ -12,6 +12,7 @@ export interface TabActions {
 export class SheetTabs {
   readonly element = document.createElement('div');
   private abort = new AbortController();
+  private addButton?: HTMLButtonElement;
   constructor(private actions: TabActions) {
     this.element.className = 'os-tabs';
     this.element.setAttribute('role', 'tablist');
@@ -20,17 +21,43 @@ export class SheetTabs {
   private button(label: string, action: () => void, title = label, icon?: IconNode) {
     return button(label, () => this.actions.run(action), title, icon, this.abort.signal);
   }
+  private visibleSheets() {
+    const book = this.actions.book();
+    return book.getSheets().filter((sheet) => !book.sheetData(sheet.id).hidden);
+  }
+  private activate(id: string) {
+    if (id === this.actions.activeSheet()) return;
+    this.actions.setSheet(id);
+    this.render();
+  }
+  private move(key: string) {
+    const sheets = this.visibleSheets();
+    if (!sheets.length) return;
+    const index = sheets.findIndex((sheet) => sheet.id === this.actions.activeSheet());
+    const last = sheets.length - 1;
+    let next = (index + 1) % sheets.length;
+    if (key === 'Home') next = 0;
+    if (key === 'End') next = last;
+    if (key === 'ArrowLeft') next = index > 0 ? index - 1 : last;
+    this.activate(sheets[next].id);
+  }
   render() {
+    const focused = document.activeElement;
+    const restoreTabFocus =
+      focused?.getAttribute('role') === 'tab' && this.element.contains(focused);
+    const restoreAddFocus = focused === this.addButton;
     this.abort.abort();
     this.abort = new AbortController();
     this.element.replaceChildren();
-    for (const sheet of this.actions.book().getSheets()) {
-      if (this.actions.book().sheetData(sheet.id).hidden) continue;
-      const b = this.button(sheet.name, () => {
-        this.actions.setSheet(sheet.id);
-        this.render();
-      });
+    const sheets = this.visibleSheets();
+    const active = this.actions.activeSheet();
+    const entry = sheets.find((sheet) => sheet.id === active) ?? sheets[0];
+    let entryButton: HTMLButtonElement | undefined;
+    for (const sheet of sheets) {
+      const b = this.button(sheet.name, () => this.activate(sheet.id));
       b.setAttribute('role', 'tab');
+      b.tabIndex = sheet === entry ? 0 : -1;
+      if (sheet === entry) entryButton = b;
       b.addEventListener(
         'pointerdown',
         (event) => {
@@ -38,7 +65,26 @@ export class SheetTabs {
         },
         { signal: this.abort.signal },
       );
-      b.setAttribute('aria-selected', String(sheet.id === this.actions.activeSheet()));
+      b.setAttribute('aria-selected', String(sheet.id === active));
+      b.addEventListener(
+        'keydown',
+        (event) => {
+          if (
+            event.defaultPrevented ||
+            event.isComposing ||
+            event.keyCode === 229 ||
+            event.altKey ||
+            event.ctrlKey ||
+            event.metaKey ||
+            event.shiftKey ||
+            !['ArrowLeft', 'ArrowRight', 'Home', 'End'].includes(event.key)
+          )
+            return;
+          event.preventDefault();
+          this.actions.run(() => this.move(event.key));
+        },
+        { signal: this.abort.signal },
+      );
       const menu = this.button(
         '▾',
         () => this.actions.openMenu(sheet.id, menu),
@@ -46,6 +92,7 @@ export class SheetTabs {
       );
       menu.setAttribute('aria-haspopup', 'menu');
       menu.setAttribute('aria-expanded', 'false');
+      menu.tabIndex = sheet === entry ? 0 : -1;
       b.addEventListener(
         'contextmenu',
         (event) => {
@@ -61,26 +108,29 @@ export class SheetTabs {
       group.append(b, menu);
       this.element.append(group);
     }
-    this.element.append(
-      this.button(
-        '',
-        async () => {
-          const names = new Set(
-            this.actions
-              .book()
-              .getSheets()
-              .map((s) => s.name),
-          );
-          let i = 1;
-          while (names.has(`Sheet${i}`)) i++;
-          const sh = await this.actions.book().addSheet(`Sheet${i}`);
-          this.actions.setSheet(sh.id);
-          this.render();
-        },
-        'Add sheet',
-        Plus,
-      ),
+    const add = this.button(
+      '',
+      async () => {
+        const names = new Set(
+          this.actions
+            .book()
+            .getSheets()
+            .map((s) => s.name),
+        );
+        let i = 1;
+        while (names.has(`Sheet${i}`)) i++;
+        const sh = await this.actions.book().addSheet(`Sheet${i}`);
+        this.actions.setSheet(sh.id);
+        this.render();
+      },
+      'Add sheet',
+      Plus,
     );
+    add.tabIndex = 0;
+    this.addButton = add;
+    this.element.append(add);
+    if (restoreTabFocus) entryButton?.focus();
+    if (restoreAddFocus) add.focus();
   }
   dispose() {
     this.abort.abort();
