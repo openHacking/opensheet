@@ -1,6 +1,5 @@
 import {
   address,
-  parseRange,
   rangeAddress,
   OpenSheetError,
   LIMITS,
@@ -8,6 +7,7 @@ import {
   formulaErrorExplanation,
   type CellInput,
   type Selection,
+  type Sheet,
   type Workbook,
 } from '@opensheetjs/core';
 import {
@@ -17,6 +17,28 @@ import {
   formulaReferenceColor,
 } from '@opensheetjs/renderer';
 let nextErrorId = 0;
+
+function addressBoxRange(sheet: Sheet, input: string) {
+  const address = input.trim();
+  const rows = /^\$?([1-9]\d*)\s*:\s*\$?([1-9]\d*)$/.exec(address);
+  if (rows) {
+    const first = Number(rows[1]);
+    const last = Number(rows[2]);
+    return sheet.range({
+      startRow: Math.min(first, last) - 1,
+      endRow: Math.max(first, last),
+      startColumn: 0,
+      endColumn: sheet.columnCount,
+    }).bounds;
+  }
+  const columns = /^(\$?[a-z]+)\s*:\s*(\$?[a-z]+)$/i.exec(address);
+  if (columns) {
+    const range = sheet.range(`${columns[1]}1:${columns[2]}1`).bounds;
+    return { ...range, endRow: sheet.rowCount };
+  }
+  return sheet.range(address).bounds;
+}
+
 export interface FormulaActions {
   book(): Workbook;
   selection(): Selection | null;
@@ -255,8 +277,7 @@ export class FormulaBar {
               ? book.getSheetByName(sheetName)
               : book.getSheetById(selection.sheetId);
             if (!sheet) throw new OpenSheetError('INVALID_RANGE', 'Unknown worksheet');
-            const range = parseRange(qualified ? qualified[3] : input);
-            sheet.range(range); // Validate against the target sheet before switching sheets.
+            const range = addressBoxRange(sheet, qualified ? qualified[3] : input);
             this.actions.select({
               ...range,
               sheetId: sheet.id,

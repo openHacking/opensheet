@@ -50,3 +50,49 @@ test('keeps an address draft during data refresh and ignores composing Enter', a
   await box.press('Enter');
   await expect.poll(() => page.evaluate(() => window.opensheet.selection.get()?.startRow)).toBe(9);
 });
+
+test('the address box selects whole rows and columns within the target sheet', async ({ page }) => {
+  await page.goto('/#budget');
+  await expect(page.locator('#scene-title')).toHaveText('Budget Simulator');
+  const before = await page.evaluate(async () => {
+    const { opensheet: app } = window;
+    const book = app.getWorkbook();
+    const target = await book.addSheet("O'Brien ! Q1", { rows: 12, columns: 8 });
+    return { id: target.id, revision: book.revision, selection: app.selection.get() };
+  });
+  const box = page.getByRole('textbox', { name: 'Cell address' });
+  for (const address of ["'O''Brien ! Q1'!1:13", "'O''Brien ! Q1'!H:I", "'O''Brien ! Q1'!B:3"]) {
+    await box.fill(address);
+    await box.press('Enter');
+    await expect(page.locator('.os-toast')).toBeVisible();
+    expect(await page.evaluate(() => window.opensheet.selection.get())).toEqual(before.selection);
+    await expect(box).toHaveValue(address);
+  }
+
+  await box.fill("'O''Brien ! Q1'!$5 : $3");
+  await box.press('Enter');
+  await expect(box).toHaveValue('A3:H5');
+  expect(await page.evaluate(() => window.opensheet.selection.get())).toEqual({
+    sheetId: before.id,
+    startRow: 2,
+    endRow: 5,
+    startColumn: 0,
+    endColumn: 8,
+  });
+  await expect(page.getByRole('tab', { name: "O'Brien ! Q1", exact: true })).toHaveAttribute(
+    'aria-selected',
+    'true',
+  );
+  await box.fill('$d : $b');
+  await box.press('Enter');
+  await expect(box).toHaveValue('B1:D12');
+  expect(await page.evaluate(() => window.opensheet.selection.get())).toEqual({
+    sheetId: before.id,
+    startRow: 0,
+    endRow: 12,
+    startColumn: 1,
+    endColumn: 4,
+  });
+  await expect(page.getByRole('grid', { name: 'Spreadsheet', exact: true })).toBeFocused();
+  expect(await page.evaluate(() => window.opensheet.getWorkbook().revision)).toBe(before.revision);
+});
