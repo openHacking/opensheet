@@ -165,6 +165,86 @@ test('does not attach a pending external workbook after the editor is disposed',
 });
 
 for (const kind of ['json', 'binary'] as const) {
+  test(`a committed native ${kind} import finishes attaching after a late abort`, async ({
+    page,
+  }) => {
+    const result = await page.evaluate(async (kind) => {
+      const app = window.opensheet;
+      const book = app.getWorkbook();
+      const sheet = book.getSheets()[0];
+      await book.renameSheet(sheet.id, 'Imported sheet');
+      await sheet.range('A1').setValues([['Imported value']]);
+      const chunks: BlobPart[] = [];
+      if (kind === 'json') chunks.push(JSON.stringify(await book.toJSON()));
+      else for await (const chunk of book.streamBinary()) chunks.push(Uint8Array.from(chunk));
+      const file = new Blob(chunks);
+      await book.renameSheet(sheet.id, 'Original sheet');
+      await sheet.range('A1').setValues([['Original value']]);
+
+      const load = (signal: AbortSignal) =>
+        kind === 'json' ? app.loadJSON(file, { signal }) : app.loadBinary(file, { signal });
+      const preAborted = await load(AbortSignal.abort()).then(
+        () => 'loaded',
+        (error) => error.name,
+      );
+      const before = { revision: book.revision, value: await sheet.range('A1').getValues() };
+      const worker = (book as unknown as { worker: Worker }).worker;
+      const originalPost = worker.postMessage;
+      const originalMessage = worker.onmessage!;
+      const method = kind === 'json' ? 'importJSON' : 'importBinary';
+      let importId: number | undefined;
+      let received!: (event: MessageEvent) => void;
+      const response = new Promise<MessageEvent>((resolve) => (received = resolve));
+      worker.postMessage = function (message, options) {
+        if (message?.method === method) importId = message.id;
+        return Reflect.apply(originalPost, this, [message, options]);
+      };
+      worker.onmessage = (event) => {
+        if (importId !== undefined && event.data.id === importId) received(event);
+        else originalMessage.call(worker, event);
+      };
+      const controller = new AbortController();
+      const loading = load(controller.signal).then(
+        () => 'loaded',
+        (error) => error.name,
+      );
+      const acknowledged = await response;
+      worker.postMessage = originalPost;
+      worker.onmessage = originalMessage;
+      controller.abort();
+      originalMessage.call(worker, acknowledged);
+      return {
+        preAborted,
+        before,
+        outcome: await loading,
+        id: book.id,
+        revision: book.revision,
+        value: await book.getSheets()[0].range('A1').getValues(),
+      };
+    }, kind);
+    expect(result.preAborted).toBe('AbortError');
+    expect(result.before.value).toEqual([['Original value']]);
+    expect(result.outcome).toBe('loaded');
+    expect(result.revision).toBe(result.before.revision + 1);
+    expect(result.value).toEqual([['Imported value']]);
+    await expect(page.getByRole('tab', { name: 'Imported sheet', exact: true })).toBeVisible();
+    await expect(page.getByRole('grid', { name: 'Spreadsheet' })).toHaveAttribute(
+      'aria-readonly',
+      'false',
+    );
+    await page.evaluate((id) => window.opensheet.open(id), result.id);
+    await expect(page.getByRole('tab', { name: 'Imported sheet', exact: true })).toBeVisible();
+    expect(
+      await page.evaluate(async () => {
+        const book = window.opensheet.getWorkbook();
+        return {
+          revision: book.revision,
+          value: await book.getSheets()[0].range('A1').getValues(),
+        };
+      }),
+    ).toEqual({ revision: result.revision, value: result.value });
+  });
+
   test(`a late ${kind} import cannot replace a newer workbook without a cancellation signal`, async ({
     page,
   }) => {

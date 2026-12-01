@@ -224,7 +224,7 @@ export class OpenSheet {
     this.restorePlugins(defs);
     await this.grid!.ready();
   }
-  private async importWorkbook(action: (book: Workbook) => Promise<void>, signal?: AbortSignal) {
+  private async importWorkbook(action: (book: Workbook) => Promise<void>) {
     this.active();
     this.noPendingWrites();
     if (this.importing) throw new OpenSheetError('BUSY', 'Another import is running');
@@ -235,7 +235,7 @@ export class OpenSheet {
     this.updateDataTools();
     try {
       await action(book);
-      signal?.throwIfAborted();
+      // A successful storage acknowledgement has already published the replacement.
       this.active();
       if (this.book !== book) throw new OpenSheetError('BUSY', 'Workbook changed during import');
       await this.attachWorkbook(book);
@@ -252,13 +252,13 @@ export class OpenSheet {
     input: WorkbookFile | string | Blob | ReadableStream<Uint8Array>,
     options: { signal?: AbortSignal } = {},
   ) {
-    await this.importWorkbook((book) => book.importJSON(input, options), options.signal);
+    await this.importWorkbook((book) => book.importJSON(input, options));
   }
   async loadBinary(
     input: Blob | Uint8Array | ReadableStream<Uint8Array>,
     options: { signal?: AbortSignal } = {},
   ) {
-    await this.importWorkbook((book) => book.importBinary(input, options), options.signal);
+    await this.importWorkbook((book) => book.importBinary(input, options));
   }
   async open(id: string, storage: WorkbookOptions = {}) {
     this.active();
