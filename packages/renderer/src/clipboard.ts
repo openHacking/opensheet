@@ -17,6 +17,7 @@ import { clipboardBatches } from './clipboard-batches.js';
 export type PasteOptions = {
   mode?: 'all' | 'values' | 'formulas' | 'formats';
   baseRevision?: number;
+  signal?: AbortSignal;
 };
 function pasteInput(input: CellInput, options: PasteOptions): CellInput {
   return options.mode === 'values' && input.type === 'formula'
@@ -44,6 +45,7 @@ function executePaste(book: Workbook, command: Command, options: PasteOptions) {
           workbookId: book.id,
           baseRevision: options.baseRevision,
         },
+    { signal: options.signal },
   );
 }
 export function pasteClipboard(
@@ -96,6 +98,7 @@ export async function pasteHTML(
   fallbackText = '',
   options: PasteOptions = {},
 ): Promise<Selection> {
+  if (options.signal?.aborted) throw new OpenSheetError('ABORTED', 'Operation cancelled');
   const target = { ...selected };
   const rows = parseClipboardHTML(html);
   if (!rows) return pasteText(book, target, fallbackText, options);
@@ -315,6 +318,7 @@ export async function pasteText(
   text: string,
   options: PasteOptions = {},
 ): Promise<Selection> {
+  if (options.signal?.aborted) throw new OpenSheetError('ABORTED', 'Operation cancelled');
   const target = { ...selected };
   if (options.mode === 'formats')
     throw new OpenSheetError(

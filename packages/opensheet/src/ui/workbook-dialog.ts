@@ -23,9 +23,9 @@ export function startDialogOperation(
   cancelLabel: string,
 ) {
   const controller = new AbortController();
-  const controls = form.querySelectorAll<HTMLButtonElement | HTMLInputElement | HTMLSelectElement>(
-    'button:enabled, input:enabled, select:enabled',
-  );
+  const controls = form.querySelectorAll<
+    HTMLButtonElement | HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement
+  >('button:enabled, input:enabled, select:enabled, textarea:enabled');
   controls.forEach((control) => (control.disabled = true));
   const cancel = document.createElement('button');
   cancel.type = 'button';

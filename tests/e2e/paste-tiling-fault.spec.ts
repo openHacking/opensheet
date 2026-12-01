@@ -14,7 +14,8 @@ addEventListener('message', ({data}) => { if (data.watchFillWrites) signalFillWr
 const watchFillPut = IDBObjectStore.prototype.put;
 IDBObjectStore.prototype.put = function(...args) {
   const request = watchFillPut.apply(this, args);
-  if (signalFillWrites && this.name === 'records') {
+  const [record] = args;
+  if (signalFillWrites && this.name === 'records' && record[0] === 1 && record[3] === 80) {
     this.transaction.addEventListener('complete', () => {
       fillWrites++;
       if (fillWrites === 2) { signalFillWrites = false; postMessage({cancelFillNow: true}); }
@@ -73,25 +74,28 @@ IDBObjectStore.prototype.put = function(...args) {
     };
     const baselineKeys = await rawKeys();
     const worker = (book as any).worker as Worker;
+    const controller = new AbortController();
     let reached = false;
     worker.addEventListener('message', ({ data }) => {
       if (data.cancelFillNow) {
         reached = true;
-        book.cancel();
+        controller.abort();
       }
     });
     worker.postMessage({ watchFillWrites: true });
-    const paste = () =>
+    const paste = (signal?: AbortSignal) =>
       pasteClipboard(
         book,
         { sheetId: sheet.id, startRow: 0, endRow: 1000, startColumn: 0, endColumn: 100 },
         { text: '42' },
+        { signal },
       );
-    const code = await paste().then(
+    const code = await paste(controller.signal).then(
       () => 'success',
       (error: { code: string }) => error.code,
     );
     const failedRevision = book.revision;
+    const persistence = book.persistenceState.state;
     const failedBytes = (await book.storageStats()).bytes;
     const failedKeys = await rawKeys();
     await verify(false);
@@ -115,6 +119,7 @@ IDBObjectStore.prototype.put = function(...args) {
       code,
       revision,
       failedRevision,
+      persistence,
       reopenedRevision,
       bytes,
       failedBytes,
@@ -125,6 +130,7 @@ IDBObjectStore.prototype.put = function(...args) {
   expect(result.reached).toBe(true);
   expect(result.code).toBe('ABORTED');
   expect(result.failedRevision).toBe(result.revision);
+  expect(result.persistence).toBe('saved');
   expect(result.reopenedRevision).toBe(result.revision);
   expect(result.failedBytes).toBe(result.bytes);
   expect(result.failedKeys).toEqual(result.baselineKeys);

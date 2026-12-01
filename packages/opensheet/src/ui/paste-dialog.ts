@@ -1,6 +1,10 @@
 import { address, OpenSheetError, type Selection, type Workbook } from '@opensheetjs/core';
 import { pasteClipboard, type PasteOptions } from '@opensheetjs/renderer';
-import { currentWorkbookDialog, type WorkbookDialogFeedback } from './workbook-dialog.js';
+import {
+  currentWorkbookDialog,
+  startDialogOperation,
+  type WorkbookDialogFeedback,
+} from './workbook-dialog.js';
 
 export function showPasteDialog(
   book: Workbook,
@@ -53,9 +57,10 @@ export function showPasteDialog(
   apply.textContent = 'Apply paste';
   apply.disabled = true;
   let data: { text: string; html?: string } | undefined;
+  let pending = false;
   box.onpaste = (event) => {
     event.preventDefault();
-    if (!currentWorkbookDialog(form, status, isTargetCurrent)) return;
+    if (pending || !currentWorkbookDialog(form, status, isTargetCurrent)) return;
     if (book.isReadOnly || !event.clipboardData) return;
     if (!event.clipboardData.types.some((type) => type === 'text/plain' || type === 'text/html')) {
       data = undefined;
@@ -82,14 +87,16 @@ export function showPasteDialog(
   };
   form.onsubmit = async (event) => {
     event.preventDefault();
-    if (!currentWorkbookDialog(form, status, isTargetCurrent)) return;
-    if (!data) return;
-    apply.disabled = mode.disabled = box.disabled = true;
+    if (pending || !currentWorkbookDialog(form, status, isTargetCurrent) || !data) return;
+    pending = true;
+    const operation = startDialogOperation(form, status, apply, 'Cancel paste');
+    let retry = false;
     status.textContent = 'Pasting…';
     try {
       const result = await pasteClipboard(book, target, data, {
         mode: mode.value as PasteOptions['mode'],
         baseRevision,
+        signal: operation.signal,
       });
       if (!currentWorkbookDialog(form, status, isCurrent)) return;
       select(result);
@@ -101,12 +108,20 @@ export function showPasteDialog(
         status.textContent = 'Workbook changed. Close this dialog and select the target again.';
         return;
       }
-      status.textContent = reason instanceof Error ? reason.message : String(reason);
+      status.textContent =
+        operation.signal.aborted && reason instanceof OpenSheetError && reason.code === 'ABORTED'
+          ? 'Paste cancelled.'
+          : reason instanceof Error
+            ? reason.message
+            : String(reason);
       try {
-        apply.disabled = mode.disabled = box.disabled = book.isReadOnly;
+        retry = !book.isReadOnly;
       } catch {
         /* Disposed workbook stays disabled. */
       }
+    } finally {
+      pending = false;
+      operation.finish(retry);
     }
   };
   if (book.isReadOnly) {
