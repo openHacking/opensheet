@@ -7,11 +7,21 @@ import { OpenSheet, createWorkbookFile, encodeFileCells, openWorkbook } from 'op
 import 'opensheet/style.css';
 
 const framework = new URLSearchParams(location.search).get('framework') ?? 'react';
-const state = { ready: 0, changes: [], errors: [], app: null, pending: 0, workerUrls: [] };
+const state = {
+  ready: 0,
+  changes: [],
+  errors: [],
+  app: null,
+  pending: 0,
+  initializing: 0,
+  pendingDiscards: 0,
+  workerUrls: [],
+};
 state.hydrationErrors = [];
 state.hydratedHostPreserved = null;
 const workers = new Set();
 let createdWorkers = 0;
+let discardGate, releaseDiscard;
 const NativeWorker = Worker;
 window.Worker = class extends NativeWorker {
   constructor(...args) {
@@ -19,6 +29,17 @@ window.Worker = class extends NativeWorker {
     workers.add(this);
     createdWorkers++;
     state.workerUrls.push(String(args[0]));
+  }
+  postMessage(message, ...args) {
+    if (message?.method === 'clear' && discardGate) {
+      state.pendingDiscards++;
+      void discardGate.then(() => {
+        state.pendingDiscards--;
+        super.postMessage(message, ...args);
+      });
+      return;
+    }
+    super.postMessage(message, ...args);
   }
   terminate() {
     workers.delete(this);
@@ -32,13 +53,18 @@ for (const method of ['createWorkbook', 'load']) {
   const original = OpenSheet.prototype[method];
   OpenSheet.prototype[method] = async function (...args) {
     const wait = gate;
-    const result = await original.apply(this, args);
-    if (wait) {
-      state.pending++;
-      await wait;
-      state.pending--;
+    state.initializing++;
+    try {
+      const result = await original.apply(this, args);
+      if (wait) {
+        state.pending++;
+        await wait;
+        state.pending--;
+      }
+      return result;
+    } finally {
+      state.initializing--;
     }
-    return result;
   };
 }
 const file = (value) => {
@@ -258,6 +284,16 @@ window.hostFixture = {
     release?.();
     gate = undefined;
     await frames();
+  },
+  holdDiscard() {
+    discardGate = new Promise((resolve) => {
+      releaseDiscard = resolve;
+    });
+  },
+  releaseDiscard() {
+    releaseDiscard?.();
+    discardGate = undefined;
+    releaseDiscard = undefined;
   },
   installLateAction() {
     state.app.use({

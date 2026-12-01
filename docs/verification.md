@@ -572,6 +572,10 @@ Final full unit run passed **383/383** across 21 files after the XLSX case; fina
 - Full `pnpm check` passed **412/412** unit tests (10.17 s), architecture/types, generated artifacts, package smoke and production build before the 12-case host run. The subsequent CI command addition and documentation do not change runtime code.
 - Adversarial review attacked workspace aliases hiding package defects, dev-only Worker resolution, false Strict Mode production claims, lost active errors from an overbroad guard, and stale callbacks after navigation. The harness directly covers these cases. It measures explicit Worker cleanup, not retained heap or every listener; supported-version matrices, SSR, CSP and non-root deployment remain open. DX-02/03 are not marked complete.
 
+### Strict Mode Worker cleanup — 2026-12-02
+
+The rapid-navigation assertions wait for initialization and any disposal-driven deletion to settle. The React development case holds the abandoned first mount's Worker `clear` request through unmount, verifies that callbacks and grids are cleared while deletion is pending, then releases the request and requires zero surviving Workers. This covers the interval that caused a premature Worker count assertion in CI. [Framework fixture](../examples/framework-host/main.js) · [CI failure](https://github.com/openHacking/opensheet/actions/runs/46750385090/job/143011548129)
+
 ### Installed-host deployment boundaries — 2026-10-23
 
 - Extended the isolated consumer to `/embedded/sheets/` and an enforced production CSP without `unsafe-inline` or `unsafe-eval`. All **12/12** React/Vue, Chromium/WebKit/Firefox, development/production combinations passed in `benchmarks/framework-2026-10-23-deployment.json`. Production asserts one stylesheet link, all observed Worker/CSS asset URLs under the subpath, actual policy response headers and zero document policy violations. Source fingerprint remained unchanged during the run.

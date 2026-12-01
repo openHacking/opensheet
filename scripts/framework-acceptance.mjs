@@ -195,13 +195,14 @@ try {
           try {
             const response = await page.goto(
               `${url}${mode === 'hydration' ? `${framework}.html` : ''}?framework=${framework}`,
+              { waitUntil: 'commit' },
             );
             if (mode !== 'development') {
               result.csp = response.headers()['content-security-policy'];
               assert.ok(result.csp?.includes("worker-src 'self'"));
               assert.ok(!result.csp.includes('unsafe-'));
             }
-            await page.waitForFunction(() => !!window.hostFixture);
+            await page.waitForFunction(() => !!window.hostFixture, undefined, { timeout: 60_000 });
             const invoke = (method, arg) =>
               page.evaluate(({ method, arg }) => window.hostFixture[method](arg), { method, arg });
             const snapshot = () =>
@@ -209,13 +210,19 @@ try {
                 ready: window.hostFixture.state.ready,
                 changes: window.hostFixture.state.changes,
                 errors: window.hostFixture.state.errors,
+                initializing: window.hostFixture.state.initializing,
+                pendingDiscards: window.hostFixture.state.pendingDiscards,
                 ...window.hostFixture.resources(),
               }));
+            const waitForInitialization = () =>
+              page.waitForFunction(() => window.hostFixture.state.initializing === 0);
+            const strictReplay = framework === 'react' && mode === 'development';
             await invoke('mount', { value: 1 });
             await page.waitForFunction(
               () =>
                 window.hostFixture.state.ready === 1 || window.hostFixture.state.errors.length > 0,
             );
+            await waitForInitialization();
             assert.equal((await snapshot()).ready, 1, 'Host initialization failed');
             assert.equal((await snapshot()).workers, 1);
             assert.equal(
@@ -238,7 +245,7 @@ try {
                 'hydrates the server-rendered host without replacement or mismatch',
               );
             }
-            if (framework === 'react' && mode === 'development')
+            if (strictReplay)
               assert.ok(
                 (await snapshot()).createdWorkers >= 2,
                 'Strict Mode effect replay not observed',
@@ -281,27 +288,48 @@ try {
             });
             assert.equal((await snapshot()).changes.length, 2);
             await invoke('unmount');
+            await waitForInitialization();
             assert.deepEqual(await invoke('reopen', id), { readOnly: false, value: [[4]] });
             assert.equal((await snapshot()).workers, 0);
             assert.equal((await snapshot()).grids, 0);
             result.checks.push(
               'current callbacks, controlled replacement, unmount and writer lock release',
             );
+            if (strictReplay) await invoke('holdDiscard');
             await invoke('hold');
             await invoke('mount');
             await page.waitForFunction(() => window.hostFixture.state.pending > 0);
             await invoke('unmount');
             await invoke('release');
-            assert.equal((await snapshot()).ready, 0);
-            assert.equal((await snapshot()).errors.length, 0);
-            assert.equal((await snapshot()).workers, 0);
+            if (strictReplay) {
+              await page.waitForFunction(() => window.hostFixture.state.pendingDiscards > 0);
+              const held = await snapshot();
+              assert.equal(held.ready, 0);
+              assert.deepEqual(held.errors, []);
+              assert.equal(held.grids, 0);
+              assert.equal(held.workers, 1);
+              assert.equal(held.initializing, 1);
+              await invoke('releaseDiscard');
+            }
+            await waitForInitialization();
+            const unmounted = await snapshot();
+            assert.equal(unmounted.ready, 0);
+            assert.deepEqual(unmounted.errors, []);
+            assert.equal(unmounted.workers, 0);
+            assert.equal(unmounted.grids, 0);
+            assert.equal(unmounted.pendingDiscards, 0);
             result.checks.push('unmount during async readiness suppresses stale callbacks');
+            if (strictReplay)
+              result.checks.push(
+                'Strict Mode replay releases its Worker after delayed storage cleanup',
+              );
             for (let navigation = 0; navigation < 10; navigation++) {
               await invoke('hold');
               await invoke('mount', { value: navigation });
               await page.waitForFunction(() => window.hostFixture.state.pending > 0);
               await invoke('unmount');
               await invoke('release');
+              await waitForInitialization();
               const after = await snapshot();
               assert.equal(after.ready, 0);
               assert.deepEqual(after.errors, []);
@@ -313,6 +341,7 @@ try {
             await page.waitForFunction(() => window.hostFixture.state.errors.length > 0);
             assert.equal((await snapshot()).ready, 0);
             await invoke('unmount');
+            await waitForInitialization();
             assert.equal((await snapshot()).workers, 0);
             result.checks.push('async initialization errors reach host');
             for (const phase of [
@@ -351,6 +380,7 @@ try {
               await invoke('mount');
               await page.waitForFunction(() => window.hostFixture.state.ready === 1);
               await invoke('unmount');
+              await waitForInitialization();
               assert.equal((await snapshot()).workers, 0);
               assert.equal((await snapshot()).grids, 0);
             }
@@ -397,6 +427,7 @@ try {
             await page.getByRole('button', { name: 'Late action', exact: true }).click();
             await invoke('unmount');
             await invoke('rejectLate');
+            await waitForInitialization();
             await page.waitForTimeout(100);
             assert.equal(
               (await snapshot()).errors.length,
