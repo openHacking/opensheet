@@ -53,8 +53,13 @@ for (const race of ['reference', 'reference-cleanup', 'edit', 'draft', 'read-err
     }, savedId);
     await page.locator('#scene-select').selectOption('sales');
     await expect.poll(() => page.evaluate(() => !!(window as any).resumeSavedScene)).toBe(true);
-    if (race === 'reference' || race === 'reference-cleanup')
+    if (race === 'reference' || race === 'reference-cleanup') {
       await other.evaluate((id) => localStorage.setItem('opensheet.scene.sales', id), otherId);
+      // A write in the other page can return before this page can read it.
+      await expect
+        .poll(() => page.evaluate(() => localStorage.getItem('opensheet.scene.sales')))
+        .toBe(otherId);
+    }
     if (race === 'reference-cleanup')
       await page.evaluate(() => {
         const candidate = (window as any).candidateScene;

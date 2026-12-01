@@ -1,5 +1,13 @@
 # Verification
 
+## Saved-scene cross-tab visibility (2026-12-02)
+
+The WebKit [CI run](https://github.com/openHacking/opensheet/actions/runs/46760372746/job/143047078077) timed out waiting for the saved-scene conflict notice. The failed page snapshot showed Sales Dashboard open. The fixture had confirmed a replacement write in the second tab and resumed the switch without confirming that the switching tab could read it. The failure is consistent with the delayed visibility observed in the earlier WebKit storage diagnostic.
+
+The [fixture](../tests/e2e/saved-scene-open-race.spec.ts) now holds candidate opening until the switching tab reads the replacement. Both the successful-cleanup and injected-cleanup-failure cases then verify the original workbook and revision, the replacement reference, candidate writer release, and a successful retry. The playground still checks the value visible in its own tab. Transactional routing is needed to guarantee the ordering against concurrent publication.
+
+A local two-worker run of `saved-scene-open-race.spec.ts` and `scene-reference-races.spec.ts` passed all 30 cases across Chromium, WebKit and Firefox. The documentation consistency suite passed all eight checks.
+
 ## 0.2.0-dev.0 candidate (2026-11-12)
 
 The playground's backup recovery previously deleted a newly restored workbook when its scene reference failed to save after attachment. Recovery now writes the reference before attachment. If that write fails, the unpublished candidate is removed; once the reference has been published, a later failure retains the candidate, releases its writer when unattached and reports its ID. This avoids rolling back a non-atomic localStorage reference or deleting a candidate that another tab may already have opened, at the cost of potentially retaining an unreferenced workbook. The 84-case recovery and scene suite passed in Chromium, Firefox and WebKit, including injected reference and attachment failures, cross-tab reference changes and reopening retained values. An earlier implementation attempted rollback and was replaced after cross-tab analysis. These tests inject failures and do not model all races or physical interruption.
