@@ -198,6 +198,7 @@ export class Engine {
   private cache: ByteCache<ColumnPage>;
   private cancelled = false;
   private importRead?: AbortController;
+  private commandPublication?: AbortController;
   private poisoned = false;
   private writer = false;
   private release?: () => void;
@@ -299,7 +300,9 @@ export class Engine {
   }
   cancel() {
     this.cancelled = true;
-    this.importRead?.abort(new OpenSheetError('ABORTED', 'Operation cancelled'));
+    const reason = new OpenSheetError('ABORTED', 'Operation cancelled');
+    this.importRead?.abort(reason);
+    this.commandPublication?.abort(reason);
   }
   async open(
     input?: WorkbookSnapshot | WorkbookFile,
@@ -2530,6 +2533,8 @@ export class Engine {
     const candidates = new Set<string>(this.allocations);
     let metadataDirty = false;
     const ranges: Selection[] = [];
+    const publication = new AbortController();
+    this.commandPublication = publication;
     try {
       for (const command of commands) {
         this.check();
@@ -2606,6 +2611,7 @@ export class Engine {
         else if (command.type === 'core.sheet.sort') await this.sort(command, next, metadata);
         else await this.applyLocal(command, next, metadata);
       }
+      this.check();
       if (
         commands.length &&
         !this.changed.size &&
@@ -2659,7 +2665,7 @@ export class Engine {
           if (b) candidates.add(b.id);
         }
       }
-      await this.publish(next, metadata, metadataDirty ? undefined : ranges);
+      await this.publish(next, metadata, metadataDirty ? undefined : ranges, publication.signal);
       await this.cleanup([...candidates, ...this.allocations]);
       for (const [address, pointer] of transaction.changed) {
         if (pointer) old.blocks[address] = pointer;
@@ -2679,6 +2685,8 @@ export class Engine {
     } catch (error) {
       await this.cleanup(this.allocations);
       throw error;
+    } finally {
+      this.commandPublication = undefined;
     }
   }
   private async pasteTile(command: Command, next: Head, metadata: Metadata) {

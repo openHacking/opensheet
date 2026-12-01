@@ -60,6 +60,7 @@ export function serveWorker(scope: {
           'search',
           'navigateData',
           'readCells',
+          'execute',
           'importJSON',
           'importBinary',
           'previewReplaceText',

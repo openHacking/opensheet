@@ -165,20 +165,22 @@ export class Range {
     step?: number;
     axis?: 'row' | 'column';
     calendar?: 'month' | 'year';
+    signal?: AbortSignal;
   }) {
-    return this.command('core.cells.fillSeries', options);
+    const { signal, ...series } = options;
+    return this.command('core.cells.fillSeries', series, { signal });
   }
-  fillDown() {
-    return this.command('core.cells.fillDown');
+  fillDown(options?: { signal?: AbortSignal }) {
+    return this.command('core.cells.fillDown', undefined, options);
   }
-  fillRight() {
-    return this.command('core.cells.fillRight');
+  fillRight(options?: { signal?: AbortSignal }) {
+    return this.command('core.cells.fillRight', undefined, options);
   }
-  fillUp() {
-    return this.command('core.cells.fillUp');
+  fillUp(options?: { signal?: AbortSignal }) {
+    return this.command('core.cells.fillUp', undefined, options);
   }
-  fillLeft() {
-    return this.command('core.cells.fillLeft');
+  fillLeft(options?: { signal?: AbortSignal }) {
+    return this.command('core.cells.fillLeft', undefined, options);
   }
   setFormulas(values: string[][]) {
     return this.write(values, (expression) => ({
@@ -209,10 +211,10 @@ export class Range {
   unmerge() {
     return this.command('core.cells.unmerge');
   }
-  private command(type: string, extra: object = {}) {
-    return this.sheet.workbook.execute({
-      type,
-      payload: { sheetId: this.sheet.id, range: this.bounds, ...extra },
-    });
+  private command(type: string, extra: object = {}, options?: { signal?: AbortSignal }) {
+    return this.sheet.workbook.execute(
+      { type, payload: { sheetId: this.sheet.id, range: this.bounds, ...extra } },
+      options,
+    );
   }
 }

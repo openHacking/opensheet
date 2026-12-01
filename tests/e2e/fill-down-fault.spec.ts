@@ -79,22 +79,24 @@ IDBObjectStore.prototype.put = function(...args) {
     };
     const baselineKeys = await rawKeys();
     const worker = (book as any).worker as Worker;
+    const controller = new AbortController();
     let reached = false;
     worker.addEventListener('message', ({ data }) => {
       if (data.cancelFillNow) {
         reached = true;
-        book.cancel();
+        controller.abort();
       }
     });
     worker.postMessage({ watchFillWrites: true });
     const code = await sheet
       .range('A1:CV1000')
-      .fillDown()
+      .fillDown({ signal: controller.signal })
       .then(
         () => 'success',
         (error) => error.code,
       );
     const failedRevision = book.revision;
+    const persistence = book.persistenceState.state;
     const failedBytes = (await book.storageStats()).bytes;
     const failedKeys = await rawKeys();
     await verify(false);
@@ -112,6 +114,7 @@ IDBObjectStore.prototype.put = function(...args) {
       code,
       revision,
       failedRevision,
+      persistence,
       reopenedRevision,
       bytes,
       failedBytes,
@@ -122,6 +125,7 @@ IDBObjectStore.prototype.put = function(...args) {
   expect(result.reached).toBe(true);
   expect(result.code).toBe('ABORTED');
   expect(result.failedRevision).toBe(result.revision);
+  expect(result.persistence).toBe('saved');
   expect(result.reopenedRevision).toBe(result.revision);
   expect(result.failedBytes).toBe(result.bytes);
   expect(result.failedKeys).toEqual(result.baselineKeys);

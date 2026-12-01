@@ -46,7 +46,7 @@ function notifyObserver<T extends unknown[]>(observer: (...args: T) => unknown, 
 function requestedCancellation(error: unknown, signal?: AbortSignal) {
   return signal?.aborted === true && error instanceof OpenSheetError && error.code === 'ABORTED';
 }
-function validateReadSignal(signal: unknown, message: string) {
+function validateAbortSignal(signal: unknown, message: string) {
   const candidate = signal as AbortSignal | null | undefined;
   assert(
     candidate === undefined ||
@@ -1043,11 +1043,19 @@ export class Workbook {
     }
     return result.commit;
   }
-  async execute(input: Command | CommandEnvelope): Promise<Commit | undefined> {
+  async execute(
+    input: Command | CommandEnvelope,
+    options: { signal?: AbortSignal } = {},
+  ): Promise<Commit | undefined> {
     assert(!this.importRunning && !this.generateRunning, 'BUSY', 'Workbook replacement is running');
     assert(!this.isReadOnly, 'READ_ONLY', 'Workbook is read only');
     if (this.batch) {
       try {
+        assert(
+          options.signal === undefined,
+          'INVALID_ARGUMENT',
+          'Cannot signal an individual transaction command',
+        );
         assert(!('protocolVersion' in input), 'INVALID_ARGUMENT', 'Envelopes cannot be batched');
         const command = validateCommand(input);
         this.batch.push(command);
@@ -1114,6 +1122,9 @@ export class Workbook {
       }
     }
     assert(!this.transactionRunning, 'BUSY', 'Use the scoped workbook inside a transaction');
+    const { signal } = options;
+    validateAbortSignal(signal, 'Invalid command abort signal');
+    assert(!signal?.aborted, 'ABORTED', 'Operation cancelled');
     if (input.type === 'core.cells.copy' || fillDirection(input.type))
       assert(this.pendingWrites === 0, 'BUSY', 'Wait for pending writes before copying or filling');
     let signature = '';
@@ -1135,7 +1146,7 @@ export class Workbook {
       }
       assert(input.baseRevision === this.revision, 'REVISION_CONFLICT', 'Workbook changed');
     }
-    const result = await this.rpc('execute', [[input], 'edit']);
+    const result = await this.rpc('execute', [[input], 'edit'], [], signal);
     try {
       const commit = this.accept(result);
       if (commandId !== undefined) {
@@ -1344,7 +1355,7 @@ export class Workbook {
       'Invalid replacement preview options',
     );
     const { range, signal } = options;
-    validateReadSignal(signal, 'Invalid replacement preview abort signal');
+    validateAbortSignal(signal, 'Invalid replacement preview abort signal');
     const { payload } = validateCommand({
       type: 'core.cells.replace',
       payload: { sheetId, query, replacement, range },
@@ -1410,7 +1421,7 @@ export class Workbook {
       'Invalid search options',
     );
     const signal = options.signal;
-    validateReadSignal(signal, 'Invalid search abort signal');
+    validateAbortSignal(signal, 'Invalid search abort signal');
     const direction = options.direction;
     validateSearchArguments(sheet, query, after, direction);
     const range = validateSearchRange(options.range);

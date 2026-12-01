@@ -320,6 +320,8 @@ Outside a transaction, `copyTo` in `all` mode and the four directional fills rej
 
 A fill that leaves every destination unchanged keeps the current revision and undo/redo history. This includes one-row vertical fills and one-column horizontal fills. The comparison includes relocated formula inputs, styles, number formats and annotations. Discarding an imported cached formula result also counts as a change.
 
+Pass `{ signal }` to a directional fill, include `signal` in `fillSeries` options, or call `book.execute(command, { signal })` to cancel one request. Cancelling before the head transaction commits rejects with `ABORTED` and preserves the prior saved state. A cancellation received after the head commits returns the committed result. The Worker may need to finish an in-flight storage request before it can stop. Individual commands inside `book.transaction` cannot take a signal because they share one publication boundary.
+
 - `values` copies calculated scalar results (including ordinary errors and blanks), retaining destination formatting and annotations. Incomplete `#LIMIT!` calculations abort the operation.
 - `formulas` copies inputs, including literal cells and blanks, and adjusts relative/mixed formula references. Destination formatting and annotations remain intact.
 - `formats` replaces destination formatting with source formatting, including number formats; an unformatted source clears destination formatting. Values, formulas, notes and links are preserved.
