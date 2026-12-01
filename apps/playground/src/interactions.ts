@@ -55,6 +55,7 @@ export function createInteractions(
       }
     | undefined;
   const findInput = $<HTMLInputElement>('find');
+  let composingSearch = false;
   const scopeButton = $<HTMLButtonElement>('find-scope');
   const searchRegion = findInput.parentElement!;
   const pendingMessage = 'Searching… Press Escape to cancel.';
@@ -223,8 +224,18 @@ export function createInteractions(
       }
     }
   });
+  bindings.on(findInput, 'compositionstart', () => {
+    composingSearch = true;
+    cancelStaleSearch();
+  });
+  bindings.on(findInput, 'compositionend', () => {
+    composingSearch = false;
+  });
+  bindings.on(findInput, 'blur', () => {
+    composingSearch = false;
+  });
   bindings.on(findInput, 'keydown', (e) => {
-    if (e.isComposing || e.keyCode === 229) return;
+    if (e.defaultPrevented || composingSearch || e.isComposing || e.keyCode === 229) return;
     if (e.key === 'Escape' && activeSearch) {
       e.preventDefault();
       cancelStaleSearch();

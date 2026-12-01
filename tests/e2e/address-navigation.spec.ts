@@ -51,6 +51,44 @@ test('keeps an address draft during data refresh and ignores composing Enter', a
   await expect.poll(() => page.evaluate(() => window.opensheet.selection.get()?.startRow)).toBe(9);
 });
 
+test('address navigation waits for an active composition to finish', async ({ page }) => {
+  await page.goto('/#budget');
+  await expect(page.locator('#scene-title')).toHaveText('Budget Simulator');
+  const target = await page.evaluate(async () => {
+    const sheet = await window.opensheet.getWorkbook().addSheet('预算表', { rows: 10, columns: 8 });
+    return sheet.id;
+  });
+  const initial = await page.evaluate(() => window.opensheet.selection.get());
+  const box = page.getByRole('textbox', { name: 'Cell address' });
+  const address = "'预算表'!C3";
+  await box.fill(address);
+  await box.dispatchEvent('compositionstart');
+  await box.press('Enter');
+  await box.press('Escape');
+  await expect(box).toBeFocused();
+  await expect(box).toHaveValue(address);
+  expect(await page.evaluate(() => window.opensheet.selection.get())).toEqual(initial);
+
+  await box.dispatchEvent('compositionend');
+  await box.press('Enter');
+  await expect(box).toHaveValue('C3');
+  expect(await page.evaluate(() => window.opensheet.selection.get())).toEqual({
+    sheetId: target,
+    startRow: 2,
+    endRow: 3,
+    startColumn: 2,
+    endColumn: 3,
+  });
+
+  await box.fill('D4');
+  await box.dispatchEvent('compositionstart');
+  await page.getByRole('combobox', { name: 'Formula bar' }).focus();
+  await expect(box).toHaveValue('C3');
+  await box.fill('D4');
+  await box.press('Enter');
+  await expect.poll(() => page.evaluate(() => window.opensheet.selection.get()?.startRow)).toBe(3);
+});
+
 test('the address box selects whole rows and columns within the target sheet', async ({ page }) => {
   await page.goto('/#budget');
   await expect(page.locator('#scene-title')).toHaveText('Budget Simulator');

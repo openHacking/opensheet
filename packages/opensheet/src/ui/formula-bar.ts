@@ -252,10 +252,25 @@ export class FormulaBar {
       },
       { signal: this.abort.signal },
     );
+    let composingAddress = false;
+    this.namebox.addEventListener(
+      'compositionstart',
+      () => {
+        composingAddress = true;
+      },
+      { signal: this.abort.signal },
+    );
+    this.namebox.addEventListener(
+      'compositionend',
+      () => {
+        composingAddress = false;
+      },
+      { signal: this.abort.signal },
+    );
     this.namebox.addEventListener(
       'keydown',
       (e) => {
-        if (e.isComposing || e.keyCode === 229) return;
+        if (e.defaultPrevented || composingAddress || e.isComposing || e.keyCode === 229) return;
         if (e.key === 'Enter' && (e.altKey || e.ctrlKey || e.metaKey)) return;
         if (e.key === 'Escape') {
           e.preventDefault();
@@ -293,6 +308,7 @@ export class FormulaBar {
     this.namebox.addEventListener(
       'blur',
       () => {
+        composingAddress = false;
         const selection = this.actions.selection();
         if (selection) this.namebox.value = rangeAddress(selection);
       },

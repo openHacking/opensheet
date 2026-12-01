@@ -1,6 +1,72 @@
 import { workbookTool } from './workbook-tools.js';
 import { expect, test } from '@playwright/test';
 
+test('find leaves Enter and Escape to an active composition', async ({ page }) => {
+  await page.goto('/#budget');
+  await expect(page.locator('#scene-title')).toHaveText('Budget Simulator');
+  await page.evaluate(async () => {
+    const book = window.opensheet.getWorkbook();
+    await book
+      .getSheets()[0]
+      .range('D3')
+      .setValues([['预算审批']]);
+    const search = book.search.bind(book);
+    let calls = 0;
+    book.search = async (...args) => {
+      document.body.dataset.searchCalls = String(++calls);
+      if (calls === 1) {
+        await new Promise<void>((resolve) => {
+          args[3]?.signal?.addEventListener(
+            'abort',
+            () => {
+              document.body.dataset.searchAborted = 'true';
+              resolve();
+            },
+            { once: true },
+          );
+        });
+      }
+      return search(...args);
+    };
+  });
+  const body = page.locator('body');
+  const find = page.locator('#find');
+  const initial = await page.evaluate(() => window.opensheet.selection.get());
+  await find.fill('Brand');
+  await find.press('Enter');
+  await expect(body).toHaveAttribute('data-search-calls', '1');
+  await find.dispatchEvent('compositionstart');
+  await expect(body).toHaveAttribute('data-search-aborted', 'true');
+  await find.evaluate((input: HTMLInputElement) => {
+    input.value = '预算';
+    input.dispatchEvent(
+      new InputEvent('input', {
+        bubbles: true,
+        isComposing: true,
+        inputType: 'insertCompositionText',
+      }),
+    );
+  });
+  await find.press('Enter');
+  await find.press('Shift+Enter');
+  await find.press('Escape');
+  await expect(body).toHaveAttribute('data-search-calls', '1');
+  await expect(find).toBeFocused();
+  expect(await page.evaluate(() => window.opensheet.selection.get())).toEqual(initial);
+
+  await find.dispatchEvent('compositionend');
+  await find.fill('预算审批');
+  await find.press('Enter');
+  await expect(body).toHaveAttribute('data-search-calls', '2');
+  await expect(page.getByRole('textbox', { name: 'Cell address' })).toHaveValue('D3');
+
+  await find.dispatchEvent('compositionstart');
+  await page.getByRole('combobox', { name: 'Formula bar' }).focus();
+  await find.fill('预算');
+  await find.press('Shift+Enter');
+  await expect(body).toHaveAttribute('data-search-calls', '3');
+});
+
 test('search uses current row identities after insertion, undo and reopen', async ({ page }) => {
   await page.goto('/#budget');
   await expect(page.locator('#scene-title')).toHaveText('Budget Simulator');
