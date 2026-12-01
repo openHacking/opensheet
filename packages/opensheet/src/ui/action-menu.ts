@@ -54,6 +54,20 @@ export class ActionMenu {
     this.render();
   }
 
+  replaceTrigger(previous: HTMLElement, next?: HTMLElement) {
+    if (this.trigger !== previous) return;
+    if (!next) {
+      this.close();
+      return;
+    }
+    previous.setAttribute('aria-expanded', 'false');
+    this.trigger = next;
+    next.setAttribute('aria-expanded', 'true');
+    const { left, top } = next.getBoundingClientRect();
+    this.point = { x: left, y: top };
+    this.position();
+  }
+
   close(restore = true) {
     if (this.element.hidden) return;
     this.element.hidden = true;
@@ -105,15 +119,19 @@ export class ActionMenu {
       this.element.firstElementChild!.addEventListener('click', () => this.back());
     }
     items.forEach(add);
+    this.position();
+    const buttons = this.buttons();
+    (buttons[this.stack.length > 1 && buttons.length > 1 ? 1 : 0] ?? this.element).focus({
+      preventScroll: true,
+    });
+  }
+
+  private position() {
     const margin = 6;
     const clamp = (coordinate: number, size: number, limit: number) =>
       Math.max(margin, Math.min(coordinate, limit - size - margin));
     this.element.style.left = `${clamp(this.point.x, this.element.offsetWidth, window.innerWidth)}px`;
     this.element.style.top = `${clamp(this.point.y, this.element.offsetHeight, window.innerHeight)}px`;
-    const buttons = this.buttons();
-    (buttons[this.stack.length > 1 && buttons.length > 1 ? 1 : 0] ?? this.element).focus({
-      preventScroll: true,
-    });
   }
 
   private buttons() {

@@ -47,7 +47,7 @@ Modified navigation keys without a supported grid action are left to the browser
 
 The cell address box accepts A1 cells and ranges, whole rows such as `3:5`, and whole columns such as `B:D`. Add a sheet qualifier to navigate to another worksheet, for example `'O''Brien Q1'!B:D`. Row and column ranges span the target sheet's current dimensions. After navigating, the box displays the selected rectangle in A1 notation. Enter validates the target sheet and bounds before navigating. Escape restores the current selection. Native input-method and assistive-technology acceptance remain pending.
 
-When a worksheet tab has focus, Left and Right switch among visible sheets and wrap at the ends. Home and End switch to the first and last visible sheet. Tab moves to the selected sheet's menu, then to Add sheet. A focused tab or Add sheet button retains focus when a workbook edit rebuilds the tab strip.
+When a worksheet tab has focus, Left and Right switch among visible sheets and wrap at the ends. Home and End switch to the first and last visible sheet. Tab moves to the selected sheet's menu, then to Add sheet. When a workbook edit rebuilds the strip, a focused tab or Add sheet button retains focus, and an open sheet menu stays attached to its sheet. Escape returns focus to the sheet's options button. Rename retains focus on that button, and deletion returns focus to the active tab.
 
 ## Workbook controls
 

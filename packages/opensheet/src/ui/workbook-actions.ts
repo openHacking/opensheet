@@ -273,7 +273,7 @@ export class WorkbookActions {
     this.gridMenu(target, grid.contextPoint(target), trigger);
   }
 
-  sheetMenu(id: string, trigger: HTMLElement) {
+  sheetMenu(id: string, trigger: HTMLElement, restoreFocus: () => void) {
     const ctx = this.context();
     const sheet = ctx?.book.getSheetById(id);
     if (!ctx || !sheet || this.host.preserveFocus()) return;
@@ -299,9 +299,13 @@ export class WorkbookActions {
         ),
       ],
       { x: rect.left, y: rect.top },
-      () => ctx.grid.focus(),
+      restoreFocus,
       trigger,
     );
+  }
+
+  replaceMenuTrigger(previous: HTMLElement, next?: HTMLElement) {
+    this.menu.replaceTrigger(previous, next);
   }
 
   private async paste(

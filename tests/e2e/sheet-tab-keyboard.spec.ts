@@ -77,3 +77,59 @@ test('worksheet tabs support keyboard navigation, skip hidden sheets and retain 
   );
   await expect(add).toBeFocused();
 });
+
+test('worksheet menu focus survives a commit, rename and deletion', async ({ page }) => {
+  await page.goto('/#budget');
+  await expect(page.locator('#scene-title')).toHaveText('Budget Simulator');
+  const tabs = page.getByRole('tablist', { name: 'Sheets' });
+  const budget = tabs.getByRole('tab', { name: 'Launch budget', exact: true });
+  const notes = tabs.getByRole('tab', { name: 'Notes', exact: true });
+  const options = (name: string) =>
+    tabs.getByRole('button', { name: `Options for ${name}`, exact: true });
+  const menu = page.getByRole('menu', { name: 'Sheet tab actions' });
+  const rename = menu.getByRole('menuitem', { name: 'Rename sheet…' });
+  await budget.focus();
+  await page.keyboard.press('ArrowRight');
+  await expect(notes).toBeFocused();
+  await page.keyboard.press('Tab');
+  await expect(options('Notes')).toBeFocused();
+  await page.keyboard.press('Enter');
+  await expect(rename).toBeFocused();
+  await page.evaluate(async () => {
+    const book = window.opensheet.getWorkbook();
+    await book
+      .getSheets()[0]
+      .range('A1')
+      .setValues([['Edited']]);
+  });
+  await expect(options('Notes')).toHaveAttribute('aria-expanded', 'true');
+  await page.keyboard.press('Escape');
+  await expect(options('Notes')).toBeFocused();
+  await expect(options('Notes')).toHaveAttribute('aria-expanded', 'false');
+
+  await page.keyboard.press('Enter');
+  await expect(rename).toBeFocused();
+  page.once('dialog', (dialog) => dialog.accept('Renamed notes'));
+  await page.keyboard.press('Enter');
+  await expect(options('Renamed notes')).toBeFocused();
+
+  await page.keyboard.press('Enter');
+  await expect(rename).toBeFocused();
+  await page.keyboard.press('End');
+  await expect(menu.getByRole('menuitem', { name: 'Delete sheet…' })).toBeFocused();
+  page.once('dialog', (dialog) => dialog.accept());
+  await page.keyboard.press('Enter');
+  await expect(options('Renamed notes')).toHaveCount(0);
+  await expect(budget).toBeFocused();
+  await expect(budget).toHaveAttribute('aria-selected', 'true');
+
+  const temporary = await page.evaluate(async () => {
+    const sheet = await window.opensheet.getWorkbook().addSheet('Temporary sheet');
+    return sheet.id;
+  });
+  await options('Temporary sheet').click();
+  await expect(rename).toBeFocused();
+  await page.evaluate((id) => window.opensheet.getWorkbook().removeSheet(id), temporary);
+  await expect(menu).toBeHidden();
+  await expect(budget).toBeFocused();
+});

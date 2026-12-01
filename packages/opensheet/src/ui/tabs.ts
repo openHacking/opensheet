@@ -7,12 +7,14 @@ export interface TabActions {
   setSheet(id: string): void;
   run(action: () => unknown): void;
   preserveFormulaFocus(): boolean;
-  openMenu(id: string, trigger: HTMLElement): void;
+  openMenu(id: string, trigger: HTMLElement, restoreFocus: () => void): void;
+  replaceMenuTrigger(previous: HTMLElement, next?: HTMLElement): void;
 }
 export class SheetTabs {
   readonly element = document.createElement('div');
   private abort = new AbortController();
   private addButton?: HTMLButtonElement;
+  private menuButtons = new Map<string, HTMLButtonElement>();
   constructor(private actions: TabActions) {
     this.element.className = 'os-tabs';
     this.element.setAttribute('role', 'tablist');
@@ -41,11 +43,19 @@ export class SheetTabs {
     if (key === 'ArrowLeft') next = index > 0 ? index - 1 : last;
     this.activate(sheets[next].id);
   }
+  private openMenu(id: string, trigger: HTMLElement) {
+    this.actions.openMenu(id, trigger, () => {
+      this.element.querySelector<HTMLButtonElement>('[role="tab"][tabindex="0"]')?.focus();
+    });
+  }
   render() {
     const focused = document.activeElement;
     const restoreTabFocus =
       focused?.getAttribute('role') === 'tab' && this.element.contains(focused);
     const restoreAddFocus = focused === this.addButton;
+    const previousMenus = this.menuButtons;
+    this.menuButtons = new Map();
+    let focusedMenuId: string | undefined;
     this.abort.abort();
     this.abort = new AbortController();
     this.element.replaceChildren();
@@ -87,18 +97,19 @@ export class SheetTabs {
       );
       const menu = this.button(
         '▾',
-        () => this.actions.openMenu(sheet.id, menu),
+        () => this.openMenu(sheet.id, menu),
         `Options for ${sheet.name}`,
       );
       menu.setAttribute('aria-haspopup', 'menu');
       menu.setAttribute('aria-expanded', 'false');
       menu.tabIndex = sheet === entry ? 0 : -1;
+      this.menuButtons.set(sheet.id, menu);
       b.addEventListener(
         'contextmenu',
         (event) => {
           if (this.actions.preserveFormulaFocus()) return;
           event.preventDefault();
-          this.actions.openMenu(sheet.id, menu);
+          this.openMenu(sheet.id, menu);
         },
         { signal: this.abort.signal },
       );
@@ -129,8 +140,14 @@ export class SheetTabs {
     add.tabIndex = 0;
     this.addButton = add;
     this.element.append(add);
+    for (const [id, previous] of previousMenus) {
+      if (focused === previous) focusedMenuId = id;
+      if (previous.getAttribute('aria-expanded') === 'true')
+        this.actions.replaceMenuTrigger(previous, this.menuButtons.get(id));
+    }
     if (restoreTabFocus) entryButton?.focus();
     if (restoreAddFocus) add.focus();
+    if (focusedMenuId !== undefined) (this.menuButtons.get(focusedMenuId) ?? entryButton)?.focus();
   }
   dispose() {
     this.abort.abort();

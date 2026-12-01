@@ -95,7 +95,10 @@ export class OpenSheet {
         book: () => this.getWorkbook(),
         activeSheet: () => this.grid!.activeSheetId,
         setSheet: (id) => this.grid!.setSheet(id),
-        openMenu: (id, trigger) => this.workbookActions.sheetMenu(id, trigger),
+        openMenu: (id, trigger, restoreFocus) =>
+          this.workbookActions.sheetMenu(id, trigger, restoreFocus),
+        replaceMenuTrigger: (previous, next) =>
+          this.workbookActions.replaceMenuTrigger(previous, next),
         preserveFormulaFocus: () =>
           !!this.grid?.isComposing ||
           this.formulaBar.canPickReference() ||
