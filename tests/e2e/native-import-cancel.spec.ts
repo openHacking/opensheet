@@ -13,8 +13,36 @@ function workbookState(page: Page) {
   });
 }
 
+function storedWorkbook(page: Page, id: string) {
+  return page.evaluate(async (id) => {
+    const result = <T>(request: IDBRequest<T>) =>
+      new Promise<T>((resolve, reject) => {
+        request.onsuccess = () => resolve(request.result);
+        request.onerror = () => reject(request.error);
+      });
+    const db = await result(indexedDB.open('opensheet'));
+    try {
+      const stores = ['records', 'sizes', 'scratch'];
+      const transaction = db.transaction(['heads', ...stores]);
+      const prefix = IDBKeyRange.bound(`${id}/`, `${id}/\uffff`);
+      return JSON.stringify(
+        await Promise.all([
+          result(transaction.objectStore('heads').get(id)),
+          ...stores.flatMap((name) => {
+            const store = transaction.objectStore(name);
+            return [result(store.getAllKeys(prefix)), result(store.getAll(prefix))];
+          }),
+        ]),
+        (_key, value) => (value instanceof Uint8Array ? Array.from(value) : value),
+      );
+    } finally {
+      db.close();
+    }
+  }, id);
+}
+
 for (const format of ['json', 'binary'] as const) {
-  for (const boundary of ['reading', 'committed'] as const) {
+  for (const boundary of ['reading', 'publishing', 'committed'] as const) {
     test(`native ${format} cancellation resolves according to the ${boundary} import`, async ({
       page,
     }) => {
@@ -36,6 +64,43 @@ Blob.prototype.stream = function () {
 };`,
           });
         });
+      } else if (boundary === 'publishing') {
+        await page.route(/^https?:\/\/.*\/engine\.worker\.js(?:\?.*)?$/, async (route) => {
+          const response = await route.fetch();
+          await route.fulfill({
+            response,
+            body:
+              (await response.text()) +
+              `
+let holdNextImport = true, importId, holding = false;
+addEventListener('message', ({data}) => {
+  if (holdNextImport && (data.method === 'importJSON' || data.method === 'importBinary') &&
+      data.args[0]?.type === ${JSON.stringify(stalledType)}) {
+    importId = data.id;
+  }
+  if (holding && data.method === 'cancelRequest' && data.args[0] === importId) holding = false;
+});
+const originalPut = IDBObjectStore.prototype.put;
+IDBObjectStore.prototype.put = function (...args) {
+  const put = originalPut.apply(this, args);
+  if (this.name === 'heads' && holdNextImport && importId !== undefined) {
+    const transaction = this.transaction;
+    holdNextImport = false;
+    put.addEventListener('success', () => {
+      holding = true;
+      const keepAlive = () => {
+        if (holding) transaction.objectStore('heads').get(args[1]).onsuccess = keepAlive;
+      };
+      keepAlive();
+      postMessage({ testImportPublication: 'pending' });
+    });
+    transaction.addEventListener('abort', () => postMessage({ testImportPublication: 'aborted' }));
+    transaction.addEventListener('complete', () => postMessage({ testImportPublication: 'committed' }));
+  }
+  return put;
+};`,
+          });
+        });
       }
       await page.goto('/#budget');
       await expect(page.locator('#scene-title')).toHaveText('Budget Simulator');
@@ -51,9 +116,12 @@ Blob.prototype.stream = function () {
           await book.renameSheet(sheet.id, 'Original data');
           await sheet.range('A1').setValues([['Original value']]);
           const worker = (book as unknown as { worker: Worker }).worker;
-          if (boundary === 'reading') {
+          if (boundary !== 'committed') {
             worker.addEventListener('message', (event) => {
-              if (event.data.testImportReading) Object.assign(window, { importBoundary: true });
+              if (event.data.testImportReading || event.data.testImportPublication === 'pending')
+                Object.assign(window, { importBoundary: true });
+              if (event.data.testImportPublication)
+                Object.assign(window, { importPublication: event.data.testImportPublication });
             });
           } else {
             const handler = worker.onmessage!;
@@ -80,21 +148,32 @@ Blob.prototype.stream = function () {
         { format, boundary },
       );
       const before = await workbookState(page);
+      const storedBefore = boundary === 'publishing' ? await storedWorkbook(page, before.id) : null;
       const name = format === 'json' ? 'backup.opensheet.json' : 'backup.opensheet';
       const upload = (mimeType: string) =>
         page.locator('#file').setInputFiles({ name, mimeType, buffer: Buffer.from(bytes) });
       const cancel = page.getByRole('button', { name: 'Cancel import', exact: true });
       const open = page.getByRole('button', { name: 'Import file', exact: true });
       const saveState = page.locator('#save-state');
-      await upload(boundary === 'reading' ? stalledType : 'application/octet-stream');
+      await upload(boundary === 'committed' ? 'application/octet-stream' : stalledType);
       await expect(cancel).toBeVisible();
       await page.waitForFunction(() => 'importBoundary' in window);
       await cancel.press('Enter');
-      if (boundary === 'reading') {
+      if (boundary !== 'committed') {
         await expect(page.locator('#notice')).toHaveText('Import cancelled.');
         await expect(saveState).toHaveText('Saved locally');
         await expect(open).toBeFocused();
         expect(await workbookState(page)).toEqual(before);
+        if (boundary === 'publishing') {
+          expect(
+            await page.evaluate(
+              () => (window as Window & { importPublication?: string }).importPublication,
+            ),
+          ).toBe('aborted');
+          expect(await storedWorkbook(page, before.id)).toBe(storedBefore);
+          await page.evaluate((id) => window.opensheet.open(id), before.id);
+          expect(await workbookState(page)).toEqual(before);
+        }
         await upload('application/octet-stream');
       } else {
         await expect(page.getByRole('button', { name: 'Cancelling…' })).toBeDisabled();

@@ -59,7 +59,7 @@ The target behavior for a resource-limit rejection is an explicit error and no p
 
 The playground distinguishes a browser quota failure while importing from exceeding OpenSheet's own storage budget. Freeing storage may help the former; the latter calls for a smaller workbook. The [XLSX failure test](../tests/e2e/local-file-review.spec.ts) injects quota failure at the head write or lowers the application budget in the real storage Worker. It checks the original snapshot after reopening, absence of candidate storage, and a successful retry. Physical disk-exhaustion and native-file quota tests remain open.
 
-During native JSON and binary import, **Cancel import** waits for the storage Worker to confirm the outcome. Cancellation during the read keeps the current workbook and lets the user retry. When the import has already committed, the editor opens the committed revision. The [native cancellation tests](../tests/e2e/native-import-cancel.spec.ts) exercise both outcomes in three browsers.
+During native JSON and binary import, **Cancel import** waits for the storage Worker to confirm the outcome. Cancellation during the read or while the IndexedDB head transaction is still pending keeps the current workbook and lets the user retry. When the transaction has committed, the editor opens the committed revision. The [native cancellation tests](../tests/e2e/native-import-cancel.spec.ts) exercise these timings in three browsers.
 
 ## Evidence outside this environment
 

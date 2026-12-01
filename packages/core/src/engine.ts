@@ -1051,7 +1051,12 @@ export class Engine {
     }
     return { ...head, blocks };
   }
-  private async publish(next: Head, metadata: Metadata, ranges?: Selection[]) {
+  private async publish(
+    next: Head,
+    metadata: Metadata,
+    ranges?: Selection[],
+    signal?: AbortSignal,
+  ) {
     this.check();
     const previousDirectory = this.head.directory ?? {};
     const directory = { ...previousDirectory },
@@ -1078,7 +1083,7 @@ export class Engine {
       recordBytes(this.id, this.storedHead(next));
     assert(bytes <= next.budget, 'STORAGE_BUDGET', 'Application storage budget exceeded');
     this.check();
-    await this.db.write('heads', [[this.id, this.storedHead(next)]]);
+    await this.db.write('heads', [[this.id, this.storedHead(next)]], [], signal);
     try {
       const old = this.head;
       if ([...this.changed].some((a) => !!old.blocks[a] !== !!next.blocks[a]))
@@ -2094,7 +2099,7 @@ export class Engine {
         this.progress({ phase, elapsedMs, completed, total: staged });
       await this.filters(next, metadata);
       next.meta = await this.allocate(encodeMetadata(metadata), budget);
-      await this.publish(next, metadata);
+      await this.publish(next, metadata, undefined, reader.signal);
       await this.cleanup([...old, ...this.allocations]);
       return this.view();
     } catch (error) {
