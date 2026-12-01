@@ -42,10 +42,19 @@ function storedWorkbook(page: Page, id: string) {
 }
 
 for (const format of ['json', 'binary'] as const) {
-  for (const boundary of ['reading', 'publishing', 'committed'] as const) {
-    test(`native ${format} cancellation resolves according to the ${boundary} import`, async ({
-      page,
-    }) => {
+  for (const boundary of [
+    'reading',
+    'publishing',
+    'committed',
+    'scratch quota',
+    'head quota',
+  ] as const) {
+    const quotaStore =
+      boundary === 'scratch quota' ? 'scratch' : boundary === 'head quota' ? 'heads' : null;
+    const title = quotaStore
+      ? `native ${format} import recovers from quota failure writing ${quotaStore}`
+      : `native ${format} cancellation resolves according to the ${boundary} import`;
+    test(title, async ({ page }) => {
       const stalledType = 'application/x-opensheet-stalled-import';
       if (boundary === 'reading') {
         await page.route(/^https?:\/\/.*\/engine\.worker\.js(?:\?.*)?$/, async (route) => {
@@ -101,20 +110,56 @@ IDBObjectStore.prototype.put = function (...args) {
 };`,
           });
         });
+      } else if (quotaStore) {
+        await page.route(/^https?:\/\/.*\/engine\.worker\.js(?:\?.*)?$/, async (route) => {
+          const response = await route.fetch();
+          await route.fulfill({
+            response,
+            body:
+              (await response.text()) +
+              `
+const quotaStore = ${JSON.stringify(quotaStore)};
+let armed = false, scratchWrites = 0;
+addEventListener('message', ({data}) => {
+  if ((data.method === 'importJSON' || data.method === 'importBinary') &&
+      data.args[0]?.type === ${JSON.stringify(stalledType)}) armed = true;
+});
+const originalPut = IDBObjectStore.prototype.put;
+IDBObjectStore.prototype.put = function (...args) {
+  if (armed && this.name === quotaStore && scratchWrites > 0) {
+    armed = false;
+    postMessage({ testQuotaStore: quotaStore });
+    throw new DOMException('Injected native import quota', 'QuotaExceededError');
+  }
+  const result = originalPut.apply(this, args);
+  if (armed && this.name === 'scratch') {
+    scratchWrites++;
+    this.transaction.addEventListener('complete', () => {
+      postMessage({ testScratchCommit: true });
+    });
+  }
+  return result;
+};`,
+          });
+        });
       }
       await page.goto('/#budget');
       await expect(page.locator('#scene-title')).toHaveText('Budget Simulator');
       const bytes = await page.evaluate(
         async ({ format, boundary }) => {
           const book = window.opensheet.getWorkbook();
-          const sheet = book.getSheets()[0];
+          const [sheet, notes] = book.getSheets();
           await book.renameSheet(sheet.id, 'Imported data');
           await sheet.range('A1').setValues([['Imported value']]);
+          if (boundary === 'scratch quota' || boundary === 'head quota')
+            await notes.range('A1').setValues([['Imported notes']]);
           const chunks: BlobPart[] = [];
           if (format === 'json') chunks.push(JSON.stringify(await book.toJSON()));
           else for await (const chunk of book.streamBinary()) chunks.push(Uint8Array.from(chunk));
           await book.renameSheet(sheet.id, 'Original data');
           await sheet.range('A1').setValues([['Original value']]);
+          if (boundary === 'scratch quota' || boundary === 'head quota')
+            await notes.range('A1').setValues([['Original notes']]);
           const worker = (book as unknown as { worker: Worker }).worker;
           if (boundary !== 'committed') {
             worker.addEventListener('message', (event) => {
@@ -122,6 +167,12 @@ IDBObjectStore.prototype.put = function (...args) {
                 Object.assign(window, { importBoundary: true });
               if (event.data.testImportPublication)
                 Object.assign(window, { importPublication: event.data.testImportPublication });
+              if (event.data.testQuotaStore)
+                Object.assign(window, { nativeQuotaStore: event.data.testQuotaStore });
+              if (event.data.testScratchCommit) {
+                const state = window as Window & { nativeScratchCommits?: number };
+                state.nativeScratchCommits = (state.nativeScratchCommits ?? 0) + 1;
+              }
             });
           } else {
             const handler = worker.onmessage!;
@@ -148,7 +199,8 @@ IDBObjectStore.prototype.put = function (...args) {
         { format, boundary },
       );
       const before = await workbookState(page);
-      const storedBefore = boundary === 'publishing' ? await storedWorkbook(page, before.id) : null;
+      const storedBefore =
+        boundary === 'publishing' || quotaStore ? await storedWorkbook(page, before.id) : null;
       const name = format === 'json' ? 'backup.opensheet.json' : 'backup.opensheet';
       const upload = (mimeType: string) =>
         page.locator('#file').setInputFiles({ name, mimeType, buffer: Buffer.from(bytes) });
@@ -156,10 +208,34 @@ IDBObjectStore.prototype.put = function (...args) {
       const open = page.getByRole('button', { name: 'Import file', exact: true });
       const saveState = page.locator('#save-state');
       await upload(boundary === 'committed' ? 'application/octet-stream' : stalledType);
-      await expect(cancel).toBeVisible();
-      await page.waitForFunction(() => 'importBoundary' in window);
-      await cancel.press('Enter');
-      if (boundary !== 'committed') {
+      if (quotaStore) {
+        await expect(page.locator('#notice')).toHaveText(
+          'There is not enough browser storage for this import. Free up space or try a smaller workbook.',
+        );
+        const fault = await page.evaluate(() => {
+          const state = window as Window & {
+            nativeQuotaStore?: string;
+            nativeScratchCommits?: number;
+          };
+          return { store: state.nativeQuotaStore, scratchCommits: state.nativeScratchCommits };
+        });
+        expect(fault.store).toBe(quotaStore);
+        expect(fault.scratchCommits).toBeGreaterThanOrEqual(quotaStore === 'scratch' ? 1 : 2);
+        await expect(saveState).toContainText('Storage full');
+        await expect(open).toBeEnabled();
+        await expect(cancel).toBeHidden();
+        expect(await workbookState(page)).toEqual(before);
+        expect(await storedWorkbook(page, before.id)).toBe(storedBefore);
+        await page.evaluate((id) => window.opensheet.open(id), before.id);
+        expect(await workbookState(page)).toEqual(before);
+        expect(await storedWorkbook(page, before.id)).toBe(storedBefore);
+        await upload('application/octet-stream');
+      } else {
+        await expect(cancel).toBeVisible();
+        await page.waitForFunction(() => 'importBoundary' in window);
+        await cancel.press('Enter');
+      }
+      if (!quotaStore && boundary !== 'committed') {
         await expect(page.locator('#notice')).toHaveText('Import cancelled.');
         await expect(saveState).toHaveText('Saved locally');
         await expect(open).toBeFocused();
@@ -175,7 +251,7 @@ IDBObjectStore.prototype.put = function (...args) {
           expect(await workbookState(page)).toEqual(before);
         }
         await upload('application/octet-stream');
-      } else {
+      } else if (boundary === 'committed') {
         await expect(page.getByRole('button', { name: 'Cancelling…' })).toBeDisabled();
         await page.evaluate(() =>
           (window as unknown as { deliverImport: () => void }).deliverImport(),
@@ -195,6 +271,12 @@ IDBObjectStore.prototype.put = function (...args) {
         name: 'Imported data',
         value: [['Imported value']],
       });
+      if (quotaStore)
+        expect(
+          await page.evaluate(() =>
+            window.opensheet.getWorkbook().getSheets()[1].range('A1').getValues(),
+          ),
+        ).toEqual([['Imported notes']]);
     });
   }
 }
