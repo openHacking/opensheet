@@ -82,6 +82,8 @@ await nextApp.attachWorkbook(restored);
 
 `book.onDispose(listener)` registers a synchronous notification and returns an unsubscribe function. It fires once when the instance is disposed, including after successful `close()` or `deleteStorage()`; it does not fire for a rejected deletion. The instance is already disposed when listeners run, and registering on a disposed instance throws. An attached grid releases its resources at that point; load or attach another workbook to restore the editor view.
 
+When `app.load(file, { signal })` discards a prepared workbook before attachment, it waits for local deletion before rejecting. Successful cleanup preserves the original rejection, including the abort reason for cancellation. If deletion fails, OpenSheet attempts to dispose the candidate and rejects with `STORAGE_CLEANUP_FAILED`. Its `details` contain the candidate `workbookId`, the original `reason`, and the `cleanupError`.
+
 Repeated `app.attachWorkbook(book)` replaces the editor's previous subscriptions, including when attaching the same workbook. If the editor is disposed while waiting for an external workbook's readiness, attachment rejects with `DISPOSED` before creating a grid; the unattached external workbook remains usable by its owner.
 
 If an attachment target is closed, deleted or disposed while its readiness is pending, attachment rejects with `DISPOSED` before replacing the current workbook. The current workbook remains attached and usable.

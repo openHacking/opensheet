@@ -159,14 +159,26 @@ export class OpenSheet {
     if (this.hasDraft || this.book?.persistenceState.pending)
       throw new OpenSheetError('BUSY', 'Wait for pending changes before replacing the workbook');
   }
-  private async abandonPendingReplacement(next: Workbook) {
-    if (!this.hasDraft && !this.book?.persistenceState.pending) return;
+  private async rejectUnattachedWorkbook(
+    next: Workbook,
+    reason: unknown,
+    message = reason instanceof Error ? reason.message : String(reason),
+  ): Promise<never> {
     try {
       await next.deleteStorage();
-    } finally {
-      next.dispose();
+    } catch (cleanupError) {
+      try {
+        next.dispose();
+      } catch {
+        // Keep the operation and storage failures if disposal also fails.
+      }
+      throw new OpenSheetError(
+        'STORAGE_CLEANUP_FAILED',
+        `${message}. Temporary workbook ${next.id} may remain in local storage because cleanup failed.`,
+        { workbookId: next.id, reason, cleanupError },
+      );
     }
-    throw new OpenSheetError('BUSY', 'Wait for pending changes before replacing the workbook');
+    throw reason;
   }
   ready() {
     this.active();
@@ -180,14 +192,11 @@ export class OpenSheet {
     if (this.book)
       throw new OpenSheetError('INVALID_ARGUMENT', 'Use load() to replace an existing workbook');
     const next = await new Workbook(createWorkbookFile(options), storage).ready();
-    if (this.disposed) {
-      try {
-        await next.deleteStorage();
-      } finally {
-        next.dispose();
-      }
-      throw new OpenSheetError('DISPOSED', 'Editor closed during initialization');
-    }
+    if (this.disposed)
+      return this.rejectUnattachedWorkbook(
+        next,
+        new OpenSheetError('DISPOSED', 'Editor closed during initialization'),
+      );
     this.attach(next);
     await this.grid!.ready();
     return this.book!;
@@ -199,25 +208,23 @@ export class OpenSheet {
     const previous = this.book;
     const revision = previous?.revision;
     const next = await new Workbook({ ...snapshot, workbookId: uid('wb') }).ready();
-    if (options.signal?.aborted || this.book !== previous || previous?.revision !== revision) {
-      try {
-        await next.deleteStorage();
-      } finally {
-        next.dispose();
-      }
-      options.signal?.throwIfAborted();
-      throw new OpenSheetError('BUSY', 'Workbook changed during import');
-    }
-    if (this.disposed) {
-      try {
-        await next.deleteStorage();
-      } finally {
-        next.dispose();
-      }
-      throw new OpenSheetError('DISPOSED', 'Editor closed during import');
-    }
+    if (options.signal?.aborted)
+      return this.rejectUnattachedWorkbook(next, options.signal.reason, 'Import cancelled');
+    if (this.book !== previous || previous?.revision !== revision)
+      return this.rejectUnattachedWorkbook(
+        next,
+        new OpenSheetError('BUSY', 'Workbook changed during import'),
+      );
+    if (this.disposed)
+      return this.rejectUnattachedWorkbook(
+        next,
+        new OpenSheetError('DISPOSED', 'Editor closed during import'),
+      );
     if (this.hasDraft || this.book?.persistenceState.pending)
-      await this.abandonPendingReplacement(next);
+      return this.rejectUnattachedWorkbook(
+        next,
+        new OpenSheetError('BUSY', 'Wait for pending changes before replacing the workbook'),
+      );
     const defs = this.plugins.definitions();
     this.plugins.dispose();
     this.grid?.dispose();

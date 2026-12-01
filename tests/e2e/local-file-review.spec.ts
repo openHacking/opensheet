@@ -7,6 +7,7 @@ import * as XLSX from 'xlsx';
 const mimeType = 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet';
 const sourceName = 'interop-reader-2026-10-23-type-probe.authored.xlsx';
 const sourceURL = new URL(`../../benchmarks/${sourceName}`, import.meta.url);
+const engineWorkerRoute = /^https?:\/\/.*\/engine\.worker\.js(?:\?.*)?$/;
 
 function currentWorkbook(page: Page) {
   return page.evaluate(async () => {
@@ -214,13 +215,60 @@ test('cancels a pending XLSX read, ignores late results and can retry the same f
   await expect(cancel).toBeHidden();
 });
 
-for (const format of ['XLSX', 'CSV'] as const) {
-  test(`cancels ${format} workbook preparation before attachment and cleans up storage`, async ({
+for (const [format, cleanupFails] of [
+  ['XLSX', false],
+  ['CSV', false],
+  ['XLSX', true],
+] as const) {
+  const outcome = cleanupFails ? 'reports failed cleanup' : 'cleans up storage';
+  test(`cancels ${format} workbook preparation before attachment and ${outcome}`, async ({
     page,
   }) => {
     await page.goto('/#budget');
     await expect(page.locator('#scene-title')).toHaveText('Budget Simulator');
     const before = await currentWorkbook(page);
+    if (cleanupFails) {
+      await page.route(engineWorkerRoute, async (route) => {
+        const response = await route.fetch();
+        await route.fulfill({
+          response,
+          body:
+            (await response.text()) +
+            `
+const deleteImportRecord = IDBObjectStore.prototype.delete;
+IDBObjectStore.prototype.delete = function (key) {
+  if (this.name === 'records' && this.transaction.objectStoreNames.contains('heads') &&
+      this.transaction.objectStoreNames.contains('scratch') && key instanceof IDBKeyRange) {
+    throw new DOMException('Injected candidate deletion failure', 'UnknownError');
+  }
+  return deleteImportRecord.call(this, key);
+};`,
+        });
+      });
+      await page.evaluate(() => {
+        const app = window.opensheet;
+        const load = app.load.bind(app);
+        app.load = async (...args) => {
+          try {
+            await load(...args);
+          } catch (error) {
+            const failure = error as {
+              code: string;
+              details: { workbookId: string; reason: Error; cleanupError: Error };
+            };
+            Object.assign(window, {
+              importCleanupFailure: {
+                code: failure.code,
+                workbookId: failure.details?.workbookId,
+                reason: failure.details?.reason.name,
+                cleanupError: failure.details?.cleanupError.message,
+              },
+            });
+            throw error;
+          }
+        };
+      });
+    }
     await page.evaluate(() => {
       const { postMessage } = Worker.prototype;
       Worker.prototype.postMessage = function (message, options) {
@@ -264,17 +312,45 @@ for (const format of ['XLSX', 'CSV'] as const) {
     const open = page.getByRole('button', { name: 'Import file', exact: true });
     await expect(cancel).toBeVisible();
     if (format === 'XLSX') await expect(cancel).toBeFocused();
-    expect((await storedCandidateCounts(page, candidateId))[0]).toBe(1);
+    const preparedCounts = await storedCandidateCounts(page, candidateId);
+    expect(preparedCounts[0]).toBe(1);
+    expect(preparedCounts[1]).toBeGreaterThan(0);
     await cancel.press('Enter');
     await expect(page.getByRole('button', { name: 'Cancelling…' })).toBeDisabled();
     expect(await currentWorkbook(page)).toEqual(before);
     await page.evaluate(() => {
       (window as Window & { preparedImport?: { release: () => void } }).preparedImport?.release();
     });
-    await expect(page.locator('#notice')).toHaveText('Import cancelled.');
+    await expect(page.locator('#notice')).toHaveText(
+      cleanupFails
+        ? `Import cancelled. Temporary workbook ${candidateId} may remain in local storage because cleanup failed.`
+        : 'Import cancelled.',
+    );
     await expect(cancel).toBeHidden();
     await expect(open).toBeFocused();
-    expect(await storedCandidateCounts(page, candidateId)).toEqual([0, 0, 0, 0]);
+    expect(await storedCandidateCounts(page, candidateId)).toEqual(
+      cleanupFails ? preparedCounts : [0, 0, 0, 0],
+    );
+    await expect
+      .poll(() =>
+        page.evaluate(
+          async (id) =>
+            (await navigator.locks.query()).held?.some(
+              (lock) => lock.name === `opensheet:opensheet:${id}`,
+            ),
+          candidateId,
+        ),
+      )
+      .toBe(false);
+    if (cleanupFails) {
+      expect(await page.evaluate(() => Reflect.get(window, 'importCleanupFailure'))).toEqual({
+        code: 'STORAGE_CLEANUP_FAILED',
+        workbookId: candidateId,
+        reason: 'AbortError',
+        cleanupError: 'Injected candidate deletion failure',
+      });
+      await page.unroute(engineWorkerRoute);
+    }
     expect(await currentWorkbook(page)).toEqual(before);
     await page.evaluate((id) => window.opensheet.open(id), before.id);
     expect(await currentWorkbook(page)).toEqual(before);
@@ -331,8 +407,7 @@ for (const boundary of ['browser quota', 'OpenSheet limit'] as const) {
         .setValues([['Keep this edit']]);
     });
     const before = await currentWorkbook(page);
-    const routePattern = /^https?:\/\/.*\/engine\.worker\.js(?:\?.*)?$/;
-    await page.route(routePattern, async (route) => {
+    await page.route(engineWorkerRoute, async (route) => {
       const response = await route.fetch();
       const inject = `
 let rejectImportWrites = false;

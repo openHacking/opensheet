@@ -253,7 +253,9 @@ export function createFileActions(
   }
   function showImportFailure(error: unknown) {
     const code = (error as { code?: unknown } | null)?.code;
-    if (code === 'STORAGE_BUDGET') {
+    if (code === 'STORAGE_CLEANUP_FAILED' && error instanceof Error) {
+      notice(error.message);
+    } else if (code === 'STORAGE_BUDGET') {
       notice('This import exceeds the OpenSheet storage limit. Try a smaller workbook.');
     } else if (
       code === 'QuotaExceededError' ||
