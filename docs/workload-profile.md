@@ -63,7 +63,7 @@ During native JSON and binary import, **Cancel import** waits for the storage Wo
 
 For converted files, **Cancel import** remains available after automatic conversion or confirmation of the compatibility report. Cancelling before attachment waits for the candidate to finish preparing and for its local data to be removed. The current workbook stays open and the file can be selected again. If attachment already succeeded, the converted workbook stays open. The [file-review tests](../tests/e2e/local-file-review.spec.ts) cover these outcomes with XLSX and CSV files.
 
-If local deletion fails, the playground reports the cancellation together with the ID of the temporary workbook that may remain. The current workbook stays open and the import control becomes available again.
+If local deletion fails, the playground reports the cancellation together with the ID of the temporary workbook that may remain. The warning also appears when switching demos cancelled the import. The selected demo and its controls remain available.
 
 ## Evidence outside this environment
 

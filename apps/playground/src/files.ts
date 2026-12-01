@@ -253,9 +253,7 @@ export function createFileActions(
   }
   function showImportFailure(error: unknown) {
     const code = (error as { code?: unknown } | null)?.code;
-    if (code === 'STORAGE_CLEANUP_FAILED' && error instanceof Error) {
-      notice(error.message);
-    } else if (code === 'STORAGE_BUDGET') {
+    if (code === 'STORAGE_BUDGET') {
       notice('This import exceeds the OpenSheet storage limit. Try a smaller workbook.');
     } else if (
       code === 'QuotaExceededError' ||
@@ -280,11 +278,18 @@ export function createFileActions(
       signal: controller.signal,
       active,
       failure(error: unknown) {
+        if (disposed) return;
+        const code = (error as { code?: unknown } | null)?.code;
+        // A discarded import can leave local data behind after a scene change.
+        if (code === 'STORAGE_CLEANUP_FAILED' && error instanceof Error) {
+          notice(error.message);
+          return;
+        }
         if (!active()) return;
         if (
           controller.signal.aborted &&
           (error === controller.signal.reason ||
-            (error as { code?: unknown } | null)?.code === 'ABORTED' ||
+            code === 'ABORTED' ||
             (error instanceof DOMException && error.name === 'AbortError'))
         ) {
           notice('Import cancelled.');

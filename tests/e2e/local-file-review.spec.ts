@@ -215,15 +215,16 @@ test('cancels a pending XLSX read, ignores late results and can retry the same f
   await expect(cancel).toBeHidden();
 });
 
-for (const [format, cleanupFails] of [
-  ['XLSX', false],
-  ['CSV', false],
-  ['XLSX', true],
+for (const [format, cleanupFails, changeScene] of [
+  ['XLSX', false, false],
+  ['CSV', false, false],
+  ['XLSX', true, false],
+  ['XLSX', false, true],
+  ['XLSX', true, true],
 ] as const) {
   const outcome = cleanupFails ? 'reports failed cleanup' : 'cleans up storage';
-  test(`cancels ${format} workbook preparation before attachment and ${outcome}`, async ({
-    page,
-  }) => {
+  const trigger = changeScene ? ' by changing scenes' : '';
+  test(`cancels ${format} workbook preparation${trigger} and ${outcome}`, async ({ page }) => {
     await page.goto('/#budget');
     await expect(page.locator('#scene-title')).toHaveText('Budget Simulator');
     const before = await currentWorkbook(page);
@@ -235,9 +236,15 @@ for (const [format, cleanupFails] of [
           body:
             (await response.text()) +
             `
+let rejectCandidateDelete = false;
+const candidateMessage = self.onmessage;
+self.onmessage = function (event) {
+  if (event.data.method === 'open') rejectCandidateDelete = event.data.testRejectCandidateDelete === true;
+  return candidateMessage.call(this, event);
+};
 const deleteImportRecord = IDBObjectStore.prototype.delete;
 IDBObjectStore.prototype.delete = function (key) {
-  if (this.name === 'records' && this.transaction.objectStoreNames.contains('heads') &&
+  if (rejectCandidateDelete && this.name === 'records' && this.transaction.objectStoreNames.contains('heads') &&
       this.transaction.objectStoreNames.contains('scratch') && key instanceof IDBKeyRange) {
     throw new DOMException('Injected candidate deletion failure', 'UnknownError');
   }
@@ -269,7 +276,7 @@ IDBObjectStore.prototype.delete = function (key) {
         };
       });
     }
-    await page.evaluate(() => {
+    await page.evaluate((cleanupFails) => {
       const { postMessage } = Worker.prototype;
       Worker.prototype.postMessage = function (message, options) {
         if (message?.method === 'open') {
@@ -285,10 +292,11 @@ IDBObjectStore.prototype.delete = function (key) {
               preparedImport: { id: message.args[0], release: () => handle.call(this, event) },
             });
           };
+          if (cleanupFails) message = { ...message, testRejectCandidateDelete: true };
         }
         return Reflect.apply(postMessage, this, [message, options]);
       };
-    });
+    }, cleanupFails);
     const importFile = async () => {
       const input = page.locator('#file');
       if (format === 'XLSX') {
@@ -315,22 +323,34 @@ IDBObjectStore.prototype.delete = function (key) {
     const preparedCounts = await storedCandidateCounts(page, candidateId);
     expect(preparedCounts[0]).toBe(1);
     expect(preparedCounts[1]).toBeGreaterThan(0);
-    await cancel.press('Enter');
-    await expect(page.getByRole('button', { name: 'Cancelling…' })).toBeDisabled();
     expect(await currentWorkbook(page)).toEqual(before);
+    const scene = page.getByRole('combobox', { name: 'Choose demo' });
+    if (changeScene) {
+      await scene.selectOption('sales');
+      await expect(page.locator('#scene-title')).toHaveText('Sales Dashboard');
+      await expect(scene).toBeEnabled();
+      await expect(open).toBeEnabled();
+      await scene.focus();
+    } else {
+      await cancel.press('Enter');
+      await expect(page.getByRole('button', { name: 'Cancelling…' })).toBeDisabled();
+    }
+    const current = changeScene ? await currentWorkbook(page) : before;
+    if (changeScene) expect(current.id).not.toBe(before.id);
     await page.evaluate(() => {
       (window as Window & { preparedImport?: { release: () => void } }).preparedImport?.release();
     });
-    await expect(page.locator('#notice')).toHaveText(
-      cleanupFails
-        ? `Import cancelled. Temporary workbook ${candidateId} may remain in local storage because cleanup failed.`
-        : 'Import cancelled.',
-    );
+    const notice = page.locator('#notice');
+    if (cleanupFails)
+      await expect(notice).toHaveText(
+        `Import cancelled. Temporary workbook ${candidateId} may remain in local storage because cleanup failed.`,
+      );
+    else if (!changeScene) await expect(notice).toHaveText('Import cancelled.');
     await expect(cancel).toBeHidden();
-    await expect(open).toBeFocused();
-    expect(await storedCandidateCounts(page, candidateId)).toEqual(
-      cleanupFails ? preparedCounts : [0, 0, 0, 0],
-    );
+    await expect(changeScene ? scene : open).toBeFocused();
+    await expect
+      .poll(() => storedCandidateCounts(page, candidateId))
+      .toEqual(cleanupFails ? preparedCounts : [0, 0, 0, 0]);
     await expect
       .poll(() =>
         page.evaluate(
@@ -342,6 +362,7 @@ IDBObjectStore.prototype.delete = function (key) {
         ),
       )
       .toBe(false);
+    if (changeScene && !cleanupFails) await expect(notice).toBeHidden();
     if (cleanupFails) {
       expect(await page.evaluate(() => Reflect.get(window, 'importCleanupFailure'))).toEqual({
         code: 'STORAGE_CLEANUP_FAILED',
@@ -349,15 +370,14 @@ IDBObjectStore.prototype.delete = function (key) {
         reason: 'AbortError',
         cleanupError: 'Injected candidate deletion failure',
       });
-      await page.unroute(engineWorkerRoute);
     }
-    expect(await currentWorkbook(page)).toEqual(before);
-    await page.evaluate((id) => window.opensheet.open(id), before.id);
-    expect(await currentWorkbook(page)).toEqual(before);
+    expect(await currentWorkbook(page)).toEqual(current);
+    await page.evaluate((id) => window.opensheet.open(id), current.id);
+    expect(await currentWorkbook(page)).toEqual(current);
     await importFile();
     await expect(page.locator('#save-state')).toHaveText('Imported locally · Saved');
     await expect(open).toBeEnabled();
-    expect((await currentWorkbook(page)).id).not.toBe(before.id);
+    expect((await currentWorkbook(page)).id).not.toBe(current.id);
   });
 }
 
