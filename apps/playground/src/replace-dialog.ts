@@ -71,6 +71,8 @@ export function showReplaceDialog(
   let pendingPreview: AbortController | undefined;
   let stopWatching: (() => void) | undefined;
   let showingPreview = false;
+  let composingField: EventTarget | null = null;
+  let compositionKey: 'Enter' | 'Escape' | undefined;
   const clearPreview = () => {
     stopWatching?.();
     stopWatching = undefined;
@@ -80,8 +82,41 @@ export function showReplaceDialog(
     showingPreview = false;
   };
   form.addEventListener('input', clearPreview);
-  dialog.addEventListener('close', clearPreview, { once: true });
+  form.addEventListener('compositionstart', (event) => {
+    composingField = event.target;
+    clearPreview();
+  });
+  form.addEventListener('compositionend', (event) => {
+    if (composingField === event.target) composingField = null;
+  });
+  form.addEventListener('focusout', (event) => {
+    if (composingField === event.target) composingField = null;
+    compositionKey = undefined;
+  });
+  // The IME can finish composition before the same key's dialog action runs.
+  form.addEventListener('keydown', (event) => {
+    if (event.key === 'Enter' || event.key === 'Escape') {
+      compositionKey =
+        composingField || event.isComposing || event.keyCode === 229 ? event.key : undefined;
+    }
+  });
+  form.addEventListener('keyup', (event) => {
+    if (compositionKey === event.key) compositionKey = undefined;
+  });
+  const keepComposingDialogOpen = (event: Event) => {
+    if (form.isConnected && (composingField || compositionKey === 'Escape')) event.preventDefault();
+  };
+  dialog.addEventListener('cancel', keepComposingDialogOpen);
+  dialog.addEventListener(
+    'close',
+    () => {
+      dialog.removeEventListener('cancel', keepComposingDialogOpen);
+      clearPreview();
+    },
+    { once: true },
+  );
   preview.onclick = async () => {
+    if (composingField) return;
     clearPreview();
     if (!currentWorkbookDialog(form, status, isCurrent) || !form.reportValidity()) return;
     if (book.revision !== baseRevision) {
@@ -121,6 +156,7 @@ export function showReplaceDialog(
   };
   form.onsubmit = async (event) => {
     event.preventDefault();
+    if (composingField || compositionKey === 'Enter') return;
     if (!currentWorkbookDialog(form, status, isCurrent)) return;
     if (!form.reportValidity()) return;
     clearPreview();

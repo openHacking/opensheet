@@ -13,6 +13,56 @@ test.beforeEach(async ({ page }) => {
   });
 });
 
+test('composition confirmation and cancellation stay inside the replacement field', async ({
+  page,
+}) => {
+  await workbookTool(page, 'replace');
+  const dialog = page.getByRole('dialog', { name: 'Replace text' });
+  const query = dialog.getByLabel('Find text');
+  const replacement = dialog.getByLabel('Replace with');
+  const preview = dialog.getByRole('button', { name: 'Preview' });
+  const revision = await page.evaluate(() => window.opensheet.getWorkbook().revision);
+
+  await query.fill('Alpha');
+  await replacement.fill('预');
+  await preview.click();
+  await expect(dialog.getByRole('alert')).toHaveText('1 cell will change.');
+  await replacement.focus();
+  await replacement.dispatchEvent('compositionstart');
+  await replacement.press('Enter');
+  await expect(dialog).toBeVisible();
+  await expect(replacement).toBeFocused();
+  await preview.evaluate((button: HTMLButtonElement) => button.click());
+  await expect(dialog.getByRole('alert')).toBeEmpty();
+  await replacement.press('Escape');
+  await expect(dialog).toBeVisible();
+  await expect(replacement).toBeFocused();
+  expect(await page.evaluate(() => window.opensheet.getWorkbook().revision)).toBe(revision);
+
+  await replacement.fill('预算');
+  await replacement.dispatchEvent('keydown', { key: 'Enter', isComposing: true });
+  await replacement.dispatchEvent('compositionend', { data: '预算' });
+  await replacement.evaluate((input: HTMLInputElement) => input.form!.requestSubmit());
+  await expect(dialog.getByRole('alert')).toBeEmpty();
+  expect(await page.evaluate(() => window.opensheet.getWorkbook().revision)).toBe(revision);
+  await replacement.dispatchEvent('keyup', { key: 'Enter' });
+  await replacement.press('Enter');
+  await expect(dialog).toBeHidden();
+  expect(await page.evaluate(() => window.opensheet.getWorkbook().revision)).toBe(revision + 1);
+  expect(
+    await page.evaluate(() =>
+      window.opensheet.getWorkbook().getSheets()[0].range('A1:A2').getValues(),
+    ),
+  ).toEqual([['预算'], ['alpha']]);
+
+  await workbookTool(page, 'replace');
+  // Switching fields clears an interrupted composition with no end event.
+  await query.dispatchEvent('compositionstart');
+  await replacement.focus();
+  await replacement.press('Escape');
+  await expect(dialog).toBeHidden();
+});
+
 test('cancel and validation preserve data, then one replacement is undoable and persistent', async ({
   page,
 }) => {

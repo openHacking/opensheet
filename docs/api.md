@@ -49,7 +49,7 @@ Typing in the selected grid cell starts a draft from the browser's key text, inc
 
 The cell address box accepts A1 cells and ranges, whole rows such as `3:5`, and whole columns such as `B:D`. Add a sheet qualifier to navigate to another worksheet, for example `'O''Brien Q1'!B:D`. Row and column ranges span the target sheet's current dimensions. After navigating, the box displays the selected rectangle in A1 notation. Enter validates the target sheet and bounds before navigating. Escape restores the current selection.
 
-While an input method is composing text in the cell address box or the playground's Find field, Enter and Escape go to the input method. Starting composition in Find cancels any outstanding search. Native input-method and assistive-technology acceptance remain pending.
+While an input method is composing text in the cell address box or the playground's Find or Replace fields, Enter and Escape go to the input method. Starting composition in Find cancels any outstanding search. In Replace it clears the preview and cancels any outstanding preview request. Confirming a candidate leaves the dialog open for a separate Replace submission. Native input-method and assistive-technology acceptance remain pending.
 
 When a worksheet tab has focus, Left and Right switch among visible sheets and wrap at the ends. Home and End switch to the first and last visible sheet. Tab moves to the selected sheet's menu, then to Add sheet. When a workbook edit rebuilds the strip, a focused tab or Add sheet button retains focus, and an open sheet menu stays attached to its sheet. Escape returns focus to the sheet's options button. Rename retains focus on that button, and deletion returns focus to the active tab.
 
