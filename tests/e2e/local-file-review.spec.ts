@@ -187,3 +187,96 @@ test('cancels a pending XLSX read, ignores late results and can retry the same f
   await expect(page.getByRole('tab', { name: 'Other', exact: true })).toBeVisible();
   await expect(cancel).toBeHidden();
 });
+
+for (const boundary of ['browser quota', 'OpenSheet limit'] as const) {
+  test(`an XLSX import at the ${boundary} retains the previous workbook and offers a retry`, async ({
+    page,
+  }) => {
+    await page.goto('/#budget');
+    await expect(page.locator('#scene-title')).toHaveText('Budget Simulator');
+    await page.evaluate(async () => {
+      await window.opensheet
+        .getWorkbook()
+        .getSheets()[0]
+        .range('A1')
+        .setValues([['Keep this edit']]);
+    });
+    const before = await currentWorkbook(page);
+    const routePattern = /^https?:\/\/.*\/engine\.worker\.js(?:\?.*)?$/;
+    await page.route(routePattern, async (route) => {
+      const response = await route.fetch();
+      const inject = `
+let rejectImportWrites = false;
+const putForImport = IDBObjectStore.prototype.put;
+IDBObjectStore.prototype.put = function (...args) {
+  if (rejectImportWrites && this.name === 'heads') {
+    throw new DOMException('Injected disk quota', 'QuotaExceededError');
+  }
+  return putForImport.apply(this, args);
+};
+const openForImport = self.onmessage;
+self.onmessage = function (event) {
+  const { method, args, importFault } = event.data;
+  if (method === 'open') {
+    if (importFault === 'OpenSheet limit') args[2].budgetBytes = 256;
+    rejectImportWrites = importFault === 'browser quota';
+  }
+  return openForImport.call(this, event);
+};`;
+      await route.fulfill({ response, body: (await response.text()) + inject });
+    });
+    await page.evaluate((importFault) => {
+      const { postMessage } = Worker.prototype;
+      Worker.prototype.postMessage = function (message, options) {
+        if (message?.method === 'open') {
+          Worker.prototype.postMessage = postMessage;
+          Object.assign(window, { failedImportId: message.args[0] });
+          message = { ...message, importFault };
+        }
+        return Reflect.apply(postMessage, this, [message, options]);
+      };
+    }, boundary);
+    const importSource = async () => {
+      await page.locator('#file').setInputFiles(fileURLToPath(sourceURL));
+      await page.getByRole('button', { name: 'Import converted workbook' }).click();
+    };
+    await importSource();
+    await expect(page.locator('#notice')).toContainText(
+      boundary === 'browser quota'
+        ? 'There is not enough browser storage for this import. Free up space or try a smaller workbook.'
+        : 'This import exceeds the OpenSheet storage limit. Try a smaller workbook.',
+    );
+    await expect(page.getByRole('button', { name: 'Import file', exact: true })).toBeEnabled();
+    expect(await currentWorkbook(page)).toEqual(before);
+    const unpublished = await page.evaluate(async () => {
+      const id = (window as Window & { failedImportId?: string }).failedImportId;
+      if (!id) throw new Error('Import candidate was not observed');
+      const result = <T>(request: IDBRequest<T>) =>
+        new Promise<T>((resolve, reject) => {
+          request.onsuccess = () => resolve(request.result);
+          request.onerror = () => reject(request.error);
+        });
+      const db = await result(indexedDB.open('opensheet'));
+      const stores = ['heads', 'records', 'sizes', 'scratch'];
+      try {
+        const transaction = db.transaction(stores);
+        return await Promise.all(
+          stores.map((store) =>
+            result(
+              transaction
+                .objectStore(store)
+                .count(store === 'heads' ? id : IDBKeyRange.bound(`${id}/`, `${id}/\uffff`)),
+            ),
+          ),
+        );
+      } finally {
+        db.close();
+      }
+    });
+    expect(unpublished).toEqual([0, 0, 0, 0]);
+    await page.evaluate((id) => window.opensheet.open(id), before.id);
+    expect(await currentWorkbook(page)).toEqual(before);
+    await importSource();
+    await expect(page.getByRole('tab', { name: 'Other', exact: true })).toBeVisible();
+  });
+}

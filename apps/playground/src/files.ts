@@ -251,6 +251,21 @@ export function createFileActions(
     b.innerHTML = importLabel;
     $<HTMLInputElement>('file').value = '';
   }
+  function showImportFailure(error: unknown) {
+    const code = (error as { code?: unknown } | null)?.code;
+    if (code === 'STORAGE_BUDGET') {
+      notice('This import exceeds the OpenSheet storage limit. Try a smaller workbook.');
+    } else if (
+      code === 'QuotaExceededError' ||
+      (error instanceof DOMException && error.name === 'QuotaExceededError')
+    ) {
+      notice(
+        'There is not enough browser storage for this import. Free up space or try a smaller workbook.',
+      );
+    } else {
+      notice(String(error));
+    }
+  }
   bindings.on(cancelFileImport, 'click', () => {
     if (!importWorker) return;
     cancelImport();
@@ -286,7 +301,7 @@ export function createFileActions(
         refresh();
         await app.getGrid()?.ready();
       } catch (error) {
-        if (active()) notice(String(error));
+        if (active()) showImportFailure(error);
       } finally {
         if (active()) {
           nativeImport = undefined;
@@ -389,7 +404,7 @@ export function createFileActions(
             else showReport(report, undefined, undefined, undefined, event.data.file.sheets);
           }
         } catch (e) {
-          if (loading()) notice(String(e));
+          if (loading()) showImportFailure(e);
         } finally {
           if (loading()) {
             nativeImport = undefined;

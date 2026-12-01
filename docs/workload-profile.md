@@ -57,6 +57,8 @@ Required strict capacity gate: 1,000,000 mixed populated cells, three rounds, ed
 
 The target behavior for a resource-limit rejection is an explicit error and no partial publication of a mutation; verify it at the particular operation and boundary, rather than assuming every failure path is covered. Default storage budget is 256 MiB; ordinary traversal and undo/working-set budgets are 32 MiB each; a read batch is at most 16,384 cells. XLSX conversion remains materialized. Quota/permission checks at initialization cannot promise future space or protection from browser origin eviction. Native backups must be downloaded separately.
 
+The playground distinguishes a browser quota failure while importing from exceeding OpenSheet's own storage budget. Freeing storage may help the former; the latter calls for a smaller workbook. The [XLSX failure test](../tests/e2e/local-file-review.spec.ts) injects quota failure at the head write or lowers the application budget in the real storage Worker. It checks the original snapshot after reopening, absence of candidate storage, and a successful retry. This is not a physical disk-exhaustion or native-file quota test.
+
 ## Evidence outside this environment
 
 Five developer interviews, three independent integrations, Windows hardware, Excel and complete stable LibreOffice reader acceptance, real native IME and screen-reader trials, two release-capable maintainers and the RC observation period remain open. Record actual participants and consent; do not invent results or designate maintainers without availability.
