@@ -1,4 +1,11 @@
-import { address, rangeAddress, type OpenSheet, type Rect, type Selection } from 'opensheet';
+import {
+  address,
+  rangeAddress,
+  type OpenSheet,
+  type Rect,
+  type Selection,
+  type Workbook,
+} from 'opensheet';
 import { showReplaceDialog } from './replace-dialog.js';
 import { createBindings } from './bindings.js';
 import { $ } from './dom.js';
@@ -77,6 +84,10 @@ export function createInteractions(
     scopeButton.textContent = label;
     scopeButton.title = scope ? `Find within ${label}` : 'Find within selection';
   };
+  const scopeIsCurrent = (book: Workbook, sheetId: string) =>
+    searchScope?.book === book &&
+    searchScope.revision === book.revision &&
+    searchScope.sheetId === sheetId;
   const stopSelection = app.selection.onChange((selection) => {
     if (searchOrigin && !sameSelection(selection, searchOrigin)) cancelStaleSearch();
     if (previousSearch && !sameSelection(selection, previousSearch.selection))
@@ -103,13 +114,7 @@ export function createInteractions(
       if (!selection) return;
       const book = app.getWorkbook();
       const revision = book.revision;
-      if (
-        searchScope &&
-        (searchScope.book !== book ||
-          searchScope.revision !== revision ||
-          searchScope.sheetId !== selection.sheetId)
-      )
-        setSearchScope();
+      if (searchScope && !scopeIsCurrent(book, selection.sheetId)) setSearchScope();
       request = ++searchEpoch;
       activeSearch = controller;
       searchOrigin = selection;
@@ -215,17 +220,29 @@ export function createInteractions(
     const grid = app.getGrid();
     if (!selection || !grid) return;
     const book = app.getWorkbook();
-    showReplaceDialog(book, selection, findInput.value, {
-      notice,
-      modal,
-      isCurrent: () => {
-        try {
-          return app.getWorkbook() === book && app.getGrid() === grid;
-        } catch {
-          return false;
-        }
+    const scope = searchScope;
+    if (scope && !scopeIsCurrent(book, selection.sheetId)) {
+      setSearchScope();
+      notice('Search range changed. Select it again before replacing.');
+      return;
+    }
+    showReplaceDialog(
+      book,
+      scope ? { sheetId: scope.sheetId, ...scope.range } : selection,
+      findInput.value,
+      {
+        notice,
+        modal,
+        isCurrent: () => {
+          try {
+            return app.getWorkbook() === book && app.getGrid() === grid;
+          } catch {
+            return false;
+          }
+        },
       },
-    });
+      !!scope,
+    );
   });
   bindings.on($('filter-search'), 'click', async () => {
     const selection = app.selection.get();

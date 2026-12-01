@@ -137,7 +137,7 @@ test('replace can follow the captured selection across stored pages and reordere
   await workbookTool(page, 'replace');
   await page.getByRole('checkbox', { name: 'Within selection (A1:B65)', exact: true }).check();
   await page.getByLabel('Replace with').fill('xx');
-  await page.getByRole('button', { name: 'Replace all' }).click();
+  await page.getByRole('button', { name: 'Replace in selection', exact: true }).click();
   await expect(page.getByRole('dialog')).not.toBeVisible();
   const result = await page.evaluate(async (id) => {
     const app = window.opensheet;
@@ -430,4 +430,86 @@ test('find ignores stale results and resets its cursor on sheet or selection cha
     (window as any).searchPending[5].resolve({ count: 1, match: { row: 3, column: 2 } }),
   );
   expect(await page.evaluate(() => window.opensheet.selection.get())).toEqual(selection);
+});
+
+test('replace retains the captured find range after navigation has moved the active cell', async ({
+  page,
+}) => {
+  await page.goto('/#budget');
+  await expect(page.locator('#scene-title')).toHaveText('Budget Simulator');
+  const revision = await page.evaluate(async () => {
+    const app = window.opensheet;
+    const book = app.getWorkbook();
+    const sheet = book.getSheets()[0];
+    await sheet
+      .range('A44:A48')
+      .setValues([['needle'], ['needle'], [null], ['needle'], ['needle']]);
+    app.selection.set({
+      sheetId: sheet.id,
+      startRow: 44,
+      endRow: 47,
+      startColumn: 0,
+      endColumn: 1,
+    });
+    return book.revision;
+  });
+  const scope = page.getByRole('button', { name: 'Find within selection', exact: true });
+  const find = page.getByRole('textbox', { name: 'Find in sheet', exact: true });
+  await scope.click();
+  await find.fill('needle');
+  await find.press('Enter');
+  await expect(page.locator('#notice')).toHaveText('2 matching cells');
+  await expect.poll(() => page.evaluate(() => window.opensheet.selection.get()?.startRow)).toBe(44);
+  await find.press('Enter');
+  await expect.poll(() => page.evaluate(() => window.opensheet.selection.get()?.startRow)).toBe(46);
+  await workbookTool(page, 'replace');
+  const dialog = page.getByRole('dialog', { name: 'Replace text', exact: true });
+  const within = dialog.getByRole('checkbox', { name: 'Within selection (A45:A47)', exact: true });
+  await expect(within).toBeChecked();
+  await within.uncheck();
+  await expect(dialog.getByRole('button', { name: 'Replace all', exact: true })).toBeEnabled();
+  await within.check();
+  await dialog.getByLabel('Replace with').fill('updated');
+  await dialog.getByRole('button', { name: 'Replace in selection', exact: true }).click();
+  await expect(dialog).toBeHidden();
+  const current = () =>
+    page.evaluate(async () => {
+      const book = window.opensheet.getWorkbook();
+      return {
+        values: await book.getSheets()[0].range('A44:A48').getValues(),
+        revision: book.revision,
+      };
+    });
+  expect(await current()).toEqual({
+    values: [['needle'], ['updated'], [null], ['updated'], ['needle']],
+    revision: revision + 1,
+  });
+  await expect(scope).toHaveAttribute('aria-pressed', 'false');
+  await page.evaluate(() => window.opensheet.getWorkbook().undo());
+  expect((await current()).values).toEqual([
+    ['needle'],
+    ['needle'],
+    [null],
+    ['needle'],
+    ['needle'],
+  ]);
+
+  await scope.click();
+  const beforeDrift = await current();
+  await page.evaluate(() => {
+    const book = window.opensheet.getWorkbook();
+    // Model a revised view arriving without a local commit event in the playground.
+    Object.defineProperty(book, 'revision', { value: book.revision + 1, configurable: true });
+    try {
+      document.querySelector<HTMLButtonElement>('#replace-text')!.click();
+    } finally {
+      Reflect.deleteProperty(book, 'revision');
+    }
+  });
+  await expect(dialog).toBeHidden();
+  await expect(scope).toHaveAttribute('aria-pressed', 'false');
+  await expect(page.locator('#notice')).toHaveText(
+    'Search range changed. Select it again before replacing.',
+  );
+  expect(await current()).toEqual(beforeDrift);
 });

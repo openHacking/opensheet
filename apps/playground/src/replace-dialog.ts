@@ -13,6 +13,7 @@ export function showReplaceDialog(
   selection: Selection,
   initialQuery: string,
   { modal, notice, isCurrent }: WorkbookDialogFeedback,
+  startWithinSelection = false,
 ) {
   const baseRevision = book.revision;
   const form = document.createElement('form');
@@ -38,9 +39,15 @@ export function showReplaceDialog(
   const save = document.createElement('button');
   save.type = 'submit';
   save.tabIndex = 0;
-  save.textContent = 'Replace all';
   const scope = document.createElement('input');
   scope.type = 'checkbox';
+  scope.tabIndex = 0;
+  scope.checked = startWithinSelection;
+  const labelAction = () => {
+    save.textContent = scope.checked ? 'Replace in selection' : 'Replace all';
+  };
+  scope.onchange = labelAction;
+  labelAction();
   const controls = [query, replacement, scope, save];
   const disable = (disabled: boolean) =>
     controls.forEach((control) => {

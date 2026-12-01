@@ -65,6 +65,8 @@ test('keyboard users can identify, navigate and dismiss the dialog', async ({ pa
   await page.keyboard.press('Tab');
   await expect(page.getByLabel('Replace with')).toBeFocused();
   await page.keyboard.press('Tab');
+  await expect(page.getByRole('checkbox', { name: /^Within selection/ })).toBeFocused();
+  await page.keyboard.press('Tab');
   await expect(page.getByRole('button', { name: 'Replace all' })).toBeFocused();
   await page.keyboard.press('Escape');
   await expect(page.getByRole('dialog', { name: 'Replace text' })).not.toBeVisible();
