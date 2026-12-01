@@ -3,6 +3,10 @@ import type { CellEditor } from './editor.js';
 import type { CellPosition } from './geometry.js';
 import { cutText } from './clipboard.js';
 import { writeClipboard } from './copy-clipboard.js';
+
+// KeyboardEvent.key can contain one base character followed by combining marks.
+const textKey = /^[^\p{Cc}\p{Cs}]\p{M}*$/u;
+
 export interface InputActions {
   selection(): Selection;
   select(selection: Selection): void;
@@ -247,6 +251,14 @@ export class GridInput {
   keydown(e: KeyboardEvent) {
     if (e.defaultPrevented) return;
     if (e.isComposing || this.editor.isComposing || e.keyCode === 229) return;
+    if (e.getModifierState('AltGraph')) {
+      if (!this.editor.isEditing && !e.metaKey && textKey.test(e.key)) {
+        this.actions.cancelDataJump();
+        e.preventDefault();
+        this.editor.start(e.key);
+      }
+      return;
+    }
     const dataJumpKey =
       !this.editor.isEditing &&
       (e.ctrlKey || e.metaKey) &&
@@ -373,7 +385,7 @@ export class GridInput {
       this.actions.move(mod ? -sheet.rowCount : 0, -sheet.columnCount, e.shiftKey);
       return;
     }
-    if (e.key.length === 1 && !mod && !e.altKey) {
+    if (!mod && !e.altKey && textKey.test(e.key)) {
       e.preventDefault();
       this.editor.start(e.key);
     }

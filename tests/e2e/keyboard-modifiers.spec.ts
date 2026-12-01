@@ -1,5 +1,70 @@
 import { expect, test } from '@playwright/test';
 
+test('types AltGraph and extended Unicode characters directly into selected cells', async ({
+  page,
+}) => {
+  await page.goto('/#budget');
+  await expect(page.locator('#scene-title')).toHaveText('Budget Simulator', { timeout: 15_000 });
+  const grid = page.getByRole('grid', { exact: true });
+  const editor = page.getByRole('textbox', { name: 'Edit cell', exact: true });
+  await grid.focus();
+  const before = await page.evaluate(() => {
+    const app = window.opensheet;
+    const book = app.getWorkbook();
+    return { id: book.id, revision: book.revision, selection: app.selection.get() };
+  });
+  const sendKey = (key: string, altGraph: boolean, ctrlKey = false, altKey = false) =>
+    grid.evaluate(
+      (element, { key, altGraph, ctrlKey, altKey }) => {
+        const event = new KeyboardEvent('keydown', {
+          key,
+          ctrlKey,
+          altKey,
+          bubbles: true,
+          cancelable: true,
+        });
+        const modifierState = event.getModifierState.bind(event);
+        Object.defineProperty(event, 'getModifierState', {
+          value: (name: string) => (name === 'AltGraph' ? altGraph : modifierState(name)),
+        });
+        element.dispatchEvent(event);
+        return event.defaultPrevented;
+      },
+      { key, altGraph, ctrlKey, altKey },
+    );
+  expect(await sendKey('ArrowDown', true, true)).toBe(false);
+  expect(await sendKey('Dead', true, true, true)).toBe(false);
+  expect(await sendKey('d', false, true, true)).toBe(false);
+  await expect(editor).toBeHidden();
+  expect(await page.evaluate(() => window.opensheet.selection.get())).toEqual(before.selection);
+  expect(await page.evaluate(() => window.opensheet.getWorkbook().revision)).toBe(before.revision);
+
+  const inputs = ['€', '𠮷', 'ḍ̇'];
+  for (const [column, text] of inputs.entries()) {
+    const altGraph = column === 0;
+    expect(await sendKey(text, altGraph, altGraph, altGraph)).toBe(true);
+    await expect(editor).toBeFocused();
+    await expect(editor).toHaveValue(text);
+    await editor.press('Tab');
+    await expect(editor).toBeHidden();
+    await expect
+      .poll(() => page.evaluate(() => window.opensheet.getWorkbook().revision))
+      .toBe(before.revision + column + 1);
+    expect(await page.evaluate(() => window.opensheet.selection.get()?.startColumn)).toBe(
+      column + 1,
+    );
+  }
+  page.once('dialog', (dialog) => dialog.accept());
+  await page.reload();
+  await expect(page.locator('#scene-title')).toHaveText('Budget Simulator', { timeout: 15_000 });
+  expect(
+    await page.evaluate(async () => {
+      const book = window.opensheet.getWorkbook();
+      return { id: book.id, values: await book.getSheets()[0].range('A1:C1').getValues() };
+    }),
+  ).toEqual({ id: before.id, values: [inputs] });
+});
+
 test('modified shortcuts do not trigger unrelated spreadsheet mutations', async ({ page }) => {
   await page.goto('/');
   await expect(page.locator('#scene-select')).toBeEnabled();

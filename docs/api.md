@@ -45,6 +45,8 @@ In the grid, Shift+arrow extends or shrinks the selection from its keyboard anch
 
 Modified navigation keys without a supported grid action are left to the browser or host and do not move the selection as plain arrow keys. Browser and operating-system shortcuts differ.
 
+Typing in the selected grid cell starts a draft from the browser's key text, including supplementary characters and letters with combining marks. When the browser reports AltGraph, printable text can start a draft and non-text keys stay available to the browser. [UI Events key values](https://www.w3.org/TR/uievents-key/#keys-unicode).
+
 The cell address box accepts A1 cells and ranges, whole rows such as `3:5`, and whole columns such as `B:D`. Add a sheet qualifier to navigate to another worksheet, for example `'O''Brien Q1'!B:D`. Row and column ranges span the target sheet's current dimensions. After navigating, the box displays the selected rectangle in A1 notation. Enter validates the target sheet and bounds before navigating. Escape restores the current selection.
 
 While an input method is composing text in the cell address box or the playground's Find field, Enter and Escape go to the input method. Starting composition in Find cancels any outstanding search. Native input-method and assistive-technology acceptance remain pending.
