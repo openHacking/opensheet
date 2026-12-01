@@ -42,6 +42,9 @@ function notifyObserver<T extends unknown[]>(observer: (...args: T) => unknown, 
     console.error(error);
   }
 }
+function requestedCancellation(error: unknown, signal?: AbortSignal) {
+  return signal?.aborted === true && error instanceof OpenSheetError && error.code === 'ABORTED';
+}
 export interface OperationTiming {
   method: string;
   queueMs: number;
@@ -551,7 +554,7 @@ export class Workbook {
       },
       (error) => {
         this.pendingWrites--;
-        this.writeFailure = error;
+        if (!requestedCancellation(error, signal)) this.writeFailure = error;
         this.emitPersistence();
         throw error;
       },
@@ -1449,24 +1452,22 @@ export class Workbook {
     );
     options.signal?.throwIfAborted();
     this.importRunning = true;
-    const cancel = () => this.cancel();
-    options.signal?.addEventListener('abort', cancel, { once: true });
     let acknowledged = false;
     try {
       const view = await this.rpc(
         'importJSON',
         [input],
         input instanceof ReadableStream ? [input] : [],
+        options.signal,
       );
       acknowledged = true;
       this.adopt(view);
       this.notifyRevision();
     } catch (error) {
-      this.writeFailure = error;
+      if (!requestedCancellation(error, options.signal)) this.writeFailure = error;
       throw error;
     } finally {
       this.importRunning = false;
-      options.signal?.removeEventListener('abort', cancel);
       if (acknowledged) this.pendingWrites--;
       this.emitPersistence();
     }
@@ -1610,24 +1611,22 @@ export class Workbook {
     );
     options.signal?.throwIfAborted();
     this.importRunning = true;
-    const cancel = () => this.cancel();
-    options.signal?.addEventListener('abort', cancel, { once: true });
     let acknowledged = false;
     try {
       const view = await this.rpc(
         'importBinary',
         [input],
         input instanceof ReadableStream ? [input] : [],
+        options.signal,
       );
       acknowledged = true;
       this.adopt(view);
       this.notifyRevision();
     } catch (error) {
-      this.writeFailure = error;
+      if (!requestedCancellation(error, options.signal)) this.writeFailure = error;
       throw error;
     } finally {
       this.importRunning = false;
-      options.signal?.removeEventListener('abort', cancel);
       if (acknowledged) this.pendingWrites--;
       this.emitPersistence();
     }

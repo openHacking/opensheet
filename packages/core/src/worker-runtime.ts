@@ -55,7 +55,11 @@ export function serveWorker(scope: {
     }
     if (method === 'cancelRequest') {
       const target = args[0];
-      if (['search', 'navigateData', 'readCells'].includes(requests.get(target) ?? '')) {
+      if (
+        ['search', 'navigateData', 'readCells', 'importJSON', 'importBinary'].includes(
+          requests.get(target) ?? '',
+        )
+      ) {
         if (activeRequest === target) engine?.cancel();
         else cancelledRequests.add(target);
       }

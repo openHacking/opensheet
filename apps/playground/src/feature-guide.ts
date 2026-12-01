@@ -34,7 +34,7 @@ export const featureGuide = `
   </details>
   <details>
     <summary>Import, save and export</summary>
-    <p>Save a native workbook, export JSON or export XLSX using the buttons above the editor. Reopen a downloaded file with Import file. While a spreadsheet file is being read, Cancel import keeps the current workbook open. XLSX compatibility warnings appear before a conversion with omitted features.</p>
+    <p>Save a native workbook, export JSON or export XLSX using the buttons above the editor. Reopen a downloaded file with Import file. Cancel import is available while reading a file. A native import that has already committed finishes opening. XLSX compatibility warnings appear before a conversion with omitted features.</p>
     <p>Open <b>Code export</b> for LaTeX, Markdown, HTML, CSV and TSV. Try “Selected cells only”, then copy or download the result. Import file also accepts CSV and TSV.</p>
     <p>Reload to continue editing the sample in this browser. Use Reset demo to restore the template.</p>
   </details>

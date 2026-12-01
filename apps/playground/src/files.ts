@@ -267,10 +267,15 @@ export function createFileActions(
     }
   }
   bindings.on(cancelFileImport, 'click', () => {
-    if (!importWorker) return;
-    cancelImport();
-    importButton.focus();
-    notice('Import cancelled.');
+    if (importWorker) {
+      cancelImport();
+      importButton.focus();
+      notice('Import cancelled.');
+    } else if (nativeImport && !nativeImport.signal.aborted) {
+      importButton.textContent = 'Cancelling…';
+      cancelFileImport.hidden = true;
+      nativeImport.abort();
+    }
   });
   bindings.on($<HTMLInputElement>('file'), 'change', async () => {
     const file = $<HTMLInputElement>('file').files?.[0];
@@ -286,6 +291,7 @@ export function createFileActions(
       nativeImport = controller;
       importButton.disabled = true;
       importButton.textContent = 'Reading…';
+      cancelFileImport.hidden = false;
       const active = () => nativeImport === controller && request === generation && !disposed;
       try {
         if (/\.json$/i.test(file.name)) await app.loadJSON(file, { signal: controller.signal });
@@ -301,12 +307,25 @@ export function createFileActions(
         refresh();
         await app.getGrid()?.ready();
       } catch (error) {
-        if (active()) showImportFailure(error);
+        if (active()) {
+          if (
+            controller.signal.aborted &&
+            ((error as { code?: unknown } | null)?.code === 'ABORTED' ||
+              (error instanceof DOMException && error.name === 'AbortError'))
+          ) {
+            notice('Import cancelled.');
+          } else showImportFailure(error);
+        }
       } finally {
         if (active()) {
+          const restoreFocus =
+            document.activeElement === cancelFileImport ||
+            (controller.signal.aborted && document.activeElement === document.body);
           nativeImport = undefined;
+          cancelFileImport.hidden = true;
           importButton.disabled = false;
           importButton.innerHTML = importLabel;
+          if (restoreFocus) importButton.focus();
         }
       }
       return;
