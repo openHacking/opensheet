@@ -23,6 +23,19 @@ On 2026-12-02, headless Playwright Chromium 153.0.8010.12 and Firefox 155.0 on m
 
 Run `CI=1 pnpm exec playwright test tests/e2e/private-storage.spec.ts --project=chromium --project=firefox` to repeat the private-window trial with a fresh local server.
 
+### Native Safari private-window trial
+
+Safari 26.5 on macOS 26.5 (25F71) arm64 was tested manually against `852fd76` at `http://127.0.0.1:5417/#budget`. Start the fixture with `pnpm dev --port 5417 --strictPort` and create separate normal and private Safari windows at that URL. The following values were observed in the formula bar and the selected cell.
+
+| Step | Observed result |
+| --- | --- |
+| Set A1 to `safari-regular-5417` in the normal window, then open the same URL in a private window. | The normal window showed Saved locally. The private window showed the original A1 value, `Item`. |
+| Set private A1 to `safari-private-5417` and reload that window. | The private edit was present and marked Saved locally. |
+| Close that window and open the URL in a new private window. Reload the normal window separately. | The new private A1 was `Item`. The normal A1 retained `safari-regular-5417`. |
+| Import the Chromium trial's downloaded `private-workbook.opensheet.json` in a new Safari private window, then reload and select L40. | Safari reported Imported locally · Saved and L40 showed `private session` before and after reload. |
+
+Safari prompted for download permission when Export JSON was selected. The prompt was cancelled, so the trial establishes only private storage behavior and recovery from the Chromium backup. [Apple's Safari Private Browsing guide](https://support.apple.com/en-gb/guide/safari/ibrw1069/mac).
+
 The earlier [first](../benchmarks/runtime-matrix-2026-11-21.json) and [fresh-server](../benchmarks/runtime-matrix-fresh-2026-11-21.json) runs each passed 45 tests. Their `scope` text incorrectly says CSP was included: those commands did not include the CSP test. The first also allowed server reuse. They are retained as historical runs and must not be used as CSP evidence. An earlier harness attempt lost its test output after a wrong source-file path caused post-run fingerprinting to fail; a second attempt failed before testing because of a missing import. Neither attempt counts as a pass.
 
 Feature presence and successful initialization do not guarantee future quota, persistence across eviction, continuous permissions or storage durability after hardware failure. Keep separately verified backups. QA-01 remains open for broader restricted contexts and the full agreed environment matrix.
