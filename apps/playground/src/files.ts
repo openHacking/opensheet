@@ -19,6 +19,7 @@ export function createFileActions(
   const bindings = createBindings();
   let disposed = false;
   const importButton = $<HTMLButtonElement>('import');
+  const cancelFileImport = $<HTMLButtonElement>('cancel-file-import');
   const importLabel = importButton.innerHTML;
   const downloads = new Map<string, ReturnType<typeof setTimeout>>();
   let exportWorker: Worker | undefined;
@@ -242,6 +243,7 @@ export function createFileActions(
     nativeImport = undefined;
     importWorker?.terminate();
     importWorker = undefined;
+    cancelFileImport.hidden = true;
     clearTimeout(importTimer);
     importTimer = undefined;
     const b = $<HTMLButtonElement>('import');
@@ -249,6 +251,12 @@ export function createFileActions(
     b.innerHTML = importLabel;
     $<HTMLInputElement>('file').value = '';
   }
+  bindings.on(cancelFileImport, 'click', () => {
+    if (!importWorker) return;
+    cancelImport();
+    importButton.focus();
+    notice('Import cancelled.');
+  });
   bindings.on($<HTMLInputElement>('file'), 'change', async () => {
     const file = $<HTMLInputElement>('file').files?.[0];
     if (!file) return;
@@ -293,6 +301,7 @@ export function createFileActions(
     const originalRevision = originalBook.revision;
     const worker = new Worker(new URL('./file.worker.ts', import.meta.url), { type: 'module' });
     importWorker = worker;
+    cancelFileImport.hidden = false;
     const active = () => request === generation && importWorker === worker;
     const b = $<HTMLButtonElement>('import');
     b.disabled = true;
@@ -305,8 +314,11 @@ export function createFileActions(
       clearTimeout(importTimer);
       importTimer = undefined;
       if (importWorker === worker) importWorker = undefined;
+      const wasFocused = document.activeElement === cancelFileImport;
+      cancelFileImport.hidden = true;
       b.disabled = false;
       b.innerHTML = importLabel;
+      if (wasFocused) b.focus();
       $<HTMLInputElement>('file').value = '';
     };
     importTimer = setTimeout(() => {
