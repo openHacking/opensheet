@@ -4,10 +4,19 @@ export function createFeedback() {
   const bindings = createBindings();
   let timer: ReturnType<typeof setTimeout> | undefined;
   function notice(message: string) {
-    $('notice').textContent = message;
-    $('notice').hidden = false;
+    const status = $('notice');
+    status.textContent = message;
+    status.hidden = false;
     clearTimeout(timer);
-    timer = setTimeout(() => ($('notice').hidden = true), 5000);
+    const dismiss = () => {
+      if (timer !== timeout) return;
+      clearTimeout(timeout);
+      timer = undefined;
+      status.hidden = true;
+    };
+    const timeout = setTimeout(dismiss, 5000);
+    timer = timeout;
+    return dismiss;
   }
   function modal(title: string, content: HTMLElement) {
     $('dialog-title').textContent = title;

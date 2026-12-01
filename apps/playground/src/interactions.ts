@@ -59,12 +59,14 @@ export function createInteractions(
   const searchRegion = findInput.parentElement!;
   const pendingMessage = 'Searching… Press Escape to cancel.';
   let searchTimer: ReturnType<typeof setTimeout> | undefined;
+  let dismissPendingSearchNotice: (() => void) | undefined;
+  let dismissSearchResult: (() => void) | undefined;
   const clearSearch = () => {
     clearTimeout(searchTimer);
     searchTimer = undefined;
     searchRegion.removeAttribute('aria-busy');
-    const status = $('notice');
-    if (status.textContent === pendingMessage) status.hidden = true;
+    dismissPendingSearchNotice?.();
+    dismissPendingSearchNotice = undefined;
     activeSearch = undefined;
     searchOrigin = null;
   };
@@ -74,10 +76,15 @@ export function createInteractions(
     activeSearch.abort();
     clearSearch();
   };
+  const clearSearchResult = () => {
+    previousSearch = undefined;
+    dismissSearchResult?.();
+    dismissSearchResult = undefined;
+  };
   const setSearchScope = (scope?: typeof searchScope) => {
     if (scope === searchScope) return;
     cancelStaleSearch();
-    previousSearch = undefined;
+    clearSearchResult();
     searchScope = scope;
     scopeButton.setAttribute('aria-pressed', String(!!scope));
     const label = scope ? rangeAddress(scope.range) : 'Selection';
@@ -98,13 +105,26 @@ export function createInteractions(
     )
       setSearchScope();
   });
-  const stopCommit = app.on('workbook:committed', () => {
-    cancelStaleSearch();
-    setSearchScope();
+  const resetSearchContext = () => {
+    if (searchScope) setSearchScope();
+    else {
+      cancelStaleSearch();
+      clearSearchResult();
+    }
+  };
+  const stopCommit = app.on('workbook:committed', resetSearchContext);
+  let attachedGrid = app.getGrid();
+  const stopPersistence = app.on('workbook:persistence', () => {
+    const grid = app.getGrid();
+    if (grid === attachedGrid) return;
+    attachedGrid = grid;
+    resetSearchContext();
   });
   async function find(direction: 'next' | 'previous') {
     const query = findInput.value;
     cancelStaleSearch();
+    dismissSearchResult?.();
+    dismissSearchResult = undefined;
     if (!query) return;
     const controller = new AbortController();
     let request = searchEpoch;
@@ -113,6 +133,7 @@ export function createInteractions(
       const selection = app.selection.get();
       if (!selection) return;
       const book = app.getWorkbook();
+      const grid = app.getGrid();
       const revision = book.revision;
       if (searchScope && !scopeIsCurrent(book, selection.sheetId)) setSearchScope();
       request = ++searchEpoch;
@@ -120,7 +141,7 @@ export function createInteractions(
       searchOrigin = selection;
       searchRegion.setAttribute('aria-busy', 'true');
       searchTimer = setTimeout(() => {
-        if (activeSearch === controller) notice(pendingMessage);
+        if (activeSearch === controller) dismissPendingSearchNotice = notice(pendingMessage);
       }, 150);
       const continuation =
         previousSearch &&
@@ -134,6 +155,7 @@ export function createInteractions(
           return (
             request === searchEpoch &&
             app.getWorkbook() === book &&
+            app.getGrid() === grid &&
             book.revision === revision &&
             $<HTMLInputElement>('find').value === query &&
             sameSelection(now, selection)
@@ -151,7 +173,7 @@ export function createInteractions(
       if (!current()) return;
       if (!result.match) {
         previousSearch = undefined;
-        notice('No matching cells');
+        dismissSearchResult = notice('No matching cells');
         return;
       }
       const { row, column } = result.match;
@@ -167,16 +189,19 @@ export function createInteractions(
       const selected = app.selection.get();
       if (
         request === searchEpoch &&
+        app.getGrid() === grid &&
+        app.getWorkbook() === book &&
+        book.revision === revision &&
         selected?.sheetId === selection.sheetId &&
         selected.startRow === row &&
         selected.startColumn === column
       ) {
         state.foundIndex = cursor;
         previousSearch = { book, revision, query, selection: selected };
+        dismissSearchResult = notice(`${result.count} matching cells`);
       }
-      notice(`${result.count} matching cells`);
     } catch (error) {
-      if (current()) notice(String(error));
+      if (current()) dismissSearchResult = notice(String(error));
     } finally {
       if (activeSearch === controller) clearSearch();
     }
@@ -212,7 +237,7 @@ export function createInteractions(
   });
   bindings.on(findInput, 'input', () => {
     cancelStaleSearch();
-    previousSearch = undefined;
+    clearSearchResult();
     state.foundIndex = -1;
   });
   bindings.on($('replace-text'), 'click', () => {
@@ -304,9 +329,10 @@ export function createInteractions(
   );
   return {
     dispose() {
-      cancelStaleSearch();
+      resetSearchContext();
       stopSelection();
       stopCommit();
+      stopPersistence();
       bindings.dispose();
     },
   };

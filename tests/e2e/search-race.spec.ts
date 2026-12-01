@@ -432,6 +432,100 @@ test('find ignores stale results and resets its cursor on sheet or selection cha
   expect(await page.evaluate(() => window.opensheet.selection.get())).toEqual(selection);
 });
 
+test('find cancels a pending result when the same workbook is reattached', async ({ page }) => {
+  await page.goto('/#budget');
+  await expect(page.locator('#scene-title')).toHaveText('Budget Simulator');
+  const fixture = await page.evaluate(async () => {
+    const app = window.opensheet;
+    const book = app.getWorkbook();
+    const sheet = book.getSheets()[0];
+    await sheet.range('A3').setValues([['reattach needle']]);
+    const search = book.search.bind(book);
+    book.search = async (...args) => {
+      book.search = search;
+      const result = await search(...args);
+      return new Promise((resolve) => {
+        Object.assign(window, {
+          releaseFind: () => {
+            resolve(result);
+            return args[3]?.signal?.aborted;
+          },
+        });
+      });
+    };
+    return { selection: app.selection.get(), revision: book.revision };
+  });
+  const find = page.locator('#find');
+  const status = page.locator('#notice');
+  await find.fill('reattach needle');
+  await find.press('Enter');
+  await expect(status).toHaveText('Searching… Press Escape to cancel.');
+  await page.waitForFunction(() => 'releaseFind' in window);
+  await page.evaluate(async () => {
+    const app = window.opensheet;
+    await app.attachWorkbook(app.getWorkbook());
+  });
+  await expect(page.locator('.search-wrap')).not.toHaveAttribute('aria-busy', 'true');
+  await expect(status).toBeHidden();
+  const aborted = await page.evaluate(() => {
+    const release = (window as Window & { releaseFind?: () => boolean }).releaseFind;
+    return release?.();
+  });
+  expect(aborted).toBe(true);
+  expect(await page.evaluate(() => window.opensheet.selection.get())).toEqual(fixture.selection);
+  await expect(status).toBeHidden();
+  await expect(find).toHaveValue('reattach needle');
+  await find.press('Enter');
+  await expect(status).toHaveText('1 matching cells');
+  expect(await page.evaluate(() => window.opensheet.selection.get()?.startRow)).toBe(2);
+  expect(await page.evaluate(() => window.opensheet.getWorkbook().revision)).toBe(fixture.revision);
+});
+
+for (const scoped of [true, false]) {
+  test(`find resets ${scoped ? 'selection' : 'sheet'} search on attachment replacement`, async ({
+    page,
+  }) => {
+    await page.goto('/#budget');
+    await expect(page.locator('#scene-title')).toHaveText('Budget Simulator');
+    const revision = await page.evaluate(async (scoped) => {
+      const app = window.opensheet;
+      const book = app.getWorkbook();
+      const sheet = book.getSheets()[0];
+      await sheet.range('A1:A3').setValues([['needle'], ['other'], ['needle']]);
+      if (scoped)
+        app.selection.set({
+          sheetId: sheet.id,
+          startRow: 0,
+          endRow: 2,
+          startColumn: 0,
+          endColumn: 1,
+        });
+      return book.revision;
+    }, scoped);
+    const find = page.locator('#find');
+    const scope = page.getByRole('button', { name: 'Find within selection' });
+    const status = page.locator('#notice');
+    if (scoped) await scope.click();
+    await find.fill('needle');
+    await find.press('Enter');
+    await expect(status).toHaveText(scoped ? '1 matching cells' : '2 matching cells');
+    await page.evaluate(async () => {
+      const app = window.opensheet;
+      await app.attachWorkbook(app.getWorkbook());
+    });
+    await expect(scope).toHaveAttribute('aria-pressed', 'false');
+    await expect(status).toBeHidden();
+    await find.press('Enter');
+    await expect(status).toBeVisible();
+    await expect(status).toHaveText('2 matching cells');
+    const row = () => page.evaluate(() => window.opensheet.selection.get()?.startRow);
+    expect(await row()).toBe(0);
+    await find.press('Enter');
+    await expect.poll(row).toBe(2);
+    expect(await page.evaluate(() => window.opensheet.getWorkbook().revision)).toBe(revision);
+  });
+}
+
 test('replace retains the captured find range after navigation has moved the active cell', async ({
   page,
 }) => {
