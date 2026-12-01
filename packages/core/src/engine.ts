@@ -33,6 +33,7 @@ import {
 import { abortable } from './verification-yield.js';
 import { AsyncCalculation } from './async-calculation.js';
 import { selectiveCopyCell } from './selective-copy.js';
+import { replaceTextInputs } from './replace-text.js';
 import { reduceCommand, validateCommand } from './commands.js';
 import {
   applyPastedCell,
@@ -3042,31 +3043,61 @@ export class Engine {
       }
     }
   }
+  private replacementAxis(order: number[], start: number, end: number, pageSize: number) {
+    if (start === 0 && end === order.length) return;
+    const pages = new Set<number>();
+    for (let index = start; index < end; index++) pages.add(Math.floor(order[index] / pageSize));
+    const axis = this.axis(order);
+    return {
+      pages,
+      contains(id: number) {
+        const index = axis.get(id);
+        return index !== undefined && index >= start && index < end;
+      },
+    };
+  }
   private async replaceText(command: Command, next: Head, metadata: Metadata) {
     const id = String(command.payload.sheetId);
-    assert(
-      metadata.snapshot.sheets.some((sheet) => sheet.id === id),
-      'INVALID_ARGUMENT',
-      'Unknown sheet',
-    );
+    const sheet = metadata.snapshot.sheets.find((sheet) => sheet.id === id);
+    assert(sheet, 'INVALID_ARGUMENT', 'Unknown sheet');
     const query = String(command.payload.query);
-    if (query === command.payload.replacement) return;
+    const replacement = String(command.payload.replacement);
+    const range = command.payload.range as Rect | undefined;
+    if (range) checkBounds(sheet, range);
+    if (query === replacement) return;
+    const rows =
+      range && this.replacementAxis(sheet.rowOrder, range.startRow, range.endRow, BLOCK_ROWS);
+    const columns =
+      range &&
+      this.replacementAxis(sheet.columnOrder, range.startColumn, range.endColumn, BLOCK_COLUMNS);
     for (const a of Object.keys(next.blocks))
       if (a.startsWith(`${id}/`)) {
         this.check();
-        const existing = (await this.block(a, next)).cells;
-        if (
-          !Object.values(existing).some(
-            (cell) => cell.input.type === 'string' && cell.input.value.includes(query),
+        if (rows || columns) {
+          const [, rowPage, columnPage] = a.split('/');
+          if (
+            (rows && !rows.pages.has(Number(rowPage))) ||
+            (columns && !columns.pages.has(Number(columnPage)))
           )
-        )
-          continue;
+            continue;
+        }
+        const existing = (await this.block(a, next)).cells;
+        const matches = Object.keys(existing).filter((key) => {
+          const cell = existing[key];
+          return (
+            cell.input.type === 'string' &&
+            (!rows || rows.contains(cell.rowId)) &&
+            (!columns || columns.contains(cell.columnId)) &&
+            cell.input.value.includes(query)
+          );
+        });
+        if (!matches.length) continue;
         const cells = structuredClone(existing);
-        const snapshot = {
-          ...metadata.snapshot,
-          sheets: metadata.snapshot.sheets.map((s) => (s.id === id ? { ...s, cells } : s)),
-        };
-        reduceCommand(snapshot, command);
+        replaceTextInputs(
+          matches.map((key) => cells[key]),
+          query,
+          replacement,
+        );
         await this.storeBlock(a, cells, next, metadata);
       }
   }

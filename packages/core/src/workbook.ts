@@ -1312,8 +1312,11 @@ export class Workbook {
   renameSheet(id: string, name: string) {
     return this.execute({ type: 'core.sheet.rename', payload: { sheetId: id, name } });
   }
-  replaceText(sheetId: string, query: string, replacement: string) {
-    return this.execute({ type: 'core.cells.replace', payload: { sheetId, query, replacement } });
+  replaceText(sheetId: string, query: string, replacement: string, range?: Rect) {
+    return this.execute({
+      type: 'core.cells.replace',
+      payload: { sheetId, query, replacement, ...(range === undefined ? {} : { range }) },
+    });
   }
   /** Find a visible data-region boundary at the current revision. */
   async navigateData(

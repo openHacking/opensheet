@@ -3,6 +3,7 @@ import { createTileOffsetter, tileCell, validatePasteTile, type PasteTile } from
 import { calendarSeries } from '../calendar-series.js';
 import { FormulaCalculation } from '../calculation.js';
 import { selectiveCopyCell } from '../selective-copy.js';
+import { replaceTextInputs } from '../replace-text.js';
 import { validateCommand } from './schemas.js';
 import { intersects } from '../address.js';
 import { checkBounds } from '../model.js';
@@ -148,28 +149,21 @@ export function cellsCommand(s: WorkbookSnapshot, command: Command): void {
       for (const item of p.cells) applyPastedCell(s, cell(sh, item.row, item.column), item);
       break;
     case 'core.cells.replace': {
-      const growth = p.replacement.length - p.query.length;
-      if (growth > 0)
-        for (const cell of Object.values(sh.cells))
-          if (cell.input.type === 'string' && cell.input.value.includes(p.query)) {
-            const original = cell.input.value;
-            let length = original.length;
-            let position = 0;
-            while ((position = original.indexOf(p.query, position)) !== -1) {
-              length += growth;
-              assert(length <= LIMITS.text, 'LIMIT_EXCEEDED', 'Replacement exceeds the text limit');
-              position += p.query.length;
-            }
-          }
-      for (const cell of Object.values(sh.cells))
-        if (cell.input.type === 'string' && cell.input.value.includes(p.query)) {
-          const original = cell.input.value;
-          const input = {
-            type: 'string',
-            value: original.replaceAll(p.query, () => p.replacement),
-          };
-          cell.input = input as typeof cell.input;
-        }
+      const range = p.range as Rect | undefined;
+      if (range) checkBounds(sh, range);
+      if (p.query === p.replacement) break;
+      const rows = range ? new Set(sh.rowOrder.slice(range.startRow, range.endRow)) : undefined;
+      const columns = range
+        ? new Set(sh.columnOrder.slice(range.startColumn, range.endColumn))
+        : undefined;
+      const matching = Object.values(sh.cells).filter(
+        (cell) =>
+          cell.input.type === 'string' &&
+          (!rows || rows.has(cell.rowId)) &&
+          (!columns || columns.has(cell.columnId)) &&
+          cell.input.value.includes(p.query),
+      );
+      replaceTextInputs(matching, p.query, p.replacement);
       break;
     }
     case 'core.cells.fillSeries': {

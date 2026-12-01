@@ -1,10 +1,16 @@
-import { LIMITS, OpenSheetError, type Workbook } from '@opensheetjs/core';
+import {
+  LIMITS,
+  OpenSheetError,
+  rangeAddress,
+  type Selection,
+  type Workbook,
+} from '@opensheetjs/core';
 import { currentWorkbookDialog, type WorkbookDialogFeedback } from './feedback.js';
 import { $ } from './dom.js';
 
 export function showReplaceDialog(
   book: Workbook,
-  sheetId: string,
+  selection: Selection,
   initialQuery: string,
   { modal, notice, isCurrent }: WorkbookDialogFeedback,
 ) {
@@ -12,7 +18,9 @@ export function showReplaceDialog(
   const form = document.createElement('form');
   form.className = 'sort-form';
   const info = document.createElement('p');
-  info.textContent = 'Replace case-sensitive literal text in this sheet.';
+  info.textContent = 'Replace case-sensitive literal text.';
+  const { sheetId, startRow, endRow, startColumn, endColumn } = selection;
+  const range = { startRow, endRow, startColumn, endColumn };
   const field = (text: string, input: HTMLInputElement) => {
     const label = document.createElement('label');
     label.textContent = text;
@@ -31,7 +39,9 @@ export function showReplaceDialog(
   save.type = 'submit';
   save.tabIndex = 0;
   save.textContent = 'Replace all';
-  const controls = [query, replacement, save];
+  const scope = document.createElement('input');
+  scope.type = 'checkbox';
+  const controls = [query, replacement, scope, save];
   const disable = (disabled: boolean) =>
     controls.forEach((control) => {
       control.disabled = disabled;
@@ -53,7 +63,12 @@ export function showReplaceDialog(
         workbookId: book.id,
         baseRevision,
         type: 'core.cells.replace',
-        payload: { sheetId, query: query.value, replacement: replacement.value },
+        payload: {
+          sheetId,
+          query: query.value,
+          replacement: replacement.value,
+          ...(scope.checked ? { range } : {}),
+        },
       });
       if (currentWorkbookDialog(form, status, isCurrent)) {
         ($('dialog') as HTMLDialogElement).close();
@@ -73,7 +88,14 @@ export function showReplaceDialog(
       }
     }
   };
-  form.append(info, field('Find text', query), field('Replace with', replacement), status, save);
+  form.append(
+    info,
+    field('Find text', query),
+    field('Replace with', replacement),
+    field(`Within selection (${rangeAddress(range)})`, scope),
+    status,
+    save,
+  );
   modal('Replace text', form);
   if (!book.isReadOnly) (query.value ? replacement : query).focus();
 }

@@ -99,6 +99,7 @@ export const commandSchemas = {
     ...base,
     query: z.string().min(1).max(LIMITS.text),
     replacement: z.string().max(LIMITS.text),
+    range: rectSchema.optional(),
   }),
   'core.cells.set': z.object({
     ...base,

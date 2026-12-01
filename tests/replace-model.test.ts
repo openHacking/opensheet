@@ -68,4 +68,32 @@ describe('literal replacement model', () => {
       await book.close();
     }
   });
+
+  it('resolves scoped replacement against row and column identities in the snapshot', () => {
+    const snapshot = createSnapshot({ sheets: [{ name: 'Model', rows: 2, columns: 2 }] });
+    const sheet = snapshot.sheets[0];
+    sheet.rowOrder.reverse();
+    sheet.columnOrder.reverse();
+    for (const rowId of sheet.rowOrder)
+      for (const columnId of sheet.columnOrder)
+        sheet.cells[`${rowId}:${columnId}`] = {
+          rowId,
+          columnId,
+          input: { type: 'string', value: 'keep' },
+        };
+    reduceCommand(snapshot, {
+      type: 'core.cells.replace',
+      payload: {
+        sheetId: sheet.id,
+        query: 'keep',
+        replacement: 'changed',
+        range: { startRow: 0, endRow: 1, startColumn: 0, endColumn: 1 },
+      },
+    });
+    expect(
+      Object.entries(sheet.cells)
+        .filter(([, cell]) => cell.input.type === 'string' && cell.input.value === 'changed')
+        .map(([key]) => key),
+    ).toEqual(['1:1']);
+  });
 });

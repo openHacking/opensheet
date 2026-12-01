@@ -77,7 +77,12 @@ test('failed oversized replacement preserves both pages and undo history in the 
     const revision = book.revision;
     let code = '';
     try {
-      await book.replaceText(sheet.id, 'a', 'x'.repeat(32768));
+      await book.replaceText(sheet.id, 'a', 'x'.repeat(32768), {
+        startRow: 0,
+        endRow: 100,
+        startColumn: 0,
+        endColumn: 1,
+      });
     } catch (error) {
       code = (error as { code?: string }).code ?? '';
     }
@@ -96,6 +101,92 @@ test('failed oversized replacement preserves both pages and undo history in the 
     undo: true,
     undone: [[null]],
   });
+});
+
+test('replace can follow the captured selection across stored pages and reordered rows', async ({
+  page,
+}) => {
+  await page.goto('/#budget');
+  await expect(page.locator('#scene-title')).toHaveText('Budget Simulator');
+  const fixture = await page.evaluate(async () => {
+    const app = window.opensheet;
+    const book = app.getWorkbook();
+    const [sheet, notes] = book.getSheets();
+    await sheet.insertRows(0);
+    await sheet.range('A1:A2').setValues([['x'], ['x']]);
+    await sheet.range('B1').setFormulas([['"x"']]);
+    await sheet.range('C2').setValues([['x']]);
+    await sheet.range('A66').setValues([['x'.repeat(32768)]]);
+    await sheet.range('A2').setStyle({ bold: true });
+    await sheet.range('A2').setNote('keep note');
+    await notes.range('A1').setValues([['x']]);
+    app.selection.set({
+      sheetId: sheet.id,
+      startRow: 0,
+      endRow: 65,
+      startColumn: 0,
+      endColumn: 2,
+    });
+    return {
+      book: book.id,
+      revision: book.revision,
+      style: book.getStyle((await book.getCell(sheet.id, 1, 0))?.styleId),
+    };
+  });
+  await page.getByRole('textbox', { name: 'Find in sheet', exact: true }).fill('x');
+  await workbookTool(page, 'replace');
+  await page.getByRole('checkbox', { name: 'Within selection (A1:B65)', exact: true }).check();
+  await page.getByLabel('Replace with').fill('xx');
+  await page.getByRole('button', { name: 'Replace all' }).click();
+  await expect(page.getByRole('dialog')).not.toBeVisible();
+  const result = await page.evaluate(async (id) => {
+    const app = window.opensheet;
+    let book = app.getWorkbook();
+    const values = async () => {
+      const [sheet, notes] = book.getSheets();
+      return {
+        text: await sheet.range('A1:A2').getValues(),
+        formula: await sheet.range('B1').getFormulas(),
+        outsideColumn: await sheet.range('C2').getValues(),
+        outsideRow: ((await sheet.range('A66').getValues())[0][0] as string).length,
+        note: await sheet.range('A2').getNotes(),
+        style: book.getStyle((await book.getCell(sheet.id, 1, 0))?.styleId),
+        otherSheet: await notes.range('A1').getValues(),
+      };
+    };
+    const revision = book.revision;
+    const replaced = await values();
+    const range = { startRow: 0, endRow: 65, startColumn: 0, endColumn: 2 };
+    const sheetId = book.getSheets()[0].id;
+    const noOp = (await book.replaceText(sheetId, 'absent', 'new', range)) === undefined;
+    const invalid = await book.replaceText(sheetId, 'xx', 'xx', { ...range, endColumn: 1000 }).then(
+      () => 'success',
+      (error: { code: string }) => error.code,
+    );
+    const afterChecks = book.revision;
+    await book.undo();
+    const undone = await values();
+    await book.redo();
+    await app.open(id);
+    book = app.getWorkbook();
+    return { replaced, revision, noOp, invalid, afterChecks, undone, reopened: await values() };
+  }, fixture.book);
+  expect(result.replaced).toEqual({
+    text: [['xx'], ['xx']],
+    formula: [['"x"']],
+    outsideColumn: [['x']],
+    outsideRow: 32768,
+    note: [['keep note']],
+    style: fixture.style,
+    otherSheet: [['x']],
+  });
+  expect(result.revision).toBe(fixture.revision + 1);
+  expect(result.replaced.style).toMatchObject({ bold: true });
+  expect(result.noOp).toBe(true);
+  expect(result.invalid).toBe('INVALID_RANGE');
+  expect(result.afterChecks).toBe(result.revision);
+  expect(result.undone).toEqual({ ...result.replaced, text: [['x'], ['x']] });
+  expect(result.reopened).toEqual(result.replaced);
 });
 
 test('find advances and wraps through real Worker results', async ({ page }) => {

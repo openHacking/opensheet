@@ -168,7 +168,7 @@ export function createInteractions(
     const grid = app.getGrid();
     if (!selection || !grid) return;
     const book = app.getWorkbook();
-    showReplaceDialog(book, selection.sheetId, findInput.value, {
+    showReplaceDialog(book, selection, findInput.value, {
       notice,
       modal,
       isCurrent: () => {
