@@ -117,27 +117,28 @@ export async function initializeSceneReference(
   return result;
 }
 
-/** Compares the full versioned record. The synchronous guard may throw before a matched write. */
+/** Compares a versioned or absent record before running the synchronous write guard. */
 export async function compareSceneReference(
   key: string,
-  expected: SceneReference,
+  expected: SceneReference | null,
   next: string | null,
   options: { signal?: AbortSignal; beforeWrite?: () => undefined } = {},
 ): Promise<{ updated: boolean; current: SceneReference | null }> {
   checkKey(key);
-  const snapshot = checkedReference(expected);
+  const snapshot = expected === null ? null : checkedReference(expected);
   if (!validValue(next)) throw new Error('Invalid scene reference value');
   let updated = false;
   const current = await update(
     key,
     (existing) => {
-      if (!existing || existing.revision !== snapshot.revision || existing.value !== snapshot.value)
+      if (existing?.revision !== snapshot?.revision || existing?.value !== snapshot?.value)
         return existing;
-      if (existing.revision === Number.MAX_SAFE_INTEGER)
+      const revision = existing?.revision ?? -1;
+      if (revision === Number.MAX_SAFE_INTEGER)
         throw new Error('Scene reference revision exhausted');
       options.beforeWrite?.();
       updated = true;
-      return { value: next, revision: existing.revision + 1 };
+      return { value: next, revision: revision + 1 };
     },
     options.signal,
   );

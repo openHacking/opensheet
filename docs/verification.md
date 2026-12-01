@@ -16,6 +16,14 @@ The [concurrent startup test](../tests/e2e/scene-initial-publication.spec.ts) ho
 
 The 405-case local run recorded 401 passes, two platform skips and two failures in the malformed IndexedDB startup test. The follow-up preserves `STORAGE_UNAVAILABLE` for a non-callable `open` method and reads the saved reference after restoring access. That test then passed in all three browsers. The separate runtime suite passed 17 cases with one platform skip. Type checking, architecture, documentation consistency and the Playground production build also passed.
 
+### Recovery from an invalid legacy key
+
+A malformed legacy key previously blocked both startup and backup restore. Explicit restore now reads the legacy value without migrating it when IndexedDB has no record. After import it publishes only if the record is still absent and the legacy value visible in the recovery tab still matches. The old key stays intact. Any already published IndexedDB record, including a tombstone, wins over a pending restore that expected absence.
+
+The [browser tests](../tests/e2e/legacy-scene-recovery.spec.ts) check rejected JSON, cancellation after the candidate has imported, a legacy repair visible in the recovery tab, and a competing IndexedDB publication. They verify candidate head removal and writer release, preserve the original workbook, and reopen a successful restore after reload. The legacy-key check still depends on Web Storage visibility across tabs running old code. Corruption of an existing IndexedDB reference is a separate recovery case.
+
+The malformed-key restore reproduced on the previous commit. A broader regression run passed 145 of 147 cases. Both failures used a button name that changed as soon as cancellation started. With that locator corrected, all 12 focused cases passed across Chromium, WebKit and Firefox on a fresh server. Type checking and all eight documentation consistency checks passed.
+
 ## Saved-scene cross-tab visibility (2026-12-02)
 
 The WebKit [CI run](https://github.com/openHacking/opensheet/actions/runs/46760372746/job/143047078077) timed out waiting for the saved-scene conflict notice. The failed page snapshot showed Sales Dashboard open. The fixture had confirmed a replacement write in the second tab and resumed the switch without confirming that the switching tab could read it. The failure is consistent with the delayed visibility observed in the earlier WebKit storage diagnostic.

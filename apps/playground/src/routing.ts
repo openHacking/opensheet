@@ -29,23 +29,37 @@ function sceneReferenceFailure(error: unknown) {
   return error;
 }
 
-async function loadSceneReference(scene: SceneId, signal?: AbortSignal) {
+function readLegacySceneReference(scene: SceneId) {
+  return localStorage.getItem(`opensheet.scene.${scene}`);
+}
+
+async function readStoredSceneReference(scene: SceneId) {
   try {
     if (typeof globalThis.indexedDB?.open !== 'function')
       throw new OpenSheetError(
         'STORAGE_UNAVAILABLE',
         'IndexedDB is required to access the saved scene.',
       );
-    return (
-      (await readSceneReference(scene)) ??
-      (await initializeSceneReference(
-        scene,
-        () => localStorage.getItem(`opensheet.scene.${scene}`),
-        {
-          signal,
-        },
-      ))
-    );
+    return await readSceneReference(scene);
+  } catch (error) {
+    throw sceneReferenceFailure(error);
+  }
+}
+
+async function loadSceneReference(scene: SceneId) {
+  const reference = await readStoredSceneReference(scene);
+  if (reference) return reference;
+  try {
+    return await initializeSceneReference(scene, () => readLegacySceneReference(scene));
+  } catch (error) {
+    throw sceneReferenceFailure(error);
+  }
+}
+
+async function readRecoveryReference(scene: SceneId) {
+  const record = await readStoredSceneReference(scene);
+  try {
+    return { record, value: record ? record.value : readLegacySceneReference(scene) };
   } catch (error) {
     throw sceneReferenceFailure(error);
   }
@@ -53,7 +67,7 @@ async function loadSceneReference(scene: SceneId, signal?: AbortSignal) {
 
 async function publishSceneReference(
   scene: SceneId,
-  expected: SceneReference,
+  expected: SceneReference | null,
   candidateId: string,
   beforeWrite: () => undefined,
   signal?: AbortSignal,
@@ -103,6 +117,15 @@ export function createRouting(
   }
   function checkRestoreAccess(scene: SceneId, reference: string | null) {
     if (requiresTopLevelRestore(scene, reference)) throw new Error(topLevelRestoreMessage);
+  }
+  function checkRecoveryReference(
+    scene: SceneId,
+    reference: Awaited<ReturnType<typeof readRecoveryReference>>,
+    conflict: string,
+  ) {
+    checkRestoreAccess(scene, reference.value);
+    if (!reference.record && readLegacySceneReference(scene) !== reference.value)
+      throw new Error(conflict);
   }
   function currentWorkbook() {
     try {
@@ -442,9 +465,8 @@ export function createRouting(
       if (!crossOriginFrame) return false;
       const scene = requestedScene();
       try {
-        const current = await readSceneReference(scene);
-        const value = current ? current.value : localStorage.getItem(`opensheet.scene.${scene}`);
-        return requiresTopLevelRestore(scene, value);
+        const reference = await readRecoveryReference(scene);
+        return requiresTopLevelRestore(scene, reference.value);
       } catch {
         // A frame with no access to the reference cannot safely replace it.
         return true;
@@ -460,7 +482,7 @@ export function createRouting(
       if (app.hasDraft || previous?.persistenceState.pending)
         throw new Error('Finish or cancel editing before restoring a backup');
       const revision = previous?.revision;
-      const reference = await loadSceneReference(scene, signal);
+      const reference = await readRecoveryReference(scene);
       signal.throwIfAborted();
       checkRestoreAccess(scene, reference.value);
       const candidate = await createWorkbook();
@@ -477,11 +499,11 @@ export function createRouting(
         };
         const result = await publishSceneReference(
           scene,
-          reference,
+          reference.record,
           candidate.id,
           () => {
             check();
-            checkRestoreAccess(scene, reference.value);
+            checkRecoveryReference(scene, reference, conflict);
           },
           signal,
         );
@@ -522,7 +544,7 @@ export function createRouting(
       if (app.hasDraft || previous?.persistenceState.pending)
         throw new Error('Finish or cancel editing before opening the retained backup');
       const revision = previous?.revision;
-      const reference = await loadSceneReference(scene);
+      const reference = await readRecoveryReference(scene);
       checkRestoreAccess(scene, reference.value);
       const candidate = previous?.id === id ? previous : await openWorkbook(id);
       let published = false;
@@ -533,9 +555,9 @@ export function createRouting(
           checkCurrentWorkbook(previous, revision, conflict);
           if (requestedScene() !== scene) throw new Error(conflict);
         };
-        const result = await publishSceneReference(scene, reference, id, () => {
+        const result = await publishSceneReference(scene, reference.record, id, () => {
           check();
-          checkRestoreAccess(scene, reference.value);
+          checkRecoveryReference(scene, reference, conflict);
         });
         if (!result.updated) throw new Error(conflict);
         published = true;
