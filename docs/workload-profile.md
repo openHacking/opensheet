@@ -61,6 +61,8 @@ The playground distinguishes a browser quota failure while importing from exceed
 
 During native JSON and binary import, **Cancel import** waits for the storage Worker to confirm the outcome. Cancellation during the read or while the IndexedDB head transaction is still pending keeps the current workbook and lets the user retry. When the transaction has committed, the editor opens the committed revision. The [native cancellation tests](../tests/e2e/native-import-cancel.spec.ts) exercise these timings in three browsers.
 
+For converted files, **Cancel import** remains available after automatic conversion or confirmation of the compatibility report. Cancelling before attachment waits for the candidate to finish preparing and for its local data to be removed. The current workbook stays open and the file can be selected again. If attachment already succeeded, the converted workbook stays open. The [file-review tests](../tests/e2e/local-file-review.spec.ts) cover these outcomes with XLSX and CSV files.
+
 ## Evidence outside this environment
 
 Five developer interviews, three independent integrations, Windows hardware, Excel and complete stable LibreOffice reader acceptance, real native IME and screen-reader trials, two release-capable maintainers and the RC observation period remain open. Record actual participants and consent; do not invent results or designate maintainers without availability.

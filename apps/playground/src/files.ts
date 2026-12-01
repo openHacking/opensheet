@@ -233,14 +233,14 @@ export function createFileActions(
     }
   });
   bindings.on($('import'), 'click', () => $<HTMLInputElement>('file').click());
-  let nativeImport: AbortController | undefined;
+  let workbookImport: AbortController | undefined;
   let importWorker: Worker | undefined;
   let importTimer: ReturnType<typeof setTimeout> | undefined;
   let generation = 0;
   function cancelImport() {
     generation++;
-    nativeImport?.abort();
-    nativeImport = undefined;
+    workbookImport?.abort();
+    workbookImport = undefined;
     importWorker?.terminate();
     importWorker = undefined;
     cancelFileImport.hidden = true;
@@ -266,15 +266,50 @@ export function createFileActions(
       notice(String(error));
     }
   }
+  function beginWorkbookImport(request: number, label: string, focusCancel = false) {
+    const controller = new AbortController();
+    workbookImport = controller;
+    importButton.disabled = true;
+    importButton.textContent = label;
+    cancelFileImport.hidden = false;
+    if (focusCancel) cancelFileImport.focus();
+    const active = () => workbookImport === controller && request === generation && !disposed;
+    return {
+      signal: controller.signal,
+      active,
+      failure(error: unknown) {
+        if (!active()) return;
+        if (
+          controller.signal.aborted &&
+          (error === controller.signal.reason ||
+            (error as { code?: unknown } | null)?.code === 'ABORTED' ||
+            (error instanceof DOMException && error.name === 'AbortError'))
+        ) {
+          notice('Import cancelled.');
+        } else showImportFailure(error);
+      },
+      finish() {
+        if (!active()) return;
+        const restoreFocus =
+          document.activeElement === cancelFileImport ||
+          (controller.signal.aborted && document.activeElement === document.body);
+        workbookImport = undefined;
+        cancelFileImport.hidden = true;
+        importButton.disabled = false;
+        importButton.innerHTML = importLabel;
+        if (restoreFocus) importButton.focus();
+      },
+    };
+  }
   bindings.on(cancelFileImport, 'click', () => {
     if (importWorker) {
       cancelImport();
       importButton.focus();
       notice('Import cancelled.');
-    } else if (nativeImport && !nativeImport.signal.aborted) {
+    } else if (workbookImport && !workbookImport.signal.aborted) {
       importButton.textContent = 'Cancelling…';
       cancelFileImport.hidden = true;
-      nativeImport.abort();
+      workbookImport.abort();
     }
   });
   bindings.on($<HTMLInputElement>('file'), 'change', async () => {
@@ -286,17 +321,11 @@ export function createFileActions(
       return;
     }
     if (/\.(json|opensheet)$/i.test(file.name)) {
-      const controller = new AbortController(),
-        request = generation;
-      nativeImport = controller;
-      importButton.disabled = true;
-      importButton.textContent = 'Reading…';
-      cancelFileImport.hidden = false;
-      const active = () => nativeImport === controller && request === generation && !disposed;
+      const operation = beginWorkbookImport(generation, 'Reading…');
       try {
-        if (/\.json$/i.test(file.name)) await app.loadJSON(file, { signal: controller.signal });
-        else await app.loadBinary(file, { signal: controller.signal });
-        if (!active()) return;
+        if (/\.json$/i.test(file.name)) await app.loadJSON(file, { signal: operation.signal });
+        else await app.loadBinary(file, { signal: operation.signal });
+        if (!operation.active()) return;
         state.dirty = true;
         state.importedWorkbook = true;
         $<HTMLInputElement>('document-name').value = file.name.replace(
@@ -307,26 +336,9 @@ export function createFileActions(
         refresh();
         await app.getGrid()?.ready();
       } catch (error) {
-        if (active()) {
-          if (
-            controller.signal.aborted &&
-            ((error as { code?: unknown } | null)?.code === 'ABORTED' ||
-              (error instanceof DOMException && error.name === 'AbortError'))
-          ) {
-            notice('Import cancelled.');
-          } else showImportFailure(error);
-        }
+        operation.failure(error);
       } finally {
-        if (active()) {
-          const restoreFocus =
-            document.activeElement === cancelFileImport ||
-            (controller.signal.aborted && document.activeElement === document.body);
-          nativeImport = undefined;
-          cancelFileImport.hidden = true;
-          importButton.disabled = false;
-          importButton.innerHTML = importLabel;
-          if (restoreFocus) importButton.focus();
-        }
+        operation.finish();
       }
       return;
     }
@@ -401,14 +413,14 @@ export function createFileActions(
           notice('Workbook changed during import. Import again.');
           return;
         }
-        const controller = new AbortController();
-        nativeImport = controller;
-        b.disabled = true;
-        b.textContent = 'Reading…';
-        const loading = () => nativeImport === controller && request === generation && !disposed;
+        const operation = beginWorkbookImport(
+          request,
+          'Importing…',
+          needsReview || document.activeElement === b,
+        );
         try {
-          await app.load(event.data.file, { signal: controller.signal });
-          if (!loading()) return;
+          await app.load(event.data.file, { signal: operation.signal });
+          if (!operation.active()) return;
           state.dirty = true;
           state.importedWorkbook = true;
           $<HTMLInputElement>('document-name').value = file.name.replace(
@@ -422,14 +434,10 @@ export function createFileActions(
               notice('Workbook imported; compatibility details could not be shown.');
             else showReport(report, undefined, undefined, undefined, event.data.file.sheets);
           }
-        } catch (e) {
-          if (loading()) showImportFailure(e);
+        } catch (error) {
+          operation.failure(error);
         } finally {
-          if (loading()) {
-            nativeImport = undefined;
-            b.disabled = false;
-            b.innerHTML = importLabel;
-          }
+          operation.finish();
         }
       };
       if (needsReview)

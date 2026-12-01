@@ -15,6 +15,32 @@ function currentWorkbook(page: Page) {
   });
 }
 
+function storedCandidateCounts(page: Page, id: string) {
+  return page.evaluate(async (id) => {
+    const result = <T>(request: IDBRequest<T>) =>
+      new Promise<T>((resolve, reject) => {
+        request.onsuccess = () => resolve(request.result);
+        request.onerror = () => reject(request.error);
+      });
+    const db = await result(indexedDB.open('opensheet'));
+    const stores = ['heads', 'records', 'sizes', 'scratch'];
+    try {
+      const transaction = db.transaction(stores);
+      return await Promise.all(
+        stores.map((store) =>
+          result(
+            transaction
+              .objectStore(store)
+              .count(store === 'heads' ? id : IDBKeyRange.bound(`${id}/`, `${id}/\uffff`)),
+          ),
+        ),
+      );
+    } finally {
+      db.close();
+    }
+  }, id);
+}
+
 function inspectFile(page: Page) {
   return page.evaluate(async () => {
     const book = window.opensheet.getWorkbook();
@@ -188,6 +214,109 @@ test('cancels a pending XLSX read, ignores late results and can retry the same f
   await expect(cancel).toBeHidden();
 });
 
+for (const format of ['XLSX', 'CSV'] as const) {
+  test(`cancels ${format} workbook preparation before attachment and cleans up storage`, async ({
+    page,
+  }) => {
+    await page.goto('/#budget');
+    await expect(page.locator('#scene-title')).toHaveText('Budget Simulator');
+    const before = await currentWorkbook(page);
+    await page.evaluate(() => {
+      const { postMessage } = Worker.prototype;
+      Worker.prototype.postMessage = function (message, options) {
+        if (message?.method === 'open') {
+          Worker.prototype.postMessage = postMessage;
+          const handle = this.onmessage!;
+          this.onmessage = (event) => {
+            if (event.data.id !== message.id || event.data.error) {
+              handle.call(this, event);
+              return;
+            }
+            this.onmessage = handle;
+            Object.assign(window, {
+              preparedImport: { id: message.args[0], release: () => handle.call(this, event) },
+            });
+          };
+        }
+        return Reflect.apply(postMessage, this, [message, options]);
+      };
+    });
+    const importFile = async () => {
+      const input = page.locator('#file');
+      if (format === 'XLSX') {
+        await input.setInputFiles(fileURLToPath(sourceURL));
+        await page.getByRole('button', { name: 'Import converted workbook' }).press('Enter');
+      } else {
+        await input.setInputFiles({
+          name: 'example.csv',
+          mimeType: 'text/csv',
+          buffer: Buffer.from('Product,Quantity\nPens,2\n'),
+        });
+      }
+    };
+    await importFile();
+    const prepared = await page.waitForFunction(
+      () => (window as Window & { preparedImport?: { id: string } }).preparedImport?.id,
+    );
+    const candidateId = await prepared.jsonValue();
+    if (!candidateId) throw new Error('Import candidate was not observed');
+    const cancel = page.getByRole('button', { name: 'Cancel import', exact: true });
+    const open = page.getByRole('button', { name: 'Import file', exact: true });
+    await expect(cancel).toBeVisible();
+    if (format === 'XLSX') await expect(cancel).toBeFocused();
+    expect((await storedCandidateCounts(page, candidateId))[0]).toBe(1);
+    await cancel.press('Enter');
+    await expect(page.getByRole('button', { name: 'Cancelling…' })).toBeDisabled();
+    expect(await currentWorkbook(page)).toEqual(before);
+    await page.evaluate(() => {
+      (window as Window & { preparedImport?: { release: () => void } }).preparedImport?.release();
+    });
+    await expect(page.locator('#notice')).toHaveText('Import cancelled.');
+    await expect(cancel).toBeHidden();
+    await expect(open).toBeFocused();
+    expect(await storedCandidateCounts(page, candidateId)).toEqual([0, 0, 0, 0]);
+    expect(await currentWorkbook(page)).toEqual(before);
+    await page.evaluate((id) => window.opensheet.open(id), before.id);
+    expect(await currentWorkbook(page)).toEqual(before);
+    await importFile();
+    await expect(page.locator('#save-state')).toHaveText('Imported locally · Saved');
+    await expect(open).toBeEnabled();
+    expect((await currentWorkbook(page)).id).not.toBe(before.id);
+  });
+}
+
+test('cancellation after a converted workbook attaches keeps the successful import', async ({
+  page,
+}) => {
+  await page.goto('/#budget');
+  await expect(page.locator('#scene-title')).toHaveText('Budget Simulator');
+  const before = await currentWorkbook(page);
+  await page.evaluate(() => {
+    const app = window.opensheet;
+    const load = app.load.bind(app);
+    app.load = async (...args) => {
+      await load(...args);
+      await new Promise<void>((resolve) =>
+        Object.assign(window, { finishConvertedImport: resolve }),
+      );
+    };
+  });
+  await page.locator('#file').setInputFiles(fileURLToPath(sourceURL));
+  await page.getByRole('button', { name: 'Import converted workbook' }).click();
+  await page.waitForFunction(() => 'finishConvertedImport' in window);
+  const imported = await currentWorkbook(page);
+  expect(imported.id).not.toBe(before.id);
+  await page.getByRole('button', { name: 'Cancel import', exact: true }).press('Enter');
+  await expect(page.getByRole('button', { name: 'Cancelling…' })).toBeDisabled();
+  await page.evaluate(() => {
+    (window as Window & { finishConvertedImport?: () => void }).finishConvertedImport?.();
+  });
+  await expect(page.locator('#save-state')).toHaveText('Imported locally · Saved');
+  await expect(page.getByRole('button', { name: 'Import file', exact: true })).toBeFocused();
+  expect(await currentWorkbook(page)).toEqual(imported);
+  await expect(page.locator('#notice')).not.toHaveText('Import cancelled.');
+});
+
 for (const boundary of ['browser quota', 'OpenSheet limit'] as const) {
   test(`an XLSX import at the ${boundary} retains the previous workbook and offers a retry`, async ({
     page,
@@ -248,32 +377,11 @@ self.onmessage = function (event) {
     );
     await expect(page.getByRole('button', { name: 'Import file', exact: true })).toBeEnabled();
     expect(await currentWorkbook(page)).toEqual(before);
-    const unpublished = await page.evaluate(async () => {
-      const id = (window as Window & { failedImportId?: string }).failedImportId;
-      if (!id) throw new Error('Import candidate was not observed');
-      const result = <T>(request: IDBRequest<T>) =>
-        new Promise<T>((resolve, reject) => {
-          request.onsuccess = () => resolve(request.result);
-          request.onerror = () => reject(request.error);
-        });
-      const db = await result(indexedDB.open('opensheet'));
-      const stores = ['heads', 'records', 'sizes', 'scratch'];
-      try {
-        const transaction = db.transaction(stores);
-        return await Promise.all(
-          stores.map((store) =>
-            result(
-              transaction
-                .objectStore(store)
-                .count(store === 'heads' ? id : IDBKeyRange.bound(`${id}/`, `${id}/\uffff`)),
-            ),
-          ),
-        );
-      } finally {
-        db.close();
-      }
-    });
-    expect(unpublished).toEqual([0, 0, 0, 0]);
+    const candidateId = await page.evaluate(
+      () => (window as Window & { failedImportId?: string }).failedImportId,
+    );
+    if (!candidateId) throw new Error('Import candidate was not observed');
+    expect(await storedCandidateCounts(page, candidateId)).toEqual([0, 0, 0, 0]);
     await page.evaluate((id) => window.opensheet.open(id), before.id);
     expect(await currentWorkbook(page)).toEqual(before);
     await importSource();
