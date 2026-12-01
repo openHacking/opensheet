@@ -35,9 +35,18 @@ test('cancels only the requested search while preserving queued work', async ({ 
         (error) => error.code,
       );
       queued.abort();
+      const previewController = new AbortController();
+      const cancelledPreview = book
+        .previewReplaceText(sheet.id, 'needle', 'new', { signal: previewController.signal })
+        .then(
+          () => 'completed',
+          (error) => error.code,
+        );
+      previewController.abort();
       const firstResult = await first;
       await write;
       const queuedResult = await cancelledQueued;
+      const previewResult = await cancelledPreview;
       const id = book.id;
       await app.open(id);
       book = app.getWorkbook();
@@ -45,6 +54,7 @@ test('cancels only the requested search while preserving queued work', async ({ 
         preAborted,
         activeResult,
         queuedResult,
+        previewResult,
         firstResult,
         reopened: await book.getSheets()[0].range('B1').getValues(),
       };
@@ -55,6 +65,7 @@ test('cancels only the requested search while preserving queued work', async ({ 
     preAborted: 'ABORTED',
     activeResult: 'ABORTED',
     queuedResult: 'ABORTED',
+    previewResult: 'ABORTED',
     firstResult: { count: 30000, match: { row: 0, column: 0 } },
     reopened: [['preserved']],
   });

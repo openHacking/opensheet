@@ -45,6 +45,19 @@ function notifyObserver<T extends unknown[]>(observer: (...args: T) => unknown, 
 function requestedCancellation(error: unknown, signal?: AbortSignal) {
   return signal?.aborted === true && error instanceof OpenSheetError && error.code === 'ABORTED';
 }
+function validateReadSignal(signal: unknown, message: string) {
+  const candidate = signal as AbortSignal | null | undefined;
+  assert(
+    candidate === undefined ||
+      (candidate !== null &&
+        typeof candidate === 'object' &&
+        typeof candidate.aborted === 'boolean' &&
+        typeof candidate.addEventListener === 'function' &&
+        typeof candidate.removeEventListener === 'function'),
+    'INVALID_ARGUMENT',
+    message,
+  );
+}
 export interface OperationTiming {
   method: string;
   queueMs: number;
@@ -1318,6 +1331,32 @@ export class Workbook {
       payload: { sheetId, query, replacement, ...(range === undefined ? {} : { range }) },
     });
   }
+  async previewReplaceText(
+    sheetId: string,
+    query: string,
+    replacement: string,
+    options: { range?: Rect; signal?: AbortSignal } = {},
+  ): Promise<{ revision: number; cells: number }> {
+    assert(
+      options && typeof options === 'object' && !Array.isArray(options),
+      'INVALID_ARGUMENT',
+      'Invalid replacement preview options',
+    );
+    const { range, signal } = options;
+    validateReadSignal(signal, 'Invalid replacement preview abort signal');
+    const { payload } = validateCommand({
+      type: 'core.cells.replace',
+      payload: { sheetId, query, replacement, range },
+    });
+    const revision = this.revision;
+    const result = await this.rpc('previewReplaceText', [payload, revision], [], signal);
+    assert(
+      result.revision === revision && this.revision === revision,
+      'REVISION_CONFLICT',
+      'Workbook changed during replacement preview',
+    );
+    return result;
+  }
   /** Find a visible data-region boundary at the current revision. */
   async navigateData(
     sheet: string,
@@ -1370,16 +1409,7 @@ export class Workbook {
       'Invalid search options',
     );
     const signal = options.signal;
-    assert(
-      signal === undefined ||
-        (signal !== null &&
-          typeof signal === 'object' &&
-          typeof signal.aborted === 'boolean' &&
-          typeof signal.addEventListener === 'function' &&
-          typeof signal.removeEventListener === 'function'),
-      'INVALID_ARGUMENT',
-      'Invalid search abort signal',
-    );
+    validateReadSignal(signal, 'Invalid search abort signal');
     const direction = options.direction;
     validateSearchArguments(sheet, query, after, direction);
     const range = validateSearchRange(options.range);

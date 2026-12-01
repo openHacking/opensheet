@@ -67,6 +67,8 @@ test('keyboard users can identify, navigate and dismiss the dialog', async ({ pa
   await page.keyboard.press('Tab');
   await expect(page.getByRole('checkbox', { name: /^Within selection/ })).toBeFocused();
   await page.keyboard.press('Tab');
+  await expect(page.getByRole('button', { name: 'Preview', exact: true })).toBeFocused();
+  await page.keyboard.press('Tab');
   await expect(page.getByRole('button', { name: 'Replace all' })).toBeFocused();
   await page.keyboard.press('Escape');
   await expect(page.getByRole('dialog', { name: 'Replace text' })).not.toBeVisible();
@@ -124,6 +126,112 @@ test('replacement metacharacters remain literal text', async ({ page }) => {
       window.opensheet.getWorkbook().getSheets()[0].range('A1:A2').getValues(),
     ),
   ).toEqual([['Alpha'], ['alpha']]);
+});
+
+test('preview counts changed text cells in scope and reports overflow before a write', async ({
+  page,
+}) => {
+  const revision = await page.evaluate(async () => {
+    const app = window.opensheet;
+    const book = app.getWorkbook();
+    const sheet = book.getSheets()[0];
+    await sheet.range('A1').setValues([['Alpha Alpha']]);
+    await sheet.range('B1').setFormulas([['"Alpha"']]);
+    await sheet.range('A65').setValues([['Alpha']]);
+    await sheet.range('A66').setValues([['redo value']]);
+    await book.undo();
+    app.selection.set({
+      sheetId: sheet.id,
+      startRow: 0,
+      endRow: 2,
+      startColumn: 0,
+      endColumn: 2,
+    });
+    return book.revision;
+  });
+  await workbookTool(page, 'replace');
+  const dialog = page.getByRole('dialog', { name: 'Replace text' });
+  const preview = dialog.getByRole('button', { name: 'Preview', exact: true });
+  const status = dialog.getByRole('alert');
+  await dialog.getByLabel('Find text').fill('Alpha');
+  await dialog.getByLabel('Replace with').fill('Omega');
+  await preview.click();
+  await expect(status).toHaveText('2 cells will change.');
+  await dialog.getByRole('checkbox', { name: 'Within selection (A1:B2)' }).check();
+  await expect(status).toBeEmpty();
+  await preview.click();
+  await expect(status).toHaveText('1 cell will change.');
+  await dialog.getByLabel('Replace with').fill('Alpha');
+  await preview.click();
+  await expect(status).toHaveText('No text would change.');
+  await dialog.getByLabel('Replace with').fill('x'.repeat(20000));
+  await preview.click();
+  await expect(status).toHaveText('Replacement exceeds the text limit');
+  const read = () =>
+    page.evaluate(async () => {
+      const book = window.opensheet.getWorkbook();
+      const sheet = book.getSheets()[0];
+      return {
+        revision: book.revision,
+        canRedo: book.canRedo,
+        first: await sheet.range('A1:A2').getValues(),
+        outside: await sheet.range('A65').getValues(),
+      };
+    });
+  expect(await read()).toEqual({
+    revision,
+    canRedo: true,
+    first: [['Alpha Alpha'], ['alpha']],
+    outside: [['Alpha']],
+  });
+  await dialog.getByLabel('Replace with').fill('Omega');
+  await dialog.getByRole('button', { name: 'Replace in selection', exact: true }).click();
+  await expect(dialog).toBeHidden();
+  expect(await read()).toEqual({
+    revision: revision + 1,
+    canRedo: false,
+    first: [['Omega Omega'], ['alpha']],
+    outside: [['Alpha']],
+  });
+});
+
+test('changing the replacement cancels a pending preview and discards its reply', async ({
+  page,
+}) => {
+  await page.evaluate(() => {
+    const book = window.opensheet.getWorkbook();
+    book.previewReplaceText = (_sheet, _query, _replacement, options) =>
+      new Promise((resolve) => {
+        Object.assign(window, {
+          replacementPreview: { signal: options?.signal, resolve, revision: book.revision },
+        });
+      });
+  });
+  await workbookTool(page, 'replace');
+  const dialog = page.getByRole('dialog', { name: 'Replace text' });
+  await dialog.getByLabel('Find text').fill('Alpha');
+  await dialog.getByLabel('Replace with').fill('Omega');
+  await dialog.getByRole('button', { name: 'Preview', exact: true }).click();
+  await expect(dialog.getByRole('alert')).toHaveText('Checking replacements…');
+  await dialog.getByLabel('Replace with').fill('Changed');
+  expect(
+    await page.evaluate(() => {
+      const held = (
+        window as Window & {
+          replacementPreview?: {
+            signal?: AbortSignal;
+            resolve: (result: { revision: number; cells: number }) => void;
+            revision: number;
+          };
+        }
+      ).replacementPreview;
+      if (!held) throw new Error('The preview request was not observed');
+      const { signal, resolve, revision } = held;
+      resolve({ revision, cells: 99 });
+      return signal?.aborted;
+    }),
+  ).toBe(true);
+  await expect(dialog.getByRole('alert')).toBeEmpty();
 });
 
 test('replacement with no changes preserves redo across reopen', async ({ page }) => {

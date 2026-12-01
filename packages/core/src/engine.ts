@@ -33,7 +33,7 @@ import {
 import { abortable } from './verification-yield.js';
 import { AsyncCalculation } from './async-calculation.js';
 import { selectiveCopyCell } from './selective-copy.js';
-import { replaceTextInputs } from './replace-text.js';
+import { assertTextReplacementFits, replaceTextInputs } from './replace-text.js';
 import { reduceCommand, validateCommand } from './commands.js';
 import {
   applyPastedCell,
@@ -3056,7 +3056,12 @@ export class Engine {
       },
     };
   }
-  private async replaceText(command: Command, next: Head, metadata: Metadata) {
+  private async *replacementPages(
+    command: Command,
+    head: Head,
+    metadata: Metadata,
+    cooperative = false,
+  ) {
     const id = String(command.payload.sheetId);
     const sheet = metadata.snapshot.sheets.find((sheet) => sheet.id === id);
     assert(sheet, 'INVALID_ARGUMENT', 'Unknown sheet');
@@ -3070,8 +3075,13 @@ export class Engine {
     const columns =
       range &&
       this.blockAxisScope(sheet.columnOrder, range.startColumn, range.endColumn, BLOCK_COLUMNS);
-    for (const a of Object.keys(next.blocks))
+    let checkpoint = performance.now();
+    for (const a of Object.keys(head.blocks))
       if (a.startsWith(`${id}/`)) {
+        if (cooperative && performance.now() - checkpoint >= 8) {
+          await yieldToTask();
+          checkpoint = performance.now();
+        }
         this.check();
         if (rows || columns) {
           const [, rowPage, columnPage] = a.split('/');
@@ -3081,7 +3091,7 @@ export class Engine {
           )
             continue;
         }
-        const existing = (await this.block(a, next)).cells;
+        const existing = (await this.block(a, head)).cells;
         const matches = Object.keys(existing).filter((key) => {
           const cell = existing[key];
           return (
@@ -3091,15 +3101,56 @@ export class Engine {
             cell.input.value.includes(query)
           );
         });
-        if (!matches.length) continue;
-        const cells = structuredClone(existing);
-        replaceTextInputs(
-          matches.map((key) => cells[key]),
-          query,
-          replacement,
-        );
-        await this.storeBlock(a, cells, next, metadata);
+        if (matches.length) yield { address: a, existing, matches };
       }
+  }
+  async previewReplaceText(payload: Command['payload'], revision: number) {
+    this.check();
+    assert(
+      this.head.revision === revision,
+      'REVISION_CONFLICT',
+      'Workbook changed during replacement preview',
+    );
+    const command = validateCommand({ type: 'core.cells.replace', payload });
+    const query = String(command.payload.query);
+    const replacement = String(command.payload.replacement);
+    let cells = 0;
+    let checkpoint = performance.now();
+    for await (const { existing, matches } of this.replacementPages(
+      command,
+      this.head,
+      this.metadata,
+      true,
+    )) {
+      for (const key of matches) {
+        if (performance.now() - checkpoint >= 8) {
+          await yieldToTask();
+          this.check();
+          checkpoint = performance.now();
+        }
+        assertTextReplacementFits(existing[key], query, replacement);
+      }
+      cells += matches.length;
+    }
+    this.check();
+    return { revision, cells };
+  }
+  private async replaceText(command: Command, next: Head, metadata: Metadata) {
+    const query = String(command.payload.query);
+    const replacement = String(command.payload.replacement);
+    for await (const { address, existing, matches } of this.replacementPages(
+      command,
+      next,
+      metadata,
+    )) {
+      const cells = structuredClone(existing);
+      replaceTextInputs(
+        matches.map((key) => cells[key]),
+        query,
+        replacement,
+      );
+      await this.storeBlock(address, cells, next, metadata);
+    }
   }
   private async structural(command: Command, next: Head, metadata: Metadata) {
     const original = metadata.snapshot;

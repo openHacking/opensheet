@@ -36,6 +36,10 @@ export function showReplaceDialog(
   replacement.maxLength = LIMITS.text;
   const status = document.createElement('p');
   status.setAttribute('role', 'alert');
+  const preview = document.createElement('button');
+  preview.type = 'button';
+  preview.tabIndex = 0;
+  preview.textContent = 'Preview';
   const save = document.createElement('button');
   save.type = 'submit';
   save.tabIndex = 0;
@@ -48,7 +52,7 @@ export function showReplaceDialog(
   };
   scope.onchange = labelAction;
   labelAction();
-  const controls = [query, replacement, scope, save];
+  const controls = [query, replacement, scope, preview, save];
   const disable = (disabled: boolean) =>
     controls.forEach((control) => {
       control.disabled = disabled;
@@ -57,10 +61,55 @@ export function showReplaceDialog(
     disable(true);
     status.textContent = 'Read only. Replacement is disabled.';
   }
+  const dialog = $<HTMLDialogElement>('dialog');
+  const stale = 'Workbook changed. Close this dialog and try again.';
+  let pendingPreview: AbortController | undefined;
+  let showingPreview = false;
+  const clearPreview = () => {
+    pendingPreview?.abort();
+    pendingPreview = undefined;
+    if (showingPreview) status.textContent = '';
+    showingPreview = false;
+  };
+  form.addEventListener('input', clearPreview);
+  dialog.addEventListener('close', clearPreview, { once: true });
+  preview.onclick = async () => {
+    clearPreview();
+    if (!currentWorkbookDialog(form, status, isCurrent) || !form.reportValidity()) return;
+    if (book.revision !== baseRevision) {
+      status.textContent = stale;
+      return;
+    }
+    const controller = new AbortController();
+    pendingPreview = controller;
+    showingPreview = true;
+    status.textContent = 'Checking replacements…';
+    try {
+      const { cells } = await book.previewReplaceText(sheetId, query.value, replacement.value, {
+        range: scope.checked ? range : undefined,
+        signal: controller.signal,
+      });
+      if (pendingPreview !== controller || !currentWorkbookDialog(form, status, isCurrent)) return;
+      status.textContent = cells
+        ? `${cells} ${cells === 1 ? 'cell' : 'cells'} will change.`
+        : 'No text would change.';
+    } catch (error) {
+      if (pendingPreview !== controller || !currentWorkbookDialog(form, status, isCurrent)) return;
+      status.textContent =
+        error instanceof OpenSheetError && error.code === 'REVISION_CONFLICT'
+          ? stale
+          : error instanceof Error
+            ? error.message
+            : String(error);
+    } finally {
+      if (pendingPreview === controller) pendingPreview = undefined;
+    }
+  };
   form.onsubmit = async (event) => {
     event.preventDefault();
     if (!currentWorkbookDialog(form, status, isCurrent)) return;
     if (!form.reportValidity()) return;
+    clearPreview();
     disable(true);
     status.textContent = 'Replacing…';
     try {
@@ -78,13 +127,13 @@ export function showReplaceDialog(
         },
       });
       if (currentWorkbookDialog(form, status, isCurrent)) {
-        ($('dialog') as HTMLDialogElement).close();
+        dialog.close();
         notice(commit ? 'Text replaced' : 'No text changed');
       }
     } catch (error) {
       if (!currentWorkbookDialog(form, status, isCurrent)) return;
       if (error instanceof OpenSheetError && error.code === 'REVISION_CONFLICT') {
-        status.textContent = 'Workbook changed. Close this dialog and try again.';
+        status.textContent = stale;
         return;
       }
       status.textContent = error instanceof Error ? error.message : String(error);
@@ -101,6 +150,7 @@ export function showReplaceDialog(
     field('Replace with', replacement),
     field(`Within selection (${rangeAddress(range)})`, scope),
     status,
+    preview,
     save,
   );
   modal('Replace text', form);

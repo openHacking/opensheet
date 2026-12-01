@@ -56,9 +56,14 @@ export function serveWorker(scope: {
     if (method === 'cancelRequest') {
       const target = args[0];
       if (
-        ['search', 'navigateData', 'readCells', 'importJSON', 'importBinary'].includes(
-          requests.get(target) ?? '',
-        )
+        [
+          'search',
+          'navigateData',
+          'readCells',
+          'importJSON',
+          'importBinary',
+          'previewReplaceText',
+        ].includes(requests.get(target) ?? '')
       ) {
         if (activeRequest === target) engine?.cancel();
         else cancelledRequests.add(target);
@@ -177,6 +182,9 @@ export function serveWorker(scope: {
               break;
             case 'search':
               result = await engine.search(args[0], args[1], args[2], args[3], args[4], args[5]);
+              break;
+            case 'previewReplaceText':
+              result = await engine.previewReplaceText(args[0], args[1]);
               break;
             case 'compact':
               result = await engine.compact(args[0]);
