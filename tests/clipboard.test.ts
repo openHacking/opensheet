@@ -1,5 +1,7 @@
 import { describe, expect, it, vi } from 'vitest';
 import { createWorkbook, openWorkbook } from '@opensheetjs/core';
+import { reduceCommand } from '../packages/core/src/commands.js';
+import { createSnapshot } from '../packages/core/src/model.js';
 import {
   copyText,
   cutText,
@@ -8,6 +10,37 @@ import {
 } from '../packages/renderer/src/clipboard.js';
 import { copyClipboard } from '../packages/renderer/src/copy-clipboard.js';
 import { encodeClipboardText } from '../packages/renderer/src/clipboard-text.js';
+
+it.each(['core.cells.copy', 'core.cells.copySpecial'])(
+  '%s reduces a cross-sheet copy without modifying the source',
+  (type) => {
+    const snapshot = createSnapshot({
+      sheets: [
+        { name: 'Source', rows: 2, columns: 2 },
+        { name: 'Destination', rows: 3, columns: 3 },
+      ],
+    });
+    const [source, target] = snapshot.sheets;
+    source.cells['0:0'] = { rowId: 0, columnId: 0, input: { type: 'formula', expression: 'A2' } };
+    const before = structuredClone(source.cells);
+    reduceCommand(snapshot, {
+      type,
+      payload: {
+        sheetId: source.id,
+        targetSheetId: target.id,
+        range: { startRow: 0, endRow: 1, startColumn: 0, endColumn: 1 },
+        target: { startRow: 1, endRow: 2, startColumn: 1, endColumn: 2 },
+        ...(type === 'core.cells.copySpecial' ? { mode: 'formulas' } : {}),
+      },
+    });
+    expect(source.cells).toEqual(before);
+    expect(target.cells['1:1']).toEqual({
+      rowId: 1,
+      columnId: 1,
+      input: { type: 'formula', expression: 'B3' },
+    });
+  },
+);
 
 describe('clipboard text and cut safety', () => {
   it('returns the captured target even if the caller mutates its selection during the write', async () => {

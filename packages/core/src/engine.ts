@@ -2293,6 +2293,12 @@ export class Engine {
   private async applyLocal(command: Command, head: Head, metadata: Metadata) {
     const p = command.payload as any,
       sh = metadata.snapshot.sheets.find((s) => s.id === p.sheetId);
+    const destinationSheet =
+      p.targetSheetId === undefined
+        ? sh
+        : metadata.snapshot.sheets.find((s) => s.id === p.targetSheetId);
+    if (p.targetSheetId !== undefined)
+      assert(destinationSheet, 'INVALID_ARGUMENT', 'Sheet no longer exists');
     let initialCellCount = 0;
     let initialCellBytes = 0;
     if (command.type === 'core.sheet.add') {
@@ -2335,15 +2341,22 @@ export class Engine {
       'Command exceeds the 32 MiB traversal planning budget; use a streamed operation',
     );
     const addresses = new Set<string>();
+    const destinations = new Set<string>();
     if (sh) {
       if (p.cells)
         for (const c of p.cells)
           addresses.add(blockAddress(sh.id, sh.rowOrder[c.row], sh.columnOrder[c.column]));
-      for (const range of [p.range, p.target])
-        if (range) {
-          checkBounds(sh, range);
-          for (const a of this.addresses(sh, range)) addresses.add(a);
+      if (p.range) {
+        checkBounds(sh, p.range);
+        for (const address of this.addresses(sh, p.range)) addresses.add(address);
+      }
+      if (p.target && destinationSheet) {
+        checkBounds(destinationSheet, p.target);
+        for (const address of this.addresses(destinationSheet, p.target)) {
+          addresses.add(address);
+          destinations.add(address);
         }
+      }
     }
     let bytes = 0;
     const snapshot: WorkbookSnapshot = {
@@ -2372,7 +2385,9 @@ export class Engine {
         filter: s.filter,
       })),
     };
-    const target = snapshot.sheets.find((s) => s.id === p.sheetId);
+    const source = snapshot.sheets.find((s) => s.id === p.sheetId);
+    const target =
+      destinationSheet === sh ? source : snapshot.sheets.find((s) => s.id === p.targetSheetId);
     // Merging changes metadata even when every covered cell is already blank.
     // Keep untouched page pointers rather than rewriting those pages.
     const mergeDirty = command.type === 'core.cells.merge' ? new Set<string>() : undefined;
@@ -2402,7 +2417,8 @@ export class Engine {
             mergeDirty.add(address);
             break;
           }
-      Object.assign(target!.cells, structuredClone(block.cells));
+      const owner = destinations.has(address) ? target : source;
+      Object.assign(owner!.cells, structuredClone(block.cells));
     }
     reduceCommand(snapshot, command);
     if (command.type === 'core.sheet.add') {
@@ -2438,7 +2454,7 @@ export class Engine {
         page[key(cell.rowId, cell.columnId)] = cell;
       }
     }
-    for (const address of addresses) {
+    for (const address of target === source ? addresses : destinations) {
       if (mergeDirty && !mergeDirty.has(address)) continue;
       await this.storeBlock(address, pages.get(address) ?? {}, head, metadata);
     }
@@ -2557,7 +2573,7 @@ export class Engine {
         const p = command.payload as any;
         if (p.sheetId) {
           const sh = metadata.snapshot.sheets.find((s) => s.id === p.sheetId)!;
-          if (p.target) ranges.push({ sheetId: p.sheetId, ...p.target });
+          if (p.target) ranges.push({ sheetId: p.targetSheetId ?? p.sheetId, ...p.target });
           if (p.range) ranges.push({ sheetId: p.sheetId, ...p.range });
           else if (p.cells?.length) {
             let startRow = Infinity,
@@ -2732,16 +2748,24 @@ export class Engine {
       }
   }
   private async copySpecial(command: Command, next: Head, metadata: Metadata) {
-    const { sheetId, range, target, mode } = command.payload as {
+    const {
+      sheetId,
+      targetSheetId = sheetId,
+      range,
+      target,
+      mode,
+    } = command.payload as {
       sheetId: string;
+      targetSheetId?: string;
       range: Rect;
       target: Rect;
       mode: 'values' | 'formulas' | 'formats';
     };
     const sheet = metadata.snapshot.sheets.find((item) => item.id === sheetId);
-    assert(sheet, 'INVALID_ARGUMENT', 'Sheet no longer exists');
+    const destination = metadata.snapshot.sheets.find((item) => item.id === targetSheetId);
+    assert(sheet && destination, 'INVALID_ARGUMENT', 'Sheet no longer exists');
     checkBounds(sheet, range);
-    checkBounds(sheet, target);
+    checkBounds(destination, target);
     const rows = range.endRow - range.startRow;
     const columns = range.endColumn - range.startColumn;
     assert(
@@ -2751,7 +2775,8 @@ export class Engine {
     );
     assert(rows * columns <= LIMITS.rangeCells, 'LIMIT_EXCEEDED', 'Copy exceeds the cell limit');
     assert(
-      !sheet.merges.some((merge) => intersects(merge, range) || intersects(merge, target)),
+      !sheet.merges.some((merge) => intersects(merge, range)) &&
+        !destination.merges.some((merge) => intersects(merge, target)),
       'INVALID_RANGE',
       'Unmerge before copying',
     );
@@ -2808,7 +2833,10 @@ export class Engine {
         cells.push(item);
       }
     }
-    const paste = validateCommand({ type: 'core.cells.paste', payload: { sheetId, cells } });
+    const paste = validateCommand({
+      type: 'core.cells.paste',
+      payload: { sheetId: targetSheetId, cells },
+    });
     await this.pasteCells(paste, next, metadata);
   }
   private async pasteCells(command: Command, next: Head, metadata: Metadata) {

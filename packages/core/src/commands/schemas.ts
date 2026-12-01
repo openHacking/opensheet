@@ -129,12 +129,18 @@ export const commandSchemas = {
     discardCoveredValues: z.boolean().default(false),
   }),
   'core.cells.unmerge': z.object({ ...base, range: rectSchema }),
-  'core.cells.copy': z.object({ ...base, range: rectSchema, target: rectSchema }),
+  'core.cells.copy': z.object({
+    ...base,
+    range: rectSchema,
+    target: rectSchema,
+    targetSheetId: z.string().optional(),
+  }),
   'core.cells.copySpecial': z
     .object({
       ...base,
       range: rectSchema,
       target: rectSchema,
+      targetSheetId: z.string().optional(),
       mode: z.enum(['values', 'formulas', 'formats']),
     })
     .strict(),

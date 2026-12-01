@@ -103,14 +103,28 @@ export class Range {
     return this.write(values, toInput);
   }
   copyTo(
-    target: string | Rect,
+    target: string | Rect | Range,
     options: { mode?: 'all' | 'values' | 'formulas' | 'formats' } = {},
   ) {
+    assert(
+      !(target instanceof Range) || target.sheet.workbook === this.sheet.workbook,
+      'INVALID_ARGUMENT',
+      'Copy ranges must belong to the same workbook or transaction',
+    );
+    const destination = target instanceof Range ? target.bounds : target;
+    const targetSheetId = target instanceof Range ? target.sheet.id : this.sheet.id;
     if (options.mode !== undefined && options.mode !== 'all')
-      return this.copySpecial(target, options.mode);
-    return this.command('core.cells.copy', { target: parseRange(target) });
+      return this.copySpecial(destination, targetSheetId, options.mode);
+    return this.command('core.cells.copy', {
+      target: parseRange(destination),
+      ...(targetSheetId !== this.sheet.id ? { targetSheetId } : {}),
+    });
   }
-  private async copySpecial(target: string | Rect, mode: 'values' | 'formulas' | 'formats') {
+  private async copySpecial(
+    target: string | Rect,
+    targetSheetId: string,
+    mode: 'values' | 'formulas' | 'formats',
+  ) {
     assert(
       ['values', 'formulas', 'formats'].includes(mode),
       'INVALID_ARGUMENT',
@@ -122,7 +136,13 @@ export class Range {
     if (book.isTransactionScope)
       return book.execute({
         type: 'core.cells.copySpecial',
-        payload: { sheetId: this.sheet.id, range: source, target: destination, mode },
+        payload: {
+          sheetId: this.sheet.id,
+          range: source,
+          target: destination,
+          ...(targetSheetId !== this.sheet.id ? { targetSheetId } : {}),
+          mode,
+        },
       });
     const revision = book.revision;
     assert(
@@ -157,7 +177,7 @@ export class Range {
       workbookId: book.id,
       baseRevision: data.revision,
       type: 'core.cells.paste',
-      payload: { sheetId: this.sheet.id, cells },
+      payload: { sheetId: targetSheetId, cells },
     });
   }
   fillSeries(options: {

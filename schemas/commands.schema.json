@@ -1463,6 +1463,9 @@
                 "endColumn"
               ],
               "additionalProperties": false
+            },
+            "targetSheetId": {
+              "type": "string"
             }
           },
           "required": [
@@ -1555,6 +1558,9 @@
                 "endColumn"
               ],
               "additionalProperties": false
+            },
+            "targetSheetId": {
+              "type": "string"
             },
             "mode": {
               "type": "string",

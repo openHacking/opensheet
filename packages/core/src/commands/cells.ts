@@ -32,10 +32,11 @@ export function cellsCommand(s: WorkbookSnapshot, command: Command): void {
   const sh = sheetFor(s, p.sheetId);
   switch (command.type) {
     case 'core.cells.copySpecial': {
+      const destination = sheetFor(s, p.targetSheetId ?? sh.id);
       const source = p.range as Rect;
       const target = p.target as Rect;
       checkBounds(sh, source);
-      checkBounds(sh, target);
+      checkBounds(destination, target);
       const rows = source.endRow - source.startRow;
       const columns = source.endColumn - source.startColumn;
       assert(
@@ -46,7 +47,8 @@ export function cellsCommand(s: WorkbookSnapshot, command: Command): void {
       );
       assert(rows * columns <= LIMITS.rangeCells, 'LIMIT_EXCEEDED', 'Copy exceeds the cell limit');
       assert(
-        !sh.merges.some((merge) => intersects(merge, source) || intersects(merge, target)),
+        !sh.merges.some((merge) => intersects(merge, source)) &&
+          !destination.merges.some((merge) => intersects(merge, target)),
         'INVALID_RANGE',
         'Unmerge before copying',
       );
@@ -81,10 +83,10 @@ export function cellsCommand(s: WorkbookSnapshot, command: Command): void {
         }
       const paste = validateCommand({
         type: 'core.cells.paste',
-        payload: { sheetId: sh.id, cells: items },
+        payload: { sheetId: destination.id, cells: items },
       });
       for (const item of paste.payload.cells as typeof items)
-        applyPastedCell(s, cell(sh, item.row, item.column), item);
+        applyPastedCell(s, cell(destination, item.row, item.column), item);
       break;
     }
     case 'core.cells.pasteTile': {
@@ -181,14 +183,16 @@ export function cellsCommand(s: WorkbookSnapshot, command: Command): void {
     case 'core.cells.fillUp':
     case 'core.cells.fillLeft': {
       const direction = fillDirection(command.type);
+      const destination = direction ? sh : sheetFor(s, p.targetSheetId ?? sh.id);
       const range = p.range as Rect;
       checkBounds(sh, range);
       const { horizontal, source, target } = direction
         ? fillBounds(range, direction)
         : { horizontal: false, source: range, target: p.target as Rect };
-      if (!direction) checkBounds(sh, target);
+      if (!direction) checkBounds(destination, target);
       assert(
-        !sh.merges.some((m) => intersects(m, range) || (!direction && intersects(m, target))),
+        !sh.merges.some((m) => intersects(m, range)) &&
+          (direction || !destination.merges.some((m) => intersects(m, target))),
         'INVALID_RANGE',
         'Unmerge before copying or filling',
       );
@@ -211,29 +215,29 @@ export function cellsCommand(s: WorkbookSnapshot, command: Command): void {
         }
       });
       if (hasFormula)
-        iterate(sh, target, (r, c) => {
+        iterate(destination, target, (r, c) => {
           const sr = vertical ? source.startRow : source.startRow + r - target.startRow;
           const sc = horizontal ? source.startColumn : source.startColumn + c - target.startColumn;
           const stored = original.get(`${sr}:${sc}`);
           if (stored?.input.type === 'formula')
             offsetCellFormula(stored.input.expression, r - sr, c - sc);
         });
-      iterate(sh, target, (r, c) => {
+      iterate(destination, target, (r, c) => {
         const sr = vertical ? source.startRow : source.startRow + r - target.startRow;
         const sc = horizontal ? source.startColumn : source.startColumn + c - target.startColumn;
         const stored = original.get(`${sr}:${sc}`);
-        const k = key(sh.rowOrder[r], sh.columnOrder[c]);
+        const k = key(destination.rowOrder[r], destination.columnOrder[c]);
         if (!stored) {
-          delete sh.cells[k];
+          delete destination.cells[k];
           return;
         }
         const value = structuredClone(stored) as CellRecord;
-        value.rowId = sh.rowOrder[r];
-        value.columnId = sh.columnOrder[c];
+        value.rowId = destination.rowOrder[r];
+        value.columnId = destination.columnOrder[c];
         if (value.input.type === 'formula')
           value.input.expression = offsetCellFormula(value.input.expression, r - sr, c - sc);
         delete value.cached;
-        sh.cells[k] = value;
+        destination.cells[k] = value;
       });
       break;
     }
