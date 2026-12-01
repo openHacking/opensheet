@@ -1,4 +1,5 @@
-import { expect, test } from '@playwright/test';
+import { expect } from '@playwright/test';
+import { test } from './scene-reference-fixture.js';
 
 for (const corruption of ['invalid-utf8', 'wrong-key', 'null-head'] as const) {
   test(`corrupt ${corruption} storage head preserves records and supports repair`, async ({
@@ -83,7 +84,7 @@ for (const corruption of ['invalid-utf8', 'wrong-key', 'null-head'] as const) {
     await expect(page.getByRole('heading', { name: 'Unable to open workbook' })).toBeVisible();
     await expect(page.locator('#startup-recovery-message')).toContainText('CORRUPT_STORAGE');
     expect(await capture()).toEqual(corrupted);
-    expect(await page.evaluate(() => localStorage.getItem('opensheet.scene.budget'))).toBe(id);
+    expect(await page.evaluate(() => window.sceneReferences.read('budget'))).toBe(id);
     await page.evaluate(
       async ({ id, original }) => {
         const request = indexedDB.open('opensheet');

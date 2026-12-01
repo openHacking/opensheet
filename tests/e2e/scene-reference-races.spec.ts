@@ -1,4 +1,65 @@
-import { expect, test } from '@playwright/test';
+import { expect } from '@playwright/test';
+import { test } from './scene-reference-fixture.js';
+
+test('an edit after reset publication keeps the edited workbook open and retains the reset', async ({
+  page,
+}) => {
+  await page.goto('/#budget');
+  await expect(page.locator('#scene-title')).toHaveText('Budget Simulator');
+  const original = await page.evaluate(() => {
+    const book = window.opensheet.getWorkbook();
+    const transaction = IDBDatabase.prototype.transaction;
+    IDBDatabase.prototype.transaction = function (...args) {
+      const tx = transaction.apply(this, args);
+      if (this.name !== 'opensheet-playground-references' || tx.mode !== 'readwrite') return tx;
+      IDBDatabase.prototype.transaction = transaction;
+      Object.defineProperty(tx, 'oncomplete', {
+        set(handler: (event: Event) => void) {
+          tx.addEventListener('complete', (event) => {
+            (window as any).resumePublishedReset = () => handler.call(tx, event);
+          });
+        },
+      });
+      return tx;
+    };
+    return { id: book.id, revision: book.revision };
+  });
+  await page.locator('#reset-demo').click();
+  await expect.poll(() => page.evaluate(() => !!(window as any).resumePublishedReset)).toBe(true);
+  const published = await page.evaluate(async () => {
+    const reference = await window.sceneReferences.read('budget');
+    const book = window.opensheet.getWorkbook();
+    await book
+      .getSheets()[0]
+      .range('A1')
+      .setValues([[7418]]);
+    (window as any).resumePublishedReset();
+    return reference;
+  });
+  expect(published).toBeTruthy();
+  expect(published).not.toBe(original.id);
+  await expect(page.locator('#notice')).toContainText(`Reset workbook ${published} was retained`);
+  expect(
+    await page.evaluate(async () => {
+      const book = window.opensheet.getWorkbook();
+      return {
+        id: book.id,
+        revision: book.revision,
+        value: await book.getSheets()[0].range('A1').getValues(),
+        reference: await window.sceneReferences.read('budget'),
+      };
+    }),
+  ).toEqual({
+    ...original,
+    revision: original.revision + 1,
+    value: [[7418]],
+    reference: published,
+  });
+  page.once('dialog', (dialog) => dialog.accept());
+  await page.reload();
+  await expect(page.locator('#scene-title')).toHaveText('Budget Simulator');
+  expect(await page.evaluate(() => window.opensheet.getWorkbook().id)).toBe(published);
+});
 
 for (const operation of ['initial', 'reset'] as const) {
   test(`${operation} does not overwrite a scene reference changed during preparation`, async ({
@@ -29,7 +90,7 @@ for (const operation of ['initial', 'reset'] as const) {
     const other = await context.newPage();
     await other.goto('/#budget');
     await expect(other.locator('#scene-select')).toBeEnabled();
-    const key = `opensheet.scene.${operation === 'initial' ? 'sales' : 'budget'}`;
+    const key = operation === 'initial' ? 'sales' : 'budget';
     const otherId = await other.evaluate(async (key) => {
       const book = window.opensheet.getWorkbook();
       const snapshot = await book.toJSON();
@@ -41,10 +102,10 @@ for (const operation of ['initial', 'reset'] as const) {
         .range('A1')
         .setValues([[8642]]);
       await replacement.close();
-      localStorage.setItem(key, replacement.id);
+      await window.sceneReferences.write(key, replacement.id);
       return replacement.id;
     }, key);
-    await expect.poll(() => page.evaluate((key) => localStorage.getItem(key), key)).toBe(otherId);
+
     await page.evaluate(() => (window as any).resumeSceneReference());
     await expect(page.locator('#notice')).toContainText('Saved scene changed');
     const result = await page.evaluate(
@@ -75,7 +136,7 @@ for (const operation of ['initial', 'reset'] as const) {
         return {
           id: book.id,
           revision: book.revision,
-          reference: localStorage.getItem(key),
+          reference: await window.sceneReferences.read(key),
           candidateCounts,
         };
       },
@@ -123,17 +184,13 @@ for (const operation of ['initial', 'reset'] as const) {
     if (operation === 'initial') await page.locator('#scene-select').selectOption('sales');
     else await page.getByRole('button', { name: 'Reset demo' }).click();
     await expect.poll(() => page.evaluate(() => !!(window as any).resumeSceneReference)).toBe(true);
-    const key = `opensheet.scene.${operation === 'initial' ? 'sales' : 'budget'}`;
-    const reference = await page.evaluate((key) => localStorage.getItem(key), key);
+    const key = operation === 'initial' ? 'sales' : 'budget';
+    const reference = await page.evaluate((key) => window.sceneReferences.read(key), key);
     await page.evaluate((key) => {
-      const get = Storage.prototype.getItem;
-      Storage.prototype.getItem = function (name) {
-        if (this === localStorage && name === key) {
-          Storage.prototype.getItem = get;
-          throw new DOMException('Reference read denied', 'SecurityError');
-        }
-        return get.call(this, name);
-      };
+      const restore = window.sceneReferences.onRead(key, () => {
+        restore();
+        throw new DOMException('Reference read denied', 'SecurityError');
+      });
       (window as any).resumeSceneReference();
     }, key);
     await expect(page.locator('#notice')).toHaveText(
@@ -156,7 +213,7 @@ for (const operation of ['initial', 'reset'] as const) {
       return {
         id: book.id,
         revision: book.revision,
-        reference: localStorage.getItem(key),
+        reference: await window.sceneReferences.read(key),
         candidateExists: head !== undefined,
       };
     }, key);

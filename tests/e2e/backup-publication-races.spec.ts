@@ -1,4 +1,5 @@
-import { expect, test } from '@playwright/test';
+import { expect } from '@playwright/test';
+import { test } from './scene-reference-fixture.js';
 
 for (const format of ['json', 'binary'] as const) {
   for (const change of ['revision', 'reference', 'draft'] as const) {
@@ -93,11 +94,9 @@ for (const format of ['json', 'binary'] as const) {
             .setValues([[4321]]),
         );
       } else if (change === 'reference') {
-        await page.evaluate(() =>
-          localStorage.setItem('opensheet.scene.budget', 'other-reference'),
-        );
+        await page.evaluate(() => window.sceneReferences.write('budget', 'other-reference'));
         await expect
-          .poll(() => recovery.evaluate(() => localStorage.getItem('opensheet.scene.budget')))
+          .poll(() => recovery.evaluate(() => window.sceneReferences.read('budget')))
           .toBe('other-reference');
       } else {
         await recovery.evaluate(() => {
@@ -113,9 +112,9 @@ for (const format of ['json', 'binary'] as const) {
       await expect(recovery.getByRole('button', { name: 'Restore backup' })).toBeEnabled();
       expect(await heads()).toEqual(before);
       expect(
-        await recovery.evaluate(() => ({
+        await recovery.evaluate(async () => ({
           id: window.opensheet.getWorkbook().id,
-          reference: localStorage.getItem('opensheet.scene.budget'),
+          reference: await window.sceneReferences.read('budget'),
         })),
       ).toEqual({
         id: previousId,
@@ -133,7 +132,7 @@ for (const format of ['json', 'binary'] as const) {
         await formula.press('Escape');
       }
       if (change === 'reference')
-        await page.evaluate((id) => localStorage.setItem('opensheet.scene.budget', id), fixture.id);
+        await page.evaluate((id) => window.sceneReferences.write('budget', id), fixture.id);
       await input.setInputFiles(backup);
       await expect(recovery.getByRole('heading', { name: 'Unable to open workbook' })).toBeHidden();
       expect(

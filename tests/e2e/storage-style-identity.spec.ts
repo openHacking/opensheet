@@ -1,4 +1,5 @@
-import { expect, test } from '@playwright/test';
+import { expect } from '@playwright/test';
+import { test } from './scene-reference-fixture.js';
 
 for (const corruption of ['collision', 'oversized', 'missing'] as const) {
   test(`invalid stored style ${corruption} preserves the workbook and can be repaired`, async ({
@@ -112,7 +113,7 @@ for (const corruption of ['collision', 'oversized', 'missing'] as const) {
         : 'Invalid stored style identities',
     );
     expect(await capture()).toEqual(corrupt);
-    expect(await page.evaluate(() => localStorage.getItem('opensheet.scene.budget'))).toBe(id);
+    expect(await page.evaluate(() => window.sceneReferences.read('budget'))).toBe(id);
     await page.evaluate(async (original) => {
       const request = indexedDB.open('opensheet');
       const db = await new Promise<IDBDatabase>((resolve, reject) => {

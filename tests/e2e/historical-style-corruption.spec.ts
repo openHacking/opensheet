@@ -1,4 +1,5 @@
-import { expect, test } from '@playwright/test';
+import { expect } from '@playwright/test';
+import { test } from './scene-reference-fixture.js';
 
 for (const location of ['undo', 'redo'] as const) {
   for (const corruption of ['collision', 'oversized'] as const) {
@@ -116,9 +117,7 @@ for (const location of ['undo', 'redo'] as const) {
         'Invalid stored style identities',
       );
       expect(await capture()).toEqual(before);
-      expect(await recovery.evaluate(() => localStorage.getItem('opensheet.scene.budget'))).toBe(
-        fixture.id,
-      );
+      expect(await recovery.evaluate(() => window.sceneReferences.read('budget'))).toBe(fixture.id);
       await page.evaluate(async (fixture) => {
         const request = indexedDB.open('opensheet');
         const db = await new Promise<IDBDatabase>((resolve, reject) => {

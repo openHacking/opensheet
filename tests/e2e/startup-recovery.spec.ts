@@ -1,11 +1,12 @@
-import { expect, test } from '@playwright/test';
+import { expect } from '@playwright/test';
+import { test } from './scene-reference-fixture.js';
 
-test('denied scene reference access preserves the workbook until retry', async ({
+test('denied legacy access preserves the workbook until migration retries', async ({
   page,
   context,
 }) => {
-  await page.goto('/#budget');
-  await expect(page.locator('#scene-title')).toHaveText('Budget Simulator');
+  await page.goto('/#sales');
+  await expect(page.locator('#scene-title')).toHaveText('Sales Dashboard');
   const id = await page.evaluate(async () => {
     const book = window.opensheet.getWorkbook();
     await book
@@ -13,6 +14,7 @@ test('denied scene reference access preserves the workbook until retry', async (
       .range('A1')
       .setValues([[8642]]);
     await book.close();
+    localStorage.setItem('opensheet.scene.budget', book.id);
     return book.id;
   });
   const recovery = await context.newPage();
@@ -28,10 +30,10 @@ test('denied scene reference access preserves the workbook until retry', async (
   });
   await recovery.goto('/#budget');
   await expect(recovery.getByRole('heading', { name: 'Unable to open workbook' })).toBeVisible();
-  await expect(recovery.locator('#startup-recovery-message')).toHaveText(
+  await expect(recovery.locator('#startup-recovery-message')).toContainText(
     'Enable site storage in your browser to access the saved scene.',
   );
-  expect(await recovery.evaluate(() => localStorage.getItem('opensheet.scene.budget'))).toBe(id);
+  expect(await recovery.evaluate(() => window.sceneReferences.read('budget'))).toBeNull();
   await recovery.getByRole('button', { name: 'Try again' }).click();
   await expect(recovery.locator('#scene-title')).toHaveText('Budget Simulator');
   expect(
@@ -40,6 +42,11 @@ test('denied scene reference access preserves the workbook until retry', async (
       return { id: book.id, value: await book.getSheets()[0].range('A1').getValues() };
     }),
   ).toEqual({ id, value: [[8642]] });
+  await page.evaluate(() => localStorage.setItem('opensheet.scene.budget', 'old-tab-reference'));
+  await recovery.reload();
+  await expect(recovery.locator('#scene-title')).toHaveText('Budget Simulator');
+  expect(await recovery.evaluate(() => window.opensheet.getWorkbook().id)).toBe(id);
+  expect(await recovery.evaluate(() => window.sceneReferences.read('budget'))).toBe(id);
 });
 
 test('startup reports a changed saved scene and retries its newer reference', async ({
@@ -69,26 +76,18 @@ test('startup reports a changed saved scene and retries its newer reference', as
     return book.id;
   });
   const opening = await context.newPage();
-  await opening.addInitScript(
-    ({ next }) => {
-      if (sessionStorage.getItem('reference-race-injected')) return;
-      const get = Storage.prototype.getItem;
-      Storage.prototype.getItem = function (key) {
-        const value = get.call(this, key);
-        if (this === localStorage && key === 'opensheet.scene.budget') {
-          Storage.prototype.getItem = get;
-          sessionStorage.setItem('reference-race-injected', 'yes');
-          localStorage.setItem(key, next);
-        }
-        return value;
-      };
-    },
-    { next: newId },
-  );
+  let replaceReference = true;
+  await opening.route('**/engine.worker.js*', async (route) => {
+    if (replaceReference) {
+      replaceReference = false;
+      await page.evaluate((id) => window.sceneReferences.write('budget', id), newId);
+    }
+    await route.continue();
+  });
   await opening.goto('/#budget');
   await expect(opening.getByRole('heading', { name: 'Unable to open workbook' })).toBeVisible();
   await expect(opening.locator('#startup-recovery-message')).toContainText('Saved scene changed');
-  expect(await opening.evaluate(() => localStorage.getItem('opensheet.scene.budget'))).toBe(newId);
+  expect(await opening.evaluate(() => window.sceneReferences.read('budget'))).toBe(newId);
   await opening.getByRole('button', { name: 'Try again' }).click();
   await expect(opening.getByRole('heading', { name: 'Unable to open workbook' })).toBeHidden();
   await expect(opening.locator('#scene-title')).toHaveText('Budget Simulator');
@@ -151,7 +150,7 @@ test('failed restore preserves the saved reference and can retry after storage i
   const retryPage = await context.newPage();
   await retryPage.goto('/#budget');
   await expect(retryPage.getByRole('heading', { name: 'Unable to open workbook' })).toBeVisible();
-  expect(await retryPage.evaluate(() => localStorage.getItem('opensheet.scene.budget'))).toBe(id);
+  expect(await retryPage.evaluate(() => window.sceneReferences.read('budget'))).toBe(id);
   await expect(retryPage.locator('#app')).toHaveAttribute('inert', '');
   await page.evaluate(async (id) => {
     const open = indexedDB.open('opensheet');
@@ -176,7 +175,7 @@ test('failed restore preserves the saved reference and can retry after storage i
         (await window.opensheet.getWorkbook().getSheets()[0].range('A1').getValues())[0][0],
     ),
   ).toBe(314);
-  expect(await retryPage.evaluate(() => localStorage.getItem('opensheet.scene.budget'))).toBe(id);
+  expect(await retryPage.evaluate(() => window.sceneReferences.read('budget'))).toBe(id);
 });
 
 test('unavailable browser storage reports a recoverable startup error', async ({ page }) => {
@@ -217,7 +216,7 @@ test('denied browser storage access reports guidance and retries after access is
   await page.goto('/#budget');
   await expect(page.getByRole('heading', { name: 'Unable to open workbook' })).toBeVisible();
   await expect(page.locator('#startup-recovery-message')).toContainText('STORAGE_UNAVAILABLE');
-  await expect(page.locator('#startup-recovery-message')).toContainText('enable site storage');
+  await expect(page.locator('#startup-recovery-message')).toContainText(/enable site storage/i);
   await page.evaluate(() => (window as any).restoreIndexedDB());
   await page.getByRole('button', { name: 'Try again' }).click();
   await expect(page.getByRole('heading', { name: 'Unable to open workbook' })).toBeHidden();
@@ -251,8 +250,8 @@ test('Worker database security failure preserves the saved workbook for retry', 
   await page.reload();
   await expect(page.getByRole('heading', { name: 'Unable to open workbook' })).toBeVisible();
   await expect(page.locator('#startup-recovery-message')).toContainText('STORAGE_UNAVAILABLE');
-  await expect(page.locator('#startup-recovery-message')).toContainText('enable site storage');
-  expect(await page.evaluate(() => localStorage.getItem('opensheet.scene.budget'))).toBe(id);
+  await expect(page.locator('#startup-recovery-message')).toContainText(/enable site storage/i);
+  expect(await page.evaluate(() => window.sceneReferences.read('budget'))).toBe(id);
   inject = false;
   await page.getByRole('button', { name: 'Try again' }).click();
   await expect(page.getByRole('heading', { name: 'Unable to open workbook' })).toBeHidden();
@@ -261,7 +260,7 @@ test('Worker database security failure preserves the saved workbook for retry', 
       window.opensheet.getWorkbook().getSheets()[0].range('A1').getValues(),
     ),
   ).toEqual([[314]]);
-  expect(await page.evaluate(() => localStorage.getItem('opensheet.scene.budget'))).toBe(id);
+  expect(await page.evaluate(() => window.sceneReferences.read('budget'))).toBe(id);
 });
 
 test('Worker lock denial keeps the workbook intact and permits retry', async ({ page }) => {
@@ -290,7 +289,7 @@ test('Worker lock denial keeps the workbook intact and permits retry', async ({ 
   await expect(page.getByRole('heading', { name: 'Unable to open workbook' })).toBeVisible();
   await expect(page.locator('#startup-recovery-message')).toContainText('WEB_LOCKS_UNAVAILABLE');
   await expect(page.locator('#startup-recovery-message')).toContainText('HTTPS or localhost');
-  expect(await page.evaluate(() => localStorage.getItem('opensheet.scene.budget'))).toBe(id);
+  expect(await page.evaluate(() => window.sceneReferences.read('budget'))).toBe(id);
   inject = false;
   await page.getByRole('button', { name: 'Try again' }).click();
   await expect(page.getByRole('heading', { name: 'Unable to open workbook' })).toBeHidden();
@@ -299,7 +298,7 @@ test('Worker lock denial keeps the workbook intact and permits retry', async ({ 
       window.opensheet.getWorkbook().getSheets()[0].range('A1').getValues(),
     ),
   ).toEqual([[271]]);
-  expect(await page.evaluate(() => localStorage.getItem('opensheet.scene.budget'))).toBe(id);
+  expect(await page.evaluate(() => window.sceneReferences.read('budget'))).toBe(id);
 });
 
 test('failed scene restore keeps the current workbook and original saved reference', async ({
@@ -307,8 +306,8 @@ test('failed scene restore keeps the current workbook and original saved referen
 }) => {
   await page.goto('/#budget');
   await expect(page.locator('#scene-title')).toHaveText('Budget Simulator');
-  const original = await page.evaluate(() => {
-    localStorage.setItem('opensheet.scene.sales', 'missing-workbook-for-recovery-test');
+  const original = await page.evaluate(async () => {
+    await window.sceneReferences.write('sales', 'missing-workbook-for-recovery-test');
     return window.opensheet.getWorkbook().id;
   });
   await page.locator('#scene-select').selectOption('sales');
@@ -317,7 +316,7 @@ test('failed scene restore keeps the current workbook and original saved referen
   await expect(page.locator('#scene-select')).toBeEnabled();
   await expect(page.locator('#scene-title')).toHaveText('Budget Simulator');
   expect(await page.evaluate(() => window.opensheet.getWorkbook().id)).toBe(original);
-  expect(await page.evaluate(() => localStorage.getItem('opensheet.scene.sales'))).toBe(
+  expect(await page.evaluate(() => window.sceneReferences.read('sales'))).toBe(
     'missing-workbook-for-recovery-test',
   );
   expect(new URL(page.url()).hash).toBe('#budget');
@@ -327,17 +326,14 @@ test('failed reset keeps the saved workbook reference', async ({ page }) => {
   await page.goto('/#budget');
   await expect(page.locator('#scene-title')).toHaveText('Budget Simulator');
   const original = await page.evaluate(() => {
-    const originalSet = Storage.prototype.setItem;
-    Storage.prototype.setItem = function (key, value) {
-      if (key === 'opensheet.scene.budget') throw new Error('Injected storage failure');
-      return originalSet.call(this, key, value);
-    };
-    (window as any).restoreSetItem = () => (Storage.prototype.setItem = originalSet);
+    (window as any).restoreSetItem = window.sceneReferences.onWrite('budget', () => {
+      throw new Error('Injected storage failure');
+    });
     return window.opensheet.getWorkbook().id;
   });
   await page.getByRole('button', { name: 'Reset demo' }).click();
   await expect(page.locator('#notice')).toHaveText('Injected storage failure');
-  expect(await page.evaluate(() => localStorage.getItem('opensheet.scene.budget'))).toBe(original);
+  expect(await page.evaluate(() => window.sceneReferences.read('budget'))).toBe(original);
   expect(await page.evaluate(() => window.opensheet.getWorkbook().id)).toBe(original);
   await page.evaluate(() => (window as any).restoreSetItem());
   await page.reload();
@@ -362,9 +358,9 @@ test('reset publishes a new workbook and retains the previous workbook', async (
   page.once('dialog', (dialog) => dialog.accept());
   await page.getByRole('button', { name: 'Reset demo' }).click();
   await expect
-    .poll(() => page.evaluate(() => localStorage.getItem('opensheet.scene.budget')))
+    .poll(() => page.evaluate(() => window.sceneReferences.read('budget')))
     .not.toBe(oldId);
-  const newId = await page.evaluate(() => localStorage.getItem('opensheet.scene.budget'));
+  const newId = await page.evaluate(() => window.sceneReferences.read('budget'));
   await expect.poll(() => page.evaluate(() => window.opensheet.getWorkbook().id)).toBe(newId);
   const other = await context.newPage();
   await other.goto('/#sales');
@@ -392,7 +388,7 @@ test('reset retains the published workbook if attachment fails', async ({ page }
   await page.getByRole('button', { name: 'Reset demo' }).click();
   await expect(page.locator('#notice')).toContainText('Injected attachment failure');
   await expect(page.locator('#notice')).toContainText('was retained');
-  const newId = await page.evaluate(() => localStorage.getItem('opensheet.scene.budget'));
+  const newId = await page.evaluate(() => window.sceneReferences.read('budget'));
   expect(newId).toBeTruthy();
   expect(newId).not.toBe(oldId);
   expect(await page.evaluate(() => window.opensheet.getWorkbook().id)).toBe(oldId);
@@ -429,7 +425,7 @@ test('reset aborts if the original workbook changes during preparation', async (
     (window as any).releaseReset();
   });
   await expect(page.locator('#notice')).toContainText('Workbook changed during reset');
-  expect(await page.evaluate(() => localStorage.getItem('opensheet.scene.budget'))).toBe(oldId);
+  expect(await page.evaluate(() => window.sceneReferences.read('budget'))).toBe(oldId);
   expect(await page.evaluate(() => window.opensheet.getWorkbook().id)).toBe(oldId);
   const deleted = await page.evaluate(async () => {
     const request = indexedDB.open('opensheet');
@@ -485,7 +481,7 @@ test('scene navigation during reset keeps the address and workbook consistent', 
   await page.evaluate(() => (window as any).releaseReset());
   await expect(page.getByRole('button', { name: 'Reset demo' })).toBeEnabled();
   const id = await page.evaluate(() => window.opensheet.getWorkbook().id);
-  expect(await page.evaluate(() => localStorage.getItem('opensheet.scene.budget'))).toBe(id);
+  expect(await page.evaluate(() => window.sceneReferences.read('budget'))).toBe(id);
   await page.reload();
   await expect(page.locator('#scene-title')).toHaveText('Budget Simulator');
   expect(await page.evaluate(() => window.opensheet.getWorkbook().id)).toBe(id);
@@ -615,7 +611,7 @@ Blob.prototype.stream = function () {
     expect(
       await recovery.evaluate(
         async (id) => ({
-          reference: localStorage.getItem('opensheet.scene.budget'),
+          reference: await window.sceneReferences.read('budget'),
           candidateLocked: (await navigator.locks.query()).held?.some(
             (lock) => lock.name === `opensheet:opensheet:${id}`,
           ),
@@ -674,9 +670,7 @@ Blob.prototype.stream = function () {
       await expect(recovery.getByRole('button', { name: 'Verify backup' })).toBeFocused();
       await recovery.evaluate(() => (window as any).restoreVerificationWorker());
       expect(await heads()).toEqual(headsBefore);
-      expect(await recovery.evaluate(() => localStorage.getItem('opensheet.scene.budget'))).toBe(
-        fixture.id,
-      );
+      expect(await recovery.evaluate(() => window.sceneReferences.read('budget'))).toBe(fixture.id);
     }
     await verifyInput.setInputFiles({
       name: `backup.${format}`,
@@ -685,9 +679,7 @@ Blob.prototype.stream = function () {
     });
     await expect(recovery.locator('#verify-backup-status')).toContainText('Structure verified:');
     await expect(recovery.getByRole('heading', { name: 'Unable to open workbook' })).toBeVisible();
-    expect(await recovery.evaluate(() => localStorage.getItem('opensheet.scene.budget'))).toBe(
-      fixture.id,
-    );
+    expect(await recovery.evaluate(() => window.sceneReferences.read('budget'))).toBe(fixture.id);
     expect(await heads()).toEqual(headsBefore);
     await input.setInputFiles({
       name: `invalid.${format}`,
@@ -696,21 +688,13 @@ Blob.prototype.stream = function () {
     });
     await expect(recovery.locator('#startup-recovery-message')).not.toBeEmpty();
     await expect(recovery.getByRole('button', { name: 'Restore backup' })).toBeEnabled();
-    expect(await recovery.evaluate(() => localStorage.getItem('opensheet.scene.budget'))).toBe(
-      fixture.id,
-    );
+    expect(await recovery.evaluate(() => window.sceneReferences.read('budget'))).toBe(fixture.id);
     expect(await heads()).toEqual(headsBefore);
     if (format === 'json') {
       await recovery.evaluate(() => {
-        const original = Storage.prototype.setItem;
-        (window as any).restoreSetItem = () => {
-          Storage.prototype.setItem = original;
-        };
-        Storage.prototype.setItem = function (key, value) {
-          if (key === 'opensheet.scene.budget')
-            throw new DOMException('Injected reference quota', 'QuotaExceededError');
-          return original.call(this, key, value);
-        };
+        (window as any).restoreSetItem = window.sceneReferences.onWrite('budget', () => {
+          throw new DOMException('Injected reference quota', 'QuotaExceededError');
+        });
       });
       await input.setInputFiles({
         name: 'backup.json',
@@ -723,9 +707,7 @@ Blob.prototype.stream = function () {
       await expect(
         recovery.getByRole('heading', { name: 'Unable to open workbook' }),
       ).toBeVisible();
-      expect(await recovery.evaluate(() => localStorage.getItem('opensheet.scene.budget'))).toBe(
-        fixture.id,
-      );
+      expect(await recovery.evaluate(() => window.sceneReferences.read('budget'))).toBe(fixture.id);
       expect(await heads()).toEqual(headsBefore);
       await recovery.evaluate(() => (window as any).restoreSetItem());
     }
@@ -739,7 +721,7 @@ Blob.prototype.stream = function () {
     const restored = await recovery.evaluate(async () => ({
       id: window.opensheet.getWorkbook().id,
       value: (await window.opensheet.getWorkbook().getSheets()[0].range('A1').getValues())[0][0],
-      saved: localStorage.getItem('opensheet.scene.budget'),
+      saved: await window.sceneReferences.read('budget'),
     }));
     expect(restored.id).not.toBe(fixture.id);
     expect(restored.saved).toBe(restored.id);
@@ -789,7 +771,7 @@ for (const format of ['json', 'opensheet'] as const) {
         }
         // Freeze the original workbook's records before taking the storage snapshot.
         await book.close();
-        localStorage.setItem('opensheet.scene.budget', 'missing-backup-test');
+        await window.sceneReferences.write('budget', 'missing-backup-test');
         return bytes;
       }, format);
       const recovery = await context.newPage();
@@ -884,7 +866,7 @@ IDBObjectStore.prototype.put = function (...args) {
       expect(await storeSnapshot()).toEqual(storesBefore);
       expect(
         await recovery.evaluate(async () => ({
-          reference: localStorage.getItem('opensheet.scene.budget'),
+          reference: await window.sceneReferences.read('budget'),
           candidateLocked: (await navigator.locks.query()).held?.some(
             (lock) =>
               lock.name === `opensheet:opensheet:${document.body.dataset.testRestoreCandidate}`,
@@ -899,7 +881,7 @@ IDBObjectStore.prototype.put = function (...args) {
         const sheet = book.getSheets()[0];
         return {
           id: book.id,
-          reference: localStorage.getItem('opensheet.scene.budget'),
+          reference: await window.sceneReferences.read('budget'),
           value: await sheet.range('A1').getValues(),
           textLength: String((await sheet.range('A40').getValues())[0][0]).length,
         };
@@ -1137,7 +1119,7 @@ for (const failure of ['attachment'] as const) {
         id,
         value,
         reopened: await window.opensheet.getWorkbook().getSheets()[0].range('A1').getValues(),
-        reference: localStorage.getItem('opensheet.scene.budget'),
+        reference: await window.sceneReferences.read('budget'),
       };
     });
     expect(result.id).not.toBe(fixture.id);
@@ -1209,17 +1191,11 @@ for (const failure of ['before-attach', 'rollback-trap'] as const) {
           throw new Error('Injected pre-attachment failure');
         };
         if (failure === 'rollback-trap') {
-          const set = Storage.prototype.setItem;
-          (window as any).restoreSetItem = () => {
-            Storage.prototype.setItem = set;
-          };
-          Storage.prototype.setItem = function (key, value) {
-            if (key === 'opensheet.scene.budget' && value === oldId) {
-              (window as any).rollbackAttempted = true;
-              throw new Error('Injected rollback failure');
-            }
-            return set.call(this, key, value);
-          };
+          (window as any).restoreSetItem = window.sceneReferences.onWrite('budget', ({ value }) => {
+            if (value !== oldId) return;
+            (window as any).rollbackAttempted = true;
+            throw new Error('Injected rollback failure');
+          });
         }
       },
       { failure, oldId: fixture.id },
@@ -1232,7 +1208,7 @@ for (const failure of ['before-attach', 'rollback-trap'] as const) {
     await expect(recovery.locator('#startup-recovery-message')).toContainText(
       'Injected pre-attachment failure',
     );
-    const reference = await recovery.evaluate(() => localStorage.getItem('opensheet.scene.budget'));
+    const reference = await recovery.evaluate(() => window.sceneReferences.read('budget'));
     expect(reference).not.toBeNull();
     expect(reference).not.toBe(fixture.id);
     await expect(recovery.locator('#startup-recovery-message')).toContainText(reference!);
@@ -1242,9 +1218,9 @@ for (const failure of ['before-attach', 'rollback-trap'] as const) {
       expect(await recovery.evaluate(() => (window as any).rollbackAttempted)).toBeUndefined();
     await recovery.evaluate(() => (window as any).restoreSetItem?.());
     if (failure === 'rollback-trap') {
-      await page.evaluate((id) => localStorage.setItem('opensheet.scene.budget', id), fixture.id);
+      await page.evaluate((id) => window.sceneReferences.write('budget', id), fixture.id);
       await expect
-        .poll(() => recovery.evaluate(() => localStorage.getItem('opensheet.scene.budget')))
+        .poll(() => recovery.evaluate(() => window.sceneReferences.read('budget')))
         .toBe(fixture.id);
       const previousId = await recovery.evaluate(async (json) => {
         (window as any).restoreRecoveryAttach();
@@ -1258,15 +1234,9 @@ for (const failure of ['before-attach', 'rollback-trap'] as const) {
         return previous.id;
       }, fixture.json);
       await recovery.evaluate(() => {
-        const original = Storage.prototype.setItem;
-        (window as any).restoreRetainedSetItem = () => {
-          Storage.prototype.setItem = original;
-        };
-        Storage.prototype.setItem = function (key, value) {
-          if (key === 'opensheet.scene.budget')
-            throw new Error('Injected retained reference failure');
-          return original.call(this, key, value);
-        };
+        (window as any).restoreRetainedSetItem = window.sceneReferences.onWrite('budget', () => {
+          throw new Error('Injected retained reference failure');
+        });
       });
       await recovery.getByRole('button', { name: 'Open retained backup' }).click();
       await expect(recovery.locator('#startup-recovery-message')).toContainText(
@@ -1282,7 +1252,7 @@ for (const failure of ['before-attach', 'rollback-trap'] as const) {
       expect(
         await recovery.evaluate(
           async (id) => ({
-            reference: localStorage.getItem('opensheet.scene.budget'),
+            reference: await window.sceneReferences.read('budget'),
             candidateLocked: ((await navigator.locks.query()).held ?? []).some(
               (lock) => lock.name === `opensheet:opensheet:${id}`,
             ),
@@ -1293,28 +1263,32 @@ for (const failure of ['before-attach', 'rollback-trap'] as const) {
       await recovery.evaluate(() => {
         (window as any).restoreRetainedSetItem();
         (window as any).restoreRecoveryAttach();
-        const original = Storage.prototype.getItem;
-        let reads = 0;
-        Storage.prototype.getItem = function (key) {
-          if (key === 'opensheet.scene.budget' && ++reads === 2) {
-            Storage.prototype.getItem = original;
-            this.setItem(key, 'other-scene-reference');
-          }
-          return original.call(this, key);
+        const prototype = Object.getPrototypeOf(window.opensheet.getWorkbook());
+        const ready = prototype.ready;
+        prototype.ready = async function () {
+          const book = await ready.call(this);
+          prototype.ready = ready;
+          await new Promise<void>((resolve) => ((window as any).resumeRetainedOpen = resolve));
+          return book;
         };
       });
       await recovery.getByRole('button', { name: 'Open retained backup' }).click();
+      await expect
+        .poll(() => recovery.evaluate(() => !!(window as any).resumeRetainedOpen))
+        .toBe(true);
+      await page.evaluate(() => window.sceneReferences.write('budget', 'other-scene-reference'));
+      await recovery.evaluate(() => (window as any).resumeRetainedOpen());
       await expect(recovery.locator('#startup-recovery-message')).toContainText(
         'saved scene changed',
       );
       expect(
-        await recovery.evaluate(() => ({
+        await recovery.evaluate(async () => ({
           id: window.opensheet.getWorkbook().id,
-          reference: localStorage.getItem('opensheet.scene.budget'),
+          reference: await window.sceneReferences.read('budget'),
         })),
       ).toEqual({ id: previousId, reference: 'other-scene-reference' });
-      await recovery.evaluate((id) => {
-        localStorage.setItem('opensheet.scene.budget', id);
+      await recovery.evaluate(async (id) => {
+        await window.sceneReferences.write('budget', id);
         window.opensheet.attachWorkbook = async () => {
           throw new Error('Injected retained attachment failure');
         };
@@ -1327,7 +1301,7 @@ for (const failure of ['before-attach', 'rollback-trap'] as const) {
         await recovery.evaluate(
           async (id) => ({
             current: window.opensheet.getWorkbook().id,
-            reference: localStorage.getItem('opensheet.scene.budget'),
+            reference: await window.sceneReferences.read('budget'),
             candidateLocked: ((await navigator.locks.query()).held ?? []).some(
               (lock) => lock.name === `opensheet:opensheet:${id}`,
             ),
@@ -1348,9 +1322,9 @@ for (const failure of ['before-attach', 'rollback-trap'] as const) {
         'Injected failure after retained attachment',
       );
       expect(
-        await recovery.evaluate(() => ({
+        await recovery.evaluate(async () => ({
           current: window.opensheet.getWorkbook().id,
-          reference: localStorage.getItem('opensheet.scene.budget'),
+          reference: await window.sceneReferences.read('budget'),
         })),
       ).toEqual({ current: reference, reference });
       await recovery.evaluate(() => (window as any).restoreRecoveryAttach());
@@ -1363,7 +1337,7 @@ for (const failure of ['before-attach', 'rollback-trap'] as const) {
     const result = await recovery.evaluate(async () => ({
       id: window.opensheet.getWorkbook().id,
       value: await window.opensheet.getWorkbook().getSheets()[0].range('A1').getValues(),
-      saved: localStorage.getItem('opensheet.scene.budget'),
+      saved: await window.sceneReferences.read('budget'),
     }));
     expect(result).toEqual({ id: reference, value: [[9876]], saved: reference });
     await recovery.reload();
@@ -1424,7 +1398,7 @@ for (const phase of ['before', 'after'] as const) {
     await expect(
       recovery.getByRole('button', { name: 'Opening restored workbook…' }),
     ).toBeDisabled();
-    const published = await recovery.evaluate(() => localStorage.getItem('opensheet.scene.budget'));
+    const published = await recovery.evaluate(() => window.sceneReferences.read('budget'));
     expect(published).not.toBeNull();
     expect(published).not.toBe(fixture.id);
     await recovery.reload();
@@ -1497,7 +1471,7 @@ test('failed backup attachment does not overwrite another tab scene reference', 
     buffer: Buffer.from(fixture.json),
   });
   await expect.poll(() => recovery.evaluate(() => (window as any).attachReached)).toBe(true);
-  const candidate = await recovery.evaluate(() => localStorage.getItem('opensheet.scene.budget'));
+  const candidate = await recovery.evaluate(() => window.sceneReferences.read('budget'));
   expect(candidate).not.toBe(fixture.id);
   expect(candidate).not.toBe(fixture.otherId);
   await page.evaluate(async (id) => {
@@ -1508,12 +1482,12 @@ test('failed backup attachment does not overwrite another tab scene reference', 
       window.opensheet.getWorkbook().getSheets()[0].range('A1').getValues(),
     ),
   ).toEqual([[9876]]);
-  await page.evaluate((id) => localStorage.setItem('opensheet.scene.budget', id), fixture.otherId);
+  await page.evaluate((id) => window.sceneReferences.write('budget', id), fixture.otherId);
   await recovery.evaluate(() => (window as any).releaseAttach());
   await expect(recovery.locator('#startup-recovery-message')).toContainText(
     'Injected pre-attachment failure',
   );
-  expect(await recovery.evaluate(() => localStorage.getItem('opensheet.scene.budget'))).toBe(
+  expect(await recovery.evaluate(() => window.sceneReferences.read('budget'))).toBe(
     fixture.otherId,
   );
   const hasCandidate = await recovery.evaluate(async (id) => {

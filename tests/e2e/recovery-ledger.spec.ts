@@ -1,4 +1,5 @@
-import { expect, test } from '@playwright/test';
+import { expect } from '@playwright/test';
+import { test } from './scene-reference-fixture.js';
 
 for (const variant of [
   'missing-page',
@@ -88,9 +89,7 @@ for (const variant of [
     await recovery.goto('/#budget');
     await expect(recovery.getByRole('heading', { name: 'Unable to open workbook' })).toBeVisible();
     await expect(recovery.locator('#startup-recovery-message')).toContainText('CORRUPT_STORAGE');
-    expect(await recovery.evaluate(() => localStorage.getItem('opensheet.scene.budget'))).toBe(
-      fixture.id,
-    );
+    expect(await recovery.evaluate(() => window.sceneReferences.read('budget'))).toBe(fixture.id);
     const after = await recovery.evaluate(async () => {
       const open = indexedDB.open('opensheet');
       const db = await new Promise<IDBDatabase>((resolve, reject) => {

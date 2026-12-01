@@ -1,4 +1,5 @@
-import { expect, test } from '@playwright/test';
+import { expect } from '@playwright/test';
+import { test } from './scene-reference-fixture.js';
 
 for (const operation of ['creation', 'reset', 'published'] as const) {
   test(`${operation} preserves its original error when candidate cleanup also throws`, async ({
@@ -18,14 +19,13 @@ for (const operation of ['creation', 'reset', 'published'] as const) {
         dispose: prototype.dispose,
         deleteStorage: prototype.deleteStorage,
         close: prototype.close,
-        setItem: Storage.prototype.setItem,
         attach: app.attachWorkbook,
       };
       (window as any).restoreCandidateHooks = () => {
         prototype.dispose = original.dispose;
         prototype.deleteStorage = original.deleteStorage;
         prototype.close = original.close;
-        Storage.prototype.setItem = original.setItem;
+        stopWriteHook();
         app.attachWorkbook = original.attach;
       };
       prototype.dispose = function () {
@@ -42,16 +42,14 @@ for (const operation of ['creation', 'reset', 'published'] as const) {
         await original.close.call(this).catch(() => {});
         throw new Error('Injected close failure');
       };
-      Storage.prototype.setItem = function (key, value) {
-        if (
-          this === localStorage &&
-          key === (operation === 'reset' ? 'opensheet.scene.budget' : 'opensheet.scene.sales')
-        ) {
+      const stopWriteHook = window.sceneReferences.onWrite(
+        operation === 'reset' ? 'budget' : 'sales',
+        ({ value }) => {
+          if (value === null) return;
           (window as any).cleanupCandidate = value;
           if (operation !== 'published') throw new Error('Injected reference failure');
-        }
-        return original.setItem.call(this, key, value);
-      };
+        },
+      );
       if (operation === 'published')
         app.attachWorkbook = async () => {
           throw new Error('Injected attach failure');
@@ -59,9 +57,7 @@ for (const operation of ['creation', 'reset', 'published'] as const) {
       return {
         id: book.id,
         revision: book.revision,
-        reference: localStorage.getItem(
-          operation === 'reset' ? 'opensheet.scene.budget' : 'opensheet.scene.sales',
-        ),
+        reference: await window.sceneReferences.read(operation === 'reset' ? 'budget' : 'sales'),
       };
     }, operation);
     page.once('dialog', (dialog) => dialog.accept());
@@ -76,8 +72,8 @@ for (const operation of ['creation', 'reset', 'published'] as const) {
       (window as any).restoreCandidateHooks();
       const book = window.opensheet.getWorkbook();
       const candidate = (window as any).cleanupCandidate as string;
-      const reference = localStorage.getItem(
-        operation === 'reset' ? 'opensheet.scene.budget' : 'opensheet.scene.sales',
+      const reference = await window.sceneReferences.read(
+        operation === 'reset' ? 'budget' : 'sales',
       );
       return {
         id: book.id,
@@ -154,7 +150,6 @@ for (const phase of ['unpublished', 'published'] as const) {
           deleteStorage: proto.deleteStorage,
           close: proto.close,
           importJSON: proto.importJSON,
-          setItem: Storage.prototype.setItem,
           attach: app.attachWorkbook,
         };
         (window as any).restoreBackupHooks = () => {
@@ -164,7 +159,7 @@ for (const phase of ['unpublished', 'published'] as const) {
             close: original.close,
             importJSON: original.importJSON,
           });
-          Storage.prototype.setItem = original.setItem;
+          stopWriteHook();
           app.attachWorkbook = original.attach;
         };
         proto.importJSON = async function (...args: unknown[]) {
@@ -186,11 +181,9 @@ for (const phase of ['unpublished', 'published'] as const) {
           await original.close.call(this).catch(() => {});
           throw new Error('Injected backup close failure');
         };
-        Storage.prototype.setItem = function (key, value) {
-          if (phase === 'unpublished' && this === localStorage && key === 'opensheet.scene.budget')
-            throw new Error('Injected backup reference failure');
-          return original.setItem.call(this, key, value);
-        };
+        const stopWriteHook = window.sceneReferences.onWrite('budget', () => {
+          if (phase === 'unpublished') throw new Error('Injected backup reference failure');
+        });
         if (phase === 'published')
           app.attachWorkbook = async () => {
             throw new Error('Injected backup attachment failure');
@@ -221,7 +214,7 @@ for (const phase of ['unpublished', 'published'] as const) {
         revision: book.revision,
         value: await book.getSheets()[0].range('A1').getValues(),
         candidate: (window as any).cleanupBackup as string,
-        reference: localStorage.getItem('opensheet.scene.budget'),
+        reference: await window.sceneReferences.read('budget'),
       };
     });
     expect(state).toMatchObject({
@@ -240,11 +233,10 @@ for (const phase of ['unpublished', 'published'] as const) {
         const proto = Object.getPrototypeOf(window.opensheet.getWorkbook());
         const close = proto.close;
         const dispose = proto.dispose;
-        const setItem = Storage.prototype.setItem;
         (window as any).restoreRetainedHooks = () => {
           proto.close = close;
           proto.dispose = dispose;
-          Storage.prototype.setItem = setItem;
+          stopWriteHook();
         };
         proto.close = async function () {
           if (this.id !== id) return close.call(this);
@@ -256,11 +248,9 @@ for (const phase of ['unpublished', 'published'] as const) {
           dispose.call(this);
           throw new Error('Injected retained dispose failure');
         };
-        Storage.prototype.setItem = function (key, value) {
-          if (this === localStorage && key === 'opensheet.scene.budget')
-            throw new Error('Injected retained reference failure');
-          return setItem.call(this, key, value);
-        };
+        const stopWriteHook = window.sceneReferences.onWrite('budget', () => {
+          throw new Error('Injected retained reference failure');
+        });
       }, state.candidate);
       await recovery.getByRole('button', { name: 'Open retained backup' }).click();
       await expect(message).toContainText('Injected retained reference failure');

@@ -1,4 +1,5 @@
-import { expect, test } from '@playwright/test';
+import { expect } from '@playwright/test';
+import { test } from './scene-reference-fixture.js';
 
 test('rejects a malformed main-thread IndexedDB before allocating resources and retries', async ({
   page,
@@ -41,12 +42,12 @@ test('rejects a malformed main-thread IndexedDB before allocating resources and 
     await page.evaluate(() => ({
       workers: (window as any).workerStarts,
       channels: (window as any).channelStarts,
-      reference: localStorage.getItem('opensheet.scene.budget'),
     })),
-  ).toEqual({ workers: 0, channels: 0, reference: id });
+  ).toEqual({ workers: 0, channels: 0 });
   await page.evaluate(() =>
     Object.defineProperty(window, 'indexedDB', (window as any).savedIndexedDBDescriptor),
   );
+  expect(await page.evaluate(() => window.sceneReferences.read('budget'))).toBe(id);
   await page.getByRole('button', { name: 'Try again' }).click();
   await expect(page.getByRole('heading', { name: 'Unable to open workbook' })).toBeHidden();
   expect(
@@ -84,7 +85,7 @@ test('rejects malformed Worker-side IndexedDB and reopens unchanged data after r
   await page.reload();
   await expect(page.getByRole('heading', { name: 'Unable to open workbook' })).toBeVisible();
   await expect(page.locator('#startup-recovery-message')).toContainText('STORAGE_UNAVAILABLE');
-  expect(await page.evaluate(() => localStorage.getItem('opensheet.scene.budget'))).toBe(id);
+  expect(await page.evaluate(() => window.sceneReferences.read('budget'))).toBe(id);
   inject = false;
   await page.getByRole('button', { name: 'Try again' }).click();
   await expect(page.getByRole('heading', { name: 'Unable to open workbook' })).toBeHidden();

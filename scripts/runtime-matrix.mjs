@@ -32,6 +32,8 @@ const sources = [
   'packages/core/src/engine.worker.js',
   'packages/core/src/worker-runtime.ts',
   'apps/playground/src/routing.ts',
+  'apps/playground/src/scene-references.ts',
+  'tests/e2e/scene-reference-fixture.ts',
   'playwright.config.ts',
   'pnpm-lock.yaml',
   'scripts/runtime-matrix.mjs',

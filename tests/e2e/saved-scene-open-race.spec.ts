@@ -1,6 +1,14 @@
-import { expect, test } from '@playwright/test';
+import { expect } from '@playwright/test';
+import { test } from './scene-reference-fixture.js';
 
-for (const race of ['reference', 'reference-cleanup', 'edit', 'draft', 'read-error'] as const) {
+for (const race of [
+  'reference',
+  'reference-cleanup',
+  'reference-aba',
+  'edit',
+  'draft',
+  'read-error',
+] as const) {
   test(`opening a saved scene preserves the current workbook after ${race} changes`, async ({
     page,
     context,
@@ -20,8 +28,11 @@ for (const race of ['reference', 'reference-cleanup', 'edit', 'draft', 'read-err
     });
     await page.locator('#scene-select').selectOption('budget');
     await expect(page.locator('#scene-title')).toHaveText('Budget Simulator');
+    await expect
+      .poll(() => page.evaluate(() => window.opensheet.getWorkbook().tryAcquireWriteLock()))
+      .toBe(true);
     const other = await context.newPage();
-    await other.goto('/#budget');
+    await other.goto('/#planner');
     await expect(other.locator('#scene-select')).toBeEnabled();
     const otherId = await other.evaluate(async () => {
       const book = window.opensheet.getWorkbook(),
@@ -53,12 +64,11 @@ for (const race of ['reference', 'reference-cleanup', 'edit', 'draft', 'read-err
     }, savedId);
     await page.locator('#scene-select').selectOption('sales');
     await expect.poll(() => page.evaluate(() => !!(window as any).resumeSavedScene)).toBe(true);
-    if (race === 'reference' || race === 'reference-cleanup') {
-      await other.evaluate((id) => localStorage.setItem('opensheet.scene.sales', id), otherId);
-      // A write in the other page can return before this page can read it.
-      await expect
-        .poll(() => page.evaluate(() => localStorage.getItem('opensheet.scene.sales')))
-        .toBe(otherId);
+    const usesNewReference = race === 'reference' || race === 'reference-cleanup';
+    if (usesNewReference || race === 'reference-aba') {
+      await other.evaluate((id) => window.sceneReferences.write('sales', id), otherId);
+      if (race === 'reference-aba')
+        await other.evaluate((id) => window.sceneReferences.write('sales', id), savedId);
     }
     if (race === 'reference-cleanup')
       await page.evaluate(() => {
@@ -95,18 +105,14 @@ for (const race of ['reference', 'reference-cleanup', 'edit', 'draft', 'read-err
     }
     if (race === 'read-error')
       await page.evaluate(() => {
-        const originalGet = Storage.prototype.getItem;
-        Storage.prototype.getItem = function (key) {
-          if (this === localStorage && key === 'opensheet.scene.sales') {
-            Storage.prototype.getItem = originalGet;
-            throw new DOMException('Reference read denied', 'SecurityError');
-          }
-          return originalGet.call(this, key);
-        };
+        const restore = window.sceneReferences.onRead('sales', () => {
+          restore();
+          throw new DOMException('Reference read denied', 'SecurityError');
+        });
       });
     await page.evaluate(() => (window as any).resumeSavedScene());
     await expect(page.locator('#notice')).toContainText(
-      race === 'reference' || race === 'reference-cleanup'
+      usesNewReference || race === 'reference-aba'
         ? 'Saved scene changed'
         : race === 'edit' || race === 'draft'
           ? 'Workbook changed'
@@ -120,14 +126,12 @@ for (const race of ['reference', 'reference-cleanup', 'edit', 'draft', 'read-err
         id: book.id,
         revision: book.revision,
         value: await book.getSheets()[0].range('A1').getValues(),
-        reference: localStorage.getItem('opensheet.scene.sales'),
+        reference: await window.sceneReferences.read('sales'),
       };
     });
     expect(state.id).toBe(original.id);
     expect(state.revision).toBe(original.revision + (race === 'edit' ? 1 : 0));
-    expect(state.reference).toBe(
-      race === 'reference' || race === 'reference-cleanup' ? otherId : savedId,
-    );
+    expect(state.reference).toBe(usesNewReference ? otherId : savedId);
     if (race === 'edit') expect(state.value).toEqual([[2468]]);
     if (race === 'draft') {
       expect(await page.evaluate(() => window.opensheet.hasDraft)).toBe(true);
@@ -158,8 +162,8 @@ for (const race of ['reference', 'reference-cleanup', 'edit', 'draft', 'read-err
       value: await window.opensheet.getWorkbook().getSheets()[0].range('A1').getValues(),
     }));
     expect(opened).toEqual({
-      id: race === 'reference' || race === 'reference-cleanup' ? otherId : savedId,
-      value: [[race === 'reference' || race === 'reference-cleanup' ? 8642 : 1111]],
+      id: usesNewReference ? otherId : savedId,
+      value: [[usesNewReference ? 8642 : 1111]],
     });
     await other.close();
   });
@@ -176,7 +180,7 @@ test('switching to another scene with the same saved workbook keeps its writer',
       .getSheets()[0]
       .range('A1')
       .setValues([[731]]);
-    localStorage.setItem('opensheet.scene.sales', book.id);
+    await window.sceneReferences.write('sales', book.id);
     (window as any).originalSceneBook = book;
     return book.id;
   });

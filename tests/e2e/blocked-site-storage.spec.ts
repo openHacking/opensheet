@@ -1,4 +1,5 @@
 import { expect, firefox, test, type Page } from '@playwright/test';
+import { installSceneReferenceFixture } from './scene-reference-fixture.js';
 import { mkdtemp, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
@@ -17,6 +18,7 @@ test('Firefox site-data denial keeps a saved workbook recoverable in the same pr
         // nsICookieService.BEHAVIOR_ACCEPT / BEHAVIOR_REJECT.
         firefoxUserPrefs: { 'network.cookie.cookieBehavior': blockStorage ? 2 : 0 },
       });
+      await installSceneReferenceFixture(context);
       try {
         return await run(context.pages()[0] ?? (await context.newPage()));
       } finally {
@@ -29,7 +31,7 @@ test('Firefox site-data denial keeps a saved workbook recoverable in the same pr
       return {
         id: book.id,
         revision: book.revision,
-        reference: localStorage.getItem('opensheet.scene.budget'),
+        reference: await window.sceneReferences.read('budget'),
         values: await book.getSheets()[0].range('L39:L40').getValues(),
       };
     });
@@ -60,9 +62,9 @@ test('Firefox site-data denial keeps a saved workbook recoverable in the same pr
       const message = page.locator('#startup-recovery-message');
       await expect(message).toContainText('Enable site storage');
       expect(
-        await page.evaluate(() => {
+        await page.evaluate(async () => {
           try {
-            localStorage.getItem('opensheet.scene.budget');
+            await window.sceneReferences.read('budget');
             return null;
           } catch (error) {
             return error instanceof DOMException ? error.name : String(error);

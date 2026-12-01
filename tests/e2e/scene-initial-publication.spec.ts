@@ -1,15 +1,73 @@
-import { expect, test } from '@playwright/test';
+import { expect } from '@playwright/test';
+import { test } from './scene-reference-fixture.js';
+
+test('simultaneous first opens publish one workbook and discard the losing candidate', async ({
+  page,
+  context,
+}) => {
+  const other = await context.newPage();
+  let release!: () => void;
+  const gate = new Promise<void>((resolve) => (release = resolve));
+  let waiting = 0;
+  for (const tab of [page, other]) {
+    await tab.route('**/engine.worker.js*', async (route) => {
+      waiting++;
+      await gate;
+      await route.continue();
+    });
+  }
+  try {
+    await Promise.all([page, other].map((tab) => tab.goto('/#budget', { waitUntil: 'commit' })));
+    await expect.poll(() => waiting).toBe(2);
+  } finally {
+    release();
+  }
+  const attached = await Promise.all(
+    [page, other].map(async (tab) => {
+      await expect(tab.locator('#scene-title')).toHaveText('Budget Simulator');
+      return tab.evaluate(() => ({
+        id: window.opensheet.getWorkbook().id,
+        writable: !window.opensheet.getWorkbook().isReadOnly,
+      }));
+    }),
+  );
+  expect(attached[0].id).toBe(attached[1].id);
+  expect(attached.filter(({ writable }) => writable)).toHaveLength(1);
+  const stored = await page.evaluate(async () => {
+    const reference = await window.sceneReferences.read('budget');
+    const request = indexedDB.open('opensheet');
+    const db = await new Promise<IDBDatabase>((resolve, reject) => {
+      request.onsuccess = () => resolve(request.result);
+      request.onerror = () => reject(request.error);
+    });
+    try {
+      const read = db.transaction('heads').objectStore('heads').getAllKeys();
+      const heads = await new Promise<IDBValidKey[]>((resolve, reject) => {
+        read.onsuccess = () => resolve(read.result);
+        read.onerror = () => reject(read.error);
+      });
+      return { reference, heads };
+    } finally {
+      db.close();
+    }
+  });
+  expect(stored).toEqual({ reference: attached[0].id, heads: [attached[0].id] });
+});
 
 test('first startup can retry after scene reference storage is restored', async ({ page }) => {
   await page.addInitScript(() => {
-    const set = Storage.prototype.setItem;
-    Storage.prototype.setItem = function (key, value) {
-      if (this === localStorage && key === 'opensheet.scene.budget') {
-        Storage.prototype.setItem = set;
-        (window as any).failedInitialCandidate = value;
+    const put = IDBObjectStore.prototype.put;
+    IDBObjectStore.prototype.put = function (value, key) {
+      if (
+        this.transaction.db.name === 'opensheet-playground-references' &&
+        key === 'budget' &&
+        value.value !== null
+      ) {
+        IDBObjectStore.prototype.put = put;
+        (window as any).failedInitialCandidate = value.value;
         throw new DOMException('Reference denied', 'QuotaExceededError');
       }
-      return set.call(this, key, value);
+      return put.call(this, value, key);
     };
   });
   await page.goto('/#budget');
@@ -17,15 +75,15 @@ test('first startup can retry after scene reference storage is restored', async 
   await expect(page.locator('#startup-recovery-message')).toHaveText(
     'There is not enough browser storage for the saved scene reference. Free up space and try again.',
   );
-  const failed = await page.evaluate(() => ({
+  const failed = await page.evaluate(async () => ({
     candidate: (window as any).failedInitialCandidate as string,
-    reference: localStorage.getItem('opensheet.scene.budget'),
+    reference: await window.sceneReferences.read('budget'),
   }));
   expect(failed.reference).toBeNull();
   expect(failed.candidate).toBeTruthy();
   await page.getByRole('button', { name: 'Try again' }).click();
   await expect(page.locator('#scene-title')).toHaveText('Budget Simulator');
-  expect(await page.evaluate(() => localStorage.getItem('opensheet.scene.budget'))).not.toBe(
+  expect(await page.evaluate(() => window.sceneReferences.read('budget'))).not.toBe(
     failed.candidate,
   );
 });
@@ -41,15 +99,12 @@ test('a failed first scene reference keeps the current workbook and removes its 
       .getSheets()[0]
       .range('A1')
       .setValues([[765]]);
-    const set = Storage.prototype.setItem;
-    Storage.prototype.setItem = function (key, value) {
-      if (this === localStorage && key === 'opensheet.scene.sales') {
-        Storage.prototype.setItem = set;
-        (window as any).failedSceneCandidate = value;
-        throw new DOMException('Reference denied', 'QuotaExceededError');
-      }
-      return set.call(this, key, value);
-    };
+    const restore = window.sceneReferences.onWrite('sales', ({ value }) => {
+      if (value === null) return;
+      restore();
+      (window as any).failedSceneCandidate = value;
+      throw new DOMException('Reference denied', 'QuotaExceededError');
+    });
     return { id: book.id, revision: book.revision };
   });
   page.once('dialog', (dialog) => dialog.accept());
@@ -76,7 +131,7 @@ test('a failed first scene reference keeps the current workbook and removes its 
       id: book.id,
       revision: book.revision,
       value: await book.getSheets()[0].range('A1').getValues(),
-      reference: localStorage.getItem('opensheet.scene.sales'),
+      reference: await window.sceneReferences.read('sales'),
       candidate,
       hasHead: head !== undefined,
     };
@@ -91,7 +146,7 @@ test('a failed first scene reference keeps the current workbook and removes its 
   page.once('dialog', (dialog) => dialog.accept());
   await page.locator('#scene-select').selectOption('sales');
   await expect(page.locator('#scene-title')).toHaveText('Sales Dashboard');
-  expect(await page.evaluate(() => localStorage.getItem('opensheet.scene.sales'))).not.toBe(
+  expect(await page.evaluate(() => window.sceneReferences.read('sales'))).not.toBe(
     failed.candidate,
   );
 });
@@ -110,9 +165,9 @@ test('a published scene survives failed attachment and can be reopened', async (
   });
   await page.locator('#scene-select').selectOption('sales');
   await expect(page.locator('#notice')).toContainText('Injected attachment failure');
-  const published = await page.evaluate(() => ({
+  const published = await page.evaluate(async () => ({
     current: window.opensheet.getWorkbook().id,
-    candidate: localStorage.getItem('opensheet.scene.sales'),
+    candidate: await window.sceneReferences.read('sales'),
   }));
   expect(published.current).toBe(original);
   expect(published.candidate).toBeTruthy();
@@ -152,7 +207,7 @@ test('an edit during first scene preparation prevents publishing a stale replace
     (window as any).resumeScene();
   });
   await expect(page.locator('#notice')).toContainText('Workbook changed during scene creation');
-  expect(await page.evaluate(() => localStorage.getItem('opensheet.scene.sales'))).toBeNull();
+  expect(await page.evaluate(() => window.sceneReferences.read('sales'))).toBeNull();
   expect(await page.evaluate(() => window.opensheet.getWorkbook().id)).toBe(original);
   await page.reload();
   await expect(page.locator('#scene-title')).toHaveText('Budget Simulator');
@@ -187,7 +242,7 @@ test('a draft started during scene preparation prevents publishing and remains e
   await formula.fill('unsaved draft');
   await page.evaluate(() => (window as any).resumeSceneDraft());
   await expect(page.locator('#notice')).toContainText('Workbook changed during scene creation');
-  expect(await page.evaluate(() => localStorage.getItem('opensheet.scene.sales'))).toBeNull();
+  expect(await page.evaluate(() => window.sceneReferences.read('sales'))).toBeNull();
   await expect(formula).toHaveValue('unsaved draft');
   expect(await page.evaluate(() => window.opensheet.hasDraft)).toBe(true);
 });

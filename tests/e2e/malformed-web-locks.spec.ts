@@ -1,4 +1,5 @@
-import { expect, test } from '@playwright/test';
+import { expect } from '@playwright/test';
+import { test } from './scene-reference-fixture.js';
 
 for (const mode of ['malformed', 'not-allowed'] as const) {
   test(`Worker ${mode} Web Locks preserves the saved workbook for retry`, async ({ page }) => {
@@ -30,7 +31,7 @@ for (const mode of ['malformed', 'not-allowed'] as const) {
     await page.reload();
     await expect(page.getByRole('heading', { name: 'Unable to open workbook' })).toBeVisible();
     await expect(page.locator('#startup-recovery-message')).toContainText('WEB_LOCKS_UNAVAILABLE');
-    expect(await page.evaluate(() => localStorage.getItem('opensheet.scene.budget'))).toBe(id);
+    expect(await page.evaluate(() => window.sceneReferences.read('budget'))).toBe(id);
     inject = false;
     await page.getByRole('button', { name: 'Try again' }).click();
     await expect(page.getByRole('heading', { name: 'Unable to open workbook' })).toBeHidden();

@@ -1,4 +1,5 @@
-import { expect, test } from '@playwright/test';
+import { expect } from '@playwright/test';
+import { test } from './scene-reference-fixture.js';
 
 test('unversioned head survives an aborted first publication and upgrades on retry', async ({
   page,
@@ -387,9 +388,7 @@ for (const variant of [
                   ? 'Unsupported workbook database format'
                   : 'Unknown workbook head fields',
     );
-    expect(await other.evaluate(() => localStorage.getItem('opensheet.scene.budget'))).toBe(
-      fixture.id,
-    );
+    expect(await other.evaluate(() => window.sceneReferences.read('budget'))).toBe(fixture.id);
     const state = await other.evaluate(
       async ({ id, orphan }) => {
         const db = await new Promise<IDBDatabase>((resolve, reject) => {
@@ -630,9 +629,7 @@ test('future persisted metadata is rejected without rewriting its head or record
   await other.goto('/#budget');
   await expect(other.getByRole('heading', { name: 'Unable to open workbook' })).toBeVisible();
   await expect(other.locator('#startup-recovery-message')).toContainText('UNSUPPORTED_VERSION');
-  expect(await other.evaluate(() => localStorage.getItem('opensheet.scene.budget'))).toBe(
-    fixture.id,
-  );
+  expect(await other.evaluate(() => window.sceneReferences.read('budget'))).toBe(fixture.id);
   const after = await other.evaluate(
     async ({ id, metadataId }) => {
       const open = indexedDB.open('opensheet');
@@ -738,9 +735,7 @@ for (const location of ['current', 'undo', 'redo'] as const) {
           ? 'Stored workbook schema 4 is unsupported'
           : 'Invalid historical workbook metadata',
     );
-    expect(await recovery.evaluate(() => localStorage.getItem('opensheet.scene.budget'))).toBe(
-      fixture.id,
-    );
+    expect(await recovery.evaluate(() => window.sceneReferences.read('budget'))).toBe(fixture.id);
     const after = await recovery.evaluate(async ({ id, metadataId, scratchId }) => {
       const open = indexedDB.open('opensheet');
       const db = await new Promise<IDBDatabase>((resolve, reject) => {

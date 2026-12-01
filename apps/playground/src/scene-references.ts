@@ -1,4 +1,4 @@
-/** Internal, transactional reference primitive. Not yet used by the playground routing. */
+/** A saved playground scene reference and its publication revision. */
 export interface SceneReference {
   value: string | null;
   revision: number;

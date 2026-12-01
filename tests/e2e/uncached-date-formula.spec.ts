@@ -1,4 +1,5 @@
-import { expect, test } from '@playwright/test';
+import { expect } from '@playwright/test';
+import { test } from './scene-reference-fixture.js';
 import * as XLSX from 'xlsx';
 
 test('rejects an XLSX worksheet that the parser silently drops for an uncached date formula', async ({
@@ -62,7 +63,7 @@ test('rejects an XLSX worksheet that the parser silently drops for an uncached d
         return {
           id: book.id,
           revision: book.revision,
-          scene: localStorage.getItem('opensheet.scene.budget'),
+          scene: await window.sceneReferences.read('budget'),
           file,
           keys,
           heads,

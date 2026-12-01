@@ -178,7 +178,7 @@ async function start() {
     const code = (error as { code?: string })?.code;
     const message = error instanceof Error ? error.message : String(error);
     const detail = code ? `${code}: ${message}` : message;
-    const requiresTopLevel = routing.requiresTopLevelRestore();
+    const requiresTopLevel = await routing.requiresTopLevelRestore();
     restore.hidden = requiresTopLevel || !recoveryBudget.hidden;
     openRetained.hidden = requiresTopLevel || !retainedBackupId;
     $('startup-recovery-hint').hidden = requiresTopLevel;
@@ -277,7 +277,7 @@ backupFile.addEventListener(
       openRetained.disabled = false;
       recoveryBudget.disabled = false;
       if (!bindings.signal.aborted && !recovery.hidden) {
-        (routing.requiresTopLevelRestore() ? openDirectly : restore).focus();
+        (restore.hidden ? openDirectly : restore).focus();
       }
     }
   },
