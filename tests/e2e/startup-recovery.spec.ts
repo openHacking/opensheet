@@ -713,6 +713,164 @@ Blob.prototype.stream = function () {
   });
 }
 
+for (const format of ['json', 'opensheet'] as const) {
+  for (const { code, message } of [
+    {
+      code: 'QuotaExceededError',
+      message:
+        'There is not enough browser storage for this restore. Free up space or try a smaller workbook.',
+    },
+    {
+      code: 'STORAGE_BUDGET',
+      message: 'This restore exceeds the OpenSheet storage limit. Try a smaller workbook.',
+    },
+  ]) {
+    test(`startup ${format} restore recovers from ${code}`, async ({ page, context }) => {
+      await page.goto('/#budget');
+      await expect(page.locator('#scene-title')).toHaveText('Budget Simulator');
+      const bytes = await page.evaluate(async (format) => {
+        const book = window.opensheet.getWorkbook();
+        const sheet = book.getSheets()[0];
+        let seed = 41;
+        const text = Array.from({ length: 12_000 }, () => {
+          seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0;
+          return String.fromCharCode(33 + ((seed >>> 16) % 90));
+        }).join('');
+        await sheet.range('A1').setValues([[9876]]);
+        await sheet.range('A40').setValues([[text]]);
+        const bytes: number[] = [];
+        if (format === 'json') {
+          for await (const part of book.streamJSON()) bytes.push(...new TextEncoder().encode(part));
+        } else {
+          for await (const part of book.streamBinary()) bytes.push(...part);
+        }
+        // Freeze the original workbook's records before taking the storage snapshot.
+        await book.close();
+        localStorage.setItem('opensheet.scene.budget', 'missing-backup-test');
+        return bytes;
+      }, format);
+      const recovery = await context.newPage();
+      if (code === 'QuotaExceededError') {
+        await recovery.route(/^https?:\/\/.*\/engine\.worker\.js(?:\?.*)?$/, async (route) => {
+          const response = await route.fetch();
+          await route.fulfill({
+            response,
+            body:
+              (await response.text()) +
+              `
+let rejectRestoreHead = false;
+addEventListener('message', ({data}) => {
+  if ((data.method === 'importJSON' || data.method === 'importBinary') &&
+      data.args[0]?.type === 'application/x-opensheet-quota-restore') rejectRestoreHead = true;
+});
+const restorePut = IDBObjectStore.prototype.put;
+IDBObjectStore.prototype.put = function (...args) {
+  if (rejectRestoreHead && this.name === 'heads') {
+    rejectRestoreHead = false;
+    throw new DOMException('Injected restore head quota', 'QuotaExceededError');
+  }
+  return restorePut.apply(this, args);
+};`,
+          });
+        });
+      }
+      await recovery.addInitScript((code) => {
+        const NativeWorker = window.Worker;
+        let injectBudget = code === 'STORAGE_BUDGET';
+        window.Worker = class extends NativeWorker {
+          constructor(...args: ConstructorParameters<typeof Worker>) {
+            super(...args);
+            const post = this.postMessage;
+            let importRequest: number | undefined;
+            this.postMessage = function (message, options) {
+              if (message.method === 'open' && message.args[1]) {
+                document.body.dataset.testRestoreCandidate = message.args[0];
+                if (injectBudget) {
+                  injectBudget = false;
+                  message.args[2].budgetBytes = 4096;
+                }
+              }
+              if (message.method === 'importJSON' || message.method === 'importBinary')
+                importRequest = message.id;
+              Reflect.apply(post, this, [message, options]);
+            };
+            this.addEventListener('message', ({ data }) => {
+              if (importRequest !== undefined && data.id === importRequest && data.error)
+                document.body.dataset.testRestoreFault = data.error.code;
+            });
+          }
+        };
+      }, code);
+      await recovery.goto('/#budget');
+      const heading = recovery.getByRole('heading', { name: 'Unable to open workbook' });
+      await expect(heading).toBeVisible();
+      const storeSnapshot = () =>
+        recovery.evaluate(async () => {
+          const result = <T>(request: IDBRequest<T>) =>
+            new Promise<T>((resolve, reject) => {
+              request.onsuccess = () => resolve(request.result);
+              request.onerror = () => reject(request.error);
+            });
+          const db = await result(indexedDB.open('opensheet'));
+          const stores = ['heads', 'records', 'sizes', 'scratch'];
+          try {
+            const tx = db.transaction(stores);
+            return await Promise.all(
+              stores.map((name) => {
+                const store = tx.objectStore(name);
+                return Promise.all([result(store.getAllKeys()), result(store.getAll())]);
+              }),
+            );
+          } finally {
+            db.close();
+          }
+        });
+      const storesBefore = await storeSnapshot();
+      const input = recovery.locator('#restore-backup-file');
+      const backup = { name: `backup.${format}`, buffer: Buffer.from(bytes) };
+      await input.setInputFiles({
+        ...backup,
+        mimeType:
+          code === 'QuotaExceededError'
+            ? 'application/x-opensheet-quota-restore'
+            : 'application/octet-stream',
+      });
+      await expect(recovery.locator('#startup-recovery-message')).toHaveText(message);
+      await expect(recovery.locator('body')).toHaveAttribute('data-test-restore-fault', code);
+      await expect(recovery.getByRole('button', { name: 'Restore backup' })).toBeFocused();
+      expect(await storeSnapshot()).toEqual(storesBefore);
+      expect(
+        await recovery.evaluate(async () => ({
+          reference: localStorage.getItem('opensheet.scene.budget'),
+          candidateLocked: (await navigator.locks.query()).held?.some(
+            (lock) =>
+              lock.name === `opensheet:opensheet:${document.body.dataset.testRestoreCandidate}`,
+          ),
+        })),
+      ).toEqual({ reference: 'missing-backup-test', candidateLocked: false });
+
+      await input.setInputFiles({ ...backup, mimeType: 'application/octet-stream' });
+      await expect(heading).toBeHidden();
+      const restored = await recovery.evaluate(async () => {
+        const book = window.opensheet.getWorkbook();
+        const sheet = book.getSheets()[0];
+        return {
+          id: book.id,
+          reference: localStorage.getItem('opensheet.scene.budget'),
+          value: await sheet.range('A1').getValues(),
+          textLength: String((await sheet.range('A40').getValues())[0][0]).length,
+        };
+      });
+      expect(restored).toEqual({
+        id: restored.reference,
+        reference: expect.not.stringMatching(/^missing-backup-test$/),
+        value: [[9876]],
+        textLength: 12_000,
+      });
+    });
+  }
+}
+
 test('performance startup failure offers a safe route to a regular workbook', async ({ page }) => {
   await page.addInitScript(() => {
     if (location.hash !== '#performance') return;

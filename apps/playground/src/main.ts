@@ -12,7 +12,7 @@ import { renderInsights } from './insights.js';
 import { createInteractions } from './interactions.js';
 import { createWorkbench } from './layout.js';
 import { mountPage } from './page.js';
-import { showPersistence } from './persistence.js';
+import { showPersistence, storageCapacityMessage } from './persistence.js';
 import { createRouting, RetainedBackupError } from './routing.js';
 import { createState } from './state.js';
 import './style.css';
@@ -251,9 +251,8 @@ backupFile.addEventListener(
         controller.signal.aborted &&
         (error === controller.signal.reason || (error as { code?: string })?.code === 'ABORTED')
           ? 'Backup restore cancelled.'
-          : error instanceof Error
-            ? error.message
-            : String(error);
+          : (storageCapacityMessage(error, 'restore') ??
+            (error instanceof Error ? error.message : String(error)));
     } finally {
       restoreController = undefined;
       cancelRestore.hidden = true;

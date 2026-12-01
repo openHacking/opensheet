@@ -65,6 +65,8 @@ During native JSON and binary import, **Cancel import** waits for the storage Wo
 
 From the startup recovery screen, **Cancel restore** is available until the playground writes the saved scene reference. Cancellation removes the temporary workbook and returns focus to **Restore backup**. Once the reference is written, the playground finishes opening the restored workbook. The [startup recovery tests](../tests/e2e/startup-recovery.spec.ts) verify retry for both backup formats and reload during attachment.
 
+If startup restoration exceeds browser quota, free browser storage or try a smaller backup. If it exceeds the OpenSheet storage budget, try a smaller backup. The tests inject a quota error while writing the candidate head and lower the candidate's storage budget during startup restoration. Both cases preserve the prior reference and allow a retry.
+
 For converted files, **Cancel import** remains available after automatic conversion or confirmation of the compatibility report. Cancelling before attachment waits for the candidate to finish preparing and for its local data to be removed. The current workbook stays open and the file can be selected again. If attachment already succeeded, the converted workbook stays open. The [file-review tests](../tests/e2e/local-file-review.spec.ts) cover these outcomes with XLSX and CSV files.
 
 If local deletion fails, the playground reports the cancellation together with the ID of the temporary workbook that may remain. The warning also appears when switching demos cancelled the import. The selected demo and its controls remain available.

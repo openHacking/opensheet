@@ -8,7 +8,7 @@ import { createBindings } from './bindings.js';
 import { $ } from './dom.js';
 import type { Feedback } from './feedback.js';
 import type { PlaygroundState } from './state.js';
-import { refreshPersistence } from './persistence.js';
+import { refreshPersistence, storageCapacityMessage } from './persistence.js';
 const MAX_FOREIGN_FILE_BYTES = 20 * 1024 * 1024;
 export function createFileActions(
   app: OpenSheet,
@@ -249,21 +249,6 @@ export function createFileActions(
     b.innerHTML = importLabel;
     $<HTMLInputElement>('file').value = '';
   }
-  function showImportFailure(error: unknown) {
-    const code = (error as { code?: unknown } | null)?.code;
-    if (code === 'STORAGE_BUDGET') {
-      notice('This import exceeds the OpenSheet storage limit. Try a smaller workbook.');
-    } else if (
-      code === 'QuotaExceededError' ||
-      (error instanceof DOMException && error.name === 'QuotaExceededError')
-    ) {
-      notice(
-        'There is not enough browser storage for this import. Free up space or try a smaller workbook.',
-      );
-    } else {
-      notice(String(error));
-    }
-  }
   function beginWorkbookImport(request: number, label: string, focusCancel = false) {
     const controller = new AbortController();
     workbookImport = controller;
@@ -291,7 +276,7 @@ export function createFileActions(
             (error instanceof DOMException && error.name === 'AbortError'))
         ) {
           notice('Import cancelled.');
-        } else showImportFailure(error);
+        } else notice(storageCapacityMessage(error, 'import') ?? String(error));
       },
       finish() {
         if (!active()) return;

@@ -2,6 +2,17 @@ import type { OpenSheet, PersistenceState } from 'opensheet';
 import { $ } from './dom.js';
 import type { PlaygroundState } from './state.js';
 
+export function storageCapacityMessage(error: unknown, operation: 'import' | 'restore') {
+  const code = (error as { code?: unknown } | null)?.code;
+  if (code === 'STORAGE_BUDGET')
+    return `This ${operation} exceeds the OpenSheet storage limit. Try a smaller workbook.`;
+  if (
+    code === 'QuotaExceededError' ||
+    (error instanceof DOMException && error.name === 'QuotaExceededError')
+  )
+    return `There is not enough browser storage for this ${operation}. Free up space or try a smaller workbook.`;
+}
+
 export function showPersistence(
   state: PersistenceState,
   playground: PlaygroundState,
