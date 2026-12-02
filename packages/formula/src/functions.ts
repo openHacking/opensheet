@@ -95,6 +95,8 @@ const definitionsInput: ReadonlyArray<
     'Construct a serial in the workbook date system, normalizing month/day overflow.',
   ],
   ['YEAR', 1, 1, 'YEAR(serial)', 'scalar', 'Gregorian year in the workbook date system.'],
+  ['TODAY', 0, 0, 'TODAY()', 'scalar', 'Current UTC date as a workbook date serial.'],
+  ['NOW', 0, 0, 'NOW()', 'scalar', 'Current UTC date and time as a workbook date serial.'],
   ['MONTH', 1, 1, 'MONTH(serial)', 'scalar', 'Month number in the workbook date system.'],
   [
     'DAY',

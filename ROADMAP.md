@@ -41,7 +41,7 @@ Reference performance configurations must include a declared macOS/Chromium mach
 
 Already present: asynchronous Worker/IndexedDB engine, atomic staging and recovery, persistent undo/redo, Canvas editor, formula subset, native formats, SheetJS adapter, compatibility reports, plugins, framework wrappers and reproducible benchmark scripts.
 
-Current priority gaps: capacity acceptance across reference platforms, limited formula coverage, incomplete independent file validation, real accessibility/IME acceptance, framework-host E2E, upgrades and release operations. As of 2026-12-02, the runtime registry contains **67 built-in formula functions**; their documented semantics and independent-reader differences remain part of acceptance. This is not an Excel-scale formula catalog. Current multi-tab coordination allows a single writer; it is not multi-user collaboration.
+Current priority gaps: capacity acceptance across reference platforms, limited formula coverage, incomplete independent file validation, real accessibility/IME acceptance, framework-host E2E, upgrades and release operations. As of 2026-12-02, the runtime registry contains **69 built-in formula functions**; their documented semantics and independent-reader differences remain part of acceptance. This is not an Excel-scale formula catalog. Current multi-tab coordination allows a single writer; it is not multi-user collaboration.
 
 Do not rebuild existing primitives just to make a roadmap item appear complete. Extend their contracts and evidence. Historical test counts and October 7 measurements do not certify a later release.
 
@@ -107,7 +107,7 @@ Use a semantic corpus before expanding counts. Cover numbers/text/booleans/blank
 - Conditional aggregation: SUMIF, SUMIFS, COUNTIF, COUNTIFS, AVERAGEIF, AVERAGEIFS.
 - Lookup: exact VLOOKUP, INDEX, MATCH, XLOOKUP with explicitly documented argument/match-mode coverage.
 - Text: LEFT, RIGHT, MID, LEN, TRIM, CONCAT, TEXTJOIN, UPPER, LOWER.
-- Dates: DATE, YEAR, MONTH, DAY, DAYS; define 1900/1904 behavior before volatile TODAY/NOW.
+- Dates: DATE, YEAR, MONTH, DAY, DAYS, TODAY and NOW with documented 1900/1904 serials and a UTC calculation clock.
 - Rounding/logic: ROUNDUP, ROUNDDOWN, INT, MOD, IFNA, IFS.
 
 The list is an initial profile, not a promise that a similarly named function has every Excel mode. Function documentation must list unsupported modes. Named ranges, formula-result sorting and incremental recalculation need structural/undo tests. Dynamic arrays, financial functions and external references have separate later gates.

@@ -1,10 +1,105 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import { evaluateFormula, parseFormula } from '@opensheetjs/formula';
 import { createWorkbookFile, Workbook, openWorkbook, FileReader } from '@opensheetjs/core';
 import { fromSheetJS, toSheetJS } from '@opensheetjs/adapter-sheetjs';
 import { date1904Corpus } from './fixtures/formula-corpus.js';
 import { readFileSync } from 'node:fs';
 import * as XLSX from 'xlsx';
+import { AsyncCalculation } from '../packages/core/src/async-calculation.js';
+import type { CellRecord } from '../packages/core/src/types.js';
+
+describe('volatile UTC clock formulas', () => {
+  const noon = Date.UTC(2024, 1, 29, 12);
+  const midnight = Date.UTC(2024, 2, 1);
+
+  it.each([
+    ['1900', 45351],
+    ['1904', 43889],
+  ] as const)('captures one instant per expression in the %s date system', (system, serial) => {
+    const clock = vi.fn().mockReturnValueOnce(noon).mockReturnValue(midnight);
+    const evaluate = (expression: string) =>
+      evaluateFormula(parseFormula(expression), () => null, undefined, system, undefined, clock);
+    expect(evaluate('IF(FALSE,NOW(),1)')).toBe(1);
+    expect(clock).not.toHaveBeenCalled();
+    expect(evaluate('TODAY()+NOW()-NOW()')).toBe(serial);
+    expect(clock).toHaveBeenCalledTimes(1);
+    expect(evaluate('NOW()')).toBe(serial + 1);
+    expect(evaluate('TODAY(1)')).toEqual({ error: '#VALUE!' });
+  });
+
+  it.each([0, 16 * 1024])(
+    'refreshes clock dependents across reads with a %d-byte cache',
+    async (budget) => {
+      let now = noon;
+      const clock = vi.fn(() => now);
+      const expressions = ['TODAY()', 'SUM(A1:A1)+0.5', 'NOW()-A2', 'NOW()', '1+2'];
+      const readCell = vi.fn(
+        async (_sheet: string, row: number): Promise<CellRecord | undefined> => {
+          const expression = expressions[row];
+          return expression
+            ? { rowId: row, columnId: 0, input: { type: 'formula', expression } }
+            : undefined;
+        },
+      );
+      const calculator = new AsyncCalculation(
+        readCell,
+        () => undefined,
+        budget,
+        undefined,
+        undefined,
+        undefined,
+        clock,
+      );
+      const first = calculator.readSession();
+      expect(await first('sheet', 2, 0)).toBe(0);
+      now = midnight;
+      expect(await first('sheet', 3, 0)).toBe(45351.5);
+      expect(first.usedClock()).toBe(true);
+      expect(clock).toHaveBeenCalledTimes(1);
+      const second = calculator.readSession();
+      expect(await second('sheet', 2, 0)).toBe(-0.5);
+      expect(await second('sheet', 0, 0)).toBe(45352);
+      expect(clock).toHaveBeenCalledTimes(2);
+      expect(await calculator.value('sheet', 4, 0)).toBe(3);
+      expect(await calculator.value('sheet', 4, 0)).toBe(3);
+      expect(readCell.mock.calls.filter(([, row]) => row === 4)).toHaveLength(budget ? 1 : 2);
+    },
+  );
+
+  it('recalculates imported clock formulas and exports them without stale XLSX caches', () => {
+    const clock = vi.spyOn(Date, 'now').mockReturnValue(noon);
+    try {
+      const { file } = fromSheetJS({
+        SheetNames: ['Clock'],
+        Sheets: {
+          Clock: {
+            '!ref': 'A1:C1',
+            A1: { t: 'n', f: 'TODAY()', v: 100 },
+            B1: { t: 'n', f: 'NOW()', v: 100 },
+            C1: { t: 'n', f: 'B1-A1', v: 0 },
+          },
+        },
+      });
+      const reader = new FileReader(file);
+      const range = reader.getSheetById(file.sheets[0].id)!.range('A1:C1');
+      expect(range.getValues()).toEqual([[45351, 45351.5, 0.5]]);
+      clock.mockReturnValue(midnight);
+      expect(range.getValues()).toEqual([[45351, 45351.5, 0.5]]);
+      reader.dispose();
+      const refreshed = new FileReader(file);
+      expect(refreshed.getSheetById(file.sheets[0].id)!.range('A1:C1').getValues()).toEqual([
+        [45352, 45352, 0],
+      ]);
+      refreshed.dispose();
+      const { workbook } = toSheetJS(file);
+      expect(workbook.Sheets.Clock.A1.f).toBe('TODAY()');
+      expect(workbook.Sheets.Clock.B1.f).toBe('NOW()');
+      expect(workbook.Sheets.Clock.B1.v).toBeUndefined();
+    } finally {
+      clock.mockRestore();
+    }
+  });
+});
 
 describe('workbook date system', () => {
   it.each(['1900', '1904'] as const)(

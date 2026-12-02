@@ -18,6 +18,8 @@ Generated from the runtime function registry by `pnpm formula:docs` after buildi
 | IFS | `IFS(test, value, ...)` | 2–254 | lazy | Evaluate pairs in order and return the first matching scalar value; no match returns NA. |
 | DATE | `DATE(year, month, day)` | 3–3 | scalar | Construct a serial in the workbook date system, normalizing month/day overflow. |
 | YEAR | `YEAR(serial)` | 1–1 | scalar | Gregorian year in the workbook date system. |
+| TODAY | `TODAY()` | 0–0 | scalar | Current UTC date as a workbook date serial. |
+| NOW | `NOW()` | 0–0 | scalar | Current UTC date and time as a workbook date serial. |
 | MONTH | `MONTH(serial)` | 1–1 | scalar | Month number in the workbook date system. |
 | DAY | `DAY(serial)` | 1–1 | scalar | Day of month, including the 1900 compatibility leap day. |
 | DAYS | `DAYS(end, start)` | 2–2 | scalar | Subtract date serials; ISO date text is supported, ambiguous locale text is not. |

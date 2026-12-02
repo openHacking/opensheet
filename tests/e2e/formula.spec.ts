@@ -7,6 +7,71 @@ import {
 } from '../fixtures/formula-corpus.js';
 import { createWorkbookFile } from '@opensheetjs/core';
 
+test('UTC clock formulas refresh without a workbook revision and bypass cached search matches', async ({
+  page,
+}) => {
+  // Give the actual calculation Worker a deterministic clock independently of the page.
+  await page.route(/\/engine\.worker\.[jt]s\?.*worker_file/, async (route) => {
+    const response = await route.fetch();
+    const setup = `
+      let time = Date.UTC(2024, 1, 29, 12);
+      Date.now = () => time;
+      self.addEventListener('message', (event) => {
+        if (typeof event.data?.testClock === 'number') {
+          event.stopImmediatePropagation();
+          time = event.data.testClock;
+        }
+      }, true);
+    `;
+    await route.fulfill({ response, body: setup + (await response.text()) });
+  });
+  await page.addInitScript(() => {
+    const OriginalWorker = window.Worker;
+    const workers = new Set<Worker>();
+    let instant = Date.UTC(2024, 1, 29, 12);
+    window.Worker = class extends OriginalWorker {
+      constructor(url: string | URL, options?: WorkerOptions) {
+        super(url, options);
+        workers.add(this);
+        this.postMessage({ testClock: instant });
+      }
+    };
+    Object.assign(window, {
+      setTestClock: (time: number) => {
+        instant = time;
+        for (const worker of workers) worker.postMessage({ testClock: time });
+      },
+    });
+  });
+  await page.goto('/');
+  await expect(page.locator('#scene-select')).toBeEnabled();
+  const result = await page.evaluate(async () => {
+    const app = window.opensheet;
+    await app.ready();
+    const book = app.getWorkbook();
+    const sheet = book.getSheets()[0];
+    await sheet.range('A1:D1').setFormulas([['TODAY()', 'NOW()', 'B1-A1', 'DAY(A1)']]);
+    const before = await sheet.range('A1:D1').getValues();
+    const firstSearch = await book.search(sheet.id, '29');
+    const revision = book.revision;
+    (window as Window & { setTestClock?: (time: number) => void }).setTestClock!(
+      Date.UTC(2024, 2, 1),
+    );
+    const after = await sheet.range('A1:D1').getValues();
+    const secondSearch = await book.search(sheet.id, '29');
+    const unchanged = book.revision === revision;
+    await app.open(book.id);
+    const reopened = await app.getWorkbook().getSheets()[0].range('A1:D1').getValues();
+    return { before, after, reopened, firstSearch, secondSearch, unchanged };
+  });
+  expect(result.before).toEqual([[45351, 45351.5, 0.5, 29]]);
+  expect(result.firstSearch.count).toBe(1);
+  expect(result.after).toEqual([[45352, 45352, 0, 1]]);
+  expect(result.secondSearch.count).toBe(0);
+  expect(result.unchanged).toBe(true);
+  expect(result.reopened).toEqual(result.after);
+});
+
 test('text searches share a Worker budget through edits, history and reopen', async ({ page }) => {
   await page.goto('/');
   const result = await page.evaluate(async (url) => {

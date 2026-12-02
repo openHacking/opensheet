@@ -1729,13 +1729,14 @@ export class Engine {
       start = cursor?.offset ?? 0;
     assert(start <= source.length, 'INVALID_ARGUMENT', 'Invalid cell cursor offset');
     const cells: import('./workbook.js').CellData[] = [];
+    const calculate = this.calculator.readSession();
     for (const cell of source.slice(start, start + limit)) {
       this.check();
       const row = this.axis(sh.rowOrder).get(cell.rowId)!,
         column = this.axis(sh.columnOrder).get(cell.columnId)!;
       const value =
         fields.includes('value') || fields.includes('display')
-          ? await this.calculator.value(sheetId, row, column)
+          ? await calculate(sheetId, row, column)
           : undefined;
       cells.push(
         this.selectCell(
@@ -2237,6 +2238,7 @@ export class Engine {
       () => metadata.snapshot.dateSystem,
       () => this.check(),
     );
+    const calculate = calculator.readSession();
     for (const sh of metadata.snapshot.sheets)
       if (sh.filter) {
         const hidden: number[] = [];
@@ -2259,7 +2261,7 @@ export class Engine {
             let matches: boolean;
             if ('column' in filter) {
               const c = await this.stagedCell(sh.id, row, filter.column, head, metadata);
-              const value = await calculator.value(sh.id, row, filter.column);
+              const value = await calculate(sh.id, row, filter.column);
               assert(
                 !(value && typeof value === 'object' && value.error === '#LIMIT!'),
                 'LIMIT_EXCEEDED',
@@ -2277,7 +2279,7 @@ export class Engine {
               const values = new Map<number, CellValue>();
               for (const { criterion, foldedQuery } of criteria) {
                 if (!values.has(criterion.column)) {
-                  const value = await calculator.value(sh.id, row, criterion.column);
+                  const value = await calculate(sh.id, row, criterion.column);
                   assert(
                     !(value && typeof value === 'object' && value.error === '#LIMIT!'),
                     'LIMIT_EXCEEDED',
@@ -3344,7 +3346,8 @@ export class Engine {
     const compare = (a: SortRow, b: SortRow) =>
       compareSortKeys(a.values, b.values, keys) || a.row - b.row;
     const calculationBytes = Math.min(4 * 1024 * 1024, this.cache.budget);
-    const workingBudget = 32 * 1024 * 1024 - calculationBytes;
+    const workingBudget =
+      32 * 1024 * 1024 - calculationBytes - 2 * Math.min(calculationBytes, 64 * 1024);
     const calculator = new AsyncCalculation(
       (sheet, row, column) => this.stagedCell(sheet, row, column, source, metadata),
       (name) =>
@@ -3354,6 +3357,7 @@ export class Engine {
       () => metadata.snapshot.dateSystem,
       () => this.check(),
     );
+    const calculate = calculator.readSession();
     try {
       let stageStart = performance.now();
       const sortKeyCalculation = { count: 0, elapsedMs: 0 };
@@ -3387,7 +3391,7 @@ export class Engine {
             let value: CellValue = null;
             if (input?.type === 'formula') {
               const started = performance.now();
-              value = await calculator.value(sh.id, r, key.column);
+              value = await calculate(sh.id, r, key.column);
               sortKeyCalculation.elapsedMs += performance.now() - started;
               sortKeyCalculation.count++;
             } else if (input) value = scalarValue(input);
@@ -3791,9 +3795,7 @@ export class Engine {
           () => metadata.snapshot.dateSystem,
           () => this.check(),
         );
-    const calculate = this.calculator.cacheBudget
-      ? (id: string, row: number, column: number) => calculator.value(id, row, column)
-      : calculator.readSession(16 * 1024);
+    const calculate = calculator.readSession(this.calculator.cacheBudget ? 0 : 16 * 1024);
     let wrap: number | undefined,
       next: number | undefined,
       count = 0;
@@ -3881,7 +3883,7 @@ export class Engine {
       }
     this.check();
     // Row-major positions fit uint32 under the workbook dimension limits.
-    if (positions && this.head === head)
+    if (positions && this.head === head && !calculate.usedClock())
       this.searchResults.set(head, {
         sheetId,
         query: q,

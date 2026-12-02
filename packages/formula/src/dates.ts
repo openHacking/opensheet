@@ -106,7 +106,13 @@ export function evaluateDate(
   name: string,
   values: FormulaValue[],
   system: DateSystem,
+  readClock: () => number,
 ): FormulaValue | undefined {
+  if (name === 'TODAY' || name === 'NOW') {
+    const instant = readClock();
+    const time = name === 'TODAY' ? Math.floor(instant / DAY) * DAY : instant;
+    return valid(fromUTC(time, system), system);
+  }
   if (name === 'DATE') {
     let year = Math.trunc(number(values[0]));
     const month = Math.trunc(number(values[1]));

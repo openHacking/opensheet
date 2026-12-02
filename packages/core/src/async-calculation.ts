@@ -18,6 +18,10 @@ import type { Selection, Rect } from './types.js';
 import { ByteCache } from './storage.js';
 type EvaluationWork = { remaining: number; signal?: AbortSignal };
 type ScalarMemo = { generation: number; cache: ByteCache<CellValue> };
+type EvaluationDepth = { depth: number; volatile?: boolean };
+type TimedValue = { value: CellValue; depth: number };
+type ReadClock = { instant?: number; generation?: number; values?: ByteCache<TimedValue> };
+type Traversal = { references: number; clock: ReadClock };
 export class AsyncCalculation {
   private cache: ByteCache<{ value: CellValue; depth: number }>;
   private dependencies = new ReferenceIndex();
@@ -42,6 +46,7 @@ export class AsyncCalculation {
     ) => Promise<AST | null | undefined>,
     private dateSystem: () => '1900' | '1904' = () => '1900',
     private checkpoint?: () => void,
+    private clock = () => Date.now(),
   ) {
     this.cache = new ByteCache(budget, (id) => this.removeCached(id));
   }
@@ -102,18 +107,27 @@ export class AsyncCalculation {
     stack = new Set<string>(),
     work?: EvaluationWork,
     memo?: ScalarMemo,
-    parent?: { depth: number },
+    parent?: EvaluationDepth,
     checkpoint?: () => void,
-    traversal?: { references: number },
+    traversal: Traversal = { references: 0, clock: {} },
   ): Promise<CellValue> {
     work?.signal?.throwIfAborted();
     if (work && --work.remaining < 0) return { error: '#LIMIT!' };
     const id = `${sheet}:${row}:${column}`;
     if (stack.has(id)) return { error: '#CYCLE!' };
-    const cached = this.cache.get(id);
+    const clock = traversal.clock;
+    if (clock.generation !== this.scalarGeneration) {
+      clock.values?.clear();
+      clock.generation = this.scalarGeneration;
+    }
+    const timed = clock.values?.get(id);
+    const cached = timed ?? this.cache.get(id);
     if (cached !== undefined) {
       if (stack.size + cached.depth > 128) return { error: '#LIMIT!' };
-      if (parent) parent.depth = Math.max(parent.depth, cached.depth);
+      if (parent) {
+        parent.depth = Math.max(parent.depth, cached.depth);
+        if (timed) parent.volatile = true;
+      }
       return cached.value;
     }
     const generation = this.cacheGeneration;
@@ -142,7 +156,7 @@ export class AsyncCalculation {
     }
     if (stack.size >= 128) return { error: '#LIMIT!' };
     stack.add(id);
-    const childDepth = { depth: 0 };
+    const childDepth: EvaluationDepth = { depth: 0 };
     let result: CellValue;
     let ast: AST | undefined;
     try {
@@ -165,7 +179,23 @@ export class AsyncCalculation {
       stack.delete(id);
     }
     const depth = childDepth.depth + 1;
-    if (parent) parent.depth = Math.max(parent.depth, depth);
+    if (parent) {
+      parent.depth = Math.max(parent.depth, depth);
+      if (childDepth.volatile) parent.volatile = true;
+    }
+    if (childDepth.volatile) {
+      if (
+        scalarGeneration === this.scalarGeneration &&
+        !(result && typeof result === 'object' && ['#LIMIT!', '#CYCLE!'].includes(result.error))
+      ) {
+        const values = (clock.values ??= new ByteCache(
+          Math.max(memo?.cache.budget ?? 0, Math.min(this.cache.budget, 64 * 1024)),
+        ));
+        const bytes = 192 + id.length * 2 + (typeof result === 'string' ? result.length * 2 : 128);
+        values.set(id, { value: result, depth }, bytes);
+      }
+      return result;
+    }
     return this.remember(id, sheet, row, column, ast, result, generation, depth);
   }
   /** Reuse bounded scalar references only for the lifetime of one caller-owned read. */
@@ -181,8 +211,13 @@ export class AsyncCalculation {
       generation: this.scalarGeneration,
       cache: new ByteCache(Math.max(minimumScratchBytes, Math.min(this.cache.budget, 64 * 1024))),
     };
-    return (sheet: string, row: number, column: number) =>
-      this.value(sheet, row, column, new Set(), undefined, memo, undefined, checkpoint);
+    const clock: ReadClock = {};
+    const read = (sheet: string, row: number, column: number) =>
+      this.value(sheet, row, column, new Set(), undefined, memo, undefined, checkpoint, {
+        references: 0,
+        clock,
+      });
+    return Object.assign(read, { usedClock: () => clock.instant !== undefined });
   }
   /** A shared calculation budget for one immutable staged workbook view. */
   validationSession(signal?: AbortSignal, steps = 1_000_000) {
@@ -201,7 +236,9 @@ export class AsyncCalculation {
       undefined,
       this.dateSystem,
       this.checkpoint,
+      this.clock,
     );
+    const traversal: Traversal = { references: 0, clock: {} };
     const evaluateFormula = async (
       sheet: string,
       request: { expression: string; rowOffset: number; columnOffset: number },
@@ -216,7 +253,16 @@ export class AsyncCalculation {
             ? null
             : { ...ref, row, column };
         });
-        return await staged.evaluate(sheet, ast, new Set(), work);
+        return await staged.evaluate(
+          sheet,
+          ast,
+          new Set(),
+          work,
+          undefined,
+          undefined,
+          undefined,
+          traversal,
+        );
       } catch (error) {
         if (signal?.aborted || (error as { code?: string }).code === 'ABORTED') throw error;
         return { error: error instanceof Error ? error.message : '#VALUE!' };
@@ -224,7 +270,18 @@ export class AsyncCalculation {
     };
     return {
       forSheet: (sheet: string) => ({
-        read: (row: number, column: number) => staged.value(sheet, row, column, new Set(), work),
+        read: (row: number, column: number) =>
+          staged.value(
+            sheet,
+            row,
+            column,
+            new Set(),
+            work,
+            undefined,
+            undefined,
+            undefined,
+            traversal,
+          ),
         evaluateFormula: (request: Parameters<typeof evaluateFormula>[1]) =>
           evaluateFormula(sheet, request),
       }),
@@ -236,12 +293,16 @@ export class AsyncCalculation {
     stack: Set<string>,
     shared?: EvaluationWork,
     memo?: ScalarMemo,
-    depth?: { depth: number },
+    depth?: EvaluationDepth,
     checkpoint = this.checkpoint,
-    traversal = { references: 0 },
+    traversal: Traversal = { references: 0, clock: {} },
   ) {
     const work = shared ?? { remaining: 10_000_000 };
     let textWork: { remaining: number } | undefined;
+    const readClock = () => {
+      if (depth) depth.volatile = true;
+      return (traversal.clock.instant ??= this.clock());
+    };
     const ref = async (r: Reference): Promise<CellValue> => {
       if (++traversal.references >= 1024) {
         traversal.references = 0;
@@ -378,6 +439,7 @@ export class AsyncCalculation {
         undefined,
         this.dateSystem(),
         searchWork,
+        readClock,
       );
     };
     return run(ast);

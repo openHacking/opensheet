@@ -4,6 +4,8 @@ import { ByteCache } from './storage.js';
 
 export class FormulaCalculation {
   private cache = new ByteCache<{ value: CellValue; depth: number }>(4 * 1024 * 1024);
+  private instant?: number;
+  private readClock = () => (this.instant ??= Date.now());
   get cacheBytes() {
     return this.cache.bytes;
   }
@@ -14,6 +16,7 @@ export class FormulaCalculation {
   ) {}
   clear() {
     this.cache.clear();
+    this.instant = undefined;
   }
   value(
     sheetId: string,
@@ -51,6 +54,8 @@ export class FormulaCalculation {
         },
         undefined,
         this.dateSystem,
+        undefined,
+        this.readClock,
       );
     } catch (e) {
       result = { error: e instanceof Error ? e.message : '#VALUE!' };
