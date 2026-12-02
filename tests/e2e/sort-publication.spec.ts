@@ -1,5 +1,49 @@
 import { expect, test } from '@playwright/test';
 
+test('keeps signed zero and stable ties through sort publication and reopen', async ({ page }) => {
+  await page.goto('/#budget');
+  await expect(page.locator('#scene-title')).toHaveText('Budget Simulator');
+  const result = await page.evaluate(async () => {
+    const app = window.opensheet;
+    let book = app.getWorkbook();
+    let sheet = book.getSheets()[0];
+    await sheet.range('A1:B3').setValues([
+      [-0, -0],
+      [0, 0],
+      [-1, 2],
+    ]);
+    const read = async () =>
+      (await sheet.range('A1:B3').getValues()).map((row) =>
+        row.map((value) => (Object.is(value, -0) ? '-0' : value)),
+      );
+    await sheet.sort('A1:B3', 0);
+    const sorted = await read();
+    await app.open(book.id);
+    book = app.getWorkbook();
+    sheet = book.getSheets()[0];
+    const reopened = await read();
+    await book.undo();
+    const undone = await read();
+    await book.redo();
+    return { sorted, reopened, undone, redone: await read() };
+  });
+  const sorted = [
+    [-1, 2],
+    ['-0', '-0'],
+    [0, 0],
+  ];
+  expect(result).toEqual({
+    sorted,
+    reopened: sorted,
+    undone: [
+      ['-0', '-0'],
+      [0, 0],
+      [-1, 2],
+    ],
+    redone: sorted,
+  });
+});
+
 test('formula sort storage limit preserves the durable workbook and allows a smaller sort', async ({
   page,
 }) => {

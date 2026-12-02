@@ -268,7 +268,6 @@ export class Engine {
   private allocations: string[] = [];
   private allocated = new Set<string>();
   private stagingBytes = 0;
-  private pins = new Set<string>();
   private axes = new WeakMap<number[], AxisIndex>();
   private axis(ids: number[]) {
     let index = this.axes.get(ids);
@@ -2340,7 +2339,7 @@ export class Engine {
     this.changed.add(address);
     const previous = head.blocks[address];
     const discardPrevious = async () => {
-      if (previous && this.allocated.has(previous.id) && !this.pins.has(previous.id)) {
+      if (previous && this.allocated.has(previous.id)) {
         await this.db.write('records', [], [previous.id]);
         this.usedBytes -= this.sizes.get(previous.id) ?? 0;
         this.sizes.delete(previous.id);
@@ -2429,7 +2428,6 @@ export class Engine {
     this.allocations = [];
     this.changed.clear();
     this.allocated.clear();
-    this.pins.clear();
     // Validate metadata separately; each cell is validated by the importer in bounded batches.
     const metadata: Metadata = {
       importRevision: snapshot.revision,
@@ -2553,7 +2551,6 @@ export class Engine {
     this.allocations = [];
     this.changed.clear();
     this.allocated.clear();
-    this.pins.clear();
     const old = await this.liveIds();
     this.check();
     for (const address of Object.keys(this.head.blocks)) this.changed.add(address);
@@ -2770,7 +2767,6 @@ export class Engine {
     this.allocations = [];
     this.changed.clear();
     this.allocated.clear();
-    this.pins.clear();
     const metadata: Metadata =
       sheetName === undefined
         ? structuredClone(this.metadata)
@@ -3140,7 +3136,6 @@ export class Engine {
     this.allocations = [];
     this.changed.clear();
     this.allocated.clear();
-    this.pins.clear();
     const envelope =
       inputs.length === 1 && 'protocolVersion' in inputs[0]
         ? (inputs[0] as CommandEnvelope)
@@ -4263,20 +4258,25 @@ export class Engine {
       'INVALID_RANGE',
       'Unmerge before sorting',
     );
-    const source = { ...next, blocks: { ...next.blocks } };
-    for (const block of Object.values(source.blocks)) this.pins.add(block.id);
     let runs: Array<{ id: string; count: number; bytes: number; maxRowBytes: number }> = [];
     let scratchBytes = 0;
     let outputComplete = false;
-    type SortRow = { row: number; cells: Array<CellRecord | null>; values: CellValue[] };
+    type SortRow = {
+      row: number;
+      cells: Array<CellRecord | null>;
+      values: CellValue[];
+      negativeZeroColumns?: number[];
+    };
     const rowKey = (run: string, index: number) => `${run}/${String(index).padStart(8, '0')}`;
     const compare = (a: SortRow, b: SortRow) =>
       compareSortKeys(a.values, b.values, keys) || a.row - b.row;
     const calculationBytes = Math.min(4 * 1024 * 1024, this.cache.budget);
     const workingBudget =
       32 * 1024 * 1024 - calculationBytes - 2 * Math.min(calculationBytes, 64 * 1024);
+    // Commands run serially, and this stage's pages stay unchanged until every key
+    // has been written to an initial run.
     const calculator = new AsyncCalculation(
-      (sheet, row, column) => this.stagedCell(sheet, row, column, source, metadata),
+      (sheet, row, column) => this.stagedCell(sheet, row, column, next, metadata),
       (name) =>
         metadata.snapshot.sheets.find((s) => s.name.toLowerCase() === name.toLowerCase())?.id,
       calculationBytes,
@@ -4295,51 +4295,21 @@ export class Engine {
         1,
         Math.min(256, Math.floor(8192 / (p.range.endColumn - p.range.startColumn))),
       );
-      for (let row = p.range.startRow; row < p.range.endRow; row += runRows) {
-        const batch: SortRow[] = [];
-        let workingBytes = 0;
-        for (let r = row; r < Math.min(row + runRows, p.range.endRow); r++) {
-          this.check();
-          const cells: Array<CellRecord | null> = [];
-          for (let c = p.range.startColumn; c < p.range.endColumn; c++) {
-            const cell =
-              (
-                await this.block(blockAddress(sh.id, sh.rowOrder[r], sh.columnOrder[c]), source)
-              ).cell((sh.rowOrder[r] % 64) * 32 + (sh.columnOrder[c] % 32)) ?? null;
-            workingBytes += encodedBytes(cell) * 4;
-            assert(
-              workingBytes <= workingBudget,
-              'LIMIT_EXCEEDED',
-              'Sort run exceeds the operation working-set budget',
-            );
-            cells.push(cell);
-          }
-          const values: CellValue[] = [];
-          for (const key of keys) {
-            const input = cells[key.column - p.range.startColumn]?.input;
-            let value: CellValue = null;
-            if (input?.type === 'formula') {
-              const started = performance.now();
-              value = await calculate(sh.id, r, key.column);
-              sortKeyCalculation.elapsedMs += performance.now() - started;
-              sortKeyCalculation.count++;
-            } else if (input) value = scalarValue(input);
-            const keyValue = sortKey(value);
-            workingBytes += encodedBytes(keyValue) * 4;
-            assert(
-              workingBytes <= workingBudget,
-              'LIMIT_EXCEEDED',
-              'Sort keys exceed the operation working-set budget',
-            );
-            values.push(keyValue);
-          }
-          batch.push({ row: r, cells, values });
-        }
+      let batch: SortRow[] = [];
+      let batchBytes = 8; // Array brackets, charged at four bytes per serialized byte.
+      let maxRowBytes = 0;
+      let rowBytes = 0;
+      const account = (value: unknown) => {
+        rowBytes += encodedBytes(value) * 4;
         assert(
-          encodedBytes(batch) * 4 <= workingBudget,
+          rowBytes <= workingBudget,
           'LIMIT_EXCEEDED',
-          'Sort run exceeds the 32 MiB operation budget',
+          'Sort row exceeds the operation working-set budget',
         );
+        return batch.length && batchBytes + rowBytes > workingBudget;
+      };
+      const writeRun = async () => {
+        this.check();
         batch.sort(compare);
         const run = `${this.id}/sort/0/${runs.length}`;
         const puts: Array<[IDBValidKey, unknown]> = batch.map((v, i) => [rowKey(run, i), v]);
@@ -4356,9 +4326,57 @@ export class Engine {
           id: run,
           count: batch.length,
           bytes: runBytes,
-          maxRowBytes: Math.max(...batch.map((row) => encodedBytes(row) * 4 + 1024)),
+          maxRowBytes,
         });
+        batch = [];
+        batchBytes = 8;
+        maxRowBytes = 0;
+      };
+      for (let r = p.range.startRow; r < p.range.endRow; r++) {
+        this.check();
+        rowBytes = 0;
+        const cells: Array<CellRecord | null> = [];
+        let negativeZeroColumns: number[] | undefined;
+        for (let c = p.range.startColumn; c < p.range.endColumn; c++) {
+          const cell =
+            (await this.block(blockAddress(sh.id, sh.rowOrder[r], sh.columnOrder[c]), next)).cell(
+              (sh.rowOrder[r] % 64) * 32 + (sh.columnOrder[c] % 32),
+            ) ?? null;
+          if (account(cell)) await writeRun();
+          cells.push(cell);
+          if (cell?.input.type === 'number' && Object.is(cell.input.value, -0))
+            (negativeZeroColumns ??= []).push(c);
+        }
+        const values: CellValue[] = [];
+        for (const { column } of keys) {
+          const input = cells[column - p.range.startColumn]?.input;
+          let value: CellValue = null;
+          if (input?.type === 'formula') {
+            const started = performance.now();
+            value = await calculate(sh.id, r, column);
+            sortKeyCalculation.elapsedMs += performance.now() - started;
+            sortKeyCalculation.count++;
+          } else if (input) value = scalarValue(input);
+          const keyValue = sortKey(value);
+          if (account(keyValue)) await writeRun();
+          values.push(keyValue);
+        }
+        // Scratch rows are JSON, which represents both signs of zero as 0.
+        const entry = { row: r, cells, values, negativeZeroColumns };
+        const bytes = encodedBytes(entry) * 4;
+        assert(
+          bytes + 8 <= workingBudget,
+          'LIMIT_EXCEEDED',
+          'Sort row exceeds the operation working-set budget',
+        );
+        if (batch.length && batchBytes + bytes + 4 > workingBudget) await writeRun();
+        batchBytes += bytes + (batch.length ? 4 : 0);
+        maxRowBytes = Math.max(maxRowBytes, bytes + 1024);
+        batch.push(entry);
+        if (batch.length === runRows) await writeRun();
       }
+      if (batch.length) await writeRun();
+      calculator.clear();
       this.progress({
         phase: 'sort-runs',
         completed: totalRows,
@@ -4545,6 +4563,7 @@ export class Engine {
           }
           return grouped.get(address)!;
         };
+        let zeroIndex = 0;
         for (let c = p.range.startColumn; c < p.range.endColumn; c++) {
           const a = blockAddress(sh.id, sh.rowOrder[row], sh.columnOrder[c]);
           let cells = await pageFor(a);
@@ -4558,6 +4577,15 @@ export class Engine {
             copied.rowId = sh.rowOrder[row];
             copied.columnId = sh.columnOrder[c];
             delete copied.cached;
+            if (entry.negativeZeroColumns?.[zeroIndex] === c) {
+              assert(
+                copied.input.type === 'number' && copied.input.value === 0,
+                'CORRUPT_STORAGE',
+                'Invalid signed zero in sort output',
+              );
+              copied.input.value = -0;
+              zeroIndex++;
+            }
             if (copied.input.type === 'formula')
               copied.input.expression = offsetCellFormula(
                 copied.input.expression,

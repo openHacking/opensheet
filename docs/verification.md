@@ -1,5 +1,13 @@
 # Verification
 
+## Calculated sort run boundaries (2026-12-03)
+
+A 256-row formula fixture exceeds 32 MiB in aggregate serialized working-set estimates. Every initial run fits the allowance, a preceding staged cross-sheet edit reverses the sort order, and the resulting keys, payloads, physical row identities, scratch cleanup and undo are checked. A separate two-sort transaction verifies stable ties against the intermediate stage and confirms that stale revision rejection leaves the result intact. [Core tests](../tests/formula-sort.test.ts).
+
+Signed zero survives sorting, ties, reopen, undo and redo in browser Workers. Calculation cancellation and injected scratch, record, ledger and head faults exercise atomic publication and cleanup. These checks cover the operation's accounting and targeted faults. Process memory and reference-device performance are tracked under PERF-03. [Publication tests](../tests/e2e/sort-publication.spec.ts), [calculation cancellation](../tests/e2e/staged-cached-formula-cancel.spec.ts).
+
+One production-preview round per browser reran the 10,000-row cross-sheet fixture against verified served assets. All three checked 10,000 calculated keys and 40,000 output cells, including undo, redo and reopen. The sort transaction took 2.33 s in Chromium, 4.22 s in Firefox and 3.52 s in WebKit. These unpaired samples establish functional regression coverage. [Reproduction](performance.md#cross-sheet-formula-sort-2026-12-02).
+
 ## Named ranges in worksheet rules (2026-12-03)
 
 A two-sheet fixture enforces a named limit across multiple validation rows and applies conditional formatting to the matching row. It verifies relative offsets, rejected cross-sheet changes, definition and worksheet renames, target shifts after insertion, and JSON and OSB6 export and restore. A failed removal leaves existing hard validation intact. Removing the rule first allows the definition to be deleted, and undo restores the formatting behavior. Downgrade tests reject schema-6 formula syntax before writing any page, even with an empty collection. [Native tests](../tests/named-range-file.test.ts).

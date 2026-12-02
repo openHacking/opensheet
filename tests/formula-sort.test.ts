@@ -4,7 +4,7 @@ import { compareSortValues } from '../packages/core/src/sort-values.js';
 import { createSnapshot } from '../packages/core/src/model.js';
 import { reduceCommand } from '../packages/core/src/commands.js';
 import { Engine, type Progress } from '../packages/core/src/engine.js';
-import { Database, request } from '../packages/core/src/storage.js';
+import { Database, encodedBytes, request } from '../packages/core/src/storage.js';
 
 describe('revision-bound formula sorting', () => {
   it('sorts mixed-direction keys with calculated secondary values and stable ties across runs', async () => {
@@ -57,6 +57,101 @@ describe('revision-bound formula sorting', () => {
       expect(await sheet.range('A17:B17').getValues()).toEqual([[1, payload + 'y']]);
     } finally {
       await book.close();
+    }
+  }, 30000);
+
+  it('splits runs by serialized working size before the row count is reached', async () => {
+    const rows = 256;
+    const snapshot = createSnapshot({
+      sheets: [
+        { name: 'Data', rows, columns: 4 },
+        { name: 'Rates', rows: 2, columns: 2 },
+      ],
+    });
+    const [sheet, rates] = snapshot.sheets;
+    rates.cells['0:0'] = { rowId: 0, columnId: 0, input: { type: 'number', value: 1 } };
+    const text = 'x'.repeat(12000);
+    for (let row = 0; row < rows; row++) {
+      sheet.cells[key(row, 0)] = {
+        rowId: row,
+        columnId: 0,
+        input: { type: 'formula', expression: `${row + 1}*Rates!$A$1` },
+      };
+      for (let column = 1; column < 4; column++)
+        sheet.cells[key(row, column)] = {
+          rowId: row,
+          columnId: column,
+          input: { type: 'string', value: `${text}${row}/${column}` },
+        };
+    }
+    const db = await Database.open(`wide-sort-runs-${crypto.randomUUID()}`);
+    const engine = new Engine(db, snapshot.workbookId, 0);
+    try {
+      await engine.open(snapshot);
+      const stages: Array<{ rows: number; bytes: number }> = [];
+      const write = db.write.bind(db);
+      vi.spyOn(db, 'write').mockImplementation(async (...args) => {
+        const [store, records] = args;
+        if (store === 'scratch' && String(records[0]?.[0]).includes('/sort/0/')) {
+          stages.push({
+            rows: records.length,
+            bytes: encodedBytes(records.map(([, row]) => row)) * 4,
+          });
+        }
+        await write(...args);
+      });
+      await engine.execute([
+        {
+          type: 'core.cells.set',
+          payload: {
+            sheetId: rates.id,
+            cells: [{ row: 0, column: 0, input: { type: 'number', value: -1 } }],
+          },
+        },
+        {
+          type: 'core.sheet.sort',
+          payload: {
+            sheetId: sheet.id,
+            range: { startRow: 0, endRow: rows, startColumn: 0, endColumn: 4 },
+            column: 0,
+            direction: 'asc',
+          },
+        },
+      ]);
+      const budget = 32 * 1024 * 1024;
+      expect(stages.length).toBeGreaterThan(1);
+      expect(stages.reduce((sum, run) => sum + run.rows, 0)).toBe(rows);
+      expect(stages.reduce((sum, run) => sum + run.bytes, 0)).toBeGreaterThan(budget);
+      expect(stages.every(({ bytes }) => bytes <= budget)).toBe(true);
+      // Keys and payloads meet across the run boundary without moving physical row IDs.
+      const cells = await engine.read(
+        sheet.id,
+        { startRow: 0, endRow: rows, startColumn: 0, endColumn: 1 },
+        true,
+      );
+      expect(Object.values(cells.calculated)).toEqual(
+        Array.from({ length: rows }, (_, row) => row - rows),
+      );
+      expect(engine.view().snapshot.sheets[0].rowOrder).toEqual(sheet.rowOrder);
+      for (const row of [0, 63, 64, 127, rows - 1])
+        expect((await engine.cell(sheet.id, row, 3))?.input).toEqual({
+          type: 'string',
+          value: `${text}${rows - row - 1}/3`,
+        });
+      expect(
+        await db.hasAny(
+          'scratch',
+          IDBKeyRange.bound(snapshot.workbookId, `${snapshot.workbookId}/\uffff`),
+        ),
+      ).toBe(false);
+      await engine.history(false);
+      expect((await engine.cell(sheet.id, 0, 3))?.input).toEqual({
+        type: 'string',
+        value: `${text}0/3`,
+      });
+      expect((await engine.cell(rates.id, 0, 0))?.input).toEqual({ type: 'number', value: 1 });
+    } finally {
+      engine.close();
     }
   }, 30000);
 
@@ -317,6 +412,36 @@ describe('revision-bound formula sorting', () => {
       await book.close();
     }
   });
+  it('keeps signed zero with its row through sort scratch, undo and redo', async () => {
+    const book = await createWorkbook();
+    try {
+      const [sheet] = book.getSheets();
+      const range = sheet.range('A1:B3');
+      await range.setValues([
+        [-0, -0],
+        [0, 0],
+        [-1, 2],
+      ]);
+      await sheet.sort('A1:B3', 0);
+      const sorted = [
+        [-1, 2],
+        [-0, -0],
+        [0, 0],
+      ];
+      expect(await range.getValues()).toEqual(sorted);
+      await book.undo();
+      expect(await range.getValues()).toEqual([
+        [-0, -0],
+        [0, 0],
+        [-1, 2],
+      ]);
+      await book.redo();
+      expect(await range.getValues()).toEqual(sorted);
+    } finally {
+      await book.deleteStorage();
+      await book.close();
+    }
+  });
   it('aborts rather than sorting exhausted calculation budgets as ordinary errors', async () => {
     const book = await createWorkbook({ sheets: [{ name: 'Data', rows: 200 }] });
     try {
@@ -341,7 +466,7 @@ describe('revision-bound formula sorting', () => {
       await data.range('A1:B3').setValues([
         ['three', 3],
         ['one', 1],
-        ['two', 2],
+        ['two', 3],
       ]);
       await other.range('A1').setValues([[1]]);
       await data
@@ -354,11 +479,12 @@ describe('revision-bound formula sorting', () => {
           .getSheets()[1]
           .range('A1')
           .setValues([[-1]]);
+        await tx.getSheets()[0].sort('A1:C3', 0, 'desc');
         await tx.getSheets()[0].sort('A1:C3', 2);
       });
       const sorted = [
+        ['two', 3, -3],
         ['three', 3, -3],
-        ['two', 2, -2],
         ['one', 1, -1],
       ];
       expect(await data.range('A1:C3').getValues()).toEqual(sorted);
@@ -378,6 +504,8 @@ describe('revision-bound formula sorting', () => {
           },
         }),
       ).rejects.toMatchObject({ code: 'REVISION_CONFLICT' });
+      expect(book.revision).toBe(revision + 1);
+      expect(await data.range('A1:C3').getValues()).toEqual(sorted);
       await book.undo();
       expect(await data.range('A1:A3').getValues()).toEqual([['three'], ['one'], ['two']]);
       expect(await other.range('A1').getValues()).toEqual([[1]]);
