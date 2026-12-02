@@ -1,0 +1,206 @@
+{
+  "date": "2026-12-03",
+  "reader": "LibreOfficeDev 26.8.0.0.alpha0 2c87e51eeaa2b413ff4ae097b2705eea1995d8e5",
+  "inspector": "openpyxl 3.1.5",
+  "scope": "Inspect native XLSX export and Calc-saved XLSX structure. Verify sheet cells, formula translation, rule order and differential styles. Visual rendering and formula execution were not sampled.",
+  "files": {
+    "source.xlsx": {
+      "sha256": "c2504f3de11e3db3e1c91b123d8b19faf2788956e32eaa5ffd2cf10fe835efaf",
+      "sizeBytes": 17969,
+      "translatedDataRuleAtB3": "=IF(ISNUMBER(B3),AND(B3>=-2,B3<=9),FALSE())",
+      "worksheets": {
+        "Data": {
+          "cells": [
+            [
+              "Sample",
+              null
+            ],
+            [
+              "-2",
+              -2
+            ],
+            [
+              0,
+              null
+            ],
+            [
+              9,
+              15
+            ],
+            [
+              30,
+              3
+            ]
+          ],
+          "rules": [
+            {
+              "range": "A2:B5",
+              "type": "expression",
+              "priority": 1,
+              "stopIfTrue": true,
+              "styleIndex": 0,
+              "formulas": [
+                "IF(ISNUMBER(A2),AND(A2>=-2,A2<=9),FALSE())"
+              ],
+              "style": {
+                "bold": true,
+                "italic": false,
+                "color": "FF123ABC",
+                "background": "FFABCD12"
+              }
+            },
+            {
+              "range": "A2:B5",
+              "type": "expression",
+              "priority": 2,
+              "stopIfTrue": false,
+              "styleIndex": 1,
+              "formulas": [
+                "IF(ISNUMBER(A2),A2<0,FALSE())"
+              ],
+              "style": {
+                "bold": false,
+                "italic": true,
+                "color": "FFFF0000",
+                "background": null
+              }
+            }
+          ],
+          "validation": [
+            {
+              "range": "B2:B5",
+              "type": "decimal",
+              "operator": "lessThanOrEqual",
+              "formula1": "30"
+            }
+          ]
+        },
+        "Rates": {
+          "cells": [
+            [
+              42
+            ]
+          ],
+          "rules": [
+            {
+              "range": "A1",
+              "type": "expression",
+              "priority": 1,
+              "stopIfTrue": true,
+              "styleIndex": 0,
+              "formulas": [
+                "IF(ISNUMBER(A1),AND(A1>=-2,A1<=9),FALSE())"
+              ],
+              "style": {
+                "bold": true,
+                "italic": false,
+                "color": "FF123ABC",
+                "background": "FFABCD12"
+              }
+            }
+          ],
+          "validation": []
+        }
+      }
+    },
+    "calc-saved.xlsx": {
+      "sha256": "01deaf4b8fb02a43c0dfc3afb472e35bede4098b3ed0b9a97a8d530325c07357",
+      "sizeBytes": 7623,
+      "translatedDataRuleAtB3": "=IF(ISNUMBER(B3),AND(B3>=-2,B3<=9),FALSE())",
+      "worksheets": {
+        "Data": {
+          "cells": [
+            [
+              "Sample",
+              null
+            ],
+            [
+              "-2",
+              -2
+            ],
+            [
+              0,
+              null
+            ],
+            [
+              9,
+              15
+            ],
+            [
+              30,
+              3
+            ]
+          ],
+          "rules": [
+            {
+              "range": "A2:B5",
+              "type": "expression",
+              "priority": 2,
+              "stopIfTrue": false,
+              "styleIndex": 0,
+              "formulas": [
+                "IF(ISNUMBER(A2),AND(A2>=-2,A2<=9),FALSE())"
+              ],
+              "style": {
+                "bold": true,
+                "italic": false,
+                "color": "FF123ABC",
+                "background": "FFABCD12"
+              }
+            },
+            {
+              "range": "A2:B5",
+              "type": "expression",
+              "priority": 3,
+              "stopIfTrue": false,
+              "styleIndex": 1,
+              "formulas": [
+                "IF(ISNUMBER(A2),A2<0,FALSE())"
+              ],
+              "style": {
+                "bold": false,
+                "italic": true,
+                "color": "FFFF0000",
+                "background": null
+              }
+            }
+          ],
+          "validation": [
+            {
+              "range": "B2:B5",
+              "type": "decimal",
+              "operator": "lessThanOrEqual",
+              "formula1": "30"
+            }
+          ]
+        },
+        "Rates": {
+          "cells": [
+            [
+              42
+            ]
+          ],
+          "rules": [
+            {
+              "range": "A1",
+              "type": "expression",
+              "priority": 2,
+              "stopIfTrue": false,
+              "styleIndex": 0,
+              "formulas": [
+                "IF(ISNUMBER(A1),AND(A1>=-2,A1<=9),FALSE())"
+              ],
+              "style": {
+                "bold": true,
+                "italic": false,
+                "color": "FF123ABC",
+                "background": "FFABCD12"
+              }
+            }
+          ],
+          "validation": []
+        }
+      }
+    }
+  }
+}

@@ -18,6 +18,8 @@ When callers parse XLSX with SheetJS before calling `fromSheetJS`, enable `sheet
 
 Use `fromSheetJSWithValidation()` with `bookFiles: true`, `sheetStubs: true` and `cellFormula: true` to retain supported decimal validation in a native snapshot. Load the returned file with `app.loadJSON()` or `book.importJSON()`. Supported rules use literal bounds, non-overlapping targets and enabled stop or warning alerts. An existing value that violates a stop rule causes that rule to be omitted and reported, so the imported values are kept. Worksheet rules over formulas, unsupported rule types and ranges beyond native validation limits also produce losses. `writeXlsx(await book.toNativeJSON(), XLSX)` writes supported numeric rules back as decimal validation. [Verification](verification.md#xlsx-decimal-validation-import-2026-12-03).
 
+XLSX export writes numeric conditional rules with Excel-compatible bounds as relative expressions guarded by `ISNUMBER`. Differential styles carry font and background overrides separately from the base cell styles. The file includes rule priority and `stopIfTrue`. LibreOffice can remove `stopIfTrue` on save, so the report warns and strict export rejects affected rules. Text and custom-formula rules, skipped archive patching and conditional formatting on import are reported as losses. [Verification](verification.md#xlsx-numeric-conditional-formatting-export-2026-12-03).
+
 The IndexedDB workbook is the source of truth after editing; native OpenSheet WorkbookFile documents are interchange data. Keeping an original file is a separate host responsibility. Do not merge arbitrary original workbook parts and claim lossless XLSX patching.
 
 ## Compatibility reports

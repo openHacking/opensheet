@@ -182,10 +182,6 @@ test('the playground exports and restores conditional formats as native JSON', a
       },
     ]);
   });
-  await page.locator('#export-xlsx').click();
-  await expect(page.locator('#notice')).toContainText(
-    'XLSX export cannot represent conditional formatting',
-  );
   const download = page.waitForEvent('download');
   await page.locator('#save-json').click();
   const saved = await download;

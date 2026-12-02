@@ -695,6 +695,42 @@ export function generatedWorksheetPaths(
   return mapping;
 }
 
+/** Resolve the generated workbook's local styles relationship before adding DXFs. */
+export function generatedStylesPath(files: NonNullable<SheetJSWorkbook['files']>) {
+  const content = files['xl/_rels/workbook.xml.rels']?.content;
+  if (content instanceof Uint8Array && content.byteLength <= 4 * 1024 * 1024) {
+    const relationships: Map<string, string>[] = [];
+    let root = false;
+    for (const tag of elementTags(decodeXml(content))) {
+      if (!root && /^<Relationships(?=[\s>])/.test(tag))
+        root = attributes(tag)?.get('xmlns') === packageRelationshipNamespace;
+      if (!/^<Relationship(?=[\s/>])/.test(tag)) continue;
+      const fields = attributes(tag);
+      if (!root || !fields || fields.has('xmlns'))
+        throw new OpenSheetError('INVALID_ARGUMENT', 'Invalid generated XLSX relationship');
+      relationships.push(fields);
+    }
+    const styles = relationships.filter(
+      (fields) => fields.get('Type') === `${relationshipNamespace}/styles`,
+    );
+    if (styles.length === 1) {
+      const [fields] = styles;
+      const id = fields.get('Id');
+      const target = fields.get('Target');
+      const mode = fields.get('TargetMode');
+      const path = target && (!mode || mode === 'Internal') && relationshipTarget(target);
+      if (
+        id &&
+        relationships.filter((entry) => entry.get('Id') === id).length === 1 &&
+        path &&
+        Object.hasOwn(files, path)
+      )
+        return path;
+    }
+  }
+  throw new OpenSheetError('INVALID_ARGUMENT', 'Ambiguous generated XLSX styles relationship');
+}
+
 function importableFreeze(tag: string): Freeze | undefined {
   const fields = attributes(tag);
   if (!fields || fields.get('state') !== 'frozen') return;

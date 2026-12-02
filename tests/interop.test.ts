@@ -11,7 +11,13 @@ import {
   unsupportedXlsxSheetName,
   type SheetJSWorkbook,
 } from '@opensheetjs/adapter-sheetjs';
-import { createWorkbook, FileReader, Workbook, type ValidationEntry } from '@opensheetjs/core';
+import {
+  createWorkbook,
+  FileReader,
+  Workbook,
+  type ConditionalRule,
+  type ValidationEntry,
+} from '@opensheetjs/core';
 import { exportRange, parseDelimited, stringifyDelimited } from '@opensheetjs/formats';
 import { FormulaCalculation } from '../packages/core/src/calculation.js';
 import { mayDifferInPowerPrecedence } from '../packages/adapter-sheetjs/src/formula.js';
@@ -1707,6 +1713,128 @@ it('writes only non-overlapping decimal validation through the verified XLSX arc
     ]);
     file.sheets[0].validation.push(structuredClone(file.sheets[0].validation[1]));
     expect(() => writeXlsx(file, XLSX)).toThrow('Invalid XLSX validation source range or identity');
+  } finally {
+    book.dispose();
+  }
+});
+
+it('writes scoped numeric conditional rules and styles alongside validation without baking styling into cells', async () => {
+  const book = await createWorkbook({ sheets: [{ name: 'Data' }, { name: 'Other' }] });
+  try {
+    const [sheet, other] = book.getSheets();
+    await sheet.range('B2:B3').setValues([[0], [5]]);
+    await sheet.setFreeze(1, 1);
+    await sheet.setValidationRules([
+      {
+        id: 'decimal',
+        range: sheet.range('D1').bounds,
+        rule: { kind: 'number', operator: 'gt', first: 0, allowBlank: true, policy: 'reject' },
+      },
+    ]);
+    const band: ConditionalRule = {
+      id: 'band',
+      range: sheet.range('B2:C4').bounds,
+      condition: { kind: 'number', operator: 'between', first: 0, second: 8.25 },
+      style: { color: '#123abc', background: '#abcd12', bold: true },
+      stopIfTrue: true,
+    };
+    await sheet.setConditionalFormats([
+      band,
+      {
+        ...band,
+        id: 'different',
+        range: sheet.range('B3').bounds,
+        condition: { kind: 'number', operator: 'neq', first: 2 },
+        style: { italic: true, bold: false, underline: false },
+        stopIfTrue: false,
+      },
+    ]);
+    await other.setConditionalFormats([{ ...band, range: other.range('A1').bounds }]);
+    const file = await book.toNativeJSON();
+    if (file.schemaVersion !== 5) throw new Error('Expected conditional formatting');
+    const output = writeXlsx(file, XLSX);
+    const parsed: SheetJSWorkbook = XLSX.read(output.bytes, { type: 'array', bookFiles: true });
+    const xml = (path: string) => new TextDecoder().decode(parsed.files![path].content);
+    const worksheet = xml('xl/worksheets/sheet1.xml');
+    expect(worksheet).toContain(
+      '<conditionalFormatting sqref="B2:C4"><cfRule type="expression" dxfId="0" priority="1" stopIfTrue="1"><formula>IF(ISNUMBER(B2),AND(B2&gt;=0,B2&lt;=8.25),FALSE())</formula>',
+    );
+    expect(worksheet).toContain(
+      '<conditionalFormatting sqref="B3"><cfRule type="expression" dxfId="1" priority="2"><formula>IF(ISNUMBER(B3),B3&lt;&gt;2,FALSE())</formula>',
+    );
+    expect(worksheet.indexOf('</conditionalFormatting>')).toBeLessThan(
+      worksheet.indexOf('<dataValidations'),
+    );
+    expect(worksheet).toContain('state="frozen"');
+    expect(worksheet).toMatch(/<c r="B2"><v>0<\/v><\/c>/);
+    expect(xml('xl/worksheets/sheet2.xml')).toContain(
+      'sqref="A1"><cfRule type="expression" dxfId="0" priority="1"',
+    );
+    expect(xml('xl/styles.xml')).toContain(
+      '<dxfs count="2"><dxf><font><b/><color rgb="FF123ABC"/></font><fill><patternFill><bgColor rgb="FFABCD12"/></patternFill></fill></dxf><dxf><font><b val="0"/><i/><u val="none"/></font></dxf></dxfs>',
+    );
+    expect(output.report.summary).toMatchObject({ dropped: 0, approximated: 2 });
+    expect(
+      output.report.issues.filter(({ code }) => code === 'XLSX_NUMERIC_CONDITIONAL_EXPORTED'),
+    ).toEqual([expect.objectContaining({ count: 1, action: 'preserved', sheetId: sheet.id })]);
+    expect(
+      output.report.issues.filter(({ code }) => code === 'XLSX_CONDITIONAL_STOP_ON_SAVE'),
+    ).toEqual([
+      expect.objectContaining({ count: 1, action: 'approximated', sheetId: sheet.id }),
+      expect.objectContaining({ count: 1, action: 'approximated', sheetId: other.id }),
+    ]);
+    const withoutStop = structuredClone(file);
+    for (const { conditionalFormats } of withoutStop.sheets)
+      for (const rule of conditionalFormats) rule.stopIfTrue = false;
+    expect(
+      writeXlsx(withoutStop, XLSX, { unsupported: 'strict' }).report.summary.approximated,
+    ).toBe(0);
+    expect(() => writeXlsx(file, XLSX, { unsupported: 'strict' })).toThrow(
+      'Strict compatibility check failed',
+    );
+    expect(fromSheetJSWithValidation(parsed).report.issues).toContainEqual(
+      expect.objectContaining({ feature: 'conditional-formatting', action: 'dropped' }),
+    );
+    expect(await sheet.getConditionalStyles('B2:B3')).toEqual([band.style, band.style]);
+
+    file.sheets[0].conditionalFormats.unshift({
+      ...band,
+      id: 'text',
+      condition: { kind: 'text', operator: 'equals', value: 'Ready', caseSensitive: false },
+    });
+    file.sheets[0].conditionalFormats.push({
+      ...band,
+      id: 'precision',
+      condition: { kind: 'number', operator: 'lt', first: 0.1234567891234567 },
+    });
+    const spy = vi.fn(XLSX.write);
+    expect(() => writeXlsx(file, { ...XLSX, write: spy }, { unsupported: 'strict' })).toThrow(
+      'Strict compatibility check failed',
+    );
+    expect(spy).not.toHaveBeenCalled();
+    expect(writeXlsx(file, XLSX).report.issues).toContainEqual(
+      expect.objectContaining({
+        code: 'XLSX_CONDITIONAL_NOT_EXPORTED',
+        count: 2,
+        action: 'dropped',
+      }),
+    );
+    const compressed = {
+      ...XLSX,
+      write: (workbook: XLSX.WorkBook) =>
+        XLSX.write(workbook, { type: 'array', bookType: 'xlsx', compression: true }),
+    };
+    expect(writeXlsx(file, compressed).report.issues).toContainEqual(
+      expect.objectContaining({
+        code: 'XLSX_CONDITIONAL_REPACK_SKIPPED',
+        count: 2,
+        action: 'dropped',
+      }),
+    );
+    file.sheets[0].conditionalFormats.push(band);
+    expect(() => writeXlsx(file, XLSX)).toThrow(
+      'Invalid XLSX conditional formatting source range or identity',
+    );
   } finally {
     book.dispose();
   }

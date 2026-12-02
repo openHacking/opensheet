@@ -93,6 +93,56 @@ test('downloads supported validation after reviewing XLSX rule losses', async ({
   expect(parsed.Sheets[parsed.SheetNames[0]].A1.v).toBe(42);
 });
 
+test('downloads numeric conditional formatting and discloses unsupported rules', async ({
+  page,
+}) => {
+  const revision = await page.evaluate(async () => {
+    const book = window.opensheet.getWorkbook();
+    const [sheet] = book.getSheets();
+    await sheet.range('A1:A2').setValues([[42], ['Open']]);
+    await sheet.setConditionalFormats([
+      {
+        id: 'quantity',
+        range: sheet.range('A1:A2').bounds,
+        condition: { kind: 'number', operator: 'gt', first: 0 },
+        style: { background: '#aa5577', bold: true },
+        stopIfTrue: true,
+      },
+      {
+        id: 'status',
+        range: sheet.range('A2').bounds,
+        condition: { kind: 'text', operator: 'equals', value: 'Open', caseSensitive: true },
+        style: { italic: true },
+        stopIfTrue: false,
+      },
+    ]);
+    return book.revision;
+  });
+  await page.locator('#export-xlsx').click();
+  await page.waitForFunction(() => typeof (window as any).releaseExport === 'function');
+  await page.evaluate(() => (window as any).releaseExport());
+  const dialog = page.getByRole('dialog', { name: 'Compatibility report' });
+  await expect(dialog).toContainText('XLSX includes stop-if-true, but LibreOffice can remove it');
+  await expect(dialog).toContainText('XLSX export supports only numeric conditional formatting');
+  const download = page.waitForEvent('download');
+  await dialog.getByRole('button', { name: 'Download converted XLSX' }).click();
+  const file = await download;
+  const parsed: SheetJSWorkbook = XLSX.read(await readFile((await file.path())!), {
+    type: 'buffer',
+    bookFiles: true,
+  });
+  const xml = (path: string) => new TextDecoder().decode(parsed.files![path].content);
+  expect(xml('xl/worksheets/sheet1.xml')).toContain(
+    '<conditionalFormatting sqref="A1:A2"><cfRule type="expression" dxfId="0" priority="1" stopIfTrue="1"><formula>IF(ISNUMBER(A1),A1&gt;0,FALSE())</formula></cfRule></conditionalFormatting>',
+  );
+  expect(xml('xl/worksheets/sheet1.xml')).not.toContain('sqref="A2"');
+  expect(xml('xl/styles.xml')).toContain('<bgColor rgb="FFAA5577"/>');
+  const [sheetName] = parsed.SheetNames;
+  expect(parsed.Sheets[sheetName].A1.v).toBe(42);
+  expect(parsed.Sheets[sheetName].A2.v).toBe('Open');
+  expect(await page.evaluate(() => window.opensheet.getWorkbook().revision)).toBe(revision);
+});
+
 test('rejects a completed export when the workbook changed during worker processing', async ({
   page,
 }) => {

@@ -1,5 +1,13 @@
 # Verification
 
+## XLSX numeric conditional formatting export (2026-12-03)
+
+The browser downloads contain a relative numeric expression, a differential style, the original range and explicit stop priority. Tests cover two worksheets, shared styles, overlapping ranges, decimal validation and freeze coexistence, strict rejection before writer invocation and compressed-writer fallback. Native cell styles and revisions are preserved. XLSX import continues to report omitted conditional rules. [Browser download](../tests/e2e/xlsx-export-worker.spec.ts), [adapter tests](../tests/interop.test.ts).
+
+openpyxl 3.1.5 read three rules, two differential styles and both sheets. Formula translation rebased the numeric check from A2 to B3. LibreOfficeDev 26.8.0.0.alpha0 saved a copy with the same cells, rule ranges, relative formulas, style values and rule order. It renumbered priorities and removed both stop-if-true flags. The exporter now reports that save-time difference and strict export rejects it. The fixture checks file structure, formula translation and saved metadata. Excel execution and rendered colors remain unverified. [Files and SHA-256 observations](../benchmarks/xlsx-conditional-reader-2026-12-03/report.json).
+
+To repeat the independent save, open `source.xlsx` from the evidence directory in Calc and save as XLSX to a new directory. Compare each sheet's `conditional_formatting` collection in openpyxl, including the target ranges, rule priorities, differential styles and `stopIfTrue`. [SpreadsheetML priority and format references](https://learn.microsoft.com/en-us/dotnet/api/documentformat.openxml.spreadsheet.conditionalformattingrule).
+
 ## Conditional formatting in native binary (2026-12-03)
 
 OSB5 uses schema-5 metadata and the existing OSP3 cell pages. Browser tests check ordered rules, cross-sheet formula evaluation, base styles, hard validation and reopening after guarded migration. The audit detects a change in rule order at the same source revision. Mismatched container and schema versions, missing rule collections and invalid ranges fail before replacement. A structurally valid backup with a hard validation violation preserves the destination's data, revision, charged bytes and redo history. Removing conditional rules switches the export back to OSB4 when validation rules remain. The playground round-trips an OSB5 file through Save and Import. [Browser tests](../tests/e2e/native-conditional-binary.spec.ts).
@@ -10,7 +18,7 @@ Cancellation after staging all pages preserves the same destination state and pe
 
 Schema 5 preserves both worksheet rule collections in streamed and materialized JSON. The browser fixture imports both forms and checks the resolved style, base style, a cross-sheet formula and a previously accepted warning value after reopening. Missing collections and invalid ranges fail file verification and import. A structurally valid file that violates a hard rule fails import without changing the destination's revision, cells, charged bytes or redo branch. Cancellation while staging pages preserves the same state. The playground round-trips the file through Export JSON and Import. [Browser tests](../tests/e2e/native-conditional-json.spec.ts), [schema](../schemas/workbook-conditional.schema.json).
 
-The verifier built from `4d936ff` and the current verifier both accepted schema 3 and 4 fixtures. The earlier verifier rejected schema 5 with `UNSUPPORTED_VERSION`, and the current verifier accepted the same file. The playground reports that XLSX cannot represent active conditional rules before it starts a download.
+The verifier built from `4d936ff` and the current verifier both accepted schema 3 and 4 fixtures. The earlier verifier rejected schema 5 with `UNSUPPORTED_VERSION`, and the current verifier accepted the same file.
 
 ## Conditional formatting in the canvas viewport (2026-12-03)
 

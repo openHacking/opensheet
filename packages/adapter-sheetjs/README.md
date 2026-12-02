@@ -11,6 +11,8 @@ When reading XLSX with SheetJS, enable `bookFiles: true` to inspect worksheet ru
 
 `writeXlsx(await book.toNativeJSON(), XLSX)` writes non-overlapping numeric validation as XLSX decimal rules when the bounds fit Excel's range and 15-digit precision. The rules carry their target, comparison, blank setting and stop or warning alert. Other validation rules and skipped archive patching are reported as losses. Strict conversion refuses an export with losses.
 
+The same export writes numeric conditional formatting as relative, number-guarded expressions with separate differential styles. Text and custom-formula conditions are reported as omitted. Exports with stop-if-true include the flag and warn that LibreOffice can remove it on save. Strict mode rejects that warning. [Reader evidence](../../docs/verification.md#xlsx-numeric-conditional-formatting-export-2026-12-03).
+
 XLSX import and export report a potential semantic difference for detected `MATCH` and `VLOOKUP` calls. This conservative warning does not inspect the current lookup data: errors, blanks and wildcard matches can behave differently across applications. Strict conversion rejects the warning. The independent reader cases and their limits are documented in [formula reader findings](../../docs/formula-reader-findings.md). Other lookup functions and syntaxes are not fully audited.
 
 XLSX export writes literal boolean cells. LibreOffice 26.8.2.2 can rewrite those cells as `TRUE()` and `FALSE()` formulas on save while keeping the calculated values. The export report warns about that change to the cell inputs, and strict conversion rejects it. [Independent round trip](../../docs/verification.md#order-workbook-round-trip-in-libreoffice-2026-12-02).
