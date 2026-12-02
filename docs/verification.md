@@ -1,10 +1,16 @@
 # Verification
 
+## Performance Lab Clear and Reset on tab close (2026-12-02)
+
+The [browser cases](../tests/e2e/performance-clear-reset-termination.spec.ts) invoke each control and close the writing tab after the head write succeeds inside a held IndexedDB transaction, or after that transaction commits while the Worker still awaits its completion callback. The post-commit checkpoint also prevents the Worker from reclaiming records before the tab closes.
+
+Chromium, Firefox and WebKit reopen the same workbook as the writer in all 12 cases. Before commit, the raw head and record keys match the previous revision. The original value and calculated formula return, undo and redo replay the original edits, and retrying the same control succeeds. After commit, reopening finds the empty sheet and history at the next revision and reclaims every previous record. Both checkpoints leave matching record and size-ledger keys, empty scratch, and charged bytes equal to the encoded records and head. Physical interruption remains open.
+
 ## Atomic Performance Lab generation (2026-12-02)
 
 Capacity testing stages a fresh Performance sheet under the existing workbook ID and publishes one revision. The previous revision remains available until publication. The configured application budget includes the previous head and its reachable records, history, and the staged fixture. New capacity reports identify this policy with `protocol.generationBudget: "previous-head-and-staging"`. Earlier reports measured generation after an initial clear, so their budget cutoffs used a different starting footprint.
 
-The [browser regression](../tests/e2e/performance-generation.spec.ts) injects a quota error while storing a generated record, uses Stop while the IndexedDB head write is held open, closes a tab while that transaction is open, and closes a tab after commit while withholding the Worker acknowledgement. Chromium, Firefox and WebKit reopen the same workbook ID with the previous revision and undo history for the first three cases. After commit, they reopen the new revision with all 10,000 fixture values and empty undo history. The quota case first failed against the old implementation because reopening returned the interim cleared sheet. Physical interruption and tab closure during explicit Performance Lab Clear or Reset remain open.
+The [browser regression](../tests/e2e/performance-generation.spec.ts) injects a quota error while storing a generated record, uses Stop while the IndexedDB head write is held open, closes a tab while that transaction is open, and closes a tab after commit while withholding the Worker acknowledgement. Chromium, Firefox and WebKit reopen the same workbook ID with the previous revision and undo history for the first three cases. After commit, they reopen the new revision with all 10,000 fixture values and empty undo history. The quota case first failed against the old implementation because reopening returned the interim cleared sheet. Physical interruption remains open.
 
 ## Automatic cleanup of interrupted demo creation and reset (2026-12-02)
 
@@ -12,7 +18,7 @@ Regular scene creation and reset now use the same [workbook candidate journal](.
 
 The [browser cases](../tests/e2e/workbook-candidate-termination.spec.ts) close the tab before and after publishing a new Sales Dashboard or resetting Budget Simulator. On startup the original workbook remains readable, a committed candidate remains available, and an unpublished candidate loses its head, records, size ledger and scratch. Two further cases close the tab after a Sales or All Features template has been serialized, before template disposal. Startup reclaims those template workbooks and preserves the original scene.
 
-The journal still recognizes IDs recorded by the backup-only version. Earlier workbooks with no journal entry and Performance Lab remain separate recovery cases. The tests exercise tab closures and injected checkpoints on a running browser.
+The journal still recognizes IDs recorded by the backup-only version. Earlier workbooks with no journal entry remain a separate recovery case. The tests exercise tab closures and injected checkpoints on a running browser.
 
 All 18 new interruption cases passed across Chromium, WebKit and Firefox. The 270-case regression run passed 268 cases. In the other two, the reset test intercepted the new journal transaction instead of the scene-reference commit. After targeting the reference write, that case passed in all three browsers. Type checking, architecture, documentation consistency and the Playground production build passed.
 
