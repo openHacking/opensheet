@@ -115,3 +115,16 @@ A [follow-up independent report](../benchmarks/formula-reader-2026-11-11-radix-c
 The [hand-authored 12-case corpus](../tests/fixtures/lookup-error-corpus.json) exercises exact MATCH and VLOOKUP around a literal `#DIV/0!`, truly blank cells, and a formula returning empty text. The [retained source, LibreOfficeDev alpha save and observations](../benchmarks/lookup-error-reader-2026-11-22.json) agree with the current OpenSheet profile on six cases and differ on six. In this run the reader skipped the tested error for exact lookup and did not match numeric zero to an empty cell; its wildcard lookup also returned a different match. These are observations of one development reader, not a claim about Excel or all LibreOffice versions. [Microsoft's MATCH reference](https://support.microsoft.com/en-us/excel/functions/match-function) describes exact and wildcard matching but does not establish these error/blank cases. The current documented OpenSheet semantics remain unchanged pending an explicit compatibility decision and independent Excel evidence.
 
 Run `python3 scripts/lookup-error-reader.py benchmarks/NEW-NAME.json` to create new evidence without overwriting earlier files. `pnpm exec vitest run tests/lookup-reader-corpus.test.ts` pins the fixture, source inputs, formulas, both XLSX hashes and every saved result. `pnpm exec playwright test tests/e2e/lookup-reader-corpus.spec.ts` verifies current Worker behavior, recalculation after editing, history and reopen in three engines; it does not exercise a native spreadsheet UI or establish reader visual behavior.
+
+## CLEAN and SUBSTITUTE (2026-12-02)
+
+LibreOffice 26.8.2.2 recalculated the 22 tagged text-cleanup cases and agreed with 19 expected results. It removed U+007F and U+0085 in `CLEAN`, converted a logical `TRUE` argument to the string `1`, and rejected a `SUBSTITUTE` occurrence of `1e20`. OpenSheet removes U+0000–U+001F, uses its shared text coercion for logical values, and leaves text unchanged when a positive occurrence exceeds the available matches. The first probe embedded a carriage return in an XLSX formula and exposed an OOXML escaping difference. The retained reader case uses tabs and newlines. The OpenSheet corpus and Worker tests cover carriage returns separately. [Reader report](../benchmarks/formula-reader-text-cleanup-2026-12-02.json) · [Source XLSX](../benchmarks/formula-reader-text-cleanup-2026-12-02.source.xlsx) · [Recalculated XLSX](../benchmarks/formula-reader-text-cleanup-2026-12-02.recalculated.xlsx).
+
+Run the targeted comparison with the desired `soffice` executable on `PATH` and the adapter built by `pnpm build`.
+
+```sh
+node scripts/formula-reader.mjs --tag=text-clean --tag=text-substitute \
+  --output=benchmarks/NEW_TEXT_CLEANUP.json
+```
+
+The shared evaluator corpus covers literal dollar signs, case sensitivity, nonoverlapping matches, Unicode, blank and error propagation, and invalid occurrences. A Worker fixture reaches exactly 32,767 UTF-16 code units and then crosses the limit. It checks the resulting error, fallback, undo, redo and reopen in Chromium, Firefox and WebKit. Excel calculation remains unverified. [Microsoft CLEAN reference](https://support.microsoft.com/en-gb/excel/functions/clean-function) · [Microsoft SUBSTITUTE reference](https://support.microsoft.com/en-us/excel/functions/substitute-function).

@@ -176,7 +176,7 @@ test('in-cell completion keeps multiline textbox semantics and commits only afte
 }) => {
   const input = page.getByRole('textbox', { name: 'Edit cell', exact: true });
   const before = await page.evaluate(() => window.opensheet.getWorkbook().revision);
-  await input.fill('=SU');
+  await input.fill('=SUM');
   await expect(page.locator('.os-grid [role="listbox"]')).toBeVisible();
   await expect(input).toHaveAttribute('aria-autocomplete', 'list');
   const active = await input.getAttribute('aria-activedescendant');
@@ -207,7 +207,7 @@ test('mouse completion, IME and multiline input do not accidentally commit', asy
   const input = page.getByRole('textbox', { name: 'Edit cell', exact: true });
   const before = await page.evaluate(() => window.opensheet.getWorkbook().revision);
   await input.fill('=SU');
-  await page.locator('.os-grid [role="option"]').first().click();
+  await page.getByRole('option', { name: 'SUM(value, ...)', exact: true }).click();
   await expect(input).toHaveValue('=SUM(');
   await expect(input).toBeFocused();
   expect(await page.evaluate(() => window.opensheet.getWorkbook().revision)).toBe(before);

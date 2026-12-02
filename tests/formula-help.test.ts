@@ -7,12 +7,13 @@ describe('incomplete formula help', () => {
     expect(help.completion?.start).toBe(1);
     expect(help.completion?.end).toBe(5);
     expect(help.completion?.functions.map((entry) => entry.name)).toEqual([
+      'SUBSTITUTE',
       'SUM',
       'SUMIF',
       'SUMIFS',
     ]);
     expect(help.completion?.functions[0]).toBe(
-      functionDefinitions.find((entry) => entry.name === 'SUM'),
+      functionDefinitions.find((entry) => entry.name === 'SUBSTITUTE'),
     );
   });
   it('tracks nested calls and ignores quoted commas and escaped quotes', () => {
@@ -35,6 +36,6 @@ describe('incomplete formula help', () => {
   it('bounds input and rejects invalid cursor offsets without evaluating', () => {
     expect(formulaHelp('=' + 'S'.repeat(32767))).toEqual({});
     for (const offset of [-1, 0, 20, NaN, 1.5]) expect(formulaHelp('=SUM', offset)).toEqual({});
-    expect(formulaHelp('=IF(1/0,SU').completion?.functions[0]?.name).toBe('SUM');
+    expect(formulaHelp('=IF(1/0,SUM').completion?.functions[0]?.name).toBe('SUM');
   });
 });

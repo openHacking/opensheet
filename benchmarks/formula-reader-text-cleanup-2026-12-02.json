@@ -1,0 +1,223 @@
+{
+  "schemaVersion": 1,
+  "dateSystem": "1900",
+  "tags": [
+    "text-clean",
+    "text-substitute"
+  ],
+  "date": "2026-12-02T11:15:45.800Z",
+  "reader": "LibreOffice 26.8.2.2 9dea406ab7695df6325b11b0e19fdca8db4b7276",
+  "sourceCommit": "8d4d6ef529480dc0234dc6b9cc450fb7f597d16e",
+  "sourceDirty": true,
+  "provenance": "Synthetic public formula corpus; expected results hand-authored, cached actual results produced by LibreOffice conversion, decoded by SheetJS. No OpenSheet-generated expected values.",
+  "fixtureSha256": "4e1f15fd3825c771d20160f54a847af8658355fc2a9f6b56a16c16d5c81d8d5b",
+  "sourceWorkbook": "formula-reader-text-cleanup-2026-12-02.source.xlsx",
+  "sourceSha256": "c2e533c88f5329bbce1221ab20bae19ea8fa9142258999cf8788259e8093c24d",
+  "recalculatedWorkbook": "formula-reader-text-cleanup-2026-12-02.recalculated.xlsx",
+  "recalculatedSha256": "bc3d14c97a03faf693bd070767227f072c433d3fbdba972ed9d3950b97681319",
+  "conversionLog": "convert /var/folders/t4/5jpgr2kj5ygcf_9jq59b0ykm0000gn/T/opensheet-reader-L3k7sD/semantics.xlsx as a Calc document -> /private/var/folders/t4/5jpgr2kj5ygcf_9jq59b0ykm0000gn/T/opensheet-reader-L3k7sD/recalculated/semantics.xlsx using filter : Calc MS Excel 2007 XML",
+  "observations": [
+    {
+      "expression": "CLEAN(\"a\tb\nc\")",
+      "tag": "text-clean",
+      "expected": "abc",
+      "actual": "abc",
+      "agrees": true,
+      "readerFormula": "CLEAN(\"a\tb\nc\")"
+    },
+    {
+      "expression": "CLEAN(\"abc d\")",
+      "tag": "text-clean",
+      "expected": "abc d",
+      "actual": "abc d",
+      "agrees": false,
+      "readerFormula": "CLEAN(\"abc d\")"
+    },
+    {
+      "expression": "CLEAN(\"\t\n\")",
+      "tag": "text-clean",
+      "expected": "",
+      "actual": "",
+      "agrees": true,
+      "readerFormula": "CLEAN(\"\t\n\")"
+    },
+    {
+      "expression": "CLEAN(A4)",
+      "tag": "text-clean",
+      "expected": "",
+      "actual": "",
+      "agrees": true,
+      "readerFormula": "CLEAN(A4)"
+    },
+    {
+      "expression": "CLEAN(123)",
+      "tag": "text-clean",
+      "expected": "123",
+      "actual": "123",
+      "agrees": true,
+      "readerFormula": "CLEAN(123)"
+    },
+    {
+      "expression": "CLEAN(TRUE())",
+      "tag": "text-clean",
+      "expected": "TRUE",
+      "actual": "1",
+      "agrees": false,
+      "readerFormula": "CLEAN(TRUE())"
+    },
+    {
+      "expression": "CLEAN(A6)",
+      "tag": "text-clean",
+      "expected": {
+        "error": "#DIV/0!"
+      },
+      "actual": {
+        "error": "#DIV/0!"
+      },
+      "agrees": true,
+      "readerFormula": "CLEAN(A6)"
+    },
+    {
+      "expression": "CLEAN()",
+      "tag": "text-clean",
+      "expected": {
+        "error": "#VALUE!"
+      },
+      "actual": {
+        "error": "#VALUE!"
+      },
+      "agrees": true,
+      "readerFormula": "CLEAN()"
+    },
+    {
+      "expression": "SUBSTITUTE(\"AaAa\",\"a\",\"x\")",
+      "tag": "text-substitute",
+      "expected": "AxAx",
+      "actual": "AxAx",
+      "agrees": true,
+      "readerFormula": "SUBSTITUTE(\"AaAa\",\"a\",\"x\")"
+    },
+    {
+      "expression": "SUBSTITUTE(\"aaaaa\",\"aa\",\"x\")",
+      "tag": "text-substitute",
+      "expected": "xxa",
+      "actual": "xxa",
+      "agrees": true,
+      "readerFormula": "SUBSTITUTE(\"aaaaa\",\"aa\",\"x\")"
+    },
+    {
+      "expression": "SUBSTITUTE(\"🙂中🙂\",\"🙂\",\"界\",2)",
+      "tag": "text-substitute",
+      "expected": "🙂中界",
+      "actual": "🙂中界",
+      "agrees": true,
+      "readerFormula": "SUBSTITUTE(\"🙂中🙂\",\"🙂\",\"界\",2)"
+    },
+    {
+      "expression": "SUBSTITUTE(\"a.a\",\".\",\"$&\")",
+      "tag": "text-substitute",
+      "expected": "a$&a",
+      "actual": "a$&a",
+      "agrees": true,
+      "readerFormula": "SUBSTITUTE(\"a.a\",\".\",\"$&\")"
+    },
+    {
+      "expression": "SUBSTITUTE(\"aba\",\"a\",\"\")",
+      "tag": "text-substitute",
+      "expected": "b",
+      "actual": "b",
+      "agrees": true,
+      "readerFormula": "SUBSTITUTE(\"aba\",\"a\",\"\")"
+    },
+    {
+      "expression": "SUBSTITUTE(\"aba\",\"a\",\"x\",3)",
+      "tag": "text-substitute",
+      "expected": "aba",
+      "actual": "aba",
+      "agrees": true,
+      "readerFormula": "SUBSTITUTE(\"aba\",\"a\",\"x\",3)"
+    },
+    {
+      "expression": "SUBSTITUTE(\"abc\",\"\",\"x\")",
+      "tag": "text-substitute",
+      "expected": "abc",
+      "actual": "abc",
+      "agrees": true,
+      "readerFormula": "SUBSTITUTE(\"abc\",\"\",\"x\")"
+    },
+    {
+      "expression": "SUBSTITUTE(\"aba\",\"a\",\"x\",1.9)",
+      "tag": "text-substitute",
+      "expected": "xba",
+      "actual": "xba",
+      "agrees": true,
+      "readerFormula": "SUBSTITUTE(\"aba\",\"a\",\"x\",1.9)"
+    },
+    {
+      "expression": "SUBSTITUTE(\"aba\",\"a\",\"x\",\"2\")",
+      "tag": "text-substitute",
+      "expected": "abx",
+      "actual": "abx",
+      "agrees": true,
+      "readerFormula": "SUBSTITUTE(\"aba\",\"a\",\"x\",\"2\")"
+    },
+    {
+      "expression": "SUBSTITUTE(\"aba\",\"a\",\"x\",0.9)",
+      "tag": "text-substitute",
+      "expected": {
+        "error": "#VALUE!"
+      },
+      "actual": {
+        "error": "#VALUE!"
+      },
+      "agrees": true,
+      "readerFormula": "SUBSTITUTE(\"aba\",\"a\",\"x\",0.9)"
+    },
+    {
+      "expression": "SUBSTITUTE(\"aba\",\"a\",\"x\",-1)",
+      "tag": "text-substitute",
+      "expected": {
+        "error": "#VALUE!"
+      },
+      "actual": {
+        "error": "#VALUE!"
+      },
+      "agrees": true,
+      "readerFormula": "SUBSTITUTE(\"aba\",\"a\",\"x\",-1)"
+    },
+    {
+      "expression": "SUBSTITUTE(\"aba\",\"a\",\"x\",1e20)",
+      "tag": "text-substitute",
+      "expected": "aba",
+      "actual": {
+        "error": "#VALUE!"
+      },
+      "agrees": false,
+      "readerFormula": "SUBSTITUTE(\"aba\",\"a\",\"x\",1E+020)"
+    },
+    {
+      "expression": "SUBSTITUTE(A6,\"a\",\"b\")",
+      "tag": "text-substitute",
+      "expected": {
+        "error": "#DIV/0!"
+      },
+      "actual": {
+        "error": "#DIV/0!"
+      },
+      "agrees": true,
+      "readerFormula": "SUBSTITUTE(A6,\"a\",\"b\")"
+    },
+    {
+      "expression": "SUBSTITUTE(\"abc\",\"a\")",
+      "tag": "text-substitute",
+      "expected": {
+        "error": "#VALUE!"
+      },
+      "actual": {
+        "error": "#VALUE!"
+      },
+      "agrees": true,
+      "readerFormula": "SUBSTITUTE(\"abc\",\"a\")"
+    }
+  ]
+}

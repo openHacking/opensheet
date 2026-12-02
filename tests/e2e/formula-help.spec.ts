@@ -14,18 +14,20 @@ test('formula completion and argument hints never commit before explicit submiss
   const before = await page.evaluate(() => window.opensheet.getWorkbook().revision);
   await input.fill('=SU');
   await expect(input).toHaveAttribute('aria-expanded', 'true');
-  await expect(page.getByRole('option', { name: 'SUM(value, ...)', exact: true })).toHaveAttribute(
-    'aria-selected',
-    'true',
-  );
+  await expect(
+    page.getByRole('option', {
+      name: 'SUBSTITUTE(text, old_text, new_text, [instance_num])',
+      exact: true,
+    }),
+  ).toHaveAttribute('aria-selected', 'true');
   await input.press('Enter');
-  await expect(input).toHaveValue('=SUM(');
+  await expect(input).toHaveValue('=SUBSTITUTE(');
   await expect(input).toBeFocused();
   await expect(page.locator('.os-formula-bar .os-formula-assist [role="status"]')).toContainText(
     'Argument 1',
   );
   expect(await page.evaluate(() => window.opensheet.getWorkbook().revision)).toBe(before);
-  await input.pressSequentially('1,2)');
+  await input.pressSequentially('"aba","a","x",2)');
   await input.press('Enter');
   await expect
     .poll(() => page.evaluate(() => window.opensheet.getWorkbook().revision))
@@ -34,7 +36,7 @@ test('formula completion and argument hints never commit before explicit submiss
     const selection = window.opensheet.selection.get()!;
     return window.opensheet.getWorkbook().getSheetById(selection.sheetId)!.range('A1').getValues();
   });
-  expect(value).toEqual([[3]]);
+  expect(value).toEqual([['abx']]);
 });
 
 test('keyboard selection, quoted text, IME and escape preserve draft semantics', async ({
@@ -42,7 +44,7 @@ test('keyboard selection, quoted text, IME and escape preserve draft semantics',
 }) => {
   const input = page.getByRole('combobox', { name: 'Formula bar', exact: true });
   const before = await page.evaluate(() => window.opensheet.getWorkbook().revision);
-  await input.fill('=SU');
+  await input.fill('=SUM');
   await input.press('ArrowDown');
   await input.press('Tab');
   await expect(input).toHaveValue('=SUMIF(');
@@ -51,6 +53,7 @@ test('keyboard selection, quoted text, IME and escape preserve draft semantics',
     element.setSelectionRange(3, 3);
     element.dispatchEvent(new Event('input', { bubbles: true }));
   });
+  await input.press('ArrowDown');
   await input.press('Enter');
   await expect(input).toHaveValue('=SUM(1)');
   expect(await input.evaluate((element: HTMLInputElement) => element.selectionStart)).toBe(5);
@@ -74,10 +77,10 @@ test('keyboard selection, quoted text, IME and escape preserve draft semantics',
 test('formula editing recovers when composition is interrupted by blur', async ({ page }) => {
   const input = page.getByRole('combobox', { name: 'Formula bar', exact: true });
   const revision = await page.evaluate(() => window.opensheet.getWorkbook().revision);
-  await input.fill('=SU');
+  await input.fill('=SUM');
   await input.dispatchEvent('compositionstart');
   await input.evaluate((element: HTMLInputElement) => element.blur());
-  await input.fill('=SU');
+  await input.fill('=SUM');
   await expect(input).toHaveAttribute('aria-expanded', 'true');
   await input.press('Enter');
   await expect(input).toHaveValue('=SUM(');
