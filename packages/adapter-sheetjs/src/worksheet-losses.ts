@@ -13,6 +13,7 @@ import {
 import { add } from './report.js';
 import type { CompatibilityReport, SheetJSWorkbook } from './types.js';
 import type { XlsxValidationSheet, XlsxValidationSource } from './validation-import.js';
+import { filterNumber, isXlsxFilterText, orderedFilterOperators } from './xlsx-filter-values.js';
 import {
   DEFAULT_INDEXED_COLORS,
   resolveStyleColor,
@@ -1633,13 +1634,12 @@ export type WorksheetStructure = {
   incomplete?: boolean;
 };
 
-const filterNumber = /^[+-]?(?:\d+(?:\.\d*)?|\.\d+)(?:[eE][+-]?\d+)?$/;
-const orderedFilterOperators = new Map<string, 'gt' | 'gte' | 'lt' | 'lte'>([
-  ['greaterThan', 'gt'],
-  ['greaterThanOrEqual', 'gte'],
-  ['lessThan', 'lt'],
-  ['lessThanOrEqual', 'lte'],
-]);
+const importedFilterOperators = new Map<string, keyof typeof orderedFilterOperators>(
+  Object.entries(orderedFilterOperators).map(([native, xlsx]) => [
+    xlsx,
+    native as keyof typeof orderedFilterOperators,
+  ]),
+);
 
 function readFilterColumn(xml: string, range: Rect) {
   const group = directXmlChildren(xml, 'filterColumn', 1);
@@ -1668,18 +1668,10 @@ function readFilterColumn(xml: string, range: Rect) {
     const value = item.fields?.get('val');
     if (value === undefined || item.body.trim() || value.length > 1000) return;
     if (list) {
-      if (
-        item.name !== 'filter' ||
-        item.fields?.size !== 1 ||
-        !value.trim() ||
-        filterNumber.test(value.trim()) ||
-        /^(?:true|false)$/i.test(value.trim()) ||
-        /[\u0000-\u001f]|_x[\da-f]{4}_/i.test(value)
-      )
-        return;
+      if (item.name !== 'filter' || item.fields?.size !== 1 || !isXlsxFilterText(value)) return;
       criteria.push({ column, operator: 'eq', value });
     } else {
-      const operator = orderedFilterOperators.get(item.fields?.get('operator') ?? '');
+      const operator = importedFilterOperators.get(item.fields?.get('operator') ?? '');
       if (
         item.name !== 'customFilter' ||
         item.fields?.size !== 2 ||

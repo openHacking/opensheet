@@ -5,7 +5,7 @@ import {
   type WorkbookFile,
 } from '@opensheetjs/core';
 import { buildSheetJS, canWriteFreeze } from './export.js';
-import { finish } from './report.js';
+import { add, finish } from './report.js';
 import { unsupportedXlsxSheetName, XLSX_SHEET_NAME_MESSAGE } from './sheet-name.js';
 import { planValidationExport, reportValidationExport } from './validation-export.js';
 import { planConditionalExport, reportConditionalExport } from './conditional-export.js';
@@ -16,6 +16,7 @@ import {
   reportBaseStyleExport,
 } from './base-style-export.js';
 import type { AdapterOptions, CompatibilityReport, SheetJSWorkbook } from './types.js';
+import { patchWorksheetFilter, type WorksheetFilterExport } from './worksheet-filter-export.js';
 
 interface Archive {
   FullPaths: string[];
@@ -145,6 +146,8 @@ export function writeXlsx(
   >();
   const formats = new Map<string, number>();
   const baseStyles = planBaseStyleExport();
+  const filters = new Map<string, WorksheetFilterExport>();
+  const patchedFilters = new Set<string>();
   const conditionals = new Map<
     string,
     { id: string; plan: ReturnType<typeof planConditionalExport> }
@@ -170,6 +173,22 @@ export function writeXlsx(
     for (const { id, plan } of conditionals.values())
       reportConditionalExport(report, id, plan, status);
     reportBaseStyleExport(report, baseStyles, baseStatus);
+    for (const sheet of input.sheets) {
+      const plan = filters.get(sheet.name);
+      if (!plan) continue;
+      const available = status === 'preflight' || patchedFilters.has(sheet.name);
+      add(report, {
+        code: available ? 'XLSX_WORKSHEET_FILTER_EXPORTED' : 'XLSX_WORKSHEET_FILTER_PATCH_SKIPPED',
+        feature: 'worksheet-filter',
+        action: available ? 'approximated' : 'dropped',
+        severity: 'warning',
+        message: available
+          ? 'Worksheet filter written with hidden row flags. Other editors may match values differently'
+          : 'Worksheet filter and calculated visibility could not be written to XLSX',
+        sheetId: sheet.id,
+        address: address(plan.range.startRow, plan.range.startColumn),
+      });
+    }
     finish(report, options);
     return report;
   };
@@ -184,7 +203,7 @@ export function writeXlsx(
       complete(rejected.report, 'preflight'),
     );
   }
-  const prepared = buildSheetJS(input, relaxed, true, false, true, baseStyles.capture);
+  const prepared = buildSheetJS(input, relaxed, true, false, true, baseStyles.capture, filters);
   prepareRules();
   if (prepared.xlsxTextTooLong)
     throw new OpenSheetError(
@@ -199,6 +218,7 @@ export function writeXlsx(
       prepared.report.summary.blocked;
     if (
       incompatible ||
+      filters.size > 0 ||
       Array.from(baseStyles.sheets.values()).some(({ omitted }) => omitted > 0) ||
       Array.from(validations.values()).some(
         ({ plan }) => plan.mapped < plan.total || plan.lists > 0 || plan.textLengths > 0,
@@ -231,7 +251,7 @@ export function writeXlsx(
   // playground's input limit while dropping features that require patching.
   if (original.byteLength > 20 * 1024 * 1024) {
     const fallback = freezes.size
-      ? buildSheetJS(input, relaxed, false, true, false, () => false).report
+      ? buildSheetJS(input, relaxed, false, true, false, () => false, filters).report
       : prepared.report;
     const report = complete(fallback, 'skipped');
     const compressed = bytes(
@@ -246,6 +266,7 @@ export function writeXlsx(
     !freezes.size &&
     !sheetsWithValidationXml &&
     !sheetsWithConditionalXml &&
+    !filters.size &&
     !baseStyles.hasTargets()
   )
     return { bytes: original, report: complete(prepared.report, 'skipped') };
@@ -254,7 +275,7 @@ export function writeXlsx(
       bytes: original,
       report: complete(
         freezes.size
-          ? buildSheetJS(input, relaxed, false, true, false, () => false).report
+          ? buildSheetJS(input, relaxed, false, true, false, () => false, filters).report
           : prepared.report,
         'skipped',
       ),
@@ -293,7 +314,13 @@ export function writeXlsx(
     baseStyles.hasTargets() && originalStyles
       ? patchBaseStyles(originalStyles, mappings, baseStyles, (path) => generatedXml(files, path))
       : undefined;
-  if (!basePatch && !freezes.size && !sheetsWithValidationXml && !sheetsWithConditionalXml)
+  if (
+    !basePatch &&
+    !freezes.size &&
+    !sheetsWithValidationXml &&
+    !sheetsWithConditionalXml &&
+    !filters.size
+  )
     return { bytes: original, report: complete(prepared.report, 'skipped') };
   let stylesheet = basePatch?.stylesheet ?? originalStyles;
   if (formats.size && stylesheet) {
@@ -322,8 +349,9 @@ export function writeXlsx(
     const freeze = freezes.get(name);
     const validation = validations.get(name)?.plan.xml;
     const conditional = conditionals.get(name)?.plan.xml;
+    const filter = filters.get(name);
     const styled = basePatch?.worksheets.get(path);
-    if (!freeze && !validation && !conditional && !styled) continue;
+    if (!freeze && !validation && !conditional && !styled && !filter) continue;
     let xml = styled ?? generatedXml(files, path);
     if (freeze) {
       const index = xml.indexOf(needle);
@@ -348,6 +376,13 @@ export function writeXlsx(
       xml = xml.slice(0, index) + (conditional ?? '') + (validation ?? '') + xml.slice(index);
       if (validation) patchedValidations++;
       if (conditional) patchedConditionals++;
+    }
+    if (filter) {
+      const patched = patchWorksheetFilter(xml, filter);
+      if (patched) {
+        xml = patched;
+        patchedFilters.add(name);
+      }
     }
     writer.CFB.utils.cfb_add(archive, `/${path}`, new TextEncoder().encode(xml));
   }

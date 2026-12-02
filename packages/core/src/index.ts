@@ -88,6 +88,7 @@ export { compareBinaryBackup } from './backup-compare.js';
 export type { SortColumn } from './sort-values.js';
 
 export type { WorksheetFilter, FilterCriterion } from './filter-schema.js';
+export { matchesFilter } from './filter.js';
 export type { ValidationEntry } from './validation-model.js';
 export type { ConditionalRule } from './conditional-format.js';
 export { matchesValidationRule } from './validation-rule.js';

@@ -1,5 +1,11 @@
 # Verification
 
+## XLSX worksheet filter export (2026-12-03)
+
+OpenSheet exports the supported worksheet filters from the preceding fixture. openpyxl verifies that both the export and its Calc save retain the criteria, ranges and populated cells. The Orders sheet stores hidden rows 4, 5 and 6. Row 4 was hidden manually and rows 5 and 6 were excluded by the filter. The Options sheet stores hidden row 3. The unsupported Mixed predicate remains outside the export. [Independent files and hashes](../benchmarks/xlsx-worksheet-filter-export-reader-2026-12-03/report.json).
+
+Unit tests verify formula-driven visibility, hidden blank rows, strict rejection, coexistence with frozen panes and compressed fallback. The browser test edits a filter input, exports through the Worker, reimports and checks both the conditions and stored row visibility. XLSX shares one hidden flag for both kinds of rows. On reimport the stored flags survive clearing the filter. [Adapter tests](../tests/interop.test.ts), [browser test](../tests/e2e/xlsx-rule-loss.spec.ts).
+
 ## XLSX worksheet filter import (2026-12-03)
 
 openpyxl and Calc agree on three worksheet ranges, their literals and comparison bounds, all cell values and the explicitly hidden matching row. OpenSheet restores the offset text-and-numeric interval and the single-column alternatives with a blank option. It reports the unsupported expression that combines alternatives on one column with a condition on another. The imported filter uses typed matching and the original hidden row remains hidden after clearing it. [Independent files and hashes](../benchmarks/xlsx-worksheet-filter-reader-2026-12-03/report.json), [SpreadsheetML AutoFilter](https://learn.microsoft.com/en-us/dotnet/api/documentformat.openxml.spreadsheet.autofilter).
@@ -10,7 +16,7 @@ Adapter tests check the source and Calc save with parsed styles disabled, raw ro
 
 The native filter test covers a two-row header in a rectangle, conditions on absolute columns, invalid range rejection without a revision change, inserts at both ends and inside the range, and deletion of header rows, condition columns and the last data rows. Undo, redo, and JSON and binary import restore the scoped filter and its visibility. The browser dialog test verifies range editing, a manual hidden row, reopening, clearing and undo. [Core tests](../tests/filter.test.ts), [browser test](../tests/e2e/filter.spec.ts).
 
-A separate XLSX probe used openpyxl to write `A1:A5` with header `Units`, values `8, 2, 9, 1`, and a filter for `8` and `9`. One source had no hidden rows. The other marked worksheet rows 3 and 4 as hidden, even though row 4 matched the filter and row 5 did not. LibreOfficeDev 26.8.0.0.alpha0 preserved both filter criteria and the exact hidden-row flags in both XLSX saves. The probe checks headless file conversion. The XLSX range and visibility mapping remains open.
+A separate XLSX probe used openpyxl to write `A1:A5` with header `Units`, values `8, 2, 9, 1`, and a filter for `8` and `9`. One source had no hidden rows. The other marked worksheet rows 3 and 4 as hidden, even though row 4 matched the filter and row 5 did not. LibreOfficeDev 26.8.0.0.alpha0 preserved both filter criteria and the exact hidden-row flags in both XLSX saves. The later [export check](#xlsx-worksheet-filter-export-2026-12-03) verifies how OpenSheet stores those flags.
 
 ## XLSX table, filter and sort losses (2026-12-03)
 

@@ -765,6 +765,110 @@ it.each(['source.xlsx', 'source-calc.xlsx'])(
   },
 );
 
+function xlsxHiddenRows(sheet: XLSX.WorkSheet) {
+  return sheet['!rows']?.flatMap((row, index) => (row?.hidden ? [index + 1] : [])) ?? [];
+}
+
+it('writes scoped worksheet criteria and their visibility without moving rows', async () => {
+  const bytes = readFileSync('benchmarks/xlsx-worksheet-filter-reader-2026-12-03/source.xlsx');
+  const input = XLSX.read(bytes, { bookFiles: true, cellStyles: false, sheetStubs: true });
+  const { file } = fromSheetJSWithRules(input);
+  const book = await createWorkbook();
+  try {
+    await book.importJSON(file);
+    const [orders, options] = book.getSheets();
+    await orders.range('C6').setFormulas([['6+6']]);
+    await orders.setFreeze(2, 1);
+    const native = await book.toNativeJSON();
+    const before = book.revision;
+    const result = writeXlsx(native, XLSX);
+    expect(book.revision).toBe(before);
+    const output = XLSX.read(result.bytes, { bookFiles: true, cellStyles: true, sheetStubs: true });
+    expect(xlsxHiddenRows(output.Sheets.Orders)).toEqual([4, 5]);
+    expect(xlsxHiddenRows(output.Sheets.Options)).toEqual([3]);
+    expect(output.Sheets.Orders.C6.f).toBe('6+6');
+    expect(output.Sheets.Orders.C8.v).toBe(1);
+    expect(
+      result.report.issues.filter(({ code }) => code === 'XLSX_WORKSHEET_FILTER_EXPORTED'),
+    ).toEqual([
+      expect.objectContaining({ action: 'approximated', address: 'B3' }),
+      expect.objectContaining({ action: 'approximated', address: 'A1' }),
+    ]);
+    expect(() => writeXlsx(native, XLSX, { unsupported: 'strict' })).toThrow(
+      expect.objectContaining({
+        details: expect.objectContaining({
+          issues: expect.arrayContaining([
+            expect.objectContaining({ code: 'XLSX_WORKSHEET_FILTER_EXPORTED' }),
+          ]),
+        }),
+      }),
+    );
+    const reread = fromSheetJSWithRules(output).file;
+    expect(reread.sheets[0].filter).toEqual(native.sheets[0].filter);
+    expect(reread.sheets[0].freeze).toEqual({ rows: 2, columns: 1 });
+    expect(reread.sheets[1].filter).toEqual(native.sheets[1].filter);
+    expect(reread.sheets[2].filter).toBeNull();
+    expect(await options.range('A6').getValues()).toEqual([['Outside']]);
+  } finally {
+    await book.deleteStorage();
+  }
+});
+
+it('omits unsupported or unpatchable filters without baking their hidden rows', async () => {
+  const book = await createWorkbook();
+  try {
+    const [sheet] = book.getSheets();
+    const range = sheet.range('A1:B5').bounds;
+    await sheet.range('A1:B3').setValues([
+      ['Status', 'Units'],
+      ['Open', 2],
+      ['Closed', 8],
+    ]);
+    await sheet.setRowHidden(1, true);
+    await sheet.setFilter({
+      mode: 'all',
+      headerRows: 1,
+      range,
+      criteria: [{ column: 0, operator: 'eq', value: 'Open' }],
+    });
+    const file = await book.toNativeJSON();
+    const native = writeXlsx(file, XLSX);
+    const parsed = XLSX.read(native.bytes, { cellStyles: true });
+    expect(xlsxHiddenRows(parsed.Sheets[sheet.name])).toEqual([2, 3, 4, 5]);
+    const fallback = writeXlsx(file, {
+      ...XLSX,
+      write(input, options) {
+        return XLSX.write(input, { ...options, compression: true });
+      },
+    });
+    expect(fallback.report.issues).toContainEqual(
+      expect.objectContaining({
+        code: 'XLSX_WORKSHEET_FILTER_PATCH_SKIPPED',
+        action: 'dropped',
+      }),
+    );
+    const fallbackSheet = XLSX.read(fallback.bytes, { cellStyles: true }).Sheets[sheet.name];
+    expect(fallbackSheet['!autofilter']).toBeUndefined();
+    expect(xlsxHiddenRows(fallbackSheet)).toEqual([2]);
+    await sheet.setFilter({
+      mode: 'any',
+      headerRows: 1,
+      range,
+      criteria: [
+        { column: 0, operator: 'eq', value: 'Open' },
+        { column: 1, operator: 'gte', value: 7 },
+      ],
+    });
+    const unsupported = writeXlsx(await book.toNativeJSON(), XLSX);
+    expect(unsupported.report.issues).toContainEqual(
+      expect.objectContaining({ code: 'VIEW_NOT_EXPORTED', action: 'dropped' }),
+    );
+    expect(XLSX.read(unsupported.bytes).Sheets[sheet.name]['!autofilter']).toBeUndefined();
+  } finally {
+    await book.deleteStorage();
+  }
+});
+
 it('declines ambiguous and unsupported raw filter representations', () => {
   const bytes = readFileSync('benchmarks/xlsx-worksheet-filter-reader-2026-12-03/source.xlsx');
   for (const mutate of [

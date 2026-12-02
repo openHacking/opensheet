@@ -16,6 +16,10 @@ import {
 import { add, finish, report } from './report.js';
 import { createPrecedenceNormalizer } from './formula.js';
 import { unsupportedXlsxSheetName, XLSX_SHEET_NAME_MESSAGE } from './sheet-name.js';
+import {
+  planWorksheetFilterExport,
+  type WorksheetFilterExport,
+} from './worksheet-filter-export.js';
 import type { AdapterOptions, CompatibilityReport, SheetJSWorkbook } from './types.js';
 export function toSheetJS(
   input: WorkbookFile,
@@ -108,6 +112,7 @@ export function buildSheetJS(
   reportOnly = false,
   discardCellsOnTextBlock = false,
   captureVisualStyle?: (sheet: string, id: string, ref: string, style: CellStyle) => boolean,
+  filters?: Map<string, WorksheetFilterExport>,
 ): {
   workbook: SheetJSWorkbook;
   report: CompatibilityReport;
@@ -261,14 +266,19 @@ export function buildSheetJS(
     const freezeDropped =
       hasFreeze &&
       (!preserveFreeze || !canWriteFreeze(sh.freeze, sh.rowOrder.length, sh.columnOrder.length));
-    if (sh.filter || freezeDropped)
+    if (filters && !reportOnly && !xlsxTextTooLong && sh.filter) {
+      const plan = planWorksheetFilterExport(reader, sh);
+      if (plan) filters.set(sh.name, plan);
+    }
+    const filterDropped = sh.filter && !filters?.has(sh.name);
+    if (filterDropped || freezeDropped)
       add(r, {
         code: 'VIEW_NOT_EXPORTED',
         feature: 'view',
         message:
-          !preserveFreeze || (sh.filter && freezeDropped)
+          !preserveFreeze || (filterDropped && freezeDropped)
             ? 'Filters and frozen panes are preserved only in OpenSheet JSON'
-            : sh.filter
+            : filterDropped
               ? 'Filters are preserved only in OpenSheet JSON'
               : 'Frozen panes are preserved only in OpenSheet JSON',
         action: 'dropped',

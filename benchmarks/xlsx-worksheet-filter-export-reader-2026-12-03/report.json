@@ -1,0 +1,182 @@
+{
+  "openpyxl": "3.1.5",
+  "calc": "LibreOfficeDev 26.8.0.0.alpha0 2c87e51eeaa2b413ff4ae097b2705eea1995d8e5",
+  "source": "../xlsx-worksheet-filter-reader-2026-12-03/source.xlsx",
+  "sourceSha256": "f7230833188056501852b248da1046e2d3f254c1c142d9daf42a22977797addd",
+  "procedure": "Import the authored workbook with raw parts, export with the built adapter, save that XLSX in Calc, then inspect both exports and the source with openpyxl. Compare criteria, row flags and every populated cell.",
+  "observation": "Rows 5 and 6 in Orders and row 3 in Options are hidden by the active filter. Orders row 4 is manually hidden. Both exports store these flags. The unsupported Mixed predicate remains absent and all three sheets retain their original data.",
+  "files": {
+    "calc-saved.xlsx": {
+      "sha256": "d93c12bb2adbfee9affe418593e3b04a768b846da20a714c495f88db0802ca54",
+      "sheets": {
+        "Orders": {
+          "range": "B3:C7",
+          "criteria": [
+            {
+              "column": 0,
+              "options": [
+                "North"
+              ],
+              "blank": false
+            },
+            {
+              "column": 1,
+              "conditions": [
+                {
+                  "operator": "greaterThanOrEqual",
+                  "value": "10"
+                },
+                {
+                  "operator": "lessThan",
+                  "value": "40"
+                }
+              ],
+              "and": true
+            }
+          ],
+          "hiddenRows": [
+            4,
+            5,
+            6
+          ],
+          "values": {
+            "B3": "Region",
+            "C3": "Units",
+            "B4": "North",
+            "C4": 15,
+            "B5": "South",
+            "C5": 30,
+            "B6": "North",
+            "C6": 2,
+            "B7": "North",
+            "C7": 16,
+            "B8": "South",
+            "C8": 1
+          }
+        },
+        "Options": {
+          "range": "A1:A5",
+          "criteria": [
+            {
+              "column": 0,
+              "options": [
+                "Open",
+                "Review"
+              ],
+              "blank": true
+            }
+          ],
+          "hiddenRows": [
+            3
+          ],
+          "values": {
+            "A1": "Status",
+            "A2": "Open",
+            "A3": "Closed",
+            "A4": "Review",
+            "A6": "Outside"
+          }
+        },
+        "Mixed": {
+          "range": null,
+          "criteria": [],
+          "hiddenRows": [],
+          "values": {
+            "A1": "Region",
+            "B1": "Units",
+            "A2": "North",
+            "B2": 5,
+            "A3": "South",
+            "B3": 15
+          }
+        }
+      }
+    },
+    "opensheet-export.xlsx": {
+      "sha256": "6bd3edebbe4ec822de2275072edb329d4ae09fb2f129e404d2c5893df164eda4",
+      "sheets": {
+        "Orders": {
+          "range": "B3:C7",
+          "criteria": [
+            {
+              "column": 0,
+              "options": [
+                "North"
+              ],
+              "blank": false
+            },
+            {
+              "column": 1,
+              "conditions": [
+                {
+                  "operator": "greaterThanOrEqual",
+                  "value": "10"
+                },
+                {
+                  "operator": "lessThan",
+                  "value": "40"
+                }
+              ],
+              "and": true
+            }
+          ],
+          "hiddenRows": [
+            4,
+            5,
+            6
+          ],
+          "values": {
+            "B3": "Region",
+            "C3": "Units",
+            "B4": "North",
+            "C4": 15,
+            "B5": "South",
+            "C5": 30,
+            "B6": "North",
+            "C6": 2,
+            "B7": "North",
+            "C7": 16,
+            "B8": "South",
+            "C8": 1
+          }
+        },
+        "Options": {
+          "range": "A1:A5",
+          "criteria": [
+            {
+              "column": 0,
+              "options": [
+                "Open",
+                "Review"
+              ],
+              "blank": true
+            }
+          ],
+          "hiddenRows": [
+            3
+          ],
+          "values": {
+            "A1": "Status",
+            "A2": "Open",
+            "A3": "Closed",
+            "A4": "Review",
+            "A6": "Outside"
+          }
+        },
+        "Mixed": {
+          "range": null,
+          "criteria": [],
+          "hiddenRows": [],
+          "values": {
+            "A1": "Region",
+            "B1": "Units",
+            "A2": "North",
+            "B2": 5,
+            "A3": "South",
+            "B3": 15
+          }
+        }
+      }
+    }
+  }
+}

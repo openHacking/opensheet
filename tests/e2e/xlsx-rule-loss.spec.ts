@@ -1409,28 +1409,31 @@ test('reports table and sort losses and restores the worksheet filter before XLS
   const imported = await workbookId();
   await upload(readFileSync((await converted.path())!));
   await expect(review).toContainText('Rich text flattened to plain text');
-  for (const message of [tableMessage, filterMessage, sortMessage])
+  await expect(review).toContainText(filterMessage);
+  for (const message of [tableMessage, sortMessage])
     await expect(review).not.toContainText(message);
   await review.getByRole('button', { name: 'Import converted workbook' }).click();
   await page.waitForFunction((id) => window.opensheet.getWorkbook().id !== id, imported);
   await expect.poll(values).toEqual(expected);
 });
 
-test('reopens imported XLSX filter conditions and clears them independently of hidden rows', async ({
-  page,
-}) => {
+test('round-trips XLSX filter conditions and retains the stored hidden rows', async ({ page }) => {
   await page.goto('/#budget');
   await expect(page.locator('#scene-select')).toBeEnabled();
-  await page.locator('#file').setInputFiles({
-    name: 'worksheet-filter.xlsx',
-    mimeType: 'application/octet-stream',
-    buffer: readFileSync(
+  const upload = (buffer: Buffer) =>
+    page.locator('#file').setInputFiles({
+      name: 'worksheet-filter.xlsx',
+      mimeType: 'application/octet-stream',
+      buffer,
+    });
+  await upload(
+    readFileSync(
       new URL(
         '../../benchmarks/xlsx-worksheet-filter-reader-2026-12-03/source.xlsx',
         import.meta.url,
       ),
     ),
-  });
+  );
   const review = page.getByRole('dialog', { name: 'Compatibility report' });
   await expect(review).toContainText('Orders: B3: Worksheet filter imported');
   await expect(review).toContainText('Options: A1: Worksheet filter imported');
@@ -1467,4 +1470,26 @@ test('reopens imported XLSX filter conditions and clears them independently of h
   await expect.poll(read).toEqual({ orders: [], options: [2], manuallyHidden: true });
   await page.evaluate(() => window.opensheet.getWorkbook().undo());
   await expect.poll(read).toEqual({ orders: [4], options: [2], manuallyHidden: true });
+  await page.locator('#export-xlsx').click();
+  await expect(review).toContainText('Worksheet filter written with hidden row flags');
+  const download = page.waitForEvent('download');
+  await review.getByRole('button', { name: 'Download converted XLSX' }).click();
+  const converted = await download;
+  const prior = await page.evaluate(() => window.opensheet.getWorkbook().id);
+  await upload(readFileSync((await converted.path())!));
+  await expect(review).toContainText('Orders: B3: Worksheet filter imported');
+  await expect(review).toContainText('Options: A1: Worksheet filter imported');
+  await expect(review).not.toContainText(
+    'Mixed: A1: Worksheet filter range and criteria are not imported',
+  );
+  await review.getByRole('button', { name: 'Import converted workbook' }).click();
+  await page.waitForFunction((id) => window.opensheet.getWorkbook().id !== id, prior);
+  await expect.poll(read).toEqual({ orders: [4], options: [2], manuallyHidden: true });
+  const savedVisibility = await page.evaluate(() => {
+    const book = window.opensheet.getWorkbook();
+    const [orders] = book.getSheets();
+    const sheet = book.sheetData(orders.id);
+    return [3, 4, 5, 7].map((index) => sheet.rows[sheet.rowOrder[index]]?.hidden === true);
+  });
+  expect(savedVisibility).toEqual([true, true, false, false]);
 });
