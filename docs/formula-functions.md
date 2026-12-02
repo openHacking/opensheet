@@ -34,6 +34,8 @@ Generated from the runtime function registry by `pnpm formula:docs` after buildi
 | TRIM | `TRIM(text)` | 1–1 | scalar | Remove leading/trailing ASCII spaces and collapse repeated ASCII spaces. |
 | UPPER | `UPPER(text)` | 1–1 | scalar | Locale-independent Unicode uppercase. |
 | LOWER | `LOWER(text)` | 1–1 | scalar | Locale-independent Unicode lowercase. |
+| CLEAN | `CLEAN(text)` | 1–1 | scalar | Remove ASCII control characters U+0000 to U+001F. |
+| SUBSTITUTE | `SUBSTITUTE(text, old_text, new_text, [instance_num])` | 3–4 | scalar | Replace literal, case-sensitive matches, or a single 1-based occurrence. |
 | CONCAT | `CONCAT(text, ...)` | 1–253 | text | Concatenate scalars/ranges in row-major order; 32767 UTF-16 code-unit output limit. |
 | TEXTJOIN | `TEXTJOIN(delimiter, ignoreEmpty, text, ...)` | 3–254 | text | Join scalar/range text with a scalar delimiter; at most 252 text arguments. |
 | SUM | `SUM(value, ...)` | 1–255 | aggregate | Sum numeric values. |

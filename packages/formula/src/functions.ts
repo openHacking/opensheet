@@ -195,6 +195,15 @@ const definitionsInput: ReadonlyArray<
   ],
   ['UPPER', 1, 1, 'UPPER(text)', 'scalar', 'Locale-independent Unicode uppercase.'],
   ['LOWER', 1, 1, 'LOWER(text)', 'scalar', 'Locale-independent Unicode lowercase.'],
+  ['CLEAN', 1, 1, 'CLEAN(text)', 'scalar', 'Remove ASCII control characters U+0000 to U+001F.'],
+  [
+    'SUBSTITUTE',
+    3,
+    4,
+    'SUBSTITUTE(text, old_text, new_text, [instance_num])',
+    'scalar',
+    'Replace literal, case-sensitive matches, or a single 1-based occurrence.',
+  ],
   [
     'CONCAT',
     1,

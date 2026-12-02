@@ -38,13 +38,46 @@ const characters = (value: FormulaValue) => {
   return Math.trunc(count);
 };
 
+function substitute(value: string, values: FormulaValue[]): string {
+  const oldText = formulaText(values[1]);
+  const newText = formulaText(values[2]);
+  const instance = values.length === 4 ? Math.trunc(number(values[3])) : undefined;
+  if (instance !== undefined && instance < 1) fail();
+  if (!oldText) return bounded(value);
+
+  // Count literal, non-overlapping matches before allocating any expanded result.
+  let count = 0;
+  const growth = newText.length - oldText.length;
+  for (
+    let match = value.indexOf(oldText);
+    match !== -1;
+    match = value.indexOf(oldText, match + oldText.length)
+  ) {
+    count++;
+    if (count === instance) {
+      if (value.length + growth > FORMULA_TEXT_LIMIT) fail();
+      return value.slice(0, match) + newText + value.slice(match + oldText.length);
+    }
+    if (instance === undefined && growth > 0 && value.length + count * growth > FORMULA_TEXT_LIMIT)
+      fail();
+  }
+  if (instance !== undefined || !count) return bounded(value);
+  if (value.length + count * growth > FORMULA_TEXT_LIMIT) fail();
+  return value.replaceAll(oldText, () => newText);
+}
+
 export function evaluateText(name: string, values: FormulaValue[]): FormulaValue | undefined {
-  if (!['LEFT', 'RIGHT', 'MID', 'LEN', 'TRIM', 'UPPER', 'LOWER'].includes(name)) return undefined;
+  if (
+    !['LEFT', 'RIGHT', 'MID', 'LEN', 'TRIM', 'UPPER', 'LOWER', 'CLEAN', 'SUBSTITUTE'].includes(name)
+  )
+    return undefined;
   const value = formulaText(values[0]);
   if (name === 'LEN') return length(value);
   if (name === 'TRIM') return bounded(value.replace(/ +/g, ' ').replace(/^ | $/g, ''));
   if (name === 'UPPER') return bounded(value.toUpperCase());
   if (name === 'LOWER') return bounded(value.toLowerCase());
+  if (name === 'CLEAN') return bounded(value.replace(/[\x00-\x1f]/g, ''));
+  if (name === 'SUBSTITUTE') return substitute(value, values);
   if (name === 'MID') {
     const start = number(values[1]);
     if (start < 1) fail();

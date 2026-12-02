@@ -7,6 +7,50 @@ import {
 } from '../fixtures/formula-corpus.js';
 import { createWorkbookFile } from '@opensheetjs/core';
 
+test('text cleanup and substitution bounds survive edits and Worker reopen', async ({ page }) => {
+  await page.goto('/');
+  const result = await page.evaluate(async (url) => {
+    const { createWorkbook, openWorkbook } = await import(/* @vite-ignore */ url);
+    let book = await createWorkbook(
+      { sheets: [{ name: 'Text', rows: 2, columns: 4 }] },
+      { cacheBytes: 0 },
+    );
+    try {
+      let sheet = book.getSheets()[0];
+      await sheet.range('A1').setValues([['a'.repeat(16383) + 'b']]);
+      await sheet
+        .range('B1:D1')
+        .setFormulas([['LEN(SUBSTITUTE(A1,"a","aa"))', 'IFERROR(B1,"too long")', 'CLEAN(A2)']]);
+      await sheet.range('A2').setValues([['中\t🙂\n\r\u0085']]);
+      const baseline = await sheet.range('B1:D1').getValues();
+      await sheet.range('A1').setValues([['a'.repeat(16384)]]);
+      const overflow = await sheet.range('B1:D1').getValues();
+      const id = book.id;
+      await book.close();
+      book = await openWorkbook(id, { cacheBytes: 0 });
+      sheet = book.getSheets()[0];
+      const reopened = await sheet.range('B1:D1').getValues();
+      await book.undo();
+      const undone = await sheet.range('B1:D1').getValues();
+      await book.redo();
+      return {
+        baseline,
+        overflow,
+        reopened,
+        undone,
+        redone: await sheet.range('B1:D1').getValues(),
+      };
+    } finally {
+      await book.deleteStorage();
+    }
+  }, `/@fs${process.cwd()}/packages/core/src/index.ts`);
+  expect(result.baseline).toEqual([[32767, 32767, '中🙂\u0085']]);
+  expect(result.overflow).toEqual([[{ error: '#VALUE!' }, 'too long', '中🙂\u0085']]);
+  expect(result.reopened).toEqual(result.overflow);
+  expect(result.undone).toEqual(result.baseline);
+  expect(result.redone).toEqual(result.overflow);
+});
+
 test('decimal rounding survives real Worker calculation, edit and reopen', async ({ page }) => {
   await page.goto('/#budget');
   await expect(page.locator('#scene-title')).toHaveText('Budget Simulator');

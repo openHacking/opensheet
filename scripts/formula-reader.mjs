@@ -11,6 +11,7 @@ import {
 } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join, resolve, basename } from 'node:path';
+import { pathToFileURL } from 'node:url';
 import { transform } from 'esbuild';
 import * as XLSX from 'xlsx';
 import { toXlsxFormula } from '../packages/adapter-sheetjs/dist/index.js';
@@ -28,16 +29,22 @@ const corpusModule = await import(
   `data:text/javascript;base64,${Buffer.from(code).toString('base64')}`
 );
 const dateSystem = process.argv.includes('--date-system=1904') ? '1904' : '1900';
-const formulaCorpus =
-  dateSystem === '1904' ? corpusModule.date1904Corpus : corpusModule.formulaCorpus;
-const probes = [
-  'SUM("7",TRUE,2)',
-  'AVERAGE("7",TRUE,2)',
-  'MIN("7",TRUE,2)',
-  'MAX("7",TRUE,2)',
-  'AND("TRUE")',
-  'OR("FALSE")',
-];
+const corpus = dateSystem === '1904' ? corpusModule.date1904Corpus : corpusModule.formulaCorpus;
+const tags = process.argv.filter((arg) => arg.startsWith('--tag=')).map((arg) => arg.slice(6));
+const formulaCorpus = tags.length ? corpus.filter(([, , tag]) => tags.includes(tag)) : corpus;
+for (const tag of tags)
+  if (!formulaCorpus.some(([, , caseTag]) => tag === caseTag))
+    throw new Error(`No cases for formula tag: ${tag}`);
+const probes = tags.length
+  ? []
+  : [
+      'SUM("7",TRUE,2)',
+      'AVERAGE("7",TRUE,2)',
+      'MIN("7",TRUE,2)',
+      'MAX("7",TRUE,2)',
+      'AND("TRUE")',
+      'OR("FALSE")',
+    ];
 const work = mkdtempSync(join(tmpdir(), 'opensheet-reader-'));
 const digest = (bytes) => createHash('sha256').update(bytes).digest('hex');
 try {
@@ -67,7 +74,15 @@ try {
   writeFileSync(source, XLSX.write(workbook, { type: 'buffer', bookType: 'xlsx' }));
   const log = execFileSync(
     'soffice',
-    ['--headless', '--convert-to', 'xlsx:Calc MS Excel 2007 XML', '--outdir', converted, source],
+    [
+      `-env:UserInstallation=${pathToFileURL(join(work, 'profile')).href}`,
+      '--headless',
+      '--convert-to',
+      'xlsx:Calc MS Excel 2007 XML',
+      '--outdir',
+      converted,
+      source,
+    ],
     { encoding: 'utf8', timeout: 120000 },
   );
   const recalculated = join(converted, basename(source));
@@ -98,6 +113,7 @@ try {
   const report = {
     schemaVersion: 1,
     dateSystem,
+    ...(tags.length ? { tags } : {}),
     date: new Date().toISOString(),
     reader: version,
     sourceCommit: execFileSync('git', ['rev-parse', 'HEAD'], { encoding: 'utf8' }).trim(),

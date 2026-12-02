@@ -21,13 +21,15 @@ Unreleased 0.2.0-dev.0 development candidate. The [generated function reference]
 
 ## Text and boolean function profile
 
-The registry now contains 45 functions, including zero-argument `TRUE()`/`FALSE()` and `LEFT`, `RIGHT`, `MID`, `LEN`, `TRIM`, `UPPER`, `LOWER`, `CONCAT`, `TEXTJOIN`.
+The registry now contains 47 functions, including zero-argument `TRUE()`/`FALSE()` and `LEFT`, `RIGHT`, `MID`, `LEN`, `TRIM`, `UPPER`, `LOWER`, `CLEAN`, `SUBSTITUTE`, `CONCAT`, `TEXTJOIN`.
 
 - Character positions and lengths count Unicode code points, not UTF-16 units or grapheme clusters. Supplementary emoji count once; combining marks and variation selectors count separately. Legacy Excel compatibility modes may differ.
 - Text-producing functions cap output at 32,767 UTF-16 code units and return `#VALUE!` above that limit. `LEN` can inspect longer input. Range joins stream without retaining an item array, including empty ranges; work budgets still apply.
 - Text conversion uses empty text for blanks, uppercase TRUE/FALSE for booleans, and unformatted numeric strings. `TEXTJOIN` ignores blank/empty strings when requested, but preserves zero and false. Delimiter and ignore-empty arguments are scalar; delimiter arrays are unsupported.
 - Binary `&` uses the same text conversion and a 32,767 UTF-16-unit output limit. Comparisons are case-insensitive for text and order different types as numbers, then text, then booleans; blank references compare as zero. This is OpenSheet's declared profile, not a claim of reader parity.
 - `TRIM` collapses ASCII spaces only, preserving tabs and nonbreaking spaces. Case conversion uses locale-independent JavaScript Unicode casing. This is an explicit profile, not a claim of identical locale behavior across office products.
+- `CLEAN` removes U+0000–U+001F and preserves other characters. It uses the same scalar-to-text coercion as the existing text functions, including `TRUE` and `FALSE` for logical arguments. [Microsoft CLEAN reference](https://support.microsoft.com/en-gb/excel/functions/clean-function).
+- `SUBSTITUTE` replaces case-sensitive, literal, nonoverlapping matches. An optional occurrence number is truncated toward zero and must be at least 1. An empty search string or an occurrence beyond the available matches leaves the text unchanged. Replacement text is literal, including dollar signs. Results above 32,767 UTF-16 code units return `#VALUE!`. [Microsoft SUBSTITUTE reference](https://support.microsoft.com/en-us/excel/functions/substitute-function).
 - XLSX export adds `_xlfn.` to CONCAT/TEXTJOIN function tokens while preserving quoted strings and sheet names. Import evaluation accepts `_xlfn.` and `_xlfn._xlws.` prefixes; unknown functions still yield `#NAME?`.
 
 Boundary tests cover output overflow, Unicode, empty ranges, error fallback, Worker edits/undo and independently recalculated XLSX imports after cache expiry/reopen. The 81-case reader run and its remaining differences are recorded in [reader findings](formula-reader-findings.md).

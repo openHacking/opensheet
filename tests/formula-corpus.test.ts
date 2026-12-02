@@ -18,6 +18,21 @@ import {
 } from './fixtures/formula-corpus.js';
 
 describe('independent formula contract corpus', () => {
+  it('bounds text expansion and removes only the ASCII control block', () => {
+    const edge = 'a'.repeat(16383) + 'b';
+    const maximum = 'a'.repeat(32767);
+    const evaluate = (expression: string, value: string) =>
+      evaluateFormula(parseFormula(expression), () => value);
+    expect(evaluate('LEN(SUBSTITUTE(A1,"a","aa"))', edge)).toBe(32767);
+    expect(evaluate('SUBSTITUTE(A1,"a","aa")', edge.replace('b', 'a'))).toEqual({
+      error: '#VALUE!',
+    });
+    expect(evaluate('SUBSTITUTE("aa","a",A1)', maximum)).toEqual({ error: '#VALUE!' });
+    expect(evaluate('SUBSTITUTE(A1,"a","aa",1)', maximum)).toEqual({ error: '#VALUE!' });
+    const asciiControls = Array.from({ length: 32 }, (_, i) => String.fromCharCode(i)).join('');
+    expect(evaluate('CLEAN(A1)', asciiControls + '中\u007f\u0085🙂')).toBe('中\u007f\u0085🙂');
+  });
+
   it.each([Infinity, -Infinity, NaN])(
     'treats nonfinite external reference %s as an error at every use',
     (value) => {
