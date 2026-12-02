@@ -1,4 +1,4 @@
-import { filterColumns } from './filter.js';
+import { filterFits } from './filter.js';
 import {
   snapshotSchema,
   assert,
@@ -141,13 +141,7 @@ export function validateSheetDimensions(
     'INVALID_ARGUMENT',
     'Invalid freeze',
   );
-  if (sh.filter)
-    assert(
-      filterColumns(sh.filter).every((column) => column < columns) &&
-        ('column' in sh.filter || sh.filter.headerRows <= rows),
-      'INVALID_ARGUMENT',
-      'Invalid filter',
-    );
+  if (sh.filter) assert(filterFits(sh.filter, rows, columns), 'INVALID_ARGUMENT', 'Invalid filter');
   for (const range of sh.merges) checkDimensions(rows, columns, range);
   // Sweep in row order. For each column, the greatest prior end row is
   // sufficient to detect overlap; touching edges remain valid. Preserve the

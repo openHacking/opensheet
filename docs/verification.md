@@ -1,5 +1,11 @@
 # Verification
 
+## Range-scoped native filters (2026-12-03)
+
+The native filter test covers a two-row header in a rectangle, conditions on absolute columns, invalid range rejection without a revision change, inserts at both ends and inside the range, and deletion of header rows, condition columns and the last data rows. Undo, redo, and JSON and binary import restore the scoped filter and its visibility. The browser dialog test verifies range editing, a manual hidden row, reopening, clearing and undo. [Core tests](../tests/filter.test.ts), [browser test](../tests/e2e/filter.spec.ts).
+
+A separate XLSX probe used openpyxl to write `A1:A5` with header `Units`, values `8, 2, 9, 1`, and a filter for `8` and `9`. One source had no hidden rows. The other marked worksheet rows 3 and 4 as hidden, even though row 4 matched the filter and row 5 did not. LibreOfficeDev 26.8.0.0.alpha0 preserved both filter criteria and the exact hidden-row flags in both XLSX saves. The probe checks headless file conversion. The XLSX range and visibility mapping remains open.
+
 ## XLSX table, filter and sort losses (2026-12-03)
 
 An openpyxl-authored workbook contains two structured tables, a worksheet filter for `North`, a descending sort on its units column, and one hidden row. Calc preserved both tables and the worksheet criteria, and changed the sort key from `D4:D6` to `B4:B6`. OpenSheet reports two omitted table parts plus one worksheet filter and sort declaration on the named sheet. The sort location follows the range in each source file. [Files, independent readback and SHA-256 hashes](../benchmarks/xlsx-workbook-structures-reader-2026-12-03/report.json).

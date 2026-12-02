@@ -161,6 +161,86 @@ describe('typed multi-column filters', () => {
     }
   });
 
+  it('keeps an explicit filter rectangle coherent across edits, history and native import', async () => {
+    const source = await createWorkbook({ sheets: [{ name: 'Data', rows: 10, columns: 6 }] });
+    const target = await createWorkbook();
+    try {
+      const sheet = source.getSheets()[0];
+      await sheet
+        .range('C1:C10')
+        .setValues([[0], [0], ['Header'], ['Units'], [7], [0], [8], [0], [0], [0]]);
+      const filter = {
+        mode: 'all',
+        headerRows: 2,
+        range: sheet.range('B3:D7').bounds,
+        criteria: [{ column: 2, operator: 'gt', value: 4 }],
+      } as const;
+      await sheet.setFilter({ ...filter, criteria: [...filter.criteria] });
+      expect(source.filteredRows(sheet.id)).toEqual([5]);
+      const revision = source.revision;
+      for (const invalid of [
+        { ...filter, criteria: [{ column: 4, operator: 'gt', value: 4 }] as FilterCriterion[] },
+        { ...filter, range: { ...filter.range, endRow: 11 }, criteria: [...filter.criteria] },
+        { ...filter, headerRows: 5, criteria: [...filter.criteria] },
+      ])
+        await expect(sheet.setFilter(invalid)).rejects.toMatchObject({ code: 'INVALID_RANGE' });
+      expect(source.revision).toBe(revision);
+      await sheet.insertRows(2);
+      expect(source.sheetData(sheet.id).filter).toMatchObject({
+        range: sheet.range('B4:D8').bounds,
+        headerRows: 2,
+      });
+      await sheet.insertRows(4);
+      expect(source.sheetData(sheet.id).filter).toMatchObject({
+        range: sheet.range('B4:D9').bounds,
+        headerRows: 3,
+      });
+      await sheet.insertRows(6);
+      expect(source.sheetData(sheet.id).filter).toMatchObject({
+        range: sheet.range('B4:D10').bounds,
+        headerRows: 3,
+      });
+      expect(source.filteredRows(sheet.id)).toEqual([6, 8]);
+      await sheet.insertRows(10);
+      expect(source.sheetData(sheet.id).filter).toMatchObject({
+        range: sheet.range('B4:D10').bounds,
+      });
+      await sheet.deleteRows(2, 3);
+      expect(source.sheetData(sheet.id).filter).toMatchObject({
+        range: sheet.range('B3:D7').bounds,
+        headerRows: 1,
+      });
+      expect(source.filteredRows(sheet.id)).toEqual([3, 5]);
+      await sheet.insertColumns(2);
+      expect(source.sheetData(sheet.id).filter).toMatchObject({
+        range: sheet.range('B3:E7').bounds,
+        criteria: [{ ...filter.criteria[0], column: 3 }],
+      });
+      await sheet.deleteColumns(3);
+      expect(source.sheetData(sheet.id).filter).toBeNull();
+      await source.undo();
+      await target.importJSON(JSON.parse(JSON.stringify(await source.toNativeJSON())));
+      const imported = target.getSheets()[0];
+      expect(target.sheetData(imported.id).filter).toEqual(source.sheetData(sheet.id).filter);
+      expect(target.filteredRows(imported.id)).toEqual([3, 5]);
+      const backup: BlobPart[] = [];
+      for await (const chunk of source.streamBinary()) backup.push(chunk as BlobPart);
+      await target.importBinary(new Blob(backup));
+      const restored = target.getSheets()[0];
+      expect(target.sheetData(restored.id).filter).toEqual(source.sheetData(sheet.id).filter);
+      expect(target.filteredRows(restored.id)).toEqual([3, 5]);
+      await restored.deleteRows(3, 4);
+      expect(target.sheetData(restored.id).filter).toBeNull();
+      await source.redo();
+      expect(source.filteredRows(sheet.id)).toEqual([]);
+    } finally {
+      await source.deleteStorage();
+      await target.deleteStorage();
+      await source.close();
+      await target.close();
+    }
+  });
+
   it('preserves typed criteria through native JSON export and import', async () => {
     const source = await createWorkbook({ sheets: [{ name: 'Data', rows: 3 }] });
     const target = await createWorkbook();

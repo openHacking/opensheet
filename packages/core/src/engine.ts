@@ -2791,8 +2791,10 @@ export class Engine {
               }))
             : [];
         try {
-          const headerRows = 'column' in filter ? 1 : filter.headerRows;
-          for (let row = headerRows; row < sh.rowOrder.length; row++) {
+          const range = 'range' in filter ? filter.range : undefined;
+          const first = (range?.startRow ?? 0) + ('column' in filter ? 1 : filter.headerRows);
+          const end = range?.endRow ?? sh.rowOrder.length;
+          for (let row = first; row < end; row++) {
             this.check();
             let matches: boolean;
             if ('column' in filter) {

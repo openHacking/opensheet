@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { rectSchema } from './rect-schema.js';
 
 const column = z.number().int().nonnegative();
 const primitive = z.union([z.string().max(1000), z.number().finite(), z.boolean()]);
@@ -26,6 +27,7 @@ export const filterSchema = z
         mode: z.enum(['all', 'any']),
         headerRows: z.number().int().min(0).max(100000),
         criteria: z.array(filterCriterionSchema).min(1).max(64),
+        range: rectSchema.strict().optional(),
       })
       .strict(),
   ])

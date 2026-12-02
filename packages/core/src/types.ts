@@ -1,6 +1,8 @@
 import { z } from 'zod';
 import { isSafeLinkTarget } from './links.js';
 import { filterSchema } from './filter-schema.js';
+import { rectSchema } from './rect-schema.js';
+export { rectSchema } from './rect-schema.js';
 export const LIMITS = {
   rows: 100000,
   columns: 1000,
@@ -42,12 +44,6 @@ export const styleSchema = z.object({
   wrap: z.boolean().optional(),
   border: z.boolean().optional(),
   numberFormat: z.string().max(200).optional(),
-});
-export const rectSchema = z.object({
-  startRow: z.number().int().min(0),
-  startColumn: z.number().int().min(0),
-  endRow: z.number().int().positive(),
-  endColumn: z.number().int().positive(),
 });
 export const linkSchema = z
   .object({

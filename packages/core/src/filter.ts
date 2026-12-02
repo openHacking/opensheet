@@ -1,10 +1,17 @@
 import type { CellValue } from './types.js';
 import type { FilterCriterion, WorksheetFilter } from './filter-schema.js';
 
-export function filterColumns(filter: NonNullable<WorksheetFilter>): number[] {
-  return 'column' in filter
-    ? [filter.column]
-    : filter.criteria.map((criterion) => criterion.column);
+export function filterFits(filter: NonNullable<WorksheetFilter>, rows: number, columns: number) {
+  if ('column' in filter) return filter.column < columns;
+  const { range, headerRows, criteria } = filter;
+  if (!range) return headerRows <= rows && criteria.every(({ column }) => column < columns);
+  return (
+    range.startRow + headerRows < range.endRow &&
+    range.endRow <= rows &&
+    range.startColumn < range.endColumn &&
+    range.endColumn <= columns &&
+    criteria.every(({ column }) => column >= range.startColumn && column < range.endColumn)
+  );
 }
 
 /** Typed predicates never coerce numeric text, booleans or formula errors into numbers. */

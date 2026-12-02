@@ -124,7 +124,7 @@ IDBObjectStore.prototype.put = function (...args) {
     const cancel = dialog.getByRole('button', { name: isSort ? 'Cancel sort' : 'Cancel filter' });
     if (isSort) await dialog.getByLabel('Level 1 order').selectOption('desc');
     else if (action === 'filter') {
-      await dialog.getByLabel('Header rows (always visible to the filter)').fill('0');
+      await dialog.getByLabel('Header rows').fill('0');
       await dialog.getByLabel('Condition 1 operator').selectOption('gt');
       await dialog.getByLabel('Condition 1 value', { exact: true }).fill('1');
     }

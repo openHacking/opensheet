@@ -1,4 +1,11 @@
-import { columnName, OpenSheetError, type FilterCriterion, type Workbook } from '@opensheetjs/core';
+import {
+  address,
+  columnName,
+  OpenSheetError,
+  parseRange,
+  type FilterCriterion,
+  type Workbook,
+} from '@opensheetjs/core';
 import {
   currentWorkbookDialog,
   startDialogOperation,
@@ -37,9 +44,15 @@ export function showFilterDialog(
   const form = document.createElement('form');
   let pending = false;
   form.className = 'sort-form';
-  const description = document.createElement('p');
-  description.textContent =
-    'Filter calculated values across the whole sheet. Text matching ignores case; numeric comparisons require numbers. Blank means an empty cell or empty text. Hidden rows are not deleted.';
+  const rangeLabel = document.createElement('label');
+  rangeLabel.textContent = 'Filter range ';
+  const rangeInput = document.createElement('input');
+  rangeInput.placeholder = 'Whole sheet';
+  if (existing?.range) {
+    const { startRow, startColumn, endRow, endColumn } = existing.range;
+    rangeInput.value = `${address(startRow, startColumn)}:${address(endRow - 1, endColumn - 1)}`;
+  }
+  rangeLabel.append(rangeInput);
   const mode = document.createElement('select');
   mode.tabIndex = 0;
   mode.setAttribute('aria-label', 'Match conditions');
@@ -47,7 +60,7 @@ export function showFilterDialog(
   mode.add(new Option('Any condition', 'any'));
   mode.value = existing?.mode ?? 'all';
   const headerLabel = document.createElement('label');
-  headerLabel.textContent = 'Header rows (always visible to the filter) ';
+  headerLabel.textContent = 'Header rows ';
   const headers = document.createElement('input');
   headers.type = 'number';
   headers.min = '0';
@@ -216,6 +229,8 @@ export function showFilterDialog(
     let retry = false;
     error.textContent = reset ? 'Clearing filters…' : 'Filtering…';
     try {
+      const text = rangeInput.value.trim();
+      const range = !reset && text ? parseRange(text) : undefined;
       await book.execute(
         {
           protocolVersion: 1,
@@ -227,7 +242,12 @@ export function showFilterDialog(
             sheetId,
             filter: reset
               ? null
-              : { mode: mode.value, headerRows: Number(headers.value), criteria },
+              : {
+                  mode: mode.value,
+                  headerRows: Number(headers.value),
+                  criteria,
+                  ...(range && { range }),
+                },
           },
         },
         { signal: operation.signal },
@@ -261,6 +281,6 @@ export function showFilterDialog(
     void submit(true);
   };
   render();
-  form.append(description, mode, headerLabel, rows, add, error, apply, clear);
+  form.append(rangeLabel, mode, headerLabel, rows, add, error, apply, clear);
   modal('Custom filter', form);
 }

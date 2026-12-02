@@ -1,4 +1,5 @@
 import { assert, LIMITS, type Command, type WorkbookSnapshot } from '../types.js';
+import { transformValidationRange } from '../validation-range.js';
 import {
   sheetFor,
   structuralRangeReferences,
@@ -15,6 +16,7 @@ export function axisCommand(s: WorkbookSnapshot, command: Command): void {
         order = row ? sh.rowOrder : sh.columnOrder,
         insert = command.type === 'core.axis.insert',
         count = insert ? p.ids.length : p.count;
+      const oldLength = order.length;
       assert(
         p.index <= (insert ? order.length : order.length - count) && count > 0,
         'INVALID_RANGE',
@@ -87,6 +89,32 @@ export function axisCommand(s: WorkbookSnapshot, command: Command): void {
       );
       if (sh.filter) {
         const filter = sh.filter;
+        if ('range' in filter && filter.range) {
+          const before = filter.range;
+          const after = transformValidationRange(
+            before,
+            row ? 'row' : 'column',
+            insert ? 'insert' : 'delete',
+            p.index,
+            count,
+            oldLength,
+          );
+          if (row) {
+            const headerEnd = before.startRow + filter.headerRows;
+            if (insert) {
+              if (p.index > before.startRow && p.index < headerEnd) filter.headerRows += count;
+            } else {
+              const removedHeaders =
+                Math.min(p.index + count, headerEnd) - Math.max(p.index, before.startRow);
+              filter.headerRows -= Math.max(0, removedHeaders);
+            }
+          }
+          if (!after || after.endRow - after.startRow <= filter.headerRows) {
+            sh.filter = null;
+            break;
+          }
+          filter.range = after;
+        }
         if (!row) {
           const removed = (column: number) =>
             !insert && column >= p.index && column < p.index + count;
@@ -100,7 +128,7 @@ export function axisCommand(s: WorkbookSnapshot, command: Command): void {
             for (const criterion of filter.criteria) criterion.column = shifted(criterion.column);
             if (!filter.criteria.length) sh.filter = null;
           }
-        } else if ('headerRows' in filter && p.index < filter.headerRows) {
+        } else if ('headerRows' in filter && !filter.range && p.index < filter.headerRows) {
           filter.headerRows = insert
             ? filter.headerRows + count
             : Math.max(p.index, filter.headerRows - count);

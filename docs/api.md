@@ -269,6 +269,7 @@ Column indexes are zero-based absolute sheet positions inside the selected range
 await sheet.setFilter({
   mode: 'all', // 'any' combines conditions with OR
   headerRows: 1,
+  range: { startRow: 0, startColumn: 0, endRow: 20, endColumn: 3 },
   criteria: [
     { column: 0, operator: 'eq', value: 'active' },
     { column: 2, operator: 'gte', value: 10 },
@@ -278,11 +279,11 @@ await sheet.setFilter({
 await sheet.setFilter(null); // clear all conditions
 ```
 
-Use 1–64 conditions on absolute zero-based columns. Repeated columns allow bounded intervals. Conditions apply to calculated values across the whole sheet after `headerRows`; they do not remove data or overwrite manual hidden flags. `eq`/`neq` accept text, finite numbers or booleans with strict types and case-insensitive text equality. Null and errors match neither equality nor inequality. `gt/gte/lt/lte` require numeric values; numeric text never passes these operators. Dates stored as serial numbers use the workbook's date system. Text-only `contains/notContains/startsWith/endsWith` ignore case and interpret text literally, without wildcards. `isBlank/isNotBlank` treat null and empty text as blank; `isError/isNotError` inspect ordinary formula errors. Calculation resource exhaustion aborts atomically, rather than being treated as an ordinary error. Conditions short-circuit in supplied order.
+Use 1–64 conditions on absolute zero-based columns. Repeated columns allow bounded intervals. The optional half-open `range` uses zero-based coordinates and evaluates only its rows. `headerRows` counts rows from the start of that range, or from the top of the sheet when the range is omitted. A scoped filter requires at least one data row and all condition columns inside its rectangle. Filters leave data and manual row visibility flags intact. `eq`/`neq` accept text, finite numbers or booleans with strict types and case-insensitive text equality. Null and errors match neither equality nor inequality. `gt/gte/lt/lte` require numeric values. Dates stored as serial numbers use the workbook's date system. Text-only `contains/notContains/startsWith/endsWith` ignore case and interpret text literally. `isBlank/isNotBlank` treat null and empty text as blank. `isError/isNotError` inspect ordinary formula errors. Calculation resource exhaustion aborts atomically. Conditions short-circuit in supplied order.
 
-The legacy `{ column, query }` filter remains a case-insensitive search of formatted display text with one header row. Custom filters use raw calculated values instead. Both reject the staged operation if a filter value exceeds the calculation work limit. The playground provides editing, all/any matching, explicit value types, header count and clear/reset through Custom filter. Applying uses the dialog's opening revision.
+The legacy `{ column, query }` filter remains a case-insensitive search of formatted display text with one header row. The playground's Custom filter dialog accepts an A1-style range such as `A3:C20`. A blank range uses the whole sheet. Applying uses the dialog's opening revision.
 
-Inserted columns shift condition indexes; deleting a referenced column removes its conditions, clearing the filter when none remain. Row edits within the header prefix adjust its size. Visibility is recalculated after edits, sort, undo/redo and reopen. Native JSON preserves criteria; XLSX filter export is still unsupported and reported as a compatibility loss.
+Insertions before a scoped range move it, and insertions within it expand it. An insertion at the first data row adds data rows. Deletions shrink the range, reduce the header count when they remove header rows, and remove conditions whose columns were deleted. The filter clears when its data rows or conditions are exhausted. Visibility is recalculated after edits, sort, undo/redo and reopen. Native JSON and binary backups preserve the range and criteria. XLSX filter export is outside the supported mapping and is reported as a compatibility loss.
 
 **Custom sort** and **Custom filter** offer cancellation during sorting, applying criteria or clearing filters. When cancellation occurs before publication, the dialog keeps its settings and returns focus to the action for retry. If the change has already committed, the dialog reports success.
 

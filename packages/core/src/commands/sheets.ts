@@ -1,4 +1,4 @@
-import { filterColumns } from '../filter.js';
+import { filterFits } from '../filter.js';
 import { compareSortKeys, sortColumns, sortKey } from '../sort-values.js';
 import { FormulaCalculation } from '../calculation.js';
 import { intersects } from '../address.js';
@@ -69,11 +69,9 @@ export function sheetsCommand(s: WorkbookSnapshot, command: Command): void {
       break;
     case 'core.sheet.filter':
       assert(
-        !p.filter ||
-          (filterColumns(p.filter).every((column) => column < sh.columnOrder.length) &&
-            ('column' in p.filter || p.filter.headerRows <= sh.rowOrder.length)),
+        !p.filter || filterFits(p.filter, sh.rowOrder.length, sh.columnOrder.length),
         'INVALID_RANGE',
-        'Invalid filter column',
+        'Invalid filter range, header count or condition column',
       );
       sh.filter = p.filter;
       break;
