@@ -1,0 +1,204 @@
+{
+  "schemaVersion": 1,
+  "dateSystem": "1900",
+  "tags": [
+    "round-multiple"
+  ],
+  "date": "2026-12-02T13:57:06.207Z",
+  "reader": "LibreOffice 26.8.2.2 9dea406ab7695df6325b11b0e19fdca8db4b7276",
+  "sourceCommit": "607c6b92095d337ad7524ac0e7c4d3cf256d0218",
+  "sourceDirty": true,
+  "provenance": "Synthetic public formula corpus; expected results hand-authored, cached actual results produced by LibreOffice conversion, decoded by SheetJS. No OpenSheet-generated expected values.",
+  "fixtureSha256": "671c5ee57130b3cc3bf40d8f2ca5f65121a452b9ae7ffc4a5aa9b8e5431b7ff5",
+  "sourceWorkbook": "formula-reader-round-multiple-2026-12-02.source.xlsx",
+  "sourceSha256": "05fd64ff5b955dac3f1331e4aed662171699d18e0e8b630c4fca75d44fd4f932",
+  "recalculatedWorkbook": "formula-reader-round-multiple-2026-12-02.recalculated.xlsx",
+  "recalculatedSha256": "87a63547154d9340a4d2fe72a9f1bb1890c697bbdf7c359e5c30178c56bbe990",
+  "conversionLog": "convert /var/folders/t4/5jpgr2kj5ygcf_9jq59b0ykm0000gn/T/opensheet-reader-STU0s8/semantics.xlsx as a Calc document -> /private/var/folders/t4/5jpgr2kj5ygcf_9jq59b0ykm0000gn/T/opensheet-reader-STU0s8/recalculated/semantics.xlsx using filter : Calc MS Excel 2007 XML",
+  "observations": [
+    {
+      "expression": "CEILING.MATH(24.3,5)",
+      "tag": "round-multiple",
+      "expected": 25,
+      "actual": 25,
+      "agrees": true,
+      "readerFormula": "CEILING.MATH(24.3,5)"
+    },
+    {
+      "expression": "FLOOR.MATH(24.3,5)",
+      "tag": "round-multiple",
+      "expected": 20,
+      "actual": 20,
+      "agrees": true,
+      "readerFormula": "FLOOR.MATH(24.3,5)"
+    },
+    {
+      "expression": "CEILING.MATH(6.7)",
+      "tag": "round-multiple",
+      "expected": 7,
+      "actual": 7,
+      "agrees": true,
+      "readerFormula": "CEILING.MATH(6.7)"
+    },
+    {
+      "expression": "FLOOR.MATH(6.7)",
+      "tag": "round-multiple",
+      "expected": 6,
+      "actual": 6,
+      "agrees": true,
+      "readerFormula": "FLOOR.MATH(6.7)"
+    },
+    {
+      "expression": "CEILING.MATH(-8.1,2)",
+      "tag": "round-multiple",
+      "expected": -8,
+      "actual": -8,
+      "agrees": true,
+      "readerFormula": "CEILING.MATH(-8.1,2)"
+    },
+    {
+      "expression": "FLOOR.MATH(-8.1,2)",
+      "tag": "round-multiple",
+      "expected": -10,
+      "actual": -10,
+      "agrees": true,
+      "readerFormula": "FLOOR.MATH(-8.1,2)"
+    },
+    {
+      "expression": "CEILING.MATH(-5.5,2,-1)",
+      "tag": "round-multiple",
+      "expected": -6,
+      "actual": -6,
+      "agrees": true,
+      "readerFormula": "CEILING.MATH(-5.5,2,-1)"
+    },
+    {
+      "expression": "FLOOR.MATH(-5.5,2,0.9)",
+      "tag": "round-multiple",
+      "expected": -4,
+      "actual": -4,
+      "agrees": true,
+      "readerFormula": "FLOOR.MATH(-5.5,2,0.9)"
+    },
+    {
+      "expression": "CEILING.MATH(8.1,-2,1)",
+      "tag": "round-multiple",
+      "expected": 10,
+      "actual": 10,
+      "agrees": true,
+      "readerFormula": "CEILING.MATH(8.1,-2,1)"
+    },
+    {
+      "expression": "FLOOR.MATH(-8.1,-2)",
+      "tag": "round-multiple",
+      "expected": -10,
+      "actual": -10,
+      "agrees": true,
+      "readerFormula": "FLOOR.MATH(-8.1,-2)"
+    },
+    {
+      "expression": "CEILING.MATH(-5,0)",
+      "tag": "round-multiple",
+      "expected": 0,
+      "actual": 0,
+      "agrees": true,
+      "readerFormula": "CEILING.MATH(-5,0)"
+    },
+    {
+      "expression": "FLOOR.MATH(5,0)",
+      "tag": "round-multiple",
+      "expected": 0,
+      "actual": 0,
+      "agrees": true,
+      "readerFormula": "FLOOR.MATH(5,0)"
+    },
+    {
+      "expression": "FLOOR.MATH(-0.1,2,1)",
+      "tag": "round-multiple",
+      "expected": 0,
+      "actual": 0,
+      "agrees": true,
+      "readerFormula": "FLOOR.MATH(-0.1,2,1)"
+    },
+    {
+      "expression": "CEILING.MATH(0.14,0.01)",
+      "tag": "round-multiple",
+      "expected": 0.14,
+      "actual": 0.14,
+      "agrees": true,
+      "readerFormula": "CEILING.MATH(0.14,0.01)"
+    },
+    {
+      "expression": "FLOOR.MATH(0.29,0.01)",
+      "tag": "round-multiple",
+      "expected": 0.29,
+      "actual": 0.29,
+      "agrees": true,
+      "readerFormula": "FLOOR.MATH(0.29,0.01)"
+    },
+    {
+      "expression": "CEILING.MATH(0.1+0.2,0.1)",
+      "tag": "round-multiple",
+      "expected": 0.4,
+      "actual": 0.3,
+      "agrees": false,
+      "readerFormula": "CEILING.MATH(0.1+0.2,0.1)"
+    },
+    {
+      "expression": "FLOOR.MATH(2.9999999999999996)",
+      "tag": "round-multiple",
+      "expected": 2,
+      "actual": 3,
+      "agrees": false,
+      "readerFormula": "FLOOR.MATH(3)"
+    },
+    {
+      "expression": "CEILING.MATH(\"1.24\",\"0.05\")",
+      "tag": "round-multiple",
+      "expected": 1.25,
+      "actual": 1.25,
+      "agrees": true,
+      "readerFormula": "CEILING.MATH(\"1.24\",\"0.05\")"
+    },
+    {
+      "expression": "FLOOR.MATH(-8.1,2,TRUE())",
+      "tag": "round-multiple",
+      "expected": -8,
+      "actual": -8,
+      "agrees": true,
+      "readerFormula": "FLOOR.MATH(-8.1,2,TRUE())"
+    },
+    {
+      "expression": "FLOOR.MATH(A6,2)",
+      "tag": "round-multiple",
+      "expected": {
+        "error": "#DIV/0!"
+      },
+      "actual": {
+        "error": "#DIV/0!"
+      },
+      "agrees": true,
+      "readerFormula": "FLOOR.MATH(A6,2)"
+    },
+    {
+      "expression": "CEILING.MATH(1,\"bad\")",
+      "tag": "round-multiple",
+      "expected": {
+        "error": "#VALUE!"
+      },
+      "actual": {
+        "error": "#VALUE!"
+      },
+      "agrees": true,
+      "readerFormula": "CEILING.MATH(1,\"bad\")"
+    },
+    {
+      "expression": "_xlfn.FLOOR.MATH(1.24,0.05)",
+      "tag": "round-multiple",
+      "expected": 1.2,
+      "actual": 1.2,
+      "agrees": true,
+      "readerFormula": "FLOOR.MATH(1.24,0.05)"
+    }
+  ]
+}

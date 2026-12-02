@@ -175,3 +175,16 @@ Run with the adapter built and the desired `soffice` on `PATH`.
 node scripts/formula-reader.mjs --tag=text-replace-repeat \
   --output=benchmarks/NEW_REPLACE_REPEAT.json
 ```
+
+## Rounding to multiples (2026-12-02)
+
+LibreOffice 26.8.2.2 recalculated 22 `CEILING.MATH` and `FLOOR.MATH` cases and agreed on 20. Agreements include decimal exact multiples, negative significance, nonzero mode, zero significance and error propagation. Calc returns 0.3 for `CEILING.MATH(0.1+0.2,0.1)` and saves `FLOOR.MATH(2.9999999999999996)` as `FLOOR.MATH(3)`. OpenSheet preserves the shortest decimal of the evaluated operands and returns 0.4 and 2 respectively. Excel calculation remains unverified. [Reader report](../benchmarks/formula-reader-round-multiple-2026-12-02.json) · [Source XLSX](../benchmarks/formula-reader-round-multiple-2026-12-02.source.xlsx) · [Recalculated XLSX](../benchmarks/formula-reader-round-multiple-2026-12-02.recalculated.xlsx).
+
+The XLSX round trip verifies the `_xlfn.` names before import and after export, with independent cached values invalidated before OpenSheet recalculates. The real Worker cases also check the effect of changing mode on positive and negative rows through undo, redo and reopen. [OOXML function names](https://learn.microsoft.com/en-us/openspecs/office_standards/ms-xlsx/5d1b6d44-6fc1-4ecd-8fef-0b27406cc2bf) · [XLSX tests](../tests/interop.test.ts) · [Worker tests](../tests/e2e/formula.spec.ts).
+
+Run with the adapter built and the desired `soffice` on `PATH`.
+
+```sh
+node scripts/formula-reader.mjs --tag=round-multiple \
+  --output=benchmarks/NEW_ROUND_MULTIPLE.json
+```

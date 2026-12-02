@@ -855,6 +855,32 @@ describe('SheetJS', () => {
       await book.close();
     }
   });
+
+  it('recalculates and preserves the OOXML names of independently saved multiple rounding formulas', async () => {
+    const input = XLSX.read(
+      readFileSync(
+        new URL(
+          '../benchmarks/formula-reader-round-multiple-2026-12-02.recalculated.xlsx',
+          import.meta.url,
+        ),
+      ),
+      { type: 'buffer', xlfn: true },
+    );
+    const source = input.Sheets.Semantics;
+    expect(source.B1.f).toBe('_xlfn.CEILING.MATH(24.3,5)');
+    expect(source.B2.f).toBe('_xlfn.FLOOR.MATH(24.3,5)');
+    const book = await new Workbook(fromSheetJS(input).file).ready();
+    try {
+      const sheet = book.getSheets()[0];
+      await sheet.range('D1').setValues([['invalidate cached values']]);
+      expect(await sheet.range('B1:B2').getValues()).toEqual([[25], [20]]);
+      const exported = toSheetJS(await book.toJSON()).workbook.Sheets.Semantics;
+      expect(exported.B1.f).toBe(source.B1.f);
+      expect(exported.B2.f).toBe(source.B2.f);
+    } finally {
+      await book.close();
+    }
+  });
   it('keeps LibreOffice boolean formulas valid after imported caches expire and reopen', async () => {
     const input = XLSX.read(
       readFileSync(
