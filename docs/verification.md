@@ -1,5 +1,11 @@
 # Verification
 
+## Named-range JSON preflight (2026-12-03)
+
+The schema-6 preview stages existing schema-3, schema-4 and schema-5 pages with detached metadata and keeps both worksheet rule collections. The named-range fixture contains a global rectangle and a broken local shadow. Tests bind its staged formula source, verify streamed pages, reject invalid names and targets before page writes, and reject downgrade with a nonempty name collection. [File staging tests](../tests/named-range-file.test.ts).
+
+A browser Worker stages a schema-6 page in IndexedDB and verifies the JSON. Cancellation leaves neither a scratch page nor its size record, and downgrade makes zero writes. The current workbook rejects the same JSON while retaining its revision and cell values. [Browser test](../tests/e2e/named-range-stage-idb.spec.ts).
+
 ## Vertical cell alignment (2026-12-03)
 
 An openpyxl-authored workbook contains a top-aligned number, centered wrapped lines, bottom-aligned text and blank cells, distributed text and an unstyled control. OpenSheet reports the unsupported distributed alignment and keeps its horizontal alignment. Both the XLSX export and the Calc save retain the mapped alignment, styled blank, sample number format, tall row and cell values. [Independent files, observations and SHA-256 hashes](../benchmarks/xlsx-vertical-alignment-reader-2026-12-03/report.json), [SpreadsheetML alignment values](https://learn.microsoft.com/en-us/dotnet/api/documentformat.openxml.spreadsheet.verticalalignmentvalues).

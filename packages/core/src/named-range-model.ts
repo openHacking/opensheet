@@ -3,7 +3,7 @@ import { assert, LIMITS, rectSchema, type Rect } from './types.js';
 import { transformValidationRange } from './validation-range.js';
 import { verificationYield } from './verification-yield.js';
 
-// Internal rectangle-only model. It is not a persisted schema or a public feature.
+// Rectangle-only model shared by binding, structural edits and native file staging.
 export type NamedRangeSheet = { id: string; rows: number; columns: number };
 export type NamedRange = {
   id: string;
@@ -12,9 +12,9 @@ export type NamedRange = {
   target: { sheetId: string; range: Rect } | null;
 };
 
-const MAX_NAMES = 8192;
+export const MAX_NAMED_RANGES = 8192;
 const MAX_NAME_TEXT = 1_000_000;
-const safeId = /^(?!__proto__$|constructor$|prototype$)[\w-]{1,100}$/;
+export const NAMED_RANGE_ID_PATTERN = /^(?!__proto__$|constructor$|prototype$)[\w-]{1,100}$/;
 const strictRectSchema = rectSchema.strict();
 
 function sheetMap(sheets: readonly NamedRangeSheet[]) {
@@ -31,7 +31,7 @@ function sheetMap(sheets: readonly NamedRangeSheet[]) {
         !Array.isArray(sheet) &&
         ['id', 'rows', 'columns'].every((key) => Object.hasOwn(sheet, key)) &&
         typeof sheet.id === 'string' &&
-        safeId.test(sheet.id) &&
+        NAMED_RANGE_ID_PATTERN.test(sheet.id) &&
         !result.has(sheet.id) &&
         Number.isInteger(sheet.rows) &&
         sheet.rows > 0 &&
@@ -54,7 +54,7 @@ function* validateNamedRangesSteps(
 ): Generator<void, NamedRange[]> {
   const bySheet = sheetMap(sheets);
   assert(Array.isArray(input), 'INVALID_ARGUMENT', 'Invalid named-range collection');
-  assert(input.length <= MAX_NAMES, 'LIMIT_EXCEEDED', 'Too many named ranges');
+  assert(input.length <= MAX_NAMED_RANGES, 'LIMIT_EXCEEDED', 'Too many named ranges');
   const ids = new Set<string>(),
     scopes = new Map<string | null, Set<string>>();
   let text = 0;
@@ -72,7 +72,10 @@ function* validateNamedRangesSteps(
     );
     const { id, name, scopeSheetId, target } = entry as Record<string, any>;
     assert(
-      typeof id === 'string' && safeId.test(id) && !ids.has(id) && isFormulaName(name),
+      typeof id === 'string' &&
+        NAMED_RANGE_ID_PATTERN.test(id) &&
+        !ids.has(id) &&
+        isFormulaName(name),
       'INVALID_ARGUMENT',
       'Invalid named-range identity or name',
     );

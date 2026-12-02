@@ -409,6 +409,7 @@ export async function stageConditionalFile(
   input: unknown,
   stage: StagePage,
   signal?: AbortSignal,
+  beforePages?: (file: WorkbookFile) => void,
 ): Promise<FileMetadata<ConditionalWorkbookFile>> {
   signal?.throwIfAborted();
   const { legacy, validation, conditional } = splitV5(input);
@@ -417,6 +418,7 @@ export async function stageConditionalFile(
   const metadata = await stagePages(legacy, stage, signal, (file) => {
     validationRules = validatedRules(file, validation);
     conditionalRules = validatedConditionalRules(file, conditional);
+    beforePages?.(file);
   });
   assert(validationRules && conditionalRules, 'INVALID_ARGUMENT', 'Missing conditional metadata');
   return {

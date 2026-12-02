@@ -50,3 +50,5 @@ Local engine format 3 permits conditional formatting in stored metadata schema 5
 The guarded internal importer also compares a candidate's metadata and pages with a separately verified schema-3 backup. Its rule-free path rejects active rules, and its explicit retain-rules mode requires the candidate to pass validation before committing.
 
 The internal schema-5 downgrade helper rejects lossy conversion to schema 4. Public native import publishes only after page and rule validation finish.
+
+The named-range JSON preview reserves schema 6 for mandatory scoped definitions alongside worksheet rules. Its preflight validates metadata and pages, stages upgrades, and rejects downgrade when names remain. Native workbook import, binary support and engine publication keep their current version gates while this integration is in progress. [Named-range JSON preflight](../named-range-design.md#schema-6-json-preflight).

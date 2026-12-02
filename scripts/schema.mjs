@@ -4,10 +4,15 @@ import {
   workbookFileSchema,
   validationWorkbookFileSchema,
   conditionalWorkbookFileSchema,
+  namedRangeWorkbookFileSchema,
   commandSchemas,
 } from '../packages/core/dist/index.js';
 const { z } = createRequire(new URL('../packages/core/package.json', import.meta.url))('zod');
 mkdirSync('schemas', { recursive: true });
+writeFileSync(
+  'schemas/workbook-named-ranges.schema.json',
+  JSON.stringify(z.toJSONSchema(namedRangeWorkbookFileSchema), null, 2) + '\n',
+);
 writeFileSync(
   'schemas/workbook-conditional.schema.json',
   JSON.stringify(z.toJSONSchema(conditionalWorkbookFileSchema), null, 2) + '\n',
@@ -55,6 +60,7 @@ writeFileSync(
           'workbookFileSchema',
           'validationWorkbookFileSchema',
           'conditionalWorkbookFileSchema',
+          'namedRangeWorkbookFileSchema',
           'createWorkbookFile',
           'validateWorkbookFile',
           'FileReader',

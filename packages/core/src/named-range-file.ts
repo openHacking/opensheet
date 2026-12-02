@@ -1,0 +1,150 @@
+import { z } from 'zod';
+import { isFormulaName } from '@opensheetjs/formula';
+import { decodeFileMetadata, type FileBlock, type WorkbookFile } from './file-codec.js';
+import { verifyWorkbookJSON } from './json-verify.js';
+import {
+  MAX_NAMED_RANGES,
+  NAMED_RANGE_ID_PATTERN,
+  validateNamedRanges,
+  type NamedRange,
+} from './named-range-model.js';
+import { assert, rectSchema } from './types.js';
+import {
+  conditionalWorkbookFileSchema,
+  decodeNativeRuleMetadata,
+  stageConditionalFile,
+  stageConditionalUpgrade,
+  stageValidationUpgrade,
+} from './validation-file-migration.js';
+
+const id = z.string().min(1).max(100).regex(NAMED_RANGE_ID_PATTERN);
+const namesSchema = z
+  .array(
+    z
+      .object({
+        id,
+        name: z
+          .string()
+          .min(1)
+          .max(255)
+          .regex(/^[A-Za-z_][A-Za-z_0-9.]*$/)
+          .refine(isFormulaName),
+        scopeSheetId: id.nullable(),
+        target: z.object({ sheetId: id, range: rectSchema.strict() }).strict().nullable(),
+      })
+      .strict(),
+  )
+  .max(MAX_NAMED_RANGES);
+
+/** Preview format for an explicit, mandatory named-range collection. */
+export const namedRangeWorkbookFileSchema = conditionalWorkbookFileSchema.extend({
+  schemaVersion: z.literal(6),
+  namedRanges: namesSchema,
+});
+export type NamedRangeWorkbookFile = z.infer<typeof namedRangeWorkbookFileSchema>;
+
+type StagePage = (sheetIndex: number, block: FileBlock, signal?: AbortSignal) => Promise<void>;
+
+function version(input: unknown) {
+  return input && typeof input === 'object' && Object.hasOwn(input, 'schemaVersion')
+    ? (input as { schemaVersion: unknown }).schemaVersion
+    : undefined;
+}
+
+function split(input: unknown) {
+  assert(
+    input && typeof input === 'object' && !Array.isArray(input),
+    'INVALID_ARGUMENT',
+    'Invalid named-range workbook',
+  );
+  assert(version(input) === 6, 'UNSUPPORTED_VERSION', 'Named-range workbook schema 6 required');
+  assert(Object.hasOwn(input, 'namedRanges'), 'INVALID_ARGUMENT', 'Missing named ranges');
+  const { namedRanges, ...file } = input as Record<string, unknown>;
+  return { legacy: { ...file, schemaVersion: 5 }, namedRanges };
+}
+
+function validateNames(names: unknown, sheets: WorkbookFile['sheets']): NamedRange[] {
+  return validateNamedRanges(
+    names,
+    sheets.map(({ id, rows, columns }) => ({
+      id,
+      rows: rows.order.reduce((length, [, count]) => length + count, 0),
+      columns: columns.order.reduce((length, [, count]) => length + count, 0),
+    })),
+  );
+}
+
+/** Stage only after validating both worksheet rule collections and named-range targets. */
+export async function stageNamedRangeFile(input: unknown, stage: StagePage, signal?: AbortSignal) {
+  signal?.throwIfAborted();
+  const { legacy, namedRanges } = split(input);
+  let names: NamedRange[] | undefined;
+  const metadata = await stageConditionalFile(legacy, stage, signal, (file) => {
+    names = validateNames(namedRanges, file.sheets);
+  });
+  assert(names, 'INVALID_ARGUMENT', 'Missing named-range metadata');
+  return { ...metadata, schemaVersion: 6 as const, namedRanges: names };
+}
+
+/** Stage a lossless upgrade from a currently supported native JSON version. */
+export async function stageNamedRangeUpgrade(
+  input: unknown,
+  stage: StagePage,
+  signal?: AbortSignal,
+) {
+  signal?.throwIfAborted();
+  const inputVersion = version(input);
+  assert(
+    inputVersion === 3 || inputVersion === 4 || inputVersion === 5,
+    'UNSUPPORTED_VERSION',
+    'Named-range upgrade requires workbook schema 3, 4 or 5',
+  );
+  if (inputVersion === 3) {
+    const metadata = await stageValidationUpgrade(input, stage, signal);
+    return {
+      ...metadata,
+      schemaVersion: 6 as const,
+      namedRanges: [],
+      sheets: metadata.sheets.map((sheet) => ({ ...sheet, conditionalFormats: [] })),
+    };
+  }
+  const metadata =
+    inputVersion === 4
+      ? await stageConditionalUpgrade(input, stage, signal)
+      : await stageConditionalFile(input, stage, signal);
+  return { ...metadata, schemaVersion: 6 as const, namedRanges: [] };
+}
+
+/** Refuse a lossy downgrade, including definitions whose targets were deleted. */
+export async function stageNamedRangeDowngrade(
+  input: unknown,
+  stage: StagePage,
+  signal?: AbortSignal,
+) {
+  signal?.throwIfAborted();
+  const { legacy, namedRanges } = split(input);
+  return stageConditionalFile(legacy, stage, signal, (file) => {
+    assert(
+      validateNames(namedRanges, file.sheets).length === 0,
+      'UNSUPPORTED_FEATURE',
+      'Named ranges cannot be represented in schema 5',
+    );
+  });
+}
+
+/** Internal backup preflight. The installed workbook reader still gates this version. */
+export function verifyNamedRangeJSON(input: string | Blob, options: { signal?: AbortSignal } = {}) {
+  return verifyWorkbookJSON(input, options, (metadata) => {
+    const { legacy, namedRanges } = split(metadata);
+    const snapshot = decodeFileMetadata(decodeNativeRuleMetadata(legacy).file);
+    validateNamedRanges(
+      namedRanges,
+      snapshot.sheets.map(({ id, rowOrder, columnOrder }) => ({
+        id,
+        rows: rowOrder.length,
+        columns: columnOrder.length,
+      })),
+    );
+    return snapshot;
+  });
+}

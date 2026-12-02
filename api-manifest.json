@@ -24,6 +24,7 @@
       "workbookFileSchema",
       "validationWorkbookFileSchema",
       "conditionalWorkbookFileSchema",
+      "namedRangeWorkbookFileSchema",
       "createWorkbookFile",
       "validateWorkbookFile",
       "FileReader",
