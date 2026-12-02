@@ -43,6 +43,7 @@ export type {
   Command,
   CommandEnvelope,
   Commit,
+  ValidationWarningDetails,
   SheetSnapshot,
 } from './types.js';
 export { Workbook, createWorkbook, openWorkbook } from './workbook.js';

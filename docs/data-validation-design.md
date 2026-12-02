@@ -1,6 +1,6 @@
 # Data validation implementation boundary
 
-Worksheet validation rules can be read and replaced through the public sheet API or installed through a guarded schema-4 import. Rule-preserving native export, editor controls and warning confirmation remain open under DATA-01 and COR-02.
+Worksheet validation rules can be read and replaced through the public sheet API or installed through a guarded schema-4 import. The workbook API and the in-cell editor support warning confirmation. Rule-preserving native export and rule editing controls remain open under DATA-01 and COR-02.
 
 Persisted rules use engine format 2 and a schema-4 marker in the engine-owned metadata. The separately backed-up source is verified before the converted file is staged and the source head is checked again at publication. Schema-3 JSON and binary exports reject active validation instead of losing it. [Version policy](adr/0001-native-format-versions.md).
 
@@ -8,7 +8,9 @@ Persisted rules use engine format 2 and a schema-4 marker in the engine-owned me
 
 `core.sheet.validation` replaces a sheet's rule collection. A transaction can replace rules and update cell values atomically. The rule query reads committed Worker metadata for the current revision and returns a detached copy. [Sheet API](api.md#worksheet-validation-rules).
 
-The Worker checks the rule-covered cells in the staged workbook before installing the rules or publishing an edit. It checks all covered sheets within the existing per-sheet candidate and calculation budgets, so a cross-sheet dependency outside the rule rectangle can still reject an edit. Reject rules produce `VALIDATION_REJECTED`. Warning violations produce `VALIDATION_WARNING` and preserve the preceding revision while the confirmation path is pending.
+The Worker checks the rule-covered cells in the staged workbook before installing the rules or publishing an edit. It checks all covered sheets within the existing per-sheet candidate and calculation budgets, so a cross-sheet dependency outside the rule rectangle can still reject an edit. Reject rules produce `VALIDATION_REJECTED` even when another sheet already warned. Warning violations produce `VALIDATION_WARNING` and preserve the preceding revision.
+
+One pending review per Worker retains the original normalized commands within a 16 MiB estimated request budget plus a bounded bitset of warning positions per sheet. Confirmation consumes the token, restages the original commands against the same head and compares every warning position and rule with the earlier review. The report limits display details to 32, while comparison covers the complete sets. A successful head publication clears pending approval. Each edit reviews all covered cells, including prior warnings. [Workbook API](api.md#worksheet-validation-rules).
 
 Axis insertion and deletion transform rule ranges and formulas. Sheet rename and removal rewrite explicit sheet references. Undo and redo restore the rule metadata alongside the earlier cells. On reopen the engine validates the stored rule collections against worksheet dimensions before using them. The public native container and JSON format remain at schema 3.
 
@@ -93,7 +95,7 @@ An internal staged-validation fault test also terminates a real Worker while its
 - Define range ownership, overlapping rules, insertion/deletion and sheet-copy transforms, rule editing and undo. Establish finite rule/index budgets and migration behavior before storing metadata.
 - Validate the staged transaction, not only the UI: `Engine.applyLocal` handles set, paste, copy and fills; `replaceText` and `sort` use separate staged paths; structural commands transform coordinates. Audit every command, imports, undo/redo and plugin/agent envelopes. Prove invalid bulk writes never publish a partial head.
 - Formula rules require revision-bound dependency evaluation and explicit calculation-limit/cancellation behavior. Define whether validation sees the complete staged transaction and how formula results and pre-existing invalid cells behave.
-- Warning policy needs a bounded, revision-bound confirmation protocol that cannot silently bypass warnings on API, clipboard or agent paths. An intervening write must invalidate approval; rejection must preserve state and history.
+- Extend the in-cell confirmation flow to other editor entry points, and verify the review behavior for previously approved cells, bulk inputs and clipboard changes.
 - Add editable controls and typed editors only after shared semantics exist. Accessibility and keyboard/IME checks accompany browser tests. Report or reject XLSX features that cannot be preserved; do not claim Excel parity based on this prototype.
 
 Acceptance requires real Worker/IndexedDB fault tests, schema migration/rollback fixtures, independent spreadsheet comparisons, bounded large-range performance and the complete TODO DATA-01 matrix. Unit tests of the prototype do not satisfy those gates.

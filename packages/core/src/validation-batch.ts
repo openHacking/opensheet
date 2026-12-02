@@ -24,6 +24,7 @@ function* checkPositions(
   rules: readonly Rule[],
   cells: readonly Position[],
   dimensions: Dimensions = { rows: LIMITS.rows, columns: LIMITS.columns },
+  markWarning?: (index: number) => void,
 ): Generator<number | FormulaRequest | typeof CHECKPOINT, Report, CellValue> {
   assert(
     rules.length <= MAX_RULES && cells.length <= MAX_CELLS,
@@ -137,7 +138,10 @@ function* checkPositions(
           : matchesValidationRule(rule, value);
       if (matches) continue;
       if (rule.policy === 'reject') rejected++;
-      else warnings++;
+      else {
+        warnings++;
+        markWarning?.(cellIndex * checkedRules.length + index);
+      }
       if (details.length < MAX_DETAILS)
         details.push({ row: cell.row, column: cell.column, ruleId: id, policy: rule.policy });
     }
@@ -171,13 +175,14 @@ export async function checkStagedValidation(
   signal?: AbortSignal,
   evaluateFormula?: (request: FormulaRequest) => Promise<CellValue>,
   dimensions?: Dimensions,
+  markWarning?: (index: number) => void,
 ): Promise<Report> {
   const checkpoint = verificationYield(signal);
   signal?.throwIfAborted();
   assert(positions.length <= MAX_CELLS, 'LIMIT_EXCEEDED', 'Validation batch exceeds limits');
   const snapshot = positions.map(({ row, column }) => ({ row, column }));
   const limits = dimensions ? { ...dimensions } : undefined;
-  const checks = checkPositions(rules, snapshot, limits);
+  const checks = checkPositions(rules, snapshot, limits, markWarning);
   let step = checks.next();
   while (!step.done) {
     await checkpoint();

@@ -209,6 +209,7 @@ export class GridInput {
     this.deferredCompositionFinish = undefined;
   }
   pointer(e: PointerEvent) {
+    if (e.target instanceof Node && this.editor.recovery.contains(e.target)) return;
     if (e.button !== 0 || e.ctrlKey || (e.target as Element).closest('.os-formula-assist')) return;
     if (e.target === this.editor.element) return;
     this.editor.cancelPending();
@@ -250,6 +251,7 @@ export class GridInput {
   }
   keydown(e: KeyboardEvent) {
     if (e.defaultPrevented) return;
+    if (e.target instanceof Node && this.editor.recovery.contains(e.target)) return;
     if (e.isComposing || this.editor.isComposing || e.keyCode === 229) return;
     if (e.getModifierState('AltGraph')) {
       if (!this.editor.isEditing && !e.metaKey && textKey.test(e.key)) {

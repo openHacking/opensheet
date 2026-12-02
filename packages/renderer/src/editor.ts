@@ -6,6 +6,7 @@ import {
   parseInput,
   type CellInput,
   type Selection,
+  type ValidationWarningDetails,
   type Workbook,
 } from '@opensheetjs/core';
 import { canInsertFormulaReference } from './formula-references.js';
@@ -197,21 +198,55 @@ export class CellEditor {
           if (this.disposed) return;
           const entry = document.createElement('div');
           const label = document.createElement('label');
-          label.textContent = `Unconfirmed draft from ${location}`;
+          const heading = document.createTextNode(`Unconfirmed draft from ${location}`);
           const draft = document.createElement('textarea');
           draft.readOnly = true;
           draft.value = value;
-          label.append(draft);
+          label.append(heading, draft);
           const dismiss = document.createElement('button');
           dismiss.type = 'button';
           dismiss.textContent = 'Dismiss draft';
           dismiss.setAttribute('aria-label', `Dismiss draft from ${location}`);
-          dismiss.onclick = () => {
+          const remove = () => {
             entry.remove();
             this.recovery.hidden = !this.recovery.childElementCount;
             this.updateDraft();
           };
+          dismiss.onclick = remove;
           entry.append(label, dismiss);
+          const approve = document.createElement('button');
+          approve.type = 'button';
+          approve.textContent = 'Save anyway';
+          approve.setAttribute('aria-label', `Save draft from ${location} anyway`);
+          const showApproval = (failure: unknown) => {
+            const review =
+              failure instanceof OpenSheetError && failure.code === 'VALIDATION_WARNING'
+                ? (failure.details as ValidationWarningDetails | undefined)
+                : undefined;
+            const approval = review?.approval;
+            approve.hidden = !approval;
+            if (!approval) return;
+            heading.textContent =
+              review.warnings === 1
+                ? `Validation warning for ${location}`
+                : `${review.warnings} validation warnings for the edit to ${location}`;
+            approve.onclick = async () => {
+              if (this.disposed || approve.disabled) return;
+              approve.disabled = dismiss.disabled = true;
+              try {
+                await this.book.confirmValidationWarning(approval);
+                if (!this.disposed) remove();
+              } catch (failure) {
+                if (this.disposed) return;
+                showApproval(failure);
+                this.onError(failure);
+              } finally {
+                approve.disabled = dismiss.disabled = false;
+              }
+            };
+          };
+          showApproval(error);
+          entry.insertBefore(approve, dismiss);
           this.recovery.append(entry);
           this.recovery.hidden = false;
           this.updateDraft();

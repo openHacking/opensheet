@@ -82,6 +82,7 @@ import {
   type Rect,
   type Selection,
   type SheetSnapshot,
+  type ValidationWarningDetails,
   type WorkbookSnapshot,
 } from './types.js';
 function groupAxis(order: number[], start: number, end: number, size: number) {
@@ -197,6 +198,26 @@ export type ReadTiming = {
 export const blockAddress = (sheet: string, row: number, column: number) =>
   `${sheet}/${Math.floor(row / BLOCK_ROWS)}/${Math.floor(column / BLOCK_COLUMNS)}`;
 const UNPUBLISHED_WORKBOOK = 'unpublished-workbook-v1';
+type WarningMasks = Map<string, Uint8Array>;
+type PendingValidationWarning = {
+  token: string;
+  head: Head;
+  inputs: (Command | CommandEnvelope)[];
+  label: string;
+  signature: string;
+  masks: WarningMasks;
+};
+
+function sameWarningMasks(previous: WarningMasks, current: WarningMasks) {
+  return (
+    previous.size === current.size &&
+    [...current].every(([id, mask]) => {
+      const prior = previous.get(id);
+      return prior?.length === mask.length && mask.every((byte, i) => byte === prior[i]);
+    })
+  );
+}
+
 export class Engine {
   private head!: Head;
   private metadata!: Metadata;
@@ -233,6 +254,7 @@ export class Engine {
   private importRead?: AbortController;
   private historyAudit?: AbortController;
   private headPublication?: AbortController;
+  private pendingValidationWarning?: PendingValidationWarning;
   private poisoned = false;
   private writer = false;
   private release?: () => void;
@@ -1245,6 +1267,7 @@ export class Engine {
         }
       const priorSheets = new Map(this.metadata.snapshot.sheets.map((sh) => [sh.id, sh]));
       this.head = next;
+      this.pendingValidationWarning = undefined;
       this.metadata = metadata;
       if (old.meta !== next.meta) {
         for (const sh of metadata.snapshot.sheets) {
@@ -1393,6 +1416,7 @@ export class Engine {
     rules: readonly ValidationEntry[],
     positions: readonly { row: number; column: number }[],
     signal?: AbortSignal,
+    markWarning?: (index: number) => void,
   ) {
     this.check();
     signal?.throwIfAborted();
@@ -1417,6 +1441,7 @@ export class Engine {
       signal,
       reader.evaluateFormula,
       { rows: sheet.rowOrder.length, columns: sheet.columnOrder.length },
+      markWarning,
     );
     this.check();
     signal?.throwIfAborted();
@@ -1430,6 +1455,7 @@ export class Engine {
     rules: readonly ValidationEntry[],
     ranges: readonly Rect[],
     signal?: AbortSignal,
+    masks?: WarningMasks,
   ) {
     this.check();
     const sheet = metadata.snapshot.sheets.find((candidate) => candidate.id === sheetId);
@@ -1448,9 +1474,31 @@ export class Engine {
       selected.rules,
       selected.positions,
       signal,
+      masks &&
+        ((index) => {
+          let mask = masks.get(sheetId);
+          if (!mask) {
+            mask = new Uint8Array(
+              Math.ceil((selected.rules.length * selected.positions.length) / 8),
+            );
+            masks.set(sheetId, mask);
+          }
+          mask[index >> 3] |= 1 << (index & 7);
+        }),
     );
   }
-  private async enforceStagedValidation(head: Head, metadata: Metadata, signal: AbortSignal) {
+  private async checkWorkbookValidation(
+    head: Head,
+    metadata: Metadata,
+    signal: AbortSignal,
+    masks?: WarningMasks,
+  ) {
+    const review: ValidationWarningDetails = {
+      revision: this.head.revision,
+      warnings: 0,
+      details: [],
+      truncated: false,
+    };
     for (const [sheetId, rules] of Object.entries(metadata.validation ?? {})) {
       if (!rules.length) continue;
       // A cell outside the rule rectangles can still affect a formula inside them.
@@ -1461,20 +1509,19 @@ export class Engine {
         rules,
         rules.map((entry) => entry.range),
         signal,
+        masks,
       );
       if (report.rejected)
-        throw new OpenSheetError(
-          'VALIDATION_REJECTED',
-          'Staged values violate data validation',
-          report,
-        );
-      if (report.warnings)
-        throw new OpenSheetError(
-          'VALIDATION_WARNING',
-          'Staged values require validation approval',
-          report,
-        );
+        throw new OpenSheetError('VALIDATION_REJECTED', 'Staged values violate data validation', {
+          sheetId,
+          ...report,
+        });
+      review.warnings += report.warnings;
+      for (const { row, column, ruleId } of report.details.slice(0, 32 - review.details.length))
+        review.details.push({ sheetId, row, column, ruleId });
     }
+    review.truncated = review.warnings > review.details.length;
+    return review;
   }
   /** Internal bridge; caller owns an immutable head and metadata until completion. */
   private async conditionalStagedViewport(
@@ -2294,7 +2341,13 @@ export class Engine {
       times['import-scratch-read'] += performance.now() - previous;
       for (const [phase, elapsedMs] of Object.entries(times))
         this.progress({ phase, elapsedMs, completed, total: staged });
-      await this.enforceStagedValidation(next, metadata, reader.signal);
+      const review = await this.checkWorkbookValidation(next, metadata, reader.signal);
+      if (review.warnings)
+        throw new OpenSheetError(
+          'VALIDATION_WARNING',
+          'Staged values require validation approval',
+          review,
+        );
       await this.filters(next, metadata);
       next.meta = await this.allocate(encodeMetadata(metadata), budget);
       await this.publish(next, metadata, undefined, reader.signal, sourceHead);
@@ -2665,7 +2718,29 @@ export class Engine {
     for (const s of snapshot.sheets) s.cells = {};
     metadata.snapshot = snapshot;
   }
-  async execute(inputs: Array<Command | CommandEnvelope>, label = 'edit') {
+  async confirmValidationWarning(token: string) {
+    const pending = this.pendingValidationWarning;
+    assert(
+      pending && pending.token === token && pending.head === this.head,
+      'REVISION_CONFLICT',
+      'Validation approval expired. Try the edit again.',
+    );
+    this.pendingValidationWarning = undefined;
+    const result = await this.execute(pending.inputs, pending.label, pending);
+    const [input] = pending.inputs;
+    return {
+      ...result,
+      envelope:
+        'protocolVersion' in input
+          ? { commandId: input.commandId, signature: pending.signature }
+          : undefined,
+    };
+  }
+  async execute(
+    inputs: Array<Command | CommandEnvelope>,
+    label = 'edit',
+    approved?: PendingValidationWarning,
+  ) {
     assert(this.writer, 'READ_ONLY', 'Workbook is open in another tab');
     this.cancelled = false;
     this.allocations = [];
@@ -2687,7 +2762,7 @@ export class Engine {
         'INVALID_ARGUMENT',
         'Invalid command envelope',
       );
-      signature = JSON.stringify(envelope);
+      signature = approved?.signature ?? JSON.stringify(envelope);
       const old = this.seen.get(envelope.commandId);
       if (old) {
         assert(old.signature === signature, 'INVALID_ARGUMENT', 'Command id reused');
@@ -2855,7 +2930,47 @@ export class Engine {
         if (envelope) this.seen.set(envelope.commandId, { signature });
         return { view: this.view() };
       }
-      await this.enforceStagedValidation(next, metadata, publication.signal);
+      if (metadata.validation) {
+        const masks: WarningMasks = new Map();
+        const review = await this.checkWorkbookValidation(
+          next,
+          metadata,
+          publication.signal,
+          masks,
+        );
+        if (review.warnings && (!approved || !sameWarningMasks(approved.masks, masks))) {
+          this.pendingValidationWarning = undefined;
+          // Retain at most one bounded, normalized request in this Worker.
+          const replayBytes = (signature.length + label.length) * 2 + encodedBytes(commands) * 4;
+          if (replayBytes <= 16 * 1024 * 1024) {
+            const token = uid('validation');
+            review.approval = token;
+            this.pendingValidationWarning = {
+              token,
+              head: old,
+              inputs: envelope
+                ? [
+                    {
+                      ...commands[0],
+                      protocolVersion: 1,
+                      workbookId: this.id,
+                      commandId: envelope.commandId,
+                      baseRevision: envelope.baseRevision,
+                    },
+                  ]
+                : commands,
+              label,
+              signature,
+              masks,
+            };
+          }
+          throw new OpenSheetError(
+            'VALIDATION_WARNING',
+            'Staged values require validation approval',
+            review,
+          );
+        }
+      }
       await this.filters(next, metadata);
       next.revision++;
       next.meta = !metadataDirty ? old.meta : await this.allocate(encodeMetadata(metadata));
@@ -4296,6 +4411,7 @@ export class Engine {
   async clear() {
     assert(this.writer, 'READ_ONLY', 'Workbook is open in another tab');
     await this.db.deleteWorkbook(this.id, prefixRange(this.id));
+    this.pendingValidationWarning = undefined;
     this.cache.clear();
   }
   close() {
@@ -4303,6 +4419,7 @@ export class Engine {
     this.db.close();
     this.cache.clear();
     this.seen.clear();
+    this.pendingValidationWarning = undefined;
     return released;
   }
 }

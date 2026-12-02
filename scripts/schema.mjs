@@ -68,6 +68,7 @@ writeFileSync(
         'readCells',
         'scanCells',
         'execute',
+        'confirmValidationWarning',
         'transaction',
         'importJSON',
         'importBinary',

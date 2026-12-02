@@ -1,5 +1,11 @@
 # Verification
 
+## Revision-bound validation warning approval (2026-12-03)
+
+The Worker tests compare the revision, charged bytes and values before and after a warning and a mixed-sheet hard rejection. A hard reject on a later sheet prevents approval of the batch. A separate edit invalidates an earlier token. A confirmed agent envelope produces one commit, returns the original receipt on retry, and restores the expected values through undo and redo. An approved transaction publishes all its original edits without running its callback again.
+
+An injected Worker clock changes the 33rd warning to a different cell while preserving the warning count and the first 32 report entries. The first token fails to publish and the new token commits only after a second confirmation. The browser also checks that the in-cell draft retains its value until **Save anyway** is activated by keyboard. [Worker and editor tests](../tests/e2e/validation-warning-approval.spec.ts).
+
 ## Worksheet validation rule commands (2026-12-03)
 
 The Worker tests install a rule and edit its cross-sheet dependency in one transaction. The same rule fails against the earlier cell value. Replacing it with an incompatible rule after staging another cell edit preserves the prior rules, value and revision. Duplicate IDs and an out-of-sheet range fail before publication.

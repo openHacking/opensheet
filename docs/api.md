@@ -305,9 +305,13 @@ const rules = await sheet.getValidationRules();
 await sheet.setValidationRules([]);
 ```
 
-The setter replaces all rules on the worksheet. Use distinct IDs within the sheet and zero-based, half-open rectangles. The getter returns a detached copy from the committed revision, including when called on a transaction scope. To update rules and cells together, put both commands in one `workbook.transaction`. The Worker validates the final staged values, including calculated values and cross-sheet dependencies. `VALIDATION_REJECTED` and `VALIDATION_WARNING` leave cells, rules and history at the previous revision.
+The setter replaces all rules on the worksheet. Use distinct IDs within the sheet and zero-based, half-open rectangles. The getter returns a detached copy from the committed revision, including when called on a transaction scope. To update rules and cells together, put both commands in one `workbook.transaction`. The Worker validates the final staged values, including calculated values and cross-sheet dependencies.
 
 The equivalent low-level command is `{ type: 'core.sheet.validation', payload: { sheetId, rules } }`. Use a command envelope with `baseRevision` to protect a replacement based on an earlier read. Axis and worksheet edits adjust rule ranges and references. Rules survive undo, redo and reopen in browser storage. Schema-3 native export returns `UNSUPPORTED_FEATURE` while any worksheet has active rules.
+
+`VALIDATION_REJECTED` leaves cells, rules and history at the previous revision. `VALIDATION_WARNING` also preserves that revision and can carry a `ValidationWarningDetails` review with the total number of warnings, up to 32 affected cell and rule pairs, and an optional approval token. After the user confirms, pass the token to `workbook.confirmValidationWarning(approval, { signal })` to restage the original command or transaction. The original transaction callback runs once. An intervening commit, a newer pending review or a Worker restart expires the token. If recalculation changes which cells or rules warn, the Worker requires a fresh confirmation.
+
+The grid's in-cell editor offers **Save anyway** for a warned draft. Other clients can handle the same review through the workbook API. The Worker reviews all rule-covered cells for each edit, so previously accepted warnings can appear in a later review. Oversized requests and internal validation imports can report warnings without an approval token.
 
 ### Cell notes and links
 

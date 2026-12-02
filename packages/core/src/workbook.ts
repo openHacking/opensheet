@@ -57,6 +57,9 @@ function notifyObserver<T extends unknown[]>(observer: (...args: T) => unknown, 
 function requestedCancellation(error: unknown, signal?: AbortSignal) {
   return signal?.aborted === true && error instanceof OpenSheetError && error.code === 'ABORTED';
 }
+function pendingValidationReview(error: unknown) {
+  return error instanceof OpenSheetError && error.code === 'VALIDATION_WARNING';
+}
 function validateAbortSignal(signal: unknown, message: string) {
   const candidate = signal as AbortSignal | null | undefined;
   assert(
@@ -348,7 +351,11 @@ export class Workbook {
         });
       }
       if (message.error) {
-        const error = new OpenSheetError(message.error.code, message.error.message);
+        const error = new OpenSheetError(
+          message.error.code,
+          message.error.message,
+          message.error.details,
+        );
         task.reject(error);
         if (error.code === 'WORKER_FAILED') {
           this.terminateFailedWorker();
@@ -514,6 +521,7 @@ export class Workbook {
     const cancel = () => this.worker.postMessage({ id: 0, method: 'cancelRequest', args: [id] });
     const write = [
       'execute',
+      'confirmValidationWarning',
       'history',
       'generate',
       'importJSON',
@@ -586,7 +594,8 @@ export class Workbook {
       },
       (error) => {
         this.pendingWrites--;
-        if (!requestedCancellation(error, signal)) this.writeFailure = error;
+        if (!requestedCancellation(error, signal) && !pendingValidationReview(error))
+          this.writeFailure = error;
         this.emitPersistence();
         throw error;
       },
@@ -1110,6 +1119,15 @@ export class Workbook {
     }
     return result.commit;
   }
+  private rememberCommand(commandId: string, signature: string, commit?: Commit) {
+    const bytes = encodedBytes({ signature, commit }) * 4;
+    if (bytes <= this.seen.budget)
+      this.seen.set(
+        commandId,
+        { signature, commit: commit ? structuredClone(commit) : undefined },
+        bytes,
+      );
+  }
   async execute(
     input: Command | CommandEnvelope,
     options: { signal?: AbortSignal } = {},
@@ -1216,15 +1234,38 @@ export class Workbook {
     const result = await this.rpc('execute', [[input], 'edit'], [], signal);
     try {
       const commit = this.accept(result);
-      if (commandId !== undefined) {
-        const bytes = encodedBytes({ signature, commit }) * 4;
-        if (bytes <= this.seen.budget)
-          this.seen.set(
-            commandId,
-            { signature, commit: commit ? structuredClone(commit) : undefined },
-            bytes,
-          );
-      }
+      if (commandId !== undefined) this.rememberCommand(commandId, signature, commit);
+      return commit;
+    } catch (error) {
+      this.writeFailure = error;
+      throw error;
+    } finally {
+      this.pendingWrites--;
+      this.emitPersistence();
+    }
+  }
+  async confirmValidationWarning(
+    approval: string,
+    options: { signal?: AbortSignal } = {},
+  ): Promise<Commit | undefined> {
+    assert(!this.isReadOnly, 'READ_ONLY', 'Workbook is read only');
+    assert(
+      !this.batch && !this.transactionRunning && !this.importRunning && !this.generateRunning,
+      'BUSY',
+      'Another write operation is running',
+    );
+    assert(
+      typeof approval === 'string' && approval.length > 0 && approval.length <= 100,
+      'INVALID_ARGUMENT',
+      'Invalid validation approval',
+    );
+    const { signal } = options;
+    validateAbortSignal(signal, 'Invalid command abort signal');
+    const result = await this.rpc('confirmValidationWarning', [approval], [], signal);
+    try {
+      const commit = this.accept(result);
+      if (result.envelope)
+        this.rememberCommand(result.envelope.commandId, result.envelope.signature, commit);
       return commit;
     } catch (error) {
       this.writeFailure = error;
@@ -1344,7 +1385,7 @@ export class Workbook {
       }
       return value;
     } catch (error) {
-      if (!requestedCancellation(error, signal)) {
+      if (!requestedCancellation(error, signal) && !pendingValidationReview(error)) {
         this.writeFailure = error;
         this.emitPersistence();
       }

@@ -130,6 +130,18 @@ export type Commit = {
   commands: Command[];
   changedRanges: Selection[];
 };
+export type ValidationWarningDetails = {
+  revision: number;
+  warnings: number;
+  details: Array<{
+    sheetId: string;
+    row: number;
+    column: number;
+    ruleId: string;
+  }>;
+  truncated: boolean;
+  approval?: string;
+};
 export class OpenSheetError extends Error {
   constructor(
     public code: string,

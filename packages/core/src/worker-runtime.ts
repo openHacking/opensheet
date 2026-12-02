@@ -1,7 +1,7 @@
 import { Engine } from './engine.js';
 import { encodeWorkbookFile } from './file-codec.js';
 import { Database } from './storage.js';
-import type { Command, Rect } from './types.js';
+import { OpenSheetError, type Command, type Rect } from './types.js';
 export type Message = { id: number; method: string; args: any[]; metadataId?: string };
 export function serveWorker(scope: {
   onmessage: ((event: MessageEvent<Message>) => void) | null;
@@ -61,6 +61,7 @@ export function serveWorker(scope: {
           'navigateData',
           'readCells',
           'execute',
+          'confirmValidationWarning',
           'importJSON',
           'importBinary',
           'importMigrationBackup',
@@ -171,6 +172,9 @@ export function serveWorker(scope: {
             case 'execute':
               result = await engine.execute(args[0] as Command[], args[1]);
               break;
+            case 'confirmValidationWarning':
+              result = await engine.confirmValidationWarning(args[0]);
+              break;
             case 'history':
               result = await engine.history(args[0]);
               break;
@@ -266,6 +270,10 @@ export function serveWorker(scope: {
               typeof (error as { code?: unknown }).code === 'string'
                 ? (error as { code: string }).code
                 : (error as Error).name,
+            ...(error instanceof OpenSheetError &&
+              (error.code === 'VALIDATION_WARNING' || error.code === 'VALIDATION_REJECTED') && {
+                details: error.details,
+              }),
           },
         });
       } finally {
