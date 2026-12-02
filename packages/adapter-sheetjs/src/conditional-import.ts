@@ -1,0 +1,201 @@
+import { LIMITS, parseAddress, type ConditionalRule } from '@opensheetjs/core';
+import { parseXlsxDecimalLiteral } from './validation-decimal.js';
+import { directXmlChildren, xmlAttribute } from './worksheet-losses.js';
+
+const numberToken = '[+-]?(?:\\d+(?:\\.\\d*)?|\\.\\d+)(?:E[+-]?\\d+)?';
+const operators = {
+  '=': 'eq',
+  '<>': 'neq',
+  '<': 'lt',
+  '<=': 'lte',
+  '>': 'gt',
+  '>=': 'gte',
+} as const;
+type NumberCondition = Extract<ConditionalRule['condition'], { kind: 'number' }>;
+
+function guardedNumber(formula: string, cell: string): NumberCondition | undefined {
+  const source = xmlAttribute(formula).trim().toUpperCase();
+  const match = new RegExp(`^IF\\(ISNUMBER\\(${cell}\\),(.+),FALSE\\(\\)\\)$`).exec(source);
+  if (!match) return;
+  const test = match[1];
+  const comparison = new RegExp(`^${cell}(<>|<=|>=|=|<|>)(${numberToken})$`).exec(test);
+  if (comparison) {
+    const operator = operators[comparison[1] as keyof typeof operators];
+    const first = parseXlsxDecimalLiteral(comparison[2]);
+    if (first !== undefined) return { kind: 'number', operator, first };
+    return;
+  }
+  const interval = new RegExp(
+    `^(AND|OR)\\(${cell}(>=|<)(${numberToken}),${cell}(<=|>)(${numberToken})\\)$`,
+  ).exec(test);
+  if (!interval) return;
+  const [, join, lower, left, upper, right] = interval;
+  const inside = join === 'AND';
+  if (lower !== (inside ? '>=' : '<') || upper !== (inside ? '<=' : '>')) return;
+  const first = parseXlsxDecimalLiteral(left);
+  const second = parseXlsxDecimalLiteral(right);
+  if (first !== undefined && second !== undefined && first <= second)
+    return { kind: 'number', operator: inside ? 'between' : 'notBetween', first, second };
+}
+
+function rgb(fields: Map<string, string> | undefined) {
+  const value = fields?.get('rgb');
+  if (fields?.size === 1 && value && /^FF[\dA-F]{6}$/i.test(value))
+    return `#${value.slice(2).toLowerCase()}`;
+}
+
+function bool(value: string | undefined, fallback: boolean) {
+  if (value === undefined) return fallback;
+  if (value === '1' || value === 'true') return true;
+  if (value === '0' || value === 'false') return false;
+}
+
+export function readDifferentialFormat(xml: string): ConditionalRule['style'] | undefined {
+  const differential = directXmlChildren(xml, 'dxf', 2);
+  if (
+    !differential ||
+    differential.fields.size ||
+    new Set(differential.children.map(({ name }) => name)).size !== differential.children.length
+  )
+    return;
+  const style: ConditionalRule['style'] = {};
+  for (const { name, xml } of differential.children) {
+    if (name === 'font') {
+      const font = directXmlChildren(xml, 'font', 4);
+      if (
+        !font ||
+        font.fields.size ||
+        new Set(font.children.map(({ name }) => name)).size !== font.children.length
+      )
+        return;
+      for (const { name, fields, body } of font.children) {
+        if (!fields || body.trim()) return;
+        if (name === 'color') {
+          const color = rgb(fields);
+          if (!color) return;
+          style.color = color;
+        } else {
+          if (fields.size !== Number(fields.has('val'))) return;
+          const value = fields.get('val');
+          if (name === 'b' || name === 'i') {
+            const active = bool(value, true);
+            if (active === undefined) return;
+            style[name === 'b' ? 'bold' : 'italic'] = active;
+          } else if (
+            name === 'u' &&
+            (value === undefined || value === 'single' || value === 'none')
+          ) {
+            style.underline = value !== 'none';
+          } else return;
+        }
+      }
+    } else if (name === 'fill') {
+      const fill = directXmlChildren(xml, 'fill', 1);
+      if (!fill || fill.fields.size || fill.children.length !== 1) return;
+      const pattern = directXmlChildren(fill.children[0].xml, 'patternFill', 1);
+      if (!pattern || pattern.children.length !== 1) return;
+      const [color] = pattern.children;
+      const plain = !pattern.fields.size && color.name === 'bgColor';
+      const solid =
+        pattern.fields.size === 1 &&
+        pattern.fields.get('patternType') === 'solid' &&
+        color.name === 'fgColor';
+      const background = (plain || solid) && !color.body.trim() && rgb(color.fields);
+      if (!background) return;
+      style.background = background;
+    } else return;
+  }
+  return style;
+}
+
+function unsigned(value: string | undefined) {
+  if (value && /^(?:0|[1-9]\d{0,9})$/.test(value) && Number(value) <= 0xffffffff)
+    return Number(value);
+}
+
+function expressionAttributes(fields: Map<string, string>) {
+  if (fields.get('type') !== 'expression') return false;
+  return [...fields].every(([name, value]) => {
+    if (['type', 'priority', 'dxfId', 'stopIfTrue'].includes(name)) return true;
+    if (['aboveAverage', 'equalAverage', 'bottom', 'percent'].includes(name))
+      return value === '0' || value === 'false';
+    if (name === 'rank') return value === '0';
+    return name === 'text' && value === '';
+  });
+}
+
+export function planConditionalImport(
+  sources: string[],
+  styles: ReadonlyArray<ConditionalRule['style'] | undefined>,
+) {
+  const priorities = new Set<number>();
+  const retained: { priority: number; rule: ConditionalRule }[] = [];
+  let total = 0;
+  let ambiguous = false;
+  for (const source of sources) {
+    const group = directXmlChildren(source, 'conditionalFormatting', 1024);
+    if (!group?.children.length) {
+      total++;
+      continue;
+    }
+    total += group.children.length;
+    if (total > 1024) {
+      ambiguous = true;
+      continue;
+    }
+    const sqref = group.fields.get('sqref')?.trim().toUpperCase() ?? '';
+    const a1 = '[A-Z]{1,3}[1-9]\\d{0,6}';
+    const [origin, endpoint = origin] = sqref.split(':');
+    const start =
+      group.fields.size === 1 && new RegExp(`^${a1}(?::${a1})?$`).test(sqref)
+        ? parseAddress(origin)
+        : undefined;
+    const end = start && parseAddress(endpoint);
+    const range =
+      start &&
+      end &&
+      end.row >= start.row &&
+      end.column >= start.column &&
+      end.row < LIMITS.rows &&
+      end.column < LIMITS.columns
+        ? {
+            startRow: start.row,
+            endRow: end.row + 1,
+            startColumn: start.column,
+            endColumn: end.column + 1,
+          }
+        : undefined;
+    for (const child of group.children) {
+      const { fields } = child;
+      const priority = unsigned(fields?.get('priority'));
+      if (!priority || priorities.has(priority)) ambiguous = true;
+      if (priority) priorities.add(priority);
+      if (
+        !priority ||
+        child.name !== 'cfRule' ||
+        !fields ||
+        !range ||
+        !expressionAttributes(fields)
+      )
+        continue;
+      const index = unsigned(fields.get('dxfId'));
+      const style = index === undefined ? undefined : styles[index];
+      const stopIfTrue = bool(fields.get('stopIfTrue'), false);
+      if (!style || stopIfTrue === undefined) continue;
+      const definition = directXmlChildren(child.xml, 'cfRule', 1);
+      const formula = definition?.children[0];
+      if (formula?.name !== 'formula' || formula.fields?.size !== 0 || formula.body.length > 512)
+        continue;
+      const condition = guardedNumber(formula.body, origin);
+      if (condition)
+        retained.push({
+          priority,
+          rule: { id: `xlsx-${priority}`, range, condition, style: { ...style }, stopIfTrue },
+        });
+    }
+  }
+  const rules = ambiguous
+    ? []
+    : retained.sort((a, b) => a.priority - b.priority).map(({ rule }) => rule);
+  return { total, rules };
+}

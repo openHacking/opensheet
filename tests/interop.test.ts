@@ -5,6 +5,7 @@ import { describe, it, expect, vi } from 'vitest';
 import * as XLSX from 'xlsx';
 import {
   fromSheetJS,
+  fromSheetJSWithRules,
   fromSheetJSWithValidation,
   toSheetJS,
   writeXlsx,
@@ -1838,6 +1839,165 @@ it('writes scoped numeric conditional rules and styles alongside validation with
   } finally {
     book.dispose();
   }
+});
+
+it('imports guarded numeric rules in priority order from the export and an independent Calc save', async () => {
+  for (const [name, priority, stopIfTrue] of [
+    ['source.xlsx', 'xlsx-1', true],
+    ['calc-saved.xlsx', 'xlsx-2', false],
+  ] as const) {
+    const parsed = XLSX.read(
+      readFileSync(`benchmarks/xlsx-conditional-reader-2026-12-03/${name}`),
+      {
+        bookFiles: true,
+        sheetStubs: true,
+        cellFormula: true,
+      },
+    );
+    const { file, report } = fromSheetJSWithRules(parsed);
+    if (file.schemaVersion !== 5)
+      throw new Error(`No conditional formatting retained from ${name}`);
+    expect(file.sheets[0].conditionalFormats).toMatchObject([
+      {
+        id: priority,
+        stopIfTrue,
+        range: { startRow: 1, endRow: 5, startColumn: 0, endColumn: 2 },
+        condition: { kind: 'number', operator: 'between', first: -2, second: 9 },
+        style: { background: '#abcd12', bold: true, color: '#123abc' },
+      },
+      { stopIfTrue: false, condition: { kind: 'number', operator: 'lt', first: 0 } },
+    ]);
+    expect(file.sheets[0].validation).toHaveLength(1);
+    expect(file.sheets[1].conditionalFormats).toHaveLength(1);
+    expect(report.issues.filter(({ feature }) => feature === 'conditional-formatting')).toEqual([
+      expect.objectContaining({ code: 'XLSX_NUMERIC_CONDITIONAL_IMPORTED', count: 2 }),
+      expect.objectContaining({ code: 'XLSX_NUMERIC_CONDITIONAL_IMPORTED', count: 1 }),
+    ]);
+    expect(fromSheetJSWithValidation(parsed).file.schemaVersion).toBe(4);
+    const destination = await createWorkbook();
+    try {
+      await destination.importJSON(file);
+      const [sheet] = destination.getSheets();
+      expect(await sheet.getConditionalStyles('A2:B3')).toEqual([
+        {},
+        {
+          background: '#abcd12',
+          bold: true,
+          color: '#123abc',
+          ...(stopIfTrue ? {} : { italic: true }),
+        },
+        { background: '#abcd12', bold: true, color: '#123abc' },
+        {},
+      ]);
+      await expect(sheet.range('B2').setValues([[31]])).rejects.toMatchObject({
+        code: 'VALIDATION_REJECTED',
+      });
+    } finally {
+      await destination.deleteStorage();
+    }
+  }
+});
+
+it('discloses ambiguous, unsupported and unverified XLSX conditional rules', () => {
+  const load = (): SheetJSWorkbook =>
+    XLSX.read(readFileSync('benchmarks/xlsx-conditional-reader-2026-12-03/source.xlsx'), {
+      bookFiles: true,
+      sheetStubs: true,
+      cellFormula: true,
+    });
+  const worksheet = 'xl/worksheets/sheet1.xml';
+  const edit = (part: string, mutate: (xml: string) => string) => {
+    const input = load();
+    const entry = input.files?.[part];
+    if (!entry?.content) throw new Error(`Missing test part ${part}`);
+    entry.content = new TextEncoder().encode(mutate(new TextDecoder().decode(entry.content)));
+    return input;
+  };
+  const check = (input: SheetJSWorkbook, retained: number, dropped: number) => {
+    const { file, report } = fromSheetJSWithRules(input);
+    const rules = file.schemaVersion === 5 ? file.sheets[0].conditionalFormats : [];
+    expect(rules).toHaveLength(retained);
+    expect(
+      report.issues
+        .filter(({ code }) => code === 'CONDITIONAL_FORMATTING_UNSUPPORTED')
+        .reduce((count, issue) => count + issue.count!, 0),
+    ).toBe(dropped);
+    expect(() => fromSheetJSWithRules(input, { unsupported: 'strict' })).toThrow(
+      expect.objectContaining({
+        code: 'UNSUPPORTED_FEATURE',
+        details: expect.objectContaining({
+          issues: expect.arrayContaining([
+            expect.objectContaining({ code: 'CONDITIONAL_FORMATTING_UNSUPPORTED' }),
+          ]),
+        }),
+      }),
+    );
+  };
+  check(
+    edit(worksheet, (xml) => xml.replace('priority="2"', 'priority="1"')),
+    0,
+    2,
+  );
+  check(
+    edit(worksheet, (xml) => xml.replace('IF(ISNUMBER(A2),AND(A2', 'IF(ISNUMBER(B2),AND(A2')),
+    1,
+    1,
+  );
+  check(
+    edit(worksheet, (xml) => xml.replace('dxfId="0"', 'dxfId="99"')),
+    1,
+    1,
+  );
+  check(
+    edit(worksheet, (xml) => xml.replace('sqref="A2:B5"', 'sqref="A2:XFD1048576"')),
+    1,
+    1,
+  );
+  check(
+    edit('xl/styles.xml', (xml) => xml.replace('<b/>', '<b xmlns="urn:unverified"/>')),
+    1,
+    2,
+  );
+  check(
+    edit('xl/_rels/workbook.xml.rels', (xml) =>
+      xml.replace('Target="styles.xml"', 'Target="styles.xml" TargetMode="External"'),
+    ),
+    0,
+    3,
+  );
+  check(
+    edit('[Content_Types].xml', (xml) =>
+      xml.replace('spreadsheetml.styles+xml', 'spreadsheetml.unsupported+xml'),
+    ),
+    0,
+    3,
+  );
+  const reordered = edit(worksheet, (xml) => xml.replace('priority="1"', 'priority="4"'));
+  const { file, report } = fromSheetJSWithRules(reordered);
+  expect(file.schemaVersion === 5 && file.sheets[0].conditionalFormats.map(({ id }) => id)).toEqual(
+    ['xlsx-2', 'xlsx-4'],
+  );
+  expect(report.issues.some(({ code }) => code === 'CONDITIONAL_FORMATTING_UNSUPPORTED')).toBe(
+    false,
+  );
+  check(
+    edit(worksheet, (xml) => xml.replace('A2&lt;0,FALSE()', 'A2&lt;1E-999,FALSE()')),
+    1,
+    1,
+  );
+  const extended = edit(worksheet, (xml) => xml.replaceAll('sqref="A2:B5"', 'sqref="A2:B105"'));
+  expect(fromSheetJSWithRules(extended).file.sheets[0].rows.nextId).toBe(105);
+  const unexpectedOperand = edit(worksheet, (xml) =>
+    xml.replace('</dataValidation>', '<formula2>1</formula2></dataValidation>'),
+  );
+  const withOmittedValidation = fromSheetJSWithRules(unexpectedOperand);
+  expect(
+    withOmittedValidation.file.schemaVersion === 5 &&
+      withOmittedValidation.file.sheets[0].validation,
+  ).toEqual([]);
+  expect(withOmittedValidation.report.issues).toContainEqual(
+    expect.objectContaining({ code: 'DATA_VALIDATION_UNSUPPORTED', action: 'dropped', count: 1 }),
+  );
 });
 
 it('imports independently authored decimal rules and discloses every incompatible rule', async () => {

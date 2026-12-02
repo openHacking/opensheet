@@ -66,6 +66,8 @@ writeFileSync(
         ],
         '@opensheetjs/adapter-sheetjs': [
           'fromSheetJS',
+          'fromSheetJSWithRules',
+          'fromSheetJSWithValidation',
           'toSheetJS',
           'writeXlsx',
           'unsupportedXlsxSheetName',

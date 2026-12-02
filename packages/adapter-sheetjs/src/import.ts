@@ -8,6 +8,7 @@ import {
   encodeFileCells,
   isSafeLinkTarget,
   type CellRecord,
+  type ConditionalRule,
   type NativeWorkbookFile,
   type ValidationEntry,
   type WorkbookFile,
@@ -18,6 +19,7 @@ import { rawHyperlinkTargets, reportWorksheetLosses } from './worksheet-losses.j
 import { createPrecedenceNormalizer } from './formula.js';
 import { definedNameIndex, referencesDefinedName } from './defined-name-scan.js';
 import { planValidationImport, type XlsxValidationSheet } from './validation-import.js';
+import { planConditionalImport, readDifferentialFormat } from './conditional-import.js';
 import type { AdapterOptions, CompatibilityReport, Issue, SheetJSWorkbook } from './types.js';
 const hyperlinkRelationship =
   'http://schemas.openxmlformats.org/officeDocument/2006/relationships/hyperlink';
@@ -66,8 +68,38 @@ export function fromSheetJSWithValidation(
   input: SheetJSWorkbook,
   options: AdapterOptions = {},
 ): { file: NativeWorkbookFile; report: CompatibilityReport } {
+  return convertWithRules(input, options, false);
+}
+
+/** Retain representable validation and conditional formatting from verified XLSX parts. */
+export function fromSheetJSWithRules(
+  input: SheetJSWorkbook,
+  options: AdapterOptions = {},
+): { file: NativeWorkbookFile; report: CompatibilityReport } {
+  return convertWithRules(input, options, true);
+}
+
+function convertWithRules(
+  input: SheetJSWorkbook,
+  options: AdapterOptions,
+  conditional: boolean,
+): { file: NativeWorkbookFile; report: CompatibilityReport } {
   const retained = new Map<string, ValidationEntry[]>();
-  const { file, report } = convertSheetJS(input, options, retained);
+  const conditionalFormats = conditional ? new Map<string, ConditionalRule[]>() : undefined;
+  const { file, report } = convertSheetJS(input, options, retained, conditionalFormats);
+  if (conditionalFormats?.size)
+    return {
+      file: {
+        ...file,
+        schemaVersion: 5,
+        sheets: file.sheets.map((sheet) => ({
+          ...sheet,
+          validation: retained.get(sheet.id) ?? [],
+          conditionalFormats: conditionalFormats.get(sheet.id) ?? [],
+        })),
+      },
+      report,
+    };
   return {
     file: retained.size
       ? {
@@ -87,6 +119,7 @@ function convertSheetJS(
   input: SheetJSWorkbook,
   options: AdapterOptions,
   retained: Map<string, ValidationEntry[]> | undefined,
+  retainedConditional?: Map<string, ConditionalRule[]>,
 ): { file: WorkbookFile; report: CompatibilityReport } {
   if (
     !input ||
@@ -133,13 +166,17 @@ function convertSheetJS(
     });
   const normalize = createPrecedenceNormalizer();
   const sources = retained && new Map<string, XlsxValidationSheet>();
+  const conditionalSources: { sheets: Map<string, string[]>; styles?: string[] } | undefined =
+    retainedConditional && { sheets: new Map() };
   const freezes = reportWorksheetLosses(
     input.files,
     r,
     input.SheetNames,
     input.Workbook?.Sheets,
     sources,
+    conditionalSources,
   );
+  const differentialFormats = conditionalSources?.styles?.map(readDifferentialFormat) ?? [];
   let rawLinks: ReturnType<typeof rawHyperlinkTargets> | undefined;
   let rawLinksWithAscii: ReturnType<typeof rawHyperlinkTargets> | undefined;
   for (const [index, name] of input.SheetNames.entries()) {
@@ -205,12 +242,46 @@ function convertSheetJS(
       maxRow = Math.max(maxRow, freeze.rows + 1);
       maxCol = Math.max(maxCol, freeze.columns + 1);
     }
+    const conditional = conditionalSources?.sheets.get(name);
+    const conditionalPlan = conditional && planConditionalImport(conditional, differentialFormats);
+    if (conditionalPlan)
+      for (const { range } of conditionalPlan.rules) {
+        maxRow = Math.max(maxRow, range.endRow);
+        maxCol = Math.max(maxCol, range.endColumn);
+      }
     const sh = createWorkbookFile({
       sheets: [{ name, rows: Math.max(100, maxRow), columns: Math.max(26, maxCol) }],
     }).sheets[0];
     if (freeze) sh.freeze = freeze;
     sh.hidden = !!input.Workbook?.Sheets?.[index]?.Hidden;
     snapshot.sheets.push(sh);
+    if (conditionalPlan) {
+      const { rules, total } = conditionalPlan;
+      if (rules.length) {
+        retainedConditional!.set(sh.id, rules);
+        add(r, {
+          code: 'XLSX_NUMERIC_CONDITIONAL_IMPORTED',
+          feature: 'conditional-formatting',
+          action: 'preserved',
+          severity: 'info',
+          sheetId: sh.id,
+          message: 'Guarded numeric conditional formatting imported from XLSX',
+          count: rules.length,
+        });
+      }
+      if (rules.length < total)
+        add(r, {
+          code: 'CONDITIONAL_FORMATTING_UNSUPPORTED',
+          feature: 'conditional-formatting',
+          action: 'dropped',
+          severity: 'warning',
+          sheetId: sh.id,
+          message: rules.length
+            ? 'Some conditional formatting rules were omitted. Overlapping styles may change.'
+            : 'Conditional formatting is not imported',
+          count: total - rules.length,
+        });
+    }
     const validation = sources?.get(name);
     const validationPlan = validation && planValidationImport(validation);
     const blocks = new Map<string, CellRecord[]>();

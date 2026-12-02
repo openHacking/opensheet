@@ -100,7 +100,7 @@ function decodeXml(content: Uint8Array) {
   return new TextDecoder(xmlEncoding(content)).decode(content);
 }
 
-function xmlAttribute(value: string) {
+export function xmlAttribute(value: string) {
   return value.replace(/&(#x[\da-f]+|#\d+|amp|quot|apos|lt|gt);/gi, (entity, code: string) => {
     if (code[0] === '#') {
       const point = /^#x/i.test(code) ? Number.parseInt(code.slice(2), 16) : Number(code.slice(1));
@@ -305,6 +305,71 @@ function attributes(tag: string): Map<string, string> | undefined {
     position = end + 1;
   }
 }
+
+/** Capture only the requested direct children while checking XML nesting. */
+export function directXmlChildren(
+  xml: string,
+  root: string,
+  limit: number,
+  select: (name: string) => boolean = () => true,
+  characterLimit = Infinity,
+) {
+  const location = { start: 0, end: 0 };
+  const stack: string[] = [];
+  const children: Array<{
+    name: string;
+    xml: string;
+    fields: Map<string, string> | undefined;
+    body: string;
+  }> = [];
+  let fields: Map<string, string> | undefined;
+  let captured = 0;
+  let child: { name: string; tag: string; start: number; bodyStart: number } | undefined;
+  for (const tag of elementTags(xml, location)) {
+    const match = /^<(\/?)([\w.:-]+)(?=[\s/>])/.exec(tag);
+    if (!match) return;
+    const [, closing, name] = match;
+    if (closing) {
+      if (stack.pop() !== name) return;
+      if (stack.length === 1 && child) {
+        captured += location.end - child.start;
+        if (captured > characterLimit) return;
+        children.push({
+          name,
+          fields: attributes(child.tag),
+          xml: xml.slice(child.start, location.end),
+          body: xml.slice(child.bodyStart, location.start),
+        });
+        child = undefined;
+      }
+      continue;
+    }
+    const empty = /\/\s*>$/.test(tag);
+    if (!stack.length) {
+      if (fields || name !== root) return;
+      fields = attributes(tag);
+      if (!fields) return;
+    }
+    if (stack.length === 1 && select(name)) {
+      if (children.length >= limit) return;
+      if (empty) {
+        captured += tag.length;
+        if (captured > characterLimit) return;
+        children.push({ name, fields: attributes(tag), xml: tag, body: '' });
+      } else child = { name, tag, start: location.start, bodyStart: location.end };
+    }
+    if (!empty) {
+      if (stack.length >= 128) return;
+      stack.push(name);
+    }
+  }
+  if (fields && !stack.length) return { fields, children };
+}
+
+type ConditionalSources = {
+  sheets: Map<string, string[]>;
+  styles?: string[];
+};
 
 function relationshipTarget(target: string): string | undefined {
   // Match only canonical local paths; encoded or dot-segment paths are left as reported loss.
@@ -695,40 +760,80 @@ export function generatedWorksheetPaths(
   return mapping;
 }
 
+function stylesRelationship(content: unknown) {
+  if (!(content instanceof Uint8Array) || content.byteLength > 4 * 1024 * 1024) return;
+  const document = directXmlChildren(decodeXml(content), 'Relationships', 4096);
+  if (document?.fields.get('xmlns') !== packageRelationshipNamespace) return;
+  const relationships = document.children;
+  if (
+    relationships.some(
+      ({ name, fields }) => name !== 'Relationship' || !fields || fields.has('xmlns'),
+    )
+  )
+    return;
+  const styles = relationships.filter(
+    ({ fields }) => fields?.get('Type') === `${relationshipNamespace}/styles`,
+  );
+  if (styles.length !== 1) return;
+  const fields = styles[0].fields!;
+  const id = fields.get('Id');
+  const target = fields.get('Target');
+  const mode = fields.get('TargetMode');
+  if (
+    id &&
+    target &&
+    (!mode || mode === 'Internal') &&
+    relationships.filter(({ fields }) => fields?.get('Id') === id).length === 1
+  )
+    return relationshipTarget(target);
+}
+
 /** Resolve the generated workbook's local styles relationship before adding DXFs. */
 export function generatedStylesPath(files: NonNullable<SheetJSWorkbook['files']>) {
-  const content = files['xl/_rels/workbook.xml.rels']?.content;
-  if (content instanceof Uint8Array && content.byteLength <= 4 * 1024 * 1024) {
-    const relationships: Map<string, string>[] = [];
-    let root = false;
-    for (const tag of elementTags(decodeXml(content))) {
-      if (!root && /^<Relationships(?=[\s>])/.test(tag))
-        root = attributes(tag)?.get('xmlns') === packageRelationshipNamespace;
-      if (!/^<Relationship(?=[\s/>])/.test(tag)) continue;
-      const fields = attributes(tag);
-      if (!root || !fields || fields.has('xmlns'))
-        throw new OpenSheetError('INVALID_ARGUMENT', 'Invalid generated XLSX relationship');
-      relationships.push(fields);
-    }
-    const styles = relationships.filter(
-      (fields) => fields.get('Type') === `${relationshipNamespace}/styles`,
-    );
-    if (styles.length === 1) {
-      const [fields] = styles;
-      const id = fields.get('Id');
-      const target = fields.get('Target');
-      const mode = fields.get('TargetMode');
-      const path = target && (!mode || mode === 'Internal') && relationshipTarget(target);
-      if (
-        id &&
-        relationships.filter((entry) => entry.get('Id') === id).length === 1 &&
-        path &&
-        Object.hasOwn(files, path)
-      )
-        return path;
-    }
-  }
+  const path = stylesRelationship(files['xl/_rels/workbook.xml.rels']?.content);
+  if (path && Object.hasOwn(files, path)) return path;
   throw new OpenSheetError('INVALID_ARGUMENT', 'Ambiguous generated XLSX styles relationship');
+}
+
+function rawDifferentialFormats(
+  parts: Map<string, { content?: Uint8Array } | undefined>,
+  manifest: string,
+) {
+  const path = stylesRelationship(parts.get('xl/_rels/workbook.xml.rels')?.content);
+  if (!path) return;
+  const contentTypes = directXmlChildren(manifest, 'Types', 4096, (name) => name === 'Override');
+  if (
+    contentTypes?.fields.get('xmlns') !==
+    'http://schemas.openxmlformats.org/package/2006/content-types'
+  )
+    return;
+  const types = contentTypes.children
+    .map(({ fields }) => fields)
+    .filter((fields) => partName(fields?.get('PartName') ?? '') === path);
+  if (
+    types.length !== 1 ||
+    types[0]?.get('ContentType') !==
+      'application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml'
+  )
+    return;
+  const content = parts.get(path)?.content;
+  if (!(content instanceof Uint8Array) || content.byteLength > 4 * 1024 * 1024) return;
+  const styleSheet = directXmlChildren(
+    decodeXml(content),
+    'styleSheet',
+    1,
+    (name) => name === 'dxfs',
+  );
+  if (styleSheet?.fields.get('xmlns') !== mainNamespace || styleSheet.children.length !== 1) return;
+  const table = directXmlChildren(styleSheet.children[0].xml, 'dxfs', 1024 * LIMITS.sheets);
+  if (
+    !table ||
+    [...table.fields.keys()].some((key) => key !== 'count') ||
+    (table.fields.has('count') && table.fields.get('count') !== String(table.children.length)) ||
+    table.children.some((entry) => entry.name !== 'dxf')
+  )
+    return;
+  return table.children.map(({ xml }) => xml);
 }
 
 function importableFreeze(tag: string): Freeze | undefined {
@@ -804,6 +909,7 @@ export function reportWorksheetLosses(
   sheetNames: string[] = [],
   workbookSheets?: unknown,
   validationSources?: Map<string, XlsxValidationSheet>,
+  conditionalSources?: ConditionalSources,
 ): Map<string, Freeze> {
   const freezes = new Map<string, Freeze>();
   if (!files) return freezes;
@@ -922,6 +1028,7 @@ export function reportWorksheetLosses(
       count: incompleteParts,
     });
   const mappings = worksheetMappings(parts, sheetNames, workbookSheets);
+  let checkedDifferentialFormats = false;
   for (const [name, part] of parts) {
     if (declared.size ? !declared.has(name) : !/^xl\/worksheets\/[^/]+\.xml$/.test(name)) continue;
     const content = part?.content;
@@ -941,6 +1048,7 @@ export function reportWorksheetLosses(
     const stack: string[] = [];
     let paneCount = 0;
     let validationCount = 0;
+    let formattingCount = 0;
     let firstPane: string | undefined;
     for (const tag of elementTags(xml)) {
       // Avoid a regular-expression match allocation for every cell element in
@@ -1035,7 +1143,7 @@ export function reportWorksheetLosses(
       );
       if (!match) continue;
       if (match[1] === 'dataValidation') validationCount++;
-      else if (match[1] === 'conditionalFormatting') formatting++;
+      else if (match[1] === 'conditionalFormatting') formattingCount++;
       else {
         paneCount++;
         if (paneCount === 1) firstPane = tag;
@@ -1043,6 +1151,31 @@ export function reportWorksheetLosses(
     }
     if (stack.length) safeTree = false;
     const sheetName = mappings.get(name);
+    if (formattingCount) {
+      const groups =
+        conditionalSources && sheetName && formattingCount <= 1024
+          ? directXmlChildren(
+              xml,
+              'worksheet',
+              1024,
+              (tag) => tag === 'conditionalFormatting',
+              4 * 1024 * 1024,
+            )
+          : undefined;
+      if (
+        groups?.fields.get('xmlns') === mainNamespace &&
+        groups.children.length === formattingCount
+      ) {
+        conditionalSources!.sheets.set(
+          sheetName!,
+          groups.children.map(({ xml }) => xml),
+        );
+        if (!checkedDifferentialFormats) {
+          checkedDifferentialFormats = true;
+          if (manifestXml) conditionalSources!.styles = rawDifferentialFormats(parts, manifestXml);
+        }
+      } else formatting += formattingCount;
+    }
     if (validationCount) {
       const sources =
         validationSources && sheetName && worksheetValidationSources(xml, validationCount);

@@ -16,3 +16,13 @@ export function isXlsxDecimalBound(value: number): boolean {
     Number(value.toPrecision(15)) === value
   );
 }
+
+/** Read a literal without rounding extra precision or underflowing a nonzero value to zero. */
+export function parseXlsxDecimalLiteral(formula: string): number | undefined {
+  const match = /^[+-]?(\d+(?:\.\d*)?|\.\d+)(?:e[+-]?\d+)?$/i.exec(formula.trim());
+  if (!match) return;
+  const significant = match[1].replace('.', '').replace(/^0+|0+$/g, '');
+  const value = Number(formula);
+  if (significant.length <= 15 && (value !== 0 || !significant) && isXlsxDecimalBound(value))
+    return value;
+}

@@ -1,6 +1,6 @@
 import * as XLSX from 'xlsx';
 import { validateZip } from './zip-guard.js';
-import { fromSheetJSWithValidation } from '@opensheetjs/adapter-sheetjs';
+import { fromSheetJSWithRules } from '@opensheetjs/adapter-sheetjs';
 import { workbookFileSchema } from '@opensheetjs/core';
 self.onmessage = async (
   event: MessageEvent<{ buffer: ArrayBuffer; name: string; profile?: boolean }>,
@@ -30,7 +30,7 @@ self.onmessage = async (
       bookFiles: true,
     });
     const parsed = now();
-    const imported = fromSheetJSWithValidation(workbook);
+    const imported = fromSheetJSWithRules(workbook);
     const adapted = now();
     self.postMessage(
       profile === true

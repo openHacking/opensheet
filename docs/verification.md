@@ -1,5 +1,11 @@
 # Verification
 
+## XLSX guarded numeric conditional formatting import (2026-12-03)
+
+The playground Worker imports the previous numeric export and the independently saved Calc workbook after compatibility review. Both restore rule order, ranges and colors, ignore numeric-looking text and keep decimal validation active. The Calc file lacks stop-on-match, so its lower-priority italic style applies alongside the higher-priority fill. The browser cases also verify editing and reopening. One-sided decimal validation accepts the unused literal zero that Calc adds as its second operand. [Browser tests](../tests/e2e/xlsx-rule-loss.spec.ts), [independent files](../benchmarks/xlsx-conditional-reader-2026-12-03/report.json).
+
+Adapter tests cover duplicate priorities, mismatched anchors, missing differential styles, namespace changes, external styles relationships, incorrect style content types, underflowed literals and ranges beyond native limits. Omitted rules produce a loss and fail strict import. The validator rejects a nonzero extra operand on one-sided decimal rules. Ordinary `cellIs` and arbitrary custom formulas remain out of scope for this mapping. [Adapter tests](../tests/interop.test.ts), [SpreadsheetML format references](https://learn.microsoft.com/en-us/dotnet/api/documentformat.openxml.spreadsheet.conditionalformattingrule).
+
 ## XLSX numeric conditional formatting export (2026-12-03)
 
 The browser downloads contain a relative numeric expression, a differential style, the original range and explicit stop priority. Tests cover two worksheets, shared styles, overlapping ranges, decimal validation and freeze coexistence, strict rejection before writer invocation and compressed-writer fallback. Native cell styles and revisions are preserved. XLSX import continues to report omitted conditional rules. [Browser download](../tests/e2e/xlsx-export-worker.spec.ts), [adapter tests](../tests/interop.test.ts).

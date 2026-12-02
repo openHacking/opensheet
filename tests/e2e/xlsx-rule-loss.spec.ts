@@ -401,3 +401,73 @@ test('publishes retained decimal validation after XLSX review and restores it on
   });
   expect(reopened).toEqual({ policies: ['reject', 'reject', 'warn'], values: [[5, -2, 1]] });
 });
+
+for (const [filename, stopIfTrue] of [
+  ['source.xlsx', true],
+  ['calc-saved.xlsx', false],
+] as const) {
+  test(`imports guarded numeric conditional formatting from ${filename} through file review`, async ({
+    page,
+  }) => {
+    const buffer = readFileSync(
+      new URL(`../../benchmarks/xlsx-conditional-reader-2026-12-03/${filename}`, import.meta.url),
+    );
+    await page.goto('/#budget');
+    await expect(page.locator('#scene-select')).toBeEnabled();
+    const original = await page.evaluate(() => window.opensheet.getWorkbook().id);
+    await page
+      .locator('#file')
+      .setInputFiles({ name: filename, mimeType: 'application/octet-stream', buffer });
+    const dialog = page.getByRole('dialog', { name: 'Compatibility report' });
+    await expect(dialog).toContainText('Guarded numeric conditional formatting imported from XLSX');
+    expect(await page.evaluate(() => window.opensheet.getWorkbook().id)).toBe(original);
+    await dialog.getByRole('button', { name: 'Import converted workbook' }).click();
+    await expect(page.getByRole('tab', { name: 'Data', exact: true })).toBeVisible();
+    const restored = await page.evaluate(async () => {
+      const [data, rates] = window.opensheet.getWorkbook().getSheets();
+      const style = await data.getConditionalStyles('B2');
+      const textStyle = await data.getConditionalStyles('A2');
+      const rejected = await data
+        .range('B2')
+        .setValues([[31]])
+        .then(
+          () => 'accepted',
+          (error: { code: string }) => error.code,
+        );
+      const validationPreserved = await data.range('B2').getValues();
+      await data.range('B2').setValues([[-3]]);
+      return {
+        style,
+        textStyle,
+        rejected,
+        validationPreserved,
+        edited: await data.getConditionalStyles('B2'),
+        rates: await rates.getConditionalFormats(),
+      };
+    });
+    expect(restored.style).toEqual([
+      {
+        bold: true,
+        background: '#abcd12',
+        color: '#123abc',
+        ...(stopIfTrue ? {} : { italic: true }),
+      },
+    ]);
+    expect(restored.textStyle).toEqual([{}]);
+    expect(restored.rejected).toBe('VALIDATION_REJECTED');
+    expect(restored.validationPreserved).toEqual([[-2]]);
+    expect(restored.edited).toEqual([{ italic: true, color: '#ff0000' }]);
+    expect(restored.rates).toMatchObject([{ stopIfTrue }]);
+    await page.reload();
+    await expect(page.getByRole('tab', { name: 'Data', exact: true })).toBeVisible();
+    const reopened = await page.evaluate(async () => {
+      const [data] = window.opensheet.getWorkbook().getSheets();
+      return {
+        rules: (await data.getConditionalFormats()).map((rule) => rule.stopIfTrue),
+        value: await data.range('B2').getValues(),
+        style: await data.getConditionalStyles('B2'),
+      };
+    });
+    expect(reopened).toEqual({ rules: [stopIfTrue, false], value: [[-3]], style: restored.edited });
+  });
+}

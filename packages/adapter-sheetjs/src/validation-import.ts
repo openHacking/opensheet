@@ -8,7 +8,7 @@ import {
   type Rect,
   type ValidationEntry,
 } from '@opensheetjs/core';
-import { decimalOperators, isXlsxDecimalBound } from './validation-decimal.js';
+import { decimalOperators, parseXlsxDecimalLiteral } from './validation-decimal.js';
 
 export type XlsxValidationSource = { fields: Map<string, string>; body?: string };
 export type XlsxValidationSheet = {
@@ -51,15 +51,6 @@ function parseTargets(sqref: string | undefined): Rect[] | undefined {
     });
   }
   return ranges;
-}
-
-function parseBound(formula: string): number | undefined {
-  const match = /^[+-]?(\d+(?:\.\d*)?|\.\d+)(?:e[+-]?\d+)?$/i.exec(formula.trim());
-  if (!match) return;
-  const significant = match[1].replace('.', '').replace(/^0+|0+$/g, '');
-  const value = Number(formula);
-  if (significant.length <= 15 && (value !== 0 || !significant) && isXlsxDecimalBound(value))
-    return value;
 }
 
 const ruleFields = new Set([
@@ -109,12 +100,16 @@ function parseDecimal({ fields, body }: XlsxValidationSource): DecimalRule | und
   const formulas =
     /^\s*<formula1>([^<>]+)<\/formula1>\s*(?:<formula2>([^<>]+)<\/formula2>\s*)?$/.exec(body ?? '');
   if (!formulas) return;
-  const first = parseBound(formulas[1]);
-  const second = formulas[2] === undefined ? undefined : parseBound(formulas[2]);
+  const first = parseXlsxDecimalLiteral(formulas[1]);
   const needSecond = operator === 'between' || operator === 'notBetween';
+  const second =
+    needSecond && formulas[2] !== undefined ? parseXlsxDecimalLiteral(formulas[2]) : undefined;
+  // Calc writes a zero placeholder for the unused operand of one-sided rules.
   if (
     first === undefined ||
-    (needSecond ? second === undefined || first > second : formulas[2] !== undefined)
+    (needSecond
+      ? second === undefined || first > second
+      : formulas[2] !== undefined && formulas[2].trim() !== '0')
   )
     return;
   return {
