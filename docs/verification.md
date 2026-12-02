@@ -1,5 +1,9 @@
 # Verification
 
+## Durable validation through guarded import (2026-12-03)
+
+The internal retain-rules mode publishes verified provisional schema-4 rules with engine format 2. It validates inputs before publishing the new head. Subsequent staged edits check the rule-covered cells, including results affected by edits on another sheet. Schema-3 export refuses active rules. The test imports numeric and formula rules, distinguishes a blocked warning from a rejection, checks insertion and formula relocation through undo and redo, then reopens the persisted version and repeats the check. Public rule editing and warning approval remain open. [Worker tests](../tests/e2e/validation-upgrade-stream.spec.ts).
+
 ## Streaming the provisional validation upgrade (2026-12-03)
 
 The internal converter reads a native schema-3 backup by page and emits provisional schema-4 JSON with an empty validation collection on each sheet. A separate reader decodes the candidate and compares each page and the metadata against the native source. It rejects missing or changed pages and active validation rules before the target can stage an import. A matching candidate is restored to a different schema-3 workbook under the existing atomic source-head guard.

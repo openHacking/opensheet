@@ -13,7 +13,7 @@ A validation rule changes workbook meaning: an older reader must not silently dr
 | Native JSON WorkbookFile | `schemaVersion: 3` | Validates the schema and rejects unknown file fields | Schema 3 only; no automatic migration |
 | Native binary | `OSB` signature and container byte `3`; metadata is a schema 3 WorkbookFile | Checks the container and metadata separately | Container 3 with supported metadata only |
 | IndexedDB physical database | IndexedDB database version 1 and four object stores | Browser opens the existing database without a format migration | This version describes object stores, not workbook semantics |
-| Persisted engine head | `engineFormatVersion: 1`, directory-based head and schema 3 encoded metadata | Accepts version 1 and the existing unversioned directory layout; rejects other versions before recovery | Current directory-based layout only; no general upgrade or downgrade path |
+| Persisted engine head | Version 1 uses schema-3 metadata. Version 2 supports the guarded internal validation import and its rule-bearing schema-4 metadata. | Accepts both versions and the existing unversioned directory layout | Version 2 stays marked when a later revision removes all rules. Public native files remain at schema 3 |
 
 Schema 3 rejects unknown native fields, including nested styles, axis metadata, freeze settings and cached scalars. The explicitly open `extensions` namespace is not an enforcement boundary; an older reader can ignore its contents.
 
@@ -43,6 +43,6 @@ Before undo or redo publishes a new head, the engine validates the pages that op
 
 ## Not yet implemented
 
-The internal provisional schema-4 path can stream a native schema-3 backup into JSON with empty validation collections. A separate verification pass checks the candidate against the native backup before the engine restores it to a distinct schema-3 workbook using guarded publication. The restore rejects active rules because schema 3 cannot preserve them. Public native readers still reject schema 4. A supported new-version editor, durable rule persistence, wider historical compatibility and physical interruption testing remain open.
+The provisional schema-4 path streams native schema-3 backups into JSON with empty validation collections. The guarded internal importer compares the candidate's metadata and pages with that backup. An explicit retain-rules mode publishes the validation collections under engine format 2, which checks their staged values before committing. The rule-free path rejects active rules. Public native readers still reject schema 4, and native exports refuse to drop active rules. Public rule editing, a rule-preserving file format, wider historical compatibility and physical interruption testing remain open.
 
 A separate internal schema 5 experiment carries both provisional validation rules and conditional formatting; it rejects lossy downgrade to the experimental schema 4. These numbers are test artifacts, not a final version assignment or a supported file format. No engine head is published by these staging helpers.

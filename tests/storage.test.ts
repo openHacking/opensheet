@@ -410,7 +410,7 @@ describe('paged storage contracts', () => {
     engine.close();
   });
   it.each([
-    [2, 'UNSUPPORTED_VERSION'],
+    [3, 'UNSUPPORTED_VERSION'],
     [null, 'CORRUPT_STORAGE'],
     ['1', 'CORRUPT_STORAGE'],
     [1.5, 'CORRUPT_STORAGE'],

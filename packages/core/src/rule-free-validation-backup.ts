@@ -4,7 +4,7 @@ import { decodeFileCells, decodeFileMetadata, encodeFileCells } from './file-cod
 import { parseWorkbookJSON } from './json-stream.js';
 import { sameBackupJSON } from './migration-backup.js';
 import { assert } from './types.js';
-import { downgradeValidationMetadata } from './validation-file-migration.js';
+import { decodeValidationMetadata } from './validation-file-migration.js';
 import { abortable, verificationYield } from './verification-yield.js';
 
 async function openSource(input: Blob, signal?: AbortSignal) {
@@ -65,6 +65,7 @@ export async function verifyValidationUpgrade(
   source: Blob,
   candidate: Blob,
   signal?: AbortSignal,
+  retainRules = false,
 ): Promise<void> {
   signal?.throwIfAborted();
   const { reader, ids, styleIndices, axes, read } = await openSource(source, signal);
@@ -75,7 +76,7 @@ export async function verifyValidationUpgrade(
   for await (const item of parseWorkbookJSON(candidate, { signal })) {
     await checkpoint();
     if ('metadata' in item) {
-      const metadata = downgradeValidationMetadata(item.metadata);
+      const { file: metadata } = decodeValidationMetadata(item.metadata, retainRules);
       assert(
         sameBackupJSON(reader.metadata, metadata),
         'BACKUP_MISMATCH',

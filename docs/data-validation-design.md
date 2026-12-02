@@ -1,8 +1,14 @@
 # Data validation implementation boundary
 
-Status: internal predicate prototype only. No public command, persisted rule, UI or write enforcement exists. DATA-01 and COR-02 remain open.
+An internal schema-4 import now persists and enforces validation rules. Public rule commands, native file export and warning confirmation remain open under DATA-01 and COR-02.
 
-A validation rule changes workbook semantics. ADR 0001 requires an explicit new native schema and safe migration before these rules can be persisted or advertised. Generic extensions are not an enforcement boundary: older readers may ignore them. The new internal `validation-rule.ts` is deliberately absent from public exports and does not add fields to schema 3.
+Persisted rules use engine format 2 and a schema-4 marker in the engine-owned metadata. The separately backed-up source is verified before the converted file is staged and the source head is checked again at publication. Schema-3 JSON and binary exports reject active validation instead of losing it. [Version policy](adr/0001-native-format-versions.md).
+
+## Enforcement after a guarded import
+
+The Worker checks the rule-covered cells in the staged workbook before installing the rules or publishing an edit. It checks all covered sheets within the existing per-sheet candidate and calculation budgets, so a cross-sheet dependency outside the rule rectangle can still reject an edit. Reject rules produce `VALIDATION_REJECTED`. Warning violations produce `VALIDATION_WARNING` and preserve the preceding revision while the confirmation path is pending.
+
+Axis insertion and deletion transform rule ranges and formulas. Sheet rename and removal rewrite explicit sheet references. Undo and redo restore the rule metadata alongside the earlier cells. On reopen the engine validates the stored rule collections against worksheet dimensions before using them. The public native container and JSON format remain at schema 3.
 
 ## Prototype contract
 

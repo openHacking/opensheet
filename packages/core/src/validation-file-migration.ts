@@ -158,6 +158,11 @@ export function downgradeValidationFile(input: unknown): WorkbookFile {
 
 /** Streaming parser metadata contains empty page arrays; the importer checks staged pages. */
 export function downgradeValidationMetadata(input: unknown): WorkbookFile {
+  return decodeValidationMetadata(input, false).file;
+}
+
+/** Decode engine-owned metadata and retain rules only when the caller can enforce them. */
+export function decodeValidationMetadata(input: unknown, retainRules: boolean) {
   const { legacy, validation } = splitV4(input);
   assert(
     legacy.sheets.every((sheet) => Array.isArray(sheet.blocks) && sheet.blocks.length === 0),
@@ -165,8 +170,15 @@ export function downgradeValidationMetadata(input: unknown): WorkbookFile {
     'Migration metadata must not contain cell pages',
   );
   const file = validateWorkbookFile(legacy);
-  rejectRules(file, validation);
-  return file;
+  if (!retainRules) {
+    rejectRules(file, validation);
+    return { file };
+  }
+  const entries = validatedRules(file, validation);
+  return {
+    file,
+    validation: Object.fromEntries(file.sheets.map((sheet, index) => [sheet.id, entries[index]])),
+  };
 }
 
 /** Refuse lossy rollback before calling the page sink. Caller owns staging cleanup. */

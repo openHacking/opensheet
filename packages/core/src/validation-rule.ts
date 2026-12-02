@@ -1,7 +1,7 @@
 import { z } from 'zod';
 import type { CellValue } from './types.js';
 
-// Internal building block only: no persisted schema or write enforcement is exposed yet.
+// Internal rule schema shared by staged validation and the persisted engine.
 const comparison = z.enum(['eq', 'neq', 'lt', 'lte', 'gt', 'gte', 'between', 'notBetween']);
 const operand = z.number().finite();
 const common = {

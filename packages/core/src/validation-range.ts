@@ -1,6 +1,6 @@
 import { assert, LIMITS, rectSchema, type Rect } from './types.js';
 
-/** Internal prototype for half-open rule ranges; not integrated with persisted rules. */
+/** Transform half-open validation ranges across an axis edit. */
 export function transformValidationRange(
   range: Rect,
   axis: 'row' | 'column',

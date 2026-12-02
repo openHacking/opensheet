@@ -22,12 +22,17 @@ import {
 import { crc32, gzipPage, unpackPage, readBinary } from './binary-file.js';
 import { decodeVerifiedBinaryPage } from './binary-verify.js';
 import { parseWorkbookJSON, type JSONSource } from './json-stream.js';
-import { downgradeValidationMetadata } from './validation-file-migration.js';
+import { decodeValidationMetadata } from './validation-file-migration.js';
 import { openMigrationBackup } from './migration-backup.js';
 import { verifyValidationUpgrade } from './rule-free-validation-backup.js';
 import { checkStagedValidation } from './validation-batch.js';
 import { validationCandidates } from './validation-candidates.js';
-import type { ValidationEntry } from './validation-model.js';
+import {
+  rewriteValidationSheetReferences,
+  transformValidationEntries,
+  validateValidationEntries,
+  type ValidationEntry,
+} from './validation-model.js';
 import {
   conditionalViewportWithFormulas,
   validateConditionalRules,
@@ -129,8 +134,11 @@ type Metadata = {
   importRevision?: number;
   snapshot: WorkbookSnapshot;
   filtered: Record<string, number[]>;
+  validation?: Record<string, ValidationEntry[]>;
 };
-type StoredMetadata = Omit<Metadata, 'snapshot'> & { snapshot: WorkbookFile; styleIds: string[] };
+type ImportMetadata = { file: WorkbookFile; validation?: Metadata['validation'] };
+type StoredWorkbook = WorkbookFile | (Omit<WorkbookFile, 'schemaVersion'> & { schemaVersion: 4 });
+type StoredMetadata = Omit<Metadata, 'snapshot'> & { snapshot: StoredWorkbook; styleIds: string[] };
 type HistoryAudit = {
   signal: AbortSignal;
   pages: (
@@ -140,9 +148,14 @@ type HistoryAudit = {
     compare?: (address: string, page: ColumnPage) => Promise<void>,
   ) => Promise<void>;
 };
+const legacyMetadataShape = (snapshot: StoredWorkbook): WorkbookFile =>
+  snapshot.schemaVersion === 3 ? snapshot : { ...snapshot, schemaVersion: 3 };
 const encodeMetadata = (metadata: Metadata): StoredMetadata => ({
   ...metadata,
-  snapshot: encodeWorkbookFile(metadata.snapshot),
+  snapshot: {
+    ...encodeWorkbookFile(metadata.snapshot),
+    schemaVersion: metadata.validation ? 4 : 3,
+  },
   styleIds: Object.keys(metadata.snapshot.styles),
 });
 type History = {
@@ -592,7 +605,7 @@ export class Engine {
           'Invalid historical workbook metadata',
         );
         try {
-          validateCompressedFileMetadata(snapshot);
+          validateCompressedFileMetadata(legacyMetadataShape(snapshot));
         } catch (error) {
           if (!(error instanceof OpenSheetError)) throw error;
           throw new OpenSheetError(
@@ -601,6 +614,7 @@ export class Engine {
           );
         }
         this.validateStoredStyleIds(stored);
+        this.checkStoredValidation(stored);
         checkedMetadata.add(metadataId);
       }
       if (index < this.head.past.length) pastBytes += h.bytes;
@@ -809,8 +823,10 @@ export class Engine {
     assert(
       typeof stored === 'object' &&
         !Array.isArray(stored) &&
-        Object.keys(stored).every((key) =>
-          ['snapshot', 'styleIds', 'filtered', 'importRevision'].includes(key),
+        Object.keys(stored).every(
+          (key) =>
+            ['snapshot', 'styleIds', 'filtered', 'importRevision'].includes(key) ||
+            (key === 'validation' && this.head.engineFormatVersion === 2),
         ),
       'CORRUPT_STORAGE',
       'Unknown stored workbook metadata; open with a compatible version or restore a backup',
@@ -822,7 +838,8 @@ export class Engine {
       'Invalid stored workbook schema',
     );
     assert(
-      version === 3,
+      (version === 3 && stored.validation === undefined) ||
+        (version === 4 && this.head.engineFormatVersion === 2 && stored.validation !== undefined),
       'UNSUPPORTED_VERSION',
       `Stored workbook schema ${version} is unsupported; use a compatible version`,
     );
@@ -849,13 +866,41 @@ export class Engine {
     return this.decodeStoredMetadata(await this.readMetadataEnvelope(id));
   }
   private decodeStoredMetadata(stored: StoredMetadata): Metadata {
-    const snapshot = decodeFileMetadata(stored.snapshot);
+    const snapshot = decodeFileMetadata(legacyMetadataShape(stored.snapshot));
     this.validateStoredStyleIds(stored);
+    this.checkStoredValidation(stored);
     snapshot.styles = Object.fromEntries(
       stored.styleIds.map((id, i) => [id, stored.snapshot.styles[i]]),
     );
     const { styleIds, ...metadata } = stored;
     return { ...metadata, snapshot };
+  }
+  private checkStoredValidation(stored: StoredMetadata) {
+    if (stored.validation === undefined) return;
+    assert(
+      stored.validation &&
+        typeof stored.validation === 'object' &&
+        !Array.isArray(stored.validation),
+      'CORRUPT_STORAGE',
+      'Invalid stored validation rules',
+    );
+    for (const [id, rules] of Object.entries(stored.validation)) {
+      const sheet = stored.snapshot.sheets.find((candidate) => candidate.id === id);
+      assert(sheet, 'CORRUPT_STORAGE', 'Validation references an unknown sheet');
+      try {
+        validateValidationEntries(
+          rules,
+          sheet.rows.order.reduce((sum, run) => sum + run[1], 0),
+          sheet.columns.order.reduce((sum, run) => sum + run[1], 0),
+        );
+      } catch (error) {
+        if (!(error instanceof OpenSheetError)) throw error;
+        throw new OpenSheetError(
+          'CORRUPT_STORAGE',
+          `Invalid stored validation rules: ${error.message}`,
+        );
+      }
+    }
   }
   private compareAddress(a: string, b: string) {
     const [sa, ra, ca] = a.split('/'),
@@ -895,6 +940,11 @@ export class Engine {
   }
   exportStyles(revision: number) {
     assert(revision === this.head.revision, 'REVISION_CONFLICT', 'Workbook changed during export');
+    assert(
+      !Object.values(this.metadata.validation ?? {}).some((rules) => rules.length),
+      'UNSUPPORTED_FEATURE',
+      'Active validation rules cannot be exported to schema 3',
+    );
     const used = new Set(
       Object.values(this.head.blocks).flatMap((pointer) => pointer.styles ?? []),
     );
@@ -1019,7 +1069,7 @@ export class Engine {
         'Invalid workbook engine format version',
       );
       assert(
-        head.engineFormatVersion === 1,
+        head.engineFormatVersion === 1 || head.engineFormatVersion === 2,
         'UNSUPPORTED_VERSION',
         `Workbook engine format ${head.engineFormatVersion} is unsupported; use a compatible version`,
       );
@@ -1126,7 +1176,7 @@ export class Engine {
       else delete directory[bucket];
     }
     next.directory = directory;
-    next.engineFormatVersion = 1;
+    next.engineFormatVersion = this.head.engineFormatVersion === 2 || metadata.validation ? 2 : 1;
     const bytes =
       this.usedBytes -
       recordBytes(this.id, this.storedHead(this.head)) +
@@ -1389,6 +1439,32 @@ export class Engine {
       selected.positions,
       signal,
     );
+  }
+  private async enforceStagedValidation(head: Head, metadata: Metadata, signal: AbortSignal) {
+    for (const [sheetId, rules] of Object.entries(metadata.validation ?? {})) {
+      if (!rules.length) continue;
+      // A cell outside the rule rectangles can still affect a formula inside them.
+      const report = await this.validateStagedRanges(
+        head,
+        metadata,
+        sheetId,
+        rules,
+        rules.map((entry) => entry.range),
+        signal,
+      );
+      if (report.rejected)
+        throw new OpenSheetError(
+          'VALIDATION_REJECTED',
+          'Staged values violate data validation',
+          report,
+        );
+      if (report.warnings)
+        throw new OpenSheetError(
+          'VALIDATION_WARNING',
+          'Staged values require validation approval',
+          report,
+        );
+    }
   }
   /** Internal bridge; caller owns an immutable head and metadata until completion. */
   private async conditionalStagedViewport(
@@ -2001,7 +2077,7 @@ export class Engine {
       'INVALID_ARGUMENT',
       'Migration requires a JSON source',
     );
-    return this.importStaged(input, budget, downgradeValidationMetadata);
+    return this.importStaged(input, budget, (file) => decodeValidationMetadata(file, false));
   }
   async importMigrationBackup(sourceId: string, sourceRevision: number, backup: Blob) {
     assert(this.writer, 'READ_ONLY', 'Workbook is open in another tab');
@@ -2024,6 +2100,7 @@ export class Engine {
     sourceRevision: number,
     backup: Blob,
     candidate: Blob,
+    retainRules = false,
   ) {
     assert(this.writer, 'READ_ONLY', 'Workbook is open in another tab');
     assert(
@@ -2036,16 +2113,21 @@ export class Engine {
     const controller = new AbortController();
     this.historyAudit = controller;
     try {
-      await verifyValidationUpgrade(backup, candidate, controller.signal);
+      await verifyValidationUpgrade(backup, candidate, controller.signal, retainRules);
     } finally {
       this.historyAudit = undefined;
     }
-    return this.importStaged(candidate, this.head.budget, downgradeValidationMetadata, sourceHead);
+    return this.importStaged(
+      candidate,
+      this.head.budget,
+      (file) => decodeValidationMetadata(file, retainRules),
+      sourceHead,
+    );
   }
   private async importStaged(
     input: WorkbookFile | JSONSource,
     budget: number,
-    convertMetadata?: (input: WorkbookFile) => WorkbookFile,
+    convertMetadata?: (input: WorkbookFile) => ImportMetadata,
     sourceHead?: SavedHeadCheck,
   ) {
     assert(this.writer, 'READ_ONLY', 'Workbook is open in another tab');
@@ -2058,6 +2140,7 @@ export class Engine {
     this.check();
     for (const address of Object.keys(this.head.blocks)) this.changed.add(address);
     let file: WorkbookFile | undefined,
+      validation: Metadata['validation'],
       binarySnapshot: WorkbookSnapshot | undefined,
       staged = 0;
     const scratch = `${this.id}/import`;
@@ -2102,7 +2185,8 @@ export class Engine {
       ) {
         for await (const item of parseWorkbookJSON(input, { signal: reader.signal })) {
           if ('block' in item) await stage(item);
-          else file = convertMetadata ? convertMetadata(item.metadata) : item.metadata;
+          else if (convertMetadata) ({ file, validation } = convertMetadata(item.metadata));
+          else file = item.metadata;
         }
       } else {
         assert(input && Array.isArray(input.sheets), 'INVALID_ARGUMENT', 'Invalid workbook file');
@@ -2126,7 +2210,12 @@ export class Engine {
       snapshot.workbookId = this.id;
       // Import is a logical change even if the source revision is older.
       snapshot.revision = this.head.meta ? this.head.revision + 1 : file.revision;
-      const metadata: Metadata = { snapshot, importRevision: snapshot.revision, filtered: {} };
+      const metadata: Metadata = {
+        snapshot,
+        importRevision: snapshot.revision,
+        filtered: {},
+        ...(validation && { validation }),
+      };
       const next: Head = {
         meta: '',
         blocks: {},
@@ -2195,6 +2284,7 @@ export class Engine {
       times['import-scratch-read'] += performance.now() - previous;
       for (const [phase, elapsedMs] of Object.entries(times))
         this.progress({ phase, elapsedMs, completed, total: staged });
+      await this.enforceStagedValidation(next, metadata, reader.signal);
       await this.filters(next, metadata);
       next.meta = await this.allocate(encodeMetadata(metadata), budget);
       await this.publish(next, metadata, undefined, reader.signal, sourceHead);
@@ -2252,6 +2342,7 @@ export class Engine {
     metadata.snapshot.sheetOrder = [sh.id];
     metadata.snapshot.styles = {};
     metadata.filtered = {};
+    delete metadata.validation;
     const next: Head = {
       meta: '',
       blocks: {},
@@ -2741,6 +2832,7 @@ export class Engine {
         if (envelope) this.seen.set(envelope.commandId, { signature });
         return { view: this.view() };
       }
+      await this.enforceStagedValidation(next, metadata, publication.signal);
       await this.filters(next, metadata);
       next.revision++;
       next.meta = !metadataDirty ? old.meta : await this.allocate(encodeMetadata(metadata));
@@ -3349,6 +3441,41 @@ export class Engine {
       structuralRangeReferences(command, sourceSheet.name),
     );
     const axisEdit = command.type === 'core.axis.insert' || command.type === 'core.axis.delete';
+    if (metadata.validation) {
+      const validation: Record<string, ValidationEntry[]> = {};
+      const newName = transformed.sheets.find((sheet) => sheet.id === sourceSheet.id)?.name ?? null;
+      for (const sheet of original.sheets) {
+        const rules = metadata.validation[sheet.id];
+        if (!rules?.length || (command.type === 'core.sheet.remove' && sheet.id === sourceSheet.id))
+          continue;
+        validation[sheet.id] = axisEdit
+          ? transformValidationEntries(
+              rules,
+              sheet.rowOrder.length,
+              sheet.columnOrder.length,
+              payload.axis,
+              command.type === 'core.axis.insert' ? 'insert' : 'delete',
+              payload.index,
+              command.type === 'core.axis.insert' ? payload.ids.length : payload.count,
+              sheet.name,
+              {
+                name: sourceSheet.name,
+                axisLength:
+                  payload.axis === 'row'
+                    ? sourceSheet.rowOrder.length
+                    : sourceSheet.columnOrder.length,
+              },
+            )
+          : rewriteValidationSheetReferences(
+              rules,
+              sheet.rowOrder.length,
+              sheet.columnOrder.length,
+              sourceSheet.name,
+              newName,
+            );
+      }
+      metadata.validation = validation;
+    }
     const deleted =
       command.type === 'core.axis.delete'
         ? new Set(
