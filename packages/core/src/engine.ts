@@ -58,6 +58,7 @@ import {
   prefixRange,
   recordBytes,
   requestWorkbookWriter,
+  type SavedHeadCheck,
 } from './storage.js';
 import {
   assert,
@@ -1103,6 +1104,7 @@ export class Engine {
     metadata: Metadata,
     ranges?: Selection[],
     signal?: AbortSignal,
+    sourceHead?: SavedHeadCheck,
   ) {
     this.check();
     const previousDirectory = this.head.directory ?? {};
@@ -1136,6 +1138,7 @@ export class Engine {
       [],
       signal,
       this.head.meta ? undefined : this.creationKey,
+      sourceHead,
     );
     try {
       const old = this.head;
@@ -1999,10 +2002,26 @@ export class Engine {
     );
     return this.importStaged(input, budget, downgradeValidationMetadata);
   }
+  async importMigrationBackup(sourceId: string, sourceRevision: number, backup: Blob) {
+    assert(this.writer, 'READ_ONLY', 'Workbook is open in another tab');
+    assert(
+      sourceId !== this.id && typeof sourceId === 'string' && backup instanceof Blob,
+      'INVALID_ARGUMENT',
+      'Migration requires a separate source workbook and a native backup',
+    );
+    const { sourceHead } = await this.auditHistory(sourceId, sourceRevision, backup);
+    return this.importStaged(
+      { binary: backup } as unknown as WorkbookFile,
+      this.head.budget,
+      undefined,
+      sourceHead,
+    );
+  }
   private async importStaged(
     input: WorkbookFile | JSONSource,
     budget: number,
     convertMetadata?: (input: WorkbookFile) => WorkbookFile,
+    sourceHead?: SavedHeadCheck,
   ) {
     assert(this.writer, 'READ_ONLY', 'Workbook is open in another tab');
     this.check();
@@ -2153,7 +2172,7 @@ export class Engine {
         this.progress({ phase, elapsedMs, completed, total: staged });
       await this.filters(next, metadata);
       next.meta = await this.allocate(encodeMetadata(metadata), budget);
-      await this.publish(next, metadata, undefined, reader.signal);
+      await this.publish(next, metadata, undefined, reader.signal, sourceHead);
       await this.cleanup([...old, ...this.allocations]);
       return this.view();
     } catch (error) {
@@ -3774,8 +3793,12 @@ export class Engine {
   }
 
   async verifyHistory(revision: number, backup?: Blob) {
+    return (await this.auditHistory(this.id, revision, backup)).verification;
+  }
+
+  private async auditHistory(workbookId: string, revision: number, backup?: Blob) {
     this.check();
-    const stored = await this.db.get<Head>('heads', this.id);
+    const stored = await this.db.get<Head>('heads', workbookId);
     this.check();
     assert(
       stored?.revision === revision,
@@ -3784,7 +3807,7 @@ export class Engine {
     );
     const signature = JSON.stringify(stored);
     const stable = async () => {
-      const current = await this.db.get<Head>('heads', this.id);
+      const current = await this.db.get<Head>('heads', workbookId);
       assert(
         JSON.stringify(current) === signature,
         'REVISION_CONFLICT',
@@ -3793,7 +3816,7 @@ export class Engine {
     };
     // Keep the reconstructed directory, metadata and reference counts private to the audit.
     // The detached engine shares the read connection and never opens, closes or writes it.
-    const reader = new Engine(this.db, this.id, 0);
+    const reader = new Engine(this.db, workbookId, 0);
     const controller = new AbortController();
     this.historyAudit = controller;
     let pageChecks = 0;
@@ -3847,10 +3870,13 @@ export class Engine {
       controller.signal.throwIfAborted();
       this.progress({ phase: 'verify-history', completed: pageChecks });
       return {
-        revision,
-        undoEntries: reader.head.past.length,
-        redoEntries: reader.head.future.length,
-        pageChecks,
+        sourceHead: { id: workbookId, signature },
+        verification: {
+          revision,
+          undoEntries: reader.head.past.length,
+          redoEntries: reader.head.future.length,
+          pageChecks,
+        },
       };
     } catch (error) {
       controller.signal.throwIfAborted();

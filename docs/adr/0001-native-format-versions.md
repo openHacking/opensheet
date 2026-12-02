@@ -31,6 +31,8 @@ Before undo or redo publishes a new head, the engine validates the pages that op
 
 `Workbook.verifyHistory()` audits the saved revision and both history branches, including unchanged pages when historical sheet metadata changes. `Workbook.verifyMigrationBackup(blob)` verifies a separately saved native backup against the same saved revision within that audit. Both preflight methods require a stable head. The native backup holds the current revision, so rollback of historical data still requires retaining the source workbook. A migration must stage converted records, check the verified revision and publish atomically.
 
+`destination.importMigrationBackup(source, blob)` implements the guarded publication path for a schema-3 backup. The destination Worker verifies the source snapshot and history, then writes the destination head only if the source head still matches in that transaction. The two workbooks have distinct IDs in the same browser database. The successful import starts fresh history in the destination, and the original remains available with its undo and redo branches.
+
 ## Rules for future changes
 
 1. A semantic addition such as validation rules must have an explicit file-schema version and a reader that either preserves and enforces its semantics or rejects it. Hiding mandatory semantics in generic extensions is insufficient because older readers may ignore them.

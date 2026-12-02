@@ -511,7 +511,14 @@ export class Workbook {
     // Bind metadata elision to what this caller actually held when it sent the request.
     const knownView = this.view;
     const cancel = () => this.worker.postMessage({ id: 0, method: 'cancelRequest', args: [id] });
-    const write = ['execute', 'history', 'generate', 'importJSON', 'importBinary'].includes(method);
+    const write = [
+      'execute',
+      'history',
+      'generate',
+      'importJSON',
+      'importBinary',
+      'importMigrationBackup',
+    ].includes(method);
     if (write) {
       this.pendingWrites++;
     }
@@ -1713,27 +1720,64 @@ export class Workbook {
     input: Blob | Uint8Array | ReadableStream<Uint8Array>,
     options: { signal?: AbortSignal } = {},
   ) {
+    return this.importNative(
+      'importBinary',
+      [input],
+      input instanceof ReadableStream ? [input] : [],
+      options.signal,
+    );
+  }
+  async importMigrationBackup(
+    source: Workbook,
+    backup: Blob,
+    options: { signal?: AbortSignal } = {},
+  ) {
+    assert(
+      source instanceof Workbook && source.id !== this.id && backup instanceof Blob,
+      'INVALID_ARGUMENT',
+      'Migration requires a separate source workbook and a native backup',
+    );
+    assert(
+      (source.options.database ?? 'opensheet') === (this.options.database ?? 'opensheet'),
+      'INVALID_ARGUMENT',
+      'Migration requires both workbooks in the same database',
+    );
+    assert(
+      options && typeof options === 'object' && !Array.isArray(options),
+      'INVALID_ARGUMENT',
+      'Invalid migration options',
+    );
+    validateAbortSignal(options.signal, 'Invalid migration abort signal');
+    await Promise.all([source.ready(), this.ready()]);
+    return this.importNative(
+      'importMigrationBackup',
+      [source.id, source.revision, backup],
+      [],
+      options.signal,
+    );
+  }
+  private async importNative(
+    method: 'importBinary' | 'importMigrationBackup',
+    args: unknown[],
+    transfer: Transferable[],
+    signal?: AbortSignal,
+  ) {
     assert(!this.isReadOnly, 'READ_ONLY', 'Workbook is read only');
     assert(
       !this.importRunning && !this.transactionRunning && this.pendingWrites === 0,
       'BUSY',
       'Another write operation is running',
     );
-    options.signal?.throwIfAborted();
+    signal?.throwIfAborted();
     this.importRunning = true;
     let acknowledged = false;
     try {
-      const view = await this.rpc(
-        'importBinary',
-        [input],
-        input instanceof ReadableStream ? [input] : [],
-        options.signal,
-      );
+      const view = await this.rpc(method, args, transfer, signal);
       acknowledged = true;
       this.adopt(view);
       this.notifyRevision();
     } catch (error) {
-      if (!requestedCancellation(error, options.signal)) this.writeFailure = error;
+      if (!requestedCancellation(error, signal)) this.writeFailure = error;
       throw error;
     } finally {
       this.importRunning = false;

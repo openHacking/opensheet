@@ -139,6 +139,8 @@ function accountedRecordLength(id: string, record: unknown, ledger: unknown): nu
   return size!;
 }
 
+export type SavedHeadCheck = { id: string; signature: string };
+
 export class Database {
   private constructor(readonly db: IDBDatabase) {}
   static async open(name = 'opensheet') {
@@ -253,8 +255,14 @@ export class Database {
     deletes: Array<IDBValidKey | IDBKeyRange> = [],
     signal?: AbortSignal,
     removeScratchKey?: string,
+    sourceHead?: SavedHeadCheck,
   ) {
     signal?.throwIfAborted();
+    assert(
+      !sourceHead || store === 'heads',
+      'INVALID_ARGUMENT',
+      'Source checks require a head transaction',
+    );
     const stores = store === 'records' ? [store, 'sizes'] : [store];
     if (removeScratchKey !== undefined) stores.push('scratch');
     const tx = this.db.transaction(stores, 'readwrite');
@@ -273,16 +281,46 @@ export class Database {
     signal?.addEventListener('abort', abort, { once: true });
     if (signal?.aborted) abort();
     try {
-      for (const id of deletes) {
-        target.delete(id);
-        ledger?.delete(id);
+      const queueWrites = () => {
+        for (const id of deletes) {
+          target.delete(id);
+          ledger?.delete(id);
+        }
+        for (const [id, value] of puts) {
+          target.put(encode(id, value), id);
+          ledger?.put(encode(id, recordBytes(id, value)), id);
+        }
+        if (removeScratchKey !== undefined) tx.objectStore('scratch').delete(removeScratchKey);
+      };
+      if (sourceHead) {
+        const checked = new Promise<void>((resolve, reject) => {
+          const prior = target.get(sourceHead.id);
+          prior.onerror = () => reject(prior.error);
+          prior.onsuccess = () => {
+            try {
+              assert(
+                JSON.stringify(decode(prior.result, sourceHead.id)) === sourceHead.signature,
+                'REVISION_CONFLICT',
+                'Source workbook changed before migration publication',
+              );
+              // Enqueue the destination write while this readwrite transaction is active.
+              queueWrites();
+              resolve();
+            } catch (error) {
+              reject(error);
+              try {
+                tx.abort();
+              } catch {
+                /* The write may already have aborted the transaction. */
+              }
+            }
+          };
+        });
+        await Promise.all([checked, done]);
+      } else {
+        queueWrites();
+        await done;
       }
-      for (const [id, value] of puts) {
-        target.put(encode(id, value), id);
-        ledger?.put(encode(id, recordBytes(id, value)), id);
-      }
-      if (removeScratchKey !== undefined) tx.objectStore('scratch').delete(removeScratchKey);
-      await done;
     } catch (error) {
       // Synchronous put/delete exceptions must not auto-commit earlier queued writes.
       try {

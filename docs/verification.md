@@ -1,5 +1,11 @@
 # Verification
 
+## Guarded migration backup publication (2026-12-03)
+
+`destination.importMigrationBackup(source, blob)` verifies the separately saved native backup and local source history, stages destination pages under new record IDs, and rechecks the source head inside the destination head transaction. The source remains independently openable with its original history. The destination preserves its ID and starts fresh history after importing the snapshot.
+
+The browser fixture copies a 6,400-row workbook with a formula. An edit to the source during staging rejects the destination write. Cancellation and injected quota failure at publication preserve the destination revision, workbook contents and raw IndexedDB stores. In all three cases the test reopens and retries. Worker termination after scratch commit reopens the original destination and reclaims the scratch data. Termination after the destination head commits and before acknowledgement reopens the complete import without republishing. This uses schema-3 backups within one IndexedDB database. Cross-version conversion remains open. [Publication tests](../tests/e2e/migration-publication.spec.ts).
+
 ## Revision-bound migration backup verification (2026-12-03)
 
 `Workbook.verifyMigrationBackup()` verifies a native backup supplied as a Blob against the same saved head used for the history audit. The Worker checks metadata and matches canonical uncompressed pages by physical address. It accepts different frame compression and ordering and audits the local undo and redo branches before returning. The source workbook remains available for rollback. The native file captures the saved revision, while the undo and redo history stays in IndexedDB.

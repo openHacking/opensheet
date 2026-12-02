@@ -63,6 +63,7 @@ export function serveWorker(scope: {
           'execute',
           'importJSON',
           'importBinary',
+          'importMigrationBackup',
           'previewReplaceText',
           'verifyHistory',
         ].includes(requests.get(target) ?? '')
@@ -178,6 +179,9 @@ export function serveWorker(scope: {
               break;
             case 'importBinary':
               result = await engine.importBinary(args[0]);
+              break;
+            case 'importMigrationBackup':
+              result = await engine.importMigrationBackup(args[0], args[1], args[2]);
               break;
             case 'importJSON':
               result = await engine.importJSON(args[0]);
