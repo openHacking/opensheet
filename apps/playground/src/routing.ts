@@ -4,8 +4,10 @@ import {
   OpenSheetError,
   type Workbook,
   type OpenSheet,
+  type WorkbookFile,
 } from 'opensheet';
 import {
+  deleteStoredWorkbookCandidate,
   deleteWorkbookCandidate,
   reclaimAbandonedWorkbookCandidates,
   withWorkbookCandidate,
@@ -14,7 +16,7 @@ import { createBindings } from './bindings.js';
 import { sample } from './budget.js';
 import { $ } from './dom.js';
 import { createScene, scenes, type SceneId } from './scenes.js';
-import type { PlaygroundState } from './state.js';
+import { importedWorkbookName, type PlaygroundState } from './state.js';
 import { refreshPersistence } from './persistence.js';
 import {
   compareSceneReference,
@@ -325,13 +327,14 @@ export function createRouting(
     completeScene(id);
   }
   function completeScene(id: SceneId) {
+    const name = app.getWorkbook().metadata.extensions[importedWorkbookName];
     state.dirty = false;
-    state.importedWorkbook = false;
+    state.importedWorkbook = typeof name === 'string';
     state.foundIndex = -1;
     $<HTMLInputElement>('read-only').checked = false;
     app.setMode('edit');
     $<HTMLInputElement>('document-name').value =
-      id === 'budget' ? 'Launch budget' : scenes[id].title;
+      typeof name === 'string' ? name : id === 'budget' ? 'Launch budget' : scenes[id].title;
     refreshPersistence(app, state);
     $('scene-title').textContent = scenes[id].title;
     $('scene-label').textContent = scenes[id].label;
@@ -480,6 +483,97 @@ export function createRouting(
     { signal: bindings.signal },
   );
   return {
+    importConvertedWorkbook: async (
+      file: WorkbookFile,
+      name: string,
+      signal: AbortSignal,
+      onPublished: () => void,
+    ) => {
+      const scene = state.currentScene;
+      const previous = app.getWorkbook();
+      const revision = previous.revision;
+      const conflict = 'Workbook or saved scene changed during import. Import again.';
+      const check = (): undefined => {
+        checkCurrentWorkbook(previous, revision, conflict);
+        if (state.currentScene !== scene || requestedScene() !== scene) throw new Error(conflict);
+        if (previous.isReadOnly)
+          throw new OpenSheetError(
+            'READ_ONLY',
+            'Workbook is read only. Take write access before importing.',
+          );
+      };
+      signal.throwIfAborted();
+      check();
+      const snapshot = {
+        ...file,
+        extensions: { ...file.extensions, [importedWorkbookName]: name },
+      };
+      if (scene === 'performance') {
+        await app.loadJSON(snapshot, { signal });
+        return;
+      }
+      const reference = await loadSceneReference(scene);
+      if (reference.value !== previous.id) throw new Error(conflict);
+      await withWorkbookCandidate(
+        snapshot,
+        async (candidate) => {
+          let ready = false;
+          let published = false;
+          try {
+            await candidate.ready();
+            ready = true;
+            signal.throwIfAborted();
+            const result = await publishSceneReference(
+              scene,
+              reference,
+              candidate.id,
+              check,
+              signal,
+            );
+            if (!result.updated) throw new Error(conflict);
+            published = true;
+            if (crossOriginFrame) openedSceneReferences.set(scene, candidate.id);
+            onPublished();
+            const saved = await readStoredSceneReference(scene);
+            check();
+            if (!sameSceneReference(saved, result.current)) throw new Error(conflict);
+            await app.attachWorkbook(candidate);
+          } catch (error) {
+            if (published) {
+              try {
+                if (currentWorkbook() !== candidate) await closeCandidate(candidate);
+              } catch {
+                disposeCandidate(candidate);
+              }
+              const message = error instanceof Error ? error.message : String(error);
+              throw new Error(
+                `${message}. Imported workbook ${candidate.id} was saved. Reopen the scene to continue.`,
+                { cause: error },
+              );
+            }
+            try {
+              if (ready) await deleteWorkbookCandidate(candidate);
+              else await deleteStoredWorkbookCandidate(candidate.id);
+            } catch (cleanupError) {
+              disposeCandidate(candidate);
+              const message =
+                signal.aborted && error === signal.reason
+                  ? 'Import cancelled'
+                  : error instanceof Error
+                    ? error.message
+                    : String(error);
+              throw new OpenSheetError(
+                'STORAGE_CLEANUP_FAILED',
+                `${message}. Temporary workbook ${candidate.id} may remain in local storage because cleanup failed.`,
+                { workbookId: candidate.id, reason: error, cleanupError },
+              );
+            }
+            throw error;
+          }
+        },
+        signal,
+      );
+    },
     requiresTopLevelRestore: async () => {
       if (!crossOriginFrame) return false;
       const scene = requestedScene();

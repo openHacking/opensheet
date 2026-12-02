@@ -45,7 +45,13 @@ const refresh = () => {
   void renderInsights(app, state).catch((e) => feedback.notice(String(e)));
   preview.refresh();
 };
-const files = createFileActions(app, state, feedback, refresh);
+const files = createFileActions(
+  app,
+  state,
+  feedback,
+  refresh,
+  (...args): Promise<void> => routing.importConvertedWorkbook(...args),
+);
 const performanceLab = createPerformance(app, state, files.download);
 const preview = createCodePreview(app, feedback, files.download);
 const interactions = createInteractions(app, state, feedback);

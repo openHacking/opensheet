@@ -16,6 +16,30 @@ function currentWorkbook(page: Page) {
   });
 }
 
+function holdConvertedCandidate(page: Page, cleanupFails = false) {
+  return page.evaluate((cleanupFails) => {
+    const { postMessage } = Worker.prototype;
+    Worker.prototype.postMessage = function (message, options) {
+      if (message?.method === 'open') {
+        Worker.prototype.postMessage = postMessage;
+        const handle = this.onmessage!;
+        this.onmessage = (event) => {
+          if (event.data.id !== message.id || event.data.error) {
+            handle.call(this, event);
+            return;
+          }
+          this.onmessage = handle;
+          Object.assign(window, {
+            preparedImport: { id: message.args[0], release: () => handle.call(this, event) },
+          });
+        };
+        if (cleanupFails) message = { ...message, testRejectCandidateDelete: true };
+      }
+      return Reflect.apply(postMessage, this, [message, options]);
+    };
+  }, cleanupFails);
+}
+
 function storedCandidateCounts(page: Page, id: string) {
   return page.evaluate(async (id) => {
     const result = <T>(request: IDBRequest<T>) =>
@@ -124,6 +148,13 @@ test('reviews a local XLSX before replacing the workbook and round-trips support
     .poll(() => page.evaluate(() => window.opensheet.getWorkbook().revision))
     .toBeGreaterThan(initialRevision);
   expect(await inspectFile(page)).toEqual(edited);
+
+  const savedImport = await currentWorkbook(page);
+  const importedName = await page.locator('#document-name').inputValue();
+  await page.reload();
+  await expect(page.locator('#scene-title')).toHaveText('Budget Simulator');
+  expect(await currentWorkbook(page)).toEqual(savedImport);
+  await expect(page.locator('#document-name')).toHaveValue(importedName);
 
   const downloads: string[] = [];
   page.on('download', (download) => downloads.push(download.suggestedFilename()));
@@ -320,51 +351,8 @@ IDBObjectStore.prototype.delete = function (key) {
 };`,
         });
       });
-      await page.evaluate(() => {
-        const app = window.opensheet;
-        const load = app.load.bind(app);
-        app.load = async (...args) => {
-          try {
-            await load(...args);
-          } catch (error) {
-            const failure = error as {
-              code: string;
-              details: { workbookId: string; reason: Error; cleanupError: Error };
-            };
-            Object.assign(window, {
-              importCleanupFailure: {
-                code: failure.code,
-                workbookId: failure.details?.workbookId,
-                reason: failure.details?.reason.name,
-                cleanupError: failure.details?.cleanupError.message,
-              },
-            });
-            throw error;
-          }
-        };
-      });
     }
-    await page.evaluate((cleanupFails) => {
-      const { postMessage } = Worker.prototype;
-      Worker.prototype.postMessage = function (message, options) {
-        if (message?.method === 'open') {
-          Worker.prototype.postMessage = postMessage;
-          const handle = this.onmessage!;
-          this.onmessage = (event) => {
-            if (event.data.id !== message.id || event.data.error) {
-              handle.call(this, event);
-              return;
-            }
-            this.onmessage = handle;
-            Object.assign(window, {
-              preparedImport: { id: message.args[0], release: () => handle.call(this, event) },
-            });
-          };
-          if (cleanupFails) message = { ...message, testRejectCandidateDelete: true };
-        }
-        return Reflect.apply(postMessage, this, [message, options]);
-      };
-    }, cleanupFails);
+    await holdConvertedCandidate(page, cleanupFails);
     const importFile = async () => {
       const input = page.locator('#file');
       if (format === 'XLSX') {
@@ -431,14 +419,13 @@ IDBObjectStore.prototype.delete = function (key) {
       )
       .toBe(false);
     if (changeScene && !cleanupFails) await expect(notice).toBeHidden();
-    if (cleanupFails) {
-      expect(await page.evaluate(() => Reflect.get(window, 'importCleanupFailure'))).toEqual({
-        code: 'STORAGE_CLEANUP_FAILED',
-        workbookId: candidateId,
-        reason: 'AbortError',
-        cleanupError: 'Injected candidate deletion failure',
-      });
-    }
+    expect(
+      await page.evaluate(async (id) => {
+        const path = '/src/scene-references.ts';
+        const { isPendingWorkbookCandidate } = await import(/* @vite-ignore */ path);
+        return isPendingWorkbookCandidate(id);
+      }, candidateId),
+    ).toBe(cleanupFails);
     expect(await currentWorkbook(page)).toEqual(current);
     await page.evaluate((id) => window.opensheet.open(id), current.id);
     expect(await currentWorkbook(page)).toEqual(current);
@@ -449,17 +436,18 @@ IDBObjectStore.prototype.delete = function (key) {
   });
 }
 
-test('cancellation after a converted workbook attaches keeps the successful import', async ({
+test('a published converted workbook remains saved while attachment finishes', async ({
   page,
+  context,
 }) => {
   await page.goto('/#budget');
   await expect(page.locator('#scene-title')).toHaveText('Budget Simulator');
   const before = await currentWorkbook(page);
   await page.evaluate(() => {
     const app = window.opensheet;
-    const load = app.load.bind(app);
-    app.load = async (...args) => {
-      await load(...args);
+    const attach = app.attachWorkbook.bind(app);
+    app.attachWorkbook = async (...args) => {
+      await attach(...args);
       await new Promise<void>((resolve) =>
         Object.assign(window, { finishConvertedImport: resolve }),
       );
@@ -470,8 +458,14 @@ test('cancellation after a converted workbook attaches keeps the successful impo
   await page.waitForFunction(() => 'finishConvertedImport' in window);
   const imported = await currentWorkbook(page);
   expect(imported.id).not.toBe(before.id);
-  await page.getByRole('button', { name: 'Cancel import', exact: true }).press('Enter');
-  await expect(page.getByRole('button', { name: 'Cancelling…' })).toBeDisabled();
+  await expect(page.getByRole('button', { name: 'Cancel import', exact: true })).toBeHidden();
+  await expect(page.locator('#import')).toBeDisabled();
+  const reader = await context.newPage();
+  await reader.goto('/#budget');
+  await expect(reader.locator('#scene-title')).toHaveText('Budget Simulator');
+  expect(await currentWorkbook(reader)).toEqual(imported);
+  await reader.close();
+  await page.bringToFront();
   await page.evaluate(() => {
     (window as Window & { finishConvertedImport?: () => void }).finishConvertedImport?.();
   });
@@ -479,6 +473,79 @@ test('cancellation after a converted workbook attaches keeps the successful impo
   await expect(page.getByRole('button', { name: 'Import file', exact: true })).toBeFocused();
   expect(await currentWorkbook(page)).toEqual(imported);
   await expect(page.locator('#notice')).not.toHaveText('Import cancelled.');
+});
+
+const csvInput = {
+  name: 'example.csv',
+  mimeType: 'text/csv',
+  buffer: Buffer.from('Product,Quantity\nPens,2\n'),
+};
+
+test('a converted import cannot overwrite a newer scene reference', async ({ page, context }) => {
+  await page.goto('/#budget');
+  await expect(page.locator('#scene-title')).toHaveText('Budget Simulator');
+  const before = await currentWorkbook(page);
+  await holdConvertedCandidate(page);
+  await page.locator('#file').setInputFiles(csvInput);
+  const prepared = await page.waitForFunction(
+    () => (window as Window & { preparedImport?: { id: string } }).preparedImport?.id,
+  );
+  const candidateId = await prepared.jsonValue();
+  if (!candidateId) throw new Error('Import candidate was not observed');
+
+  const other = await context.newPage();
+  await other.goto('/#budget');
+  await expect(other.locator('#take-write-lock')).toBeVisible();
+  await other.getByRole('button', { name: 'Reset demo' }).click();
+  await expect.poll(async () => (await currentWorkbook(other)).id).not.toBe(before.id);
+  const replacement = await currentWorkbook(other);
+
+  await page.evaluate(() => {
+    (window as Window & { preparedImport?: { release: () => void } }).preparedImport?.release();
+  });
+  await expect(page.locator('#notice')).toContainText('Saved scene changed during import', {
+    ignoreCase: true,
+  });
+  expect(await currentWorkbook(page)).toEqual(before);
+  expect(await storedCandidateCounts(page, candidateId)).toEqual([0, 0, 0, 0]);
+  await page.reload();
+  await expect(page.locator('#scene-title')).toHaveText('Budget Simulator');
+  expect(await currentWorkbook(page)).toEqual(replacement);
+});
+
+test('a read-only scene cannot replace the writer’s workbook with a converted file', async ({
+  page,
+  context,
+}) => {
+  await page.goto('/#budget');
+  await expect(page.locator('#scene-title')).toHaveText('Budget Simulator');
+  const before = await currentWorkbook(page);
+  const reader = await context.newPage();
+  await reader.goto('/#budget');
+  await expect(reader.locator('#take-write-lock')).toBeVisible();
+  await reader.locator('#file').setInputFiles(csvInput);
+  await expect(reader.locator('#notice')).toContainText('Workbook is read only');
+  await reader.reload();
+  await expect(reader.locator('#scene-title')).toHaveText('Budget Simulator');
+  expect(await currentWorkbook(reader)).toEqual(before);
+  expect(await currentWorkbook(page)).toEqual(before);
+});
+
+test('a converted file stays in the dedicated Performance Lab workbook after reload', async ({
+  page,
+}) => {
+  await page.goto('/#performance');
+  await expect(page.locator('#scene-title')).toHaveText('Performance Lab');
+  const before = await currentWorkbook(page);
+  await page.locator('#file').setInputFiles(csvInput);
+  await expect(page.locator('#save-state')).toHaveText('Imported locally · Saved');
+  const imported = await currentWorkbook(page);
+  expect(imported.id).toBe(before.id);
+  expect(imported.revision).toBe(before.revision + 1);
+  await page.reload();
+  await expect(page.locator('#scene-title')).toHaveText('Performance Lab');
+  expect(await currentWorkbook(page)).toEqual(imported);
+  await expect(page.locator('#document-name')).toHaveValue('example');
 });
 
 for (const boundary of ['browser quota', 'OpenSheet limit'] as const) {

@@ -1,4 +1,5 @@
 import type { SceneId } from './scenes.js';
+export const importedWorkbookName = 'opensheet.playgroundImportName';
 export interface PlaygroundState {
   currentScene: SceneId;
   dirty: boolean;

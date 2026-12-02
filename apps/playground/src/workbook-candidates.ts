@@ -37,6 +37,13 @@ export async function deleteWorkbookCandidate(candidate: Workbook) {
   });
 }
 
+export async function deleteStoredWorkbookCandidate(id: string) {
+  await Workbook.deleteStorage(id);
+  await forgetWorkbookCandidate(id).catch(() => {
+    // A failed journal deletion can be retried on the next startup.
+  });
+}
+
 export function buildWorkbookTemplate(
   file: WorkbookFile,
   build: (candidate: Workbook) => Promise<WorkbookFile>,
@@ -62,8 +69,7 @@ export async function reclaimAbandonedWorkbookCandidates() {
       .request(leaseName(id), { ifAvailable: true }, async (lock) => {
         if (!lock || !(await isPendingWorkbookCandidate(id))) return;
         // The candidate lease protects publication, and deletion also requires the workbook writer lock.
-        await Workbook.deleteStorage(id);
-        await forgetWorkbookCandidate(id);
+        await deleteStoredWorkbookCandidate(id);
       })
       .catch(() => {
         // Keep the journal entry for a later startup when storage is available.

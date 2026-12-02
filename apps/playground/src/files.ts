@@ -15,6 +15,12 @@ export function createFileActions(
   state: PlaygroundState,
   { notice, modal }: Pick<Feedback, 'notice' | 'modal'>,
   refresh: () => void,
+  importConvertedWorkbook: (
+    file: WorkbookFile,
+    name: string,
+    signal: AbortSignal,
+    onPublished: () => void,
+  ) => Promise<void>,
 ) {
   const bindings = createBindings();
   let disposed = false;
@@ -257,9 +263,16 @@ export function createFileActions(
     cancelFileImport.hidden = false;
     if (focusCancel) cancelFileImport.focus();
     const active = () => workbookImport === controller && request === generation && !disposed;
+    let hadCancelFocus = false;
     return {
       signal: controller.signal,
       active,
+      published() {
+        if (!active()) return;
+        hadCancelFocus = document.activeElement === cancelFileImport;
+        cancelFileImport.hidden = true;
+        importButton.textContent = 'Opening…';
+      },
       failure(error: unknown) {
         if (disposed) return;
         const code = (error as { code?: unknown } | null)?.code;
@@ -282,7 +295,8 @@ export function createFileActions(
         if (!active()) return;
         const restoreFocus =
           document.activeElement === cancelFileImport ||
-          (controller.signal.aborted && document.activeElement === document.body);
+          ((controller.signal.aborted || hadCancelFocus) &&
+            document.activeElement === document.body);
         workbookImport = undefined;
         cancelFileImport.hidden = true;
         importButton.disabled = false;
@@ -418,15 +432,18 @@ export function createFileActions(
           'Importing…',
           needsReview || document.activeElement === b,
         );
+        const name = file.name.replace(/\.(xlsx|csv|tsv|json)$/i, '');
         try {
-          await app.load(event.data.file, { signal: operation.signal });
+          await importConvertedWorkbook(
+            event.data.file,
+            name,
+            operation.signal,
+            operation.published,
+          );
           if (!operation.active()) return;
           state.dirty = true;
           state.importedWorkbook = true;
-          $<HTMLInputElement>('document-name').value = file.name.replace(
-            /\.(xlsx|csv|tsv|json)$/i,
-            '',
-          );
+          $<HTMLInputElement>('document-name').value = name;
           refreshPersistence(app, state);
           refresh();
           if (!needsReview && report?.issues.length) {

@@ -1,5 +1,11 @@
 # Verification
 
+## Reopening converted file imports (2026-12-02)
+
+An XLSX regression reproduced a saved import reopening the previous demo after reload. Regular scenes now stage the converted workbook under a journaled ID and publish the new scene reference before attaching it. The previous workbook remains available in local storage. The imported filename is stored with the workbook and restored on reopen. Performance Lab imports into its own saved workbook.
+
+The browser suite verifies that an edited XLSX reopens with its full revision and filename, that another tab opens the imported revision before the original tab finishes attaching it, and that a newer scene reference wins over a stale import. Read-only imports, cancellation and quota failures preserve the previous workbook. [Local file review tests](../tests/e2e/local-file-review.spec.ts).
+
 ## Reclaiming unpublished candidates with corrupt heads (2026-12-02)
 
 Startup cleanup confirms that an ID is still in the candidate journal while holding its lease. It acquires the usual workbook writer lock and removes the head, records, size ledger and scratch in one transaction. Deletion by stored ID works even when the head cannot be decoded. Cleanup removes the journal entry only after deletion commits.

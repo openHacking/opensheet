@@ -64,7 +64,9 @@ The playground prepares XLSX in a Worker after creating a workbook snapshot. If 
 
 ## Browser import pipeline
 
-The demo checks file size, transfers bytes to a Worker, verifies ZIP contents, parses, adapts, validates and atomically loads the canonical WorkbookFile. The XLSX/CSV input limit is 20 MiB and the file-adapter Worker timeout is 20 seconds. Native JSON/binary input instead uses page-staged imports in the storage Worker, cancellation and progress-based timeouts, with storage/per-page bounds rather than the 20 MiB limit. On errors, cancellation or timeout the previous workbook must remain intact.
+The demo checks file size, transfers bytes to a Worker, verifies ZIP contents, parses, adapts, validates and atomically loads the canonical WorkbookFile. The XLSX/CSV input limit is 20 MiB and the file-adapter Worker timeout is 20 seconds. Native JSON/binary input instead uses page-staged imports in the storage Worker, cancellation and progress-based timeouts, with storage/per-page bounds rather than the 20 MiB limit.
+
+In regular playground scenes, an accepted XLSX, CSV or TSV import becomes the scene's saved workbook before it opens in the editor. The previous workbook remains in local storage. Failures and cancellation before publication preserve the previous scene. Performance Lab imports into its dedicated saved workbook.
 
 ZIP recognition uses the leading record signature regardless of extension; `.xlsx` requires a ZIP container. The demo accepts single-disk stored/deflated archives with at most 10,000 entries and 200 MiB declared expansion. It checks directory/local names, sizes, flags, descriptors, nonoverlapping complete record coverage and checksums. Deflate entries are streamed through `DecompressionStream('deflate-raw')` with 1 KiB input chunks; actual output must match the declared size and CRC before SheetJS receives the file. Expanded chunks are discarded during verification. ZIP64, encryption, self-extracting prefixes, unknown compression and extra unindexed records are rejected rather than passed unchecked. Signed and unsigned data descriptors are supported.
 
