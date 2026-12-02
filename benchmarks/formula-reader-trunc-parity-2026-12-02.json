@@ -1,0 +1,314 @@
+{
+  "schemaVersion": 1,
+  "dateSystem": "1900",
+  "tags": [
+    "round-trunc-parity"
+  ],
+  "date": "2026-12-02T15:15:12.909Z",
+  "reader": "LibreOffice 26.8.2.2 9dea406ab7695df6325b11b0e19fdca8db4b7276",
+  "sourceCommit": "bf5d28d72318bd8b18acc4b3c270f0702f5d43be",
+  "sourceDirty": true,
+  "provenance": "Synthetic public formula corpus; expected results hand-authored, cached actual results produced by LibreOffice conversion, decoded by SheetJS. No OpenSheet-generated expected values.",
+  "fixtureSha256": "8e3f0ac582e4b96b7e866847048e849a6634552f52318f7fbf5d32c1d2528a43",
+  "sourceWorkbook": "formula-reader-trunc-parity-2026-12-02.source.xlsx",
+  "sourceSha256": "308fdd0aa6c78c17e3b89a0a1b799b7055879aad9bd65c097b92db935a5e8901",
+  "recalculatedWorkbook": "formula-reader-trunc-parity-2026-12-02.recalculated.xlsx",
+  "recalculatedSha256": "d33fd4d648132fee29b15ab4e52194a91605d7608d4e530c4ba4b38ba1171966",
+  "conversionLog": "convert /var/folders/t4/5jpgr2kj5ygcf_9jq59b0ykm0000gn/T/opensheet-reader-quO8Km/semantics.xlsx as a Calc document -> /private/var/folders/t4/5jpgr2kj5ygcf_9jq59b0ykm0000gn/T/opensheet-reader-quO8Km/recalculated/semantics.xlsx using filter : Calc MS Excel 2007 XML",
+  "observations": [
+    {
+      "expression": "TRUNC(-8.9)",
+      "tag": "round-trunc-parity",
+      "expected": -8,
+      "actual": -8,
+      "agrees": true,
+      "readerFormula": "TRUNC(-8.9)"
+    },
+    {
+      "expression": "MROUND(10,3)",
+      "tag": "round-trunc-parity",
+      "expected": 9,
+      "actual": 9,
+      "agrees": true,
+      "readerFormula": "MROUND(10,3)"
+    },
+    {
+      "expression": "EVEN(-1.01)",
+      "tag": "round-trunc-parity",
+      "expected": -2,
+      "actual": -2,
+      "agrees": true,
+      "readerFormula": "EVEN(-1.01)"
+    },
+    {
+      "expression": "ODD(2)",
+      "tag": "round-trunc-parity",
+      "expected": 3,
+      "actual": 3,
+      "agrees": true,
+      "readerFormula": "ODD(2)"
+    },
+    {
+      "expression": "TRUNC(1.2345,2.9)",
+      "tag": "round-trunc-parity",
+      "expected": 1.23,
+      "actual": 1.23,
+      "agrees": true,
+      "readerFormula": "TRUNC(1.2345,2.9)"
+    },
+    {
+      "expression": "TRUNC(-129.9,-1.9)",
+      "tag": "round-trunc-parity",
+      "expected": -120,
+      "actual": -120,
+      "agrees": true,
+      "readerFormula": "TRUNC(-129.9,-1.9)"
+    },
+    {
+      "expression": "TRUNC(\"0.29\",2)",
+      "tag": "round-trunc-parity",
+      "expected": 0.29,
+      "actual": 0.29,
+      "agrees": true,
+      "readerFormula": "TRUNC(\"0.29\",2)"
+    },
+    {
+      "expression": "TRUNC(-0.999)",
+      "tag": "round-trunc-parity",
+      "expected": 0,
+      "actual": 0,
+      "agrees": true,
+      "readerFormula": "TRUNC(-0.999)"
+    },
+    {
+      "expression": "TRUNC(2,-400)",
+      "tag": "round-trunc-parity",
+      "expected": 0,
+      "actual": 0,
+      "agrees": true,
+      "readerFormula": "TRUNC(2,-400)"
+    },
+    {
+      "expression": "TRUNC(A6,0)",
+      "tag": "round-trunc-parity",
+      "expected": {
+        "error": "#DIV/0!"
+      },
+      "actual": {
+        "error": "#DIV/0!"
+      },
+      "agrees": true,
+      "readerFormula": "TRUNC(A6,0)"
+    },
+    {
+      "expression": "TRUNC(5,\"bad\")",
+      "tag": "round-trunc-parity",
+      "expected": {
+        "error": "#VALUE!"
+      },
+      "actual": {
+        "error": "#VALUE!"
+      },
+      "agrees": true,
+      "readerFormula": "TRUNC(5,\"bad\")"
+    },
+    {
+      "expression": "MROUND(-10,-3)",
+      "tag": "round-trunc-parity",
+      "expected": -9,
+      "actual": -9,
+      "agrees": true,
+      "readerFormula": "MROUND(-10,-3)"
+    },
+    {
+      "expression": "MROUND(1.3,0.2)",
+      "tag": "round-trunc-parity",
+      "expected": 1.4,
+      "actual": 1.4,
+      "agrees": true,
+      "readerFormula": "MROUND(1.3,0.2)"
+    },
+    {
+      "expression": "MROUND(-1.3,-0.2)",
+      "tag": "round-trunc-parity",
+      "expected": -1.4,
+      "actual": -1.4,
+      "agrees": true,
+      "readerFormula": "MROUND(-1.3,-0.2)"
+    },
+    {
+      "expression": "MROUND(6.05,0.1)",
+      "tag": "round-trunc-parity",
+      "expected": 6.1,
+      "actual": 6.1,
+      "agrees": true,
+      "readerFormula": "MROUND(6.05,0.1)"
+    },
+    {
+      "expression": "MROUND(7.05,0.1)",
+      "tag": "round-trunc-parity",
+      "expected": 7.1,
+      "actual": 7.1,
+      "agrees": true,
+      "readerFormula": "MROUND(7.05,0.1)"
+    },
+    {
+      "expression": "MROUND(1.29,0.2)",
+      "tag": "round-trunc-parity",
+      "expected": 1.2,
+      "actual": 1.2,
+      "agrees": true,
+      "readerFormula": "MROUND(1.29,0.2)"
+    },
+    {
+      "expression": "MROUND(5,-2)",
+      "tag": "round-trunc-parity",
+      "expected": {
+        "error": "#NUM!"
+      },
+      "actual": 6,
+      "agrees": false,
+      "readerFormula": "MROUND(5,-2)"
+    },
+    {
+      "expression": "MROUND(-5,2)",
+      "tag": "round-trunc-parity",
+      "expected": {
+        "error": "#NUM!"
+      },
+      "actual": -6,
+      "agrees": false,
+      "readerFormula": "MROUND(-5,2)"
+    },
+    {
+      "expression": "MROUND(-5,0)",
+      "tag": "round-trunc-parity",
+      "expected": 0,
+      "actual": 0,
+      "agrees": true,
+      "readerFormula": "MROUND(-5,0)"
+    },
+    {
+      "expression": "MROUND(0,-2)",
+      "tag": "round-trunc-parity",
+      "expected": 0,
+      "actual": 0,
+      "agrees": true,
+      "readerFormula": "MROUND(0,-2)"
+    },
+    {
+      "expression": "MROUND(0.01,2)",
+      "tag": "round-trunc-parity",
+      "expected": 0,
+      "actual": 0,
+      "agrees": true,
+      "readerFormula": "MROUND(0.01,2)"
+    },
+    {
+      "expression": "MROUND(\"1.25\",\"0.5\")",
+      "tag": "round-trunc-parity",
+      "expected": 1.5,
+      "actual": 1.5,
+      "agrees": true,
+      "readerFormula": "MROUND(\"1.25\",\"0.5\")"
+    },
+    {
+      "expression": "MROUND(1,A6)",
+      "tag": "round-trunc-parity",
+      "expected": {
+        "error": "#DIV/0!"
+      },
+      "actual": {
+        "error": "#DIV/0!"
+      },
+      "agrees": true,
+      "readerFormula": "MROUND(1,A6)"
+    },
+    {
+      "expression": "EVEN(2)",
+      "tag": "round-trunc-parity",
+      "expected": 2,
+      "actual": 2,
+      "agrees": true,
+      "readerFormula": "EVEN(2)"
+    },
+    {
+      "expression": "EVEN(0)",
+      "tag": "round-trunc-parity",
+      "expected": 0,
+      "actual": 0,
+      "agrees": true,
+      "readerFormula": "EVEN(0)"
+    },
+    {
+      "expression": "EVEN(-0.1)",
+      "tag": "round-trunc-parity",
+      "expected": -2,
+      "actual": -2,
+      "agrees": true,
+      "readerFormula": "EVEN(-0.1)"
+    },
+    {
+      "expression": "EVEN(3)",
+      "tag": "round-trunc-parity",
+      "expected": 4,
+      "actual": 4,
+      "agrees": true,
+      "readerFormula": "EVEN(3)"
+    },
+    {
+      "expression": "ODD(0)",
+      "tag": "round-trunc-parity",
+      "expected": 1,
+      "actual": 1,
+      "agrees": true,
+      "readerFormula": "ODD(0)"
+    },
+    {
+      "expression": "ODD(-0.1)",
+      "tag": "round-trunc-parity",
+      "expected": -1,
+      "actual": -1,
+      "agrees": true,
+      "readerFormula": "ODD(-0.1)"
+    },
+    {
+      "expression": "ODD(-3)",
+      "tag": "round-trunc-parity",
+      "expected": -3,
+      "actual": -3,
+      "agrees": true,
+      "readerFormula": "ODD(-3)"
+    },
+    {
+      "expression": "ODD(-3.01)",
+      "tag": "round-trunc-parity",
+      "expected": -5,
+      "actual": -5,
+      "agrees": true,
+      "readerFormula": "ODD(-3.01)"
+    },
+    {
+      "expression": "ODD(\"bad\")",
+      "tag": "round-trunc-parity",
+      "expected": {
+        "error": "#VALUE!"
+      },
+      "actual": {
+        "error": "#VALUE!"
+      },
+      "agrees": true,
+      "readerFormula": "ODD(\"bad\")"
+    },
+    {
+      "expression": "ODD(9007199254740992)",
+      "tag": "round-trunc-parity",
+      "expected": {
+        "error": "#NUM!"
+      },
+      "actual": 9007199254740990,
+      "agrees": false,
+      "readerFormula": "ODD(9.00719925474099E+015)"
+    }
+  ]
+}

@@ -203,6 +203,18 @@ node scripts/formula-reader.mjs --tag=round-multiple \
   --output=benchmarks/NEW_ROUND_MULTIPLE.json
 ```
 
+## Truncation, nearest multiples and parity (2026-12-02)
+
+LibreOffice 26.8.2.2 agreed on 31 of 34 cases. Calc rounds opposite-sign MROUND operands to 6 and −6 in the two cases. OpenSheet returns `#NUM!`, following the documented Excel sign rule. Calc also rewrites the literal in `ODD(9007199254740992)` as `9.00719925474099E+015` and caches an even value. OpenSheet returns `#NUM!` because its numeric representation cannot hold the required odd result. Calc and OpenSheet round `MROUND(6.05,0.1)` and `MROUND(7.05,0.1)` to 6.1 and 7.1 respectively. Microsoft gives 6.0 and 7.1 for the same formulas. Direct Excel execution remains pending. [Microsoft MROUND](https://support.microsoft.com/en-us/excel/functions/mround-function).
+
+The XLSX regression recalculates all four functions after invalidating imported caches and checks their exported names. Browser Worker tests edit inputs across zero and check recalculation, undo, redo and reopen. [Report](../benchmarks/formula-reader-trunc-parity-2026-12-02.json) · [Source XLSX](../benchmarks/formula-reader-trunc-parity-2026-12-02.source.xlsx) · [Recalculated XLSX](../benchmarks/formula-reader-trunc-parity-2026-12-02.recalculated.xlsx).
+
+```sh
+pnpm build
+node scripts/formula-reader.mjs --tag=round-trunc-parity \
+  --output=benchmarks/NEW_TRUNC_PARITY.json
+```
+
 ## FIND and SEARCH (2026-12-02)
 
 LibreOffice 26.8.2.2 recalculated 24 cases and agreed on 22. Agreements include literal matching, Unicode positions across supplementary characters, starts inside the source, wildcard and tilde matching, and errors for invalid starts and absent matches. For `FIND("","abc",3)`, Calc returns `#VALUE!` and OpenSheet returns the valid start position. For `SEARCH("~x","a~xb")`, Calc returns 3 and OpenSheet returns 2 because it treats tilde before a regular letter as literal. Excel calculation remains unverified. [Reader report](../benchmarks/formula-reader-find-search-2026-12-02.json) · [Source XLSX](../benchmarks/formula-reader-find-search-2026-12-02.source.xlsx) · [Recalculated XLSX](../benchmarks/formula-reader-find-search-2026-12-02.recalculated.xlsx).

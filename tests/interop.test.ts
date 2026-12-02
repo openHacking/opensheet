@@ -881,6 +881,30 @@ describe('SheetJS', () => {
       await book.close();
     }
   });
+  it('recalculates and exports independently saved truncation and parity formulas', async () => {
+    const input = XLSX.read(
+      readFileSync(
+        new URL(
+          '../benchmarks/formula-reader-trunc-parity-2026-12-02.recalculated.xlsx',
+          import.meta.url,
+        ),
+      ),
+      { type: 'buffer', xlfn: true },
+    );
+    const source = input.Sheets.Semantics;
+    const formulas = ['TRUNC(-8.9)', 'MROUND(10,3)', 'EVEN(-1.01)', 'ODD(2)'];
+    expect(formulas.map((_, row) => source[`B${row + 1}`].f)).toEqual(formulas);
+    const book = await new Workbook(fromSheetJS(input).file).ready();
+    try {
+      const sheet = book.getSheets()[0];
+      await sheet.range('C1').setValues([['invalidate imported caches']]);
+      expect(await sheet.range('B1:B4').getValues()).toEqual([[-8], [9], [-2], [3]]);
+      const exported = toSheetJS(await book.toJSON()).workbook.Sheets.Semantics;
+      expect(formulas.map((_, row) => exported[`B${row + 1}`].f)).toEqual(formulas);
+    } finally {
+      await book.close();
+    }
+  });
   it.each([
     ['1900', 'B17', 'B26', 1, 2, 1],
     ['1904', 'B6', 'B9', 6, 10, 53],
