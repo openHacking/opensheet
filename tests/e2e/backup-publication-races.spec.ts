@@ -1,5 +1,102 @@
 import { expect } from '@playwright/test';
 import { test } from './scene-reference-fixture.js';
+import {
+  candidateStorage,
+  openBudget,
+  openRecovery,
+  pauseReferencePublication,
+  readAttachedWorkbook,
+  resumeReferencePublication,
+  waitForReferencePublication,
+} from './workbook-candidate-fixture.js';
+
+for (const operation of ['JSON restore', 'native restore', 'open retained backup'] as const) {
+  test(`${operation} keeps a newer restore after the first publication commits`, async ({
+    page,
+    context,
+  }) => {
+    await openBudget(page);
+    const originalId = await page.evaluate(() => window.opensheet.getWorkbook().id);
+    const format = operation === 'native restore' ? 'opensheet' : 'json';
+    const backups = await page.evaluate(async (format) => {
+      const book = window.opensheet.getWorkbook();
+      const sheet = book.getSheets()[0];
+      await sheet.range('B40').setFormulas([['A40*2']]);
+      const backups = [];
+      for (const value of [21, 47]) {
+        await sheet.range('A40').setValues([[value]]);
+        const chunks: number[][] = [];
+        if (format === 'opensheet') {
+          for await (const chunk of book.streamBinary()) chunks.push(Array.from(chunk));
+        }
+        backups.push({
+          json: format === 'json' ? JSON.stringify(await book.toJSON()) : '',
+          chunks,
+        });
+      }
+      return backups;
+    }, format);
+    const files = backups.map(({ json, chunks }) => ({
+      name: `budget.${format}`,
+      mimeType: 'application/octet-stream',
+      buffer: json ? Buffer.from(json) : Buffer.concat(chunks.map((chunk) => Buffer.from(chunk))),
+    }));
+    const first = await openRecovery(context, originalId);
+    const input = first.locator('#restore-backup-file');
+    const openRetained = first.getByRole('button', { name: 'Open retained backup' });
+    let retainedId: string | null = null;
+    if (operation === 'open retained backup') {
+      await first.evaluate(() => {
+        const app = window.opensheet;
+        const attach = app.attachWorkbook;
+        app.attachWorkbook = async () => {
+          app.attachWorkbook = attach;
+          throw new Error('Injected pre-attachment failure');
+        };
+      });
+      await input.setInputFiles(files[0]);
+      await expect(first.locator('#startup-recovery-message')).toContainText(
+        'Injected pre-attachment failure',
+      );
+      retainedId = await first.evaluate(() => window.sceneReferences.read('budget'));
+    }
+
+    await pauseReferencePublication(first, 'after-commit', 'budget');
+    if (operation === 'open retained backup') await openRetained.click();
+    else await input.setInputFiles(files[0]);
+    const firstPublishedId = await waitForReferencePublication(first);
+    expect(firstPublishedId).not.toBe(originalId);
+    if (retainedId) expect(firstPublishedId).toBe(retainedId);
+
+    const second = await openRecovery(context, firstPublishedId);
+    await second.locator('#restore-backup-file').setInputFiles(files[1]);
+    await expect(second.getByRole('heading', { name: 'Unable to open workbook' })).toBeHidden();
+    const newer = await readAttachedWorkbook(second);
+    expect(newer.id).not.toBe(firstPublishedId);
+    expect(newer).toMatchObject({ writable: true, values: [[47, 94]], formulas: [['A40*2']] });
+    expect(await first.evaluate(() => window.sceneReferences.read('budget'))).toBe(newer.id);
+
+    await resumeReferencePublication(first);
+    await expect(first.locator('#startup-recovery-message')).toContainText(/saved scene changed/i);
+    await expect(openRetained).toBeEnabled();
+    expect(await first.evaluate(() => window.sceneReferences.read('budget'))).toBe(newer.id);
+    const retained = await candidateStorage(first, firstPublishedId);
+    expect(retained.marked).toBe(false);
+    expect(retained.counts[0]).toBe(1);
+
+    await first.getByRole('button', { name: 'Try again' }).click();
+    await expect(first.getByRole('heading', { name: 'Unable to open workbook' })).toBeHidden();
+    expect(await readAttachedWorkbook(first)).toEqual({ ...newer, writable: false });
+    await first.evaluate((id) => window.opensheet.open(id), firstPublishedId);
+    expect(await readAttachedWorkbook(first)).toMatchObject({
+      id: firstPublishedId,
+      writable: true,
+      values: [[21, 42]],
+      formulas: [['A40*2']],
+    });
+    expect(await first.evaluate(() => window.sceneReferences.read('budget'))).toBe(newer.id);
+  });
+}
 
 for (const format of ['json', 'binary'] as const) {
   for (const change of ['revision', 'reference', 'draft'] as const) {

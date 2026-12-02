@@ -636,10 +636,12 @@ export function createRouting(
             );
             if (!result.updated) throw new Error(conflict);
             referenceWritten = true;
-            if (crossOriginFrame) openedSceneReferences.set(scene, candidate.id);
-            // The saved reference is now visible to other tabs, so finish opening the candidate.
+            // The restore is published. Cancellation can no longer discard its workbook.
             onPublished();
+            const saved = await readStoredSceneReference(scene);
             check();
+            if (!sameSceneReference(saved, result.current)) throw new Error(conflict);
+            if (crossOriginFrame) openedSceneReferences.set(scene, candidate.id);
             await app.attachWorkbook(candidate);
             attached = true;
             state.currentScene = scene;
@@ -691,8 +693,10 @@ export function createRouting(
         });
         if (!result.updated) throw new Error(conflict);
         published = true;
-        if (crossOriginFrame) openedSceneReferences.set(scene, id);
+        const saved = await readStoredSceneReference(scene);
         check();
+        if (!sameSceneReference(saved, result.current)) throw new Error(conflict);
+        if (crossOriginFrame) openedSceneReferences.set(scene, id);
         if (candidate !== previous) await app.attachWorkbook(candidate);
         else await app.ready();
         state.currentScene = scene;
@@ -710,7 +714,7 @@ export function createRouting(
           const message = error instanceof Error ? error.message : String(error);
           throw new RetainedBackupError(
             id,
-            `${message}. Backup workbook ${id} was retained; try again.`,
+            `${message}. Backup workbook ${id} was retained. Try again opens the currently saved scene.`,
             error,
           );
         }

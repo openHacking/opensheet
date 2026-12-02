@@ -121,7 +121,14 @@ export function pauseReferencePublication(
           );
         } else {
           // Leave publication committed but withhold its completion from the route.
-          this.transaction.oncomplete = recordBoundary;
+          const transaction = this.transaction;
+          const complete = transaction.oncomplete;
+          transaction.oncomplete = (event) => {
+            recordBoundary();
+            Object.assign(window, {
+              resumeScenePublication: () => complete?.call(transaction, event),
+            });
+          };
         }
         return request;
       };
@@ -135,4 +142,14 @@ export async function waitForReferencePublication(page: Page) {
     page.evaluate(() => (window as any).interruptedCandidateId as string | undefined);
   await expect.poll(candidateId, { timeout: 15_000 }).toBeTruthy();
   return (await candidateId())!;
+}
+
+export function resumeReferencePublication(page: Page) {
+  return page.evaluate(() => {
+    const scope = window as Window & { resumeScenePublication?: () => void };
+    const resume = scope.resumeScenePublication;
+    if (!resume) throw new Error('No committed scene publication to resume');
+    delete scope.resumeScenePublication;
+    resume();
+  });
 }

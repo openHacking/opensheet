@@ -1,5 +1,15 @@
 # Verification
 
+## Concurrent startup backup restores (2026-12-02)
+
+Chromium reproduced an attachment race in JSON restore, native restore, and Open retained backup. A second tab published a different backup while the first still awaited acknowledgement of its committed reference. The first tab then displayed its older backup even though reopening the scene selected the newer one.
+
+Startup recovery now reads the saved reference again before attachment and checks the publication version along with the workbook, revision, draft and requested scene. If another tab already replaced the reference, recovery stays open and reports that the earlier backup was retained. The user can choose **Try again** to open the currently saved scene or explicitly select **Open retained backup**. Cancellation after a successful publication still preserves the published workbook. The reference can change again after the final read.
+
+The two-tab cases pause the real IndexedDB acknowledgement, restore a second file through the UI and resume the first tab. They verify the newer saved reference and its formula result through **Try again**, then reopen the earlier backup independently as writer and check its formula and data. [Browser tests](../tests/e2e/backup-publication-races.spec.ts).
+
+All 222 related cases passed across Chromium, Firefox and WebKit, including the nine new races, candidate cleanup, corrupt or legacy scene reference recovery, cross-site storage and process crashes.
+
 ## Reset confirmation after reopening a demo (2026-12-02)
 
 Chromium reproduced two ways the reset confirmation disappeared. Reload cleared the in-memory edit flag after a committed formula edit. A newly restored native JSON backup also opened with a clear flag. In both cases Reset demo immediately replaced the saved reference.
