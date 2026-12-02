@@ -292,6 +292,8 @@ Native import reports cumulative `elapsedMs` summaries for `import-scratch-read`
 
 ### Worksheet validation rules
 
+In the editor, choose **Cell actions → Data validation**. The dialog opens a rule that overlaps the selection when available. Choose **New rule** to use the selection as the starting range. You can edit the range, condition, blank policy and warning policy, or delete an existing rule. Dates use the workbook's numeric serials, and a list can mix text, numbers and booleans.
+
 ```ts
 import type { ValidationEntry } from 'opensheet';
 

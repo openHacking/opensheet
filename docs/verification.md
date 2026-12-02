@@ -1,5 +1,9 @@
 # Verification
 
+## Worksheet validation rule editor (2026-12-03)
+
+The Data validation dialog defaults to the selected range and offers existing rules on the same sheet. Browser tests create, edit and delete rules, verify that an edit keeps the original rule ID, and undo deletion with the other rules intact after reopening. They exercise all five rule types, including a list containing both the text and the number `1`. Moving a range preserves the original list text and formula source, including CRLF line endings. The dialog shows the first rejected cell when saving an incompatible rule. Cancelling a warning retains the form input. A later workbook revision prevents the original form from overwriting committed rules. [Browser tests](../tests/e2e/validation-dialog.spec.ts).
+
 ## Paste and fill warning review (2026-12-03)
 
 The shared review shows the warning count and affected cells before publishing any part of a paste or fill. Browser tests cancel Paste special with Escape and reuse its captured data and paste mode. They also confirm a menu paste after a single clipboard read, approve a keyboard paste after rejecting a stale token, and replace a workbook while a review is open. Toolbar and shortcut fills wait for the whole selection to be confirmed. Date-series tests verify that the values and date format publish in one revision and undo together. [Browser tests](../tests/e2e/validation-warning-bulk.spec.ts).

@@ -15,6 +15,7 @@ import { showFilterDialog } from './filter-dialog.js';
 import { showPasteDialog } from './paste-dialog.js';
 import { showSeriesDialog } from './series-dialog.js';
 import { showSortDialog } from './sort-dialog.js';
+import { showValidationDialog } from './validation-dialog.js';
 import { WorkbookDialog } from './workbook-dialog.js';
 import { ValidationWarningDialog } from './validation-warning-dialog.js';
 
@@ -223,6 +224,7 @@ export class WorkbookActions {
         ),
         item('Clear contents', () => sheet.range(selection).clear()),
         item('Fill series…', () => showSeriesDialog(book, selection, feedback)),
+        item('Data validation…', () => showValidationDialog(book, selection, feedback)),
         item('Note & link…', () => this.annotation(ctx, target), false),
       ];
     } else {
