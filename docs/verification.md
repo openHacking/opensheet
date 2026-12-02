@@ -1,5 +1,17 @@
 # Verification
 
+## Validation review for formula bar, replacement and structural edits (2026-12-03)
+
+The formula bar offers the shared review and keeps a declined formula in draft recovery. The replacement dialog keeps the captured query and selection scope, preserves its inputs after cancellation, and refuses approval after the workbook changes or the form closes. A hard rule in another targeted cell aborts an entire replacement, even when a rule also warns. Row insertion inside a required range and deleting a referenced sheet both offer review before changing the workbook. Browser tests check preserved cell data and revision after cancellation, exact approval, transformed rules and undo. [Formula bar](../tests/e2e/validation-warning-approval.spec.ts), [replacement](../tests/e2e/replace-dialog.spec.ts), [structural edits](../tests/e2e/validation-warning-bulk.spec.ts).
+
+## Native worksheet validation acceptance (2026-12-03)
+
+- The worksheet editor creates and edits numeric, date-serial, text-length, typed-list and custom-formula rules. The selected cell exposes typed list and Boolean controls whose writes use the same policy. [Rule editor](../tests/e2e/validation-dialog.spec.ts), [typed controls](../tests/e2e/validation-cell-control.spec.ts).
+- The in-cell editor, formula bar, clipboard and fill flows use the Worker policy. A mixed valid and invalid command batch preserves the earlier revision after a hard rejection, and a warning requires approval of the staged mutation. The agent scenario exercises the same policy for a two-sheet batch. [Warning confirmation](../tests/e2e/validation-warning-approval.spec.ts), [bulk edits](../tests/e2e/validation-warning-bulk.spec.ts), [API commands](../tests/e2e/validation-rule-commands.spec.ts), [agent batch](../tests/e2e/agent-atomic-batch.spec.ts).
+- Native JSON and binary restore rule metadata and enforcement. The binary fixture verifies all five rule kinds after restore and reopen and rejects inputs of the wrong type or outside the retained bounds. Axis edits, sheet removal and undo preserve or transform ranges and formulas alongside their corresponding data. [Native JSON](../tests/e2e/native-validation-json.spec.ts), [native binary](../tests/e2e/native-validation-binary.spec.ts), [structural edits and undo](../tests/e2e/validation-warning-bulk.spec.ts).
+
+XLSX mapping coverage and validation performance at larger workloads have separate acceptance work. [Backlog](../TODO.md).
+
 ## Validation warning review for sort, copy and clear (2026-12-03)
 
 Quick and custom sort, Copy to sheet, Clear contents, Delete and Cut use the existing validation review. The browser tests compare every target cell and the revision before the prompt, after cancellation and after approval. They check row alignment and undo after sort, retain the destination and mode after a declined copy, and verify that an approved cut clears the captured range without rewriting the clipboard. Cancelling a cut preserves the source cells after the clipboard has received the copied text. [Sort and clear tests](../tests/e2e/validation-warning-bulk.spec.ts), [cross-sheet copy test](../tests/e2e/cross-sheet-copy.spec.ts).

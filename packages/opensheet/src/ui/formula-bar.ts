@@ -6,6 +6,8 @@ import {
   parseInput,
   formulaErrorExplanation,
   type CellInput,
+  type Command,
+  type CommandEnvelope,
   type Selection,
   type Sheet,
   type Workbook,
@@ -41,6 +43,7 @@ function addressBoxRange(sheet: Sheet, input: string) {
 
 export interface FormulaActions {
   book(): Workbook;
+  execute(command: Command | CommandEnvelope, signal: AbortSignal): Promise<unknown>;
   selection(): Selection | null;
   select(selection: Selection): void;
   move(rows: number, columns: number, extend: boolean): void;
@@ -388,7 +391,7 @@ export class FormulaBar {
                   ],
                 },
               };
-              await book.execute(
+              await this.actions.execute(
                 identity.input === undefined
                   ? {
                       ...command,
@@ -398,6 +401,7 @@ export class FormulaBar {
                       baseRevision: revision,
                     }
                   : command,
+                this.abort.signal,
               );
             } catch (error) {
               if (!this.abort.signal.aborted) this.retainDraft(location, value);

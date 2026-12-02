@@ -5,6 +5,7 @@ import {
   type Selection,
   type Workbook,
 } from '@opensheetjs/core';
+import type { OpenSheet } from 'opensheet';
 import { currentWorkbookDialog, type WorkbookDialogFeedback } from './feedback.js';
 import { $ } from './dom.js';
 
@@ -17,7 +18,11 @@ export function showReplaceDialog(
     notice,
     isCurrent,
     watchWorkbook,
-  }: WorkbookDialogFeedback & { watchWorkbook: (listener: () => void) => () => void },
+    executeWithValidationReview,
+  }: WorkbookDialogFeedback & {
+    watchWorkbook: (listener: () => void) => () => void;
+    executeWithValidationReview: OpenSheet['commands']['executeWithValidationReview'];
+  },
   startWithinSelection = false,
 ) {
   const baseRevision = book.revision;
@@ -69,6 +74,7 @@ export function showReplaceDialog(
   const dialog = $<HTMLDialogElement>('dialog');
   const stale = 'Workbook changed. Close this dialog and try again.';
   let pendingPreview: AbortController | undefined;
+  let pendingReplace: AbortController | undefined;
   let stopWatching: (() => void) | undefined;
   let showingPreview = false;
   let composingField: EventTarget | null = null;
@@ -112,6 +118,7 @@ export function showReplaceDialog(
     () => {
       dialog.removeEventListener('cancel', keepComposingDialogOpen);
       clearPreview();
+      pendingReplace?.abort();
     },
     { once: true },
   );
@@ -156,26 +163,34 @@ export function showReplaceDialog(
   };
   form.onsubmit = async (event) => {
     event.preventDefault();
-    if (composingField || compositionKey === 'Enter') return;
+    if (pendingReplace || composingField || compositionKey === 'Enter') return;
     if (!currentWorkbookDialog(form, status, isCurrent)) return;
     if (!form.reportValidity()) return;
     clearPreview();
+    const controller = new AbortController();
+    pendingReplace = controller;
     disable(true);
     status.textContent = 'Replacing…';
     try {
-      const commit = await book.execute({
-        protocolVersion: 1,
-        commandId: crypto.randomUUID(),
-        workbookId: book.id,
-        baseRevision,
-        type: 'core.cells.replace',
-        payload: {
-          sheetId,
-          query: query.value,
-          replacement: replacement.value,
-          ...(scope.checked ? { range } : {}),
+      const commit = await executeWithValidationReview(
+        {
+          protocolVersion: 1,
+          commandId: crypto.randomUUID(),
+          workbookId: book.id,
+          baseRevision,
+          type: 'core.cells.replace',
+          payload: {
+            sheetId,
+            query: query.value,
+            replacement: replacement.value,
+            ...(scope.checked ? { range } : {}),
+          },
         },
-      });
+        {
+          signal: controller.signal,
+          isCurrent: () => form.isConnected && dialog.open && isCurrent(),
+        },
+      );
       if (currentWorkbookDialog(form, status, isCurrent)) {
         dialog.close();
         notice(commit ? 'Text replaced' : 'No text changed');
@@ -186,12 +201,19 @@ export function showReplaceDialog(
         status.textContent = stale;
         return;
       }
-      status.textContent = error instanceof Error ? error.message : String(error);
+      status.textContent =
+        error instanceof OpenSheetError && error.code === 'ABORTED'
+          ? 'Replacement cancelled.'
+          : error instanceof Error
+            ? error.message
+            : String(error);
       try {
         disable(book.isReadOnly);
       } catch {
         /* A replaced workbook stays disabled. */
       }
+    } finally {
+      pendingReplace = undefined;
     }
   };
   form.append(

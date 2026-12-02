@@ -1,6 +1,67 @@
 import { expect, test } from '@playwright/test';
 import { createWorkbookFile, type ValidationWarningDetails } from '@opensheetjs/core';
 
+test('formula bar recovers a declined draft and only commits the approved formula', async ({
+  page,
+}) => {
+  await page.goto('/#budget');
+  await expect(page.locator('#scene-title')).toHaveText('Budget Simulator');
+  const revision = await page.evaluate(
+    async (file) => {
+      const app = window.opensheet;
+      await app.load(JSON.parse(file));
+      const book = app.getWorkbook();
+      const [sheet] = book.getSheets();
+      await sheet.range('A1').setValues([[1]]);
+      await sheet.setValidationRules([
+        {
+          id: 'nonnegative',
+          range: sheet.range('A1').bounds,
+          rule: { kind: 'number', operator: 'gte', first: 0, allowBlank: false, policy: 'warn' },
+        },
+      ]);
+      app.selection.set({ sheetId: sheet.id, ...sheet.range('A1').bounds });
+      return book.revision;
+    },
+    JSON.stringify(createWorkbookFile({ sheets: [{ name: 'Data' }] })),
+  );
+  const formula = page.getByRole('combobox', { name: 'Formula bar' });
+  const review = page.getByRole('dialog', { name: 'Review validation warnings' });
+  const read = () =>
+    page.evaluate(async () => {
+      const book = window.opensheet.getWorkbook();
+      const range = book.getSheets()[0].range('A1');
+      return {
+        revision: book.revision,
+        input: (await range.getInputs())[0][0],
+        value: (await range.getValues())[0][0],
+      };
+    });
+  await formula.fill('=-2');
+  await formula.press('Enter');
+  await expect(review).toContainText('Data!A1 · nonnegative');
+  const original = { revision, input: { type: 'number', value: 1 }, value: 1 };
+  expect(await read()).toEqual(original);
+  await review.getByRole('button', { name: 'Cancel', exact: true }).click();
+  const recovery = page.getByRole('region', { name: 'Unconfirmed formula bar drafts' });
+  await expect(recovery.getByLabel('Unconfirmed draft from Data!A1')).toHaveValue('=-2');
+  expect(await read()).toEqual(original);
+  await recovery.getByRole('button', { name: 'Dismiss draft from Data!A1' }).click();
+  await formula.fill('=-3');
+  await formula.press('Enter');
+  await review.getByRole('button', { name: 'Save anyway' }).click();
+  await expect
+    .poll(() => page.evaluate(() => window.opensheet.getWorkbook().revision))
+    .toBe(revision + 1);
+  expect(await read()).toEqual({
+    revision: revision + 1,
+    input: { type: 'formula', expression: '-3' },
+    value: -3,
+  });
+  await page.evaluate(() => window.opensheet.getWorkbook().undo());
+  expect((await read()).value).toBe(1);
+});
+
 test('approves only the pending revision and command, while hard rejects stay atomic', async ({
   page,
 }) => {

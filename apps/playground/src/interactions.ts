@@ -269,6 +269,7 @@ export function createInteractions(
       {
         notice,
         modal,
+        executeWithValidationReview: app.commands.executeWithValidationReview,
         isCurrent: () => {
           try {
             return app.getWorkbook() === book && app.getGrid() === grid;

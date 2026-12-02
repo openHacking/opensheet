@@ -61,6 +61,107 @@ async function waitForRevision(page: Page, revision: number) {
     .toBe(revision);
 }
 
+test('row insertion reviews blanks introduced inside a validated range', async ({ page }) => {
+  await setup(page);
+  const revision = await page.evaluate(async () => {
+    const app = window.opensheet;
+    const book = app.getWorkbook();
+    const [sheet] = book.getSheets();
+    await sheet.range('A1:A2').setValues([[1], [2]]);
+    await sheet.setValidationRules([
+      {
+        id: 'required',
+        range: sheet.range('A1:A2').bounds,
+        rule: { kind: 'number', operator: 'gt', first: 0, allowBlank: false, policy: 'warn' },
+      },
+    ]);
+    app.selection.set({ sheetId: sheet.id, ...sheet.range('A2').bounds });
+    return book.revision;
+  });
+  const snapshot = () =>
+    page.evaluate(async () => {
+      const book = window.opensheet.getWorkbook();
+      const [sheet] = book.getSheets();
+      return {
+        revision: book.revision,
+        order: book.getAxes(sheet.id, 'row', 0, 3).ids,
+        values: await sheet.range('A1:A3').getValues(),
+        rules: await sheet.getValidationRules(),
+      };
+    });
+  const original = await snapshot();
+  const insert = () => workbookTool(page, 'insert-row', false, false);
+  await insert();
+  const prompt = review(page);
+  await expect(prompt).toContainText('Data!A2 · required');
+  await prompt.getByRole('button', { name: 'Cancel', exact: true }).click();
+  await expect(prompt).toBeHidden();
+  expect(await snapshot()).toEqual(original);
+  await insert();
+  await prompt.getByRole('button', { name: 'Save anyway' }).click();
+  await waitForRevision(page, revision + 1);
+  const inserted = await snapshot();
+  expect(inserted.values).toEqual([[1], [null], [2]]);
+  expect(inserted.order).toEqual([original.order[0], expect.any(Number), original.order[1]]);
+  expect(inserted.order[1]).not.toBe(original.order[1]);
+  expect(inserted.rules[0].range.endRow).toBe(3);
+  await page.evaluate(() => window.opensheet.getWorkbook().undo());
+  const undone = await snapshot();
+  expect({ ...undone, revision }).toEqual(original);
+});
+
+test('deleting a sheet reviews warnings in formulas on the surviving sheet', async ({ page }) => {
+  await page.goto('/');
+  await expect(page.locator('#scene-select')).toBeEnabled();
+  const revision = await page.evaluate(
+    async (file) => {
+      const app = window.opensheet;
+      await app.load(JSON.parse(file));
+      const book = app.getWorkbook();
+      const [data, source] = book.getSheets();
+      await data.range('A1').setValues([[42]]);
+      await source.range('A1').setValues([[2]]);
+      await data.setValidationRules([
+        {
+          id: 'source-present',
+          range: data.range('A1').bounds,
+          rule: { kind: 'formula', expression: 'Source!A1>0', allowBlank: true, policy: 'warn' },
+        },
+      ]);
+      return book.revision;
+    },
+    JSON.stringify(createWorkbookFile({ sheets: [{ name: 'Data' }, { name: 'Source' }] })),
+  );
+  const prompt = review(page);
+  const sourceTab = page.getByRole('tab', { name: 'Source', exact: true });
+  const remove = async () => {
+    await page.getByRole('button', { name: 'Options for Source' }).click();
+    page.once('dialog', (dialog) => dialog.accept());
+    await page.getByRole('menuitem', { name: 'Delete sheet…' }).click();
+    await expect(prompt).toContainText('Data!A1 · source-present');
+  };
+  await remove();
+  await prompt.getByRole('button', { name: 'Cancel', exact: true }).click();
+  await expect(prompt).toBeHidden();
+  await expect(sourceTab).toBeVisible();
+  expect(await page.evaluate(() => window.opensheet.getWorkbook().revision)).toBe(revision);
+  await remove();
+  await prompt.getByRole('button', { name: 'Save anyway' }).click();
+  await waitForRevision(page, revision + 1);
+  await expect(sourceTab).toHaveCount(0);
+  const surviving = await page.evaluate(async () => {
+    const [data] = window.opensheet.getWorkbook().getSheets();
+    return {
+      value: await data.range('A1').getValues(),
+      rule: (await data.getValidationRules())[0].rule,
+    };
+  });
+  expect(surviving.value).toEqual([[42]]);
+  expect(surviving.rule).toMatchObject({ kind: 'formula', expression: '(#REF!>0)' });
+  await page.evaluate(() => window.opensheet.getWorkbook().undo());
+  await expect(sourceTab).toBeVisible();
+});
+
 for (const custom of [false, true]) {
   test(`reviews ${custom ? 'custom' : 'quick'} sort before publishing sorted rows`, async ({
     page,

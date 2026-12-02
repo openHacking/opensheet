@@ -1,5 +1,5 @@
 import { workbookTool } from './workbook-tools.js';
-import { expect, test } from '@playwright/test';
+import { expect, test, type Page } from '@playwright/test';
 
 test.beforeEach(async ({ page }) => {
   await page.goto('/#budget');
@@ -177,6 +177,137 @@ test('replacement metacharacters remain literal text', async ({ page }) => {
     ),
   ).toEqual([['Alpha'], ['alpha']]);
 });
+
+async function setupValidatedReplacement(page: Page, hard = false) {
+  return page.evaluate(async (hard) => {
+    const app = window.opensheet;
+    const book = app.getWorkbook();
+    const [sheet] = book.getSheets();
+    await sheet.range('A1:A3').setValues([['Alpha'], ['Alpha'], ['Alpha']]);
+    await sheet.setValidationRules([
+      {
+        id: 'review-name',
+        range: sheet.range('A1').bounds,
+        rule: { kind: 'list', values: ['Alpha'], allowBlank: false, policy: 'warn' },
+      },
+      ...(hard
+        ? [
+            {
+              id: 'locked-name',
+              range: sheet.range('A2').bounds,
+              rule: {
+                kind: 'list' as const,
+                values: ['Alpha'],
+                allowBlank: false,
+                policy: 'reject' as const,
+              },
+            },
+          ]
+        : []),
+    ]);
+    app.selection.set({ sheetId: sheet.id, ...sheet.range('A1:A2').bounds });
+    return { sheet: sheet.name, revision: book.revision };
+  }, hard);
+}
+
+async function openValidatedReplacement(page: Page) {
+  await workbookTool(page, 'replace');
+  const form = page.getByRole('dialog', { name: 'Replace text' });
+  const query = form.getByLabel('Find text');
+  const replacement = form.getByLabel('Replace with');
+  const scope = form.getByRole('checkbox', { name: 'Within selection (A1:A2)' });
+  await query.fill('Alpha');
+  await replacement.fill('Beta');
+  await scope.check();
+  return {
+    form,
+    query,
+    replacement,
+    scope,
+    submit: form.getByRole('button', { name: 'Replace in selection' }),
+    review: page.getByRole('dialog', { name: 'Review validation warnings' }),
+  };
+}
+
+function readValidatedReplacement(page: Page) {
+  return page.evaluate(async () => {
+    const book = window.opensheet.getWorkbook();
+    return { revision: book.revision, cells: await book.getSheets()[0].range('A1:A3').getValues() };
+  });
+}
+
+test('scoped replacement reuses the reviewed query and keeps history atomic', async ({ page }) => {
+  const { sheet, revision } = await setupValidatedReplacement(page);
+  const { form, query, replacement, scope, submit, review } = await openValidatedReplacement(page);
+  const unchanged = { revision, cells: [['Alpha'], ['Alpha'], ['Alpha']] };
+  await form.getByRole('button', { name: 'Preview' }).click();
+  await expect(form.getByRole('alert')).toHaveText('2 cells will change.');
+  await submit.click();
+  await expect(review).toContainText(`${sheet}!A1 · review-name`);
+  expect(await readValidatedReplacement(page)).toEqual(unchanged);
+  await review.getByRole('button', { name: 'Cancel', exact: true }).click();
+  await expect(form.getByRole('alert')).toHaveText('Replacement cancelled.');
+  await expect(query).toHaveValue('Alpha');
+  await expect(replacement).toHaveValue('Beta');
+  await expect(scope).toBeChecked();
+  expect(await readValidatedReplacement(page)).toEqual(unchanged);
+  await submit.click();
+  await expect(review).toBeVisible();
+  await replacement.evaluate((input: HTMLInputElement) => {
+    input.value = 'Changed after review';
+    input.form!.requestSubmit();
+  });
+  await scope.evaluate((input: HTMLInputElement) => {
+    input.checked = false;
+  });
+  await review.getByRole('button', { name: 'Save anyway' }).click();
+  await expect(form).toBeHidden();
+  await expect(page.locator('#notice')).toHaveText('Text replaced');
+  const committed = { revision: revision + 1, cells: [['Beta'], ['Beta'], ['Alpha']] };
+  expect(await readValidatedReplacement(page)).toEqual(committed);
+  await page.evaluate(async () => {
+    const app = window.opensheet;
+    await app.open(app.getWorkbook().id);
+  });
+  expect(await readValidatedReplacement(page)).toEqual(committed);
+  await page.evaluate(() => window.opensheet.getWorkbook().undo());
+  expect((await readValidatedReplacement(page)).cells).toEqual(unchanged.cells);
+});
+
+for (const caseName of ['hard rejection', 'stale review', 'closed form'] as const) {
+  test(`${caseName} cannot publish a replacement with validation warnings`, async ({ page }) => {
+    const { revision } = await setupValidatedReplacement(page, caseName === 'hard rejection');
+    const { form, submit, review } = await openValidatedReplacement(page);
+    await submit.click();
+    if (caseName === 'hard rejection') {
+      await expect(form.getByRole('alert')).toContainText('violate data validation');
+      await expect(review).toBeHidden();
+    } else {
+      await expect(review).toBeVisible();
+      if (caseName === 'stale review') {
+        await page.evaluate(() =>
+          window.opensheet
+            .getWorkbook()
+            .getSheets()[0]
+            .range('B1')
+            .setValues([[15]]),
+        );
+        await review.getByRole('button', { name: 'Save anyway' }).click();
+        await expect(form.getByRole('alert')).toHaveText(
+          'Workbook changed. Close this dialog and try again.',
+        );
+        await expect(submit).toBeDisabled();
+      } else {
+        await form.evaluate((dialog: HTMLDialogElement) => dialog.close());
+        await expect(review).toBeHidden();
+      }
+    }
+    expect(await readValidatedReplacement(page)).toEqual({
+      revision: revision + Number(caseName === 'stale review'),
+      cells: [['Alpha'], ['Alpha'], ['Alpha']],
+    });
+  });
+}
 
 test('preview counts changed text cells in scope and reports overflow before a write', async ({
   page,

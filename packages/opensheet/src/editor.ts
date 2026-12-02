@@ -13,7 +13,7 @@ import {
   type ValidationWorkbookFile,
 } from '@opensheetjs/core';
 import { PluginRegistry, type Plugin } from '@opensheetjs/plugin-sdk';
-import { CanvasGrid } from '@opensheetjs/renderer';
+import { CanvasGrid, executeWithValidationReview } from '@opensheetjs/renderer';
 import { EditorEvents } from './events.js';
 import type { EventMap, OpenSheetOptions } from './types.js';
 import { FormulaBar } from './ui/formula-bar.js';
@@ -84,6 +84,8 @@ export class OpenSheet {
       rollback.push(() => this.toolbarView.dispose());
       this.formulaBar = new FormulaBar({
         book: () => this.getWorkbook(),
+        execute: (command, signal) =>
+          this.commands.executeWithValidationReview(command, { signal }),
         selection: () => this.selection.get(),
         select: (s) => this.selection.set(s),
         move: (rows, columns, extend) => this.grid?.moveSelection(rows, columns, extend),
@@ -429,6 +431,18 @@ export class OpenSheet {
   };
   commands = {
     execute: (command: Command | CommandEnvelope) => this.getWorkbook().execute(command),
+    executeWithValidationReview: async (
+      command: Command | CommandEnvelope,
+      { signal, isCurrent = () => true }: { signal?: AbortSignal; isCurrent?: () => boolean } = {},
+    ) => {
+      const book = this.getWorkbook();
+      const current = () => !this.disposed && this.book === book && !this.importing && isCurrent();
+      if (!current()) throw new OpenSheetError('REVISION_CONFLICT', 'Workbook changed');
+      return executeWithValidationReview(book, command, {
+        signal,
+        reviewValidationWarning: this.workbookActions.validationReviewer(book, current),
+      });
+    },
     describe: () => Object.keys(commandSchemas),
     canExecute: (command: Command) => {
       try {

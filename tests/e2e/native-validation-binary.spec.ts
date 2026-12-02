@@ -47,6 +47,39 @@ test('native binary backups preserve rules, prove their source revision and reje
           range: data.range('B1').bounds,
           rule: { kind: 'number', operator: 'gt', first: 0, allowBlank: true, policy: 'warn' },
         },
+        {
+          id: 'serial',
+          range: data.range('C1').bounds,
+          rule: {
+            kind: 'date',
+            operator: 'between',
+            first: 59,
+            second: 61,
+            allowBlank: true,
+            policy: 'reject',
+          },
+        },
+        {
+          id: 'short-text',
+          range: data.range('D1').bounds,
+          rule: {
+            kind: 'textLength',
+            operator: 'lte',
+            first: 3,
+            allowBlank: true,
+            policy: 'reject',
+          },
+        },
+        {
+          id: 'typed',
+          range: data.range('E1').bounds,
+          rule: { kind: 'list', values: ['1', 1, false], allowBlank: true, policy: 'reject' },
+        },
+        {
+          id: 'expression',
+          range: data.range('F1').bounds,
+          rule: { kind: 'formula', expression: 'F1>0', allowBlank: true, policy: 'reject' },
+        },
       ]);
       const approval = await data
         .range('B1')
@@ -149,6 +182,13 @@ test('native binary backups preserve rules, prove their source revision and reje
         rules: await restored.getValidationRules(),
         hardReject: await code(inputs.range('A1').setValues([[99]])),
         unrelated: await code(inputs.range('B1').setValues([[5]])),
+        typedRejections: [
+          await code(restored.range('C1').setValues([['60']])),
+          await code(restored.range('D1').setValues([['🙃abc']])),
+          await code(restored.range('E1').setValues([[true]])),
+          await code(restored.range('F1').setValues([[-1]])),
+        ],
+        typedAccepted: await code(restored.range('C1:F1').setValues([[60, '🙃ok', false, 1]])),
       };
       return {
         version: await byte(binary),
@@ -192,6 +232,8 @@ test('native binary backups preserve rules, prove their source revision and reje
       rules: result.fileRules,
       hardReject: 'VALIDATION_REJECTED',
       unrelated: 'accepted',
+      typedRejections: Array(4).fill('VALIDATION_REJECTED'),
+      typedAccepted: 'accepted',
     },
   });
 });

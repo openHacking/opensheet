@@ -1,6 +1,6 @@
 # Data validation implementation boundary
 
-Worksheet validation rules can be edited in the Data validation dialog, read and replaced through the public sheet API, and saved and restored in schema-4 JSON and binary OSB4 backups. The selected cell offers typed list choices or a checkbox for the two boolean values. The workbook API, in-cell editor, list controls, paste and fill support warning confirmation.
+Worksheet validation rules can be edited in the Data validation dialog, read and replaced through the public sheet API, and saved and restored in schema-4 JSON and binary OSB4 backups. The selected cell offers typed list choices or a checkbox for the two boolean values. Cell and formula-bar entry, list controls, paste, fill, sorting, copying, clears, text replacement and structural menus support warning confirmation. The Workbook API lets callers present their own review, and the OpenSheet editor exposes its built-in review to host controls.
 
 Persisted rules use engine format 2 and a schema-4 marker in the engine-owned metadata. A guarded binary restore verifies the backup against the source revision before staging and checks the source head again at publication. The schema-3 object export rejects active validation. [Version policy](adr/0001-native-format-versions.md).
 
@@ -16,7 +16,9 @@ Command validation checks all covered cells. After a warning, it compares the fa
 
 Axis insertion and deletion transform rule ranges and formulas. Sheet rename and removal rewrite explicit sheet references. Undo and redo restore the rule metadata alongside the earlier cells. On reopen the engine validates the stored rule collections against worksheet dimensions before using them. JSON schema 4 and binary OSB4 restore existing warning values and reject hard violations at import.
 
-## Prototype contract
+## Historical validation experiments
+
+The notes below describe earlier prototypes, measurements and verification limits. The current public behavior is described above and in the [API guide](api.md#worksheet-validation-rules).
 
 The current predicate prototype compares typed calculated values without coercing strings to numbers. Numeric/date serial comparisons support equality, inequality and inclusive ranges; list membership is type-sensitive and case-sensitive; text length counts Unicode code points. Empty text and blank cells follow `allowBlank`, while errors fail. A rule records `reject` or `warn`, but the predicate does not implement warning confirmation. Lists are capped at 1,000 items and 32,768 total UTF-16 text units. These semantics and budgets are provisional until independent spreadsheet fixtures and the product interaction contract are reviewed; date epoch, serial limits, formula validation, locale and grapheme behavior are not decided.
 

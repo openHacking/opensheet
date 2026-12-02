@@ -1,4 +1,11 @@
-import { OpenSheetError, type ValidationWarningDetails, type Workbook } from '@opensheetjs/core';
+import {
+  OpenSheetError,
+  type Command,
+  type CommandEnvelope,
+  type Commit,
+  type ValidationWarningDetails,
+  type Workbook,
+} from '@opensheetjs/core';
 
 export type ValidationReviewOptions = {
   signal?: AbortSignal;
@@ -11,13 +18,32 @@ export type ValidationReviewOptions = {
 export async function writeWithValidationReview(
   book: Workbook,
   write: () => Promise<unknown>,
-  { signal, reviewValidationWarning }: ValidationReviewOptions = {},
+  options?: ValidationReviewOptions,
 ): Promise<void> {
-  let attempt = write;
+  await runWithValidationReview(book, write, options);
+}
+
+export function executeWithValidationReview(
+  book: Workbook,
+  command: Command | CommandEnvelope,
+  options?: ValidationReviewOptions,
+) {
+  return runWithValidationReview(
+    book,
+    () => book.execute(command, { signal: options?.signal }),
+    options,
+  );
+}
+
+async function runWithValidationReview<T>(
+  book: Workbook,
+  write: () => Promise<T>,
+  { signal, reviewValidationWarning }: ValidationReviewOptions = {},
+): Promise<T | Commit | undefined> {
+  let attempt: () => Promise<T | Commit | undefined> = write;
   for (;;) {
     try {
-      await attempt();
-      return;
+      return await attempt();
     } catch (error) {
       if (
         !reviewValidationWarning ||

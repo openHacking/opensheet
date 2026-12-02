@@ -100,7 +100,23 @@ export class WorkbookActions {
       isTargetCurrent: current,
       reviewValidationWarning: this.validationReviewer(book, current),
     };
-    return { book, grid, selection, revision, sheet, current, canWrite, check, item, feedback };
+    const reviewWrite = (write: () => Promise<unknown>) =>
+      writeWithValidationReview(book, write, {
+        reviewValidationWarning: feedback.reviewValidationWarning,
+      });
+    return {
+      book,
+      grid,
+      selection,
+      revision,
+      sheet,
+      current,
+      canWrite,
+      check,
+      item,
+      feedback,
+      reviewWrite,
+    };
   }
 
   private sort(
@@ -122,9 +138,7 @@ export class WorkbookActions {
         direction,
         suggestRange: confirmRange,
       });
-    return writeWithValidationReview(book, () => sheet.sort(range, column, direction), {
-      reviewValidationWarning: feedback.reviewValidationWarning,
-    });
+    return ctx.reviewWrite(() => sheet.sort(range, column, direction));
   }
 
   private annotation(
@@ -247,14 +261,14 @@ export class WorkbookActions {
     kind: Axis,
     index: number,
   ): MenuItem[] {
-    const { selection, sheet, item, book, feedback } = ctx;
+    const { selection, sheet, item, book, feedback, reviewWrite } = ctx;
     const row = kind === 'row';
     const start = row ? selection.startRow : selection.startColumn;
     const end = row ? selection.endRow : selection.endColumn;
     const count = end - start;
     const label = `${count} ${kind}${count === 1 ? '' : 's'}`;
     const insert = (index: number) =>
-      row ? sheet.insertRows(index, count) : sheet.insertColumns(index, count);
+      reviewWrite(() => (row ? sheet.insertRows(index, count) : sheet.insertColumns(index, count)));
     const resize = row ? 'Set selected row height…' : 'Set selected column width…';
     const visibility = (hidden: boolean) =>
       row
@@ -265,7 +279,10 @@ export class WorkbookActions {
       item(`Insert ${label} ${row ? 'below' : 'right'}`, () => insert(end)),
       item(
         `Delete ${label}`,
-        () => (row ? sheet.deleteRows(start, count) : sheet.deleteColumns(start, count)),
+        () =>
+          reviewWrite(() =>
+            row ? sheet.deleteRows(start, count) : sheet.deleteColumns(start, count),
+          ),
         true,
         count === (row ? sheet.rowCount : sheet.columnCount),
       ),
@@ -312,14 +329,14 @@ export class WorkbookActions {
           const name = prompt('Sheet name', sheet.name);
           if (!name) return;
           ctx.check(true);
-          await ctx.book.renameSheet(id, name);
+          await ctx.reviewWrite(() => ctx.book.renameSheet(id, name));
         }),
         ctx.item(
           'Delete sheet…',
           async () => {
             if (!confirm(`Delete sheet “${sheet.name}”? You can undo this.`)) return;
             ctx.check(true);
-            await ctx.book.removeSheet(id);
+            await ctx.reviewWrite(() => ctx.book.removeSheet(id));
           },
           true,
           ctx.book.getSheets().filter((sheet) => !ctx.book.sheetData(sheet.id).hidden).length <= 1,
