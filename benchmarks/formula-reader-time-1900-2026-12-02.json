@@ -1,0 +1,296 @@
+{
+  "schemaVersion": 1,
+  "dateSystem": "1900",
+  "tags": [
+    "date-time"
+  ],
+  "date": "2026-12-02T13:15:46.391Z",
+  "reader": "LibreOffice 26.8.2.2 9dea406ab7695df6325b11b0e19fdca8db4b7276",
+  "sourceCommit": "8dd1a07b07997d5d4e5ae87ba5850e807ef9f2a8",
+  "sourceDirty": true,
+  "provenance": "Synthetic public formula corpus; expected results hand-authored, cached actual results produced by LibreOffice conversion, decoded by SheetJS. No OpenSheet-generated expected values.",
+  "fixtureSha256": "7f719866a52103f30f7a7ab7efae3b8294e4d89220fd4c44616c8d2e1c586e5d",
+  "sourceWorkbook": "formula-reader-time-1900-2026-12-02.source.xlsx",
+  "sourceSha256": "0a665290688fd7955f703bb29d2af338ab3f6fe10e6fce3d0440cced23afe0bb",
+  "recalculatedWorkbook": "formula-reader-time-1900-2026-12-02.recalculated.xlsx",
+  "recalculatedSha256": "ff6ad881c70674bca45fe7f95afb712621e5a7f67436f43115ba85ff4a233a58",
+  "conversionLog": "convert /var/folders/t4/5jpgr2kj5ygcf_9jq59b0ykm0000gn/T/opensheet-reader-dKCp5P/semantics.xlsx as a Calc document -> /private/var/folders/t4/5jpgr2kj5ygcf_9jq59b0ykm0000gn/T/opensheet-reader-dKCp5P/recalculated/semantics.xlsx using filter : Calc MS Excel 2007 XML",
+  "observations": [
+    {
+      "expression": "TIME(12,0,0)",
+      "tag": "date-time",
+      "expected": 0.5,
+      "actual": 0.5,
+      "agrees": true,
+      "readerFormula": "TIME(12,0,0)"
+    },
+    {
+      "expression": "TIME(27,0,0)",
+      "tag": "date-time",
+      "expected": 0.125,
+      "actual": 0.125,
+      "agrees": true,
+      "readerFormula": "TIME(27,0,0)"
+    },
+    {
+      "expression": "TIME(24,0,0)",
+      "tag": "date-time",
+      "expected": 0,
+      "actual": 0,
+      "agrees": true,
+      "readerFormula": "TIME(24,0,0)"
+    },
+    {
+      "expression": "ROUND(TIME(0,750,0)*86400,3)",
+      "tag": "date-time",
+      "expected": 45000,
+      "actual": 45000,
+      "agrees": true,
+      "readerFormula": "ROUND(TIME(0,750,0)*86400,3)"
+    },
+    {
+      "expression": "ROUND(TIME(0,0,2000)*86400,3)",
+      "tag": "date-time",
+      "expected": 2000,
+      "actual": 2000,
+      "agrees": true,
+      "readerFormula": "ROUND(TIME(0,0,2000)*86400,3)"
+    },
+    {
+      "expression": "ROUND(TIME(1.9,2.9,3.9)*86400,3)",
+      "tag": "date-time",
+      "expected": 3723,
+      "actual": 7017.9,
+      "agrees": false,
+      "readerFormula": "ROUND(TIME(1.9,2.9,3.9)*86400,3)"
+    },
+    {
+      "expression": "ROUND(TIME(32767,32767,32767)*86400,3)",
+      "tag": "date-time",
+      "expected": 36787,
+      "actual": 36787,
+      "agrees": true,
+      "readerFormula": "ROUND(TIME(32767,32767,32767)*86400,3)"
+    },
+    {
+      "expression": "TIME(32768,0,0)",
+      "tag": "date-time",
+      "expected": {
+        "error": "#NUM!"
+      },
+      "actual": 0.333333333333333,
+      "agrees": false,
+      "readerFormula": "TIME(32768,0,0)"
+    },
+    {
+      "expression": "TIME(1,-1,0)",
+      "tag": "date-time",
+      "expected": {
+        "error": "#NUM!"
+      },
+      "actual": 0.0409722222222222,
+      "agrees": false,
+      "readerFormula": "TIME(1,-1,0)"
+    },
+    {
+      "expression": "TIME(A6,0,0)",
+      "tag": "date-time",
+      "expected": {
+        "error": "#DIV/0!"
+      },
+      "actual": {
+        "error": "#DIV/0!"
+      },
+      "agrees": true,
+      "readerFormula": "TIME(A6,0,0)"
+    },
+    {
+      "expression": "TIME(12,0)",
+      "tag": "date-time",
+      "expected": {
+        "error": "#VALUE!"
+      },
+      "actual": {
+        "error": "#VALUE!"
+      },
+      "agrees": true,
+      "readerFormula": "TIME(12,0)"
+    },
+    {
+      "expression": "TIMEVALUE(\" 6:45 \")",
+      "tag": "date-time",
+      "expected": 0.28125,
+      "actual": 0.28125,
+      "agrees": true,
+      "readerFormula": "TIMEVALUE(\" 6:45 \")"
+    },
+    {
+      "expression": "ROUND(TIMEVALUE(\"06:45:30.5\")*86400,3)",
+      "tag": "date-time",
+      "expected": 24330.5,
+      "actual": 24330.5,
+      "agrees": true,
+      "readerFormula": "ROUND(TIMEVALUE(\"06:45:30.5\")*86400,3)"
+    },
+    {
+      "expression": "TIMEVALUE(\"24:00\")",
+      "tag": "date-time",
+      "expected": {
+        "error": "#VALUE!"
+      },
+      "actual": 0,
+      "agrees": false,
+      "readerFormula": "TIMEVALUE(\"24:00\")"
+    },
+    {
+      "expression": "TIMEVALUE(\"12:60\")",
+      "tag": "date-time",
+      "expected": {
+        "error": "#VALUE!"
+      },
+      "actual": 0.541666666666667,
+      "agrees": false,
+      "readerFormula": "TIMEVALUE(\"12:60\")"
+    },
+    {
+      "expression": "TIMEVALUE(0.5)",
+      "tag": "date-time",
+      "expected": {
+        "error": "#VALUE!"
+      },
+      "actual": {
+        "error": "#VALUE!"
+      },
+      "agrees": true,
+      "readerFormula": "TIMEVALUE(0.5)"
+    },
+    {
+      "expression": "TIMEVALUE(A6)",
+      "tag": "date-time",
+      "expected": {
+        "error": "#DIV/0!"
+      },
+      "actual": {
+        "error": "#DIV/0!"
+      },
+      "agrees": true,
+      "readerFormula": "TIMEVALUE(A6)"
+    },
+    {
+      "expression": "HOUR(0.75)",
+      "tag": "date-time",
+      "expected": 18,
+      "actual": 18,
+      "agrees": true,
+      "readerFormula": "HOUR(0.75)"
+    },
+    {
+      "expression": "HOUR(\"2024-01-31\")",
+      "tag": "date-time",
+      "expected": 0,
+      "actual": 0,
+      "agrees": true,
+      "readerFormula": "HOUR(\"2024-01-31\")"
+    },
+    {
+      "expression": "MINUTE(\"06:45:59\")",
+      "tag": "date-time",
+      "expected": 45,
+      "actual": 45,
+      "agrees": true,
+      "readerFormula": "MINUTE(\"06:45:59\")"
+    },
+    {
+      "expression": "SECOND(\"06:45:59\")",
+      "tag": "date-time",
+      "expected": 59,
+      "actual": 59,
+      "agrees": true,
+      "readerFormula": "SECOND(\"06:45:59\")"
+    },
+    {
+      "expression": "SECOND(59.4/86400)",
+      "tag": "date-time",
+      "expected": 59,
+      "actual": 59,
+      "agrees": true,
+      "readerFormula": "SECOND(59.4/86400)"
+    },
+    {
+      "expression": "SECOND(0.00390625)",
+      "tag": "date-time",
+      "expected": 38,
+      "actual": 38,
+      "agrees": true,
+      "readerFormula": "SECOND(0.00390625)"
+    },
+    {
+      "expression": "SECOND(59.4999/86400)",
+      "tag": "date-time",
+      "expected": 59,
+      "actual": 59,
+      "agrees": true,
+      "readerFormula": "SECOND(59.4999/86400)"
+    },
+    {
+      "expression": "SECOND(59.5001/86400)",
+      "tag": "date-time",
+      "expected": 0,
+      "actual": 0,
+      "agrees": true,
+      "readerFormula": "SECOND(59.5001/86400)"
+    },
+    {
+      "expression": "MINUTE(59.5001/86400)",
+      "tag": "date-time",
+      "expected": 1,
+      "actual": 0,
+      "agrees": false,
+      "readerFormula": "MINUTE(59.5001/86400)"
+    },
+    {
+      "expression": "HOUR(3599.5/86400)",
+      "tag": "date-time",
+      "expected": 1,
+      "actual": 0,
+      "agrees": false,
+      "readerFormula": "HOUR(3599.5/86400)"
+    },
+    {
+      "expression": "HOUR(86399.5/86400)",
+      "tag": "date-time",
+      "expected": 0,
+      "actual": 23,
+      "agrees": false,
+      "readerFormula": "HOUR(86399.5/86400)"
+    },
+    {
+      "expression": "SECOND(2958465+5/86400)",
+      "tag": "date-time",
+      "expected": 5,
+      "actual": 5,
+      "agrees": true,
+      "readerFormula": "SECOND(2958465+5/86400)"
+    },
+    {
+      "expression": "SECOND(-0.25)",
+      "tag": "date-time",
+      "expected": {
+        "error": "#NUM!"
+      },
+      "actual": 0,
+      "agrees": false,
+      "readerFormula": "SECOND(-0.25)"
+    },
+    {
+      "expression": "HOUR(2958466)",
+      "tag": "date-time",
+      "expected": {
+        "error": "#NUM!"
+      },
+      "actual": 0,
+      "agrees": false,
+      "readerFormula": "HOUR(2958466)"
+    }
+  ]
+}

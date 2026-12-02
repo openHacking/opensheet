@@ -145,3 +145,20 @@ node scripts/formula-reader.mjs --tag=date-month-shift --date-system=1900 \
 node scripts/formula-reader.mjs --tag=date-month-shift --date-system=1904 \
   --output=benchmarks/NEW_MONTH_SHIFT_1904.json
 ```
+
+## Clock and time components (2026-12-02)
+
+LibreOffice 26.8.2.2 independently recalculated 31 clock and time-component cases under the 1900 system and seven under the 1904 system. It agreed on 21 and six, respectively. Agreements include ordinary construction, component overflow, 24-hour clock text with fractional seconds, and extracting seconds near the last supported date. [1900 report](../benchmarks/formula-reader-time-1900-2026-12-02.json) · [1904 report](../benchmarks/formula-reader-time-1904-2026-12-02.json).
+
+The 11 differences cover fractional and out-of-range `TIME` arguments, clock text such as `24:00` and `12:60`, component extraction close to the next minute or hour, and serials outside the supported date range. Calc allows overflow in some clock text and truncates the hour and minute fields where OpenSheet rounds all three fields together. OpenSheet uses the same whole-second rounding for the functions and the clock display. The corpus checks an exact binary64 half-second point and values on both sides of a minute boundary. Excel behavior remains unverified. [Time profile](formulas.md#date-profile).
+
+The real Worker cases edit clock text across the day boundary, reject invalid text, and verify component values and `hh:mm:ss` display after undo, redo and reopen in both date systems. [Browser tests](../tests/e2e/formula.spec.ts).
+
+Run with the adapter built and the desired `soffice` on `PATH`.
+
+```sh
+node scripts/formula-reader.mjs --tag=date-time --date-system=1900 \
+  --output=benchmarks/NEW_CLOCK_1900.json
+node scripts/formula-reader.mjs --tag=date-time --date-system=1904 \
+  --output=benchmarks/NEW_CLOCK_1904.json
+```

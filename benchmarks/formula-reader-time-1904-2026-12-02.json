@@ -1,0 +1,78 @@
+{
+  "schemaVersion": 1,
+  "dateSystem": "1904",
+  "tags": [
+    "date-time"
+  ],
+  "date": "2026-12-02T13:15:48.627Z",
+  "reader": "LibreOffice 26.8.2.2 9dea406ab7695df6325b11b0e19fdca8db4b7276",
+  "sourceCommit": "8dd1a07b07997d5d4e5ae87ba5850e807ef9f2a8",
+  "sourceDirty": true,
+  "provenance": "Synthetic public formula corpus; expected results hand-authored, cached actual results produced by LibreOffice conversion, decoded by SheetJS. No OpenSheet-generated expected values.",
+  "fixtureSha256": "7f719866a52103f30f7a7ab7efae3b8294e4d89220fd4c44616c8d2e1c586e5d",
+  "sourceWorkbook": "formula-reader-time-1904-2026-12-02.source.xlsx",
+  "sourceSha256": "2efd1233b450dd49f9fc89ac38eafb8f208bab4751c0f532d3cc3d9c04dbee28",
+  "recalculatedWorkbook": "formula-reader-time-1904-2026-12-02.recalculated.xlsx",
+  "recalculatedSha256": "25b5528dce8921c5f4b85014af48ccbd2c86245a328fbc235ab688c190051990",
+  "conversionLog": "convert /var/folders/t4/5jpgr2kj5ygcf_9jq59b0ykm0000gn/T/opensheet-reader-vZI5S7/semantics.xlsx as a Calc document -> /private/var/folders/t4/5jpgr2kj5ygcf_9jq59b0ykm0000gn/T/opensheet-reader-vZI5S7/recalculated/semantics.xlsx using filter : Calc MS Excel 2007 XML",
+  "observations": [
+    {
+      "expression": "TIME(12,0,0)",
+      "tag": "date-time",
+      "expected": 0.5,
+      "actual": 0.5,
+      "agrees": true,
+      "readerFormula": "TIME(12,0,0)"
+    },
+    {
+      "expression": "TIMEVALUE(\"18:00\")",
+      "tag": "date-time",
+      "expected": 0.75,
+      "actual": 0.75,
+      "agrees": true,
+      "readerFormula": "TIMEVALUE(\"18:00\")"
+    },
+    {
+      "expression": "HOUR(DATE(1904,1,2)+TIME(5,6,7))",
+      "tag": "date-time",
+      "expected": 5,
+      "actual": 5,
+      "agrees": true,
+      "readerFormula": "HOUR(DATE(1904,1,2)+TIME(5,6,7))"
+    },
+    {
+      "expression": "MINUTE(DATE(2024,2,29)+TIME(5,6,7))",
+      "tag": "date-time",
+      "expected": 6,
+      "actual": 6,
+      "agrees": true,
+      "readerFormula": "MINUTE(DATE(2024,2,29)+TIME(5,6,7))"
+    },
+    {
+      "expression": "SECOND(DATE(9999,12,31)+TIME(5,6,7))",
+      "tag": "date-time",
+      "expected": 7,
+      "actual": 7,
+      "agrees": true,
+      "readerFormula": "SECOND(DATE(9999,12,31)+TIME(5,6,7))"
+    },
+    {
+      "expression": "SECOND(2957003+5/86400)",
+      "tag": "date-time",
+      "expected": 5,
+      "actual": 5,
+      "agrees": true,
+      "readerFormula": "SECOND(2957003+5/86400)"
+    },
+    {
+      "expression": "HOUR(2957004)",
+      "tag": "date-time",
+      "expected": {
+        "error": "#NUM!"
+      },
+      "actual": 0,
+      "agrees": false,
+      "readerFormula": "HOUR(2957004)"
+    }
+  ]
+}
