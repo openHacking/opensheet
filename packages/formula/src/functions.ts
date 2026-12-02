@@ -240,6 +240,22 @@ const definitionsInput: ReadonlyArray<
     'Replace literal, case-sensitive matches, or a single 1-based occurrence.',
   ],
   [
+    'REPLACE',
+    4,
+    4,
+    'REPLACE(old_text, start_num, num_chars, new_text)',
+    'scalar',
+    'Replace text at a 1-based Unicode code-point position.',
+  ],
+  [
+    'REPT',
+    2,
+    2,
+    'REPT(text, number_times)',
+    'scalar',
+    'Repeat text a whole number of times within the text output limit.',
+  ],
+  [
     'CONCAT',
     1,
     253,

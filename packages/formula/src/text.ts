@@ -19,18 +19,17 @@ function length(value: string) {
   for (const _point of value) count++;
   return count;
 }
+function advance(value: string, offset: number, count: number) {
+  while (offset < value.length && count > 0) {
+    offset += value.codePointAt(offset)! > 0xffff ? 2 : 1;
+    count--;
+  }
+  return offset;
+}
 function slice(value: string, start: number, count: number) {
   if (!count) return '';
-  let index = 0,
-    offset = 0,
-    begin: number | undefined;
-  for (const point of value) {
-    if (index === start) begin = offset;
-    if (index === start + count) return bounded(value.slice(begin, offset));
-    offset += point.length;
-    index++;
-  }
-  return begin === undefined ? '' : bounded(value.slice(begin));
+  const begin = advance(value, 0, start);
+  return bounded(value.slice(begin, advance(value, begin, count)));
 }
 const characters = (value: FormulaValue) => {
   const count = number(value);
@@ -68,7 +67,19 @@ function substitute(value: string, values: FormulaValue[]): string {
 
 export function evaluateText(name: string, values: FormulaValue[]): FormulaValue | undefined {
   if (
-    !['LEFT', 'RIGHT', 'MID', 'LEN', 'TRIM', 'UPPER', 'LOWER', 'CLEAN', 'SUBSTITUTE'].includes(name)
+    ![
+      'LEFT',
+      'RIGHT',
+      'MID',
+      'LEN',
+      'TRIM',
+      'UPPER',
+      'LOWER',
+      'CLEAN',
+      'SUBSTITUTE',
+      'REPLACE',
+      'REPT',
+    ].includes(name)
   )
     return undefined;
   const value = formulaText(values[0]);
@@ -78,6 +89,20 @@ export function evaluateText(name: string, values: FormulaValue[]): FormulaValue
   if (name === 'LOWER') return bounded(value.toLowerCase());
   if (name === 'CLEAN') return bounded(value.replace(/[\x00-\x1f]/g, ''));
   if (name === 'SUBSTITUTE') return substitute(value, values);
+  if (name === 'REPT') {
+    const count = characters(values[1]);
+    if (value.length * count > FORMULA_TEXT_LIMIT) fail();
+    return value ? value.repeat(count) : '';
+  }
+  if (name === 'REPLACE') {
+    const start = number(values[1]);
+    if (start < 1) fail();
+    const begin = advance(value, 0, Math.trunc(start) - 1);
+    const end = advance(value, begin, characters(values[2]));
+    const replacement = formulaText(values[3]);
+    if (value.length - (end - begin) + replacement.length > FORMULA_TEXT_LIMIT) fail();
+    return value.slice(0, begin) + replacement + value.slice(end);
+  }
   if (name === 'MID') {
     const start = number(values[1]);
     if (start < 1) fail();

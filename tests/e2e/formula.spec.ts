@@ -51,6 +51,46 @@ test('text cleanup and substitution bounds survive edits and Worker reopen', asy
   expect(result.redone).toEqual(result.overflow);
 });
 
+test('positional replacement and repetition preserve Unicode and history after reopen', async ({
+  page,
+}) => {
+  await page.goto('/');
+  const result = await page.evaluate(async (url) => {
+    const { createWorkbook, openWorkbook } = await import(/* @vite-ignore */ url);
+    let book = await createWorkbook(
+      { sheets: [{ name: 'Text', rows: 2, columns: 5 }] },
+      { cacheBytes: 0 },
+    );
+    try {
+      let sheet = book.getSheets()[0];
+      await sheet.range('A1:B1').setValues([['A🙂中', 16383]]);
+      await sheet
+        .range('C1:E1')
+        .setFormulas([['REPLACE(A1,2,1,"X")', 'LEN(REPT("🙂",B1))', 'IFERROR(D1,"too long")']]);
+      const read = () => sheet.range('C1:E1').getValues();
+      const initial = await read();
+      await sheet.range('A1:B1').setValues([['🙂A中', 16384]]);
+      const changed = await read();
+      const id = book.id;
+      await book.close();
+      book = await openWorkbook(id, { cacheBytes: 0 });
+      sheet = book.getSheets()[0];
+      const reopened = await read();
+      await book.undo();
+      const undone = await read();
+      await book.redo();
+      return { initial, changed, reopened, undone, redone: await read() };
+    } finally {
+      await book.deleteStorage();
+    }
+  }, `/@fs${process.cwd()}/packages/core/src/index.ts`);
+  expect(result.initial).toEqual([['AX中', 16383, 16383]]);
+  expect(result.changed).toEqual([['🙂X中', { error: '#VALUE!' }, 'too long']]);
+  expect(result.reopened).toEqual(result.changed);
+  expect(result.undone).toEqual(result.initial);
+  expect(result.redone).toEqual(result.changed);
+});
+
 test('decimal rounding survives real Worker calculation, edit and reopen', async ({ page }) => {
   await page.goto('/#budget');
   await expect(page.locator('#scene-title')).toHaveText('Budget Simulator');
