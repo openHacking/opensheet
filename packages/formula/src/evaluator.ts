@@ -7,7 +7,14 @@ import { Aggregate } from './aggregate.js';
 import { lookup } from './lookup.js';
 import { conditional } from './conditional.js';
 import { evaluateDate, type DateSystem } from './dates.js';
-import { directedRound, modulo, nearestRound, roundMultiple } from './numeric.js';
+import {
+  directedRound,
+  modulo,
+  nearestMultiple,
+  nearestRound,
+  roundMultiple,
+  roundToParity,
+} from './numeric.js';
 import { evaluateText, findText, formulaText, FORMULA_TEXT_LIMIT, TextJoin } from './text.js';
 export { supportedFunctions } from './functions.js';
 
@@ -171,6 +178,11 @@ export function evaluateFormula(
     if (text !== undefined) return text;
     if (n.name === 'ROUNDUP' || n.name === 'ROUNDDOWN')
       return directedRound(number(vals[0]), number(vals[1]), n.name === 'ROUNDUP');
+    if (n.name === 'TRUNC')
+      return directedRound(number(vals[0]), vals.length === 2 ? number(vals[1]) : 0, false);
+    if (n.name === 'MROUND') return nearestMultiple(number(vals[0]), number(vals[1]));
+    if (n.name === 'EVEN' || n.name === 'ODD')
+      return roundToParity(number(vals[0]), n.name === 'ODD');
     if (n.name === 'CEILING.MATH' || n.name === 'FLOOR.MATH')
       return roundMultiple(
         number(vals[0]),

@@ -39,6 +39,22 @@ describe('independent formula contract corpus', () => {
       expect(evaluateFormula(parseFormula(expression), () => null)).toEqual(expected);
   });
 
+  it('bounds nearest multiples and enforces representable parity', () => {
+    const cases = [
+      ['MROUND(1e308,5e-324)', 1e308],
+      ['MROUND(9e-324,5e-324)', 1e-323],
+      ['MROUND(1.7e308,1e308)', { error: '#NUM!' }],
+      ['TRUNC(9e-324,323)', 1e-323],
+      ['TRUNC(9e-324,322)', 0],
+      ['EVEN(9007199254740991)', 9007199254740992],
+      ['EVEN(1e308)', 1e308],
+      ['ODD(9007199254740990)', 9007199254740991],
+      ['ODD(-9007199254740992)', { error: '#NUM!' }],
+    ] as const;
+    for (const [expression, expected] of cases)
+      expect(evaluateFormula(parseFormula(expression), () => null)).toEqual(expected);
+  });
+
   it('bounds text expansion and removes only the ASCII control block', () => {
     const edge = 'a'.repeat(16383) + 'b';
     const maximum = 'a'.repeat(32767);

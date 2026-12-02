@@ -21,7 +21,7 @@ Unreleased 0.2.0-dev.0 development candidate. The [generated function reference]
 
 ## Text and boolean function profile
 
-The registry now contains 63 functions, including zero-argument `TRUE()`/`FALSE()` and `LEFT`, `RIGHT`, `MID`, `LEN`, `TRIM`, `UPPER`, `LOWER`, `CLEAN`, `SUBSTITUTE`, `REPLACE`, `REPT`, `FIND`, `SEARCH`, `CONCAT`, `TEXTJOIN`.
+The registry now contains 67 functions, including zero-argument `TRUE()`/`FALSE()` and `LEFT`, `RIGHT`, `MID`, `LEN`, `TRIM`, `UPPER`, `LOWER`, `CLEAN`, `SUBSTITUTE`, `REPLACE`, `REPT`, `FIND`, `SEARCH`, `CONCAT`, `TEXTJOIN`.
 
 - Character positions and lengths count Unicode code points, not UTF-16 units or grapheme clusters. Supplementary emoji count once; combining marks and variation selectors count separately. Legacy Excel compatibility modes may differ.
 - Text-producing functions cap output at 32,767 UTF-16 code units and return `#VALUE!` above that limit. `LEN` can inspect longer input. Range joins stream without retaining an item array, including empty ranges; work budgets still apply.
@@ -42,6 +42,10 @@ Boundary tests cover output overflow, Unicode, empty ranges, error fallback, Wor
 `ROUNDUP`, `ROUNDDOWN`, `INT`, `MOD`, `IFNA` and `IFS` are implemented. Directed rounding truncates the digits argument toward zero, then quantizes the input's shortest round-trippable decimal representation using bounded integer arithmetic. This avoids binary scaling artifacts such as ROUNDUP(1.1,2) becoming 1.11. Very large positive digit counts preserve the input; unrepresentable nonzero results yield `#NUM!`. Zero results normalize negative zero. `ROUND` uses the same digit truncation with nearest rounding and halfway ties away from zero.
 
 `CEILING.MATH` and `FLOOR.MATH` round to a multiple of the absolute significance. The default significance is 1. A zero significance returns zero. By default ceiling rounds toward positive infinity and floor toward negative infinity. Nonzero mode reverses that direction for negative values. The calculation uses the shortest decimal representations of the evaluated operands, so `FLOOR.MATH(0.29,0.01)` stays at 0.29. Arithmetic that already introduced a binary64 difference keeps it. For example, `CEILING.MATH(0.1+0.2,0.1)` returns 0.4. [Microsoft CEILING.MATH](https://support.microsoft.com/en-us/excel/functions/ceiling-math-function) · [Microsoft FLOOR.MATH](https://support.microsoft.com/en-us/excel/functions/floor-math-function).
+
+`TRUNC` drops digits toward zero with the same decimal quantization as ROUNDDOWN. Omitted digits default to zero, and negative digits truncate to positions left of the decimal point. `MROUND` rounds to the nearest multiple using the shortest decimal representation of each operand. Exact midpoints go away from zero. Either operand being zero produces zero, and nonzero operands of different signs return `#NUM!`. Excel documents inconsistent rounding for decimal midpoints. [Microsoft TRUNC](https://support.microsoft.com/en-us/excel/functions/trunc-function) · [Microsoft MROUND](https://support.microsoft.com/en-us/excel/functions/mround-function).
+
+`EVEN` and `ODD` round away from zero to the requested parity, preserving an integer already at that parity. For zero they return 0 and 1 respectively. ODD returns `#NUM!` when the required odd integer is beyond the representable range. [Microsoft EVEN](https://support.microsoft.com/en-us/excel/functions/even-function) · [Microsoft ODD](https://support.microsoft.com/en-us/excel/functions/odd-function).
 
 `MOD` uses the same shortest-decimal input policy and exact integer remainder arithmetic before converting the result back to binary64; its sign follows the divisor. A zero divisor returns `#DIV/0!`. This gives MOD(0.3,0.1)=0 without intermediate binary remainder artifacts. This policy is explicit and does not assert bitwise agreement with every Excel precision mode. `INT` floors toward negative infinity.
 

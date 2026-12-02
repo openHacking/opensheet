@@ -61,6 +61,27 @@ export function roundMultiple(value: number, significance: number, ceiling: bool
   return Number.isFinite(result) ? result || 0 : fail('#NUM!');
 }
 
+export function nearestMultiple(value: number, significance: number): number {
+  if (!value || !significance) return 0;
+  if (Math.sign(value) !== Math.sign(significance)) fail('#NUM!');
+  const { numerator, denominator, exponent } = commonDecimals(
+    Math.abs(value),
+    Math.abs(significance),
+  );
+  let quotient = numerator / denominator;
+  if ((numerator % denominator) * 2n >= denominator) quotient++;
+  const result = Math.sign(value) * Number(`${quotient * denominator}e${exponent}`);
+  return Number.isFinite(result) ? result || 0 : fail('#NUM!');
+}
+
+export function roundToParity(value: number, odd: boolean): number {
+  const integer = Math.ceil(Math.abs(value));
+  // Beyond the safe integer range, binary64 cannot represent an odd integer.
+  if (odd && integer > Number.MAX_SAFE_INTEGER) fail('#NUM!');
+  const rounded = integer + Number((integer % 2 === 1) !== odd);
+  return value < 0 ? -rounded : rounded;
+}
+
 export function modulo(value: number, divisor: number): number {
   if (!divisor) return fail('#DIV/0!');
   const { numerator, denominator, exponent } = commonDecimals(value, divisor);

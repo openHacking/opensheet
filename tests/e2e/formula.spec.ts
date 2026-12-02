@@ -89,6 +89,37 @@ test('multiple rounding updates negative mode and preserves exact decimal multip
   expect(result.reopened).toEqual(result.changed);
 });
 
+test('truncation, nearest multiples and parity follow input edits across reopen', async ({
+  page,
+}) => {
+  await page.goto('/');
+  await expect(page.locator('#scene-select')).toBeEnabled();
+  const result = await page.evaluate(async () => {
+    const app = window.opensheet;
+    await app.ready();
+    const book = app.getWorkbook();
+    const sheet = book.getSheets()[0];
+    await sheet.range('A1:B1').setValues([[6.05, 0.1]]);
+    await sheet
+      .range('C1:F1')
+      .setFormulas([['TRUNC(A1,1)', 'MROUND(A1,B1)', 'EVEN(A1)', 'ODD(A1)']]);
+    const read = () => sheet.range('C1:F1').getValues();
+    const before = await read();
+    await sheet.range('A1:B1').setValues([[-8.29, 0.2]]);
+    const changed = await read();
+    await book.undo();
+    const undone = await read();
+    await book.redo();
+    await app.open(book.id);
+    const reopened = await app.getWorkbook().getSheets()[0].range('C1:F1').getValues();
+    return { before, changed, undone, reopened };
+  });
+  expect(result.before).toEqual([[6, 6.1, 8, 7]]);
+  expect(result.changed).toEqual([[-8.2, { error: '#NUM!' }, -10, -9]]);
+  expect(result.undone).toEqual(result.before);
+  expect(result.reopened).toEqual(result.changed);
+});
+
 test('text cleanup and substitution bounds survive edits and Worker reopen', async ({ page }) => {
   await page.goto('/');
   const result = await page.evaluate(async (url) => {

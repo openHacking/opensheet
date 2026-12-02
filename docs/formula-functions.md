@@ -7,6 +7,10 @@ Generated from the runtime function registry by `pnpm formula:docs` after buildi
 | ROUNDUP | `ROUNDUP(number, digits)` | 2–2 | scalar | Round away from zero on the shortest decimal representation; digits truncate toward zero. |
 | ROUNDDOWN | `ROUNDDOWN(number, digits)` | 2–2 | scalar | Round toward zero on the shortest decimal representation; digits truncate toward zero. |
 | CEILING.MATH | `CEILING.MATH(number, [significance], [mode])` | 1–3 | scalar | Round up to a multiple. Nonzero mode reverses the direction for negative numbers. |
+| TRUNC | `TRUNC(number, [digits])` | 1–2 | scalar | Drop digits toward zero. Defaults to an integer. |
+| MROUND | `MROUND(number, multiple)` | 2–2 | scalar | Round to the nearest multiple of the same sign, with ties away from zero. |
+| EVEN | `EVEN(number)` | 1–1 | scalar | Round away from zero to an even integer. |
+| ODD | `ODD(number)` | 1–1 | scalar | Round away from zero to an odd integer. |
 | FLOOR.MATH | `FLOOR.MATH(number, [significance], [mode])` | 1–3 | scalar | Round down to a multiple. Nonzero mode reverses the direction for negative numbers. |
 | INT | `INT(number)` | 1–1 | scalar | Floor to the nearest integer, including negative numbers. |
 | MOD | `MOD(number, divisor)` | 2–2 | scalar | Remainder with divisor sign; zero divisor returns DIV/0. |
