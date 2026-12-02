@@ -1,0 +1,4604 @@
+{
+  "started": "2026-12-02T04:58:00.064Z",
+  "finished": "2026-12-02T04:59:52.928Z",
+  "passed": true,
+  "freshServer": true,
+  "scope": "Local headless Playwright: order, budget and file review; startup prerequisites, frames, persistence and lock handover; private windows in Chromium and Firefox and Firefox site-data denial. No native Safari, physical device matrix or future eviction guarantee.",
+  "environment": {
+    "platform": "darwin",
+    "release": "25.5.0",
+    "arch": "arm64",
+    "node": "v22.19.0"
+  },
+  "source": {
+    "commit": "fced62d96f6dc176fcaba3e19f6416aebaa9c354",
+    "sha256": {
+      "packages/core/src/workbook.ts": "7d520c252d31207dd66d91c934193e2224509144b07a5976810e2b3b955a51d6",
+      "packages/core/src/engine.ts": "54ccaed67b4a9e2d4aa17e0a8ca30b3bf3d22a1520868cb08315123c0a57a8da",
+      "packages/core/src/storage.ts": "d8827bfd6b9d72142a8233cb56f588e468c39027a7e8ea7db5d84defca86bbc3",
+      "packages/core/src/engine.worker.js": "9c87aeff039189de4191a499334638087c2569218a1e37beeb0987579ec150e0",
+      "packages/core/src/worker-runtime.ts": "52d2e4d791131bb330e7d975b70d6fb75c492ef4b0e0bce1dfad6d61d6f3a89e",
+      "apps/playground/src/main.ts": "6308b473db9fb2e5985fb42494dab486f0fdb394c6b1068a8f57ee77a77b7410",
+      "apps/playground/src/routing.ts": "795a811798378d07c04e7ad3884c11fc395dfd59a31c4449f4fc45ea2fed1750",
+      "apps/playground/vite.config.ts": "54d4e982f7601cc010951ad024cbce21ae9ee80413c86952a7a3151c9f07bb4e",
+      "apps/playground/src/scene-references.ts": "232f238be1df4c5edbc1c62bec03ca25564df60a1466f64801e3888b7f244efe",
+      "tests/e2e/scene-reference-fixture.ts": "95e7c2bd8e52e8add5e68655adaeff5bef05fbd9b9428f7cbb965bf296000c65",
+      "playwright.config.ts": "00c78f05a3b31701f323997a4389abbbed60daae6fdf1794550645c497099aae",
+      "pnpm-lock.yaml": "a418e48a549f230419aa6ad67785ae240fabf67f3723a61b0c7113a92d650cfa",
+      "scripts/runtime-matrix.mjs": "2563ad37af3522f692bdd73011e6dde81a4400343a09accbc623579002ce08a0",
+      "tests/e2e/order-workload.spec.ts": "b262f1b6b21ebe2d0971a6ba53b9865fb447d1525193379c917c2edef1c0ed4f",
+      "tests/e2e/budget-workload.spec.ts": "0d737da3c7b2870d8413b2c152ef5682d077f7db7a5c2721eb9731bb75b113d0",
+      "tests/e2e/local-file-review.spec.ts": "f6c4614ba9e6f39ce550c0f70e80c4669f07da29499cb44e7e5ba05eea2451be",
+      "tests/e2e/cross-site-workbook.spec.ts": "36cc0bc6a9bf16d04cb8e2b6ab63cf94f844a84220ccda335fe3ec419b338872",
+      "tests/e2e/opaque-sandbox-capabilities.spec.ts": "d8348024b05d7ac03957bfc31fe23ad4bfd1ad56894f43166959b7eed829de21",
+      "tests/e2e/broadcast-channel-startup.spec.ts": "0ce6d1bddcf35a5fb38b734e9191204b8fcaa950f1f31eadd4af230e51158a85",
+      "tests/e2e/worker-startup-denial.spec.ts": "a9e88bb89c5a31a60e29b5a0803609ed007baea280d76c91960c6847e90277cc",
+      "tests/e2e/worker-csp-startup.spec.ts": "9a62e06e6bab8bca8f732d05d5dca33205afa0b3cff1d86a15b0e034de855ded",
+      "tests/e2e/malformed-indexeddb.spec.ts": "a2566c55e83825c8d6e8dbd4dac9d962ba0ea5d28e2a1510e2e51a0979a544d1",
+      "tests/e2e/malformed-web-locks.spec.ts": "eb5bea87b93c39f7029d57c54da5d96be901b77721a1bfdff4b3d498418099f9",
+      "tests/e2e/lock-handover.spec.ts": "4946845dc294b13ee99cf219f65030d820c69b357966c218f4c25b646a3db95e",
+      "tests/e2e/private-storage.spec.ts": "09230fb120ff1247085d1743063cd5170e8de8f279fe890cc794d031d91e34f0",
+      "tests/e2e/blocked-site-storage.spec.ts": "7098a29965f50de334e7cbae906d64f27a7419a6a61b0eae944446834744ab10"
+    },
+    "sha256After": {
+      "packages/core/src/workbook.ts": "7d520c252d31207dd66d91c934193e2224509144b07a5976810e2b3b955a51d6",
+      "packages/core/src/engine.ts": "54ccaed67b4a9e2d4aa17e0a8ca30b3bf3d22a1520868cb08315123c0a57a8da",
+      "packages/core/src/storage.ts": "d8827bfd6b9d72142a8233cb56f588e468c39027a7e8ea7db5d84defca86bbc3",
+      "packages/core/src/engine.worker.js": "9c87aeff039189de4191a499334638087c2569218a1e37beeb0987579ec150e0",
+      "packages/core/src/worker-runtime.ts": "52d2e4d791131bb330e7d975b70d6fb75c492ef4b0e0bce1dfad6d61d6f3a89e",
+      "apps/playground/src/main.ts": "6308b473db9fb2e5985fb42494dab486f0fdb394c6b1068a8f57ee77a77b7410",
+      "apps/playground/src/routing.ts": "795a811798378d07c04e7ad3884c11fc395dfd59a31c4449f4fc45ea2fed1750",
+      "apps/playground/vite.config.ts": "54d4e982f7601cc010951ad024cbce21ae9ee80413c86952a7a3151c9f07bb4e",
+      "apps/playground/src/scene-references.ts": "232f238be1df4c5edbc1c62bec03ca25564df60a1466f64801e3888b7f244efe",
+      "tests/e2e/scene-reference-fixture.ts": "95e7c2bd8e52e8add5e68655adaeff5bef05fbd9b9428f7cbb965bf296000c65",
+      "playwright.config.ts": "00c78f05a3b31701f323997a4389abbbed60daae6fdf1794550645c497099aae",
+      "pnpm-lock.yaml": "a418e48a549f230419aa6ad67785ae240fabf67f3723a61b0c7113a92d650cfa",
+      "scripts/runtime-matrix.mjs": "2563ad37af3522f692bdd73011e6dde81a4400343a09accbc623579002ce08a0",
+      "tests/e2e/order-workload.spec.ts": "b262f1b6b21ebe2d0971a6ba53b9865fb447d1525193379c917c2edef1c0ed4f",
+      "tests/e2e/budget-workload.spec.ts": "0d737da3c7b2870d8413b2c152ef5682d077f7db7a5c2721eb9731bb75b113d0",
+      "tests/e2e/local-file-review.spec.ts": "f6c4614ba9e6f39ce550c0f70e80c4669f07da29499cb44e7e5ba05eea2451be",
+      "tests/e2e/cross-site-workbook.spec.ts": "36cc0bc6a9bf16d04cb8e2b6ab63cf94f844a84220ccda335fe3ec419b338872",
+      "tests/e2e/opaque-sandbox-capabilities.spec.ts": "d8348024b05d7ac03957bfc31fe23ad4bfd1ad56894f43166959b7eed829de21",
+      "tests/e2e/broadcast-channel-startup.spec.ts": "0ce6d1bddcf35a5fb38b734e9191204b8fcaa950f1f31eadd4af230e51158a85",
+      "tests/e2e/worker-startup-denial.spec.ts": "a9e88bb89c5a31a60e29b5a0803609ed007baea280d76c91960c6847e90277cc",
+      "tests/e2e/worker-csp-startup.spec.ts": "9a62e06e6bab8bca8f732d05d5dca33205afa0b3cff1d86a15b0e034de855ded",
+      "tests/e2e/malformed-indexeddb.spec.ts": "a2566c55e83825c8d6e8dbd4dac9d962ba0ea5d28e2a1510e2e51a0979a544d1",
+      "tests/e2e/malformed-web-locks.spec.ts": "eb5bea87b93c39f7029d57c54da5d96be901b77721a1bfdff4b3d498418099f9",
+      "tests/e2e/lock-handover.spec.ts": "4946845dc294b13ee99cf219f65030d820c69b357966c218f4c25b646a3db95e",
+      "tests/e2e/private-storage.spec.ts": "09230fb120ff1247085d1743063cd5170e8de8f279fe890cc794d031d91e34f0",
+      "tests/e2e/blocked-site-storage.spec.ts": "7098a29965f50de334e7cbae906d64f27a7419a6a61b0eae944446834744ab10"
+    },
+    "consistent": true
+  },
+  "results": [
+    {
+      "name": "chromium",
+      "version": "153.0.8010.12",
+      "command": [
+        "pnpm",
+        "exec",
+        "playwright",
+        "test",
+        "tests/e2e/order-workload.spec.ts",
+        "tests/e2e/budget-workload.spec.ts",
+        "tests/e2e/local-file-review.spec.ts",
+        "tests/e2e/cross-site-workbook.spec.ts",
+        "tests/e2e/opaque-sandbox-capabilities.spec.ts",
+        "tests/e2e/broadcast-channel-startup.spec.ts",
+        "tests/e2e/worker-startup-denial.spec.ts",
+        "tests/e2e/worker-csp-startup.spec.ts",
+        "tests/e2e/malformed-indexeddb.spec.ts",
+        "tests/e2e/malformed-web-locks.spec.ts",
+        "tests/e2e/lock-handover.spec.ts",
+        "tests/e2e/private-storage.spec.ts",
+        "--project=chromium",
+        "--workers=2",
+        "--reporter=json"
+      ],
+      "passed": true,
+      "exitCode": 0,
+      "signal": null,
+      "spawnError": null,
+      "stderr": "",
+      "playwright": {
+        "config": {
+          "argv": [
+            "/Users/openhacking/.nvm/versions/node/v22.19.0/bin/node",
+            "/Volumes/github/private/opensheet/node_modules/.pnpm/@playwright+test@1.63.0/node_modules/@playwright/test/cli.js",
+            "test",
+            "tests/e2e/order-workload.spec.ts",
+            "tests/e2e/budget-workload.spec.ts",
+            "tests/e2e/local-file-review.spec.ts",
+            "tests/e2e/cross-site-workbook.spec.ts",
+            "tests/e2e/opaque-sandbox-capabilities.spec.ts",
+            "tests/e2e/broadcast-channel-startup.spec.ts",
+            "tests/e2e/worker-startup-denial.spec.ts",
+            "tests/e2e/worker-csp-startup.spec.ts",
+            "tests/e2e/malformed-indexeddb.spec.ts",
+            "tests/e2e/malformed-web-locks.spec.ts",
+            "tests/e2e/lock-handover.spec.ts",
+            "tests/e2e/private-storage.spec.ts",
+            "--project=chromium",
+            "--workers=2",
+            "--reporter=json"
+          ],
+          "configFile": "/Volumes/github/private/opensheet/playwright.config.ts",
+          "rootDir": "/Volumes/github/private/opensheet/tests/e2e",
+          "failOnFlakyTests": false,
+          "forbidOnly": false,
+          "fullyParallel": false,
+          "globalSetup": null,
+          "globalTeardown": null,
+          "globalTimeout": 0,
+          "grep": {},
+          "grepInvert": null,
+          "maxFailures": 0,
+          "metadata": {
+            "actualWorkers": 2
+          },
+          "preserveOutput": "always",
+          "projects": [
+            {
+              "outputDir": "/Volumes/github/private/opensheet/test-results",
+              "repeatEach": 1,
+              "retries": 0,
+              "metadata": {
+                "actualWorkers": 2
+              },
+              "id": "chromium",
+              "name": "chromium",
+              "testDir": "/Volumes/github/private/opensheet/tests/e2e",
+              "testIgnore": [],
+              "testMatch": [
+                "**/*.spec.ts"
+              ],
+              "timeout": 30000
+            },
+            {
+              "outputDir": "/Volumes/github/private/opensheet/test-results",
+              "repeatEach": 1,
+              "retries": 0,
+              "metadata": {
+                "actualWorkers": 2
+              },
+              "id": "webkit",
+              "name": "webkit",
+              "testDir": "/Volumes/github/private/opensheet/tests/e2e",
+              "testIgnore": [],
+              "testMatch": [
+                "**/*.spec.ts"
+              ],
+              "timeout": 30000
+            },
+            {
+              "outputDir": "/Volumes/github/private/opensheet/test-results",
+              "repeatEach": 1,
+              "retries": 0,
+              "metadata": {
+                "actualWorkers": 2
+              },
+              "id": "firefox",
+              "name": "firefox",
+              "testDir": "/Volumes/github/private/opensheet/tests/e2e",
+              "testIgnore": [],
+              "testMatch": [
+                "**/*.spec.ts"
+              ],
+              "timeout": 30000
+            }
+          ],
+          "quiet": false,
+          "reporter": [
+            [
+              "json"
+            ]
+          ],
+          "reportSlowTests": {
+            "max": 5,
+            "threshold": 300000
+          },
+          "shard": null,
+          "tags": [],
+          "updateSnapshots": "missing",
+          "updateSourceMethod": "patch",
+          "version": "1.63.0",
+          "workers": 2,
+          "webServer": {
+            "command": "pnpm dev",
+            "url": "http://127.0.0.1:5173",
+            "reuseExistingServer": false
+          }
+        },
+        "suites": [
+          {
+            "title": "broadcast-channel-startup.spec.ts",
+            "file": "broadcast-channel-startup.spec.ts",
+            "column": 0,
+            "line": 0,
+            "specs": [
+              {
+                "title": "denied tab synchronization releases the writer and allows the saved workbook to reopen",
+                "ok": true,
+                "tags": [],
+                "tests": [
+                  {
+                    "timeout": 30000,
+                    "annotations": [],
+                    "expectedStatus": "passed",
+                    "projectId": "chromium",
+                    "projectName": "chromium",
+                    "results": [
+                      {
+                        "workerIndex": 0,
+                        "parallelIndex": 0,
+                        "status": "passed",
+                        "duration": 861,
+                        "errors": [],
+                        "stdout": [],
+                        "stderr": [],
+                        "retry": 0,
+                        "startTime": "2026-12-02T04:58:03.088Z",
+                        "annotations": [],
+                        "attachments": []
+                      }
+                    ],
+                    "status": "expected"
+                  }
+                ],
+                "id": "88e59fbd2c35182f8050-ca05e850ce055f79dba3",
+                "file": "broadcast-channel-startup.spec.ts",
+                "line": 3,
+                "column": 1
+              },
+              {
+                "title": "channel denial leaves no new workbook, and Worker denial closes the channel",
+                "ok": true,
+                "tags": [],
+                "tests": [
+                  {
+                    "timeout": 30000,
+                    "annotations": [],
+                    "expectedStatus": "passed",
+                    "projectId": "chromium",
+                    "projectName": "chromium",
+                    "results": [
+                      {
+                        "workerIndex": 0,
+                        "parallelIndex": 0,
+                        "status": "passed",
+                        "duration": 404,
+                        "errors": [],
+                        "stdout": [],
+                        "stderr": [],
+                        "retry": 0,
+                        "startTime": "2026-12-02T04:58:04.064Z",
+                        "annotations": [],
+                        "attachments": []
+                      }
+                    ],
+                    "status": "expected"
+                  }
+                ],
+                "id": "88e59fbd2c35182f8050-206fd30712f4eb56464d",
+                "file": "broadcast-channel-startup.spec.ts",
+                "line": 67,
+                "column": 1
+              }
+            ]
+          },
+          {
+            "title": "budget-workload.spec.ts",
+            "file": "budget-workload.spec.ts",
+            "column": 0,
+            "line": 0,
+            "specs": [
+              {
+                "title": "budget workload recalculates cross-sheet mixed references through history and cold reopen",
+                "ok": true,
+                "tags": [],
+                "tests": [
+                  {
+                    "timeout": 30000,
+                    "annotations": [],
+                    "expectedStatus": "passed",
+                    "projectId": "chromium",
+                    "projectName": "chromium",
+                    "results": [
+                      {
+                        "workerIndex": 1,
+                        "parallelIndex": 1,
+                        "status": "passed",
+                        "duration": 1008,
+                        "errors": [],
+                        "stdout": [],
+                        "stderr": [],
+                        "retry": 0,
+                        "startTime": "2026-12-02T04:58:03.084Z",
+                        "annotations": [],
+                        "attachments": []
+                      }
+                    ],
+                    "status": "expected"
+                  }
+                ],
+                "id": "2915b705f72182848a02-3daf170f06166bfff6b5",
+                "file": "budget-workload.spec.ts",
+                "line": 9,
+                "column": 1
+              },
+              {
+                "title": "budget calculations survive verified Worker page-cache eviction and reopen",
+                "ok": true,
+                "tags": [],
+                "tests": [
+                  {
+                    "timeout": 60000,
+                    "annotations": [],
+                    "expectedStatus": "passed",
+                    "projectId": "chromium",
+                    "projectName": "chromium",
+                    "results": [
+                      {
+                        "workerIndex": 1,
+                        "parallelIndex": 1,
+                        "status": "passed",
+                        "duration": 816,
+                        "errors": [],
+                        "stdout": [],
+                        "stderr": [],
+                        "retry": 0,
+                        "startTime": "2026-12-02T04:58:04.214Z",
+                        "annotations": [],
+                        "attachments": []
+                      }
+                    ],
+                    "status": "expected"
+                  }
+                ],
+                "id": "2915b705f72182848a02-561de17fbcc81b8700d4",
+                "file": "budget-workload.spec.ts",
+                "line": 94,
+                "column": 1
+              }
+            ]
+          },
+          {
+            "title": "cross-site-workbook.spec.ts",
+            "file": "cross-site-workbook.spec.ts",
+            "column": 0,
+            "line": 0,
+            "specs": [
+              {
+                "title": "cross-site embedding preserves direct workbook storage with an IndexedDB reference",
+                "ok": true,
+                "tags": [],
+                "tests": [
+                  {
+                    "timeout": 180000,
+                    "annotations": [],
+                    "expectedStatus": "passed",
+                    "projectId": "chromium",
+                    "projectName": "chromium",
+                    "results": [
+                      {
+                        "workerIndex": 2,
+                        "parallelIndex": 1,
+                        "status": "passed",
+                        "duration": 1138,
+                        "errors": [],
+                        "stdout": [],
+                        "stderr": [],
+                        "retry": 0,
+                        "startTime": "2026-12-02T04:58:24.182Z",
+                        "annotations": [],
+                        "attachments": []
+                      }
+                    ],
+                    "status": "expected"
+                  }
+                ],
+                "id": "4218b607b7e71d790543-0ee79e75be03f1315645",
+                "file": "cross-site-workbook.spec.ts",
+                "line": 48,
+                "column": 3
+              },
+              {
+                "title": "cross-site embedding preserves direct workbook storage with a legacy reference",
+                "ok": true,
+                "tags": [],
+                "tests": [
+                  {
+                    "timeout": 180000,
+                    "annotations": [],
+                    "expectedStatus": "passed",
+                    "projectId": "chromium",
+                    "projectName": "chromium",
+                    "results": [
+                      {
+                        "workerIndex": 2,
+                        "parallelIndex": 1,
+                        "status": "passed",
+                        "duration": 1033,
+                        "errors": [],
+                        "stdout": [],
+                        "stderr": [],
+                        "retry": 0,
+                        "startTime": "2026-12-02T04:58:25.429Z",
+                        "annotations": [],
+                        "attachments": []
+                      }
+                    ],
+                    "status": "expected"
+                  }
+                ],
+                "id": "4218b607b7e71d790543-2a35d0dfbd33e80277e3",
+                "file": "cross-site-workbook.spec.ts",
+                "line": 48,
+                "column": 3
+              }
+            ]
+          },
+          {
+            "title": "local-file-review.spec.ts",
+            "file": "local-file-review.spec.ts",
+            "column": 0,
+            "line": 0,
+            "specs": [
+              {
+                "title": "reviews a local XLSX before replacing the workbook and round-trips supported edits",
+                "ok": true,
+                "tags": [],
+                "tests": [
+                  {
+                    "timeout": 30000,
+                    "annotations": [],
+                    "expectedStatus": "passed",
+                    "projectId": "chromium",
+                    "projectName": "chromium",
+                    "results": [
+                      {
+                        "workerIndex": 0,
+                        "parallelIndex": 0,
+                        "status": "passed",
+                        "duration": 2220,
+                        "errors": [],
+                        "stdout": [],
+                        "stderr": [],
+                        "retry": 0,
+                        "startTime": "2026-12-02T04:58:04.511Z",
+                        "annotations": [],
+                        "attachments": []
+                      }
+                    ],
+                    "status": "expected"
+                  }
+                ],
+                "id": "0d0a38b5a3b488c3464b-cd76115d3dc08bb163e5",
+                "file": "local-file-review.spec.ts",
+                "line": 88,
+                "column": 1
+              },
+              {
+                "title": "cancels a pending XLSX read, ignores late results and can retry the same file",
+                "ok": true,
+                "tags": [],
+                "tests": [
+                  {
+                    "timeout": 30000,
+                    "annotations": [],
+                    "expectedStatus": "passed",
+                    "projectId": "chromium",
+                    "projectName": "chromium",
+                    "results": [
+                      {
+                        "workerIndex": 0,
+                        "parallelIndex": 0,
+                        "status": "passed",
+                        "duration": 980,
+                        "errors": [],
+                        "stdout": [],
+                        "stderr": [],
+                        "retry": 0,
+                        "startTime": "2026-12-02T04:58:06.739Z",
+                        "annotations": [],
+                        "attachments": []
+                      }
+                    ],
+                    "status": "expected"
+                  }
+                ],
+                "id": "0d0a38b5a3b488c3464b-bb5b8a416d6f012c439a",
+                "file": "local-file-review.spec.ts",
+                "line": 198,
+                "column": 1
+              },
+              {
+                "title": "XLSX Worker startup failure preserves the workbook and allows retry",
+                "ok": true,
+                "tags": [],
+                "tests": [
+                  {
+                    "timeout": 30000,
+                    "annotations": [],
+                    "expectedStatus": "passed",
+                    "projectId": "chromium",
+                    "projectName": "chromium",
+                    "results": [
+                      {
+                        "workerIndex": 0,
+                        "parallelIndex": 0,
+                        "status": "passed",
+                        "duration": 740,
+                        "errors": [],
+                        "stdout": [],
+                        "stderr": [],
+                        "retry": 0,
+                        "startTime": "2026-12-02T04:58:07.730Z",
+                        "annotations": [],
+                        "attachments": []
+                      }
+                    ],
+                    "status": "expected"
+                  }
+                ],
+                "id": "0d0a38b5a3b488c3464b-72ff0fda7c7de4ea8e2b",
+                "file": "local-file-review.spec.ts",
+                "line": 267,
+                "column": 3
+              },
+              {
+                "title": "XLSX Worker message failure preserves the workbook and allows retry",
+                "ok": true,
+                "tags": [],
+                "tests": [
+                  {
+                    "timeout": 30000,
+                    "annotations": [],
+                    "expectedStatus": "passed",
+                    "projectId": "chromium",
+                    "projectName": "chromium",
+                    "results": [
+                      {
+                        "workerIndex": 0,
+                        "parallelIndex": 0,
+                        "status": "passed",
+                        "duration": 738,
+                        "errors": [],
+                        "stdout": [],
+                        "stderr": [],
+                        "retry": 0,
+                        "startTime": "2026-12-02T04:58:08.487Z",
+                        "annotations": [],
+                        "attachments": []
+                      }
+                    ],
+                    "status": "expected"
+                  }
+                ],
+                "id": "0d0a38b5a3b488c3464b-5ff3ea91fd1654d4df13",
+                "file": "local-file-review.spec.ts",
+                "line": 267,
+                "column": 3
+              },
+              {
+                "title": "cancels XLSX workbook preparation and cleans up storage",
+                "ok": true,
+                "tags": [],
+                "tests": [
+                  {
+                    "timeout": 30000,
+                    "annotations": [],
+                    "expectedStatus": "passed",
+                    "projectId": "chromium",
+                    "projectName": "chromium",
+                    "results": [
+                      {
+                        "workerIndex": 0,
+                        "parallelIndex": 0,
+                        "status": "passed",
+                        "duration": 957,
+                        "errors": [],
+                        "stdout": [],
+                        "stderr": [],
+                        "retry": 0,
+                        "startTime": "2026-12-02T04:58:09.238Z",
+                        "annotations": [],
+                        "attachments": []
+                      }
+                    ],
+                    "status": "expected"
+                  }
+                ],
+                "id": "0d0a38b5a3b488c3464b-f5f7a5de23d2d9f8c76c",
+                "file": "local-file-review.spec.ts",
+                "line": 326,
+                "column": 3
+              },
+              {
+                "title": "cancels CSV workbook preparation and cleans up storage",
+                "ok": true,
+                "tags": [],
+                "tests": [
+                  {
+                    "timeout": 30000,
+                    "annotations": [],
+                    "expectedStatus": "passed",
+                    "projectId": "chromium",
+                    "projectName": "chromium",
+                    "results": [
+                      {
+                        "workerIndex": 0,
+                        "parallelIndex": 0,
+                        "status": "passed",
+                        "duration": 763,
+                        "errors": [],
+                        "stdout": [],
+                        "stderr": [],
+                        "retry": 0,
+                        "startTime": "2026-12-02T04:58:10.205Z",
+                        "annotations": [],
+                        "attachments": []
+                      }
+                    ],
+                    "status": "expected"
+                  }
+                ],
+                "id": "0d0a38b5a3b488c3464b-1ab08a4917407f18c125",
+                "file": "local-file-review.spec.ts",
+                "line": 326,
+                "column": 3
+              },
+              {
+                "title": "cancels XLSX workbook preparation and reports failed cleanup",
+                "ok": true,
+                "tags": [],
+                "tests": [
+                  {
+                    "timeout": 30000,
+                    "annotations": [],
+                    "expectedStatus": "passed",
+                    "projectId": "chromium",
+                    "projectName": "chromium",
+                    "results": [
+                      {
+                        "workerIndex": 0,
+                        "parallelIndex": 0,
+                        "status": "passed",
+                        "duration": 1472,
+                        "errors": [],
+                        "stdout": [],
+                        "stderr": [],
+                        "retry": 0,
+                        "startTime": "2026-12-02T04:58:10.978Z",
+                        "annotations": [],
+                        "attachments": []
+                      }
+                    ],
+                    "status": "expected"
+                  }
+                ],
+                "id": "0d0a38b5a3b488c3464b-a782505a0af0add1fc80",
+                "file": "local-file-review.spec.ts",
+                "line": 326,
+                "column": 3
+              },
+              {
+                "title": "cancels XLSX workbook preparation by changing scenes and cleans up storage",
+                "ok": true,
+                "tags": [],
+                "tests": [
+                  {
+                    "timeout": 30000,
+                    "annotations": [],
+                    "expectedStatus": "passed",
+                    "projectId": "chromium",
+                    "projectName": "chromium",
+                    "results": [
+                      {
+                        "workerIndex": 0,
+                        "parallelIndex": 0,
+                        "status": "passed",
+                        "duration": 1185,
+                        "errors": [],
+                        "stdout": [],
+                        "stderr": [],
+                        "retry": 0,
+                        "startTime": "2026-12-02T04:58:12.460Z",
+                        "annotations": [],
+                        "attachments": []
+                      }
+                    ],
+                    "status": "expected"
+                  }
+                ],
+                "id": "0d0a38b5a3b488c3464b-2b0bf1dd33e51cdacbb2",
+                "file": "local-file-review.spec.ts",
+                "line": 326,
+                "column": 3
+              },
+              {
+                "title": "cancels XLSX workbook preparation by changing scenes and reports failed cleanup",
+                "ok": true,
+                "tags": [],
+                "tests": [
+                  {
+                    "timeout": 30000,
+                    "annotations": [],
+                    "expectedStatus": "passed",
+                    "projectId": "chromium",
+                    "projectName": "chromium",
+                    "results": [
+                      {
+                        "workerIndex": 0,
+                        "parallelIndex": 0,
+                        "status": "passed",
+                        "duration": 1215,
+                        "errors": [],
+                        "stdout": [],
+                        "stderr": [],
+                        "retry": 0,
+                        "startTime": "2026-12-02T04:58:13.652Z",
+                        "annotations": [],
+                        "attachments": []
+                      }
+                    ],
+                    "status": "expected"
+                  }
+                ],
+                "id": "0d0a38b5a3b488c3464b-88b0da90f60b481e6825",
+                "file": "local-file-review.spec.ts",
+                "line": 326,
+                "column": 3
+              },
+              {
+                "title": "a published converted workbook remains saved while attachment finishes",
+                "ok": true,
+                "tags": [],
+                "tests": [
+                  {
+                    "timeout": 30000,
+                    "annotations": [],
+                    "expectedStatus": "passed",
+                    "projectId": "chromium",
+                    "projectName": "chromium",
+                    "results": [
+                      {
+                        "workerIndex": 0,
+                        "parallelIndex": 0,
+                        "status": "passed",
+                        "duration": 995,
+                        "errors": [],
+                        "stdout": [],
+                        "stderr": [],
+                        "retry": 0,
+                        "startTime": "2026-12-02T04:58:14.875Z",
+                        "annotations": [],
+                        "attachments": []
+                      }
+                    ],
+                    "status": "expected"
+                  }
+                ],
+                "id": "0d0a38b5a3b488c3464b-babcc8abe5afa939133a",
+                "file": "local-file-review.spec.ts",
+                "line": 439,
+                "column": 1
+              },
+              {
+                "title": "a converted import cannot overwrite a newer scene reference",
+                "ok": true,
+                "tags": [],
+                "tests": [
+                  {
+                    "timeout": 30000,
+                    "annotations": [],
+                    "expectedStatus": "passed",
+                    "projectId": "chromium",
+                    "projectName": "chromium",
+                    "results": [
+                      {
+                        "workerIndex": 0,
+                        "parallelIndex": 0,
+                        "status": "passed",
+                        "duration": 1200,
+                        "errors": [],
+                        "stdout": [],
+                        "stderr": [],
+                        "retry": 0,
+                        "startTime": "2026-12-02T04:58:15.877Z",
+                        "annotations": [],
+                        "attachments": []
+                      }
+                    ],
+                    "status": "expected"
+                  }
+                ],
+                "id": "0d0a38b5a3b488c3464b-9f534fc24bdeda620d1f",
+                "file": "local-file-review.spec.ts",
+                "line": 484,
+                "column": 1
+              },
+              {
+                "title": "a read-only scene cannot replace the writer’s workbook with a converted file",
+                "ok": true,
+                "tags": [],
+                "tests": [
+                  {
+                    "timeout": 30000,
+                    "annotations": [],
+                    "expectedStatus": "passed",
+                    "projectId": "chromium",
+                    "projectName": "chromium",
+                    "results": [
+                      {
+                        "workerIndex": 0,
+                        "parallelIndex": 0,
+                        "status": "passed",
+                        "duration": 1204,
+                        "errors": [],
+                        "stdout": [],
+                        "stderr": [],
+                        "retry": 0,
+                        "startTime": "2026-12-02T04:58:17.083Z",
+                        "annotations": [],
+                        "attachments": []
+                      }
+                    ],
+                    "status": "expected"
+                  }
+                ],
+                "id": "0d0a38b5a3b488c3464b-b781cba625835b9d1976",
+                "file": "local-file-review.spec.ts",
+                "line": 516,
+                "column": 1
+              },
+              {
+                "title": "a converted file stays in the dedicated Performance Lab workbook after reload",
+                "ok": true,
+                "tags": [],
+                "tests": [
+                  {
+                    "timeout": 30000,
+                    "annotations": [],
+                    "expectedStatus": "passed",
+                    "projectId": "chromium",
+                    "projectName": "chromium",
+                    "results": [
+                      {
+                        "workerIndex": 0,
+                        "parallelIndex": 0,
+                        "status": "passed",
+                        "duration": 729,
+                        "errors": [],
+                        "stdout": [],
+                        "stderr": [],
+                        "retry": 0,
+                        "startTime": "2026-12-02T04:58:18.298Z",
+                        "annotations": [],
+                        "attachments": []
+                      }
+                    ],
+                    "status": "expected"
+                  }
+                ],
+                "id": "0d0a38b5a3b488c3464b-9398318f99de8b103b9a",
+                "file": "local-file-review.spec.ts",
+                "line": 534,
+                "column": 1
+              },
+              {
+                "title": "an XLSX import at the browser quota retains the previous workbook and offers a retry",
+                "ok": true,
+                "tags": [],
+                "tests": [
+                  {
+                    "timeout": 30000,
+                    "annotations": [],
+                    "expectedStatus": "passed",
+                    "projectId": "chromium",
+                    "projectName": "chromium",
+                    "results": [
+                      {
+                        "workerIndex": 0,
+                        "parallelIndex": 0,
+                        "status": "passed",
+                        "duration": 1492,
+                        "errors": [],
+                        "stdout": [],
+                        "stderr": [],
+                        "retry": 0,
+                        "startTime": "2026-12-02T04:58:19.040Z",
+                        "annotations": [],
+                        "attachments": []
+                      }
+                    ],
+                    "status": "expected"
+                  }
+                ],
+                "id": "0d0a38b5a3b488c3464b-f5b6ce73134b0979800e",
+                "file": "local-file-review.spec.ts",
+                "line": 552,
+                "column": 3
+              },
+              {
+                "title": "an XLSX import at the OpenSheet limit retains the previous workbook and offers a retry",
+                "ok": true,
+                "tags": [],
+                "tests": [
+                  {
+                    "timeout": 30000,
+                    "annotations": [],
+                    "expectedStatus": "passed",
+                    "projectId": "chromium",
+                    "projectName": "chromium",
+                    "results": [
+                      {
+                        "workerIndex": 0,
+                        "parallelIndex": 0,
+                        "status": "passed",
+                        "duration": 1356,
+                        "errors": [],
+                        "stdout": [],
+                        "stderr": [],
+                        "retry": 0,
+                        "startTime": "2026-12-02T04:58:20.541Z",
+                        "annotations": [],
+                        "attachments": []
+                      }
+                    ],
+                    "status": "expected"
+                  }
+                ],
+                "id": "0d0a38b5a3b488c3464b-ce80e035c39b7331b364",
+                "file": "local-file-review.spec.ts",
+                "line": 552,
+                "column": 3
+              }
+            ]
+          },
+          {
+            "title": "lock-handover.spec.ts",
+            "file": "lock-handover.spec.ts",
+            "column": 0,
+            "line": 0,
+            "specs": [
+              {
+                "title": "failed Worker releases its writer lock after error",
+                "ok": true,
+                "tags": [],
+                "tests": [
+                  {
+                    "timeout": 30000,
+                    "annotations": [],
+                    "expectedStatus": "passed",
+                    "projectId": "chromium",
+                    "projectName": "chromium",
+                    "results": [
+                      {
+                        "workerIndex": 1,
+                        "parallelIndex": 1,
+                        "status": "passed",
+                        "duration": 691,
+                        "errors": [],
+                        "stdout": [],
+                        "stderr": [],
+                        "retry": 0,
+                        "startTime": "2026-12-02T04:58:05.048Z",
+                        "annotations": [],
+                        "attachments": []
+                      }
+                    ],
+                    "status": "expected"
+                  }
+                ],
+                "id": "55dc9dd38e72fe49d5fe-17616bb675a8a25efe84",
+                "file": "lock-handover.spec.ts",
+                "line": 4,
+                "column": 3
+              },
+              {
+                "title": "failed Worker releases its writer lock after messageerror",
+                "ok": true,
+                "tags": [],
+                "tests": [
+                  {
+                    "timeout": 30000,
+                    "annotations": [],
+                    "expectedStatus": "passed",
+                    "projectId": "chromium",
+                    "projectName": "chromium",
+                    "results": [
+                      {
+                        "workerIndex": 1,
+                        "parallelIndex": 1,
+                        "status": "passed",
+                        "duration": 777,
+                        "errors": [],
+                        "stdout": [],
+                        "stderr": [],
+                        "retry": 0,
+                        "startTime": "2026-12-02T04:58:05.746Z",
+                        "annotations": [],
+                        "attachments": []
+                      }
+                    ],
+                    "status": "expected"
+                  }
+                ],
+                "id": "55dc9dd38e72fe49d5fe-3ba8d48966af68934da7",
+                "file": "lock-handover.spec.ts",
+                "line": 4,
+                "column": 3
+              },
+              {
+                "title": "a read-only tab can take over after the writer closes, reloading the latest head",
+                "ok": true,
+                "tags": [],
+                "tests": [
+                  {
+                    "timeout": 30000,
+                    "annotations": [],
+                    "expectedStatus": "passed",
+                    "projectId": "chromium",
+                    "projectName": "chromium",
+                    "results": [
+                      {
+                        "workerIndex": 1,
+                        "parallelIndex": 1,
+                        "status": "passed",
+                        "duration": 1094,
+                        "errors": [],
+                        "stdout": [],
+                        "stderr": [],
+                        "retry": 0,
+                        "startTime": "2026-12-02T04:58:06.531Z",
+                        "annotations": [],
+                        "attachments": []
+                      }
+                    ],
+                    "status": "expected"
+                  }
+                ],
+                "id": "55dc9dd38e72fe49d5fe-e17af809793d90dc97eb",
+                "file": "lock-handover.spec.ts",
+                "line": 51,
+                "column": 1
+              },
+              {
+                "title": "competing readers cannot both become writers",
+                "ok": true,
+                "tags": [],
+                "tests": [
+                  {
+                    "timeout": 30000,
+                    "annotations": [],
+                    "expectedStatus": "passed",
+                    "projectId": "chromium",
+                    "projectName": "chromium",
+                    "results": [
+                      {
+                        "workerIndex": 1,
+                        "parallelIndex": 1,
+                        "status": "passed",
+                        "duration": 739,
+                        "errors": [],
+                        "stdout": [],
+                        "stderr": [],
+                        "retry": 0,
+                        "startTime": "2026-12-02T04:58:07.635Z",
+                        "annotations": [],
+                        "attachments": []
+                      }
+                    ],
+                    "status": "expected"
+                  }
+                ],
+                "id": "55dc9dd38e72fe49d5fe-08edf8b6ebf8c291f032",
+                "file": "lock-handover.spec.ts",
+                "line": 109,
+                "column": 1
+              },
+              {
+                "title": "failed recovery releases the lock for another reader",
+                "ok": true,
+                "tags": [],
+                "tests": [
+                  {
+                    "timeout": 30000,
+                    "annotations": [],
+                    "expectedStatus": "passed",
+                    "projectId": "chromium",
+                    "projectName": "chromium",
+                    "results": [
+                      {
+                        "workerIndex": 1,
+                        "parallelIndex": 1,
+                        "status": "passed",
+                        "duration": 774,
+                        "errors": [],
+                        "stdout": [],
+                        "stderr": [],
+                        "retry": 0,
+                        "startTime": "2026-12-02T04:58:08.379Z",
+                        "annotations": [],
+                        "attachments": []
+                      }
+                    ],
+                    "status": "expected"
+                  }
+                ],
+                "id": "55dc9dd38e72fe49d5fe-2604d735a1d9619509db",
+                "file": "lock-handover.spec.ts",
+                "line": 158,
+                "column": 1
+              },
+              {
+                "title": "explicit read-only mode never exposes the handover action",
+                "ok": true,
+                "tags": [],
+                "tests": [
+                  {
+                    "timeout": 30000,
+                    "annotations": [],
+                    "expectedStatus": "passed",
+                    "projectId": "chromium",
+                    "projectName": "chromium",
+                    "results": [
+                      {
+                        "workerIndex": 1,
+                        "parallelIndex": 1,
+                        "status": "passed",
+                        "duration": 597,
+                        "errors": [],
+                        "stdout": [],
+                        "stderr": [],
+                        "retry": 0,
+                        "startTime": "2026-12-02T04:58:09.165Z",
+                        "annotations": [],
+                        "attachments": []
+                      }
+                    ],
+                    "status": "expected"
+                  }
+                ],
+                "id": "55dc9dd38e72fe49d5fe-3e679a91bbf891d951be",
+                "file": "lock-handover.spec.ts",
+                "line": 219,
+                "column": 1
+              }
+            ]
+          },
+          {
+            "title": "malformed-indexeddb.spec.ts",
+            "file": "malformed-indexeddb.spec.ts",
+            "column": 0,
+            "line": 0,
+            "specs": [
+              {
+                "title": "rejects a malformed main-thread IndexedDB before allocating resources and retries",
+                "ok": true,
+                "tags": [],
+                "tests": [
+                  {
+                    "timeout": 30000,
+                    "annotations": [],
+                    "expectedStatus": "passed",
+                    "projectId": "chromium",
+                    "projectName": "chromium",
+                    "results": [
+                      {
+                        "workerIndex": 1,
+                        "parallelIndex": 1,
+                        "status": "passed",
+                        "duration": 580,
+                        "errors": [],
+                        "stdout": [],
+                        "stderr": [],
+                        "retry": 0,
+                        "startTime": "2026-12-02T04:58:09.776Z",
+                        "annotations": [],
+                        "attachments": []
+                      }
+                    ],
+                    "status": "expected"
+                  }
+                ],
+                "id": "a65ae44f6f2f81135c19-9adf26ea21dadc89cba1",
+                "file": "malformed-indexeddb.spec.ts",
+                "line": 4,
+                "column": 1
+              },
+              {
+                "title": "rejects malformed Worker-side IndexedDB and reopens unchanged data after retry",
+                "ok": true,
+                "tags": [],
+                "tests": [
+                  {
+                    "timeout": 30000,
+                    "annotations": [],
+                    "expectedStatus": "passed",
+                    "projectId": "chromium",
+                    "projectName": "chromium",
+                    "results": [
+                      {
+                        "workerIndex": 1,
+                        "parallelIndex": 1,
+                        "status": "passed",
+                        "duration": 745,
+                        "errors": [],
+                        "stdout": [],
+                        "stderr": [],
+                        "retry": 0,
+                        "startTime": "2026-12-02T04:58:10.362Z",
+                        "annotations": [],
+                        "attachments": []
+                      }
+                    ],
+                    "status": "expected"
+                  }
+                ],
+                "id": "a65ae44f6f2f81135c19-4ae77457a05af1cf8236",
+                "file": "malformed-indexeddb.spec.ts",
+                "line": 61,
+                "column": 1
+              }
+            ]
+          },
+          {
+            "title": "malformed-web-locks.spec.ts",
+            "file": "malformed-web-locks.spec.ts",
+            "column": 0,
+            "line": 0,
+            "specs": [
+              {
+                "title": "Worker malformed Web Locks preserves the saved workbook for retry",
+                "ok": true,
+                "tags": [],
+                "tests": [
+                  {
+                    "timeout": 30000,
+                    "annotations": [],
+                    "expectedStatus": "passed",
+                    "projectId": "chromium",
+                    "projectName": "chromium",
+                    "results": [
+                      {
+                        "workerIndex": 1,
+                        "parallelIndex": 1,
+                        "status": "passed",
+                        "duration": 1074,
+                        "errors": [],
+                        "stdout": [],
+                        "stderr": [],
+                        "retry": 0,
+                        "startTime": "2026-12-02T04:58:11.118Z",
+                        "annotations": [],
+                        "attachments": []
+                      }
+                    ],
+                    "status": "expected"
+                  }
+                ],
+                "id": "02a5fe6f46a5dfbf7c1c-eaab6658e63e1c266954",
+                "file": "malformed-web-locks.spec.ts",
+                "line": 5,
+                "column": 3
+              },
+              {
+                "title": "Worker not-allowed Web Locks preserves the saved workbook for retry",
+                "ok": true,
+                "tags": [],
+                "tests": [
+                  {
+                    "timeout": 30000,
+                    "annotations": [],
+                    "expectedStatus": "passed",
+                    "projectId": "chromium",
+                    "projectName": "chromium",
+                    "results": [
+                      {
+                        "workerIndex": 1,
+                        "parallelIndex": 1,
+                        "status": "passed",
+                        "duration": 877,
+                        "errors": [],
+                        "stdout": [],
+                        "stderr": [],
+                        "retry": 0,
+                        "startTime": "2026-12-02T04:58:12.201Z",
+                        "annotations": [],
+                        "attachments": []
+                      }
+                    ],
+                    "status": "expected"
+                  }
+                ],
+                "id": "02a5fe6f46a5dfbf7c1c-af8d42180ae6c234c780",
+                "file": "malformed-web-locks.spec.ts",
+                "line": 5,
+                "column": 3
+              }
+            ]
+          },
+          {
+            "title": "opaque-sandbox-capabilities.spec.ts",
+            "file": "opaque-sandbox-capabilities.spec.ts",
+            "column": 0,
+            "line": 0,
+            "specs": [
+              {
+                "title": "reports initialization failures in an opaque sandbox without modifying a saved workbook",
+                "ok": true,
+                "tags": [],
+                "tests": [
+                  {
+                    "timeout": 30000,
+                    "annotations": [],
+                    "expectedStatus": "passed",
+                    "projectId": "chromium",
+                    "projectName": "chromium",
+                    "results": [
+                      {
+                        "workerIndex": 1,
+                        "parallelIndex": 1,
+                        "status": "passed",
+                        "duration": 1171,
+                        "errors": [],
+                        "stdout": [],
+                        "stderr": [],
+                        "retry": 0,
+                        "startTime": "2026-12-02T04:58:13.087Z",
+                        "annotations": [],
+                        "attachments": []
+                      }
+                    ],
+                    "status": "expected"
+                  }
+                ],
+                "id": "7173b418ffadc8dce63a-1cc95df87ce7b0722b42",
+                "file": "opaque-sandbox-capabilities.spec.ts",
+                "line": 3,
+                "column": 1
+              }
+            ]
+          },
+          {
+            "title": "order-workload.spec.ts",
+            "file": "order-workload.spec.ts",
+            "column": 0,
+            "line": 0,
+            "specs": [
+              {
+                "title": "order workload preserves inputs, calculations and metadata through native exports",
+                "ok": true,
+                "tags": [],
+                "tests": [
+                  {
+                    "timeout": 30000,
+                    "annotations": [],
+                    "expectedStatus": "passed",
+                    "projectId": "chromium",
+                    "projectName": "chromium",
+                    "results": [
+                      {
+                        "workerIndex": 1,
+                        "parallelIndex": 1,
+                        "status": "passed",
+                        "duration": 594,
+                        "errors": [],
+                        "stdout": [],
+                        "stderr": [],
+                        "retry": 0,
+                        "startTime": "2026-12-02T04:58:14.421Z",
+                        "annotations": [],
+                        "attachments": []
+                      }
+                    ],
+                    "status": "expected"
+                  }
+                ],
+                "id": "f9c7e9628bcde43cc0bf-52cad37b06dceee13ac4",
+                "file": "order-workload.spec.ts",
+                "line": 4,
+                "column": 1
+              }
+            ]
+          },
+          {
+            "title": "private-storage.spec.ts",
+            "file": "private-storage.spec.ts",
+            "column": 0,
+            "line": 0,
+            "specs": [
+              {
+                "title": "private browsing keeps edits through reload and discards them at session end",
+                "ok": true,
+                "tags": [],
+                "tests": [
+                  {
+                    "timeout": 90000,
+                    "annotations": [],
+                    "expectedStatus": "passed",
+                    "projectId": "chromium",
+                    "projectName": "chromium",
+                    "results": [
+                      {
+                        "workerIndex": 1,
+                        "parallelIndex": 1,
+                        "status": "passed",
+                        "duration": 8651,
+                        "errors": [],
+                        "stdout": [],
+                        "stderr": [],
+                        "retry": 0,
+                        "startTime": "2026-12-02T04:58:15.029Z",
+                        "annotations": [],
+                        "attachments": []
+                      }
+                    ],
+                    "status": "expected"
+                  }
+                ],
+                "id": "1e4c4e916e7a9d463acd-1fdb5798fe24e4d7abb3",
+                "file": "private-storage.spec.ts",
+                "line": 6,
+                "column": 1
+              }
+            ]
+          },
+          {
+            "title": "worker-csp-startup.spec.ts",
+            "file": "worker-csp-startup.spec.ts",
+            "column": 0,
+            "line": 0,
+            "specs": [
+              {
+                "title": "startup reports policy and saved data survives retry",
+                "ok": true,
+                "tags": [],
+                "tests": [
+                  {
+                    "timeout": 30000,
+                    "annotations": [],
+                    "expectedStatus": "passed",
+                    "projectId": "chromium",
+                    "projectName": "chromium",
+                    "results": [
+                      {
+                        "workerIndex": 0,
+                        "parallelIndex": 0,
+                        "status": "passed",
+                        "duration": 786,
+                        "errors": [],
+                        "stdout": [],
+                        "stderr": [],
+                        "retry": 0,
+                        "startTime": "2026-12-02T04:58:21.913Z",
+                        "annotations": [],
+                        "attachments": []
+                      }
+                    ],
+                    "status": "expected"
+                  }
+                ],
+                "id": "e561347ad59838de42dc-dd70f70aca5106e113ed",
+                "file": "worker-csp-startup.spec.ts",
+                "line": 4,
+                "column": 3
+              },
+              {
+                "title": "startup reports missing-asset and saved data survives retry",
+                "ok": true,
+                "tags": [],
+                "tests": [
+                  {
+                    "timeout": 30000,
+                    "annotations": [],
+                    "expectedStatus": "passed",
+                    "projectId": "chromium",
+                    "projectName": "chromium",
+                    "results": [
+                      {
+                        "workerIndex": 0,
+                        "parallelIndex": 0,
+                        "status": "passed",
+                        "duration": 841,
+                        "errors": [],
+                        "stdout": [],
+                        "stderr": [],
+                        "retry": 0,
+                        "startTime": "2026-12-02T04:58:22.707Z",
+                        "annotations": [],
+                        "attachments": []
+                      }
+                    ],
+                    "status": "expected"
+                  }
+                ],
+                "id": "e561347ad59838de42dc-bc20683ee167343bb435",
+                "file": "worker-csp-startup.spec.ts",
+                "line": 4,
+                "column": 3
+              }
+            ]
+          },
+          {
+            "title": "worker-startup-denial.spec.ts",
+            "file": "worker-startup-denial.spec.ts",
+            "column": 0,
+            "line": 0,
+            "specs": [
+              {
+                "title": "denied Worker construction reports a remedy and permits reopening saved data",
+                "ok": true,
+                "tags": [],
+                "tests": [
+                  {
+                    "timeout": 30000,
+                    "annotations": [],
+                    "expectedStatus": "passed",
+                    "projectId": "chromium",
+                    "projectName": "chromium",
+                    "results": [
+                      {
+                        "workerIndex": 0,
+                        "parallelIndex": 0,
+                        "status": "passed",
+                        "duration": 467,
+                        "errors": [],
+                        "stdout": [],
+                        "stderr": [],
+                        "retry": 0,
+                        "startTime": "2026-12-02T04:58:23.561Z",
+                        "annotations": [],
+                        "attachments": []
+                      }
+                    ],
+                    "status": "expected"
+                  }
+                ],
+                "id": "579a1a50e53fe9bcec1c-fd2262a7f69e0db5cb43",
+                "file": "worker-startup-denial.spec.ts",
+                "line": 3,
+                "column": 1
+              }
+            ]
+          }
+        ],
+        "errors": [],
+        "stats": {
+          "startTime": "2026-12-02T04:58:01.297Z",
+          "duration": 25212.409,
+          "expected": 37,
+          "skipped": 0,
+          "unexpected": 0,
+          "flaky": 0
+        }
+      }
+    },
+    {
+      "name": "firefox",
+      "version": "155.0",
+      "command": [
+        "pnpm",
+        "exec",
+        "playwright",
+        "test",
+        "tests/e2e/order-workload.spec.ts",
+        "tests/e2e/budget-workload.spec.ts",
+        "tests/e2e/local-file-review.spec.ts",
+        "tests/e2e/cross-site-workbook.spec.ts",
+        "tests/e2e/opaque-sandbox-capabilities.spec.ts",
+        "tests/e2e/broadcast-channel-startup.spec.ts",
+        "tests/e2e/worker-startup-denial.spec.ts",
+        "tests/e2e/worker-csp-startup.spec.ts",
+        "tests/e2e/malformed-indexeddb.spec.ts",
+        "tests/e2e/malformed-web-locks.spec.ts",
+        "tests/e2e/lock-handover.spec.ts",
+        "tests/e2e/private-storage.spec.ts",
+        "tests/e2e/blocked-site-storage.spec.ts",
+        "--project=firefox",
+        "--workers=2",
+        "--reporter=json"
+      ],
+      "passed": true,
+      "exitCode": 0,
+      "signal": null,
+      "spawnError": null,
+      "stderr": "",
+      "playwright": {
+        "config": {
+          "argv": [
+            "/Users/openhacking/.nvm/versions/node/v22.19.0/bin/node",
+            "/Volumes/github/private/opensheet/node_modules/.pnpm/@playwright+test@1.63.0/node_modules/@playwright/test/cli.js",
+            "test",
+            "tests/e2e/order-workload.spec.ts",
+            "tests/e2e/budget-workload.spec.ts",
+            "tests/e2e/local-file-review.spec.ts",
+            "tests/e2e/cross-site-workbook.spec.ts",
+            "tests/e2e/opaque-sandbox-capabilities.spec.ts",
+            "tests/e2e/broadcast-channel-startup.spec.ts",
+            "tests/e2e/worker-startup-denial.spec.ts",
+            "tests/e2e/worker-csp-startup.spec.ts",
+            "tests/e2e/malformed-indexeddb.spec.ts",
+            "tests/e2e/malformed-web-locks.spec.ts",
+            "tests/e2e/lock-handover.spec.ts",
+            "tests/e2e/private-storage.spec.ts",
+            "tests/e2e/blocked-site-storage.spec.ts",
+            "--project=firefox",
+            "--workers=2",
+            "--reporter=json"
+          ],
+          "configFile": "/Volumes/github/private/opensheet/playwright.config.ts",
+          "rootDir": "/Volumes/github/private/opensheet/tests/e2e",
+          "failOnFlakyTests": false,
+          "forbidOnly": false,
+          "fullyParallel": false,
+          "globalSetup": null,
+          "globalTeardown": null,
+          "globalTimeout": 0,
+          "grep": {},
+          "grepInvert": null,
+          "maxFailures": 0,
+          "metadata": {
+            "actualWorkers": 2
+          },
+          "preserveOutput": "always",
+          "projects": [
+            {
+              "outputDir": "/Volumes/github/private/opensheet/test-results",
+              "repeatEach": 1,
+              "retries": 0,
+              "metadata": {
+                "actualWorkers": 2
+              },
+              "id": "chromium",
+              "name": "chromium",
+              "testDir": "/Volumes/github/private/opensheet/tests/e2e",
+              "testIgnore": [],
+              "testMatch": [
+                "**/*.spec.ts"
+              ],
+              "timeout": 30000
+            },
+            {
+              "outputDir": "/Volumes/github/private/opensheet/test-results",
+              "repeatEach": 1,
+              "retries": 0,
+              "metadata": {
+                "actualWorkers": 2
+              },
+              "id": "webkit",
+              "name": "webkit",
+              "testDir": "/Volumes/github/private/opensheet/tests/e2e",
+              "testIgnore": [],
+              "testMatch": [
+                "**/*.spec.ts"
+              ],
+              "timeout": 30000
+            },
+            {
+              "outputDir": "/Volumes/github/private/opensheet/test-results",
+              "repeatEach": 1,
+              "retries": 0,
+              "metadata": {
+                "actualWorkers": 2
+              },
+              "id": "firefox",
+              "name": "firefox",
+              "testDir": "/Volumes/github/private/opensheet/tests/e2e",
+              "testIgnore": [],
+              "testMatch": [
+                "**/*.spec.ts"
+              ],
+              "timeout": 30000
+            }
+          ],
+          "quiet": false,
+          "reporter": [
+            [
+              "json"
+            ]
+          ],
+          "reportSlowTests": {
+            "max": 5,
+            "threshold": 300000
+          },
+          "shard": null,
+          "tags": [],
+          "updateSnapshots": "missing",
+          "updateSourceMethod": "patch",
+          "version": "1.63.0",
+          "workers": 2,
+          "webServer": {
+            "command": "pnpm dev",
+            "url": "http://127.0.0.1:5173",
+            "reuseExistingServer": false
+          }
+        },
+        "suites": [
+          {
+            "title": "blocked-site-storage.spec.ts",
+            "file": "blocked-site-storage.spec.ts",
+            "column": 0,
+            "line": 0,
+            "specs": [
+              {
+                "title": "Firefox site-data denial keeps a saved workbook recoverable in the same profile",
+                "ok": true,
+                "tags": [],
+                "tests": [
+                  {
+                    "timeout": 240000,
+                    "annotations": [],
+                    "expectedStatus": "passed",
+                    "projectId": "firefox",
+                    "projectName": "firefox",
+                    "results": [
+                      {
+                        "workerIndex": 0,
+                        "parallelIndex": 0,
+                        "status": "passed",
+                        "duration": 13416,
+                        "errors": [],
+                        "stdout": [],
+                        "stderr": [],
+                        "retry": 0,
+                        "steps": [
+                          {
+                            "title": "Save edits",
+                            "duration": 7062
+                          },
+                          {
+                            "title": "Block site data",
+                            "duration": 3338
+                          },
+                          {
+                            "title": "Restore access and verify history",
+                            "duration": 2995
+                          }
+                        ],
+                        "startTime": "2026-12-02T04:58:31.207Z",
+                        "annotations": [],
+                        "attachments": []
+                      }
+                    ],
+                    "status": "expected"
+                  }
+                ],
+                "id": "1b9d6c0d2c4c91627185-9fd141d1fb126af2b850",
+                "file": "blocked-site-storage.spec.ts",
+                "line": 7,
+                "column": 1
+              }
+            ]
+          },
+          {
+            "title": "broadcast-channel-startup.spec.ts",
+            "file": "broadcast-channel-startup.spec.ts",
+            "column": 0,
+            "line": 0,
+            "specs": [
+              {
+                "title": "denied tab synchronization releases the writer and allows the saved workbook to reopen",
+                "ok": true,
+                "tags": [],
+                "tests": [
+                  {
+                    "timeout": 30000,
+                    "annotations": [],
+                    "expectedStatus": "passed",
+                    "projectId": "firefox",
+                    "projectName": "firefox",
+                    "results": [
+                      {
+                        "workerIndex": 1,
+                        "parallelIndex": 1,
+                        "status": "passed",
+                        "duration": 3285,
+                        "errors": [],
+                        "stdout": [],
+                        "stderr": [],
+                        "retry": 0,
+                        "startTime": "2026-12-02T04:58:31.224Z",
+                        "annotations": [],
+                        "attachments": []
+                      }
+                    ],
+                    "status": "expected"
+                  }
+                ],
+                "id": "88e59fbd2c35182f8050-e226a338895c8bfbfeea",
+                "file": "broadcast-channel-startup.spec.ts",
+                "line": 3,
+                "column": 1
+              },
+              {
+                "title": "channel denial leaves no new workbook, and Worker denial closes the channel",
+                "ok": true,
+                "tags": [],
+                "tests": [
+                  {
+                    "timeout": 30000,
+                    "annotations": [],
+                    "expectedStatus": "passed",
+                    "projectId": "firefox",
+                    "projectName": "firefox",
+                    "results": [
+                      {
+                        "workerIndex": 1,
+                        "parallelIndex": 1,
+                        "status": "passed",
+                        "duration": 1193,
+                        "errors": [],
+                        "stdout": [],
+                        "stderr": [],
+                        "retry": 0,
+                        "startTime": "2026-12-02T04:58:37.344Z",
+                        "annotations": [],
+                        "attachments": []
+                      }
+                    ],
+                    "status": "expected"
+                  }
+                ],
+                "id": "88e59fbd2c35182f8050-8c077a85b0d5d3bf8087",
+                "file": "broadcast-channel-startup.spec.ts",
+                "line": 67,
+                "column": 1
+              }
+            ]
+          },
+          {
+            "title": "budget-workload.spec.ts",
+            "file": "budget-workload.spec.ts",
+            "column": 0,
+            "line": 0,
+            "specs": [
+              {
+                "title": "budget workload recalculates cross-sheet mixed references through history and cold reopen",
+                "ok": true,
+                "tags": [],
+                "tests": [
+                  {
+                    "timeout": 30000,
+                    "annotations": [],
+                    "expectedStatus": "passed",
+                    "projectId": "firefox",
+                    "projectName": "firefox",
+                    "results": [
+                      {
+                        "workerIndex": 1,
+                        "parallelIndex": 1,
+                        "status": "passed",
+                        "duration": 2201,
+                        "errors": [],
+                        "stdout": [],
+                        "stderr": [],
+                        "retry": 0,
+                        "startTime": "2026-12-02T04:58:38.564Z",
+                        "annotations": [],
+                        "attachments": []
+                      }
+                    ],
+                    "status": "expected"
+                  }
+                ],
+                "id": "2915b705f72182848a02-f50d5eb45579719466de",
+                "file": "budget-workload.spec.ts",
+                "line": 9,
+                "column": 1
+              },
+              {
+                "title": "budget calculations survive verified Worker page-cache eviction and reopen",
+                "ok": true,
+                "tags": [],
+                "tests": [
+                  {
+                    "timeout": 60000,
+                    "annotations": [],
+                    "expectedStatus": "passed",
+                    "projectId": "firefox",
+                    "projectName": "firefox",
+                    "results": [
+                      {
+                        "workerIndex": 1,
+                        "parallelIndex": 1,
+                        "status": "passed",
+                        "duration": 3032,
+                        "errors": [],
+                        "stdout": [],
+                        "stderr": [],
+                        "retry": 0,
+                        "startTime": "2026-12-02T04:58:40.777Z",
+                        "annotations": [],
+                        "attachments": []
+                      }
+                    ],
+                    "status": "expected"
+                  }
+                ],
+                "id": "2915b705f72182848a02-c0230dc01b162adfd662",
+                "file": "budget-workload.spec.ts",
+                "line": 94,
+                "column": 1
+              }
+            ]
+          },
+          {
+            "title": "cross-site-workbook.spec.ts",
+            "file": "cross-site-workbook.spec.ts",
+            "column": 0,
+            "line": 0,
+            "specs": [
+              {
+                "title": "cross-site embedding preserves direct workbook storage with an IndexedDB reference",
+                "ok": true,
+                "tags": [],
+                "tests": [
+                  {
+                    "timeout": 180000,
+                    "annotations": [],
+                    "expectedStatus": "passed",
+                    "projectId": "firefox",
+                    "projectName": "firefox",
+                    "results": [
+                      {
+                        "workerIndex": 2,
+                        "parallelIndex": 0,
+                        "status": "passed",
+                        "duration": 2215,
+                        "errors": [],
+                        "stdout": [],
+                        "stderr": [],
+                        "retry": 0,
+                        "startTime": "2026-12-02T04:59:20.570Z",
+                        "annotations": [],
+                        "attachments": []
+                      }
+                    ],
+                    "status": "expected"
+                  }
+                ],
+                "id": "4218b607b7e71d790543-e3ecec0df95da7baae5d",
+                "file": "cross-site-workbook.spec.ts",
+                "line": 48,
+                "column": 3
+              },
+              {
+                "title": "cross-site embedding preserves direct workbook storage with a legacy reference",
+                "ok": true,
+                "tags": [],
+                "tests": [
+                  {
+                    "timeout": 180000,
+                    "annotations": [],
+                    "expectedStatus": "passed",
+                    "projectId": "firefox",
+                    "projectName": "firefox",
+                    "results": [
+                      {
+                        "workerIndex": 2,
+                        "parallelIndex": 0,
+                        "status": "passed",
+                        "duration": 1365,
+                        "errors": [],
+                        "stdout": [],
+                        "stderr": [],
+                        "retry": 0,
+                        "startTime": "2026-12-02T04:59:23.400Z",
+                        "annotations": [],
+                        "attachments": []
+                      }
+                    ],
+                    "status": "expected"
+                  }
+                ],
+                "id": "4218b607b7e71d790543-69b067d5c8f94299a857",
+                "file": "cross-site-workbook.spec.ts",
+                "line": 48,
+                "column": 3
+              }
+            ]
+          },
+          {
+            "title": "local-file-review.spec.ts",
+            "file": "local-file-review.spec.ts",
+            "column": 0,
+            "line": 0,
+            "specs": [
+              {
+                "title": "reviews a local XLSX before replacing the workbook and round-trips supported edits",
+                "ok": true,
+                "tags": [],
+                "tests": [
+                  {
+                    "timeout": 30000,
+                    "annotations": [],
+                    "expectedStatus": "passed",
+                    "projectId": "firefox",
+                    "projectName": "firefox",
+                    "results": [
+                      {
+                        "workerIndex": 1,
+                        "parallelIndex": 1,
+                        "status": "passed",
+                        "duration": 4431,
+                        "errors": [],
+                        "stdout": [],
+                        "stderr": [],
+                        "retry": 0,
+                        "startTime": "2026-12-02T04:58:43.865Z",
+                        "annotations": [],
+                        "attachments": []
+                      }
+                    ],
+                    "status": "expected"
+                  }
+                ],
+                "id": "0d0a38b5a3b488c3464b-af957a0dc48d79aa94d5",
+                "file": "local-file-review.spec.ts",
+                "line": 88,
+                "column": 1
+              },
+              {
+                "title": "cancels a pending XLSX read, ignores late results and can retry the same file",
+                "ok": true,
+                "tags": [],
+                "tests": [
+                  {
+                    "timeout": 30000,
+                    "annotations": [],
+                    "expectedStatus": "passed",
+                    "projectId": "firefox",
+                    "projectName": "firefox",
+                    "results": [
+                      {
+                        "workerIndex": 1,
+                        "parallelIndex": 1,
+                        "status": "passed",
+                        "duration": 2053,
+                        "errors": [],
+                        "stdout": [],
+                        "stderr": [],
+                        "retry": 0,
+                        "startTime": "2026-12-02T04:58:48.309Z",
+                        "annotations": [],
+                        "attachments": []
+                      }
+                    ],
+                    "status": "expected"
+                  }
+                ],
+                "id": "0d0a38b5a3b488c3464b-cdc2de810cd7f9c58221",
+                "file": "local-file-review.spec.ts",
+                "line": 198,
+                "column": 1
+              },
+              {
+                "title": "XLSX Worker startup failure preserves the workbook and allows retry",
+                "ok": true,
+                "tags": [],
+                "tests": [
+                  {
+                    "timeout": 30000,
+                    "annotations": [],
+                    "expectedStatus": "passed",
+                    "projectId": "firefox",
+                    "projectName": "firefox",
+                    "results": [
+                      {
+                        "workerIndex": 1,
+                        "parallelIndex": 1,
+                        "status": "passed",
+                        "duration": 2359,
+                        "errors": [],
+                        "stdout": [],
+                        "stderr": [],
+                        "retry": 0,
+                        "startTime": "2026-12-02T04:58:50.374Z",
+                        "annotations": [],
+                        "attachments": []
+                      }
+                    ],
+                    "status": "expected"
+                  }
+                ],
+                "id": "0d0a38b5a3b488c3464b-ab50acf1599c91e4b46f",
+                "file": "local-file-review.spec.ts",
+                "line": 267,
+                "column": 3
+              },
+              {
+                "title": "XLSX Worker message failure preserves the workbook and allows retry",
+                "ok": true,
+                "tags": [],
+                "tests": [
+                  {
+                    "timeout": 30000,
+                    "annotations": [],
+                    "expectedStatus": "passed",
+                    "projectId": "firefox",
+                    "projectName": "firefox",
+                    "results": [
+                      {
+                        "workerIndex": 1,
+                        "parallelIndex": 1,
+                        "status": "passed",
+                        "duration": 1334,
+                        "errors": [],
+                        "stdout": [],
+                        "stderr": [],
+                        "retry": 0,
+                        "startTime": "2026-12-02T04:58:52.744Z",
+                        "annotations": [],
+                        "attachments": []
+                      }
+                    ],
+                    "status": "expected"
+                  }
+                ],
+                "id": "0d0a38b5a3b488c3464b-9456841fb9aef196470a",
+                "file": "local-file-review.spec.ts",
+                "line": 267,
+                "column": 3
+              },
+              {
+                "title": "cancels XLSX workbook preparation and cleans up storage",
+                "ok": true,
+                "tags": [],
+                "tests": [
+                  {
+                    "timeout": 30000,
+                    "annotations": [],
+                    "expectedStatus": "passed",
+                    "projectId": "firefox",
+                    "projectName": "firefox",
+                    "results": [
+                      {
+                        "workerIndex": 1,
+                        "parallelIndex": 1,
+                        "status": "passed",
+                        "duration": 1904,
+                        "errors": [],
+                        "stdout": [],
+                        "stderr": [],
+                        "retry": 0,
+                        "startTime": "2026-12-02T04:58:54.085Z",
+                        "annotations": [],
+                        "attachments": []
+                      }
+                    ],
+                    "status": "expected"
+                  }
+                ],
+                "id": "0d0a38b5a3b488c3464b-5e229fbd0eed44842b73",
+                "file": "local-file-review.spec.ts",
+                "line": 326,
+                "column": 3
+              },
+              {
+                "title": "cancels CSV workbook preparation and cleans up storage",
+                "ok": true,
+                "tags": [],
+                "tests": [
+                  {
+                    "timeout": 30000,
+                    "annotations": [],
+                    "expectedStatus": "passed",
+                    "projectId": "firefox",
+                    "projectName": "firefox",
+                    "results": [
+                      {
+                        "workerIndex": 1,
+                        "parallelIndex": 1,
+                        "status": "passed",
+                        "duration": 2825,
+                        "errors": [],
+                        "stdout": [],
+                        "stderr": [],
+                        "retry": 0,
+                        "startTime": "2026-12-02T04:58:55.999Z",
+                        "annotations": [],
+                        "attachments": []
+                      }
+                    ],
+                    "status": "expected"
+                  }
+                ],
+                "id": "0d0a38b5a3b488c3464b-af6c93eedd8a5a46d946",
+                "file": "local-file-review.spec.ts",
+                "line": 326,
+                "column": 3
+              },
+              {
+                "title": "cancels XLSX workbook preparation and reports failed cleanup",
+                "ok": true,
+                "tags": [],
+                "tests": [
+                  {
+                    "timeout": 30000,
+                    "annotations": [],
+                    "expectedStatus": "passed",
+                    "projectId": "firefox",
+                    "projectName": "firefox",
+                    "results": [
+                      {
+                        "workerIndex": 1,
+                        "parallelIndex": 1,
+                        "status": "passed",
+                        "duration": 1723,
+                        "errors": [],
+                        "stdout": [],
+                        "stderr": [],
+                        "retry": 0,
+                        "startTime": "2026-12-02T04:58:58.833Z",
+                        "annotations": [],
+                        "attachments": []
+                      }
+                    ],
+                    "status": "expected"
+                  }
+                ],
+                "id": "0d0a38b5a3b488c3464b-777a1c5112fbc69ca5b4",
+                "file": "local-file-review.spec.ts",
+                "line": 326,
+                "column": 3
+              },
+              {
+                "title": "cancels XLSX workbook preparation by changing scenes and cleans up storage",
+                "ok": true,
+                "tags": [],
+                "tests": [
+                  {
+                    "timeout": 30000,
+                    "annotations": [],
+                    "expectedStatus": "passed",
+                    "projectId": "firefox",
+                    "projectName": "firefox",
+                    "results": [
+                      {
+                        "workerIndex": 1,
+                        "parallelIndex": 1,
+                        "status": "passed",
+                        "duration": 2641,
+                        "errors": [],
+                        "stdout": [],
+                        "stderr": [],
+                        "retry": 0,
+                        "startTime": "2026-12-02T04:59:00.564Z",
+                        "annotations": [],
+                        "attachments": []
+                      }
+                    ],
+                    "status": "expected"
+                  }
+                ],
+                "id": "0d0a38b5a3b488c3464b-613645b479dddfd11668",
+                "file": "local-file-review.spec.ts",
+                "line": 326,
+                "column": 3
+              },
+              {
+                "title": "cancels XLSX workbook preparation by changing scenes and reports failed cleanup",
+                "ok": true,
+                "tags": [],
+                "tests": [
+                  {
+                    "timeout": 30000,
+                    "annotations": [],
+                    "expectedStatus": "passed",
+                    "projectId": "firefox",
+                    "projectName": "firefox",
+                    "results": [
+                      {
+                        "workerIndex": 1,
+                        "parallelIndex": 1,
+                        "status": "passed",
+                        "duration": 1939,
+                        "errors": [],
+                        "stdout": [],
+                        "stderr": [],
+                        "retry": 0,
+                        "startTime": "2026-12-02T04:59:03.209Z",
+                        "annotations": [],
+                        "attachments": []
+                      }
+                    ],
+                    "status": "expected"
+                  }
+                ],
+                "id": "0d0a38b5a3b488c3464b-5ba6fdc1ede0296135bb",
+                "file": "local-file-review.spec.ts",
+                "line": 326,
+                "column": 3
+              },
+              {
+                "title": "a published converted workbook remains saved while attachment finishes",
+                "ok": true,
+                "tags": [],
+                "tests": [
+                  {
+                    "timeout": 30000,
+                    "annotations": [],
+                    "expectedStatus": "passed",
+                    "projectId": "firefox",
+                    "projectName": "firefox",
+                    "results": [
+                      {
+                        "workerIndex": 1,
+                        "parallelIndex": 1,
+                        "status": "passed",
+                        "duration": 2262,
+                        "errors": [],
+                        "stdout": [],
+                        "stderr": [],
+                        "retry": 0,
+                        "startTime": "2026-12-02T04:59:05.153Z",
+                        "annotations": [],
+                        "attachments": []
+                      }
+                    ],
+                    "status": "expected"
+                  }
+                ],
+                "id": "0d0a38b5a3b488c3464b-9d161a4a64accc100751",
+                "file": "local-file-review.spec.ts",
+                "line": 439,
+                "column": 1
+              },
+              {
+                "title": "a converted import cannot overwrite a newer scene reference",
+                "ok": true,
+                "tags": [],
+                "tests": [
+                  {
+                    "timeout": 30000,
+                    "annotations": [],
+                    "expectedStatus": "passed",
+                    "projectId": "firefox",
+                    "projectName": "firefox",
+                    "results": [
+                      {
+                        "workerIndex": 1,
+                        "parallelIndex": 1,
+                        "status": "passed",
+                        "duration": 3401,
+                        "errors": [],
+                        "stdout": [],
+                        "stderr": [],
+                        "retry": 0,
+                        "startTime": "2026-12-02T04:59:07.420Z",
+                        "annotations": [],
+                        "attachments": []
+                      }
+                    ],
+                    "status": "expected"
+                  }
+                ],
+                "id": "0d0a38b5a3b488c3464b-d09260b34d514005b2a9",
+                "file": "local-file-review.spec.ts",
+                "line": 484,
+                "column": 1
+              },
+              {
+                "title": "a read-only scene cannot replace the writer’s workbook with a converted file",
+                "ok": true,
+                "tags": [],
+                "tests": [
+                  {
+                    "timeout": 30000,
+                    "annotations": [],
+                    "expectedStatus": "passed",
+                    "projectId": "firefox",
+                    "projectName": "firefox",
+                    "results": [
+                      {
+                        "workerIndex": 1,
+                        "parallelIndex": 1,
+                        "status": "passed",
+                        "duration": 2332,
+                        "errors": [],
+                        "stdout": [],
+                        "stderr": [],
+                        "retry": 0,
+                        "startTime": "2026-12-02T04:59:10.828Z",
+                        "annotations": [],
+                        "attachments": []
+                      }
+                    ],
+                    "status": "expected"
+                  }
+                ],
+                "id": "0d0a38b5a3b488c3464b-ac34e4523207ec7de51f",
+                "file": "local-file-review.spec.ts",
+                "line": 516,
+                "column": 1
+              },
+              {
+                "title": "a converted file stays in the dedicated Performance Lab workbook after reload",
+                "ok": true,
+                "tags": [],
+                "tests": [
+                  {
+                    "timeout": 30000,
+                    "annotations": [],
+                    "expectedStatus": "passed",
+                    "projectId": "firefox",
+                    "projectName": "firefox",
+                    "results": [
+                      {
+                        "workerIndex": 1,
+                        "parallelIndex": 1,
+                        "status": "passed",
+                        "duration": 1329,
+                        "errors": [],
+                        "stdout": [],
+                        "stderr": [],
+                        "retry": 0,
+                        "startTime": "2026-12-02T04:59:13.166Z",
+                        "annotations": [],
+                        "attachments": []
+                      }
+                    ],
+                    "status": "expected"
+                  }
+                ],
+                "id": "0d0a38b5a3b488c3464b-88fe0c2ab3593f6a55a7",
+                "file": "local-file-review.spec.ts",
+                "line": 534,
+                "column": 1
+              },
+              {
+                "title": "an XLSX import at the browser quota retains the previous workbook and offers a retry",
+                "ok": true,
+                "tags": [],
+                "tests": [
+                  {
+                    "timeout": 30000,
+                    "annotations": [],
+                    "expectedStatus": "passed",
+                    "projectId": "firefox",
+                    "projectName": "firefox",
+                    "results": [
+                      {
+                        "workerIndex": 1,
+                        "parallelIndex": 1,
+                        "status": "passed",
+                        "duration": 1877,
+                        "errors": [],
+                        "stdout": [],
+                        "stderr": [],
+                        "retry": 0,
+                        "startTime": "2026-12-02T04:59:14.501Z",
+                        "annotations": [],
+                        "attachments": []
+                      }
+                    ],
+                    "status": "expected"
+                  }
+                ],
+                "id": "0d0a38b5a3b488c3464b-32ebe58b109aa2b0438c",
+                "file": "local-file-review.spec.ts",
+                "line": 552,
+                "column": 3
+              },
+              {
+                "title": "an XLSX import at the OpenSheet limit retains the previous workbook and offers a retry",
+                "ok": true,
+                "tags": [],
+                "tests": [
+                  {
+                    "timeout": 30000,
+                    "annotations": [],
+                    "expectedStatus": "passed",
+                    "projectId": "firefox",
+                    "projectName": "firefox",
+                    "results": [
+                      {
+                        "workerIndex": 1,
+                        "parallelIndex": 1,
+                        "status": "passed",
+                        "duration": 1565,
+                        "errors": [],
+                        "stdout": [],
+                        "stderr": [],
+                        "retry": 0,
+                        "startTime": "2026-12-02T04:59:16.382Z",
+                        "annotations": [],
+                        "attachments": []
+                      }
+                    ],
+                    "status": "expected"
+                  }
+                ],
+                "id": "0d0a38b5a3b488c3464b-4e77018fb0dcc187a0d4",
+                "file": "local-file-review.spec.ts",
+                "line": 552,
+                "column": 3
+              }
+            ]
+          },
+          {
+            "title": "lock-handover.spec.ts",
+            "file": "lock-handover.spec.ts",
+            "column": 0,
+            "line": 0,
+            "specs": [
+              {
+                "title": "failed Worker releases its writer lock after error",
+                "ok": true,
+                "tags": [],
+                "tests": [
+                  {
+                    "timeout": 30000,
+                    "annotations": [],
+                    "expectedStatus": "passed",
+                    "projectId": "firefox",
+                    "projectName": "firefox",
+                    "results": [
+                      {
+                        "workerIndex": 0,
+                        "parallelIndex": 0,
+                        "status": "passed",
+                        "duration": 2708,
+                        "errors": [],
+                        "stdout": [],
+                        "stderr": [],
+                        "retry": 0,
+                        "startTime": "2026-12-02T04:58:44.644Z",
+                        "annotations": [],
+                        "attachments": []
+                      }
+                    ],
+                    "status": "expected"
+                  }
+                ],
+                "id": "55dc9dd38e72fe49d5fe-45dd473bfbfabcca95bc",
+                "file": "lock-handover.spec.ts",
+                "line": 4,
+                "column": 3
+              },
+              {
+                "title": "failed Worker releases its writer lock after messageerror",
+                "ok": true,
+                "tags": [],
+                "tests": [
+                  {
+                    "timeout": 30000,
+                    "annotations": [],
+                    "expectedStatus": "passed",
+                    "projectId": "firefox",
+                    "projectName": "firefox",
+                    "results": [
+                      {
+                        "workerIndex": 0,
+                        "parallelIndex": 0,
+                        "status": "passed",
+                        "duration": 2050,
+                        "errors": [],
+                        "stdout": [],
+                        "stderr": [],
+                        "retry": 0,
+                        "startTime": "2026-12-02T04:58:48.654Z",
+                        "annotations": [],
+                        "attachments": []
+                      }
+                    ],
+                    "status": "expected"
+                  }
+                ],
+                "id": "55dc9dd38e72fe49d5fe-e4cf9590de42d544b994",
+                "file": "lock-handover.spec.ts",
+                "line": 4,
+                "column": 3
+              },
+              {
+                "title": "a read-only tab can take over after the writer closes, reloading the latest head",
+                "ok": true,
+                "tags": [],
+                "tests": [
+                  {
+                    "timeout": 30000,
+                    "annotations": [],
+                    "expectedStatus": "passed",
+                    "projectId": "firefox",
+                    "projectName": "firefox",
+                    "results": [
+                      {
+                        "workerIndex": 0,
+                        "parallelIndex": 0,
+                        "status": "passed",
+                        "duration": 3176,
+                        "errors": [],
+                        "stdout": [],
+                        "stderr": [],
+                        "retry": 0,
+                        "startTime": "2026-12-02T04:58:50.720Z",
+                        "annotations": [],
+                        "attachments": []
+                      }
+                    ],
+                    "status": "expected"
+                  }
+                ],
+                "id": "55dc9dd38e72fe49d5fe-3e8aab5377d59c15644f",
+                "file": "lock-handover.spec.ts",
+                "line": 51,
+                "column": 1
+              },
+              {
+                "title": "competing readers cannot both become writers",
+                "ok": true,
+                "tags": [],
+                "tests": [
+                  {
+                    "timeout": 30000,
+                    "annotations": [],
+                    "expectedStatus": "passed",
+                    "projectId": "firefox",
+                    "projectName": "firefox",
+                    "results": [
+                      {
+                        "workerIndex": 0,
+                        "parallelIndex": 0,
+                        "status": "passed",
+                        "duration": 2094,
+                        "errors": [],
+                        "stdout": [],
+                        "stderr": [],
+                        "retry": 0,
+                        "startTime": "2026-12-02T04:58:53.906Z",
+                        "annotations": [],
+                        "attachments": []
+                      }
+                    ],
+                    "status": "expected"
+                  }
+                ],
+                "id": "55dc9dd38e72fe49d5fe-f99fe74bf3636041bc7c",
+                "file": "lock-handover.spec.ts",
+                "line": 109,
+                "column": 1
+              },
+              {
+                "title": "failed recovery releases the lock for another reader",
+                "ok": true,
+                "tags": [],
+                "tests": [
+                  {
+                    "timeout": 30000,
+                    "annotations": [],
+                    "expectedStatus": "passed",
+                    "projectId": "firefox",
+                    "projectName": "firefox",
+                    "results": [
+                      {
+                        "workerIndex": 0,
+                        "parallelIndex": 0,
+                        "status": "passed",
+                        "duration": 1909,
+                        "errors": [],
+                        "stdout": [],
+                        "stderr": [],
+                        "retry": 0,
+                        "startTime": "2026-12-02T04:58:56.014Z",
+                        "annotations": [],
+                        "attachments": []
+                      }
+                    ],
+                    "status": "expected"
+                  }
+                ],
+                "id": "55dc9dd38e72fe49d5fe-14c86e8d27ddd03dd9c8",
+                "file": "lock-handover.spec.ts",
+                "line": 158,
+                "column": 1
+              },
+              {
+                "title": "explicit read-only mode never exposes the handover action",
+                "ok": true,
+                "tags": [],
+                "tests": [
+                  {
+                    "timeout": 30000,
+                    "annotations": [],
+                    "expectedStatus": "passed",
+                    "projectId": "firefox",
+                    "projectName": "firefox",
+                    "results": [
+                      {
+                        "workerIndex": 0,
+                        "parallelIndex": 0,
+                        "status": "passed",
+                        "duration": 1314,
+                        "errors": [],
+                        "stdout": [],
+                        "stderr": [],
+                        "retry": 0,
+                        "startTime": "2026-12-02T04:58:57.930Z",
+                        "annotations": [],
+                        "attachments": []
+                      }
+                    ],
+                    "status": "expected"
+                  }
+                ],
+                "id": "55dc9dd38e72fe49d5fe-05a77db5ab888b8ecb17",
+                "file": "lock-handover.spec.ts",
+                "line": 219,
+                "column": 1
+              }
+            ]
+          },
+          {
+            "title": "malformed-indexeddb.spec.ts",
+            "file": "malformed-indexeddb.spec.ts",
+            "column": 0,
+            "line": 0,
+            "specs": [
+              {
+                "title": "rejects a malformed main-thread IndexedDB before allocating resources and retries",
+                "ok": true,
+                "tags": [],
+                "tests": [
+                  {
+                    "timeout": 30000,
+                    "annotations": [],
+                    "expectedStatus": "passed",
+                    "projectId": "firefox",
+                    "projectName": "firefox",
+                    "results": [
+                      {
+                        "workerIndex": 0,
+                        "parallelIndex": 0,
+                        "status": "passed",
+                        "duration": 1130,
+                        "errors": [],
+                        "stdout": [],
+                        "stderr": [],
+                        "retry": 0,
+                        "startTime": "2026-12-02T04:58:59.259Z",
+                        "annotations": [],
+                        "attachments": []
+                      }
+                    ],
+                    "status": "expected"
+                  }
+                ],
+                "id": "a65ae44f6f2f81135c19-24901b658c0e28c8b26d",
+                "file": "malformed-indexeddb.spec.ts",
+                "line": 4,
+                "column": 1
+              },
+              {
+                "title": "rejects malformed Worker-side IndexedDB and reopens unchanged data after retry",
+                "ok": true,
+                "tags": [],
+                "tests": [
+                  {
+                    "timeout": 30000,
+                    "annotations": [],
+                    "expectedStatus": "passed",
+                    "projectId": "firefox",
+                    "projectName": "firefox",
+                    "results": [
+                      {
+                        "workerIndex": 0,
+                        "parallelIndex": 0,
+                        "status": "passed",
+                        "duration": 1609,
+                        "errors": [],
+                        "stdout": [],
+                        "stderr": [],
+                        "retry": 0,
+                        "startTime": "2026-12-02T04:59:00.396Z",
+                        "annotations": [],
+                        "attachments": []
+                      }
+                    ],
+                    "status": "expected"
+                  }
+                ],
+                "id": "a65ae44f6f2f81135c19-679dccce8361fdddf7ae",
+                "file": "malformed-indexeddb.spec.ts",
+                "line": 61,
+                "column": 1
+              }
+            ]
+          },
+          {
+            "title": "malformed-web-locks.spec.ts",
+            "file": "malformed-web-locks.spec.ts",
+            "column": 0,
+            "line": 0,
+            "specs": [
+              {
+                "title": "Worker malformed Web Locks preserves the saved workbook for retry",
+                "ok": true,
+                "tags": [],
+                "tests": [
+                  {
+                    "timeout": 30000,
+                    "annotations": [],
+                    "expectedStatus": "passed",
+                    "projectId": "firefox",
+                    "projectName": "firefox",
+                    "results": [
+                      {
+                        "workerIndex": 0,
+                        "parallelIndex": 0,
+                        "status": "passed",
+                        "duration": 1295,
+                        "errors": [],
+                        "stdout": [],
+                        "stderr": [],
+                        "retry": 0,
+                        "startTime": "2026-12-02T04:59:02.018Z",
+                        "annotations": [],
+                        "attachments": []
+                      }
+                    ],
+                    "status": "expected"
+                  }
+                ],
+                "id": "02a5fe6f46a5dfbf7c1c-5114eef3b6df82f60f16",
+                "file": "malformed-web-locks.spec.ts",
+                "line": 5,
+                "column": 3
+              },
+              {
+                "title": "Worker not-allowed Web Locks preserves the saved workbook for retry",
+                "ok": true,
+                "tags": [],
+                "tests": [
+                  {
+                    "timeout": 30000,
+                    "annotations": [],
+                    "expectedStatus": "passed",
+                    "projectId": "firefox",
+                    "projectName": "firefox",
+                    "results": [
+                      {
+                        "workerIndex": 0,
+                        "parallelIndex": 0,
+                        "status": "passed",
+                        "duration": 2209,
+                        "errors": [],
+                        "stdout": [],
+                        "stderr": [],
+                        "retry": 0,
+                        "startTime": "2026-12-02T04:59:03.319Z",
+                        "annotations": [],
+                        "attachments": []
+                      }
+                    ],
+                    "status": "expected"
+                  }
+                ],
+                "id": "02a5fe6f46a5dfbf7c1c-afcc1237435c7dc5fcd2",
+                "file": "malformed-web-locks.spec.ts",
+                "line": 5,
+                "column": 3
+              }
+            ]
+          },
+          {
+            "title": "opaque-sandbox-capabilities.spec.ts",
+            "file": "opaque-sandbox-capabilities.spec.ts",
+            "column": 0,
+            "line": 0,
+            "specs": [
+              {
+                "title": "reports initialization failures in an opaque sandbox without modifying a saved workbook",
+                "ok": true,
+                "tags": [],
+                "tests": [
+                  {
+                    "timeout": 30000,
+                    "annotations": [],
+                    "expectedStatus": "passed",
+                    "projectId": "firefox",
+                    "projectName": "firefox",
+                    "results": [
+                      {
+                        "workerIndex": 0,
+                        "parallelIndex": 0,
+                        "status": "passed",
+                        "duration": 1963,
+                        "errors": [],
+                        "stdout": [],
+                        "stderr": [],
+                        "retry": 0,
+                        "startTime": "2026-12-02T04:59:05.545Z",
+                        "annotations": [],
+                        "attachments": []
+                      }
+                    ],
+                    "status": "expected"
+                  }
+                ],
+                "id": "7173b418ffadc8dce63a-359b0e57ca0b216647d4",
+                "file": "opaque-sandbox-capabilities.spec.ts",
+                "line": 3,
+                "column": 1
+              }
+            ]
+          },
+          {
+            "title": "order-workload.spec.ts",
+            "file": "order-workload.spec.ts",
+            "column": 0,
+            "line": 0,
+            "specs": [
+              {
+                "title": "order workload preserves inputs, calculations and metadata through native exports",
+                "ok": true,
+                "tags": [],
+                "tests": [
+                  {
+                    "timeout": 30000,
+                    "annotations": [],
+                    "expectedStatus": "passed",
+                    "projectId": "firefox",
+                    "projectName": "firefox",
+                    "results": [
+                      {
+                        "workerIndex": 0,
+                        "parallelIndex": 0,
+                        "status": "passed",
+                        "duration": 1887,
+                        "errors": [],
+                        "stdout": [],
+                        "stderr": [],
+                        "retry": 0,
+                        "startTime": "2026-12-02T04:59:07.658Z",
+                        "annotations": [],
+                        "attachments": []
+                      }
+                    ],
+                    "status": "expected"
+                  }
+                ],
+                "id": "f9c7e9628bcde43cc0bf-da17afecd3b788ee77b1",
+                "file": "order-workload.spec.ts",
+                "line": 4,
+                "column": 1
+              }
+            ]
+          },
+          {
+            "title": "private-storage.spec.ts",
+            "file": "private-storage.spec.ts",
+            "column": 0,
+            "line": 0,
+            "specs": [
+              {
+                "title": "private browsing keeps edits through reload and discards them at session end",
+                "ok": true,
+                "tags": [],
+                "tests": [
+                  {
+                    "timeout": 90000,
+                    "annotations": [],
+                    "expectedStatus": "passed",
+                    "projectId": "firefox",
+                    "projectName": "firefox",
+                    "results": [
+                      {
+                        "workerIndex": 0,
+                        "parallelIndex": 0,
+                        "status": "passed",
+                        "duration": 9578,
+                        "errors": [],
+                        "stdout": [],
+                        "stderr": [],
+                        "retry": 0,
+                        "startTime": "2026-12-02T04:59:09.567Z",
+                        "annotations": [],
+                        "attachments": []
+                      }
+                    ],
+                    "status": "expected"
+                  }
+                ],
+                "id": "1e4c4e916e7a9d463acd-3214c7b702721a73de68",
+                "file": "private-storage.spec.ts",
+                "line": 6,
+                "column": 1
+              }
+            ]
+          },
+          {
+            "title": "worker-csp-startup.spec.ts",
+            "file": "worker-csp-startup.spec.ts",
+            "column": 0,
+            "line": 0,
+            "specs": [
+              {
+                "title": "startup reports policy and saved data survives retry",
+                "ok": true,
+                "tags": [],
+                "tests": [
+                  {
+                    "timeout": 30000,
+                    "annotations": [],
+                    "expectedStatus": "passed",
+                    "projectId": "firefox",
+                    "projectName": "firefox",
+                    "results": [
+                      {
+                        "workerIndex": 1,
+                        "parallelIndex": 1,
+                        "status": "passed",
+                        "duration": 1912,
+                        "errors": [],
+                        "stdout": [],
+                        "stderr": [],
+                        "retry": 0,
+                        "startTime": "2026-12-02T04:59:17.965Z",
+                        "annotations": [],
+                        "attachments": []
+                      }
+                    ],
+                    "status": "expected"
+                  }
+                ],
+                "id": "e561347ad59838de42dc-d21117fa78470b785da2",
+                "file": "worker-csp-startup.spec.ts",
+                "line": 4,
+                "column": 3
+              },
+              {
+                "title": "startup reports missing-asset and saved data survives retry",
+                "ok": true,
+                "tags": [],
+                "tests": [
+                  {
+                    "timeout": 30000,
+                    "annotations": [],
+                    "expectedStatus": "passed",
+                    "projectId": "firefox",
+                    "projectName": "firefox",
+                    "results": [
+                      {
+                        "workerIndex": 1,
+                        "parallelIndex": 1,
+                        "status": "passed",
+                        "duration": 1264,
+                        "errors": [],
+                        "stdout": [],
+                        "stderr": [],
+                        "retry": 0,
+                        "startTime": "2026-12-02T04:59:19.883Z",
+                        "annotations": [],
+                        "attachments": []
+                      }
+                    ],
+                    "status": "expected"
+                  }
+                ],
+                "id": "e561347ad59838de42dc-8cac205c1010a75ffa21",
+                "file": "worker-csp-startup.spec.ts",
+                "line": 4,
+                "column": 3
+              }
+            ]
+          },
+          {
+            "title": "worker-startup-denial.spec.ts",
+            "file": "worker-startup-denial.spec.ts",
+            "column": 0,
+            "line": 0,
+            "specs": [
+              {
+                "title": "denied Worker construction reports a remedy and permits reopening saved data",
+                "ok": true,
+                "tags": [],
+                "tests": [
+                  {
+                    "timeout": 30000,
+                    "annotations": [],
+                    "expectedStatus": "passed",
+                    "projectId": "firefox",
+                    "projectName": "firefox",
+                    "results": [
+                      {
+                        "workerIndex": 0,
+                        "parallelIndex": 0,
+                        "status": "passed",
+                        "duration": 611,
+                        "errors": [],
+                        "stdout": [],
+                        "stderr": [],
+                        "retry": 0,
+                        "startTime": "2026-12-02T04:59:19.156Z",
+                        "annotations": [],
+                        "attachments": []
+                      }
+                    ],
+                    "status": "expected"
+                  }
+                ],
+                "id": "579a1a50e53fe9bcec1c-629aa0f7e2ff8585a99d",
+                "file": "worker-startup-denial.spec.ts",
+                "line": 3,
+                "column": 1
+              }
+            ]
+          }
+        ],
+        "errors": [],
+        "stats": {
+          "startTime": "2026-12-02T04:58:29.363Z",
+          "duration": 55652.711,
+          "expected": 38,
+          "skipped": 0,
+          "unexpected": 0,
+          "flaky": 0
+        }
+      }
+    },
+    {
+      "name": "webkit",
+      "version": "26.6",
+      "command": [
+        "pnpm",
+        "exec",
+        "playwright",
+        "test",
+        "tests/e2e/order-workload.spec.ts",
+        "tests/e2e/budget-workload.spec.ts",
+        "tests/e2e/local-file-review.spec.ts",
+        "tests/e2e/cross-site-workbook.spec.ts",
+        "tests/e2e/opaque-sandbox-capabilities.spec.ts",
+        "tests/e2e/broadcast-channel-startup.spec.ts",
+        "tests/e2e/worker-startup-denial.spec.ts",
+        "tests/e2e/worker-csp-startup.spec.ts",
+        "tests/e2e/malformed-indexeddb.spec.ts",
+        "tests/e2e/malformed-web-locks.spec.ts",
+        "tests/e2e/lock-handover.spec.ts",
+        "--project=webkit",
+        "--workers=2",
+        "--reporter=json"
+      ],
+      "passed": true,
+      "exitCode": 0,
+      "signal": null,
+      "spawnError": null,
+      "stderr": "",
+      "playwright": {
+        "config": {
+          "argv": [
+            "/Users/openhacking/.nvm/versions/node/v22.19.0/bin/node",
+            "/Volumes/github/private/opensheet/node_modules/.pnpm/@playwright+test@1.63.0/node_modules/@playwright/test/cli.js",
+            "test",
+            "tests/e2e/order-workload.spec.ts",
+            "tests/e2e/budget-workload.spec.ts",
+            "tests/e2e/local-file-review.spec.ts",
+            "tests/e2e/cross-site-workbook.spec.ts",
+            "tests/e2e/opaque-sandbox-capabilities.spec.ts",
+            "tests/e2e/broadcast-channel-startup.spec.ts",
+            "tests/e2e/worker-startup-denial.spec.ts",
+            "tests/e2e/worker-csp-startup.spec.ts",
+            "tests/e2e/malformed-indexeddb.spec.ts",
+            "tests/e2e/malformed-web-locks.spec.ts",
+            "tests/e2e/lock-handover.spec.ts",
+            "--project=webkit",
+            "--workers=2",
+            "--reporter=json"
+          ],
+          "configFile": "/Volumes/github/private/opensheet/playwright.config.ts",
+          "rootDir": "/Volumes/github/private/opensheet/tests/e2e",
+          "failOnFlakyTests": false,
+          "forbidOnly": false,
+          "fullyParallel": false,
+          "globalSetup": null,
+          "globalTeardown": null,
+          "globalTimeout": 0,
+          "grep": {},
+          "grepInvert": null,
+          "maxFailures": 0,
+          "metadata": {
+            "actualWorkers": 2
+          },
+          "preserveOutput": "always",
+          "projects": [
+            {
+              "outputDir": "/Volumes/github/private/opensheet/test-results",
+              "repeatEach": 1,
+              "retries": 0,
+              "metadata": {
+                "actualWorkers": 2
+              },
+              "id": "chromium",
+              "name": "chromium",
+              "testDir": "/Volumes/github/private/opensheet/tests/e2e",
+              "testIgnore": [],
+              "testMatch": [
+                "**/*.spec.ts"
+              ],
+              "timeout": 30000
+            },
+            {
+              "outputDir": "/Volumes/github/private/opensheet/test-results",
+              "repeatEach": 1,
+              "retries": 0,
+              "metadata": {
+                "actualWorkers": 2
+              },
+              "id": "webkit",
+              "name": "webkit",
+              "testDir": "/Volumes/github/private/opensheet/tests/e2e",
+              "testIgnore": [],
+              "testMatch": [
+                "**/*.spec.ts"
+              ],
+              "timeout": 30000
+            },
+            {
+              "outputDir": "/Volumes/github/private/opensheet/test-results",
+              "repeatEach": 1,
+              "retries": 0,
+              "metadata": {
+                "actualWorkers": 2
+              },
+              "id": "firefox",
+              "name": "firefox",
+              "testDir": "/Volumes/github/private/opensheet/tests/e2e",
+              "testIgnore": [],
+              "testMatch": [
+                "**/*.spec.ts"
+              ],
+              "timeout": 30000
+            }
+          ],
+          "quiet": false,
+          "reporter": [
+            [
+              "json"
+            ]
+          ],
+          "reportSlowTests": {
+            "max": 5,
+            "threshold": 300000
+          },
+          "shard": null,
+          "tags": [],
+          "updateSnapshots": "missing",
+          "updateSourceMethod": "patch",
+          "version": "1.63.0",
+          "workers": 2,
+          "webServer": {
+            "command": "pnpm dev",
+            "url": "http://127.0.0.1:5173",
+            "reuseExistingServer": false
+          }
+        },
+        "suites": [
+          {
+            "title": "broadcast-channel-startup.spec.ts",
+            "file": "broadcast-channel-startup.spec.ts",
+            "column": 0,
+            "line": 0,
+            "specs": [
+              {
+                "title": "denied tab synchronization releases the writer and allows the saved workbook to reopen",
+                "ok": true,
+                "tags": [],
+                "tests": [
+                  {
+                    "timeout": 30000,
+                    "annotations": [],
+                    "expectedStatus": "passed",
+                    "projectId": "webkit",
+                    "projectName": "webkit",
+                    "results": [
+                      {
+                        "workerIndex": 0,
+                        "parallelIndex": 0,
+                        "status": "passed",
+                        "duration": 1598,
+                        "errors": [],
+                        "stdout": [],
+                        "stderr": [],
+                        "retry": 0,
+                        "startTime": "2026-12-02T04:59:27.276Z",
+                        "annotations": [],
+                        "attachments": []
+                      }
+                    ],
+                    "status": "expected"
+                  }
+                ],
+                "id": "88e59fbd2c35182f8050-c537ea6b5fb61d4a3c5d",
+                "file": "broadcast-channel-startup.spec.ts",
+                "line": 3,
+                "column": 1
+              },
+              {
+                "title": "channel denial leaves no new workbook, and Worker denial closes the channel",
+                "ok": true,
+                "tags": [],
+                "tests": [
+                  {
+                    "timeout": 30000,
+                    "annotations": [],
+                    "expectedStatus": "passed",
+                    "projectId": "webkit",
+                    "projectName": "webkit",
+                    "results": [
+                      {
+                        "workerIndex": 0,
+                        "parallelIndex": 0,
+                        "status": "passed",
+                        "duration": 528,
+                        "errors": [],
+                        "stdout": [],
+                        "stderr": [],
+                        "retry": 0,
+                        "startTime": "2026-12-02T04:59:29.043Z",
+                        "annotations": [],
+                        "attachments": []
+                      }
+                    ],
+                    "status": "expected"
+                  }
+                ],
+                "id": "88e59fbd2c35182f8050-ca2cbc84369c774b66a3",
+                "file": "broadcast-channel-startup.spec.ts",
+                "line": 67,
+                "column": 1
+              }
+            ]
+          },
+          {
+            "title": "budget-workload.spec.ts",
+            "file": "budget-workload.spec.ts",
+            "column": 0,
+            "line": 0,
+            "specs": [
+              {
+                "title": "budget workload recalculates cross-sheet mixed references through history and cold reopen",
+                "ok": true,
+                "tags": [],
+                "tests": [
+                  {
+                    "timeout": 30000,
+                    "annotations": [],
+                    "expectedStatus": "passed",
+                    "projectId": "webkit",
+                    "projectName": "webkit",
+                    "results": [
+                      {
+                        "workerIndex": 1,
+                        "parallelIndex": 1,
+                        "status": "passed",
+                        "duration": 1760,
+                        "errors": [],
+                        "stdout": [],
+                        "stderr": [],
+                        "retry": 0,
+                        "startTime": "2026-12-02T04:59:27.290Z",
+                        "annotations": [],
+                        "attachments": []
+                      }
+                    ],
+                    "status": "expected"
+                  }
+                ],
+                "id": "2915b705f72182848a02-d63abc754c3d001f6e99",
+                "file": "budget-workload.spec.ts",
+                "line": 9,
+                "column": 1
+              },
+              {
+                "title": "budget calculations survive verified Worker page-cache eviction and reopen",
+                "ok": true,
+                "tags": [],
+                "tests": [
+                  {
+                    "timeout": 60000,
+                    "annotations": [],
+                    "expectedStatus": "passed",
+                    "projectId": "webkit",
+                    "projectName": "webkit",
+                    "results": [
+                      {
+                        "workerIndex": 1,
+                        "parallelIndex": 1,
+                        "status": "passed",
+                        "duration": 1084,
+                        "errors": [],
+                        "stdout": [],
+                        "stderr": [],
+                        "retry": 0,
+                        "startTime": "2026-12-02T04:59:29.205Z",
+                        "annotations": [],
+                        "attachments": []
+                      }
+                    ],
+                    "status": "expected"
+                  }
+                ],
+                "id": "2915b705f72182848a02-9c49b5d8e8c984a92e84",
+                "file": "budget-workload.spec.ts",
+                "line": 94,
+                "column": 1
+              }
+            ]
+          },
+          {
+            "title": "cross-site-workbook.spec.ts",
+            "file": "cross-site-workbook.spec.ts",
+            "column": 0,
+            "line": 0,
+            "specs": [
+              {
+                "title": "cross-site embedding preserves direct workbook storage with an IndexedDB reference",
+                "ok": true,
+                "tags": [],
+                "tests": [
+                  {
+                    "timeout": 180000,
+                    "annotations": [],
+                    "expectedStatus": "passed",
+                    "projectId": "webkit",
+                    "projectName": "webkit",
+                    "results": [
+                      {
+                        "workerIndex": 2,
+                        "parallelIndex": 1,
+                        "status": "passed",
+                        "duration": 2378,
+                        "errors": [],
+                        "stdout": [],
+                        "stderr": [],
+                        "retry": 0,
+                        "startTime": "2026-12-02T04:59:48.077Z",
+                        "annotations": [],
+                        "attachments": []
+                      }
+                    ],
+                    "status": "expected"
+                  }
+                ],
+                "id": "4218b607b7e71d790543-59801efd352aac627f48",
+                "file": "cross-site-workbook.spec.ts",
+                "line": 48,
+                "column": 3
+              },
+              {
+                "title": "cross-site embedding preserves direct workbook storage with a legacy reference",
+                "ok": true,
+                "tags": [],
+                "tests": [
+                  {
+                    "timeout": 180000,
+                    "annotations": [],
+                    "expectedStatus": "passed",
+                    "projectId": "webkit",
+                    "projectName": "webkit",
+                    "results": [
+                      {
+                        "workerIndex": 2,
+                        "parallelIndex": 1,
+                        "status": "passed",
+                        "duration": 2146,
+                        "errors": [],
+                        "stdout": [],
+                        "stderr": [],
+                        "retry": 0,
+                        "startTime": "2026-12-02T04:59:50.675Z",
+                        "annotations": [],
+                        "attachments": []
+                      }
+                    ],
+                    "status": "expected"
+                  }
+                ],
+                "id": "4218b607b7e71d790543-63d1b0aa32e33ce8fe24",
+                "file": "cross-site-workbook.spec.ts",
+                "line": 48,
+                "column": 3
+              }
+            ]
+          },
+          {
+            "title": "local-file-review.spec.ts",
+            "file": "local-file-review.spec.ts",
+            "column": 0,
+            "line": 0,
+            "specs": [
+              {
+                "title": "reviews a local XLSX before replacing the workbook and round-trips supported edits",
+                "ok": true,
+                "tags": [],
+                "tests": [
+                  {
+                    "timeout": 30000,
+                    "annotations": [],
+                    "expectedStatus": "passed",
+                    "projectId": "webkit",
+                    "projectName": "webkit",
+                    "results": [
+                      {
+                        "workerIndex": 0,
+                        "parallelIndex": 0,
+                        "status": "passed",
+                        "duration": 2505,
+                        "errors": [],
+                        "stdout": [],
+                        "stderr": [],
+                        "retry": 0,
+                        "startTime": "2026-12-02T04:59:29.621Z",
+                        "annotations": [],
+                        "attachments": []
+                      }
+                    ],
+                    "status": "expected"
+                  }
+                ],
+                "id": "0d0a38b5a3b488c3464b-6ed8e2f1f57ac72d8498",
+                "file": "local-file-review.spec.ts",
+                "line": 88,
+                "column": 1
+              },
+              {
+                "title": "cancels a pending XLSX read, ignores late results and can retry the same file",
+                "ok": true,
+                "tags": [],
+                "tests": [
+                  {
+                    "timeout": 30000,
+                    "annotations": [],
+                    "expectedStatus": "passed",
+                    "projectId": "webkit",
+                    "projectName": "webkit",
+                    "results": [
+                      {
+                        "workerIndex": 0,
+                        "parallelIndex": 0,
+                        "status": "passed",
+                        "duration": 995,
+                        "errors": [],
+                        "stdout": [],
+                        "stderr": [],
+                        "retry": 0,
+                        "startTime": "2026-12-02T04:59:32.131Z",
+                        "annotations": [],
+                        "attachments": []
+                      }
+                    ],
+                    "status": "expected"
+                  }
+                ],
+                "id": "0d0a38b5a3b488c3464b-1b1019fe8f94e35891c0",
+                "file": "local-file-review.spec.ts",
+                "line": 198,
+                "column": 1
+              },
+              {
+                "title": "XLSX Worker startup failure preserves the workbook and allows retry",
+                "ok": true,
+                "tags": [],
+                "tests": [
+                  {
+                    "timeout": 30000,
+                    "annotations": [],
+                    "expectedStatus": "passed",
+                    "projectId": "webkit",
+                    "projectName": "webkit",
+                    "results": [
+                      {
+                        "workerIndex": 0,
+                        "parallelIndex": 0,
+                        "status": "passed",
+                        "duration": 799,
+                        "errors": [],
+                        "stdout": [],
+                        "stderr": [],
+                        "retry": 0,
+                        "startTime": "2026-12-02T04:59:33.132Z",
+                        "annotations": [],
+                        "attachments": []
+                      }
+                    ],
+                    "status": "expected"
+                  }
+                ],
+                "id": "0d0a38b5a3b488c3464b-ee6a782352f623f80584",
+                "file": "local-file-review.spec.ts",
+                "line": 267,
+                "column": 3
+              },
+              {
+                "title": "XLSX Worker message failure preserves the workbook and allows retry",
+                "ok": true,
+                "tags": [],
+                "tests": [
+                  {
+                    "timeout": 30000,
+                    "annotations": [],
+                    "expectedStatus": "passed",
+                    "projectId": "webkit",
+                    "projectName": "webkit",
+                    "results": [
+                      {
+                        "workerIndex": 0,
+                        "parallelIndex": 0,
+                        "status": "passed",
+                        "duration": 947,
+                        "errors": [],
+                        "stdout": [],
+                        "stderr": [],
+                        "retry": 0,
+                        "startTime": "2026-12-02T04:59:33.940Z",
+                        "annotations": [],
+                        "attachments": []
+                      }
+                    ],
+                    "status": "expected"
+                  }
+                ],
+                "id": "0d0a38b5a3b488c3464b-9c92334d3af6d1849f33",
+                "file": "local-file-review.spec.ts",
+                "line": 267,
+                "column": 3
+              },
+              {
+                "title": "cancels XLSX workbook preparation and cleans up storage",
+                "ok": true,
+                "tags": [],
+                "tests": [
+                  {
+                    "timeout": 30000,
+                    "annotations": [],
+                    "expectedStatus": "passed",
+                    "projectId": "webkit",
+                    "projectName": "webkit",
+                    "results": [
+                      {
+                        "workerIndex": 0,
+                        "parallelIndex": 0,
+                        "status": "passed",
+                        "duration": 1373,
+                        "errors": [],
+                        "stdout": [],
+                        "stderr": [],
+                        "retry": 0,
+                        "startTime": "2026-12-02T04:59:34.893Z",
+                        "annotations": [],
+                        "attachments": []
+                      }
+                    ],
+                    "status": "expected"
+                  }
+                ],
+                "id": "0d0a38b5a3b488c3464b-b5838a4014e8ac773910",
+                "file": "local-file-review.spec.ts",
+                "line": 326,
+                "column": 3
+              },
+              {
+                "title": "cancels CSV workbook preparation and cleans up storage",
+                "ok": true,
+                "tags": [],
+                "tests": [
+                  {
+                    "timeout": 30000,
+                    "annotations": [],
+                    "expectedStatus": "passed",
+                    "projectId": "webkit",
+                    "projectName": "webkit",
+                    "results": [
+                      {
+                        "workerIndex": 0,
+                        "parallelIndex": 0,
+                        "status": "passed",
+                        "duration": 1120,
+                        "errors": [],
+                        "stdout": [],
+                        "stderr": [],
+                        "retry": 0,
+                        "startTime": "2026-12-02T04:59:36.272Z",
+                        "annotations": [],
+                        "attachments": []
+                      }
+                    ],
+                    "status": "expected"
+                  }
+                ],
+                "id": "0d0a38b5a3b488c3464b-d840d1ddda3891832ebc",
+                "file": "local-file-review.spec.ts",
+                "line": 326,
+                "column": 3
+              },
+              {
+                "title": "cancels XLSX workbook preparation and reports failed cleanup",
+                "ok": true,
+                "tags": [],
+                "tests": [
+                  {
+                    "timeout": 30000,
+                    "annotations": [],
+                    "expectedStatus": "passed",
+                    "projectId": "webkit",
+                    "projectName": "webkit",
+                    "results": [
+                      {
+                        "workerIndex": 0,
+                        "parallelIndex": 0,
+                        "status": "passed",
+                        "duration": 1369,
+                        "errors": [],
+                        "stdout": [],
+                        "stderr": [],
+                        "retry": 0,
+                        "startTime": "2026-12-02T04:59:37.398Z",
+                        "annotations": [],
+                        "attachments": []
+                      }
+                    ],
+                    "status": "expected"
+                  }
+                ],
+                "id": "0d0a38b5a3b488c3464b-0649eb49d777b0fd97a2",
+                "file": "local-file-review.spec.ts",
+                "line": 326,
+                "column": 3
+              },
+              {
+                "title": "cancels XLSX workbook preparation by changing scenes and cleans up storage",
+                "ok": true,
+                "tags": [],
+                "tests": [
+                  {
+                    "timeout": 30000,
+                    "annotations": [],
+                    "expectedStatus": "passed",
+                    "projectId": "webkit",
+                    "projectName": "webkit",
+                    "results": [
+                      {
+                        "workerIndex": 0,
+                        "parallelIndex": 0,
+                        "status": "passed",
+                        "duration": 1581,
+                        "errors": [],
+                        "stdout": [],
+                        "stderr": [],
+                        "retry": 0,
+                        "startTime": "2026-12-02T04:59:38.772Z",
+                        "annotations": [],
+                        "attachments": []
+                      }
+                    ],
+                    "status": "expected"
+                  }
+                ],
+                "id": "0d0a38b5a3b488c3464b-58985ef1ea049e71da49",
+                "file": "local-file-review.spec.ts",
+                "line": 326,
+                "column": 3
+              },
+              {
+                "title": "cancels XLSX workbook preparation by changing scenes and reports failed cleanup",
+                "ok": true,
+                "tags": [],
+                "tests": [
+                  {
+                    "timeout": 30000,
+                    "annotations": [],
+                    "expectedStatus": "passed",
+                    "projectId": "webkit",
+                    "projectName": "webkit",
+                    "results": [
+                      {
+                        "workerIndex": 0,
+                        "parallelIndex": 0,
+                        "status": "passed",
+                        "duration": 1613,
+                        "errors": [],
+                        "stdout": [],
+                        "stderr": [],
+                        "retry": 0,
+                        "startTime": "2026-12-02T04:59:40.358Z",
+                        "annotations": [],
+                        "attachments": []
+                      }
+                    ],
+                    "status": "expected"
+                  }
+                ],
+                "id": "0d0a38b5a3b488c3464b-bdc8264e19cc8af295cc",
+                "file": "local-file-review.spec.ts",
+                "line": 326,
+                "column": 3
+              },
+              {
+                "title": "a published converted workbook remains saved while attachment finishes",
+                "ok": true,
+                "tags": [],
+                "tests": [
+                  {
+                    "timeout": 30000,
+                    "annotations": [],
+                    "expectedStatus": "passed",
+                    "projectId": "webkit",
+                    "projectName": "webkit",
+                    "results": [
+                      {
+                        "workerIndex": 0,
+                        "parallelIndex": 0,
+                        "status": "passed",
+                        "duration": 1383,
+                        "errors": [],
+                        "stdout": [],
+                        "stderr": [],
+                        "retry": 0,
+                        "startTime": "2026-12-02T04:59:41.987Z",
+                        "annotations": [],
+                        "attachments": []
+                      }
+                    ],
+                    "status": "expected"
+                  }
+                ],
+                "id": "0d0a38b5a3b488c3464b-abb1bc19f3823ed29ab5",
+                "file": "local-file-review.spec.ts",
+                "line": 439,
+                "column": 1
+              },
+              {
+                "title": "a converted import cannot overwrite a newer scene reference",
+                "ok": true,
+                "tags": [],
+                "tests": [
+                  {
+                    "timeout": 30000,
+                    "annotations": [],
+                    "expectedStatus": "passed",
+                    "projectId": "webkit",
+                    "projectName": "webkit",
+                    "results": [
+                      {
+                        "workerIndex": 0,
+                        "parallelIndex": 0,
+                        "status": "passed",
+                        "duration": 2269,
+                        "errors": [],
+                        "stdout": [],
+                        "stderr": [],
+                        "retry": 0,
+                        "startTime": "2026-12-02T04:59:43.413Z",
+                        "annotations": [],
+                        "attachments": []
+                      }
+                    ],
+                    "status": "expected"
+                  }
+                ],
+                "id": "0d0a38b5a3b488c3464b-98e8fe89287d1d6d42ee",
+                "file": "local-file-review.spec.ts",
+                "line": 484,
+                "column": 1
+              },
+              {
+                "title": "a read-only scene cannot replace the writer’s workbook with a converted file",
+                "ok": true,
+                "tags": [],
+                "tests": [
+                  {
+                    "timeout": 30000,
+                    "annotations": [],
+                    "expectedStatus": "passed",
+                    "projectId": "webkit",
+                    "projectName": "webkit",
+                    "results": [
+                      {
+                        "workerIndex": 0,
+                        "parallelIndex": 0,
+                        "status": "passed",
+                        "duration": 1978,
+                        "errors": [],
+                        "stdout": [],
+                        "stderr": [],
+                        "retry": 0,
+                        "startTime": "2026-12-02T04:59:45.697Z",
+                        "annotations": [],
+                        "attachments": []
+                      }
+                    ],
+                    "status": "expected"
+                  }
+                ],
+                "id": "0d0a38b5a3b488c3464b-deccfbe2fc3c68c74f78",
+                "file": "local-file-review.spec.ts",
+                "line": 516,
+                "column": 1
+              },
+              {
+                "title": "a converted file stays in the dedicated Performance Lab workbook after reload",
+                "ok": true,
+                "tags": [],
+                "tests": [
+                  {
+                    "timeout": 30000,
+                    "annotations": [],
+                    "expectedStatus": "passed",
+                    "projectId": "webkit",
+                    "projectName": "webkit",
+                    "results": [
+                      {
+                        "workerIndex": 0,
+                        "parallelIndex": 0,
+                        "status": "passed",
+                        "duration": 1169,
+                        "errors": [],
+                        "stdout": [],
+                        "stderr": [],
+                        "retry": 0,
+                        "startTime": "2026-12-02T04:59:47.685Z",
+                        "annotations": [],
+                        "attachments": []
+                      }
+                    ],
+                    "status": "expected"
+                  }
+                ],
+                "id": "0d0a38b5a3b488c3464b-136707212e8055175151",
+                "file": "local-file-review.spec.ts",
+                "line": 534,
+                "column": 1
+              },
+              {
+                "title": "an XLSX import at the browser quota retains the previous workbook and offers a retry",
+                "ok": true,
+                "tags": [],
+                "tests": [
+                  {
+                    "timeout": 30000,
+                    "annotations": [],
+                    "expectedStatus": "passed",
+                    "projectId": "webkit",
+                    "projectName": "webkit",
+                    "results": [
+                      {
+                        "workerIndex": 0,
+                        "parallelIndex": 0,
+                        "status": "passed",
+                        "duration": 1515,
+                        "errors": [],
+                        "stdout": [],
+                        "stderr": [],
+                        "retry": 0,
+                        "startTime": "2026-12-02T04:59:48.866Z",
+                        "annotations": [],
+                        "attachments": []
+                      }
+                    ],
+                    "status": "expected"
+                  }
+                ],
+                "id": "0d0a38b5a3b488c3464b-ad34d4a30ec34de7374e",
+                "file": "local-file-review.spec.ts",
+                "line": 552,
+                "column": 3
+              },
+              {
+                "title": "an XLSX import at the OpenSheet limit retains the previous workbook and offers a retry",
+                "ok": true,
+                "tags": [],
+                "tests": [
+                  {
+                    "timeout": 30000,
+                    "annotations": [],
+                    "expectedStatus": "passed",
+                    "projectId": "webkit",
+                    "projectName": "webkit",
+                    "results": [
+                      {
+                        "workerIndex": 0,
+                        "parallelIndex": 0,
+                        "status": "passed",
+                        "duration": 1509,
+                        "errors": [],
+                        "stdout": [],
+                        "stderr": [],
+                        "retry": 0,
+                        "startTime": "2026-12-02T04:59:50.397Z",
+                        "annotations": [],
+                        "attachments": []
+                      }
+                    ],
+                    "status": "expected"
+                  }
+                ],
+                "id": "0d0a38b5a3b488c3464b-c5ff302e5651a92dd45a",
+                "file": "local-file-review.spec.ts",
+                "line": 552,
+                "column": 3
+              }
+            ]
+          },
+          {
+            "title": "lock-handover.spec.ts",
+            "file": "lock-handover.spec.ts",
+            "column": 0,
+            "line": 0,
+            "specs": [
+              {
+                "title": "failed Worker releases its writer lock after error",
+                "ok": true,
+                "tags": [],
+                "tests": [
+                  {
+                    "timeout": 30000,
+                    "annotations": [],
+                    "expectedStatus": "passed",
+                    "projectId": "webkit",
+                    "projectName": "webkit",
+                    "results": [
+                      {
+                        "workerIndex": 1,
+                        "parallelIndex": 1,
+                        "status": "passed",
+                        "duration": 1185,
+                        "errors": [],
+                        "stdout": [],
+                        "stderr": [],
+                        "retry": 0,
+                        "startTime": "2026-12-02T04:59:30.307Z",
+                        "annotations": [],
+                        "attachments": []
+                      }
+                    ],
+                    "status": "expected"
+                  }
+                ],
+                "id": "55dc9dd38e72fe49d5fe-18b5fc92d023867f4bd9",
+                "file": "lock-handover.spec.ts",
+                "line": 4,
+                "column": 3
+              },
+              {
+                "title": "failed Worker releases its writer lock after messageerror",
+                "ok": true,
+                "tags": [],
+                "tests": [
+                  {
+                    "timeout": 30000,
+                    "annotations": [],
+                    "expectedStatus": "passed",
+                    "projectId": "webkit",
+                    "projectName": "webkit",
+                    "results": [
+                      {
+                        "workerIndex": 1,
+                        "parallelIndex": 1,
+                        "status": "passed",
+                        "duration": 1169,
+                        "errors": [],
+                        "stdout": [],
+                        "stderr": [],
+                        "retry": 0,
+                        "startTime": "2026-12-02T04:59:31.503Z",
+                        "annotations": [],
+                        "attachments": []
+                      }
+                    ],
+                    "status": "expected"
+                  }
+                ],
+                "id": "55dc9dd38e72fe49d5fe-ef666f497300d1605951",
+                "file": "lock-handover.spec.ts",
+                "line": 4,
+                "column": 3
+              },
+              {
+                "title": "a read-only tab can take over after the writer closes, reloading the latest head",
+                "ok": true,
+                "tags": [],
+                "tests": [
+                  {
+                    "timeout": 30000,
+                    "annotations": [],
+                    "expectedStatus": "passed",
+                    "projectId": "webkit",
+                    "projectName": "webkit",
+                    "results": [
+                      {
+                        "workerIndex": 1,
+                        "parallelIndex": 1,
+                        "status": "passed",
+                        "duration": 1707,
+                        "errors": [],
+                        "stdout": [],
+                        "stderr": [],
+                        "retry": 0,
+                        "startTime": "2026-12-02T04:59:32.683Z",
+                        "annotations": [],
+                        "attachments": []
+                      }
+                    ],
+                    "status": "expected"
+                  }
+                ],
+                "id": "55dc9dd38e72fe49d5fe-9e9102c5cc4331ec0cfb",
+                "file": "lock-handover.spec.ts",
+                "line": 51,
+                "column": 1
+              },
+              {
+                "title": "competing readers cannot both become writers",
+                "ok": true,
+                "tags": [],
+                "tests": [
+                  {
+                    "timeout": 30000,
+                    "annotations": [],
+                    "expectedStatus": "passed",
+                    "projectId": "webkit",
+                    "projectName": "webkit",
+                    "results": [
+                      {
+                        "workerIndex": 1,
+                        "parallelIndex": 1,
+                        "status": "passed",
+                        "duration": 1390,
+                        "errors": [],
+                        "stdout": [],
+                        "stderr": [],
+                        "retry": 0,
+                        "startTime": "2026-12-02T04:59:34.403Z",
+                        "annotations": [],
+                        "attachments": []
+                      }
+                    ],
+                    "status": "expected"
+                  }
+                ],
+                "id": "55dc9dd38e72fe49d5fe-e4847ae751659b38f21b",
+                "file": "lock-handover.spec.ts",
+                "line": 109,
+                "column": 1
+              },
+              {
+                "title": "failed recovery releases the lock for another reader",
+                "ok": true,
+                "tags": [],
+                "tests": [
+                  {
+                    "timeout": 30000,
+                    "annotations": [],
+                    "expectedStatus": "passed",
+                    "projectId": "webkit",
+                    "projectName": "webkit",
+                    "results": [
+                      {
+                        "workerIndex": 1,
+                        "parallelIndex": 1,
+                        "status": "passed",
+                        "duration": 1142,
+                        "errors": [],
+                        "stdout": [],
+                        "stderr": [],
+                        "retry": 0,
+                        "startTime": "2026-12-02T04:59:35.810Z",
+                        "annotations": [],
+                        "attachments": []
+                      }
+                    ],
+                    "status": "expected"
+                  }
+                ],
+                "id": "55dc9dd38e72fe49d5fe-6135444c1a1fcdf526b1",
+                "file": "lock-handover.spec.ts",
+                "line": 158,
+                "column": 1
+              },
+              {
+                "title": "explicit read-only mode never exposes the handover action",
+                "ok": true,
+                "tags": [],
+                "tests": [
+                  {
+                    "timeout": 30000,
+                    "annotations": [],
+                    "expectedStatus": "passed",
+                    "projectId": "webkit",
+                    "projectName": "webkit",
+                    "results": [
+                      {
+                        "workerIndex": 1,
+                        "parallelIndex": 1,
+                        "status": "passed",
+                        "duration": 1018,
+                        "errors": [],
+                        "stdout": [],
+                        "stderr": [],
+                        "retry": 0,
+                        "startTime": "2026-12-02T04:59:36.963Z",
+                        "annotations": [],
+                        "attachments": []
+                      }
+                    ],
+                    "status": "expected"
+                  }
+                ],
+                "id": "55dc9dd38e72fe49d5fe-960461d8997cda5cb69a",
+                "file": "lock-handover.spec.ts",
+                "line": 219,
+                "column": 1
+              }
+            ]
+          },
+          {
+            "title": "malformed-indexeddb.spec.ts",
+            "file": "malformed-indexeddb.spec.ts",
+            "column": 0,
+            "line": 0,
+            "specs": [
+              {
+                "title": "rejects a malformed main-thread IndexedDB before allocating resources and retries",
+                "ok": true,
+                "tags": [],
+                "tests": [
+                  {
+                    "timeout": 30000,
+                    "annotations": [],
+                    "expectedStatus": "passed",
+                    "projectId": "webkit",
+                    "projectName": "webkit",
+                    "results": [
+                      {
+                        "workerIndex": 1,
+                        "parallelIndex": 1,
+                        "status": "passed",
+                        "duration": 830,
+                        "errors": [],
+                        "stdout": [],
+                        "stderr": [],
+                        "retry": 0,
+                        "startTime": "2026-12-02T04:59:37.997Z",
+                        "annotations": [],
+                        "attachments": []
+                      }
+                    ],
+                    "status": "expected"
+                  }
+                ],
+                "id": "a65ae44f6f2f81135c19-fb241fbedcfa39315ce2",
+                "file": "malformed-indexeddb.spec.ts",
+                "line": 4,
+                "column": 1
+              },
+              {
+                "title": "rejects malformed Worker-side IndexedDB and reopens unchanged data after retry",
+                "ok": true,
+                "tags": [],
+                "tests": [
+                  {
+                    "timeout": 30000,
+                    "annotations": [],
+                    "expectedStatus": "passed",
+                    "projectId": "webkit",
+                    "projectName": "webkit",
+                    "results": [
+                      {
+                        "workerIndex": 1,
+                        "parallelIndex": 1,
+                        "status": "passed",
+                        "duration": 938,
+                        "errors": [],
+                        "stdout": [],
+                        "stderr": [],
+                        "retry": 0,
+                        "startTime": "2026-12-02T04:59:38.832Z",
+                        "annotations": [],
+                        "attachments": []
+                      }
+                    ],
+                    "status": "expected"
+                  }
+                ],
+                "id": "a65ae44f6f2f81135c19-2de3ba45a8a29a2250cf",
+                "file": "malformed-indexeddb.spec.ts",
+                "line": 61,
+                "column": 1
+              }
+            ]
+          },
+          {
+            "title": "malformed-web-locks.spec.ts",
+            "file": "malformed-web-locks.spec.ts",
+            "column": 0,
+            "line": 0,
+            "specs": [
+              {
+                "title": "Worker malformed Web Locks preserves the saved workbook for retry",
+                "ok": true,
+                "tags": [],
+                "tests": [
+                  {
+                    "timeout": 30000,
+                    "annotations": [],
+                    "expectedStatus": "passed",
+                    "projectId": "webkit",
+                    "projectName": "webkit",
+                    "results": [
+                      {
+                        "workerIndex": 1,
+                        "parallelIndex": 1,
+                        "status": "passed",
+                        "duration": 917,
+                        "errors": [],
+                        "stdout": [],
+                        "stderr": [],
+                        "retry": 0,
+                        "startTime": "2026-12-02T04:59:39.777Z",
+                        "annotations": [],
+                        "attachments": []
+                      }
+                    ],
+                    "status": "expected"
+                  }
+                ],
+                "id": "02a5fe6f46a5dfbf7c1c-727eec61319499204d49",
+                "file": "malformed-web-locks.spec.ts",
+                "line": 5,
+                "column": 3
+              },
+              {
+                "title": "Worker not-allowed Web Locks preserves the saved workbook for retry",
+                "ok": true,
+                "tags": [],
+                "tests": [
+                  {
+                    "timeout": 30000,
+                    "annotations": [],
+                    "expectedStatus": "passed",
+                    "projectId": "webkit",
+                    "projectName": "webkit",
+                    "results": [
+                      {
+                        "workerIndex": 1,
+                        "parallelIndex": 1,
+                        "status": "passed",
+                        "duration": 967,
+                        "errors": [],
+                        "stdout": [],
+                        "stderr": [],
+                        "retry": 0,
+                        "startTime": "2026-12-02T04:59:40.699Z",
+                        "annotations": [],
+                        "attachments": []
+                      }
+                    ],
+                    "status": "expected"
+                  }
+                ],
+                "id": "02a5fe6f46a5dfbf7c1c-efc91cf879392299070a",
+                "file": "malformed-web-locks.spec.ts",
+                "line": 5,
+                "column": 3
+              }
+            ]
+          },
+          {
+            "title": "opaque-sandbox-capabilities.spec.ts",
+            "file": "opaque-sandbox-capabilities.spec.ts",
+            "column": 0,
+            "line": 0,
+            "specs": [
+              {
+                "title": "reports initialization failures in an opaque sandbox without modifying a saved workbook",
+                "ok": true,
+                "tags": [],
+                "tests": [
+                  {
+                    "timeout": 30000,
+                    "annotations": [],
+                    "expectedStatus": "passed",
+                    "projectId": "webkit",
+                    "projectName": "webkit",
+                    "results": [
+                      {
+                        "workerIndex": 1,
+                        "parallelIndex": 1,
+                        "status": "passed",
+                        "duration": 1398,
+                        "errors": [],
+                        "stdout": [],
+                        "stderr": [],
+                        "retry": 0,
+                        "startTime": "2026-12-02T04:59:41.679Z",
+                        "annotations": [],
+                        "attachments": []
+                      }
+                    ],
+                    "status": "expected"
+                  }
+                ],
+                "id": "7173b418ffadc8dce63a-7d395c694c7fcf3d19df",
+                "file": "opaque-sandbox-capabilities.spec.ts",
+                "line": 3,
+                "column": 1
+              }
+            ]
+          },
+          {
+            "title": "order-workload.spec.ts",
+            "file": "order-workload.spec.ts",
+            "column": 0,
+            "line": 0,
+            "specs": [
+              {
+                "title": "order workload preserves inputs, calculations and metadata through native exports",
+                "ok": true,
+                "tags": [],
+                "tests": [
+                  {
+                    "timeout": 30000,
+                    "annotations": [],
+                    "expectedStatus": "passed",
+                    "projectId": "webkit",
+                    "projectName": "webkit",
+                    "results": [
+                      {
+                        "workerIndex": 1,
+                        "parallelIndex": 1,
+                        "status": "passed",
+                        "duration": 796,
+                        "errors": [],
+                        "stdout": [],
+                        "stderr": [],
+                        "retry": 0,
+                        "startTime": "2026-12-02T04:59:43.306Z",
+                        "annotations": [],
+                        "attachments": []
+                      }
+                    ],
+                    "status": "expected"
+                  }
+                ],
+                "id": "f9c7e9628bcde43cc0bf-ba47e4348246fd1a3ac8",
+                "file": "order-workload.spec.ts",
+                "line": 4,
+                "column": 1
+              }
+            ]
+          },
+          {
+            "title": "worker-csp-startup.spec.ts",
+            "file": "worker-csp-startup.spec.ts",
+            "column": 0,
+            "line": 0,
+            "specs": [
+              {
+                "title": "startup reports policy and saved data survives retry",
+                "ok": true,
+                "tags": [],
+                "tests": [
+                  {
+                    "timeout": 30000,
+                    "annotations": [],
+                    "expectedStatus": "passed",
+                    "projectId": "webkit",
+                    "projectName": "webkit",
+                    "results": [
+                      {
+                        "workerIndex": 1,
+                        "parallelIndex": 1,
+                        "status": "passed",
+                        "duration": 1312,
+                        "errors": [],
+                        "stdout": [],
+                        "stderr": [],
+                        "retry": 0,
+                        "startTime": "2026-12-02T04:59:44.114Z",
+                        "annotations": [],
+                        "attachments": []
+                      }
+                    ],
+                    "status": "expected"
+                  }
+                ],
+                "id": "e561347ad59838de42dc-e0847b1fac10e345e626",
+                "file": "worker-csp-startup.spec.ts",
+                "line": 4,
+                "column": 3
+              },
+              {
+                "title": "startup reports missing-asset and saved data survives retry",
+                "ok": true,
+                "tags": [],
+                "tests": [
+                  {
+                    "timeout": 30000,
+                    "annotations": [],
+                    "expectedStatus": "passed",
+                    "projectId": "webkit",
+                    "projectName": "webkit",
+                    "results": [
+                      {
+                        "workerIndex": 1,
+                        "parallelIndex": 1,
+                        "status": "passed",
+                        "duration": 1192,
+                        "errors": [],
+                        "stdout": [],
+                        "stderr": [],
+                        "retry": 0,
+                        "startTime": "2026-12-02T04:59:45.443Z",
+                        "annotations": [],
+                        "attachments": []
+                      }
+                    ],
+                    "status": "expected"
+                  }
+                ],
+                "id": "e561347ad59838de42dc-49452fcbd0815c984529",
+                "file": "worker-csp-startup.spec.ts",
+                "line": 4,
+                "column": 3
+              }
+            ]
+          },
+          {
+            "title": "worker-startup-denial.spec.ts",
+            "file": "worker-startup-denial.spec.ts",
+            "column": 0,
+            "line": 0,
+            "specs": [
+              {
+                "title": "denied Worker construction reports a remedy and permits reopening saved data",
+                "ok": true,
+                "tags": [],
+                "tests": [
+                  {
+                    "timeout": 30000,
+                    "annotations": [],
+                    "expectedStatus": "passed",
+                    "projectId": "webkit",
+                    "projectName": "webkit",
+                    "results": [
+                      {
+                        "workerIndex": 1,
+                        "parallelIndex": 1,
+                        "status": "passed",
+                        "duration": 947,
+                        "errors": [],
+                        "stdout": [],
+                        "stderr": [],
+                        "retry": 0,
+                        "startTime": "2026-12-02T04:59:46.650Z",
+                        "annotations": [],
+                        "attachments": []
+                      }
+                    ],
+                    "status": "expected"
+                  }
+                ],
+                "id": "579a1a50e53fe9bcec1c-c4b22849968ffe029d70",
+                "file": "worker-startup-denial.spec.ts",
+                "line": 3,
+                "column": 1
+              }
+            ]
+          }
+        ],
+        "errors": [],
+        "stats": {
+          "startTime": "2026-12-02T04:59:26.404Z",
+          "duration": 26477.873,
+          "expected": 36,
+          "skipped": 0,
+          "unexpected": 0,
+          "flaky": 0
+        }
+      }
+    }
+  ]
+}
