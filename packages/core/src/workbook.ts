@@ -15,6 +15,7 @@ import { validateCommand } from './commands.js';
 import { createSheet, createSnapshot, checkBounds } from './model.js';
 import { Sheet } from './sheet.js';
 import type { ValidationEntry } from './validation-model.js';
+import type { NativeWorkbookFile } from './validation-file-migration.js';
 import {
   withValidationMetadata,
   type ValidationWorkbookFile,
@@ -1697,13 +1698,27 @@ export class Workbook {
     return { file: withValidationMetadata(file, validation), ids, pages };
   }
   async toJSON(options: { signal?: AbortSignal } = {}): Promise<WorkbookFile> {
-    const revision = this.revision,
-      metadata = await this.exportMetadata(revision),
-      file = structuredClone(metadata.file),
-      ids = metadata.ids;
+    const revision = this.revision;
+    return this.materializeJSON(revision, await this.exportMetadata(revision), options.signal);
+  }
+  /** Materialize the native snapshot, including worksheet validation when present. */
+  async toNativeJSON(options: { signal?: AbortSignal } = {}): Promise<NativeWorkbookFile> {
+    const revision = this.revision;
+    return this.materializeJSON(
+      revision,
+      await this.exportNativeMetadata(revision, options.signal),
+      options.signal,
+    );
+  }
+  private async materializeJSON<T extends NativeWorkbookFile>(
+    revision: number,
+    { file: metadata, ids }: { file: T; ids: string[] },
+    signal?: AbortSignal,
+  ): Promise<T> {
+    const file = structuredClone(metadata);
     const styles = new Map(ids.map((id, i) => [id, i]));
     const sheets = new Map(file.sheets.map((sh) => [sh.id, sh]));
-    for await (const { address, block } of this.filePages(revision, options.signal)) {
+    for await (const { address, block } of this.filePages(revision, signal)) {
       const [id, row, column] = address.split('/');
       sheets.get(id)!.blocks.push({
         row: +row,

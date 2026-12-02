@@ -1,8 +1,15 @@
-import { address, OpenSheetError, type WorkbookFile } from '@opensheetjs/core';
+import {
+  address,
+  OpenSheetError,
+  type NativeWorkbookFile,
+  type WorkbookFile,
+} from '@opensheetjs/core';
 import { buildSheetJS, canWriteFreeze } from './export.js';
+import { finish } from './report.js';
 import { unsupportedXlsxSheetName, XLSX_SHEET_NAME_MESSAGE } from './sheet-name.js';
+import { planValidationExport, reportValidationExport } from './validation-export.js';
 import { generatedWorksheetPaths } from './worksheet-losses.js';
-import type { AdapterOptions, SheetJSWorkbook } from './types.js';
+import type { AdapterOptions, CompatibilityReport, SheetJSWorkbook } from './types.js';
 
 interface Archive {
   FullPaths: string[];
@@ -91,21 +98,71 @@ function paneXml(rows: number, columns: number): string {
   return `<sheetViews><sheetView workbookViewId="0">${pane}${selections}</sheetView></sheetViews>`;
 }
 
-/** Write XLSX bytes, preserving representable frozen panes when the generated ZIP is verifiable. */
-export function writeXlsx(input: WorkbookFile, writer: XlsxWriter, options: AdapterOptions = {}) {
+/** Write XLSX bytes, preserving representable panes and validation in the verified ZIP. */
+export function writeXlsx(
+  source: NativeWorkbookFile,
+  writer: XlsxWriter,
+  options: AdapterOptions = {},
+) {
+  const nativeSheets = source.schemaVersion === 4 ? source.sheets : [];
+  const input: WorkbookFile =
+    source.schemaVersion === 4
+      ? {
+          ...source,
+          schemaVersion: 3,
+          sheets: source.sheets.map(({ validation: _validation, ...sheet }) => sheet),
+        }
+      : source;
+  const relaxed = { ...options, unsupported: undefined };
+  const validations = new Map<
+    string,
+    { id: string; plan: ReturnType<typeof planValidationExport> }
+  >();
+  const prepareValidation = () => {
+    for (const sheet of nativeSheets) {
+      const plan = planValidationExport(sheet);
+      if (plan.total) validations.set(sheet.name, { id: sheet.id, plan });
+    }
+  };
+  const complete = (report: CompatibilityReport, status: 'preflight' | 'patched' | 'skipped') => {
+    for (const { id, plan } of validations.values())
+      reportValidationExport(report, id, plan, status);
+    finish(report, options);
+    return report;
+  };
   if (input.sheets.some((sheet) => unsupportedXlsxSheetName(sheet.name))) {
     // Preserve the complete compatibility report without retaining a second,
     // fully materialized copy of all cells in a SheetJS worksheet.
-    const rejected = buildSheetJS(input, options, true, true);
-    throw new OpenSheetError('UNSUPPORTED_FEATURE', XLSX_SHEET_NAME_MESSAGE, rejected.report);
+    const rejected = buildSheetJS(input, relaxed, true, true);
+    prepareValidation();
+    throw new OpenSheetError(
+      'UNSUPPORTED_FEATURE',
+      XLSX_SHEET_NAME_MESSAGE,
+      complete(rejected.report, 'preflight'),
+    );
   }
-  const prepared = buildSheetJS(input, options, true, false, true);
+  const prepared = buildSheetJS(input, relaxed, true, false, true);
+  prepareValidation();
   if (prepared.xlsxTextTooLong)
     throw new OpenSheetError(
       'UNSUPPORTED_FEATURE',
       `XLSX text cells must not exceed 32,767 UTF-16 code units; shorten the affected cells before exporting. First location: ${prepared.xlsxTextTooLong.sheetName}!${prepared.xlsxTextTooLong.address}`,
-      prepared.report,
+      complete(prepared.report, 'preflight'),
     );
+  if (options.unsupported === 'strict') {
+    const incompatible =
+      prepared.report.summary.approximated ||
+      prepared.report.summary.dropped ||
+      prepared.report.summary.blocked;
+    if (
+      incompatible ||
+      Array.from(validations.values()).some(({ plan }) => plan.mapped < plan.total)
+    )
+      complete(prepared.report, 'preflight');
+  }
+  const sheetsWithValidationXml = Array.from(validations.values()).filter(
+    ({ plan }) => plan.mapped,
+  ).length;
   const original = bytes(writer.write(prepared.workbook, { type: 'array', bookType: 'xlsx' }));
   const freezes = new Map<string, { rows: number; columns: number }>();
   for (const sheet of input.sheets) {
@@ -115,22 +172,30 @@ export function writeXlsx(input: WorkbookFile, writer: XlsxWriter, options: Adap
       freezes.set(sheet.name, sheet.freeze);
   }
   // Keep the repacking budget unchanged. A compressed fallback can still fit the
-  // playground's input limit, but freezes that require patching remain losses.
+  // playground's input limit while dropping features that require patching.
   if (original.byteLength > 20 * 1024 * 1024) {
     const fallback = freezes.size
-      ? buildSheetJS(input, options, false, true).report
+      ? buildSheetJS(input, relaxed, false, true).report
       : prepared.report;
+    const report = complete(fallback, 'skipped');
     const compressed = bytes(
       writer.write(prepared.workbook, { type: 'array', bookType: 'xlsx', compression: true }),
     );
     return {
       bytes: compressed.byteLength < original.byteLength ? compressed : original,
-      report: fallback,
+      report,
     };
   }
-  if (!freezes.size) return { bytes: original, report: prepared.report };
+  if (!freezes.size && !sheetsWithValidationXml)
+    return { bytes: original, report: complete(prepared.report, 'skipped') };
   if (!isStoredZip(original))
-    return { bytes: original, report: buildSheetJS(input, options, false, true).report };
+    return {
+      bytes: original,
+      report: complete(
+        freezes.size ? buildSheetJS(input, relaxed, false, true).report : prepared.report,
+        'skipped',
+      ),
+    };
   const archive = writer.CFB.read(original, { type: 'array' });
   if (
     !archive ||
@@ -152,10 +217,12 @@ export function writeXlsx(input: WorkbookFile, writer: XlsxWriter, options: Adap
   }
   const mappings = generatedWorksheetPaths(files, prepared.workbook.SheetNames);
   const needle = '<sheetViews><sheetView workbookViewId="0"/></sheetViews>';
-  let patched = 0;
+  let patchedFreezes = 0;
+  let patchedValidations = 0;
   for (const [path, name] of mappings) {
     const freeze = freezes.get(name);
-    if (!freeze) continue;
+    const validation = validations.get(name)?.plan.xml;
+    if (!freeze && !validation) continue;
     const content = files[path]?.content;
     if (!(content instanceof Uint8Array))
       throw new OpenSheetError('INVALID_ARGUMENT', 'Missing generated worksheet');
@@ -165,18 +232,34 @@ export function writeXlsx(input: WorkbookFile, writer: XlsxWriter, options: Adap
     } catch {
       throw new OpenSheetError('INVALID_ARGUMENT', 'Invalid generated worksheet encoding');
     }
-    const index = xml.indexOf(needle);
-    if (index < 0 || xml.indexOf(needle, index + needle.length) >= 0)
-      throw new OpenSheetError('INVALID_ARGUMENT', 'Unexpected generated worksheet view');
-    const result =
-      xml.slice(0, index) + paneXml(freeze.rows, freeze.columns) + xml.slice(index + needle.length);
-    writer.CFB.utils.cfb_add(archive, `/${path}`, new TextEncoder().encode(result));
-    patched++;
+    if (freeze) {
+      const index = xml.indexOf(needle);
+      if (index < 0 || xml.indexOf(needle, index + needle.length) >= 0)
+        throw new OpenSheetError('INVALID_ARGUMENT', 'Unexpected generated worksheet view');
+      xml =
+        xml.slice(0, index) +
+        paneXml(freeze.rows, freeze.columns) +
+        xml.slice(index + needle.length);
+      patchedFreezes++;
+    }
+    if (validation) {
+      // The writer emits worksheet children in schema order. Validation follows
+      // mergeCells and precedes hyperlinks, pageMargins and ignoredErrors.
+      const index = xml.search(/<(?:hyperlinks>|pageMargins\s|ignoredErrors>|\/worksheet>)/);
+      if (index < 0 || !xml.endsWith('</worksheet>') || /<(?:\w+:)?dataValidations[\s/>]/.test(xml))
+        throw new OpenSheetError(
+          'INVALID_ARGUMENT',
+          'Unexpected generated worksheet validation layout',
+        );
+      xml = xml.slice(0, index) + validation + xml.slice(index);
+      patchedValidations++;
+    }
+    writer.CFB.utils.cfb_add(archive, `/${path}`, new TextEncoder().encode(xml));
   }
-  if (patched !== freezes.size)
-    throw new OpenSheetError('INVALID_ARGUMENT', 'Missing generated worksheet view');
+  if (patchedFreezes !== freezes.size || patchedValidations !== sheetsWithValidationXml)
+    throw new OpenSheetError('INVALID_ARGUMENT', 'Missing generated worksheet feature target');
   return {
     bytes: bytes(writer.CFB.write(archive, { type: 'array', fileType: 'zip' })),
-    report: prepared.report,
+    report: complete(prepared.report, 'patched'),
   };
 }

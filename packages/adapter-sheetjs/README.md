@@ -7,7 +7,9 @@ Version 0.1.1 is a development preview published to npm; this workspace is the u
 See the [API guide](https://github.com/openHacking/opensheet/blob/main/docs/api.md) and [implementation status](https://github.com/openHacking/opensheet/blob/main/docs/implementation-status.md) for supported behavior. Local setup, builds and tests are documented in [Contributing](https://github.com/openHacking/opensheet/blob/main/CONTRIBUTING.md).
 
 Licensed under [Apache-2.0](LICENSE).
-When reading XLSX with SheetJS, enable `bookFiles: true` to report data validation and conditional formatting omitted from worksheet parts declared in the XLSX content-type manifest (with conventional `xl/worksheets/*.xml` paths as a fallback). Strict conversion rejects these losses. Parsed workbook objects without raw parts cannot provide this check. This reports rules; it does not import or preserve them.
+When reading XLSX with SheetJS, enable `bookFiles: true` to report data validation and conditional formatting omitted from worksheet parts declared in the XLSX content-type manifest (with conventional `xl/worksheets/*.xml` paths as a fallback). Strict conversion rejects these losses. Parsed workbook objects without raw parts cannot provide this check.
+
+`writeXlsx(await book.toNativeJSON(), XLSX)` writes non-overlapping numeric validation as XLSX decimal rules when the bounds fit Excel's range and 15-digit precision. The rules carry their target, comparison, blank setting and stop or warning alert. Other validation rules and skipped archive patching are reported as losses. Strict conversion refuses an export with losses. XLSX import continues to report validation rules as omitted.
 
 XLSX import and export report a potential semantic difference for detected `MATCH` and `VLOOKUP` calls. This conservative warning does not inspect the current lookup data: errors, blanks and wildcard matches can behave differently across applications. Strict conversion rejects the warning. The independent reader cases and their limits are documented in [formula reader findings](../../docs/formula-reader-findings.md). Other lookup functions and syntaxes are not fully audited.
 

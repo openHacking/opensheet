@@ -1,8 +1,8 @@
 import * as XLSX from 'xlsx';
 import { writeXlsx } from '@opensheetjs/adapter-sheetjs';
-import { OpenSheetError, type WorkbookFile } from '@opensheetjs/core';
+import { OpenSheetError, type NativeWorkbookFile } from '@opensheetjs/core';
 
-self.onmessage = (event: MessageEvent<WorkbookFile>) => {
+self.onmessage = (event: MessageEvent<NativeWorkbookFile>) => {
   try {
     const { bytes, report } = writeXlsx(event.data, XLSX);
     const buffer =

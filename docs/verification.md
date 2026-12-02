@@ -1,5 +1,11 @@
 # Verification
 
+## XLSX decimal validation export (2026-12-03)
+
+OpenSheet wrote eight non-overlapping numeric rules into a two-sheet workbook. openpyxl 3.1.5 checked all eight comparison operators, both alert styles, both blank settings, the target ranges and formula bounds, including a 15-digit integer. It opened, saved and reopened the workbook with the same rules, values, frozen pane, merge and hyperlink. An independent XML parse confirmed the validation element appeared after merges and before hyperlinks. [OOXML validation attributes](https://learn.microsoft.com/en-us/dotnet/api/documentformat.openxml.spreadsheet.datavalidation?view=openxml-3.0.1), [Excel number precision](https://support.microsoft.com/en-us/excel/change-formula-recalculation-iteration-or-precision-in-excel).
+
+Adapter tests cover overlapping rules, unsupported types, precision limits, duplicate identities, strict rejection and a compressed ZIP that cannot be patched. The playground test downloads one preserved rule after reviewing the loss of a list rule, and the export Worker regressions cover a revision change before download in Chromium, Firefox and WebKit. XLSX import still reports all discovered validation rules as omitted. Excel application enforcement is unverified. Excel documents that its alerts can be bypassed by actions such as copying or filling. [Adapter tests](../tests/interop.test.ts), [browser tests](../tests/e2e/xlsx-export-worker.spec.ts), [Excel validation behavior](https://support.microsoft.com/en-us/excel/display-or-hide-circles-around-invalid-data).
+
 ## Native binary validation round trip (2026-12-03)
 
 Rule-bearing backups use an OSB4 header with schema-4 metadata and retain OSP3 cell pages. The browser tests verify and compare a saved backup, reject changed rules at the same source revision, reject mismatched headers and metadata, and restore rules and saved warning values through a guarded migration. A hard violation or cancellation after staging every page preserves the destination revision and charged bytes. The playground Save and Import controls round-trip the new container. A separately bundled reader from `cce69b7` opened an OSB3 fixture and rejected OSB4 with `UNSUPPORTED_VERSION`. The current reader opened both. [Browser tests](../tests/e2e/native-validation-binary.spec.ts).

@@ -7,8 +7,9 @@ import {
   toSheetJS,
   writeXlsx,
   unsupportedXlsxSheetName,
+  type SheetJSWorkbook,
 } from '@opensheetjs/adapter-sheetjs';
-import { createWorkbook, FileReader, Workbook } from '@opensheetjs/core';
+import { createWorkbook, FileReader, Workbook, type ValidationEntry } from '@opensheetjs/core';
 import { exportRange, parseDelimited, stringifyDelimited } from '@opensheetjs/formats';
 import { FormulaCalculation } from '../packages/core/src/calculation.js';
 import { mayDifferInPowerPrecedence } from '../packages/adapter-sheetjs/src/formula.js';
@@ -1607,6 +1608,100 @@ it('imports independent row-only, column-only and combined frozen panes', () => 
   expect(result.report.issues.some((issue) => issue.code === 'WORKSHEET_PANE_UNSUPPORTED')).toBe(
     false,
   );
+});
+
+it('writes only non-overlapping decimal validation through the verified XLSX archive', async () => {
+  const book = await createWorkbook({
+    sheets: [{ name: 'Data' }, { name: 'Other' }],
+  });
+  try {
+    const [sheet, other] = book.getSheets();
+    await sheet.range('A1').setValues([[42]]);
+    await sheet.setFreeze(1, 1);
+    const entry = (id: string, target: string, rule: ValidationEntry['rule']): ValidationEntry => ({
+      id,
+      range: sheet.range(target).bounds,
+      rule,
+    });
+    const warning = {
+      kind: 'number',
+      operator: 'notBetween',
+      first: -1.25,
+      second: 0.5,
+      allowBlank: true,
+      policy: 'warn',
+    } as const;
+    const reject = {
+      kind: 'number',
+      operator: 'gte',
+      first: 0,
+      allowBlank: true,
+      policy: 'reject',
+    } as const;
+    const supported = [entry('warn', 'B2:C3', warning), entry('stop', 'D2', reject)];
+    await sheet.setValidationRules(supported);
+    const file = await book.toNativeJSON();
+    expect(file.schemaVersion).toBe(4);
+    if (file.schemaVersion !== 4) throw new Error('Expected native validation');
+    expect(file.sheets[1].validation).toEqual([]);
+    file.sheets[0].validation[0].id = 'export only';
+    expect(await sheet.getValidationRules()).toEqual(supported);
+    expect(await other.getValidationRules()).toEqual([]);
+    await expect(book.toJSON()).rejects.toMatchObject({ code: 'UNSUPPORTED_FEATURE' });
+
+    const exact = writeXlsx(file, XLSX, { unsupported: 'strict' });
+    expect(exact.report.issues).toEqual([
+      expect.objectContaining({ code: 'XLSX_DECIMAL_VALIDATION_EXPORTED', count: 2 }),
+    ]);
+    const parsed: SheetJSWorkbook = XLSX.read(exact.bytes, { type: 'array', bookFiles: true });
+    const xml = (index: number) =>
+      new TextDecoder().decode(parsed.files![`xl/worksheets/sheet${index}.xml`].content);
+    expect(xml(1)).toContain('<dataValidations count="2">');
+    expect(xml(1)).toContain(
+      'operator="notBetween" allowBlank="1" showErrorMessage="1" errorStyle="warning" sqref="B2:C3"><formula1>-1.25</formula1><formula2>0.5</formula2>',
+    );
+    expect(xml(1)).toContain(
+      'operator="greaterThanOrEqual" allowBlank="1" showErrorMessage="1" errorStyle="stop" sqref="D2"><formula1>0</formula1>',
+    );
+    expect(xml(2)).not.toContain('<dataValidations');
+    expect(parsed.Sheets.Data.A1.v).toBe(42);
+    expect(fromSheetJS(parsed).file.sheets[0].freeze).toEqual({ rows: 1, columns: 1 });
+
+    const compressed = {
+      ...XLSX,
+      write: (workbook: XLSX.WorkBook) =>
+        XLSX.write(workbook, { type: 'array', bookType: 'xlsx', compression: true }),
+    };
+    expect(writeXlsx(file, compressed).report.issues).toContainEqual(
+      expect.objectContaining({
+        code: 'XLSX_VALIDATION_REPACK_SKIPPED',
+        action: 'dropped',
+        count: 2,
+      }),
+    );
+    expect(() => writeXlsx(file, compressed, { unsupported: 'strict' })).toThrow(
+      'Strict compatibility check failed',
+    );
+
+    file.sheets[0].validation.push(
+      entry('overlap', 'C3', { kind: 'list', values: ['Open'], allowBlank: true, policy: 'warn' }),
+      entry('precision', 'E2', { ...reject, first: 0.1234567891234567 }),
+    );
+    const spy = vi.fn(XLSX.write);
+    expect(() => writeXlsx(file, { ...XLSX, write: spy }, { unsupported: 'strict' })).toThrow(
+      'Strict compatibility check failed',
+    );
+    expect(spy).not.toHaveBeenCalled();
+    const compatible = writeXlsx(file, XLSX);
+    expect(compatible.report.issues).toEqual([
+      expect.objectContaining({ code: 'XLSX_DECIMAL_VALIDATION_EXPORTED', count: 1 }),
+      expect.objectContaining({ code: 'XLSX_VALIDATION_NOT_EXPORTED', count: 3 }),
+    ]);
+    file.sheets[0].validation.push(structuredClone(file.sheets[0].validation[1]));
+    expect(() => writeXlsx(file, XLSX)).toThrow('Invalid XLSX validation source range or identity');
+  } finally {
+    book.dispose();
+  }
 });
 
 it('writes verifiable frozen panes while keeping direct SheetJS export conservative', async () => {

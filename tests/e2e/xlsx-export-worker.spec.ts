@@ -1,4 +1,7 @@
 import { expect, test } from '@playwright/test';
+import { readFile } from 'node:fs/promises';
+import * as XLSX from 'xlsx';
+import type { SheetJSWorkbook } from '@opensheetjs/adapter-sheetjs';
 
 test.beforeEach(async ({ page }) => {
   await page.goto('/');
@@ -44,6 +47,50 @@ test('warns before downloading an XLSX larger than the playground import limit',
   await expect(page.getByRole('dialog', { name: 'Compatibility report' })).toContainText(
     'exceeds the 20 MiB import limit of this playground and cannot be reopened here',
   );
+});
+
+test('downloads supported validation after reviewing XLSX rule losses', async ({ page }) => {
+  await page.evaluate(async () => {
+    const [sheet] = window.opensheet.getWorkbook().getSheets();
+    await sheet.range('A1').setValues([[42]]);
+    await sheet.range('B1').setValues([['Open']]);
+    await sheet.setValidationRules([
+      {
+        id: 'quantity',
+        range: sheet.range('A1').bounds,
+        rule: { kind: 'number', operator: 'gt', first: 0, allowBlank: false, policy: 'reject' },
+      },
+      {
+        id: 'status',
+        range: sheet.range('B1').bounds,
+        rule: { kind: 'list', values: ['Open'], allowBlank: true, policy: 'warn' },
+      },
+    ]);
+  });
+  await page.locator('#export-xlsx').click();
+  await expect
+    .poll(() => page.evaluate(() => typeof (window as any).releaseExport))
+    .toBe('function');
+  await page.evaluate(() => (window as any).releaseExport());
+  const dialog = page.getByRole('dialog', { name: 'Compatibility report' });
+  await expect(dialog).toContainText('Numeric validation rules written as XLSX decimal rules');
+  await expect(dialog).toContainText(
+    'XLSX export supports only non-overlapping numeric validation',
+  );
+  const download = page.waitForEvent('download');
+  await dialog.getByRole('button', { name: 'Download converted XLSX' }).click();
+  const file = await download;
+  const parsed: SheetJSWorkbook = XLSX.read(await readFile((await file.path())!), {
+    type: 'buffer',
+    bookFiles: true,
+  });
+  const xml = new TextDecoder().decode(parsed.files!['xl/worksheets/sheet1.xml'].content);
+  expect(xml).toContain('<dataValidations count="1">');
+  expect(xml).toContain(
+    'operator="greaterThan" allowBlank="0" showErrorMessage="1" errorStyle="stop" sqref="A1"><formula1>0</formula1>',
+  );
+  expect(xml).not.toContain('sqref="B1"');
+  expect(parsed.Sheets[parsed.SheetNames[0]].A1.v).toBe(42);
 });
 
 test('rejects a completed export when the workbook changed during worker processing', async ({

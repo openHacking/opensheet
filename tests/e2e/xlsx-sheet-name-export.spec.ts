@@ -26,10 +26,10 @@ for (const invalid of ['History', "Edge'"]) {
     page.on('download', (download) => downloads.push(download.suggestedFilename()));
     await page.evaluate(() => {
       const book = window.opensheet.getWorkbook(),
-        original = book.toJSON.bind(book);
+        original = book.toNativeJSON.bind(book);
       (window as any).snapshotCalls = 0;
       (window as any).xlsxWorkers = 0;
-      book.toJSON = async (...args: Parameters<typeof original>) => {
+      book.toNativeJSON = async (...args: Parameters<typeof original>) => {
         (window as any).snapshotCalls++;
         return original(...args);
       };
@@ -109,8 +109,8 @@ test('rejects an unsupported name before snapshotting a 100,000-cell workbook', 
     (window as any).originalValues = values;
     (window as any).snapshotCalls = 0;
     (window as any).xlsxWorkers = 0;
-    const original = book.toJSON.bind(book);
-    book.toJSON = async (...args: Parameters<typeof original>) => {
+    const original = book.toNativeJSON.bind(book);
+    book.toNativeJSON = async (...args: Parameters<typeof original>) => {
       (window as any).snapshotCalls++;
       return original(...args);
     };

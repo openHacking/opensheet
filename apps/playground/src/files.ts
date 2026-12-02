@@ -164,7 +164,7 @@ export function createFileActions(
       const { book, check } = captureExport();
       if (book.getSheets().some((sheet) => unsupportedXlsxSheetName(sheet.name)))
         throw new Error(XLSX_SHEET_NAME_MESSAGE);
-      const file = await book.toJSON();
+      const file = await book.toNativeJSON();
       if (disposed) return;
       check();
       const worker = new Worker(new URL('./xlsx-export.worker.ts', import.meta.url), {
