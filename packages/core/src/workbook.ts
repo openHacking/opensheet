@@ -1723,11 +1723,7 @@ export class Workbook {
     file.styles = ids.map((id) => this.metadata.styles[id]);
     return { file, ids };
   }
-  private async exportNativeMetadata(
-    revision: number,
-    format: 'json' | 'binary',
-    signal?: AbortSignal,
-  ) {
+  private async exportNativeMetadata(revision: number, signal?: AbortSignal) {
     const {
       ids,
       validation,
@@ -1738,7 +1734,7 @@ export class Workbook {
       validation?: Record<string, ValidationEntry[]>;
       conditionalFormats?: Record<string, ConditionalRule[]>;
       pages: number;
-    } = await this.rpc('exportNativeMetadata', [revision, format], [], signal);
+    } = await this.rpc('exportNativeMetadata', [revision], [], signal);
     assert(!signal?.aborted, 'ABORTED', 'Export aborted');
     assert(this.revision === revision, 'REVISION_CONFLICT', 'Workbook changed during export');
     const file = encodeWorkbookFile(this.metadata);
@@ -1754,7 +1750,7 @@ export class Workbook {
     const revision = this.revision;
     return this.materializeJSON(
       revision,
-      await this.exportNativeMetadata(revision, 'json', options.signal),
+      await this.exportNativeMetadata(revision, options.signal),
       options.signal,
     );
   }
@@ -1784,7 +1780,7 @@ export class Workbook {
   }
   async *streamJSON(options: { signal?: AbortSignal } = {}): AsyncGenerator<string> {
     const revision = this.revision,
-      { file, ids, pages } = await this.exportNativeMetadata(revision, 'json', options.signal);
+      { file, ids, pages } = await this.exportNativeMetadata(revision, options.signal);
     const check = () => {
       assert(!options.signal?.aborted, 'ABORTED', 'Export aborted');
       assert(revision === this.revision, 'REVISION_CONFLICT', 'Workbook changed during export');
@@ -1851,13 +1847,8 @@ export class Workbook {
   }
   async *streamBinary(options: { signal?: AbortSignal } = {}) {
     const revision = this.revision,
-      { file: metadata, ids } = await this.exportNativeMetadata(revision, 'binary', options.signal),
+      { file: metadata, ids } = await this.exportNativeMetadata(revision, options.signal),
       book = this;
-    assert(
-      metadata.schemaVersion !== 5,
-      'UNSUPPORTED_FEATURE',
-      'Active conditional formatting cannot be represented in binary backups',
-    );
     const styles = new Map(ids.map((id, i) => [id, `s${i}`]));
     async function* pages() {
       for (let sheet = 0; sheet < metadata.sheets.length; sheet++) {

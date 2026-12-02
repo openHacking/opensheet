@@ -149,7 +149,7 @@ export function serveWorker(scope: {
               result = engine.exportStyles(args[0]);
               break;
             case 'exportNativeMetadata':
-              result = engine.exportNativeMetadata(args[0], args[1]);
+              result = engine.exportNativeMetadata(args[0]);
               break;
             case 'exportBlock':
               result = await engine.exportBlock(args[0], args[1]);

@@ -2,7 +2,7 @@ import { decodeFileCells, decodeFileMetadata } from './file-codec.js';
 import { parseWorkbookJSON } from './json-stream.js';
 import { assert } from './types.js';
 import { verificationYield } from './verification-yield.js';
-import { decodeNativeJSONMetadata } from './validation-file-migration.js';
+import { decodeNativeRuleMetadata } from './validation-file-migration.js';
 
 /** Validate a replayable native JSON backup without changing browser storage. */
 export async function verifyJSON(input: string | Blob, options: { signal?: AbortSignal } = {}) {
@@ -20,7 +20,7 @@ export async function verifyJSON(input: string | Blob, options: { signal?: Abort
     await checkpoint();
   }
   assert(metadata, 'INVALID_ARGUMENT', 'Missing workbook metadata');
-  const snapshot = decodeFileMetadata(decodeNativeJSONMetadata(metadata).file);
+  const snapshot = decodeFileMetadata(decodeNativeRuleMetadata(metadata).file);
   const rows = snapshot.sheets.map((sheet) => new Set(sheet.rowOrder));
   const columns = snapshot.sheets.map((sheet) => new Set(sheet.columnOrder));
   const styles = Object.keys(snapshot.styles);

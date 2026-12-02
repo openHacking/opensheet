@@ -33,12 +33,12 @@ export const validationWorkbookFileSchema = workbookFileSchema.extend({
     .max(LIMITS.sheets),
 });
 export type ValidationWorkbookFile = z.infer<typeof validationWorkbookFileSchema>;
-export type BinaryWorkbookFile = WorkbookFile | ValidationWorkbookFile;
-export type NativeWorkbookFile = BinaryWorkbookFile | ConditionalWorkbookFile;
-export function withValidationMetadata(
+export type NativeWorkbookFile = WorkbookFile | ValidationWorkbookFile | ConditionalWorkbookFile;
+export type BinaryWorkbookFile = NativeWorkbookFile;
+function withValidationMetadata(
   file: WorkbookFile,
   validation?: Record<string, ValidationEntry[]>,
-): BinaryWorkbookFile {
+): WorkbookFile | ValidationWorkbookFile {
   if (!validation) return file;
   return {
     ...file,
@@ -311,8 +311,8 @@ function nonemptyRuleCollections<T>(file: WorkbookFile, entries: T[][]) {
   return collections.length ? Object.fromEntries(collections) : undefined;
 }
 
-/** Decode native JSON rule metadata while leaving streamed cell pages to their separate validator. */
-export function decodeNativeJSONMetadata(input: unknown): {
+/** Decode native rule metadata separately from the cell pages. */
+export function decodeNativeRuleMetadata(input: unknown): {
   file: unknown;
   validation?: Record<string, ValidationEntry[]>;
   conditionalFormats?: Record<string, ConditionalRule[]>;

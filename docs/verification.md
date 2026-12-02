@@ -1,5 +1,11 @@
 # Verification
 
+## Conditional formatting in native binary (2026-12-03)
+
+OSB5 uses schema-5 metadata and the existing OSP3 cell pages. Browser tests check ordered rules, cross-sheet formula evaluation, base styles, hard validation and reopening after guarded migration. The audit detects a change in rule order at the same source revision. Mismatched container and schema versions, missing rule collections and invalid ranges fail before replacement. A structurally valid backup with a hard validation violation preserves the destination's data, revision, charged bytes and redo history. Removing conditional rules switches the export back to OSB4 when validation rules remain. The playground round-trips an OSB5 file through Save and Import. [Browser tests](../tests/e2e/native-conditional-binary.spec.ts).
+
+Cancellation after staging all pages preserves the same destination state and permits retry. A reader built from `24308de` opens OSB3 and OSB4 metadata fixtures and rejects OSB5 with `UNSUPPORTED_VERSION`. The current reader opens all three containers. The writers produced byte-identical OSB3 and OSB4 metadata fixtures.
+
 ## Conditional formatting in native JSON (2026-12-03)
 
 Schema 5 preserves both worksheet rule collections in streamed and materialized JSON. The browser fixture imports both forms and checks the resolved style, base style, a cross-sheet formula and a previously accepted warning value after reopening. Missing collections and invalid ranges fail file verification and import. A structurally valid file that violates a hard rule fails import without changing the destination's revision, cells, charged bytes or redo branch. Cancellation while staging pages preserves the same state. The playground round-trips the file through Export JSON and Import. [Browser tests](../tests/e2e/native-conditional-json.spec.ts), [schema](../schemas/workbook-conditional.schema.json).

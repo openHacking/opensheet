@@ -680,7 +680,7 @@ describe('native column files and binary pages', () => {
       code: 'INVALID_ARGUMENT',
     });
     const bytes = new Uint8Array(await (await binary(book)).arrayBuffer());
-    bytes[3] = 5;
+    bytes[3] = 6;
     await expect(BinaryReader.open(bytes)).rejects.toMatchObject({ code: 'UNSUPPORTED_VERSION' });
     await expect(book.importBinary(bytes)).rejects.toMatchObject({ code: 'UNSUPPORTED_VERSION' });
     expect(book.revision).toBe(revision);
@@ -856,6 +856,7 @@ describe('native column files and binary pages', () => {
     const parts: Uint8Array[] = [];
     const future = { ...source.metadata, schemaVersion: 5 } as unknown as WorkbookFile;
     for await (const part of writeBinary(future, pages())) parts.push(part);
+    parts[0][3] = 3;
     const malformed = new Blob(parts as BlobPart[]);
     let yielded = 0;
     await expect(

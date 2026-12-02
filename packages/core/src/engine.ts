@@ -23,9 +23,9 @@ import { crc32, gzipPage, unpackPage, readBinary } from './binary-file.js';
 import { decodeVerifiedBinaryPage } from './binary-verify.js';
 import { parseWorkbookJSON, type JSONSource } from './json-stream.js';
 import {
-  decodeNativeJSONMetadata,
+  decodeNativeRuleMetadata,
   decodeValidationMetadata,
-  withValidationMetadata,
+  withNativeRuleMetadata,
   type NativeWorkbookFile,
 } from './validation-file-migration.js';
 import { openMigrationBackup } from './migration-backup.js';
@@ -1154,9 +1154,8 @@ export class Engine {
     );
     return Object.keys(this.metadata.snapshot.styles).filter((id) => used.has(id));
   }
-  exportNativeMetadata(revision: number, format: 'json' | 'binary' = 'binary') {
+  exportNativeMetadata(revision: number) {
     assert(revision === this.head.revision, 'REVISION_CONFLICT', 'Workbook changed during export');
-    if (format !== 'json') this.assertNoConditionalExportLoss();
     const validation = this.metadata.validation;
     return {
       ids: this.usedExportStyles(),
@@ -1164,7 +1163,7 @@ export class Engine {
         validation && Object.values(validation).some((rules) => rules.length)
           ? validation
           : undefined,
-      conditionalFormats: format === 'json' ? this.metadata.conditionalFormats : undefined,
+      conditionalFormats: this.metadata.conditionalFormats,
       pages: Object.keys(this.head.blocks).length,
     };
   }
@@ -1172,7 +1171,7 @@ export class Engine {
     assert(
       !Object.values(this.metadata.conditionalFormats ?? {}).some((rules) => rules.length),
       'UNSUPPORTED_FEATURE',
-      'Active conditional formatting requires native schema-5 JSON export',
+      'Active conditional formatting requires a schema-5 native backup',
     );
   }
   async exportBlock(address: string, revision: number): Promise<EncodedBlock> {
@@ -2502,7 +2501,7 @@ export class Engine {
           validation,
           conditionalFormats,
           ruleSnapshot: nativeValidationSnapshot,
-        } = decodeNativeJSONMetadata(input));
+        } = decodeNativeRuleMetadata(input));
     };
     const stage = async (value: unknown, suffix = '') => {
       this.check();
@@ -2529,7 +2528,8 @@ export class Engine {
             file = item.metadata;
             binarySnapshot = item.snapshot;
             validation = item.validation;
-            nativeValidationSnapshot = item.metadata.schemaVersion === 4;
+            conditionalFormats = item.conditionalFormats;
+            nativeValidationSnapshot = item.metadata.schemaVersion !== 3;
           } else {
             await stage(item.bytes, `/${item.sheet}/${item.row}/${item.column}`);
           }
@@ -4475,9 +4475,9 @@ export class Engine {
       let compare;
       if (backup !== undefined) {
         const file = encodeWorkbookFile({ ...reader.metadata.snapshot, revision });
-        const { ids, validation } = reader.exportNativeMetadata(revision);
+        const { ids, validation, conditionalFormats } = reader.exportNativeMetadata(revision);
         file.styles = ids.map((id) => reader.metadata.snapshot.styles[id]);
-        const expected = withValidationMetadata(file, validation);
+        const expected = withNativeRuleMetadata(file, validation, conditionalFormats);
         compare = await openMigrationBackup(
           backup,
           expected,

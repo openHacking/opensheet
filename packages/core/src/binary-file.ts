@@ -1,7 +1,8 @@
 import { assert, OpenSheetError, type WorkbookSnapshot } from './types.js';
 import { yieldToTask } from './task-yield.js';
 import { decodeFileMetadata } from './file-codec.js';
-import { decodeValidationMetadata, type BinaryWorkbookFile } from './validation-file-migration.js';
+import { decodeNativeRuleMetadata, type BinaryWorkbookFile } from './validation-file-migration.js';
+import type { ConditionalRule } from './conditional-format.js';
 import type { ValidationEntry } from './validation-model.js';
 function parseBinaryJSON(bytes: Uint8Array, part: 'metadata' | 'directory'): unknown {
   try {
@@ -117,7 +118,7 @@ function binaryVersion(header: Uint8Array) {
     'Invalid binary workbook signature',
   );
   assert(
-    version === 3 || version === 4,
+    version === 3 || version === 4 || version === 5,
     'UNSUPPORTED_VERSION',
     `Binary workbook version ${version} is unsupported; open it with a compatible version`,
   );
@@ -127,12 +128,18 @@ type BinaryMetadata = {
   metadata: BinaryWorkbookFile;
   snapshot: WorkbookSnapshot;
   validation?: Record<string, ValidationEntry[]>;
+  conditionalFormats?: Record<string, ConditionalRule[]>;
 };
-function readBinaryMetadata(bytes: Uint8Array, version: 3 | 4): BinaryMetadata {
+function readBinaryMetadata(bytes: Uint8Array, version: 3 | 4 | 5): BinaryMetadata {
   const metadata = parseBinaryJSON(bytes, 'metadata') as BinaryWorkbookFile;
-  if (version === 4) {
-    const { file, validation } = decodeValidationMetadata(metadata, true);
-    return { metadata, snapshot: decodeFileMetadata(file), validation };
+  if (version !== 3) {
+    assert(
+      metadata?.schemaVersion === version,
+      'INVALID_ARGUMENT',
+      `Binary workbook version ${version} requires schema-${version} metadata`,
+    );
+    const { file, validation, conditionalFormats } = decodeNativeRuleMetadata(metadata);
+    return { metadata, snapshot: decodeFileMetadata(file), validation, conditionalFormats };
   }
   const snapshot = decodeFileMetadata(metadata);
   assert(
@@ -188,7 +195,7 @@ export async function* writeBinary(
   assert(text.length <= 32 * 1024 * 1024, 'LIMIT_EXCEEDED', 'Binary metadata exceeds 32 MiB');
   const header = new Uint8Array(12),
     hv = new DataView(header.buffer);
-  header.set([79, 83, 66, metadata.schemaVersion === 4 ? 4 : 3]);
+  header.set([79, 83, 66, metadata.schemaVersion]);
   hv.setUint32(4, text.length, true);
   hv.setUint32(8, crc32(text), true);
   yield header;

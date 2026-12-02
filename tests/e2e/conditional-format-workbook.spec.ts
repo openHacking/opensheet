@@ -87,7 +87,7 @@ test('publishes conditional styles with history while preserving stored cell sty
         const detached = (await data.getConditionalFormats())[0].style.color;
         const base = (await book.readCells(data.id, data.range('A1').bounds, { fields: ['style'] }))
           .cells[0].style;
-        const stalledExport = [await code(book.toJSON()), await code(book.streamBinary().next())];
+        const legacyExport = await code(book.toJSON());
         const oversized = await code(data.getConditionalStyles('A1:CV150'));
         const cancelled = await code(
           data.getConditionalStyles('A1', { signal: AbortSignal.abort() }),
@@ -130,7 +130,7 @@ test('publishes conditional styles with history while preserving stored cell sty
           resolved,
           detached,
           base,
-          stalledExport,
+          legacyExport,
           oversized,
           cancelled,
           afterDependency,
@@ -166,7 +166,7 @@ test('publishes conditional styles with history while preserving stored cell sty
     { color: '#00ff00', bold: true },
     { color: '#00ff00', bold: true },
   ]);
-  expect(result.stalledExport).toEqual(Array(2).fill('UNSUPPORTED_FEATURE'));
+  expect(result.legacyExport).toBe('UNSUPPORTED_FEATURE');
   expect(result.oversized).toBe('LIMIT_EXCEEDED');
   expect(result.cancelled).toBe('ABORTED');
   expect(result.afterDependency).toEqual([

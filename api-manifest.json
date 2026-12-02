@@ -8,7 +8,8 @@
   ],
   "nativeBinaryVersions": [
     3,
-    4
+    4,
+    5
   ],
   "pluginApiVersion": "0.1.0",
   "entrypoints": {
