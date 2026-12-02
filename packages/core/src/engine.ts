@@ -938,6 +938,16 @@ export class Engine {
     }
     return output;
   }
+  validationRules(sheetId: string, revision: number): ValidationEntry[] {
+    assert(revision === this.head.revision, 'REVISION_CONFLICT', 'Workbook changed during read');
+    assert(
+      this.metadata.snapshot.sheets.some((sheet) => sheet.id === sheetId),
+      'INVALID_ARGUMENT',
+      'Unknown sheet',
+    );
+    const rules = this.metadata.validation;
+    return rules && Object.hasOwn(rules, sheetId) ? structuredClone(rules[sheetId]) : [];
+  }
   exportStyles(revision: number) {
     assert(revision === this.head.revision, 'REVISION_CONFLICT', 'Workbook changed during export');
     assert(
@@ -2819,7 +2829,20 @@ export class Engine {
         else if (command.type === 'core.cells.replace')
           await this.replaceText(command, next, metadata);
         else if (command.type === 'core.sheet.sort') await this.sort(command, next, metadata);
-        else await this.applyLocal(command, next, metadata);
+        else if (command.type === 'core.sheet.validation') {
+          const sheet = metadata.snapshot.sheets.find(({ id }) => id === p.sheetId);
+          assert(sheet, 'INVALID_ARGUMENT', 'Unknown sheet');
+          const rules = validateValidationEntries(
+            p.rules,
+            sheet.rowOrder.length,
+            sheet.columnOrder.length,
+          );
+          if (rules.length) metadata.validation = { ...metadata.validation, [sheet.id]: rules };
+          else if (metadata.validation && Object.hasOwn(metadata.validation, sheet.id)) {
+            metadata.validation = { ...metadata.validation };
+            delete metadata.validation[sheet.id];
+          }
+        } else await this.applyLocal(command, next, metadata);
       }
       this.check();
       if (
@@ -3445,8 +3468,9 @@ export class Engine {
       const validation: Record<string, ValidationEntry[]> = {};
       const newName = transformed.sheets.find((sheet) => sheet.id === sourceSheet.id)?.name ?? null;
       for (const sheet of original.sheets) {
+        if (!Object.hasOwn(metadata.validation, sheet.id)) continue;
         const rules = metadata.validation[sheet.id];
-        if (!rules?.length || (command.type === 'core.sheet.remove' && sheet.id === sourceSheet.id))
+        if (!rules.length || (command.type === 'core.sheet.remove' && sheet.id === sourceSheet.id))
           continue;
         validation[sheet.id] = axisEdit
           ? transformValidationEntries(

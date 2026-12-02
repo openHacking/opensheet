@@ -150,6 +150,9 @@ export function serveWorker(scope: {
             case 'readCells':
               result = await engine.readCells(args[0], args[1], args[2]);
               break;
+            case 'validationRules':
+              result = engine.validationRules(args[0], args[1]);
+              break;
             case 'navigateData':
               result = await engine.navigateData(args[0], args[1], args[2], args[3], args[4]);
               break;

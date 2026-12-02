@@ -5,6 +5,7 @@ import { checkBounds, checkDimensions } from './model.js';
 import { Range } from './range.js';
 import { assert, type Rect } from './types.js';
 import type { Workbook } from './workbook.js';
+import type { ValidationEntry } from './validation-model.js';
 
 export class Sheet {
   constructor(
@@ -132,6 +133,15 @@ export class Sheet {
       type: 'core.sheet.filter',
       payload: { sheetId: this.id, filter },
     });
+  }
+  getValidationRules(): Promise<ValidationEntry[]> {
+    return this.workbook.validationRules(this.id);
+  }
+  setValidationRules(rules: readonly ValidationEntry[], options?: { signal?: AbortSignal }) {
+    return this.workbook.execute(
+      { type: 'core.sheet.validation', payload: { sheetId: this.id, rules } },
+      options,
+    );
   }
   sort(
     range: string | Rect,

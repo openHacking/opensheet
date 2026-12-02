@@ -52,6 +52,10 @@
     "streamJSON",
     "streamBinary"
   ],
+  "sheetMethods": [
+    "getValidationRules",
+    "setValidationRules"
+  ],
   "commands": [
     "core.cells.pasteTile",
     "core.cells.paste",
@@ -80,6 +84,7 @@
     "core.sheet.rename",
     "core.sheet.freeze",
     "core.sheet.filter",
+    "core.sheet.validation",
     "core.sheet.sort"
   ],
   "errors": [
@@ -89,6 +94,8 @@
     "LIMIT_EXCEEDED",
     "UNSUPPORTED_FEATURE",
     "REVISION_CONFLICT",
+    "VALIDATION_REJECTED",
+    "VALIDATION_WARNING",
     "PLUGIN_CONFLICT",
     "DISPOSED",
     "ABORTED",

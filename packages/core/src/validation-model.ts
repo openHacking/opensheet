@@ -9,9 +9,9 @@ import {
   transformReferences,
 } from '@opensheetjs/formula';
 
-/** Internal staged model. Mandatory validation is not yet persisted or exposed. */
+/** A worksheet validation rule and its zero-based, half-open range. */
 export type ValidationEntry = { id: string; range: Rect; rule: ValidationRule };
-const MAX_RULES = 1024;
+export const MAX_VALIDATION_RULES = 1024;
 const MAX_METADATA_WORK = 1_000_000;
 
 export function validateValidationEntries(
@@ -30,7 +30,7 @@ export function validateValidationEntries(
     'Invalid validation dimensions',
   );
   assert(
-    Array.isArray(input) && input.length <= MAX_RULES,
+    Array.isArray(input) && input.length <= MAX_VALIDATION_RULES,
     'LIMIT_EXCEEDED',
     'Too many validation rules',
   );

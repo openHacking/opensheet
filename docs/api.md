@@ -290,6 +290,25 @@ Inserted columns shift condition indexes; deleting a referenced column removes i
 
 Native import reports cumulative `elapsedMs` summaries for `import-scratch-read`, `import-decode`, `import-pages` and `import-scratch-delete` after all staged pages are processed. `import-pages` includes page construction, encoding and storage, not just database I/O; `import-scratch-read` includes asynchronous cursor waits. These are diagnostic wall-clock totals, not CPU samples, and precede final metadata publication/cleanup. Existing `import-parse` and `import-store` counters still report completed pages.
 
+### Worksheet validation rules
+
+```ts
+import type { ValidationEntry } from 'opensheet';
+
+const rule: ValidationEntry = {
+  id: 'positive-quantity',
+  range: { startRow: 1, endRow: 20, startColumn: 1, endColumn: 2 },
+  rule: { kind: 'number', operator: 'gt', first: 0, allowBlank: true, policy: 'reject' },
+};
+await sheet.setValidationRules([rule]); // B2:B20
+const rules = await sheet.getValidationRules();
+await sheet.setValidationRules([]);
+```
+
+The setter replaces all rules on the worksheet. Use distinct IDs within the sheet and zero-based, half-open rectangles. The getter returns a detached copy from the committed revision, including when called on a transaction scope. To update rules and cells together, put both commands in one `workbook.transaction`. The Worker validates the final staged values, including calculated values and cross-sheet dependencies. `VALIDATION_REJECTED` and `VALIDATION_WARNING` leave cells, rules and history at the previous revision.
+
+The equivalent low-level command is `{ type: 'core.sheet.validation', payload: { sheetId, rules } }`. Use a command envelope with `baseRevision` to protect a replacement based on an earlier read. Axis and worksheet edits adjust rule ranges and references. Rules survive undo, redo and reopen in browser storage. Schema-3 native export returns `UNSUPPORTED_FEATURE` while any worksheet has active rules.
+
 ### Cell notes and links
 
 ```ts

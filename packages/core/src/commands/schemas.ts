@@ -1,5 +1,7 @@
 import { z } from 'zod';
 import { filterSchema } from '../filter-schema.js';
+import { MAX_VALIDATION_RULES } from '../validation-model.js';
+import { validationRuleSchema } from '../validation-rule.js';
 import {
   assert,
   inputSchema,
@@ -214,6 +216,22 @@ export const commandSchemas = {
     ...base,
     filter: filterSchema,
   }),
+  'core.sheet.validation': z
+    .object({
+      ...base,
+      rules: z
+        .array(
+          z
+            .object({
+              id: z.string().min(1).max(100),
+              range: rectSchema.strict(),
+              rule: validationRuleSchema,
+            })
+            .strict(),
+        )
+        .max(MAX_VALIDATION_RULES),
+    })
+    .strict(),
   'core.sheet.sort': z.union([
     z
       .object({

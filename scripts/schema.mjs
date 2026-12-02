@@ -75,6 +75,7 @@ writeFileSync(
         'streamJSON',
         'streamBinary',
       ],
+      sheetMethods: ['getValidationRules', 'setValidationRules'],
       commands: Object.keys(commandSchemas),
       errors: [
         'INVALID_ARGUMENT',
@@ -83,6 +84,8 @@ writeFileSync(
         'LIMIT_EXCEEDED',
         'UNSUPPORTED_FEATURE',
         'REVISION_CONFLICT',
+        'VALIDATION_REJECTED',
+        'VALIDATION_WARNING',
         'PLUGIN_CONFLICT',
         'DISPOSED',
         'ABORTED',

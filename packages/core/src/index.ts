@@ -77,5 +77,7 @@ export { compareBinaryBackup } from './backup-compare.js';
 export type { SortColumn } from './sort-values.js';
 
 export type { WorksheetFilter, FilterCriterion } from './filter-schema.js';
+export type { ValidationEntry } from './validation-model.js';
+export type { ValidationRule } from './validation-rule.js';
 
 export { isSafeLinkTarget } from './links.js';

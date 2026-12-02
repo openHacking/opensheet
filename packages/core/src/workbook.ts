@@ -14,6 +14,7 @@ import { writeBinary } from './binary-file.js';
 import { validateCommand } from './commands.js';
 import { createSheet, createSnapshot, checkBounds } from './model.js';
 import { Sheet } from './sheet.js';
+import type { ValidationEntry } from './validation-model.js';
 import {
   BLOCK_ROWS,
   BLOCK_COLUMNS,
@@ -818,6 +819,14 @@ export class Workbook {
   }
   filteredRows(id: string) {
     return Object.hasOwn(this.view.filtered, id) ? this.view.filtered[id] : [];
+  }
+  /** @internal Read rules from the committed revision. */
+  async validationRules(sheetId: string): Promise<ValidationEntry[]> {
+    await this.ready();
+    const revision = this.revision;
+    const rules: ValidationEntry[] = await this.rpc('validationRules', [sheetId, revision]);
+    assert(revision === this.revision, 'REVISION_CONFLICT', 'Workbook changed during read');
+    return rules;
   }
   isLoaded(sheet: string, row: number, column: number) {
     return !!this.cache.get(blockAddress(sheet, row, column));

@@ -1,10 +1,12 @@
 # Data validation implementation boundary
 
-An internal schema-4 import now persists and enforces validation rules. Public rule commands, native file export and warning confirmation remain open under DATA-01 and COR-02.
+Worksheet validation rules can be read and replaced through the public sheet API or installed through a guarded schema-4 import. Rule-preserving native export, editor controls and warning confirmation remain open under DATA-01 and COR-02.
 
 Persisted rules use engine format 2 and a schema-4 marker in the engine-owned metadata. The separately backed-up source is verified before the converted file is staged and the source head is checked again at publication. Schema-3 JSON and binary exports reject active validation instead of losing it. [Version policy](adr/0001-native-format-versions.md).
 
-## Enforcement after a guarded import
+## Enforcement on the committed workbook
+
+`core.sheet.validation` replaces a sheet's rule collection. A transaction can replace rules and update cell values atomically. The rule query reads committed Worker metadata for the current revision and returns a detached copy. [Sheet API](api.md#worksheet-validation-rules).
 
 The Worker checks the rule-covered cells in the staged workbook before installing the rules or publishing an edit. It checks all covered sheets within the existing per-sheet candidate and calculation budgets, so a cross-sheet dependency outside the rule rectangle can still reject an edit. Reject rules produce `VALIDATION_REJECTED`. Warning violations produce `VALIDATION_WARNING` and preserve the preceding revision while the confirmation path is pending.
 

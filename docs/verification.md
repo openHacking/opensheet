@@ -1,8 +1,14 @@
 # Verification
 
+## Worksheet validation rule commands (2026-12-03)
+
+The Worker tests install a rule and edit its cross-sheet dependency in one transaction. The same rule fails against the earlier cell value. Replacing it with an incompatible rule after staging another cell edit preserves the prior rules, value and revision. Duplicate IDs and an out-of-sheet range fail before publication.
+
+The tests also check detached reads, committed reads inside a transaction, undo back to a rule-free revision, redo, replacement via a command envelope and range movement on row insertion. A second sheet with the identifier `hasOwnProperty` retains its empty rule collection through the structural edit and reopen. Clearing the last rule re-enables schema-3 export and permits the formerly rejected edit. Undoing the clear restores both rule enforcement and the export guard. [Worker tests](../tests/e2e/validation-rule-commands.spec.ts).
+
 ## Durable validation through guarded import (2026-12-03)
 
-The internal retain-rules mode publishes verified provisional schema-4 rules with engine format 2. It validates inputs before publishing the new head. Subsequent staged edits check the rule-covered cells, including results affected by edits on another sheet. Schema-3 export refuses active rules. The test imports numeric and formula rules, distinguishes a blocked warning from a rejection, checks insertion and formula relocation through undo and redo, then reopens the persisted version and repeats the check. Public rule editing and warning approval remain open. [Worker tests](../tests/e2e/validation-upgrade-stream.spec.ts).
+The internal retain-rules mode publishes verified provisional schema-4 rules with engine format 2. It validates inputs before publishing the new head. Subsequent staged edits check the rule-covered cells, including results affected by edits on another sheet. Schema-3 export refuses active rules. The test imports numeric and formula rules, distinguishes a blocked warning from a rejection, checks insertion and formula relocation through undo and redo, then reopens the persisted version and repeats the check. Warning approval remains open. [Worker tests](../tests/e2e/validation-upgrade-stream.spec.ts).
 
 ## Streaming the provisional validation upgrade (2026-12-03)
 
