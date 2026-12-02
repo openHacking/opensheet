@@ -440,6 +440,16 @@ export function exportCell(
   } else {
     x.t = v.type === 'number' ? 'n' : v.type === 'boolean' ? 'b' : 's';
     x.v = v.value;
+    if (v.type === 'boolean')
+      add(r, {
+        code: 'BOOLEAN_LITERAL_INTEROP',
+        feature: 'boolean-input',
+        message: 'LibreOffice may save literal booleans as TRUE() or FALSE() formulas',
+        action: 'approximated',
+        severity: 'warning',
+        sheetId: id,
+        address: address(row, col),
+      });
     if (v.type === 'string' && v.value.length > XLSX_CELL_TEXT_LIMIT)
       add(r, {
         code: 'XLSX_TEXT_LENGTH_BLOCKED',

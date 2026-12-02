@@ -1,9 +1,9 @@
 import { expect, test } from '@playwright/test';
 import { createWorkbookFile } from '@opensheetjs/core';
 
-test('order workload preserves inputs, calculations and metadata through native exports', async ({
+test('order workload preserves native data and reviews XLSX losses before downloading', async ({
   page,
-}) => {
+}, testInfo) => {
   await page.goto('/#budget');
   await expect(page.locator('#scene-title')).toHaveText('Budget Simulator');
   const result = await page.evaluate(
@@ -114,4 +114,18 @@ test('order workload preserves inputs, calculations and metadata through native 
   );
   expect(result.afterJSON).toEqual(result.original);
   expect(result.afterBinary).toEqual(result.original);
+
+  const downloads: string[] = [];
+  page.on('download', (download) => downloads.push(download.suggestedFilename()));
+  await page.locator('#export-xlsx').click();
+  const report = page.getByRole('dialog', { name: 'Compatibility report' });
+  await expect(report).toContainText('Formula result requires recalculation');
+  await expect(report).toContainText(
+    'LibreOffice may save literal booleans as TRUE() or FALSE() formulas',
+  );
+  expect(downloads).toEqual([]);
+  const downloading = page.waitForEvent('download');
+  await report.getByRole('button', { name: 'Download converted XLSX' }).click();
+  const download = await downloading;
+  await download.saveAs(testInfo.outputPath('orders.xlsx'));
 });

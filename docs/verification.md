@@ -1,5 +1,17 @@
 # Verification
 
+## Order workbook round trip in LibreOffice (2026-12-02)
+
+The order workload browser test downloads XLSX after showing the compatibility report. The retained Chromium export has literal boolean inputs, text IDs with leading zeros, the three line formulas, the cross-sheet `SUM`, numeric price formats and the `G1:H1` merge. The four arithmetic and sum formulas have empty caches in the export.
+
+LibreOffice 26.8.2.2 recalculated and saved the file headlessly. openpyxl 3.1.5 independently read back line totals of 100, 14.5 and 50 and a grand total of 164.5. A separate openpyxl edit changed `Orders!B4` from 4 to 6 and cleared formula caches on save. Calc then recalculated the last line to 75 and the grand total to 189.5. The saved workbooks retain the order, leading zeros, formulas, `0.00` price format and merged heading. Calc rewrites the three literal boolean inputs as `TRUE()` and `FALSE()` formulas, with the same calculated values. The export report now discloses this behavior, and strict conversion rejects the approximation. [SHA-256 and independent observations](../benchmarks/order-stable-reader-2026-12-02/report.json).
+
+Chromium, Firefox and WebKit reimport both Calc saves through file review, check the known margin loss, filter the boolean results, edit the order and verify the recalculation, undo, redo and reload. The edit applied between Calc saves used openpyxl. Excel, native Calc editing and visual layout review remain open. [Browser reimport tests](../tests/e2e/order-stable-roundtrip.spec.ts).
+
+All 114 related browser cases and 1,175 unit tests passed. The independent reader script also passed a fresh run using the retained source.
+
+To regenerate, run the [order workload browser test](../tests/e2e/order-workload.spec.ts) in Chromium and pass its `orders.xlsx` download to `python3 scripts/order-stable-roundtrip.py SOURCE.xlsx NEW_OUTPUT_DIRECTORY --soffice /path/to/soffice`. The script requires openpyxl and isolates the Calc profile. The retained artifacts can be rechecked the same way using the saved source workbook. [Reproduction script](../scripts/order-stable-roundtrip.py).
+
 ## Concurrent startup backup restores (2026-12-02)
 
 Chromium reproduced an attachment race in JSON restore, native restore, and Open retained backup. A second tab published a different backup while the first still awaited acknowledgement of its committed reference. The first tab then displayed its older backup even though reopening the scene selected the newer one.

@@ -16,6 +16,21 @@ import { buildSheetJS } from '../packages/adapter-sheetjs/src/export.js';
 import { evaluateFormula, parseFormula } from '@opensheetjs/formula';
 import { parseSpreadsheetFormula } from '../packages/formula/src/parser.js';
 
+it('discloses literal boolean round-trip differences without rewriting the exported cells', () => {
+  const sheet = XLSX.utils.aoa_to_sheet([[true, false, 'TRUE()']]);
+  const { file } = fromSheetJS(XLSX.utils.book_new(sheet, 'Orders'));
+  const { report, workbook } = toSheetJS(file);
+  expect(workbook.Sheets.Orders.A1).toMatchObject({ t: 'b', v: true });
+  expect(workbook.Sheets.Orders.B1).toMatchObject({ t: 'b', v: false });
+  expect(workbook.Sheets.Orders.C1).toMatchObject({ t: 's', v: 'TRUE()' });
+  expect(report.issues.filter((issue) => issue.code === 'BOOLEAN_LITERAL_INTEROP')).toEqual([
+    expect.objectContaining({ action: 'approximated', address: 'A1', count: 2 }),
+  ]);
+  expect(() => toSheetJS(file, { unsupported: 'strict' })).toThrow(
+    'Strict compatibility check failed',
+  );
+});
+
 it('identifies the pinned XLSX writer sheet-name restrictions without rejecting valid internal apostrophes', () => {
   for (const name of [
     '',

@@ -1,0 +1,280 @@
+{
+  "readerVersion": "LibreOffice 26.8.2.2 9dea406ab7695df6325b11b0e19fdca8db4b7276",
+  "inspectorVersion": "openpyxl 3.1.5",
+  "edit": "openpyxl changes Orders!B4 from 4 to 6 and writes edit-input.xlsx without caches",
+  "readerMode": "Headless Calc XLSX save with a temporary profile",
+  "artifacts": {
+    "orders.xlsx": {
+      "sha256": "1f9e2954260f33168d22858fe34823e52447265b4ed035c16168ca4d5df23f57",
+      "sheetNames": [
+        "Orders",
+        "Summary"
+      ],
+      "headers": [
+        "ID",
+        "Quantity",
+        "Price",
+        "Active",
+        "Total"
+      ],
+      "rows": [
+        [
+          "0003",
+          1,
+          100,
+          true,
+          null
+        ],
+        [
+          "0002",
+          2,
+          7.25,
+          false,
+          null
+        ],
+        [
+          "0001",
+          4,
+          12.5,
+          true,
+          null
+        ]
+      ],
+      "idTypes": [
+        "s",
+        "s",
+        "s"
+      ],
+      "activeInputs": [
+        true,
+        false,
+        true
+      ],
+      "activeTypes": [
+        "b",
+        "b",
+        "b"
+      ],
+      "lineFormulas": [
+        "=(B2*C2)",
+        "=(B3*C3)",
+        "=(B4*C4)"
+      ],
+      "summaryFormula": "=SUM(Orders!E2:E4)",
+      "summaryCache": null,
+      "priceFormats": [
+        "0.00",
+        "0.00",
+        "0.00"
+      ],
+      "merges": [
+        "G1:H1"
+      ],
+      "title": "Orders"
+    },
+    "calc-baseline.xlsx": {
+      "sha256": "9a29fa6e378732ae035eead12044831f546c732a196062bf14bed5a5a28ceadf",
+      "sheetNames": [
+        "Orders",
+        "Summary"
+      ],
+      "headers": [
+        "ID",
+        "Quantity",
+        "Price",
+        "Active",
+        "Total"
+      ],
+      "rows": [
+        [
+          "0003",
+          1,
+          100,
+          true,
+          100
+        ],
+        [
+          "0002",
+          2,
+          7.25,
+          false,
+          14.5
+        ],
+        [
+          "0001",
+          4,
+          12.5,
+          true,
+          50
+        ]
+      ],
+      "idTypes": [
+        "s",
+        "s",
+        "s"
+      ],
+      "activeInputs": [
+        "=TRUE()",
+        "=FALSE()",
+        "=TRUE()"
+      ],
+      "activeTypes": [
+        "f",
+        "f",
+        "f"
+      ],
+      "lineFormulas": [
+        "=(B2*C2)",
+        "=(B3*C3)",
+        "=(B4*C4)"
+      ],
+      "summaryFormula": "=SUM(Orders!E2:E4)",
+      "summaryCache": 164.5,
+      "priceFormats": [
+        "0.00",
+        "0.00",
+        "0.00"
+      ],
+      "merges": [
+        "G1:H1"
+      ],
+      "title": "Orders"
+    },
+    "edit-input.xlsx": {
+      "sha256": "ba5d95361d2a40e11243aaf958d1e4310f8227cee22a82523c277793dff203e0",
+      "sheetNames": [
+        "Orders",
+        "Summary"
+      ],
+      "headers": [
+        "ID",
+        "Quantity",
+        "Price",
+        "Active",
+        "Total"
+      ],
+      "rows": [
+        [
+          "0003",
+          1,
+          100,
+          null,
+          null
+        ],
+        [
+          "0002",
+          2,
+          7.25,
+          null,
+          null
+        ],
+        [
+          "0001",
+          6,
+          12.5,
+          null,
+          null
+        ]
+      ],
+      "idTypes": [
+        "s",
+        "s",
+        "s"
+      ],
+      "activeInputs": [
+        "=TRUE()",
+        "=FALSE()",
+        "=TRUE()"
+      ],
+      "activeTypes": [
+        "f",
+        "f",
+        "f"
+      ],
+      "lineFormulas": [
+        "=(B2*C2)",
+        "=(B3*C3)",
+        "=(B4*C4)"
+      ],
+      "summaryFormula": "=SUM(Orders!E2:E4)",
+      "summaryCache": null,
+      "priceFormats": [
+        "0.00",
+        "0.00",
+        "0.00"
+      ],
+      "merges": [
+        "G1:H1"
+      ],
+      "title": "Orders"
+    },
+    "calc-edited.xlsx": {
+      "sha256": "81fcf043b136d0aa0cac2db8ab738ed383782980387e694ff6f6debda3222697",
+      "sheetNames": [
+        "Orders",
+        "Summary"
+      ],
+      "headers": [
+        "ID",
+        "Quantity",
+        "Price",
+        "Active",
+        "Total"
+      ],
+      "rows": [
+        [
+          "0003",
+          1,
+          100,
+          true,
+          100
+        ],
+        [
+          "0002",
+          2,
+          7.25,
+          false,
+          14.5
+        ],
+        [
+          "0001",
+          6,
+          12.5,
+          true,
+          75
+        ]
+      ],
+      "idTypes": [
+        "s",
+        "s",
+        "s"
+      ],
+      "activeInputs": [
+        "=TRUE()",
+        "=FALSE()",
+        "=TRUE()"
+      ],
+      "activeTypes": [
+        "f",
+        "f",
+        "f"
+      ],
+      "lineFormulas": [
+        "=(B2*C2)",
+        "=(B3*C3)",
+        "=(B4*C4)"
+      ],
+      "summaryFormula": "=SUM(Orders!E2:E4)",
+      "summaryCache": 189.5,
+      "priceFormats": [
+        "0.00",
+        "0.00",
+        "0.00"
+      ],
+      "merges": [
+        "G1:H1"
+      ],
+      "title": "Orders"
+    }
+  }
+}
