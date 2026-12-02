@@ -25,7 +25,7 @@ Adding the version marker does not change the directory format or workbook seman
 
 The current reader also rejects unknown head and top-level stored-metadata fields before recovery or cleanup. This prevents unrecognized mandatory semantics or references from being silently treated as ordinary version-1 data. It does not make earlier released readers safe for downgrade, and it does not replace a future engine-format version bump.
 
-Opening also checks the metadata envelope, schema marker and strict compressed metadata shape of each distinct revision referenced by undo or redo, before reclamation. An unsupported historical revision can otherwise be silently discarded by a later edit or history pruning. This check does not expand historical sheet axes or verify their identity relationships; full metadata decoding still happens when restoring a revision.
+Opening also checks each distinct revision referenced by undo or redo before reclamation. It validates the metadata envelope, schema marker, sheet identities, compressed axis intervals and membership of axis metadata. Freeze, filter and merge limits use the validated dimensions. The check works on axis runs and defers expanding their identities until the revision is restored. It does not decode every historical cell page.
 
 ## Rules for future changes
 

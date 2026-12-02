@@ -1,5 +1,13 @@
 # Verification
 
+## Historical metadata validation before recovery (2026-12-02)
+
+The engine validates worksheet geometry in every distinct undo and redo metadata revision before reclaiming local records. It checks the compressed axis runs for intersections and invalid identities, confirms that formatted row and column IDs are present, and checks sheet names, visibility, freezes, filters and merges with the same geometry checks used at import. The number of axis intervals depends on the stored runs. A contiguous 100,000-row run needs one interval.
+
+In Chromium, Firefox and WebKit, injected duplicate axis IDs, orphaned axis metadata, invalid freezes and overlapping merges prevent opening without changing the saved scene reference or any of the four IndexedDB stores. The tests restore the original raw records and use Try again, then verify history and reopen. A seeded unit comparison agrees with the expanded decoder on 512 generated run sets. The native-version and history browser suites passed 192 cases. [Browser fault tests](../tests/e2e/historical-style-corruption.spec.ts) · [Codec tests](../tests/file-codec.test.ts).
+
+The same candidate archive passed a separately installed npm 0.1.1 multi-sheet fixture in all three browsers. It preserved strings, formatting, formulas, JSON and binary import and both history directions. With an injected head-write abort, the raw stores and revision stayed unchanged, the older version reopened the workbook and the candidate succeeded on retry. These tests cover one synthetic historical workbook per browser and validate metadata rather than every historical cell page. A general format upgrade and physical interruption recovery remain open. [Ordinary run](../benchmarks/historical-upgrade-metadata-preflight-2026-12-02.json) · [Aborted publication](../benchmarks/historical-upgrade-metadata-preflight-head-abort-2026-12-02.json).
+
 ## Reset control readiness during scene attachment (2026-12-02)
 
 A WebKit CI shard timed out waiting for a second tab to replace the saved workbook through Reset demo. The failure snapshot captured the importing tab, so the CI evidence alone does not identify why the reset failed. A controlled WebKit test reproduced a related timing gap by holding the startup attachment after the read-only writer control appeared. Reset demo was enabled while routing still ignored clicks. [CI failure](https://github.com/openHacking/opensheet/actions/runs/46831431469/job/143289197912) · [Startup scenario](../tests/e2e/scene-reference-races.spec.ts).
