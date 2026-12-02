@@ -1,0 +1,252 @@
+{
+  "schemaVersion": 1,
+  "dateSystem": "1900",
+  "tags": [
+    "text-replace-repeat"
+  ],
+  "date": "2026-12-02T13:34:08.486Z",
+  "reader": "LibreOffice 26.8.2.2 9dea406ab7695df6325b11b0e19fdca8db4b7276",
+  "sourceCommit": "2871dc1d88beaaaf3dfde5a55ebcbfdca11f83a4",
+  "sourceDirty": true,
+  "provenance": "Synthetic public formula corpus; expected results hand-authored, cached actual results produced by LibreOffice conversion, decoded by SheetJS. No OpenSheet-generated expected values.",
+  "fixtureSha256": "af7fc34566b087a5842cf9c2efcb68fb7b9d204a8c56bf8ef38fe7ac133b69b4",
+  "sourceWorkbook": "formula-reader-replace-repeat-2026-12-02.source.xlsx",
+  "sourceSha256": "3cb9c40f109c6f1960c3ed2c17d63f624b86515d9d4a1551fa41788826f8f038",
+  "recalculatedWorkbook": "formula-reader-replace-repeat-2026-12-02.recalculated.xlsx",
+  "recalculatedSha256": "61bda0098a5b3a51ac16291888b145bea2a9a29ac430edad0fdaa32f9ddfc44a",
+  "conversionLog": "convert /var/folders/t4/5jpgr2kj5ygcf_9jq59b0ykm0000gn/T/opensheet-reader-Fk5xZE/semantics.xlsx as a Calc document -> /private/var/folders/t4/5jpgr2kj5ygcf_9jq59b0ykm0000gn/T/opensheet-reader-Fk5xZE/recalculated/semantics.xlsx using filter : Calc MS Excel 2007 XML",
+  "observations": [
+    {
+      "expression": "REPLACE(\"abcdefghijk\",6,5,\"*\")",
+      "tag": "text-replace-repeat",
+      "expected": "abcde*k",
+      "actual": "abcde*k",
+      "agrees": true,
+      "readerFormula": "REPLACE(\"abcdefghijk\",6,5,\"*\")"
+    },
+    {
+      "expression": "REPLACE(2009,3,2,\"10\")",
+      "tag": "text-replace-repeat",
+      "expected": "2010",
+      "actual": "2010",
+      "agrees": true,
+      "readerFormula": "REPLACE(2009,3,2,\"10\")"
+    },
+    {
+      "expression": "REPLACE(\"abc\",2,0,\"X\")",
+      "tag": "text-replace-repeat",
+      "expected": "aXbc",
+      "actual": "aXbc",
+      "agrees": true,
+      "readerFormula": "REPLACE(\"abc\",2,0,\"X\")"
+    },
+    {
+      "expression": "REPLACE(\"abc\",5,2,\"X\")",
+      "tag": "text-replace-repeat",
+      "expected": "abcX",
+      "actual": "abcX",
+      "agrees": true,
+      "readerFormula": "REPLACE(\"abc\",5,2,\"X\")"
+    },
+    {
+      "expression": "REPLACE(\"abc\",2,1e20,\"X\")",
+      "tag": "text-replace-repeat",
+      "expected": "aX",
+      "actual": {
+        "error": "#VALUE!"
+      },
+      "agrees": false,
+      "readerFormula": "REPLACE(\"abc\",2,1E+020,\"X\")"
+    },
+    {
+      "expression": "REPLACE(\"abc\",1e20,1,\"X\")",
+      "tag": "text-replace-repeat",
+      "expected": "abcX",
+      "actual": {
+        "error": "#VALUE!"
+      },
+      "agrees": false,
+      "readerFormula": "REPLACE(\"abc\",1E+020,1,\"X\")"
+    },
+    {
+      "expression": "REPLACE(\"abc\",2.9,1.9,\"X\")",
+      "tag": "text-replace-repeat",
+      "expected": "aXc",
+      "actual": "aXc",
+      "agrees": true,
+      "readerFormula": "REPLACE(\"abc\",2.9,1.9,\"X\")"
+    },
+    {
+      "expression": "REPLACE(\"abc\",1,-0.1,\"X\")",
+      "tag": "text-replace-repeat",
+      "expected": {
+        "error": "#VALUE!"
+      },
+      "actual": {
+        "error": "#VALUE!"
+      },
+      "agrees": true,
+      "readerFormula": "REPLACE(\"abc\",1,-0.1,\"X\")"
+    },
+    {
+      "expression": "REPLACE(\"abc\",0.9,1,\"X\")",
+      "tag": "text-replace-repeat",
+      "expected": {
+        "error": "#VALUE!"
+      },
+      "actual": {
+        "error": "#VALUE!"
+      },
+      "agrees": true,
+      "readerFormula": "REPLACE(\"abc\",0.9,1,\"X\")"
+    },
+    {
+      "expression": "REPLACE(\"a🙂b\",2,1,\"X\")",
+      "tag": "text-replace-repeat",
+      "expected": "aXb",
+      "actual": "aXb",
+      "agrees": true,
+      "readerFormula": "REPLACE(\"a🙂b\",2,1,\"X\")"
+    },
+    {
+      "expression": "REPLACE(\"🙂中\",2,1,\"X\")",
+      "tag": "text-replace-repeat",
+      "expected": "🙂X",
+      "actual": "🙂X",
+      "agrees": true,
+      "readerFormula": "REPLACE(\"🙂中\",2,1,\"X\")"
+    },
+    {
+      "expression": "REPLACE(\"é\",2,1,\"X\")",
+      "tag": "text-replace-repeat",
+      "expected": "eX",
+      "actual": "eX",
+      "agrees": true,
+      "readerFormula": "REPLACE(\"é\",2,1,\"X\")"
+    },
+    {
+      "expression": "REPLACE(TRUE(),2,1,\"x\")",
+      "tag": "text-replace-repeat",
+      "expected": "TxUE",
+      "actual": "1x",
+      "agrees": false,
+      "readerFormula": "REPLACE(TRUE(),2,1,\"x\")"
+    },
+    {
+      "expression": "REPLACE(A6,1,1,\"X\")",
+      "tag": "text-replace-repeat",
+      "expected": {
+        "error": "#DIV/0!"
+      },
+      "actual": {
+        "error": "#DIV/0!"
+      },
+      "agrees": true,
+      "readerFormula": "REPLACE(A6,1,1,\"X\")"
+    },
+    {
+      "expression": "REPT(\"*-\",3)",
+      "tag": "text-replace-repeat",
+      "expected": "*-*-*-",
+      "actual": "*-*-*-",
+      "agrees": true,
+      "readerFormula": "REPT(\"*-\",3)"
+    },
+    {
+      "expression": "REPT(\"a\",0)",
+      "tag": "text-replace-repeat",
+      "expected": "",
+      "actual": "",
+      "agrees": true,
+      "readerFormula": "REPT(\"a\",0)"
+    },
+    {
+      "expression": "REPT(\"a\",2.9)",
+      "tag": "text-replace-repeat",
+      "expected": "aa",
+      "actual": "aa",
+      "agrees": true,
+      "readerFormula": "REPT(\"a\",2.9)"
+    },
+    {
+      "expression": "REPT(\"a\",-0.9)",
+      "tag": "text-replace-repeat",
+      "expected": {
+        "error": "#VALUE!"
+      },
+      "actual": {
+        "error": "#VALUE!"
+      },
+      "agrees": true,
+      "readerFormula": "REPT(\"a\",-0.9)"
+    },
+    {
+      "expression": "REPT(\"\",1e20)",
+      "tag": "text-replace-repeat",
+      "expected": "",
+      "actual": {
+        "error": "#VALUE!"
+      },
+      "agrees": false,
+      "readerFormula": "REPT(\"\",1E+020)"
+    },
+    {
+      "expression": "REPT(A6,1)",
+      "tag": "text-replace-repeat",
+      "expected": {
+        "error": "#DIV/0!"
+      },
+      "actual": {
+        "error": "#DIV/0!"
+      },
+      "agrees": true,
+      "readerFormula": "REPT(A6,1)"
+    },
+    {
+      "expression": "LEN(REPT(\"a\",32767))",
+      "tag": "text-replace-repeat",
+      "expected": 32767,
+      "actual": 32767,
+      "agrees": true,
+      "readerFormula": "LEN(REPT(\"a\",32767))"
+    },
+    {
+      "expression": "LEN(REPT(\"a\",32768))",
+      "tag": "text-replace-repeat",
+      "expected": {
+        "error": "#VALUE!"
+      },
+      "actual": 32768,
+      "agrees": false,
+      "readerFormula": "LEN(REPT(\"a\",32768))"
+    },
+    {
+      "expression": "LEN(REPT(\"🙂\",16383))",
+      "tag": "text-replace-repeat",
+      "expected": 16383,
+      "actual": 16383,
+      "agrees": true,
+      "readerFormula": "LEN(REPT(\"🙂\",16383))"
+    },
+    {
+      "expression": "LEN(REPT(\"🙂\",16384))",
+      "tag": "text-replace-repeat",
+      "expected": {
+        "error": "#VALUE!"
+      },
+      "actual": 16384,
+      "agrees": false,
+      "readerFormula": "LEN(REPT(\"🙂\",16384))"
+    },
+    {
+      "expression": "LEN(REPLACE(REPT(\"a\",32767),32767,1,\"🙂\"))",
+      "tag": "text-replace-repeat",
+      "expected": {
+        "error": "#VALUE!"
+      },
+      "actual": 32767,
+      "agrees": false,
+      "readerFormula": "LEN(REPLACE(REPT(\"a\",32767),32767,1,\"🙂\"))"
+    }
+  ]
+}

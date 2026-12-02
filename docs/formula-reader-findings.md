@@ -162,3 +162,16 @@ node scripts/formula-reader.mjs --tag=date-time --date-system=1900 \
 node scripts/formula-reader.mjs --tag=date-time --date-system=1904 \
   --output=benchmarks/NEW_CLOCK_1904.json
 ```
+
+## REPLACE and REPT (2026-12-02)
+
+LibreOffice 26.8.2.2 recalculated 25 position-based replacement and repetition cases and agreed with 18. Agreements include insertion and append, fractional position and count handling, Unicode code-point positions in emoji and combining sequences, and repetition at the ASCII output limit. [Reader report](../benchmarks/formula-reader-replace-repeat-2026-12-02.json) · [Source XLSX](../benchmarks/formula-reader-replace-repeat-2026-12-02.source.xlsx) · [Recalculated XLSX](../benchmarks/formula-reader-replace-repeat-2026-12-02.recalculated.xlsx).
+
+The seven differences cover very large positions and counts, logical-to-text coercion and output length. Calc rejects the tested `1e20` arguments while OpenSheet can clamp a replace position or count to the input or return an empty repetition. Calc converts `TRUE` to `1`. OpenSheet uses `TRUE` as the shared text representation. The retained Calc results also exceed OpenSheet’s 32,767 UTF-16 code-unit ceiling. The Worker tests replace a whole emoji in one cell value and preserve an adjacent emoji in another. They also verify rejection of oversized repetition, undo, redo and reopen. Excel calculation remains unverified. [Text profile](formulas.md#text-and-boolean-function-profile) · [Microsoft REPLACE reference](https://support.microsoft.com/en-gb/excel/functions/replace-function) · [Microsoft REPT reference](https://support.microsoft.com/en-us/excel/functions/rept-function).
+
+Run with the adapter built and the desired `soffice` on `PATH`.
+
+```sh
+node scripts/formula-reader.mjs --tag=text-replace-repeat \
+  --output=benchmarks/NEW_REPLACE_REPEAT.json
+```
