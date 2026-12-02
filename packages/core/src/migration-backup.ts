@@ -1,8 +1,7 @@
-import { BinaryReader } from './binary-file.js';
+import { BinaryReader, type BinaryWorkbookFile } from './binary-file.js';
 import { encodeNativeExportPage, type ColumnPage } from './block-codec.js';
 import { assert } from './types.js';
 import { abortable, verificationYield } from './verification-yield.js';
-import type { BinaryWorkbookFile } from './validation-file-migration.js';
 
 export function sameBackupJSON(expected: unknown, actual: unknown): boolean {
   if (expected === actual) return true;

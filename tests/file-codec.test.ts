@@ -681,8 +681,10 @@ describe('native column files and binary pages', () => {
     });
     const bytes = new Uint8Array(await (await binary(book)).arrayBuffer());
     bytes[3] = 6;
-    await expect(BinaryReader.open(bytes)).rejects.toMatchObject({ code: 'UNSUPPORTED_VERSION' });
+    await expect(BinaryReader.open(bytes)).rejects.toMatchObject({ code: 'INVALID_ARGUMENT' });
     await expect(book.importBinary(bytes)).rejects.toMatchObject({ code: 'UNSUPPORTED_VERSION' });
+    bytes[3] = 7;
+    await expect(BinaryReader.open(bytes)).rejects.toMatchObject({ code: 'UNSUPPORTED_VERSION' });
     expect(book.revision).toBe(revision);
     expect(await book.getSheets()[0].range('A1').getValues()).toEqual([[91]]);
     expect(await book.undo()).toBe(true);

@@ -34,7 +34,6 @@ export const validationWorkbookFileSchema = workbookFileSchema.extend({
 });
 export type ValidationWorkbookFile = z.infer<typeof validationWorkbookFileSchema>;
 export type NativeWorkbookFile = WorkbookFile | ValidationWorkbookFile | ConditionalWorkbookFile;
-export type BinaryWorkbookFile = NativeWorkbookFile;
 function withValidationMetadata(
   file: WorkbookFile,
   validation?: Record<string, ValidationEntry[]>,

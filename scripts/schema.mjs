@@ -51,6 +51,7 @@ writeFileSync(
       nativeJSONSchemaVersions: [3, 4, 5],
       readableJSONSchemaVersions: [3, 4, 5, 6],
       nativeBinaryVersions: [3, 4, 5],
+      readableBinaryVersions: [3, 4, 5, 6],
       pluginApiVersion: '0.1.0',
       entrypoints: {
         opensheet: ['createOpenSheet', 'OpenSheet'],
@@ -66,6 +67,7 @@ writeFileSync(
           'validateWorkbookFile',
           'FileReader',
           'BinaryReader',
+          'streamNamedRangeBinary',
           'verifyBinary',
           'verifyJSON',
           'compareBinaryBackup',

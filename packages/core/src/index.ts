@@ -76,13 +76,14 @@ export {
   validationWorkbookFileSchema,
 } from './validation-file-migration.js';
 export type {
-  BinaryWorkbookFile,
   ConditionalWorkbookFile,
   NativeWorkbookFile,
   ValidationWorkbookFile,
 } from './validation-file-migration.js';
 
 export { BinaryReader } from './binary-file.js';
+export type { BinaryWorkbookFile } from './binary-file.js';
+export { streamNamedRangeBinary } from './named-range-binary.js';
 export { verifyBinary } from './binary-verify.js';
 export { verifyJSON } from './json-verify.js';
 export { compareBinaryBackup } from './backup-compare.js';

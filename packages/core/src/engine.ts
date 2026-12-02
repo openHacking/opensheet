@@ -2527,7 +2527,10 @@ export class Engine {
     try {
       const input = 'json' in source ? source.json : undefined;
       if ('binary' in source) {
-        for await (const item of readBinary(source.binary, { signal: reader.signal })) {
+        for await (const item of readBinary(source.binary, {
+          signal: reader.signal,
+          maxVersion: 5,
+        })) {
           if ('metadata' in item) {
             file = item.metadata;
             binarySnapshot = item.snapshot;

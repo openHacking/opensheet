@@ -20,10 +20,16 @@ Commands, name rename/delete behavior, workbook copy/sort and structural integra
 
 The preview schema reserves version 6 for the schema-5 worksheet collections plus a required top-level `namedRanges` array. Each entry carries a stable ID, name, scope and rectangle or broken target. Range and scope validation use the saved sheet identities and dimensions. [Preview JSON schema](../schemas/workbook-named-ranges.schema.json).
 
-The staging reader upgrades schemas 3, 4 and 5 into detached schema-6 metadata with an empty name collection. It preserves the source cell pages and supported worksheet rules. For a schema-6 candidate it validates all rule collections and named targets before requesting the first page write. Stage callers own the input and scratch records until the operation settles. Downgrade to 5 succeeds only for an empty name collection, including when existing entries have broken targets.
+The staging reader upgrades schemas 3, 4 and 5 into detached schema-6 metadata with an empty name collection. It preserves the source cell pages and supported worksheet rules. For a schema-6 candidate it validates all rule collections and named targets before requesting the first page write. Stage callers own the input and scratch records until the operation settles. Downgrade to 5 requires an empty name collection. A broken target still counts as a definition.
 
 ## Read-only schema 6 JSON
 
 `verifyJSON` accepts schemas 3–6 and validates the metadata, page identities and cell payloads. `new FileReader(file)` accepts the same JSON versions after parsing. In schema 6 it uses the saved definitions to calculate cell formulas, including targets on other sheets, with the existing bounded page cache. It preserves the original formula text and holds its own copy of the definitions. Worksheet rules are validated as file metadata. The reader evaluates cell formulas and display values.
 
-`Workbook.importJSON` and native export support schemas 3–5. Binary and IndexedDB retain their existing versions. The manifest lists the read-only and installable JSON versions explicitly. [Verification](verification.md#read-only-named-range-json-2026-12-03).
+`Workbook.importJSON` and native workbook export support schemas 3–5. The manifest lists the read-only and installable JSON versions explicitly. [Verification](verification.md#read-only-named-range-json-2026-12-03).
+
+## OSB6 snapshots
+
+`streamNamedRangeBinary(file, { signal })` converts a materialized schema-6 JSON file to OSB6 using the existing OSP3 cell pages. It validates names and worksheet rules before the first chunk and validates each cell page during conversion. Keep the input stable until iteration finishes and discard a partial output if conversion fails. `BinaryReader.open` validates the metadata and directory, while `verifyBinary` also checks every framed page against the saved sheet axes and styles. Both reject invalid definitions before returning pages.
+
+The editable Worker's import and export use OSB3–5. The OSB6 metadata and container are versioned separately from IndexedDB publication. [Verification](verification.md#named-range-binary-snapshots-2026-12-03).

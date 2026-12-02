@@ -1,5 +1,12 @@
 import { expect, it, vi } from 'vitest';
-import { createWorkbook, FileReader, verifyJSON } from '@opensheetjs/core';
+import {
+  BinaryReader,
+  createWorkbook,
+  FileReader,
+  streamNamedRangeBinary,
+  verifyBinary,
+  verifyJSON,
+} from '@opensheetjs/core';
 import { parseNamedFormula } from '@opensheetjs/formula';
 import {
   decodeFileCells,
@@ -8,6 +15,8 @@ import {
   type FileBlock,
 } from '../packages/core/src/file-codec.js';
 import { createSnapshot } from '../packages/core/src/model.js';
+import { readBinary, writeBinary } from '../packages/core/src/binary-file.js';
+import { decodeBlock } from '../packages/core/src/block-codec.js';
 import {
   namedRangeWorkbookFileSchema,
   stageNamedRangeDowngrade,
@@ -235,4 +244,81 @@ it('calculates names across pages and sheets while preserving the formula source
   const duplicate = structuredClone(v6);
   duplicate.namedRanges.push({ ...v6.namedRanges[0], id: 'duplicate' });
   expect(() => new FileReader(duplicate)).toThrow('Duplicate');
+});
+
+async function collectBinary(chunks: AsyncIterable<Uint8Array>) {
+  const parts: BlobPart[] = [];
+  for await (const chunk of chunks) parts.push(chunk as BlobPart);
+  return new Blob(parts);
+}
+
+it('round-trips schema 6 names, worksheet rules and formula cells through OSB6', async () => {
+  const { v6 } = fixture();
+  const backup = await collectBinary(streamNamedRangeBinary(v6));
+  expect(new Uint8Array(await backup.slice(0, 4).arrayBuffer())).toEqual(
+    new Uint8Array([79, 83, 66, 6]),
+  );
+  expect(await verifyBinary(backup)).toEqual({
+    workbookId: v6.workbookId,
+    sheets: 2,
+    pages: 3,
+    cells: 3,
+  });
+  const reader = await BinaryReader.open(backup);
+  expect(reader.metadata).toEqual({
+    ...v6,
+    sheets: v6.sheets.map((sheet) => ({ ...sheet, blocks: [] })),
+  });
+  expect(decodeBlock(await reader.page(1)).cells['65:0'].input).toEqual({
+    type: 'formula',
+    expression: 'UnitRate*2',
+  });
+  const installed = await createWorkbook();
+  try {
+    const [sheet] = installed.getSheets();
+    await sheet.range('A1').setValues([[91]]);
+    await sheet.range('A1').setValues([[92]]);
+    expect(await installed.undo()).toBe(true);
+    const revision = installed.revision;
+    await expect(installed.importBinary(backup)).rejects.toMatchObject({
+      code: 'UNSUPPORTED_VERSION',
+    });
+    expect(installed.revision).toBe(revision);
+    expect(await sheet.range('A1').getValues()).toEqual([[91]]);
+    expect(await installed.redo()).toBe(true);
+    expect(await sheet.range('A1').getValues()).toEqual([[92]]);
+  } finally {
+    await installed.deleteStorage();
+    await installed.close();
+  }
+});
+
+it('rejects invalid OSB6 metadata before yielding any page or starting conversion', async () => {
+  const { v6 } = fixture();
+  const backup = await collectBinary(streamNamedRangeBinary(v6));
+  const reader = await BinaryReader.open(backup);
+  for (const namedRanges of [
+    undefined,
+    [{ ...v6.namedRanges[0], scopeSheetId: 'missing' }],
+    [...v6.namedRanges, { ...v6.namedRanges[0], id: 'duplicate' }],
+  ]) {
+    const malformed = { ...reader.metadata, namedRanges } as NamedRangeWorkbookFile;
+    const invalid = await collectBinary(writeBinary(malformed, (async function* () {})()));
+    await expect(BinaryReader.open(invalid)).rejects.toMatchObject({ code: 'INVALID_ARGUMENT' });
+    await expect(readBinary(invalid).next()).rejects.toMatchObject({ code: 'INVALID_ARGUMENT' });
+    await expect(
+      streamNamedRangeBinary({ ...v6, namedRanges } as NamedRangeWorkbookFile).next(),
+    ).rejects.toMatchObject({ code: 'INVALID_ARGUMENT' });
+  }
+  const inline = await collectBinary(writeBinary(v6, (async function* () {})()));
+  await expect(readBinary(inline).next()).rejects.toThrow(
+    'Native metadata must not contain cell pages',
+  );
+  const wrongContainer = new Uint8Array(await backup.arrayBuffer());
+  wrongContainer[3] = 5;
+  await expect(BinaryReader.open(wrongContainer)).rejects.toThrow('requires schema-5 metadata');
+  v6.sheets[0].blocks.push(v6.sheets[0].blocks[0]);
+  await expect(collectBinary(streamNamedRangeBinary(v6))).rejects.toThrow(
+    'Duplicate imported block',
+  );
 });

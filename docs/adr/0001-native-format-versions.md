@@ -10,14 +10,14 @@ A validation rule changes workbook meaning: an older reader must not silently dr
 
 | Layer | Current identifier | Reader behavior | Compatibility scope |
 | --- | --- | --- | --- |
-| Native JSON | Schema 3 for rule-free workbooks, schema 4 with validation, schema 5 with conditional formatting | Streaming import and verification check the selected schema and reject unknown fields | Schema 5 carries both rule collections on every worksheet |
-| Native binary | `OSB` signature and container byte `3`, `4` or `5` | Checks the container and metadata separately | Each container carries the corresponding metadata schema and uses OSP3 cell pages |
+| Native JSON | Schema 3 for rule-free workbooks, schema 4 with validation, schema 5 with conditional formatting, schema 6 with named ranges | Editor import accepts 3–5. File reading and verification accept 3–6. | Schemas 5 and 6 carry both rule collections on every worksheet |
+| Native binary | `OSB` signature and container byte `3`, `4`, `5` or `6` | Editor import accepts OSB3–5. Standalone readers accept OSB3–6. | Each container carries the corresponding metadata schema and uses OSP3 cell pages |
 | IndexedDB physical database | IndexedDB database version 1 and four object stores | Browser opens the existing database without a format migration | This version describes object stores, not workbook semantics |
 | Persisted engine head | Version 1 uses schema-3 metadata. Version 2 adds validation metadata in schema 4. Version 3 adds conditional formatting metadata in schema 5. | Accepts versions 1 through 3 and the existing unversioned directory layout | A head retains its highest engine version, including after rules are removed |
 
 Schema 3 rejects unknown native fields, including nested styles, axis metadata, freeze settings and cached scalars. The explicitly open `extensions` namespace is not an enforcement boundary; an older reader can ignore its contents.
 
-Recognizable versions outside the relevant reader's support return `UNSUPPORTED_VERSION`. Streaming JSON accepts schemas 3 through 5. Native binary accepts containers 3 through 5. The legacy object validator accepts schema 3. Unsupported metadata-container pairings and malformed data fail before restoration.
+Recognizable versions outside the relevant reader's support return `UNSUPPORTED_VERSION`. The legacy object validator accepts schema 3. Unsupported metadata-container pairings and malformed data fail before restoration.
 
 Pre-0.1.1 persisted engine layouts are **unsupported**. Keep a separate backup and use a compatible application to export data in a supported form. Verify unsupported features and conversion loss before replacing the original.
 
@@ -51,4 +51,4 @@ The guarded internal importer also compares a candidate's metadata and pages wit
 
 The internal schema-5 downgrade helper rejects lossy conversion to schema 4. Public native import publishes only after page and rule validation finish.
 
-The named-range JSON preview reserves schema 6 for mandatory scoped definitions alongside worksheet rules. `verifyJSON` checks its metadata and pages, and `FileReader` calculates its cell formulas. The staged downgrade rejects a file containing definitions. Native workbook import, binary support and engine publication keep their existing version gates. [Read-only schema 6 JSON](../named-range-design.md#read-only-schema-6-json).
+Named-range snapshots use schema 6 for mandatory scoped definitions alongside worksheet rules. `verifyJSON` checks its metadata and pages, and `FileReader` calculates its cell formulas. A separate OSB6 container carries the same metadata and the existing OSP3 pages. `streamNamedRangeBinary` writes it, and `BinaryReader` and `verifyBinary` read it. The staged JSON downgrade rejects a file containing definitions. Native workbook import and engine publication keep their existing version gates. [Named-range file formats](../named-range-design.md#osb6-snapshots).

@@ -1,5 +1,11 @@
 # Verification
 
+## Named-range binary snapshots (2026-12-03)
+
+The binary round trip preserves the metadata, including global and broken local names and both worksheet rule collections, and retains the original formula expression on a second page. The sequential and indexed readers reject invalid name metadata before exposing pages. The converter rejects duplicate pages. When the editor rejects a valid OSB6 backup it retains the active revision, value and redo history. [Unit tests](../tests/named-range-file.test.ts).
+
+A browser Worker converts and verifies the same schema-6 snapshot and reads its saved names by index. The editor rejects both the JSON and OSB6 versions and retains the active cell and revision. [Browser test](../tests/e2e/named-range-stage-idb.spec.ts).
+
 ## Read-only named-range JSON (2026-12-03)
 
 File-reader tests check a cross-sheet formula on a second page, worksheet-qualified local shadowing, a broken target, a cycle, unchanged formula source and isolation from changes to the caller's name collection. Schemas 3–5 retain their existing formula semantics. Public JSON verification rejects missing names and duplicate pages. [Unit tests](../tests/named-range-file.test.ts).

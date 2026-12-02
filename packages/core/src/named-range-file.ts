@@ -1,20 +1,20 @@
 import { z } from 'zod';
 import { isFormulaName } from '@opensheetjs/formula';
 import { decodeFileMetadata, type FileBlock, type WorkbookFile } from './file-codec.js';
-import type { NativeWorkbookFile } from './validation-file-migration.js';
 import {
   MAX_NAMED_RANGES,
   NAMED_RANGE_ID_PATTERN,
   validateNamedRanges,
   type NamedRange,
 } from './named-range-model.js';
-import { assert, rectSchema } from './types.js';
+import { assert, rectSchema, type WorkbookSnapshot } from './types.js';
 import {
   conditionalWorkbookFileSchema,
   decodeNativeRuleMetadata,
   stageConditionalFile,
   stageConditionalUpgrade,
   stageValidationUpgrade,
+  type NativeWorkbookFile,
 } from './validation-file-migration.js';
 
 const id = z.string().min(1).max(100).regex(NAMED_RANGE_ID_PATTERN);
@@ -134,14 +134,27 @@ export async function stageNamedRangeDowngrade(
 }
 
 /** Decode a native JSON header for read-only access. */
-export function decodeReadableJSONMetadata(input: unknown) {
+export function decodeReadableJSONMetadata(input: unknown): {
+  snapshot: WorkbookSnapshot;
+  namedRanges?: NamedRange[];
+} {
   if (version(input) !== 6) {
     return { snapshot: decodeFileMetadata(decodeNativeRuleMetadata(input).file) };
   }
+  return decodeNamedRangeMetadata(input);
+}
+
+export function decodeNamedRangeMetadata(input: unknown) {
   const { legacy, namedRanges } = split(input);
-  const snapshot = decodeFileMetadata(decodeNativeRuleMetadata(legacy).file);
+  const { file, validation, conditionalFormats } = decodeNativeRuleMetadata(legacy);
+  const snapshot = decodeFileMetadata(file);
   const sheets = namedRangeSheets(snapshot);
-  return { snapshot, namedRanges: validateNamedRanges(namedRanges, sheets) };
+  return {
+    snapshot,
+    validation,
+    conditionalFormats,
+    namedRanges: validateNamedRanges(namedRanges, sheets),
+  };
 }
 
 export function namedRangeSheets(snapshot: ReturnType<typeof decodeFileMetadata>) {

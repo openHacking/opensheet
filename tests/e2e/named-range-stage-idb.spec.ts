@@ -15,7 +15,7 @@ test('preflights named-range JSON in a Worker without publishing workbook metada
         import { Database } from ${JSON.stringify(modulePath('storage'))};
         import { upgradeConditionalFile, upgradeValidationFile } from ${JSON.stringify(modulePath('validation-file-migration'))};
         import { stageNamedRangeFile, stageNamedRangeDowngrade } from ${JSON.stringify(modulePath('named-range-file'))};
-        import { FileReader, verifyJSON } from ${JSON.stringify(modulePath('index'))};
+        import { BinaryReader, FileReader, streamNamedRangeBinary, verifyBinary, verifyJSON } from ${JSON.stringify(modulePath('index'))};
 
         (async () => {
           const snapshot = createSnapshot({ sheets: [{ name: 'Orders', rows: 3, columns: 2 }] });
@@ -55,8 +55,16 @@ test('preflights named-range JSON in a Worker without publishing workbook metada
             const reader = new FileReader(JSON.parse(input));
             const values = reader.getSheetById(sheet.id).range('B3').getValues();
             reader.dispose();
+            const chunks = [];
+            for await (const chunk of streamNamedRangeBinary(file)) chunks.push(chunk);
+            const backup = new Blob(chunks);
+            const binaryVerified = await verifyBinary(backup);
+            const binaryReader = await BinaryReader.open(backup);
             self.postMessage({
               input, verified, values, cancellation, downgrade, downgradeWrites,
+              binary: Array.from(new Uint8Array(await backup.arrayBuffer())),
+              binaryVerified,
+              binaryNames: binaryReader.metadata.namedRanges,
               staged: !!await db.get('records', 'staged'),
               noCancelledRecord: (await db.get('records', 'cancelled')) === undefined,
               noCancelledLedger: (await db.get('sizes', 'cancelled')) === undefined,
@@ -88,6 +96,8 @@ test('preflights named-range JSON in a Worker without publishing workbook metada
   );
   expect(result).toMatchObject({
     verified: { sheets: 1, pages: 1, cells: 2 },
+    binaryVerified: { sheets: 1, pages: 1, cells: 2 },
+    binaryNames: [{ id: 'quantity', name: 'Units', scopeSheetId: null }],
     values: [[18]],
     cancellation: 'AbortError',
     downgrade: 'UNSUPPORTED_FEATURE',
@@ -99,25 +109,36 @@ test('preflights named-range JSON in a Worker without publishing workbook metada
     version: 6,
     names: ['Units'],
   });
-  const refusal = await page.evaluate(async (input) => {
-    const book = window.opensheet.getWorkbook();
-    const [sheet] = book.getSheets();
-    await sheet.range('A1').setValues([['retained']]);
-    const revision = book.revision;
-    let code: string | undefined;
-    try {
-      await book.importJSON(String(input));
-    } catch (error) {
-      code = (error as { code?: string }).code;
-    }
-    return {
-      code,
-      sameRevision: book.revision === revision,
-      value: await sheet.range('A1').getValues(),
-    };
-  }, result.input);
+  const refusal = await page.evaluate(
+    async ({ input, binary }) => {
+      const book = window.opensheet.getWorkbook();
+      const [sheet] = book.getSheets();
+      await sheet.range('A1').setValues([['retained']]);
+      const revision = book.revision;
+      let jsonCode: string | undefined;
+      let binaryCode: string | undefined;
+      try {
+        await book.importJSON(input);
+      } catch (error) {
+        jsonCode = (error as { code?: string }).code;
+      }
+      try {
+        await book.importBinary(Uint8Array.from(binary));
+      } catch (error) {
+        binaryCode = (error as { code?: string }).code;
+      }
+      return {
+        jsonCode,
+        binaryCode,
+        sameRevision: book.revision === revision,
+        value: await sheet.range('A1').getValues(),
+      };
+    },
+    { input: result.input as string, binary: result.binary as number[] },
+  );
   expect(refusal).toEqual({
-    code: 'UNSUPPORTED_VERSION',
+    jsonCode: 'UNSUPPORTED_VERSION',
+    binaryCode: 'UNSUPPORTED_VERSION',
     sameRevision: true,
     value: [['retained']],
   });
