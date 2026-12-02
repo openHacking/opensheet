@@ -61,7 +61,7 @@ export { BLOCK_ROWS, BLOCK_COLUMNS } from './storage.js';
 export { fixtureValue } from './engine.js';
 export { RangeReader, FileReader } from './snapshot-reader.js';
 export { namedRangeWorkbookFileSchema } from './named-range-file.js';
-export type { NamedRangeWorkbookFile } from './named-range-file.js';
+export type { NamedRangeWorkbookFile, ReadableWorkbookFile } from './named-range-file.js';
 export type { WorkbookMetadata } from './snapshot-reader.js';
 
 export {

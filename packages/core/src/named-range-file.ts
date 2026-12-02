@@ -1,7 +1,7 @@
 import { z } from 'zod';
 import { isFormulaName } from '@opensheetjs/formula';
 import { decodeFileMetadata, type FileBlock, type WorkbookFile } from './file-codec.js';
-import { verifyWorkbookJSON } from './json-verify.js';
+import type { NativeWorkbookFile } from './validation-file-migration.js';
 import {
   MAX_NAMED_RANGES,
   NAMED_RANGE_ID_PATTERN,
@@ -42,6 +42,7 @@ export const namedRangeWorkbookFileSchema = conditionalWorkbookFileSchema.extend
   namedRanges: namesSchema,
 });
 export type NamedRangeWorkbookFile = z.infer<typeof namedRangeWorkbookFileSchema>;
+export type ReadableWorkbookFile = NativeWorkbookFile | NamedRangeWorkbookFile;
 
 type StagePage = (sheetIndex: number, block: FileBlock, signal?: AbortSignal) => Promise<void>;
 
@@ -132,19 +133,22 @@ export async function stageNamedRangeDowngrade(
   });
 }
 
-/** Internal backup preflight. The installed workbook reader still gates this version. */
-export function verifyNamedRangeJSON(input: string | Blob, options: { signal?: AbortSignal } = {}) {
-  return verifyWorkbookJSON(input, options, (metadata) => {
-    const { legacy, namedRanges } = split(metadata);
-    const snapshot = decodeFileMetadata(decodeNativeRuleMetadata(legacy).file);
-    validateNamedRanges(
-      namedRanges,
-      snapshot.sheets.map(({ id, rowOrder, columnOrder }) => ({
-        id,
-        rows: rowOrder.length,
-        columns: columnOrder.length,
-      })),
-    );
-    return snapshot;
-  });
+/** Decode a native JSON header for read-only access. */
+export function decodeReadableJSONMetadata(input: unknown) {
+  if (version(input) !== 6) {
+    return { snapshot: decodeFileMetadata(decodeNativeRuleMetadata(input).file) };
+  }
+  const { legacy, namedRanges } = split(input);
+  const snapshot = decodeFileMetadata(decodeNativeRuleMetadata(legacy).file);
+  const sheets = namedRangeSheets(snapshot);
+  return { snapshot, namedRanges: validateNamedRanges(namedRanges, sheets) };
+}
+
+export function namedRangeSheets(snapshot: ReturnType<typeof decodeFileMetadata>) {
+  return snapshot.sheets.map(({ id, name, rowOrder, columnOrder }) => ({
+    id,
+    name,
+    rows: rowOrder.length,
+    columns: columnOrder.length,
+  }));
 }

@@ -1,5 +1,5 @@
 import { expect, it, vi } from 'vitest';
-import { createWorkbook, verifyJSON } from '@opensheetjs/core';
+import { createWorkbook, FileReader, verifyJSON } from '@opensheetjs/core';
 import { parseNamedFormula } from '@opensheetjs/formula';
 import {
   decodeFileCells,
@@ -13,7 +13,6 @@ import {
   stageNamedRangeDowngrade,
   stageNamedRangeFile,
   stageNamedRangeUpgrade,
-  verifyNamedRangeJSON,
   type NamedRangeWorkbookFile,
 } from '../packages/core/src/named-range-file.js';
 import { createNamedRangeBinder } from '../packages/core/src/named-range-model.js';
@@ -67,7 +66,7 @@ function fixture() {
       { id: 'local-rate', name: 'unitrate', scopeSheetId: rates.id, target: null },
     ],
   };
-  return { v3, v4, v5, v6, orders, rates };
+  return { v3, v4, v5, v6, orders, rates, snapshot };
 }
 
 it('stages supported JSON upgrades with all original pages and rules', async () => {
@@ -157,10 +156,10 @@ it('stops staging on cancellation before calling the next page sink', async () =
   expect(stage).toHaveBeenCalledTimes(1);
 });
 
-it('verifies the candidate JSON while legacy readers keep the active workbook intact', async () => {
+it('verifies schema 6 JSON while workbook import keeps its existing version gate', async () => {
   const { v6 } = fixture();
   const text = JSON.stringify(v6);
-  expect(await verifyNamedRangeJSON(text)).toEqual({
+  expect(await verifyJSON(text)).toEqual({
     workbookId: v6.workbookId,
     sheets: 2,
     pages: 3,
@@ -168,10 +167,12 @@ it('verifies the candidate JSON while legacy readers keep the active workbook in
   });
   const duplicate = structuredClone(v6);
   duplicate.sheets[0].blocks.push(duplicate.sheets[0].blocks[0]);
-  await expect(verifyNamedRangeJSON(JSON.stringify(duplicate))).rejects.toThrow(
-    'Duplicate imported block',
+  await expect(verifyJSON(JSON.stringify(duplicate))).rejects.toThrow('Duplicate imported block');
+  await expect(verifyJSON(JSON.stringify({ ...v6, namedRanges: undefined }))).rejects.toMatchObject(
+    {
+      code: 'INVALID_ARGUMENT',
+    },
   );
-  await expect(verifyJSON(text)).rejects.toMatchObject({ code: 'UNSUPPORTED_VERSION' });
   expect(() => validateWorkbookFile(v6)).toThrow('unsupported');
   const book = await createWorkbook();
   try {
@@ -185,4 +186,53 @@ it('verifies the candidate JSON while legacy readers keep the active workbook in
     await book.deleteStorage();
     await book.close();
   }
+});
+
+it('calculates names across pages and sheets while preserving the formula source', () => {
+  const { v3, v4, v5, v6, orders, rates, snapshot } = fixture();
+  for (const file of [v3, v4, v5]) {
+    const reader = new FileReader(file);
+    expect(reader.value(rates.id, 0, 0)).toBe(12);
+    expect(reader.value(orders.id, 65, 0)).toEqual({ error: '#NAME?' });
+  }
+  rates.cells['0:1'] = {
+    rowId: 0,
+    columnId: 1,
+    input: { type: 'formula', expression: 'UnitRate' },
+  };
+  orders.cells['65:1'] = {
+    rowId: 65,
+    columnId: 1,
+    input: { type: 'formula', expression: 'Rates!UnitRate' },
+  };
+  orders.cells['66:0'] = {
+    rowId: 66,
+    columnId: 0,
+    input: { type: 'formula', expression: 'CycleName' },
+  };
+  const pages = encodeWorkbookFile(snapshot).sheets;
+  v6.sheets.forEach((sheet, index) => {
+    sheet.blocks = pages[index].blocks;
+  });
+  v6.namedRanges.push({
+    id: 'cycle',
+    name: 'CycleName',
+    scopeSheetId: null,
+    target: { sheetId: orders.id, range: { ...firstCell, startRow: 66, endRow: 67 } },
+  });
+  const reader = new FileReader(v6);
+  v6.namedRanges[0].target = null;
+  expect(reader.getSheetById(orders.id)?.range('A66:B67').getValues()).toEqual([
+    [24, { error: '#REF!' }],
+    [{ error: '#CYCLE!' }, null],
+  ]);
+  expect(reader.display(orders.id, 65, 0)).toBe('24');
+  expect(reader.value(rates.id, 0, 1)).toEqual({ error: '#REF!' });
+  expect(reader.getCell(orders.id, 65, 0)?.input).toEqual({
+    type: 'formula',
+    expression: 'UnitRate*2',
+  });
+  const duplicate = structuredClone(v6);
+  duplicate.namedRanges.push({ ...v6.namedRanges[0], id: 'duplicate' });
+  expect(() => new FileReader(duplicate)).toThrow('Duplicate');
 });

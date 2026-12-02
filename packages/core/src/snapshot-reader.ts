@@ -3,12 +3,13 @@ import { FormulaCalculation } from './calculation.js';
 import { formatValue } from './format.js';
 import { checkBounds } from './model.js';
 import { ByteCache } from './storage.js';
+import { decodeFileCells, type FileBlock, type WorkbookFile } from './file-codec.js';
 import {
-  decodeFileMetadata,
-  decodeFileCells,
-  type WorkbookFile,
-  type FileBlock,
-} from './file-codec.js';
+  decodeReadableJSONMetadata,
+  namedRangeSheets,
+  type ReadableWorkbookFile,
+} from './named-range-file.js';
+import { createNamedRangeBinder, type NamedFormulaBinder } from './named-range-model.js';
 import {
   assert,
   key,
@@ -36,6 +37,7 @@ export class RangeReader {
     metadata: WorkbookMetadata,
     sheetId?: string,
     cells: Record<string, CellRecord> = {},
+    bindNames?: NamedFormulaBinder,
   ) {
     const snapshot: WorkbookSnapshot = {
       ...metadata,
@@ -46,6 +48,7 @@ export class RangeReader {
       (id) => this.sheetData(id),
       (name) => snapshot.sheets.find((s) => s.name.toLowerCase() === name.toLowerCase())?.id,
       snapshot.dateSystem,
+      bindNames,
     );
   }
   sheetData(id: string) {
@@ -166,16 +169,22 @@ export class RangeReader {
   }
 }
 
-/** Reads the sole public JSON format, expanding at most a bounded page cache. */
-export class FileReader extends RangeReader {
+/** Reads native JSON files with a bounded decoded-page cache. */
+export class FileReader<T extends ReadableWorkbookFile = WorkbookFile> extends RangeReader {
   private pages = new Map<string, FileBlock>();
   private cache = new ByteCache<Record<string, CellRecord>>(4 * 1024 * 1024);
-  constructor(readonly file: WorkbookFile) {
-    const metadata = decodeFileMetadata({
+  constructor(readonly file: T) {
+    assert(file && Array.isArray(file.sheets), 'INVALID_ARGUMENT', 'Invalid workbook file');
+    const { snapshot: metadata, namedRanges } = decodeReadableJSONMetadata({
       ...file,
       sheets: file.sheets.map((sh) => ({ ...sh, blocks: [] })),
     });
-    super(metadata);
+    super(
+      metadata,
+      undefined,
+      undefined,
+      namedRanges && createNamedRangeBinder(namedRanges, namedRangeSheets(metadata)),
+    );
     const styleIds = Object.keys(metadata.styles);
     for (let i = 0; i < file.sheets.length; i++) {
       const sh = this.snapshot.sheets[i],

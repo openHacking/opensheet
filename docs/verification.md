@@ -1,5 +1,11 @@
 # Verification
 
+## Read-only named-range JSON (2026-12-03)
+
+File-reader tests check a cross-sheet formula on a second page, worksheet-qualified local shadowing, a broken target, a cycle, unchanged formula source and isolation from changes to the caller's name collection. Schemas 3–5 retain their existing formula semantics. Public JSON verification rejects missing names and duplicate pages. [Unit tests](../tests/named-range-file.test.ts).
+
+The browser Worker verifies a schema-6 Blob and calculates a named formula from the parsed file. The editor rejects installation of the same file and retains the active revision and cell contents. [Browser test](../tests/e2e/named-range-stage-idb.spec.ts).
+
 ## Named-range JSON preflight (2026-12-03)
 
 The schema-6 preview stages existing schema-3, schema-4 and schema-5 pages with detached metadata and keeps both worksheet rule collections. The named-range fixture contains a global rectangle and a broken local shadow. Tests bind its staged formula source, verify streamed pages, reject invalid names and targets before page writes, and reject downgrade with a nonempty name collection. [File staging tests](../tests/named-range-file.test.ts).

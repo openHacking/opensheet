@@ -49,6 +49,7 @@ writeFileSync(
       version: JSON.parse(readFileSync('package.json', 'utf8')).version,
       schemaVersion: 3,
       nativeJSONSchemaVersions: [3, 4, 5],
+      readableJSONSchemaVersions: [3, 4, 5, 6],
       nativeBinaryVersions: [3, 4, 5],
       pluginApiVersion: '0.1.0',
       entrypoints: {

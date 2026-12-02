@@ -14,12 +14,14 @@ test('preflights named-range JSON in a Worker without publishing workbook metada
         import { encodeWorkbookFile } from ${JSON.stringify(modulePath('file-codec'))};
         import { Database } from ${JSON.stringify(modulePath('storage'))};
         import { upgradeConditionalFile, upgradeValidationFile } from ${JSON.stringify(modulePath('validation-file-migration'))};
-        import { stageNamedRangeFile, stageNamedRangeDowngrade, verifyNamedRangeJSON } from ${JSON.stringify(modulePath('named-range-file'))};
+        import { stageNamedRangeFile, stageNamedRangeDowngrade } from ${JSON.stringify(modulePath('named-range-file'))};
+        import { FileReader, verifyJSON } from ${JSON.stringify(modulePath('index'))};
 
         (async () => {
           const snapshot = createSnapshot({ sheets: [{ name: 'Orders', rows: 3, columns: 2 }] });
           const [sheet] = snapshot.sheets;
           sheet.cells['0:0'] = { rowId: 0, columnId: 0, input: { type: 'number', value: 9 } };
+          sheet.cells['2:1'] = { rowId: 2, columnId: 1, input: { type: 'formula', expression: 'Units*2' } };
           const file = {
             ...upgradeConditionalFile(upgradeValidationFile(encodeWorkbookFile(snapshot))),
             schemaVersion: 6,
@@ -49,9 +51,12 @@ test('preflights named-range JSON in a Worker without publishing workbook metada
               await stageNamedRangeDowngrade(file, async () => { downgradeWrites++; });
             } catch (error) { downgrade = error.code; }
             const input = JSON.stringify(file);
-            const verified = await verifyNamedRangeJSON(new Blob([input]));
+            const verified = await verifyJSON(new Blob([input]));
+            const reader = new FileReader(JSON.parse(input));
+            const values = reader.getSheetById(sheet.id).range('B3').getValues();
+            reader.dispose();
             self.postMessage({
-              input, verified, cancellation, downgrade, downgradeWrites,
+              input, verified, values, cancellation, downgrade, downgradeWrites,
               staged: !!await db.get('records', 'staged'),
               noCancelledRecord: (await db.get('records', 'cancelled')) === undefined,
               noCancelledLedger: (await db.get('sizes', 'cancelled')) === undefined,
@@ -82,7 +87,8 @@ test('preflights named-range JSON in a Worker without publishing workbook metada
       }),
   );
   expect(result).toMatchObject({
-    verified: { sheets: 1, pages: 1, cells: 1 },
+    verified: { sheets: 1, pages: 1, cells: 2 },
+    values: [[18]],
     cancellation: 'AbortError',
     downgrade: 'UNSUPPORTED_FEATURE',
     downgradeWrites: 0,

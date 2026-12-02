@@ -1,6 +1,6 @@
 # Named-range integration boundary
 
-The internal rectangle model now supports opt-in formula binding against an immutable metadata revision. Editable workbooks and native files still use the existing formula and schema contracts. CALC-05 and its COR-02 dependency remain open.
+The rectangle model supports formula binding against a detached metadata revision. Read-only JSON access uses it for schema 6. Editable workbooks retain the existing formula and schema contracts. CALC-05 and its COR-02 dependency remain open.
 
 The prototype identifies a name and its optional worksheet scope with stable IDs. Its target is either a half-open rectangle on a stable sheet ID or a broken target. ASCII names are case-insensitive within a scope; a sheet-local name shadows a workbook name of the same spelling, even if the local target is broken. Duplicate IDs and duplicate names within one scope are rejected. Names that conflict with the current parser's A1 tokenization, booleans, or the reserved single letters `R` and `C` are rejected. This is a deliberately narrow provisional syntax, not an Excel compatibility claim.
 
@@ -22,4 +22,8 @@ The preview schema reserves version 6 for the schema-5 worksheet collections plu
 
 The staging reader upgrades schemas 3, 4 and 5 into detached schema-6 metadata with an empty name collection. It preserves the source cell pages and supported worksheet rules. For a schema-6 candidate it validates all rule collections and named targets before requesting the first page write. Stage callers own the input and scratch records until the operation settles. Downgrade to 5 succeeds only for an empty name collection, including when existing entries have broken targets.
 
-The internal JSON verifier validates the new metadata and checks the same streamed page identities, payloads and limits as the existing verifier. Current workbook import and backup verification still reject schema 6. Published binary and IndexedDB formats retain their existing version gates. These checks prepare the file boundary for engine integration, including command publication and history support. [Verification](verification.md#named-range-json-preflight-2026-12-03).
+## Read-only schema 6 JSON
+
+`verifyJSON` accepts schemas 3–6 and validates the metadata, page identities and cell payloads. `new FileReader(file)` accepts the same JSON versions after parsing. In schema 6 it uses the saved definitions to calculate cell formulas, including targets on other sheets, with the existing bounded page cache. It preserves the original formula text and holds its own copy of the definitions. Worksheet rules are validated as file metadata. The reader evaluates cell formulas and display values.
+
+`Workbook.importJSON` and native export support schemas 3–5. Binary and IndexedDB retain their existing versions. The manifest lists the read-only and installable JSON versions explicitly. [Verification](verification.md#read-only-named-range-json-2026-12-03).

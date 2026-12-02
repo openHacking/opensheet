@@ -51,4 +51,4 @@ The guarded internal importer also compares a candidate's metadata and pages wit
 
 The internal schema-5 downgrade helper rejects lossy conversion to schema 4. Public native import publishes only after page and rule validation finish.
 
-The named-range JSON preview reserves schema 6 for mandatory scoped definitions alongside worksheet rules. Its preflight validates metadata and pages, stages upgrades, and rejects downgrade when names remain. Native workbook import, binary support and engine publication keep their current version gates while this integration is in progress. [Named-range JSON preflight](../named-range-design.md#schema-6-json-preflight).
+The named-range JSON preview reserves schema 6 for mandatory scoped definitions alongside worksheet rules. `verifyJSON` checks its metadata and pages, and `FileReader` calculates its cell formulas. The staged downgrade rejects a file containing definitions. Native workbook import, binary support and engine publication keep their existing version gates. [Read-only schema 6 JSON](../named-range-design.md#read-only-schema-6-json).
