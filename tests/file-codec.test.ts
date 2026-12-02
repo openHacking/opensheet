@@ -1,10 +1,16 @@
 import { type WorkbookSnapshot } from '../packages/core/src/types.js';
-import { encodeWorkbookFile, decodeWorkbookFile } from '../packages/core/src/file-codec.js';
+import {
+  encodeWorkbookFile,
+  decodeWorkbookFile,
+  decodeFileMetadata,
+  validateCompressedFileMetadata,
+} from '../packages/core/src/file-codec.js';
 import { createSnapshot } from '../packages/core/src/model.js';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import fc from 'fast-check';
 import {
   createWorkbook,
+  createWorkbookFile,
   openWorkbook,
   Workbook,
   workbookFileSchema,
@@ -42,6 +48,71 @@ const binary = async (book: Workbook) => {
   return new Blob(parts as BlobPart[]);
 };
 const canonical = (file: WorkbookFile) => ({ ...file, revision: 0, workbookId: 'ignored' });
+
+describe('compressed historical metadata validation', () => {
+  it('agrees with expanded validation for ascending, descending and overlapping axis runs', () => {
+    const valid = (fn: () => unknown) => {
+      try {
+        fn();
+        return true;
+      } catch {
+        return false;
+      }
+    };
+    const file = createWorkbookFile();
+    const run = fc.tuple(
+      fc.integer({ min: 0, max: 16 }),
+      fc.integer({ min: 1, max: 8 }),
+      fc.constantFrom(1 as const, -1 as const),
+    );
+    fc.assert(
+      fc.property(
+        fc.array(run, { maxLength: 7 }),
+        fc.integer({ min: 1, max: 25 }),
+        fc.oneof(fc.constant(undefined), fc.integer({ min: 0, max: 20 })),
+        (order, nextId, formattedRow) => {
+          file.sheets[0].rows = {
+            order,
+            nextId,
+            meta: formattedRow === undefined ? {} : { [formattedRow]: { hidden: true } },
+          };
+          return (
+            valid(() => validateCompressedFileMetadata(file)) ===
+            valid(() => decodeFileMetadata(file))
+          );
+        },
+      ),
+      { seed: 39127, numRuns: 512 },
+    );
+  });
+
+  it('accepts sparse high identities without expansion and rejects out-of-axis metadata', () => {
+    const file = createWorkbookFile();
+    file.sheets[0].rows = {
+      nextId: 0x100000000,
+      order: [[0xffffffff, 100000, -1]],
+      meta: { [0xffffffff]: { size: 30 }, [0xffffffff - 99_999]: { hidden: true } },
+    };
+    expect(() => validateCompressedFileMetadata(file)).not.toThrow();
+    file.sheets[0].rows.meta!['0'] = { size: 30 };
+    expect(() => validateCompressedFileMetadata(file)).toThrow('Unknown axis metadata');
+  });
+
+  it('checks sheet visibility, duplicate names and filter geometry before expanding axes', () => {
+    const file = createWorkbookFile({ sheets: [{ name: 'First' }, { name: 'Second' }] });
+    const [first, second] = file.sheets;
+    second.name = 'fIrSt';
+    expect(() => validateCompressedFileMetadata(file)).toThrow('Duplicate sheet id/name');
+    second.name = 'Second';
+    first.hidden = second.hidden = true;
+    expect(() => validateCompressedFileMetadata(file)).toThrow(
+      'At least one sheet must be visible',
+    );
+    first.hidden = false;
+    first.filter = { column: 26, query: 'x' };
+    expect(() => validateCompressedFileMetadata(file)).toThrow('Invalid filter');
+  });
+});
 
 it('classifies damaged gzip pages and preserves an already-aborted signal', async () => {
   const book = await track();

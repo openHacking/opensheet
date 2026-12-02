@@ -1,9 +1,18 @@
 import { expect } from '@playwright/test';
 import { test } from './scene-reference-fixture.js';
 
+const corruptions = {
+  collision: 'Invalid stored style identities',
+  oversized: 'Invalid stored style identities',
+  'duplicate axis': 'Duplicate axis identity',
+  'orphaned axis metadata': 'Unknown axis metadata',
+  freeze: 'Invalid freeze',
+  'overlapping merges': 'Overlapping merges',
+} as const;
+
 for (const location of ['undo', 'redo'] as const) {
-  for (const corruption of ['collision', 'oversized'] as const) {
-    test(`rejects ${corruption} ${location} style IDs before storage recovery`, async ({
+  for (const [corruption, message] of Object.entries(corruptions)) {
+    test(`rejects ${corruption} in ${location} metadata before storage recovery`, async ({
       page,
       context,
     }) => {
@@ -42,11 +51,28 @@ for (const location of ['undo', 'redo'] as const) {
           const raw = await get('records', metadataId),
             ledger = await get('sizes', metadataId);
           const metadata = decode(raw);
+          const historicalSheet = metadata[1].snapshot.sheets[0];
           if (metadata[1].styleIds.length < 2) throw new Error('Fixture needs two styles');
           if (corruption === 'collision') {
             metadata[1].styleIds[0] = 0;
             metadata[1].styleIds[1] = '0';
-          } else metadata[1].styleIds[0] = 'a'.repeat(101);
+          } else if (corruption === 'oversized') metadata[1].styleIds[0] = 'a'.repeat(101);
+          else if (corruption === 'duplicate axis') {
+            const start = historicalSheet.rows.order[0][0];
+            historicalSheet.rows.order.push([start, 1, -1]);
+          } else if (corruption === 'orphaned axis metadata') {
+            historicalSheet.columns.meta ??= {};
+            historicalSheet.columns.meta[historicalSheet.columns.nextId] = { hidden: true };
+          } else if (corruption === 'freeze') {
+            historicalSheet.freeze.rows =
+              historicalSheet.rows.order.reduce((size: number, run: number[]) => size + run[1], 0) +
+              1;
+          } else {
+            historicalSheet.merges = [
+              { startRow: 0, startColumn: 0, endRow: 2, endColumn: 2 },
+              { startRow: 1, startColumn: 1, endRow: 3, endColumn: 3 },
+            ];
+          }
           const altered = new Uint8Array([
             0,
             ...new TextEncoder().encode(JSON.stringify(metadata)),
@@ -113,9 +139,7 @@ for (const location of ['undo', 'redo'] as const) {
       await expect(
         recovery.getByRole('heading', { name: 'Unable to open workbook' }),
       ).toBeVisible();
-      await expect(recovery.locator('#startup-recovery-message')).toContainText(
-        'Invalid stored style identities',
-      );
+      await expect(recovery.locator('#startup-recovery-message')).toContainText(message);
       expect(await capture()).toEqual(before);
       expect(await recovery.evaluate(() => window.sceneReferences.read('budget'))).toBe(fixture.id);
       await page.evaluate(async (fixture) => {

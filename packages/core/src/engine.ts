@@ -16,7 +16,7 @@ import {
   decodeFileMetadata,
   encodeWorkbookFile,
   decodeFileCells,
-  workbookFileSchema,
+  validateCompressedFileMetadata,
   type WorkbookFile,
 } from './file-codec.js';
 import { crc32, gzipPage, unpackPage, readBinary } from './binary-file.js';
@@ -47,7 +47,7 @@ import {
   type PasteCell,
 } from './commands/helpers.js';
 import { formatValue } from './format.js';
-import { checkBounds, createSnapshot, validateJSONValue, validateSnapshot } from './model.js';
+import { checkBounds, createSnapshot, validateSnapshot } from './model.js';
 import {
   BLOCK_ROWS,
   BLOCK_COLUMNS,
@@ -576,12 +576,15 @@ export class Engine {
           'CORRUPT_STORAGE',
           'Invalid historical workbook metadata',
         );
-        validateJSONValue(snapshot);
-        assert(
-          workbookFileSchema.safeParse(snapshot).success,
-          'CORRUPT_STORAGE',
-          'Invalid historical workbook metadata; open with a compatible version or restore a backup',
-        );
+        try {
+          validateCompressedFileMetadata(snapshot);
+        } catch (error) {
+          if (!(error instanceof OpenSheetError)) throw error;
+          throw new OpenSheetError(
+            'CORRUPT_STORAGE',
+            `Invalid historical workbook metadata (${error.message}). Restore a backup or open with a compatible version.`,
+          );
+        }
         this.validateStoredStyleIds(stored);
         checkedMetadata.add(metadataId);
       }

@@ -84,17 +84,7 @@ export function validateSnapshot(input: unknown): WorkbookSnapshot {
     'INVALID_ARGUMENT',
     'Invalid sheet order',
   );
-  assert(
-    new Set(s.sheets.map((sh) => sh.id)).size === s.sheets.length &&
-      new Set(s.sheets.map((sh) => sh.name.toLowerCase())).size === s.sheets.length,
-    'INVALID_ARGUMENT',
-    'Duplicate sheet id/name',
-  );
-  assert(
-    s.sheets.some((sh) => !sh.hidden),
-    'INVALID_ARGUMENT',
-    'At least one sheet must be visible',
-  );
+  validateSheetCollection(s.sheets);
   for (const sh of s.sheets) {
     const rows = new Set(sh.rowOrder),
       cols = new Set(sh.columnOrder);
@@ -121,34 +111,57 @@ export function validateSnapshot(input: unknown): WorkbookSnapshot {
       assert(rows.has(+id), 'INVALID_ARGUMENT', 'Unknown row metadata');
     for (const id of Object.keys(sh.columns))
       assert(cols.has(+id), 'INVALID_ARGUMENT', 'Unknown column metadata');
+    validateSheetDimensions(sh, sh.rowOrder.length, sh.columnOrder.length);
+  }
+  return s;
+}
+export function validateSheetCollection(
+  sheets: readonly Pick<SheetSnapshot, 'id' | 'name' | 'hidden'>[],
+): void {
+  assert(
+    new Set(sheets.map((sh) => sh.id)).size === sheets.length &&
+      new Set(sheets.map((sh) => sh.name.toLowerCase())).size === sheets.length,
+    'INVALID_ARGUMENT',
+    'Duplicate sheet id/name',
+  );
+  assert(
+    sheets.some((sh) => !sh.hidden),
+    'INVALID_ARGUMENT',
+    'At least one sheet must be visible',
+  );
+}
+
+export function validateSheetDimensions(
+  sh: Pick<SheetSnapshot, 'freeze' | 'filter' | 'merges'>,
+  rows: number,
+  columns: number,
+): void {
+  assert(
+    sh.freeze.rows <= rows && sh.freeze.columns <= columns,
+    'INVALID_ARGUMENT',
+    'Invalid freeze',
+  );
+  if (sh.filter)
     assert(
-      sh.freeze.rows <= sh.rowOrder.length && sh.freeze.columns <= sh.columnOrder.length,
+      filterColumns(sh.filter).every((column) => column < columns) &&
+        ('column' in sh.filter || sh.filter.headerRows <= rows),
       'INVALID_ARGUMENT',
-      'Invalid freeze',
+      'Invalid filter',
     );
-    if (sh.filter)
-      assert(
-        filterColumns(sh.filter).every((column) => column < sh.columnOrder.length) &&
-          ('column' in sh.filter || sh.filter.headerRows <= sh.rowOrder.length),
-        'INVALID_ARGUMENT',
-        'Invalid filter',
-      );
-    for (const range of sh.merges) checkBounds(sh, range);
-    // Sweep in row order. For each column, the greatest prior end row is
-    // sufficient to detect overlap; touching edges remain valid. Preserve the
-    // original merge order and bound work by the schema's 10,000 rectangles
-    // and the sheet's 1,000 columns rather than comparing every pair.
-    if (sh.merges.length > 1) {
-      const ends = new Int32Array(sh.columnOrder.length);
-      for (const range of sh.merges.slice().sort((a, b) => a.startRow - b.startRow)) {
-        for (let column = range.startColumn; column < range.endColumn; column++) {
-          assert(ends[column] <= range.startRow, 'INVALID_ARGUMENT', 'Overlapping merges');
-          ends[column] = range.endRow;
-        }
+  for (const range of sh.merges) checkDimensions(rows, columns, range);
+  // Sweep in row order. For each column, the greatest prior end row is
+  // sufficient to detect overlap; touching edges remain valid. Preserve the
+  // original merge order and bound work by the schema's 10,000 rectangles
+  // and the sheet's 1,000 columns rather than comparing every pair.
+  if (sh.merges.length > 1) {
+    const ends = new Int32Array(columns);
+    for (const range of sh.merges.slice().sort((a, b) => a.startRow - b.startRow)) {
+      for (let column = range.startColumn; column < range.endColumn; column++) {
+        assert(ends[column] <= range.startRow, 'INVALID_ARGUMENT', 'Overlapping merges');
+        ends[column] = range.endRow;
       }
     }
   }
-  return s;
 }
 export function checkDimensions(rows: number, columns: number, rect: Rect): void {
   validateRect(rect);

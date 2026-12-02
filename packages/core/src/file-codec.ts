@@ -1,5 +1,11 @@
 import { z } from 'zod';
-import { createSnapshot, validateSnapshot, validateJSONValue } from './model.js';
+import {
+  createSnapshot,
+  validateSnapshot,
+  validateJSONValue,
+  validateSheetCollection,
+  validateSheetDimensions,
+} from './model.js';
 import { BLOCK_ROWS, BLOCK_COLUMNS } from './block-layout.js';
 import {
   assert,
@@ -362,8 +368,7 @@ export function encodeWorkbookFile(snapshot: WorkbookSnapshot): WorkbookFile {
       }),
   };
 }
-/** Only metadata is expanded; import processes each page independently. */
-export function decodeFileMetadata(input: unknown): WorkbookSnapshot {
+function parseFileMetadata(input: unknown): WorkbookFile {
   validateJSONValue(input);
   if (input && typeof input === 'object' && !Array.isArray(input)) {
     const candidate = input as Record<string, unknown>;
@@ -383,7 +388,58 @@ export function decodeFileMetadata(input: unknown): WorkbookSnapshot {
   }
   const parsed = workbookFileSchema.safeParse(input);
   assert(parsed.success, 'INVALID_ARGUMENT', 'Invalid workbook file (schemaVersion 3 required)');
-  const file = parsed.data;
+  return parsed.data;
+}
+
+function compressedAxisLength(axis: FileAxis, limit: number): number {
+  let length = 0;
+  const intervals: [start: number, end: number][] = [];
+  for (const [start, count, step] of axis.order) {
+    length += count;
+    assert(length <= limit, 'LIMIT_EXCEEDED', 'Axis exceeds dimension limit');
+    const last = start + (count - 1) * step;
+    const low = Math.min(start, last),
+      high = Math.max(start, last);
+    assert(low >= 0 && high < axis.nextId, 'INVALID_ARGUMENT', 'Invalid axis identity');
+    intervals.push([low, high]);
+  }
+  assert(length > 0, 'INVALID_ARGUMENT', 'Empty axis');
+  intervals.sort((a, b) => a[0] - b[0]);
+  for (let i = 1; i < intervals.length; i++)
+    assert(intervals[i - 1][1] < intervals[i][0], 'INVALID_ARGUMENT', 'Duplicate axis identity');
+  for (const id of Object.keys(axis.meta ?? {})) {
+    assert(/^(0|[1-9]\d*)$/.test(id), 'INVALID_ARGUMENT', 'Unknown axis metadata');
+    const identity = Number(id);
+    let low = 0,
+      high = intervals.length;
+    while (low < high) {
+      const mid = (low + high) >>> 1;
+      if (intervals[mid][1] < identity) low = mid + 1;
+      else high = mid;
+    }
+    assert(
+      low < intervals.length && intervals[low][0] <= identity,
+      'INVALID_ARGUMENT',
+      'Unknown axis metadata',
+    );
+  }
+  return length;
+}
+
+/** Check compressed historical metadata without materializing its row and column identities. */
+export function validateCompressedFileMetadata(input: unknown): void {
+  const file = parseFileMetadata(input);
+  validateSheetCollection(file.sheets);
+  for (const sheet of file.sheets) {
+    const rows = compressedAxisLength(sheet.rows, LIMITS.rows);
+    const columns = compressedAxisLength(sheet.columns, LIMITS.columns);
+    validateSheetDimensions(sheet, rows, columns);
+  }
+}
+
+/** Only metadata is expanded; import processes each page independently. */
+export function decodeFileMetadata(input: unknown): WorkbookSnapshot {
+  const file = parseFileMetadata(input);
   return validateSnapshot({
     ...file,
     sheetOrder: file.sheets.map((sh) => sh.id),
