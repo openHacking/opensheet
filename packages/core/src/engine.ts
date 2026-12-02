@@ -24,6 +24,7 @@ import { decodeVerifiedBinaryPage } from './binary-verify.js';
 import { parseWorkbookJSON, type JSONSource } from './json-stream.js';
 import { downgradeValidationMetadata } from './validation-file-migration.js';
 import { openMigrationBackup } from './migration-backup.js';
+import { verifyValidationUpgrade } from './rule-free-validation-backup.js';
 import { checkStagedValidation } from './validation-batch.js';
 import { validationCandidates } from './validation-candidates.js';
 import type { ValidationEntry } from './validation-model.js';
@@ -2016,6 +2017,30 @@ export class Engine {
       undefined,
       sourceHead,
     );
+  }
+  /** Internal round trip for the experimental validation format. */
+  async importVerifiedValidationUpgrade(
+    sourceId: string,
+    sourceRevision: number,
+    backup: Blob,
+    candidate: Blob,
+  ) {
+    assert(this.writer, 'READ_ONLY', 'Workbook is open in another tab');
+    assert(
+      sourceId !== this.id && backup instanceof Blob && candidate instanceof Blob,
+      'INVALID_ARGUMENT',
+      'Upgrade requires a separate source workbook and two backup files',
+    );
+    const { sourceHead } = await this.auditHistory(sourceId, sourceRevision, backup);
+    this.check();
+    const controller = new AbortController();
+    this.historyAudit = controller;
+    try {
+      await verifyValidationUpgrade(backup, candidate, controller.signal);
+    } finally {
+      this.historyAudit = undefined;
+    }
+    return this.importStaged(candidate, this.head.budget, downgradeValidationMetadata, sourceHead);
   }
   private async importStaged(
     input: WorkbookFile | JSONSource,

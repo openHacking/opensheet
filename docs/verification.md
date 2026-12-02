@@ -1,5 +1,11 @@
 # Verification
 
+## Streaming the provisional validation upgrade (2026-12-03)
+
+The internal converter reads a native schema-3 backup by page and emits provisional schema-4 JSON with an empty validation collection on each sheet. A separate reader decodes the candidate and compares each page and the metadata against the native source. It rejects missing or changed pages and active validation rules before the target can stage an import. A matching candidate is restored to a different schema-3 workbook under the existing atomic source-head guard.
+
+The browser fixtures verify a two-sheet workbook across conversion, verification, publication and reopen, including a cross-sheet formula, its formatted result, hidden-sheet references, negative zero and the 1904 date system. They cancel the conversion after its header, compare every destination IndexedDB store after rejected candidates, and verify that the source still has its redo entry. The public reader still rejects provisional schema 4. Rule enforcement and storage in a public newer format remain open. [Cross-version tests](../tests/e2e/validation-upgrade-stream.spec.ts).
+
 ## Guarded migration backup publication (2026-12-03)
 
 `destination.importMigrationBackup(source, blob)` verifies the separately saved native backup and local source history, stages destination pages under new record IDs, and rechecks the source head inside the destination head transaction. The source remains independently openable with its original history. The destination preserves its ID and starts fresh history after importing the snapshot.

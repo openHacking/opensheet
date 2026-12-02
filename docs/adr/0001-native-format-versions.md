@@ -43,6 +43,6 @@ Before undo or redo publishes a new head, the engine validates the pages that op
 
 ## Not yet implemented
 
-An internal, in-memory prototype converts fully validated schema 3 files to a provisional schema 4 with empty validation collections and rejects downgrade when rules exist. It is not a public file reader, durable engine migration or supported schema 4 format. There is no atomic multi-version upgrade protocol, compatibility fixture matrix or automatic rollback. COR-02 remains open until implementation and fault-injected upgrade, quota, interruption, rollback and independent-reader tests prove these rules.
+The internal provisional schema-4 path can stream a native schema-3 backup into JSON with empty validation collections. A separate verification pass checks the candidate against the native backup before the engine restores it to a distinct schema-3 workbook using guarded publication. The restore rejects active rules because schema 3 cannot preserve them. Public native readers still reject schema 4. A supported new-version editor, durable rule persistence, wider historical compatibility and physical interruption testing remain open.
 
 A separate internal schema 5 experiment carries both provisional validation rules and conditional formatting; it rejects lossy downgrade to the experimental schema 4. These numbers are test artifacts, not a final version assignment or a supported file format. No engine head is published by these staging helpers.

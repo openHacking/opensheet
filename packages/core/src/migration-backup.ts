@@ -4,7 +4,7 @@ import { assert } from './types.js';
 import { abortable, verificationYield } from './verification-yield.js';
 import type { WorkbookFile } from './file-codec.js';
 
-function sameJSON(expected: unknown, actual: unknown): boolean {
+export function sameBackupJSON(expected: unknown, actual: unknown): boolean {
   if (expected === actual) return true;
   if (
     expected === null ||
@@ -19,7 +19,7 @@ function sameJSON(expected: unknown, actual: unknown): boolean {
   const keys = Object.keys(left);
   return (
     keys.length === Object.keys(right).length &&
-    keys.every((key) => Object.hasOwn(right, key) && sameJSON(left[key], right[key]))
+    keys.every((key) => Object.hasOwn(right, key) && sameBackupJSON(left[key], right[key]))
   );
 }
 
@@ -34,7 +34,7 @@ export async function openMigrationBackup(
 ) {
   const backup = await abortable(BinaryReader.open(input), signal);
   assert(
-    sameJSON(expected, backup.metadata),
+    sameBackupJSON(expected, backup.metadata),
     'BACKUP_MISMATCH',
     'Backup metadata differs from the saved workbook revision',
   );
