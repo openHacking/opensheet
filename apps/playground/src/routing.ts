@@ -124,6 +124,16 @@ export function createRouting(
   notice: (message: string) => void,
 ) {
   const bindings = createBindings();
+  const resetButton = $<HTMLButtonElement>('reset-demo');
+  let routeBusy = false;
+  let sceneReady = false;
+  function syncResetButton() {
+    resetButton.disabled = routeBusy || !sceneReady;
+  }
+  function setRouteBusy(busy: boolean) {
+    routeBusy = busy;
+    syncResetButton();
+  }
   const crossOriginFrame = (() => {
     try {
       return window.top?.location.origin !== location.origin;
@@ -347,14 +357,16 @@ export function createRouting(
     showPanel(id === 'code' ? 'code' : 'insights');
     refresh();
     $<HTMLSelectElement>('scene-select').disabled = false;
+    sceneReady = true;
+    syncResetButton();
   }
   bindings.on($<HTMLSelectElement>('scene-select'), 'change', (event) => {
     const next = (event.target as HTMLSelectElement).value as SceneId;
     if (next === state.currentScene) return;
     location.hash = next;
   });
-  bindings.on($('reset-demo'), 'click', async () => {
-    if (routeBusy) return;
+  bindings.on(resetButton, 'click', async () => {
+    if (routeBusy || !sceneReady) return;
     if (app.hasDraft) {
       notice('Finish or cancel editing before resetting the demo');
       return;
@@ -370,9 +382,7 @@ export function createRouting(
       (scene !== 'performance' && (previous.isReadOnly || !isPristineDemo(previous)));
     if (needsConfirmation && !confirm('Reset this demo? Download JSON first to keep your changes.'))
       return;
-    routeBusy = true;
-    const button = $<HTMLButtonElement>('reset-demo');
-    button.disabled = true;
+    setRouteBusy(true);
     let publishedId: string | undefined;
     let performanceResetStarted = false;
     try {
@@ -426,15 +436,13 @@ export function createRouting(
             : message,
       );
     } finally {
-      routeBusy = false;
-      button.disabled = false;
+      setRouteBusy(false);
     }
   });
   function requestedScene(): SceneId {
     const id = location.hash.slice(1);
     return Object.hasOwn(scenes, id) ? (id as SceneId) : 'budget';
   }
-  let routeBusy = false;
   window.addEventListener(
     'hashchange',
     async () => {
@@ -472,7 +480,7 @@ export function createRouting(
         $<HTMLSelectElement>('scene-select').value = state.currentScene;
         return;
       }
-      routeBusy = true;
+      setRouteBusy(true);
       const previous = state.currentScene;
       try {
         await loadScene(next);
@@ -487,7 +495,7 @@ export function createRouting(
         $<HTMLSelectElement>('scene-select').disabled = false;
         notice(error instanceof Error ? error.message : String(error));
       } finally {
-        routeBusy = false;
+        setRouteBusy(false);
       }
     },
     { signal: bindings.signal },
@@ -722,13 +730,13 @@ export function createRouting(
       }
     },
     start: async () => {
-      routeBusy = true;
+      setRouteBusy(true);
       try {
         await loadScene(requestedScene());
         const page = location.hash.slice(1);
         showPage(page === 'api' || page === 'plugins' ? page : 'spreadsheet');
       } finally {
-        routeBusy = false;
+        setRouteBusy(false);
         void reclaimAbandonedWorkbookCandidates().catch(() => {
           // An inaccessible journal must not block workbook startup or recovery.
         });

@@ -1,5 +1,13 @@
 # Verification
 
+## Reset control readiness during scene attachment (2026-12-02)
+
+A WebKit CI shard timed out waiting for a second tab to replace the saved workbook through Reset demo. The failure snapshot captured the importing tab, so the CI evidence alone does not identify why the reset failed. A controlled WebKit test reproduced a related timing gap by holding the startup attachment after the read-only writer control appeared. Reset demo was enabled while routing still ignored clicks. [CI failure](https://github.com/openHacking/opensheet/actions/runs/46831431469/job/143289197912) · [Startup scenario](../tests/e2e/scene-reference-races.spec.ts).
+
+The playground now disables Reset demo until a scene finishes opening and throughout scene changes and resets. The paused startup test checks that the saved reference remains on the writer's workbook, resumes attachment, accepts the reset confirmation and verifies the newly saved writable workbook in the second tab. The original writer and its data stay available. Navigation cases check that reset becomes available again after a successful scene change or a rejected change that leaves the previous scene open. [Scene navigation tests](../tests/e2e/scenes.spec.ts).
+
+The related suite passed 228 cases in Chromium, Firefox and WebKit. The paused attachment and competing import cases each passed six further repetitions in local WebKit.
+
 ## Budget workbook round trip in LibreOffice (2026-12-02)
 
 The Chromium budget test opens the real demo, adds two cross-sheet mixed-reference formulas on `Notes`, reviews the XLSX compatibility report and downloads the workbook. openpyxl 3.1.5 confirms that the export contains all 12 formulas without cached results. A second file changes `Launch budget!D2` from 1 to 3 with openpyxl. Headless LibreOffice 26.8.2.2 recalculates both files. Independent readback verifies every line total, the grand totals of 13,097 and 17,897, the two mixed-reference results in each file and the first-row freeze. [Hashes and complete observations](../benchmarks/budget-stable-reader-2026-12-02/report.json).

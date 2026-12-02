@@ -49,7 +49,7 @@ export function mountPage() {
     <section class="workspace-heading" aria-label="Demo controls">
       <div class="scene-picker"><label for="scene-select">DEMO</label><select id="scene-select" aria-label="Choose demo">${sceneOptions}</select></div>
       <div class="scene-summary"><span class="eyebrow" id="scene-label"></span><h1 id="scene-title"></h1><p id="scene-description"></p></div>
-      <button class="button secondary" id="reset-demo">${icon(RotateCcw)} Reset demo</button>
+      <button class="button secondary" id="reset-demo" disabled>${icon(RotateCcw)} Reset demo</button>
     </section>
     <div class="workbench" id="workbench">
       <section class="document" aria-label="Spreadsheet editor">

@@ -79,12 +79,14 @@ for (const failure of [false, true]) {
     await expect
       .poll(() => page.evaluate(() => Boolean((window as any).releaseSceneLoad)))
       .toBe(true);
+    await expect(page.getByRole('button', { name: 'Reset demo' })).toBeDisabled();
     await page.locator('#nav-api').click();
     await expect(page.locator('#api-page')).toBeVisible();
     await page.evaluate(() => (window as any).releaseSceneLoad());
     if (failure) await expect(page.locator('#notice')).toContainText('Injected scene failure');
     else await expect(page.locator('#scene-title')).toHaveText('Sales Dashboard');
     await expect(page.locator('#scene-select')).toBeEnabled();
+    await expect(page.locator('#reset-demo')).toBeEnabled();
     await expect(page.locator('#api-page')).toBeVisible();
     await expect(page.locator('#spreadsheet-page')).toBeHidden();
     await expect(page).toHaveTitle('API quick start · OpenSheet');

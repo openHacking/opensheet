@@ -6,6 +6,54 @@ import {
   readAttachedWorkbook,
 } from './workbook-candidate-fixture.js';
 
+test('reset waits until the read-only scene finishes attaching', async ({ page, context }) => {
+  await openBudget(page);
+  const writer = await readAttachedWorkbook(page);
+  const reader = await context.newPage();
+  await reader.route('**/packages/opensheet/src/editor.ts*', async (route) => {
+    const response = await route.fetch();
+    await route.fulfill({
+      response,
+      body:
+        (await response.text()) +
+        `
+const attachForResetTest = OpenSheet.prototype.attachWorkbook;
+OpenSheet.prototype.attachWorkbook = async function (...args) {
+  OpenSheet.prototype.attachWorkbook = attachForResetTest;
+  await attachForResetTest.apply(this, args);
+  await new Promise((resolve) => { window.resumeStartupAttachment = resolve; });
+};`,
+    });
+  });
+  await reader.goto('/#budget', { waitUntil: 'commit' });
+  await reader.waitForFunction(() => 'resumeStartupAttachment' in window);
+  await expect(reader.locator('#take-write-lock')).toBeVisible();
+  const reset = reader.getByRole('button', { name: 'Reset demo' });
+  await expect(reset).toBeDisabled();
+  expect(await reader.evaluate(() => window.sceneReferences.read('budget'))).toBe(writer.id);
+  await reader.evaluate(() => {
+    const resume = (window as Window & { resumeStartupAttachment?: () => void })
+      .resumeStartupAttachment;
+    if (!resume) throw new Error('The startup attachment was not paused');
+    resume();
+  });
+
+  await expect(reset).toBeEnabled();
+  let confirmation: string | undefined;
+  reader.once('dialog', async (dialog) => {
+    confirmation = dialog.message();
+    await dialog.accept();
+  });
+  await reset.click();
+  expect(confirmation).toContain('Download JSON first');
+  await expect(reset).toBeEnabled();
+  const replacement = await readAttachedWorkbook(reader);
+  expect(replacement.id).not.toBe(writer.id);
+  expect(replacement.writable).toBe(true);
+  expect(await reader.evaluate(() => window.sceneReferences.read('budget'))).toBe(replacement.id);
+  expect(await readAttachedWorkbook(page)).toEqual(writer);
+});
+
 function holdResetAcknowledgement(page: Page) {
   return page.evaluate(() => {
     const put = IDBObjectStore.prototype.put;
