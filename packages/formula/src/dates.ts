@@ -40,6 +40,25 @@ function serial(value: FormulaValue, system: DateSystem): number {
   return valid(number(value), system);
 }
 
+function shiftMonth(values: FormulaValue[], system: DateSystem, endOfMonth: boolean) {
+  const start = serial(values[0], system);
+  // Month arithmetic uses the real epoch for serial zero in the 1900 system.
+  const [year, month, day] = system === '1900' && start < 1 ? [1899, 12, 31] : parts(start, system);
+  const index = year * 12 + month - 1 + Math.trunc(number(values[1]));
+  const minimum = system === '1900' ? 1900 * 12 - 1 : 1904 * 12;
+  if (index < minimum || index >= 10000 * 12) fail('#NUM!');
+
+  const targetYear = Math.floor(index / 12);
+  const targetMonth = index % 12;
+  const compatibilityFebruary = system === '1900' && targetYear === 1900 && targetMonth === 1;
+  const lastDay = compatibilityFebruary
+    ? 29
+    : new Date(Date.UTC(targetYear, targetMonth + 1, 0)).getUTCDate();
+  const targetDay = endOfMonth ? lastDay : Math.min(day, lastDay);
+  if (compatibilityFebruary && targetDay === 29) return 60;
+  return valid(fromUTC(Date.UTC(targetYear, targetMonth, targetDay), system), system);
+}
+
 export function evaluateDate(
   name: string,
   values: FormulaValue[],
@@ -57,6 +76,7 @@ export function evaluateDate(
     return valid(fromUTC(first.getTime(), system) + day - 1, system);
   }
   if (name === 'DAYS') return serial(values[0], system) - serial(values[1], system);
+  if (name === 'EDATE' || name === 'EOMONTH') return shiftMonth(values, system, name === 'EOMONTH');
   const index = ['YEAR', 'MONTH', 'DAY'].indexOf(name);
   if (index < 0) return undefined;
   return parts(serial(values[0], system), system)[index];

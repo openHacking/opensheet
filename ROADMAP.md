@@ -41,7 +41,7 @@ Reference performance configurations must include a declared macOS/Chromium mach
 
 Already present: asynchronous Worker/IndexedDB engine, atomic staging and recovery, persistent undo/redo, Canvas editor, formula subset, native formats, SheetJS adapter, compatibility reports, plugins, framework wrappers and reproducible benchmark scripts.
 
-Current priority gaps: capacity acceptance across reference platforms, limited formula coverage, incomplete independent file validation, real accessibility/IME acceptance, framework-host E2E, upgrades and release operations. As of 2026-12-02, the runtime registry contains **47 built-in formula functions**; their documented semantics and independent-reader differences remain part of acceptance. This is not an Excel-scale formula catalog. Current multi-tab coordination allows a single writer; it is not multi-user collaboration.
+Current priority gaps: capacity acceptance across reference platforms, limited formula coverage, incomplete independent file validation, real accessibility/IME acceptance, framework-host E2E, upgrades and release operations. As of 2026-12-02, the runtime registry contains **49 built-in formula functions**; their documented semantics and independent-reader differences remain part of acceptance. This is not an Excel-scale formula catalog. Current multi-tab coordination allows a single writer; it is not multi-user collaboration.
 
 Do not rebuild existing primitives just to make a roadmap item appear complete. Extend their contracts and evidence. Historical test counts and October 7 measurements do not certify a later release.
 

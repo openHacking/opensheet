@@ -1,5 +1,6 @@
 import * as XLSX from 'xlsx';
 import { expect, it } from 'vitest';
+import { evaluateFormula, parseFormula } from '@opensheetjs/formula';
 import { calendarSeries } from '../packages/core/src/calendar-series.js';
 
 it('anchors month and year steps to the original day, including the 1900 compatibility day', () => {
@@ -63,6 +64,14 @@ it('matches independently recalculated anchored calendar sequences', async () =>
       for (let index = 0; index < item.values.length; index++) {
         expect(`=${saved.Sheets[item.case][`B${index + 4}`].f}`).toBe(item.readerFormulas[index]);
         expect(item.readerFormulas[index]).toMatch(/^=EDATE\(/i);
+        expect(
+          evaluateFormula(
+            parseFormula(item.readerFormulas[index].slice(1)),
+            ({ row, column }) => (row === 0 && column === 1 ? item.start : null),
+            undefined,
+            system,
+          ),
+        ).toBe(item.values[index]);
       }
       expect(
         calendarSeries(item.start, item.step, item.values.length, item.unit, system),

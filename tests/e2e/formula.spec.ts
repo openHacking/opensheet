@@ -122,6 +122,39 @@ test('formula-key external sorting preserves stable rows and persistent history'
 });
 
 for (const dateSystem of ['1900', '1904'] as const) {
+  test(`month formulas follow a changed input and reopen in ${dateSystem} mode`, async ({
+    page,
+  }) => {
+    await page.goto('/');
+    await expect(page.locator('#scene-select')).toBeEnabled();
+    const result = await page.evaluate(
+      async (fileJSON) => {
+        const app = window.opensheet;
+        await app.load(JSON.parse(fileJSON));
+        let book = app.getWorkbook();
+        let sheet = book.getSheets()[0];
+        await sheet.range('A1:B1').setValues([['2024-01-30', 1]]);
+        await sheet.range('C1:D1').setFormulas([['EDATE(A1,B1)', 'EOMONTH(A1,B1)']]);
+        await sheet.range('C1:D1').setStyle({ numberFormat: 'yyyy-mm-dd' });
+        const before = await sheet.range('C1:D1').getDisplayValues();
+        await sheet.range('B1').setValues([[-1]]);
+        const changed = await sheet.range('C1:D1').getDisplayValues();
+        await book.undo();
+        const undone = await sheet.range('C1:D1').getDisplayValues();
+        await book.redo();
+        await app.open(book.id);
+        book = app.getWorkbook();
+        sheet = book.getSheets()[0];
+        return { before, changed, undone, reopened: await sheet.range('C1:D1').getDisplayValues() };
+      },
+      JSON.stringify({ ...createWorkbookFile(), dateSystem }),
+    );
+    expect(result.before).toEqual([['2024-02-29', '2024-02-29']]);
+    expect(result.changed).toEqual([['2023-12-30', '2023-12-31']]);
+    expect(result.undone).toEqual(result.before);
+    expect(result.reopened).toEqual(result.changed);
+  });
+
   const corpus = dateSystem === '1900' ? formulaCorpus : date1904Corpus;
   test(`formula semantics survive real Worker storage and reopen (${dateSystem})`, async ({
     page,

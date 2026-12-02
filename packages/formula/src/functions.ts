@@ -79,6 +79,22 @@ const definitionsInput: ReadonlyArray<
     'Subtract date serials; ISO date text is supported, ambiguous locale text is not.',
   ],
   [
+    'EDATE',
+    2,
+    2,
+    'EDATE(start_date, months)',
+    'scalar',
+    'Shift by calendar months and clamp to the last day of shorter months.',
+  ],
+  [
+    'EOMONTH',
+    2,
+    2,
+    'EOMONTH(start_date, months)',
+    'scalar',
+    'Return the last day of the shifted calendar month.',
+  ],
+  [
     'SUMIF',
     2,
     3,

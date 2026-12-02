@@ -15,6 +15,8 @@ Generated from the runtime function registry by `pnpm formula:docs` after buildi
 | MONTH | `MONTH(serial)` | 1–1 | scalar | Month number in the workbook date system. |
 | DAY | `DAY(serial)` | 1–1 | scalar | Day of month, including the 1900 compatibility leap day. |
 | DAYS | `DAYS(end, start)` | 2–2 | scalar | Subtract date serials; ISO date text is supported, ambiguous locale text is not. |
+| EDATE | `EDATE(start_date, months)` | 2–2 | scalar | Shift by calendar months and clamp to the last day of shorter months. |
+| EOMONTH | `EOMONTH(start_date, months)` | 2–2 | scalar | Return the last day of the shifted calendar month. |
 | SUMIF | `SUMIF(range, criterion, [sumRange])` | 2–3 | conditional | Sum matching numeric cells; optional value range extends from its top-left. |
 | SUMIFS | `SUMIFS(sumRange, criteriaRange, criterion, ...)` | 3–255 | conditional | Sum numeric cells matching every criterion; shapes must agree. |
 | COUNTIF | `COUNTIF(range, criterion)` | 2–2 | conditional | Count matching cells with case-insensitive criteria and escaped wildcards. |

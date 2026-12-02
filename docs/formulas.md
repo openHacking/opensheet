@@ -21,7 +21,7 @@ Unreleased 0.2.0-dev.0 development candidate. The [generated function reference]
 
 ## Text and boolean function profile
 
-The registry now contains 47 functions, including zero-argument `TRUE()`/`FALSE()` and `LEFT`, `RIGHT`, `MID`, `LEN`, `TRIM`, `UPPER`, `LOWER`, `CLEAN`, `SUBSTITUTE`, `CONCAT`, `TEXTJOIN`.
+The registry now contains 49 functions, including zero-argument `TRUE()`/`FALSE()` and `LEFT`, `RIGHT`, `MID`, `LEN`, `TRIM`, `UPPER`, `LOWER`, `CLEAN`, `SUBSTITUTE`, `CONCAT`, `TEXTJOIN`.
 
 - Character positions and lengths count Unicode code points, not UTF-16 units or grapheme clusters. Supplementary emoji count once; combining marks and variation selectors count separately. Legacy Excel compatibility modes may differ.
 - Text-producing functions cap output at 32,767 UTF-16 code units and return `#VALUE!` above that limit. `LEN` can inspect longer input. Range joins stream without retaining an item array, including empty ranges; work budgets still apply.
@@ -46,11 +46,12 @@ Sources consulted on 2026-10-23: [ROUNDUP](https://support.microsoft.com/en-us/e
 
 ## Date profile
 
-`DATE`, `YEAR`, `MONTH`, `DAY` and `DAYS` use the workbook's persisted `dateSystem` in both Worker and export/snapshot evaluation. Standalone callers can pass the optional fourth argument to `evaluateFormula(ast, read, maxCells, dateSystem)`; its default is `'1900'`. The public `DateSystem` type is `'1900' | '1904'`. Computation uses UTC calendar operations, with no dependence on the machine's time zone or daylight saving transitions.
+`DATE`, `YEAR`, `MONTH`, `DAY`, `DAYS`, `EDATE` and `EOMONTH` use the workbook's persisted `dateSystem` in both Worker and export/snapshot evaluation. Standalone callers can pass the optional fourth argument to `evaluateFormula(ast, read, maxCells, dateSystem)`; its default is `'1900'`. The public `DateSystem` type is `'1900' | '1904'`. Computation uses UTC calendar operations, with no dependence on the machine's time zone or daylight saving transitions.
 
 - In 1900 mode, serial 1 is 1900-01-01 and 60 is the compatibility date 1900-02-29. Component functions treat serial 0 as year 1900, month 1, day 0. In 1904 mode, serial 0 is 1904-01-01 and there is no fictional leap day.
 - Supported serials are nonnegative and before the day after 9999-12-31 (maximum whole-day serial 2958465 or 2957003 respectively). Out-of-range values return `#NUM!`. Component functions discard the time fraction; DAYS subtracts numeric serials including fractions.
 - DATE truncates numeric arguments, offsets year 0–1899 by 1900, rejects years outside 0–9999, and normalizes month/day overflow along the selected serial calendar. An unrepresentable intermediate UTC month or out-of-range result returns `#NUM!`.
+- EDATE shifts by whole calendar months, preserving the day where possible and clamping it in shorter months. EOMONTH returns the last day of the shifted month. Both discard the input time fraction and truncate signed month offsets toward zero. Month arithmetic treats 1900 serial zero as December 31, 1899 and keeps February 29, 1900 as serial 60. Dates or results outside the supported nonnegative serial range return `#NUM!`. [Microsoft EDATE](https://support.microsoft.com/en-us/excel/functions/edate-function) · [Microsoft EOMONTH](https://support.microsoft.com/en-us/excel/functions/eomonth-function).
 - Date text supports exact `YYYY-MM-DD`, validates the real calendar (plus 1900-02-29 in 1900 mode), and does not guess locale-specific forms. Invalid date text returns `#VALUE!`. Numeric text uses the existing numeric coercion. Locale date/time strings, alternative calendars, negative serials and volatile TODAY/NOW are outside this profile.
 
 Sources: Microsoft [DATE](https://support.microsoft.com/en-us/excel/functions/date-function), [DAYS](https://support.microsoft.com/en-us/excel/functions/days-function), and [YEAR](https://support.microsoft.com/en-us/excel/functions/year-function), consulted 2026-10-23. Independent reader results are recorded separately; implementation of this profile does not establish complete Excel compatibility.
