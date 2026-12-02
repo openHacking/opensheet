@@ -881,6 +881,43 @@ describe('SheetJS', () => {
       await book.close();
     }
   });
+  it.each([
+    ['1900', 'B17', 'B26', 1, 2, 1],
+    ['1904', 'B6', 'B9', 6, 10, 53],
+  ] as const)(
+    'recalculates and exports independently saved week formulas in the %s date system',
+    async (system, week, iso, weekdayValue, weekValue, isoValue) => {
+      const input = XLSX.read(
+        readFileSync(
+          new URL(
+            `../benchmarks/formula-reader-week-${system}-2026-12-02.recalculated.xlsx`,
+            import.meta.url,
+          ),
+        ),
+        { type: 'buffer', xlfn: true },
+      );
+      const source = input.Sheets.Semantics;
+      expect(source.B1.f).toMatch(/^WEEKDAY\(/);
+      expect(source[week].f).toMatch(/^WEEKNUM\(/);
+      expect(source[iso].f).toMatch(/^_xlfn\.ISOWEEKNUM\(/);
+      const { file } = fromSheetJS(input);
+      expect(file.dateSystem ?? '1900').toBe(system);
+      const book = await new Workbook(file).ready();
+      try {
+        const sheet = book.getSheets()[0];
+        await sheet.range('C1').setValues([['invalidate imported caches']]);
+        expect(await sheet.range('B1').getValues()).toEqual([[weekdayValue]]);
+        expect(await sheet.range(week).getValues()).toEqual([[weekValue]]);
+        expect(await sheet.range(iso).getValues()).toEqual([[isoValue]]);
+        const { workbook } = toSheetJS(await book.toJSON());
+        expect(workbook.Workbook?.WBProps?.date1904 ?? false).toBe(system === '1904');
+        const exported = workbook.Sheets.Semantics;
+        for (const cell of ['B1', week, iso]) expect(exported[cell].f).toBe(source[cell].f);
+      } finally {
+        await book.close();
+      }
+    },
+  );
   it('keeps LibreOffice boolean formulas valid after imported caches expire and reopen', async () => {
     const input = XLSX.read(
       readFileSync(

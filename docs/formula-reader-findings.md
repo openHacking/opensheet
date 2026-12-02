@@ -137,6 +137,20 @@ The eight differences cover the fictional February 29, 1900, month-end at 1900 s
 
 Formula tests also evaluate the EDATE expressions from the 14 independently saved calendar-fill sequences. XLSX tests recalculate selected reader-saved EDATE and EOMONTH cells after invalidating imported caches, then check the exported names and date system. The real Worker tests edit the month offset and verify the date display through undo, redo and reopen in Chromium, Firefox and WebKit. [Date tests](../tests/date-formula.test.ts) · [Calendar-fill tests](../tests/calendar-series.test.ts) · [Worker tests](../tests/e2e/formula.spec.ts).
 
+## WEEKDAY, WEEKNUM and ISOWEEKNUM (2026-12-02)
+
+LibreOffice 26.8.2.2 agreed on 28 of 34 cases in the 1900 system and 12 of 13 in the 1904 system. Calc reports `#VALUE!` for two unsupported return types and calculates three serials outside the OpenSheet date range. Calc returns 53 for `WEEKNUM(1,2)` and 1 for `WEEKNUM(DATE(2020,12,31))`. OpenSheet returns 1 and 53 using the Gregorian calendar-year week numbering described by Microsoft for those modes. Direct Excel execution remains pending. [Microsoft WEEKNUM](https://support.microsoft.com/en-us/excel/functions/weeknum-function).
+
+Each report records formula-level results and hashes for its source and recalculated workbooks. The XLSX regression tests recalculate formulas from the saved workbooks and check that `_xlfn.ISOWEEKNUM` and the workbook date system survive export. Browser Worker tests change a date across an ISO week boundary and check recalculation, undo, redo and reopen. [1900 report](../benchmarks/formula-reader-week-1900-2026-12-02.json) · [1904 report](../benchmarks/formula-reader-week-1904-2026-12-02.json) · [Interop tests](../tests/interop.test.ts) · [Worker tests](../tests/e2e/formula.spec.ts).
+
+```sh
+pnpm build
+for system in 1900 1904; do
+  node scripts/formula-reader.mjs --tag=date-week --date-system="$system" \
+    --output="benchmarks/formula-reader-week-$system-2026-12-02.json"
+done
+```
+
 Use the built adapter and the desired `soffice` executable on `PATH`. Run once with each date system and fresh output paths.
 
 ```sh

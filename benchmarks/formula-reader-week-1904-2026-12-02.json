@@ -1,0 +1,126 @@
+{
+  "schemaVersion": 1,
+  "dateSystem": "1904",
+  "tags": [
+    "date-week"
+  ],
+  "date": "2026-12-02T15:01:24.019Z",
+  "reader": "LibreOffice 26.8.2.2 9dea406ab7695df6325b11b0e19fdca8db4b7276",
+  "sourceCommit": "2d32248999091d07b089d06de457fcb294adffef",
+  "sourceDirty": true,
+  "provenance": "Synthetic public formula corpus; expected results hand-authored, cached actual results produced by LibreOffice conversion, decoded by SheetJS. No OpenSheet-generated expected values.",
+  "fixtureSha256": "0060f179c2867da2faaee6eef34b2e98b03d7c27c67651a5bbcd3b0f8f77a74e",
+  "sourceWorkbook": "formula-reader-week-1904-2026-12-02.source.xlsx",
+  "sourceSha256": "3713a14f337aaa1e84d819f164594f584c78280351ec4a0ef7bcb96b615e9f7a",
+  "recalculatedWorkbook": "formula-reader-week-1904-2026-12-02.recalculated.xlsx",
+  "recalculatedSha256": "b9ad7896c1e57a807033099fdf7adace677a5bdad17a75b82ae870a868b6d367",
+  "conversionLog": "convert /var/folders/t4/5jpgr2kj5ygcf_9jq59b0ykm0000gn/T/opensheet-reader-pxlybY/semantics.xlsx as a Calc document -> /private/var/folders/t4/5jpgr2kj5ygcf_9jq59b0ykm0000gn/T/opensheet-reader-pxlybY/recalculated/semantics.xlsx using filter : Calc MS Excel 2007 XML",
+  "observations": [
+    {
+      "expression": "WEEKDAY(0)",
+      "tag": "date-week",
+      "expected": 6,
+      "actual": 6,
+      "agrees": true,
+      "readerFormula": "WEEKDAY(0)"
+    },
+    {
+      "expression": "WEEKDAY(59.9,3)",
+      "tag": "date-week",
+      "expected": 0,
+      "actual": 0,
+      "agrees": true,
+      "readerFormula": "WEEKDAY(59.9,3)"
+    },
+    {
+      "expression": "WEEKDAY(60,12)",
+      "tag": "date-week",
+      "expected": 1,
+      "actual": 1,
+      "agrees": true,
+      "readerFormula": "WEEKDAY(60,12)"
+    },
+    {
+      "expression": "WEEKNUM(0)",
+      "tag": "date-week",
+      "expected": 1,
+      "actual": 1,
+      "agrees": true,
+      "readerFormula": "WEEKNUM(0,1)"
+    },
+    {
+      "expression": "WEEKNUM(0,21)",
+      "tag": "date-week",
+      "expected": 53,
+      "actual": 53,
+      "agrees": true,
+      "readerFormula": "WEEKNUM(0,21)"
+    },
+    {
+      "expression": "WEEKNUM(60)",
+      "tag": "date-week",
+      "expected": 10,
+      "actual": 10,
+      "agrees": true,
+      "readerFormula": "WEEKNUM(60,1)"
+    },
+    {
+      "expression": "WEEKNUM(DATE(2024,1,7),11)",
+      "tag": "date-week",
+      "expected": 1,
+      "actual": 1,
+      "agrees": true,
+      "readerFormula": "WEEKNUM(DATE(2024,1,7),11)"
+    },
+    {
+      "expression": "WEEKNUM(DATE(2024,1,7),17)",
+      "tag": "date-week",
+      "expected": 2,
+      "actual": 2,
+      "agrees": true,
+      "readerFormula": "WEEKNUM(DATE(2024,1,7),17)"
+    },
+    {
+      "expression": "ISOWEEKNUM(DATE(2020,12,31))",
+      "tag": "date-week",
+      "expected": 53,
+      "actual": 53,
+      "agrees": true,
+      "readerFormula": "ISOWEEKNUM(DATE(2020,12,31))"
+    },
+    {
+      "expression": "ISOWEEKNUM(DATE(2021,1,4))",
+      "tag": "date-week",
+      "expected": 1,
+      "actual": 1,
+      "agrees": true,
+      "readerFormula": "ISOWEEKNUM(DATE(2021,1,4))"
+    },
+    {
+      "expression": "ISOWEEKNUM(60)",
+      "tag": "date-week",
+      "expected": 9,
+      "actual": 9,
+      "agrees": true,
+      "readerFormula": "ISOWEEKNUM(60)"
+    },
+    {
+      "expression": "ISOWEEKNUM(2957003)",
+      "tag": "date-week",
+      "expected": 52,
+      "actual": 52,
+      "agrees": true,
+      "readerFormula": "ISOWEEKNUM(2957003)"
+    },
+    {
+      "expression": "WEEKDAY(2957004)",
+      "tag": "date-week",
+      "expected": {
+        "error": "#NUM!"
+      },
+      "actual": 7,
+      "agrees": false,
+      "readerFormula": "WEEKDAY(2957004)"
+    }
+  ]
+}
