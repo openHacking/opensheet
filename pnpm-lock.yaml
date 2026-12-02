@@ -57,6 +57,9 @@ importers:
       '@opensheetjs/core':
         specifier: workspace:*
         version: link:../core
+      '@opensheetjs/formula':
+        specifier: workspace:*
+        version: link:../formula
 
   packages/core:
     dependencies:

@@ -9,6 +9,7 @@ import { add } from './report.js';
 import type { CompatibilityReport } from './types.js';
 import { isXlsxDecimalBound } from './validation-decimal.js';
 import { textConditionalFormula } from './conditional-text.js';
+import { conditionalFormula } from './conditional-formula.js';
 
 const comparisons = { eq: '=', neq: '<>', lt: '<', lte: '<=', gt: '>', gte: '>=' } as const;
 
@@ -60,6 +61,7 @@ export function planConditionalExport(
   let stopRules = 0;
   let exactNumbers = 0;
   let textRules = 0;
+  let formulaRules = 0;
   for (const [position, { id, range, condition, style, stopIfTrue }] of parsed.data.entries()) {
     if (
       ids.has(id) ||
@@ -74,12 +76,16 @@ export function planConditionalExport(
       );
     ids.add(id);
     const start = address(range.startRow, range.startColumn);
+    const formulaRule =
+      condition.kind === 'formula' && conditionalFormula(condition.expression, 'native', range);
     const expression =
       condition.kind === 'number'
         ? numericFormula(start, condition)
         : condition.kind === 'text'
           ? textConditionalFormula(start, condition)
-          : undefined;
+          : formulaRule && formulaRule.rows <= rows && formulaRule.columns <= columns
+            ? formulaRule.expression
+            : undefined;
     if (!expression) continue;
     const formula = expression
       .replaceAll('&', '&amp;')
@@ -94,6 +100,7 @@ export function planConditionalExport(
     if (stopIfTrue) stopRules++;
     if (condition.kind === 'number' && !stopIfTrue) exactNumbers++;
     if (condition.kind === 'text') textRules++;
+    if (condition.kind === 'formula') formulaRules++;
     rules.push(
       `<conditionalFormatting sqref="${sqref}"><cfRule type="expression" dxfId="${index}" priority="${position + 1}"${stop}><formula>${formula}</formula></cfRule></conditionalFormatting>`,
     );
@@ -104,6 +111,7 @@ export function planConditionalExport(
     stopRules,
     exactNumbers,
     textRules,
+    formulaRules,
     xml: rules.join(''),
   };
 }
@@ -134,6 +142,17 @@ export function reportConditionalExport(
       severity: 'warning',
       sheetId,
       count: plan.textRules,
+    });
+  if (status !== 'skipped' && plan.formulaRules)
+    add(report, {
+      code: 'XLSX_FORMULA_CONDITIONAL_EXPORTED',
+      feature: 'conditional-formatting',
+      message:
+        'Formula conditional formatting written to XLSX. Other editors may evaluate inputs differently.',
+      action: 'approximated',
+      severity: 'warning',
+      sheetId,
+      count: plan.formulaRules,
     });
   if (status !== 'skipped' && plan.stopRules)
     add(report, {

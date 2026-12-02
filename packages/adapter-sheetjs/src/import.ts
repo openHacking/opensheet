@@ -266,11 +266,14 @@ function convertSheetJS(
     }
     const conditional = conditionalSources?.sheets.get(name);
     const conditionalPlan = conditional && planConditionalImport(conditional, differentialFormats);
-    if (conditionalPlan)
+    if (conditionalPlan) {
+      maxRow = Math.max(maxRow, conditionalPlan.dependencyRows);
+      maxCol = Math.max(maxCol, conditionalPlan.dependencyColumns);
       for (const { range } of conditionalPlan.rules) {
         maxRow = Math.max(maxRow, range.endRow);
         maxCol = Math.max(maxCol, range.endColumn);
       }
+    }
     const sh = createWorkbookFile({
       sheets: [{ name, rows: Math.max(100, maxRow), columns: Math.max(26, maxCol) }],
     }).sheets[0];
@@ -278,8 +281,8 @@ function convertSheetJS(
     sh.hidden = !!input.Workbook?.Sheets?.[index]?.Hidden;
     snapshot.sheets.push(sh);
     if (conditionalPlan) {
-      const { rules, total, cellIsRules, textRules } = conditionalPlan;
-      const guardedNumbers = rules.length - cellIsRules - textRules;
+      const { rules, total, cellIsRules, textRules, formulaRules } = conditionalPlan;
+      const guardedNumbers = rules.length - cellIsRules - textRules - formulaRules;
       if (rules.length) retainedConditional!.set(sh.id, rules);
       if (guardedNumbers)
         add(r, {
@@ -312,6 +315,17 @@ function convertSheetJS(
           message:
             'Text conditional formatting imported. Unicode comparisons and treatment of non-text cells may differ between editors.',
           count: textRules,
+        });
+      if (formulaRules)
+        add(r, {
+          code: 'XLSX_FORMULA_CONDITIONAL_IMPORTED',
+          feature: 'conditional-formatting',
+          action: 'approximated',
+          severity: 'warning',
+          sheetId: sh.id,
+          message:
+            'Formula conditional formatting imported. OpenSheet may evaluate inputs differently.',
+          count: formulaRules,
         });
       if (rules.length < total)
         add(r, {

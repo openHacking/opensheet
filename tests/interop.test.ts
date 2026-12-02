@@ -2031,6 +2031,144 @@ it('omits conditional text patterns, unverified operands and empty styles', () =
   );
 });
 
+it('round-trips formula conditional formatting with Excel precedence, truth tests and priorities', async () => {
+  for (const fixture of ['source.xlsx', 'calc-saved.xlsx']) {
+    const path = `benchmarks/xlsx-conditional-formula-reader-2026-12-03/${fixture}`;
+    const input = XLSX.read(readFileSync(path), { bookFiles: true, cellFormula: true });
+    const { file, report } = fromSheetJSWithRules(input);
+    if (file.schemaVersion !== 5) throw new Error('Expected formula conditional formats');
+    const { conditionalFormats: entries } = file.sheets[0];
+    expect(entries).toHaveLength(5);
+    expect(report.issues).toEqual(
+      expect.arrayContaining([
+        expect.objectContaining({ code: 'XLSX_FORMULA_CONDITIONAL_IMPORTED', count: 5 }),
+        expect.objectContaining({ code: 'CONDITIONAL_FORMATTING_UNSUPPORTED', count: 3 }),
+      ]),
+    );
+    expect(() => fromSheetJSWithRules(input, { unsupported: 'strict' })).toThrow(
+      'Strict compatibility check failed',
+    );
+    const book = await createWorkbook();
+    try {
+      await book.importJSON(file);
+      const [sheet] = book.getSheets();
+      const bold = { bold: true };
+      const italic = { italic: true };
+      const top = {
+        bold: true,
+        color: '#123abc',
+        ...(fixture === 'calc-saved.xlsx' ? italic : {}),
+      };
+      expect(await sheet.getConditionalStyles('B2:E4')).toEqual([
+        top,
+        bold,
+        {},
+        bold,
+        italic,
+        {},
+        italic,
+        {},
+        italic,
+        bold,
+        italic,
+        bold,
+      ]);
+      await sheet.range('A3').setValues([[4]]);
+      expect(await sheet.getConditionalStyles('B3')).toEqual([top]);
+      const spy = vi.fn(XLSX.write);
+      expect(() => writeXlsx(file, { ...XLSX, write: spy }, { unsupported: 'strict' })).toThrow(
+        'Strict compatibility check failed',
+      );
+      expect(spy).not.toHaveBeenCalled();
+      const output = writeXlsx(file, XLSX);
+      expect(output.report.issues).toContainEqual(
+        expect.objectContaining({ code: 'XLSX_FORMULA_CONDITIONAL_EXPORTED', count: 5 }),
+      );
+      const restored = fromSheetJSWithRules(XLSX.read(output.bytes, { bookFiles: true })).file;
+      const withoutIds = (rules: typeof entries) => rules.map(({ id: _id, ...data }) => data);
+      expect(
+        restored.schemaVersion === 5 && withoutIds(restored.sheets[0].conditionalFormats),
+      ).toEqual(withoutIds(entries));
+    } finally {
+      await book.deleteStorage();
+    }
+  }
+});
+
+it('omits unbounded formula conditions and includes the last shifted dependency in worksheet bounds', () => {
+  const path = 'benchmarks/xlsx-conditional-formula-reader-2026-12-03/source.xlsx';
+  const read = (expression: string) => {
+    const input: SheetJSWorkbook = XLSX.read(readFileSync(path), { bookFiles: true });
+    const part = input.files!['xl/worksheets/sheet1.xml'];
+    part.content = new TextEncoder().encode(
+      new TextDecoder()
+        .decode(part.content)
+        .replace('B2&gt;0</formula>', `${expression}</formula>`),
+    );
+    return fromSheetJSWithRules(input);
+  };
+  for (const expression of [
+    'SUM(A1:A257)&gt;0',
+    'B2&gt;1E-999',
+    'B2&gt;1.123456789012345',
+    'IF(B2&gt;0,1,TRUE())',
+    'SUM(A1:$A$4)&gt;0',
+    'A99999&gt;0',
+    'B2&gt;<n>0</n>',
+    'INDIRECT("B2")&gt;0',
+  ]) {
+    const { report } = read(expression);
+    expect(report.issues, expression).toContainEqual(
+      expect.objectContaining({ code: 'CONDITIONAL_FORMATTING_UNSUPPORTED', count: 4 }),
+    );
+  }
+  const { file } = read('$F300&gt;0');
+  if (file.schemaVersion !== 5) throw new Error('Expected formula conditional formats');
+  expect(file.sheets[0].rows.nextId).toBe(302);
+  const rule = file.sheets[0].conditionalFormats[0].condition;
+  if (rule.kind !== 'formula') throw new Error('Expected formula condition');
+  for (const expression of ['A2-1', 'Other!A1>0', 'SUM(A1:A257)>0', '$F600>0']) {
+    rule.expression = expression;
+    expect(writeXlsx(file, XLSX).report.issues).toContainEqual(
+      expect.objectContaining({ code: 'XLSX_CONDITIONAL_NOT_EXPORTED', count: 1 }),
+    );
+  }
+});
+
+it('bounds aggregate conditional formula text before building a native snapshot', () => {
+  const path = 'benchmarks/xlsx-conditional-formula-reader-2026-12-03/source.xlsx';
+  const input: SheetJSWorkbook = XLSX.read(readFileSync(path), { bookFiles: true });
+  const part = input.files!['xl/worksheets/sheet1.xml'];
+  const expression = `AND(${Array(15)
+    .fill(`B2="${'x'.repeat(240)}"`)
+    .join(',')})`;
+  const definitions = Array.from(
+    { length: 300 },
+    (_, index) =>
+      `<cfRule type="expression" dxfId="0" priority="${300 - index}"><formula>${expression}</formula></cfRule>`,
+  ).join('');
+  const xml = new TextDecoder().decode(part.content);
+  part.content = new TextEncoder().encode(
+    xml
+      .replace(/<conditionalFormatting.*?<\/conditionalFormatting>/g, '')
+      .replace(
+        '</sheetData>',
+        `</sheetData><conditionalFormatting sqref="B2">${definitions}</conditionalFormatting>`,
+      ),
+  );
+  const { file, report } = fromSheetJSWithRules(input);
+  if (file.schemaVersion !== 5) throw new Error('Expected retained formula conditions');
+  const rules = file.sheets[0].conditionalFormats;
+  const first = rules[0].condition;
+  if (first.kind !== 'formula') throw new Error('Expected formula condition');
+  const max = Math.floor(1_000_000 / first.expression.length);
+  expect(rules).toHaveLength(max);
+  expect(rules.at(-1)?.id).toBe(`xlsx-${max}`);
+  expect(report.issues).toContainEqual(
+    expect.objectContaining({ code: 'CONDITIONAL_FORMATTING_UNSUPPORTED', count: 300 - max }),
+  );
+});
+
 it('discloses ambiguous, unsupported and unverified XLSX conditional rules', () => {
   const load = (): SheetJSWorkbook =>
     XLSX.read(readFileSync('benchmarks/xlsx-conditional-reader-2026-12-03/source.xlsx'), {

@@ -118,7 +118,7 @@ test('downloads numeric and text conditional formatting and discloses unsupporte
       {
         id: 'formula',
         range: sheet.range('B2').bounds,
-        condition: { kind: 'formula', expression: 'B2>0' },
+        condition: { kind: 'formula', expression: 'Other!B2>0' },
         style: { italic: true },
         stopIfTrue: false,
       },

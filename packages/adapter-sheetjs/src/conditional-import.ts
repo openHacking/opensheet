@@ -1,6 +1,7 @@
 import { LIMITS, parseAddress, type ConditionalRule } from '@opensheetjs/core';
 import { decimalOperators, parseXlsxDecimalLiteral } from './validation-decimal.js';
 import { directXmlChildren, xmlAttribute } from './worksheet-losses.js';
+import { conditionalFormula } from './conditional-formula.js';
 import {
   guardedTextConditional,
   literalTextConditional,
@@ -159,7 +160,12 @@ export function planConditionalImport(
   styles: ReadonlyArray<ConditionalRule['style'] | undefined>,
 ) {
   const priorities = new Set<number>();
-  const retained: { priority: number; rule: ConditionalRule; cellIs: boolean }[] = [];
+  const retained: {
+    priority: number;
+    rule: ConditionalRule;
+    cellIs: boolean;
+    formula?: NonNullable<ReturnType<typeof conditionalFormula>>;
+  }[] = [];
   let total = 0;
   let ambiguous = false;
   for (const source of sources) {
@@ -221,7 +227,8 @@ export function planConditionalImport(
           (formula) =>
             formula.name !== 'formula' ||
             formula.fields?.size !== 0 ||
-            formula.body.length > (type === 'cellIs' ? 256 : 4096),
+            formula.body.includes('<') ||
+            formula.body.length > (type === 'cellIs' ? 256 : type === 'expression' ? 24576 : 4096),
         )
       )
         continue;
@@ -230,20 +237,60 @@ export function planConditionalImport(
         type === 'cellIs'
           ? cellIs(fields.get('operator'), formulas)
           : type === 'expression'
-            ? (guardedNumber(formulas[0], origin) ?? guardedTextConditional(formulas[0], origin))
+            ? (guardedNumber(formulas[0], origin) ??
+              (formulas[0].length <= 4096
+                ? guardedTextConditional(formulas[0], origin)
+                : undefined))
             : literalTextConditional(type, fields, formulas[0], origin);
-      if (condition)
+      const formula =
+        type === 'expression' && !condition
+          ? conditionalFormula(xmlAttribute(formulas[0]), 'spreadsheet', range)
+          : undefined;
+      const mapped =
+        condition ?? (formula && { kind: 'formula' as const, expression: formula.expression });
+      if (mapped)
         retained.push({
           priority,
-          rule: { id: `xlsx-${priority}`, range, condition, style: { ...style }, stopIfTrue },
+          rule: {
+            id: `xlsx-${priority}`,
+            range,
+            condition: mapped,
+            style: { ...style },
+            stopIfTrue,
+          },
           cellIs: type === 'cellIs',
+          formula,
         });
     }
   }
-  const rules = ambiguous
+  let text = 0;
+  const selected = ambiguous
     ? []
-    : retained.sort((a, b) => a.priority - b.priority).map(({ rule }) => rule);
-  const cellIsRules = ambiguous ? 0 : retained.filter((entry) => entry.cellIs).length;
+    : retained
+        .sort((a, b) => a.priority - b.priority)
+        .filter(({ rule: { condition } }) => {
+          const length =
+            condition.kind === 'formula'
+              ? condition.expression.length
+              : condition.kind === 'text'
+                ? condition.value.length
+                : 0;
+          // Native workbook restore bounds the combined text of worksheet rules.
+          if (text + length > 1_000_000) return false;
+          text += length;
+          return true;
+        });
+  const rules = selected.map(({ rule }) => rule);
+  const cellIsRules = selected.filter((entry) => entry.cellIs).length;
   const textRules = rules.filter(({ condition }) => condition.kind === 'text').length;
-  return { total, rules, cellIsRules, textRules };
+  const formulas = selected.flatMap(({ formula }) => (formula ? [formula] : []));
+  return {
+    total,
+    rules,
+    cellIsRules,
+    textRules,
+    formulaRules: formulas.length,
+    dependencyRows: Math.max(0, ...formulas.map(({ rows }) => rows)),
+    dependencyColumns: Math.max(0, ...formulas.map(({ columns }) => columns)),
+  };
 }

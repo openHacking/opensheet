@@ -1,0 +1,574 @@
+{
+  "date": "2026-12-03",
+  "openpyxl": "3.1.5",
+  "reader": "LibreOfficeDev 26.8.0.0.alpha0 2c87e51eeaa2b413ff4ae097b2705eea1995d8e5",
+  "scope": "Compare stored formula conditions, relative and absolute references, ordered styles and sampled cell inputs without relying on SheetJS.",
+  "files": {
+    "source.xlsx": {
+      "sha256": "6d2445aca17a488822dff87f019aca9012c8fc4950c9918f761b74d692d3be56",
+      "rules": [
+        {
+          "target": "B2:B4",
+          "priority": 1,
+          "formula": "AND($A2>=$F$2,B2>$A2)",
+          "stopIfTrue": true,
+          "bold": true,
+          "italic": false,
+          "color": "FF123ABC"
+        },
+        {
+          "target": "B2:B4",
+          "priority": 2,
+          "formula": "B2>0",
+          "stopIfTrue": false,
+          "bold": false,
+          "italic": true,
+          "color": null
+        },
+        {
+          "target": "C2:C4",
+          "priority": 3,
+          "formula": "COUNTIF($H$2:$H$4,C2)>0",
+          "stopIfTrue": false,
+          "bold": true,
+          "italic": false,
+          "color": null
+        },
+        {
+          "target": "D2:D4",
+          "priority": 4,
+          "formula": "D2-1",
+          "stopIfTrue": false,
+          "bold": false,
+          "italic": true,
+          "color": null
+        },
+        {
+          "target": "E2:E4",
+          "priority": 5,
+          "formula": "-E2^2>0",
+          "stopIfTrue": false,
+          "bold": true,
+          "italic": false,
+          "color": null
+        },
+        {
+          "target": "G2:G4",
+          "priority": 6,
+          "formula": "Limits!$A$1>0",
+          "stopIfTrue": false,
+          "bold": true,
+          "italic": false,
+          "color": null
+        },
+        {
+          "target": "J2:J4",
+          "priority": 7,
+          "formula": "INDIRECT(\"F2\")>0",
+          "stopIfTrue": false,
+          "bold": true,
+          "italic": false,
+          "color": null
+        },
+        {
+          "target": "K2:K4",
+          "priority": 8,
+          "formula": "K100001>0",
+          "stopIfTrue": false,
+          "bold": true,
+          "italic": false,
+          "color": null
+        }
+      ],
+      "cells": {
+        "A2": {
+          "value": 4,
+          "type": "n"
+        },
+        "A3": {
+          "value": 1,
+          "type": "n"
+        },
+        "A4": {
+          "value": 5,
+          "type": "n"
+        },
+        "B2": {
+          "value": 7,
+          "type": "n"
+        },
+        "B3": {
+          "value": 7,
+          "type": "n"
+        },
+        "B4": {
+          "value": 3,
+          "type": "n"
+        },
+        "C2": {
+          "value": "Open",
+          "type": "s"
+        },
+        "C3": {
+          "value": "Other",
+          "type": "s"
+        },
+        "C4": {
+          "value": "Hold",
+          "type": "s"
+        },
+        "D2": {
+          "value": 1,
+          "type": "n"
+        },
+        "D3": {
+          "value": 2,
+          "type": "n"
+        },
+        "D4": {
+          "value": 0,
+          "type": "n"
+        },
+        "E2": {
+          "value": 2,
+          "type": "n"
+        },
+        "E3": {
+          "value": 0,
+          "type": "n"
+        },
+        "E4": {
+          "value": -2,
+          "type": "n"
+        },
+        "F2": {
+          "value": 3,
+          "type": "n"
+        },
+        "H2": {
+          "value": "Open",
+          "type": "s"
+        },
+        "H3": {
+          "value": "Review",
+          "type": "s"
+        },
+        "H4": {
+          "value": "Hold",
+          "type": "s"
+        }
+      }
+    },
+    "calc-saved.xlsx": {
+      "sha256": "9cb96747cb8a677a496163f924b89ba81f18e731e755d4c8bc68247beaa394c1",
+      "rules": [
+        {
+          "target": "B2:B4",
+          "priority": 2,
+          "formula": "AND($A2>=$F$2,B2>$A2)",
+          "stopIfTrue": false,
+          "bold": true,
+          "italic": false,
+          "color": "FF123ABC"
+        },
+        {
+          "target": "B2:B4",
+          "priority": 3,
+          "formula": "B2>0",
+          "stopIfTrue": false,
+          "bold": false,
+          "italic": true,
+          "color": null
+        },
+        {
+          "target": "C2:C4",
+          "priority": 4,
+          "formula": "COUNTIF($H$2:$H$4,C2)>0",
+          "stopIfTrue": false,
+          "bold": true,
+          "italic": false,
+          "color": null
+        },
+        {
+          "target": "D2:D4",
+          "priority": 5,
+          "formula": "D2-1",
+          "stopIfTrue": false,
+          "bold": false,
+          "italic": true,
+          "color": null
+        },
+        {
+          "target": "E2:E4",
+          "priority": 6,
+          "formula": "-E2^2>0",
+          "stopIfTrue": false,
+          "bold": true,
+          "italic": false,
+          "color": null
+        },
+        {
+          "target": "G2:G4",
+          "priority": 7,
+          "formula": "Limits!$A$1>0",
+          "stopIfTrue": false,
+          "bold": true,
+          "italic": false,
+          "color": null
+        },
+        {
+          "target": "J2:J4",
+          "priority": 8,
+          "formula": "INDIRECT(\"F2\")>0",
+          "stopIfTrue": false,
+          "bold": true,
+          "italic": false,
+          "color": null
+        },
+        {
+          "target": "K2:K4",
+          "priority": 9,
+          "formula": "K100001>0",
+          "stopIfTrue": false,
+          "bold": true,
+          "italic": false,
+          "color": null
+        }
+      ],
+      "cells": {
+        "A2": {
+          "value": 4,
+          "type": "n"
+        },
+        "A3": {
+          "value": 1,
+          "type": "n"
+        },
+        "A4": {
+          "value": 5,
+          "type": "n"
+        },
+        "B2": {
+          "value": 7,
+          "type": "n"
+        },
+        "B3": {
+          "value": 7,
+          "type": "n"
+        },
+        "B4": {
+          "value": 3,
+          "type": "n"
+        },
+        "C2": {
+          "value": "Open",
+          "type": "s"
+        },
+        "C3": {
+          "value": "Other",
+          "type": "s"
+        },
+        "C4": {
+          "value": "Hold",
+          "type": "s"
+        },
+        "D2": {
+          "value": 1,
+          "type": "n"
+        },
+        "D3": {
+          "value": 2,
+          "type": "n"
+        },
+        "D4": {
+          "value": 0,
+          "type": "n"
+        },
+        "E2": {
+          "value": 2,
+          "type": "n"
+        },
+        "E3": {
+          "value": 0,
+          "type": "n"
+        },
+        "E4": {
+          "value": -2,
+          "type": "n"
+        },
+        "F2": {
+          "value": 3,
+          "type": "n"
+        },
+        "H2": {
+          "value": "Open",
+          "type": "s"
+        },
+        "H3": {
+          "value": "Review",
+          "type": "s"
+        },
+        "H4": {
+          "value": "Hold",
+          "type": "s"
+        }
+      }
+    },
+    "opensheet-export.xlsx": {
+      "sha256": "0e2ccae9acd6e2bb51c46a0afd90806b39ae5224165948cb05505d049f85eaa7",
+      "rules": [
+        {
+          "target": "B2:B4",
+          "priority": 1,
+          "formula": "AND(($A2>=$F$2),(B2>$A2))",
+          "stopIfTrue": true,
+          "bold": true,
+          "italic": false,
+          "color": "FF123ABC"
+        },
+        {
+          "target": "B2:B4",
+          "priority": 2,
+          "formula": "(B2>0)",
+          "stopIfTrue": false,
+          "bold": false,
+          "italic": true,
+          "color": null
+        },
+        {
+          "target": "C2:C4",
+          "priority": 3,
+          "formula": "(COUNTIF($H$2:$H$4,C2)>0)",
+          "stopIfTrue": false,
+          "bold": true,
+          "italic": false,
+          "color": null
+        },
+        {
+          "target": "D2:D4",
+          "priority": 4,
+          "formula": "((D2-1)<>0)",
+          "stopIfTrue": false,
+          "bold": false,
+          "italic": true,
+          "color": null
+        },
+        {
+          "target": "E2:E4",
+          "priority": 5,
+          "formula": "(((-(E2))^2)>0)",
+          "stopIfTrue": false,
+          "bold": true,
+          "italic": false,
+          "color": null
+        }
+      ],
+      "cells": {
+        "A2": {
+          "value": 4,
+          "type": "n"
+        },
+        "A3": {
+          "value": 1,
+          "type": "n"
+        },
+        "A4": {
+          "value": 5,
+          "type": "n"
+        },
+        "B2": {
+          "value": 7,
+          "type": "n"
+        },
+        "B3": {
+          "value": 7,
+          "type": "n"
+        },
+        "B4": {
+          "value": 3,
+          "type": "n"
+        },
+        "C2": {
+          "value": "Open",
+          "type": "s"
+        },
+        "C3": {
+          "value": "Other",
+          "type": "s"
+        },
+        "C4": {
+          "value": "Hold",
+          "type": "s"
+        },
+        "D2": {
+          "value": 1,
+          "type": "n"
+        },
+        "D3": {
+          "value": 2,
+          "type": "n"
+        },
+        "D4": {
+          "value": 0,
+          "type": "n"
+        },
+        "E2": {
+          "value": 2,
+          "type": "n"
+        },
+        "E3": {
+          "value": 0,
+          "type": "n"
+        },
+        "E4": {
+          "value": -2,
+          "type": "n"
+        },
+        "F2": {
+          "value": 3,
+          "type": "n"
+        },
+        "H2": {
+          "value": "Open",
+          "type": "s"
+        },
+        "H3": {
+          "value": "Review",
+          "type": "s"
+        },
+        "H4": {
+          "value": "Hold",
+          "type": "s"
+        }
+      }
+    },
+    "opensheet-calc-saved.xlsx": {
+      "sha256": "caa73c5f783a9ea98e23293caf0be6c7895145598060e8e9e95d3019375ddac9",
+      "rules": [
+        {
+          "target": "B2:B4",
+          "priority": 2,
+          "formula": "AND(($A2>=$F$2),(B2>$A2))",
+          "stopIfTrue": false,
+          "bold": true,
+          "italic": false,
+          "color": "FF123ABC"
+        },
+        {
+          "target": "B2:B4",
+          "priority": 3,
+          "formula": "(B2>0)",
+          "stopIfTrue": false,
+          "bold": false,
+          "italic": true,
+          "color": null
+        },
+        {
+          "target": "C2:C4",
+          "priority": 4,
+          "formula": "(COUNTIF($H$2:$H$4,C2)>0)",
+          "stopIfTrue": false,
+          "bold": true,
+          "italic": false,
+          "color": null
+        },
+        {
+          "target": "D2:D4",
+          "priority": 5,
+          "formula": "((D2-1)<>0)",
+          "stopIfTrue": false,
+          "bold": false,
+          "italic": true,
+          "color": null
+        },
+        {
+          "target": "E2:E4",
+          "priority": 6,
+          "formula": "(((-(E2))^2)>0)",
+          "stopIfTrue": false,
+          "bold": true,
+          "italic": false,
+          "color": null
+        }
+      ],
+      "cells": {
+        "A2": {
+          "value": 4,
+          "type": "n"
+        },
+        "A3": {
+          "value": 1,
+          "type": "n"
+        },
+        "A4": {
+          "value": 5,
+          "type": "n"
+        },
+        "B2": {
+          "value": 7,
+          "type": "n"
+        },
+        "B3": {
+          "value": 7,
+          "type": "n"
+        },
+        "B4": {
+          "value": 3,
+          "type": "n"
+        },
+        "C2": {
+          "value": "Open",
+          "type": "s"
+        },
+        "C3": {
+          "value": "Other",
+          "type": "s"
+        },
+        "C4": {
+          "value": "Hold",
+          "type": "s"
+        },
+        "D2": {
+          "value": 1,
+          "type": "n"
+        },
+        "D3": {
+          "value": 2,
+          "type": "n"
+        },
+        "D4": {
+          "value": 0,
+          "type": "n"
+        },
+        "E2": {
+          "value": 2,
+          "type": "n"
+        },
+        "E3": {
+          "value": 0,
+          "type": "n"
+        },
+        "E4": {
+          "value": -2,
+          "type": "n"
+        },
+        "F2": {
+          "value": 3,
+          "type": "n"
+        },
+        "H2": {
+          "value": "Open",
+          "type": "s"
+        },
+        "H3": {
+          "value": "Review",
+          "type": "s"
+        },
+        "H4": {
+          "value": "Hold",
+          "type": "s"
+        }
+      }
+    }
+  }
+}

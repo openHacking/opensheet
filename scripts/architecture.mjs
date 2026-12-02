@@ -8,7 +8,7 @@ const layers = {
   core: ['formula'],
   renderer: ['core'],
   'plugin-sdk': ['core'],
-  'adapter-sheetjs': ['core'],
+  'adapter-sheetjs': ['core', 'formula'],
   formats: ['core'],
   opensheet: ['core', 'renderer', 'plugin-sdk'],
   react: ['opensheet'],

@@ -874,3 +874,64 @@ test('round-trips Calc numeric and text conditional formatting through both XLSX
   });
   expect(reopened).toEqual({ count: 8, styles: [{}, {}, bold, bold], value: [['now 😀']] });
 });
+
+test('round-trips formula conditional formatting after an edit to a relative dependency', async ({
+  page,
+}) => {
+  const buffer = readFileSync(
+    new URL(
+      '../../benchmarks/xlsx-conditional-formula-reader-2026-12-03/source.xlsx',
+      import.meta.url,
+    ),
+  );
+  await page.goto('/#budget');
+  await expect(page.locator('#scene-select')).toBeEnabled();
+  const review = page.getByRole('dialog', { name: 'Compatibility report' });
+  await page.locator('#file').setInputFiles({
+    name: 'formula-conditional.xlsx',
+    mimeType: 'application/octet-stream',
+    buffer,
+  });
+  await expect(review).toContainText('Formula conditional formatting imported');
+  await expect(review).toContainText('Some conditional formatting rules were omitted');
+  await review.getByRole('button', { name: 'Import converted workbook' }).click();
+  await expect(page.getByRole('tab', { name: 'Formula styles', exact: true })).toBeVisible();
+  const result = await page.evaluate(async () => {
+    const [sheet] = window.opensheet.getWorkbook().getSheets();
+    const before = await sheet.getConditionalStyles('B2:B3');
+    await sheet.range('A3').setValues([[4]]);
+    return { before, after: await sheet.getConditionalStyles('B2:B3') };
+  });
+  const top = { bold: true, color: '#123abc' };
+  expect(result).toEqual({ before: [top, { italic: true }], after: [top, top] });
+  await page.locator('#export-xlsx').click();
+  await expect(review).toContainText('Formula conditional formatting written to XLSX');
+  const download = page.waitForEvent('download');
+  await review.getByRole('button', { name: 'Download converted XLSX' }).click();
+  const converted = await download;
+  const prior = await page.evaluate(() => window.opensheet.getWorkbook().id);
+  await page.locator('#file').setInputFiles({
+    name: 'formula-conditional-roundtrip.xlsx',
+    mimeType: 'application/octet-stream',
+    buffer: readFileSync((await converted.path())!),
+  });
+  await expect(review).toContainText('Formula conditional formatting imported');
+  await review.getByRole('button', { name: 'Import converted workbook' }).click();
+  await page.waitForFunction((id) => window.opensheet.getWorkbook().id !== id, prior);
+  await page.reload();
+  await expect(page.getByRole('tab', { name: 'Formula styles', exact: true })).toBeVisible();
+  const reopened = await page.evaluate(async () => {
+    const [sheet] = window.opensheet.getWorkbook().getSheets();
+    const rules = await sheet.getConditionalFormats();
+    return {
+      ruleCount: rules.length,
+      styles: await sheet.getConditionalStyles('B3:E3'),
+      exponent: await sheet.getConditionalStyles('E4'),
+    };
+  });
+  expect(reopened).toEqual({
+    ruleCount: 5,
+    styles: [top, {}, { italic: true }, {}],
+    exponent: [{ bold: true }],
+  });
+});

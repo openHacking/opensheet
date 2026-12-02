@@ -18,7 +18,8 @@
   },
   "sideEffects": false,
   "dependencies": {
-    "@opensheetjs/core": "workspace:*"
+    "@opensheetjs/core": "workspace:*",
+    "@opensheetjs/formula": "workspace:*"
   },
   "repository": {
     "type": "git",
