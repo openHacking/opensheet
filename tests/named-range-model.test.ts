@@ -1,6 +1,13 @@
 import { describe, expect, it, vi } from 'vitest';
 import fc from 'fast-check';
 import {
+  parseFormula,
+  parseNamedFormula,
+  printFormula,
+  transformReferences,
+} from '@opensheetjs/formula';
+import { namedFormulaFixture } from './fixtures/named-formula.js';
+import {
   indexNamedRanges,
   removeNamedRangeSheet,
   transformNamedRanges,
@@ -30,6 +37,42 @@ const names: NamedRange[] = [
 ];
 
 describe('internal named-range model', () => {
+  it('retains names when rewriting regular A1 references and keeps default parsing gated', () => {
+    const expression = "'Local''s View'!Sales+A1";
+    const ast = parseNamedFormula(expression);
+    const moved = transformReferences(ast, (ref) => ({ ...ref, row: 1, column: 1 }));
+    expect(printFormula(moved)).toBe("('Local''s View'!Sales+B2)");
+    expect(parseNamedFormula('A0')).toEqual({ kind: 'name', name: 'A0' });
+    expect(() => parseFormula('Sales')).toThrow('#NAME?');
+  });
+
+  it('binds scoped names in both engines and invalidates projected named-range dependencies', async () => {
+    const {
+      cases,
+      source,
+      local,
+      sync,
+      async: worker,
+      updateProjectedValue,
+      updateLocalValue,
+    } = namedFormulaFixture();
+    for (const [sheet, row, column, expression, expected] of cases) {
+      expect(sync.value(sheet.id, row, column), expression).toEqual(expected);
+      expect(await worker.value(sheet.id, row, column), expression).toEqual(expected);
+    }
+    updateProjectedValue();
+    expect(await worker.value(source.id, 1, 2)).toBe(45);
+    expect(sync.value(source.id, 1, 2)).toBe(45);
+    updateLocalValue();
+    expect(await worker.value(source.id, 4, 2)).toBe(41);
+    expect(await worker.value(local.id, 0, 2)).toBe(41);
+    expect(await worker.value(source.id, 0, 2)).toBe(9);
+    const staged = worker.validationSession().forSheet(source.id);
+    expect(
+      await staged.evaluateFormula({ expression: 'SUM(Sales)+A1', rowOffset: 1, columnOffset: 0 }),
+    ).toBe(15);
+  });
+
   it('validates and transforms a stable staged revision without publishing partial results', async () => {
     const input: NamedRange[] = Array.from({ length: 8192 }, (_, i) => ({
       id: `name_${i}`,

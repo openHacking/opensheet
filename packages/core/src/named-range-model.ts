@@ -1,3 +1,4 @@
+import { isFormulaName, type AST, type Reference } from '@opensheetjs/formula';
 import { assert, LIMITS, rectSchema, type Rect } from './types.js';
 import { transformValidationRange } from './validation-range.js';
 import { verificationYield } from './verification-yield.js';
@@ -13,19 +14,8 @@ export type NamedRange = {
 
 const MAX_NAMES = 8192;
 const MAX_NAME_TEXT = 1_000_000;
-const identifier = /^[A-Za-z_][A-Za-z_0-9.]*$/;
 const safeId = /^(?!__proto__$|constructor$|prototype$)[\w-]{1,100}$/;
 const strictRectSchema = rectSchema.strict();
-
-function validName(name: unknown): name is string {
-  return (
-    typeof name === 'string' &&
-    name.length <= 255 &&
-    identifier.test(name) &&
-    !/^[A-Za-z]+[1-9]\d*/.test(name) &&
-    !/^(?:TRUE|FALSE|R|C)$/i.test(name)
-  );
-}
 
 function sheetMap(sheets: readonly NamedRangeSheet[]) {
   assert(
@@ -82,7 +72,7 @@ function* validateNamedRangesSteps(
     );
     const { id, name, scopeSheetId, target } = entry as Record<string, any>;
     assert(
-      typeof id === 'string' && safeId.test(id) && !ids.has(id) && validName(name),
+      typeof id === 'string' && safeId.test(id) && !ids.has(id) && isFormulaName(name),
       'INVALID_ARGUMENT',
       'Invalid named-range identity or name',
     );
@@ -188,17 +178,70 @@ export function indexNamedRanges(input: unknown, sheets: readonly NamedRangeShee
     }
   }
   return {
-    resolve(name: string, contextSheetId: string): NamedRange | undefined {
+    resolve(name: string, contextSheetId: string, localOnly = false): NamedRange | undefined {
       assert(
-        typeof name === 'string' && validName(name) && bySheet.has(contextSheetId),
+        isFormulaName(name) && bySheet.has(contextSheetId),
         'INVALID_ARGUMENT',
         'Invalid named-range lookup',
       );
       const key = name.toUpperCase();
-      const found = locals.get(contextSheetId)?.get(key) ?? globals.get(key);
+      const found =
+        locals.get(contextSheetId)?.get(key) ?? (localOnly ? undefined : globals.get(key));
       return found ? structuredClone(found) : undefined;
     },
   };
+}
+
+type FormulaSheet = NamedRangeSheet & { name: string };
+export type NamedFormulaBinder = (sheetId: string, ast: AST) => AST;
+
+/** Bind one immutable workbook revision without rewriting its source formulas. */
+export function createNamedRangeBinder(
+  input: unknown,
+  sheets: readonly FormulaSheet[],
+): NamedFormulaBinder {
+  const index = indexNamedRanges(input, sheets);
+  const sheetNames = new Map<string, string>(),
+    sheetIds = new Map<string, string>();
+  for (const { id, name } of sheets) {
+    assert(
+      typeof name === 'string' && name.length > 0,
+      'INVALID_ARGUMENT',
+      'Invalid formula sheet name',
+    );
+    const folded = name.toLowerCase();
+    assert(!sheetIds.has(folded), 'INVALID_ARGUMENT', 'Duplicate formula sheet name');
+    sheetNames.set(id, name);
+    sheetIds.set(folded, id);
+  }
+  const bind: NamedFormulaBinder = (sheetId, ast) => {
+    if (ast.kind === 'name') {
+      const scope = ast.sheet === undefined ? sheetId : sheetIds.get(ast.sheet.toLowerCase());
+      if (scope === undefined || !sheetNames.has(scope)) return { ...ast, error: '#REF!' };
+      const entry = index.resolve(ast.name, scope, ast.sheet !== undefined);
+      if (!entry) return { ...ast, error: '#NAME?' };
+      if (!entry.target) return { ...ast, error: '#REF!' };
+      const { sheetId: targetId, range } = entry.target;
+      const reference = (row: number, column: number): Reference => ({
+        kind: 'ref',
+        sheet: sheetNames.get(targetId)!,
+        row,
+        column,
+        absoluteRow: true,
+        absoluteColumn: true,
+      });
+      const start = reference(range.startRow, range.startColumn);
+      return range.endRow - range.startRow === 1 && range.endColumn - range.startColumn === 1
+        ? start
+        : { kind: 'range', start, end: reference(range.endRow - 1, range.endColumn - 1) };
+    }
+    if (ast.kind === 'unary') return { ...ast, value: bind(sheetId, ast.value) };
+    if (ast.kind === 'binary')
+      return { ...ast, left: bind(sheetId, ast.left), right: bind(sheetId, ast.right) };
+    if (ast.kind === 'call') return { ...ast, args: ast.args.map((arg) => bind(sheetId, arg)) };
+    return ast;
+  };
+  return bind;
 }
 
 /** Transform target geometry against one pre-edit sheet; deleted targets remain broken. */

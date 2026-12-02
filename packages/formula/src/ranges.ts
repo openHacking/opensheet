@@ -5,6 +5,7 @@ import { FORMULA_COLUMNS, FORMULA_ROWS } from './reference-bounds.js';
 export type Area = { start: Reference; rows: number; columns: number };
 export function area(ast: AST): Area {
   if (ast.kind === 'ref') return { start: ast, rows: 1, columns: 1 };
+  if (ast.kind === 'name') return fail(ast.error ?? '#NAME?');
   if (ast.kind !== 'range') return fail();
   if (ast.start.sheet !== ast.end.sheet) return fail('#REF!');
   return {

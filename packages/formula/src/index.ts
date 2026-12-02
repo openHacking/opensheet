@@ -14,11 +14,11 @@ export type { FormulaHelp } from './help.js';
 export type { FunctionDefinition } from './functions.js';
 export { Aggregate } from './aggregate.js';
 export { TextJoin } from './text.js';
-export { parseFormula } from './parser.js';
+export { isFormulaName, parseFormula, parseNamedFormula } from './parser.js';
 export { normalizeFormulaPrecedence } from './interchange.js';
 export { printFormula } from './printer.js';
 export { createFormulaOffsetter, offsetFormula, transformReferences } from './references.js';
-export type { AST, FormulaValue, Reference } from './types.js';
+export type { AST, FormulaName, FormulaValue, Reference } from './types.js';
 
 export type { DateSystem } from './dates.js';
 

@@ -5,6 +5,17 @@ import { FORMULA_COLUMNS, FORMULA_ROWS } from './reference-bounds.js';
 
 const tokenRE =
   /\s*("(?:[^"]|"")*"|'(?:[^']|'')*'|#(?:REF!|DIV\/0!|VALUE!|NAME\?|N\/A|NUM!|CYCLE!|LIMIT!)|\$?[A-Za-z]+\$?[1-9]\d*|(?:\d+(?:\.\d*)?|\.\d+)(?:[eE][+-]?\d+)?|[A-Za-z_][A-Za-z_0-9.]*|<=|>=|<>|[+\-*/^&=<>%(),:!])/gy;
+
+export function isFormulaName(name: unknown): name is string {
+  return (
+    typeof name === 'string' &&
+    name.length <= 255 &&
+    /^[A-Za-z_][A-Za-z_0-9.]*$/.test(name) &&
+    !/^[A-Za-z]+[1-9]\d*/.test(name) &&
+    !/^(?:TRUE|FALSE|R|C)$/i.test(name)
+  );
+}
+
 export function parseFormula(expression: string): AST {
   return parse(expression, false);
 }
@@ -14,7 +25,12 @@ export function parseSpreadsheetFormula(expression: string): AST {
   return parse(expression, true);
 }
 
-function parse(expression: string, spreadsheet: boolean): AST {
+/** Parse unbound names for a caller with a validated named-range revision. */
+export function parseNamedFormula(expression: string): AST {
+  return parse(expression, false, true);
+}
+
+function parse(expression: string, spreadsheet: boolean, allowNames = false): AST {
   if (expression.length > 32768) fail('#LIMIT!');
   const text = expression.replace(/^=/, '').trim();
   const tokens: string[] = [];
@@ -75,7 +91,11 @@ function parse(expression: string, spreadsheet: boolean): AST {
     else if (peek() === '!') {
       next();
       const sheet = t.startsWith("'") ? t.slice(1, -1).replace(/''/g, "'") : t;
-      n = reference(next(), sheet);
+      const target = next();
+      n =
+        allowNames && isFormulaName(target)
+          ? { kind: 'name', name: target, sheet }
+          : reference(target, sheet);
     } else if (peek() === '(') {
       next();
       const args: AST[] = [];
@@ -88,7 +108,8 @@ function parse(expression: string, spreadsheet: boolean): AST {
       }
       if (next() !== ')') fail();
       n = { kind: 'call', name: t.toUpperCase().replace(/^_XLFN\.(?:_XLWS\.)?/, ''), args };
-    } else if (/^\$?[A-Za-z]+\$?\d+$/.test(t)) n = reference(t);
+    } else if (allowNames && isFormulaName(t)) n = { kind: 'name', name: t };
+    else if (/^\$?[A-Za-z]+\$?\d+$/.test(t)) n = reference(t);
     else if (/^(TRUE|FALSE)$/i.test(t)) n = { kind: 'literal', value: t.toUpperCase() === 'TRUE' };
     else if (/^\d|^\.\d/.test(t)) {
       const value = Number(t);

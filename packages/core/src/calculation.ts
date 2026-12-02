@@ -1,6 +1,12 @@
-import { evaluateFormula, parseFormula, type Reference } from '@opensheetjs/formula';
+import {
+  evaluateFormula,
+  parseFormula,
+  parseNamedFormula,
+  type Reference,
+} from '@opensheetjs/formula';
 import { key, scalarValue, type CellValue, type SheetSnapshot } from './types.js';
 import { ByteCache } from './storage.js';
+import type { NamedFormulaBinder } from './named-range-model.js';
 
 export class FormulaCalculation {
   private cache = new ByteCache<{ value: CellValue; depth: number }>(4 * 1024 * 1024);
@@ -13,6 +19,7 @@ export class FormulaCalculation {
     private readSheet: (id: string) => Readonly<SheetSnapshot>,
     private findSheet: (name: string) => string | undefined,
     private dateSystem: '1900' | '1904' = '1900',
+    private bindNames?: NamedFormulaBinder,
   ) {}
   clear() {
     this.cache.clear();
@@ -44,8 +51,9 @@ export class FormulaCalculation {
     const childDepth = { depth: 0 };
     let result: CellValue;
     try {
+      const ast = (this.bindNames ? parseNamedFormula : parseFormula)(c.input.expression);
       result = evaluateFormula(
-        parseFormula(c.input.expression),
+        this.bindNames ? this.bindNames(sheetId, ast) : ast,
         (ref: Reference) => {
           const target = ref.sheet ? this.findSheet(ref.sheet) : sheetId;
           return target

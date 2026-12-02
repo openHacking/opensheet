@@ -1,6 +1,57 @@
 import { expect, test } from '@playwright/test';
 import { fileURLToPath } from 'node:url';
 
+test('binds named formulas, tracks projected dependencies and detects cycles in a Worker', async ({
+  page,
+}) => {
+  const fixture = `/@fs${fileURLToPath(new URL('../fixtures/named-formula.ts', import.meta.url))}`;
+  await page.route('**/named-formula.worker.js', (route) =>
+    route.fulfill({
+      contentType: 'text/javascript',
+      body: `
+        import { namedFormulaFixture } from ${JSON.stringify(fixture)};
+        try {
+          const { cases, async: calculator, source, updateProjectedValue, updateLocalValue } = namedFormulaFixture();
+          const read = calculator.readSession();
+          for (const [sheet, row, column, expression, expected] of cases) {
+            const actual = await read(sheet.id, row, column);
+            if (JSON.stringify(actual) !== JSON.stringify(expected)) {
+              throw new Error(expression + ': ' + JSON.stringify(actual));
+            }
+          }
+          updateProjectedValue();
+          const refreshed = await calculator.value(source.id, 1, 2);
+          updateLocalValue();
+          const crossSheet = await calculator.value(source.id, 4, 2);
+          const staged = calculator.validationSession().forSheet(source.id);
+          const relative = await staged.evaluateFormula({
+            expression: 'SUM(Sales)+A1', rowOffset: 1, columnOffset: 0,
+          });
+          self.postMessage({ count: cases.length, refreshed, crossSheet, relative });
+        } catch (error) {
+          self.postMessage({ error: String(error) });
+        }
+      `,
+    }),
+  );
+  await page.goto('/');
+  const result = await page.evaluate(
+    () =>
+      new Promise((resolve, reject) => {
+        const worker = new Worker('/named-formula.worker.js', { type: 'module' });
+        worker.onmessage = ({ data }) => {
+          worker.terminate();
+          resolve(data);
+        };
+        worker.onerror = (error) => {
+          worker.terminate();
+          reject(new Error(error.message));
+        };
+      }),
+  );
+  expect(result).toEqual({ count: 12, refreshed: 45, crossSheet: 41, relative: 15 });
+});
+
 test('internal named-range index and transforms remain bounded and isolated in Workers', async ({
   page,
 }) => {

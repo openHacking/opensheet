@@ -14,6 +14,8 @@ function print(n: AST, explicitUnary: boolean): string {
   const ref = (r: Reference) =>
     `${r.sheet ? `'${r.sheet.replace(/'/g, "''")}'!` : ''}${r.absoluteColumn ? '$' : ''}${columnName(r.column)}${r.absoluteRow ? '$' : ''}${r.row + 1}`;
   switch (n.kind) {
+    case 'name':
+      return n.sheet === undefined ? n.name : `'${n.sheet.replace(/'/g, "''")}'!${n.name}`;
     case 'ref':
       return ref(n);
     case 'range':

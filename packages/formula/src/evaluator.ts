@@ -42,6 +42,7 @@ export function evaluateFormula(
       return typeof value === 'number' && !Number.isFinite(value) ? fail('#NUM!') : value;
     }
     if (n.kind === 'range') return fail();
+    if (n.kind === 'name') return fail(n.error ?? '#NAME?');
     if (n.kind === 'unary') {
       const v = number(single(run(n.value)));
       return n.op === '-' ? -v : n.op === '%' ? v / 100 : v;

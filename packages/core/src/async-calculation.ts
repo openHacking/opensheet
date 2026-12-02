@@ -1,6 +1,7 @@
 import {
   evaluateFormula,
   parseFormula,
+  parseNamedFormula,
   transformReferences,
   functionDefinition,
   Aggregate,
@@ -16,6 +17,7 @@ import { assert, LIMITS, type CellValue, scalarValue, type CellRecord } from './
 import { ReferenceIndex } from './reference-index.js';
 import type { Selection, Rect } from './types.js';
 import { ByteCache } from './storage.js';
+import type { NamedFormulaBinder } from './named-range-model.js';
 type EvaluationWork = { remaining: number; signal?: AbortSignal };
 type ScalarMemo = { generation: number; cache: ByteCache<CellValue> };
 type EvaluationDepth = { depth: number; volatile?: boolean };
@@ -47,6 +49,7 @@ export class AsyncCalculation {
     private dateSystem: () => '1900' | '1904' = () => '1900',
     private checkpoint?: () => void,
     private clock = () => Date.now(),
+    private bindNames?: NamedFormulaBinder,
   ) {
     this.cache = new ByteCache(budget, (id) => this.removeCached(id));
   }
@@ -161,7 +164,8 @@ export class AsyncCalculation {
     let ast: AST | undefined;
     try {
       const persisted = await this.persistedAST?.(sheet, row, column);
-      ast = persisted ?? parseFormula(cell.input.expression);
+      ast = persisted ?? (this.bindNames ? parseNamedFormula : parseFormula)(cell.input.expression);
+      if (this.bindNames) ast = this.bindNames(sheet, ast);
       result = await this.evaluate(
         sheet,
         ast,
@@ -237,6 +241,7 @@ export class AsyncCalculation {
       this.dateSystem,
       this.checkpoint,
       this.clock,
+      this.bindNames,
     );
     const traversal: Traversal = { references: 0, clock: {} };
     const evaluateFormula = async (
@@ -246,7 +251,8 @@ export class AsyncCalculation {
       signal?.throwIfAborted();
       if (--work.remaining < 0) return { error: '#LIMIT!' };
       try {
-        const ast = transformReferences(parseFormula(request.expression), (ref) => {
+        const parse = this.bindNames ? parseNamedFormula : parseFormula;
+        const ast = transformReferences(parse(request.expression), (ref) => {
           const row = ref.row + (ref.absoluteRow ? 0 : request.rowOffset);
           const column = ref.column + (ref.absoluteColumn ? 0 : request.columnOffset);
           return row < 0 || row >= LIMITS.rows || column < 0 || column >= LIMITS.columns
@@ -255,7 +261,7 @@ export class AsyncCalculation {
         });
         return await staged.evaluate(
           sheet,
-          ast,
+          this.bindNames ? this.bindNames(sheet, ast) : ast,
           new Set(),
           work,
           undefined,
@@ -324,6 +330,7 @@ export class AsyncCalculation {
           ? { error: '#NUM!' }
           : ast.value;
       if (ast.kind === 'ref') return ref(ast);
+      if (ast.kind === 'name') return { error: ast.error ?? '#NAME?' };
       if (ast.kind === 'range') return { error: '#VALUE!' };
       if (ast.kind === 'unary')
         return evaluateFormula({ ...ast, value: literal(await run(ast.value)) }, () => null);

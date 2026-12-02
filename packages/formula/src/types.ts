@@ -7,8 +7,15 @@ export type Reference = {
   absoluteColumn: boolean;
   sheet?: string;
 };
+export type FormulaName = {
+  kind: 'name';
+  name: string;
+  sheet?: string;
+  error?: '#NAME?' | '#REF!';
+};
 export type AST =
   | Reference
+  | FormulaName
   | { kind: 'literal'; value: FormulaValue }
   | { kind: 'range'; start: Reference; end: Reference }
   | { kind: 'unary'; op: string; value: AST }
