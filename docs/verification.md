@@ -1,5 +1,13 @@
 # Verification
 
+## Concurrent demo resets (2026-12-02)
+
+Two tabs on the same scene reproduced two races in Chromium. A tab could reset a scene after another tab had already replaced its saved workbook. A tab could also finish attaching its reset workbook after a subsequent reset had saved a newer reference. Reset now compares the saved workbook ID with the open workbook before preparing a replacement. It uses the existing versioned compare-and-swap at publication and checks that same version before attaching the published workbook.
+
+The two-tab cases exercise both sides of publication using the Reset demo control. The newer reference and edits survive reload, and the older tab keeps its open workbook, formula and revision until reload. If its reset already published, the workbook remains in storage and the tab releases its writer lock. The notice directs the user to reload. A replacement can still occur after the final check, so a subsequent reset checks the reference again. [Browser tests](../tests/e2e/scene-reference-races.spec.ts).
+
+Chromium, Firefox and WebKit passed 282 related cases covering resets, scene navigation, candidate cleanup, imports and startup recovery.
+
 ## Composition in workbook tool dialogs (2026-12-02)
 
 Chromium reproduced two early submissions. Enter from a composing link-description field saved the partial text, and a filter form applied a condition while the Enter event still reported composition. The shared workbook dialog now intercepts form submission and Escape cancellation while composition or its initiating key is active. The dialog tracks that key until release, including repeats after composition ends. Moving focus or opening a fresh dialog clears the relevant state.

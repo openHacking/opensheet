@@ -378,6 +378,8 @@ export function createRouting(
         const previous = app.getWorkbook();
         const revision = previous.revision;
         const reference = await loadSceneReference(scene);
+        if (reference.value !== previous.id)
+          throw new Error('Saved scene changed. Reload the scene before resetting.');
         const snapshot = scene === 'budget' ? await sample() : await createScene(scene);
         await withWorkbookCandidate(snapshot, async (candidate) => {
           try {
@@ -387,8 +389,11 @@ export function createRouting(
             const result = await publishSceneReference(scene, reference, candidate.id, check);
             if (!result.updated) throw new Error('Saved scene changed during reset; try again');
             publishedId = candidate.id;
-            if (crossOriginFrame) openedSceneReferences.set(scene, candidate.id);
+            const saved = await readStoredSceneReference(scene);
             check();
+            if (!sameSceneReference(saved, result.current))
+              throw new Error('Saved scene changed after reset publication');
+            if (crossOriginFrame) openedSceneReferences.set(scene, candidate.id);
             await app.attachWorkbook(candidate);
             completeScene(scene);
           } catch (error) {

@@ -1,13 +1,13 @@
-import { expect } from '@playwright/test';
+import { expect, type Page } from '@playwright/test';
 import { test } from './scene-reference-fixture.js';
+import {
+  candidateStorage,
+  openBudget,
+  readAttachedWorkbook,
+} from './workbook-candidate-fixture.js';
 
-test('an edit after reset publication keeps the edited workbook open and retains the reset', async ({
-  page,
-}) => {
-  await page.goto('/#budget');
-  await expect(page.locator('#scene-title')).toHaveText('Budget Simulator');
-  const original = await page.evaluate(() => {
-    const book = window.opensheet.getWorkbook();
+function holdResetAcknowledgement(page: Page) {
+  return page.evaluate(() => {
     const put = IDBObjectStore.prototype.put;
     IDBObjectStore.prototype.put = function (value, key) {
       const request = put.call(this, value, key);
@@ -25,8 +25,90 @@ test('an edit after reset publication keeps the edited workbook open and retains
       };
       return request;
     };
+  });
+}
+
+for (const timing of ['before reset', 'after reset publication'] as const) {
+  test(`reset keeps the newer saved scene when another tab resets ${timing}`, async ({
+    page,
+    context,
+  }) => {
+    await openBudget(page);
+    await page.evaluate(async () => {
+      const sheet = window.opensheet.getWorkbook().getSheets()[0];
+      await sheet.range('A40').setValues([[29]]);
+      await sheet.range('B40').setFormulas([['A40+11']]);
+    });
+    const original = await readAttachedWorkbook(page);
+    const originalStorage = await candidateStorage(page, original.id);
+    const reset = page.getByRole('button', { name: 'Reset demo' });
+    page.on('dialog', (dialog) => void dialog.accept());
+    let published: string | null = null;
+    if (timing === 'after reset publication') {
+      await holdResetAcknowledgement(page);
+      await reset.click();
+      await page.waitForFunction(() => typeof (window as any).resumePublishedReset === 'function');
+      published = await page.evaluate(() => window.sceneReferences.read('budget'));
+      expect(published).toBeTruthy();
+      expect(published).not.toBe(original.id);
+    }
+
+    const other = await context.newPage();
+    await openBudget(other);
+    expect(await readAttachedWorkbook(other)).toMatchObject({
+      id: published ?? original.id,
+      writable: false,
+    });
+    await other.getByRole('button', { name: 'Reset demo' }).click();
+    await expect.poll(() => readAttachedWorkbook(other)).toMatchObject({ writable: true });
+    await other.evaluate(async () => {
+      const sheet = window.opensheet.getWorkbook().getSheets()[0];
+      await sheet.range('A40').setValues([[67]]);
+      await sheet.range('B40').setFormulas([['A40*2']]);
+    });
+    const winner = await readAttachedWorkbook(other);
+    expect(winner.id).not.toBe(published ?? original.id);
+    expect(winner.values).toEqual([[67, 134]]);
+    expect(await page.evaluate(() => window.sceneReferences.read('budget'))).toBe(winner.id);
+
+    if (published) {
+      await page.evaluate(() => (window as any).resumePublishedReset());
+    } else {
+      await reset.click();
+    }
+    await expect(reset).toBeEnabled();
+    await expect(page.locator('#notice')).toContainText(/saved scene changed.*reload/i);
+    expect(await page.evaluate(() => window.sceneReferences.read('budget'))).toBe(winner.id);
+    expect(await readAttachedWorkbook(page)).toEqual(original);
+    expect(await candidateStorage(page, original.id)).toEqual(originalStorage);
+    if (published) {
+      const retained = await candidateStorage(page, published);
+      expect(retained.marked).toBe(false);
+      expect(retained.counts[0]).toBe(1);
+      expect(
+        await page.evaluate(async (id) => {
+          const locks = await navigator.locks.query();
+          return locks.held?.some(({ name }) => name === `opensheet:opensheet:${id}`);
+        }, published),
+      ).toBe(false);
+    }
+    await other.close();
+    await page.reload();
+    await expect(page.locator('#scene-title')).toHaveText('Budget Simulator');
+    expect(await readAttachedWorkbook(page)).toEqual(winner);
+  });
+}
+
+test('an edit after reset publication keeps the edited workbook open and retains the reset', async ({
+  page,
+}) => {
+  await page.goto('/#budget');
+  await expect(page.locator('#scene-title')).toHaveText('Budget Simulator');
+  const original = await page.evaluate(() => {
+    const book = window.opensheet.getWorkbook();
     return { id: book.id, revision: book.revision };
   });
+  await holdResetAcknowledgement(page);
   await page.locator('#reset-demo').click();
   await expect.poll(() => page.evaluate(() => !!(window as any).resumePublishedReset)).toBe(true);
   const published = await page.evaluate(async () => {
