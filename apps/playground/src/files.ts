@@ -3,7 +3,8 @@ import {
   XLSX_SHEET_NAME_MESSAGE,
   type CompatibilityReport,
 } from '@opensheetjs/adapter-sheetjs';
-import type { OpenSheet, WorkbookFile } from 'opensheet';
+import type { OpenSheet } from 'opensheet';
+import type { NativeWorkbookFile } from '@opensheetjs/core';
 import { createBindings } from './bindings.js';
 import { $ } from './dom.js';
 import type { Feedback } from './feedback.js';
@@ -16,7 +17,7 @@ export function createFileActions(
   { notice, modal }: Pick<Feedback, 'notice' | 'modal'>,
   refresh: () => void,
   importConvertedWorkbook: (
-    file: WorkbookFile,
+    file: NativeWorkbookFile,
     name: string,
     signal: AbortSignal,
     onPublished: () => void,
@@ -393,7 +394,7 @@ export function createFileActions(
     worker.onmessage = (
       event: MessageEvent<{
         error?: string;
-        file: WorkbookFile;
+        file: NativeWorkbookFile;
         report?: CompatibilityReport;
       }>,
     ) => {

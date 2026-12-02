@@ -4,8 +4,8 @@ import {
   OpenSheetError,
   type Workbook,
   type OpenSheet,
-  type WorkbookFile,
 } from 'opensheet';
+import type { NativeWorkbookFile } from '@opensheetjs/core';
 import {
   deleteStoredWorkbookCandidate,
   deleteWorkbookCandidate,
@@ -502,7 +502,7 @@ export function createRouting(
   );
   return {
     importConvertedWorkbook: async (
-      file: WorkbookFile,
+      file: NativeWorkbookFile,
       name: string,
       signal: AbortSignal,
       onPublished: () => void,
@@ -533,7 +533,7 @@ export function createRouting(
       const reference = await loadSceneReference(scene);
       if (reference.value !== previous.id) throw new Error(conflict);
       await withWorkbookCandidate(
-        snapshot,
+        snapshot.schemaVersion === 4 ? createWorkbookFile() : snapshot,
         async (candidate) => {
           let ready = false;
           let published = false;
@@ -541,6 +541,7 @@ export function createRouting(
             await candidate.ready();
             ready = true;
             signal.throwIfAborted();
+            if (snapshot.schemaVersion === 4) await candidate.importJSON(snapshot, { signal });
             const result = await publishSceneReference(
               scene,
               reference,

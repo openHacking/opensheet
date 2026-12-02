@@ -344,3 +344,60 @@ for (const source of ['conventional', 'declared custom', 'mixed case', 'openpyxl
     ).toEqual([[5]]);
   });
 }
+
+test('publishes retained decimal validation after XLSX review and restores it on scene reopen', async ({
+  page,
+}) => {
+  const buffer = readFileSync(
+    new URL('../../benchmarks/xlsx-decimal-validation.openpyxl.xlsx', import.meta.url),
+  );
+  await page.goto('/#budget');
+  await expect(page.locator('#scene-title')).toHaveText('Budget Simulator');
+  const original = await page.evaluate(() => window.opensheet.getWorkbook().id);
+  await page.locator('#file').setInputFiles({
+    name: 'decimal-validation.xlsx',
+    mimeType: 'application/octet-stream',
+    buffer,
+  });
+  const dialog = page.getByRole('dialog', { name: 'Compatibility report' });
+  await expect(dialog).toContainText('Numeric validation rules imported from XLSX decimal rules');
+  await expect(dialog).toContainText('Some data validation rules are not imported');
+  expect(await page.evaluate(() => window.opensheet.getWorkbook().id)).toBe(original);
+  await dialog.getByRole('button', { name: 'Import converted workbook' }).click();
+  await expect(page.getByRole('tab', { name: 'Decimal data', exact: true })).toBeVisible();
+  const retained = await page.evaluate(async () => {
+    const [data, other] = window.opensheet.getWorkbook().getSheets();
+    const outcome = (position: string, input: number) =>
+      data
+        .range(position)
+        .setValues([[input]])
+        .then(
+          () => 'published',
+          (error: { code: string }) => error.code,
+        );
+    return {
+      reject: await outcome('A102', -1),
+      warning: await outcome('B1', -3),
+      unsupported: await outcome('C1', 1),
+      cells: await data.range('A1:F1').getValues(),
+      unrelated: await other.range('A1').getValues(),
+    };
+  });
+  expect(retained).toEqual({
+    reject: 'VALIDATION_REJECTED',
+    warning: 'VALIDATION_WARNING',
+    unsupported: 'published',
+    cells: [[5, -2, 1, 6, 9, 20]],
+    unrelated: [['keep']],
+  });
+  await page.reload();
+  await expect(page.getByRole('tab', { name: 'Decimal data', exact: true })).toBeVisible();
+  const reopened = await page.evaluate(async () => {
+    const [data] = window.opensheet.getWorkbook().getSheets();
+    return {
+      policies: (await data.getValidationRules()).map(({ rule }) => rule.policy),
+      values: await data.range('A1:C1').getValues(),
+    };
+  });
+  expect(reopened).toEqual({ policies: ['reject', 'reject', 'warn'], values: [[5, -2, 1]] });
+});

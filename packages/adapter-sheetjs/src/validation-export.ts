@@ -1,35 +1,13 @@
-import { address, OpenSheetError, validationWorkbookFileSchema } from '@opensheetjs/core';
-import type { ValidationEntry, ValidationWorkbookFile } from '@opensheetjs/core';
+import {
+  address,
+  intersects,
+  OpenSheetError,
+  validationWorkbookFileSchema,
+} from '@opensheetjs/core';
+import type { ValidationWorkbookFile } from '@opensheetjs/core';
 import { add } from './report.js';
 import type { CompatibilityReport } from './types.js';
-
-const operators = {
-  eq: 'equal',
-  neq: 'notEqual',
-  lt: 'lessThan',
-  lte: 'lessThanOrEqual',
-  gt: 'greaterThan',
-  gte: 'greaterThanOrEqual',
-  between: 'between',
-  notBetween: 'notBetween',
-};
-
-function xlsxBound(value: number): boolean {
-  const magnitude = Math.abs(value);
-  return (
-    (value === 0 || (magnitude >= 2.2251e-308 && magnitude <= 9.99999999999999e307)) &&
-    Number(value.toPrecision(15)) === value
-  );
-}
-
-function overlaps(a: ValidationEntry['range'], b: ValidationEntry['range']): boolean {
-  return (
-    a.startRow < b.endRow &&
-    b.startRow < a.endRow &&
-    a.startColumn < b.endColumn &&
-    b.startColumn < a.endColumn
-  );
-}
+import { decimalOperators, isXlsxDecimalBound } from './validation-decimal.js';
 
 export function planValidationExport(sheet: ValidationWorkbookFile['sheets'][number]) {
   const parsed = validationWorkbookFileSchema.shape.sheets.element.shape.validation.safeParse(
@@ -60,20 +38,20 @@ export function planValidationExport(sheet: ValidationWorkbookFile['sheets'][num
     const { rule, range } = entry;
     if (
       rule.kind !== 'number' ||
-      !xlsxBound(rule.first) ||
-      (rule.second !== undefined && !xlsxBound(rule.second))
+      !isXlsxDecimalBound(rule.first) ||
+      (rule.second !== undefined && !isXlsxDecimalBound(rule.second))
     )
       continue;
     // Excel applies a single validation per cell. Retaining only one of several
     // OpenSheet rules would change which inputs pass in their intersection.
-    if (entries.some((other) => other !== entry && overlaps(range, other.range))) continue;
+    if (entries.some((other) => other !== entry && intersects(range, other.range))) continue;
     const start = address(range.startRow, range.startColumn);
     const end = address(range.endRow - 1, range.endColumn - 1);
     const sqref = start === end ? start : `${start}:${end}`;
     const style = rule.policy === 'reject' ? 'stop' : 'warning';
     const formula2 = rule.second === undefined ? '' : `<formula2>${rule.second}</formula2>`;
     rules.push(
-      `<dataValidation type="decimal" operator="${operators[rule.operator]}" allowBlank="${rule.allowBlank ? 1 : 0}" showErrorMessage="1" errorStyle="${style}" sqref="${sqref}"><formula1>${rule.first}</formula1>${formula2}</dataValidation>`,
+      `<dataValidation type="decimal" operator="${decimalOperators[rule.operator]}" allowBlank="${rule.allowBlank ? 1 : 0}" showErrorMessage="1" errorStyle="${style}" sqref="${sqref}"><formula1>${rule.first}</formula1>${formula2}</dataValidation>`,
     );
   }
   return {

@@ -16,6 +16,8 @@ The object adapter accepts a date-typed formula without a cached value and evalu
 
 When callers parse XLSX with SheetJS before calling `fromSheetJS`, enable `sheetStubs: true`: otherwise SheetJS can omit formula cells that have no cached result. The playground file Worker explicitly enables this option; its existing `cellStyles: true` also generates stubs in the tested SheetJS version. Formula stubs' synthetic values are not stored as calculation caches; the formula is evaluated normally.
 
+Use `fromSheetJSWithValidation()` with `bookFiles: true`, `sheetStubs: true` and `cellFormula: true` to retain supported decimal validation in a native snapshot. Load the returned file with `app.loadJSON()` or `book.importJSON()`. Supported rules use literal bounds, non-overlapping targets and enabled stop or warning alerts. An existing value that violates a stop rule causes that rule to be omitted and reported, so the imported values are kept. Worksheet rules over formulas, unsupported rule types and ranges beyond native validation limits also produce losses. `writeXlsx(await book.toNativeJSON(), XLSX)` writes supported numeric rules back as decimal validation. [Verification](verification.md#xlsx-decimal-validation-import-2026-12-03).
+
 The IndexedDB workbook is the source of truth after editing; native OpenSheet WorkbookFile documents are interchange data. Keeping an original file is a separate host responsibility. Do not merge arbitrary original workbook parts and claim lossless XLSX patching.
 
 ## Compatibility reports

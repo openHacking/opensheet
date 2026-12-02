@@ -1,6 +1,7 @@
 import { LIMITS, OpenSheetError, address, parseAddress, parseRange } from '@opensheetjs/core';
 import { add } from './report.js';
 import type { CompatibilityReport, SheetJSWorkbook } from './types.js';
+import type { XlsxValidationSheet, XlsxValidationSource } from './validation-import.js';
 
 const worksheetContentType =
   'application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml';
@@ -113,7 +114,7 @@ function xmlAttribute(value: string) {
 }
 
 /** Scan markup once, skipping non-element constructs and respecting quoted attributes. */
-function* elementTags(xml: string): Generator<string> {
+function* elementTags(xml: string, location?: { start: number; end: number }): Generator<string> {
   let position = 0;
   while (position < xml.length) {
     const start = xml.indexOf('<', position);
@@ -147,9 +148,93 @@ function* elementTags(xml: string): Generator<string> {
     }
     if (end === xml.length)
       throw new OpenSheetError('INVALID_ARGUMENT', 'Unterminated XLSX XML markup');
+    if (location) {
+      location.start = start;
+      location.end = end + 1;
+    }
     yield xml.slice(start, end + 1);
     position = end + 1;
   }
+}
+
+function worksheetValidationSources(xml: string, count: number): XlsxValidationSheet | undefined {
+  if (count > 1024) return;
+  const stack: string[] = [];
+  const location = { start: 0, end: 0 };
+  const rules: XlsxValidationSource[] = [];
+  const formulaCells: string[] = [];
+  const formulaRanges: string[] = [];
+  let cellTag = '';
+  let groups = 0;
+  let rootSeen = false;
+  let ruleStart = 0;
+  for (const tag of elementTags(xml, location)) {
+    const match = /^<(\/?)([\w.:-]+)(?=[\s/>])/.exec(tag);
+    if (!match) return;
+    const [, closing, name] = match;
+    if (closing) {
+      if (stack.pop() !== name) return;
+      if (name === 'dataValidation' && stack.length === 2 && stack[1] === 'dataValidations') {
+        const last = rules.at(-1)!;
+        if (location.start - ruleStart <= 512) last.body = xml.slice(ruleStart, location.start);
+      }
+      continue;
+    }
+    const selfClosed = /\/>$/.test(tag);
+    if (!rootSeen) {
+      rootSeen = true;
+      if (
+        name !== 'worksheet' ||
+        attributes(tag)?.get('xmlns') !==
+          'http://schemas.openxmlformats.org/spreadsheetml/2006/main'
+      )
+        return;
+    } else if (!stack.length) return;
+    if (name === 'dataValidations' && stack.length === 1) {
+      const fields = attributes(tag);
+      if (++groups !== 1 || !fields || fields.has('xmlns')) return;
+      const declared = fields.get('count');
+      if (declared !== undefined && (!/^\d+$/.test(declared) || Number(declared) !== count)) return;
+    }
+    if (name === 'dataValidation' && stack.length === 2 && stack[1] === 'dataValidations') {
+      const fields = attributes(tag);
+      if (!fields || fields.has('xmlns')) return;
+      rules.push({ fields });
+      ruleStart = location.end;
+    }
+    if (stack.length === 3 && stack[1] === 'sheetData' && stack[2] === 'row' && name === 'c')
+      cellTag = tag;
+    if (
+      stack.length === 4 &&
+      stack[1] === 'sheetData' &&
+      stack[2] === 'row' &&
+      stack[3] === 'c' &&
+      name === 'f'
+    ) {
+      const cell = attributes(cellTag)?.get('r');
+      const formula = attributes(tag);
+      if (
+        !cell ||
+        !/^\$?[A-Z]{1,3}\$?[1-9]\d{0,6}$/i.test(cell) ||
+        !formula ||
+        formulaCells.length >= 65536
+      )
+        return;
+      formulaCells.push(cell);
+      const ref = formula.get('ref');
+      if (ref !== undefined) {
+        if (formulaRanges.length >= 1024 || /\s/.test(ref)) return;
+        formulaRanges.push(ref);
+      }
+    }
+    if (!selfClosed) {
+      if (stack.length >= 128) return;
+      stack.push(name);
+    }
+  }
+  return rootSeen && stack.length === 0 && groups === 1 && rules.length === count
+    ? { rules, formulaCells, formulaRanges }
+    : undefined;
 }
 
 function declaredWorksheets(xml: string) {
@@ -682,6 +767,7 @@ export function reportWorksheetLosses(
   report: CompatibilityReport,
   sheetNames: string[] = [],
   workbookSheets?: unknown,
+  validationSources?: Map<string, XlsxValidationSheet>,
 ): Map<string, Freeze> {
   const freezes = new Map<string, Freeze>();
   if (!files) return freezes;
@@ -818,6 +904,7 @@ export function reportWorksheetLosses(
     let rootSeen = false;
     const stack: string[] = [];
     let paneCount = 0;
+    let validationCount = 0;
     let firstPane: string | undefined;
     for (const tag of elementTags(xml)) {
       // Avoid a regular-expression match allocation for every cell element in
@@ -911,7 +998,7 @@ export function reportWorksheetLosses(
         tag,
       );
       if (!match) continue;
-      if (match[1] === 'dataValidation') validation++;
+      if (match[1] === 'dataValidation') validationCount++;
       else if (match[1] === 'conditionalFormatting') formatting++;
       else {
         paneCount++;
@@ -920,6 +1007,12 @@ export function reportWorksheetLosses(
     }
     if (stack.length) safeTree = false;
     const sheetName = mappings.get(name);
+    if (validationCount) {
+      const sources =
+        validationSources && sheetName && worksheetValidationSources(xml, validationCount);
+      if (sources && sheetName) validationSources!.set(sheetName, sources);
+      else validation += validationCount;
+    }
     const freeze =
       safeTree && candidateInView && paneCount === 1 && viewCount === 1 && sheetName && firstPane
         ? importableFreeze(firstPane)

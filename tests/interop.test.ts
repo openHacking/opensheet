@@ -1,9 +1,11 @@
 import { decodeWorkbookFile } from '../packages/core/src/file-codec.js';
 import { readFileSync } from 'node:fs';
+import { createHash } from 'node:crypto';
 import { describe, it, expect, vi } from 'vitest';
 import * as XLSX from 'xlsx';
 import {
   fromSheetJS,
+  fromSheetJSWithValidation,
   toSheetJS,
   writeXlsx,
   unsupportedXlsxSheetName,
@@ -1666,6 +1668,12 @@ it('writes only non-overlapping decimal validation through the verified XLSX arc
     expect(xml(2)).not.toContain('<dataValidations');
     expect(parsed.Sheets.Data.A1.v).toBe(42);
     expect(fromSheetJS(parsed).file.sheets[0].freeze).toEqual({ rows: 1, columns: 1 });
+    const recovered = fromSheetJSWithValidation(parsed, { unsupported: 'strict' });
+    expect(recovered.file.schemaVersion).toBe(4);
+    if (recovered.file.schemaVersion !== 4) throw new Error('Expected restored validation');
+    expect(recovered.file.sheets[0].validation.map(({ range, rule }) => ({ range, rule }))).toEqual(
+      supported.map(({ range, rule }) => ({ range, rule })),
+    );
 
     const compressed = {
       ...XLSX,
@@ -1701,6 +1709,98 @@ it('writes only non-overlapping decimal validation through the verified XLSX arc
     expect(() => writeXlsx(file, XLSX)).toThrow('Invalid XLSX validation source range or identity');
   } finally {
     book.dispose();
+  }
+});
+
+it('imports independently authored decimal rules and discloses every incompatible rule', async () => {
+  const bytes = readFileSync('benchmarks/xlsx-decimal-validation.openpyxl.xlsx');
+  expect(createHash('sha256').update(bytes).digest('hex')).toBe(
+    '16302e5ebeafd74ca88eeae0a0a719bc0ba0a40fe231d525b8d479abd63cb8fe',
+  );
+  const parsed = XLSX.read(bytes, { bookFiles: true, sheetStubs: true });
+  const conversion = fromSheetJSWithValidation(parsed);
+  const validationIssues = conversion.report.issues.filter(
+    ({ feature }) => feature === 'data-validation',
+  );
+  expect(validationIssues.map(({ code, count }) => [code, count])).toEqual([
+    ['XLSX_DECIMAL_VALIDATION_IMPORTED', 2],
+    ['DATA_VALIDATION_UNSUPPORTED', 5],
+    ['DATA_VALIDATION_UNSUPPORTED', 2],
+  ]);
+  expect(() => fromSheetJSWithValidation(parsed, { unsupported: 'strict' })).toThrow(
+    'Strict compatibility check failed',
+  );
+  expect(fromSheetJS(parsed).file.schemaVersion).toBe(3);
+  expect(fromSheetJSWithValidation(XLSX.read(bytes)).file.schemaVersion).toBe(3);
+  const withoutFormulaInputs = fromSheetJSWithValidation(
+    XLSX.read(bytes, { bookFiles: true, cellFormula: false }),
+  );
+  expect(
+    withoutFormulaInputs.report.issues
+      .filter(({ feature }) => feature === 'data-validation')
+      .map(({ code, count }) => [code, count]),
+  ).toEqual(validationIssues.map(({ code, count }) => [code, count]));
+  const file = conversion.file;
+  expect(file.schemaVersion).toBe(4);
+  if (file.schemaVersion !== 4) throw new Error('Expected native validation');
+  expect(file.sheets[0].rows.nextId).toBe(102);
+  expect(file.sheets[1].rows.nextId).toBe(100);
+  const book = await createWorkbook();
+  try {
+    await book.importJSON(file);
+    const [data, other] = book.getSheets();
+    expect(await data.range('A1:F1').getValues()).toEqual([[5, -2, 42, 6, 9, 20]]);
+    expect(await other.getValidationRules()).toEqual([]);
+    expect(await data.getValidationRules()).toEqual(file.sheets[0].validation);
+    await expect(data.range('A102').setValues([[-1]])).rejects.toMatchObject({
+      code: 'VALIDATION_REJECTED',
+    });
+    await expect(data.range('B1').setValues([[-3]])).rejects.toMatchObject({
+      code: 'VALIDATION_WARNING',
+    });
+    await data.range('C1').setValues([[1]]);
+    expect(await data.range('B1:C1').getValues()).toEqual([[-2, 1]]);
+  } finally {
+    book.dispose();
+  }
+});
+
+it('keeps validation as a reported loss when XML ownership or structure is ambiguous', () => {
+  const bytes = readFileSync('benchmarks/xlsx-decimal-validation.openpyxl.xlsx');
+  const mutations: [string, (xml: string) => string][] = [
+    [
+      'xl/worksheets/sheet1.xml',
+      (xml) => xml.replace('<dataValidations count="7">', '<dataValidations count="6">'),
+    ],
+    [
+      'xl/worksheets/sheet1.xml',
+      (xml) =>
+        xml.replace(
+          '<dataValidations count="7">',
+          '<dataValidations xmlns="urn:foreign" count="7">',
+        ),
+    ],
+    ['xl/worksheets/sheet1.xml', (xml) => xml.replace('</dataValidations>', '</dataValidaTions>')],
+    ['xl/worksheets/sheet1.xml', (xml) => xml.replace('sqref="F1"', 'sqref="NamedRange"')],
+    [
+      'xl/_rels/workbook.xml.rels',
+      (xml) => xml.replace('worksheets/sheet2.xml', 'worksheets/sheet1.xml'),
+    ],
+  ];
+  for (const [path, change] of mutations) {
+    const source: SheetJSWorkbook = XLSX.read(bytes, { bookFiles: true });
+    const part = source.files![path];
+    const xml = new TextDecoder().decode(part.content);
+    const changed = change(xml);
+    expect(changed).not.toBe(xml);
+    part.content = new TextEncoder().encode(changed);
+    const converted = fromSheetJSWithValidation(source);
+    expect(converted.file.schemaVersion).toBe(3);
+    expect(
+      converted.report.issues
+        .filter(({ feature }) => feature === 'data-validation')
+        .reduce((sum, issue) => sum + issue.count!, 0),
+    ).toBe(9);
   }
 });
 

@@ -8,6 +8,8 @@ import {
   encodeFileCells,
   isSafeLinkTarget,
   type CellRecord,
+  type NativeWorkbookFile,
+  type ValidationEntry,
   type WorkbookFile,
 } from '@opensheetjs/core';
 import { importCell } from './cells.js';
@@ -15,6 +17,7 @@ import { add, finish, report } from './report.js';
 import { rawHyperlinkTargets, reportWorksheetLosses } from './worksheet-losses.js';
 import { createPrecedenceNormalizer } from './formula.js';
 import { definedNameIndex, referencesDefinedName } from './defined-name-scan.js';
+import { planValidationImport, type XlsxValidationSheet } from './validation-import.js';
 import type { AdapterOptions, CompatibilityReport, Issue, SheetJSWorkbook } from './types.js';
 const hyperlinkRelationship =
   'http://schemas.openxmlformats.org/officeDocument/2006/relationships/hyperlink';
@@ -54,6 +57,36 @@ function corroboratedLinkTarget(
 export function fromSheetJS(
   input: SheetJSWorkbook,
   options: AdapterOptions = {},
+): { file: WorkbookFile; report: CompatibilityReport } {
+  return convertSheetJS(input, options, undefined);
+}
+
+/** Convert verified XLSX rules into native validation metadata when representable. */
+export function fromSheetJSWithValidation(
+  input: SheetJSWorkbook,
+  options: AdapterOptions = {},
+): { file: NativeWorkbookFile; report: CompatibilityReport } {
+  const retained = new Map<string, ValidationEntry[]>();
+  const { file, report } = convertSheetJS(input, options, retained);
+  return {
+    file: retained.size
+      ? {
+          ...file,
+          schemaVersion: 4,
+          sheets: file.sheets.map((sheet) => ({
+            ...sheet,
+            validation: retained.get(sheet.id) ?? [],
+          })),
+        }
+      : file,
+    report,
+  };
+}
+
+function convertSheetJS(
+  input: SheetJSWorkbook,
+  options: AdapterOptions,
+  retained: Map<string, ValidationEntry[]> | undefined,
 ): { file: WorkbookFile; report: CompatibilityReport } {
   if (
     !input ||
@@ -99,7 +132,14 @@ export function fromSheetJS(
       severity: 'warning',
     });
   const normalize = createPrecedenceNormalizer();
-  const freezes = reportWorksheetLosses(input.files, r, input.SheetNames, input.Workbook?.Sheets);
+  const sources = retained && new Map<string, XlsxValidationSheet>();
+  const freezes = reportWorksheetLosses(
+    input.files,
+    r,
+    input.SheetNames,
+    input.Workbook?.Sheets,
+    sources,
+  );
   let rawLinks: ReturnType<typeof rawHyperlinkTargets> | undefined;
   let rawLinksWithAscii: ReturnType<typeof rawHyperlinkTargets> | undefined;
   for (const [index, name] of input.SheetNames.entries()) {
@@ -171,6 +211,8 @@ export function fromSheetJS(
     if (freeze) sh.freeze = freeze;
     sh.hidden = !!input.Workbook?.Sheets?.[index]?.Hidden;
     snapshot.sheets.push(sh);
+    const validation = sources?.get(name);
+    const validationPlan = validation && planValidationImport(validation);
     const blocks = new Map<string, CellRecord[]>();
     const issue = (
       code: string,
@@ -244,6 +286,7 @@ export function fromSheetJS(
           address(row, col),
         );
       if (readOnly) snapshot.extensions['opensheet.readOnly'] = true;
+      validationPlan?.inspect(row, col, record.input);
       const blockKey = `${Math.floor(row / 64)}/${Math.floor(col / 32)}`;
       if (!blocks.has(blockKey)) blocks.set(blockKey, []);
       blocks.get(blockKey)!.push(record);
@@ -292,6 +335,42 @@ export function fromSheetJS(
     for (const k of Object.keys(ws))
       if (k.startsWith('!') && !['!ref', '!data', '!merges', '!rows', '!cols'].includes(k))
         issue('UNSUPPORTED_METADATA', k, `Worksheet metadata ${k} is not preserved`);
+    if (validation && validationPlan) {
+      const plan = validationPlan.finish();
+      if (plan.preserved) {
+        retained!.set(sh.id, plan.entries);
+        for (const [axis, count] of [
+          [sh.rows, plan.rows],
+          [sh.columns, plan.columns],
+        ] as const)
+          if (count > axis.nextId) {
+            // XLSX positions are imported as contiguous native axis identities.
+            axis.nextId = count;
+            axis.order = [[0, count, 1]];
+          }
+        add(r, {
+          code: 'XLSX_DECIMAL_VALIDATION_IMPORTED',
+          feature: 'data-validation',
+          action: 'preserved',
+          severity: 'info',
+          sheetId: sh.id,
+          message: 'Numeric validation rules imported from XLSX decimal rules',
+          count: plan.preserved,
+        });
+      }
+      if (plan.preserved < validation.rules.length)
+        add(r, {
+          code: 'DATA_VALIDATION_UNSUPPORTED',
+          feature: 'data-validation',
+          action: 'dropped',
+          severity: 'warning',
+          sheetId: sh.id,
+          message: plan.preserved
+            ? 'Some data validation rules are not imported'
+            : 'Data validation rules are not imported',
+          count: validation.rules.length - plan.preserved,
+        });
+    }
   }
   if (input.vbaraw)
     add(r, {
