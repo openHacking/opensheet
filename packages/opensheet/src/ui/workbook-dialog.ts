@@ -1,8 +1,11 @@
+import type { ValidationReviewOptions } from '@opensheetjs/renderer';
+
 export type WorkbookDialogFeedback = {
   modal(title: string, content: HTMLElement): void;
   notice(message: string): void;
   isCurrent(): boolean;
   isTargetCurrent?(): boolean;
+  reviewValidationWarning?: ValidationReviewOptions['reviewValidationWarning'];
 };
 
 export function currentWorkbookDialog(
@@ -14,6 +17,19 @@ export function currentWorkbookDialog(
   if (isCurrent()) return true;
   status.textContent = 'Workbook changed. Check the previous operation before trying again.';
   return false;
+}
+
+export function dialogWarningReviewer(
+  form: HTMLElement,
+  status: HTMLElement,
+  isCurrent: () => boolean,
+  review: ValidationReviewOptions['reviewValidationWarning'],
+): ValidationReviewOptions['reviewValidationWarning'] {
+  if (!review) return;
+  return async (details, signal) =>
+    currentWorkbookDialog(form, status, isCurrent) &&
+    (await review(details, signal)) &&
+    currentWorkbookDialog(form, status, isCurrent);
 }
 
 export function startDialogOperation(

@@ -73,6 +73,7 @@ export class OpenSheet {
           getSelectionState: () =>
             this.grid ? { owner: this.grid, version: this.grid.selectionVersion } : undefined,
           run: (fn) => this.run(fn),
+          fill: (direction) => this.grid!.fill(direction),
           openMenu: (kind, trigger) => this.workbookActions.toolbar(kind, trigger),
           annotate: () => this.workbookActions.annotate(),
           openSelectionMenu: (kind, trigger) => this.workbookActions.selectionMenu(kind, trigger),
@@ -363,6 +364,7 @@ export class OpenSheet {
         this.emit('selection:changed', s);
       },
       onError: (e) => this.error(e),
+      reviewValidationWarning: this.workbookActions.validationReviewer(book),
       onDraft: (dirty) => this.setDraft('cell', dirty),
     });
     if (zoom !== 1) this.grid.setZoom(zoom);

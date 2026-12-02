@@ -11,6 +11,7 @@ import { paintGrid } from './paint.js';
 import { GridSelection } from './selection.js';
 import { GridScrollbars } from './scrollbars.js';
 import type { GridOptions, GridTarget } from './types.js';
+import { writeWithValidationReview, type ValidationReviewOptions } from './validation-review.js';
 export class CanvasGrid {
   readonly element: HTMLDivElement;
   readonly scroller: HTMLDivElement;
@@ -152,6 +153,7 @@ export class CanvasGrid {
       focus: () => this.focus(),
       run: (fn) => this.run(fn),
       range: () => this.activeRange(),
+      fillDown: () => this.fill('fillDown'),
       readOnly: () => !!this.options.readOnly,
       paste: (text, html) => (html ? this.pasteHTML(html, text) : this.pasteText(text)),
       positionEditor: () => this.positionEditor(),
@@ -946,12 +948,34 @@ export class CanvasGrid {
   copyClipboard() {
     return copyClipboard(this.activeRange());
   }
+  private validationReview(): ValidationReviewOptions {
+    const revision = this.selectionRevision;
+    const review = this.options.reviewValidationWarning;
+    const current = () =>
+      !this.disposed && !this.options.readOnly && this.selectionRevision === revision;
+    return {
+      signal: this.abort.signal,
+      reviewValidationWarning:
+        review &&
+        (async (details, signal) => current() && (await review(details, signal)) && current()),
+    };
+  }
+  fill(direction: 'fillDown' | 'fillRight' | 'fillUp' | 'fillLeft') {
+    const range = this.activeRange();
+    const options = this.validationReview();
+    return writeWithValidationReview(
+      this.book,
+      () => range[direction]({ signal: options.signal }),
+      options,
+    );
+  }
   pasteText(text: string) {
     if (this.disposed || this.options.readOnly) return;
     const revision = this.selectionRevision;
     this.run(async () => {
       const selection = await pasteText(this.book, this.selected, text, {
         baseRevision: this.book.revision,
+        ...this.validationReview(),
       });
       if (!this.disposed && this.selectionRevision === revision) this.setSelection(selection);
     });
@@ -962,6 +986,7 @@ export class CanvasGrid {
     this.run(async () => {
       const selection = await pasteHTML(this.book, this.selected, html, fallbackText, {
         baseRevision: this.book.revision,
+        ...this.validationReview(),
       });
       if (!this.disposed && this.selectionRevision === revision) this.setSelection(selection);
     });

@@ -24,6 +24,7 @@ import {
   type IconNode,
 } from 'lucide';
 import type { ToolbarMenu } from './workbook-actions.js';
+import type { CanvasGrid } from '@opensheetjs/renderer';
 import { button } from './button.js';
 let toolbarMenuId = 0;
 export interface ToolbarActions {
@@ -31,6 +32,7 @@ export interface ToolbarActions {
   getSelection(): Selection | null;
   getSelectionState(): { owner: object; version: number } | undefined;
   run(action: () => unknown): void;
+  fill: CanvasGrid['fill'];
   openMenu(kind: ToolbarMenu, trigger: HTMLElement): void;
   annotate(): void;
   openSelectionMenu(kind: 'cell' | 'row' | 'column', trigger: HTMLElement): void;
@@ -324,10 +326,10 @@ export class Toolbar {
       this.button('Unmerge', async () => await range().unmerge(), 'Unmerge', Split),
       this.button('Borders', () => style({ border: true }), 'Borders', Square),
       this.button('Wrap', () => toggle('wrap'), 'Wrap text', WrapText),
-      this.button('Fill', async () => await range().fillDown(), 'Fill down', ArrowDown),
-      this.button('', async () => await range().fillRight(), 'Fill right', ArrowRight),
-      this.button('', async () => await range().fillUp(), 'Fill up', ArrowUp),
-      this.button('', async () => await range().fillLeft(), 'Fill left', ArrowLeft),
+      this.button('Fill', () => this.actions.fill('fillDown'), 'Fill down', ArrowDown),
+      this.button('', () => this.actions.fill('fillRight'), 'Fill right', ArrowRight),
+      this.button('', () => this.actions.fill('fillUp'), 'Fill up', ArrowUp),
+      this.button('', () => this.actions.fill('fillLeft'), 'Fill left', ArrowLeft),
     );
   }
   updateDataTools(canEdit: boolean, filtered: boolean) {

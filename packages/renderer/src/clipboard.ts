@@ -13,11 +13,11 @@ import {
 import { parseClipboardHTML } from './html-clipboard.js';
 import { clipboardTextCellLength, encodeClipboardText } from './clipboard-text.js';
 import { clipboardBatches } from './clipboard-batches.js';
+import { writeWithValidationReview, type ValidationReviewOptions } from './validation-review.js';
 
-export type PasteOptions = {
+export type PasteOptions = ValidationReviewOptions & {
   mode?: 'all' | 'values' | 'formulas' | 'formats';
   baseRevision?: number;
-  signal?: AbortSignal;
 };
 function pasteInput(input: CellInput, options: PasteOptions): CellInput {
   return options.mode === 'values' && input.type === 'formula'
@@ -35,17 +35,20 @@ function executePaste(book: Workbook, command: Command, options: PasteOptions) {
     !['all', 'values', 'formulas', 'formats'].includes(options.mode)
   )
     throw new OpenSheetError('INVALID_ARGUMENT', 'Unknown paste mode');
-  return book.execute(
+  const input =
     options.baseRevision === undefined
       ? command
       : {
           ...command,
-          protocolVersion: 1,
+          protocolVersion: 1 as const,
           commandId: crypto.randomUUID(),
           workbookId: book.id,
           baseRevision: options.baseRevision,
-        },
-    { signal: options.signal },
+        };
+  return writeWithValidationReview(
+    book,
+    () => book.execute(input, { signal: options.signal }),
+    options,
   );
 }
 export function pasteClipboard(

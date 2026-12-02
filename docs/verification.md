@@ -1,5 +1,9 @@
 # Verification
 
+## Paste and fill warning review (2026-12-03)
+
+The shared review shows the warning count and affected cells before publishing any part of a paste or fill. Browser tests cancel Paste special with Escape and reuse its captured data and paste mode. They also confirm a menu paste after a single clipboard read, approve a keyboard paste after rejecting a stale token, and replace a workbook while a review is open. Toolbar and shortcut fills wait for the whole selection to be confirmed. Date-series tests verify that the values and date format publish in one revision and undo together. [Browser tests](../tests/e2e/validation-warning-bulk.spec.ts).
+
 ## Existing validation warnings (2026-12-03)
 
 The command pipeline compares each staged warning with the prior committed rule and calculated value. The test approves a numeric warning, edits unrelated cells, changes the invalid value, and changes the rule definition. It also changes a cross-sheet dependency so an unchanged cell becomes invalid. Only new violations enter the review. Inserting a row moves existing warnings with their cell identities, and the same behavior survives reopen and undo/redo. A multi-cell write that adds a new violation leaves the committed values in place until approval. [Browser regression](../tests/e2e/validation-warning-approval.spec.ts).

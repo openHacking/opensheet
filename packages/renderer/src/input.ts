@@ -21,6 +21,7 @@ export interface InputActions {
   focus(): void;
   run(action: () => unknown): void;
   range(): Range;
+  fillDown(): Promise<void>;
   readOnly(): boolean;
   paste(text: string, html?: string): void;
   positionEditor(): void;
@@ -318,7 +319,7 @@ export class GridInput {
       e.preventDefault();
       this.actions.run(() => {
         this.requireStableSelection();
-        return this.actions.range().fillDown();
+        return this.actions.fillDown();
       });
       return;
     }

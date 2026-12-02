@@ -1,10 +1,21 @@
 import { address, OpenSheetError, type Selection, type Workbook } from '@opensheetjs/core';
-import { currentWorkbookDialog, type WorkbookDialogFeedback } from './workbook-dialog.js';
+import { writeWithValidationReview } from '@opensheetjs/renderer';
+import {
+  currentWorkbookDialog,
+  dialogWarningReviewer,
+  type WorkbookDialogFeedback,
+} from './workbook-dialog.js';
 
 export async function showSeriesDialog(
   book: Workbook,
   selection: Selection,
-  { modal, notice, isCurrent, isTargetCurrent = isCurrent }: WorkbookDialogFeedback,
+  {
+    modal,
+    notice,
+    isCurrent,
+    isTargetCurrent = isCurrent,
+    reviewValidationWarning,
+  }: WorkbookDialogFeedback,
 ) {
   const { sheetId, startRow, endRow, startColumn, endColumn } = selection;
   const range = { startRow, endRow, startColumn, endColumn };
@@ -132,27 +143,37 @@ export async function showSeriesDialog(
             : {}),
         },
       };
-      if (dates) {
+      const fill = async () => {
+        if (!dates)
+          return book.execute(
+            {
+              protocolVersion: 1,
+              commandId: crypto.randomUUID(),
+              workbookId: book.id,
+              baseRevision,
+              ...command,
+            },
+            { signal },
+          );
         if (book.revision !== baseRevision)
           throw new OpenSheetError('REVISION_CONFLICT', 'Workbook changed');
-        await book.transaction({ label: 'fill date series', signal }, async (tx) => {
+        return book.transaction({ label: 'fill date series', signal }, async (tx) => {
           await tx.execute(command);
           await tx.execute({
             type: 'core.cells.style',
             payload: { sheetId, range, style: { numberFormat: 'yyyy-mm-dd' } },
           });
         });
-      } else
-        await book.execute(
-          {
-            protocolVersion: 1,
-            commandId: crypto.randomUUID(),
-            workbookId: book.id,
-            baseRevision,
-            ...command,
-          },
-          { signal },
-        );
+      };
+      await writeWithValidationReview(book, fill, {
+        signal,
+        reviewValidationWarning: dialogWarningReviewer(
+          form,
+          status,
+          isTargetCurrent,
+          reviewValidationWarning,
+        ),
+      });
       if (!currentWorkbookDialog(form, status, isCurrent)) return;
       form.closest('dialog')?.close();
       notice(dates ? 'Date series filled' : 'Numeric series filled');
@@ -163,7 +184,7 @@ export async function showSeriesDialog(
         return;
       }
       status.textContent =
-        signal.aborted && reason instanceof OpenSheetError && reason.code === 'ABORTED'
+        reason instanceof OpenSheetError && reason.code === 'ABORTED'
           ? 'Fill cancelled.'
           : reason instanceof Error
             ? reason.message

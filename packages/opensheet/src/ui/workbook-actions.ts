@@ -4,6 +4,7 @@ import {
   type CanvasGrid,
   type GridTarget,
   type PasteOptions,
+  type ValidationReviewOptions,
 } from '@opensheetjs/renderer';
 import { ActionMenu, type MenuItem } from './action-menu.js';
 import { showAnnotationDialog } from './annotation-dialog.js';
@@ -15,6 +16,7 @@ import { showPasteDialog } from './paste-dialog.js';
 import { showSeriesDialog } from './series-dialog.js';
 import { showSortDialog } from './sort-dialog.js';
 import { WorkbookDialog } from './workbook-dialog.js';
+import { ValidationWarningDialog } from './validation-warning-dialog.js';
 
 export type ToolbarMenu = 'sort' | 'filter' | 'freeze';
 type PasteMode = NonNullable<PasteOptions['mode']>;
@@ -33,12 +35,22 @@ interface ActionHost {
 export class WorkbookActions {
   private menu: ActionMenu;
   private dialog: WorkbookDialog;
+  private validationDialog: ValidationWarningDialog;
   constructor(
     container: HTMLElement,
     private host: ActionHost,
   ) {
     this.menu = new ActionMenu(host.run);
     this.dialog = new WorkbookDialog(container);
+    this.validationDialog = new ValidationWarningDialog(container);
+  }
+
+  validationReviewer(
+    book: Workbook,
+    current = () => this.host.book() === book,
+  ): NonNullable<ValidationReviewOptions['reviewValidationWarning']> {
+    return (details, signal) =>
+      this.validationDialog.review(book, details, () => current() && this.host.canEdit(), signal);
   }
 
   private context() {
@@ -84,6 +96,7 @@ export class WorkbookActions {
       notice: this.host.notice,
       isCurrent: attached,
       isTargetCurrent: current,
+      reviewValidationWarning: this.validationReviewer(book, current),
     };
     return { book, grid, selection, revision, sheet, current, canWrite, check, item, feedback };
   }
@@ -332,17 +345,23 @@ export class WorkbookActions {
       showPasteDialog(book, selection, feedback, select, mode);
       return;
     }
-    const result = await pasteClipboard(book, selection, data, { mode, baseRevision: revision });
+    const result = await pasteClipboard(book, selection, data, {
+      mode,
+      baseRevision: revision,
+      reviewValidationWarning: feedback.reviewValidationWarning,
+    });
     select(result);
     this.host.notice('Clipboard pasted');
   }
 
   dismissMenu() {
     this.menu.close(false);
+    this.validationDialog.close();
   }
 
   dispose() {
     this.menu.dispose();
     this.dialog.element.remove();
+    this.validationDialog.close();
   }
 }

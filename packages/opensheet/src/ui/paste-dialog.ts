@@ -2,6 +2,7 @@ import { address, OpenSheetError, type Selection, type Workbook } from '@openshe
 import { pasteClipboard, type PasteOptions } from '@opensheetjs/renderer';
 import {
   currentWorkbookDialog,
+  dialogWarningReviewer,
   startDialogOperation,
   type WorkbookDialogFeedback,
 } from './workbook-dialog.js';
@@ -9,7 +10,13 @@ import {
 export function showPasteDialog(
   book: Workbook,
   selection: Selection,
-  { modal, notice, isCurrent, isTargetCurrent = isCurrent }: WorkbookDialogFeedback,
+  {
+    modal,
+    notice,
+    isCurrent,
+    isTargetCurrent = isCurrent,
+    reviewValidationWarning,
+  }: WorkbookDialogFeedback,
   select: (selection: Selection) => void,
   initialMode: NonNullable<PasteOptions['mode']> = 'all',
 ) {
@@ -97,6 +104,12 @@ export function showPasteDialog(
         mode: mode.value as PasteOptions['mode'],
         baseRevision,
         signal: operation.signal,
+        reviewValidationWarning: dialogWarningReviewer(
+          form,
+          status,
+          isTargetCurrent,
+          reviewValidationWarning,
+        ),
       });
       if (!currentWorkbookDialog(form, status, isCurrent)) return;
       select(result);
@@ -109,7 +122,7 @@ export function showPasteDialog(
         return;
       }
       status.textContent =
-        operation.signal.aborted && reason instanceof OpenSheetError && reason.code === 'ABORTED'
+        reason instanceof OpenSheetError && reason.code === 'ABORTED'
           ? 'Paste cancelled.'
           : reason instanceof Error
             ? reason.message
