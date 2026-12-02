@@ -28,6 +28,22 @@ const definitionsInput: ReadonlyArray<
     'Round toward zero on the shortest decimal representation; digits truncate toward zero.',
   ],
   [
+    'CEILING.MATH',
+    1,
+    3,
+    'CEILING.MATH(number, [significance], [mode])',
+    'scalar',
+    'Round up to a multiple. Nonzero mode reverses the direction for negative numbers.',
+  ],
+  [
+    'FLOOR.MATH',
+    1,
+    3,
+    'FLOOR.MATH(number, [significance], [mode])',
+    'scalar',
+    'Round down to a multiple. Nonzero mode reverses the direction for negative numbers.',
+  ],
+  [
     'INT',
     1,
     1,

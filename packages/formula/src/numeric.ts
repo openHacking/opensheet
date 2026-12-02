@@ -37,13 +37,33 @@ export function directedRound(value: number, places: number, away: boolean): num
   return Number.isFinite(result) ? result || 0 : fail('#NUM!');
 }
 
-export function modulo(value: number, divisor: number): number {
-  if (!divisor) return fail('#DIV/0!');
+function commonDecimals(value: number, divisor: number) {
   const a = decimal(value),
     b = decimal(divisor);
   const exponent = Math.min(a.exponent, b.exponent);
   const numerator = a.coefficient * 10n ** BigInt(a.exponent - exponent);
   const denominator = b.coefficient * 10n ** BigInt(b.exponent - exponent);
+  return { numerator, denominator, exponent };
+}
+
+/** Round to a multiple in decimal space without forming a binary64 quotient. */
+export function roundMultiple(value: number, significance: number, ceiling: boolean, mode: number) {
+  if (!value || !significance) return 0;
+  const { numerator, denominator, exponent } = commonDecimals(
+    Math.abs(value),
+    Math.abs(significance),
+  );
+  // Nonzero mode reverses the direction for negative inputs only.
+  const away = value < 0 ? ceiling === (mode !== 0) : ceiling;
+  let quotient = numerator / denominator;
+  if (away && numerator % denominator !== 0n) quotient++;
+  const result = Math.sign(value) * Number(`${quotient * denominator}e${exponent}`);
+  return Number.isFinite(result) ? result || 0 : fail('#NUM!');
+}
+
+export function modulo(value: number, divisor: number): number {
+  if (!divisor) return fail('#DIV/0!');
+  const { numerator, denominator, exponent } = commonDecimals(value, divisor);
   let remainder = numerator % denominator;
   if (remainder !== 0n && remainder < 0n !== denominator < 0n) remainder += denominator;
   return Number(`${remainder}e${exponent}`) || 0;

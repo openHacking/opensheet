@@ -18,6 +18,18 @@ import {
 } from './fixtures/formula-corpus.js';
 
 describe('independent formula contract corpus', () => {
+  it('bounds extreme significance without overflowing the intermediate quotient', () => {
+    const cases = [
+      ['CEILING.MATH(1e308,5e-324)', 1e308],
+      ['FLOOR.MATH(9e-324,5e-324)', 1e-323],
+      ['CEILING.MATH(1.7e308,1e308)', { error: '#NUM!' }],
+      ['FLOOR.MATH(-1.7e308,1e308)', { error: '#NUM!' }],
+      ['FLOOR.MATH(-1.7e308,1e308,1)', -1e308],
+    ] as const;
+    for (const [expression, expected] of cases)
+      expect(evaluateFormula(parseFormula(expression), () => null)).toEqual(expected);
+  });
+
   it('bounds text expansion and removes only the ASCII control block', () => {
     const edge = 'a'.repeat(16383) + 'b';
     const maximum = 'a'.repeat(32767);

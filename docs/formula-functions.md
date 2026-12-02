@@ -6,6 +6,8 @@ Generated from the runtime function registry by `pnpm formula:docs` after buildi
 | --- | --- | --- | --- | --- |
 | ROUNDUP | `ROUNDUP(number, digits)` | 2–2 | scalar | Round away from zero on the shortest decimal representation; digits truncate toward zero. |
 | ROUNDDOWN | `ROUNDDOWN(number, digits)` | 2–2 | scalar | Round toward zero on the shortest decimal representation; digits truncate toward zero. |
+| CEILING.MATH | `CEILING.MATH(number, [significance], [mode])` | 1–3 | scalar | Round up to a multiple. Nonzero mode reverses the direction for negative numbers. |
+| FLOOR.MATH | `FLOOR.MATH(number, [significance], [mode])` | 1–3 | scalar | Round down to a multiple. Nonzero mode reverses the direction for negative numbers. |
 | INT | `INT(number)` | 1–1 | scalar | Floor to the nearest integer, including negative numbers. |
 | MOD | `MOD(number, divisor)` | 2–2 | scalar | Remainder with divisor sign; zero divisor returns DIV/0. |
 | IFNA | `IFNA(value, fallback)` | 2–2 | lazy | Evaluate fallback only for the NA error. |

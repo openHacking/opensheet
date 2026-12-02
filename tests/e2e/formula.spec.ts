@@ -7,6 +7,48 @@ import {
 } from '../fixtures/formula-corpus.js';
 import { createWorkbookFile } from '@opensheetjs/core';
 
+test('multiple rounding updates negative mode and preserves exact decimal multiples across reopen', async ({
+  page,
+}) => {
+  await page.goto('/');
+  await expect(page.locator('#scene-select')).toBeEnabled();
+  const result = await page.evaluate(async () => {
+    const app = window.opensheet;
+    await app.ready();
+    let book = app.getWorkbook();
+    let sheet = book.getSheets()[0];
+    await sheet.range('A1:C2').setValues([
+      [0.29, 0.01, 0],
+      [-5.5, 2, 0],
+    ]);
+    await sheet.range('D1:E2').setFormulas([
+      ['CEILING.MATH(A1,B1,C1)', 'FLOOR.MATH(A1,B1,C1)'],
+      ['CEILING.MATH(A2,B2,C2)', 'FLOOR.MATH(A2,B2,C2)'],
+    ]);
+    const read = () => sheet.range('D1:E2').getValues();
+    const initial = await read();
+    await sheet.range('C1:C2').setValues([[1], [-1]]);
+    const changed = await read();
+    await book.undo();
+    const undone = await read();
+    await book.redo();
+    await app.open(book.id);
+    book = app.getWorkbook();
+    sheet = book.getSheets()[0];
+    return { initial, changed, undone, reopened: await read() };
+  });
+  expect(result.initial).toEqual([
+    [0.29, 0.29],
+    [-4, -6],
+  ]);
+  expect(result.changed).toEqual([
+    [0.29, 0.29],
+    [-6, -4],
+  ]);
+  expect(result.undone).toEqual(result.initial);
+  expect(result.reopened).toEqual(result.changed);
+});
+
 test('text cleanup and substitution bounds survive edits and Worker reopen', async ({ page }) => {
   await page.goto('/');
   const result = await page.evaluate(async (url) => {
