@@ -1,5 +1,11 @@
 # Verification
 
+## XLSX theme and tinted colors (2026-12-03)
+
+An openpyxl-authored workbook uses a custom theme with distinct light and dark slots, accent colors, system-color fallbacks and positive and negative tints. The adapter also resolves a directly tinted RGB and themed font and fill colors in a conditional rule. It warns when colors are stored as fixed RGB. An unsupported scRGB slot loses its font color and retains the cell's bold style. [Independent observations and SHA-256 hashes](../benchmarks/xlsx-theme-colors-reader-2026-12-03/report.json), [SpreadsheetML tint definition](https://learn.microsoft.com/en-us/dotnet/api/documentformat.openxml.spreadsheet.color).
+
+Python's HLS conversion independently matches the stored colors in the OpenSheet export and a Calc save. Both reimport with the same base and conditional RGB colors, values and sampled number format. Adapter tests reject external or mismatched theme parts, duplicate slots, namespace changes and invalid tints. Browser tests sample the fill before export and after reimport and reopen. [Adapter tests](../tests/interop.test.ts), [browser test](../tests/e2e/xlsx-rule-loss.spec.ts).
+
 ## XLSX uniform cell borders (2026-12-03)
 
 An openpyxl-authored workbook contains four matching thin edges in the native outline color, dark RGB and automatic color, plus single-edge, diagonal, heavier, mixed-color and inner-edge cases. Import retains supported outlines and reports the two color substitutions. Unsupported geometry is omitted. A separate Calc save of the source removed the inner edge from H1 before import, leaving a representable outline. [Independent observations and SHA-256 hashes](../benchmarks/xlsx-uniform-border-reader-2026-12-03/report.json), [SpreadsheetML border specification](https://learn.microsoft.com/en-us/dotnet/api/documentformat.openxml.spreadsheet.border).
@@ -14,7 +20,7 @@ Adapter tests cover number-format precedence, explicit default font size, unique
 
 ## XLSX direct base style import (2026-12-03)
 
-An independently authored workbook combines bold, italic, single underline, RGB text color, RGB solid fill, 15-point font, left alignment and wrapping on a numeric cell. openpyxl verified all eight source properties and the individual number format. The adapter restored them in the native snapshot, converted the font size to 20 pixels and retained an italic blank. It preserved bold alongside an omitted theme color and right alignment alongside omitted indentation. The named border was reported as omitted. [Independent source and native snapshot readback](../benchmarks/xlsx-direct-styles-reader-2026-12-03/report.json).
+An independently authored workbook combines bold, italic, single underline, RGB text color, RGB solid fill, 15-point font, left alignment and wrapping on a numeric cell. openpyxl verified all eight source properties and the individual number format. The adapter restored them in the native snapshot, converted the font size to 20 pixels and retained an italic blank. At the time of that readback, the adapter preserved bold alongside an omitted theme color and right alignment alongside omitted indentation. The named border was reported as omitted. [Independent source and native snapshot readback](../benchmarks/xlsx-direct-styles-reader-2026-12-03/report.json).
 
 The older base-style fixture exercises both authored and Calc-saved XLSX files. Tests verify explicit formatting with SheetJS parsed styles disabled, dense input, style reuse, styled blanks, loss reporting when stubs are disabled, strict acceptance when all style properties can be mapped, and persisted formatting after browser reopen. The previous loss-disclosure evidence below describes the earlier adapter behavior. [Adapter tests](../tests/interop.test.ts), [browser tests](../tests/e2e/xlsx-rule-loss.spec.ts).
 

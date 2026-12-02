@@ -148,8 +148,11 @@ it('keeps supported direct style fields when their neighbors are unrepresentable
   const direct = read(true);
   const { file, report } = fromSheetJSWithRules(direct);
   expect(report.issues.filter(({ code }) => code === 'STYLE_NOT_IMPORTED')).toEqual([
-    expect.objectContaining({ sheetId: file.sheets[1].id, count: 3, address: 'A1' }),
+    expect.objectContaining({ sheetId: file.sheets[1].id, count: 2, address: 'A2' }),
   ]);
+  expect(report.issues).toContainEqual(
+    expect.objectContaining({ code: 'XLSX_STYLE_COLORS_FIXED', count: 1 }),
+  );
   expect(fromSheetJSWithRules(read(false)).report.issues).toContainEqual(
     expect.objectContaining({ code: 'STYLE_NOT_IMPORTED', count: 1, address: 'B2' }),
   );
@@ -180,7 +183,7 @@ it('keeps supported direct style fields when their neighbors are unrepresentable
       { italic: true },
     ]);
     expect(await partial.getConditionalStyles('A1:A3')).toEqual([
-      { bold: true },
+      { bold: true, color: '#2d6ab6' },
       { align: 'right' },
       {},
     ]);
@@ -211,6 +214,121 @@ it('keeps supported direct style fields when their neighbors are unrepresentable
   } finally {
     await book.deleteStorage();
   }
+});
+
+it('resolves verified theme slots and tints in cell and conditional styles', async () => {
+  const bytes = readFileSync('benchmarks/xlsx-theme-colors-reader-2026-12-03/source.xlsx');
+  const input = XLSX.read(bytes, { bookFiles: true, cellStyles: false, cellNF: true });
+  const { file, report } = fromSheetJSWithRules(input);
+  expect(report.issues.filter(({ code }) => code === 'XLSX_STYLE_COLORS_FIXED')).toEqual([
+    expect.objectContaining({
+      feature: 'conditional-formatting',
+      action: 'approximated',
+      count: 1,
+    }),
+    expect.objectContaining({ feature: 'style', action: 'approximated', count: 5 }),
+  ]);
+  expect(report.issues).toContainEqual(
+    expect.objectContaining({ code: 'STYLE_NOT_IMPORTED', address: 'A5', count: 1 }),
+  );
+  expect(() => fromSheetJSWithRules(input, { unsupported: 'strict' })).toThrow(
+    expect.objectContaining({
+      details: expect.objectContaining({
+        issues: expect.arrayContaining([
+          expect.objectContaining({ code: 'XLSX_STYLE_COLORS_FIXED' }),
+        ]),
+      }),
+    }),
+  );
+  const book = await createWorkbook();
+  try {
+    await book.importJSON(file);
+    const [sheet] = book.getSheets();
+    expect(await sheet.getConditionalStyles('A1:A7')).toEqual([
+      { bold: true, color: '#24a0d1', background: '#a0a0a0' },
+      { color: '#606060', background: '#223344' },
+      { color: '#c0c0c0' },
+      { color: '#e2f4f6', background: '#061728' },
+      { bold: true },
+      { color: '#501000' },
+      { color: '#345678' },
+    ]);
+    expect(await sheet.getConditionalStyles('B1:B2')).toEqual(
+      Array(2).fill({ italic: true, color: '#a12470', background: '#a0a0a0' }),
+    );
+    expect((await book.getCell(sheet.id, 0, 0))?.numberFormat).toBe('0.00');
+    const output = writeXlsx(await book.toNativeJSON(), XLSX);
+    const reopened = fromSheetJSWithRules(
+      XLSX.read(output.bytes, { bookFiles: true, cellNF: true }),
+    );
+    expect(reopened.report.issues.some(({ code }) => code === 'XLSX_STYLE_COLORS_FIXED')).toBe(
+      false,
+    );
+    expect(reopened.file.styles).toContainEqual({
+      bold: true,
+      color: '#24a0d1',
+      background: '#a0a0a0',
+    });
+    expect(
+      reopened.file.schemaVersion === 5 && reopened.file.sheets[0].conditionalFormats,
+    ).toMatchObject([{ style: { italic: true, color: '#a12470', background: '#a0a0a0' } }]);
+  } finally {
+    await book.deleteStorage();
+  }
+});
+
+it('ignores unverified theme parts while still resolving direct RGB tints', () => {
+  const bytes = readFileSync('benchmarks/xlsx-theme-colors-reader-2026-12-03/source.xlsx');
+  const edit = (part: string, mutate: (xml: string) => string) => {
+    const input: SheetJSWorkbook = XLSX.read(bytes, { bookFiles: true });
+    const entry = input.files![part];
+    const raw = new TextDecoder().decode(entry.content);
+    const changed = mutate(raw);
+    expect(changed).not.toBe(raw);
+    entry.content = new TextEncoder().encode(changed);
+    return fromSheetJSWithRules(input);
+  };
+  for (const [part, mutate] of [
+    [
+      'xl/_rels/workbook.xml.rels',
+      (xml: string) =>
+        xml.replace('Target="theme/theme1.xml"', 'Target="theme/theme1.xml" TargetMode="External"'),
+    ],
+    [
+      '[Content_Types].xml',
+      (xml: string) => xml.replace('officedocument.theme+xml', 'officedocument.styles+xml'),
+    ],
+    [
+      'xl/theme/theme1.xml',
+      (xml: string) => xml.replace('<a:clrScheme ', '<a:clrScheme xmlns:a="urn:bad" '),
+    ],
+    [
+      'xl/theme/theme1.xml',
+      (xml: string) => xml.replace('a:accent2', 'a:accent1').replace('/a:accent2', '/a:accent1'),
+    ],
+  ] as const) {
+    const { file, report } = edit(part, mutate);
+    expect(file.schemaVersion).toBe(3);
+    expect(file.styles).toContainEqual({ color: '#c0c0c0' });
+    expect(file.styles).not.toContainEqual(expect.objectContaining({ color: '#24a0d1' }));
+    expect(report.issues.filter(({ code }) => code === 'XLSX_STYLE_COLORS_FIXED')).toEqual([
+      expect.objectContaining({ feature: 'style', count: 1 }),
+    ]);
+    expect(report.issues).toContainEqual(
+      expect.objectContaining({ code: 'CONDITIONAL_FORMATTING_UNSUPPORTED', count: 1 }),
+    );
+  }
+  const prefix = edit('xl/theme/theme1.xml', (xml) =>
+    xml.replace('xmlns:a=', 'xmlns:custom=').replaceAll(/(<\/?)(?:a:)/g, '$1custom:'),
+  );
+  expect(prefix.file.styles).toContainEqual(expect.objectContaining({ color: '#24a0d1' }));
+  const invalid = edit('xl/styles.xml', (xml) =>
+    xml.replace('theme="5" tint="0.25"', 'theme="5" tint="1.25"'),
+  );
+  expect(invalid.file.styles).toContainEqual({ bold: true, color: '#24a0d1' });
+  expect(invalid.file.styles).not.toContainEqual(
+    expect.objectContaining({ bold: true, background: '#a0a0a0' }),
+  );
 });
 
 it('keeps generated number formats and reports unsupported or unverified XLSX base style patches', async () => {

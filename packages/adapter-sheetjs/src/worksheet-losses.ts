@@ -10,6 +10,7 @@ import {
 import { add } from './report.js';
 import type { CompatibilityReport, SheetJSWorkbook } from './types.js';
 import type { XlsxValidationSheet, XlsxValidationSource } from './validation-import.js';
+import { resolveStyleColor, type ThemeColors } from './xlsx-style-colors.js';
 
 const worksheetContentType =
   'application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml';
@@ -403,9 +404,10 @@ export function directXmlChildren(
   if (fields && !stack.length) return { fields, children };
 }
 
-type ConditionalSources = {
+export type ConditionalSources = {
   sheets: Map<string, string[]>;
   styles?: string[];
+  theme?: ThemeColors;
 };
 
 function relationshipTarget(target: string): string | undefined {
@@ -817,7 +819,7 @@ export function generatedWorksheetPaths(
   return mapping;
 }
 
-function workbookPartRelationship(content: unknown, type: 'styles' | 'sharedStrings') {
+function workbookPartRelationship(content: unknown, type: 'styles' | 'sharedStrings' | 'theme') {
   if (!(content instanceof Uint8Array) || content.byteLength > 4 * 1024 * 1024) return;
   const document = directXmlChildren(decodeXml(content), 'Relationships', 4096);
   if (document?.fields.get('xmlns') !== packageRelationshipNamespace) return;
@@ -881,6 +883,73 @@ function rawStylesXml(parts: Map<string, { content?: Uint8Array } | undefined>, 
   return decodeXml(content);
 }
 
+function rawThemeColors(
+  parts: Map<string, { content?: Uint8Array } | undefined>,
+  manifest: string,
+): ThemeColors | undefined {
+  const path = workbookPartRelationship(parts.get('xl/_rels/workbook.xml.rels')?.content, 'theme');
+  if (
+    !path ||
+    !hasPartContentType(manifest, path, 'application/vnd.openxmlformats-officedocument.theme+xml')
+  )
+    return;
+  const content = parts.get(path)?.content;
+  if (!(content instanceof Uint8Array) || content.byteLength > 1024 * 1024) return;
+  const xml = decodeXml(content);
+  const tag = elementTags(xml).next().value;
+  if (!tag) return;
+  const match = /^<([\w.-]+:)?theme(?=[\s/>])/.exec(tag);
+  if (!match) return;
+  const prefix = match[1] ?? '';
+  const binding = prefix ? `xmlns:${prefix.slice(0, -1)}` : 'xmlns';
+  const name = (local: string) => prefix + local;
+  const root = directXmlChildren(xml, name('theme'), 1, (tag) => tag === name('themeElements'));
+  if (root?.fields.get(binding) !== 'http://schemas.openxmlformats.org/drawingml/2006/main') return;
+  const elements = root.children[0];
+  if (!elements?.fields || elements.fields.has(binding)) return;
+  const contents = directXmlChildren(
+    elements.xml,
+    name('themeElements'),
+    1,
+    (tag) => tag === name('clrScheme'),
+  );
+  const scheme = contents?.children[0];
+  if (!scheme?.fields || scheme.fields.has(binding)) return;
+  const palette = directXmlChildren(scheme.xml, name('clrScheme'), 13);
+  if (
+    !palette ||
+    new Set(palette.children.map(({ name }) => name)).size !== palette.children.length
+  )
+    return;
+  // Spreadsheet color indices are semantic slots, not the order of the XML children.
+  return [
+    'lt1',
+    'dk1',
+    'lt2',
+    'dk2',
+    'accent1',
+    'accent2',
+    'accent3',
+    'accent4',
+    'accent5',
+    'accent6',
+    'hlink',
+    'folHlink',
+  ].map((slot) => {
+    const element = palette.children.find((child) => child.name === name(slot));
+    if (!element || element.fields?.size !== 0) return;
+    const color = directXmlChildren(element.xml, name(slot), 1)?.children[0];
+    if (!color?.fields || color.body.trim() || element.body.trim() !== color.xml) return;
+    const value =
+      color.name === name('srgbClr') && color.fields.size === 1
+        ? color.fields.get('val')
+        : color.name === name('sysClr') && color.fields.size === 2 && color.fields.has('val')
+          ? color.fields.get('lastClr')
+          : undefined;
+    if (value && /^[a-f0-9]{6}$/i.test(value)) return `#${value.toLowerCase()}`;
+  });
+}
+
 function rawDifferentialFormats(xml: string) {
   const styleSheet = directXmlChildren(xml, 'styleSheet', 1, (name) => name === 'dxfs');
   if (styleSheet?.fields.get('xmlns') !== mainNamespace || styleSheet.children.length !== 1) return;
@@ -924,6 +993,7 @@ type StyleFlags = {
   number: boolean;
   style?: CellStyle;
   borderApproximation: boolean;
+  fixedColors: boolean;
 };
 
 function simpleBorder(xml: string): 'exact' | 'approximate' | undefined {
@@ -975,29 +1045,31 @@ function simpleBorder(xml: string): 'exact' | 'approximate' | undefined {
   return colors[0] === XLSX_DIRECT_BORDER_RGB ? 'exact' : 'approximate';
 }
 
-function opaqueRgb(fields?: Map<string, string>) {
-  const value = fields?.get('rgb');
-  if (fields?.size === 1 && value && /^FF[\dA-F]{6}$/i.test(value))
-    return `#${value.slice(2).toLowerCase()}`;
-}
-
-function baseFont(xml: string, baseline: Map<string, string>, style: CellStyle) {
+function baseFont(
+  xml: string,
+  baseline: Map<string, string>,
+  style: CellStyle,
+  theme?: ThemeColors,
+) {
   const font = directXmlChildren(xml, 'font', 32);
   if (
     !font ||
     font.fields.size ||
     new Set(font.children.map(({ name }) => name)).size !== font.children.length
   )
-    return false;
+    return { complete: false, fixedColors: false };
   let complete = true;
+  let fixedColors = false;
   for (const { name, fields, body, xml } of font.children) {
     if (baseline.get(name) === xml) continue;
     const value = fields?.get('val');
     if (!fields || body.trim()) complete = false;
     else if (name === 'color') {
-      const color = opaqueRgb(fields);
-      if (color) style.color = color;
-      else complete = false;
+      const color = resolveStyleColor(fields, theme);
+      if (color) {
+        style.color = color.rgb;
+        fixedColors ||= color.fixed;
+      } else complete = false;
     } else if (fields.size !== Number(fields.has('val'))) complete = false;
     else if (name === 'b' || name === 'i') {
       if (value === undefined || ['0', '1', 'false', 'true'].includes(value))
@@ -1011,10 +1083,10 @@ function baseFont(xml: string, baseline: Map<string, string>, style: CellStyle) 
       else complete = false;
     } else complete = false;
   }
-  return complete && font.children.length > 0;
+  return { complete: complete && font.children.length > 0, fixedColors };
 }
 
-function baseSolidFill(xml: string) {
+function baseSolidFill(xml: string, theme?: ThemeColors) {
   const fill = directXmlChildren(xml, 'fill', 1);
   if (!fill || fill.fields.size || fill.children.length !== 1) return;
   const pattern = directXmlChildren(fill.children[0].xml, 'patternFill', 2);
@@ -1028,10 +1100,10 @@ function baseSolidFill(xml: string) {
     )
   )
     return;
-  return opaqueRgb(colors.find(({ name }) => name === 'fgColor')?.fields);
+  return resolveStyleColor(colors.find(({ name }) => name === 'fgColor')?.fields, theme);
 }
 
-function rawCellFormats(xml: string): StyleFlags[] | undefined {
+function rawCellFormats(xml: string, theme?: ThemeColors): StyleFlags[] | undefined {
   const root = directXmlChildren(xml, 'styleSheet', 6, (name) =>
     ['cellXfs', 'cellStyleXfs', 'numFmts', 'fonts', 'fills', 'borders'].includes(name),
   );
@@ -1067,8 +1139,11 @@ function rawCellFormats(xml: string): StyleFlags[] | undefined {
   );
   if (baselineFont && defaultFontFields.size !== baselineFont.children.length)
     defaultFontFields.clear();
-  const fontStyles = new Map<number, { style: CellStyle; complete: boolean }>();
-  const fillColors = new Map<number, string | undefined>();
+  const fontStyles = new Map<
+    number,
+    { style: CellStyle; complete: boolean; fixedColors: boolean }
+  >();
+  const fillColors = new Map<number, ReturnType<typeof baseSolidFill>>();
   const borderProfiles = new Map<number, ReturnType<typeof simpleBorder>>();
   if (!entries?.length || !bases || !formats) return;
   const general = new Set(['0']);
@@ -1082,6 +1157,7 @@ function rawCellFormats(xml: string): StyleFlags[] | undefined {
     if (!xf || xf.fields.has('xmlns')) return;
     const style: CellStyle = {};
     let borderApproximation = false;
+    let fixedColors = false;
     const active = (fontOrFill: string) =>
       !['0', 'false'].includes(xf.fields.get(fontOrFill) ?? '');
     const unique = new Set(xf.children.map(({ name }) => name)).size === xf.children.length;
@@ -1110,20 +1186,27 @@ function rawCellFormats(xml: string): StyleFlags[] | undefined {
               const fields: CellStyle = {};
               result = {
                 style: fields,
-                complete: font?.name === 'font' && baseFont(font.xml, defaultFontFields, fields),
+                ...(font?.name === 'font'
+                  ? baseFont(font.xml, defaultFontFields, fields, theme)
+                  : { complete: false, fixedColors: false }),
               };
               fontStyles.set(index, result);
             }
             Object.assign(style, result.style);
+            fixedColors ||= result.fixedColors;
             return !result.complete;
           } else if (key === 'fillId') {
             if (!fillColors.has(index)) {
               const fill = fills?.[index];
-              fillColors.set(index, fill?.name === 'fill' ? baseSolidFill(fill.xml) : undefined);
+              fillColors.set(
+                index,
+                fill?.name === 'fill' ? baseSolidFill(fill.xml, theme) : undefined,
+              );
             }
             const color = fillColors.get(index);
             if (color) {
-              style.background = color;
+              style.background = color.rgb;
+              fixedColors ||= color.fixed;
               return false;
             }
           } else if (key === 'borderId') {
@@ -1186,6 +1269,7 @@ function rawCellFormats(xml: string): StyleFlags[] | undefined {
       visual: visual || other || !unique || !validFlags,
       number: !general.has(xf.fields.get('numFmtId') ?? '0'),
       borderApproximation,
+      fixedColors,
       ...(Object.keys(style).length ? { style } : {}),
     };
   };
@@ -1214,7 +1298,10 @@ export type BaseStyleAudit = {
   protection: number;
   defaultStyle: boolean;
   unknown: number;
-  styles: Map<number, { style: CellStyle; partial: boolean; borderApproximation: boolean }>;
+  styles: Map<
+    number,
+    { style: CellStyle; partial: boolean; borderApproximation: boolean; fixedColors: boolean }
+  >;
   lastCell: number;
   sourceRow: number;
   looksUpStyles: boolean;
@@ -1277,6 +1364,7 @@ function auditWorksheetStyleTag(
           style: flags.style,
           partial: flags.visual,
           borderApproximation: flags.borderApproximation,
+          fixedColors: flags.fixedColors,
         });
         if (!flags.visual) return true;
       }
@@ -1500,7 +1588,12 @@ export function reportWorksheetLosses(
     return stylesheet;
   };
   const styleXml = baseStyleAudits && readStyles();
-  const cellFormats = styleXml ? rawCellFormats(styleXml) : undefined;
+  const theme =
+    manifestXml && (baseStyleAudits || conditionalSources)
+      ? rawThemeColors(parts, manifestXml)
+      : undefined;
+  if (conditionalSources) conditionalSources.theme = theme;
+  const cellFormats = styleXml ? rawCellFormats(styleXml, theme) : undefined;
   const defaultStyle = cellFormats?.[0]?.visual === true || cellFormats?.[0]?.number === true;
   const hasMappedStyles = cellFormats?.some(({ style }) => style !== undefined) ?? false;
   let availableStyleCells = 65536;

@@ -1147,3 +1147,70 @@ test('renders and round-trips supported XLSX outlines after compatibility review
     numberFormat: '0.00',
   });
 });
+
+test('keeps theme and tinted cell colors after exporting fixed RGB and reopening', async ({
+  page,
+}) => {
+  const buffer = readFileSync(
+    new URL('../../benchmarks/xlsx-theme-colors-reader-2026-12-03/source.xlsx', import.meta.url),
+  );
+  await page.goto('/#budget');
+  await expect(page.locator('#scene-select')).toBeEnabled();
+  const review = page.getByRole('dialog', { name: 'Compatibility report' });
+  const upload = (bytes: Buffer) =>
+    page.locator('#file').setInputFiles({
+      name: 'theme-colors.xlsx',
+      mimeType: 'application/octet-stream',
+      buffer: bytes,
+    });
+  await upload(buffer);
+  await expect(review).toContainText('Theme and tinted cell colors were stored as fixed RGB');
+  await expect(review).toContainText(
+    'Theme and tinted conditional-format colors were stored as fixed RGB',
+  );
+  await review.getByRole('button', { name: 'Import converted workbook' }).click();
+  await expect(page.getByRole('tab', { name: 'Theme colors', exact: true })).toBeVisible();
+  const moveSelection = () =>
+    page.evaluate(() => {
+      const app = window.opensheet;
+      const [sheet] = app.getWorkbook().getSheets();
+      app.selection.set({ sheetId: sheet.id, ...sheet.range('D4').bounds });
+    });
+  await moveSelection();
+  const pixels = () =>
+    page.locator('.os-canvas').evaluate((element) => {
+      const ctx = (element as HTMLCanvasElement).getContext('2d')!;
+      return Array.from(
+        ctx.getImageData(Math.round(58 * devicePixelRatio), Math.round(39 * devicePixelRatio), 1, 1)
+          .data,
+      ).slice(0, 3);
+    });
+  await expect.poll(pixels).toEqual([160, 160, 160]);
+  await page.locator('#export-xlsx').click();
+  await expect(review).toContainText('Supported base cell styles written to XLSX');
+  const download = page.waitForEvent('download');
+  await review.getByRole('button', { name: 'Download converted XLSX' }).click();
+  const converted = await download;
+  const prior = await page.evaluate(() => window.opensheet.getWorkbook().id);
+  await upload(readFileSync((await converted.path())!));
+  await page.waitForFunction((id) => window.opensheet.getWorkbook().id !== id, prior);
+  await page.reload();
+  await expect(page.getByRole('tab', { name: 'Theme colors', exact: true })).toBeVisible();
+  await moveSelection();
+  await expect.poll(pixels).toEqual([160, 160, 160]);
+  const restored = await page.evaluate(async () => {
+    const book = window.opensheet.getWorkbook();
+    const [sheet] = book.getSheets();
+    return {
+      styles: await sheet.getConditionalStyles('A1:B1'),
+      fmt: (await book.getCell(sheet.id, 0, 0))?.numberFormat,
+    };
+  });
+  expect(restored).toEqual({
+    styles: [
+      { bold: true, color: '#24a0d1', background: '#a0a0a0' },
+      { italic: true, color: '#a12470', background: '#a0a0a0' },
+    ],
+    fmt: '0.00',
+  });
+});

@@ -20,6 +20,7 @@ import {
   reportWorksheetLosses,
   type AstralTextParts,
   type BaseStyleAudit,
+  type ConditionalSources,
 } from './worksheet-losses.js';
 import { createPrecedenceNormalizer } from './formula.js';
 import { astralTextRepairs } from './astral-text.js';
@@ -172,8 +173,9 @@ function convertSheetJS(
     });
   const normalize = createPrecedenceNormalizer();
   const sources = retained && new Map<string, XlsxValidationSheet>();
-  const conditionalSources: { sheets: Map<string, string[]>; styles?: string[] } | undefined =
-    retainedConditional && { sheets: new Map() };
+  const conditionalSources: ConditionalSources | undefined = retainedConditional && {
+    sheets: new Map(),
+  };
   const textParts: AstralTextParts = { sheets: new Map(), incomplete: false };
   const baseStyles = new Map<string, BaseStyleAudit>();
   const freezes = reportWorksheetLosses(
@@ -186,7 +188,10 @@ function convertSheetJS(
     textParts,
     baseStyles,
   );
-  const differentialFormats = conditionalSources?.styles?.map(readDifferentialFormat) ?? [];
+  const differentialFormats =
+    conditionalSources?.styles?.map((xml) =>
+      readDifferentialFormat(xml, conditionalSources.theme),
+    ) ?? [];
   const textRepairs = astralTextRepairs(textParts);
   let textRecoveryIncomplete = textRepairs.incomplete;
   let rawLinks: ReturnType<typeof rawHyperlinkTargets> | undefined;
@@ -330,7 +335,8 @@ function convertSheetJS(
         });
     }
     if (conditionalPlan) {
-      const { rules, total, cellIsRules, textRules, formulaRules } = conditionalPlan;
+      const { rules, total, cellIsRules, textRules, formulaRules, fixedColorRules } =
+        conditionalPlan;
       const guardedNumbers = rules.length - cellIsRules - textRules - formulaRules;
       if (rules.length) retainedConditional!.set(sh.id, rules);
       if (guardedNumbers)
@@ -375,6 +381,16 @@ function convertSheetJS(
           message:
             'Formula conditional formatting imported. OpenSheet may evaluate inputs differently.',
           count: formulaRules,
+        });
+      if (fixedColorRules)
+        add(r, {
+          code: 'XLSX_STYLE_COLORS_FIXED',
+          feature: 'conditional-formatting',
+          action: 'approximated',
+          severity: 'warning',
+          sheetId: sh.id,
+          message: 'Theme and tinted conditional-format colors were stored as fixed RGB',
+          count: fixedColorRules,
         });
       if (rules.length < total)
         add(r, {
@@ -436,6 +452,7 @@ function convertSheetJS(
       });
     let restoredStyles = 0;
     let approximatedBorders = 0;
+    let fixedColors = 0;
     visitCells((row, col, c) => {
       if (c === undefined || c === null) return;
       if (repairedTexts?.size) {
@@ -509,6 +526,7 @@ function convertSheetJS(
           record.styleId = id;
           restoredStyles++;
           if (mapped.borderApproximation) approximatedBorders++;
+          if (mapped.fixedColors) fixedColors++;
           baseStyle.styles.delete(cell);
         }
       }
@@ -554,6 +572,16 @@ function convertSheetJS(
         severity: 'warning',
         sheetId: sh.id,
         count: approximatedBorders,
+      });
+    if (fixedColors)
+      add(r, {
+        code: 'XLSX_STYLE_COLORS_FIXED',
+        feature: 'style',
+        message: 'Theme and tinted cell colors were stored as fixed RGB',
+        action: 'approximated',
+        severity: 'warning',
+        sheetId: sh.id,
+        count: fixedColors,
       });
     if (baseStyle) {
       for (const [position, { partial }] of baseStyle.styles) {

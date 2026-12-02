@@ -25,6 +25,8 @@ Formula conditional formatting round-trips a bounded set of same-sheet compariso
 
 XLSX import and byte export map supported direct font, fill, alignment and uniform thin outlines, including styled blanks. Export retains each cell's number format and discloses omitted fields or skipped patches. Import of styled blanks requires SheetJS stubs. [Style verification](../../docs/verification.md#xlsx-direct-base-style-export-2026-12-03), [border verification](../../docs/verification.md#xlsx-uniform-cell-borders-2026-12-03).
 
+Verified XLSX theme colors and lightness tints in cell and conditional styles are imported as fixed RGB. The compatibility report records the lost theme linkage. [Color verification](../../docs/verification.md#xlsx-theme-and-tinted-colors-2026-12-03).
+
 XLSX import and export report a potential semantic difference for detected `MATCH` and `VLOOKUP` calls. This conservative warning does not inspect the current lookup data: errors, blanks and wildcard matches can behave differently across applications. Strict conversion rejects the warning. The independent reader cases and their limits are documented in [formula reader findings](../../docs/formula-reader-findings.md). Other lookup functions and syntaxes are not fully audited.
 
 XLSX export writes literal boolean cells. LibreOffice 26.8.2.2 can rewrite those cells as `TRUE()` and `FALSE()` formulas on save while keeping the calculated values. The export report warns about that change to the cell inputs, and strict conversion rejects it. [Independent round trip](../../docs/verification.md#order-workbook-round-trip-in-libreoffice-2026-12-02).

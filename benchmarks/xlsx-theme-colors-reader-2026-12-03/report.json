@@ -1,0 +1,279 @@
+{
+  "date": "2026-12-03",
+  "openpyxl": "3.1.5",
+  "calc": "LibreOfficeDev 26.8.0.0.alpha0 2c87e51eeaa2b413ff4ae097b2705eea1995d8e5",
+  "scope": "Custom theme colors in the authored workbook and fixed RGB in the OpenSheet export and Calc save. Expected tints are independently computed with Python colorsys.",
+  "sourceTheme": {
+    "lt1": "E2F4F6",
+    "dk1": "061728",
+    "lt2": "EEECE1",
+    "dk2": "1F497D",
+    "accent1": "24A0D1",
+    "accent2": "808080",
+    "accent3": "A12470",
+    "accent4": "A02000",
+    "accent5": "808080",
+    "accent6": null,
+    "hlink": "0000FF",
+    "folHlink": "800080"
+  },
+  "files": {
+    "source.xlsx": {
+      "sha256": "328704595e4dc9b2fbf15c08b312a6d50c757a46383fa8036bc6a4cfc267d157",
+      "cells": {
+        "A1": {
+          "value": 1,
+          "numberFormat": "0.00",
+          "bold": true,
+          "color": {
+            "theme": "4"
+          },
+          "fill": {
+            "theme": "5",
+            "tint": "0.25"
+          }
+        },
+        "A2": {
+          "value": 2,
+          "numberFormat": "General",
+          "bold": false,
+          "color": {
+            "theme": "5",
+            "tint": "-0.25"
+          },
+          "fill": {
+            "rgb": "FF223344"
+          }
+        },
+        "A3": {
+          "value": 3,
+          "numberFormat": "General",
+          "bold": false,
+          "color": {
+            "rgb": "FF808080",
+            "tint": "0.5"
+          },
+          "fill": null
+        },
+        "A4": {
+          "value": 4,
+          "numberFormat": "General",
+          "bold": false,
+          "color": {
+            "theme": "0"
+          },
+          "fill": {
+            "theme": "1"
+          }
+        },
+        "A5": {
+          "value": 5,
+          "numberFormat": "General",
+          "bold": true,
+          "color": {
+            "theme": "9"
+          },
+          "fill": null
+        },
+        "A6": {
+          "value": 6,
+          "numberFormat": "General",
+          "bold": false,
+          "color": {
+            "theme": "7",
+            "tint": "-0.5"
+          },
+          "fill": null
+        },
+        "A7": {
+          "value": 7,
+          "numberFormat": "General",
+          "bold": false,
+          "color": {
+            "rgb": "FF345678"
+          },
+          "fill": null
+        }
+      },
+      "conditional": {
+        "target": "B1:B2",
+        "formula": "IF(ISNUMBER(B1),B1>0,FALSE())",
+        "fontColor": {
+          "theme": "6"
+        },
+        "fill": {
+          "theme": "8",
+          "tint": "0.25"
+        }
+      }
+    },
+    "opensheet-export.xlsx": {
+      "sha256": "d1a8319c858ba1024057a8674cfa76f4a493ce792e69805fb980e31a4aff9cf5",
+      "cells": {
+        "A1": {
+          "value": 1,
+          "numberFormat": "0.00",
+          "bold": true,
+          "color": {
+            "rgb": "FF24A0D1"
+          },
+          "fill": {
+            "rgb": "FFA0A0A0"
+          }
+        },
+        "A2": {
+          "value": 2,
+          "numberFormat": "General",
+          "bold": false,
+          "color": {
+            "rgb": "FF606060"
+          },
+          "fill": {
+            "rgb": "FF223344"
+          }
+        },
+        "A3": {
+          "value": 3,
+          "numberFormat": "General",
+          "bold": false,
+          "color": {
+            "rgb": "FFC0C0C0"
+          },
+          "fill": null
+        },
+        "A4": {
+          "value": 4,
+          "numberFormat": "General",
+          "bold": false,
+          "color": {
+            "rgb": "FFE2F4F6"
+          },
+          "fill": {
+            "rgb": "FF061728"
+          }
+        },
+        "A5": {
+          "value": 5,
+          "numberFormat": "General",
+          "bold": true,
+          "color": {
+            "theme": "1"
+          },
+          "fill": null
+        },
+        "A6": {
+          "value": 6,
+          "numberFormat": "General",
+          "bold": false,
+          "color": {
+            "rgb": "FF501000"
+          },
+          "fill": null
+        },
+        "A7": {
+          "value": 7,
+          "numberFormat": "General",
+          "bold": false,
+          "color": {
+            "rgb": "FF345678"
+          },
+          "fill": null
+        }
+      },
+      "conditional": {
+        "target": "B1:B2",
+        "formula": "IF(ISNUMBER(B1),B1>0,FALSE())",
+        "fontColor": {
+          "rgb": "FFA12470"
+        },
+        "fill": {
+          "rgb": "FFA0A0A0"
+        }
+      }
+    },
+    "calc-saved.xlsx": {
+      "sha256": "6c6089ce69eaa4a9bf0619289e750218e69a135e178d026284e290ae393d7132",
+      "cells": {
+        "A1": {
+          "value": 1,
+          "numberFormat": "0.00",
+          "bold": true,
+          "color": {
+            "rgb": "FF24A0D1"
+          },
+          "fill": {
+            "rgb": "FFA0A0A0"
+          }
+        },
+        "A2": {
+          "value": 2,
+          "numberFormat": "General",
+          "bold": false,
+          "color": {
+            "rgb": "FF606060"
+          },
+          "fill": {
+            "rgb": "FF223344"
+          }
+        },
+        "A3": {
+          "value": 3,
+          "numberFormat": "General",
+          "bold": false,
+          "color": {
+            "rgb": "FFC0C0C0"
+          },
+          "fill": null
+        },
+        "A4": {
+          "value": 4,
+          "numberFormat": "General",
+          "bold": false,
+          "color": {
+            "rgb": "FFE2F4F6"
+          },
+          "fill": {
+            "rgb": "FF061728"
+          }
+        },
+        "A5": {
+          "value": 5,
+          "numberFormat": "General",
+          "bold": true,
+          "color": {
+            "theme": "1"
+          },
+          "fill": null
+        },
+        "A6": {
+          "value": 6,
+          "numberFormat": "General",
+          "bold": false,
+          "color": {
+            "rgb": "FF501000"
+          },
+          "fill": null
+        },
+        "A7": {
+          "value": 7,
+          "numberFormat": "General",
+          "bold": false,
+          "color": {
+            "rgb": "FF345678"
+          },
+          "fill": null
+        }
+      },
+      "conditional": {
+        "target": "B1:B2",
+        "formula": "IF(ISNUMBER(B1),B1>0,FALSE())",
+        "fontColor": {
+          "rgb": "FFA12470"
+        },
+        "fill": {
+          "rgb": "FFA0A0A0"
+        }
+      }
+    }
+  }
+}

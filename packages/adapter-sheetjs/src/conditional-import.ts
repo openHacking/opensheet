@@ -2,6 +2,7 @@ import { LIMITS, parseAddress, type ConditionalRule } from '@opensheetjs/core';
 import { decimalOperators, parseXlsxDecimalLiteral } from './validation-decimal.js';
 import { directXmlChildren, xmlAttribute } from './worksheet-losses.js';
 import { conditionalFormula } from './conditional-formula.js';
+import { resolveStyleColor, type ThemeColors } from './xlsx-style-colors.js';
 import {
   guardedTextConditional,
   literalTextConditional,
@@ -45,19 +46,18 @@ function guardedNumber(formula: string, cell: string): NumberCondition | undefin
     return { kind: 'number', operator: inside ? 'between' : 'notBetween', first, second };
 }
 
-function rgb(fields: Map<string, string> | undefined) {
-  const value = fields?.get('rgb');
-  if (fields?.size === 1 && value && /^FF[\dA-F]{6}$/i.test(value))
-    return `#${value.slice(2).toLowerCase()}`;
-}
-
 function bool(value: string | undefined, fallback: boolean) {
   if (value === undefined) return fallback;
   if (value === '1' || value === 'true') return true;
   if (value === '0' || value === 'false') return false;
 }
 
-export function readDifferentialFormat(xml: string): ConditionalRule['style'] | undefined {
+type DifferentialFormat = { style: ConditionalRule['style']; fixedColors: boolean };
+
+export function readDifferentialFormat(
+  xml: string,
+  theme?: ThemeColors,
+): DifferentialFormat | undefined {
   const differential = directXmlChildren(xml, 'dxf', 2);
   if (
     !differential ||
@@ -66,6 +66,7 @@ export function readDifferentialFormat(xml: string): ConditionalRule['style'] | 
   )
     return;
   const style: ConditionalRule['style'] = {};
+  let fixedColors = false;
   for (const { name, xml } of differential.children) {
     if (name === 'font') {
       const font = directXmlChildren(xml, 'font', 4);
@@ -78,9 +79,10 @@ export function readDifferentialFormat(xml: string): ConditionalRule['style'] | 
       for (const { name, fields, body } of font.children) {
         if (!fields || body.trim()) return;
         if (name === 'color') {
-          const color = rgb(fields);
+          const color = resolveStyleColor(fields, theme);
           if (!color) return;
-          style.color = color;
+          style.color = color.rgb;
+          fixedColors ||= color.fixed;
         } else {
           if (fields.size !== Number(fields.has('val'))) return;
           const value = fields.get('val');
@@ -107,12 +109,14 @@ export function readDifferentialFormat(xml: string): ConditionalRule['style'] | 
         pattern.fields.size === 1 &&
         pattern.fields.get('patternType') === 'solid' &&
         color.name === 'fgColor';
-      const background = (plain || solid) && !color.body.trim() && rgb(color.fields);
+      const background =
+        (plain || solid) && !color.body.trim() && resolveStyleColor(color.fields, theme);
       if (!background) return;
-      style.background = background;
+      style.background = background.rgb;
+      fixedColors ||= background.fixed;
     } else return;
   }
-  if (Object.keys(style).length) return style;
+  if (Object.keys(style).length) return { style, fixedColors };
 }
 
 function unsigned(value: string | undefined) {
@@ -157,13 +161,14 @@ function cellIs(condition: string | undefined, formulas: string[]): NumberCondit
 
 export function planConditionalImport(
   sources: string[],
-  styles: ReadonlyArray<ConditionalRule['style'] | undefined>,
+  styles: ReadonlyArray<DifferentialFormat | undefined>,
 ) {
   const priorities = new Set<number>();
   const retained: {
     priority: number;
     rule: ConditionalRule;
     cellIs: boolean;
+    fixedColors: boolean;
     formula?: NonNullable<ReturnType<typeof conditionalFormula>>;
   }[] = [];
   let total = 0;
@@ -217,9 +222,9 @@ export function planConditionalImport(
       )
         continue;
       const index = unsigned(fields.get('dxfId'));
-      const style = index === undefined ? undefined : styles[index];
+      const format = index === undefined ? undefined : styles[index];
       const stopIfTrue = bool(fields.get('stopIfTrue'), false);
-      if (!style || stopIfTrue === undefined) continue;
+      if (!format || stopIfTrue === undefined) continue;
       const definition = directXmlChildren(child.xml, 'cfRule', type === 'cellIs' ? 2 : 1);
       if (
         !definition?.children.length ||
@@ -255,10 +260,11 @@ export function planConditionalImport(
             id: `xlsx-${priority}`,
             range,
             condition: mapped,
-            style: { ...style },
+            style: { ...format.style },
             stopIfTrue,
           },
           cellIs: type === 'cellIs',
+          fixedColors: format.fixedColors,
           formula,
         });
     }
@@ -290,6 +296,7 @@ export function planConditionalImport(
     cellIsRules,
     textRules,
     formulaRules: formulas.length,
+    fixedColorRules: selected.filter(({ fixedColors }) => fixedColors).length,
     dependencyRows: Math.max(0, ...formulas.map(({ rows }) => rows)),
     dependencyColumns: Math.max(0, ...formulas.map(({ columns }) => columns)),
   };
