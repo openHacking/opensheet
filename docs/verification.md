@@ -1,5 +1,11 @@
 # Verification
 
+## Concurrent first opens of one workbook (2026-12-02)
+
+An opener that finds a busy writer and no head waits up to five seconds for the first revision or for the writer lock to become available. When the first tab publishes, the second opens that same revision read-only. When the first tab closes before publication, the second can acquire the lock and retry creation. If the writer is still busy after the wait, the opener reports `REVISION_CONFLICT` and the playground offers Try again.
+
+The [browser regression](../tests/e2e/performance-concurrent-open.spec.ts) holds the first Performance Lab tab after its metadata record commits and confirms the second observes a missing head. Chromium, Firefox and WebKit verify the published sheet identity and revision, writer handover and edit persistence after closure, and a retry after the wait expires. The Chromium comparison on the earlier code reported `CORRUPT_STORAGE` in both the publication and closure cases.
+
 ## Retrying interrupted first workbook creation (2026-12-02)
 
 While holding a workbook's writer lock, initial creation records a marker before staging records. The first head write removes the marker in the same IndexedDB transaction. A later creation attempt for the same ID can reclaim marked staging if the head is absent. Unmarked data still follows the missing-head recovery path, and workbooks under other IDs are untouched. Existing provisional data that predates the marker still requires explicit recovery.

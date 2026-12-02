@@ -327,6 +327,17 @@ export class Engine {
             sheets: input.sheets.map((s) => ({ ...s, blocks: [] })),
           }));
     await this.lock();
+    // Another tab can hold the writer lock before it has a head for readers to open.
+    const waitUntil = Date.now() + 5000;
+    while (!this.writer && !(await this.headExists())) {
+      if (Date.now() >= waitUntil)
+        throw new OpenSheetError(
+          'REVISION_CONFLICT',
+          'Another tab is still opening this workbook; try again',
+        );
+      await new Promise<void>((resolve) => setTimeout(resolve, 25));
+      await this.lock();
+    }
     if (!this.writer) {
       await this.loadReadOnly(true);
       return this.view();
