@@ -304,21 +304,34 @@ function convertSheetJS(
           count: total - rules.length,
         });
     }
+    sh.merges = merges.map((m: any) => ({
+      startRow: m.s.r,
+      startColumn: m.s.c,
+      endRow: m.e.r + 1,
+      endColumn: m.e.c + 1,
+    }));
     const validation = sources?.get(name);
     const validationPlan =
       validation &&
-      planValidationImport(validation, snapshot.dateSystem, (row, column) => {
-        const ref = address(row, column);
-        const cell = hasDense
-          ? dense?.[row]?.[column]
-          : Object.hasOwn(ws, ref)
-            ? ws[ref]
-            : undefined;
-        if (!cell || cell.f !== undefined || cell.F !== undefined || cell.D !== undefined) return;
-        if (cell.t === 's' && typeof cell.v === 'string') return recoveredText(cell, ref) ?? cell.v;
-        if (cell.t === 'n' && typeof cell.v === 'number' && Number.isFinite(cell.v)) return cell.v;
-        if (cell.t === 'b' && typeof cell.v === 'boolean') return cell.v;
-      });
+      planValidationImport(
+        validation,
+        snapshot.dateSystem,
+        (row, column) => {
+          const ref = address(row, column);
+          const cell = hasDense
+            ? dense?.[row]?.[column]
+            : Object.hasOwn(ws, ref)
+              ? ws[ref]
+              : undefined;
+          if (!cell || cell.f !== undefined || cell.F !== undefined || cell.D !== undefined) return;
+          if (cell.t === 's' && typeof cell.v === 'string')
+            return recoveredText(cell, ref) ?? cell.v;
+          if (cell.t === 'n' && typeof cell.v === 'number' && Number.isFinite(cell.v))
+            return cell.v;
+          if (cell.t === 'b' && typeof cell.v === 'boolean') return cell.v;
+        },
+        sh.merges,
+      );
     const blocks = new Map<string, CellRecord[]>();
     const issue = (
       code: string,
@@ -421,12 +434,6 @@ function convertSheetJS(
       const [row, column] = address.split('/').map(Number);
       return { row, column, data: encodeFileCells(cells, new Map()) };
     });
-    sh.merges = merges.map((m: any) => ({
-      startRow: m.s.r,
-      startColumn: m.s.c,
-      endRow: m.e.r + 1,
-      endColumn: m.e.c + 1,
-    }));
     rowMeta.forEach((m: any, i: number) => {
       if (m)
         (sh.rows.meta ??= {})[i] = {
@@ -475,7 +482,12 @@ function convertSheetJS(
           }
       }
       const decimals =
-        plan.preserved - plan.dates - plan.inlineLists - plan.rangeLists - plan.textLengths;
+        plan.preserved -
+        plan.dates -
+        plan.inlineLists -
+        plan.rangeLists -
+        plan.textLengths -
+        plan.formulas;
       if (decimals)
         add(r, {
           code: 'XLSX_DECIMAL_VALIDATION_IMPORTED',
@@ -517,6 +529,17 @@ function convertSheetJS(
           message:
             'Text length rules imported. OpenSheet counts Unicode code points and checks text values only.',
           count: plan.textLengths,
+        });
+      if (plan.formulas)
+        add(r, {
+          code: 'XLSX_CUSTOM_VALIDATION_IMPORTED',
+          feature: 'data-validation',
+          action: 'approximated',
+          severity: 'warning',
+          sheetId: sh.id,
+          message:
+            'Custom validation imported. OpenSheet may compare mixed types or handle blank dependencies differently.',
+          count: plan.formulas,
         });
       if (plan.rangeLists)
         add(r, {

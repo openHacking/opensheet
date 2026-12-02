@@ -2380,6 +2380,126 @@ it('round-trips text-length rules with explicit character and type compatibility
   }
 });
 
+it('round-trips custom validation with relative, mixed and absolute references', async () => {
+  for (const fixture of ['source.xlsx', 'calc-saved.xlsx']) {
+    const path = `benchmarks/xlsx-custom-validation-reader-2026-12-03/${fixture}`;
+    const input = XLSX.read(readFileSync(path), { bookFiles: true, cellFormula: true });
+    const converted = fromSheetJSWithRules(input);
+    if (converted.file.schemaVersion !== 4) throw new Error('Expected custom validation');
+    const entries = converted.file.sheets[0].validation;
+    expect(entries.map(({ rule }) => rule.kind === 'formula' && rule.expression)).toEqual([
+      'A2>0',
+      '$F2<10',
+      '$F$2>=0',
+      'TRUE()',
+    ]);
+    expect(converted.report.issues).toEqual(
+      expect.arrayContaining([
+        expect.objectContaining({ code: 'XLSX_CUSTOM_VALIDATION_IMPORTED', count: 4 }),
+        expect.objectContaining({ code: 'DATA_VALIDATION_UNSUPPORTED', count: 4 }),
+      ]),
+    );
+    expect(() => fromSheetJSWithRules(input, { unsupported: 'strict' })).toThrow(
+      'Strict compatibility check failed',
+    );
+    const book = await createWorkbook();
+    try {
+      await book.importJSON(converted.file);
+      const [sheet] = book.getSheets();
+      expect(await sheet.range('D2').getValues()).toEqual([[-1]]);
+      await expect(sheet.range('A3').setValues([[-1]])).rejects.toMatchObject({
+        code: 'VALIDATION_REJECTED',
+      });
+      await sheet.range('A3').setValues([[null]]);
+      await sheet.range('B4').setValues([['ok']]);
+      await expect(sheet.range('B3').setValues([['warn']])).rejects.toMatchObject({
+        code: 'VALIDATION_WARNING',
+      });
+      await expect(sheet.range('B2').setValues([[null]])).rejects.toMatchObject({
+        code: 'VALIDATION_WARNING',
+      });
+      await sheet.range('C3').setValues([['absolute']]);
+      const native = await book.toNativeJSON();
+      const spy = vi.fn(XLSX.write);
+      expect(() => writeXlsx(native, { ...XLSX, write: spy }, { unsupported: 'strict' })).toThrow(
+        'Strict compatibility check failed',
+      );
+      expect(spy).not.toHaveBeenCalled();
+      const output = writeXlsx(native, XLSX);
+      expect(output.report.issues).toContainEqual(
+        expect.objectContaining({
+          code: 'XLSX_CUSTOM_VALIDATION_EXPORTED',
+          count: 4,
+          action: 'approximated',
+        }),
+      );
+      const xlsx: SheetJSWorkbook = XLSX.read(output.bytes, { bookFiles: true });
+      const xml = new TextDecoder().decode(xlsx.files!['xl/worksheets/sheet1.xml'].content);
+      expect(xml).toContain('<formula1>$F2&lt;10</formula1>');
+      const restored = fromSheetJSWithRules(xlsx).file;
+      expect(restored.schemaVersion === 4 && restored.sheets[0].validation).toEqual(entries);
+      if (native.schemaVersion !== 4) throw new Error('Expected native custom validation');
+      const rule = native.sheets[0].validation[0].rule;
+      if (rule.kind !== 'formula') throw new Error('Expected custom formula');
+      for (const expression of ['SUM(A2:A4)>0', 'A99800>0', 'Other!A2>0']) {
+        rule.expression = expression;
+        expect(writeXlsx(native, XLSX).report.issues).toContainEqual(
+          expect.objectContaining({ code: 'XLSX_VALIDATION_NOT_EXPORTED', count: 1 }),
+        );
+      }
+    } finally {
+      await book.deleteStorage();
+    }
+  }
+});
+
+it('drops custom validation whose dependency cannot be verified before native restore', async () => {
+  const path = 'benchmarks/xlsx-custom-validation-reader-2026-12-03/source.xlsx';
+  const read = (edit: (xml: string) => string) => {
+    const input: SheetJSWorkbook = XLSX.read(readFileSync(path), {
+      bookFiles: true,
+      cellFormula: false,
+    });
+    const part = input.files!['xl/worksheets/sheet1.xml'];
+    part.content = new TextEncoder().encode(edit(new TextDecoder().decode(part.content)));
+    return input;
+  };
+  const cases = [
+    ['$F2&lt;10', '$F99999&lt;10'], // relative offset would exceed the native row limit
+    ['$F2&lt;10', '[Other.xlsx]Sheet1!F2&lt;10'],
+    ['$F2&lt;10', '$F2&lt;1E-999'],
+    ['$F2&lt;10', '$F2&lt;10<unexpected/>'],
+    ['$F2&lt;10', '$F2&lt;0.123456789012345', 'B2:B4', 'B2:B64000'], // evaluation budget
+    ['$F2&lt;10', '$G2&lt;10'], // raw formula omitted by the caller
+    ['$F2&lt;10', '$F2&lt;10', 'B2:B4', 'B2:B4 D8'], // ambiguous anchor
+  ];
+  for (const [before, after, oldTarget = '', newTarget = ''] of cases) {
+    const input = read((xml) =>
+      xml.replace(before, after).replace(`sqref="${oldTarget}"`, `sqref="${newTarget}"`),
+    );
+    const { file, report } = fromSheetJSWithRules(input);
+    if (file.schemaVersion !== 4) throw new Error('Expected remaining custom rules');
+    expect(
+      file.sheets[0].validation.map(({ rule }) => rule.kind === 'formula' && rule.expression),
+    ).toEqual(['A2>0', '$F$2>=0', 'TRUE()']);
+    expect(report.issues).toContainEqual(
+      expect.objectContaining({ code: 'DATA_VALIDATION_UNSUPPORTED', count: 5 }),
+    );
+  }
+  const repeatedText = read((xml) =>
+    xml.replace('$F2&lt;10', '$F$2&lt;10').replace('sqref="B2:B4"', 'sqref="B2:B100"'),
+  );
+  repeatedText.Sheets.Predicates.F2 = { t: 's', v: 'a'.repeat(32500) };
+  const { file, report } = fromSheetJSWithRules(repeatedText);
+  if (file.schemaVersion !== 4) throw new Error('Expected remaining custom rules');
+  expect(
+    file.sheets[0].validation.map(({ rule }) => rule.kind === 'formula' && rule.expression),
+  ).toEqual(['A2>0', '$F$2>=0', 'TRUE()']);
+  expect(report.issues).toContainEqual(
+    expect.objectContaining({ code: 'DATA_VALIDATION_UNSUPPORTED', count: 5 }),
+  );
+});
+
 it('rejects unrepresentable text-length bounds and omits costly rules without discarding cells', async () => {
   const path = 'benchmarks/xlsx-text-length-validation-reader-2026-12-03/source.xlsx';
   const edit = (bound: string): SheetJSWorkbook => {

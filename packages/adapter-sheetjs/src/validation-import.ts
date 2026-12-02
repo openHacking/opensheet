@@ -5,6 +5,7 @@ import {
   parseAddress,
   scalarValue,
   type CellInput,
+  type CellValue,
   type Rect,
   type ValidationEntry,
   type WorkbookFile,
@@ -21,6 +22,7 @@ import {
   type ListRule,
   type ListValue,
 } from './validation-list.js';
+import { validationFormula } from './validation-formula.js';
 import { xmlAttribute } from './worksheet-losses.js';
 
 export type XlsxValidationSource = { fields: Map<string, string>; body?: string };
@@ -31,9 +33,11 @@ export type XlsxValidationSheet = {
   dateSystem?: WorkbookFile['dateSystem'];
 };
 type ComparableRule = Extract<ValidationEntry['rule'], { kind: 'number' | 'date' | 'textLength' }>;
+type FormulaRule = Extract<ValidationEntry['rule'], { kind: 'formula' }>;
 type MappedRule = {
-  rule: ComparableRule | ListRule;
+  rule: ComparableRule | ListRule | FormulaRule;
   listSource?: 'inline' | 'range';
+  predicate?: NonNullable<ReturnType<typeof validationFormula>>;
 };
 type Candidate = MappedRule & {
   ranges: Rect[];
@@ -101,6 +105,7 @@ function parseRule(
   { fields, body }: XlsxValidationSource,
   dateSystem: WorkbookFile['dateSystem'] | undefined,
   readListRange: (formula: string) => ListValue[] | undefined,
+  targets: Rect[],
 ): MappedRule | undefined {
   const type = fields.get('type');
   const operator = (Object.keys(decimalOperators) as ComparableRule['operator'][]).find(
@@ -110,7 +115,7 @@ function parseRule(
   const blank = fields.get('allowBlank');
   if (
     !operator ||
-    (type !== 'decimal' && type !== 'date' && type !== 'list' && type !== 'textLength') ||
+    !['decimal', 'date', 'list', 'textLength', 'custom'].includes(type ?? '') ||
     (type === 'date' && dateSystem === undefined) ||
     !trueSetting(fields.get('showErrorMessage')) ||
     (!falseSetting(blank) && !trueSetting(blank)) ||
@@ -126,6 +131,22 @@ function parseRule(
   if (!formulas) return;
   const policy = errorStyle === 'stop' ? 'reject' : 'warn';
   const allowBlank = trueSetting(blank);
+  if (type === 'custom') {
+    // A discontiguous sqref has no independently verified relative anchor for each area.
+    if (
+      targets.length !== 1 ||
+      operator !== 'between' ||
+      (formulas[2] !== undefined && formulas[2].trim() !== '0')
+    )
+      return;
+    const predicate = validationFormula(xmlAttribute(formulas[1]), targets[0]);
+    if (predicate)
+      return {
+        rule: { kind: 'formula', expression: predicate.expression, allowBlank, policy },
+        predicate,
+      };
+    return;
+  }
   if (type === 'list') {
     // Calc adds the otherwise unused defaults when it saves a list.
     if (operator !== 'between' || (formulas[2] !== undefined && formulas[2].trim() !== '0')) return;
@@ -158,7 +179,7 @@ function parseRule(
     return;
   return {
     rule: {
-      kind: type === 'decimal' ? 'number' : type,
+      kind: type === 'date' || type === 'textLength' ? type : 'number',
       operator,
       first,
       ...(second === undefined ? {} : { second }),
@@ -173,12 +194,15 @@ export function planValidationImport(
   { rules: sources, formulaCells, formulaRanges, dateSystem: rawDateSystem }: XlsxValidationSheet,
   dateSystem: WorkbookFile['dateSystem'],
   readChoice: (row: number, column: number) => ListValue | undefined,
+  merges: readonly Rect[],
 ) {
   const candidates: Candidate[] = [];
   const byCell = new Map<number, Candidate>();
   const targets = validationTargets(sources);
   const formulaAreas = formulaRanges.map((ref) => parseTargets(ref));
   const key = (row: number, column: number) => row * LIMITS.columns + column;
+  const formulaInputs = new Map<number, CellValue>();
+  const unverifiable = { error: '#LIMIT!' };
   let formulaPositions: Set<number> | undefined;
   let listReads = 0;
   const readListRange = (formula: string) => {
@@ -225,9 +249,18 @@ export function planValidationImport(
         source,
         rawDateSystem === dateSystem ? rawDateSystem : undefined,
         readListRange,
+        ranges,
       );
       if (!mapped) continue;
       const { rule } = mapped;
+      const dependency = mapped.predicate?.dependency?.range;
+      if (
+        mapped.predicate &&
+        merges.some(
+          (merge) => intersects(merge, ranges[0]) || (dependency && intersects(merge, dependency)),
+        )
+      )
+        continue;
       const area = ranges.reduce(
         (sum, range) =>
           sum + (range.endRow - range.startRow) * (range.endColumn - range.startColumn),
@@ -242,7 +275,9 @@ export function planValidationImport(
               (sum: number, value) => sum + (typeof value === 'string' ? value.length + 1 : 1),
               0,
             )
-          : 1);
+          : rule.kind === 'formula'
+            ? (area + 1) * rule.expression.length
+            : 1);
       // Native restore checks every target including blank cells, against every
       // entry. Reserve both that work and the range-intersection work.
       if (cells > 65536 || count * (cells + count) + ruleWork + weight > 1_000_000) continue;
@@ -261,8 +296,14 @@ export function planValidationImport(
       ruleWork += weight;
       for (const range of ranges)
         for (let row = range.startRow; row < range.endRow; row++)
-          for (let column = range.startColumn; column < range.endColumn; column++)
+          for (let column = range.startColumn; column < range.endColumn; column++) {
             byCell.set(key(row, column), candidate);
+            if (mapped.predicate) formulaInputs.set(key(row, column), null);
+          }
+      if (dependency)
+        for (let row = dependency.startRow; row < dependency.endRow; row++)
+          for (let column = dependency.startColumn; column < dependency.endColumn; column++)
+            formulaInputs.set(key(row, column), null);
     }
   }
   // Consult raw formula locations even if the SheetJS caller omitted cell stubs
@@ -271,22 +312,35 @@ export function planValidationImport(
     const { row, column } = parseAddress(address);
     const candidate = column < LIMITS.columns && byCell.get(row * LIMITS.columns + column);
     if (candidate) candidate.incompatible = true;
+    const index = key(row, column);
+    if (column < LIMITS.columns && formulaInputs.has(index)) formulaInputs.set(index, unverifiable);
   }
   for (const ranges of formulaAreas) {
-    for (const candidate of candidates)
+    for (const candidate of candidates) {
+      const dependency = candidate.predicate?.dependency?.range;
       if (
         !ranges ||
-        candidate.ranges.some((target) => ranges.some((range) => intersects(target, range)))
+        ranges.some(
+          (range) =>
+            candidate.ranges.some((target) => intersects(target, range)) ||
+            (dependency && intersects(dependency, range)),
+        )
       )
         candidate.incompatible = true;
+    }
   }
   return {
     inspect(row: number, column: number, input: CellInput) {
-      const candidate = byCell.get(row * LIMITS.columns + column);
+      const index = key(row, column);
+      const unverified =
+        input.type === 'formula' || (input.type === 'error' && input.code === '#LIMIT!');
+      if (formulaInputs.has(index) && formulaInputs.get(index) !== unverifiable)
+        formulaInputs.set(index, unverified ? unverifiable : scalarValue(input));
+      const candidate = byCell.get(index);
       if (!candidate || candidate.incompatible) return;
       // Hard violations would abort native restore. A formula's foreign cache
       // cannot prove that OpenSheet's recalculated value will fit the rule.
-      if (input.type === 'formula' || (input.type === 'error' && input.code === '#LIMIT!')) {
+      if (unverified) {
         candidate.incompatible = true;
         return;
       }
@@ -302,7 +356,7 @@ export function planValidationImport(
           return;
         }
       }
-      if (candidate.rule.policy === 'warn') return;
+      if (candidate.predicate || candidate.rule.policy === 'warn') return;
       const matched =
         candidate.choices && value !== null && value !== ''
           ? typeof value !== 'object' && candidate.choices.has(value)
@@ -314,6 +368,7 @@ export function planValidationImport(
       let preserved = 0;
       let dates = 0;
       let textLengths = 0;
+      let formulas = 0;
       let inlineLists = 0;
       let rangeLists = 0;
       let rows = 0;
@@ -329,13 +384,41 @@ export function planValidationImport(
         ruleWork,
         textWork,
         listSource,
+        predicate,
       } of candidates) {
         if (incompatible || (rule.policy === 'reject' && !rule.allowBlank && area !== nonblank))
           continue;
         const count = entries.length + ranges.length;
-        if (count * (cells + area + count) + work + ruleWork + textWork > 1_000_000) continue;
+        let candidateWork = ruleWork + textWork;
+        const budget = 1_000_000 - count * (cells + area + count) - work;
+        if (candidateWork > budget) continue;
+        if (predicate) {
+          const target = ranges[0];
+          const dependency = predicate.dependency;
+          let safe = true;
+          for (let row = target.startRow; safe && row < target.endRow; row++)
+            for (let column = target.startColumn; safe && column < target.endColumn; column++) {
+              const position = dependency?.position(row, column);
+              const value = position
+                ? formulaInputs.get(key(position.row, position.column))!
+                : null;
+              if (typeof value === 'string') candidateWork += value.length;
+              if (value === unverifiable || candidateWork > budget) safe = false;
+              else if (rule.policy === 'reject') {
+                const input = formulaInputs.get(key(row, column))!;
+                if (input !== null && input !== '')
+                  safe = typeof input !== 'object' && predicate.matches(value);
+              }
+            }
+          if (!safe) continue;
+          if (dependency) {
+            rows = Math.max(rows, dependency.range.endRow);
+            columns = Math.max(columns, dependency.range.endColumn);
+          }
+          formulas++;
+        }
         cells += area;
-        work += ruleWork + textWork;
+        work += candidateWork;
         preserved++;
         if (rule.kind === 'date') dates++;
         if (rule.kind === 'textLength') textLengths++;
@@ -348,7 +431,17 @@ export function planValidationImport(
           entries.push({ id: `xlsx-${type}-${entries.length + 1}`, range, rule: { ...rule } });
         }
       }
-      return { entries, preserved, dates, textLengths, inlineLists, rangeLists, rows, columns };
+      return {
+        entries,
+        preserved,
+        dates,
+        textLengths,
+        formulas,
+        inlineLists,
+        rangeLists,
+        rows,
+        columns,
+      };
     },
   };
 }

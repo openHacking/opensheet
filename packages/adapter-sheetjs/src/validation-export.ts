@@ -14,6 +14,7 @@ import {
 } from './validation-decimal.js';
 import { isXlsxDateBound } from './date-serial.js';
 import { inlineListFormula } from './validation-list.js';
+import { validationFormula } from './validation-formula.js';
 
 export function planValidationExport(
   sheet: ValidationWorkbookFile['sheets'][number],
@@ -46,6 +47,7 @@ export function planValidationExport(
   let dates = 0;
   let lists = 0;
   let textLengths = 0;
+  let formulas = 0;
   for (const entry of entries) {
     const { rule, range } = entry;
     // Excel applies a single validation per cell. Retaining only one of several
@@ -65,7 +67,18 @@ export function planValidationExport(
       );
       continue;
     }
-    if (rule.kind !== 'number' && rule.kind !== 'date' && rule.kind !== 'textLength') continue;
+    if (rule.kind === 'formula') {
+      const formula = validationFormula(rule.expression, range);
+      const dependency = formula?.dependency?.range;
+      if (!formula || (dependency && (dependency.endRow > rows || dependency.endColumn > columns)))
+        continue;
+      const xml = formula.expression.replaceAll('<', '&lt;').replaceAll('>', '&gt;');
+      formulas++;
+      rules.push(
+        `<dataValidation type="custom" ${attributes}><formula1>${xml}</formula1></dataValidation>`,
+      );
+      continue;
+    }
     const fits =
       rule.kind === 'date'
         ? (value: number) => isXlsxDateBound(value, dateSystem)
@@ -87,6 +100,7 @@ export function planValidationExport(
     dates,
     lists,
     textLengths,
+    formulas,
     xml: rules.length
       ? `<dataValidations count="${rules.length}">${rules.join('')}</dataValidations>`
       : '',
@@ -99,7 +113,7 @@ export function reportValidationExport(
   plan: ReturnType<typeof planValidationExport>,
   status: 'preflight' | 'patched' | 'skipped',
 ) {
-  const decimals = plan.mapped - plan.dates - plan.lists - plan.textLengths;
+  const decimals = plan.mapped - plan.dates - plan.lists - plan.textLengths - plan.formulas;
   if (status === 'patched' && decimals)
     add(report, {
       code: 'XLSX_DECIMAL_VALIDATION_EXPORTED',
@@ -145,6 +159,17 @@ export function reportValidationExport(
       severity: 'warning',
       sheetId,
       count: plan.textLengths,
+    });
+  if (status !== 'skipped' && plan.formulas)
+    add(report, {
+      code: 'XLSX_CUSTOM_VALIDATION_EXPORTED',
+      feature: 'data-validation',
+      message:
+        'Other XLSX editors may compare mixed types or handle blank dependencies differently in custom validation.',
+      action: 'approximated',
+      severity: 'warning',
+      sheetId,
+      count: plan.formulas,
     });
   const unsupported = plan.total - plan.mapped;
   if (unsupported)

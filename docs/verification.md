@@ -1,5 +1,11 @@
 # Verification
 
+## XLSX custom validation (2026-12-03)
+
+openpyxl authored eight custom rules. Calc preserved all eight predicates, targets and alerts on save and supplied a zero placeholder as the unused second operand. OpenSheet restores four rules from either file. They cover a relative self-reference, a mixed reference to a second column, an absolute reference and a logical constant. The omitted rules have an existing hard violation, a formula-backed reference, an unsupported function or a discontiguous target. openpyxl independently confirmed the four retained rules and the original cell values and types in the OpenSheet export. [Reader observations](../benchmarks/xlsx-custom-validation-reader-2026-12-03/report.json).
+
+Adapter tests check native enforcement, required blanks, formula dependencies with caller-side formula parsing disabled, malformed expressions, the evaluation budget and strict rejection before the XLSX writer runs. Browser tests exercise both file Workers, edits on different rows, compatibility review, download, reimport and reopen. The independent files verify stored rules and inputs. Excel validation-dialog behavior remains unverified. [Adapter tests](../tests/interop.test.ts), [browser tests](../tests/e2e/xlsx-rule-loss.spec.ts), [Excel custom validation contract](https://learn.microsoft.com/en-us/office/vba/api/excel.validation.add).
+
 ## XLSX text-length validation and Unicode (2026-12-03)
 
 openpyxl authored two supported text-length rules and three loss cases with non-text values, an expression bound and a required blank. Calc preserved the cell values and rule definitions on save, adding a neutral zero for unused second operands. Native import retains the supported rules, counts Unicode code points, and reports the omitted rules. openpyxl independently confirmed both retained rules, their targets and alerts, and the unchanged fixture cell values and types in the OpenSheet export. Browser tests exercise a supplementary character at the upper bound, a numeric write, required blanks, XLSX download, reimport and reopen. Strict conversion rejects the character-count and input-type approximation. [Browser tests](../tests/e2e/xlsx-rule-loss.spec.ts), [adapter tests](../tests/interop.test.ts), [independent observations](../benchmarks/xlsx-text-length-validation-reader-2026-12-03/report.json).

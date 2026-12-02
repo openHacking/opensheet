@@ -1,0 +1,445 @@
+{
+  "date": "2026-12-03",
+  "openpyxl": "3.1.5",
+  "reader": "LibreOfficeDev 26.8.0.0.alpha0 2c87e51eeaa2b413ff4ae097b2705eea1995d8e5",
+  "scope": "Compare stored inputs and custom validation definitions in the authored XLSX, the Calc save and the OpenSheet export.",
+  "files": {
+    "source.xlsx": {
+      "sha256": "cd3e5e0ca52daa6201bc4a0507fc383c6904ddbe759dcc636afd5d19a552f174",
+      "cells": {
+        "A2": {
+          "value": 2,
+          "type": "n"
+        },
+        "A3": {
+          "value": 3,
+          "type": "n"
+        },
+        "A4": {
+          "value": null,
+          "type": "n"
+        },
+        "B2": {
+          "value": "first",
+          "type": "s"
+        },
+        "B3": {
+          "value": "warning",
+          "type": "s"
+        },
+        "B4": {
+          "value": null,
+          "type": "n"
+        },
+        "C2": {
+          "value": "entry",
+          "type": "s"
+        },
+        "C3": {
+          "value": 13,
+          "type": "n"
+        },
+        "D2": {
+          "value": -1,
+          "type": "n"
+        },
+        "E2": {
+          "value": "formula reference",
+          "type": "s"
+        },
+        "F2": {
+          "value": 1,
+          "type": "n"
+        },
+        "F3": {
+          "value": 20,
+          "type": "n"
+        },
+        "F4": {
+          "value": 2,
+          "type": "n"
+        },
+        "G2": {
+          "value": "=3+2",
+          "type": "f"
+        },
+        "H2": {
+          "value": "unsupported",
+          "type": "s"
+        },
+        "I2": {
+          "value": 1,
+          "type": "n"
+        },
+        "I4": {
+          "value": 2,
+          "type": "n"
+        },
+        "J2": {
+          "value": "always",
+          "type": "s"
+        }
+      },
+      "validation": [
+        {
+          "target": "A2:A4",
+          "type": "custom",
+          "operator": null,
+          "formula1": "A2>0",
+          "formula2": null,
+          "allowBlank": true,
+          "alert": "stop",
+          "showErrorMessage": true
+        },
+        {
+          "target": "B2:B4",
+          "type": "custom",
+          "operator": null,
+          "formula1": "$F2<10",
+          "formula2": null,
+          "allowBlank": false,
+          "alert": "warning",
+          "showErrorMessage": true
+        },
+        {
+          "target": "C2:C3",
+          "type": "custom",
+          "operator": null,
+          "formula1": "$F$2>=0",
+          "formula2": null,
+          "allowBlank": false,
+          "alert": "stop",
+          "showErrorMessage": true
+        },
+        {
+          "target": "D2",
+          "type": "custom",
+          "operator": null,
+          "formula1": "D2>0",
+          "formula2": null,
+          "allowBlank": false,
+          "alert": "stop",
+          "showErrorMessage": true
+        },
+        {
+          "target": "E2",
+          "type": "custom",
+          "operator": null,
+          "formula1": "G2>0",
+          "formula2": null,
+          "allowBlank": false,
+          "alert": "stop",
+          "showErrorMessage": true
+        },
+        {
+          "target": "H2",
+          "type": "custom",
+          "operator": null,
+          "formula1": "COUNTIF(A2:A3,2)>0",
+          "formula2": null,
+          "allowBlank": false,
+          "alert": "stop",
+          "showErrorMessage": true
+        },
+        {
+          "target": "I2 I4",
+          "type": "custom",
+          "operator": null,
+          "formula1": "I2>0",
+          "formula2": null,
+          "allowBlank": false,
+          "alert": "stop",
+          "showErrorMessage": true
+        },
+        {
+          "target": "J2",
+          "type": "custom",
+          "operator": null,
+          "formula1": "TRUE()",
+          "formula2": null,
+          "allowBlank": false,
+          "alert": "stop",
+          "showErrorMessage": true
+        }
+      ]
+    },
+    "calc-saved.xlsx": {
+      "sha256": "9cf427941b041d234d9b7e87a86b7d98637ae53fad57b5d790d76df9f96512fc",
+      "cells": {
+        "A2": {
+          "value": 2,
+          "type": "n"
+        },
+        "A3": {
+          "value": 3,
+          "type": "n"
+        },
+        "A4": {
+          "value": null,
+          "type": "n"
+        },
+        "B2": {
+          "value": "first",
+          "type": "s"
+        },
+        "B3": {
+          "value": "warning",
+          "type": "s"
+        },
+        "B4": {
+          "value": null,
+          "type": "n"
+        },
+        "C2": {
+          "value": "entry",
+          "type": "s"
+        },
+        "C3": {
+          "value": 13,
+          "type": "n"
+        },
+        "D2": {
+          "value": -1,
+          "type": "n"
+        },
+        "E2": {
+          "value": "formula reference",
+          "type": "s"
+        },
+        "F2": {
+          "value": 1,
+          "type": "n"
+        },
+        "F3": {
+          "value": 20,
+          "type": "n"
+        },
+        "F4": {
+          "value": 2,
+          "type": "n"
+        },
+        "G2": {
+          "value": "=3+2",
+          "type": "f"
+        },
+        "H2": {
+          "value": "unsupported",
+          "type": "s"
+        },
+        "I2": {
+          "value": 1,
+          "type": "n"
+        },
+        "I4": {
+          "value": 2,
+          "type": "n"
+        },
+        "J2": {
+          "value": "always",
+          "type": "s"
+        }
+      },
+      "validation": [
+        {
+          "target": "A2:A4",
+          "type": "custom",
+          "operator": "between",
+          "formula1": "A2>0",
+          "formula2": "0",
+          "allowBlank": true,
+          "alert": "stop",
+          "showErrorMessage": true
+        },
+        {
+          "target": "B2:B4",
+          "type": "custom",
+          "operator": "between",
+          "formula1": "$F2<10",
+          "formula2": "0",
+          "allowBlank": false,
+          "alert": "warning",
+          "showErrorMessage": true
+        },
+        {
+          "target": "C2:C3",
+          "type": "custom",
+          "operator": "between",
+          "formula1": "$F$2>=0",
+          "formula2": "0",
+          "allowBlank": false,
+          "alert": "stop",
+          "showErrorMessage": true
+        },
+        {
+          "target": "D2",
+          "type": "custom",
+          "operator": "between",
+          "formula1": "D2>0",
+          "formula2": "0",
+          "allowBlank": false,
+          "alert": "stop",
+          "showErrorMessage": true
+        },
+        {
+          "target": "E2",
+          "type": "custom",
+          "operator": "between",
+          "formula1": "G2>0",
+          "formula2": "0",
+          "allowBlank": false,
+          "alert": "stop",
+          "showErrorMessage": true
+        },
+        {
+          "target": "H2",
+          "type": "custom",
+          "operator": "between",
+          "formula1": "COUNTIF(A2:A3,2)>0",
+          "formula2": "0",
+          "allowBlank": false,
+          "alert": "stop",
+          "showErrorMessage": true
+        },
+        {
+          "target": "I2 I4",
+          "type": "custom",
+          "operator": "between",
+          "formula1": "I2>0",
+          "formula2": "0",
+          "allowBlank": false,
+          "alert": "stop",
+          "showErrorMessage": true
+        },
+        {
+          "target": "J2",
+          "type": "custom",
+          "operator": "between",
+          "formula1": "TRUE()",
+          "formula2": "0",
+          "allowBlank": false,
+          "alert": "stop",
+          "showErrorMessage": true
+        }
+      ]
+    },
+    "opensheet-export.xlsx": {
+      "sha256": "df774d488dddf127921dd705354731a30e6b876fee97479a38689485c5fccc64",
+      "cells": {
+        "A2": {
+          "value": 2,
+          "type": "n"
+        },
+        "A3": {
+          "value": 3,
+          "type": "n"
+        },
+        "A4": {
+          "value": null,
+          "type": "n"
+        },
+        "B2": {
+          "value": "first",
+          "type": "s"
+        },
+        "B3": {
+          "value": "warning",
+          "type": "s"
+        },
+        "B4": {
+          "value": null,
+          "type": "n"
+        },
+        "C2": {
+          "value": "entry",
+          "type": "s"
+        },
+        "C3": {
+          "value": 13,
+          "type": "n"
+        },
+        "D2": {
+          "value": -1,
+          "type": "n"
+        },
+        "E2": {
+          "value": "formula reference",
+          "type": "s"
+        },
+        "F2": {
+          "value": 1,
+          "type": "n"
+        },
+        "F3": {
+          "value": 20,
+          "type": "n"
+        },
+        "F4": {
+          "value": 2,
+          "type": "n"
+        },
+        "G2": {
+          "value": "=3+2",
+          "type": "f"
+        },
+        "H2": {
+          "value": "unsupported",
+          "type": "s"
+        },
+        "I2": {
+          "value": 1,
+          "type": "n"
+        },
+        "I4": {
+          "value": 2,
+          "type": "n"
+        },
+        "J2": {
+          "value": "always",
+          "type": "s"
+        }
+      },
+      "validation": [
+        {
+          "target": "A2:A4",
+          "type": "custom",
+          "operator": null,
+          "formula1": "A2>0",
+          "formula2": null,
+          "allowBlank": true,
+          "alert": "stop",
+          "showErrorMessage": true
+        },
+        {
+          "target": "B2:B4",
+          "type": "custom",
+          "operator": null,
+          "formula1": "$F2<10",
+          "formula2": null,
+          "allowBlank": false,
+          "alert": "warning",
+          "showErrorMessage": true
+        },
+        {
+          "target": "C2:C3",
+          "type": "custom",
+          "operator": null,
+          "formula1": "$F$2>=0",
+          "formula2": null,
+          "allowBlank": false,
+          "alert": "stop",
+          "showErrorMessage": true
+        },
+        {
+          "target": "J2",
+          "type": "custom",
+          "operator": null,
+          "formula1": "TRUE()",
+          "formula2": null,
+          "allowBlank": false,
+          "alert": "stop",
+          "showErrorMessage": true
+        }
+      ]
+    }
+  }
+}
