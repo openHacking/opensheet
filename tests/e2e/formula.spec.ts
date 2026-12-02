@@ -122,6 +122,45 @@ test('formula-key external sorting preserves stable rows and persistent history'
 });
 
 for (const dateSystem of ['1900', '1904'] as const) {
+  test(`time components match seconds display after edit, history and reopen in ${dateSystem} mode`, async ({
+    page,
+  }) => {
+    await page.goto('/');
+    await expect(page.locator('#scene-select')).toBeEnabled();
+    const result = await page.evaluate(
+      async (fileJSON) => {
+        const app = window.opensheet;
+        await app.load(JSON.parse(fileJSON));
+        let book = app.getWorkbook();
+        let sheet = book.getSheets()[0];
+        await sheet.range('A1').setValues([['06:45:30.500']]);
+        await sheet
+          .range('B1:E1')
+          .setFormulas([['DATE(2024,2,29)+TIMEVALUE(A1)', 'HOUR(B1)', 'MINUTE(B1)', 'SECOND(B1)']]);
+        await sheet.range('B1').setStyle({ numberFormat: 'hh:mm:ss' });
+        const read = () => sheet.range('B1:E1').getDisplayValues();
+        const initial = await read();
+        await sheet.range('A1').setValues([['23:59:59.500']]);
+        const midnight = await read();
+        await sheet.range('A1').setValues([['24:00']]);
+        const rejected = await read();
+        await book.undo();
+        const undone = await read();
+        await book.redo();
+        await app.open(book.id);
+        book = app.getWorkbook();
+        sheet = book.getSheets()[0];
+        return { initial, midnight, rejected, undone, reopened: await read() };
+      },
+      JSON.stringify({ ...createWorkbookFile(), dateSystem }),
+    );
+    expect(result.initial).toEqual([['06:45:31', '6', '45', '31']]);
+    expect(result.midnight).toEqual([['00:00:00', '0', '0', '0']]);
+    expect(result.rejected).toEqual([['#VALUE!', '#VALUE!', '#VALUE!', '#VALUE!']]);
+    expect(result.undone).toEqual(result.midnight);
+    expect(result.reopened).toEqual(result.rejected);
+  });
+
   test(`month formulas follow a changed input and reopen in ${dateSystem} mode`, async ({
     page,
   }) => {

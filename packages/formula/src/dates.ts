@@ -4,6 +4,7 @@ import type { FormulaValue } from './types.js';
 
 export type DateSystem = '1900' | '1904';
 const DAY = 86400000;
+const SECONDS_PER_DAY = DAY / 1000;
 const epoch = (system: DateSystem) =>
   Date.UTC(system === '1904' ? 1904 : 1899, system === '1904' ? 0 : 11, system === '1904' ? 1 : 31);
 const maximum = (system: DateSystem) => (system === '1904' ? 2957003 : 2958465);
@@ -59,6 +60,15 @@ function shiftMonth(values: FormulaValue[], system: DateSystem, endOfMonth: bool
   return valid(fromUTC(Date.UTC(targetYear, targetMonth, targetDay), system), system);
 }
 
+function timeValue(value: FormulaValue) {
+  if (typeof value !== 'string') return fail();
+  const match = /^(\d{1,2}):([0-5]\d)(?::([0-5]\d(?:\.\d{1,3})?))?$/.exec(value.trim());
+  if (!match || Number(match[1]) > 23) return fail();
+  return (
+    (Number(match[1]) * 3600 + Number(match[2]) * 60 + Number(match[3] ?? 0)) / SECONDS_PER_DAY
+  );
+}
+
 export function evaluateDate(
   name: string,
   values: FormulaValue[],
@@ -77,6 +87,23 @@ export function evaluateDate(
   }
   if (name === 'DAYS') return serial(values[0], system) - serial(values[1], system);
   if (name === 'EDATE' || name === 'EOMONTH') return shiftMonth(values, system, name === 'EOMONTH');
+  if (name === 'TIME') {
+    const [hour, minute, second] = values.map(number);
+    if ([hour, minute, second].some((value) => value < 0 || value > 32767)) fail('#NUM!');
+    const total = Math.trunc(hour) * 3600 + Math.trunc(minute) * 60 + Math.trunc(second);
+    return (total % SECONDS_PER_DAY) / SECONDS_PER_DAY;
+  }
+  if (name === 'TIMEVALUE') return timeValue(values[0]);
+  if (name === 'HOUR' || name === 'MINUTE' || name === 'SECOND') {
+    const input = values[0];
+    const value =
+      typeof input === 'string' && input.includes(':') ? timeValue(input) : serial(input, system);
+    // Match the workbook's seconds display, including a carry across midnight.
+    const seconds = Math.round(value * SECONDS_PER_DAY) % SECONDS_PER_DAY;
+    if (name === 'HOUR') return Math.floor(seconds / 3600);
+    if (name === 'MINUTE') return Math.floor((seconds % 3600) / 60);
+    return seconds % 60;
+  }
   const index = ['YEAR', 'MONTH', 'DAY'].indexOf(name);
   if (index < 0) return undefined;
   return parts(serial(values[0], system), system)[index];

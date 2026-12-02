@@ -17,6 +17,11 @@ Generated from the runtime function registry by `pnpm formula:docs` after buildi
 | DAYS | `DAYS(end, start)` | 2–2 | scalar | Subtract date serials; ISO date text is supported, ambiguous locale text is not. |
 | EDATE | `EDATE(start_date, months)` | 2–2 | scalar | Shift by calendar months and clamp to the last day of shorter months. |
 | EOMONTH | `EOMONTH(start_date, months)` | 2–2 | scalar | Return the last day of the shifted calendar month. |
+| TIME | `TIME(hour, minute, second)` | 3–3 | scalar | Build a time fraction from whole units, wrapping at midnight. |
+| TIMEVALUE | `TIMEVALUE(time_text)` | 1–1 | scalar | Parse a 24-hour clock time as a day fraction. |
+| HOUR | `HOUR(serial)` | 1–1 | scalar | Hour of the time rounded to the nearest second. |
+| MINUTE | `MINUTE(serial)` | 1–1 | scalar | Minute of the time rounded to the nearest second. |
+| SECOND | `SECOND(serial)` | 1–1 | scalar | Second of the time rounded to the nearest second. |
 | SUMIF | `SUMIF(range, criterion, [sumRange])` | 2–3 | conditional | Sum matching numeric cells; optional value range extends from its top-left. |
 | SUMIFS | `SUMIFS(sumRange, criteriaRange, criterion, ...)` | 3–255 | conditional | Sum numeric cells matching every criterion; shapes must agree. |
 | COUNTIF | `COUNTIF(range, criterion)` | 2–2 | conditional | Count matching cells with case-insensitive criteria and escaped wildcards. |
