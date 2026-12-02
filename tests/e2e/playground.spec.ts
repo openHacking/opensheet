@@ -681,12 +681,13 @@ test('cancels imports on scene changes and ignores previously queued Worker resu
       staleSnapshot: await window.opensheet.getWorkbook().toJSON(),
     });
     const NativeWorker = window.Worker;
-    window.Worker = class {
+    window.Worker = class extends EventTarget {
       onmessage: ((event: MessageEvent) => unknown) | null = null;
       onerror: (() => unknown) | null = null;
       terminated = false;
       deliver?: (event: MessageEvent) => unknown;
       constructor(url: URL | string, options?: WorkerOptions) {
+        super();
         if (!String(url).includes('file.worker')) return new NativeWorker(url, options) as any;
         workers.push(this);
       }
@@ -728,12 +729,13 @@ test('rejecting an oversized import cancels an older pending import', async ({ p
     const workers: any[] = [];
     Object.assign(window, { testWorkers: workers, staleSnapshot: snapshot });
     const NativeWorker = window.Worker;
-    window.Worker = class {
+    window.Worker = class extends EventTarget {
       onmessage: ((event: MessageEvent) => unknown) | null = null;
       onerror: (() => unknown) | null = null;
       terminated = false;
       deliver?: (event: MessageEvent) => unknown;
       constructor(url: URL | string, options?: WorkerOptions) {
+        super();
         if (!String(url).includes('file.worker')) return new NativeWorker(url, options) as any;
         workers.push(this);
       }
@@ -778,10 +780,11 @@ test('an edit completed during file parsing prevents stale replacement', async (
     const book = window.opensheet.getWorkbook();
     const file = await book.toJSON();
     const NativeWorker = window.Worker;
-    window.Worker = class {
+    window.Worker = class extends EventTarget {
       onmessage: ((event: MessageEvent) => unknown) | null = null;
       onerror: (() => unknown) | null = null;
       constructor(url: URL | string, options?: WorkerOptions) {
+        super();
         if (!String(url).includes('file.worker')) return new NativeWorker(url, options) as any;
       }
       postMessage() {
@@ -838,10 +841,11 @@ test('scene change cancels a parsed import before its staged workbook attaches',
       );
     };
     const NativeWorker = window.Worker;
-    window.Worker = class {
+    window.Worker = class extends EventTarget {
       onmessage: ((event: MessageEvent) => unknown) | null = null;
       onerror: (() => unknown) | null = null;
       constructor(url: URL | string, options?: WorkerOptions) {
+        super();
         if (!String(url).includes('file.worker')) return new NativeWorker(url, options) as any;
       }
       postMessage() {

@@ -38,6 +38,8 @@ A [separate WebKit CI failure](https://github.com/openHacking/opensheet/actions/
 
 All 51 cases in the three-browser import, export and preflight run passed. A two-worker WebKit repeat passed six cases and timed out twice while opening the demo, before file selection. A fresh single-worker WebKit run passed all eight cancellation and round-trip repetitions. The production build, type checking and documentation consistency checks passed.
 
+The [broader CI run](https://github.com/openHacking/opensheet/actions/runs/46773949639) exposed four older file Worker substitutes that lacked the event listener methods used by the new import error handler. They now extend `EventTarget`, keeping their controlled message delivery and termination behavior. All 12 affected cases passed across Chromium, WebKit and Firefox.
+
 ## Transactional scene-reference migration (2026-12-02)
 
 The [scene-reference store](../apps/playground/src/scene-references.ts) can read a legacy key inside the initialization transaction, after checking for an existing record. Concurrent initializers invoke only one legacy reader. A denied read leaves the record absent for retry. A stored tombstone remains authoritative even when the old key still exists.
