@@ -190,8 +190,123 @@ it('keeps supported direct style fields when their neighbors are unrepresentable
     expect(second?.styleId).toBe(first?.styleId);
     expect(first?.numberFormat).toBe('0.00');
     const native = await book.toNativeJSON();
-    expect(writeXlsx(native, XLSX).report.issues).toContainEqual(
-      expect.objectContaining({ feature: 'style', action: 'dropped' }),
+    const output = writeXlsx(native, XLSX);
+    expect(output.report.issues).toContainEqual(
+      expect.objectContaining({ code: 'XLSX_BASE_STYLES_EXPORTED', count: 3 }),
+    );
+    const restored = fromSheetJSWithRules(
+      XLSX.read(output.bytes, {
+        bookFiles: true,
+        cellNF: true,
+        sheetStubs: true,
+      }),
+    ).file;
+    await book.importJSON(restored);
+    expect(await book.getSheets()[0].getConditionalStyles('A1:B2')).toEqual([
+      style,
+      style,
+      {},
+      { italic: true },
+    ]);
+  } finally {
+    await book.deleteStorage();
+  }
+});
+
+it('keeps generated number formats and reports unsupported or unverified XLSX base style patches', async () => {
+  const book = await createWorkbook();
+  try {
+    const [sheet] = book.getSheets();
+    await sheet.range('A1:C1').setValues([[1234.5, 0.25, 127]]);
+    await sheet.range('A1').setStyle({ bold: true, numberFormat: '#,##0.00' });
+    await sheet.range('B1').setStyle({ bold: true, fontSize: 16, numberFormat: '0.0%' });
+    await sheet.range('C1').setStyle({ bold: true, numberFormat: '#,##0.00' });
+    await sheet.range('A2').setStyle({ italic: true, background: '#abcdee' });
+    await sheet.setFreeze(1, 1);
+    await sheet.setConditionalFormats([
+      {
+        id: 'high',
+        range: sheet.range('A1').bounds,
+        condition: { kind: 'number', operator: 'gt', first: 2000 },
+        style: { background: '#ff0000' },
+        stopIfTrue: false,
+      },
+    ]);
+    const input = await book.toNativeJSON();
+    const bytes = writeXlsx(input, XLSX, { unsupported: 'strict' }).bytes;
+    const parsed: SheetJSWorkbook = XLSX.read(bytes, {
+      bookFiles: true,
+      cellNF: true,
+      sheetStubs: true,
+    });
+    const [name] = parsed.SheetNames;
+    expect(parsed.Sheets[name].A1.z).toBe('#,##0.00');
+    expect(parsed.Sheets[name].B1.z).toBe('0.0%');
+    expect(parsed.Sheets[name].C1.z).toBe('#,##0.00');
+    expect(parsed.Sheets[name].A2.t).toBe('z');
+    const xml = new TextDecoder().decode(parsed.files!['xl/worksheets/sheet1.xml'].content);
+    const slot = (ref: string) => new RegExp(`<c r="${ref}" s="(\\d+)"`).exec(xml)?.[1];
+    expect(slot('A1')).toBeTruthy();
+    expect(slot('A1')).toBe(slot('C1'));
+    expect(slot('A1')).not.toBe(slot('B1'));
+    const reimported = fromSheetJSWithRules(parsed).file;
+    expect(reimported.styles).toContainEqual({ bold: true, fontSize: 16 });
+    expect(reimported.sheets[0].freeze).toEqual({ rows: 1, columns: 1 });
+    expect(reimported.schemaVersion === 5 && reimported.sheets[0].conditionalFormats).toMatchObject(
+      [
+        {
+          condition: { kind: 'number', operator: 'gt', first: 2000 },
+          style: { background: '#ff0000' },
+        },
+      ],
+    );
+    const compressed = {
+      ...XLSX,
+      write: (workbook: XLSX.WorkBook) =>
+        XLSX.write(workbook, { type: 'array', bookType: 'xlsx', compression: true }),
+    };
+    expect(writeXlsx(input, compressed).report.issues).toContainEqual(
+      expect.objectContaining({ code: 'XLSX_BASE_STYLE_PATCH_SKIPPED', count: 4 }),
+    );
+    expect(() => writeXlsx(input, compressed, { unsupported: 'strict' })).toThrow(
+      'Strict compatibility check failed',
+    );
+    const unverified = {
+      ...XLSX,
+      CFB: {
+        ...XLSX.CFB,
+        read: (data: Uint8Array, options: { type: 'array' }) => {
+          const archive = XLSX.CFB.read(data, options);
+          const index = archive.FullPaths.indexOf('Root Entry/xl/worksheets/sheet1.xml');
+          const content = new TextDecoder().decode(archive.FileIndex[index].content);
+          archive.FileIndex[index].content = new TextEncoder().encode(
+            content.replace('<c r="A2"', '<c  r="A2"'),
+          );
+          return archive;
+        },
+      },
+    };
+    const fallback = writeXlsx(input, unverified);
+    expect(fallback.report.issues).toContainEqual(
+      expect.objectContaining({ code: 'XLSX_BASE_STYLE_PATCH_SKIPPED', count: 4 }),
+    );
+    expect(XLSX.read(fallback.bytes, { cellNF: true }).Sheets[name].A1.z).toBe('#,##0.00');
+    expect(
+      fromSheetJSWithRules(XLSX.read(fallback.bytes, { bookFiles: true })).file.schemaVersion,
+    ).toBe(5);
+    await sheet.range('A1').setStyle({ bold: true, border: true });
+    const withBorder = await book.toNativeJSON();
+    const spy = vi.fn(XLSX.write);
+    expect(() => writeXlsx(withBorder, { ...XLSX, write: spy }, { unsupported: 'strict' })).toThrow(
+      'Strict compatibility check failed',
+    );
+    expect(spy).not.toHaveBeenCalled();
+    const partial = writeXlsx(withBorder, XLSX);
+    expect(partial.report.issues).toContainEqual(
+      expect.objectContaining({ code: 'STYLE_NOT_EXPORTED', count: 1, address: 'A1' }),
+    );
+    expect(partial.report.issues).toContainEqual(
+      expect.objectContaining({ code: 'XLSX_BASE_STYLES_EXPORTED', count: 4 }),
     );
   } finally {
     await book.deleteStorage();

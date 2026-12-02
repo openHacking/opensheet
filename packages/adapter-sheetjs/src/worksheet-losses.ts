@@ -144,7 +144,10 @@ function partHasAstralCharacterReference(content: Uint8Array) {
 }
 
 /** Scan markup once, skipping non-element constructs and respecting quoted attributes. */
-function* elementTags(xml: string, location?: { start: number; end: number }): Generator<string> {
+export function* elementTags(
+  xml: string,
+  location?: { start: number; end: number },
+): Generator<string> {
   let position = 0;
   while (position < xml.length) {
     const start = xml.indexOf('<', position);

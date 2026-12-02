@@ -1,10 +1,16 @@
 # Verification
 
+## XLSX direct base style export (2026-12-03)
+
+The authored direct-style fixture was imported by OpenSheet with B1 assigned a different numeric format and then exported. openpyxl verified that both populated cells kept bold, italic, single underline, RGB text and fill, 15-point font, left alignment and wrapping. The cells shared font and fill entries and used distinct cell-format indices for `0.00` and `0.0%`. B2 remained an italic blank. The same properties and values survived a Calc save and reimport. [Independent readback and SHA-256 hashes](../benchmarks/xlsx-base-style-export-reader-2026-12-03/report.json).
+
+Adapter tests cover number-format precedence, explicit default font size, unique and repeated style indices, an unsupported border next to a supported font, compressed and unverified archive fallbacks, strict refusal, and coexistence with frozen panes and conditional formatting. A three-browser test exercises import, edit, export, download, reimport and reopen through both Workers. These checks verify stored properties rather than native Excel rendering. [Adapter tests](../tests/interop.test.ts), [browser tests](../tests/e2e/xlsx-rule-loss.spec.ts).
+
 ## XLSX direct base style import (2026-12-03)
 
 An independently authored workbook combines bold, italic, single underline, RGB text color, RGB solid fill, 15-point font, left alignment and wrapping on a numeric cell. openpyxl verified all eight source properties and the individual number format. The adapter restored them in the native snapshot, converted the font size to 20 pixels and retained an italic blank. It preserved bold alongside an omitted theme color and right alignment alongside omitted indentation. The named border was reported as omitted. [Independent source and native snapshot readback](../benchmarks/xlsx-direct-styles-reader-2026-12-03/report.json).
 
-The older base-style fixture exercises both authored and Calc-saved XLSX files. Tests verify explicit formatting with SheetJS parsed styles disabled, dense input, style reuse, styled blanks, loss reporting when stubs are disabled, strict acceptance when all style properties can be mapped, and persisted formatting after browser reopen. XLSX export still reports omitted base visual styles. The previous loss-disclosure evidence below describes the earlier adapter behavior. [Adapter tests](../tests/interop.test.ts), [browser tests](../tests/e2e/xlsx-rule-loss.spec.ts).
+The older base-style fixture exercises both authored and Calc-saved XLSX files. Tests verify explicit formatting with SheetJS parsed styles disabled, dense input, style reuse, styled blanks, loss reporting when stubs are disabled, strict acceptance when all style properties can be mapped, and persisted formatting after browser reopen. The previous loss-disclosure evidence below describes the earlier adapter behavior. [Adapter tests](../tests/interop.test.ts), [browser tests](../tests/e2e/xlsx-rule-loss.spec.ts).
 
 ## XLSX base style and protection losses (2026-12-03)
 

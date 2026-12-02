@@ -1,4 +1,11 @@
-import { address, FileReader, LIMITS, OpenSheetError, type WorkbookFile } from '@opensheetjs/core';
+import {
+  address,
+  FileReader,
+  LIMITS,
+  OpenSheetError,
+  type CellStyle,
+  type WorkbookFile,
+} from '@opensheetjs/core';
 import {
   exportCell,
   hasXlsxControlText,
@@ -100,6 +107,7 @@ export function buildSheetJS(
   preserveFreeze: boolean,
   reportOnly = false,
   discardCellsOnTextBlock = false,
+  captureVisualStyle?: (sheet: string, id: string, ref: string, style: CellStyle) => boolean,
 ): {
   workbook: SheetJSWorkbook;
   report: CompatibilityReport;
@@ -149,8 +157,22 @@ export function buildSheetJS(
       }
       maxRow = Math.max(maxRow, row);
       maxCol = Math.max(maxCol, col);
-      const x = exportCell(c, snapshot.styles, r, id, row, col, normalize);
-      if (!reportOnly && !(discardCellsOnTextBlock && xlsxTextTooLong)) ws[address(row, col)] = x;
+      const x = exportCell(
+        c,
+        snapshot.styles,
+        r,
+        id,
+        row,
+        col,
+        normalize,
+        captureVisualStyle !== undefined,
+      );
+      const ref = address(row, col);
+      if (c.styleId && captureVisualStyle?.(sh.name, id, ref, snapshot.styles[c.styleId])) {
+        // SheetJS emits a real blank cell when even its General number format is explicit.
+        if (x.t === 'z' && x.z === undefined) x.z = 'General';
+      }
+      if (!reportOnly && !(discardCellsOnTextBlock && xlsxTextTooLong)) ws[ref] = x;
       r.summary.exact++;
     }
     for (const m of sh.merges) {

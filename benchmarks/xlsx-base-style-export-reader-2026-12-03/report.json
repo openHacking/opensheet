@@ -1,0 +1,116 @@
+{
+  "date": "2026-12-03",
+  "openpyxl": "3.1.5",
+  "calc": "LibreOfficeDev 26.8.0.0.alpha0 2c87e51eeaa2b413ff4ae097b2705eea1995d8e5",
+  "source": "xlsx-direct-styles-reader-2026-12-03/source.xlsx",
+  "sourceSha256": "f2813531ec6ae8495e792ce1ddd1af5c00934a2fe97ea1a47ffa6df2e869dd00",
+  "scope": "Import the authored fixture with B1 assigned a different number format, export via OpenSheet, and inspect both the export and a Calc save independently.",
+  "files": {
+    "opensheet-export.xlsx": {
+      "sha256": "a470d60d12bea8a4c2ffdd91ad20964f9393257f1906e95f98eb73f5961299ab",
+      "cells": {
+        "A1": {
+          "value": 45,
+          "type": "n",
+          "format": "0.00",
+          "styleIndex": 3,
+          "fontId": 1,
+          "fillId": 2,
+          "bold": true,
+          "italic": true,
+          "underline": "single",
+          "fontSizePoints": 15.0,
+          "fontArgb": "FF1A2B3C",
+          "fillArgb": "FFABCDEF",
+          "align": "left",
+          "wrap": true
+        },
+        "B1": {
+          "value": 46,
+          "type": "n",
+          "format": "0.0%",
+          "styleIndex": 4,
+          "fontId": 1,
+          "fillId": 2,
+          "bold": true,
+          "italic": true,
+          "underline": "single",
+          "fontSizePoints": 15.0,
+          "fontArgb": "FF1A2B3C",
+          "fillArgb": "FFABCDEF",
+          "align": "left",
+          "wrap": true
+        },
+        "B2": {
+          "value": null,
+          "type": "n",
+          "format": "General",
+          "styleIndex": 5,
+          "fontId": 2,
+          "fillId": 0,
+          "bold": false,
+          "italic": true,
+          "underline": null,
+          "fontSizePoints": 12.0,
+          "fontArgb": null,
+          "fillArgb": null,
+          "align": null,
+          "wrap": false
+        }
+      }
+    },
+    "calc-saved.xlsx": {
+      "sha256": "b4361571358fe87f7efc78ba664a3667410bb725f18266969c04db6a9b7e9227",
+      "cells": {
+        "A1": {
+          "value": 45,
+          "type": "n",
+          "format": "0.00",
+          "styleIndex": 1,
+          "fontId": 4,
+          "fillId": 2,
+          "bold": true,
+          "italic": true,
+          "underline": "single",
+          "fontSizePoints": 15.0,
+          "fontArgb": "FF1A2B3C",
+          "fillArgb": "FFABCDEF",
+          "align": "left",
+          "wrap": true
+        },
+        "B1": {
+          "value": 46,
+          "type": "n",
+          "format": "0.0%",
+          "styleIndex": 2,
+          "fontId": 4,
+          "fillId": 2,
+          "bold": true,
+          "italic": true,
+          "underline": "single",
+          "fontSizePoints": 15.0,
+          "fontArgb": "FF1A2B3C",
+          "fillArgb": "FFABCDEF",
+          "align": "left",
+          "wrap": true
+        },
+        "B2": {
+          "value": null,
+          "type": "n",
+          "format": "General",
+          "styleIndex": 3,
+          "fontId": 5,
+          "fillId": 0,
+          "bold": false,
+          "italic": true,
+          "underline": null,
+          "fontSizePoints": 12.0,
+          "fontArgb": null,
+          "fillArgb": null,
+          "align": "general",
+          "wrap": false
+        }
+      }
+    }
+  }
+}

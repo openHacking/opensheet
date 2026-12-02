@@ -380,6 +380,7 @@ export function exportCell(
   row: number,
   col: number,
   normalize: ReturnType<typeof createPrecedenceNormalizer>,
+  deferVisualStyle = false,
 ): Record<string, any> {
   const x: Record<string, any> = {};
   const v = c.input;
@@ -554,7 +555,7 @@ export function exportCell(
   if (c.styleId) {
     const style = styles[c.styleId];
     if (style.numberFormat && c.numberFormat === undefined) x.z = style.numberFormat;
-    if (Object.keys(style).some((k) => k !== 'numberFormat'))
+    if (!deferVisualStyle && Object.keys(style).some((k) => k !== 'numberFormat'))
       add(r, {
         code: 'STYLE_NOT_EXPORTED',
         feature: 'style',

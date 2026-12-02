@@ -1012,3 +1012,67 @@ test('reviews XLSX base-style and worksheet-protection losses before opening the
     styles: [{ bold: true }, { align: 'center', wrap: true }],
   });
 });
+
+test('round-trips base cell styles and number formats through both XLSX workers', async ({
+  page,
+}) => {
+  const buffer = readFileSync(
+    new URL('../../benchmarks/xlsx-direct-styles-reader-2026-12-03/source.xlsx', import.meta.url),
+  );
+  await page.goto('/#budget');
+  await expect(page.locator('#scene-select')).toBeEnabled();
+  const review = page.getByRole('dialog', { name: 'Compatibility report' });
+  await page.locator('#file').setInputFiles({
+    name: 'direct-styles.xlsx',
+    mimeType: 'application/octet-stream',
+    buffer,
+  });
+  await expect(review).toContainText('Supported base cell style properties imported');
+  await review.getByRole('button', { name: 'Import converted workbook' }).click();
+  await expect(page.getByRole('tab', { name: 'Direct styles', exact: true })).toBeVisible();
+  await page.evaluate(async () => {
+    const [sheet] = window.opensheet.getWorkbook().getSheets();
+    await sheet.range('A1').setValues([[128]]);
+  });
+  await page.locator('#export-xlsx').click();
+  await expect(review).toContainText('Supported base cell styles written to XLSX');
+  const download = page.waitForEvent('download');
+  await review.getByRole('button', { name: 'Download converted XLSX' }).click();
+  const converted = await download;
+  const prior = await page.evaluate(() => window.opensheet.getWorkbook().id);
+  await page.locator('#file').setInputFiles({
+    name: 'direct-styles-roundtrip.xlsx',
+    mimeType: 'application/octet-stream',
+    buffer: readFileSync((await converted.path())!),
+  });
+  await page.waitForFunction((id) => window.opensheet.getWorkbook().id !== id, prior);
+  await page.reload();
+  await expect(page.getByRole('tab', { name: 'Direct styles', exact: true })).toBeVisible();
+  const restored = await page.evaluate(async () => {
+    const book = window.opensheet.getWorkbook();
+    const [sheet] = book.getSheets();
+    return {
+      values: await sheet.range('A1:B2').getValues(),
+      styles: await sheet.getConditionalStyles('A1:B2'),
+      numberFormat: (await book.getCell(sheet.id, 0, 0))?.numberFormat,
+    };
+  });
+  const style = {
+    bold: true,
+    italic: true,
+    underline: true,
+    color: '#1a2b3c',
+    background: '#abcdef',
+    fontSize: 20,
+    align: 'left',
+    wrap: true,
+  };
+  expect(restored).toEqual({
+    values: [
+      [128, 46],
+      [null, null],
+    ],
+    styles: [style, style, {}, { italic: true }],
+    numberFormat: '0.00',
+  });
+});
