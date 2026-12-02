@@ -8,7 +8,7 @@
 </p>
 <p align="center"><a href="https://openhacking.github.io/opensheet/">Live demos</a> · <a href="docs/api.md">API</a> · <a href="docs/plugins.md">Plugins</a> · <a href="CONTRIBUTING.md">Contributing</a></p>
 
-![OpenSheet — an open spreadsheet, a simple API](docs/assets/social-preview.png)
+[![OpenSheet Sales Dashboard with the SUM formula selected, revenue metrics, and a live chart](docs/assets/sales-dashboard.png)](https://openhacking.github.io/opensheet/#sales)
 
 ## Try it
 
@@ -22,6 +22,8 @@ Explore six interactive examples, powered by the same OpenSheet API:
 | [Project Planner](https://openhacking.github.io/opensheet/#planner) | Adjust task dates and progress; update a project timeline.                 |
 | [Performance Lab](https://openhacking.github.io/opensheet/#performance) | Measure the largest editable populated workbook within a storage budget. |
 | [Table to Code](https://openhacking.github.io/opensheet/#code)      | Edit cells and export LaTeX, Markdown, HTML, CSV or TSV.                   |
+
+[![OpenSheet Table to Code showing worksheet cells beside their generated Markdown](docs/assets/table-to-code.png)](https://openhacking.github.io/opensheet/#code)
 
 Files are processed in your browser. No account, uploads or telemetry. Edits are committed to IndexedDB; refreshing restores the local workbook. Download JSON for a portable backup. Charts and timelines are demo application components.
 
@@ -82,6 +84,7 @@ For browser workbooks without a UI, import `createWorkbook` from `@opensheetjs/c
 - [Architecture](docs/01-architecture.md) and [data model](docs/02-data-and-commands.md)
 - [Verification](docs/verification.md), [changelog](CHANGELOG.md) and [Agent navigation](llms.txt)
 - [Workbook schema](schemas/workbook.schema.json) and [command schema](schemas/commands.schema.json)
+- [Project preview image for sharing](docs/assets/social-preview.png)
 
 ## Current limitations
 
