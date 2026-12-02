@@ -20,6 +20,7 @@ const fields = [
   'background',
   'border',
   'align',
+  'verticalAlign',
   'wrap',
 ] as const;
 const safeFields = new Set<string>([...fields, 'numberFormat']);
@@ -183,7 +184,9 @@ function patchCells(
     if (name === 'c' && stack.length === 2 && stack[1] === 'row') {
       // The pinned writer uses a canonical cell address and emits attributes before any content.
       const cell =
-        /^<c r="([A-Z]{1,3}[1-9]\d*)"( s="(\d+)")?(?: t="[a-z]+")?(?: cm="1")?\/?>$/.exec(tag);
+        /^<c r="([A-Z]{1,3}[1-9]\d*)"( s="(\d+)")?(?: t="[a-z]+")?(?: cm="1")?(?: xml:space="preserve")?\/?>$/.exec(
+          tag,
+        );
       if (!cell) return;
       const [, ref, baseAttribute, base] = cell;
       const style = targets.get(ref);
@@ -252,6 +255,9 @@ export function patchBaseStyles(
     }
     const alignment =
       (style.align ? ` horizontal="${style.align}"` : '') +
+      (style.verticalAlign
+        ? ` vertical="${style.verticalAlign === 'middle' ? 'center' : style.verticalAlign}"`
+        : '') +
       (style.wrap === undefined ? '' : ` wrapText="${style.wrap ? 1 : 0}"`);
     if (style.border && !borders.size) {
       const sides = XLSX_BORDER_EDGES.map(

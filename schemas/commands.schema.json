@@ -210,6 +210,14 @@
                           "right"
                         ]
                       },
+                      "verticalAlign": {
+                        "type": "string",
+                        "enum": [
+                          "top",
+                          "middle",
+                          "bottom"
+                        ]
+                      },
                       "wrap": {
                         "type": "boolean"
                       },
@@ -471,6 +479,14 @@
                           "left",
                           "center",
                           "right"
+                        ]
+                      },
+                      "verticalAlign": {
+                        "type": "string",
+                        "enum": [
+                          "top",
+                          "middle",
+                          "bottom"
                         ]
                       },
                       "wrap": {
@@ -1170,6 +1186,14 @@
                     "left",
                     "center",
                     "right"
+                  ]
+                },
+                "verticalAlign": {
+                  "type": "string",
+                  "enum": [
+                    "top",
+                    "middle",
+                    "bottom"
                   ]
                 },
                 "wrap": {

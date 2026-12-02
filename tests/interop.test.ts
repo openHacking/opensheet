@@ -31,6 +31,7 @@ it('restores supported XLSX base styles and reports the remaining styles and pro
     ['source.xlsx', 2],
     ['calc-saved.xlsx', 7],
   ] as const) {
+    const calcAlignment = fixture === 'calc-saved.xlsx' ? { verticalAlign: 'bottom' } : {};
     const bytes = readFileSync(`benchmarks/xlsx-base-style-reader-2026-12-03/${fixture}`);
     for (const cellStyles of [false, true]) {
       const input = XLSX.read(bytes, {
@@ -49,7 +50,10 @@ it('restores supported XLSX base styles and reports the remaining styles and pro
       ]);
       expect(report.issues).toEqual(
         expect.arrayContaining([
-          expect.objectContaining({ code: 'XLSX_BASE_STYLES_IMPORTED', count: 4 }),
+          expect.objectContaining({
+            code: 'XLSX_BASE_STYLES_IMPORTED',
+            count: fixture === 'source.xlsx' ? 4 : 5,
+          }),
           expect.objectContaining({ code: 'XLSX_AXIS_STYLES_NOT_IMPORTED', count: 4 }),
           expect.objectContaining({ code: 'XLSX_SHEET_PROTECTION_NOT_IMPORTED', count: 1 }),
         ]),
@@ -83,10 +87,10 @@ it('restores supported XLSX base styles and reports the remaining styles and pro
         expect((await workbook.getCell(plain.id, 0, 0))?.numberFormat).toBe('0.00');
         expect(await sheet.getConditionalStyles('A1:A6')).toEqual([
           { bold: true },
-          { align: 'center', wrap: true },
+          { align: 'center', wrap: true, ...calcAlignment },
           {},
           { background: '#abcdef' },
-          {},
+          calcAlignment,
           {},
         ]);
         expect(await sheet.getConditionalStyles('B1')).toEqual([{ italic: true }]);
@@ -447,6 +451,7 @@ it.each(['source.xlsx', 'source-calc.xlsx'])(
   'flattens verified named styles and direct overrides in %s',
   async (name) => {
     const bytes = readFileSync(`benchmarks/xlsx-named-styles-reader-2026-12-03/${name}`);
+    const calcAlignment = name === 'source-calc.xlsx' ? { verticalAlign: 'bottom' } : {};
     const input = XLSX.read(bytes, { bookFiles: true, cellStyles: false, cellNF: true });
     const { file, report } = fromSheetJSWithRules(input);
     expect(report.issues).toContainEqual(
@@ -484,6 +489,7 @@ it.each(['source.xlsx', 'source-calc.xlsx'])(
           border: true,
           align: 'right',
           wrap: true,
+          ...calcAlignment,
         },
         {
           italic: true,
@@ -492,8 +498,16 @@ it.each(['source.xlsx', 'source-calc.xlsx'])(
           border: true,
           align: 'right',
           wrap: true,
+          ...calcAlignment,
         },
-        { bold: true, color: '#123456', background: '#ddeeff', border: true, align: 'center' },
+        {
+          bold: true,
+          color: '#123456',
+          background: '#ddeeff',
+          border: true,
+          align: 'center',
+          ...calcAlignment,
+        },
         {
           bold: true,
           color: '#123456',
@@ -501,6 +515,7 @@ it.each(['source.xlsx', 'source-calc.xlsx'])(
           border: true,
           align: 'right',
           wrap: true,
+          ...calcAlignment,
         },
       ]);
       expect((await book.getCell(sheet.id, 0, 0))?.numberFormat).toBe('0.00');
@@ -514,6 +529,7 @@ it.each(['source.xlsx', 'source-calc.xlsx'])(
         border: true,
         align: 'right',
         wrap: true,
+        ...calcAlignment,
       });
       expect(reopened.report.issues.some(({ code }) => code === 'XLSX_NAMED_STYLE_FLATTENED')).toBe(
         false,
@@ -548,6 +564,50 @@ it('inherits sparse named style groups and reports conflicting records without p
     await book.deleteStorage();
   }
 });
+
+it.each(['source.xlsx', 'source-calc.xlsx'])(
+  'round-trips explicit vertical alignment in %s',
+  async (name) => {
+    const bytes = readFileSync(`benchmarks/xlsx-vertical-alignment-reader-2026-12-03/${name}`);
+    const read = (data: Uint8Array) =>
+      fromSheetJSWithRules(XLSX.read(data, { bookFiles: true, cellNF: true, sheetStubs: true }));
+    const { file, report } = read(bytes);
+    expect(report.issues).toContainEqual(
+      expect.objectContaining({
+        code: 'STYLE_NOT_IMPORTED',
+        address: name === 'source-calc.xlsx' ? 'B1' : 'D1',
+        count: name === 'source-calc.xlsx' ? 5 : 1,
+      }),
+    );
+    const book = await createWorkbook();
+    try {
+      await book.importJSON(file);
+      const [sheet] = book.getSheets();
+      const styles = [
+        { align: 'right', verticalAlign: 'top' },
+        { wrap: true, verticalAlign: 'middle' },
+        { verticalAlign: 'bottom' },
+        { align: 'left', ...(name === 'source-calc.xlsx' ? { wrap: true } : {}) },
+        { verticalAlign: 'bottom' },
+      ];
+      expect(await sheet.getConditionalStyles('A1:E1')).toEqual(styles);
+      expect(await sheet.getConditionalStyles('A2')).toEqual([{}]);
+      expect((await book.getCell(sheet.id, 0, 0))?.numberFormat).toBe('0.00');
+      expect((await book.getCell(sheet.id, 0, 4))?.input).toEqual({ type: 'blank' });
+      const html = exportRange(await book.toJSON(), { sheetId: sheet.id, format: 'html' }).text;
+      for (const alignment of ['top', 'middle', 'bottom'])
+        expect(html).toContain(`vertical-align:${alignment}`);
+      const reimported = read(writeXlsx(file, XLSX).bytes);
+      expect(reimported.report.issues.some(({ code }) => code === 'STYLE_NOT_IMPORTED')).toBe(
+        false,
+      );
+      await book.importJSON(reimported.file);
+      expect(await book.getSheets()[0].getConditionalStyles('A1:E1')).toEqual(styles);
+    } finally {
+      await book.deleteStorage();
+    }
+  },
+);
 
 it('declines to flatten a named style when the master or its binding is ambiguous', () => {
   const bytes = readFileSync('benchmarks/xlsx-named-styles-reader-2026-12-03/source.xlsx');

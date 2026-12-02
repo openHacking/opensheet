@@ -1493,3 +1493,84 @@ test('round-trips XLSX filter conditions and retains the stored hidden rows', as
   });
   expect(savedVisibility).toEqual([true, true, false, false]);
 });
+
+test('paints and round-trips explicit vertical alignment through the XLSX Workers', async ({
+  page,
+}) => {
+  await page.addInitScript(() => {
+    const baselines = new Map<string, number>();
+    Object.defineProperty(window, 'cellBaselines', { value: baselines });
+    const fill = CanvasRenderingContext2D.prototype.fillText;
+    CanvasRenderingContext2D.prototype.fillText = function (...args: Parameters<typeof fill>) {
+      if (
+        this.canvas.classList.contains('os-canvas') &&
+        ['12.50', 'One', 'Two', 'Low'].includes(args[0])
+      )
+        baselines.set(args[0], args[2]);
+      return Reflect.apply(fill, this, args);
+    };
+  });
+  await page.goto('/#budget');
+  await expect(page.locator('#scene-select')).toBeEnabled();
+  const upload = (buffer: Buffer) =>
+    page.locator('#file').setInputFiles({
+      name: 'vertical-alignment.xlsx',
+      mimeType: 'application/octet-stream',
+      buffer,
+    });
+  await upload(
+    readFileSync(
+      new URL(
+        '../../benchmarks/xlsx-vertical-alignment-reader-2026-12-03/source.xlsx',
+        import.meta.url,
+      ),
+    ),
+  );
+  const review = page.getByRole('dialog', { name: 'Compatibility report' });
+  await expect(review).toContainText(
+    'Vertical: D1: Some base cell style properties are not imported',
+  );
+  await review.getByRole('button', { name: 'Import converted workbook' }).click();
+  const sheetTab = page.getByRole('tab', { name: 'Vertical', exact: true });
+  await expect(sheetTab).toBeVisible();
+  const compareCanvasRows = () =>
+    page.evaluate(() => {
+      const { cellBaselines } = window as Window & { cellBaselines?: Map<string, number> };
+      const top = cellBaselines?.get('12.50');
+      const one = cellBaselines?.get('One');
+      const two = cellBaselines?.get('Two');
+      const low = cellBaselines?.get('Low');
+      return top !== undefined && one !== undefined && two !== undefined && low !== undefined
+        ? [one > top, two > one, low - top > 30, Math.abs(low - top) < 1]
+        : null;
+    });
+  await expect.poll(compareCanvasRows).toEqual([true, true, true, false]);
+  await page.evaluate(() => {
+    const app = window.opensheet;
+    const [sheet] = app.getWorkbook().getSheets();
+    app.selection.set({ sheetId: sheet.id, ...sheet.range('C1').bounds });
+  });
+  const top = page.getByRole('button', { name: 'Align top', exact: true });
+  if (!(await top.isVisible()))
+    await page.getByRole('button', { name: 'More tools', exact: true }).click();
+  await top.click();
+  await expect.poll(compareCanvasRows).toEqual([true, true, false, true]);
+  await page.evaluate(() => window.opensheet.getWorkbook().undo());
+  await expect.poll(compareCanvasRows).toEqual([true, true, true, false]);
+  await page.evaluate(() => window.opensheet.getWorkbook().redo());
+  await page.reload();
+  await expect(sheetTab).toBeVisible();
+  await expect.poll(compareCanvasRows).toEqual([true, true, false, true]);
+  await page.locator('#export-xlsx').click();
+  await expect(review).toContainText('Supported base cell styles written to XLSX');
+  const download = page.waitForEvent('download');
+  await review.getByRole('button', { name: 'Download converted XLSX' }).click();
+  const file = await download;
+  const before = await page.evaluate(() => window.opensheet.getWorkbook().id);
+  await upload(readFileSync((await file.path())!));
+  await expect(review).toContainText('Rich text flattened to plain text');
+  await expect(review).not.toContainText('Some base cell style properties are not imported');
+  await review.getByRole('button', { name: 'Import converted workbook' }).click();
+  await page.waitForFunction((id) => window.opensheet.getWorkbook().id !== id, before);
+  await expect.poll(compareCanvasRows).toEqual([true, true, false, true]);
+});

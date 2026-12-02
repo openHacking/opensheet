@@ -212,10 +212,13 @@ describe('clipboard text and cut safety', () => {
     try {
       const sheet = book.getSheets()[0];
       await sheet.range('A1:A3').setValues([['first'], [null], [null]]);
+      await sheet.range('A1').setStyle({ verticalAlign: 'bottom' });
       await sheet.range('C1:C3').setValues([['old'], ['keep on undo'], ['also restore']]);
       const text = await copyText(sheet.range('A1:A3'));
       expect(parseClipboardText(text)).toEqual([['first'], [''], ['']]);
-      expect((await copyClipboard(sheet.range('A1:A3'))).text).toBe(text);
+      const copied = await copyClipboard(sheet.range('A1:A3'));
+      expect(copied.text).toBe(text);
+      expect(copied.html).toContain('vertical-align:bottom');
       expect(await copyText(sheet.range('A3'))).toBe('');
       const selection = await pasteText(
         book,

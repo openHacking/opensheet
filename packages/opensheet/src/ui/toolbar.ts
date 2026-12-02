@@ -3,6 +3,9 @@ import {
   AlignCenter,
   AlignLeft,
   AlignRight,
+  AlignVerticalJustifyCenter,
+  AlignVerticalJustifyEnd,
+  AlignVerticalJustifyStart,
   ArrowDown,
   ArrowLeft,
   ArrowRight,
@@ -320,6 +323,26 @@ export class Toolbar {
       this.button('', () => style({ align: 'left' }), 'Align left', AlignLeft),
       this.button('', () => style({ align: 'center' }), 'Align center', AlignCenter),
       this.button('', () => style({ align: 'right' }), 'Align right', AlignRight),
+    );
+    group(
+      this.button(
+        '',
+        () => style({ verticalAlign: 'top' }),
+        'Align top',
+        AlignVerticalJustifyStart,
+      ),
+      this.button(
+        '',
+        () => style({ verticalAlign: 'middle' }),
+        'Align middle',
+        AlignVerticalJustifyCenter,
+      ),
+      this.button(
+        '',
+        () => style({ verticalAlign: 'bottom' }),
+        'Align bottom',
+        AlignVerticalJustifyEnd,
+      ),
     );
     group(
       this.button('Merge', async () => await range().merge(), 'Merge', Merge),

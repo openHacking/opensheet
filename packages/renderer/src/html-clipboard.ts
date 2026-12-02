@@ -134,6 +134,8 @@ function styleOf(cell: HTMLElement): CellStyle {
   if (css.textDecoration.includes('underline')) style.underline = true;
   if (['left', 'center', 'right'].includes(css.textAlign))
     style.align = css.textAlign as CellStyle['align'];
+  if (['top', 'middle', 'bottom'].includes(css.verticalAlign))
+    style.verticalAlign = css.verticalAlign as CellStyle['verticalAlign'];
   const foreground = color(css.color),
     background = color(css.backgroundColor);
   if (foreground) style.color = foreground;

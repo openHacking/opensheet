@@ -1,0 +1,200 @@
+{
+  "openpyxl": "3.1.5",
+  "calc": "LibreOfficeDev 26.8.0.0.alpha0 2c87e51eeaa2b413ff4ae097b2705eea1995d8e5",
+  "provenance": "Synthetic openpyxl workbook with a tall row, top-aligned number, two wrapped centered lines, bottom-aligned text and blank, distributed text, and an unstyled control.",
+  "procedure": "Save the source in Calc, import the source with raw parts and cell styles, export it with the built OpenSheet adapter, and save that export in Calc. Compare alignments, the stored number format, the tall row and all values with openpyxl.",
+  "files": {
+    "export-calc.xlsx": {
+      "sha256": "4e11d119ff4e7ee775b4f1722d73783de72c95ed0253d02c33a56d16f1bf7886",
+      "firstRowHeightPoints": 54.0,
+      "cells": {
+        "A1": {
+          "value": 12.5,
+          "horizontal": "right",
+          "vertical": "top",
+          "wrap": false,
+          "numberFormat": "0.00"
+        },
+        "B1": {
+          "value": "One\nTwo",
+          "horizontal": "general",
+          "vertical": "center",
+          "wrap": true,
+          "numberFormat": "General"
+        },
+        "C1": {
+          "value": "Low",
+          "horizontal": "general",
+          "vertical": "bottom",
+          "wrap": false,
+          "numberFormat": "General"
+        },
+        "D1": {
+          "value": "Distributed",
+          "horizontal": "left",
+          "vertical": "bottom",
+          "wrap": false,
+          "numberFormat": "General"
+        },
+        "E1": {
+          "value": null,
+          "horizontal": "general",
+          "vertical": "bottom",
+          "wrap": false,
+          "numberFormat": "General"
+        },
+        "A2": {
+          "value": "Ordinary",
+          "horizontal": "general",
+          "vertical": "bottom",
+          "wrap": false,
+          "numberFormat": "General"
+        }
+      }
+    },
+    "opensheet-export.xlsx": {
+      "sha256": "40b3a9e63c7e58b473f2a5e8e9c9ec7cf8811e69eb369abca876d6f211564b38",
+      "firstRowHeightPoints": 54.0,
+      "cells": {
+        "A1": {
+          "value": 12.5,
+          "horizontal": "right",
+          "vertical": "top",
+          "wrap": false,
+          "numberFormat": "0.00"
+        },
+        "B1": {
+          "value": "One\nTwo",
+          "horizontal": null,
+          "vertical": "center",
+          "wrap": true,
+          "numberFormat": "General"
+        },
+        "C1": {
+          "value": "Low",
+          "horizontal": null,
+          "vertical": "bottom",
+          "wrap": false,
+          "numberFormat": "General"
+        },
+        "D1": {
+          "value": "Distributed",
+          "horizontal": "left",
+          "vertical": null,
+          "wrap": false,
+          "numberFormat": "General"
+        },
+        "E1": {
+          "value": null,
+          "horizontal": null,
+          "vertical": "bottom",
+          "wrap": false,
+          "numberFormat": "General"
+        },
+        "A2": {
+          "value": "Ordinary",
+          "horizontal": null,
+          "vertical": null,
+          "wrap": false,
+          "numberFormat": "General"
+        }
+      }
+    },
+    "source-calc.xlsx": {
+      "sha256": "175ca25d8a811c25a37a003cd7477464ad542b502ba803e71361917810603da1",
+      "firstRowHeightPoints": 54.0,
+      "cells": {
+        "A1": {
+          "value": 12.5,
+          "horizontal": "right",
+          "vertical": "top",
+          "wrap": false,
+          "numberFormat": "0.00"
+        },
+        "B1": {
+          "value": "One\nTwo",
+          "horizontal": "general",
+          "vertical": "center",
+          "wrap": true,
+          "numberFormat": "General"
+        },
+        "C1": {
+          "value": "Low",
+          "horizontal": "general",
+          "vertical": "bottom",
+          "wrap": false,
+          "numberFormat": "General"
+        },
+        "D1": {
+          "value": "Distributed",
+          "horizontal": "left",
+          "vertical": "distributed",
+          "wrap": true,
+          "numberFormat": "General"
+        },
+        "E1": {
+          "value": null,
+          "horizontal": "general",
+          "vertical": "bottom",
+          "wrap": false,
+          "numberFormat": "General"
+        },
+        "A2": {
+          "value": "Ordinary",
+          "horizontal": "general",
+          "vertical": "bottom",
+          "wrap": false,
+          "numberFormat": "General"
+        }
+      }
+    },
+    "source.xlsx": {
+      "sha256": "092cdfca4cc9c3326311021e56f27495210887a123130bdd685465081fa01cbc",
+      "firstRowHeightPoints": 54.0,
+      "cells": {
+        "A1": {
+          "value": 12.5,
+          "horizontal": "right",
+          "vertical": "top",
+          "wrap": false,
+          "numberFormat": "0.00"
+        },
+        "B1": {
+          "value": "One\nTwo",
+          "horizontal": null,
+          "vertical": "center",
+          "wrap": true,
+          "numberFormat": "General"
+        },
+        "C1": {
+          "value": "Low",
+          "horizontal": null,
+          "vertical": "bottom",
+          "wrap": false,
+          "numberFormat": "General"
+        },
+        "D1": {
+          "value": "Distributed",
+          "horizontal": "left",
+          "vertical": "distributed",
+          "wrap": false,
+          "numberFormat": "General"
+        },
+        "E1": {
+          "value": null,
+          "horizontal": null,
+          "vertical": "bottom",
+          "wrap": false,
+          "numberFormat": "General"
+        },
+        "A2": {
+          "value": "Ordinary",
+          "horizontal": null,
+          "vertical": null,
+          "wrap": false,
+          "numberFormat": "General"
+        }
+      }
+    }
+  }
+}

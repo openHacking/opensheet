@@ -27,6 +27,7 @@ export function renderHtml(prepared: PreparedRange): ExportResult {
                 style.color ? `color:${style.color}` : '',
                 style.background ? `background-color:${style.background}` : '',
                 style.align ? `text-align:${style.align}` : '',
+                style.verticalAlign ? `vertical-align:${style.verticalAlign}` : '',
                 style.fontSize ? `font-size:${style.fontSize}px` : '',
                 style.border ? 'border:1px solid #888' : '',
               ]

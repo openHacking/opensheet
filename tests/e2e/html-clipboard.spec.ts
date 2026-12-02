@@ -72,7 +72,7 @@ test('HTML paste event preserves cell text and supported formats in one history 
     clipboardData.setData('text/plain', 'fallback must not win');
     clipboardData.setData(
       'text/html',
-      '<table><tr><td style="font-weight:700;color:rgb(18,52,86);background-color:#abc;font-size:12pt;text-align:right">42</td><td>first<br>second &amp; third</td></tr><tr><td style="font-style:italic;text-decoration:underline;white-space:pre-wrap">=A1*2</td></tr></table>',
+      '<table><tr><td style="font-weight:700;color:rgb(18,52,86);background-color:#abc;font-size:12pt;text-align:right;vertical-align:middle">42</td><td>first<br>second &amp; third</td></tr><tr><td style="font-style:italic;text-decoration:underline;white-space:pre-wrap">=A1*2</td></tr></table>',
     );
     // Firefox does not retain constructor-supplied clipboardData on synthetic ClipboardEvents.
     const event = new Event('paste', { bubbles: true, cancelable: true });
@@ -108,6 +108,7 @@ test('HTML paste event preserves cell text and supported formats in one history 
     background: '#aabbcc',
     fontSize: 16,
     align: 'right',
+    verticalAlign: 'middle',
   });
   expect(result.second).toEqual({ italic: true, underline: true, wrap: true });
   expect(result.undone).toEqual([

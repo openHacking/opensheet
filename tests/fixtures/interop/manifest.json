@@ -1511,6 +1511,57 @@
       "evidenceFilesPath": ["files"],
       "limitations": "Single source and Calc save. Typed matching and Excel filter behavior may differ.",
       "strictImport": "rejects"
+    },
+    {
+      "id": "xlsx-vertical-alignment",
+      "source": "../../../benchmarks/xlsx-vertical-alignment-reader-2026-12-03/source.xlsx",
+      "sha256": "092cdfca4cc9c3326311021e56f27495210887a123130bdd685465081fa01cbc",
+      "provenance": "Synthetic openpyxl workbook with direct vertical alignment, wrapped text and a styled blank. CC0 fixture data.",
+      "features": ["vertical-alignment", "wrapped-vertical-alignment", "styled-blank"],
+      "expectedValues": {
+        "Vertical!A1": 12.5,
+        "Vertical!B1": "One\nTwo",
+        "Vertical!C1": "Low",
+        "Vertical!D1": "Distributed",
+        "Vertical!E1": null,
+        "Vertical!A2": "Ordinary"
+      },
+      "expectedLoss": "D1 loses distributed vertical alignment and retains left horizontal alignment. The supported vertical options are preserved.",
+      "expectedImportIssues": [
+        {
+          "code": "STYLE_NOT_IMPORTED",
+          "action": "dropped",
+          "count": 1,
+          "address": "D1"
+        }
+      ],
+      "expectedBaseStyles": {
+        "Vertical!A1": {
+          "align": "right",
+          "verticalAlign": "top"
+        },
+        "Vertical!B1": {
+          "wrap": true,
+          "verticalAlign": "middle"
+        },
+        "Vertical!C1": {
+          "verticalAlign": "bottom"
+        },
+        "Vertical!D1": {
+          "align": "left"
+        },
+        "Vertical!E1": {
+          "verticalAlign": "bottom"
+        }
+      },
+      "expectedNumberFormats": {
+        "Vertical!A1": "0.00"
+      },
+      "independentProcedure": "Save the source in Calc, import the source with raw parts and cell styles, export it with the built OpenSheet adapter, and save that export in Calc. Compare alignments, the stored number format, the tall row and all values with openpyxl.",
+      "evidence": "../../../benchmarks/xlsx-vertical-alignment-reader-2026-12-03/report.json",
+      "evidenceFilesPath": ["files"],
+      "limitations": "The CI checks sampled stored properties and browser canvas placement. Native Excel rendering and additional layouts remain open.",
+      "strictImport": "rejects"
     }
   ]
 }

@@ -41,6 +41,7 @@ export const styleSchema = z.object({
     .optional(),
   fontSize: z.number().min(8).max(72).optional(),
   align: z.enum(['left', 'center', 'right']).optional(),
+  verticalAlign: z.enum(['top', 'middle', 'bottom']).optional(),
   wrap: z.boolean().optional(),
   border: z.boolean().optional(),
   numberFormat: z.string().max(200).optional(),

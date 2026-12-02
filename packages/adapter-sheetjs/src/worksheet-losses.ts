@@ -1408,6 +1408,13 @@ function rawCellFormats(xml: string, colors: StyleColors): StyleFlags[] | undefi
           else if (
             canRestore &&
             active('applyAlignment') &&
+            key === 'vertical' &&
+            (value === 'top' || value === 'center' || value === 'bottom')
+          )
+            style.verticalAlign = value === 'center' ? 'middle' : value;
+          else if (
+            canRestore &&
+            active('applyAlignment') &&
             key === 'wrapText' &&
             ['1', 'true', '0', 'false'].includes(value)
           ) {

@@ -104,7 +104,8 @@ export function paintGrid(
         ctx.rect(pos.x + 3, pos.y + 1, Math.max(0, cw - 6), Math.max(0, rh - 2));
         ctx.clip();
         ctx.fillStyle = style.color ?? (cell?.link ? '#1d4ed8' : '#293d35');
-        ctx.font = `${style.italic ? 'italic ' : ''}${style.bold ? '600 ' : ''}${(style.fontSize ?? 13) * zoom}px Inter, -apple-system, sans-serif`;
+        const fontSize = (style.fontSize ?? 13) * zoom;
+        ctx.font = `${style.italic ? 'italic ' : ''}${style.bold ? '600 ' : ''}${fontSize}px Inter, -apple-system, sans-serif`;
         ctx.textBaseline = 'middle';
         const raw = book.peekValue(sheetId, r, c);
         const align = style.align ?? (typeof raw === 'number' ? 'right' : 'left');
@@ -112,9 +113,10 @@ export function paintGrid(
         const x =
           align === 'right' ? pos.x + cw - 10 : align === 'center' ? pos.x + cw / 2 : pos.x + 10;
         const text = book.peekDisplay(sheetId, r, c);
+        const lineHeight = fontSize * 1.35;
+        let lines: string[] | undefined;
         if (style.wrap) {
-          const lineHeight = (style.fontSize ?? 13) * zoom * 1.35;
-          const lines: string[] = [];
+          lines = [];
           let line = '';
           for (const char of text.slice(0, 4096)) {
             if (char === '\n' || ctx.measureText(line + char).width > cw - 20) {
@@ -124,16 +126,28 @@ export function paintGrid(
             if (lines.length > Math.ceil(rh / lineHeight)) break;
           }
           if (line) lines.push(line);
-          lines.forEach((part, i) => ctx.fillText(part, x, pos.y + lineHeight * (i + 0.6)));
-        } else ctx.fillText(text.replace(/\r?\n/g, ' '), x, pos.y + rh / 2);
-        if (style.underline || cell?.link) {
-          const length = Math.min(ctx.measureText(text).width, cw - 20);
-          ctx.fillRect(
-            align === 'right' ? x - length : align === 'center' ? x - length / 2 : x,
-            pos.y + rh / 2 + 8,
-            length,
-            1,
-          );
+        }
+        const lineCount = lines?.length ?? 1;
+        const verticalAlign = style.verticalAlign ?? (style.wrap ? 'top' : 'middle');
+        const inset = Math.min(rh / 2, lineHeight * 0.6);
+        const remaining = Math.max(0, rh - 2 * inset - (lineCount - 1) * lineHeight);
+        const top =
+          pos.y +
+          inset +
+          (verticalAlign === 'middle' ? remaining / 2 : verticalAlign === 'bottom' ? remaining : 0);
+        for (let index = 0; index < lineCount; index++) {
+          const line = lines ? lines[index] : text.replace(/\r?\n/g, ' ');
+          const baseline = top + index * lineHeight;
+          if (line) ctx.fillText(line, x, baseline);
+          if (line && (style.underline || cell?.link)) {
+            const length = Math.max(0, Math.min(ctx.measureText(line).width, cw - 20));
+            ctx.fillRect(
+              align === 'right' ? x - length : align === 'center' ? x - length / 2 : x,
+              baseline + fontSize * 0.6,
+              length,
+              1,
+            );
+          }
         }
         ctx.restore();
       }

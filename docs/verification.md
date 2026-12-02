@@ -1,5 +1,11 @@
 # Verification
 
+## Vertical cell alignment (2026-12-03)
+
+An openpyxl-authored workbook contains a top-aligned number, centered wrapped lines, bottom-aligned text and blank cells, distributed text and an unstyled control. OpenSheet reports the unsupported distributed alignment and keeps its horizontal alignment. Both the XLSX export and the Calc save retain the mapped alignment, styled blank, sample number format, tall row and cell values. [Independent files, observations and SHA-256 hashes](../benchmarks/xlsx-vertical-alignment-reader-2026-12-03/report.json), [SpreadsheetML alignment values](https://learn.microsoft.com/en-us/dotnet/api/documentformat.openxml.spreadsheet.verticalalignmentvalues).
+
+The fixture exercises the writer's whitespace-preserving markup for multiline cells. Adapter tests check XLSX import, export, reimport and HTML output. Browser tests compare the actual canvas text baselines, move text with the toolbar, undo, redo, reopen and reimport. Clipboard tests verify the inline CSS round trip. [Adapter and format tests](../tests/interop.test.ts), [browser round trip](../tests/e2e/xlsx-rule-loss.spec.ts), [HTML paste](../tests/e2e/html-clipboard.spec.ts).
+
 ## XLSX worksheet filter export (2026-12-03)
 
 OpenSheet exports the supported worksheet filters from the preceding fixture. openpyxl verifies that both the export and its Calc save retain the criteria, ranges and populated cells. The Orders sheet stores hidden rows 4, 5 and 6. Row 4 was hidden manually and rows 5 and 6 were excluded by the filter. The Options sheet stores hidden row 3. The unsupported Mixed predicate remains outside the export. [Independent files and hashes](../benchmarks/xlsx-worksheet-filter-export-reader-2026-12-03/report.json).

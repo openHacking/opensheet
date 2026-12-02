@@ -18,6 +18,7 @@ function css(style: CellStyle) {
     color: style.color,
     'background-color': style.background,
     'text-align': style.align,
+    'vertical-align': style.verticalAlign,
     'font-size': style.fontSize === undefined ? undefined : `${style.fontSize}px`,
     'white-space': style.wrap ? 'pre-wrap' : 'pre',
   })
