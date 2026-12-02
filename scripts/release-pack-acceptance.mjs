@@ -51,6 +51,7 @@ try {
       });
     const first = readFileSync(archive),
       second = readFileSync(repeat);
+    assert.equal(first[9], 255, `${folder}: gzip operating system byte is not normalized`);
     const files = execFileSync('tar', ['-tzf', archive], { encoding: 'utf8' })
       .trim()
       .split('\n')

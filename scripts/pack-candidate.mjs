@@ -3,13 +3,14 @@ import {
   cpSync,
   existsSync,
   mkdtempSync,
+  mkdirSync,
   readFileSync,
   readdirSync,
   rmSync,
   writeFileSync,
 } from 'node:fs';
 import { tmpdir } from 'node:os';
-import { basename, join, relative, resolve, sep } from 'node:path';
+import { basename, dirname, join, relative, resolve, sep } from 'node:path';
 
 const [folder, output] = process.argv.slice(2);
 if (!folder || !output || basename(folder) !== folder || !/^[a-z0-9][a-z0-9-]*$/.test(folder))
@@ -39,19 +40,28 @@ for (const section of [
   }
 }
 const staging = mkdtempSync(join(tmpdir(), 'opensheet-pack-staging-'));
+const stagedPackage = join(staging, 'package');
+const stagedArchive = join(staging, 'candidate.tgz');
 try {
-  cpSync(packageDir, staging, {
+  cpSync(packageDir, stagedPackage, {
     recursive: true,
     filter: (path) => {
       const first = relative(packageDir, path).split(sep)[0];
       return first !== 'node_modules' && first !== '.git';
     },
   });
-  writeFileSync(join(staging, 'package.json'), JSON.stringify(manifest, null, 2) + '\n');
-  execFileSync('pnpm', ['pack', '--out', destination], {
-    cwd: staging,
+  writeFileSync(join(stagedPackage, 'package.json'), JSON.stringify(manifest, null, 2) + '\n');
+  execFileSync('pnpm', ['pack', '--out', stagedArchive], {
+    cwd: stagedPackage,
     stdio: 'inherit',
   });
+  const archive = readFileSync(stagedArchive);
+  if (archive.length < 20 || archive.readUInt32BE(0) !== 0x1f8b0800)
+    throw new Error('Expected a gzip archive with a fixed header');
+  // RFC 1952 uses 255 for an unspecified operating system.
+  archive[9] = 255;
+  mkdirSync(dirname(destination), { recursive: true });
+  writeFileSync(destination, archive, { flag: 'wx' });
 } finally {
   rmSync(staging, { recursive: true, force: true });
 }
