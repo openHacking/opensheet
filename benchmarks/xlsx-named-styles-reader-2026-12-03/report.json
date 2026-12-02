@@ -1,0 +1,71 @@
+{
+  "openpyxl": "3.1.5",
+  "calc": "LibreOfficeDev 26.8.0.0.alpha0 2c87e51eeaa2b413ff4ae097b2705eea1995d8e5",
+  "files_sha256": {
+    "export-calc.xlsx": "50eb87157ccbb6340d7a5e3ec9ad82550f2c71bc4cc99a7109d7734230df2f20",
+    "opensheet-export.xlsx": "5fe3dea77612d4cf0b2f4bf43659aaa9a530ed0f946d7c1ef93f4e9d36e9a785",
+    "source-calc.xlsx": "73f8322c13818ead0a3f5b86e633c0ecf7c06237b902d7110e7972c53c2d4b84",
+    "source.xlsx": "c555c3aa7980aa98b651cd175c84806dc8ece6ae732454d0ea890f3c7bcf3d94",
+    "sparse-calc.xlsx": "9f32c528e6e6a37594b0d9ec229b29f9cf6bdcc51ae85c3df6064626e38fdda3",
+    "sparse.xlsx": "4eb49f5ffa682fe3fb5232ec97c5bbc5ee96cf4a026b7b7e7f259af4cf0458d2"
+  },
+  "source": {
+    "A1": {
+      "value": 11,
+      "format": "0.00",
+      "bold": true,
+      "italic": false,
+      "font": "FF123456",
+      "fill": "FFDDEEFF",
+      "thin_outline": "FF8CA098",
+      "horizontal": "right",
+      "wrap": true,
+      "indent": 0.0
+    },
+    "A2": {
+      "value": 12,
+      "format": "0.0%",
+      "bold": false,
+      "italic": true,
+      "font": "FF654321",
+      "fill": "FFDDEEFF",
+      "thin_outline": "FF8CA098",
+      "horizontal": "right",
+      "wrap": true,
+      "indent": 0.0
+    },
+    "A3": {
+      "value": 13,
+      "format": "0.00",
+      "bold": true,
+      "italic": false,
+      "font": "FF123456",
+      "fill": "FFDDEEFF",
+      "thin_outline": "FF8CA098",
+      "horizontal": "center",
+      "wrap": false,
+      "indent": 1.0
+    },
+    "A4": {
+      "value": 14,
+      "format": "0.00",
+      "bold": true,
+      "italic": false,
+      "font": "FF123456",
+      "fill": "FFEEDDCC",
+      "thin_outline": "FF8CA098",
+      "horizontal": "right",
+      "wrap": true,
+      "indent": 0.0
+    }
+  },
+  "authoring": "openpyxl named style Invoice Amount on A1:A4. Set a direct font and percent override on A2, direct centered alignment and indentation on A3, and a direct fill override on A4.",
+  "calc_source_save": "The sampled values and visual properties agree with the authored workbook. Calc emits additional font family and character-set fields.",
+  "sparse_variant": {
+    "A1": "Remove the direct font, fill, border, number and alignment. Calc picks the named style's font, fill, border and numeric format and General horizontal alignment. The adapter restores the verified visual groups and reports the sparse format and alignment.",
+    "A2": "Add an explicit false font flag alongside the differing direct font. Calc preserves the direct font and the adapter reports the contradictory font group.",
+    "A3": "Remove the direct font, fill and border identifiers. Calc and the adapter retain the named style's property groups.",
+    "A4": "Add an explicit false fill flag alongside the differing direct fill. Calc preserves the direct fill and the adapter reports the contradictory fill group."
+  },
+  "export_and_calc_save": "Independent readback agrees for all four values, formats and supported visual properties. A3 indentation and Invoice Amount name/linkage are absent."
+}

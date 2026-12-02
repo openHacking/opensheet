@@ -451,6 +451,7 @@ function convertSheetJS(
         address: a,
       });
     let restoredStyles = 0;
+    let flattenedStyles = 0;
     let approximatedBorders = 0;
     let fixedColors = 0;
     visitCells((row, col, c) => {
@@ -525,6 +526,7 @@ function convertSheetJS(
           }
           record.styleId = id;
           restoredStyles++;
+          if (mapped.namedStyle) flattenedStyles++;
           if (mapped.borderApproximation) approximatedBorders++;
           if (mapped.fixedColors) fixedColors++;
           baseStyle.styles.delete(cell);
@@ -562,6 +564,16 @@ function convertSheetJS(
         severity: 'info',
         sheetId: sh.id,
         count: restoredStyles,
+      });
+    if (flattenedStyles)
+      add(r, {
+        code: 'XLSX_NAMED_STYLE_FLATTENED',
+        feature: 'style',
+        action: 'approximated',
+        severity: 'warning',
+        message: 'Named cell styles were imported as individual cell formatting',
+        sheetId: sh.id,
+        count: flattenedStyles,
       });
     if (approximatedBorders)
       add(r, {

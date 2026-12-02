@@ -1,5 +1,11 @@
 # Verification
 
+## XLSX named cell styles (2026-12-03)
+
+An openpyxl-authored `Invoice Amount` style sets font, fill, four thin borders, right alignment, wrapping and a number format. The four cells exercise the shared style and direct font, number format, alignment and fill overrides. OpenSheet restores the supported properties from the source and its Calc save. It reports loss of the style linkage and indentation. It also reports the extra unsupported font properties in the Calc save. openpyxl verified the values, sampled formats and supported visual properties in both the flattened export and its Calc save. [Artifacts, observations and SHA-256 hashes](../benchmarks/xlsx-named-styles-reader-2026-12-03/report.json).
+
+A sparse variant shows which properties Calc can recover from the master when the direct cell record omits a reference. Comparing Calc's output to the documented apply-flag rules also identified a font and a fill conflict. OpenSheet reports those conflicts and restores the remaining verified groups. Tests cover duplicate names, invalid bindings, strict refusal and the Worker round trip in three browsers. [Excel apply-flag rules](https://learn.microsoft.com/en-us/openspecs/office_standards/ms-oi29500/68362a4b-5589-4504-b566-e8154dce1de3), [adapter tests](../tests/interop.test.ts), [browser test](../tests/e2e/xlsx-rule-loss.spec.ts).
+
 ## XLSX legacy indexed colors (2026-12-03)
 
 Two openpyxl-authored workbooks use the same indexed font, fill, border and conditional styles with different palettes. One declares custom colors and the other uses the implied XLSX defaults. Calc source readback and Python's HLS conversion independently confirm the supported RGB and tinted colors. Calc resolves system background index 65 to white in these samples and drops the custom entry with a nonzero alpha byte. OpenSheet reports both as omitted and retains italic and bold. [Files, independent observations and SHA-256 hashes](../benchmarks/xlsx-indexed-colors-reader-2026-12-03/report.json), [SpreadsheetML indexed-color table](https://learn.microsoft.com/en-us/dotnet/api/documentformat.openxml.spreadsheet.indexedcolors).

@@ -1274,3 +1274,70 @@ test('keeps custom indexed colors in cell styles and conditional formatting afte
   await expect(sheetTab).toBeVisible();
   await expect.poll(readStyles).toEqual(expected);
 });
+
+test('round-trips flattened named cell styles and direct overrides', async ({ page }) => {
+  await page.goto('/#budget');
+  await expect(page.locator('#scene-select')).toBeEnabled();
+  const upload = (buffer: Buffer) =>
+    page.locator('#file').setInputFiles({
+      name: 'named-styles.xlsx',
+      mimeType: 'application/octet-stream',
+      buffer,
+    });
+  await upload(
+    readFileSync(
+      new URL('../../benchmarks/xlsx-named-styles-reader-2026-12-03/source.xlsx', import.meta.url),
+    ),
+  );
+  const review = page.getByRole('dialog', { name: 'Compatibility report' });
+  await expect(review).toContainText(
+    'Named cell styles were imported as individual cell formatting',
+  );
+  await review.getByRole('button', { name: 'Import converted workbook' }).click();
+  const sheetTab = page.getByRole('tab', { name: 'Named styles', exact: true });
+  await expect(sheetTab).toBeVisible();
+  const styles = () =>
+    page.evaluate(async () => {
+      const book = window.opensheet.getWorkbook();
+      const [sheet] = book.getSheets();
+      return {
+        styles: await sheet.getConditionalStyles('A1:A2'),
+        formats: await Promise.all(
+          [0, 1].map(async (row) => (await book.getCell(sheet.id, row, 0))?.numberFormat),
+        ),
+      };
+    });
+  const expected = {
+    styles: [
+      {
+        bold: true,
+        color: '#123456',
+        background: '#ddeeff',
+        border: true,
+        align: 'right',
+        wrap: true,
+      },
+      {
+        italic: true,
+        color: '#654321',
+        background: '#ddeeff',
+        border: true,
+        align: 'right',
+        wrap: true,
+      },
+    ],
+    formats: ['0.00', '0.0%'],
+  };
+  await expect.poll(styles).toEqual(expected);
+  await page.locator('#export-xlsx').click();
+  await expect(review).toContainText('Supported base cell styles written to XLSX');
+  const download = page.waitForEvent('download');
+  await review.getByRole('button', { name: 'Download converted XLSX' }).click();
+  const converted = await download;
+  const prior = await page.evaluate(() => window.opensheet.getWorkbook().id);
+  await upload(readFileSync((await converted.path())!));
+  await page.waitForFunction((id) => window.opensheet.getWorkbook().id !== id, prior);
+  await page.reload();
+  await expect(sheetTab).toBeVisible();
+  await expect.poll(styles).toEqual(expected);
+});

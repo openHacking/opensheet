@@ -1043,7 +1043,107 @@ type StyleFlags = {
   style?: CellStyle;
   borderApproximation: boolean;
   fixedColors: boolean;
+  namedStyle?: boolean;
 };
+
+type CellFormat = NonNullable<ReturnType<typeof directXmlChildren>>;
+
+const namedVisualGroups = [
+  ['fontId', 'applyFont'],
+  ['fillId', 'applyFill'],
+  ['borderId', 'applyBorder'],
+] as const;
+
+function namedCellFormats(styles: CellFormat['children'], bases: CellFormat['children']) {
+  const formats = new Map<string, CellFormat>();
+  const names = new Set<string>();
+  for (const { name, fields, body } of styles) {
+    const label = fields?.get('name')?.toLowerCase();
+    const id = fields?.get('xfId');
+    if (
+      name !== 'cellStyle' ||
+      !fields ||
+      !label ||
+      !id ||
+      !/^(?:0|[1-9]\d{0,9})$/.test(id) ||
+      names.has(label) ||
+      formats.has(id) ||
+      fields.has('xmlns') ||
+      body.trim()
+    )
+      return;
+    const base = bases[Number(id)];
+    const format = base && directXmlChildren(base.xml, 'xf', 2);
+    if (
+      !format ||
+      format.fields.has('xmlns') ||
+      format.fields.has('xfId') ||
+      format.children.some(
+        ({ name, fields, body }) =>
+          !['alignment', 'protection'].includes(name) ||
+          !fields ||
+          fields.has('xmlns') ||
+          !!body.trim(),
+      ) ||
+      new Set(format.children.map(({ name }) => name)).size !== format.children.length
+    )
+      return;
+    names.add(label);
+    formats.set(id, format);
+  }
+  return formats;
+}
+
+function namedFormatFields(xf: CellFormat, base: CellFormat) {
+  const fields = new Map(xf.fields);
+  let partial = false;
+  const disabled = (value?: string) => value === '0' || value === 'false';
+  for (const [key, apply] of namedVisualGroups) {
+    const direct = fields.get(key);
+    const master = base.fields.get(key) ?? '0';
+    const baseFlag = base.fields.get(apply);
+    const directFlag = fields.get(apply);
+    if (direct === undefined || disabled(directFlag)) {
+      if (
+        (baseFlag !== undefined && !['0', '1', 'false', 'true'].includes(baseFlag)) ||
+        (direct !== undefined && direct !== master) ||
+        (direct === undefined && directFlag !== undefined && !disabled(directFlag))
+      ) {
+        fields.delete(key);
+        partial = true;
+      } else {
+        fields.set(key, disabled(baseFlag) ? '0' : master);
+        fields.delete(apply);
+      }
+    }
+  }
+  // The existing parser supplies number formats from the cell record. Sparse
+  // or contradictory entries can also affect dates and cannot be flattened here.
+  const number = fields.get('numFmtId');
+  const masterNumber = base.fields.get('numFmtId') ?? '0';
+  const numberFlag = fields.get('applyNumberFormat');
+  partial ||=
+    (number === undefined && masterNumber !== '0') ||
+    (disabled(numberFlag) && number !== undefined && number !== masterNumber) ||
+    (numberFlag !== undefined && !['0', '1', 'false', 'true'].includes(numberFlag));
+  const masterAlignment = base.children.find(({ name }) => name === 'alignment');
+  const alignment = xf.children.find(({ name }) => name === 'alignment');
+  const formatMatches = alignment?.xml === masterAlignment?.xml;
+  if (!formatMatches && (!alignment || disabled(fields.get('applyAlignment')))) partial = true;
+  if (formatMatches && alignment && disabled(fields.get('applyAlignment'))) {
+    if ([undefined, '1', 'true'].includes(base.fields.get('applyAlignment')))
+      fields.delete('applyAlignment');
+    else partial = true;
+  }
+  const protection = base.children.find(({ name }) => name === 'protection');
+  if (protection && !['1', 'true'].includes(fields.get('applyProtection') ?? ''))
+    partial ||= [...(protection.fields ?? [])].some(
+      ([key, value]) =>
+        !(key === 'locked' && ['1', 'true'].includes(value)) &&
+        !(key === 'hidden' && disabled(value)),
+    );
+  return { fields, partial };
+}
 
 function simpleBorder(xml: string, palette: StyleColors): 'exact' | 'approximate' | undefined {
   const border = directXmlChildren(xml, 'border', 7);
@@ -1160,8 +1260,10 @@ function baseSolidFill(xml: string, palette: StyleColors) {
 }
 
 function rawCellFormats(xml: string, colors: StyleColors): StyleFlags[] | undefined {
-  const root = directXmlChildren(xml, 'styleSheet', 6, (name) =>
-    ['cellXfs', 'cellStyleXfs', 'numFmts', 'fonts', 'fills', 'borders'].includes(name),
+  const root = directXmlChildren(xml, 'styleSheet', 7, (name) =>
+    ['cellXfs', 'cellStyleXfs', 'cellStyles', 'numFmts', 'fonts', 'fills', 'borders'].includes(
+      name,
+    ),
   );
   if (
     root?.fields.get('xmlns') !== mainNamespace ||
@@ -1182,6 +1284,8 @@ function rawCellFormats(xml: string, colors: StyleColors): StyleFlags[] | undefi
   };
   const entries = children('cellXfs');
   const bases = children('cellStyleXfs');
+  const names = children('cellStyles');
+  const named = names && bases && namedCellFormats(names, bases);
   const formats = children('numFmts');
   const fonts = children('fonts');
   const fills = children('fills');
@@ -1214,14 +1318,17 @@ function rawCellFormats(xml: string, colors: StyleColors): StyleFlags[] | undefi
     const style: CellStyle = {};
     let borderApproximation = false;
     let fixedColors = false;
-    const active = (fontOrFill: string) =>
-      !['0', 'false'].includes(xf.fields.get(fontOrFill) ?? '');
     const unique = new Set(xf.children.map(({ name }) => name)).size === xf.children.length;
     const validFlags = [...applyFlags].every(
       (flag) => !xf.fields.has(flag) || ['0', '1', 'false', 'true'].includes(xf.fields.get(flag)!),
     );
-    const canRestore = restore && unique && validFlags && (xf.fields.get('xfId') ?? '0') === '0';
-    const visual = [...xf.fields]
+    const styleId = xf.fields.get('xfId') ?? '0';
+    const master = styleId !== '0' && restore && unique && validFlags && named?.get(styleId);
+    const resolved = master ? namedFormatFields(xf, master) : undefined;
+    const formatFields = resolved?.fields ?? xf.fields;
+    const active = (flag: string) => !['0', 'false'].includes(formatFields.get(flag) ?? '');
+    const canRestore = restore && unique && validFlags && (styleId === '0' || !!master);
+    const visual = [...formatFields]
       .map(([key, value]) => {
         if (nonVisual.has(key) || applyFlags.has(key)) return false;
         if (['quotePrefix', 'pivotButton'].includes(key)) return value !== '0' && value !== 'false';
@@ -1231,8 +1338,7 @@ function rawCellFormats(xml: string, colors: StyleColors): StyleFlags[] | undefi
           fillId: 'applyFill',
           borderId: 'applyBorder',
         } as Record<string, string>;
-        const enabled = xf.fields.get(apply[key]);
-        if (value === '0' || enabled === '0' || enabled === 'false') return false;
+        if (value === '0' || (key === 'xfId' && master) || !active(apply[key])) return false;
         if (canRestore && /^[1-9][0-9]{0,9}$/.test(value)) {
           const index = Number(value);
           if (key === 'fontId') {
@@ -1322,10 +1428,11 @@ function rawCellFormats(xml: string, colors: StyleColors): StyleFlags[] | undefi
       else other = true;
     }
     return {
-      visual: visual || other || !unique || !validFlags,
+      visual: visual || other || !unique || !validFlags || resolved?.partial === true,
       number: !general.has(xf.fields.get('numFmtId') ?? '0'),
       borderApproximation,
       fixedColors,
+      namedStyle: !!master,
       ...(Object.keys(style).length ? { style } : {}),
     };
   };
@@ -1356,7 +1463,13 @@ export type BaseStyleAudit = {
   unknown: number;
   styles: Map<
     number,
-    { style: CellStyle; partial: boolean; borderApproximation: boolean; fixedColors: boolean }
+    {
+      style: CellStyle;
+      partial: boolean;
+      borderApproximation: boolean;
+      fixedColors: boolean;
+      namedStyle?: boolean;
+    }
   >;
   lastCell: number;
   sourceRow: number;
@@ -1421,15 +1534,16 @@ function auditWorksheetStyleTag(
           partial: flags.visual,
           borderApproximation: flags.borderApproximation,
           fixedColors: flags.fixedColors,
+          namedStyle: flags.namedStyle,
         });
         if (!flags.visual) return true;
       }
-      if (flags.visual || flags.style) {
+      if (flags.visual || flags.style || flags.namedStyle) {
         audit.cells++;
         if (!audit.firstCell && ref && /^[A-Z]{1,3}[1-9][0-9]{0,6}$/.test(ref))
           audit.firstCell = ref;
       }
-    } else if (flags.visual || flags.number || flags.style) audit.axes++;
+    } else if (flags.visual || flags.number || flags.style || flags.namedStyle) audit.axes++;
   }
   return true;
 }

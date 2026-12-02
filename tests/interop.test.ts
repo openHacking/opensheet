@@ -443,6 +443,141 @@ it('keeps indexed palette positions and declines to guess entries in ambiguous t
   expect(unbound.report.issues.some(({ code }) => code === 'XLSX_STYLE_COLORS_FIXED')).toBe(false);
 });
 
+it.each(['source.xlsx', 'source-calc.xlsx'])(
+  'flattens verified named styles and direct overrides in %s',
+  async (name) => {
+    const bytes = readFileSync(`benchmarks/xlsx-named-styles-reader-2026-12-03/${name}`);
+    const input = XLSX.read(bytes, { bookFiles: true, cellStyles: false, cellNF: true });
+    const { file, report } = fromSheetJSWithRules(input);
+    expect(report.issues).toContainEqual(
+      expect.objectContaining({
+        code: 'XLSX_NAMED_STYLE_FLATTENED',
+        action: 'approximated',
+        count: 4,
+      }),
+    );
+    expect(report.issues).toContainEqual(
+      expect.objectContaining({
+        code: 'STYLE_NOT_IMPORTED',
+        address: name === 'source.xlsx' ? 'A3' : 'A1',
+        count: name === 'source.xlsx' ? 1 : 4,
+      }),
+    );
+    expect(() => fromSheetJSWithRules(input, { unsupported: 'strict' })).toThrow(
+      expect.objectContaining({
+        details: expect.objectContaining({
+          issues: expect.arrayContaining([
+            expect.objectContaining({ code: 'XLSX_NAMED_STYLE_FLATTENED' }),
+          ]),
+        }),
+      }),
+    );
+    const book = await createWorkbook();
+    try {
+      await book.importJSON(file);
+      const [sheet] = book.getSheets();
+      expect(await sheet.getConditionalStyles('A1:A4')).toEqual([
+        {
+          bold: true,
+          color: '#123456',
+          background: '#ddeeff',
+          border: true,
+          align: 'right',
+          wrap: true,
+        },
+        {
+          italic: true,
+          color: '#654321',
+          background: '#ddeeff',
+          border: true,
+          align: 'right',
+          wrap: true,
+        },
+        { bold: true, color: '#123456', background: '#ddeeff', border: true, align: 'center' },
+        {
+          bold: true,
+          color: '#123456',
+          background: '#eeddcc',
+          border: true,
+          align: 'right',
+          wrap: true,
+        },
+      ]);
+      expect((await book.getCell(sheet.id, 0, 0))?.numberFormat).toBe('0.00');
+      expect((await book.getCell(sheet.id, 1, 0))?.numberFormat).toBe('0.0%');
+      const output = writeXlsx(file, XLSX);
+      const reopened = fromSheetJSWithRules(XLSX.read(output.bytes, { bookFiles: true }));
+      expect(reopened.file.styles).toContainEqual({
+        bold: true,
+        color: '#123456',
+        background: '#ddeeff',
+        border: true,
+        align: 'right',
+        wrap: true,
+      });
+      expect(reopened.report.issues.some(({ code }) => code === 'XLSX_NAMED_STYLE_FLATTENED')).toBe(
+        false,
+      );
+    } finally {
+      await book.deleteStorage();
+    }
+  },
+);
+
+it('inherits sparse named style groups and reports conflicting records without picking a color', async () => {
+  const bytes = readFileSync('benchmarks/xlsx-named-styles-reader-2026-12-03/sparse.xlsx');
+  const input = XLSX.read(bytes, { bookFiles: true, cellStyles: false, cellNF: true });
+  const { file, report } = fromSheetJSWithRules(input);
+  expect(report.issues).toEqual(
+    expect.arrayContaining([
+      expect.objectContaining({ code: 'XLSX_NAMED_STYLE_FLATTENED', count: 4 }),
+      expect.objectContaining({ code: 'STYLE_NOT_IMPORTED', address: 'A1', count: 4 }),
+    ]),
+  );
+  const book = await createWorkbook();
+  try {
+    await book.importJSON(file);
+    const [sheet] = book.getSheets();
+    expect(await sheet.getConditionalStyles('A1:A4')).toEqual([
+      { bold: true, color: '#123456', background: '#ddeeff', border: true },
+      { background: '#ddeeff', border: true, align: 'right', wrap: true },
+      { bold: true, color: '#123456', background: '#ddeeff', border: true, align: 'center' },
+      { bold: true, color: '#123456', border: true, align: 'right', wrap: true },
+    ]);
+  } finally {
+    await book.deleteStorage();
+  }
+});
+
+it('declines to flatten a named style when the master or its binding is ambiguous', () => {
+  const bytes = readFileSync('benchmarks/xlsx-named-styles-reader-2026-12-03/source.xlsx');
+  for (const mutate of [
+    (xml: string) =>
+      xml.replace('name="Invoice Amount" xfId="1"', 'name="Invoice Amount" xfId="5"'),
+    (xml: string) => xml.replace('name="Invoice Amount" xfId="1"', 'name="Normal" xfId="1"'),
+    (xml: string) =>
+      xml.replace('name="Invoice Amount" xfId="1"', 'name="Invoice Amount" xfId="0"'),
+    (xml: string) => xml.replace('<cellStyles count=', '<cellStyles xmlns="urn:other" count='),
+  ]) {
+    const input: SheetJSWorkbook = XLSX.read(bytes, { bookFiles: true, cellStyles: false });
+    const entry = input.files!['xl/styles.xml'];
+    const xml = new TextDecoder().decode(entry.content);
+    const changed = mutate(xml);
+    expect(changed).not.toBe(xml);
+    entry.content = new TextEncoder().encode(changed);
+    const { file, report } = fromSheetJSWithRules(input);
+    expect(file.styles).not.toContainEqual(expect.objectContaining({ color: '#123456' }));
+    expect(report.issues).toContainEqual(
+      expect.objectContaining({
+        code: 'STYLE_NOT_IMPORTED',
+        address: 'A1',
+        count: 4,
+      }),
+    );
+    expect(report.issues.some(({ code }) => code === 'XLSX_NAMED_STYLE_FLATTENED')).toBe(false);
+  }
+});
+
 it('keeps generated number formats and reports unsupported or unverified XLSX base style patches', async () => {
   const book = await createWorkbook();
   try {

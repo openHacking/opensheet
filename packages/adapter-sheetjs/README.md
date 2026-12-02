@@ -27,6 +27,8 @@ XLSX import and byte export map supported direct font, fill, alignment and unifo
 
 Supported XLSX theme colors, legacy indexed colors and lightness tints in cell and conditional styles are imported as fixed RGB. The compatibility report records the lost palette linkage. [Theme color verification](../../docs/verification.md#xlsx-theme-and-tinted-colors-2026-12-03), [indexed color verification](../../docs/verification.md#xlsx-legacy-indexed-colors-2026-12-03).
 
+Verified named XLSX cell styles are flattened into supported individual cell formatting. The compatibility report records the lost shared style linkage and omitted properties. [Named styles verification](../../docs/verification.md#xlsx-named-cell-styles-2026-12-03).
+
 XLSX import and export report a potential semantic difference for detected `MATCH` and `VLOOKUP` calls. This conservative warning does not inspect the current lookup data: errors, blanks and wildcard matches can behave differently across applications. Strict conversion rejects the warning. The independent reader cases and their limits are documented in [formula reader findings](../../docs/formula-reader-findings.md). Other lookup functions and syntaxes are not fully audited.
 
 XLSX export writes literal boolean cells. LibreOffice 26.8.2.2 can rewrite those cells as `TRUE()` and `FALSE()` formulas on save while keeping the calculated values. The export report warns about that change to the cell inputs, and strict conversion rejects it. [Independent round trip](../../docs/verification.md#order-workbook-round-trip-in-libreoffice-2026-12-02).
