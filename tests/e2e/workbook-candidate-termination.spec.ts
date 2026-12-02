@@ -482,3 +482,85 @@ test('startup cleanup respects the candidate writer and can later remove records
     .toEqual({ marked: false, counts: [0, 0, 0, 0] });
   expect(await readAttachedWorkbook(page)).toEqual(original);
 });
+
+test('startup reclaims a marked corrupt candidate after an atomic deletion failure', async ({
+  page,
+  context,
+}) => {
+  await openBudget(page);
+  const original = await readAttachedWorkbook(page);
+  const originalStorage = await candidateStorage(page, original.id);
+  const id = await page.evaluate(async (modulePath) => {
+    const { createWorkbookFile, Workbook } = await import(/* @vite-ignore */ modulePath);
+    const referencesPath = '/src/scene-references.ts';
+    const { recordWorkbookCandidate } = await import(/* @vite-ignore */ referencesPath);
+    const id = `wb_candidate_${crypto.randomUUID().replaceAll('-', '')}`;
+    await recordWorkbookCandidate(id);
+    const book = await new Workbook({ ...createWorkbookFile(), workbookId: id }).ready();
+    await book
+      .getSheets()[0]
+      .range('A1')
+      .setValues([[241]]);
+    await book.close();
+
+    const open = indexedDB.open('opensheet');
+    const db = await new Promise<IDBDatabase>((resolve, reject) => {
+      open.onsuccess = () => resolve(open.result);
+      open.onerror = () => reject(open.error);
+    });
+    try {
+      const tx = db.transaction(['heads', 'scratch'], 'readwrite');
+      tx.objectStore('heads').put(new Uint8Array([9]), id);
+      tx.objectStore('scratch').put(new Uint8Array([9]), `${id}/interrupted`);
+      await new Promise<void>((resolve, reject) => {
+        tx.oncomplete = () => resolve();
+        tx.onabort = () => reject(tx.error);
+      });
+    } finally {
+      db.close();
+    }
+    return id;
+  }, `/@fs${process.cwd()}/packages/core/src/index.ts`);
+  const before = await candidateStorage(page, id);
+  expect(before.marked).toBe(true);
+  expect(before.counts.every((count) => count > 0)).toBe(true);
+
+  const deletionFaultReached = await page.evaluate(async (id) => {
+    const path = '/src/workbook-candidates.ts';
+    const { reclaimAbandonedWorkbookCandidates } = await import(/* @vite-ignore */ path);
+    const originalDelete = IDBObjectStore.prototype.delete;
+    let reached = false;
+    IDBObjectStore.prototype.delete = function (key) {
+      if (
+        this.transaction.db.name === 'opensheet' &&
+        this.name === 'sizes' &&
+        key instanceof IDBKeyRange &&
+        key.lower === `${id}/`
+      ) {
+        reached = true;
+        throw new DOMException('Injected candidate ledger failure', 'QuotaExceededError');
+      }
+      return originalDelete.call(this, key);
+    };
+    try {
+      await reclaimAbandonedWorkbookCandidates();
+    } finally {
+      IDBObjectStore.prototype.delete = originalDelete;
+    }
+    return reached;
+  }, id);
+  expect(deletionFaultReached).toBe(true);
+  expect(await candidateStorage(page, id)).toEqual(before);
+
+  const next = await context.newPage();
+  await openBudget(next);
+  await expect
+    .poll(() => candidateStorage(page, id))
+    .toEqual({
+      marked: false,
+      counts: [0, 0, 0, 0],
+    });
+  expect(await readAttachedWorkbook(page)).toEqual(original);
+  expect(await candidateStorage(page, original.id)).toEqual(originalStorage);
+  expect(await readAttachedWorkbook(next)).toEqual({ ...original, writable: false });
+});

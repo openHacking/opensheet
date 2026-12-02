@@ -1,5 +1,11 @@
 # Verification
 
+## Reclaiming unpublished candidates with corrupt heads (2026-12-02)
+
+Startup cleanup confirms that an ID is still in the candidate journal while holding its lease. It acquires the usual workbook writer lock and removes the head, records, size ledger and scratch in one transaction. Deletion by stored ID works even when the head cannot be decoded. Cleanup removes the journal entry only after deletion commits.
+
+The candidate regression seeds a corrupt head and scratch record, fails the size-ledger deletion, and checks that all four stores and the journal entry remain available. The next startup reclaims the candidate and preserves the saved workbook and its active writer. The reader regression verifies that deletion by ID refuses a live writer and sends the deletion notification after the writer releases the lock. [Candidate recovery tests](../tests/e2e/workbook-candidate-termination.spec.ts), [reader tests](../tests/e2e/delete-notification.spec.ts).
+
 ## Browser process crash at Performance Lab publication (2026-12-02)
 
 The process crash tests launch a browser with a temporary persistent profile and invoke Performance Lab Clear. They send `SIGKILL` to the test-owned browser process group after the head write succeeds inside a held IndexedDB transaction, or after the transaction commits before Worker cleanup and acknowledgement. Each case confirms the browser exits and starts a fresh browser on the same profile. [Browser tests](../tests/e2e/performance-browser-crash.spec.ts).
@@ -46,7 +52,7 @@ The [backup candidate journal](../apps/playground/src/workbook-candidates.ts) re
 
 Startup checks the journal in the background. Cleanup must acquire the candidate lease, confirm the entry still exists, and obtain the workbook writer lock. It deletes only the recorded workbook's head, records, size ledger and scratch. A failed cleanup leaves the entry available for a later attempt. [Browser tests](../tests/e2e/workbook-candidate-termination.spec.ts) cover JSON and native tab closure before and after commit, a restore in progress, a candidate with another writer, and a candidate missing its head. The original workbook and the published backup survive cleanup.
 
-The initial journal covered newly started backup restores. The regular demo integration above extends that coverage. Earlier untracked workbooks, physical interruption and corrupt candidate heads remain open.
+The initial journal covered newly started backup restores. Later recovery work covers regular demo candidates and corrupt candidate heads. Earlier untracked workbooks and physical interruption remain open.
 
 The broad three-browser recovery run passed 170 of 171 cases. The remaining WebKit case timed out on the test's instrumentation of the lock callback. With that instrumentation replaced by an awaited call to the cleanup routine, all 30 focused cleanup and reference-interruption cases passed on a fresh server. Type checking, architecture, documentation consistency and the production build also passed.
 

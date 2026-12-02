@@ -141,3 +141,39 @@ test('a failed ordinary refresh clears previously cached data', async ({ page, c
   ).toEqual({ error: '#LOADING' });
   await reader.close();
 });
+
+test('deletion by stored ID respects the writer and notifies readers', async ({
+  page,
+  context,
+}) => {
+  await page.goto('/#budget');
+  await expect(page.locator('#scene-title')).toHaveText('Budget Simulator');
+  const reader = await context.newPage();
+  await reader.goto('/#budget');
+  await expect(reader.locator('#take-write-lock')).toBeVisible();
+
+  const attempt = await page.evaluate(async () => {
+    const book = window.opensheet.getWorkbook();
+    const Workbook = book.constructor as typeof import('@opensheetjs/core').Workbook;
+    try {
+      await Workbook.deleteStorage(book.id);
+      return 'deleted';
+    } catch (error) {
+      return (error as { code?: string }).code;
+    }
+  });
+  expect(attempt).toBe('READ_ONLY');
+  expect(await reader.evaluate(() => window.opensheet.getWorkbook().persistenceState.state)).toBe(
+    'read-only',
+  );
+
+  await page.evaluate(async () => {
+    const book = window.opensheet.getWorkbook();
+    const Workbook = book.constructor as typeof import('@opensheetjs/core').Workbook;
+    await book.close();
+    await Workbook.deleteStorage(book.id);
+  });
+  await expect
+    .poll(() => reader.evaluate(() => window.opensheet.getWorkbook().persistenceState.error?.code))
+    .toBe('WORKBOOK_DELETED');
+});

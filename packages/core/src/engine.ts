@@ -54,7 +54,9 @@ import {
   ByteCache,
   Database,
   encodedBytes,
+  prefixRange,
   recordBytes,
+  requestWorkbookWriter,
 } from './storage.js';
 import {
   assert,
@@ -163,7 +165,6 @@ export type ReadTiming = {
 };
 export const blockAddress = (sheet: string, row: number, column: number) =>
   `${sheet}/${Math.floor(row / BLOCK_ROWS)}/${Math.floor(column / BLOCK_COLUMNS)}`;
-const prefixRange = (id: string) => IDBKeyRange.bound(`${id}/`, `${id}/￿`);
 const UNPUBLISHED_WORKBOOK = 'unpublished-workbook-v1';
 export class Engine {
   private head!: Head;
@@ -240,42 +241,16 @@ export class Engine {
     return this.writer;
   }
   async lock() {
-    try {
-      const locks = typeof navigator !== 'undefined' ? navigator.locks : undefined;
-      const request = locks?.request;
-      if (typeof request === 'function') {
-        await new Promise<void>((resolve, reject) => {
-          void request
-            .call(
-              locks,
-              `opensheet:${this.db.db.name}:${this.id}`,
-              { ifAvailable: true },
-              async (lock) => {
-                this.writer = !!lock;
-                resolve();
-                if (lock)
-                  await new Promise<void>((release) => {
-                    this.release = release;
-                  });
-              },
-            )
-            .catch(reject);
-        });
-      } else if (typeof window === 'undefined' && typeof self === 'undefined') this.writer = true;
-      else
-        throw new OpenSheetError(
-          'WEB_LOCKS_UNAVAILABLE',
-          'Web Locks is required for safe multi-tab editing; open this app over HTTPS or localhost in a supported browser',
-        );
-    } catch (error) {
-      const name = (error as { name?: unknown })?.name;
-      if (name === 'SecurityError' || name === 'NotAllowedError')
-        throw new OpenSheetError(
-          'WEB_LOCKS_UNAVAILABLE',
-          'Web Locks access was denied; open this app over HTTPS or localhost in a supported browser',
-        );
-      throw error;
-    }
+    await new Promise<void>((resolve, reject) => {
+      void requestWorkbookWriter(this.db.db.name, this.id, async (writer) => {
+        this.writer = writer;
+        resolve();
+        if (writer)
+          await new Promise<void>((release) => {
+            this.release = release;
+          });
+      }).catch(reject);
+    });
   }
   async tryAcquireWriteLock() {
     if (this.writer) return { writer: true, view: this.view() };

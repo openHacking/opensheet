@@ -1,5 +1,43 @@
 import { assert, OpenSheetError } from './types.js';
 export { BLOCK_ROWS, BLOCK_COLUMNS } from './block-layout.js';
+export const workbookStorageKey = (database: string, id: string) => `opensheet:${database}:${id}`;
+export const prefixRange = (id: string) => IDBKeyRange.bound(`${id}/`, `${id}/\uffff`);
+
+export async function requestWorkbookWriter(
+  database: string,
+  id: string,
+  run: (writer: boolean) => Promise<void>,
+) {
+  let started = false;
+  const use = (writer: boolean) => {
+    started = true;
+    return run(writer);
+  };
+  try {
+    const locks = globalThis.navigator?.locks;
+    const request = locks?.request;
+    if (typeof request === 'function') {
+      await request.call(locks, workbookStorageKey(database, id), { ifAvailable: true }, (lock) =>
+        use(!!lock),
+      );
+      return;
+    }
+    if (typeof window === 'undefined' && typeof self === 'undefined') return await use(true);
+    throw new OpenSheetError(
+      'WEB_LOCKS_UNAVAILABLE',
+      'Web Locks is required for safe multi-tab editing; open this app over HTTPS or localhost in a supported browser',
+    );
+  } catch (error) {
+    const name = (error as { name?: unknown })?.name;
+    if (!started && (name === 'SecurityError' || name === 'NotAllowedError'))
+      throw new OpenSheetError(
+        'WEB_LOCKS_UNAVAILABLE',
+        'Web Locks access was denied; open this app over HTTPS or localhost in a supported browser',
+      );
+    throw error;
+  }
+}
+
 export const encodedBytes = (value: unknown) =>
   value instanceof Uint8Array
     ? value.byteLength + 1

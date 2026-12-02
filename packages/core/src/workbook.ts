@@ -6,6 +6,7 @@ import {
   encodeWorkbookFile,
   encodeFileCells,
   decodeFileMetadata,
+  workbookFileSchema,
   type WorkbookFile,
 } from './file-codec.js';
 import { decodeBlock, encodeBlock, type EncodedBlock } from './block-codec.js';
@@ -13,7 +14,16 @@ import { writeBinary } from './binary-file.js';
 import { validateCommand } from './commands.js';
 import { createSheet, createSnapshot, checkBounds } from './model.js';
 import { Sheet } from './sheet.js';
-import { BLOCK_ROWS, BLOCK_COLUMNS, ByteCache, encodedBytes } from './storage.js';
+import {
+  BLOCK_ROWS,
+  BLOCK_COLUMNS,
+  ByteCache,
+  Database,
+  encodedBytes,
+  prefixRange,
+  requestWorkbookWriter,
+  workbookStorageKey,
+} from './storage.js';
 import { blockAddress, type EngineView, type Progress, type ReadTiming } from './engine.js';
 import {
   assert,
@@ -248,7 +258,7 @@ export class Workbook {
     this.cache = new ByteCache(cacheBudget - retryBytes);
     let channel: BroadcastChannel;
     try {
-      channel = new Channel(`opensheet:${options.database ?? 'opensheet'}:${id}`);
+      channel = new Channel(workbookStorageKey(options.database ?? 'opensheet', id));
     } catch (error) {
       if (
         error instanceof Error &&
@@ -1698,6 +1708,35 @@ export class Workbook {
   cancel() {
     this.transactionCancelled = true;
     this.worker.postMessage({ id: 0, method: 'cancel', args: [] });
+  }
+  static async deleteStorage(
+    id: string,
+    { database = 'opensheet' }: Pick<WorkbookOptions, 'database'> = {},
+  ) {
+    assert(
+      workbookFileSchema.shape.workbookId.safeParse(id).success,
+      'INVALID_ARGUMENT',
+      'Invalid workbook ID',
+    );
+    await requestWorkbookWriter(database, id, async (writer) => {
+      assert(writer, 'READ_ONLY', 'Workbook is open in another tab');
+      const db = await Database.open(database);
+      try {
+        await db.deleteWorkbook(id, prefixRange(id));
+      } finally {
+        db.db.close();
+      }
+      try {
+        const channel = new BroadcastChannel(workbookStorageKey(database, id));
+        try {
+          channel.postMessage({ deleted: true });
+        } finally {
+          channel.close();
+        }
+      } catch {
+        // Deletion has committed even if the notification cannot be delivered.
+      }
+    });
   }
   async deleteStorage() {
     assert(!this.disposed, 'DISPOSED', 'Workbook is disposed');

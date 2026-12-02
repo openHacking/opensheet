@@ -1,4 +1,4 @@
-import { createWorkbookFile, OpenSheetError, Workbook, type WorkbookFile } from 'opensheet';
+import { OpenSheetError, Workbook, type WorkbookFile } from 'opensheet';
 import {
   forgetWorkbookCandidate,
   isPendingWorkbookCandidate,
@@ -9,11 +9,6 @@ import {
 function leaseName(id: string) {
   // Older tabs use the same lease for their pending backup restores.
   return `opensheet-playground-backup:${id}`;
-}
-
-function openCandidateForCleanup(id: string) {
-  const file = createWorkbookFile();
-  return new Workbook({ ...file, workbookId: id }, { preserveOrphans: false }).ready();
 }
 
 export async function withWorkbookCandidate<T>(
@@ -66,15 +61,9 @@ export async function reclaimAbandonedWorkbookCandidates() {
     await navigator.locks
       .request(leaseName(id), { ifAvailable: true }, async (lock) => {
         if (!lock || !(await isPendingWorkbookCandidate(id))) return;
-        // Only a tracked, unpublished ID can enter this path. The workbook Worker
-        // also acquires its ordinary writer lock before touching its own stores.
-        const candidate = await openCandidateForCleanup(id);
-        try {
-          if (candidate.isReadOnly) return;
-          await deleteWorkbookCandidate(candidate);
-        } finally {
-          candidate.dispose();
-        }
+        // The candidate lease protects publication, and deletion also requires the workbook writer lock.
+        await Workbook.deleteStorage(id);
+        await forgetWorkbookCandidate(id);
       })
       .catch(() => {
         // Keep the journal entry for a later startup when storage is available.
