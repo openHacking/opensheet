@@ -211,7 +211,7 @@ export function serveWorker(scope: {
               result = await engine.clear();
               break;
             case 'close':
-              engine.close();
+              await engine.close();
               result = null;
               break;
             default:
@@ -237,6 +237,15 @@ export function serveWorker(scope: {
           compactTimer = undefined;
         }
       } catch (error) {
+        if (method === 'open') {
+          // The caller may immediately delete an unpublished workbook after an open failure.
+          try {
+            await engine?.close();
+          } catch {
+            // Preserve the original open error.
+          }
+          engine = undefined;
+        }
         scope.postMessage({
           id,
           ...(startedAt === undefined ? {} : { timing: timing() }),

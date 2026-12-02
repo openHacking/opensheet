@@ -2,6 +2,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { createWorkbook, Workbook } from '@opensheetjs/core';
 import { Database } from '../packages/core/src/storage.js';
 import { Engine } from '../packages/core/src/engine.js';
+import { serveWorker, type Message } from '../packages/core/src/worker-runtime.js';
 
 afterEach(() => {
   vi.restoreAllMocks();
@@ -368,4 +369,43 @@ it('captures the Web Locks method once and preserves its receiver', async () => 
   await expect(engine.lock()).resolves.toBeUndefined();
   expect(accesses).toBe(1);
   expect(request).toHaveBeenCalledOnce();
+});
+
+it('does not report a failed worker open until its writer lock is released', async () => {
+  let completeLockRequest!: () => void;
+  const pendingRelease = new Promise<void>((resolve) => (completeLockRequest = resolve));
+  const releaseStarted = vi.fn();
+  vi.stubGlobal('navigator', {
+    locks: {
+      async request(_name: string, _options: unknown, run: (lock: object) => Promise<void>) {
+        await run({});
+        releaseStarted();
+        await pendingRelease;
+      },
+    },
+  });
+  const postMessage = vi.fn();
+  const scope = { onmessage: null as ((event: MessageEvent<Message>) => void) | null, postMessage };
+  serveWorker(scope);
+  scope.onmessage!(
+    new MessageEvent('message', {
+      data: {
+        id: 1,
+        method: 'open',
+        args: ['missing', undefined, { database: crypto.randomUUID() }],
+      },
+    }),
+  );
+  try {
+    await vi.waitFor(() => expect(releaseStarted).toHaveBeenCalledOnce());
+    expect(postMessage).not.toHaveBeenCalled();
+  } finally {
+    completeLockRequest();
+  }
+  await vi.waitFor(() =>
+    expect(postMessage).toHaveBeenCalledExactlyOnceWith({
+      id: 1,
+      error: { code: 'INVALID_ARGUMENT', message: 'Workbook does not exist or is locked' },
+    }),
+  );
 });

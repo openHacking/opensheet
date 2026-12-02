@@ -91,9 +91,11 @@ export async function holdPerformanceImport(page: Page, phase: 'before-commit' |
         (await response.text()) +
         `
 let importingPerformanceClearOrReset = false;
-addEventListener('message', ({ data }) => {
-  if (data.method === 'importJSON') importingPerformanceClearOrReset = true;
-});
+const handlePerformanceMessage = self.onmessage;
+self.onmessage = function (event) {
+  if (event.data.method === 'importJSON') importingPerformanceClearOrReset = true;
+  return handlePerformanceMessage.call(this, event);
+};
 const originalPerformancePut = IDBObjectStore.prototype.put;
 IDBObjectStore.prototype.put = function(value, key) {
   const request = originalPerformancePut.call(this, value, key);

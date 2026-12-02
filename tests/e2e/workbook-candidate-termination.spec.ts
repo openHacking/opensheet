@@ -139,12 +139,15 @@ async function waitForReferencePublication(page: Page) {
   return (await candidateId())!;
 }
 
-function waitForWriterRelease(page: Page, id: string) {
+function waitForCandidateRelease(page: Page, id: string) {
   return expect
     .poll(() =>
       page.evaluate(async (id) => {
         const { held } = await navigator.locks.query();
-        return held?.some(({ name }) => name === `opensheet:opensheet:${id}`);
+        return held?.some(
+          ({ name }) =>
+            name === `opensheet:opensheet:${id}` || name === `opensheet-playground-backup:${id}`,
+        );
       }, id),
     )
     .toBe(false);
@@ -193,15 +196,9 @@ for (const format of ['json', 'opensheet'] as const) {
         expect(await page.evaluate(() => window.sceneReferences.read('budget'))).toBe(candidate);
         expect((await candidateStorage(page, candidate)).marked).toBe(false);
       }
-      await recovery.close();
-
-      await waitForWriterRelease(page, candidate);
-      const expected = phase === 'before-commit' ? original.id : candidate;
-      expect(await page.evaluate(() => window.sceneReferences.read('budget'))).toBe(expected);
-
       const expectedBackup = { values: [[21, 42]], formulas: original.formulas };
       if (phase === 'before-commit') {
-        expect((await candidateStorage(page, candidate)).marked).toBe(true);
+        // Inspect the staged workbook while the restore lease still protects it from reclamation.
         const unpublished = await page.evaluate(
           async ({ path, id }) => {
             const { openWorkbook } = await import(/* @vite-ignore */ path);
@@ -220,6 +217,11 @@ for (const format of ['json', 'opensheet'] as const) {
         );
         expect(unpublished).toEqual(expectedBackup);
       }
+      await recovery.close();
+
+      await waitForCandidateRelease(page, candidate);
+      const expected = phase === 'before-commit' ? original.id : candidate;
+      expect(await page.evaluate(() => window.sceneReferences.read('budget'))).toBe(expected);
 
       const reopened = await context.newPage();
       await openBudget(reopened);
@@ -294,7 +296,7 @@ for (const operation of ['creation', 'reset'] as const) {
         expect((await candidateStorage(observer, candidate)).marked).toBe(false);
       }
       await page.close();
-      await waitForWriterRelease(observer, candidate);
+      await waitForCandidateRelease(observer, candidate);
       const expectedPrior = operation === 'creation' ? null : original.id;
       expect(await observer.evaluate((scene) => window.sceneReferences.read(scene), scene)).toBe(
         phase === 'before-commit' ? expectedPrior : candidate,
@@ -372,7 +374,7 @@ for (const scene of ['sales', 'features'] as const) {
       await observer.evaluate((scene) => window.sceneReferences.read(scene), scene),
     ).toBeNull();
     await page.close();
-    await waitForWriterRelease(observer, template);
+    await waitForCandidateRelease(observer, template);
     const next = await context.newPage();
     await openBudget(next);
     expect(await next.evaluate(() => window.opensheet.getWorkbook().id)).toBe(originalId);

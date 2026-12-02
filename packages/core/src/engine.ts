@@ -204,6 +204,7 @@ export class Engine {
   private poisoned = false;
   private writer = false;
   private release?: () => void;
+  private writerRequest?: Promise<void>;
   private calculator: AsyncCalculation;
   private seen: ByteCache<{ signature: string; commit?: Commit }>;
   constructor(
@@ -242,15 +243,24 @@ export class Engine {
   }
   async lock() {
     await new Promise<void>((resolve, reject) => {
-      void requestWorkbookWriter(this.db.db.name, this.id, async (writer) => {
+      const request = requestWorkbookWriter(this.db.db.name, this.id, async (writer) => {
         this.writer = writer;
         resolve();
         if (writer)
           await new Promise<void>((release) => {
             this.release = release;
           });
-      }).catch(reject);
+      });
+      this.writerRequest = request.catch(reject);
     });
+  }
+  private releaseWriter() {
+    this.writer = false;
+    this.release?.();
+    this.release = undefined;
+    const request = this.writerRequest;
+    this.writerRequest = undefined;
+    return request;
   }
   async tryAcquireWriteLock() {
     if (this.writer) return { writer: true, view: this.view() };
@@ -261,9 +271,7 @@ export class Engine {
       await this.recover();
       return { writer: true, view: this.view() };
     } catch (error) {
-      this.release?.();
-      this.release = undefined;
-      this.writer = false;
+      await this.releaseWriter();
       throw error;
     }
   }
@@ -3846,12 +3854,11 @@ export class Engine {
     this.cache.clear();
   }
   close() {
-    this.writer = false;
-    this.release?.();
-    this.release = undefined;
+    const released = this.releaseWriter();
     this.db.close();
     this.cache.clear();
     this.seen.clear();
+    return released;
   }
 }
 // Stateless fixed-seed generation allows exact validation without retaining the fixture.

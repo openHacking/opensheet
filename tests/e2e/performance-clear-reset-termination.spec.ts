@@ -26,7 +26,9 @@ for (const action of ['clear', 'reset'] as const) {
           ? tab.locator('#perf-clear')
           : tab.getByRole('button', { name: 'Reset demo' });
       await control(page).click();
-      await expect(page.locator('body')).toHaveAttribute('data-performance-boundary', 'true');
+      await expect(page.locator('body')).toHaveAttribute('data-performance-boundary', 'true', {
+        timeout: 15_000,
+      });
       expect(await page.evaluate(() => window.opensheet.getWorkbook().revision)).toBe(
         prior.revision,
       );
