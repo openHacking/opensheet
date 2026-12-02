@@ -7,8 +7,10 @@ import {
   type SortColumn,
   type Workbook,
 } from '@opensheetjs/core';
+import { writeWithValidationReview } from '@opensheetjs/renderer';
 import {
   currentWorkbookDialog,
+  dialogWarningReviewer,
   startDialogOperation,
   type WorkbookDialogFeedback,
 } from './workbook-dialog.js';
@@ -16,7 +18,13 @@ import {
 export function showSortDialog(
   book: Workbook,
   selection: Rect & { sheetId: string },
-  { modal, notice, isCurrent, isTargetCurrent = isCurrent }: WorkbookDialogFeedback,
+  {
+    modal,
+    notice,
+    isCurrent,
+    isTargetCurrent = isCurrent,
+    reviewValidationWarning,
+  }: WorkbookDialogFeedback,
   options: { column?: number; direction?: 'asc' | 'desc'; suggestRange?: boolean } = {},
 ) {
   if (book.isReadOnly) {
@@ -177,25 +185,38 @@ export function showSortDialog(
     let retry = false;
     error.textContent = 'Sorting…';
     try {
-      await book.execute(
-        {
-          protocolVersion: 1,
-          commandId: crypto.randomUUID(),
-          workbookId: book.id,
-          baseRevision,
-          type: 'core.sheet.sort',
-          payload: {
-            sheetId: range.sheetId,
-            range: {
-              startRow,
-              endRow: range.endRow,
-              startColumn: range.startColumn,
-              endColumn: range.endColumn,
+      await writeWithValidationReview(
+        book,
+        () =>
+          book.execute(
+            {
+              protocolVersion: 1,
+              commandId: crypto.randomUUID(),
+              workbookId: book.id,
+              baseRevision,
+              type: 'core.sheet.sort',
+              payload: {
+                sheetId: range.sheetId,
+                range: {
+                  startRow,
+                  endRow: range.endRow,
+                  startColumn: range.startColumn,
+                  endColumn: range.endColumn,
+                },
+                keys,
+              },
             },
-            keys,
-          },
+            { signal: operation.signal },
+          ),
+        {
+          signal: operation.signal,
+          reviewValidationWarning: dialogWarningReviewer(
+            form,
+            error,
+            isTargetCurrent,
+            reviewValidationWarning,
+          ),
         },
-        { signal: operation.signal },
       );
       if (!currentWorkbookDialog(form, error, isCurrent)) return;
       form.closest('dialog')?.close();
@@ -208,7 +229,7 @@ export function showSortDialog(
       }
       retry = true;
       error.textContent =
-        operation.signal.aborted && reason instanceof OpenSheetError && reason.code === 'ABORTED'
+        reason instanceof OpenSheetError && reason.code === 'ABORTED'
           ? 'Sort cancelled.'
           : reason instanceof Error
             ? reason.message

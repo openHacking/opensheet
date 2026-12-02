@@ -1,6 +1,7 @@
 import { OpenSheetError, type Selection, type Workbook } from '@opensheetjs/core';
 import {
   pasteClipboard,
+  writeWithValidationReview,
   type CanvasGrid,
   type GridTarget,
   type PasteOptions,
@@ -121,7 +122,9 @@ export class WorkbookActions {
         direction,
         suggestRange: confirmRange,
       });
-    return sheet.sort(range, column, direction);
+    return writeWithValidationReview(book, () => sheet.sort(range, column, direction), {
+      reviewValidationWarning: feedback.reviewValidationWarning,
+    });
   }
 
   private annotation(
@@ -222,7 +225,7 @@ export class WorkbookActions {
             .getSheets()
             .some((candidate) => candidate.id !== sheet.id && !book.sheetData(candidate.id).hidden),
         ),
-        item('Clear contents', () => sheet.range(selection).clear()),
+        item('Clear contents', () => grid.clearContents()),
         item('Fill series…', () => showSeriesDialog(book, selection, feedback)),
         item('Data validation…', () => showValidationDialog(book, selection, feedback)),
         item('Note & link…', () => this.annotation(ctx, target), false),

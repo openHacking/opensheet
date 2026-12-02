@@ -1,5 +1,5 @@
 import { OpenSheetError, toInput, Workbook, type Selection } from '@opensheetjs/core';
-import { copyText, pasteText, pasteHTML } from './clipboard.js';
+import { copyText, cutText, pasteText, pasteHTML } from './clipboard.js';
 import { copyClipboard, writeClipboard } from './copy-clipboard.js';
 import { CellEditor } from './editor.js';
 import { FormulaAssist } from './formula-assist.js';
@@ -164,6 +164,15 @@ export class CanvasGrid {
       focus: () => this.focus(),
       run: (fn) => this.run(fn),
       range: () => this.activeRange(),
+      clearContents: () => this.clearContents(),
+      cut: (write) => {
+        const range = this.activeRange();
+        return writeWithValidationReview(
+          book,
+          () => cutText(book, range, write, () => !this.disposed && !this.options.readOnly),
+          this.validationReview(),
+        );
+      },
       fillDown: () => this.fill('fillDown'),
       focusValidationControl: () => this.validationControl.focus(),
       readOnly: () => !!this.options.readOnly,
@@ -1058,6 +1067,10 @@ export class CanvasGrid {
       () => range[direction]({ signal: options.signal }),
       options,
     );
+  }
+  clearContents() {
+    const range = this.activeRange();
+    return writeWithValidationReview(this.book, () => range.clear(), this.validationReview());
   }
   pasteText(text: string) {
     if (this.disposed || this.options.readOnly) return;

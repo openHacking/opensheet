@@ -3,28 +3,39 @@ import { toolbarTool } from './workbook-tools.js';
 
 const core = `/@fs${process.cwd()}/packages/core/src/index.ts`;
 
-async function openCopyDialog(page: Page) {
+async function openCopyDialog(page: Page, warning = false) {
   await page.goto('/#budget');
   await expect(page.locator('#scene-title')).toHaveText('Budget Simulator');
-  const fixture = await page.evaluate(async (core) => {
-    const { createWorkbookFile } = await import(/* @vite-ignore */ core);
-    const app = window.opensheet;
-    await app.load(
-      createWorkbookFile({
-        sheets: [
-          { name: 'Source', rows: 4, columns: 4 },
-          { name: 'Destination', rows: 3, columns: 4 },
-        ],
-      }),
-    );
-    const book = app.getWorkbook();
-    const [source, target] = book.getSheets();
-    await source.range('A1:A2').setValues([[8], [9]]);
-    await target.range('B2:B3').setValues([[99], [88]]);
-    const selection = { sheetId: source.id, ...source.range('A1:A2').bounds };
-    app.selection.set(selection);
-    return { id: book.id, destinationId: target.id, selection, revision: book.revision };
-  }, core);
+  const fixture = await page.evaluate(
+    async ({ core, warning }) => {
+      const { createWorkbookFile } = await import(/* @vite-ignore */ core);
+      const app = window.opensheet;
+      await app.load(
+        createWorkbookFile({
+          sheets: [
+            { name: 'Source', rows: 4, columns: 4 },
+            { name: 'Destination', rows: 3, columns: 4 },
+          ],
+        }),
+      );
+      const book = app.getWorkbook();
+      const [source, target] = book.getSheets();
+      await source.range('A1:A2').setValues([[8], [9]]);
+      await target.range('B2:B3').setValues([[99], [88]]);
+      if (warning)
+        await target.setValidationRules([
+          {
+            id: 'minimum',
+            range: target.range('B2').bounds,
+            rule: { kind: 'number', operator: 'gte', first: 10, allowBlank: true, policy: 'warn' },
+          },
+        ]);
+      const selection = { sheetId: source.id, ...source.range('A1:A2').bounds };
+      app.selection.set(selection);
+      return { id: book.id, destinationId: target.id, selection, revision: book.revision };
+    },
+    { core, warning },
+  );
   await (await toolbarTool(page, 'Cell actions')).press('Enter');
   await page.getByRole('menuitem', { name: 'Copy to sheet…', exact: true }).press('Enter');
   const dialog = page.getByRole('dialog', { name: 'Copy to sheet' });
@@ -65,6 +76,29 @@ test('copy to sheet validates the destination and copies without switching sheet
   expect(await copiedValues(page)).toEqual({ revision: fixture.revision + 1, values: [[8], [9]] });
   await page.evaluate(() => window.opensheet.getWorkbook().undo());
   expect((await copiedValues(page)).values).toEqual([[99], [88]]);
+});
+
+test('copy to sheet reviews validation before changing either destination value', async ({
+  page,
+}) => {
+  const { fixture, dialog, start, mode, submit } = await openCopyDialog(page, true);
+  await mode.selectOption('values');
+  await start.fill('B2');
+  await submit.click();
+  const review = page.getByRole('dialog', { name: 'Review validation warnings' });
+  await expect(review).toContainText('Destination!B2 · minimum');
+  const unchanged = { revision: fixture.revision, values: [[99], [88]] };
+  expect(await copiedValues(page)).toEqual(unchanged);
+  await review.getByRole('button', { name: 'Cancel', exact: true }).click();
+  await expect(dialog.getByRole('alert')).toHaveText('Copy cancelled.');
+  await expect(start).toHaveValue('B2');
+  await expect(mode).toHaveValue('values');
+  expect(await copiedValues(page)).toEqual(unchanged);
+  await submit.click();
+  await review.getByRole('button', { name: 'Save anyway' }).click();
+  await expect(dialog).toBeHidden();
+  expect(await copiedValues(page)).toEqual({ revision: fixture.revision + 1, values: [[8], [9]] });
+  expect(await page.evaluate(() => window.opensheet.selection.get())).toEqual(fixture.selection);
 });
 
 test('copy to sheet refuses to overwrite cells after the workbook changes', async ({ page }) => {

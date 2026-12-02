@@ -1,7 +1,6 @@
 import { OpenSheetError, type Range, type Selection, type Workbook } from '@opensheetjs/core';
 import type { CellEditor } from './editor.js';
 import type { CellPosition } from './geometry.js';
-import { cutText } from './clipboard.js';
 import { writeClipboard } from './copy-clipboard.js';
 
 // KeyboardEvent.key can contain one base character followed by combining marks.
@@ -21,6 +20,8 @@ export interface InputActions {
   focus(): void;
   run(action: () => unknown): void;
   range(): Range;
+  clearContents(): Promise<void>;
+  cut(write: (text: string) => Promise<void>): Promise<void>;
   fillDown(): Promise<void>;
   focusValidationControl(): boolean;
   readOnly(): boolean;
@@ -169,16 +170,10 @@ export class GridInput {
       'cut',
       (e) => {
         if (editor.isEditing || actions.readOnly()) return;
-        const range = actions.range();
         e.preventDefault();
         actions.run(async () => {
           try {
-            await cutText(
-              book,
-              range,
-              (text) => navigator.clipboard.writeText(text),
-              () => !signal.aborted && !actions.readOnly(),
-            );
+            await actions.cut((text) => navigator.clipboard.writeText(text));
           } catch (error) {
             if (!signal.aborted) throw error;
           }
@@ -391,7 +386,7 @@ export class GridInput {
       if (!this.actions.readOnly())
         this.actions.run(() => {
           this.requireStableSelection();
-          return this.actions.range().clear();
+          return this.actions.clearContents();
         });
       return;
     }

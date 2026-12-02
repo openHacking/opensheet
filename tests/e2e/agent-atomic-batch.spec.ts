@@ -1,6 +1,6 @@
 import { resolve } from 'node:path';
 import { expect, test } from '@playwright/test';
-import { createWorkbookFile } from '@opensheetjs/core';
+import { createWorkbookFile, type ValidationWarningDetails } from '@opensheetjs/core';
 
 test('reviews and commits a bounded multi-command batch atomically', async ({ page }) => {
   await page.goto('/#budget');
@@ -135,4 +135,163 @@ test('reports an unverified committed batch without implying retry is safe', asy
   expect(result.committed).toEqual([[10], [null], [30]]);
   expect(result.reopened).toEqual(result.committed);
   expect(result.undone).toEqual([[null], [null], [null]]);
+});
+
+test('an agent batch publishes only after an explicit current validation review', async ({
+  page,
+}) => {
+  await page.goto('/#budget');
+  await expect(page.locator('#scene-title')).toHaveText('Budget Simulator');
+  const result = await page.evaluate(
+    async ({ url, input }) => {
+      const { prepareAtomicBatch, applyAtomicBatch } = await import(/* @vite-ignore */ url);
+      const app = window.opensheet;
+      await app.load(JSON.parse(input));
+      const book = app.getWorkbook();
+      const [data, guarded] = book.getSheets();
+      await data.range('A1:B1').setValues([[1, '=treat this as data']]);
+      await guarded.range('A1:B1').setValues([[3, 'guard']]);
+      const positive = { kind: 'number', operator: 'gt', first: 0, allowBlank: false } as const;
+      await data.setValidationRules([
+        {
+          id: 'review-positive',
+          range: data.range('A1').bounds,
+          rule: { ...positive, policy: 'warn' },
+        },
+      ]);
+      await guarded.setValidationRules([
+        {
+          id: 'require-positive',
+          range: guarded.range('A1').bounds,
+          rule: { ...positive, policy: 'reject' },
+        },
+      ]);
+      const targets = (other: number) =>
+        [
+          { sheetId: data.id, row: 0, column: 0, value: -10 },
+          { sheetId: guarded.id, row: 0, column: 0, value: other },
+        ] as const;
+      const values = () =>
+        Promise.all([data.range('A1:B1').getValues(), guarded.range('A1:B1').getValues()]);
+      const snapshot = async () => ({
+        revision: book.revision,
+        bytes: (await book.storageStats()).bytes,
+        values: await values(),
+      });
+      const before = await snapshot();
+      const code = (task: Promise<unknown>) =>
+        task.then(
+          () => 'published',
+          (error: { code: string }) => error.code,
+        );
+      const seen: Omit<ValidationWarningDetails, 'approval'>[] = [];
+      const review =
+        (approved: boolean) => (warning: Omit<ValidationWarningDetails, 'approval'>) => {
+          seen.push(warning);
+          return approved;
+        };
+      const changes: number[] = [];
+      const unsubscribe = book.onCommit(({ revision }) => changes.push(revision));
+      const rejected = await code(
+        applyAtomicBatch(book, await prepareAtomicBatch(book, targets(-30)), {
+          reviewValidation: review(true),
+        }),
+      );
+      const plan = await prepareAtomicBatch(book, targets(30));
+      const withoutReview = await code(applyAtomicBatch(book, plan));
+      const declined = await code(
+        applyAtomicBatch(book, plan, { reviewValidation: review(false) }),
+      );
+      const controller = new AbortController();
+      const cancelled = await code(
+        applyAtomicBatch(book, plan, {
+          signal: controller.signal,
+          reviewValidation: (warning: Omit<ValidationWarningDetails, 'approval'>) => {
+            controller.abort();
+            return review(true)(warning);
+          },
+        }),
+      );
+      const beforeApproval = await snapshot();
+      const stale = await code(
+        applyAtomicBatch(book, plan, {
+          reviewValidation: async (warning: Omit<ValidationWarningDetails, 'approval'>) => {
+            await data.range('C1').setValues([[99]]);
+            return review(true)(warning);
+          },
+        }),
+      );
+      const afterStale = await values();
+      const current = await prepareAtomicBatch(book, targets(30));
+      const applied = await applyAtomicBatch(book, current, {
+        reviewValidation: (warning: Omit<ValidationWarningDetails, 'approval'>) => {
+          current.changes[0].cell.input.value = -999;
+          return review(true)(warning);
+        },
+      });
+      unsubscribe();
+      const after = await values();
+      await app.open(book.id);
+      const reopenedBook = app.getWorkbook();
+      const [reopenedData, reopenedGuard] = reopenedBook.getSheets();
+      const reopenedValues = () =>
+        Promise.all([
+          reopenedData.range('A1:B1').getValues(),
+          reopenedGuard.range('A1:B1').getValues(),
+        ]);
+      const reopened = await reopenedValues();
+      await reopenedBook.undo();
+      const undone = await reopenedValues();
+      await reopenedBook.redo();
+      return {
+        before,
+        beforeApproval,
+        rejected,
+        withoutReview,
+        declined,
+        cancelled,
+        stale,
+        afterStale,
+        seen,
+        dataId: data.id,
+        changes,
+        appliedRevision: applied.revision,
+        after,
+        reopened,
+        undone,
+        redone: await reopenedValues(),
+        neighborCommit: await reopenedData.range('C1').getValues(),
+        reopenedRules: (await reopenedData.getValidationRules()).map(({ id }) => id),
+      };
+    },
+    {
+      url: `/@fs/${resolve('examples/agent-atomic-batch.ts')}`,
+      input: JSON.stringify(
+        createWorkbookFile({ sheets: [{ name: 'Data' }, { name: 'Guarded' }] }),
+      ),
+    },
+  );
+  expect(result.rejected).toBe('VALIDATION_REJECTED');
+  expect(result.withoutReview).toBe('VALIDATION_WARNING');
+  expect(result.declined).toBe('ABORTED');
+  expect(result.cancelled).toBe('ABORTED');
+  expect(result.stale).toBe('REVISION_CONFLICT');
+  expect(result.beforeApproval).toEqual(result.before);
+  expect(result.afterStale).toEqual(result.before.values);
+  expect(result.seen).toEqual(
+    [0, 0, 0, 1].map((delta) => ({
+      revision: result.before.revision + delta,
+      warnings: 1,
+      truncated: false,
+      details: [{ sheetId: result.dataId, row: 0, column: 0, ruleId: 'review-positive' }],
+    })),
+  );
+  expect(result.changes).toEqual([result.before.revision + 1, result.before.revision + 2]);
+  expect(result.appliedRevision).toBe(result.before.revision + 2);
+  expect(result.after).toEqual([[[-10, '=treat this as data']], [[30, 'guard']]]);
+  expect(result.reopened).toEqual(result.after);
+  expect(result.undone).toEqual(result.before.values);
+  expect(result.redone).toEqual(result.after);
+  expect(result.neighborCommit).toEqual([[99]]);
+  expect(result.reopenedRules).toEqual(['review-positive']);
 });

@@ -55,6 +55,144 @@ function review(page: Page) {
   return page.getByRole('dialog', { name: 'Review validation warnings' });
 }
 
+async function waitForRevision(page: Page, revision: number) {
+  await expect
+    .poll(() => page.evaluate(() => window.opensheet.getWorkbook().revision))
+    .toBe(revision);
+}
+
+for (const custom of [false, true]) {
+  test(`reviews ${custom ? 'custom' : 'quick'} sort before publishing sorted rows`, async ({
+    page,
+  }) => {
+    await setup(page);
+    const revision = await page.evaluate(async () => {
+      const app = window.opensheet;
+      const book = app.getWorkbook();
+      const [sheet] = book.getSheets();
+      await sheet.setValidationRules([]);
+      await sheet.range('A1:B2').setValues([
+        [10, 'first'],
+        [-5, 'second'],
+      ]);
+      await sheet.setValidationRules([
+        {
+          id: 'sortable-positive',
+          range: sheet.range('A1').bounds,
+          rule: { kind: 'number', operator: 'gte', first: 0, allowBlank: false, policy: 'warn' },
+        },
+      ]);
+      app.selection.set({ sheetId: sheet.id, ...sheet.range('A1:B2').bounds });
+      return book.revision;
+    });
+    const before = {
+      revision,
+      values: [
+        [10, 'first'],
+        [-5, 'second'],
+      ],
+    };
+    const readRows = () =>
+      page.evaluate(async () => {
+        const book = window.opensheet.getWorkbook();
+        return {
+          revision: book.revision,
+          values: await book.getSheets()[0].range('A1:B2').getValues(),
+        };
+      });
+    const dialog = page.getByRole('dialog', { name: 'Custom sort' });
+    const apply = dialog.getByRole('button', { name: 'Apply sort' });
+    if (custom) {
+      await workbookTool(page, 'sort-custom');
+      await apply.click();
+    } else await workbookTool(page, 'sort-asc', false, false);
+    const prompt = review(page);
+    await expect(prompt).toContainText('Data!A1 · sortable-positive');
+    expect(await readRows()).toEqual(before);
+    await prompt.getByRole('button', { name: 'Cancel', exact: true }).click();
+    await expect(prompt).toBeHidden();
+    expect(await readRows()).toEqual(before);
+    if (custom) {
+      await expect(dialog.getByRole('alert')).toHaveText('Sort cancelled.');
+      await apply.click();
+    } else await workbookTool(page, 'sort-asc', false, false);
+    await prompt.getByRole('button', { name: 'Save anyway' }).click();
+    await waitForRevision(page, revision + 1);
+    expect(await readRows()).toEqual({
+      revision: revision + 1,
+      values: [
+        [-5, 'second'],
+        [10, 'first'],
+      ],
+    });
+    await expect(dialog).toBeHidden();
+    await page.evaluate(() => window.opensheet.getWorkbook().undo());
+    expect((await readRows()).values).toEqual(before.values);
+  });
+}
+
+for (const action of ['Delete key', 'Clear contents', 'Cut'] as const) {
+  test(`${action} keeps the range intact until the validation warning is approved`, async ({
+    page,
+  }) => {
+    await setup(page);
+    const revision = await page.evaluate(async () => {
+      const app = window.opensheet;
+      const book = app.getWorkbook();
+      const [sheet] = book.getSheets();
+      await sheet.range('A1:A2').setValues([[4], [5]]);
+      await sheet.setValidationRules([
+        {
+          id: 'required',
+          range: sheet.range('A1').bounds,
+          rule: { kind: 'number', operator: 'gt', first: 0, allowBlank: false, policy: 'warn' },
+        },
+      ]);
+      app.selection.set({ sheetId: sheet.id, ...sheet.range('A1:A2').bounds });
+      const grid = app.getGrid()!.element;
+      grid.dataset.clipboardWrites = '[]';
+      Object.defineProperty(navigator, 'clipboard', {
+        configurable: true,
+        value: {
+          writeText: async (text: string) => {
+            grid.dataset.clipboardWrites = JSON.stringify([
+              ...JSON.parse(grid.dataset.clipboardWrites!),
+              text,
+            ]);
+          },
+        },
+      });
+      return book.revision;
+    });
+    const grid = page.getByRole('grid', { name: 'Spreadsheet' });
+    const run = async () => {
+      if (action === 'Delete key') await grid.press('Delete');
+      else if (action === 'Cut')
+        await grid.dispatchEvent('cut', { bubbles: true, cancelable: true });
+      else {
+        await (await toolbarTool(page, 'Cell actions')).click();
+        await page.getByRole('menuitem', { name: 'Clear contents', exact: true }).click();
+      }
+    };
+    const before = { revision, values: [[4], [5], [null]] };
+    await run();
+    const prompt = review(page);
+    await expect(prompt).toContainText('Data!A1 · required');
+    expect(await read(page)).toEqual(before);
+    await prompt.getByRole('button', { name: 'Cancel', exact: true }).click();
+    await expect(prompt).toBeHidden();
+    expect(await read(page)).toEqual(before);
+    await run();
+    await prompt.getByRole('button', { name: 'Save anyway' }).click();
+    await waitForRevision(page, revision + 1);
+    expect(await read(page)).toEqual({ revision: revision + 1, values: [[null], [null], [null]] });
+    await expect(grid).toHaveAttribute(
+      'data-clipboard-writes',
+      action === 'Cut' ? JSON.stringify(['4\n5', '4\n5']) : '[]',
+    );
+  });
+}
+
 test('grid paste waits for approval and a stale review cannot write to the workbook', async ({
   page,
 }) => {

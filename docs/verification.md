@@ -1,5 +1,13 @@
 # Verification
 
+## Validation warning review for sort, copy and clear (2026-12-03)
+
+Quick and custom sort, Copy to sheet, Clear contents, Delete and Cut use the existing validation review. The browser tests compare every target cell and the revision before the prompt, after cancellation and after approval. They check row alignment and undo after sort, retain the destination and mode after a declined copy, and verify that an approved cut clears the captured range without rewriting the clipboard. Cancelling a cut preserves the source cells after the clipboard has received the copied text. [Sort and clear tests](../tests/e2e/validation-warning-bulk.spec.ts), [cross-sheet copy test](../tests/e2e/cross-sheet-copy.spec.ts).
+
+## Agent batch validation review (2026-12-03)
+
+The bounded batch example submits two revision-checked commands in one transaction. Chromium, Firefox and WebKit verify that a hard rejection bypasses the review callback and preserves both target values. A warning also preserves the revision and charged bytes without a callback, after a declined review and when the signal is cancelled. The callback receives only the warning details. An edit during review expires the approval. A fresh review authorizes one commit at the expected revision even if the caller mutates the original plan during review. Four cell inputs verify the two targets and neighbors, including instruction-like text stored as data. Reopen, undo and redo preserve the same validation policy and observed values. These checks use deterministic callbacks and real workbook Workers. [Example](../examples/agent-atomic-batch.ts), [browser tests](../tests/e2e/agent-atomic-batch.spec.ts).
+
 ## XLSX decimal validation import (2026-12-03)
 
 openpyxl 3.1.5 authored and read back two worksheets and nine validation definitions. OpenSheet retained two definitions as three native entries because one definition covered two separate ranges. The reports counted all seven omitted definitions, covering a hard violation in an existing value, an uncached formula in a target cell, a custom input prompt, overlapping decimal and whole-number rules, a blank that violates a stop rule and a range that exceeds native validation work limits. The browser test confirms that the original workbook remains active during review and that the accepted import rejects invalid edits, reports a warning for a new violation, preserves an existing warning value and reopens with the same rules. [Adapter tests](../tests/interop.test.ts), [browser test](../tests/e2e/xlsx-rule-loss.spec.ts), [OOXML validation attributes](https://learn.microsoft.com/en-us/dotnet/api/documentformat.openxml.spreadsheet.datavalidation?view=openxml-3.0.1).

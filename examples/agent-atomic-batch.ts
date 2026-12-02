@@ -1,4 +1,10 @@
-import { address, OpenSheetError, type CellInput, type Workbook } from '@opensheetjs/core';
+import {
+  address,
+  OpenSheetError,
+  type CellInput,
+  type ValidationWarningDetails,
+  type Workbook,
+} from '@opensheetjs/core';
 
 /** Two explicit numeric edits on distinct targets, each with an observed right-hand neighbor. */
 export async function prepareAtomicBatch(
@@ -52,6 +58,16 @@ export async function prepareAtomicBatch(
 export async function applyAtomicBatch(
   book: Workbook,
   plan: Awaited<ReturnType<typeof prepareAtomicBatch>>,
+  {
+    reviewValidation,
+    signal,
+  }: {
+    /** Present the warnings to the user and resolve with their decision. */
+    reviewValidation?: (
+      review: Omit<ValidationWarningDetails, 'approval'>,
+    ) => boolean | Promise<boolean>;
+    signal?: AbortSignal;
+  } = {},
 ) {
   const captured = structuredClone(plan);
   if (captured.workbookId !== book.id || captured.revision !== book.revision)
@@ -61,20 +77,30 @@ export async function applyAtomicBatch(
     );
   // No await occurs between the revision check and transaction start. The transaction
   // also refuses pending writes and excludes writes through the parent until it ends.
-  let revision = captured.revision;
-  const stop = book.onCommit((commit) => {
-    revision = commit.revision;
-  });
+  const revision = captured.revision + 1;
   try {
-    await book.transaction({ label: 'Reviewed agent batch' }, async (tx) => {
+    await book.transaction({ label: 'Reviewed agent batch', signal }, async (tx) => {
       for (const change of captured.changes)
         await tx.execute({
           type: 'core.cells.set',
           payload: { sheetId: change.sheetId, cells: [change.cell] },
         });
     });
-  } finally {
-    stop();
+  } catch (error) {
+    if (
+      !(error instanceof OpenSheetError) ||
+      error.code !== 'VALIDATION_WARNING' ||
+      !reviewValidation
+    )
+      throw error;
+    const details = error.details as ValidationWarningDetails | undefined;
+    if (!details?.approval || details.revision !== captured.revision) throw error;
+    const { approval, ...review } = details;
+    if ((await reviewValidation(review)) !== true)
+      throw new OpenSheetError('ABORTED', 'The validation warnings were declined');
+    // The Worker rechecks the captured revision and warning set and restages the
+    // exact commands. The agent plan and transaction callback are not run again.
+    await book.confirmValidationWarning(approval, { signal });
   }
   const observed = [];
   try {

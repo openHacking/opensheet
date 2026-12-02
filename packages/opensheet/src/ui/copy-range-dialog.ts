@@ -5,8 +5,10 @@ import {
   type Selection,
   type Workbook,
 } from '@opensheetjs/core';
+import { writeWithValidationReview } from '@opensheetjs/renderer';
 import {
   currentWorkbookDialog,
+  dialogWarningReviewer,
   startDialogOperation,
   type WorkbookDialogFeedback,
 } from './workbook-dialog.js';
@@ -14,7 +16,13 @@ import {
 export function showCopyRangeDialog(
   book: Workbook,
   selection: Selection,
-  { modal, notice, isCurrent, isTargetCurrent = isCurrent }: WorkbookDialogFeedback,
+  {
+    modal,
+    notice,
+    isCurrent,
+    isTargetCurrent = isCurrent,
+    reviewValidationWarning,
+  }: WorkbookDialogFeedback,
 ) {
   const sheet = book.getSheetById(selection.sheetId)!;
   const source = sheet.range(selection);
@@ -88,7 +96,20 @@ export function showCopyRangeDialog(
     let retry = false;
     status.textContent = 'Copying…';
     try {
-      await source.copyTo(targetRange, { mode: mode.value as CopyMode, signal: operation.signal });
+      const copyMode = mode.value as CopyMode;
+      await writeWithValidationReview(
+        book,
+        () => source.copyTo(targetRange, { mode: copyMode, signal: operation.signal }),
+        {
+          signal: operation.signal,
+          reviewValidationWarning: dialogWarningReviewer(
+            form,
+            status,
+            isTargetCurrent,
+            reviewValidationWarning,
+          ),
+        },
+      );
       if (!currentWorkbookDialog(form, status, isCurrent)) return;
       form.closest('dialog')?.close();
       notice(`Copied to ${target.name}!${targetRange.address}`);
@@ -99,7 +120,7 @@ export function showCopyRangeDialog(
         return;
       }
       status.textContent =
-        operation.signal.aborted && error instanceof OpenSheetError && error.code === 'ABORTED'
+        error instanceof OpenSheetError && error.code === 'ABORTED'
           ? 'Copy cancelled.'
           : error instanceof Error
             ? error.message
