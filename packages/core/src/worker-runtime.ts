@@ -64,6 +64,7 @@ export function serveWorker(scope: {
           'importJSON',
           'importBinary',
           'previewReplaceText',
+          'verifyHistory',
         ].includes(requests.get(target) ?? '')
       ) {
         if (activeRequest === target) engine?.cancel();
@@ -168,6 +169,9 @@ export function serveWorker(scope: {
               break;
             case 'history':
               result = await engine.history(args[0]);
+              break;
+            case 'verifyHistory':
+              result = await engine.verifyHistory(args[0]);
               break;
             case 'generate':
               result = await engine.generate(args[0], args[1], args[2]);

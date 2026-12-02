@@ -146,6 +146,10 @@ for (const direction of ['undo', 'redo'] as const) {
             await replace(pointer.id, damaged, damagedLedger);
             const before = await state();
             const storageBefore = await captureStorage();
+            const auditError = await book.verifyHistory().then(
+              () => ({ code: 'verified', message: '' }),
+              ({ code, message }: { code: string; message: string }) => ({ code, message }),
+            );
             const rejected = await history().then(
               () => ({ code: 'committed', message: '' }),
               ({ code, message }: { code: string; message: string }) => ({ code, message }),
@@ -154,6 +158,7 @@ for (const direction of ['undo', 'redo'] as const) {
             const sameStorage =
               JSON.stringify(await captureStorage()) === JSON.stringify(storageBefore);
             await replace(pointer.id, repairedPage ?? raw, repairedPage ? damagedLedger : ledger);
+            const verified = await book.verifyHistory();
             const retried = await history();
             const restored = await values();
             await book.close();
@@ -161,8 +166,10 @@ for (const direction of ['undo', 'redo'] as const) {
             return {
               before,
               after,
+              auditError,
               rejected,
               sameStorage,
+              verified,
               retried,
               restored,
               reopened: await values(),
@@ -180,7 +187,14 @@ for (const direction of ['undo', 'redo'] as const) {
       expect(result.after).toEqual(result.before);
       expect(result.rejected.code).toBe('CORRUPT_STORAGE');
       expect(result.rejected.message).toContain(message);
+      expect(result.auditError).toEqual(result.rejected);
       expect(result.sameStorage).toBe(true);
+      expect(result.verified).toMatchObject({
+        revision: result.before.revision,
+        undoEntries: direction === 'undo' ? 2 : 1,
+        redoEntries: direction === 'undo' ? 0 : 1,
+      });
+      expect(result.verified.pageChecks).toBeGreaterThanOrEqual(4);
       expect(result.retried).toBe(true);
       expect(result.restored).toEqual([[[restored]], [[restored + 100]]]);
       expect(result.reopened).toEqual(result.restored);

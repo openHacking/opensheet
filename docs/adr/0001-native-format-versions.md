@@ -29,6 +29,8 @@ Opening also checks each distinct revision referenced by undo or redo before rec
 
 Before undo or redo publishes a new head, the engine validates the pages that operation brings into the workbook. It reads each page and its size ledger together and checks the decoded page, its cell identities and its directory entry against the target metadata. A failed check preserves the published head and both history branches.
 
+`Workbook.verifyHistory()` provides a separate preflight for migration. It audits the saved revision and both history branches, including unchanged pages when historical sheet metadata changes. It checks ledger lengths for the referenced records and requires the saved head to remain stable. A migration must still verify the separate backup and publish converted data atomically.
+
 ## Rules for future changes
 
 1. A semantic addition such as validation rules must have an explicit file-schema version and a reader that either preserves and enforces its semantics or rejects it. Hiding mandatory semantics in generic extensions is insufficient because older readers may ignore them.

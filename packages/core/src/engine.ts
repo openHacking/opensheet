@@ -128,6 +128,10 @@ type Metadata = {
   filtered: Record<string, number[]>;
 };
 type StoredMetadata = Omit<Metadata, 'snapshot'> & { snapshot: WorkbookFile; styleIds: string[] };
+type HistoryAudit = {
+  signal: AbortSignal;
+  pages: (blocks: Head['blocks'], metadata: Metadata, addresses: Iterable<string>) => Promise<void>;
+};
 const encodeMetadata = (metadata: Metadata): StoredMetadata => ({
   ...metadata,
   snapshot: encodeWorkbookFile(metadata.snapshot),
@@ -206,6 +210,7 @@ export class Engine {
   private cache: ByteCache<ColumnPage>;
   private cancelled = false;
   private importRead?: AbortController;
+  private historyAudit?: AbortController;
   private headPublication?: AbortController;
   private poisoned = false;
   private writer = false;
@@ -292,6 +297,7 @@ export class Engine {
     this.cancelled = true;
     const reason = new OpenSheetError('ABORTED', 'Operation cancelled');
     this.importRead?.abort(reason);
+    this.historyAudit?.abort(reason);
     this.headPublication?.abort(reason);
   }
   private get creationKey() {
@@ -551,7 +557,7 @@ export class Engine {
     );
     return history;
   }
-  private async initializeReferences() {
+  private async initializeReferences(audit?: HistoryAudit) {
     this.references.clear();
     this.histories.clear();
     this.retain(this.head.meta, 1);
@@ -560,6 +566,7 @@ export class Engine {
     let pastBytes = 0;
     const checkedMetadata = new Set([this.head.meta]);
     for (const [index, id] of [...this.head.past, ...this.head.future].entries()) {
+      audit?.signal.throwIfAborted();
       const h = await this.readHistory(id);
       for (const metadataId of [h.before, h.after]) {
         if (checkedMetadata.has(metadataId)) continue;
@@ -597,10 +604,10 @@ export class Engine {
       'CORRUPT_STORAGE',
       'Workbook history accounting differs; restore a backup',
     );
-    await this.checkHistoricalDirectories();
+    await this.checkHistoricalDirectories(audit);
   }
 
-  private async checkHistoricalDirectories() {
+  private async checkHistoricalDirectories(audit?: HistoryAudit) {
     // Reconstruct both branches from the current directory. Counts avoid scanning
     // every page for every revision while still checking unchanged pages when
     // a history entry changes the metadata.
@@ -621,9 +628,11 @@ export class Engine {
       };
       for (const [address, pointer] of Object.entries(blocks)) account(address, pointer, 1);
       let metadataId = this.head.meta;
+      let auditMetadata = this.metadata;
       let validSheets = new Set(this.metadata.snapshot.sheets.map((sheet) => sheet.id));
       let validStyles = new Set(Object.keys(this.metadata.snapshot.styles));
       for (let i = historyIds.length - 1; i >= 0; i--) {
+        audit?.signal.throwIfAborted();
         const history = this.histories.get(historyIds[i])!;
         let connected = metadataId === (redo ? history.before : history.after);
         for (const [address, before, after] of history.changes) {
@@ -637,11 +646,13 @@ export class Engine {
           } else delete blocks[address];
         }
         const targetId = redo ? history.after : history.before;
-        if (targetId !== metadataId) {
+        const changedMetadata = targetId !== metadataId;
+        if (changedMetadata) {
           const stored = await this.readMetadataEnvelope(targetId);
           validSheets = new Set(stored.snapshot.sheets.map((sheet) => sheet.id));
           validStyles = new Set(stored.styleIds);
           metadataId = targetId;
+          if (audit) auditMetadata = this.decodeStoredMetadata(stored);
         }
         for (const id of sheets.keys())
           assert(
@@ -660,6 +671,12 @@ export class Engine {
           'CORRUPT_STORAGE',
           'Workbook history does not match the current revision; restore a backup',
         );
+        if (audit)
+          await audit.pages(
+            blocks,
+            auditMetadata,
+            changedMetadata ? Object.keys(blocks) : history.changes.map(([address]) => address),
+          );
       }
     }
   }
@@ -821,7 +838,9 @@ export class Engine {
     );
   }
   private async readMetadata(id: string): Promise<Metadata> {
-    const stored = await this.readMetadataEnvelope(id);
+    return this.decodeStoredMetadata(await this.readMetadataEnvelope(id));
+  }
+  private decodeStoredMetadata(stored: StoredMetadata): Metadata {
     const snapshot = decodeFileMetadata(stored.snapshot);
     this.validateStoredStyleIds(stored);
     snapshot.styles = Object.fromEntries(
@@ -883,11 +902,17 @@ export class Engine {
     assert(revision === this.head.revision, 'REVISION_CONFLICT', 'Workbook changed during export');
     return this.inflate(encoded);
   }
-  private async inflate(bytes: Uint8Array) {
+  private async inflate(bytes: Uint8Array, signal?: AbortSignal) {
     if (bytes[0] !== 79 || bytes[1] !== 83 || bytes[2] !== 71) return bytes;
     assert(bytes.length >= 12 && bytes[3] === 3, 'CORRUPT_STORAGE', 'Invalid compressed page');
     const view = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
-    const page = await unpackPage(bytes.subarray(12), 1, view.getUint32(4, true));
+    const page = await unpackPage(
+      bytes.subarray(12),
+      1,
+      view.getUint32(4, true),
+      undefined,
+      signal,
+    );
     assert(
       crc32(page) === view.getUint32(8, true),
       'CORRUPT_STORAGE',
@@ -3669,16 +3694,23 @@ export class Engine {
       }
     }
   }
-  private async verifyHistoricalPage(address: string, pointer: Pointer, metadata: Metadata) {
+  private async verifyHistoricalPage(
+    address: string,
+    pointer: Pointer,
+    metadata: Metadata,
+    signal?: AbortSignal,
+  ) {
     this.check();
+    signal?.throwIfAborted();
     const [sheetId, row, column] = address.split('/');
     const sheet = metadata.snapshot.sheets.find((item) => item.id === sheetId)!;
     const rows = this.axis(sheet.rowOrder),
       columns = this.axis(sheet.columnOrder);
     let page: ColumnPage;
     try {
-      page = decodeBlock(await this.inflate(await this.db.readAccountedPage(pointer.id)));
+      page = decodeBlock(await this.inflate(await this.db.readAccountedPage(pointer.id), signal));
     } catch (error) {
+      signal?.throwIfAborted();
       if (!(error instanceof OpenSheetError)) throw error;
       throw new OpenSheetError(
         'CORRUPT_STORAGE',
@@ -3686,6 +3718,7 @@ export class Engine {
       );
     }
     this.check();
+    signal?.throwIfAborted();
     assert(
       page.row === +row && page.column === +column,
       'CORRUPT_STORAGE',
@@ -3731,6 +3764,73 @@ export class Engine {
       'Historical page differs from its directory entry',
     );
     this.cache.set(pointer.id, page, page.bytes);
+  }
+
+  async verifyHistory(revision: number) {
+    this.check();
+    const stored = await this.db.get<Head>('heads', this.id);
+    this.check();
+    assert(
+      stored?.revision === revision,
+      'REVISION_CONFLICT',
+      'Workbook changed before history verification',
+    );
+    const signature = JSON.stringify(stored);
+    const stable = async () => {
+      const current = await this.db.get<Head>('heads', this.id);
+      assert(
+        JSON.stringify(current) === signature,
+        'REVISION_CONFLICT',
+        'Workbook changed during history verification',
+      );
+    };
+    // Keep the reconstructed directory, metadata and reference counts private to the audit.
+    // The detached engine shares the read connection and never opens, closes or writes it.
+    const reader = new Engine(this.db, this.id, 0);
+    const controller = new AbortController();
+    this.historyAudit = controller;
+    let pageChecks = 0;
+    const checkedPages = new Set<string>();
+    const audit: HistoryAudit = {
+      signal: controller.signal,
+      pages: async (blocks, metadata, addresses) => {
+        for (const address of addresses) {
+          const pointer = blocks[address];
+          if (!pointer) continue;
+          await reader.verifyHistoricalPage(address, pointer, metadata, controller.signal);
+          checkedPages.add(pointer.id);
+          if (++pageChecks % 64 === 0)
+            this.progress({ phase: 'verify-history', completed: pageChecks });
+        }
+      },
+    };
+    try {
+      reader.head = await reader.restoreHead(stored);
+      reader.metadata = await reader.readMetadata(reader.head.meta);
+      reader.checkDirectorySheets();
+      await audit.pages(reader.head.blocks, reader.metadata, Object.keys(reader.head.blocks));
+      await reader.initializeReferences(audit);
+      controller.signal.throwIfAborted();
+      await this.db.recordSizes(
+        [...reader.references.keys()].filter((id) => !checkedPages.has(id)),
+      );
+      controller.signal.throwIfAborted();
+      await stable();
+      controller.signal.throwIfAborted();
+      this.progress({ phase: 'verify-history', completed: pageChecks });
+      return {
+        revision,
+        undoEntries: reader.head.past.length,
+        redoEntries: reader.head.future.length,
+        pageChecks,
+      };
+    } catch (error) {
+      controller.signal.throwIfAborted();
+      await stable();
+      throw error;
+    } finally {
+      this.historyAudit = undefined;
+    }
   }
   async history(redo: boolean) {
     assert(this.writer, 'READ_ONLY', 'Workbook is open in another tab');

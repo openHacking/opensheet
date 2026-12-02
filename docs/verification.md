@@ -1,5 +1,11 @@
 # Verification
 
+## Revision-bound history audit (2026-12-03)
+
+`Workbook.verifyHistory()` reconstructs the saved head and both historical branches in isolated audit state inside the calculation Worker. It validates the current pages, then checks changed pages as it traverses each branch. When metadata changes, it checks every page in the target revision against the expanded axes and style identities. The audit validates ledger lengths for metadata, directory and history records and rechecks the stored head before returning. It reads one page at a time and can be cancelled through an abort signal.
+
+The three-browser fixtures check corruption in both history branches without applying those entries. They also replace a historical axis ID under an unchanged page to verify that a metadata-only transition is checked. A cancellation at the 64-page progress checkpoint leaves the revision available for a successful retry. A competing workbook writer causes a read-only audit to reject the stale revision. The combined browser suite passed 105 cases. General migration and verification of a separately stored backup remain open. [Audit tests](../tests/e2e/history-audit.spec.ts) · [Page fault tests](../tests/e2e/historical-page-publication.spec.ts).
+
 ## Historical data pages before history publication (2026-12-03)
 
 Undo and redo read each incoming page with its ledger in one IndexedDB read transaction. Before publication, the engine decodes the page, checks the checksum when the page is compressed, and verifies the address, cell identities, style references, occupancy masks and populated-cell count against the target revision. A page already present with the same directory entry is outside this check. The validation retains no separate copy of the workbook and uses the existing bounded page cache.

@@ -658,6 +658,33 @@ export class Workbook {
   }> {
     return { ...(await this.rpc('stats')), viewportCacheBytes: this.cache.bytes + this.seen.bytes };
   }
+  async verifyHistory(options: { signal?: AbortSignal } = {}): Promise<{
+    revision: number;
+    undoEntries: number;
+    redoEntries: number;
+    pageChecks: number;
+  }> {
+    assert(
+      options && typeof options === 'object' && !Array.isArray(options),
+      'INVALID_ARGUMENT',
+      'Invalid history verification options',
+    );
+    validateAbortSignal(options.signal, 'Invalid history verification abort signal');
+    assert(
+      !this.batch && !this.transactionRunning,
+      'BUSY',
+      'Cannot verify history during a transaction',
+    );
+    await this.ready();
+    const revision = this.revision;
+    const result = await this.rpc('verifyHistory', [revision], [], options.signal);
+    assert(
+      revision === this.revision,
+      'REVISION_CONFLICT',
+      'Workbook changed during history verification',
+    );
+    return result;
+  }
   get stats() {
     return {
       bytes: this.view.bytes,
