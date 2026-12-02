@@ -15,6 +15,8 @@ The same entry points import and export supported date validation using the work
 
 List imports preserve inline text choices and copy literal values from verified absolute ranges on the same worksheet. XLSX export writes representable short text lists. The report identifies comparison differences, copied source ranges and omitted lists. Strict conversion rejects these compatibility warnings. [List validation evidence](../../docs/verification.md#xlsx-list-validation-import-and-export-2026-12-03).
 
+Text-length validation imports and exports non-overlapping rules with literal integer bounds. OpenSheet counts Unicode code points in text values. The report flags character-count and input-type differences across editors. [Text-length verification](../../docs/verification.md#xlsx-text-length-validation-and-unicode-2026-12-03).
+
 The same export writes numeric conditional formatting as relative, number-guarded expressions with separate differential styles. Text and custom-formula conditions are reported as omitted. Exports with stop-if-true include the flag and warn that LibreOffice can remove it on save. Strict mode rejects that warning. [Reader evidence](../../docs/verification.md#xlsx-numeric-conditional-formatting-export-2026-12-03).
 
 XLSX import and export report a potential semantic difference for detected `MATCH` and `VLOOKUP` calls. This conservative warning does not inspect the current lookup data: errors, blanks and wildcard matches can behave differently across applications. Strict conversion rejects the warning. The independent reader cases and their limits are documented in [formula reader findings](../../docs/formula-reader-findings.md). Other lookup functions and syntaxes are not fully audited.

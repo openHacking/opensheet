@@ -2252,6 +2252,192 @@ it('writes only representable inline text lists and reports membership differenc
   }
 });
 
+it('recovers corroborated supplementary characters in plain shared strings', () => {
+  const book = XLSX.utils.book_new(XLSX.utils.aoa_to_sheet([['😀'], ['&#128512;']]), 'Text');
+  const array = new Uint8Array(
+    XLSX.write(book, { type: 'array', bookType: 'xlsx', bookSST: true }),
+  );
+  const archive = XLSX.CFB.read(array, { type: 'array' });
+  const index = archive.FullPaths.indexOf('Root Entry/xl/sharedStrings.xml');
+  const shared = new TextDecoder().decode(archive.FileIndex[index].content as Uint8Array);
+  const xml = shared.replace('😀', '&#x1F600;');
+  XLSX.CFB.utils.cfb_add(archive, '/xl/sharedStrings.xml', new TextEncoder().encode(xml));
+  const encoded = XLSX.CFB.write(archive, { type: 'array', fileType: 'zip' });
+  const source = XLSX.read(encoded, { bookFiles: true });
+  expect(source.Sheets.Text.A1.v).toBe('\uf600');
+  const converted = fromSheetJS(source);
+  const cell = (file: typeof converted.file, col: string) =>
+    decodeWorkbookFile(file).sheets[0].cells[col].input;
+  expect(cell(converted.file, '0:0')).toEqual({ type: 'string', value: '😀' });
+  expect(cell(converted.file, '1:0')).toEqual({ type: 'string', value: '&#128512;' });
+  expect(converted.report.issues).toContainEqual(
+    expect.objectContaining({ code: 'XLSX_ASTRAL_TEXT_RECOVERED', address: 'A1', count: 1 }),
+  );
+  source.Sheets.Text.A1.v = 'Caller changed the parsed cell';
+  const changed = fromSheetJS(source);
+  expect(cell(changed.file, '0:0')).toEqual({
+    type: 'string',
+    value: 'Caller changed the parsed cell',
+  });
+  expect(changed.report.issues).toContainEqual(
+    expect.objectContaining({
+      code: 'XLSX_ASTRAL_TEXT_INSPECTION_INCOMPLETE',
+      action: 'approximated',
+    }),
+  );
+});
+
+it('round-trips text-length rules with explicit character and type compatibility reports', async () => {
+  for (const fixture of ['source.xlsx', 'calc-saved.xlsx']) {
+    const input = XLSX.read(
+      readFileSync(`benchmarks/xlsx-text-length-validation-reader-2026-12-03/${fixture}`),
+      {
+        bookFiles: true,
+        sheetStubs: true,
+        cellFormula: true,
+      },
+    );
+    const converted = fromSheetJSWithRules(input);
+    if (converted.file.schemaVersion !== 4) throw new Error('Expected text-length rules');
+    const [first, second] = converted.file.sheets[0].validation;
+    expect(converted.file.sheets[0].validation).toHaveLength(2);
+    expect(converted.file.sheets[0].rows.nextId).toBe(103);
+    expect(first.rule).toEqual({
+      kind: 'textLength',
+      operator: 'between',
+      first: 1,
+      second: 2,
+      allowBlank: true,
+      policy: 'reject',
+    });
+    expect(second.rule).toEqual({
+      kind: 'textLength',
+      operator: 'gte',
+      first: 2,
+      allowBlank: false,
+      policy: 'warn',
+    });
+    expect(converted.report.issues).toContainEqual(
+      expect.objectContaining({
+        code: 'XLSX_TEXT_LENGTH_VALIDATION_IMPORTED',
+        count: 2,
+        action: 'approximated',
+      }),
+    );
+    expect(converted.report.issues).toContainEqual(
+      expect.objectContaining({ code: 'DATA_VALIDATION_UNSUPPORTED', count: 3, action: 'dropped' }),
+    );
+    expect(() => fromSheetJSWithRules(input, { unsupported: 'strict' })).toThrow(
+      expect.objectContaining({
+        code: 'UNSUPPORTED_FEATURE',
+        details: expect.objectContaining({
+          issues: expect.arrayContaining([
+            expect.objectContaining({ code: 'XLSX_TEXT_LENGTH_VALIDATION_IMPORTED' }),
+          ]),
+        }),
+      }),
+    );
+    const book = await createWorkbook();
+    try {
+      await book.importJSON(converted.file);
+      const [sheet] = book.getSheets();
+      expect(await sheet.range('A2:A3').getValues()).toEqual([['😀😀'], ['e\u0301']]);
+      expect(await sheet.range('C2').getValues()).toEqual([[12]]);
+      await sheet.range('A103').setValues([['字😀']]);
+      await expect(sheet.range('A103').setValues([['😀😀😀']])).rejects.toMatchObject({
+        code: 'VALIDATION_REJECTED',
+      });
+      await expect(sheet.range('A103').setValues([[12]])).rejects.toMatchObject({
+        code: 'VALIDATION_REJECTED',
+      });
+      await sheet.range('A103').setValues([[null]]);
+      await expect(sheet.range('B4').setValues([[null]])).rejects.toMatchObject({
+        code: 'VALIDATION_WARNING',
+      });
+      const output = writeXlsx(await book.toNativeJSON(), XLSX);
+      expect(output.report.issues).toContainEqual(
+        expect.objectContaining({
+          code: 'XLSX_TEXT_LENGTH_VALIDATION_EXPORTED',
+          count: 2,
+          action: 'approximated',
+        }),
+      );
+      const xlsx: SheetJSWorkbook = XLSX.read(output.bytes, { bookFiles: true });
+      const xml = new TextDecoder().decode(xlsx.files!['xl/worksheets/sheet1.xml'].content);
+      expect(xml).toContain(
+        'type="textLength" operator="between" allowBlank="1" showErrorMessage="1" errorStyle="stop" sqref="A2:A103"><formula1>1</formula1><formula2>2</formula2>',
+      );
+      expect(xml).toContain(
+        'type="textLength" operator="greaterThanOrEqual" allowBlank="0" showErrorMessage="1" errorStyle="warning" sqref="B2:B5"><formula1>2</formula1>',
+      );
+      const restored = fromSheetJSWithRules(xlsx).file;
+      expect(restored.schemaVersion === 4 && restored.sheets[0].validation).toEqual(
+        converted.file.sheets[0].validation,
+      );
+    } finally {
+      await book.deleteStorage();
+    }
+  }
+});
+
+it('rejects unrepresentable text-length bounds and omits costly rules without discarding cells', async () => {
+  const path = 'benchmarks/xlsx-text-length-validation-reader-2026-12-03/source.xlsx';
+  const edit = (bound: string): SheetJSWorkbook => {
+    const book: SheetJSWorkbook = XLSX.read(readFileSync(path), { bookFiles: true });
+    const part = book.files!['xl/worksheets/sheet1.xml'];
+    const xml = new TextDecoder().decode(part.content);
+    part.content = new TextEncoder().encode(
+      xml.replace('<formula2>2</formula2>', `<formula2>${bound}</formula2>`),
+    );
+    return book;
+  };
+  for (const bound of ['2.5', '1E-999', '9007199254740992']) {
+    const converted = fromSheetJSWithRules(edit(bound));
+    expect(converted.report.issues).toContainEqual(
+      expect.objectContaining({ code: 'DATA_VALIDATION_UNSUPPORTED', count: 4, action: 'dropped' }),
+    );
+  }
+  const heavy = edit('32767');
+  const value = 'a'.repeat(31000);
+  for (let row = 2; row < 36; row++) heavy.Sheets.Lengths[`A${row}`] = { t: 's', v: value };
+  const { file, report } = fromSheetJSWithRules(heavy);
+  if (file.schemaVersion !== 4) throw new Error('Expected warning rule');
+  expect(file.sheets[0].validation).toHaveLength(1);
+  expect(report.issues).toContainEqual(
+    expect.objectContaining({ code: 'DATA_VALIDATION_UNSUPPORTED', count: 4, action: 'dropped' }),
+  );
+  const book = await createWorkbook();
+  try {
+    await book.importJSON(file);
+    const [sheet] = book.getSheets();
+    expect((await sheet.range('A35').getValues())[0][0]).toBe(value);
+    const native = await book.toNativeJSON();
+    if (native.schemaVersion !== 4) throw new Error('Expected warning rule');
+    const strictWrite = vi.fn(XLSX.write);
+    expect(() =>
+      writeXlsx(native, { ...XLSX, write: strictWrite }, { unsupported: 'strict' }),
+    ).toThrow(
+      expect.objectContaining({
+        code: 'UNSUPPORTED_FEATURE',
+        details: expect.objectContaining({
+          issues: expect.arrayContaining([
+            expect.objectContaining({ code: 'XLSX_TEXT_LENGTH_VALIDATION_EXPORTED' }),
+          ]),
+        }),
+      }),
+    );
+    expect(strictWrite).not.toHaveBeenCalled();
+    const rule = native.sheets[0].validation[0].rule;
+    if (rule.kind !== 'textLength') throw new Error('Expected text-length rule');
+    rule.first = 1e16;
+    expect(writeXlsx(native, XLSX).report.issues).toContainEqual(
+      expect.objectContaining({ code: 'XLSX_VALIDATION_NOT_EXPORTED', count: 1 }),
+    );
+  } finally {
+    await book.deleteStorage();
+  }
+});
+
 it('imports independently authored decimal rules and discloses every incompatible rule', async () => {
   const bytes = readFileSync('benchmarks/xlsx-decimal-validation.openpyxl.xlsx');
   expect(createHash('sha256').update(bytes).digest('hex')).toBe(

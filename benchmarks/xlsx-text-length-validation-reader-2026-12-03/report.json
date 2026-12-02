@@ -1,0 +1,257 @@
+{
+  "date": "2026-12-03",
+  "openpyxl": "3.1.5",
+  "reader": "LibreOfficeDev 26.8.0.0.alpha0 2c87e51eeaa2b413ff4ae097b2705eea1995d8e5",
+  "scope": "Inspect authored XLSX rules, a Calc save and an OpenSheet export using openpyxl as an independent reader. The fixture checks stored rule metadata and Unicode cell values.",
+  "files": {
+    "calc-saved.xlsx": {
+      "sha256": "51e54323a2cacf13961dc6a38c88d9948ae653a1bc7b55de3117cb5970854331",
+      "cells": {
+        "A2": {
+          "value": "😀😀",
+          "type": "s"
+        },
+        "A3": {
+          "value": "é",
+          "type": "s"
+        },
+        "A4": {
+          "value": "中",
+          "type": "s"
+        },
+        "B2": {
+          "value": "X",
+          "type": "s"
+        },
+        "B3": {
+          "value": 12,
+          "type": "n"
+        },
+        "B4": {
+          "value": "OK",
+          "type": "s"
+        },
+        "C2": {
+          "value": 12,
+          "type": "n"
+        },
+        "D2": {
+          "value": "OK",
+          "type": "s"
+        },
+        "E2": {
+          "value": "X",
+          "type": "s"
+        },
+        "E3": {
+          "value": null,
+          "type": "n"
+        }
+      },
+      "validation": [
+        {
+          "target": "A2:A103",
+          "type": "textLength",
+          "operator": "between",
+          "formula1": "1",
+          "formula2": "2",
+          "allowBlank": true,
+          "alert": "stop"
+        },
+        {
+          "target": "B2:B5",
+          "type": "textLength",
+          "operator": "greaterThanOrEqual",
+          "formula1": "2",
+          "formula2": "0",
+          "allowBlank": false,
+          "alert": "warning"
+        },
+        {
+          "target": "C2:C3",
+          "type": "textLength",
+          "operator": "equal",
+          "formula1": "2",
+          "formula2": "0",
+          "allowBlank": false,
+          "alert": "stop"
+        },
+        {
+          "target": "D2",
+          "type": "textLength",
+          "operator": "lessThanOrEqual",
+          "formula1": "LEN($A$2)",
+          "formula2": "0",
+          "allowBlank": true,
+          "alert": "stop"
+        },
+        {
+          "target": "E2:E3",
+          "type": "textLength",
+          "operator": "equal",
+          "formula1": "1",
+          "formula2": "0",
+          "allowBlank": false,
+          "alert": "stop"
+        }
+      ]
+    },
+    "source.xlsx": {
+      "sha256": "43f453981859ee3bb3a0642b868bcc274350872be4d60fbfc250e80caa7181cf",
+      "cells": {
+        "A2": {
+          "value": "😀😀",
+          "type": "s"
+        },
+        "A3": {
+          "value": "é",
+          "type": "s"
+        },
+        "A4": {
+          "value": "中",
+          "type": "s"
+        },
+        "B2": {
+          "value": "X",
+          "type": "s"
+        },
+        "B3": {
+          "value": 12,
+          "type": "n"
+        },
+        "B4": {
+          "value": "OK",
+          "type": "s"
+        },
+        "C2": {
+          "value": 12,
+          "type": "n"
+        },
+        "D2": {
+          "value": "OK",
+          "type": "s"
+        },
+        "E2": {
+          "value": "X",
+          "type": "s"
+        },
+        "E3": {
+          "value": null,
+          "type": "n"
+        }
+      },
+      "validation": [
+        {
+          "target": "A2:A103",
+          "type": "textLength",
+          "operator": "between",
+          "formula1": "1",
+          "formula2": "2",
+          "allowBlank": true,
+          "alert": "stop"
+        },
+        {
+          "target": "B2:B5",
+          "type": "textLength",
+          "operator": "greaterThanOrEqual",
+          "formula1": "2",
+          "formula2": null,
+          "allowBlank": false,
+          "alert": "warning"
+        },
+        {
+          "target": "C2:C3",
+          "type": "textLength",
+          "operator": "equal",
+          "formula1": "2",
+          "formula2": null,
+          "allowBlank": false,
+          "alert": "stop"
+        },
+        {
+          "target": "D2",
+          "type": "textLength",
+          "operator": "lessThanOrEqual",
+          "formula1": "LEN($A$2)",
+          "formula2": null,
+          "allowBlank": true,
+          "alert": "stop"
+        },
+        {
+          "target": "E2:E3",
+          "type": "textLength",
+          "operator": "equal",
+          "formula1": "1",
+          "formula2": null,
+          "allowBlank": false,
+          "alert": "stop"
+        }
+      ]
+    },
+    "opensheet-export.xlsx": {
+      "sha256": "511f75b13ff888cd5aad49cf0c88b71f53b1911c803d1bf1a35614743dfb2163",
+      "cells": {
+        "A2": {
+          "value": "😀😀",
+          "type": "s"
+        },
+        "A3": {
+          "value": "é",
+          "type": "s"
+        },
+        "A4": {
+          "value": "中",
+          "type": "s"
+        },
+        "B2": {
+          "value": "X",
+          "type": "s"
+        },
+        "B3": {
+          "value": 12,
+          "type": "n"
+        },
+        "B4": {
+          "value": "OK",
+          "type": "s"
+        },
+        "C2": {
+          "value": 12,
+          "type": "n"
+        },
+        "D2": {
+          "value": "OK",
+          "type": "s"
+        },
+        "E2": {
+          "value": "X",
+          "type": "s"
+        },
+        "E3": {
+          "value": null,
+          "type": "n"
+        }
+      },
+      "validation": [
+        {
+          "target": "A2:A103",
+          "type": "textLength",
+          "operator": "between",
+          "formula1": "1",
+          "formula2": "2",
+          "allowBlank": true,
+          "alert": "stop"
+        },
+        {
+          "target": "B2:B5",
+          "type": "textLength",
+          "operator": "greaterThanOrEqual",
+          "formula1": "2",
+          "formula2": null,
+          "allowBlank": false,
+          "alert": "warning"
+        }
+      ]
+    }
+  }
+}

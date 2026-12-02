@@ -17,6 +17,10 @@ export function isXlsxDecimalBound(value: number): boolean {
   );
 }
 
+export function isXlsxTextLengthBound(value: number): boolean {
+  return Number.isSafeInteger(value) && value >= 0 && isXlsxDecimalBound(value);
+}
+
 /** Read a literal without rounding extra precision or underflowing a nonzero value to zero. */
 export function parseXlsxDecimalLiteral(formula: string): number | undefined {
   const match = /^[+-]?(\d+(?:\.\d*)?|\.\d+)(?:e[+-]?\d+)?$/i.exec(formula.trim());

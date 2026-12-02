@@ -630,7 +630,10 @@ for (const [fixture, typed] of [
     }
     await page.locator('#export-xlsx').click();
     await expect(review).toContainText('Text options written as XLSX drop-down lists');
-    if (typed) await expect(review).toContainText('short text lists with Excel-compatible values');
+    if (typed)
+      await expect(review).toContainText(
+        'non-overlapping worksheet validation rules with Excel-compatible values',
+      );
     const download = page.waitForEvent('download');
     await review.getByRole('button', { name: 'Download converted XLSX' }).click();
     const saved = await download;
@@ -652,5 +655,91 @@ for (const [fixture, typed] of [
       );
     });
     expect(loaded).toEqual([inline, ['Approve', 'Review']]);
+  });
+}
+
+for (const fixture of ['source.xlsx', 'calc-saved.xlsx']) {
+  test(`round-trips text-length validation from ${fixture}`, async ({ page }) => {
+    const buffer = readFileSync(
+      new URL(
+        `../../benchmarks/xlsx-text-length-validation-reader-2026-12-03/${fixture}`,
+        import.meta.url,
+      ),
+    );
+    await page.goto('/#budget');
+    await expect(page.locator('#scene-select')).toBeEnabled();
+    const review = page.getByRole('dialog', { name: 'Compatibility report' });
+    await page
+      .locator('#file')
+      .setInputFiles({ name: fixture, mimeType: 'application/octet-stream', buffer });
+    await expect(review).toContainText(
+      'OpenSheet counts Unicode code points and checks text values only',
+    );
+    await expect(review).toContainText('Some data validation rules are not imported');
+    if (fixture === 'source.xlsx')
+      await expect(review).toContainText(
+        'Supplementary Unicode text recovered from a verified XLSX cell',
+      );
+    await review.getByRole('button', { name: 'Import converted workbook' }).click();
+    await expect(page.getByRole('tab', { name: 'Lengths', exact: true })).toBeVisible();
+    const result = await page.evaluate(async () => {
+      const [sheet] = window.opensheet.getWorkbook().getSheets();
+      const values = await sheet.range('A2:A3').getValues();
+      const unused = await sheet.range('C2').getValues();
+      const code = (cell: string, value: string | number | null) =>
+        sheet
+          .range(cell)
+          .setValues([[value]])
+          .then(
+            () => 'accepted',
+            (error: { code: string }) => error.code,
+          );
+      return {
+        values,
+        unused,
+        tooLong: await code('A103', '😀😀😀'),
+        numeric: await code('A103', 12),
+        blank: await code('B4', null),
+        accepted: await code('A103', '字😀'),
+      };
+    });
+    expect(result).toEqual({
+      values: [['😀😀'], ['e\u0301']],
+      unused: [[12]],
+      tooLong: 'VALIDATION_REJECTED',
+      numeric: 'VALIDATION_REJECTED',
+      blank: 'VALIDATION_WARNING',
+      accepted: 'accepted',
+    });
+    await page.locator('#export-xlsx').click();
+    await expect(review).toContainText('Text length rules written to XLSX');
+    const download = page.waitForEvent('download');
+    await review.getByRole('button', { name: 'Download converted XLSX' }).click();
+    const converted = await download;
+    const prior = await page.evaluate(() => window.opensheet.getWorkbook().id);
+    await page.locator('#file').setInputFiles({
+      name: 'text-length-roundtrip.xlsx',
+      mimeType: 'application/octet-stream',
+      buffer: readFileSync((await converted.path())!),
+    });
+    await expect(review).toContainText('Text length rules imported');
+    await review.getByRole('button', { name: 'Import converted workbook' }).click();
+    await page.waitForFunction((id) => window.opensheet.getWorkbook().id !== id, prior);
+    await page.reload();
+    await expect(page.getByRole('tab', { name: 'Lengths', exact: true })).toBeVisible();
+    const restored = await page.evaluate(async () => {
+      const [sheet] = window.opensheet.getWorkbook().getSheets();
+      return {
+        value: await sheet.range('A103').getValues(),
+        rules: (await sheet.getValidationRules()).map(({ rule }) => [rule.kind, rule.policy]),
+      };
+    });
+    expect(restored).toEqual({
+      value: [['字😀']],
+      rules: [
+        ['textLength', 'reject'],
+        ['textLength', 'warn'],
+      ],
+    });
   });
 }

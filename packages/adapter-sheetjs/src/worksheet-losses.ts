@@ -120,6 +120,28 @@ export function xmlAttribute(value: string) {
   });
 }
 
+export function hasAstralCharacterReference(xml: string) {
+  for (const match of xml.matchAll(/&#(x[\da-fA-F]{5,6}|\d{5,7});/g)) {
+    const code = match[1].startsWith('x')
+      ? Number.parseInt(match[1].slice(1), 16)
+      : Number(match[1]);
+    if (code > 0xffff && code <= 0x10ffff) return true;
+  }
+  return false;
+}
+
+function partHasAstralCharacterReference(content: Uint8Array) {
+  const decoder = new TextDecoder(xmlEncoding(content));
+  const size = 64 * 1024;
+  let tail = '';
+  for (let start = 0; start < content.byteLength; start += size) {
+    const chunk = tail + decoder.decode(content.subarray(start, start + size), { stream: true });
+    if (hasAstralCharacterReference(chunk)) return true;
+    tail = chunk.slice(-12);
+  }
+  return hasAstralCharacterReference(tail + decoder.decode());
+}
+
 /** Scan markup once, skipping non-element constructs and respecting quoted attributes. */
 function* elementTags(xml: string, location?: { start: number; end: number }): Generator<string> {
   let position = 0;
@@ -791,7 +813,7 @@ export function generatedWorksheetPaths(
   return mapping;
 }
 
-function stylesRelationship(content: unknown) {
+function workbookPartRelationship(content: unknown, type: 'styles' | 'sharedStrings') {
   if (!(content instanceof Uint8Array) || content.byteLength > 4 * 1024 * 1024) return;
   const document = directXmlChildren(decodeXml(content), 'Relationships', 4096);
   if (document?.fields.get('xmlns') !== packageRelationshipNamespace) return;
@@ -802,11 +824,11 @@ function stylesRelationship(content: unknown) {
     )
   )
     return;
-  const styles = relationships.filter(
-    ({ fields }) => fields?.get('Type') === `${relationshipNamespace}/styles`,
+  const candidates = relationships.filter(
+    ({ fields }) => fields?.get('Type') === `${relationshipNamespace}/${type}`,
   );
-  if (styles.length !== 1) return;
-  const fields = styles[0].fields!;
+  if (candidates.length !== 1) return;
+  const fields = candidates[0].fields!;
   const id = fields.get('Id');
   const target = fields.get('Target');
   const mode = fields.get('TargetMode');
@@ -821,17 +843,12 @@ function stylesRelationship(content: unknown) {
 
 /** Resolve the generated workbook's local styles relationship before adding DXFs. */
 export function generatedStylesPath(files: NonNullable<SheetJSWorkbook['files']>) {
-  const path = stylesRelationship(files['xl/_rels/workbook.xml.rels']?.content);
+  const path = workbookPartRelationship(files['xl/_rels/workbook.xml.rels']?.content, 'styles');
   if (path && Object.hasOwn(files, path)) return path;
   throw new OpenSheetError('INVALID_ARGUMENT', 'Ambiguous generated XLSX styles relationship');
 }
 
-function rawDifferentialFormats(
-  parts: Map<string, { content?: Uint8Array } | undefined>,
-  manifest: string,
-) {
-  const path = stylesRelationship(parts.get('xl/_rels/workbook.xml.rels')?.content);
-  if (!path) return;
+function hasPartContentType(manifest: string, path: string, type: string) {
   const contentTypes = directXmlChildren(manifest, 'Types', 4096, (name) => name === 'Override');
   if (
     contentTypes?.fields.get('xmlns') !==
@@ -841,10 +858,21 @@ function rawDifferentialFormats(
   const types = contentTypes.children
     .map(({ fields }) => fields)
     .filter((fields) => partName(fields?.get('PartName') ?? '') === path);
+  return types.length === 1 && types[0]?.get('ContentType') === type;
+}
+
+function rawDifferentialFormats(
+  parts: Map<string, { content?: Uint8Array } | undefined>,
+  manifest: string,
+) {
+  const path = workbookPartRelationship(parts.get('xl/_rels/workbook.xml.rels')?.content, 'styles');
   if (
-    types.length !== 1 ||
-    types[0]?.get('ContentType') !==
-      'application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml'
+    !path ||
+    !hasPartContentType(
+      manifest,
+      path,
+      'application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml',
+    )
   )
     return;
   const content = parts.get(path)?.content;
@@ -866,6 +894,12 @@ function rawDifferentialFormats(
     return;
   return table.children.map(({ xml }) => xml);
 }
+
+export type AstralTextParts = {
+  sheets: Map<string, string>;
+  shared?: string;
+  incomplete: boolean;
+};
 
 function importableFreeze(tag: string): Freeze | undefined {
   const fields = attributes(tag);
@@ -941,6 +975,7 @@ export function reportWorksheetLosses(
   workbookSheets?: unknown,
   validationSources?: Map<string, XlsxValidationSheet>,
   conditionalSources?: ConditionalSources,
+  astralText?: AstralTextParts,
 ): Map<string, Freeze> {
   const freezes = new Map<string, Freeze>();
   if (!files) return freezes;
@@ -1059,6 +1094,37 @@ export function reportWorksheetLosses(
       count: incompleteParts,
     });
   const mappings = worksheetMappings(parts, sheetNames, workbookSheets);
+  let textBudget = 16 * 1024 * 1024;
+  const partBudget = 4 * 1024 * 1024;
+  if (astralText) {
+    const path = workbookPartRelationship(
+      parts.get('xl/_rels/workbook.xml.rels')?.content,
+      'sharedStrings',
+    );
+    const content = parts.get(path ?? 'xl/sharedstrings.xml')?.content;
+    if (content instanceof Uint8Array) {
+      if (content.byteLength > partBudget)
+        astralText.incomplete =
+          content.byteLength > 200 * 1024 * 1024 || partHasAstralCharacterReference(content);
+      else {
+        const xml = decodeXml(content);
+        if (hasAstralCharacterReference(xml)) {
+          if (
+            path &&
+            manifestXml &&
+            hasPartContentType(
+              manifestXml,
+              path,
+              'application/vnd.openxmlformats-officedocument.spreadsheetml.sharedStrings+xml',
+            )
+          ) {
+            astralText.shared = xml;
+            textBudget -= content.byteLength;
+          } else astralText.incomplete = true;
+        }
+      }
+    }
+  }
   const dateSystem =
     validationSources && mappings.size
       ? rawWorkbookDateSystem(parts.get('xl/workbook.xml')?.content)
@@ -1072,6 +1138,13 @@ export function reportWorksheetLosses(
     if (bytes > 200 * 1024 * 1024)
       throw new OpenSheetError('LIMIT_EXCEEDED', 'Worksheet XML exceeds inspection budget');
     const xml = decodeXml(content);
+    if (astralText && (astralText.shared || hasAstralCharacterReference(xml))) {
+      const sheet = mappings.get(name);
+      if (sheet && content.byteLength <= partBudget && content.byteLength <= textBudget) {
+        astralText.sheets.set(sheet, xml);
+        textBudget -= content.byteLength;
+      } else astralText.incomplete = true;
+    }
     // Unfrozen sheets can still carry an active tab or selection that the
     // native model does not preserve. Do not limit inspection to pane tags.
     const inspectTree =

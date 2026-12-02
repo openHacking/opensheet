@@ -9,7 +9,11 @@ import {
   type ValidationEntry,
   type WorkbookFile,
 } from '@opensheetjs/core';
-import { decimalOperators, parseXlsxDecimalLiteral } from './validation-decimal.js';
+import {
+  decimalOperators,
+  isXlsxTextLengthBound,
+  parseXlsxDecimalLiteral,
+} from './validation-decimal.js';
 import { parseXlsxDateBound } from './date-serial.js';
 import {
   listSourceRange,
@@ -26,12 +30,7 @@ export type XlsxValidationSheet = {
   formulaRanges: string[];
   dateSystem?: WorkbookFile['dateSystem'];
 };
-type ComparableRule = Extract<
-  ValidationEntry['rule'],
-  { kind: 'number' | 'date' | 'textLength' }
-> & {
-  kind: 'number' | 'date';
-};
+type ComparableRule = Extract<ValidationEntry['rule'], { kind: 'number' | 'date' | 'textLength' }>;
 type MappedRule = {
   rule: ComparableRule | ListRule;
   listSource?: 'inline' | 'range';
@@ -111,7 +110,7 @@ function parseRule(
   const blank = fields.get('allowBlank');
   if (
     !operator ||
-    (type !== 'decimal' && type !== 'date' && type !== 'list') ||
+    (type !== 'decimal' && type !== 'date' && type !== 'list' && type !== 'textLength') ||
     (type === 'date' && dateSystem === undefined) ||
     !trueSetting(fields.get('showErrorMessage')) ||
     (!falseSetting(blank) && !trueSetting(blank)) ||
@@ -149,6 +148,9 @@ function parseRule(
   // Calc writes a zero placeholder for the unused operand of one-sided rules.
   if (
     first === undefined ||
+    (type === 'textLength' &&
+      (!isXlsxTextLengthBound(first) ||
+        (second !== undefined && !isXlsxTextLengthBound(second)))) ||
     (needSecond
       ? second === undefined || first > second
       : formulas[2] !== undefined && formulas[2].trim() !== '0')
@@ -156,7 +158,7 @@ function parseRule(
     return;
   return {
     rule: {
-      kind: type === 'date' ? 'date' : 'number',
+      kind: type === 'decimal' ? 'number' : type,
       operator,
       first,
       ...(second === undefined ? {} : { second }),
@@ -290,17 +292,28 @@ export function planValidationImport(
       }
       const value = scalarValue(input);
       if (value !== null && value !== '') candidate.nonblank++;
-      if (candidate.choices && typeof value === 'string') candidate.textWork += value.length;
+      if (
+        (candidate.choices || candidate.rule.kind === 'textLength') &&
+        typeof value === 'string'
+      ) {
+        candidate.textWork += value.length;
+        if (candidate.ruleWork + candidate.textWork > 1_000_000) {
+          candidate.incompatible = true;
+          return;
+        }
+      }
+      if (candidate.rule.policy === 'warn') return;
       const matched =
         candidate.choices && value !== null && value !== ''
           ? typeof value !== 'object' && candidate.choices.has(value)
           : matchesValidationRule(candidate.rule, value);
-      if (candidate.rule.policy === 'reject' && !matched) candidate.incompatible = true;
+      if (!matched) candidate.incompatible = true;
     },
     finish() {
       const entries: ValidationEntry[] = [];
       let preserved = 0;
       let dates = 0;
+      let textLengths = 0;
       let inlineLists = 0;
       let rangeLists = 0;
       let rows = 0;
@@ -325,6 +338,7 @@ export function planValidationImport(
         work += ruleWork + textWork;
         preserved++;
         if (rule.kind === 'date') dates++;
+        if (rule.kind === 'textLength') textLengths++;
         if (listSource === 'inline') inlineLists++;
         if (listSource === 'range') rangeLists++;
         for (const range of ranges) {
@@ -334,7 +348,7 @@ export function planValidationImport(
           entries.push({ id: `xlsx-${type}-${entries.length + 1}`, range, rule: { ...rule } });
         }
       }
-      return { entries, preserved, dates, inlineLists, rangeLists, rows, columns };
+      return { entries, preserved, dates, textLengths, inlineLists, rangeLists, rows, columns };
     },
   };
 }

@@ -15,8 +15,13 @@ import {
 } from '@opensheetjs/core';
 import { importCell } from './cells.js';
 import { add, finish, report } from './report.js';
-import { rawHyperlinkTargets, reportWorksheetLosses } from './worksheet-losses.js';
+import {
+  rawHyperlinkTargets,
+  reportWorksheetLosses,
+  type AstralTextParts,
+} from './worksheet-losses.js';
 import { createPrecedenceNormalizer } from './formula.js';
+import { astralTextRepairs } from './astral-text.js';
 import { definedNameIndex, referencesDefinedName } from './defined-name-scan.js';
 import { planValidationImport, type XlsxValidationSheet } from './validation-import.js';
 import { planConditionalImport, readDifferentialFormat } from './conditional-import.js';
@@ -168,6 +173,7 @@ function convertSheetJS(
   const sources = retained && new Map<string, XlsxValidationSheet>();
   const conditionalSources: { sheets: Map<string, string[]>; styles?: string[] } | undefined =
     retainedConditional && { sheets: new Map() };
+  const textParts: AstralTextParts = { sheets: new Map(), incomplete: false };
   const freezes = reportWorksheetLosses(
     input.files,
     r,
@@ -175,8 +181,11 @@ function convertSheetJS(
     input.Workbook?.Sheets,
     sources,
     conditionalSources,
+    textParts,
   );
   const differentialFormats = conditionalSources?.styles?.map(readDifferentialFormat) ?? [];
+  const textRepairs = astralTextRepairs(textParts);
+  let textRecoveryIncomplete = textRepairs.incomplete;
   let rawLinks: ReturnType<typeof rawHyperlinkTargets> | undefined;
   let rawLinksWithAscii: ReturnType<typeof rawHyperlinkTargets> | undefined;
   for (const [index, name] of input.SheetNames.entries()) {
@@ -193,6 +202,19 @@ function convertSheetJS(
     }
     let maxRow = 1,
       maxCol = 1;
+    const repairedTexts = textRepairs.sheets.get(name);
+    const recoveredText = (cell: any, ref: string) => {
+      const proof = repairedTexts?.get(ref);
+      if (
+        proof &&
+        cell.t === 's' &&
+        cell.f === undefined &&
+        cell.F === undefined &&
+        cell.D === undefined &&
+        cell.v === proof.truncated
+      )
+        return proof.value;
+    };
     const collect = (row: number, col: number, c: any) => {
       if (c === undefined || c === null) return;
       if (row >= LIMITS.rows || col >= LIMITS.columns)
@@ -293,7 +315,7 @@ function convertSheetJS(
             ? ws[ref]
             : undefined;
         if (!cell || cell.f !== undefined || cell.F !== undefined || cell.D !== undefined) return;
-        if (cell.t === 's' && typeof cell.v === 'string') return cell.v;
+        if (cell.t === 's' && typeof cell.v === 'string') return recoveredText(cell, ref) ?? cell.v;
         if (cell.t === 'n' && typeof cell.v === 'number' && Number.isFinite(cell.v)) return cell.v;
         if (cell.t === 'b' && typeof cell.v === 'boolean') return cell.v;
       });
@@ -316,6 +338,24 @@ function convertSheetJS(
       });
     visitCells((row, col, c) => {
       if (c === undefined || c === null) return;
+      if (repairedTexts?.size) {
+        const ref = address(row, col);
+        const recovered = recoveredText(c, ref);
+        if (recovered !== undefined) {
+          c = { ...c, v: recovered };
+          add(r, {
+            code: 'XLSX_ASTRAL_TEXT_RECOVERED',
+            feature: 'text',
+            action: 'preserved',
+            severity: 'info',
+            sheetId: sh.id,
+            address: ref,
+            message: 'Supplementary Unicode text recovered from a verified XLSX cell',
+          });
+        } else if (repairedTexts.has(ref) && c.v !== repairedTexts.get(ref)!.value)
+          textRecoveryIncomplete = true;
+        repairedTexts.delete(ref);
+      }
       let trustedLinkTarget: string | undefined;
       if (typeof c.l?.Target === 'string' && /[^\x00-\x7f]/.test(c.l.Target)) {
         const asciiRelationship =
@@ -376,6 +416,7 @@ function convertSheetJS(
       blocks.get(blockKey)!.push(record);
       r.summary.exact++;
     });
+    if (repairedTexts?.size) textRecoveryIncomplete = true;
     sh.blocks = [...blocks].map(([address, cells]) => {
       const [row, column] = address.split('/').map(Number);
       return { row, column, data: encodeFileCells(cells, new Map()) };
@@ -433,7 +474,8 @@ function convertSheetJS(
             axis.order = [[0, count, 1]];
           }
       }
-      const decimals = plan.preserved - plan.dates - plan.inlineLists - plan.rangeLists;
+      const decimals =
+        plan.preserved - plan.dates - plan.inlineLists - plan.rangeLists - plan.textLengths;
       if (decimals)
         add(r, {
           code: 'XLSX_DECIMAL_VALIDATION_IMPORTED',
@@ -465,6 +507,17 @@ function convertSheetJS(
             'XLSX list options imported as text. Matching in OpenSheet is case- and type-sensitive.',
           count: plan.inlineLists,
         });
+      if (plan.textLengths)
+        add(r, {
+          code: 'XLSX_TEXT_LENGTH_VALIDATION_IMPORTED',
+          feature: 'data-validation',
+          action: 'approximated',
+          severity: 'warning',
+          sheetId: sh.id,
+          message:
+            'Text length rules imported. OpenSheet counts Unicode code points and checks text values only.',
+          count: plan.textLengths,
+        });
       if (plan.rangeLists)
         add(r, {
           code: 'XLSX_RANGE_LIST_VALIDATION_IMPORTED',
@@ -490,6 +543,14 @@ function convertSheetJS(
         });
     }
   }
+  if (textRecoveryIncomplete)
+    add(r, {
+      code: 'XLSX_ASTRAL_TEXT_INSPECTION_INCOMPLETE',
+      feature: 'text',
+      action: 'approximated',
+      severity: 'warning',
+      message: 'Some supplementary Unicode text could not be verified against the XLSX parts',
+    });
   if (input.vbaraw)
     add(r, {
       code: 'MACROS_REMOVED',

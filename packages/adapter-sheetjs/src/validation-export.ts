@@ -7,7 +7,11 @@ import {
 import type { ValidationWorkbookFile, WorkbookFile } from '@opensheetjs/core';
 import { add } from './report.js';
 import type { CompatibilityReport } from './types.js';
-import { decimalOperators, isXlsxDecimalBound } from './validation-decimal.js';
+import {
+  decimalOperators,
+  isXlsxDecimalBound,
+  isXlsxTextLengthBound,
+} from './validation-decimal.js';
 import { isXlsxDateBound } from './date-serial.js';
 import { inlineListFormula } from './validation-list.js';
 
@@ -41,6 +45,7 @@ export function planValidationExport(
   const rules: string[] = [];
   let dates = 0;
   let lists = 0;
+  let textLengths = 0;
   for (const entry of entries) {
     const { rule, range } = entry;
     // Excel applies a single validation per cell. Retaining only one of several
@@ -60,15 +65,18 @@ export function planValidationExport(
       );
       continue;
     }
-    if (rule.kind !== 'number' && rule.kind !== 'date') continue;
+    if (rule.kind !== 'number' && rule.kind !== 'date' && rule.kind !== 'textLength') continue;
     const fits =
       rule.kind === 'date'
         ? (value: number) => isXlsxDateBound(value, dateSystem)
-        : isXlsxDecimalBound;
+        : rule.kind === 'textLength'
+          ? isXlsxTextLengthBound
+          : isXlsxDecimalBound;
     if (!fits(rule.first) || (rule.second !== undefined && !fits(rule.second))) continue;
     const formula2 = rule.second === undefined ? '' : `<formula2>${rule.second}</formula2>`;
-    const type = rule.kind === 'date' ? 'date' : 'decimal';
+    const type = rule.kind === 'number' ? 'decimal' : rule.kind;
     if (type === 'date') dates++;
+    if (type === 'textLength') textLengths++;
     rules.push(
       `<dataValidation type="${type}" operator="${decimalOperators[rule.operator]}" ${attributes}><formula1>${rule.first}</formula1>${formula2}</dataValidation>`,
     );
@@ -78,6 +86,7 @@ export function planValidationExport(
     mapped: rules.length,
     dates,
     lists,
+    textLengths,
     xml: rules.length
       ? `<dataValidations count="${rules.length}">${rules.join('')}</dataValidations>`
       : '',
@@ -90,7 +99,7 @@ export function reportValidationExport(
   plan: ReturnType<typeof planValidationExport>,
   status: 'preflight' | 'patched' | 'skipped',
 ) {
-  const decimals = plan.mapped - plan.dates - plan.lists;
+  const decimals = plan.mapped - plan.dates - plan.lists - plan.textLengths;
   if (status === 'patched' && decimals)
     add(report, {
       code: 'XLSX_DECIMAL_VALIDATION_EXPORTED',
@@ -124,13 +133,26 @@ export function reportValidationExport(
       sheetId,
       count: plan.lists,
     });
+  if (status !== 'skipped' && plan.textLengths)
+    add(report, {
+      code: 'XLSX_TEXT_LENGTH_VALIDATION_EXPORTED',
+      feature: 'data-validation',
+      message:
+        status === 'patched'
+          ? 'Text length rules written to XLSX. Other editors may count characters or accept non-text values differently.'
+          : 'XLSX editors may count characters or accept non-text values differently.',
+      action: 'approximated',
+      severity: 'warning',
+      sheetId,
+      count: plan.textLengths,
+    });
   const unsupported = plan.total - plan.mapped;
   if (unsupported)
     add(report, {
       code: 'XLSX_VALIDATION_NOT_EXPORTED',
       feature: 'data-validation',
       message:
-        'XLSX export requires non-overlapping numeric rules, date rules or short text lists with Excel-compatible values',
+        'XLSX export requires supported, non-overlapping worksheet validation rules with Excel-compatible values',
       action: 'dropped',
       severity: 'warning',
       sheetId,

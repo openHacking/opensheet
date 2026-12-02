@@ -75,7 +75,7 @@ test('downloads supported validation after reviewing XLSX rule losses', async ({
   const dialog = page.getByRole('dialog', { name: 'Compatibility report' });
   await expect(dialog).toContainText('Numeric validation rules written as XLSX decimal rules');
   await expect(dialog).toContainText(
-    'XLSX export requires non-overlapping numeric rules, date rules or short text lists',
+    'XLSX export requires supported, non-overlapping worksheet validation rules',
   );
   const download = page.waitForEvent('download');
   await dialog.getByRole('button', { name: 'Download converted XLSX' }).click();

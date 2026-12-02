@@ -189,7 +189,7 @@ export function writeXlsx(
     if (
       incompatible ||
       Array.from(validations.values()).some(
-        ({ plan }) => plan.mapped < plan.total || plan.lists > 0,
+        ({ plan }) => plan.mapped < plan.total || plan.lists > 0 || plan.textLengths > 0,
       ) ||
       Array.from(conditionals.values()).some(
         ({ plan }) => plan.mapped < plan.total || plan.stopRules > 0,
