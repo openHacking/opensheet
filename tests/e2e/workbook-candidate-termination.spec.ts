@@ -1,4 +1,5 @@
 import { expect, type BrowserContext, type Page } from '@playwright/test';
+import { fileURLToPath } from 'node:url';
 import { test } from './scene-reference-fixture.js';
 
 async function openBudget(page: Page) {
@@ -93,9 +94,14 @@ function runCandidateCleanup(page: Page) {
 
 type ReferenceBoundary = 'before-commit' | 'after-commit';
 
-function pauseReferencePublication(page: Page, phase: ReferenceBoundary, scene: string) {
+function pauseReferencePublication(
+  page: Page,
+  phase: ReferenceBoundary,
+  scene: string,
+  withholdAbort = false,
+) {
   return page.evaluate(
-    ({ phase, scene }) => {
+    ({ phase, scene, withholdAbort }) => {
       const put = IDBObjectStore.prototype.put;
       IDBObjectStore.prototype.put = function (value, key) {
         const request = put.call(this, value, key);
@@ -113,6 +119,8 @@ function pauseReferencePublication(page: Page, phase: ReferenceBoundary, scene: 
           request.addEventListener(
             'success',
             () => {
+              // Closing a tab can deliver an abort while the app is still able to clean up.
+              if (withholdAbort) this.transaction.onabort = null;
               recordBoundary();
               const keepAlive = () => {
                 this.get(key).onsuccess = keepAlive;
@@ -128,7 +136,7 @@ function pauseReferencePublication(page: Page, phase: ReferenceBoundary, scene: 
         return request;
       };
     },
-    { phase, scene },
+    { phase, scene, withholdAbort },
   );
 }
 
@@ -154,6 +162,128 @@ function waitForCandidateRelease(page: Page, id: string) {
 }
 
 test.describe.configure({ timeout: 90_000 });
+
+for (const format of ['csv', 'xlsx'] as const) {
+  for (const phase of ['before-commit', 'after-commit'] as const) {
+    test(`closing a converted ${format} import ${phase} preserves the right scene`, async ({
+      page,
+      context,
+    }) => {
+      await openBudget(page);
+      await page.evaluate(async () => {
+        const sheet = window.opensheet.getWorkbook().getSheets()[0];
+        await sheet.range('A40').setValues([[29]]);
+        await sheet.range('B40').setFormulas([['A40+11']]);
+      });
+      const original = await readAttachedWorkbook(page);
+      expect(original.values).toEqual([[29, 40]]);
+      const originalStorage = await candidateStorage(page, original.id);
+      const observer = await context.newPage();
+      // Observe the stores without launching a second startup cleanup before the crash.
+      await observer.route('**/storage-observer', (route) =>
+        route.fulfill({ contentType: 'text/html', body: '<title>Storage observer</title>' }),
+      );
+      await observer.goto('/storage-observer');
+      expect(await observer.evaluate(() => window.sceneReferences.read('budget'))).toBe(
+        original.id,
+      );
+
+      const name =
+        format === 'csv' ? 'order-list' : 'interop-reader-2026-10-23-type-probe.authored';
+      const importFile = async (target: Page) => {
+        await target.locator('#file').setInputFiles(
+          format === 'csv'
+            ? {
+                name: `${name}.csv`,
+                mimeType: 'text/csv',
+                buffer: Buffer.from('Product,Quantity\nPens,2\n'),
+              }
+            : fileURLToPath(new URL(`../../benchmarks/${name}.xlsx`, import.meta.url)),
+        );
+        if (format === 'xlsx') {
+          await target.getByRole('button', { name: 'Import converted workbook' }).click();
+        }
+      };
+      const checkImportedFile = async (target: Page) => {
+        await expect(target.locator('#document-name')).toHaveValue(name);
+        const data = await target.evaluate(async () => {
+          const [first, second] = window.opensheet.getWorkbook().getSheets();
+          return {
+            cells: await first.range('A1:B2').getValues(),
+            other: second ? await second.range('A1').getValues() : null,
+            formula: second ? await second.range('A1').getFormulas() : null,
+          };
+        });
+        expect(data).toEqual(
+          format === 'csv'
+            ? {
+                cells: [
+                  ['Product', 'Quantity'],
+                  ['Pens', 2],
+                ],
+                other: null,
+                formula: null,
+              }
+            : {
+                cells: [
+                  ['0001', 42],
+                  ['你好\nsecond line', 8],
+                ],
+                other: [[84]],
+                formula: [['Data!B1*2']],
+              },
+        );
+      };
+
+      await pauseReferencePublication(page, phase, 'budget', true);
+      await importFile(page);
+      const candidate = await waitForReferencePublication(page);
+      expect(candidate).not.toBe(original.id);
+      expect(await readAttachedWorkbook(page)).toEqual(original);
+      await expect(page.getByRole('button', { name: 'Cancel import', exact: true })).toBeVisible();
+      await page.close();
+      await waitForCandidateRelease(observer, candidate);
+
+      const committed = phase === 'after-commit';
+      expect(await observer.evaluate(() => window.sceneReferences.read('budget'))).toBe(
+        committed ? candidate : original.id,
+      );
+      const prepared = await candidateStorage(observer, candidate);
+      expect(prepared.marked).toBe(!committed);
+      expect(prepared.counts[0]).toBe(1);
+      expect(prepared.counts[1]).toBeGreaterThan(0);
+
+      const reopened = await context.newPage();
+      await openBudget(reopened);
+      if (committed) {
+        expect(await readAttachedWorkbook(reopened)).toMatchObject({
+          id: candidate,
+          writable: true,
+        });
+        expect(await candidateStorage(observer, candidate)).toEqual(prepared);
+      } else {
+        expect(await readAttachedWorkbook(reopened)).toEqual(original);
+        await expect
+          .poll(() => candidateStorage(observer, candidate))
+          .toEqual({ marked: false, counts: [0, 0, 0, 0] });
+        await importFile(reopened);
+        await expect(reopened.locator('#save-state')).toHaveText('Imported locally · Saved');
+        const retried = await readAttachedWorkbook(reopened);
+        expect(retried.id).not.toBe(candidate);
+        expect(retried.id).not.toBe(original.id);
+        expect(retried.writable).toBe(true);
+        expect(await observer.evaluate(() => window.sceneReferences.read('budget'))).toBe(
+          retried.id,
+        );
+      }
+      await checkImportedFile(reopened);
+      expect(await candidateStorage(observer, original.id)).toEqual(originalStorage);
+      await openBudget(observer);
+      await observer.evaluate((id) => window.opensheet.open(id), original.id);
+      expect(await readAttachedWorkbook(observer)).toEqual(original);
+    });
+  }
+}
 
 for (const format of ['json', 'opensheet'] as const) {
   for (const phase of ['before-commit', 'after-commit'] as const) {

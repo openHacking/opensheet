@@ -1,5 +1,13 @@
 # Verification
 
+## Converted import publication on tab close (2026-12-02)
+
+The [candidate recovery tests](../tests/e2e/workbook-candidate-termination.spec.ts) use a CSV that imports directly and an independently authored XLSX that requires compatibility review. They close a real tab after the scene-reference put succeeds inside a held transaction, or after the transaction commits while completion is withheld from the editor. In the pre-commit case, the fixture withholds the abort notification so the app cannot clean up before the tab closes. A same-origin observer without the app checks the saved reference and journal before starting recovery.
+
+Before commit, the reference stays on the previous workbook and the prepared candidate remains journaled. Startup removes its head, records, size ledger and scratch. Retrying the same file succeeds with a fresh ID. After commit, the journal entry is already gone and startup retains and opens the imported candidate as writer. Both paths check the imported filename and typed cells, including a preserved text ID and a cross-sheet formula and result for the XLSX. The previous workbook's stored record counts, revision, values and formula remain intact and it can still be reopened as writer. This tests tab termination, not browser process crash, power loss or disk failure.
+
+All 12 cases passed three consecutive repetitions on macOS across Chromium, Firefox and WebKit (36 runs).
+
 ## Reopening converted file imports (2026-12-02)
 
 An XLSX regression reproduced a saved import reopening the previous demo after reload. Regular scenes now stage the converted workbook under a journaled ID and publish the new scene reference before attaching it. The previous workbook remains available in local storage. The imported filename is stored with the workbook and restored on reopen. Performance Lab imports into its own saved workbook.
