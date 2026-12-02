@@ -188,3 +188,16 @@ Run with the adapter built and the desired `soffice` on `PATH`.
 node scripts/formula-reader.mjs --tag=round-multiple \
   --output=benchmarks/NEW_ROUND_MULTIPLE.json
 ```
+
+## FIND and SEARCH (2026-12-02)
+
+LibreOffice 26.8.2.2 recalculated 24 cases and agreed on 22. Agreements include literal matching, Unicode positions across supplementary characters, starts inside the source, wildcard and tilde matching, and errors for invalid starts and absent matches. For `FIND("","abc",3)`, Calc returns `#VALUE!` and OpenSheet returns the valid start position. For `SEARCH("~x","a~xb")`, Calc returns 3 and OpenSheet returns 2 because it treats tilde before a regular letter as literal. Excel calculation remains unverified. [Reader report](../benchmarks/formula-reader-find-search-2026-12-02.json) · [Source XLSX](../benchmarks/formula-reader-find-search-2026-12-02.source.xlsx) · [Recalculated XLSX](../benchmarks/formula-reader-find-search-2026-12-02.recalculated.xlsx).
+
+Pure and Worker tests place two individually successful searches in one expression and verify that the shared work limit produces `#LIMIT!`. The Worker checks that editing to a shorter source restores results, while undo, redo and reopening preserve the expected outcome with zero cache. [Text profile](formulas.md#text-and-boolean-function-profile) · [Worker tests](../tests/e2e/formula.spec.ts).
+
+Run with the adapter built and the desired `soffice` on `PATH`.
+
+```sh
+node scripts/formula-reader.mjs --tag=text-search \
+  --output=benchmarks/NEW_FIND_SEARCH.json
+```

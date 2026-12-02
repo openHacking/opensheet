@@ -1,0 +1,242 @@
+{
+  "schemaVersion": 1,
+  "dateSystem": "1900",
+  "tags": [
+    "text-search"
+  ],
+  "date": "2026-12-02T14:31:01.914Z",
+  "reader": "LibreOffice 26.8.2.2 9dea406ab7695df6325b11b0e19fdca8db4b7276",
+  "sourceCommit": "9d802c844c5919cf13ecb81cfb54202044f1c463",
+  "sourceDirty": true,
+  "provenance": "Synthetic public formula corpus; expected results hand-authored, cached actual results produced by LibreOffice conversion, decoded by SheetJS. No OpenSheet-generated expected values.",
+  "fixtureSha256": "9bee9cd0980f604aff94ac17f19691cdeef7d9dc6b7902bf9772e06ff5e73dee",
+  "sourceWorkbook": "formula-reader-find-search-2026-12-02.source.xlsx",
+  "sourceSha256": "16a3e28603455d178062b22dbc3f4f22de68783b08765148ddea9f16d33f7a8e",
+  "recalculatedWorkbook": "formula-reader-find-search-2026-12-02.recalculated.xlsx",
+  "recalculatedSha256": "3fd437d18dd9869f2d3ffa6deccc21eb3767c52030d375654e108817e4bf152c",
+  "conversionLog": "convert /var/folders/t4/5jpgr2kj5ygcf_9jq59b0ykm0000gn/T/opensheet-reader-LcrwJq/semantics.xlsx as a Calc document -> /private/var/folders/t4/5jpgr2kj5ygcf_9jq59b0ykm0000gn/T/opensheet-reader-LcrwJq/recalculated/semantics.xlsx using filter : Calc MS Excel 2007 XML",
+  "observations": [
+    {
+      "expression": "FIND(\"M\",\"Miriam McGovern\")",
+      "tag": "text-search",
+      "expected": 1,
+      "actual": 1,
+      "agrees": true,
+      "readerFormula": "FIND(\"M\",\"Miriam McGovern\")"
+    },
+    {
+      "expression": "FIND(\"M\",\"Miriam McGovern\",3)",
+      "tag": "text-search",
+      "expected": 8,
+      "actual": 8,
+      "agrees": true,
+      "readerFormula": "FIND(\"M\",\"Miriam McGovern\",3)"
+    },
+    {
+      "expression": "FIND(\"m\",\"Miriam McGovern\")",
+      "tag": "text-search",
+      "expected": 6,
+      "actual": 6,
+      "agrees": true,
+      "readerFormula": "FIND(\"m\",\"Miriam McGovern\")"
+    },
+    {
+      "expression": "FIND(\"m\",\"MIRIAM\")",
+      "tag": "text-search",
+      "expected": {
+        "error": "#VALUE!"
+      },
+      "actual": {
+        "error": "#VALUE!"
+      },
+      "agrees": true,
+      "readerFormula": "FIND(\"m\",\"MIRIAM\")"
+    },
+    {
+      "expression": "FIND(\"*\",\"a*b\")",
+      "tag": "text-search",
+      "expected": 2,
+      "actual": 2,
+      "agrees": true,
+      "readerFormula": "FIND(\"*\",\"a*b\")"
+    },
+    {
+      "expression": "FIND(\"x\",\"🙂x\")",
+      "tag": "text-search",
+      "expected": 2,
+      "actual": 2,
+      "agrees": true,
+      "readerFormula": "FIND(\"x\",\"🙂x\")"
+    },
+    {
+      "expression": "FIND(\"x\",\"abcx\",3.9)",
+      "tag": "text-search",
+      "expected": 4,
+      "actual": 4,
+      "agrees": true,
+      "readerFormula": "FIND(\"x\",\"abcx\",3.9)"
+    },
+    {
+      "expression": "FIND(\"\",\"abc\",3)",
+      "tag": "text-search",
+      "expected": 3,
+      "actual": {
+        "error": "#VALUE!"
+      },
+      "agrees": false,
+      "readerFormula": "FIND(\"\",\"abc\",3)"
+    },
+    {
+      "expression": "FIND(\"\",\"abc\",4)",
+      "tag": "text-search",
+      "expected": {
+        "error": "#VALUE!"
+      },
+      "actual": {
+        "error": "#VALUE!"
+      },
+      "agrees": true,
+      "readerFormula": "FIND(\"\",\"abc\",4)"
+    },
+    {
+      "expression": "FIND(\"x\",\"xx\",0.9)",
+      "tag": "text-search",
+      "expected": {
+        "error": "#VALUE!"
+      },
+      "actual": {
+        "error": "#VALUE!"
+      },
+      "agrees": true,
+      "readerFormula": "FIND(\"x\",\"xx\",0.9)"
+    },
+    {
+      "expression": "FIND(A6,\"text\")",
+      "tag": "text-search",
+      "expected": {
+        "error": "#DIV/0!"
+      },
+      "actual": {
+        "error": "#DIV/0!"
+      },
+      "agrees": true,
+      "readerFormula": "FIND(A6,\"text\")"
+    },
+    {
+      "expression": "SEARCH(\"base\",\"dataBASE\")",
+      "tag": "text-search",
+      "expected": 5,
+      "actual": 5,
+      "agrees": true,
+      "readerFormula": "SEARCH(\"base\",\"dataBASE\")"
+    },
+    {
+      "expression": "SEARCH(\"*x\",\"abcx\")",
+      "tag": "text-search",
+      "expected": 1,
+      "actual": 1,
+      "agrees": true,
+      "readerFormula": "SEARCH(\"*x\",\"abcx\")"
+    },
+    {
+      "expression": "SEARCH(\"*x\",\"abcx\",3)",
+      "tag": "text-search",
+      "expected": 3,
+      "actual": 3,
+      "agrees": true,
+      "readerFormula": "SEARCH(\"*x\",\"abcx\",3)"
+    },
+    {
+      "expression": "SEARCH(\"?中\",\"a🙂中\")",
+      "tag": "text-search",
+      "expected": 2,
+      "actual": 2,
+      "agrees": true,
+      "readerFormula": "SEARCH(\"?中\",\"a🙂中\")"
+    },
+    {
+      "expression": "SEARCH(\"a?z\",\"a\nz\")",
+      "tag": "text-search",
+      "expected": 1,
+      "actual": 1,
+      "agrees": true,
+      "readerFormula": "SEARCH(\"a?z\",\"a\nz\")"
+    },
+    {
+      "expression": "SEARCH(\"~*\",\"ab*\")",
+      "tag": "text-search",
+      "expected": 3,
+      "actual": 3,
+      "agrees": true,
+      "readerFormula": "SEARCH(\"~*\",\"ab*\")"
+    },
+    {
+      "expression": "SEARCH(\"~?\",\"a?c\")",
+      "tag": "text-search",
+      "expected": 2,
+      "actual": 2,
+      "agrees": true,
+      "readerFormula": "SEARCH(\"~?\",\"a?c\")"
+    },
+    {
+      "expression": "SEARCH(\"~~\",\"a~b\")",
+      "tag": "text-search",
+      "expected": 2,
+      "actual": 2,
+      "agrees": true,
+      "readerFormula": "SEARCH(\"~~\",\"a~b\")"
+    },
+    {
+      "expression": "SEARCH(\"~x\",\"a~xb\")",
+      "tag": "text-search",
+      "expected": 2,
+      "actual": 3,
+      "agrees": false,
+      "readerFormula": "SEARCH(\"~x\",\"a~xb\")"
+    },
+    {
+      "expression": "SEARCH(\"x\",\"İX\")",
+      "tag": "text-search",
+      "expected": 2,
+      "actual": 2,
+      "agrees": true,
+      "readerFormula": "SEARCH(\"x\",\"İX\")"
+    },
+    {
+      "expression": "SEARCH(\"i\",\"İX\")",
+      "tag": "text-search",
+      "expected": {
+        "error": "#VALUE!"
+      },
+      "actual": {
+        "error": "#VALUE!"
+      },
+      "agrees": true,
+      "readerFormula": "SEARCH(\"i\",\"İX\")"
+    },
+    {
+      "expression": "SEARCH(\"*\",\"\")",
+      "tag": "text-search",
+      "expected": {
+        "error": "#VALUE!"
+      },
+      "actual": {
+        "error": "#VALUE!"
+      },
+      "agrees": true,
+      "readerFormula": "SEARCH(\"*\",\"\")"
+    },
+    {
+      "expression": "SEARCH(\"q\",\"abc\")",
+      "tag": "text-search",
+      "expected": {
+        "error": "#VALUE!"
+      },
+      "actual": {
+        "error": "#VALUE!"
+      },
+      "agrees": true,
+      "readerFormula": "SEARCH(\"q\",\"abc\")"
+    }
+  ]
+}
