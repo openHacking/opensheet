@@ -1,5 +1,81 @@
 import { expect, test } from '@playwright/test';
 
+test('formula sort storage limit preserves the durable workbook and allows a smaller sort', async ({
+  page,
+}) => {
+  await page.goto('/');
+  const result = await page.evaluate(async (url) => {
+    const { createWorkbook, openWorkbook } = await import(/* @vite-ignore */ url);
+    const database = `sort-limit-${crypto.randomUUID()}`;
+    let book = await createWorkbook(
+      { sheets: [{ name: 'Data', rows: 300, columns: 2 }] },
+      { database, budgetBytes: 40_000 },
+    );
+    try {
+      let sheet = book.getSheets()[0];
+      const original = Array.from({ length: 300 }, (_, row) => [300 - row]);
+      await sheet.range('A1:A300').setFormulas(original.map(([value]) => [String(value)]));
+      await sheet.range('B1').setValues([[1]]);
+      await sheet.range('B1').setValues([[2]]);
+      await book.undo();
+      const readState = async () => {
+        const { bytes, budgetBytes } = await book.storageStats();
+        return {
+          revision: book.revision,
+          canUndo: book.canUndo,
+          canRedo: book.canRedo,
+          bytes,
+          budget: budgetBytes,
+          values: await sheet.range('A1:A300').getValues(),
+        };
+      };
+      const before = await readState();
+      const failure = await sheet.sort('A1:A300', 0).then(
+        () => ({ code: 'success' }),
+        (error: { code: string; message: string }) => ({
+          code: error.code,
+          message: error.message,
+        }),
+      );
+      const after = await readState();
+      const id = book.id;
+      await book.close();
+      book = await openWorkbook(id, { database, cacheBytes: 0 });
+      sheet = book.getSheets()[0];
+      const reopened = await readState();
+      await book.redo();
+      const redone = await sheet.range('B1').getValues();
+      await sheet.sort('A1:A3', 0);
+      const sorted = await sheet.range('A1:A3').getValues();
+      await book.undo();
+      return {
+        before,
+        after,
+        reopened,
+        failure,
+        redone,
+        sorted,
+        undone: await sheet.range('A1:A300').getValues(),
+      };
+    } finally {
+      await book.deleteStorage();
+    }
+  }, `/@fs${process.cwd()}/packages/core/src/index.ts`);
+  expect(result.failure).toEqual({
+    code: 'STORAGE_BUDGET',
+    message: 'Sort staging exceeds the storage budget',
+  });
+  expect(result.before.values).toEqual(Array.from({ length: 300 }, (_, row) => [300 - row]));
+  expect(result.before.canUndo).toBe(true);
+  expect(result.before.canRedo).toBe(true);
+  expect(result.before.budget).toBe(40_000);
+  expect(result.after).toEqual(result.before);
+  expect(result.reopened).toEqual(result.before);
+  expect(result.redone).toEqual([[2]]);
+  expect(result.sorted).toEqual([[298], [299], [300]]);
+  expect(result.undone).toEqual(result.before.values);
+});
+
 test('sort reclaims multiple committed output pages after a late quota failure', async ({
   page,
 }) => {

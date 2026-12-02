@@ -4,7 +4,7 @@ import { compareSortValues } from '../packages/core/src/sort-values.js';
 import { createSnapshot } from '../packages/core/src/model.js';
 import { reduceCommand } from '../packages/core/src/commands.js';
 import { Engine, type Progress } from '../packages/core/src/engine.js';
-import { Database } from '../packages/core/src/storage.js';
+import { Database, request } from '../packages/core/src/storage.js';
 
 describe('revision-bound formula sorting', () => {
   it('sorts mixed-direction keys with calculated secondary values and stable ties across runs', async () => {
@@ -505,6 +505,138 @@ describe('revision-bound formula sorting', () => {
         spy.mockRestore();
         readSpy.mockRestore();
         engine.close();
+      }
+    },
+  );
+
+  it.each([
+    [0, -1],
+    [0, 0],
+    [1, -1],
+    [1, 0],
+  ])(
+    'keeps sort scratch within the storage budget at pass %i and boundary offset %i',
+    async (pass, offset) => {
+      const rows = 300;
+      const snapshot = createSnapshot({ sheets: [{ name: 'Data', rows, columns: 2 }] });
+      const sheet = snapshot.sheets[0];
+      for (let row = 0; row < rows; row++)
+        sheet.cells[key(row, 0)] = {
+          rowId: row,
+          columnId: 0,
+          input: { type: 'formula', expression: String(rows - row) },
+        };
+      const sort = {
+        type: 'core.sheet.sort',
+        payload: {
+          sheetId: sheet.id,
+          range: { startRow: 0, endRow: rows, startColumn: 0, endColumn: 1 },
+          column: 0,
+          direction: 'asc',
+        },
+      };
+      const range = IDBKeyRange.bound(`${snapshot.workbookId}/`, `${snapshot.workbookId}/\uffff`);
+      const readRaw = (db: Database, store: string) =>
+        request<Uint8Array[]>(db.db.transaction(store).objectStore(store).getAll(range));
+      async function setup(budget: number) {
+        const name = `sort-budget-${crypto.randomUUID()}`;
+        const db = await Database.open(name);
+        const engine = new Engine(db, snapshot.workbookId);
+        try {
+          await engine.open(snapshot, budget);
+          for (const value of [1, 2])
+            await engine.execute([
+              {
+                type: 'core.cells.set',
+                payload: {
+                  sheetId: sheet.id,
+                  cells: [{ row: 0, column: 1, input: { type: 'number', value } }],
+                },
+              },
+            ]);
+          await engine.history(false);
+          return { name, db, engine };
+        } catch (error) {
+          await engine.close();
+          throw error;
+        }
+      }
+      function observeScratch(db: Database) {
+        const write = db.write.bind(db);
+        const writes: Array<{ key: string; bytes: number }> = [];
+        vi.spyOn(db, 'write').mockImplementation(async (...args) => {
+          await write(...args);
+          if (args[0] === 'scratch' && args[1].length) {
+            const bytes = (await readRaw(db, 'scratch')).reduce(
+              (total, record) => total + record.byteLength,
+              0,
+            );
+            writes.push({ key: String(args[1][0][0]), bytes });
+          }
+        });
+        return writes;
+      }
+      const calibrationBudget = 1_000_000;
+      const control = await setup(calibrationBudget);
+      let budget: number;
+      let scratchBytes: number;
+      try {
+        const before = control.engine.view().bytes;
+        const writes = observeScratch(control.db);
+        await control.engine.execute([sort]);
+        const target = writes.find(({ key }) => key.includes(`/sort/${pass}/`));
+        expect(target).toBeDefined();
+        scratchBytes = target!.bytes;
+        const threshold = before + scratchBytes + offset;
+        // The encoded head contains the decimal budget, whose width can change on setup.
+        budget = threshold + String(threshold).length - String(calibrationBudget).length;
+      } finally {
+        await control.engine.close();
+      }
+
+      const limited = await setup(budget);
+      try {
+        const stores = ['records', 'sizes', 'scratch'];
+        const capture = async () => ({
+          head: await request(
+            limited.db.db.transaction('heads').objectStore('heads').get(snapshot.workbookId),
+          ),
+          values: await Promise.all(stores.map((store) => readRaw(limited.db, store))),
+        });
+        const before = limited.engine.view();
+        expect(before.bytes + scratchBytes + offset).toBe(budget);
+        expect(before.canUndo && before.canRedo).toBe(true);
+        const stored = await capture();
+        const writes = observeScratch(limited.db);
+        await expect(limited.engine.execute([sort])).rejects.toMatchObject({
+          code: 'STORAGE_BUDGET',
+          message:
+            pass === 0
+              ? 'Sort staging exceeds the storage budget'
+              : 'Sort merge exceeds the storage budget',
+        });
+        expect(writes.length).toBe((pass === 0 ? 0 : 2) + (offset === 0 ? 1 : 0));
+        expect(writes.every(({ bytes }) => before.bytes + bytes <= budget)).toBe(true);
+        if (offset === 0) expect(before.bytes + writes.at(-1)!.bytes).toBe(budget);
+        expect(await capture()).toEqual(stored);
+        expect(limited.engine.view()).toEqual(before);
+      } finally {
+        await limited.engine.close();
+      }
+
+      const reopened = new Engine(await Database.open(limited.name), snapshot.workbookId);
+      try {
+        const view = await reopened.open();
+        expect(view.canUndo && view.canRedo).toBe(true);
+        for (let row = 0; row < rows; row++)
+          expect((await reopened.cell(sheet.id, row, 0))?.input).toEqual({
+            type: 'formula',
+            expression: String(rows - row),
+          });
+        await reopened.history(true);
+        expect((await reopened.cell(sheet.id, 0, 1))?.input).toEqual({ type: 'number', value: 2 });
+      } finally {
+        await reopened.close();
       }
     },
   );

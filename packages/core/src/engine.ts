@@ -3410,7 +3410,7 @@ export class Engine {
         batch.sort(compare);
         const run = `${this.id}/sort/0/${runs.length}`;
         const puts: Array<[IDBValidKey, unknown]> = batch.map((v, i) => [rowKey(run, i), v]);
-        const runBytes = puts.reduce((total, record) => total + encodedBytes(record), 0);
+        const runBytes = puts.reduce((total, [id, value]) => total + recordBytes(id, value), 0);
         scratchBytes += runBytes;
         this.stagingBytes = scratchBytes;
         assert(
@@ -3493,7 +3493,7 @@ export class Engine {
               const takeLeft = !x.done && (y.done || compare(x.value, y.value) <= 0);
               const value = takeLeft ? x.value! : y.value!;
               const record: [IDBValidKey, unknown] = [rowKey(id, output++), value];
-              const size = encodedBytes(record);
+              const size = recordBytes(...record);
               scratchBytes += size;
               bytes += size;
               this.stagingBytes = scratchBytes;
