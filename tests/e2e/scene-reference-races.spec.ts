@@ -59,6 +59,7 @@ for (const timing of ['before reset', 'after reset publication'] as const) {
       id: published ?? original.id,
       writable: false,
     });
+    other.once('dialog', (dialog) => dialog.accept());
     await other.getByRole('button', { name: 'Reset demo' }).click();
     await expect.poll(() => readAttachedWorkbook(other)).toMatchObject({ writable: true });
     await other.evaluate(async () => {

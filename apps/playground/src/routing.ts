@@ -10,6 +10,8 @@ import {
   deleteStoredWorkbookCandidate,
   deleteWorkbookCandidate,
   reclaimAbandonedWorkbookCandidates,
+  isPristineDemo,
+  withDemoCandidate,
   withWorkbookCandidate,
 } from './workbook-candidates.js';
 import { createBindings } from './bindings.js';
@@ -282,7 +284,7 @@ export function createRouting(
         }
       } else {
         const snapshot = id === 'budget' ? await sample() : await createScene(id);
-        const reopenWinner = await withWorkbookCandidate(snapshot, async (candidate) => {
+        const reopenWinner = await withDemoCandidate(snapshot, async (candidate) => {
           let published = false;
           let retry = false;
           try {
@@ -357,14 +359,18 @@ export function createRouting(
       notice('Finish or cancel editing before resetting the demo');
       return;
     }
-    if (app.getWorkbook().persistenceState.pending) {
+    const previous = app.getWorkbook();
+    if (previous.persistenceState.pending) {
       notice('Wait for saving to finish');
       return;
     }
-    if (state.dirty && !confirm('Reset this demo? Download JSON first to keep your changes.'))
+    const scene = state.currentScene;
+    const needsConfirmation =
+      state.dirty ||
+      (scene !== 'performance' && (previous.isReadOnly || !isPristineDemo(previous)));
+    if (needsConfirmation && !confirm('Reset this demo? Download JSON first to keep your changes.'))
       return;
     routeBusy = true;
-    const scene = state.currentScene;
     const button = $<HTMLButtonElement>('reset-demo');
     button.disabled = true;
     let publishedId: string | undefined;
@@ -375,13 +381,12 @@ export function createRouting(
         await resetPerformance();
         completeScene(scene);
       } else {
-        const previous = app.getWorkbook();
         const revision = previous.revision;
         const reference = await loadSceneReference(scene);
         if (reference.value !== previous.id)
           throw new Error('Saved scene changed. Reload the scene before resetting.');
         const snapshot = scene === 'budget' ? await sample() : await createScene(scene);
-        await withWorkbookCandidate(snapshot, async (candidate) => {
+        await withDemoCandidate(snapshot, async (candidate) => {
           try {
             await candidate.ready();
             const check = () =>
@@ -576,7 +581,7 @@ export function createRouting(
             throw error;
           }
         },
-        signal,
+        { signal },
       );
     },
     requiresTopLevelRestore: async () => {
@@ -659,7 +664,7 @@ export function createRouting(
             throw error;
           }
         },
-        signal,
+        { signal },
       );
     },
     openRetainedBackup: async (id: string) => {

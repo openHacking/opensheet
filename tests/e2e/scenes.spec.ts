@@ -45,7 +45,13 @@ test('all features is discoverable and its sample remains editable, persistent a
   await page.getByRole('tab', { name: 'Code export' }).click();
   await page.getByRole('tab', { name: 'CSV', exact: true }).click();
   await expect(page.locator('#source')).toContainText('Notebook');
+  let confirmation: string | undefined;
+  page.once('dialog', async (dialog) => {
+    confirmation = dialog.message();
+    await dialog.accept();
+  });
   await page.getByRole('button', { name: 'Reset demo' }).click();
+  expect(confirmation).toContain('Download JSON first');
   await expect(page.getByRole('tab', { name: 'Try features' })).toHaveAttribute(
     'aria-selected',
     'true',

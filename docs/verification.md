@@ -1,5 +1,15 @@
 # Verification
 
+## Reset confirmation after reopening a demo (2026-12-02)
+
+Chromium reproduced two ways the reset confirmation disappeared. Reload cleared the in-memory edit flag after a committed formula edit. A newly restored native JSON backup also opened with a clear flag. In both cases Reset demo immediately replaced the saved reference.
+
+Regular demo creation and reset now put the initial workbook ID and revision in workbook metadata when the sample is seeded. A writable tab can skip the reset confirmation when both still match. Saved edits change the revision, and restoring a copy of the sample creates a new ID even if its revision happens to match. Existing workbooks without the metadata, imported data and read-only tabs get the confirmation. A read-only tab may have an older revision than the writer.
+
+The browser cases cancel reset after reopening a saved formula edit, confirm reset and independently reopen the previous workbook, then reset the fresh sample after reload without a prompt. Separate cases cancel reset on a restored native JSON copy at the same revision and on a read-only tab. The canceled operations preserve the saved references. All nine new cases passed in Chromium, Firefox and WebKit. [Browser tests](../tests/e2e/reset-draft.spec.ts).
+
+The broader run passed 306 of 309 cases. The three remaining All Features cases expected reset after reload to proceed immediately. The updated case verifies the confirmation, accepts it and checks the sample values. The full scene suite passed all 42 cases on rerun.
+
 ## Concurrent demo resets (2026-12-02)
 
 Two tabs on the same scene reproduced two races in Chromium. A tab could reset a scene after another tab had already replaced its saved workbook. A tab could also finish attaching its reset workbook after a subsequent reset had saved a newer reference. Reset now compares the saved workbook ID with the open workbook before preparing a replacement. It uses the existing versioned compare-and-swap at publication and checks that same version before attaching the published workbook.

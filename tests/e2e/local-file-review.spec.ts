@@ -496,6 +496,7 @@ test('a converted import cannot overwrite a newer scene reference', async ({ pag
   const other = await context.newPage();
   await other.goto('/#budget');
   await expect(other.locator('#take-write-lock')).toBeVisible();
+  other.once('dialog', (dialog) => dialog.accept());
   await other.getByRole('button', { name: 'Reset demo' }).click();
   await expect.poll(async () => (await currentWorkbook(other)).id).not.toBe(before.id);
   const replacement = await currentWorkbook(other);

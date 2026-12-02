@@ -6,6 +6,12 @@ import {
   recordWorkbookCandidate,
 } from './scene-references.js';
 
+const demoBaseline = 'opensheet.playgroundDemoBaseline';
+
+export function isPristineDemo(book: Workbook) {
+  return book.metadata.extensions[demoBaseline] === `${book.id}:${book.revision}`;
+}
+
 function leaseName(id: string) {
   // Older tabs use the same lease for their pending backup restores.
   return `opensheet-playground-backup:${id}`;
@@ -14,7 +20,7 @@ function leaseName(id: string) {
 export async function withWorkbookCandidate<T>(
   file: WorkbookFile,
   run: (candidate: Workbook) => Promise<T>,
-  signal?: AbortSignal,
+  { signal, demo = false }: { signal?: AbortSignal; demo?: boolean } = {},
 ): Promise<T> {
   if (typeof navigator.locks?.request !== 'function')
     throw new OpenSheetError(
@@ -22,12 +28,18 @@ export async function withWorkbookCandidate<T>(
       'Use HTTPS or localhost to prepare a scene workbook.',
     );
   const id = `wb_candidate_${crypto.randomUUID().replaceAll('-', '')}`;
+  const snapshot = { ...file, workbookId: id };
+  if (demo) snapshot.extensions = { ...file.extensions, [demoBaseline]: `${id}:${file.revision}` };
   return navigator.locks.request(leaseName(id), { signal }, async () => {
     signal?.throwIfAborted();
     await recordWorkbookCandidate(id);
     signal?.throwIfAborted();
-    return await run(new Workbook({ ...file, workbookId: id }));
+    return await run(new Workbook(snapshot));
   });
+}
+
+export function withDemoCandidate<T>(file: WorkbookFile, run: (candidate: Workbook) => Promise<T>) {
+  return withWorkbookCandidate(file, run, { demo: true });
 }
 
 export async function deleteWorkbookCandidate(candidate: Workbook) {
