@@ -1,18 +1,28 @@
 # Verification
 
+## Automatic cleanup of interrupted demo creation and reset (2026-12-02)
+
+Regular scene creation and reset now use the same [workbook candidate journal](../apps/playground/src/workbook-candidates.ts) as backup restore. A freshly prepared workbook holds its lease through reference publication, which removes its journal entry in the same transaction. Template workbooks used to populate demos hold their own journal entry and lease until disposal. The app still builds and serializes the same templates, so sample edits stay out of the published workbook's undo history.
+
+The [browser cases](../tests/e2e/workbook-candidate-termination.spec.ts) close the tab before and after publishing a new Sales Dashboard or resetting Budget Simulator. On startup the original workbook remains readable, a committed candidate remains available, and an unpublished candidate loses its head, records, size ledger and scratch. Two further cases close the tab after a Sales or All Features template has been serialized, before template disposal. Startup reclaims those template workbooks and preserves the original scene.
+
+The journal still recognizes IDs recorded by the backup-only version. Earlier workbooks with no journal entry and Performance Lab remain separate recovery cases. The tests exercise tab closures and injected checkpoints on a running browser.
+
+All 18 new interruption cases passed across Chromium, WebKit and Firefox. The 270-case regression run passed 268 cases. In the other two, the reset test intercepted the new journal transaction instead of the scene-reference commit. After targeting the reference write, that case passed in all three browsers. Type checking, architecture, documentation consistency and the Playground production build passed.
+
 ## Automatic cleanup of interrupted backup restores (2026-12-02)
 
-The [backup candidate journal](../apps/playground/src/backup-candidates.ts) records a new workbook ID before creation. The recovery route holds a Web Lock for that ID through import and publication. The reference transaction publishes the restored workbook and removes its journal entry together. A workbook that was published remains available if another tab later changes its scene reference.
+The [backup candidate journal](../apps/playground/src/workbook-candidates.ts) records a new workbook ID before creation. The recovery route holds a Web Lock for that ID through import and publication. The reference transaction publishes the restored workbook and removes its journal entry together. A workbook that was published remains available if another tab later changes its scene reference.
 
-Startup checks the journal in the background. Cleanup must acquire the candidate lease, confirm the entry still exists, and obtain the workbook writer lock. It deletes only the recorded workbook's head, records, size ledger and scratch. A failed cleanup leaves the entry available for a later attempt. [Browser tests](../tests/e2e/backup-reference-termination.spec.ts) cover JSON and native tab closure before and after commit, a restore in progress, a candidate with another writer, and a candidate missing its head. The original workbook and the published backup survive cleanup.
+Startup checks the journal in the background. Cleanup must acquire the candidate lease, confirm the entry still exists, and obtain the workbook writer lock. It deletes only the recorded workbook's head, records, size ledger and scratch. A failed cleanup leaves the entry available for a later attempt. [Browser tests](../tests/e2e/workbook-candidate-termination.spec.ts) cover JSON and native tab closure before and after commit, a restore in progress, a candidate with another writer, and a candidate missing its head. The original workbook and the published backup survive cleanup.
 
-The journal covers backups started by this implementation. Earlier untracked workbooks and interrupted demo creation or reset require separate recovery work. The tests use tab closure and injected storage states. Physical interruption and corrupt candidate heads remain open.
+The initial journal covered newly started backup restores. The regular demo integration above extends that coverage. Earlier untracked workbooks, physical interruption and corrupt candidate heads remain open.
 
 The broad three-browser recovery run passed 170 of 171 cases. The remaining WebKit case timed out on the test's instrumentation of the lock callback. With that instrumentation replaced by an awaited call to the cleanup routine, all 30 focused cleanup and reference-interruption cases passed on a fresh server. Type checking, architecture, documentation consistency and the production build also passed.
 
 ## Backup reference publication on tab close (2026-12-02)
 
-The [browser tests](../tests/e2e/backup-reference-termination.spec.ts) restore an actual JSON or native backup while the original workbook stays open in another tab. An injected open denial exposes the recovery screen without changing the original head. The test closes the recovery tab either after the reference `put` succeeds inside a held transaction, or after the transaction commits while the route is still waiting for the completion callback.
+The [browser tests](../tests/e2e/workbook-candidate-termination.spec.ts) restore an actual JSON or native backup while the original workbook stays open in another tab. An injected open denial exposes the recovery screen without changing the original head. The test closes the recovery tab either after the reference `put` succeeds inside a held transaction, or after the transaction commits while the route is still waiting for the completion callback.
 
 Before commit, a new tab opens the original workbook with its latest values and formula. The fully imported candidate can be opened by ID after its writer lock releases and before startup cleanup. Retrying the same backup publishes a different workbook. After commit, a new tab opens the published candidate as the writer and reads the backup values and formula. In both cases the original open tab retains its workbook, revision, values and writer. These are controlled tab closures. Physical interruption remains open.
 

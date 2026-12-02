@@ -15,12 +15,13 @@ export const corruptSceneReference = Symbol('corrupt scene reference');
 
 const databaseName = 'opensheet-playground-references';
 const storeName = 'references';
-const backupCandidatePrefix = 'backup-candidate:';
-const backupCandidateIdPattern = /^wb_restore_[0-9a-f]{32}$/;
+// Preserve the journal key used by versions that tracked only backups.
+const candidatePrefix = 'backup-candidate:';
+const candidateIdPattern = /^wb_(?:restore|candidate)_[0-9a-f]{32}$/;
 
-function backupCandidateKey(id: string) {
-  if (!backupCandidateIdPattern.test(id)) throw new Error('Invalid backup candidate ID');
-  return `${backupCandidatePrefix}${id}`;
+function candidateJournalKey(id: string) {
+  if (!candidateIdPattern.test(id)) throw new Error('Invalid workbook candidate ID');
+  return `${candidatePrefix}${id}`;
 }
 
 function validValue(value: unknown): value is string | null {
@@ -88,7 +89,7 @@ async function openReferences(): Promise<IDBDatabase> {
   });
 }
 
-async function accessBackupCandidates<T>(
+async function accessWorkbookCandidates<T>(
   mode: IDBTransactionMode,
   request: (store: IDBObjectStore) => IDBRequest<T>,
 ): Promise<T> {
@@ -98,35 +99,35 @@ async function accessBackupCandidates<T>(
       const tx = db.transaction(storeName, mode);
       const result = request(tx.objectStore(storeName));
       tx.oncomplete = () => resolve(result.result);
-      tx.onabort = () => reject(tx.error ?? new Error('Backup candidate transaction aborted'));
+      tx.onabort = () => reject(tx.error ?? new Error('Workbook candidate transaction aborted'));
     });
   } finally {
     db.close();
   }
 }
 
-export async function recordBackupCandidate(id: string) {
-  await accessBackupCandidates('readwrite', (store) => store.add(true, backupCandidateKey(id)));
+export async function recordWorkbookCandidate(id: string) {
+  await accessWorkbookCandidates('readwrite', (store) => store.add(true, candidateJournalKey(id)));
 }
 
-export async function listBackupCandidates() {
-  const keys = await accessBackupCandidates('readonly', (store) =>
-    store.getAllKeys(IDBKeyRange.bound(backupCandidatePrefix, `${backupCandidatePrefix}\uffff`)),
+export async function listWorkbookCandidates() {
+  const keys = await accessWorkbookCandidates('readonly', (store) =>
+    store.getAllKeys(IDBKeyRange.bound(candidatePrefix, `${candidatePrefix}\uffff`)),
   );
   return keys
     .filter((key): key is string => typeof key === 'string')
-    .map((key) => key.slice(backupCandidatePrefix.length))
-    .filter((id) => backupCandidateIdPattern.test(id));
+    .map((key) => key.slice(candidatePrefix.length))
+    .filter((id) => candidateIdPattern.test(id));
 }
 
-export function isPendingBackupCandidate(id: string) {
-  return accessBackupCandidates('readonly', (store) => store.get(backupCandidateKey(id))).then(
+export function isPendingWorkbookCandidate(id: string) {
+  return accessWorkbookCandidates('readonly', (store) => store.get(candidateJournalKey(id))).then(
     (value) => value === true,
   );
 }
 
-export async function forgetBackupCandidate(id: string) {
-  await accessBackupCandidates('readwrite', (store) => store.delete(backupCandidateKey(id)));
+export async function forgetWorkbookCandidate(id: string) {
+  await accessWorkbookCandidates('readwrite', (store) => store.delete(candidateJournalKey(id)));
 }
 
 /** Reads an existing record without initializing or consulting legacy storage. */
@@ -196,14 +197,14 @@ export async function compareSceneReference(
   options: {
     signal?: AbortSignal;
     beforeWrite?: () => undefined;
-    publishBackupCandidate?: boolean;
   } = {},
 ): Promise<{ updated: boolean; current: SceneReference | null }> {
   checkKey(key);
   const snapshot =
     expected === null || expected === corruptSceneReference ? expected : checkedReference(expected);
   if (!validValue(next)) throw new Error('Invalid scene reference value');
-  const candidateKey = options.publishBackupCandidate ? backupCandidateKey(next ?? '') : undefined;
+  const candidateKey =
+    next && candidateIdPattern.test(next) ? candidateJournalKey(next) : undefined;
   let updated = false;
   const current = await update(
     key,

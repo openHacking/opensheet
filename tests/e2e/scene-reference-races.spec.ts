@@ -8,19 +8,22 @@ test('an edit after reset publication keeps the edited workbook open and retains
   await expect(page.locator('#scene-title')).toHaveText('Budget Simulator');
   const original = await page.evaluate(() => {
     const book = window.opensheet.getWorkbook();
-    const transaction = IDBDatabase.prototype.transaction;
-    IDBDatabase.prototype.transaction = function (...args) {
-      const tx = transaction.apply(this, args);
-      if (this.name !== 'opensheet-playground-references' || tx.mode !== 'readwrite') return tx;
-      IDBDatabase.prototype.transaction = transaction;
-      Object.defineProperty(tx, 'oncomplete', {
-        set(handler: (event: Event) => void) {
-          tx.addEventListener('complete', (event) => {
-            (window as any).resumePublishedReset = () => handler.call(tx, event);
-          });
-        },
-      });
-      return tx;
+    const put = IDBObjectStore.prototype.put;
+    IDBObjectStore.prototype.put = function (value, key) {
+      const request = put.call(this, value, key);
+      const tx = this.transaction;
+      if (
+        tx.db.name !== 'opensheet-playground-references' ||
+        this.name !== 'references' ||
+        key !== 'budget'
+      )
+        return request;
+      IDBObjectStore.prototype.put = put;
+      const complete = tx.oncomplete;
+      tx.oncomplete = (event) => {
+        (window as any).resumePublishedReset = () => complete?.call(tx, event);
+      };
+      return request;
     };
     return { id: book.id, revision: book.revision };
   });

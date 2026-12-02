@@ -85,10 +85,69 @@ function candidateStorage(page: Page, id: string) {
 
 function runCandidateCleanup(page: Page) {
   return page.evaluate(async () => {
-    const path = '/src/backup-candidates.ts';
-    const { reclaimAbandonedBackupCandidates } = await import(/* @vite-ignore */ path);
-    await reclaimAbandonedBackupCandidates();
+    const path = '/src/workbook-candidates.ts';
+    const { reclaimAbandonedWorkbookCandidates } = await import(/* @vite-ignore */ path);
+    await reclaimAbandonedWorkbookCandidates();
   });
+}
+
+type ReferenceBoundary = 'before-commit' | 'after-commit';
+
+function pauseReferencePublication(page: Page, phase: ReferenceBoundary, scene: string) {
+  return page.evaluate(
+    ({ phase, scene }) => {
+      const put = IDBObjectStore.prototype.put;
+      IDBObjectStore.prototype.put = function (value, key) {
+        const request = put.call(this, value, key);
+        if (
+          this.transaction.db.name !== 'opensheet-playground-references' ||
+          this.name !== 'references' ||
+          key !== scene ||
+          typeof value?.value !== 'string'
+        )
+          return request;
+        const recordBoundary = () => {
+          (window as any).interruptedCandidateId = value.value;
+        };
+        if (phase === 'before-commit') {
+          request.addEventListener(
+            'success',
+            () => {
+              recordBoundary();
+              const keepAlive = () => {
+                this.get(key).onsuccess = keepAlive;
+              };
+              keepAlive();
+            },
+            { once: true },
+          );
+        } else {
+          // Leave publication committed but withhold its completion from the route.
+          this.transaction.oncomplete = recordBoundary;
+        }
+        return request;
+      };
+    },
+    { phase, scene },
+  );
+}
+
+async function waitForReferencePublication(page: Page) {
+  const candidateId = () =>
+    page.evaluate(() => (window as any).interruptedCandidateId as string | undefined);
+  await expect.poll(candidateId, { timeout: 15_000 }).toBeTruthy();
+  return (await candidateId())!;
+}
+
+function waitForWriterRelease(page: Page, id: string) {
+  return expect
+    .poll(() =>
+      page.evaluate(async (id) => {
+        const { held } = await navigator.locks.query();
+        return held?.some(({ name }) => name === `opensheet:opensheet:${id}`);
+      }, id),
+    )
+    .toBe(false);
 }
 
 test.describe.configure({ timeout: 90_000 });
@@ -125,43 +184,9 @@ for (const format of ['json', 'opensheet'] as const) {
       };
 
       const recovery = await openRecovery(context, original.id);
-      await recovery.evaluate((phase) => {
-        const put = IDBObjectStore.prototype.put;
-        IDBObjectStore.prototype.put = function (value, key) {
-          const request = put.call(this, value, key);
-          if (
-            this.transaction.db.name !== 'opensheet-playground-references' ||
-            this.name !== 'references' ||
-            key !== 'budget'
-          )
-            return request;
-          const recordBoundary = () => {
-            (window as any).interruptedBackupId = value.value;
-          };
-          if (phase === 'before-commit') {
-            request.addEventListener(
-              'success',
-              () => {
-                recordBoundary();
-                const keepAlive = () => {
-                  this.get(key).onsuccess = keepAlive;
-                };
-                keepAlive();
-              },
-              { once: true },
-            );
-          } else {
-            // Leave publication committed but withhold its completion from the route.
-            this.transaction.oncomplete = recordBoundary;
-          }
-          return request;
-        };
-      }, phase);
+      await pauseReferencePublication(recovery, phase, 'budget');
       await recovery.locator('#restore-backup-file').setInputFiles(file);
-      const interruptedId = () =>
-        recovery.evaluate(() => (window as any).interruptedBackupId as string | undefined);
-      await expect.poll(interruptedId, { timeout: 15_000 }).toBeTruthy();
-      const candidate = (await interruptedId())!;
+      const candidate = await waitForReferencePublication(recovery);
       expect(candidate).not.toBe(original.id);
       await expect(recovery.getByRole('button', { name: 'Cancel restore' })).toBeEnabled();
       if (phase === 'after-commit') {
@@ -170,14 +195,7 @@ for (const format of ['json', 'opensheet'] as const) {
       }
       await recovery.close();
 
-      await expect
-        .poll(() =>
-          page.evaluate(async (id) => {
-            const { held } = await navigator.locks.query();
-            return held?.some(({ name }) => name === `opensheet:opensheet:${id}`);
-          }, candidate),
-        )
-        .toBe(false);
+      await waitForWriterRelease(page, candidate);
       const expected = phase === 'before-commit' ? original.id : candidate;
       expect(await page.evaluate(() => window.sceneReferences.read('budget'))).toBe(expected);
 
@@ -245,6 +263,125 @@ for (const format of ['json', 'opensheet'] as const) {
   }
 }
 
+for (const operation of ['creation', 'reset'] as const) {
+  for (const phase of ['before-commit', 'after-commit'] as const) {
+    test(`closing a scene ${operation} ${phase} reclaims only an unpublished workbook`, async ({
+      page,
+      context,
+    }) => {
+      await openBudget(page);
+      const sample = await readAttachedWorkbook(page);
+      await page.evaluate(async () => {
+        const sheet = window.opensheet.getWorkbook().getSheets()[0];
+        await sheet.range('A40').setValues([[29]]);
+        await sheet.range('B40').setFormulas([['A40+11']]);
+      });
+      const original = await readAttachedWorkbook(page);
+      const observer = await context.newPage();
+      await openBudget(observer);
+      const scene = operation === 'creation' ? 'sales' : 'budget';
+      await pauseReferencePublication(page, phase, scene);
+      page.on('dialog', (dialog) => void dialog.accept());
+      if (operation === 'creation') await page.locator('#scene-select').selectOption(scene);
+      else await page.getByRole('button', { name: 'Reset demo' }).click();
+
+      const candidate = await waitForReferencePublication(page);
+      expect(candidate).not.toBe(original.id);
+      if (phase === 'after-commit') {
+        expect(await observer.evaluate((scene) => window.sceneReferences.read(scene), scene)).toBe(
+          candidate,
+        );
+        expect((await candidateStorage(observer, candidate)).marked).toBe(false);
+      }
+      await page.close();
+      await waitForWriterRelease(observer, candidate);
+      const expectedPrior = operation === 'creation' ? null : original.id;
+      expect(await observer.evaluate((scene) => window.sceneReferences.read(scene), scene)).toBe(
+        phase === 'before-commit' ? expectedPrior : candidate,
+      );
+      expect((await candidateStorage(observer, candidate)).marked).toBe(phase === 'before-commit');
+
+      const opened = await context.newPage();
+      await opened.goto(`/#${scene}`, { waitUntil: 'commit' });
+      await expect(opened.locator('#scene-title')).toHaveText(
+        operation === 'creation' ? 'Sales Dashboard' : 'Budget Simulator',
+        { timeout: 15_000 },
+      );
+      const current = await readAttachedWorkbook(opened);
+      if (phase === 'before-commit') {
+        await expect
+          .poll(() => candidateStorage(observer, candidate))
+          .toEqual({ marked: false, counts: [0, 0, 0, 0] });
+        if (operation === 'reset') expect(current).toEqual(original);
+        else expect(current.id).not.toBe(candidate);
+      } else {
+        expect(current.id).toBe(candidate);
+        expect((await candidateStorage(observer, candidate)).counts[0]).toBe(1);
+      }
+      if (operation === 'creation') {
+        expect(
+          await opened.evaluate(() =>
+            window.opensheet.getWorkbook().getSheets()[0].range('A1:B2').getValues(),
+          ),
+        ).toEqual([
+          ['Month', 'Revenue'],
+          ['January', 18000],
+        ]);
+      } else if (phase === 'after-commit') {
+        expect(current.values).toEqual(sample.values);
+        expect(current.formulas).toEqual(sample.formulas);
+      }
+      expect(await readAttachedWorkbook(observer)).toEqual({ ...original, writable: false });
+      expect(current.writable).toBe(true);
+    });
+  }
+}
+
+for (const scene of ['sales', 'features'] as const) {
+  test(`closing while building the ${scene} template leaves it reclaimable`, async ({
+    page,
+    context,
+  }) => {
+    await openBudget(page);
+    const originalId = await page.evaluate(() => {
+      const original = window.opensheet.getWorkbook();
+      const prototype = Object.getPrototypeOf(original);
+      const toJSON = prototype.toJSON;
+      prototype.toJSON = async function (...args: unknown[]) {
+        const file = await toJSON.apply(this, args);
+        if (this === original) return file;
+        prototype.toJSON = toJSON;
+        (window as any).interruptedTemplateId = this.id;
+        await new Promise(() => {});
+        return file;
+      };
+      return original.id;
+    });
+    const observer = await context.newPage();
+    await openBudget(observer);
+    await page.locator('#scene-select').selectOption(scene);
+    const templateId = () =>
+      page.evaluate(() => (window as any).interruptedTemplateId as string | undefined);
+    await expect.poll(templateId, { timeout: 15_000 }).toBeTruthy();
+    const template = (await templateId())!;
+    const prepared = await candidateStorage(observer, template);
+    expect(prepared.marked).toBe(true);
+    expect(prepared.counts[0]).toBe(1);
+    expect(prepared.counts[1]).toBeGreaterThan(0);
+    expect(
+      await observer.evaluate((scene) => window.sceneReferences.read(scene), scene),
+    ).toBeNull();
+    await page.close();
+    await waitForWriterRelease(observer, template);
+    const next = await context.newPage();
+    await openBudget(next);
+    expect(await next.evaluate(() => window.opensheet.getWorkbook().id)).toBe(originalId);
+    await expect
+      .poll(() => candidateStorage(observer, template))
+      .toEqual({ marked: false, counts: [0, 0, 0, 0] });
+  });
+}
+
 test('startup cleanup skips a restore that still owns its candidate', async ({ page, context }) => {
   await openBudget(page);
   const original = await readAttachedWorkbook(page);
@@ -297,9 +434,9 @@ test('startup cleanup respects the candidate writer and can later remove records
   const id = await page.evaluate(async (modulePath) => {
     const { createWorkbookFile, Workbook } = await import(/* @vite-ignore */ modulePath);
     const path = '/src/scene-references.ts';
-    const { recordBackupCandidate } = await import(/* @vite-ignore */ path);
+    const { recordWorkbookCandidate } = await import(/* @vite-ignore */ path);
     const id = `wb_restore_${crypto.randomUUID().replaceAll('-', '')}`;
-    await recordBackupCandidate(id);
+    await recordWorkbookCandidate(id);
     const book = await new Workbook({ ...createWorkbookFile(), workbookId: id }).ready();
     await book
       .getSheets()[0]

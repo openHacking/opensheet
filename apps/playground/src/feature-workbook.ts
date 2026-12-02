@@ -1,10 +1,11 @@
-import { createWorkbook, type WorkbookFile } from 'opensheet';
+import { createWorkbookFile, type WorkbookFile } from 'opensheet';
+import { buildWorkbookTemplate } from './workbook-candidates.js';
 
 export async function createFeatureWorkbook(): Promise<WorkbookFile> {
-  const book = await createWorkbook({
+  const file = createWorkbookFile({
     sheets: ['Orders', 'Rates', 'Practice'].map((name) => ({ name, rows: 100, columns: 12 })),
   });
-  try {
+  return buildWorkbookTemplate(file, async (book) => {
     const [orders, rates, practice] = book.getSheets();
     await book.transaction({ label: 'All Features template' }, (transaction) => {
       const orderSheet = transaction.getSheetById(orders.id)!;
@@ -67,11 +68,5 @@ export async function createFeatureWorkbook(): Promise<WorkbookFile> {
       }
     });
     return await book.toJSON();
-  } finally {
-    try {
-      await book.deleteStorage();
-    } finally {
-      book.dispose();
-    }
-  }
+  });
 }

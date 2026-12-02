@@ -1,5 +1,15 @@
-import { openWorkbook, OpenSheetError, Workbook, type OpenSheet } from 'opensheet';
-import { reclaimAbandonedBackupCandidates, withBackupCandidate } from './backup-candidates.js';
+import {
+  createWorkbookFile,
+  openWorkbook,
+  OpenSheetError,
+  type Workbook,
+  type OpenSheet,
+} from 'opensheet';
+import {
+  deleteWorkbookCandidate,
+  reclaimAbandonedWorkbookCandidates,
+  withWorkbookCandidate,
+} from './workbook-candidates.js';
 import { createBindings } from './bindings.js';
 import { sample } from './budget.js';
 import { $ } from './dom.js';
@@ -10,7 +20,6 @@ import {
   compareSceneReference,
   CorruptSceneReferenceError,
   corruptSceneReference,
-  forgetBackupCandidate,
   initializeSceneReference,
   readSceneReference,
   sameSceneReference,
@@ -77,10 +86,10 @@ async function publishSceneReference(
   expected: SceneReference | null | typeof corruptSceneReference,
   candidateId: string,
   beforeWrite: () => undefined,
-  options: { signal?: AbortSignal; publishBackupCandidate?: boolean } = {},
+  signal?: AbortSignal,
 ) {
   try {
-    return await compareSceneReference(scene, expected, candidateId, { ...options, beforeWrite });
+    return await compareSceneReference(scene, expected, candidateId, { signal, beforeWrite });
   } catch (error) {
     throw sceneReferenceFailure(error);
   }
@@ -172,7 +181,7 @@ export function createRouting(
   }
   async function discardCandidate(candidate: Workbook): Promise<boolean> {
     try {
-      await candidate.deleteStorage();
+      await deleteWorkbookCandidate(candidate);
       return true;
     } catch {
       // Deletion may have failed; release the local owner without masking the cause.
@@ -270,35 +279,34 @@ export function createRouting(
           throw error;
         }
       } else {
-        let candidate: Workbook | undefined;
-        let published = false;
-        try {
-          const snapshot = id === 'budget' ? await sample() : await createScene(id);
-          candidate = new Workbook({ ...snapshot, workbookId: `wb-${crypto.randomUUID()}` });
-          await candidate.ready();
-          const check = () =>
-            checkCurrentWorkbook(
-              previous,
-              revision,
-              'Workbook changed during scene creation; try again',
-            );
-          const result = await publishSceneReference(id, reference, candidate.id, check);
-          if (!result.updated) {
-            const conflict = new Error('Saved scene changed during creation; try again');
-            if (previous || !retryOnCreationConflict || !result.current?.value) throw conflict;
-            const discarded = candidate;
-            candidate = undefined;
-            if (!(await discardCandidate(discarded))) throw cleanupFailure(conflict, discarded);
-            return loadScene(id, false);
-          }
-          published = true;
-          if (crossOriginFrame) openedSceneReferences.set(id, candidate.id);
-          check();
-          await app.attachWorkbook(candidate);
-        } catch (error) {
-          if (candidate && !published) {
-            if (!(await discardCandidate(candidate))) throw cleanupFailure(error, candidate);
-          } else if (candidate && published) {
+        const snapshot = id === 'budget' ? await sample() : await createScene(id);
+        const reopenWinner = await withWorkbookCandidate(snapshot, async (candidate) => {
+          let published = false;
+          let retry = false;
+          try {
+            await candidate.ready();
+            const check = () =>
+              checkCurrentWorkbook(
+                previous,
+                revision,
+                'Workbook changed during scene creation; try again',
+              );
+            const result = await publishSceneReference(id, reference, candidate.id, check);
+            if (!result.updated) {
+              retry = !previous && retryOnCreationConflict && !!result.current?.value;
+              throw new Error('Saved scene changed during creation; try again');
+            }
+            published = true;
+            if (crossOriginFrame) openedSceneReferences.set(id, candidate.id);
+            check();
+            await app.attachWorkbook(candidate);
+            return false;
+          } catch (error) {
+            if (!published) {
+              if (!(await discardCandidate(candidate))) throw cleanupFailure(error, candidate);
+              if (retry) return true;
+              throw error;
+            }
             try {
               if (currentWorkbook() !== candidate) await closeCandidate(candidate);
             } catch {
@@ -310,8 +318,8 @@ export function createRouting(
               { cause: error },
             );
           }
-          throw error;
-        }
+        });
+        if (reopenWinner) return loadScene(id, false);
       }
     }
     completeScene(id);
@@ -356,8 +364,7 @@ export function createRouting(
     const scene = state.currentScene;
     const button = $<HTMLButtonElement>('reset-demo');
     button.disabled = true;
-    let candidate: Workbook | undefined;
-    let published = false;
+    let publishedId: string | undefined;
     let performanceResetStarted = false;
     try {
       if (scene === 'performance') {
@@ -369,34 +376,38 @@ export function createRouting(
         const revision = previous.revision;
         const reference = await loadSceneReference(scene);
         const snapshot = scene === 'budget' ? await sample() : await createScene(scene);
-        candidate = new Workbook({ ...snapshot, workbookId: `wb-${crypto.randomUUID()}` });
-        await candidate.ready();
-        const check = () =>
-          checkCurrentWorkbook(previous, revision, 'Workbook changed during reset; try again');
-        const result = await publishSceneReference(scene, reference, candidate.id, check);
-        if (!result.updated) throw new Error('Saved scene changed during reset; try again');
-        published = true;
-        if (crossOriginFrame) openedSceneReferences.set(scene, candidate.id);
-        check();
-        await app.attachWorkbook(candidate);
-        completeScene(scene);
+        await withWorkbookCandidate(snapshot, async (candidate) => {
+          try {
+            await candidate.ready();
+            const check = () =>
+              checkCurrentWorkbook(previous, revision, 'Workbook changed during reset; try again');
+            const result = await publishSceneReference(scene, reference, candidate.id, check);
+            if (!result.updated) throw new Error('Saved scene changed during reset; try again');
+            publishedId = candidate.id;
+            if (crossOriginFrame) openedSceneReferences.set(scene, candidate.id);
+            check();
+            await app.attachWorkbook(candidate);
+            completeScene(scene);
+          } catch (error) {
+            if (!publishedId) {
+              if (!(await discardCandidate(candidate))) throw cleanupFailure(error, candidate);
+            } else {
+              try {
+                if (app.getWorkbook() !== candidate) await closeCandidate(candidate);
+              } catch {
+                disposeCandidate(candidate);
+              }
+            }
+            throw error;
+          }
+        });
       }
     } catch (error) {
-      let failure = error;
-      if (candidate && !published) {
-        if (!(await discardCandidate(candidate))) failure = cleanupFailure(error, candidate);
-      } else if (candidate && published) {
-        try {
-          if (app.getWorkbook() !== candidate) await closeCandidate(candidate);
-        } catch {
-          disposeCandidate(candidate);
-        }
-      }
       $<HTMLSelectElement>('scene-select').disabled = false;
-      const message = failure instanceof Error ? failure.message : String(failure);
+      const message = error instanceof Error ? error.message : String(error);
       notice(
-        published
-          ? `${message}. Reset workbook ${candidate?.id} was retained; reload to open the saved scene.`
+        publishedId
+          ? `${message}. Reset workbook ${publishedId} was retained; reload to open the saved scene.`
           : performanceResetStarted && (error as { code?: string })?.code !== 'READ_ONLY'
             ? `${message}. Reset may have completed; reopen the performance scene to check.`
             : message,
@@ -493,62 +504,64 @@ export function createRouting(
       const reference = await readRecoveryReference(scene);
       signal.throwIfAborted();
       checkRestoreAccess(scene, reference);
-      await withBackupCandidate(signal, async (candidate) => {
-        let attached = false;
-        let referenceWritten = false;
-        try {
-          signal.throwIfAborted();
-          if (/\.json$/i.test(file.name)) await candidate.importJSON(file, { signal });
-          else await candidate.importBinary(file, { signal });
-          signal.throwIfAborted();
-          const conflict = 'Workbook or saved scene changed during backup restore; try again';
-          const check = (): undefined => {
-            checkCurrentWorkbook(previous, revision, conflict);
-            if (requestedScene() !== scene) throw new Error(conflict);
-          };
-          const result = await publishSceneReference(
-            scene,
-            reference.record,
-            candidate.id,
-            () => {
-              check();
-              checkRecoveryReference(scene, reference, conflict);
-            },
-            { signal, publishBackupCandidate: true },
-          );
-          if (!result.updated) throw new Error(conflict);
-          referenceWritten = true;
-          if (crossOriginFrame) openedSceneReferences.set(scene, candidate.id);
-          // The saved reference is now visible to other tabs, so finish opening the candidate.
-          onPublished();
-          check();
-          await app.attachWorkbook(candidate);
-          attached = true;
-          state.currentScene = scene;
-          completeScene(scene);
-          showPage('spreadsheet');
-        } catch (error) {
+      await withWorkbookCandidate(
+        createWorkbookFile(),
+        async (candidate) => {
+          await candidate.ready();
+          let attached = false;
+          let referenceWritten = false;
           try {
-            if (!attached && app.getWorkbook() === candidate) attached = true;
-          } catch {
-            /* No workbook is attached. */
-          }
-          if (attached || referenceWritten) {
-            if (!attached) await closeCandidate(candidate);
-            const message = error instanceof Error ? error.message : String(error);
-            throw new RetainedBackupError(
+            signal.throwIfAborted();
+            if (/\.json$/i.test(file.name)) await candidate.importJSON(file, { signal });
+            else await candidate.importBinary(file, { signal });
+            signal.throwIfAborted();
+            const conflict = 'Workbook or saved scene changed during backup restore; try again';
+            const check = (): undefined => {
+              checkCurrentWorkbook(previous, revision, conflict);
+              if (requestedScene() !== scene) throw new Error(conflict);
+            };
+            const result = await publishSceneReference(
+              scene,
+              reference.record,
               candidate.id,
-              `Backup restored as workbook ${candidate.id}, but recovery could not finish: ${message}. The restored workbook was retained. Try again opens the currently saved scene, which may have changed in another tab.`,
-              error,
+              () => {
+                check();
+                checkRecoveryReference(scene, reference, conflict);
+              },
+              signal,
             );
+            if (!result.updated) throw new Error(conflict);
+            referenceWritten = true;
+            if (crossOriginFrame) openedSceneReferences.set(scene, candidate.id);
+            // The saved reference is now visible to other tabs, so finish opening the candidate.
+            onPublished();
+            check();
+            await app.attachWorkbook(candidate);
+            attached = true;
+            state.currentScene = scene;
+            completeScene(scene);
+            showPage('spreadsheet');
+          } catch (error) {
+            try {
+              if (!attached && app.getWorkbook() === candidate) attached = true;
+            } catch {
+              /* No workbook is attached. */
+            }
+            if (attached || referenceWritten) {
+              if (!attached) await closeCandidate(candidate);
+              const message = error instanceof Error ? error.message : String(error);
+              throw new RetainedBackupError(
+                candidate.id,
+                `Backup restored as workbook ${candidate.id}, but recovery could not finish: ${message}. The restored workbook was retained. Try again opens the currently saved scene, which may have changed in another tab.`,
+                error,
+              );
+            }
+            if (!(await discardCandidate(candidate))) throw cleanupFailure(error, candidate);
+            throw error;
           }
-          if (!(await discardCandidate(candidate))) throw cleanupFailure(error, candidate);
-          await forgetBackupCandidate(candidate.id).catch(() => {
-            // A failed journal deletion can be retried on the next startup.
-          });
-          throw error;
-        }
-      });
+        },
+        signal,
+      );
     },
     openRetainedBackup: async (id: string) => {
       const scene = requestedScene();
@@ -608,7 +621,7 @@ export function createRouting(
         showPage(page === 'api' || page === 'plugins' ? page : 'spreadsheet');
       } finally {
         routeBusy = false;
-        void reclaimAbandonedBackupCandidates().catch(() => {
+        void reclaimAbandonedWorkbookCandidates().catch(() => {
           // An inaccessible journal must not block workbook startup or recovery.
         });
       }
