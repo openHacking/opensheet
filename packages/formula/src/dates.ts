@@ -16,11 +16,15 @@ function fromUTC(time: number, system: DateSystem) {
   const serial = (time - epoch(system)) / DAY;
   return serial + (system === '1900' && serial >= 60 ? 1 : 0);
 }
+function utcDay(day: number, system: DateSystem): Date {
+  // In the Gregorian calendar, the fictional serial 60 shares February 28.
+  return new Date(epoch(system) + (day - (system === '1900' && day >= 60 ? 1 : 0)) * DAY);
+}
 function parts(serial: number, system: DateSystem): [number, number, number] {
   const day = Math.floor(valid(serial, system));
   if (system === '1900' && day === 0) return [1900, 1, 0];
   if (system === '1900' && day === 60) return [1900, 2, 29];
-  const date = new Date(epoch(system) + (day - (system === '1900' && day > 60 ? 1 : 0)) * DAY);
+  const date = utcDay(day, system);
   return [date.getUTCFullYear(), date.getUTCMonth() + 1, date.getUTCDate()];
 }
 function serial(value: FormulaValue, system: DateSystem): number {
@@ -60,6 +64,35 @@ function shiftMonth(values: FormulaValue[], system: DateSystem, endOfMonth: bool
   return valid(fromUTC(Date.UTC(targetYear, targetMonth, targetDay), system), system);
 }
 
+function weekStart(mode: number): number {
+  if (mode === 1) return 0;
+  if (mode === 2) return 1;
+  if (mode >= 11 && mode <= 17) return (mode - 10) % 7;
+  return fail('#NUM!');
+}
+
+function evaluateWeek(name: string, values: FormulaValue[], system: DateSystem) {
+  const day = Math.floor(serial(values[0], system));
+  const mode = values.length === 1 ? 1 : Math.trunc(number(values[1]));
+  if (name === 'WEEKDAY') {
+    // The 1900 system counts the fictional leap day in its weekday sequence.
+    const weekday = (day + (system === '1900' ? 6 : 5)) % 7;
+    if (mode === 3) return (weekday + 6) % 7;
+    return 1 + ((weekday - weekStart(mode) + 7) % 7);
+  }
+
+  const date = utcDay(day, system);
+  if (name === 'ISOWEEKNUM' || mode === 21) {
+    // Thursday determines the ISO week-year, even across a calendar-year boundary.
+    date.setUTCDate(date.getUTCDate() + 3 - ((date.getUTCDay() + 6) % 7));
+    return 1 + Math.floor((date.getTime() - Date.UTC(date.getUTCFullYear(), 0, 1)) / (7 * DAY));
+  }
+
+  const yearStart = new Date(Date.UTC(date.getUTCFullYear(), 0, 1));
+  const offset = (yearStart.getUTCDay() - weekStart(mode) + 7) % 7;
+  return 1 + Math.floor(((date.getTime() - yearStart.getTime()) / DAY + offset) / 7);
+}
+
 function timeValue(value: FormulaValue) {
   if (typeof value !== 'string') return fail();
   const match = /^(\d{1,2}):([0-5]\d)(?::([0-5]\d(?:\.\d{1,3})?))?$/.exec(value.trim());
@@ -87,6 +120,8 @@ export function evaluateDate(
   }
   if (name === 'DAYS') return serial(values[0], system) - serial(values[1], system);
   if (name === 'EDATE' || name === 'EOMONTH') return shiftMonth(values, system, name === 'EOMONTH');
+  if (name === 'WEEKDAY' || name === 'WEEKNUM' || name === 'ISOWEEKNUM')
+    return evaluateWeek(name, values, system);
   if (name === 'TIME') {
     const [hour, minute, second] = values.map(number);
     if ([hour, minute, second].some((value) => value < 0 || value > 32767)) fail('#NUM!');

@@ -316,6 +316,38 @@ for (const dateSystem of ['1900', '1904'] as const) {
     expect(result.reopened).toEqual(result.changed);
   });
 
+  test(`week formulas follow a changed date and reopen in ${dateSystem} mode`, async ({ page }) => {
+    await page.goto('/');
+    await expect(page.locator('#scene-select')).toBeEnabled();
+    const result = await page.evaluate(
+      async (fileJSON) => {
+        const app = window.opensheet;
+        await app.load(JSON.parse(fileJSON));
+        const book = app.getWorkbook();
+        const sheet = book.getSheets()[0];
+        await sheet.range('A1').setValues([['2021-01-01']]);
+        await sheet
+          .range('B1:E1')
+          .setFormulas([['WEEKDAY(A1,2)', 'WEEKNUM(A1)', 'WEEKNUM(A1,21)', 'ISOWEEKNUM(A1)']]);
+        const read = () => sheet.range('B1:E1').getValues();
+        const before = await read();
+        await sheet.range('A1').setValues([['2021-01-04']]);
+        const changed = await read();
+        await book.undo();
+        const undone = await read();
+        await book.redo();
+        await app.open(book.id);
+        const reopened = await app.getWorkbook().getSheets()[0].range('B1:E1').getValues();
+        return { before, changed, undone, reopened };
+      },
+      JSON.stringify({ ...createWorkbookFile(), dateSystem }),
+    );
+    expect(result.before).toEqual([[5, 1, 53, 53]]);
+    expect(result.changed).toEqual([[1, 2, 1, 1]]);
+    expect(result.undone).toEqual(result.before);
+    expect(result.reopened).toEqual(result.changed);
+  });
+
   const corpus = dateSystem === '1900' ? formulaCorpus : date1904Corpus;
   test(`formula semantics survive real Worker storage and reopen (${dateSystem})`, async ({
     page,

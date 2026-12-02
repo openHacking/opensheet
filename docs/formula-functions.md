@@ -20,6 +20,9 @@ Generated from the runtime function registry by `pnpm formula:docs` after buildi
 | EDATE | `EDATE(start_date, months)` | 2–2 | scalar | Shift by calendar months and clamp to the last day of shorter months. |
 | EOMONTH | `EOMONTH(start_date, months)` | 2–2 | scalar | Return the last day of the shifted calendar month. |
 | TIME | `TIME(hour, minute, second)` | 3–3 | scalar | Build a time fraction from whole units, wrapping at midnight. |
+| WEEKDAY | `WEEKDAY(serial, [return_type])` | 1–2 | scalar | Weekday number with a configurable starting day and numbering base. |
+| WEEKNUM | `WEEKNUM(serial, [return_type])` | 1–2 | scalar | Calendar week number with a configurable week start or ISO mode. |
+| ISOWEEKNUM | `ISOWEEKNUM(serial)` | 1–1 | scalar | ISO week number for a Monday-starting week. |
 | TIMEVALUE | `TIMEVALUE(time_text)` | 1–1 | scalar | Parse a 24-hour clock time as a day fraction. |
 | HOUR | `HOUR(serial)` | 1–1 | scalar | Hour of the time rounded to the nearest second. |
 | MINUTE | `MINUTE(serial)` | 1–1 | scalar | Minute of the time rounded to the nearest second. |
