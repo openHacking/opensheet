@@ -4,6 +4,7 @@ import {
   LIMITS,
   OpenSheetError,
   type CellStyle,
+  type NamedRangeWorkbookFile,
   type WorkbookFile,
 } from '@opensheetjs/core';
 import {
@@ -15,6 +16,7 @@ import {
 } from './cells.js';
 import { add, finish, report } from './report.js';
 import { createPrecedenceNormalizer } from './formula.js';
+import { exportDefinedNames } from './defined-name-mapping.js';
 import { unsupportedXlsxSheetName, XLSX_SHEET_NAME_MESSAGE } from './sheet-name.js';
 import {
   planWorksheetFilterExport,
@@ -106,7 +108,7 @@ function validatePriorReport(prior: CompatibilityReport | undefined): void {
 
 /** Internal flag is used only by the verified XLSX byte writer. */
 export function buildSheetJS(
-  input: WorkbookFile,
+  input: WorkbookFile | NamedRangeWorkbookFile,
   options: AdapterOptions,
   preserveFreeze: boolean,
   reportOnly = false,
@@ -137,7 +139,22 @@ export function buildSheetJS(
       CalcPr: { fullCalcOnLoad: true },
     },
   };
-  const normalize = createPrecedenceNormalizer();
+  if (input.schemaVersion === 6 && input.namedRanges.length) {
+    workbook.Workbook.Names = exportDefinedNames(
+      input.namedRanges,
+      input.sheets.map(({ id }) => id),
+      input.sheets.map(({ name }) => name),
+    );
+    add(r, {
+      code: 'XLSX_NAMED_RANGES_EXPORTED',
+      feature: 'defined-names',
+      message: 'Named ranges exported',
+      severity: 'info',
+      action: 'preserved',
+      count: input.namedRanges.length,
+    });
+  }
+  const normalize = createPrecedenceNormalizer(input.schemaVersion === 6);
   let xlsxTextTooLong: { sheetName: string; address: string } | undefined;
   for (const id of snapshot.sheetOrder) {
     const sh = snapshot.sheets.find((s) => s.id === id)!;

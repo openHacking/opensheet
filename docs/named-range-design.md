@@ -14,7 +14,7 @@ The model limits a collection to 8,192 names and one million UTF-16 units of nam
 
 The binder resolves stable sheet IDs against the names and dimensions in a detached metadata revision. Both calculators evaluate bound targets through their regular reference paths, preserving cycle and work-budget checks. The Worker also indexes the projected value range of conditional aggregates. Replacing a named-range revision requires a new binder and calculation cache. Validation formulas offset ordinary relative references before binding names, keeping named targets fixed. Unit and real browser Worker cases cover local shadowing, quoted scope names, broken targets, reference cycles and recalculation after edits to cross-sheet and projected cells.
 
-Formula-defined names, Unicode names, external references and multi-area ranges are outside the rectangle model. Names inside worksheet rule expressions and XLSX mapping remain open. Worksheet rename updates explicit scope qualifiers.
+Formula-defined names, Unicode names, external references and multi-area ranges are outside the rectangle model. Names inside worksheet rule expressions remain open. Worksheet rename updates explicit scope qualifiers.
 
 ## Schema 6 JSON preflight
 
@@ -47,3 +47,9 @@ Formula-only copy applies the usual offsets to relative cell references. A copie
 Select a range and open **Named ranges** in the toolbar. Choose **New named range**, enter a name, and choose workbook or current-sheet scope. Existing definitions display their scope and target and offer **Go to range**, **Rename**, and **Delete name**. Read-only workbooks support browsing and navigation. Broken targets and targets on hidden sheets appear in the list with navigation disabled.
 
 Creation uses the selection from when the dialog opened. A workbook or selection change requires reopening the dialog before creating a name, so an intervening structural edit cannot silently change the target. The collection API also supports replacing target geometry.
+
+## XLSX mapping
+
+`fromSheetJSWithRules` and the playground XLSX import carry absolute single-sheet rectangles and standalone `#REF!` targets into schema 6. Names retain workbook or worksheet scope, and import assigns IDs from their source order. Named targets can extend worksheet dimensions past the last populated cell. `writeXlsx` writes explicit absolute A1 references and worksheet scope indices. [Excel names and scope](https://support.microsoft.com/en-us/excel/names-in-formulas), [SheetJS name storage](https://docs.sheetjs.com/docs/csf/features/names/).
+
+The compatibility report counts definitions outside this profile, such as relative references, formulas, external targets and unions. It also reports comments and hidden visibility that cannot be represented in native definitions. If a lost local definition would expose a retained global name, references to the lost definition become `#NAME?`. The legacy `fromSheetJS` and `fromSheetJSWithValidation` paths report name loss.

@@ -1,6 +1,7 @@
 import {
   address,
   OpenSheetError,
+  type NamedRangeWorkbookFile,
   type NativeWorkbookFile,
   type WorkbookFile,
 } from '@opensheetjs/core';
@@ -122,13 +123,8 @@ export function writeXlsx(
   writer: XlsxWriter,
   options: AdapterOptions = {},
 ) {
-  if (source.schemaVersion === 6)
-    throw new OpenSheetError(
-      'UNSUPPORTED_FEATURE',
-      'Named-range workbooks require a native backup for export',
-    );
   const nativeSheets = source.schemaVersion === 3 ? [] : source.sheets;
-  const input: WorkbookFile =
+  const input: WorkbookFile | NamedRangeWorkbookFile =
     source.schemaVersion === 5
       ? {
           ...source,
@@ -162,7 +158,7 @@ export function writeXlsx(
       const plan = planValidationExport(sheet, source.dateSystem);
       if (plan.total) validations.set(sheet.name, { id: sheet.id, plan });
     }
-    if (source.schemaVersion === 5)
+    if (source.schemaVersion === 5 || source.schemaVersion === 6)
       for (const sheet of source.sheets) {
         const plan = planConditionalExport(sheet, formats);
         if (plan.total) conditionals.set(sheet.name, { id: sheet.id, plan });

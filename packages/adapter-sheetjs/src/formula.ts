@@ -52,13 +52,13 @@ export function mayDifferInPowerPrecedence(expression: string): boolean {
   return power && prefixSign;
 }
 /** Per-conversion bounded memoization avoids retaining workbook formulas after conversion. */
-export function createPrecedenceNormalizer() {
+export function createPrecedenceNormalizer(names = false) {
   const cache = new Map<string, string | null>();
   return (expression: string, source: 'native' | 'spreadsheet'): string | undefined => {
     const cacheable = expression.length <= 256;
     const key = cacheable ? `${source}:${expression}` : '';
     if (cacheable && cache.has(key)) return cache.get(key) ?? undefined;
-    const normalized = normalizeFormulaPrecedence(expression, source);
+    const normalized = normalizeFormulaPrecedence(expression, source, names);
     if (cacheable && cache.size < 256 && (normalized === undefined || normalized.length <= 1024))
       cache.set(key, normalized ?? null);
     return normalized;

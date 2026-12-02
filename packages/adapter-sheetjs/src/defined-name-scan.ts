@@ -15,14 +15,14 @@ export function definedNameIndex(
     }
     const scope = item.Sheet;
     if (
-      scope !== undefined &&
+      scope != null &&
       (!Number.isInteger(scope) || (scope as number) < 0 || (scope as number) >= sheetCount)
     ) {
       incomplete = true;
       continue;
     }
     const key = item.Name.toUpperCase();
-    const target = scope === undefined ? global : (local.get(scope as number) ?? new Set<string>());
+    const target = scope == null ? global : (local.get(scope as number) ?? new Set<string>());
     if (!target.has(key)) {
       if (retained >= limit) {
         incomplete = true;
@@ -30,7 +30,7 @@ export function definedNameIndex(
       }
       target.add(key);
       retained++;
-      if (scope !== undefined) local.set(scope as number, target);
+      if (scope != null) local.set(scope as number, target);
     }
   }
   return { global, local, incomplete };
@@ -41,6 +41,7 @@ export function referencesDefinedName(
   global: Set<string>,
   local?: Set<string>,
   qualifiedLocal?: ReadonlyMap<string, Set<string>>,
+  includeGlobalInQualified = true,
 ): boolean {
   if (!global.size && !local?.size && !qualifiedLocal?.size) return false;
   const identifier = /[\p{L}_\\][\p{L}\p{N}\p{M}_.]*/uy;
@@ -65,7 +66,8 @@ export function referencesDefinedName(
       !/[A-Za-z_0-9.\\\u0080-\uffff]/.test(expression[end] ?? '') &&
       !/^(?:TRUE|FALSE)$/i.test(token) &&
       !/^[A-Za-z]+[1-9]\d*$/.test(token) &&
-      (scope.has(token.toUpperCase()) || global.has(token.toUpperCase()))
+      (scope.has(token.toUpperCase()) ||
+        (includeGlobalInQualified && global.has(token.toUpperCase())))
     );
   };
   let previous = '';

@@ -21,8 +21,8 @@ export function parseFormula(expression: string): AST {
 }
 
 /** Parse the spreadsheet precedence profile without changing native formula semantics. */
-export function parseSpreadsheetFormula(expression: string): AST {
-  return parse(expression, true);
+export function parseSpreadsheetFormula(expression: string, names = false): AST {
+  return parse(expression, true, names);
 }
 
 /** Parse unbound names for a caller with a validated named-range revision. */

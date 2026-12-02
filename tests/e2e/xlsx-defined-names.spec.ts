@@ -1,10 +1,9 @@
 import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import { expect, test } from '@playwright/test';
+import * as XLSX from 'xlsx';
 
-test('reports every independently authored defined name before import and after reopen', async ({
-  page,
-}) => {
+test('preserves independently authored defined names after import and reopen', async ({ page }) => {
   const root = new URL('../../benchmarks/', import.meta.url);
   const bytes = readFileSync(new URL('xlsx-defined-names-openpyxl-2026-11-12.xlsx', root));
   const fixture = JSON.parse(
@@ -15,23 +14,13 @@ test('reports every independently authored defined name before import and after 
   expect(fixture.localNames).toEqual(['LocalValue']);
   await page.goto('/#budget');
   await expect(page.locator('#scene-title')).toHaveText('Budget Simulator');
-  const before = await page.evaluate(() => ({
-    id: window.opensheet.getWorkbook().id,
-    revision: window.opensheet.getWorkbook().revision,
-  }));
   await page.locator('#file').setInputFiles({
     name: 'defined-names.xlsx',
     mimeType: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
     buffer: bytes,
   });
   const report = page.getByRole('dialog', { name: 'Compatibility report' });
-  await expect(report).toContainText('Defined names are not preserved (3 occurrences)');
-  expect(
-    await page.evaluate(() => ({
-      id: window.opensheet.getWorkbook().id,
-      revision: window.opensheet.getWorkbook().revision,
-    })),
-  ).toEqual(before);
+  await expect(report).toContainText('Named ranges imported (3 occurrences)');
   await report.getByRole('button', { name: 'Import converted workbook' }).click();
   await expect(page.getByRole('tab', { name: 'Named data', exact: true })).toBeVisible();
   const values = await page.evaluate(async () => {
@@ -42,16 +31,38 @@ test('reports every independently authored defined name before import and after 
     await app.open(book.id);
     book = app.getWorkbook();
     sheet = book.getSheets()[0];
-    return { initial, reopened: await sheet.range('A1:A3').getValues() };
+    const names = await book.getNamedRanges();
+    return {
+      initial,
+      reopened: await sheet.range('A1:A3').getValues(),
+      globalNames: names
+        .filter(({ scopeSheetId }) => !scopeSheetId)
+        .map(({ name }) => name)
+        .sort(),
+      localNames: names
+        .filter(({ scopeSheetId }) => scopeSheetId === sheet.id)
+        .map(({ name }) => name),
+    };
   });
-  expect(values).toEqual({ initial: [[11], [22], [33]], reopened: [[11], [22], [33]] });
+  expect(values).toEqual({
+    initial: [[11], [22], [33]],
+    reopened: [[11], [22], [33]],
+    globalNames: fixture.globalNames,
+    localNames: fixture.localNames,
+  });
   await page.locator('#export-xlsx').click();
-  await expect(report).toContainText('Defined names are not preserved (3 occurrences)');
+  await expect(report).toContainText('Named ranges exported (3 occurrences)');
+  const download = page.waitForEvent('download');
+  await report.getByRole('button', { name: /export|download/i }).click();
+  const workbook = XLSX.read(readFileSync((await (await download).path())!));
+  expect(workbook.Workbook?.Names?.map(({ Name, Sheet }) => [Name, Sheet ?? null])).toEqual([
+    ['GlobalValue', null],
+    ['OtherValue', null],
+    ['LocalValue', 0],
+  ]);
 });
 
-test('locates formulas that use imported defined names before accepting the conversion', async ({
-  page,
-}) => {
+test('calculates imported named-range formulas before and after reopening', async ({ page }) => {
   const root = new URL('../../benchmarks/', import.meta.url);
   const bytes = readFileSync(new URL('xlsx-defined-name-formulas-openpyxl-2026-11-12.xlsx', root));
   const fixture = JSON.parse(
@@ -66,17 +77,13 @@ test('locates formulas that use imported defined names before accepting the conv
   ]);
   await page.goto('/#budget');
   await expect(page.locator('#scene-title')).toHaveText('Budget Simulator');
-  const before = await page.evaluate(() => window.opensheet.getWorkbook().id);
   await page.locator('#file').setInputFiles({
     name: 'name-formulas.xlsx',
     mimeType: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
     buffer: bytes,
   });
   const report = page.getByRole('dialog', { name: 'Compatibility report' });
-  await expect(report).toContainText(
-    'Named data: B1: Formula references a defined name that is not preserved (2 occurrences; first location shown)',
-  );
-  expect(await page.evaluate(() => window.opensheet.getWorkbook().id)).toBe(before);
+  await expect(report).toContainText('Named ranges imported (3 occurrences)');
   await report.getByRole('button', { name: 'Import converted workbook' }).click();
   await expect(page.getByRole('tab', { name: 'Named data', exact: true })).toBeVisible();
   const observed = await page.evaluate(async () => {
@@ -93,12 +100,7 @@ test('locates formulas that use imported defined names before accepting the conv
     sheet = book.getSheets()[0];
     return { initial, reopened: await read() };
   });
-  expect(observed.initial.values).toEqual([
-    [{ error: '#NAME?' }],
-    [{ error: '#NAME?' }],
-    ['GlobalValue'],
-    [66],
-  ]);
+  expect(observed.initial.values).toEqual([[22], [55], ['GlobalValue'], [66]]);
   expect(observed.initial.formulas).toEqual([
     ['GlobalValue*2'],
     ['LocalValue+OtherValue'],
@@ -107,14 +109,12 @@ test('locates formulas that use imported defined names before accepting the conv
   ]);
   expect(observed.reopened).toEqual(observed.initial);
   await page.locator('#export-xlsx').click();
-  await expect(report).toContainText(
-    'Formula references a defined name that is not preserved (2 occurrences',
+  await expect(page.getByRole('dialog', { name: 'Compatibility report' })).toContainText(
+    'Named ranges exported (3 occurrences)',
   );
 });
 
-test('reports a sheet-qualified local name without confusing it with a cell or external reference', async ({
-  page,
-}) => {
+test('retains a sheet-qualified local name and reports an external reference', async ({ page }) => {
   const root = new URL('../../benchmarks/', import.meta.url);
   const bytes = readFileSync(new URL('xlsx-qualified-names-openpyxl-2026-11-12.xlsx', root));
   const fixture = JSON.parse(
@@ -133,9 +133,8 @@ test('reports a sheet-qualified local name without confusing it with a cell or e
   const named = report.locator('li', {
     hasText: 'Formula references a defined name that is not preserved',
   });
-  await expect(named).toHaveCount(1);
-  await expect(named).toContainText('Other: A1:');
-  await expect(named).not.toContainText('occurrences');
+  await expect(named).toHaveCount(0);
+  await expect(report).toContainText('Named ranges imported (3 occurrences)');
   await expect(report).toContainText(
     'External workbook and structured table references are not evaluated',
   );
@@ -162,9 +161,7 @@ test('reports a sheet-qualified local name without confusing it with a cell or e
     ["'[outside.xlsx]Named data'!LocalValue"],
   ]);
   expect(result.initial.values[1]).toEqual([11]);
-  expect(result.initial.values[0][0]).toEqual(
-    expect.objectContaining({ error: expect.any(String) }),
-  );
+  expect(result.initial.values[0]).toEqual([34]);
   expect(result.reopened).toEqual(result.initial);
 });
 
@@ -204,7 +201,7 @@ test('reports a qualified workbook name before import and keeps the report after
     return {
       initial,
       reopened: await book.getSheetByName('Other')!.range('A1:A4').getFormulas(),
-      file: await book.toJSON(),
+      file: await book.toNativeJSON(),
     };
   });
   expect(result.initial).toEqual([

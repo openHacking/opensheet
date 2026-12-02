@@ -1,5 +1,5 @@
 import { functionDefinition } from './functions.js';
-import { parseFormula, parseSpreadsheetFormula } from './parser.js';
+import { parseFormula, parseNamedFormula, parseSpreadsheetFormula } from './parser.js';
 import { printFormulaExplicit } from './printer.js';
 import type { AST } from './types.js';
 
@@ -7,11 +7,14 @@ import type { AST } from './types.js';
 export function normalizeFormulaPrecedence(
   expression: string,
   source: 'native' | 'spreadsheet',
+  names = false,
 ): string | undefined {
   if (typeof expression !== 'string' || (source !== 'native' && source !== 'spreadsheet'))
     return undefined;
   try {
-    const tree = (source === 'native' ? parseFormula : parseSpreadsheetFormula)(expression);
+    const native = names ? parseNamedFormula : parseFormula;
+    const spreadsheet = (input: string) => parseSpreadsheetFormula(input, names);
+    const tree = (source === 'native' ? native : spreadsheet)(expression);
     const nodes: AST[] = [tree];
     while (nodes.length) {
       const node = nodes.pop()!;
@@ -27,7 +30,7 @@ export function normalizeFormulaPrecedence(
     }
     const result = printFormulaExplicit(tree);
     if (result.length > 32768) return undefined;
-    const roundTrip = (source === 'native' ? parseSpreadsheetFormula : parseFormula)(result);
+    const roundTrip = (source === 'native' ? spreadsheet : native)(result);
     return JSON.stringify(roundTrip) === JSON.stringify(tree) ? result : undefined;
   } catch {
     // Preserve unsupported input unchanged and let the caller report the risk.

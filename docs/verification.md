@@ -1,5 +1,13 @@
 # Verification
 
+## XLSX named-range round trip (2026-12-03)
+
+The adapter writes workbook and local names, quoted sheet references, absolute rectangles, blank targets beyond the populated region and broken targets. The unit round trip checks local shadowing, sheet-qualified references, and exponent precedence in named formulas. Unsupported relative, computed, duplicate, multi-area and external definitions are reported. The loss of a local definition cannot silently bind its formula to a global homonym. [Adapter tests](../tests/interop.test.ts).
+
+Playground browser tests use the existing openpyxl-authored fixtures to check import, scope, recalculated values, export, and reopen. Unicode and backslash-prefixed names still produce loss reports. [Browser tests](../tests/e2e/xlsx-defined-names.spec.ts).
+
+An independent openpyxl 3.1.5 readback of the exported qualified-name fixture verified both global targets, the worksheet-local target and all three formula strings. openpyxl checks the saved expressions. The browser Worker tests check recalculated values. [Source fixture and expected expressions](../benchmarks/xlsx-qualified-names-openpyxl-2026-11-12.xlsx.json).
+
 ## Named ranges dialog (2026-12-03)
 
 The playground browser tests create equally named workbook and worksheet definitions, navigate across sheets, rename and delete a local definition, and undo the deletion. They also check read-only navigation, a stale dialog after a row insertion, disabled navigation for broken and hidden targets, and duplicate-name feedback at a narrow viewport. [Browser tests](../tests/e2e/named-range-dialog.spec.ts).
@@ -611,6 +619,8 @@ The XLSX ZIP preflight contained the same private-reader lock-release pattern an
 On malformed input the ZIP preflight also no longer waits for an unfinished private decoder's cancellation promise before reporting the validation error. A unit test and three-browser dedicated Worker test inject a cancellation promise that never settles, verify rejection and retry with a valid archive, and retain existing hostile-path coverage. The playground terminates its file Worker after receiving the error; cancellation has not necessarily completed when the helper returns, so direct internal callers must own the remaining cleanup. This is an injected failure, not proof that every browser codec can be stopped.
 
 ## Defined-name import disclosure (2026-11-12)
+
+This section records the original loss-disclosure behavior. The full XLSX import path now preserves supported names. [Current named-range verification](#xlsx-named-range-round-trip-2026-12-03).
 
 An [openpyxl 3.1.5 fixture](../benchmarks/xlsx-defined-names-openpyxl-2026-11-12.xlsx) contains two workbook-scoped names, one sheet-scoped name and three scalar values. Its [readback and SHA-256](../benchmarks/xlsx-defined-names-openpyxl-2026-11-12.xlsx.json) were produced independently by openpyxl. The SheetJS adapter reports three dropped names, strict mode rejects the conversion, and Chromium, Firefox and WebKit show the count before import and after reopen/export while preserving the scalar cells. Reproduce with `python3 scripts/xlsx-defined-names-fixture.py NEW.xlsx`; generated timestamps and hashes may differ. Other producers and definitions that SheetJS does not expose remain unverified.
 

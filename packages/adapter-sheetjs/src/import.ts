@@ -10,6 +10,7 @@ import {
   type CellRecord,
   type ConditionalRule,
   type NativeWorkbookFile,
+  type NamedRange,
   type ValidationEntry,
   type WorkbookFile,
 } from '@opensheetjs/core';
@@ -27,6 +28,7 @@ import {
 import { createPrecedenceNormalizer } from './formula.js';
 import { astralTextRepairs } from './astral-text.js';
 import { definedNameIndex, referencesDefinedName } from './defined-name-scan.js';
+import { planDefinedNameImport, type XlsxName } from './defined-name-mapping.js';
 import { planValidationImport, type XlsxValidationSheet } from './validation-import.js';
 import { planConditionalImport, readDifferentialFormat } from './conditional-import.js';
 import type { AdapterOptions, CompatibilityReport, Issue, SheetJSWorkbook } from './types.js';
@@ -95,7 +97,26 @@ function convertWithRules(
 ): { file: NativeWorkbookFile; report: CompatibilityReport } {
   const retained = new Map<string, ValidationEntry[]>();
   const conditionalFormats = conditional ? new Map<string, ConditionalRule[]>() : undefined;
-  const { file, report } = convertSheetJS(input, options, retained, conditionalFormats);
+  const { file, report, namedRanges } = convertSheetJS(
+    input,
+    options,
+    retained,
+    conditionalFormats,
+  );
+  if (namedRanges?.length)
+    return {
+      file: {
+        ...file,
+        schemaVersion: 6,
+        namedRanges,
+        sheets: file.sheets.map((sheet) => ({
+          ...sheet,
+          validation: retained.get(sheet.id) ?? [],
+          conditionalFormats: conditionalFormats?.get(sheet.id) ?? [],
+        })),
+      },
+      report,
+    };
   if (conditionalFormats?.size)
     return {
       file: {
@@ -129,7 +150,7 @@ function convertSheetJS(
   options: AdapterOptions,
   retained: Map<string, ValidationEntry[]> | undefined,
   retainedConditional?: Map<string, ConditionalRule[]>,
-): { file: WorkbookFile; report: CompatibilityReport } {
+): { file: WorkbookFile; report: CompatibilityReport; namedRanges?: NamedRange[] } {
   if (
     !input ||
     !Array.isArray(input.SheetNames) ||
@@ -156,6 +177,10 @@ function convertSheetJS(
   snapshot.sheets = [];
   snapshot.dateSystem = input.Workbook?.WBProps?.date1904 ? '1904' : '1900';
   const r = report();
+  const names =
+    retainedConditional && definedNames?.length
+      ? planDefinedNameImport(definedNames as XlsxName[], input.SheetNames)
+      : undefined;
   const nameIndex = definedNameIndex(definedNames ?? [], input.SheetNames.length);
   const qualifiedLocalNames = new Map(
     input.SheetNames.flatMap((name, index) => {
@@ -173,7 +198,7 @@ function convertSheetJS(
       action: 'approximated',
       severity: 'warning',
     });
-  const normalize = createPrecedenceNormalizer();
+  const normalize = createPrecedenceNormalizer(!!names);
   const sources = retained && new Map<string, XlsxValidationSheet>();
   const conditionalSources: ConditionalSources | undefined = retainedConditional && {
     sheets: new Map(),
@@ -216,6 +241,10 @@ function convertSheetJS(
     }
     let maxRow = 1,
       maxCol = 1;
+    if (names) {
+      maxRow = Math.max(maxRow, names.dimensions[index].rows);
+      maxCol = Math.max(maxCol, names.dimensions[index].columns);
+    }
     const repairedTexts = textRepairs.sheets.get(name);
     const recoveredText = (cell: any, ref: string) => {
       const proof = repairedTexts?.get(ref);
@@ -548,22 +577,26 @@ function convertSheetJS(
           baseStyle.styles.delete(cell);
         }
       }
-      if (
-        record.input.type === 'formula' &&
-        referencesDefinedName(
-          record.input.expression,
-          nameIndex.global,
-          nameIndex.local.get(index),
-          qualifiedLocalNames,
-        )
-      )
-        issue(
-          'DEFINED_NAME_REFERENCE_DROPPED',
-          'defined-name-reference',
-          'Formula references a defined name that is not preserved',
-          'dropped',
-          address(row, col),
-        );
+      if (record.input.type === 'formula') {
+        const expression = record.input.expression;
+        const dropped = names
+          ? names.referencesDropped(expression, index)
+          : referencesDefinedName(
+              expression,
+              nameIndex.global,
+              nameIndex.local.get(index),
+              qualifiedLocalNames,
+            );
+        if (dropped)
+          issue(
+            'DEFINED_NAME_REFERENCE_DROPPED',
+            'defined-name-reference',
+            'Formula references a defined name that is not preserved',
+            'dropped',
+            address(row, col),
+          );
+        if (names) record.input.expression = names.preventShadowFallback(expression, index);
+      }
       if (readOnly) snapshot.extensions['opensheet.readOnly'] = true;
       validationPlan?.inspect(row, col, record.input);
       const blockKey = `${Math.floor(row / 64)}/${Math.floor(col / 32)}`;
@@ -795,14 +828,45 @@ function convertSheetJS(
       action: 'dropped',
       severity: 'warning',
     });
-  if (definedNames?.length)
+  const namedRanges = names?.materialize(snapshot.sheets.map(({ id }) => id));
+  if (namedRanges?.length)
+    add(r, {
+      code: 'XLSX_NAMED_RANGES_IMPORTED',
+      feature: 'defined-names',
+      message: 'Named ranges imported',
+      action: 'preserved',
+      severity: 'info',
+      count: namedRanges.length,
+    });
+  if (names?.comments)
+    add(r, {
+      code: 'XLSX_DEFINED_NAME_COMMENTS_DROPPED',
+      feature: 'defined-names',
+      message: 'Defined name comments are not preserved',
+      action: 'dropped',
+      severity: 'warning',
+      count: names.comments,
+    });
+  if (names?.hidden)
+    add(r, {
+      code: 'XLSX_DEFINED_NAME_VISIBILITY_DROPPED',
+      feature: 'defined-names',
+      message: 'Hidden defined names become visible',
+      action: 'dropped',
+      severity: 'warning',
+      count: names.hidden,
+    });
+  const droppedNames = names?.dropped ?? definedNames?.length ?? 0;
+  if (droppedNames)
     add(r, {
       code: 'NAMES_UNSUPPORTED',
       feature: 'defined-names',
-      message: 'Defined names are not preserved',
+      message: namedRanges?.length
+        ? 'Some defined names are not preserved'
+        : 'Defined names are not preserved',
       action: 'dropped',
       severity: 'warning',
-      count: definedNames.length,
+      count: droppedNames,
     });
   add(r, {
     code: 'DATA_INTERCHANGE',
@@ -814,5 +878,9 @@ function convertSheetJS(
   });
   snapshot.extensions['opensheet.importReport'] = JSON.parse(JSON.stringify(r));
   finish(r, options);
-  return { file: validateWorkbookFile(snapshot), report: r };
+  return {
+    file: validateWorkbookFile(snapshot),
+    report: r,
+    ...(namedRanges?.length ? { namedRanges } : {}),
+  };
 }

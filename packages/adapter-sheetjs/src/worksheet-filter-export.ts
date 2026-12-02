@@ -62,7 +62,7 @@ function filterColumnXml(criteria: FilterCriterion[], and: boolean) {
 }
 
 export function planWorksheetFilterExport(
-  reader: FileReader,
+  reader: Pick<FileReader, 'value'>,
   sheet: SheetSnapshot,
 ): WorksheetFilterExport | undefined {
   const filter = sheet.filter;

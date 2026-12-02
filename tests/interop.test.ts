@@ -1185,6 +1185,101 @@ it('counts independent workbook- and sheet-scoped defined names as dropped', () 
   }
 });
 
+it('round-trips absolute named rectangles, local shadowing, and broken targets through XLSX', () => {
+  const source = {
+    SheetNames: ["O'Brien", 'Other'],
+    Sheets: {
+      "O'Brien": {
+        '!ref': 'A1:B3',
+        A1: { t: 'n', v: 3 },
+        A2: { t: 'n', v: 5 },
+        B1: { t: 'n', f: 'SUM(Forecast)' },
+        B2: { t: 'n', f: '-LocalValue^2' },
+        B3: { t: 'n', f: 'Missing' },
+      },
+      Other: { '!ref': 'A1', A1: { t: 'n', f: "SUM(Forecast)+'O''Brien'!LocalValue" } },
+    },
+    Workbook: {
+      Names: [
+        { Name: 'Forecast', Sheet: null, Ref: "'O''Brien'!$A$1:$A$2" },
+        { Name: 'Forecast', Sheet: 0, Ref: "'O''Brien'!$A$2" },
+        { Name: 'LocalValue', Sheet: 0, Ref: "'O''Brien'!$A$1" },
+        { Name: 'Missing', Ref: '#REF!' },
+        { Name: 'BlankTarget', Ref: "'O''Brien'!$B$150" },
+      ],
+    },
+  };
+  const first = fromSheetJSWithRules(source, { unsupported: 'strict' });
+  expect(first.file.schemaVersion).toBe(6);
+  const written = writeXlsx(first.file, XLSX);
+  expect(written.report.issues).toContainEqual(
+    expect.objectContaining({
+      code: 'XLSX_NAMED_RANGES_EXPORTED',
+      count: 5,
+    }),
+  );
+  const parsed = XLSX.read(written.bytes, { type: 'array', bookFiles: true });
+  expect(parsed.Workbook?.Names).toEqual(
+    source.Workbook.Names.map(({ Sheet, ...rest }) => (Sheet == null ? rest : { ...rest, Sheet })),
+  );
+  const second = fromSheetJSWithRules(parsed, { unsupported: 'strict' });
+  for (const { file, report } of [first, second]) {
+    expect(report.summary.dropped).toBe(0);
+    const reader = new FileReader(file);
+    const [data, other] = file.sheets;
+    expect(reader.getSheetById(data.id)?.range('B1:B3').getValues()).toEqual([
+      [5],
+      [9],
+      [{ error: '#REF!' }],
+    ]);
+    expect(reader.getSheetById(other.id)?.range('A1').getValues()).toEqual([[11]]);
+    expect(reader.getSheetById(data.id)?.range('B150').getValues()).toEqual([[null]]);
+  }
+});
+
+it('reports unsupported definitions without letting a formula fall through a lost local shadow', () => {
+  const source = {
+    SheetNames: ['First', 'Second'],
+    Sheets: {
+      First: { '!ref': 'A1:B1', A1: { t: 'n', v: 4 }, B1: { t: 'n', f: 'Units+1' } },
+      Second: {
+        '!ref': 'A1:A3',
+        A1: { t: 'n', f: 'Units+1' },
+        A2: { t: 'n', f: 'Dup' },
+        A3: { t: 'n', f: 'Relative' },
+      },
+    },
+    Workbook: {
+      Names: [
+        { Name: 'Units', Ref: 'First!$A$1', Comment: 'Published units', Hidden: true },
+        { Name: 'Units', Sheet: 0, Ref: 'SUM(First!$A$1)' },
+        { Name: 'Dup', Ref: 'First!$A$1' },
+        { Name: 'DUP', Ref: 'First!$A$1' },
+        { Name: 'Relative', Ref: 'First!A1' },
+        { Name: 'Union', Ref: 'First!$A$1,Second!$A$2' },
+        { Name: 'External', Ref: "'[elsewhere.xlsx]First'!$A$1" },
+      ],
+    },
+  };
+  const { file, report } = fromSheetJSWithRules(source);
+  expect(file).toMatchObject({ schemaVersion: 6, namedRanges: [{ name: 'Units' }] });
+  expect(report.issues).toContainEqual(
+    expect.objectContaining({ code: 'NAMES_UNSUPPORTED', count: 6 }),
+  );
+  expect(report.issues).toEqual(
+    expect.arrayContaining([
+      expect.objectContaining({ code: 'XLSX_DEFINED_NAME_COMMENTS_DROPPED', count: 1 }),
+      expect.objectContaining({ code: 'XLSX_DEFINED_NAME_VISIBILITY_DROPPED', count: 1 }),
+    ]),
+  );
+  const reader = new FileReader(file);
+  expect(reader.value(file.sheets[0].id, 0, 1)).toEqual({ error: '#NAME?' });
+  expect(reader.value(file.sheets[1].id, 0, 0)).toBe(5);
+  expect(() => fromSheetJSWithRules(source, { unsupported: 'strict' })).toThrow(
+    'Strict compatibility check failed',
+  );
+});
+
 it('reports formulas that reference independently authored defined names without flagging quoted text', () => {
   const source = XLSX.read(
     readFileSync('benchmarks/xlsx-defined-name-formulas-openpyxl-2026-11-12.xlsx'),

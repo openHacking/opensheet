@@ -29,6 +29,8 @@ Supported XLSX theme colors, legacy indexed colors and lightness tints in cell a
 
 Verified named XLSX cell styles are flattened into supported individual cell formatting. The compatibility report records the lost shared style linkage and omitted properties. [Named styles verification](../../docs/verification.md#xlsx-named-cell-styles-2026-12-03).
 
+`fromSheetJSWithRules` and `writeXlsx` map workbook- and worksheet-scoped names for absolute rectangular targets and standalone `#REF!` definitions. The compatibility report identifies skipped definitions and referencing cells. [Named ranges verification](../../docs/verification.md#xlsx-named-range-round-trip-2026-12-03).
+
 XLSX import and export report a potential semantic difference for detected `MATCH` and `VLOOKUP` calls. This conservative warning does not inspect the current lookup data: errors, blanks and wildcard matches can behave differently across applications. Strict conversion rejects the warning. The independent reader cases and their limits are documented in [formula reader findings](../../docs/formula-reader-findings.md). Other lookup functions and syntaxes are not fully audited.
 
 XLSX export writes literal boolean cells. LibreOffice 26.8.2.2 can rewrite those cells as `TRUE()` and `FALSE()` formulas on save while keeping the calculated values. The export report warns about that change to the cell inputs, and strict conversion rejects it. [Independent round trip](../../docs/verification.md#order-workbook-round-trip-in-libreoffice-2026-12-02).
