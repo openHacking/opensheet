@@ -1,5 +1,15 @@
 # Verification
 
+## Budget workbook round trip in LibreOffice (2026-12-02)
+
+The Chromium budget test opens the real demo, adds two cross-sheet mixed-reference formulas on `Notes`, reviews the XLSX compatibility report and downloads the workbook. openpyxl 3.1.5 confirms that the export contains all 12 formulas without cached results. A second file changes `Launch budget!D2` from 1 to 3 with openpyxl. Headless LibreOffice 26.8.2.2 recalculates both files. Independent readback verifies every line total, the grand totals of 13,097 and 17,897, the two mixed-reference results in each file and the first-row freeze. [Hashes and complete observations](../benchmarks/budget-stable-reader-2026-12-02/report.json).
+
+Calc retains the exact formula expressions and rewrites the number format of both `Notes` formulas from General to currency. On reimport OpenSheet displays `$2,400.00` and `$2,401.00` in the baseline, and `$7,200.00` and `$2,403.00` in the edited file. Both imports support another quantity edit, undo and redo. Copying those formulas one row down and one column right moves only their relative coordinates and calculates 4,800 and 4,802. The browser checks those formulas and values again after reload. Excel and native Calc editing of this budget remain open. [Browser tests](../tests/e2e/budget-stable-roundtrip.spec.ts).
+
+Regenerate the source by running `pnpm test:e2e tests/e2e/budget-stable-roundtrip.spec.ts --project=chromium --grep 'downloads the budget'`. Pass the test's `budget.xlsx` to `python3 scripts/budget-stable-roundtrip.py SOURCE.xlsx NEW_OUTPUT_DIRECTORY --soffice /path/to/soffice`. The script requires openpyxl and uses a temporary Calc profile. [Reproduction script](../scripts/budget-stable-roundtrip.py).
+
+All 24 related workload cases passed across Chromium, Firefox and WebKit. A fresh independent run using the retained browser download passed the same 24 formula-result checks across the two Calc saves.
+
 ## Order workbook edit in the Calc interface (2026-12-02)
 
 On macOS 26.5 (25F71), LibreOffice Calc 26.8.2.2 (`9dea406ab7695df6325b11b0e19fdca8db4b7276`) opened a copy of the retained browser export in a dedicated profile. At 100% in the English (USA) interface, the Orders sheet showed IDs `0003`, `0002`, `0001`, prices `100.00`, `7.25`, `12.50` and the `Orders` heading spanning G1:H1. The Summary tab showed 164.5.

@@ -1,0 +1,375 @@
+{
+  "readerVersion": "LibreOffice 26.8.2.2 9dea406ab7695df6325b11b0e19fdca8db4b7276",
+  "inspectorVersion": "openpyxl 3.1.5",
+  "edit": "openpyxl changes Launch budget!D2 from 1 to 3 before Calc recalculates",
+  "artifacts": {
+    "budget.xlsx": {
+      "sha256": "7151c95719993c13d3ad0b1cc3b9d11603eb4b2f4e11c5d031db58ed28b53b71",
+      "calculated": false,
+      "freeze": {
+        "Launch budget": "A2",
+        "Notes": null
+      },
+      "cells": {
+        "Launch budget": [
+          {
+            "address": "D2",
+            "formula": null,
+            "value": 1,
+            "format": "General"
+          },
+          {
+            "address": "F2",
+            "formula": "=D2*E2",
+            "value": null,
+            "format": "$#,##0.00"
+          },
+          {
+            "address": "F3",
+            "formula": "=D3*E3",
+            "value": null,
+            "format": "$#,##0.00"
+          },
+          {
+            "address": "F4",
+            "formula": "=D4*E4",
+            "value": null,
+            "format": "$#,##0.00"
+          },
+          {
+            "address": "F5",
+            "formula": "=D5*E5",
+            "value": null,
+            "format": "$#,##0.00"
+          },
+          {
+            "address": "F6",
+            "formula": "=D6*E6",
+            "value": null,
+            "format": "$#,##0.00"
+          },
+          {
+            "address": "F7",
+            "formula": "=D7*E7",
+            "value": null,
+            "format": "$#,##0.00"
+          },
+          {
+            "address": "F8",
+            "formula": "=D8*E8",
+            "value": null,
+            "format": "$#,##0.00"
+          },
+          {
+            "address": "F9",
+            "formula": "=D9*E9",
+            "value": null,
+            "format": "$#,##0.00"
+          },
+          {
+            "address": "F10",
+            "formula": "=D10*E10",
+            "value": null,
+            "format": "$#,##0.00"
+          },
+          {
+            "address": "F11",
+            "formula": "=SUM(F2:F10)",
+            "value": null,
+            "format": "$#,##0.00"
+          }
+        ],
+        "Notes": [
+          {
+            "address": "D2",
+            "formula": "='Launch budget'!$D2*'Launch budget'!E$2",
+            "value": null,
+            "format": "General"
+          },
+          {
+            "address": "E2",
+            "formula": "='Launch budget'!$D$2+'Launch budget'!E$2",
+            "value": null,
+            "format": "General"
+          }
+        ]
+      }
+    },
+    "edit-input.xlsx": {
+      "sha256": "a7d8a2f03048929832cb1b53918ba567cd49b6f8a3c7277e37d6c4cc95c48fde",
+      "calculated": false,
+      "freeze": {
+        "Launch budget": "A2",
+        "Notes": null
+      },
+      "cells": {
+        "Launch budget": [
+          {
+            "address": "D2",
+            "formula": null,
+            "value": 3,
+            "format": "General"
+          },
+          {
+            "address": "F2",
+            "formula": "=D2*E2",
+            "value": null,
+            "format": "$#,##0.00"
+          },
+          {
+            "address": "F3",
+            "formula": "=D3*E3",
+            "value": null,
+            "format": "$#,##0.00"
+          },
+          {
+            "address": "F4",
+            "formula": "=D4*E4",
+            "value": null,
+            "format": "$#,##0.00"
+          },
+          {
+            "address": "F5",
+            "formula": "=D5*E5",
+            "value": null,
+            "format": "$#,##0.00"
+          },
+          {
+            "address": "F6",
+            "formula": "=D6*E6",
+            "value": null,
+            "format": "$#,##0.00"
+          },
+          {
+            "address": "F7",
+            "formula": "=D7*E7",
+            "value": null,
+            "format": "$#,##0.00"
+          },
+          {
+            "address": "F8",
+            "formula": "=D8*E8",
+            "value": null,
+            "format": "$#,##0.00"
+          },
+          {
+            "address": "F9",
+            "formula": "=D9*E9",
+            "value": null,
+            "format": "$#,##0.00"
+          },
+          {
+            "address": "F10",
+            "formula": "=D10*E10",
+            "value": null,
+            "format": "$#,##0.00"
+          },
+          {
+            "address": "F11",
+            "formula": "=SUM(F2:F10)",
+            "value": null,
+            "format": "$#,##0.00"
+          }
+        ],
+        "Notes": [
+          {
+            "address": "D2",
+            "formula": "='Launch budget'!$D2*'Launch budget'!E$2",
+            "value": null,
+            "format": "General"
+          },
+          {
+            "address": "E2",
+            "formula": "='Launch budget'!$D$2+'Launch budget'!E$2",
+            "value": null,
+            "format": "General"
+          }
+        ]
+      }
+    },
+    "calc-initial.xlsx": {
+      "sha256": "e693e8d1f95b9f58f7808cd9383b3e9b52d03b196665b3db39448b4c88ca0547",
+      "calculated": true,
+      "freeze": {
+        "Launch budget": "A2",
+        "Notes": null
+      },
+      "cells": {
+        "Launch budget": [
+          {
+            "address": "D2",
+            "formula": null,
+            "value": 1,
+            "format": "General"
+          },
+          {
+            "address": "F2",
+            "formula": "=D2*E2",
+            "value": 2400,
+            "format": "\\$#,##0.00"
+          },
+          {
+            "address": "F3",
+            "formula": "=D3*E3",
+            "value": 3800,
+            "format": "\\$#,##0.00"
+          },
+          {
+            "address": "F4",
+            "formula": "=D4*E4",
+            "value": 900,
+            "format": "\\$#,##0.00"
+          },
+          {
+            "address": "F5",
+            "formula": "=D5*E5",
+            "value": 1800,
+            "format": "\\$#,##0.00"
+          },
+          {
+            "address": "F6",
+            "formula": "=D6*E6",
+            "value": 1400,
+            "format": "\\$#,##0.00"
+          },
+          {
+            "address": "F7",
+            "formula": "=D7*E7",
+            "value": 147,
+            "format": "\\$#,##0.00"
+          },
+          {
+            "address": "F8",
+            "formula": "=D8*E8",
+            "value": 650,
+            "format": "\\$#,##0.00"
+          },
+          {
+            "address": "F9",
+            "formula": "=D9*E9",
+            "value": 1200,
+            "format": "\\$#,##0.00"
+          },
+          {
+            "address": "F10",
+            "formula": "=D10*E10",
+            "value": 800,
+            "format": "\\$#,##0.00"
+          },
+          {
+            "address": "F11",
+            "formula": "=SUM(F2:F10)",
+            "value": 13097,
+            "format": "\\$#,##0.00"
+          }
+        ],
+        "Notes": [
+          {
+            "address": "D2",
+            "formula": "='Launch budget'!$D2*'Launch budget'!E$2",
+            "value": 2400,
+            "format": "\\$#,##0.00"
+          },
+          {
+            "address": "E2",
+            "formula": "='Launch budget'!$D$2+'Launch budget'!E$2",
+            "value": 2401,
+            "format": "\\$#,##0.00"
+          }
+        ]
+      }
+    },
+    "calc-edited.xlsx": {
+      "sha256": "b93330e9cf7947128e075affc2cf24d8f5685dea068dcaf011562baf6090cad3",
+      "calculated": true,
+      "freeze": {
+        "Launch budget": "A2",
+        "Notes": null
+      },
+      "cells": {
+        "Launch budget": [
+          {
+            "address": "D2",
+            "formula": null,
+            "value": 3,
+            "format": "General"
+          },
+          {
+            "address": "F2",
+            "formula": "=D2*E2",
+            "value": 7200,
+            "format": "\\$#,##0.00"
+          },
+          {
+            "address": "F3",
+            "formula": "=D3*E3",
+            "value": 3800,
+            "format": "\\$#,##0.00"
+          },
+          {
+            "address": "F4",
+            "formula": "=D4*E4",
+            "value": 900,
+            "format": "\\$#,##0.00"
+          },
+          {
+            "address": "F5",
+            "formula": "=D5*E5",
+            "value": 1800,
+            "format": "\\$#,##0.00"
+          },
+          {
+            "address": "F6",
+            "formula": "=D6*E6",
+            "value": 1400,
+            "format": "\\$#,##0.00"
+          },
+          {
+            "address": "F7",
+            "formula": "=D7*E7",
+            "value": 147,
+            "format": "\\$#,##0.00"
+          },
+          {
+            "address": "F8",
+            "formula": "=D8*E8",
+            "value": 650,
+            "format": "\\$#,##0.00"
+          },
+          {
+            "address": "F9",
+            "formula": "=D9*E9",
+            "value": 1200,
+            "format": "\\$#,##0.00"
+          },
+          {
+            "address": "F10",
+            "formula": "=D10*E10",
+            "value": 800,
+            "format": "\\$#,##0.00"
+          },
+          {
+            "address": "F11",
+            "formula": "=SUM(F2:F10)",
+            "value": 17897,
+            "format": "\\$#,##0.00"
+          }
+        ],
+        "Notes": [
+          {
+            "address": "D2",
+            "formula": "='Launch budget'!$D2*'Launch budget'!E$2",
+            "value": 7200,
+            "format": "\\$#,##0.00"
+          },
+          {
+            "address": "E2",
+            "formula": "='Launch budget'!$D$2+'Launch budget'!E$2",
+            "value": 2403,
+            "format": "\\$#,##0.00"
+          }
+        ]
+      }
+    }
+  }
+}
