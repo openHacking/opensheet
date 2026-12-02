@@ -2,9 +2,6 @@ import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import { expect, test, type Page } from '@playwright/test';
 
-const directory = new URL('../../benchmarks/order-stable-reader-2026-12-02/', import.meta.url);
-const evidence = JSON.parse(readFileSync(new URL('report.json', directory), 'utf8'));
-
 function readOrders(page: Page) {
   return page.evaluate(async () => {
     const book = window.opensheet.getWorkbook();
@@ -22,13 +19,22 @@ function readOrders(page: Page) {
   });
 }
 
-for (const [name, quantity, total] of [
-  ['calc-baseline.xlsx', 4, 164.5],
-  ['calc-edited.xlsx', 6, 189.5],
+for (const [folder, name, quantity, total] of [
+  ['order-stable-reader-2026-12-02', 'calc-baseline.xlsx', 4, 164.5],
+  ['order-stable-reader-2026-12-02', 'calc-edited.xlsx', 6, 189.5],
+  ['order-calc-ui-2026-12-02', 'calc-ui-orders.xlsx', 6, 189.5],
 ] as const) {
   test(`saved order workload reimports, recalculates and reopens from ${name}`, async ({
     page,
   }) => {
+    const directory = new URL(`../../benchmarks/${folder}/`, import.meta.url);
+    const evidence = JSON.parse(readFileSync(new URL('report.json', directory), 'utf8'));
+    if (folder === 'order-calc-ui-2026-12-02') {
+      const ods = readFileSync(new URL('calc-ui-orders.ods', directory));
+      expect(createHash('sha256').update(ods).digest('hex')).toBe(
+        evidence.artifacts['calc-ui-orders.ods'].sha256,
+      );
+    }
     const buffer = readFileSync(new URL(name, directory));
     expect(createHash('sha256').update(buffer).digest('hex')).toBe(evidence.artifacts[name].sha256);
     await page.goto('/#budget');

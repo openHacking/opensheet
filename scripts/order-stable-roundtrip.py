@@ -66,15 +66,20 @@ def check(result, quantity, *, saved, caches):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('source', type=Path, help='orders.xlsx from the browser order-workload test')
+    parser.add_argument('source', type=Path, help='browser orders.xlsx or an edited Calc ODS')
     parser.add_argument('output', type=Path, help='new artifact directory')
     parser.add_argument('--soffice', default='soffice')
+    parser.add_argument('--calc-ui', action='store_true', help='verify a Calc ODS with Orders!B4 edited to 6')
     args = parser.parse_args()
+    extension = '.ods' if args.calc_ui else '.xlsx'
+    if args.source.suffix.lower() != extension:
+        parser.error(f'Expected a {extension} source for this mode')
     output = args.output.resolve()
     output.mkdir()
-    source = output / 'orders.xlsx'
+    source = output / ('calc-ui-orders.ods' if args.calc_ui else 'orders.xlsx')
     shutil.copyfile(args.source, source)
     version = subprocess.check_output([args.soffice, '--version'], text=True, timeout=30).strip()
+    artifacts = {}
 
     with TemporaryDirectory(prefix='opensheet-order-calc-') as profile:
         def recalculate(path, name):
@@ -85,36 +90,42 @@ def main():
                     '--outdir', folder, str(path),
                 ], check=True, capture_output=True, text=True, timeout=60)
                 target = output / name
-                shutil.copyfile(Path(folder) / path.name, target)
+                shutil.copyfile(Path(folder) / path.with_suffix('.xlsx').name, target)
                 return target
 
-        baseline = recalculate(source, 'calc-baseline.xlsx')
-        edit_input = output / 'edit-input.xlsx'
-        workbook = openpyxl.load_workbook(baseline)
-        try:
-            workbook['Orders']['B4'] = 6
-            workbook.save(edit_input)
-        finally:
-            workbook.close()
-        edited = recalculate(edit_input, 'calc-edited.xlsx')
+        if args.calc_ui:
+            artifacts[source.name] = {'sha256': hashlib.sha256(source.read_bytes()).hexdigest()}
+            edited = recalculate(source, 'calc-ui-orders.xlsx')
+            checks = [(edited, 6, True, True)]
+            edit = 'Orders!B4 changed from 4 to 6 and saved as ODS in Calc before headless XLSX conversion'
+        else:
+            baseline = recalculate(source, 'calc-baseline.xlsx')
+            edit_input = output / 'edit-input.xlsx'
+            workbook = openpyxl.load_workbook(baseline)
+            try:
+                workbook['Orders']['B4'] = 6
+                workbook.save(edit_input)
+            finally:
+                workbook.close()
+            edited = recalculate(edit_input, 'calc-edited.xlsx')
+            checks = [(source, 4, False, False), (baseline, 4, True, True),
+                      (edit_input, 6, True, False), (edited, 6, True, True)]
+            edit = 'openpyxl changes Orders!B4 from 4 to 6 and writes edit-input.xlsx without caches'
 
-    artifacts = {}
-    for path, quantity, saved, caches in [
-        (source, 4, False, False), (baseline, 4, True, True),
-        (edit_input, 6, True, False), (edited, 6, True, True),
-    ]:
+    for path, quantity, saved, caches in checks:
         observed = inspect(path)
         check(observed, quantity, saved=saved, caches=caches)
         artifacts[path.name] = {'sha256': hashlib.sha256(path.read_bytes()).hexdigest(), **observed}
     report = {
         'readerVersion': version,
         'inspectorVersion': f'openpyxl {openpyxl.__version__}',
-        'edit': 'openpyxl changes Orders!B4 from 4 to 6 and writes edit-input.xlsx without caches',
+        'edit': edit,
         'readerMode': 'Headless Calc XLSX save with a temporary profile',
         'artifacts': artifacts,
     }
     (output / 'report.json').write_text(json.dumps(report, indent=2) + '\n', encoding='utf-8')
-    print(f'{version}: verified baseline 164.5 and edited 189.5')
+    observation = 'verified Calc edit 189.5' if args.calc_ui else 'verified baseline 164.5 and edited 189.5'
+    print(f'{version}: {observation}')
 
 
 if __name__ == '__main__':

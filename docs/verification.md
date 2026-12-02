@@ -1,12 +1,22 @@
 # Verification
 
+## Order workbook edit in the Calc interface (2026-12-02)
+
+On macOS 26.5 (25F71), LibreOffice Calc 26.8.2.2 (`9dea406ab7695df6325b11b0e19fdca8db4b7276`) opened a copy of the retained browser export in a dedicated profile. At 100% in the English (USA) interface, the Orders sheet showed IDs `0003`, `0002`, `0001`, prices `100.00`, `7.25`, `12.50` and the `Orders` heading spanning G1:H1. The Summary tab showed 164.5.
+
+With B4 selected, typing `6` and pressing Enter changed E4 from 50 to 75 and Summary!A1 to 189.5. The edit was saved in the Calc interface as ODS. A separate headless Calc conversion produced XLSX. openpyxl read back both formulas and caches from the converted file, including the cross-sheet `SUM`, literal text IDs, the three `0.00` formats and the merged heading. Calc again emitted boolean formulas with the original boolean values. [Native ODS, converted XLSX hashes and independent observations](../benchmarks/order-calc-ui-2026-12-02/report.json).
+
+Run `python3 scripts/order-stable-roundtrip.py CALC_EDITED.ods NEW_OUTPUT_DIRECTORY --calc-ui --soffice /path/to/soffice` to repeat the conversion and checks from the saved ODS. The browser reimport test verifies the converted file through compatibility review, filter, edit, undo, redo and reload. The native visual observations cover the initially opened export at 100%. The file picker timed out during the attempt to reopen the converted copy in Calc, so its post-conversion check uses file inspection and browser display. Excel and broader visual and sorting coverage remain open. [Browser tests](../tests/e2e/order-stable-roundtrip.spec.ts).
+
+All 12 order-workload cases passed across Chromium, Firefox and WebKit. The original browser export and its initial Calc copy still have the same SHA-256.
+
 ## Order workbook round trip in LibreOffice (2026-12-02)
 
 The order workload browser test downloads XLSX after showing the compatibility report. The retained Chromium export has literal boolean inputs, text IDs with leading zeros, the three line formulas, the cross-sheet `SUM`, numeric price formats and the `G1:H1` merge. The four arithmetic and sum formulas have empty caches in the export.
 
 LibreOffice 26.8.2.2 recalculated and saved the file headlessly. openpyxl 3.1.5 independently read back line totals of 100, 14.5 and 50 and a grand total of 164.5. A separate openpyxl edit changed `Orders!B4` from 4 to 6 and cleared formula caches on save. Calc then recalculated the last line to 75 and the grand total to 189.5. The saved workbooks retain the order, leading zeros, formulas, `0.00` price format and merged heading. Calc rewrites the three literal boolean inputs as `TRUE()` and `FALSE()` formulas, with the same calculated values. The export report now discloses this behavior, and strict conversion rejects the approximation. [SHA-256 and independent observations](../benchmarks/order-stable-reader-2026-12-02/report.json).
 
-Chromium, Firefox and WebKit reimport both Calc saves through file review, check the known margin loss, filter the boolean results, edit the order and verify the recalculation, undo, redo and reload. The edit applied between Calc saves used openpyxl. Excel, native Calc editing and visual layout review remain open. [Browser reimport tests](../tests/e2e/order-stable-roundtrip.spec.ts).
+Chromium, Firefox and WebKit reimport both Calc saves through file review, check the known margin loss, filter the boolean results, edit the order and verify the recalculation, undo, redo and reload. The edit applied between these two headless Calc saves used openpyxl. [Browser reimport tests](../tests/e2e/order-stable-roundtrip.spec.ts).
 
 All 114 related browser cases and 1,175 unit tests passed. The independent reader script also passed a fresh run using the retained source.
 
