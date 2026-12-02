@@ -319,6 +319,12 @@ The equivalent low-level command is `{ type: 'core.sheet.validation', payload: {
 
 The editor offers **Save anyway** for warned cell and formula-bar drafts and bulk edits. Use `app.commands.executeWithValidationReview(command, { signal, isCurrent })` to present the same review from a host control. It returns the commit or `undefined` for a no-op. The optional `isCurrent` callback lets the host check that its control still targets the attached workbook. Cancelling review leaves the earlier revision in place. Command reviews omit an existing violation when the same rule and calculated value still fail at the same cell identity. Changing the invalid value, changing the rule, or causing another cell to fail requires review. Formula validation compares both revisions at the same time. Oversized requests and internal validation imports can report warnings without an approval token.
 
+### Conditional formatting
+
+`sheet.setConditionalFormats(rules)` replaces the worksheet's conditional rules in an undoable command. `sheet.getConditionalFormats()` reads a detached copy of the committed collection. Each rule has an `id`, half-open `range`, numeric, text or formula `condition`, visual `style`, and `stopIfTrue` flag. Earlier matches win per style property, and a matching stop rule ends evaluation for that cell.
+
+`sheet.getConditionalStyles('A1:B4', { signal })` reads resolved styles in row-major order at the captured revision. The result includes base style and matching visual overrides. It leaves stored cells and styles unchanged. A revision conflict, cancellation or a viewport exceeding 10,000 cells or the rule work budget rejects the read. Conditional rules persist in local workbook history. Portable native exports currently reject active conditional formatting. [Implementation and limits](conditional-format-design.md).
+
 ### Cell notes and links
 
 ```ts

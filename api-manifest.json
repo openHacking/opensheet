@@ -52,6 +52,7 @@
     "getMetadata",
     "getAxes",
     "readCells",
+    "readConditionalStyles",
     "scanCells",
     "execute",
     "confirmValidationWarning",
@@ -64,7 +65,10 @@
   ],
   "sheetMethods": [
     "getValidationRules",
-    "setValidationRules"
+    "setValidationRules",
+    "getConditionalFormats",
+    "setConditionalFormats",
+    "getConditionalStyles"
   ],
   "commands": [
     "core.cells.pasteTile",
@@ -95,6 +99,7 @@
     "core.sheet.freeze",
     "core.sheet.filter",
     "core.sheet.validation",
+    "core.sheet.conditionalFormats",
     "core.sheet.sort"
   ],
   "errors": [

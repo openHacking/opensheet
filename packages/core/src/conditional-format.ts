@@ -16,8 +16,6 @@ import {
 } from './validation-model.js';
 import { abortable, verificationYield } from './verification-yield.js';
 
-// Internal model only. A persisted schema, commands, calculated-value plumbing and UI
-// are prerequisites before conditional formatting can be exposed as a feature.
 const numeric = z
   .object({
     kind: z.literal('number'),
@@ -64,6 +62,7 @@ const ruleSchema = z
   .strict();
 export type ConditionalRule = z.infer<typeof ruleSchema>;
 const MAX_RULES = 1024;
+export const conditionalRulesSchema = z.array(ruleSchema).max(MAX_RULES);
 const MAX_TEXT = 1_000_000;
 
 /** Validate and detach rules; array order is priority, highest first. */

@@ -77,6 +77,7 @@ writeFileSync(
         'getMetadata',
         'getAxes',
         'readCells',
+        'readConditionalStyles',
         'scanCells',
         'execute',
         'confirmValidationWarning',
@@ -87,7 +88,13 @@ writeFileSync(
         'streamJSON',
         'streamBinary',
       ],
-      sheetMethods: ['getValidationRules', 'setValidationRules'],
+      sheetMethods: [
+        'getValidationRules',
+        'setValidationRules',
+        'getConditionalFormats',
+        'setConditionalFormats',
+        'getConditionalStyles',
+      ],
       commands: Object.keys(commandSchemas),
       errors: [
         'INVALID_ARGUMENT',

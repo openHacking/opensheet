@@ -60,6 +60,7 @@ export function serveWorker(scope: {
           'search',
           'navigateData',
           'readCells',
+          'readConditionalStyles',
           'exportNativeMetadata',
           'execute',
           'confirmValidationWarning',
@@ -157,6 +158,12 @@ export function serveWorker(scope: {
               break;
             case 'validationRules':
               result = engine.validationRules(args[0], args[1]);
+              break;
+            case 'conditionalFormatRules':
+              result = engine.conditionalFormatRules(args[0], args[1]);
+              break;
+            case 'readConditionalStyles':
+              result = await engine.readConditionalStyles(args[0], args[1], args[2]);
               break;
             case 'navigateData':
               result = await engine.navigateData(args[0], args[1], args[2], args[3], args[4]);

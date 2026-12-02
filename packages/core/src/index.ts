@@ -81,6 +81,7 @@ export type { SortColumn } from './sort-values.js';
 
 export type { WorksheetFilter, FilterCriterion } from './filter-schema.js';
 export type { ValidationEntry } from './validation-model.js';
+export type { ConditionalRule } from './conditional-format.js';
 export { matchesValidationRule } from './validation-rule.js';
 export type { ValidationRule } from './validation-rule.js';
 

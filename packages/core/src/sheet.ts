@@ -6,6 +6,7 @@ import { Range } from './range.js';
 import { assert, type Rect } from './types.js';
 import type { Workbook } from './workbook.js';
 import type { ValidationEntry } from './validation-model.js';
+import type { ConditionalRule } from './conditional-format.js';
 
 export class Sheet {
   constructor(
@@ -142,6 +143,19 @@ export class Sheet {
       { type: 'core.sheet.validation', payload: { sheetId: this.id, rules } },
       options,
     );
+  }
+  getConditionalFormats(): Promise<ConditionalRule[]> {
+    return this.workbook.conditionalFormatRules(this.id);
+  }
+  setConditionalFormats(rules: readonly ConditionalRule[], options?: { signal?: AbortSignal }) {
+    return this.workbook.execute(
+      { type: 'core.sheet.conditionalFormats', payload: { sheetId: this.id, rules } },
+      options,
+    );
+  }
+  /** Read resolved styles in row-major order without editing stored cell styles. */
+  getConditionalStyles(range: string | Rect, options?: { signal?: AbortSignal }) {
+    return this.workbook.readConditionalStyles(this.id, parseRange(range), options);
   }
   sort(
     range: string | Rect,

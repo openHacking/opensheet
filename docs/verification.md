@@ -1,5 +1,9 @@
 # Verification
 
+## Persistent conditional formatting in core (2026-12-03)
+
+The workbook Worker commits numeric, text and formula rules alongside existing data validation. The browser test verifies first-match priority per style property, stop behavior, text matching, blanks and errors, a formula dependency on another sheet and separate base and resolved styles. A duplicate rule aborts a transaction containing a value edit. The test also checks a bounded viewport, cancellation, row insertion, rename, sheet removal, undo, redo and reopen. It inspects the stored engine and schema versions, and verifies that legacy file exports refuse active rules. Removing rules restores validation-only export while the engine version continues to protect newer history. The storage tests confirm that an inconsistent head version or invalid rule range fails before reclamation. [Browser test](../tests/e2e/conditional-format-workbook.spec.ts), [storage tests](../tests/storage.test.ts), [format policy](adr/0001-native-format-versions.md).
+
 ## Validation review for formula bar, replacement and structural edits (2026-12-03)
 
 The formula bar offers the shared review and keeps a declined formula in draft recovery. The replacement dialog keeps the captured query and selection scope, preserves its inputs after cancellation, and refuses approval after the workbook changes or the form closes. A hard rule in another targeted cell aborts an entire replacement, even when a rule also warns. Row insertion inside a required range and deleting a referenced sheet both offer review before changing the workbook. Browser tests check preserved cell data and revision after cancellation, exact approval, transformed rules and undo. [Formula bar](../tests/e2e/validation-warning-approval.spec.ts), [replacement](../tests/e2e/replace-dialog.spec.ts), [structural edits](../tests/e2e/validation-warning-bulk.spec.ts).

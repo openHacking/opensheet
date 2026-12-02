@@ -15,6 +15,7 @@ import { validateCommand } from './commands.js';
 import { createSheet, createSnapshot, checkBounds } from './model.js';
 import { Sheet } from './sheet.js';
 import type { ValidationEntry } from './validation-model.js';
+import type { ConditionalRule } from './conditional-format.js';
 import type { NativeWorkbookFile } from './validation-file-migration.js';
 import {
   withValidationMetadata,
@@ -849,6 +850,29 @@ export class Workbook {
     const rules: ValidationEntry[] = await this.rpc('validationRules', [sheetId, revision]);
     assert(revision === this.revision, 'REVISION_CONFLICT', 'Workbook changed during read');
     return rules;
+  }
+  async conditionalFormatRules(sheetId: string): Promise<ConditionalRule[]> {
+    await this.ready();
+    const revision = this.revision;
+    const rules: ConditionalRule[] = await this.rpc('conditionalFormatRules', [sheetId, revision]);
+    assert(revision === this.revision, 'REVISION_CONFLICT', 'Workbook changed during read');
+    return rules;
+  }
+  async readConditionalStyles(
+    sheetId: string,
+    range: Rect,
+    options: { signal?: AbortSignal } = {},
+  ): Promise<CellStyle[]> {
+    await this.ready();
+    const revision = this.revision;
+    const styles: CellStyle[] = await this.rpc(
+      'readConditionalStyles',
+      [sheetId, range, revision],
+      [],
+      options.signal,
+    );
+    assert(revision === this.revision, 'REVISION_CONFLICT', 'Workbook changed during read');
+    return styles;
   }
   isLoaded(sheet: string, row: number, column: number) {
     return !!this.cache.get(blockAddress(sheet, row, column));

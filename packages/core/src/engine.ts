@@ -9,7 +9,7 @@ import { createTileOffsetter, tileCell, validatePasteTile, type PasteTile } from
 import { compareSortKeys, sortColumns, sortKey } from './sort-values.js';
 import { AxisIndex } from './axis-index.js';
 import { overlay } from './copy-on-write.js';
-import { contains, intersects } from './address.js';
+import { contains, intersects, validateRect } from './address.js';
 import { parseFormula, type AST } from '@opensheetjs/formula';
 import { decodeBlock, encodeBlock, ColumnPage, type EncodedBlock } from './block-codec.js';
 import {
@@ -44,6 +44,8 @@ import {
 } from './validation-model.js';
 import {
   conditionalViewportWithFormulas,
+  rewriteConditionalSheetReferences,
+  transformConditionalRules,
   validateConditionalRules,
   type ConditionalRule,
 } from './conditional-format.js';
@@ -145,13 +147,16 @@ type Metadata = {
   snapshot: WorkbookSnapshot;
   filtered: Record<string, number[]>;
   validation?: Record<string, ValidationEntry[]>;
+  conditionalFormats?: Record<string, ConditionalRule[]>;
 };
 type ImportMetadata = { file: WorkbookFile; validation?: Metadata['validation'] };
 type BinaryImportSource = Blob | Uint8Array | ReadableStream<Uint8Array>;
 type ImportSource =
   | { json: WorkbookFile | ValidationWorkbookFile | JSONSource }
   | { binary: BinaryImportSource };
-type StoredWorkbook = WorkbookFile | (Omit<WorkbookFile, 'schemaVersion'> & { schemaVersion: 4 });
+type StoredWorkbook =
+  | WorkbookFile
+  | (Omit<WorkbookFile, 'schemaVersion'> & { schemaVersion: 4 | 5 });
 type StoredMetadata = Omit<Metadata, 'snapshot'> & { snapshot: StoredWorkbook; styleIds: string[] };
 type HistoryAudit = {
   signal: AbortSignal;
@@ -168,7 +173,7 @@ const encodeMetadata = (metadata: Metadata): StoredMetadata => ({
   ...metadata,
   snapshot: {
     ...encodeWorkbookFile(metadata.snapshot),
-    schemaVersion: metadata.validation ? 4 : 3,
+    schemaVersion: metadata.conditionalFormats ? 5 : metadata.validation ? 4 : 3,
   },
   styleIds: Object.keys(metadata.snapshot.styles),
 });
@@ -270,6 +275,7 @@ export class Engine {
   private importRead?: AbortController;
   private historyAudit?: AbortController;
   private headPublication?: AbortController;
+  private conditionalRead?: AbortController;
   private pendingValidationWarning?: PendingValidationWarning;
   private validationListSheets = new WeakMap<NonNullable<Metadata['validation']>, string[]>();
   private poisoned = false;
@@ -359,6 +365,7 @@ export class Engine {
     this.importRead?.abort(reason);
     this.historyAudit?.abort(reason);
     this.headPublication?.abort(reason);
+    this.conditionalRead?.abort(reason);
   }
   private get creationKey() {
     return `${this.id}/new-workbook`;
@@ -653,7 +660,7 @@ export class Engine {
           );
         }
         this.validateStoredStyleIds(stored);
-        this.checkStoredValidation(stored);
+        this.checkStoredRules(stored);
         checkedMetadata.add(metadataId);
       }
       if (index < this.head.past.length) pastBytes += h.bytes;
@@ -859,13 +866,15 @@ export class Engine {
   private async readMetadataEnvelope(id: string): Promise<StoredMetadata> {
     const stored = await this.db.get<StoredMetadata>('records', id);
     assert(stored, 'CORRUPT_STORAGE', 'Workbook metadata is missing');
+    const engineVersion = this.head.engineFormatVersion ?? 1;
     assert(
       typeof stored === 'object' &&
         !Array.isArray(stored) &&
         Object.keys(stored).every(
           (key) =>
             ['snapshot', 'styleIds', 'filtered', 'importRevision'].includes(key) ||
-            (key === 'validation' && this.head.engineFormatVersion === 2),
+            (key === 'validation' && engineVersion >= 2) ||
+            (key === 'conditionalFormats' && engineVersion === 3),
         ),
       'CORRUPT_STORAGE',
       'Unknown stored workbook metadata; open with a compatible version or restore a backup',
@@ -877,8 +886,14 @@ export class Engine {
       'Invalid stored workbook schema',
     );
     assert(
-      (version === 3 && stored.validation === undefined) ||
-        (version === 4 && this.head.engineFormatVersion === 2 && stored.validation !== undefined),
+      (version === 3 &&
+        stored.validation === undefined &&
+        stored.conditionalFormats === undefined) ||
+        (version === 4 &&
+          engineVersion >= 2 &&
+          stored.validation !== undefined &&
+          stored.conditionalFormats === undefined) ||
+        (version === 5 && engineVersion === 3 && stored.conditionalFormats !== undefined),
       'UNSUPPORTED_VERSION',
       `Stored workbook schema ${version} is unsupported; use a compatible version`,
     );
@@ -907,27 +922,44 @@ export class Engine {
   private decodeStoredMetadata(stored: StoredMetadata): Metadata {
     const snapshot = decodeFileMetadata(legacyMetadataShape(stored.snapshot));
     this.validateStoredStyleIds(stored);
-    this.checkStoredValidation(stored);
+    this.checkStoredRules(stored);
     snapshot.styles = Object.fromEntries(
       stored.styleIds.map((id, i) => [id, stored.snapshot.styles[i]]),
     );
     const { styleIds, ...metadata } = stored;
     return { ...metadata, snapshot };
   }
-  private checkStoredValidation(stored: StoredMetadata) {
-    if (stored.validation === undefined) return;
-    assert(
-      stored.validation &&
-        typeof stored.validation === 'object' &&
-        !Array.isArray(stored.validation),
-      'CORRUPT_STORAGE',
-      'Invalid stored validation rules',
+  private checkStoredRules(stored: StoredMetadata) {
+    this.checkStoredRuleCollection(
+      stored,
+      stored.validation,
+      validateValidationEntries,
+      'validation',
     );
-    for (const [id, rules] of Object.entries(stored.validation)) {
+    this.checkStoredRuleCollection(
+      stored,
+      stored.conditionalFormats,
+      validateConditionalRules,
+      'conditional formatting',
+    );
+  }
+  private checkStoredRuleCollection(
+    stored: StoredMetadata,
+    collection: Metadata['validation'] | Metadata['conditionalFormats'],
+    validate: (input: unknown, rows: number, columns: number) => unknown,
+    label: string,
+  ) {
+    if (collection === undefined) return;
+    assert(
+      collection && typeof collection === 'object' && !Array.isArray(collection),
+      'CORRUPT_STORAGE',
+      `Invalid stored ${label} rules`,
+    );
+    for (const [id, rules] of Object.entries(collection)) {
       const sheet = stored.snapshot.sheets.find((candidate) => candidate.id === id);
-      assert(sheet, 'CORRUPT_STORAGE', 'Validation references an unknown sheet');
+      assert(sheet, 'CORRUPT_STORAGE', `Stored ${label} references an unknown sheet`);
       try {
-        validateValidationEntries(
+        validate(
           rules,
           sheet.rows.order.reduce((sum, run) => sum + run[1], 0),
           sheet.columns.order.reduce((sum, run) => sum + run[1], 0),
@@ -936,7 +968,7 @@ export class Engine {
         if (!(error instanceof OpenSheetError)) throw error;
         throw new OpenSheetError(
           'CORRUPT_STORAGE',
-          `Invalid stored validation rules: ${error.message}`,
+          `Invalid stored ${label} rules: ${error.message}`,
         );
       }
     }
@@ -987,8 +1019,58 @@ export class Engine {
     const rules = this.metadata.validation;
     return rules && Object.hasOwn(rules, sheetId) ? structuredClone(rules[sheetId]) : [];
   }
+  conditionalFormatRules(sheetId: string, revision: number): ConditionalRule[] {
+    assert(revision === this.head.revision, 'REVISION_CONFLICT', 'Workbook changed during read');
+    assert(
+      this.metadata.snapshot.sheets.some(({ id }) => id === sheetId),
+      'INVALID_ARGUMENT',
+      'Unknown sheet',
+    );
+    const formats = this.metadata.conditionalFormats;
+    return formats && Object.hasOwn(formats, sheetId) ? structuredClone(formats[sheetId]) : [];
+  }
+  async readConditionalStyles(
+    sheetId: string,
+    range: Rect,
+    revision: number,
+  ): Promise<CellStyle[]> {
+    assert(revision === this.head.revision, 'REVISION_CONFLICT', 'Workbook changed during read');
+    validateRect(range);
+    const sheet = this.metadata.snapshot.sheets.find(({ id }) => id === sheetId);
+    assert(
+      sheet && range.endRow <= sheet.rowOrder.length && range.endColumn <= sheet.columnOrder.length,
+      'INVALID_RANGE',
+      'Conditional formatting range exceeds sheet dimensions',
+    );
+    const area = (range.endRow - range.startRow) * (range.endColumn - range.startColumn);
+    assert(area <= 10_000, 'LIMIT_EXCEEDED', 'Conditional formatting viewport exceeds work budget');
+    const positions: { row: number; column: number }[] = [];
+    for (let row = range.startRow; row < range.endRow; row++)
+      for (let column = range.startColumn; column < range.endColumn; column++)
+        positions.push({ row, column });
+    const formats = this.metadata.conditionalFormats;
+    const rules =
+      formats && Object.hasOwn(formats, sheetId)
+        ? formats[sheetId].filter((rule) => intersects(rule.range, range))
+        : [];
+    const controller = new AbortController();
+    this.conditionalRead = controller;
+    try {
+      return await this.conditionalStagedViewport(
+        this.head,
+        this.metadata,
+        sheetId,
+        rules,
+        positions,
+        controller.signal,
+      );
+    } finally {
+      this.conditionalRead = undefined;
+    }
+  }
   exportStyles(revision: number) {
     assert(revision === this.head.revision, 'REVISION_CONFLICT', 'Workbook changed during export');
+    this.assertNoConditionalExportLoss();
     assert(
       !Object.values(this.metadata.validation ?? {}).some((rules) => rules.length),
       'UNSUPPORTED_FEATURE',
@@ -1004,6 +1086,7 @@ export class Engine {
   }
   exportNativeMetadata(revision: number) {
     assert(revision === this.head.revision, 'REVISION_CONFLICT', 'Workbook changed during export');
+    this.assertNoConditionalExportLoss();
     const validation = this.metadata.validation;
     return {
       ids: this.usedExportStyles(),
@@ -1013,6 +1096,13 @@ export class Engine {
           : undefined,
       pages: Object.keys(this.head.blocks).length,
     };
+  }
+  private assertNoConditionalExportLoss() {
+    assert(
+      !Object.values(this.metadata.conditionalFormats ?? {}).some((rules) => rules.length),
+      'UNSUPPORTED_FEATURE',
+      'Active conditional formatting cannot be represented in this backup format',
+    );
   }
   async exportBlock(address: string, revision: number): Promise<EncodedBlock> {
     assert(revision === this.head.revision, 'REVISION_CONFLICT', 'Workbook changed during export');
@@ -1133,7 +1223,9 @@ export class Engine {
         'Invalid workbook engine format version',
       );
       assert(
-        head.engineFormatVersion === 1 || head.engineFormatVersion === 2,
+        head.engineFormatVersion === 1 ||
+          head.engineFormatVersion === 2 ||
+          head.engineFormatVersion === 3,
         'UNSUPPORTED_VERSION',
         `Workbook engine format ${head.engineFormatVersion} is unsupported; use a compatible version`,
       );
@@ -1240,7 +1332,10 @@ export class Engine {
       else delete directory[bucket];
     }
     next.directory = directory;
-    next.engineFormatVersion = this.head.engineFormatVersion === 2 || metadata.validation ? 2 : 1;
+    next.engineFormatVersion = Math.max(
+      this.head.engineFormatVersion ?? 1,
+      metadata.conditionalFormats ? 3 : metadata.validation ? 2 : 1,
+    );
     const bytes =
       this.usedBytes -
       recordBytes(this.id, this.storedHead(this.head)) +
@@ -2534,6 +2629,7 @@ export class Engine {
     metadata.snapshot.styles = {};
     metadata.filtered = {};
     delete metadata.validation;
+    delete metadata.conditionalFormats;
     const next: Head = {
       meta: '',
       blocks: {},
@@ -3045,6 +3141,19 @@ export class Engine {
             metadata.validation = { ...metadata.validation };
             delete metadata.validation[sheet.id];
           }
+        } else if (command.type === 'core.sheet.conditionalFormats') {
+          const sheet = metadata.snapshot.sheets.find(({ id }) => id === p.sheetId);
+          assert(sheet, 'INVALID_ARGUMENT', 'Unknown sheet');
+          const rules = validateConditionalRules(
+            p.rules,
+            sheet.rowOrder.length,
+            sheet.columnOrder.length,
+          );
+          const formats = { ...metadata.conditionalFormats };
+          if (rules.length) formats[sheet.id] = rules;
+          else delete formats[sheet.id];
+          metadata.conditionalFormats = Object.keys(formats).length ? formats : undefined;
+          if (metadata.conditionalFormats === undefined) delete metadata.conditionalFormats;
         } else await this.applyLocal(command, next, metadata);
       }
       this.check();
@@ -3707,9 +3816,22 @@ export class Engine {
       structuralRangeReferences(command, sourceSheet.name),
     );
     const axisEdit = command.type === 'core.axis.insert' || command.type === 'core.axis.delete';
+    const nextName = transformed.sheets.find((sheet) => sheet.id === sourceSheet.id)?.name ?? null;
+    const axisChange = [
+      payload.axis as 'row' | 'column',
+      command.type === 'core.axis.insert' ? 'insert' : 'delete',
+      payload.index as number,
+      (command.type === 'core.axis.insert' ? payload.ids.length : payload.count) as number,
+    ] as const;
+    const editedSheet = axisEdit
+      ? {
+          name: sourceSheet.name,
+          axisLength:
+            payload.axis === 'row' ? sourceSheet.rowOrder.length : sourceSheet.columnOrder.length,
+        }
+      : undefined;
     if (metadata.validation) {
       const validation: Record<string, ValidationEntry[]> = {};
-      const newName = transformed.sheets.find((sheet) => sheet.id === sourceSheet.id)?.name ?? null;
       for (const sheet of original.sheets) {
         if (!Object.hasOwn(metadata.validation, sheet.id)) continue;
         const rules = metadata.validation[sheet.id];
@@ -3720,28 +3842,38 @@ export class Engine {
               rules,
               sheet.rowOrder.length,
               sheet.columnOrder.length,
-              payload.axis,
-              command.type === 'core.axis.insert' ? 'insert' : 'delete',
-              payload.index,
-              command.type === 'core.axis.insert' ? payload.ids.length : payload.count,
+              ...axisChange,
               sheet.name,
-              {
-                name: sourceSheet.name,
-                axisLength:
-                  payload.axis === 'row'
-                    ? sourceSheet.rowOrder.length
-                    : sourceSheet.columnOrder.length,
-              },
+              editedSheet,
             )
           : rewriteValidationSheetReferences(
               rules,
               sheet.rowOrder.length,
               sheet.columnOrder.length,
               sourceSheet.name,
-              newName,
+              nextName,
             );
       }
       metadata.validation = validation;
+    }
+    if (metadata.conditionalFormats) {
+      const formats: Record<string, ConditionalRule[]> = {};
+      for (const sheet of original.sheets) {
+        if (
+          !Object.hasOwn(metadata.conditionalFormats, sheet.id) ||
+          (nextName === null && sheet.id === sourceSheet.id)
+        )
+          continue;
+        const rules = metadata.conditionalFormats[sheet.id];
+        const rows = sheet.rowOrder.length;
+        const columns = sheet.columnOrder.length;
+        const revised = axisEdit
+          ? transformConditionalRules(rules, rows, columns, ...axisChange, sheet.name, editedSheet)
+          : rewriteConditionalSheetReferences(rules, rows, columns, sourceSheet.name, nextName);
+        if (revised.length) formats[sheet.id] = revised;
+      }
+      if (Object.keys(formats).length) metadata.conditionalFormats = formats;
+      else delete metadata.conditionalFormats;
     }
     const deleted =
       command.type === 'core.axis.delete'

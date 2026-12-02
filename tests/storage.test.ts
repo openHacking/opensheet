@@ -410,7 +410,7 @@ describe('paged storage contracts', () => {
     engine.close();
   });
   it.each([
-    [3, 'UNSUPPORTED_VERSION'],
+    [4, 'UNSUPPORTED_VERSION'],
     [null, 'CORRUPT_STORAGE'],
     ['1', 'CORRUPT_STORAGE'],
     [1.5, 'CORRUPT_STORAGE'],
@@ -437,6 +437,65 @@ describe('paged storage contracts', () => {
       engine.close();
     }
   });
+  it.each(['downgraded head', 'invalid rule range'] as const)(
+    'refuses conditional metadata with a %s before reclaiming records',
+    async (damage) => {
+      const name = `conditional-head-reject-${crypto.randomUUID()}`;
+      const snapshot = createSnapshot();
+      const sheet = snapshot.sheets[0];
+      let db = await Database.open(name);
+      let engine = new Engine(db, snapshot.workbookId);
+      await engine.open(snapshot);
+      await engine.execute(
+        [
+          {
+            type: 'core.sheet.conditionalFormats',
+            payload: {
+              sheetId: sheet.id,
+              rules: [
+                {
+                  id: 'positive',
+                  range: { startRow: 0, endRow: 1, startColumn: 0, endColumn: 1 },
+                  condition: { kind: 'number', operator: 'gt', first: 0 },
+                  style: { bold: true },
+                  stopIfTrue: false,
+                },
+              ],
+            },
+          },
+        ],
+        'test',
+      );
+      const head = (await db.get<{ engineFormatVersion: number; meta: string }>(
+        'heads',
+        snapshot.workbookId,
+      ))!;
+      const stored = (await db.get<{
+        conditionalFormats: Record<string, { range: { endRow: number } }[]>;
+      }>('records', head.meta))!;
+      expect(head.engineFormatVersion).toBe(3);
+      engine.close();
+      db = await Database.open(name);
+      if (damage === 'downgraded head') {
+        head.engineFormatVersion = 2;
+        await db.write('heads', [[snapshot.workbookId, head]]);
+      } else {
+        stored.conditionalFormats[sheet.id][0].range.endRow = sheet.rowOrder.length + 1;
+        await db.write('records', [[head.meta, stored]]);
+      }
+      const orphan = `${snapshot.workbookId}/conditional-record`;
+      await db.write('records', [[orphan, { retained: true }]]);
+      engine = new Engine(db, snapshot.workbookId);
+      try {
+        await expect(engine.open()).rejects.toMatchObject({ code: 'CORRUPT_STORAGE' });
+        expect(await db.get('heads', snapshot.workbookId)).toEqual(head);
+        expect(await db.get('records', head.meta)).toEqual(stored);
+        expect(await db.get('records', orphan)).toEqual({ retained: true });
+      } finally {
+        engine.close();
+      }
+    },
+  );
   it('reads scalar viewport values without routing them through formula calculation', async () => {
     const book = await make(),
       sheet = book.getSheets()[0];

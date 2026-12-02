@@ -13,7 +13,7 @@ A validation rule changes workbook meaning: an older reader must not silently dr
 | Native JSON | `schemaVersion: 3` for rule-free workbooks and `schemaVersion: 4` with validation rules | Streaming import and verification check the selected schema and reject unknown fields | Schema 3 object APIs remain available. A schema 4 file carries a validation collection on every worksheet |
 | Native binary | `OSB` signature and container byte `3` or `4` | Checks the container and metadata separately | Container 3 carries schema-3 metadata. Container 4 carries schema-4 validation metadata. Both use OSP3 cell pages |
 | IndexedDB physical database | IndexedDB database version 1 and four object stores | Browser opens the existing database without a format migration | This version describes object stores, not workbook semantics |
-| Persisted engine head | Version 1 uses schema-3 metadata. Version 2 supports rule-bearing schema-4 metadata. | Accepts both versions and the existing unversioned directory layout | Version 2 stays marked when a later revision removes all rules |
+| Persisted engine head | Version 1 uses schema-3 metadata. Version 2 adds validation metadata in schema 4. Version 3 adds conditional formatting metadata in schema 5. | Accepts versions 1 through 3 and the existing unversioned directory layout | A head retains its highest engine version, including after rules are removed |
 
 Schema 3 rejects unknown native fields, including nested styles, axis metadata, freeze settings and cached scalars. The explicitly open `extensions` namespace is not an enforcement boundary; an older reader can ignore its contents.
 
@@ -41,9 +41,11 @@ Before undo or redo publishes a new head, the engine validates the pages that op
 4. Rollback and downgrade must be explicit. Preserve the original backup and report features that cannot be represented; do not claim lossless downgrade without a feature-indexed independent verification corpus.
 5. Unsupported or partially upgraded data must remain untouched and produce an actionable error. Do not automatically create a replacement workbook or reclaim unreferenced-looking records when a head is missing.
 
-## Not yet implemented
+## Implementation status
 
 Streaming JSON writes schema 4 and the playground Save action writes binary OSB4 whenever the saved revision has validation rules. Import stages pages and validates rule definitions and hard rejections before publishing. Warning values in a saved snapshot are restored and later edits use the normal warning policy. Older readers reject the new schema or binary container version. Legacy object exports reject active rules. Wider historical compatibility and physical interruption testing remain open.
+
+Local engine format 3 permits conditional formatting in stored metadata schema 5 and continues to read schema-3 and schema-4 history records. Clearing rules, undoing or replacing a workbook retains the engine version gate because the existing store can contain newer records. The engine validates conditional rules before adopting stored metadata. Portable JSON and binary writers reject active conditional rules until a public format can carry them.
 
 The guarded internal importer also compares a candidate's metadata and pages with a separately verified schema-3 backup. Its rule-free path rejects active rules, and its explicit retain-rules mode requires the candidate to pass validation before committing.
 

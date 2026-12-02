@@ -1,6 +1,7 @@
 import { z } from 'zod';
 import { filterSchema } from '../filter-schema.js';
 import { validationEntriesSchema } from '../validation-model.js';
+import { conditionalRulesSchema } from '../conditional-format.js';
 import {
   assert,
   inputSchema,
@@ -221,6 +222,7 @@ export const commandSchemas = {
       rules: validationEntriesSchema,
     })
     .strict(),
+  'core.sheet.conditionalFormats': z.object({ ...base, rules: conditionalRulesSchema }).strict(),
   'core.sheet.sort': z.union([
     z
       .object({
