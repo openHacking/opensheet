@@ -398,6 +398,9 @@ it('covers the required baseline interoperability feature families', () => {
     'data-validation-custom',
     'data-validation-text-length',
     'data-validation-date',
+    'structured-table-parts',
+    'worksheet-filter-criteria',
+    'worksheet-sort-settings',
   ])
     expect(covered.has(feature), `missing ${feature}`).toBe(true);
 });

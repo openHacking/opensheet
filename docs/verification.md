@@ -1,5 +1,11 @@
 # Verification
 
+## XLSX table, filter and sort losses (2026-12-03)
+
+An openpyxl-authored workbook contains two structured tables, a worksheet filter for `North`, a descending sort on its units column, and one hidden row. Calc preserved both tables and the worksheet criteria, and changed the sort key from `D4:D6` to `B4:B6`. OpenSheet reports two omitted table parts plus one worksheet filter and sort declaration on the named sheet. The sort location follows the range in each source file. [Files, independent readback and SHA-256 hashes](../benchmarks/xlsx-workbook-structures-reader-2026-12-03/report.json).
+
+The OpenSheet export and its Calc save retain every populated value, the hidden row and the sampled `0.00` format. openpyxl confirms that both exports omit table definitions, filter criteria and sort settings. Adapter tests cover strict rejection, a custom table path, standalone and filter-nested sort records, foreign namespaces and parsed-only fallback. Browser tests check the warnings and their locations before conversion, retention in the export review, and data after reopen and reimport. [Compatibility matrix](xlsx-compatibility.md), [adapter tests](../tests/interop.test.ts), [browser test](../tests/e2e/xlsx-rule-loss.spec.ts).
+
 ## XLSX named cell styles (2026-12-03)
 
 An openpyxl-authored `Invoice Amount` style sets font, fill, four thin borders, right alignment, wrapping and a number format. The four cells exercise the shared style and direct font, number format, alignment and fill overrides. OpenSheet restores the supported properties from the source and its Calc save. It reports loss of the style linkage and indentation. It also reports the extra unsupported font properties in the Calc save. openpyxl verified the values, sampled formats and supported visual properties in both the flattened export and its Calc save. [Artifacts, observations and SHA-256 hashes](../benchmarks/xlsx-named-styles-reader-2026-12-03/report.json).

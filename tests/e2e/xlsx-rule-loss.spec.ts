@@ -1341,3 +1341,76 @@ test('round-trips flattened named cell styles and direct overrides', async ({ pa
   await expect(sheetTab).toBeVisible();
   await expect.poll(styles).toEqual(expected);
 });
+
+test('reports dropped table, filter and sort definitions before XLSX conversion', async ({
+  page,
+}) => {
+  await page.goto('/#budget');
+  await expect(page.locator('#scene-select')).toBeEnabled();
+  const upload = (buffer: Buffer) =>
+    page.locator('#file').setInputFiles({
+      name: 'structures.xlsx',
+      mimeType: 'application/octet-stream',
+      buffer,
+    });
+  const source = readFileSync(
+    new URL(
+      '../../benchmarks/xlsx-workbook-structures-reader-2026-12-03/source.xlsx',
+      import.meta.url,
+    ),
+  );
+  const workbookId = () => page.evaluate(() => window.opensheet.getWorkbook().id);
+  const previous = await workbookId();
+  const review = page.getByRole('dialog', { name: 'Compatibility report' });
+  await upload(source);
+  const tableMessage = 'Structured table definitions in the XLSX package are not imported';
+  const filterMessage = 'Worksheet filter range and criteria are not imported';
+  const sortMessage = 'Worksheet sort settings are not imported';
+  await expect(review).toContainText(tableMessage);
+  await expect(review).toContainText(filterMessage);
+  await expect(review).toContainText(sortMessage);
+  await expect(review).toContainText(`Region & Month: B3: ${filterMessage}`);
+  await expect(review).toContainText(`Region & Month: B3: ${sortMessage}`);
+  expect(await workbookId()).toBe(previous);
+  await review.getByRole('button', { name: 'Import converted workbook' }).click();
+  const sheetTab = page.getByRole('tab', { name: 'Region & Month', exact: true });
+  await expect(sheetTab).toBeVisible();
+  const values = () =>
+    page.evaluate(async () => {
+      const book = window.opensheet.getWorkbook();
+      const [orders, regions, plain] = book.getSheets();
+      return Promise.all([
+        orders.range('B2:B4').getValues(),
+        regions.range('B4:D6').getValues(),
+        plain.range('A1:A2').getValues(),
+      ]);
+    });
+  const expected = [
+    [[42], [25], [10]],
+    [
+      ['North', 'Jan', 30],
+      ['South', 'Jan', 20],
+      ['North', 'Feb', 10],
+    ],
+    [['Unfiltered'], [9]],
+  ];
+  await expect.poll(values).toEqual(expected);
+  await page.reload();
+  await expect(sheetTab).toBeVisible();
+  await expect.poll(values).toEqual(expected);
+  await page.locator('#export-xlsx').click();
+  await expect(review).toContainText(tableMessage);
+  await expect(review).toContainText(filterMessage);
+  await expect(review).toContainText(sortMessage);
+  const download = page.waitForEvent('download');
+  await review.getByRole('button', { name: 'Download converted XLSX' }).click();
+  const converted = await download;
+  const imported = await workbookId();
+  await upload(readFileSync((await converted.path())!));
+  await expect(review).toContainText('Rich text flattened to plain text');
+  for (const message of [tableMessage, filterMessage, sortMessage])
+    await expect(review).not.toContainText(message);
+  await review.getByRole('button', { name: 'Import converted workbook' }).click();
+  await page.waitForFunction((id) => window.opensheet.getWorkbook().id !== id, imported);
+  await expect.poll(values).toEqual(expected);
+});

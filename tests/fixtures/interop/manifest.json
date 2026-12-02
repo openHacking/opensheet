@@ -1420,6 +1420,52 @@
         }
       ],
       "expectedDateSystem": "1904"
+    },
+    {
+      "id": "xlsx-table-filter-sort",
+      "source": "../../../benchmarks/xlsx-workbook-structures-reader-2026-12-03/source.xlsx",
+      "sha256": "39528d8e14688545541522efb283ede22c5ce8b57fcc405da6e02daa262592a7",
+      "provenance": "Synthetic openpyxl workbook with two styled tables, a worksheet filter and sort state, and an unfiltered control. CC0 fixture data.",
+      "features": [
+        "structured-table-parts",
+        "worksheet-filter-criteria",
+        "worksheet-sort-settings"
+      ],
+      "expectedValues": {
+        "Orders!A2": "Desk",
+        "Orders!B2": 42,
+        "Region & Month!B5": "South",
+        "Region & Month!D5": 20,
+        "Plain!A2": 9
+      },
+      "expectedLoss": "Two table parts, one worksheet filter and one sort declaration are dropped. Cell content, row visibility and the sampled number format are retained.",
+      "expectedImportIssues": [
+        {
+          "code": "XLSX_TABLE_PARTS_DROPPED",
+          "action": "dropped",
+          "count": 2
+        },
+        {
+          "code": "XLSX_WORKSHEET_FILTER_DROPPED",
+          "action": "dropped",
+          "count": 1,
+          "address": "B3"
+        },
+        {
+          "code": "XLSX_WORKSHEET_SORT_STATE_DROPPED",
+          "action": "dropped",
+          "count": 1,
+          "address": "B3"
+        }
+      ],
+      "independentProcedure": "Open the source and the adapter's XLSX export in Calc and save copies as XLSX. Use openpyxl to inspect table ranges, worksheet auto-filter, sort state, cells, row visibility and amount format in all four files.",
+      "evidence": "../../../benchmarks/xlsx-workbook-structures-reader-2026-12-03/report.json",
+      "evidenceFilesPath": ["files"],
+      "limitations": "The report counts recognized package parts and scoped worksheet definitions. It does not establish Excel compatibility or table rendering.",
+      "strictImport": "rejects",
+      "expectedNumberFormats": {
+        "Orders!B2": "0.00"
+      }
     }
   ]
 }

@@ -18,9 +18,11 @@ import { add, finish, report } from './report.js';
 import {
   rawHyperlinkTargets,
   reportWorksheetLosses,
+  reportWorksheetStructure,
   type AstralTextParts,
   type BaseStyleAudit,
   type ConditionalSources,
+  type WorksheetStructure,
 } from './worksheet-losses.js';
 import { createPrecedenceNormalizer } from './formula.js';
 import { astralTextRepairs } from './astral-text.js';
@@ -178,6 +180,7 @@ function convertSheetJS(
   };
   const textParts: AstralTextParts = { sheets: new Map(), incomplete: false };
   const baseStyles = new Map<string, BaseStyleAudit>();
+  const worksheetStructures = new Map<string, WorksheetStructure>();
   const freezes = reportWorksheetLosses(
     input.files,
     r,
@@ -187,6 +190,7 @@ function convertSheetJS(
     conditionalSources,
     textParts,
     baseStyles,
+    worksheetStructures,
   );
   const differentialFormats =
     conditionalSources?.styles?.map((xml) =>
@@ -290,6 +294,8 @@ function convertSheetJS(
     if (freeze) sh.freeze = freeze;
     sh.hidden = !!input.Workbook?.Sheets?.[index]?.Hidden;
     snapshot.sheets.push(sh);
+    const structure = worksheetStructures.get(name);
+    if (structure) reportWorksheetStructure(r, structure, sh.id);
     const baseStyle = baseStyles.get(name);
     if (baseStyle) {
       if (baseStyle.axes)
@@ -653,7 +659,11 @@ function convertSheetJS(
       }
     });
     for (const k of Object.keys(ws))
-      if (k.startsWith('!') && !['!ref', '!data', '!merges', '!rows', '!cols'].includes(k))
+      if (
+        k.startsWith('!') &&
+        !['!ref', '!data', '!merges', '!rows', '!cols'].includes(k) &&
+        !(k === '!autofilter' && structure?.filter)
+      )
         issue('UNSUPPORTED_METADATA', k, `Worksheet metadata ${k} is not preserved`);
     if (validation && validationPlan) {
       const plan = validationPlan.finish();

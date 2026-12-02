@@ -1620,6 +1620,85 @@ function neutralSheetView(view: Map<string, string>): boolean {
   );
 }
 
+export type WorksheetStructure = {
+  filter?: { address?: string };
+  sorts: { address?: string }[];
+  incomplete?: boolean;
+};
+
+function inspectWorksheetStructure(xml: string): WorksheetStructure | undefined {
+  if (!/<(?:[\w.-]+:)?(?:autoFilter|sortState)(?=[\s/>])/.test(xml)) return;
+  const sortName = (name: string) => name === 'sortState' || name.endsWith(':sortState');
+  const selected = (name: string) =>
+    name === 'autoFilter' || name.endsWith(':autoFilter') || sortName(name);
+  const root = directXmlChildren(xml, 'worksheet', 4, selected, 1024 * 1024);
+  if (root?.fields.get('xmlns') !== mainNamespace) return { sorts: [], incomplete: true };
+  const location = (fields: Map<string, string>) => {
+    const ref = fields.get('ref');
+    const match = /^([A-Z]{1,3}[1-9]\d{0,6})(?::[A-Z]{1,3}[1-9]\d{0,6})?$/.exec(ref ?? '');
+    if (!match) return {};
+    const { row, column } = parseAddress(match[1]);
+    return row < LIMITS.rows && column < LIMITS.columns ? { address: match[1] } : {};
+  };
+  const result: WorksheetStructure = { sorts: [] };
+  for (const { name, fields, xml: child } of root.children) {
+    if (name.includes(':') || !fields || fields.has('xmlns')) {
+      result.incomplete = true;
+      continue;
+    }
+    if (name === 'sortState') result.sorts.push(location(fields));
+    else {
+      if (result.filter) result.incomplete = true;
+      result.filter ??= location(fields);
+      const filter = directXmlChildren(child, 'autoFilter', 2, sortName);
+      if (!filter) result.incomplete = true;
+      for (const sort of filter?.children ?? []) {
+        if (sort.name === 'sortState' && sort.fields && !sort.fields.has('xmlns'))
+          result.sorts.push(location(sort.fields));
+        else result.incomplete = true;
+      }
+    }
+  }
+  return result;
+}
+
+export function reportWorksheetStructure(
+  report: CompatibilityReport,
+  structure: WorksheetStructure,
+  sheetId?: string,
+) {
+  if (structure.filter)
+    add(report, {
+      code: 'XLSX_WORKSHEET_FILTER_DROPPED',
+      feature: 'worksheet-filter',
+      action: 'dropped',
+      severity: 'warning',
+      message: 'Worksheet filter range and criteria are not imported',
+      sheetId,
+      address: sheetId ? structure.filter.address : undefined,
+    });
+  if (structure.sorts.length)
+    add(report, {
+      code: 'XLSX_WORKSHEET_SORT_STATE_DROPPED',
+      feature: 'worksheet-sort',
+      action: 'dropped',
+      severity: 'warning',
+      message: 'Worksheet sort settings are not imported',
+      sheetId,
+      address: sheetId ? structure.sorts[0].address : undefined,
+      count: structure.sorts.length,
+    });
+  if (structure.incomplete)
+    add(report, {
+      code: 'XLSX_WORKSHEET_FILTER_INSPECTION_INCOMPLETE',
+      feature: 'worksheet-filter',
+      action: 'approximated',
+      severity: 'warning',
+      message: 'Some worksheet filter or sort settings could not be inspected',
+      sheetId,
+    });
+}
+
 /** Inspect raw worksheet parts because the parsed SheetJS cell model omits these rules. */
 export function reportWorksheetLosses(
   files: SheetJSWorkbook['files'],
@@ -1630,6 +1709,7 @@ export function reportWorksheetLosses(
   conditionalSources?: ConditionalSources,
   astralText?: AstralTextParts,
   baseStyleAudits?: Map<string, BaseStyleAudit>,
+  worksheetStructures?: Map<string, WorksheetStructure>,
 ): Map<string, Freeze> {
   const freezes = new Map<string, Freeze>();
   if (!files) return freezes;
@@ -1674,18 +1754,21 @@ export function reportWorksheetLosses(
       const map = kind === 'Override' ? overrides : defaults;
       const flags =
         (type === 'application/vnd.openxmlformats-officedocument.drawingml.chart+xml' ? 1 : 0) |
-        (/^(?:image|audio|video)\//.test(type) ? 2 : 0);
+        (/^(?:image|audio|video)\//.test(type) ? 2 : 0) |
+        (type === 'application/vnd.openxmlformats-officedocument.spreadsheetml.table+xml' ? 4 : 0);
       for (const key of keys) map.set(key, (map.get(key) ?? 0) | flags);
     }
   // Parts can be orphaned; these counts describe package parts, not visible objects.
   let charts = 0;
   let media = 0;
+  let tables = 0;
   for (const [name, part] of parts) {
     if (!(part?.content instanceof Uint8Array)) continue;
     const extension = /\.([^./]+)$/.exec(name)?.[1];
     const flags = overrides.get(name) ?? (extension ? defaults.get(extension) : undefined) ?? 0;
     if (/^xl\/charts\/chart[0-9]+\.xml$/.test(name) || flags & 1) charts++;
     if (/^xl\/media\/[^/]+$/.test(name) || flags & 2) media++;
+    if (/^xl\/tables\/table[0-9]+\.xml$/.test(name) || flags & 4) tables++;
   }
   if (charts)
     add(report, {
@@ -1704,6 +1787,15 @@ export function reportWorksheetLosses(
       action: 'dropped',
       severity: 'warning',
       count: media,
+    });
+  if (tables)
+    add(report, {
+      code: 'XLSX_TABLE_PARTS_DROPPED',
+      feature: 'table-parts',
+      message: 'Structured table definitions in the XLSX package are not imported',
+      action: 'dropped',
+      severity: 'warning',
+      count: tables,
     });
   let inspectedBytes = 0;
   let ambiguousParts = 0;
@@ -1813,6 +1905,11 @@ export function reportWorksheetLosses(
       throw new OpenSheetError('LIMIT_EXCEEDED', 'Worksheet XML exceeds inspection budget');
     const xml = decodeXml(content);
     const sheetName = mappings.get(name);
+    const structure = inspectWorksheetStructure(xml);
+    if (structure) {
+      if (sheetName && worksheetStructures) worksheetStructures.set(sheetName, structure);
+      else reportWorksheetStructure(report, structure);
+    }
     if (astralText && (astralText.shared || hasAstralCharacterReference(xml))) {
       const sheet = mappings.get(name);
       if (sheet && content.byteLength <= partBudget && content.byteLength <= textBudget) {

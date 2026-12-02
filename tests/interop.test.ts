@@ -578,6 +578,120 @@ it('declines to flatten a named style when the master or its binding is ambiguou
   }
 });
 
+it.each([
+  ['source.xlsx', 'B3'],
+  ['source-calc.xlsx', 'B4'],
+] as const)(
+  'reports worksheet structures and keeps the cells in %s',
+  async (filename, sortAddress) => {
+    const bytes = readFileSync(`benchmarks/xlsx-workbook-structures-reader-2026-12-03/${filename}`);
+    const input = XLSX.read(bytes, { bookFiles: true, cellStyles: true, cellNF: true });
+    const result = fromSheetJSWithRules(input);
+    const filtered = result.file.sheets.find(({ name }) => name === 'Region & Month')!;
+    const expected = [
+      { code: 'XLSX_TABLE_PARTS_DROPPED', action: 'dropped', count: 2 },
+      {
+        code: 'XLSX_WORKSHEET_FILTER_DROPPED',
+        action: 'dropped',
+        sheetId: filtered.id,
+        address: 'B3',
+        count: 1,
+      },
+      {
+        code: 'XLSX_WORKSHEET_SORT_STATE_DROPPED',
+        action: 'dropped',
+        sheetId: filtered.id,
+        address: sortAddress,
+        count: 1,
+      },
+    ];
+    for (const issue of expected)
+      expect(result.report.issues).toContainEqual(expect.objectContaining(issue));
+    expect(result.report.issues).not.toContainEqual(
+      expect.objectContaining({ code: 'UNSUPPORTED_METADATA', feature: '!autofilter' }),
+    );
+    expect(() => fromSheetJSWithRules(input, { unsupported: 'strict' })).toThrow(
+      expect.objectContaining({
+        details: expect.objectContaining({
+          issues: expect.arrayContaining(
+            expected.map(({ sheetId: _sheetId, ...issue }) => expect.objectContaining(issue)),
+          ),
+        }),
+      }),
+    );
+    expect(filtered.filter).toBeNull();
+    const book = await createWorkbook();
+    try {
+      await book.importJSON(result.file);
+      const [orders, regions, plain] = book.getSheets();
+      expect(await orders.range('A2:B4').getValues()).toEqual([
+        ['Desk', 42],
+        ['Lamp', 25],
+        ['Cable', 10],
+      ]);
+      expect(await regions.range('B4:D6').getValues()).toEqual([
+        ['North', 'Jan', 30],
+        ['South', 'Jan', 20],
+        ['North', 'Feb', 10],
+      ]);
+      expect(await plain.range('A1:A2').getValues()).toEqual([['Unfiltered'], [9]]);
+      expect((await book.getCell(orders.id, 1, 1))?.numberFormat).toBe('0.00');
+    } finally {
+      await book.deleteStorage();
+    }
+  },
+);
+
+it('scopes filter and sort reporting while counting declared table package parts', () => {
+  const bytes = readFileSync('benchmarks/xlsx-workbook-structures-reader-2026-12-03/source.xlsx');
+  const input: SheetJSWorkbook = XLSX.read(bytes, { bookFiles: true });
+  const files = input.files!;
+  const edit = (path: string, mutate: (xml: string) => string) => {
+    const xml = new TextDecoder().decode(files[path].content);
+    const changed = mutate(xml);
+    expect(changed).not.toBe(xml);
+    files[path].content = new TextEncoder().encode(changed);
+  };
+  delete files['xl/tables/table1.xml'];
+  files['xl/other/custom-table.bin'] = files['xl/tables/table2.xml'];
+  edit('[Content_Types].xml', (xml) =>
+    xml.replace('/xl/tables/table1.xml', '/xl/other/custom-table.bin'),
+  );
+  edit('xl/worksheets/sheet2.xml', (xml) =>
+    xml.replace(/(<sortState\b[^>]*>.*?<\/sortState>)(<\/autoFilter>)/, '$2$1'),
+  );
+  edit('xl/worksheets/sheet3.xml', (xml) =>
+    xml.replace(
+      '</worksheet>',
+      '<extLst><ext><autoFilter ref="A1:A2"/></ext></extLst></worksheet>',
+    ),
+  );
+  const result = fromSheetJS(input);
+  expect(result.report.issues).toContainEqual(
+    expect.objectContaining({ code: 'XLSX_TABLE_PARTS_DROPPED', count: 2 }),
+  );
+  for (const code of ['XLSX_WORKSHEET_FILTER_DROPPED', 'XLSX_WORKSHEET_SORT_STATE_DROPPED']) {
+    const [issue, ...duplicates] = result.report.issues.filter((issue) => issue.code === code);
+    expect(issue).toMatchObject({ sheetId: result.file.sheets[1].id, address: 'B3', count: 1 });
+    expect(duplicates).toHaveLength(0);
+  }
+  edit('xl/worksheets/sheet2.xml', (xml) =>
+    xml.replace('<autoFilter ', '<autoFilter xmlns="urn:foreign" '),
+  );
+  const incomplete = fromSheetJS(input);
+  expect(incomplete.report.issues).toContainEqual(
+    expect.objectContaining({ code: 'XLSX_WORKSHEET_FILTER_INSPECTION_INCOMPLETE', count: 1 }),
+  );
+  expect(
+    incomplete.report.issues.some(({ code }) => code === 'XLSX_WORKSHEET_FILTER_DROPPED'),
+  ).toBe(false);
+  const parsedOnly = fromSheetJS({ ...input, files: undefined }).report.issues;
+  expect(parsedOnly).toContainEqual(
+    expect.objectContaining({ code: 'UNSUPPORTED_METADATA', feature: '!autofilter' }),
+  );
+  expect(parsedOnly.some(({ code }) => code === 'XLSX_TABLE_PARTS_DROPPED')).toBe(false);
+});
+
 it('keeps generated number formats and reports unsupported or unverified XLSX base style patches', async () => {
   const book = await createWorkbook();
   try {

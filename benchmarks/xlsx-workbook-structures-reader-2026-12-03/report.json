@@ -1,0 +1,210 @@
+{
+  "openpyxl": "3.1.5",
+  "reader": "LibreOfficeDev 26.8.0.0.alpha0 2c87e51eeaa2b413ff4ae097b2705eea1995d8e5",
+  "provenance": "Synthetic openpyxl workbook. The Orders sheet has two styled tables, the Region & Month sheet has an applied worksheet filter, a nested sort state and a hidden row, and Plain is an unfiltered control.",
+  "procedure": "Open the source and the adapter's XLSX export in Calc and save copies as XLSX. Use openpyxl to inspect table ranges, worksheet auto-filter, sort state, cells, row visibility and amount format in all four files.",
+  "files": {
+    "export-calc.xlsx": {
+      "sha256": "095cb609e7853e033a7617049ce5ed7d333c4be650c515e00c3a30eaee01ca9d",
+      "tables": {},
+      "filter": null,
+      "criteria": {},
+      "sort": null,
+      "values": {
+        "Orders": {
+          "A1": "Item",
+          "B1": "Amount",
+          "D1": "Item",
+          "E1": "Prior",
+          "A2": "Desk",
+          "B2": 42,
+          "D2": "Cable",
+          "E2": 8,
+          "A3": "Lamp",
+          "B3": 25,
+          "A4": "Cable",
+          "B4": 10
+        },
+        "Region & Month": {
+          "B3": "Region",
+          "C3": "Month",
+          "D3": "Units",
+          "B4": "North",
+          "C4": "Jan",
+          "D4": 30,
+          "B5": "South",
+          "C5": "Jan",
+          "D5": 20,
+          "B6": "North",
+          "C6": "Feb",
+          "D6": 10
+        },
+        "Plain": {
+          "A1": "Unfiltered",
+          "A2": 9
+        }
+      },
+      "row5Hidden": true,
+      "amountFormat": "0.00"
+    },
+    "opensheet-export.xlsx": {
+      "sha256": "c6c7366d2438e482849944b3727cc4ab4c22a55ce14556413e17ae5457d5d253",
+      "tables": {},
+      "filter": null,
+      "criteria": {},
+      "sort": null,
+      "values": {
+        "Orders": {
+          "A1": "Item",
+          "B1": "Amount",
+          "D1": "Item",
+          "E1": "Prior",
+          "A2": "Desk",
+          "B2": 42,
+          "D2": "Cable",
+          "E2": 8,
+          "A3": "Lamp",
+          "B3": 25,
+          "A4": "Cable",
+          "B4": 10
+        },
+        "Region & Month": {
+          "B3": "Region",
+          "C3": "Month",
+          "D3": "Units",
+          "B4": "North",
+          "C4": "Jan",
+          "D4": 30,
+          "B5": "South",
+          "C5": "Jan",
+          "D5": 20,
+          "B6": "North",
+          "C6": "Feb",
+          "D6": 10
+        },
+        "Plain": {
+          "A1": "Unfiltered",
+          "A2": 9
+        }
+      },
+      "row5Hidden": true,
+      "amountFormat": "0.00"
+    },
+    "source-calc.xlsx": {
+      "sha256": "36c87aae51f1999e20c50fbad09f447533524918b217171003c3747cfdc5de9d",
+      "tables": {
+        "CurrentOrders": "A1:B4",
+        "PriorOrders": "D1:E2"
+      },
+      "filter": "B3:D6",
+      "criteria": {
+        "0": [
+          "North"
+        ]
+      },
+      "sort": {
+        "range": "B4:D6",
+        "keys": [
+          {
+            "range": "B4:B6",
+            "descending": true
+          }
+        ]
+      },
+      "values": {
+        "Orders": {
+          "A1": "Item",
+          "B1": "Amount",
+          "D1": "Item",
+          "E1": "Prior",
+          "A2": "Desk",
+          "B2": 42,
+          "D2": "Cable",
+          "E2": 8,
+          "A3": "Lamp",
+          "B3": 25,
+          "A4": "Cable",
+          "B4": 10
+        },
+        "Region & Month": {
+          "B3": "Region",
+          "C3": "Month",
+          "D3": "Units",
+          "B4": "North",
+          "C4": "Jan",
+          "D4": 30,
+          "B5": "South",
+          "C5": "Jan",
+          "D5": 20,
+          "B6": "North",
+          "C6": "Feb",
+          "D6": 10
+        },
+        "Plain": {
+          "A1": "Unfiltered",
+          "A2": 9
+        }
+      },
+      "row5Hidden": true,
+      "amountFormat": "0.00"
+    },
+    "source.xlsx": {
+      "sha256": "39528d8e14688545541522efb283ede22c5ce8b57fcc405da6e02daa262592a7",
+      "tables": {
+        "CurrentOrders": "A1:B4",
+        "PriorOrders": "D1:E2"
+      },
+      "filter": "B3:D6",
+      "criteria": {
+        "0": [
+          "North"
+        ]
+      },
+      "sort": {
+        "range": "B3:D6",
+        "keys": [
+          {
+            "range": "D4:D6",
+            "descending": true
+          }
+        ]
+      },
+      "values": {
+        "Orders": {
+          "A1": "Item",
+          "B1": "Amount",
+          "D1": "Item",
+          "E1": "Prior",
+          "A2": "Desk",
+          "B2": 42,
+          "D2": "Cable",
+          "E2": 8,
+          "A3": "Lamp",
+          "B3": 25,
+          "A4": "Cable",
+          "B4": 10
+        },
+        "Region & Month": {
+          "B3": "Region",
+          "C3": "Month",
+          "D3": "Units",
+          "B4": "North",
+          "C4": "Jan",
+          "D4": 30,
+          "B5": "South",
+          "C5": "Jan",
+          "D5": 20,
+          "B6": "North",
+          "C6": "Feb",
+          "D6": 10
+        },
+        "Plain": {
+          "A1": "Unfiltered",
+          "A2": 9
+        }
+      },
+      "row5Hidden": true,
+      "amountFormat": "0.00"
+    }
+  }
+}
