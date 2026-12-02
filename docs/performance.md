@@ -151,6 +151,22 @@ node scripts/data-operations-benchmark.mjs --browser=chromium --rows=10000 --rou
   --cross-sheet=true --power-mode=AC --output=benchmarks/NEW_CROSS_SHEET_SORT.json
 ```
 
+### Batched scratch reads during sort merge (2026-12-02)
+
+The merge now reads contiguous scratch rows in one IndexedDB request per batch. It retains the 64-row ceiling and the existing size-scaled buffer allowance. The reader checks record count, byte count and row keys. Oversized rows still use single-row reads.
+
+The same cross-sheet workload compared production snapshots of `a4f44d9` and `18420f1`. The harness ran three alternating pairs per headless browser on the same AC-powered Apple M4, serving both snapshots through identical local static servers. All 18 runs verified 40,000 cells, stable row IDs and ties, filters, history and reopen. Reported durations are median wall times across the three samples for each build. [Paired evidence](../benchmarks/formula-sort-merge-batch-pairs-2026-12-02.json).
+
+| Browser  | Merge before → after (ms) | Sort transaction before → after (ms) |
+| -------- | ------------------------: | -----------------------------------: |
+| Chromium |             1,538 → 1,185 |                        2,641 → 2,327 |
+| Firefox  |             2,208 → 2,131 |                        3,862 → 3,833 |
+| WebKit   |             2,610 → 1,903 |                        4,293 → 3,581 |
+
+Merge time fell in all nine pairs. Total time fell in all Chromium and WebKit pairs and in two of three Firefox pairs. The tests cover missing and substituted keys, encoded size overruns and cancellation after a batched read. The comparison leaves peak Worker memory, reference devices and other sort shapes unmeasured.
+
+To repeat the pairs, build each commit into its own snapshot and serve each snapshot with a local static server. Use the same harness checkout for both variants. Pass each snapshot's directory and URL with `--build-directory` and `--url`, then alternate the starting variant for three pairs with `--rounds=1`. Each report includes SHA-256 digests of the verified production entry and Worker.
+
 # File-import verification cost — 2026-10-23
 
 `scripts/file-import-benchmark.mjs --output=benchmarks/new-report.json` records ZIP verification, SheetJS parsing and adapter conversion separately. Run it with Node after building packages, without concurrent tests/builds. It refuses to overwrite reports and records host/runtime, source/build fingerprints and input hashes. Fixture generation and post-import checks are outside timed stages.
@@ -709,6 +725,7 @@ After the preflight change, the production-preview formula harness above was rep
 `node scripts/matrix-write-paired.mjs NEW_REPORT` compares the dense-matrix validation and command construction with a reconstructed previous `flatMap` path for 100,000 values. Six alternating Node pairs gave control/current ranges of 3.71–10.41/1.33–7.52 ms for numeric inputs and 4.82–7.73/6.42–14.30 ms for formula inputs ([raw samples](../benchmarks/matrix-write-paired-2026-11-12.json)); every generated coordinate and input was checked outside timing. The prior path silently omitted sparse entries. These short samples share one process and are sensitive to JIT and GC; they exclude Worker transfer, schema validation, persistence, UI, peak memory and other devices. The formula-path range warrants further investigation and is not proof of a production regression or its absence.
 
 `node scripts/matrix-write-browser-paired.mjs NEW_REPORT` repeats matrix-to-command construction in browser main threads with the same reconstructed control. Across three fresh contexts and four alternating pairs per fixture in each browser, formula control/current medians and ranges were 4.75 (3.9–13.0) / 4.70 (3.5–9.5) ms in Chromium, 7.5 (4–12) / 7 (3–14) ms in Firefox and 4 (4–5) / 5 (4–6) ms in WebKit. Numeric medians were 1.95/1.70 ms, 3.5/2 ms and 2/2 ms respectively ([raw samples](../benchmarks/matrix-write-browser-paired-2026-11-12.json)). Each sample verifies all 100,000 generated coordinates and inputs outside timing. These small headless samples use bundled source and a stub command sink; they exclude Worker transfer, validation, persistence, paint, peak memory, other devices and power-mode control. Their ranges overlap and do not prove absence of regression or end-to-end performance.
+
 # Blocked XLSX export retention (2026-11-12)
 
 On this Apple M4 host, [`xlsx-blocked-memory-benchmark.mjs`](../scripts/xlsx-blocked-memory-benchmark.mjs) compared retaining and discarding SheetJS cell tables in separate Node processes, using 100,000 synthetic cells and one overlong string. The [repeat samples](../benchmarks/xlsx-blocked-memory-2026-11-12-repeat.json) check every native input cell, all retained SheetJS cells in the control, report equality and absence of retained cell entries in the discard mode. After explicit GC, heap used was approximately 26.5 MB in retain mode and 12.2 MB in discard mode in all samples. With the blocker first, conversion took 119.6–132.1 ms versus 158.4–173.6 ms; with it last, 173.7–197.4 ms versus 165.7–187.4 ms. Peak RSS includes fixture creation and overlaps when the blocker is last; it is not an isolated export peak. The [initial run](../benchmarks/xlsx-blocked-memory-2026-11-12.json) checked retained output but did not independently reread all input cells in discard mode. These are same-build diagnostic modes, not a release-to-release comparison; browser Worker/process peak memory, snapshots and other workloads remain unmeasured.
