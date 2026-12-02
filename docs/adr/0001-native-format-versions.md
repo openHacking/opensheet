@@ -10,16 +10,16 @@ A validation rule changes workbook meaning: an older reader must not silently dr
 
 | Layer | Current identifier | Reader behavior | Compatibility scope |
 | --- | --- | --- | --- |
-| Native JSON WorkbookFile | `schemaVersion: 3` | Validates the schema and rejects unknown file fields | Schema 3 only; no automatic migration |
+| Native JSON | `schemaVersion: 3` for rule-free workbooks and `schemaVersion: 4` with validation rules | Streaming import and verification check the selected schema and reject unknown fields | Schema 3 object APIs remain available. A schema 4 file carries a validation collection on every worksheet |
 | Native binary | `OSB` signature and container byte `3`; metadata is a schema 3 WorkbookFile | Checks the container and metadata separately | Container 3 with supported metadata only |
 | IndexedDB physical database | IndexedDB database version 1 and four object stores | Browser opens the existing database without a format migration | This version describes object stores, not workbook semantics |
-| Persisted engine head | Version 1 uses schema-3 metadata. Version 2 supports the guarded internal validation import and its rule-bearing schema-4 metadata. | Accepts both versions and the existing unversioned directory layout | Version 2 stays marked when a later revision removes all rules. Public native files remain at schema 3 |
+| Persisted engine head | Version 1 uses schema-3 metadata. Version 2 supports rule-bearing schema-4 metadata. | Accepts both versions and the existing unversioned directory layout | Version 2 stays marked when a later revision removes all rules |
 
 Schema 3 rejects unknown native fields, including nested styles, axis metadata, freeze settings and cached scalars. The explicitly open `extensions` namespace is not an enforcement boundary; an older reader can ignore its contents.
 
-Recognizable JSON schema versions other than 3 and recognizable `OSB` container versions other than 3 return `UNSUPPORTED_VERSION`. Invalid signatures, incomplete objects and malformed current-version data remain invalid input. Detection does not prove a future format is otherwise well formed. The error directs users to a compatible reader; it does not promise that a newer workbook can be exported to schema 3 without loss.
+Recognizable versions outside the relevant reader's support return `UNSUPPORTED_VERSION`. Streaming JSON accepts schemas 3 and 4. The binary container and legacy object validator support version 3. Invalid signatures, incomplete objects and malformed current-version data remain invalid input. Detection does not prove a future format is otherwise well formed.
 
-Pre-0.1.1 persisted engine layouts and native schema versions other than 3 are **unsupported**. This policy does not delete them or infer their contents. Keep a separate backup and use a compatible older application to export data in a supported form; verify unsupported features and conversion loss before replacing the original. Browser-origin storage can be evicted and is not a backup service.
+Pre-0.1.1 persisted engine layouts are **unsupported**. Keep a separate backup and use a compatible application to export data in a supported form. Verify unsupported features and conversion loss before replacing the original.
 
 Adding the version marker does not change the directory format or workbook semantics. Existing unversioned directory heads are read without rewriting the head; the next successful atomic head publication adds version 1. A failed publication leaves the original head in place. Older applications that ignore this new field cannot be relied upon to reject future engine versions, so this marker alone does not guarantee safe downgrade.
 
@@ -43,6 +43,8 @@ Before undo or redo publishes a new head, the engine validates the pages that op
 
 ## Not yet implemented
 
-The provisional schema-4 path streams native schema-3 backups into JSON with empty validation collections. The guarded internal importer compares the candidate's metadata and pages with that backup. An explicit retain-rules mode publishes the validation collections under engine format 2, which checks their staged values before committing. The rule-free path rejects active rules. Public commands and the Data validation dialog edit persisted rules. Public native readers still reject schema 4, and native exports refuse to drop active rules. A rule-preserving file format, wider historical compatibility and physical interruption testing remain open.
+Streaming native JSON writes schema 4 with validation collections whenever the saved revision has rules. The playground Save action uses that stream for rule-bearing workbooks. Import stages pages and validates rule definitions and hard rejections before publishing. Warning values already present in a saved snapshot are restored and later edits use the normal warning policy. Older schema-3 readers reject schema 4. Binary and legacy object exports reject active rules. Rule-preserving binary backups, wider historical compatibility and physical interruption testing remain open.
 
-A separate internal schema 5 experiment carries both provisional validation rules and conditional formatting; it rejects lossy downgrade to the experimental schema 4. These numbers are test artifacts, not a final version assignment or a supported file format. No engine head is published by these staging helpers.
+The guarded internal importer also compares a candidate's metadata and pages with a separately verified schema-3 backup. Its rule-free path rejects active rules, and its explicit retain-rules mode requires the candidate to pass validation before committing.
+
+A separate internal schema 5 experiment carries validation rules and conditional formatting and rejects lossy downgrade to schema 4. Schema 5 remains internal and its staging helpers publish no engine head.

@@ -1,8 +1,10 @@
-# Native format and storage (schema 3)
+# Native format and storage
 
-`WorkbookFile` is the single public, lossless JSON interchange shape. `toJSON()` returns the complete occupied-cell document; `streamJSON()` emits that same document in page-sized chunks. There is no public `toSnapshot()` or expanded workbook snapshot conversion. The binary `.opensheet` container carries equivalent data and is the default save format. JSON is `.opensheet.json`. Native schema versions other than 3 and pre-0.1.1 persisted-engine layouts are unsupported; no general migration or fallback is provided. An unversioned directory head with the current layout is accepted and receives the current version marker on its next successful publication. This is not a general legacy migration or downgrade guarantee; see the [version ADR](adr/0001-native-format-versions.md). `schemaVersion: 3` identifies the public format, not a compatibility layer. Database `opensheet` and scene key `opensheet.scene.<id>` have no version suffix.
+`WorkbookFile` describes schema 3. `toJSON()` returns the complete schema-3 occupied-cell document. `streamJSON()` writes page-sized chunks and uses schema 4 when validation rules are active. JSON backups use the `.opensheet.json` suffix. The binary `.opensheet` container remains at version 3, and the playground saves workbooks with rules as JSON. An unversioned directory head with the current layout receives a version marker on its next successful publication. Pre-0.1.1 persisted-engine layouts remain unsupported. See the [version ADR](adr/0001-native-format-versions.md). Database `opensheet` and scene key `opensheet.scene.<id>` have no version suffix.
 
 The generated [JSON schema](../schemas/workbook.schema.json) describes shape; `validateWorkbookFile()` also verifies semantic constraints such as duplicate identities, offset collisions, references and dimension bounds. Hosts and agents should use [the API](api.md) for ordinary reads and writes.
+
+[JSON schema 4](../schemas/workbook-validation.schema.json) uses the same pages and axes and adds a required `validation` array to every sheet. Entries contain an ID, a zero-based half-open range and the typed rule. The importer checks the collections against the sheet dimensions and re-evaluates hard rules before publishing. Stored warning values carry forward as snapshot contents. Undo and redo history remains local to the source workbook.
 
 ## Identity and axes
 

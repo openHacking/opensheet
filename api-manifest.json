@@ -1,6 +1,10 @@
 {
   "version": "0.2.0-dev.0",
   "schemaVersion": 3,
+  "nativeJSONSchemaVersions": [
+    3,
+    4
+  ],
   "pluginApiVersion": "0.1.0",
   "entrypoints": {
     "opensheet": [
@@ -12,6 +16,7 @@
       "openWorkbook",
       "Workbook",
       "workbookFileSchema",
+      "validationWorkbookFileSchema",
       "createWorkbookFile",
       "validateWorkbookFile",
       "FileReader",
@@ -117,6 +122,7 @@
   ],
   "schemas": [
     "schemas/workbook.schema.json",
+    "schemas/workbook-validation.schema.json",
     "schemas/commands.schema.json"
   ]
 }

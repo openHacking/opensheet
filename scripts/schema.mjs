@@ -1,8 +1,16 @@
 import { createRequire } from 'node:module';
 import { readFileSync, writeFileSync, mkdirSync } from 'node:fs';
-import { workbookFileSchema, commandSchemas } from '../packages/core/dist/index.js';
+import {
+  workbookFileSchema,
+  validationWorkbookFileSchema,
+  commandSchemas,
+} from '../packages/core/dist/index.js';
 const { z } = createRequire(new URL('../packages/core/package.json', import.meta.url))('zod');
 mkdirSync('schemas', { recursive: true });
+writeFileSync(
+  'schemas/workbook-validation.schema.json',
+  JSON.stringify(z.toJSONSchema(validationWorkbookFileSchema), null, 2) + '\n',
+);
 writeFileSync(
   'schemas/workbook.schema.json',
   JSON.stringify(z.toJSONSchema(workbookFileSchema), null, 2) + '\n',
@@ -30,6 +38,7 @@ writeFileSync(
     {
       version: JSON.parse(readFileSync('package.json', 'utf8')).version,
       schemaVersion: 3,
+      nativeJSONSchemaVersions: [3, 4],
       pluginApiVersion: '0.1.0',
       entrypoints: {
         opensheet: ['createOpenSheet', 'OpenSheet'],
@@ -38,6 +47,7 @@ writeFileSync(
           'openWorkbook',
           'Workbook',
           'workbookFileSchema',
+          'validationWorkbookFileSchema',
           'createWorkbookFile',
           'validateWorkbookFile',
           'FileReader',
@@ -105,7 +115,11 @@ writeFileSync(
         'docs/implementation-status.md',
         'docs/storage-format.md',
       ],
-      schemas: ['schemas/workbook.schema.json', 'schemas/commands.schema.json'],
+      schemas: [
+        'schemas/workbook.schema.json',
+        'schemas/workbook-validation.schema.json',
+        'schemas/commands.schema.json',
+      ],
     },
     null,
     2,

@@ -1,7 +1,8 @@
-import { decodeFileCells, decodeFileMetadata, type WorkbookFile } from './file-codec.js';
+import { decodeFileCells, decodeFileMetadata } from './file-codec.js';
 import { parseWorkbookJSON } from './json-stream.js';
 import { assert } from './types.js';
 import { verificationYield } from './verification-yield.js';
+import { decodeValidationMetadata, hasValidationJSONVersion } from './validation-file-migration.js';
 
 /** Validate a replayable native JSON backup without changing browser storage. */
 export async function verifyJSON(input: string | Blob, options: { signal?: AbortSignal } = {}) {
@@ -12,14 +13,16 @@ export async function verifyJSON(input: string | Blob, options: { signal?: Abort
     'JSON verification requires a replayable string or Blob',
   );
   const checkpoint = verificationYield(options.signal);
-  let metadata: WorkbookFile | undefined;
+  let metadata: unknown;
   for await (const item of parseWorkbookJSON(input, { checkpoint, signal: options.signal })) {
     options.signal?.throwIfAborted();
     if ('metadata' in item) metadata = item.metadata;
     await checkpoint();
   }
   assert(metadata, 'INVALID_ARGUMENT', 'Missing workbook metadata');
-  const snapshot = decodeFileMetadata(metadata);
+  const snapshot = decodeFileMetadata(
+    hasValidationJSONVersion(metadata) ? decodeValidationMetadata(metadata, true).file : metadata,
+  );
   const rows = snapshot.sheets.map((sheet) => new Set(sheet.rowOrder));
   const columns = snapshot.sheets.map((sheet) => new Set(sheet.columnOrder));
   const styles = Object.keys(snapshot.styles);

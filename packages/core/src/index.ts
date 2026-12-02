@@ -69,6 +69,8 @@ export {
   encodeFileCells,
 } from './file-codec.js';
 export type { WorkbookFile } from './file-codec.js';
+export { validationWorkbookFileSchema } from './validation-file-migration.js';
+export type { ValidationWorkbookFile } from './validation-file-migration.js';
 
 export { BinaryReader } from './binary-file.js';
 export { verifyBinary } from './binary-verify.js';

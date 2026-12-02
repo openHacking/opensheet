@@ -1,5 +1,9 @@
 # Verification
 
+## Native JSON validation round trip (2026-12-03)
+
+Schema-4 JSON exports include every sheet's validation collection. Browser tests restore the same file through the stream and object APIs, reopen the result, check a saved warning and reject an edit that breaks a cross-sheet formula rule. They also verify negative zero, the 1904 date system, formatting, notes and hidden sheets. Missing rule collections, invalid bounds, a hard validation failure and cancellation after staging pages preserve the existing revision, charged bytes, cells and redo. A JSON object with an embedded binary backup is rejected as malformed JSON. The playground Save action downloads a JSON backup when rules are active and Import restores it. The legacy object and binary exports continue to reject active rules. [Browser tests](../tests/e2e/native-validation-json.spec.ts).
+
 ## Typed validation cell controls (2026-12-03)
 
 The grid tests choose text and numeric values with identical display text, intersect two reject lists, and exercise a boolean checkbox by keyboard. Inserted rows move the control with its rule and read-only mode hides it. A separate rule can warn about a list choice, so cancellation leaves the old value and confirmation writes the exact choice. Changing the rule revision while the dropdown has focus invalidates its previous interaction. [Browser tests](../tests/e2e/validation-cell-control.spec.ts).

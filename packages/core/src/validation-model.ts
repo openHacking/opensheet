@@ -12,6 +12,17 @@ import {
 /** A worksheet validation rule and its zero-based, half-open range. */
 export type ValidationEntry = { id: string; range: Rect; rule: ValidationRule };
 export const MAX_VALIDATION_RULES = 1024;
+export const validationEntriesSchema = z
+  .array(
+    z
+      .object({
+        id: z.string().min(1).max(100),
+        range: rectSchema.strict(),
+        rule: validationRuleSchema,
+      })
+      .strict(),
+  )
+  .max(MAX_VALIDATION_RULES);
 const MAX_METADATA_WORK = 1_000_000;
 
 export function validateValidationEntries(
@@ -215,3 +226,4 @@ export function transformValidationEntries(
     columns + (axis === 'column' ? delta : 0),
   );
 }
+import { z } from 'zod';

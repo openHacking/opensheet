@@ -461,7 +461,7 @@ test('unsupported native versions are explicit and leave current data and histor
       id: book.id,
       revision: book.revision,
       original,
-      json: JSON.stringify({ ...file, schemaVersion: 4 }),
+      json: JSON.stringify({ ...file, schemaVersion: 5 }),
       binary: Array.from(binary),
     };
   });
@@ -470,7 +470,7 @@ test('unsupported native versions are explicit and leave current data and histor
     mimeType: 'application/json',
     buffer: Buffer.from(fixture.json),
   });
-  await expect(page.locator('#notice')).toContainText('Workbook schema 4 is unsupported');
+  await expect(page.locator('#notice')).toContainText('Workbook schema 5 is unsupported');
   expect(await page.evaluate(() => window.opensheet.getWorkbook().id)).toBe(fixture.id);
   expect(await page.evaluate(() => window.opensheet.getWorkbook().revision)).toBe(fixture.revision);
   await page.locator('#file').setInputFiles({

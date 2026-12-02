@@ -15,6 +15,8 @@ import { validateCommand } from './commands.js';
 import { createSheet, createSnapshot, checkBounds } from './model.js';
 import { Sheet } from './sheet.js';
 import type { ValidationEntry } from './validation-model.js';
+import type { ValidationWorkbookFile } from './validation-file-migration.js';
+import { MAX_JSON_BLOCK_BYTES, MAX_JSON_METADATA_BYTES } from './json-stream.js';
 import {
   BLOCK_ROWS,
   BLOCK_COLUMNS,
@@ -606,6 +608,9 @@ export class Workbook {
   }
   get revision() {
     return this.view.snapshot.revision;
+  }
+  get hasValidationRules(): boolean {
+    return this.view.hasValidationRules === true;
   }
   get metadata() {
     assert(
@@ -1617,7 +1622,7 @@ export class Workbook {
     return { revision: this.revision, start, ids: ids.slice(start, start + count) };
   }
   async importJSON(
-    input: WorkbookFile | string | Blob | ReadableStream<Uint8Array>,
+    input: WorkbookFile | ValidationWorkbookFile | string | Blob | ReadableStream<Uint8Array>,
     options: { signal?: AbortSignal } = {},
   ) {
     assert(!this.isReadOnly, 'READ_ONLY', 'Workbook is read only');
@@ -1697,40 +1702,75 @@ export class Workbook {
   }
   async *streamJSON(options: { signal?: AbortSignal } = {}): AsyncGenerator<string> {
     const revision = this.revision,
-      { file, ids } = await this.exportMetadata(revision);
-    const styles = new Map(ids.map((id, i) => [id, i]));
-    const { sheets, ...header } = file;
+      {
+        ids,
+        validation,
+        pages,
+      }: {
+        ids: string[];
+        validation?: Record<string, ValidationEntry[]>;
+        pages: number;
+      } = await this.rpc('exportJSONMetadata', [revision], [], options.signal);
     const check = () => {
       assert(!options.signal?.aborted, 'ABORTED', 'Export aborted');
       assert(revision === this.revision, 'REVISION_CONFLICT', 'Workbook changed during export');
     };
     check();
-    yield JSON.stringify(header).slice(0, -1) + ',"sheets":[';
+    const file = encodeWorkbookFile(this.metadata);
+    file.styles = ids.map((id) => this.metadata.styles[id]);
+    const styles = new Map(ids.map((id, i) => [id, i]));
+    const { sheets, ...header } = file;
+    const headerText = JSON.stringify({ ...header, schemaVersion: validation ? 4 : 3 });
+    const sheetHeader = ({ blocks: _blocks, ...meta }: WorkbookFile['sheets'][number]) =>
+      JSON.stringify(
+        validation
+          ? { ...meta, validation: Object.hasOwn(validation, meta.id) ? validation[meta.id] : [] }
+          : meta,
+      );
+    if (validation) {
+      // The streaming reader charges each opening block delimiter and separator to metadata.
+      const metadataUnits = sheets.reduce(
+        (total, sheet) => total + sheetHeader(sheet).length + 16,
+        headerText.length + 16 + pages * 2,
+      );
+      assert(
+        metadataUnits * 2 <= MAX_JSON_METADATA_BYTES,
+        'LIMIT_EXCEEDED',
+        'JSON metadata exceeds 32 MiB',
+      );
+    }
+    yield headerText.slice(0, -1) + ',"sheets":[';
     for (let i = 0; i < sheets.length; i++) {
       check();
-      const { blocks, ...meta } = sheets[i];
-      yield (i ? ',' : '') + JSON.stringify(meta).slice(0, -1) + ',"blocks":[';
+      const sheet = sheets[i];
+      yield (i ? ',' : '') + sheetHeader(sheet).slice(0, -1) + ',"blocks":[';
       let first = true,
         after: string | undefined;
       while (true) {
         check();
-        const addresses: string[] = await this.rpc('exportIndex', [revision, after, 32, meta.id]);
+        const addresses: string[] = await this.rpc('exportIndex', [revision, after, 32, sheet.id]);
         if (!addresses.length) break;
         for (const address of addresses) {
           check();
           const block = decodeBlock(await this.rpc('exportBlock', [address, revision]));
           check();
           const [, row, column] = address.split('/');
-          yield (first ? '' : ',') +
-            JSON.stringify({
-              row: +row,
-              column: +column,
-              data: encodeFileCells(
-                Object.values(block.cells),
-                styles,
-                this.view.importRevision === revision,
-              ),
-            });
+          const json = JSON.stringify({
+            row: +row,
+            column: +column,
+            data: encodeFileCells(
+              Object.values(block.cells),
+              styles,
+              this.view.importRevision === revision,
+            ),
+          });
+          if (validation)
+            assert(
+              json.length * 2 <= MAX_JSON_BLOCK_BYTES,
+              'LIMIT_EXCEEDED',
+              'JSON block exceeds 32 MiB working budget',
+            );
+          yield (first ? '' : ',') + json;
           first = false;
         }
         after = addresses.at(-1);

@@ -66,9 +66,8 @@ for (const retainRules of [false, true])
     await page.goto('/');
     const result = await page.evaluate(
       async ({ path, retainRules }) => {
-        const { Workbook, createWorkbook, createWorkbookFile, openWorkbook } = await import(
-          /* @vite-ignore */ path + 'index.ts'
-        );
+        const { Workbook, createWorkbook, createWorkbookFile, openWorkbook, validateWorkbookFile } =
+          await import(/* @vite-ignore */ path + 'index.ts');
         const { streamValidationUpgrade } = await import(
           /* @vite-ignore */ path + 'rule-free-validation-backup.ts'
         );
@@ -122,10 +121,12 @@ for (const retainRules of [false, true])
           const invalid = [activeRule, changed, missing].map(
             (input) => new Blob([JSON.stringify(input)]),
           );
-          const legacy = await target.importJSON(candidate).then(
-            () => 'accepted',
-            (error: { code: string }) => error.code,
-          );
+          let legacy = 'accepted';
+          try {
+            validateWorkbookFile(content);
+          } catch (error) {
+            legacy = (error as { code: string }).code;
+          }
           const ruleBearing = structuredClone(content);
           ruleBearing.sheets[0].validation = [
             {

@@ -60,6 +60,7 @@ export function serveWorker(scope: {
           'search',
           'navigateData',
           'readCells',
+          'exportJSONMetadata',
           'execute',
           'confirmValidationWarning',
           'importJSON',
@@ -144,6 +145,9 @@ export function serveWorker(scope: {
               break;
             case 'exportStyles':
               result = engine.exportStyles(args[0]);
+              break;
+            case 'exportJSONMetadata':
+              result = engine.exportJSONMetadata(args[0]);
               break;
             case 'exportBlock':
               result = await engine.exportBlock(args[0], args[1]);

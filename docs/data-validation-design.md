@@ -1,6 +1,6 @@
 # Data validation implementation boundary
 
-Worksheet validation rules can be edited in the Data validation dialog, read and replaced through the public sheet API, or installed through a guarded schema-4 import. The selected cell offers typed list choices or a checkbox for the two boolean values. The workbook API, in-cell editor, list controls, paste and fill support warning confirmation. Rule-preserving native export remains open under DATA-01 and COR-02.
+Worksheet validation rules can be edited in the Data validation dialog, read and replaced through the public sheet API, and saved and restored in schema-4 native JSON. The selected cell offers typed list choices or a checkbox for the two boolean values. The workbook API, in-cell editor, list controls, paste and fill support warning confirmation. Rule-preserving binary export remains open under DATA-01 and COR-02.
 
 Persisted rules use engine format 2 and a schema-4 marker in the engine-owned metadata. The separately backed-up source is verified before the converted file is staged and the source head is checked again at publication. Schema-3 JSON and binary exports reject active validation instead of losing it. [Version policy](adr/0001-native-format-versions.md).
 
@@ -14,7 +14,7 @@ One pending review per Worker retains the original normalized commands within a 
 
 Command validation checks all covered cells. After a warning, it compares the failing rule and calculated value with the committed revision at the same stable row and column identities. If the same rule failed there on the same value, the Worker omits that warning from the review. Formula rules evaluate in both revisions with the same clock instant and their respective range anchors. The comparison reads the committed revision on demand within separate calculation and text work budgets. An inconclusive comparison retains the warning. Hard rejections and validation of imported files keep their full checks.
 
-Axis insertion and deletion transform rule ranges and formulas. Sheet rename and removal rewrite explicit sheet references. Undo and redo restore the rule metadata alongside the earlier cells. On reopen the engine validates the stored rule collections against worksheet dimensions before using them. The public native container and JSON format remain at schema 3.
+Axis insertion and deletion transform rule ranges and formulas. Sheet rename and removal rewrite explicit sheet references. Undo and redo restore the rule metadata alongside the earlier cells. On reopen the engine validates the stored rule collections against worksheet dimensions before using them. Public JSON schema 4 restores existing warning values and rejects hard violations at import. The native binary container remains at version 3.
 
 ## Prototype contract
 
@@ -30,7 +30,7 @@ The internal collection model now validates unique rule identities, strict entry
 
 The collection model rejects syntactically malformed formula rules before staging reads or formula evaluation. Duplicate expressions are parsed once per validation call. Syntactically valid unknown functions and `#REF!` remain representable; this check does not assert that a formula evaluates successfully or is compatible with another spreadsheet.
 
-An internal in-memory migration prototype validates a complete schema 3 object, adds empty rule collections in provisional schema 4, and allows conversion back only when no rules would be lost. It validates both formats and rejects malformed or unsupported fields; existing public readers still reject schema 4. Downgrade counts identities from already validated axis runs without expanding them again, and clones the workbook only after confirming that conversion will preserve its semantics. A successful conversion still clones the whole workbook with the costs measured below. The prototype does not create a backup, migrate IndexedDB, preserve engine history, enforce rules, or publish a head.
+An internal in-memory migration prototype validates a complete schema 3 object, adds empty rule collections in schema 4, and allows conversion back only when no rules would be lost. It validates both formats and rejects malformed or unsupported fields. Downgrade counts identities from already validated axis runs without expanding them again. A successful conversion clones the whole workbook with the costs measured below. This helper operates only on the supplied file object.
 
 ## Migration sizing (2026-11-10)
 

@@ -22,7 +22,11 @@ import {
 import { crc32, gzipPage, unpackPage, readBinary } from './binary-file.js';
 import { decodeVerifiedBinaryPage } from './binary-verify.js';
 import { parseWorkbookJSON, type JSONSource } from './json-stream.js';
-import { decodeValidationMetadata } from './validation-file-migration.js';
+import {
+  decodeValidationMetadata,
+  hasValidationJSONVersion,
+  type ValidationWorkbookFile,
+} from './validation-file-migration.js';
 import { openMigrationBackup } from './migration-backup.js';
 import { verifyValidationUpgrade } from './rule-free-validation-backup.js';
 import {
@@ -142,6 +146,10 @@ type Metadata = {
   validation?: Record<string, ValidationEntry[]>;
 };
 type ImportMetadata = { file: WorkbookFile; validation?: Metadata['validation'] };
+type BinaryImportSource = Blob | Uint8Array | ReadableStream<Uint8Array>;
+type ImportSource =
+  | { json: WorkbookFile | ValidationWorkbookFile | JSONSource }
+  | { binary: BinaryImportSource };
 type StoredWorkbook = WorkbookFile | (Omit<WorkbookFile, 'schemaVersion'> & { schemaVersion: 4 });
 type StoredMetadata = Omit<Metadata, 'snapshot'> & { snapshot: StoredWorkbook; styleIds: string[] };
 type HistoryAudit = {
@@ -178,6 +186,7 @@ export type EngineView = {
   filtered: Record<string, number[]>;
   used: Record<string, Rect>;
   validationListSheets?: string[];
+  hasValidationRules?: boolean;
   canUndo: boolean;
   canRedo: boolean;
   bytes: number;
@@ -984,10 +993,25 @@ export class Engine {
       'UNSUPPORTED_FEATURE',
       'Active validation rules cannot be exported to schema 3',
     );
+    return this.usedExportStyles();
+  }
+  private usedExportStyles() {
     const used = new Set(
       Object.values(this.head.blocks).flatMap((pointer) => pointer.styles ?? []),
     );
     return Object.keys(this.metadata.snapshot.styles).filter((id) => used.has(id));
+  }
+  exportJSONMetadata(revision: number) {
+    assert(revision === this.head.revision, 'REVISION_CONFLICT', 'Workbook changed during export');
+    const validation = this.metadata.validation;
+    return {
+      ids: this.usedExportStyles(),
+      validation:
+        validation && Object.values(validation).some((rules) => rules.length)
+          ? validation
+          : undefined,
+      pages: Object.keys(this.head.blocks).length,
+    };
   }
   async exportBlock(address: string, revision: number): Promise<EncodedBlock> {
     assert(revision === this.head.revision, 'REVISION_CONFLICT', 'Workbook changed during export');
@@ -1347,6 +1371,9 @@ export class Engine {
       filtered: this.metadata.filtered,
       used,
       ...(validationListSheets?.length ? { validationListSheets } : {}),
+      ...(validation && Object.values(validation).some((rules) => rules.length)
+        ? { hasValidationRules: true }
+        : {}),
       canUndo: !!this.head.past.length,
       canRedo: !!this.head.future.length,
       bytes: this.usedBytes,
@@ -2217,17 +2244,22 @@ export class Engine {
       throw error;
     }
   }
-  async importJSON(input: WorkbookFile | JSONSource, budget = this.head.budget) {
-    return this.importStaged(input, budget);
+  async importJSON(
+    input: WorkbookFile | ValidationWorkbookFile | JSONSource,
+    budget = this.head.budget,
+  ) {
+    return this.importStaged({ json: input }, budget);
   }
-  /** Internal migration path. Public native import continues to reject schema 4. */
+  /** Internal migration path with an explicit rule-free downgrade guard. */
   async importRuleFreeValidationBackup(input: JSONSource, budget = this.head.budget) {
     assert(
       typeof input === 'string' || input instanceof Blob || input instanceof ReadableStream,
       'INVALID_ARGUMENT',
       'Migration requires a JSON source',
     );
-    return this.importStaged(input, budget, (file) => decodeValidationMetadata(file, false));
+    return this.importStaged({ json: input }, budget, (file) =>
+      decodeValidationMetadata(file, false),
+    );
   }
   async importMigrationBackup(sourceId: string, sourceRevision: number, backup: Blob) {
     assert(this.writer, 'READ_ONLY', 'Workbook is open in another tab');
@@ -2237,12 +2269,7 @@ export class Engine {
       'Migration requires a separate source workbook and a native backup',
     );
     const { sourceHead } = await this.auditHistory(sourceId, sourceRevision, backup);
-    return this.importStaged(
-      { binary: backup } as unknown as WorkbookFile,
-      this.head.budget,
-      undefined,
-      sourceHead,
-    );
+    return this.importStaged({ binary: backup }, this.head.budget, undefined, sourceHead);
   }
   /** Internal round trip for the experimental validation format. */
   async importVerifiedValidationUpgrade(
@@ -2268,16 +2295,16 @@ export class Engine {
       this.historyAudit = undefined;
     }
     return this.importStaged(
-      candidate,
+      { json: candidate },
       this.head.budget,
       (file) => decodeValidationMetadata(file, retainRules),
       sourceHead,
     );
   }
   private async importStaged(
-    input: WorkbookFile | JSONSource,
+    source: ImportSource,
     budget: number,
-    convertMetadata?: (input: WorkbookFile) => ImportMetadata,
+    convertMetadata?: (input: unknown) => ImportMetadata,
     sourceHead?: SavedHeadCheck,
   ) {
     assert(this.writer, 'READ_ONLY', 'Workbook is open in another tab');
@@ -2289,15 +2316,23 @@ export class Engine {
     const old = await this.liveIds();
     this.check();
     for (const address of Object.keys(this.head.blocks)) this.changed.add(address);
-    let file: WorkbookFile | undefined,
+    let file: unknown,
       validation: Metadata['validation'],
       binarySnapshot: WorkbookSnapshot | undefined,
+      nativeValidationJSON = false,
       staged = 0;
     const scratch = `${this.id}/import`;
     let scratchWriteMs = 0;
     const sourceStageStart = performance.now();
     const reader = new AbortController();
     this.importRead = reader;
+    const readJSONMetadata = (input: unknown) => {
+      if (convertMetadata) ({ file, validation } = convertMetadata(input));
+      else if (hasValidationJSONVersion(input)) {
+        ({ file, validation } = decodeValidationMetadata(input, true));
+        nativeValidationJSON = true;
+      } else file = input;
+    };
     const stage = async (value: unknown, suffix = '') => {
       this.check();
       const record: [IDBValidKey, unknown] = [
@@ -2316,11 +2351,9 @@ export class Engine {
       this.progress({ phase: 'import-parse', completed: staged });
     };
     try {
-      if (input && typeof input === 'object' && 'binary' in input) {
-        for await (const item of readBinary(
-          (input as unknown as { binary: Blob | Uint8Array | ReadableStream<Uint8Array> }).binary,
-          { signal: reader.signal },
-        )) {
+      const input = 'json' in source ? source.json : undefined;
+      if ('binary' in source) {
+        for await (const item of readBinary(source.binary, { signal: reader.signal })) {
           if ('metadata' in item) {
             file = item.metadata;
             binarySnapshot = item.snapshot;
@@ -2335,12 +2368,11 @@ export class Engine {
       ) {
         for await (const item of parseWorkbookJSON(input, { signal: reader.signal })) {
           if ('block' in item) await stage(item);
-          else if (convertMetadata) ({ file, validation } = convertMetadata(item.metadata));
-          else file = item.metadata;
+          else readJSONMetadata(item.metadata);
         }
       } else {
         assert(input && Array.isArray(input.sheets), 'INVALID_ARGUMENT', 'Invalid workbook file');
-        file = { ...input, sheets: input.sheets.map((sh) => ({ ...sh, blocks: [] })) };
+        readJSONMetadata({ ...input, sheets: input.sheets.map((sh) => ({ ...sh, blocks: [] })) });
         for (let i = 0; i < input.sheets.length; i++)
           for (const block of input.sheets[i].blocks) await stage({ sheet: i, block });
       }
@@ -2359,7 +2391,7 @@ export class Engine {
       const snapshot = binarySnapshot ?? decodeFileMetadata(file);
       snapshot.workbookId = this.id;
       // Import is a logical change even if the source revision is older.
-      snapshot.revision = this.head.meta ? this.head.revision + 1 : file.revision;
+      snapshot.revision = this.head.meta ? this.head.revision + 1 : snapshot.revision;
       const metadata: Metadata = {
         snapshot,
         importRevision: snapshot.revision,
@@ -2435,7 +2467,7 @@ export class Engine {
       for (const [phase, elapsedMs] of Object.entries(times))
         this.progress({ phase, elapsedMs, completed, total: staged });
       const review = await this.checkWorkbookValidation(next, metadata, reader.signal);
-      if (review.warnings)
+      if (review.warnings && !nativeValidationJSON)
         throw new OpenSheetError(
           'VALIDATION_WARNING',
           'Staged values require validation approval',
@@ -2461,8 +2493,8 @@ export class Engine {
       }
     }
   }
-  importBinary(input: Blob | Uint8Array | ReadableStream<Uint8Array>) {
-    return this.importJSON({ binary: input } as unknown as WorkbookFile);
+  importBinary(input: BinaryImportSource) {
+    return this.importStaged({ binary: input }, this.head.budget);
   }
   async generate(count: number, budget: number, sheetName?: string) {
     assert(this.writer, 'READ_ONLY', 'Workbook is open in another tab');

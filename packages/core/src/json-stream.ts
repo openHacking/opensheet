@@ -1,7 +1,9 @@
 import { assert, LIMITS } from './types.js';
 import { yieldToTask } from './task-yield.js';
-import type { FileBlock, WorkbookFile } from './file-codec.js';
+import type { FileBlock } from './file-codec.js';
 export type JSONSource = string | Blob | ReadableStream<Uint8Array>;
+export const MAX_JSON_METADATA_BYTES = 32 * 1024 * 1024;
+export const MAX_JSON_BLOCK_BYTES = 32 * 1024 * 1024;
 type Token = { text: string; punctuation: boolean };
 async function* tokens(
   source: JSONSource,
@@ -144,7 +146,7 @@ type Frame = {
 export async function* parseWorkbookJSON(
   source: JSONSource,
   options: { checkpoint?: () => Promise<void>; signal?: AbortSignal } = {},
-): AsyncGenerator<{ sheet: number; block: FileBlock } | { metadata: WorkbookFile }> {
+): AsyncGenerator<{ sheet: number; block: FileBlock } | { metadata: unknown }> {
   const stack: Frame[] = [];
   let root: unknown,
     finished = false,
@@ -177,14 +179,18 @@ export async function* parseWorkbookJSON(
       if (f?.path[0] === 'sheets' && f.path[2] === 'blocks' && f.path.length >= 4) {
         blockBytes += t.length * 2;
         assert(
-          blockBytes <= 32 * 1024 * 1024,
+          blockBytes <= MAX_JSON_BLOCK_BYTES,
           'LIMIT_EXCEEDED',
           'JSON block exceeds 32 MiB working budget',
         );
       }
       if (!f || !(f.path[0] === 'sheets' && f.path[2] === 'blocks' && f.path.length >= 4)) {
         metadataBytes += t.length * 2;
-        assert(metadataBytes <= 32 * 1024 * 1024, 'LIMIT_EXCEEDED', 'JSON metadata exceeds 32 MiB');
+        assert(
+          metadataBytes <= MAX_JSON_METADATA_BYTES,
+          'LIMIT_EXCEEDED',
+          'JSON metadata exceeds 32 MiB',
+        );
       }
       if (token.punctuation) {
         if (t === '{' || t === '[') {
@@ -265,5 +271,5 @@ export async function* parseWorkbookJSON(
     'INVALID_ARGUMENT',
     'Incomplete workbook JSON',
   );
-  yield { metadata: root as WorkbookFile };
+  yield { metadata: root };
 }

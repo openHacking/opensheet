@@ -14,6 +14,7 @@ import {
   openWorkbook,
   Workbook,
   workbookFileSchema,
+  validateWorkbookFile,
   key,
   type WorkbookFile,
 } from '@opensheetjs/core';
@@ -659,7 +660,7 @@ describe('native column files and binary pages', () => {
       .setValues([[91]]);
     const revision = book.revision;
     const file = await book.toJSON();
-    for (const version of [2, 4]) {
+    for (const version of [2, 5]) {
       const incompatible = { ...file, schemaVersion: version };
       expect(() => decodeWorkbookFile(incompatible)).toThrow(
         expect.objectContaining({ code: 'UNSUPPORTED_VERSION' }),
@@ -670,6 +671,11 @@ describe('native column files and binary pages', () => {
       expect(book.revision).toBe(revision);
       expect(await book.getSheets()[0].range('A1').getValues()).toEqual([[91]]);
     }
+    await expect(
+      book.importJSON(JSON.stringify({ ...file, schemaVersion: 4 })),
+    ).rejects.toMatchObject({
+      code: 'INVALID_ARGUMENT',
+    });
     await expect(book.importJSON('{"schemaVersion":99}')).rejects.toMatchObject({
       code: 'INVALID_ARGUMENT',
     });
@@ -1424,7 +1430,7 @@ it('parses token batches across tiny UTF-8 chunks and releases a cancelled sourc
     let metadata: WorkbookFile | undefined;
     for await (const item of parseWorkbookJSON(source)) {
       if ('block' in item) blocks.push(item.block);
-      else metadata = item.metadata;
+      else metadata = validateWorkbookFile(item.metadata);
     }
     expect(blocks).toEqual(file.sheets[0].blocks);
     expect(metadata?.sheets[0].blocks).toEqual([]);

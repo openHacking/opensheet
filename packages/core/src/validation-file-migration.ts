@@ -1,21 +1,42 @@
+import { z } from 'zod';
 import {
+  workbookFileSchema,
   validateWorkbookFile,
   validateWorkbookFilePages,
   type FileBlock,
   type WorkbookFile,
 } from './file-codec.js';
 import { validateJSONValue } from './model.js';
-import { assert } from './types.js';
-import { validateValidationEntries, type ValidationEntry } from './validation-model.js';
+import { assert, LIMITS } from './types.js';
+import {
+  validateValidationEntries,
+  validationEntriesSchema,
+  type ValidationEntry,
+} from './validation-model.js';
 import { verificationYield } from './verification-yield.js';
 import { validateConditionalRules, type ConditionalRule } from './conditional-format.js';
 
-/** Provisional in-memory migration building block; not a supported public file format. */
-type ValidationSheet = WorkbookFile['sheets'][number] & { validation: ValidationEntry[] };
-export type ValidationWorkbookFile = Omit<WorkbookFile, 'schemaVersion' | 'sheets'> & {
-  schemaVersion: 4;
-  sheets: ValidationSheet[];
-};
+/** Rule-bearing native JSON workbook. */
+export const validationWorkbookFileSchema = workbookFileSchema.extend({
+  schemaVersion: z.literal(4),
+  sheets: z
+    .array(
+      workbookFileSchema.shape.sheets.element.extend({
+        validation: validationEntriesSchema,
+      }),
+    )
+    .min(1)
+    .max(LIMITS.sheets),
+});
+export type ValidationWorkbookFile = z.infer<typeof validationWorkbookFileSchema>;
+type ValidationSheet = ValidationWorkbookFile['sheets'][number];
+export function hasValidationJSONVersion(input: unknown): boolean {
+  return (
+    input !== null &&
+    typeof input === 'object' &&
+    (input as { schemaVersion?: unknown }).schemaVersion === 4
+  );
+}
 type FileMetadata<T extends WorkbookFile | ValidationWorkbookFile | ConditionalWorkbookFile> = Omit<
   T,
   'sheets'
@@ -192,8 +213,7 @@ export async function stageValidationDowngrade(
   return stagePages(legacy, stage, signal, (file) => rejectRules(file, validation));
 }
 
-// Experimental schema 5 keeps the provisional schema 4 validation rules and
-// adds conditional formatting. Neither version is a public persistence format.
+// Experimental schema 5 extends the validation JSON shape with conditional formatting.
 type ConditionalSheet = ValidationSheet & { conditionalFormats: ConditionalRule[] };
 export type ConditionalWorkbookFile = Omit<WorkbookFile, 'schemaVersion' | 'sheets'> & {
   schemaVersion: 5;

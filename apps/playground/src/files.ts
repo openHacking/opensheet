@@ -72,9 +72,18 @@ export function createFileActions(
     try {
       const { book, check } = captureExport();
       const parts: BlobPart[] = [];
-      for await (const chunk of book.streamBinary()) parts.push(chunk as BlobPart);
+      const json = book.hasValidationRules;
+      if (json) {
+        for await (const chunk of book.streamJSON()) parts.push(chunk);
+      } else {
+        for await (const chunk of book.streamBinary()) parts.push(chunk as BlobPart);
+      }
       check();
-      download(new Blob(parts), `${name()}.opensheet`, 'application/octet-stream');
+      download(
+        new Blob(parts),
+        json ? `${name()}.opensheet.json` : `${name()}.opensheet`,
+        json ? 'application/json' : 'application/octet-stream',
+      );
       notice('Backup download requested. Check your browser downloads.');
     } catch (error) {
       notice(String(error));
