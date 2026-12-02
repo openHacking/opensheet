@@ -9,7 +9,7 @@ import {
   workbookFileSchema,
   type WorkbookFile,
 } from './file-codec.js';
-import { decodeBlock, encodeBlock, type EncodedBlock } from './block-codec.js';
+import { decodeBlock, encodeNativeExportPage, type EncodedBlock } from './block-codec.js';
 import { writeBinary } from './binary-file.js';
 import { validateCommand } from './commands.js';
 import { createSheet, createSnapshot, checkBounds } from './model.js';
@@ -658,7 +658,21 @@ export class Workbook {
   }> {
     return { ...(await this.rpc('stats')), viewportCacheBytes: this.cache.bytes + this.seen.bytes };
   }
-  async verifyHistory(options: { signal?: AbortSignal } = {}): Promise<{
+  verifyHistory(options: { signal?: AbortSignal } = {}) {
+    return this.verifySavedWorkbook(options);
+  }
+  verifyMigrationBackup(backup: Blob, options: { signal?: AbortSignal } = {}) {
+    assert(
+      backup instanceof Blob,
+      'INVALID_ARGUMENT',
+      'Migration verification requires a native backup Blob',
+    );
+    return this.verifySavedWorkbook(options, backup);
+  }
+  private async verifySavedWorkbook(
+    options: { signal?: AbortSignal },
+    backup?: Blob,
+  ): Promise<{
     revision: number;
     undoEntries: number;
     redoEntries: number;
@@ -677,7 +691,7 @@ export class Workbook {
     );
     await this.ready();
     const revision = this.revision;
-    const result = await this.rpc('verifyHistory', [revision], [], options.signal);
+    const result = await this.rpc('verifyHistory', [revision, backup], [], options.signal);
     assert(
       revision === this.revision,
       'REVISION_CONFLICT',
@@ -1679,17 +1693,12 @@ export class Workbook {
           const addresses: string[] = await book.rpc('exportIndex', [revision, after, 32, id]);
           if (!addresses.length) break;
           for (const address of addresses) {
-            const page = decodeBlock(await book.rpc('exportBlock', [address, revision])),
-              cells = page.cells;
-            for (const cell of Object.values(cells)) {
-              if (cell.styleId !== undefined) cell.styleId = styles.get(cell.styleId)!;
-              if (book.view.importRevision !== revision) delete cell.cached;
-            }
+            const page = decodeBlock(await book.rpc('exportBlock', [address, revision]));
             yield {
               sheet,
               row: page.row,
               column: page.column,
-              bytes: encodeBlock(cells, [], [], {}),
+              bytes: encodeNativeExportPage(page, styles, book.view.importRevision === revision),
             };
           }
           after = addresses.at(-1);

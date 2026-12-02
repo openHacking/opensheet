@@ -516,3 +516,24 @@ export class ColumnPage {
   }
 }
 export const decodeBlock = (encoded: EncodedBlock) => new ColumnPage(encoded);
+
+export function encodeNativeExportPage(
+  page: ColumnPage,
+  styles: ReadonlyMap<string, string>,
+  keepCached: boolean,
+): EncodedBlock {
+  const cells = page.cells;
+  for (const cell of Object.values(cells)) {
+    if (cell.styleId !== undefined) {
+      const exported = styles.get(cell.styleId);
+      assert(
+        exported !== undefined,
+        'CORRUPT_STORAGE',
+        'Page style is missing from the export index',
+      );
+      cell.styleId = exported;
+    }
+    if (!keepCached) delete cell.cached;
+  }
+  return encodeBlock(cells, [], [], {});
+}

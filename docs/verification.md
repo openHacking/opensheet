@@ -1,5 +1,11 @@
 # Verification
 
+## Revision-bound migration backup verification (2026-12-03)
+
+`Workbook.verifyMigrationBackup()` verifies a native backup supplied as a Blob against the same saved head used for the history audit. The Worker checks metadata and matches canonical uncompressed pages by physical address. It accepts different frame compression and ordering and audits the local undo and redo branches before returning. The source workbook remains available for rollback. The native file captures the saved revision, while the undo and redo history stays in IndexedDB.
+
+The browser fixture checks the original backup and a rewritten copy with reversed frames, no compression and reordered metadata keys. A valid file with a changed cell at the same revision, a truncated file and a backup from a prior revision all fail verification. Another fixture confirms that a matching current backup still fails when an unchanged page conflicts with historical axes. A concurrent write during a read-only preflight produces a revision conflict. The method is cancellable and issues no workbook writes. [Backup tests](../tests/e2e/migration-backup.spec.ts) · [History audit tests](../tests/e2e/history-audit.spec.ts).
+
 ## Revision-bound history audit (2026-12-03)
 
 `Workbook.verifyHistory()` reconstructs the saved head and both historical branches in isolated audit state inside the calculation Worker. It validates the current pages, then checks changed pages as it traverses each branch. When metadata changes, it checks every page in the target revision against the expanded axes and style identities. The audit validates ledger lengths for metadata, directory and history records and rechecks the stored head before returning. It reads one page at a time and can be cancelled through an abort signal.

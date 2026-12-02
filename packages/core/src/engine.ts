@@ -23,6 +23,7 @@ import { crc32, gzipPage, unpackPage, readBinary } from './binary-file.js';
 import { decodeVerifiedBinaryPage } from './binary-verify.js';
 import { parseWorkbookJSON, type JSONSource } from './json-stream.js';
 import { downgradeValidationMetadata } from './validation-file-migration.js';
+import { openMigrationBackup } from './migration-backup.js';
 import { checkStagedValidation } from './validation-batch.js';
 import { validationCandidates } from './validation-candidates.js';
 import type { ValidationEntry } from './validation-model.js';
@@ -130,7 +131,12 @@ type Metadata = {
 type StoredMetadata = Omit<Metadata, 'snapshot'> & { snapshot: WorkbookFile; styleIds: string[] };
 type HistoryAudit = {
   signal: AbortSignal;
-  pages: (blocks: Head['blocks'], metadata: Metadata, addresses: Iterable<string>) => Promise<void>;
+  pages: (
+    blocks: Head['blocks'],
+    metadata: Metadata,
+    addresses: Iterable<string>,
+    compare?: (address: string, page: ColumnPage) => Promise<void>,
+  ) => Promise<void>;
 };
 const encodeMetadata = (metadata: Metadata): StoredMetadata => ({
   ...metadata,
@@ -3764,9 +3770,10 @@ export class Engine {
       'Historical page differs from its directory entry',
     );
     this.cache.set(pointer.id, page, page.bytes);
+    return page;
   }
 
-  async verifyHistory(revision: number) {
+  async verifyHistory(revision: number, backup?: Blob) {
     this.check();
     const stored = await this.db.get<Head>('heads', this.id);
     this.check();
@@ -3793,11 +3800,17 @@ export class Engine {
     const checkedPages = new Set<string>();
     const audit: HistoryAudit = {
       signal: controller.signal,
-      pages: async (blocks, metadata, addresses) => {
+      pages: async (blocks, metadata, addresses, compare) => {
         for (const address of addresses) {
           const pointer = blocks[address];
           if (!pointer) continue;
-          await reader.verifyHistoricalPage(address, pointer, metadata, controller.signal);
+          const page = await reader.verifyHistoricalPage(
+            address,
+            pointer,
+            metadata,
+            controller.signal,
+          );
+          if (compare) await compare(address, page);
           checkedPages.add(pointer.id);
           if (++pageChecks % 64 === 0)
             this.progress({ phase: 'verify-history', completed: pageChecks });
@@ -3808,7 +3821,22 @@ export class Engine {
       reader.head = await reader.restoreHead(stored);
       reader.metadata = await reader.readMetadata(reader.head.meta);
       reader.checkDirectorySheets();
-      await audit.pages(reader.head.blocks, reader.metadata, Object.keys(reader.head.blocks));
+      const addresses = Object.keys(reader.head.blocks);
+      let compare;
+      if (backup !== undefined) {
+        const expected = encodeWorkbookFile({ ...reader.metadata.snapshot, revision });
+        const ids = reader.exportStyles(revision);
+        expected.styles = ids.map((id) => reader.metadata.snapshot.styles[id]);
+        compare = await openMigrationBackup(
+          backup,
+          expected,
+          addresses.length,
+          new Map(ids.map((id, index) => [id, `s${index}`])),
+          reader.metadata.importRevision === revision,
+          controller.signal,
+        );
+      }
+      await audit.pages(reader.head.blocks, reader.metadata, addresses, compare);
       await reader.initializeReferences(audit);
       controller.signal.throwIfAborted();
       await this.db.recordSizes(

@@ -29,7 +29,7 @@ Opening also checks each distinct revision referenced by undo or redo before rec
 
 Before undo or redo publishes a new head, the engine validates the pages that operation brings into the workbook. It reads each page and its size ledger together and checks the decoded page, its cell identities and its directory entry against the target metadata. A failed check preserves the published head and both history branches.
 
-`Workbook.verifyHistory()` provides a separate preflight for migration. It audits the saved revision and both history branches, including unchanged pages when historical sheet metadata changes. It checks ledger lengths for the referenced records and requires the saved head to remain stable. A migration must still verify the separate backup and publish converted data atomically.
+`Workbook.verifyHistory()` audits the saved revision and both history branches, including unchanged pages when historical sheet metadata changes. `Workbook.verifyMigrationBackup(blob)` verifies a separately saved native backup against the same saved revision within that audit. Both preflight methods require a stable head. The native backup holds the current revision, so rollback of historical data still requires retaining the source workbook. A migration must stage converted records, check the verified revision and publish atomically.
 
 ## Rules for future changes
 

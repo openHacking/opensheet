@@ -494,7 +494,8 @@ export class BinaryReader {
     assert(end === offset - 8, 'INVALID_ARGUMENT', 'Invalid page coverage');
     return new BinaryReader(source, metadata, entries);
   }
-  async page(index: number) {
+  async page(index: number, options: { signal?: AbortSignal } = {}) {
+    options.signal?.throwIfAborted();
     assert(Number.isInteger(index) && index >= 0, 'INVALID_ARGUMENT', 'Unknown page');
     const storedEntry = this.directory[index];
     assert(storedEntry, 'INVALID_ARGUMENT', 'Unknown page');
@@ -519,6 +520,7 @@ export class BinaryReader {
           .arrayBuffer(),
       ),
       view = new DataView(bytes.buffer);
+    options.signal?.throwIfAborted();
     assert(
       view.getUint32(0, true) === entry.sheet &&
         view.getUint32(4, true) === entry.row &&
@@ -536,6 +538,6 @@ export class BinaryReader {
         )
       : bytes.subarray(28);
     assert(crc32(payload) === view.getUint32(24, true), 'INVALID_ARGUMENT', 'Invalid page frame');
-    return unpackPage(payload, codec, decodedLength);
+    return unpackPage(payload, codec, decodedLength, undefined, options.signal);
   }
 }

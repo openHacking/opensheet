@@ -35,6 +35,9 @@ test('checks unchanged data pages against the axes in historical metadata', asyn
       const sheet = book.getSheets()[0];
       await sheet.range('A65').setValues([[452]]);
       await book.renameSheet(sheet.id, 'Current');
+      const parts: BlobPart[] = [];
+      for await (const chunk of book.streamBinary()) parts.push(chunk as BlobPart);
+      const backup = new Blob(parts);
       const savedHead = await get('heads', book.id);
       const historyId = unpack(savedHead).past.at(-1);
       const history = unpack(await get('records', historyId));
@@ -50,7 +53,7 @@ test('checks unchanged data pages against the axes in historical metadata', asyn
         ],
       };
       await replaceMetadata(history.before, pack(history.before, metadata));
-      const error = await book.verifyHistory().then(
+      const error = await book.verifyMigrationBackup(backup).then(
         () => ({ code: 'verified', message: '' }),
         ({ code, message }: { code: string; message: string }) => ({ code, message }),
       );
@@ -58,7 +61,7 @@ test('checks unchanged data pages against the axes in historical metadata', asyn
         JSON.stringify(await get('heads', book.id)) === JSON.stringify(savedHead);
       const value = await sheet.range('A65').getValues();
       await replaceMetadata(history.before, original);
-      const verified = await book.verifyHistory();
+      const verified = await book.verifyMigrationBackup(backup);
       return { error, headUnchanged, value, verified, revision: book.revision };
     } finally {
       db.close();
@@ -129,6 +132,9 @@ test('a read-only audit rejects an intervening writer commit', async ({ page }) 
       const sheet = writer.getSheets()[0];
       await sheet.range('A1:A25600').fillSeries({ start: 1, step: 1 });
       const revision = writer.revision;
+      const chunks: BlobPart[] = [];
+      for await (const chunk of writer.streamBinary()) chunks.push(chunk as BlobPart);
+      const backup = new Blob(chunks);
       const reader = await openWorkbook(writer.id);
       try {
         let edit: Promise<unknown> | undefined;
@@ -136,7 +142,7 @@ test('a read-only audit rejects an intervening writer commit', async ({ page }) 
           if (progress.phase === 'verify-history' && progress.completed === 64 && !edit)
             edit = sheet.range('A1').setValues([[999]]);
         });
-        const code = await reader.verifyHistory().then(
+        const code = await reader.verifyMigrationBackup(backup).then(
           () => 'verified',
           (error: { code: string }) => error.code,
         );

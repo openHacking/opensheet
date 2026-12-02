@@ -171,7 +171,7 @@ export function serveWorker(scope: {
               result = await engine.history(args[0]);
               break;
             case 'verifyHistory':
-              result = await engine.verifyHistory(args[0]);
+              result = await engine.verifyHistory(args[0], args[1]);
               break;
             case 'generate':
               result = await engine.generate(args[0], args[1], args[2]);
