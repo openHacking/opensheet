@@ -18,6 +18,15 @@ import {
 } from './fixtures/formula-corpus.js';
 
 describe('independent formula contract corpus', () => {
+  it('shares the bounded text-search work across calls and skips unused branches', () => {
+    const values = ['a'.repeat(1600) + 'z', 'a'.repeat(600) + 'z'];
+    const evaluate = (expression: string) =>
+      evaluateFormula(parseFormula(expression), ({ column }) => values[column] ?? null);
+    expect(evaluate('SEARCH(B1,A1)')).toBe(1001);
+    expect(evaluate('IFERROR(SEARCH(B1,A1)+FIND(B1,A1),9)')).toEqual({ error: '#LIMIT!' });
+    expect(evaluate('IF(TRUE,SEARCH(B1,A1),FIND(B1,A1))')).toBe(1001);
+  });
+
   it('bounds extreme significance without overflowing the intermediate quotient', () => {
     const cases = [
       ['CEILING.MATH(1e308,5e-324)', 1e308],

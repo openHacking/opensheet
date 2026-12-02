@@ -1,4 +1,5 @@
 import { checked, number, truth } from './coercion.js';
+import { wildcardTokens } from './criteria.js';
 import { fail, FormulaError } from './errors.js';
 import type { FormulaValue } from './types.js';
 
@@ -63,6 +64,59 @@ function substitute(value: string, values: FormulaValue[]): string {
   if (instance !== undefined || !count) return bounded(value);
   if (value.length + count * growth > FORMULA_TEXT_LIMIT) fail();
   return value.replaceAll(oldText, () => newText);
+}
+
+/** Find the first matching prefix at or after a source code-point position. */
+export function findText(
+  values: FormulaValue[],
+  insensitive: boolean,
+  work: { remaining: number },
+) {
+  const needle = formulaText(values[0]);
+  const haystack = formulaText(values[1]);
+  const start = values.length > 2 ? Math.trunc(number(values[2])) - 1 : 0;
+  if (start < 0) fail();
+  work.remaining -= needle.length + haystack.length;
+  if (
+    needle.length > FORMULA_TEXT_LIMIT ||
+    haystack.length > FORMULA_TEXT_LIMIT ||
+    work.remaining < 0
+  )
+    fail('#LIMIT!');
+  // Fold code points individually so case expansion cannot shift source positions or widen '?'.
+  const text = Array.from(haystack, (point) => (insensitive ? point.toLowerCase() : point));
+  const tokens = insensitive
+    ? wildcardTokens(needle).map((token) =>
+        token.kind === 'literal' ? { ...token, value: token.value.toLowerCase() } : token,
+      )
+    : Array.from(needle, (point) => ({ kind: 'literal' as const, value: point }));
+  if (start >= text.length) fail();
+  const minimum = tokens.reduce((count, token) => count + Number(token.kind !== 'star'), 0);
+  const last = Math.min(text.length - minimum, text.length - 1);
+  for (let position = start; position <= last; position++) {
+    let cursor = position,
+      tokenIndex = 0,
+      star = -1,
+      retry = position;
+    while (tokenIndex < tokens.length) {
+      if (--work.remaining < 0) fail('#LIMIT!');
+      const token = tokens[tokenIndex];
+      if (token.kind === 'star') {
+        star = tokenIndex++;
+        retry = cursor;
+      } else if (cursor < text.length && (token.kind === 'one' || token.value === text[cursor])) {
+        cursor++;
+        tokenIndex++;
+      } else if (star >= 0 && retry < text.length) {
+        cursor = ++retry;
+        tokenIndex = star + 1;
+      } else break;
+    }
+    if (tokenIndex === tokens.length) return position + 1;
+    // A leading star already tried the remaining positions during backtracking.
+    if (tokens[0]?.kind === 'star') break;
+  }
+  return fail();
 }
 
 export function evaluateText(name: string, values: FormulaValue[]): FormulaValue | undefined {

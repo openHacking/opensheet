@@ -5,13 +5,10 @@ import type { FormulaValue } from './types.js';
 const numeric = (value: string) =>
   /^[+-]?(?:\d+(?:\.\d*)?|\.\d+)(?:e[+-]?\d+)?$/i.test(value.trim()) &&
   Number.isFinite(Number(value));
-type Token = { kind: 'star' | 'one' | 'literal'; value?: string };
-export function wildcard(pattern: string, work = { remaining: 1_000_000 }) {
-  if (pattern.length > 32767) fail('#LIMIT!');
-  work.remaining -= pattern.length;
-  if (work.remaining < 0) fail('#LIMIT!');
+type Token = { kind: 'star' } | { kind: 'one' } | { kind: 'literal'; value: string };
+export function wildcardTokens(pattern: string) {
   const tokens: Token[] = [];
-  const points = Array.from(pattern.toLowerCase());
+  const points = Array.from(pattern);
   for (let i = 0; i < points.length; i++) {
     const c = points[i];
     if (c === '~' && i + 1 < points.length && '*?~'.includes(points[i + 1]))
@@ -22,6 +19,14 @@ export function wildcard(pattern: string, work = { remaining: 1_000_000 }) {
         c === '*' ? { kind: 'star' } : c === '?' ? { kind: 'one' } : { kind: 'literal', value: c },
       );
   }
+  return tokens;
+}
+
+export function wildcard(pattern: string, work = { remaining: 1_000_000 }) {
+  if (pattern.length > 32767) fail('#LIMIT!');
+  work.remaining -= pattern.length;
+  if (work.remaining < 0) fail('#LIMIT!');
+  const tokens = wildcardTokens(pattern.toLowerCase());
   return (text: string) => {
     work.remaining -= text.length;
     if (work.remaining < 0) fail('#LIMIT!');
@@ -37,7 +42,10 @@ export function wildcard(pattern: string, work = { remaining: 1_000_000 }) {
       if (t?.kind === 'star') {
         star = token++;
         retry = at;
-      } else if (t && (t.kind === 'one' || t.value === text.slice(at, next(at)))) {
+      } else if (
+        t &&
+        (t.kind === 'one' || (t.kind === 'literal' && t.value === text.slice(at, next(at))))
+      ) {
         at = next(at);
         token++;
       } else if (star >= 0 && retry < text.length) {

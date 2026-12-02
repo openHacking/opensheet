@@ -8,7 +8,7 @@ import { lookup } from './lookup.js';
 import { conditional } from './conditional.js';
 import { evaluateDate, type DateSystem } from './dates.js';
 import { directedRound, modulo, nearestRound, roundMultiple } from './numeric.js';
-import { evaluateText, formulaText, FORMULA_TEXT_LIMIT, TextJoin } from './text.js';
+import { evaluateText, findText, formulaText, FORMULA_TEXT_LIMIT, TextJoin } from './text.js';
 export { supportedFunctions } from './functions.js';
 
 export function evaluateFormula(
@@ -16,9 +16,9 @@ export function evaluateFormula(
   read: (ref: Reference) => FormulaValue,
   maxCells = 200000,
   dateSystem: DateSystem = '1900',
+  textWork?: { remaining: number },
 ): FormulaValue {
   let budget = maxCells;
-  let textWork: { remaining: number } | undefined;
   type Result = FormulaValue | FormulaValue[];
   const single = (v: Result): FormulaValue => (Array.isArray(v) ? fail() : v);
   const readReference = (ref: Reference): FormulaValue => {
@@ -163,6 +163,8 @@ export function evaluateFormula(
       return aggregate.result();
     }
     const vals = n.args.map((arg) => checked(single(run(arg))));
+    if (n.name === 'FIND' || n.name === 'SEARCH')
+      return findText(vals, n.name === 'SEARCH', (textWork ??= { remaining: 1_000_000 }));
     const date = evaluateDate(n.name, vals, dateSystem);
     if (date !== undefined) return date;
     const text = evaluateText(n.name, vals);

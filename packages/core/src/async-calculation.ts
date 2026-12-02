@@ -368,7 +368,17 @@ export class AsyncCalculation {
         if (value && typeof value === 'object') return value;
         args.push(literal(value));
       }
-      return evaluateFormula({ ...ast, args }, () => null, undefined, this.dateSystem());
+      const searchWork =
+        ast.name === 'FIND' || ast.name === 'SEARCH'
+          ? (textWork ??= { remaining: 1_000_000 })
+          : undefined;
+      return evaluateFormula(
+        { ...ast, args },
+        () => null,
+        undefined,
+        this.dateSystem(),
+        searchWork,
+      );
     };
     return run(ast);
   }

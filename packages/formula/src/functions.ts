@@ -272,6 +272,22 @@ const definitionsInput: ReadonlyArray<
     'Repeat text a whole number of times within the text output limit.',
   ],
   [
+    'FIND',
+    2,
+    3,
+    'FIND(find_text, within_text, [start_num])',
+    'scalar',
+    'Find literal text with case sensitivity and return a 1-based Unicode position.',
+  ],
+  [
+    'SEARCH',
+    2,
+    3,
+    'SEARCH(find_text, within_text, [start_num])',
+    'scalar',
+    'Find text case-insensitively using optional wildcards and return a 1-based Unicode position.',
+  ],
+  [
     'CONCAT',
     1,
     253,
