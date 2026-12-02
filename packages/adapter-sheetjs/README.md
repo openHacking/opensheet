@@ -23,6 +23,8 @@ The same export writes numeric and text conditional formatting as type-guarded e
 
 Formula conditional formatting round-trips a bounded set of same-sheet comparisons, arithmetic, logical tests and aggregates. The adapter preserves operator precedence and reports unsupported predicates and differences in formula evaluation. [Formula verification](../../docs/verification.md#xlsx-formula-conditional-formatting-2026-12-03).
 
+Raw XLSX inspection reports omitted base cell and axis styles, including styled blanks, and detected worksheet protection even when SheetJS omits those settings from its parsed cell objects. Individual number-format codes are handled separately. [Style loss verification](../../docs/verification.md#xlsx-base-style-and-protection-losses-2026-12-03).
+
 XLSX import and export report a potential semantic difference for detected `MATCH` and `VLOOKUP` calls. This conservative warning does not inspect the current lookup data: errors, blanks and wildcard matches can behave differently across applications. Strict conversion rejects the warning. The independent reader cases and their limits are documented in [formula reader findings](../../docs/formula-reader-findings.md). Other lookup functions and syntaxes are not fully audited.
 
 XLSX export writes literal boolean cells. LibreOffice 26.8.2.2 can rewrite those cells as `TRUE()` and `FALSE()` formulas on save while keeping the calculated values. The export report warns about that change to the cell inputs, and strict conversion rejects it. [Independent round trip](../../docs/verification.md#order-workbook-round-trip-in-libreoffice-2026-12-02).

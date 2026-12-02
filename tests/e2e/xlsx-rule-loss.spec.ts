@@ -935,3 +935,65 @@ test('round-trips formula conditional formatting after an edit to a relative dep
     exponent: [{ bold: true }],
   });
 });
+
+test('reviews XLSX base-style and worksheet-protection losses before opening the workbook', async ({
+  page,
+}) => {
+  const buffer = readFileSync(
+    new URL('../../benchmarks/xlsx-base-style-reader-2026-12-03/source.xlsx', import.meta.url),
+  );
+  await page.goto('/#budget');
+  await expect(page.locator('#scene-select')).toBeEnabled();
+  const current = await page.evaluate(() => window.opensheet.getWorkbook().id);
+  const review = page.getByRole('dialog', { name: 'Compatibility report' });
+  const upload = () =>
+    page.locator('#file').setInputFiles({
+      name: 'base-styles.xlsx',
+      mimeType: 'application/octet-stream',
+      buffer,
+    });
+  await upload();
+  await expect(review).toContainText(
+    'Base styles: A1: Base cell styles are not imported (6 occurrences',
+  );
+  await expect(review).toContainText(
+    'Row and column styles, including their default number formats',
+  );
+  await expect(review).toContainText('Worksheet editing restrictions are not imported');
+  await page.keyboard.press('Escape');
+  await expect(review).toBeHidden();
+  expect(await page.evaluate(() => window.opensheet.getWorkbook().id)).toBe(current);
+  await upload();
+  await expect(review).toContainText('Worksheet editing restrictions are not imported');
+  await review.getByRole('button', { name: 'Import converted workbook' }).click();
+  await expect(page.getByRole('tab', { name: 'Base styles', exact: true })).toBeVisible();
+  const imported = await page.evaluate(async () => {
+    const book = window.opensheet.getWorkbook();
+    const [sheet, plain] = book.getSheets();
+    return {
+      values: (await sheet.range('A1:A6').getValues()).flat(),
+      formats: [
+        (await book.getCell(sheet.id, 2, 0))?.numberFormat,
+        (await book.getCell(plain.id, 0, 0))?.numberFormat,
+      ],
+    };
+  });
+  expect(imported).toEqual({
+    values: ['bold', 'wrapped', 1234.5, 'shaded', 'name', 'editable'],
+    formats: ['#,##0.00', '0.00'],
+  });
+  await page.evaluate(async () => {
+    const [sheet] = window.opensheet.getWorkbook().getSheets();
+    await sheet.range('A3').setValues([[15]]);
+  });
+  await page.reload();
+  await expect(page.getByRole('tab', { name: 'Base styles', exact: true })).toBeVisible();
+  expect(
+    await page.evaluate(async () => {
+      const book = window.opensheet.getWorkbook();
+      const [sheet] = book.getSheets();
+      const cell = await book.getCell(sheet.id, 2, 0);
+      return { value: await sheet.range('A3').getValues(), format: cell?.numberFormat };
+    }),
+  ).toEqual({ value: [[15]], format: '#,##0.00' });
+});

@@ -19,6 +19,7 @@ import {
   rawHyperlinkTargets,
   reportWorksheetLosses,
   type AstralTextParts,
+  type BaseStyleAudit,
 } from './worksheet-losses.js';
 import { createPrecedenceNormalizer } from './formula.js';
 import { astralTextRepairs } from './astral-text.js';
@@ -174,6 +175,7 @@ function convertSheetJS(
   const conditionalSources: { sheets: Map<string, string[]>; styles?: string[] } | undefined =
     retainedConditional && { sheets: new Map() };
   const textParts: AstralTextParts = { sheets: new Map(), incomplete: false };
+  const baseStyles = new Map<string, BaseStyleAudit>();
   const freezes = reportWorksheetLosses(
     input.files,
     r,
@@ -182,6 +184,7 @@ function convertSheetJS(
     sources,
     conditionalSources,
     textParts,
+    baseStyles,
   );
   const differentialFormats = conditionalSources?.styles?.map(readDifferentialFormat) ?? [];
   const textRepairs = astralTextRepairs(textParts);
@@ -280,6 +283,61 @@ function convertSheetJS(
     if (freeze) sh.freeze = freeze;
     sh.hidden = !!input.Workbook?.Sheets?.[index]?.Hidden;
     snapshot.sheets.push(sh);
+    const baseStyle = baseStyles.get(name);
+    if (baseStyle) {
+      if (baseStyle.cells)
+        add(r, {
+          code: 'STYLE_NOT_IMPORTED',
+          feature: 'style',
+          message: 'Base cell styles are not imported',
+          action: 'dropped',
+          severity: 'warning',
+          sheetId: sh.id,
+          address: baseStyle.firstCell,
+          count: baseStyle.cells,
+        });
+      if (baseStyle.axes)
+        add(r, {
+          code: 'XLSX_AXIS_STYLES_NOT_IMPORTED',
+          feature: 'style',
+          message:
+            'Row and column styles, including their default number formats, are not imported',
+          action: 'dropped',
+          severity: 'warning',
+          sheetId: sh.id,
+          count: baseStyle.axes,
+        });
+      if (baseStyle.defaultStyle)
+        add(r, {
+          code: 'XLSX_DEFAULT_STYLE_NOT_IMPORTED',
+          feature: 'style',
+          message: 'The worksheet default style is not imported',
+          action: 'dropped',
+          severity: 'warning',
+          sheetId: sh.id,
+        });
+      if (baseStyle.unknown)
+        add(r, {
+          code: 'XLSX_STYLE_INSPECTION_INCOMPLETE',
+          feature: 'style',
+          message:
+            'Some worksheet style indices could not be verified against the XLSX styles table',
+          action: 'approximated',
+          severity: 'warning',
+          sheetId: sh.id,
+          count: baseStyle.unknown,
+        });
+      if (baseStyle.protection)
+        add(r, {
+          code: 'XLSX_SHEET_PROTECTION_NOT_IMPORTED',
+          feature: 'sheet-protection',
+          message: 'Worksheet editing restrictions are not imported',
+          action: 'dropped',
+          severity: 'warning',
+          sheetId: sh.id,
+          count: baseStyle.protection,
+        });
+    }
     if (conditionalPlan) {
       const { rules, total, cellIsRules, textRules, formulaRules } = conditionalPlan;
       const guardedNumbers = rules.length - cellIsRules - textRules - formulaRules;
@@ -441,6 +499,7 @@ function convertSheetJS(
         issue,
         normalize,
         trustedLinkTarget,
+        !baseStyle?.covered,
       );
       if (
         record.input.type === 'formula' &&

@@ -192,6 +192,7 @@ export function importCell(
   issue: CellIssue,
   normalize: ReturnType<typeof createPrecedenceNormalizer>,
   trustedLinkTarget?: string,
+  auditParsedStyle = true,
 ) {
   let formula = c.f ? String(c.f) : undefined;
   if (formula && formula.length > LIMITS.text)
@@ -345,8 +346,18 @@ export function importCell(
   }
   if (Array.isArray(c.c)) record.note = c.c.map((x: any) => String(x.t ?? '')).join('\n');
   // SheetJS exposes the default no-fill style even on unstyled XLSX cells.
-  if (c.s && Object.keys(c.s).some((key) => key !== 'patternType' || c.s.patternType !== 'none'))
-    issue('STYLE_NOT_IMPORTED', 'style', 'Advanced Excel styling is not imported');
+  if (
+    auditParsedStyle &&
+    c.s &&
+    Object.keys(c.s).some((key) => key !== 'patternType' || c.s.patternType !== 'none')
+  )
+    issue(
+      'STYLE_NOT_IMPORTED',
+      'style',
+      'Base cell styles are not imported',
+      'dropped',
+      address(row, col),
+    );
   if (c.r || c.h)
     issue('RICH_TEXT_FLATTENED', 'rich-text', 'Rich text flattened to plain text', 'approximated');
   if (c.F || c.D) {

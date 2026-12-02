@@ -26,6 +26,98 @@ import { buildSheetJS } from '../packages/adapter-sheetjs/src/export.js';
 import { evaluateFormula, parseFormula } from '@opensheetjs/formula';
 import { parseSpreadsheetFormula } from '../packages/formula/src/parser.js';
 
+it('reports XLSX base styles and sheet protection even when SheetJS supplies no cell style metadata', async () => {
+  for (const [fixture, expectedCells] of [
+    ['source.xlsx', 6],
+    ['calc-saved.xlsx', 8],
+  ] as const) {
+    const bytes = readFileSync(`benchmarks/xlsx-base-style-reader-2026-12-03/${fixture}`);
+    for (const cellStyles of [false, true]) {
+      const input = XLSX.read(bytes, { bookFiles: true, cellStyles, cellNF: true });
+      const { file, report } = fromSheetJSWithRules(input);
+      expect(report.issues.filter(({ code }) => code === 'STYLE_NOT_IMPORTED')).toEqual([
+        expect.objectContaining({
+          sheetId: file.sheets[0].id,
+          count: expectedCells,
+          address: 'A1',
+        }),
+      ]);
+      expect(report.issues).toEqual(
+        expect.arrayContaining([
+          expect.objectContaining({ code: 'XLSX_AXIS_STYLES_NOT_IMPORTED', count: 4 }),
+          expect.objectContaining({ code: 'XLSX_SHEET_PROTECTION_NOT_IMPORTED', count: 1 }),
+        ]),
+      );
+      expect(report.issues.some(({ code }) => code === 'XLSX_STYLE_INSPECTION_INCOMPLETE')).toBe(
+        false,
+      );
+      expect(() => fromSheetJSWithRules(input, { unsupported: 'strict' })).toThrow(
+        expect.objectContaining({
+          code: 'UNSUPPORTED_FEATURE',
+          details: expect.objectContaining({
+            issues: expect.arrayContaining([
+              expect.objectContaining({ code: 'XLSX_SHEET_PROTECTION_NOT_IMPORTED' }),
+            ]),
+          }),
+        }),
+      );
+      const workbook = await createWorkbook();
+      try {
+        await workbook.importJSON(file);
+        const [sheet, plain] = workbook.getSheets();
+        expect(await sheet.range('A1:A6').getValues()).toEqual([
+          ['bold'],
+          ['wrapped'],
+          [1234.5],
+          ['shaded'],
+          ['name'],
+          ['editable'],
+        ]);
+        expect((await workbook.getCell(sheet.id, 2, 0))?.numberFormat).toBe('#,##0.00');
+        expect((await workbook.getCell(plain.id, 0, 0))?.numberFormat).toBe('0.00');
+      } finally {
+        await workbook.deleteStorage();
+      }
+    }
+  }
+});
+
+it('discloses styles with unverifiable references and ignores unused style definitions', () => {
+  const bytes = readFileSync('benchmarks/xlsx-base-style-reader-2026-12-03/source.xlsx');
+  const edit = (part: string, mutate: (xml: string) => string) => {
+    const input: SheetJSWorkbook = XLSX.read(bytes, { bookFiles: true, cellNF: true });
+    const entry = input.files![part];
+    entry.content = new TextEncoder().encode(mutate(new TextDecoder().decode(entry.content)));
+    return fromSheetJSWithRules(input);
+  };
+  const worksheet = 'xl/worksheets/sheet1.xml';
+  const invalid = edit(worksheet, (xml) => xml.replace('r="A1" s="3"', 'r="A1" s="99999"'));
+  expect(invalid.report.issues).toContainEqual(
+    expect.objectContaining({ code: 'XLSX_STYLE_INSPECTION_INCOMPLETE', count: 1 }),
+  );
+  const untrusted = edit('xl/_rels/workbook.xml.rels', (xml) =>
+    xml.replace('Target="styles.xml"', 'Target="styles.xml" TargetMode="External"'),
+  );
+  expect(untrusted.report.issues).toContainEqual(
+    expect.objectContaining({ code: 'XLSX_STYLE_INSPECTION_INCOMPLETE' }),
+  );
+  expect(untrusted.report.issues).toContainEqual(
+    expect.objectContaining({ code: 'XLSX_SHEET_PROTECTION_NOT_IMPORTED', count: 1 }),
+  );
+  const defaultOverride = edit('xl/styles.xml', (xml) =>
+    xml.replace(/(<cellXfs\b[^>]*><xf\b[^>]*?fontId=")0"/, (_, prefix) => `${prefix}1"`),
+  );
+  expect(
+    defaultOverride.report.issues.filter(({ code }) => code === 'XLSX_DEFAULT_STYLE_NOT_IMPORTED'),
+  ).toHaveLength(2);
+  const plain = edit(worksheet, (xml) =>
+    xml.replaceAll(/\s(?:style|s)="[0-9]+"/g, '').replace(/<sheetProtection[^>]*\/>/, ''),
+  );
+  expect(
+    plain.report.issues.some(({ feature }) => ['style', 'sheet-protection'].includes(feature)),
+  ).toBe(false);
+});
+
 it('discloses literal boolean round-trip differences without rewriting the exported cells', () => {
   const sheet = XLSX.utils.aoa_to_sheet([[true, false, 'TRUE()']]);
   const { file } = fromSheetJS(XLSX.utils.book_new(sheet, 'Orders'));

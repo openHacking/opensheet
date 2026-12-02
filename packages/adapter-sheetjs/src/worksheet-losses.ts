@@ -861,10 +861,7 @@ function hasPartContentType(manifest: string, path: string, type: string) {
   return types.length === 1 && types[0]?.get('ContentType') === type;
 }
 
-function rawDifferentialFormats(
-  parts: Map<string, { content?: Uint8Array } | undefined>,
-  manifest: string,
-) {
+function rawStylesXml(parts: Map<string, { content?: Uint8Array } | undefined>, manifest: string) {
   const path = workbookPartRelationship(parts.get('xl/_rels/workbook.xml.rels')?.content, 'styles');
   if (
     !path ||
@@ -877,12 +874,11 @@ function rawDifferentialFormats(
     return;
   const content = parts.get(path)?.content;
   if (!(content instanceof Uint8Array) || content.byteLength > 4 * 1024 * 1024) return;
-  const styleSheet = directXmlChildren(
-    decodeXml(content),
-    'styleSheet',
-    1,
-    (name) => name === 'dxfs',
-  );
+  return decodeXml(content);
+}
+
+function rawDifferentialFormats(xml: string) {
+  const styleSheet = directXmlChildren(xml, 'styleSheet', 1, (name) => name === 'dxfs');
   if (styleSheet?.fields.get('xmlns') !== mainNamespace || styleSheet.children.length !== 1) return;
   const table = directXmlChildren(styleSheet.children[0].xml, 'dxfs', 1024 * LIMITS.sheets);
   if (
@@ -893,6 +889,154 @@ function rawDifferentialFormats(
   )
     return;
   return table.children.map(({ xml }) => xml);
+}
+
+const nonVisual = new Set(['numFmtId', 'applyNumberFormat']);
+const zeroDefaults = new Set(['fontId', 'fillId', 'borderId', 'xfId']);
+const applyFlags = new Set([
+  'applyFont',
+  'applyFill',
+  'applyBorder',
+  'applyAlignment',
+  'applyProtection',
+]);
+const neutralAlignment: Record<string, string[]> = {
+  horizontal: ['general'],
+  vertical: ['bottom'],
+  textRotation: ['0'],
+  wrapText: ['false', '0'],
+  shrinkToFit: ['false', '0'],
+  indent: ['0'],
+  relativeIndent: ['0'],
+  justifyLastLine: ['false', '0'],
+  readingOrder: ['0'],
+};
+
+type StyleFlags = { visual: boolean; number: boolean };
+function rawCellFormats(xml: string): StyleFlags[] | undefined {
+  const root = directXmlChildren(xml, 'styleSheet', 3, (name) =>
+    ['cellXfs', 'cellStyleXfs', 'numFmts'].includes(name),
+  );
+  if (
+    root?.fields.get('xmlns') !== mainNamespace ||
+    new Set(root.children.map(({ name }) => name)).size !== root.children.length
+  )
+    return;
+  const children = (name: string) => {
+    const group = root.children.find((entry) => entry.name === name);
+    if (!group) return [];
+    const table = directXmlChildren(group.xml, name, 65536);
+    if (
+      !table ||
+      [...table.fields.keys()].some((key) => key !== 'count') ||
+      (table.fields.has('count') && table.fields.get('count') !== String(table.children.length))
+    )
+      return;
+    return table.children;
+  };
+  const entries = children('cellXfs');
+  const bases = children('cellStyleXfs');
+  const formats = children('numFmts');
+  if (!entries?.length || !bases || !formats) return;
+  const general = new Set(['0']);
+  for (const { name, fields } of formats) {
+    if (name !== 'numFmt' || !fields || fields.has('xmlns')) return;
+    const id = fields.get('numFmtId');
+    if (id && fields.get('formatCode') === 'General') general.add(id);
+  }
+  const classify = (entry: (typeof entries)[number]): StyleFlags | undefined => {
+    const xf = directXmlChildren(entry.xml, 'xf', 4);
+    if (!xf || xf.fields.has('xmlns')) return;
+    const visual = [...xf.fields].some(([key, value]) => {
+      if (nonVisual.has(key) || applyFlags.has(key)) return false;
+      if (['quotePrefix', 'pivotButton'].includes(key)) return value !== '0' && value !== 'false';
+      if (!zeroDefaults.has(key)) return true;
+      const apply = { fontId: 'applyFont', fillId: 'applyFill', borderId: 'applyBorder' } as Record<
+        string,
+        string
+      >;
+      const enabled = xf.fields.get(apply[key]);
+      return value !== '0' && enabled !== '0' && enabled !== 'false';
+    });
+    const other = xf.children.some(({ name, fields, body }) => {
+      if (!fields || body.trim()) return true;
+      if (name === 'alignment')
+        return [...fields].some(
+          ([key, value]) =>
+            !Object.hasOwn(neutralAlignment, key) || !neutralAlignment[key].includes(value),
+        );
+      if (name === 'protection')
+        return [...fields].some(
+          ([key, value]) =>
+            !(
+              (key === 'locked' && ['1', 'true'].includes(value)) ||
+              (key === 'hidden' && ['0', 'false'].includes(value))
+            ),
+        );
+      return true;
+    });
+    return { visual: visual || other, number: !general.has(xf.fields.get('numFmtId') ?? '0') };
+  };
+  const base = bases.length ? classify(bases[0]) : undefined;
+  if (bases.length && !base) return;
+  const result: StyleFlags[] = [];
+  for (const entry of entries) {
+    const flags = classify(entry);
+    if (!flags) return;
+    result.push({
+      visual: flags.visual || base?.visual === true,
+      number: flags.number || base?.number === true,
+    });
+  }
+  return result;
+}
+
+export type BaseStyleAudit = {
+  covered: boolean;
+  cells: number;
+  firstCell?: string;
+  axes: number;
+  protection: number;
+  defaultStyle: boolean;
+  unknown: number;
+};
+
+function auditWorksheetStyleTag(
+  name: string,
+  tag: string,
+  stack: string[],
+  cellFormats: StyleFlags[] | undefined,
+  audit: BaseStyleAudit,
+): boolean {
+  const cell = name === 'c' && stack.length === 3 && stack[1] === 'sheetData' && stack[2] === 'row';
+  const row = name === 'row' && stack.length === 2 && stack[1] === 'sheetData';
+  const column = name === 'col' && stack.length === 2 && stack[1] === 'cols';
+  const protection = name === 'sheetProtection' && stack.length === 1;
+  const scoped = cell || row || column || protection || name === 'sheetData' || name === 'cols';
+  if (
+    (scoped && /\sxmlns\s*=/.test(tag)) ||
+    /:(?:c|row|col|sheetData|cols|sheetProtection)$/.test(name)
+  )
+    return false;
+  if (protection) {
+    const fields = attributes(tag);
+    if (!fields) return false;
+    if (
+      ['sheet', 'objects', 'scenarios'].some((key) => ['1', 'true'].includes(fields.get(key) ?? ''))
+    )
+      audit.protection++;
+  } else if ((cell || row || column) && /\s(?:s|style)\s*=/.test(tag)) {
+    const fields = attributes(tag);
+    const index = fields?.get(column ? 'style' : 's');
+    const flags = index && /^[0-9]{1,10}$/.test(index) ? cellFormats?.[Number(index)] : undefined;
+    if (!flags) audit.unknown++;
+    else if (cell && flags.visual) {
+      audit.cells++;
+      const ref = fields?.get('r');
+      if (!audit.firstCell && ref && /^[A-Z]{1,3}[1-9][0-9]{0,6}$/.test(ref)) audit.firstCell = ref;
+    } else if (!cell && (flags.visual || flags.number)) audit.axes++;
+  }
+  return true;
 }
 
 export type AstralTextParts = {
@@ -976,6 +1120,7 @@ export function reportWorksheetLosses(
   validationSources?: Map<string, XlsxValidationSheet>,
   conditionalSources?: ConditionalSources,
   astralText?: AstralTextParts,
+  baseStyleAudits?: Map<string, BaseStyleAudit>,
 ): Map<string, Freeze> {
   const freezes = new Map<string, Freeze>();
   if (!files) return freezes;
@@ -1094,6 +1239,19 @@ export function reportWorksheetLosses(
       count: incompleteParts,
     });
   const mappings = worksheetMappings(parts, sheetNames, workbookSheets);
+  let stylesheet: string | undefined;
+  let checkedStyles = false;
+  const readStyles = () => {
+    if (!checkedStyles) {
+      checkedStyles = true;
+      if (manifestXml) stylesheet = rawStylesXml(parts, manifestXml);
+    }
+    return stylesheet;
+  };
+  const styleXml = baseStyleAudits && readStyles();
+  const cellFormats = styleXml ? rawCellFormats(styleXml) : undefined;
+  const defaultStyle = cellFormats?.[0]?.visual === true || cellFormats?.[0]?.number === true;
+  let unboundStyles = 0;
   let textBudget = 16 * 1024 * 1024;
   const partBudget = 4 * 1024 * 1024;
   if (astralText) {
@@ -1138,6 +1296,7 @@ export function reportWorksheetLosses(
     if (bytes > 200 * 1024 * 1024)
       throw new OpenSheetError('LIMIT_EXCEEDED', 'Worksheet XML exceeds inspection budget');
     const xml = decodeXml(content);
+    const sheetName = mappings.get(name);
     if (astralText && (astralText.shared || hasAstralCharacterReference(xml))) {
       const sheet = mappings.get(name);
       if (sheet && content.byteLength <= partBudget && content.byteLength <= textBudget) {
@@ -1147,10 +1306,25 @@ export function reportWorksheetLosses(
     }
     // Unfrozen sheets can still carry an active tab or selection that the
     // native model does not preserve. Do not limit inspection to pane tags.
-    const inspectTree =
+    const inspectViews =
       xml.includes('pane') || xml.includes('tabSelected') || xml.includes('<selection');
+    const inspectStyles = Boolean(
+      baseStyleAudits &&
+        (defaultStyle ||
+          /<(?:[\w.-]+:)?(?:(?:c|row|col)\b[^<>]*\s(?:s|style)\s*=|sheetProtection\b)/.test(xml)),
+    );
+    const inspectTree = inspectViews || (inspectStyles && sheetName !== undefined);
+    const audit: BaseStyleAudit = {
+      covered: false,
+      cells: 0,
+      axes: 0,
+      protection: 0,
+      defaultStyle,
+      unknown: 0,
+    };
+    let safeStyleTree = inspectStyles && sheetName !== undefined;
     let viewCount = 0;
-    let safeTree = inspectTree;
+    let safeTree = inspectViews;
     let candidateInView = false;
     let rootSeen = false;
     const stack: string[] = [];
@@ -1187,7 +1361,7 @@ export function reportWorksheetLosses(
       if (validName) {
         const nodeName = tag.slice(nameStart, nameEnd);
         if (closing) {
-          if (stack.pop() !== nodeName) safeTree = false;
+          if (stack.pop() !== nodeName) safeTree = safeStyleTree = false;
         } else {
           if (!rootSeen) {
             rootSeen = true;
@@ -1196,13 +1370,15 @@ export function reportWorksheetLosses(
               nodeName !== 'worksheet' ||
               root?.get('xmlns') !== 'http://schemas.openxmlformats.org/spreadsheetml/2006/main'
             )
-              safeTree = false;
-          } else if (!stack.length) safeTree = false;
+              safeTree = safeStyleTree = false;
+          } else if (!stack.length) safeTree = safeStyleTree = false;
           else if (
             /\sxmlns(?::[\w.-]+)?\s*=/.test(tag) &&
             (nodeName === 'sheetViews' || nodeName === 'sheetView' || nodeName === 'pane')
           )
             safeTree = false;
+          if (safeStyleTree)
+            safeStyleTree = auditWorksheetStyleTag(nodeName, tag, stack, cellFormats, audit);
           if (
             nodeName === 'selection' &&
             stack.length === 3 &&
@@ -1241,11 +1417,11 @@ export function reportWorksheetLosses(
           )
             candidateInView = true;
           if (!/\/\s*>$/.test(tag)) {
-            if (stack.length >= 128) safeTree = false;
+            if (stack.length >= 128) safeTree = safeStyleTree = false;
             else stack.push(nodeName);
           }
         }
-      } else if (tag.startsWith('<!')) safeTree = false;
+      } else if (tag.startsWith('<!')) safeTree = safeStyleTree = false;
       const match = /^<(?:[\w.-]+:)?(dataValidation|conditionalFormatting|pane)(?=[\s/>])/.exec(
         tag,
       );
@@ -1257,8 +1433,13 @@ export function reportWorksheetLosses(
         if (paneCount === 1) firstPane = tag;
       }
     }
-    if (stack.length) safeTree = false;
-    const sheetName = mappings.get(name);
+    if (stack.length) safeTree = safeStyleTree = false;
+    if (inspectStyles) {
+      if (sheetName && safeStyleTree && rootSeen) {
+        audit.covered = cellFormats !== undefined && audit.unknown === 0;
+        baseStyleAudits!.set(sheetName, audit);
+      } else unboundStyles++;
+    }
     if (formattingCount) {
       const groups =
         conditionalSources && sheetName && formattingCount <= 1024
@@ -1280,7 +1461,8 @@ export function reportWorksheetLosses(
         );
         if (!checkedDifferentialFormats) {
           checkedDifferentialFormats = true;
-          if (manifestXml) conditionalSources!.styles = rawDifferentialFormats(parts, manifestXml);
+          const styleXml = readStyles();
+          if (styleXml) conditionalSources!.styles = rawDifferentialFormats(styleXml);
         }
       } else formatting += formattingCount;
     }
@@ -1297,6 +1479,15 @@ export function reportWorksheetLosses(
     if (freeze && sheetName) freezes.set(sheetName, freeze);
     else panes += paneCount;
   }
+  if (unboundStyles)
+    add(report, {
+      code: 'XLSX_STYLE_INSPECTION_INCOMPLETE',
+      feature: 'style',
+      action: 'approximated',
+      severity: 'warning',
+      message: 'Some worksheet style declarations could not be bound to a verified worksheet',
+      count: unboundStyles,
+    });
   if (validation)
     add(report, {
       code: 'DATA_VALIDATION_UNSUPPORTED',

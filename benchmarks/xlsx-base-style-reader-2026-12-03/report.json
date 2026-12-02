@@ -1,0 +1,198 @@
+{
+  "date": "2026-12-03",
+  "openpyxl": "3.1.5",
+  "calc": "LibreOfficeDev 26.8.0.0.alpha0 2c87e51eeaa2b413ff4ae097b2705eea1995d8e5",
+  "scope": "Compare raw style references, protection, numeric formats and inputs using an independent reader.",
+  "files": {
+    "source.xlsx": {
+      "sha256": "51d018f2ae8caba21530dd14084d20ccc38c74201e110d527d99e27515976387",
+      "cellValues": {
+        "A1": "bold",
+        "A2": "wrapped",
+        "A3": 1234.5,
+        "A4": "shaded",
+        "A5": "name",
+        "A6": "editable",
+        "B1": null,
+        "D1": "plain",
+        "E1": "plain"
+      },
+      "cellNumberFormat": "#,##0.00",
+      "numericOnlyControlFormat": "0.00",
+      "worksheetProtected": true,
+      "bold": true,
+      "wrapped": true,
+      "shaded": "solid",
+      "namedStyleBorder": "thin",
+      "styledBlankItalic": true,
+      "styleReferences": {
+        "cells": {
+          "A1": "3",
+          "B1": "1",
+          "A2": "4",
+          "A3": "5",
+          "A4": "6",
+          "A5": "7",
+          "A6": "8"
+        },
+        "rows": {
+          "8": "3",
+          "9": "2"
+        },
+        "columns": {
+          "7-7": "1",
+          "8-8": "2"
+        }
+      },
+      "adapter": {
+        "parsedStyleKeys": {
+          "A1": [],
+          "A2": [],
+          "A3": [],
+          "A4": [
+            "patternType",
+            "fgColor"
+          ],
+          "A5": [],
+          "A6": [],
+          "B1": []
+        },
+        "issues": [
+          {
+            "code": "STYLE_NOT_IMPORTED",
+            "action": "dropped",
+            "count": 6,
+            "address": "A1"
+          },
+          {
+            "code": "XLSX_AXIS_STYLES_NOT_IMPORTED",
+            "action": "dropped",
+            "count": 4
+          },
+          {
+            "code": "XLSX_SHEET_PROTECTION_NOT_IMPORTED",
+            "action": "dropped",
+            "count": 1
+          }
+        ]
+      }
+    },
+    "calc-saved.xlsx": {
+      "sha256": "fd1c6a5b9395fc546ccf5e5d0ce923e3896451357dd043c4af2961171b907976",
+      "cellValues": {
+        "A1": "bold",
+        "A2": "wrapped",
+        "A3": 1234.5,
+        "A4": "shaded",
+        "A5": "name",
+        "A6": "editable",
+        "B1": null,
+        "D1": "plain",
+        "E1": "plain"
+      },
+      "cellNumberFormat": "#,##0.00",
+      "numericOnlyControlFormat": "0.00",
+      "worksheetProtected": true,
+      "bold": true,
+      "wrapped": true,
+      "shaded": "solid",
+      "namedStyleBorder": "thin",
+      "styledBlankItalic": true,
+      "styleReferences": {
+        "cells": {
+          "A1": "3",
+          "B1": "1",
+          "D1": "4",
+          "E1": "4",
+          "A2": "5",
+          "A3": "6",
+          "A4": "7",
+          "A5": "8",
+          "A6": "9"
+        },
+        "rows": {
+          "8": "3",
+          "9": "2"
+        },
+        "columns": {
+          "7-7": "1",
+          "8-8": "2"
+        }
+      },
+      "adapter": {
+        "parsedStyleKeys": {
+          "A1": [
+            "patternType"
+          ],
+          "A2": [
+            "patternType"
+          ],
+          "A3": [
+            "patternType"
+          ],
+          "A4": [
+            "patternType",
+            "fgColor",
+            "bgColor"
+          ],
+          "A5": [
+            "patternType"
+          ],
+          "A6": [
+            "patternType"
+          ],
+          "B1": [
+            "patternType"
+          ]
+        },
+        "issues": [
+          {
+            "code": "STYLE_NOT_IMPORTED",
+            "action": "dropped",
+            "count": 8,
+            "address": "A1"
+          },
+          {
+            "code": "XLSX_AXIS_STYLES_NOT_IMPORTED",
+            "action": "dropped",
+            "count": 4
+          },
+          {
+            "code": "XLSX_SHEET_PROTECTION_NOT_IMPORTED",
+            "action": "dropped",
+            "count": 1
+          }
+        ]
+      }
+    },
+    "opensheet-export.xlsx": {
+      "sha256": "08007678931a691535fa68166c2c10ddabcc1b673edd93840e3e45f48a89d75c",
+      "cellValues": {
+        "A1": "bold",
+        "A2": "wrapped",
+        "A3": 1234.5,
+        "A4": "shaded",
+        "A5": "name",
+        "A6": "editable",
+        "B1": null,
+        "D1": "plain",
+        "E1": "plain"
+      },
+      "cellNumberFormat": "#,##0.00",
+      "numericOnlyControlFormat": "0.00",
+      "worksheetProtected": false,
+      "bold": false,
+      "wrapped": null,
+      "shaded": null,
+      "namedStyleBorder": null,
+      "styledBlankItalic": false,
+      "styleReferences": {
+        "cells": {
+          "A3": "1"
+        },
+        "rows": {},
+        "columns": {}
+      }
+    }
+  }
+}
