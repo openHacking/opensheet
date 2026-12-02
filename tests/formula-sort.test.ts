@@ -375,7 +375,7 @@ describe('revision-bound formula sorting', () => {
     expect(sheet.cells[key(4, 0)]).toBeUndefined();
   });
 
-  it.each(['scratch', 'merge', 'records'] as const)(
+  it.each(['scratch', 'merge-read', 'merge', 'records'] as const)(
     'cancels %s staging without publishing rows or retaining scratch records',
     async (phase) => {
       const snapshot = createSnapshot({ sheets: [{ name: 'Data', rows: 300, columns: 2 }] });
@@ -389,6 +389,12 @@ describe('revision-bound formula sorting', () => {
       const db = await Database.open(`sort-cancel-${crypto.randomUUID()}`);
       const engine = new Engine(db, snapshot.workbookId);
       await engine.open(snapshot);
+      const readBatch = db.readScratchBatch.bind(db);
+      const readSpy = vi.spyOn(db, 'readScratchBatch').mockImplementation(async (...args) => {
+        const batch = await readBatch(...args);
+        if (phase === 'merge-read') engine.cancel();
+        return batch;
+      });
       const write = db.write.bind(db);
       const spy = vi.spyOn(db, 'write').mockImplementation(async (...args) => {
         await write(...args);
@@ -429,6 +435,7 @@ describe('revision-bound formula sorting', () => {
         expect(scratch).toEqual([]);
       } finally {
         spy.mockRestore();
+        readSpy.mockRestore();
         engine.close();
       }
     },

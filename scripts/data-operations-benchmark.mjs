@@ -4,6 +4,7 @@ import { mkdirSync, readFileSync, readdirSync, writeFileSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { arch, platform, cpus, totalmem, release } from 'node:os';
 import { execFileSync } from 'node:child_process';
+import { createHash } from 'node:crypto';
 import { sourceFingerprint, localBuildFingerprint } from './benchmark-fingerprint.mjs';
 
 const option = (name, fallback) =>
@@ -26,6 +27,7 @@ if (
 )
   throw new Error('Use 100–50000 rows and 1–10 rounds');
 const output = resolve(option('output', 'benchmarks/data-operations.json'));
+const dist = option('build-directory', 'apps/playground/dist');
 const report = {
   startedAt: new Date().toISOString(),
   rows,
@@ -38,7 +40,7 @@ const report = {
   sourceCommit: execFileSync('git', ['rev-parse', 'HEAD'], { encoding: 'utf8' }).trim(),
   sourceDirty: Boolean(execFileSync('git', ['status', '--porcelain'], { encoding: 'utf8' }).trim()),
   sourceFingerprint: sourceFingerprint(),
-  localBuildFingerprint: localBuildFingerprint(),
+  localBuildFingerprint: localBuildFingerprint(dist),
   platform: platform(),
   arch: arch(),
   osRelease: release(),
@@ -56,24 +58,24 @@ const save = (flag = 'w') =>
 save('wx');
 let browser;
 try {
-  const dist = 'apps/playground/dist';
   const assets = readdirSync(join(dist, 'assets'));
   const workers = assets.filter((file) => /^engine\.worker-.*\.js$/.test(file));
   const entries = assets.filter((file) => /^index-.*\.js$/.test(file));
   if (workers.length !== 1 || entries.length !== 1)
     throw new Error('Expected a single built application entry and engine Worker');
   const verifiedAssets = ['index.html', `assets/${entries[0]}`, `assets/${workers[0]}`];
+  const assetDigests = {};
   for (const file of verifiedAssets) {
+    const bytes = readFileSync(join(dist, file));
     const response = await fetch(new URL(file, report.url), {
       signal: AbortSignal.timeout(10_000),
     });
-    if (
-      !response.ok ||
-      !readFileSync(join(dist, file)).equals(Buffer.from(await response.arrayBuffer()))
-    )
+    if (!response.ok || !bytes.equals(Buffer.from(await response.arrayBuffer())))
       throw new Error(`Production asset mismatch: ${file}`);
+    assetDigests[file] = createHash('sha256').update(bytes).digest('hex');
   }
   report.verifiedAssets = verifiedAssets;
+  report.assetDigests = assetDigests;
   browser = await browserType.launch();
   report.browserVersion = browser.version();
   for (let round = 1; round <= rounds; round++) {

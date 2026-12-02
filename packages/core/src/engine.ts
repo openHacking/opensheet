@@ -3340,6 +3340,7 @@ export class Engine {
     let scratchBytes = 0;
     let outputComplete = false;
     type SortRow = { row: number; cells: Array<CellRecord | null>; values: CellValue[] };
+    const rowKey = (run: string, index: number) => `${run}/${String(index).padStart(8, '0')}`;
     const compare = (a: SortRow, b: SortRow) =>
       compareSortKeys(a.values, b.values, keys) || a.row - b.row;
     const calculationBytes = Math.min(4 * 1024 * 1024, this.cache.budget);
@@ -3408,10 +3409,7 @@ export class Engine {
         );
         batch.sort(compare);
         const run = `${this.id}/sort/0/${runs.length}`;
-        const puts: Array<[IDBValidKey, unknown]> = batch.map((v, i) => [
-          `${run}/${String(i).padStart(8, '0')}`,
-          v,
-        ]);
+        const puts: Array<[IDBValidKey, unknown]> = batch.map((v, i) => [rowKey(run, i), v]);
         const runBytes = puts.reduce((total, record) => total + encodedBytes(record), 0);
         scratchBytes += runBytes;
         this.stagingBytes = scratchBytes;
@@ -3455,7 +3453,7 @@ export class Engine {
             'Sort merge rows exceed the operation working-set budget',
           );
           // Reserve six buffer shares for both readers, pending output and transient
-          // cursor/encoding copies. Oversized rows retain the two-row merge path.
+          // encoded IndexedDB results and write copies. Oversized rows retain the two-row path.
           const buffered = maxRowBytes <= workingBudget / 6;
           const batchSize = buffered
             ? Math.min(64, Math.floor(workingBudget / 6 / maxRowBytes))
@@ -3464,26 +3462,22 @@ export class Engine {
           async function* rows(run: (typeof runs)[number]) {
             if (batchSize === 1) {
               for (let index = 0; index < run.count; index++) {
-                const value = await db.get<SortRow>(
-                  'scratch',
-                  `${run.id}/${String(index).padStart(8, '0')}`,
-                );
+                const value = await db.get<SortRow>('scratch', rowKey(run.id, index));
                 assert(value, 'CORRUPT_STORAGE', 'Missing sort row');
                 yield value;
               }
             } else {
-              for await (const entries of db.scan<SortRow>(
-                'scratch',
-                prefixRange(run.id),
-                batchSize,
-              ))
-                for (const [, value] of entries) yield value;
+              for (let index = 0; index < run.count; index += batchSize) {
+                const count = Math.min(batchSize, run.count - index);
+                const ids = Array.from({ length: count }, (_, offset) =>
+                  rowKey(run.id, index + offset),
+                );
+                yield* await db.readScratchBatch<SortRow>(ids, count * run.maxRowBytes);
+              }
             }
           }
           const leftRows = rows(left),
             rightRows = rows(right);
-          let x = await leftRows.next(),
-            y = await rightRows.next();
           let output = 0,
             bytes = 0;
           let pending: Array<[IDBValidKey, unknown]> = [];
@@ -3492,14 +3486,13 @@ export class Engine {
             pending = [];
           };
           try {
+            let x = await leftRows.next(),
+              y = await rightRows.next();
             while (!x.done || !y.done) {
               this.check();
               const takeLeft = !x.done && (y.done || compare(x.value, y.value) <= 0);
               const value = takeLeft ? x.value! : y.value!;
-              const record: [IDBValidKey, unknown] = [
-                `${id}/${String(output++).padStart(8, '0')}`,
-                value,
-              ];
+              const record: [IDBValidKey, unknown] = [rowKey(id, output++), value];
               const size = encodedBytes(record);
               scratchBytes += size;
               bytes += size;
@@ -3549,10 +3542,7 @@ export class Engine {
       };
       for (let row = p.range.startRow; row < p.range.endRow; row++) {
         this.check();
-        const entry = (await this.db.get<SortRow>(
-          'scratch',
-          `${runs[0].id}/${String(position++).padStart(8, '0')}`,
-        ))!;
+        const entry = (await this.db.get<SortRow>('scratch', rowKey(runs[0].id, position++)))!;
         const entryBytes = encodedBytes(entry) * 4;
         assert(
           entryBytes <= workingBudget,

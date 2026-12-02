@@ -28,6 +28,37 @@ afterEach(() => {
   for (const book of books.splice(0)) book.dispose();
 });
 describe('paged storage contracts', () => {
+  it('reads contiguous scratch rows and rejects gaps, replacements and oversized batches', async () => {
+    const db = await Database.open(`scratch-read-${crypto.randomUUID()}`);
+    const ids = ['run/00000000', 'run/00000001', 'run/00000002'];
+    const values = [{ key: '🙃' }, { key: '中' }, { key: 'third' }];
+    try {
+      await db.write(
+        'scratch',
+        ids.map((id, index) => [id, values[index]]),
+      );
+      await db.write('scratch', [['sibling/00000000', 'outside the run']]);
+      const bytes = ids.reduce((total, id, index) => total + recordBytes(id, values[index]), 0);
+      await expect(db.readScratchBatch(ids, bytes)).resolves.toEqual(values);
+      await expect(db.readScratchBatch(ids, bytes - 1)).rejects.toMatchObject({
+        code: 'CORRUPT_STORAGE',
+        message: 'Sort scratch batch exceeds its recorded size',
+      });
+      await db.write('scratch', [], [ids[1]]);
+      await expect(db.readScratchBatch(ids, bytes)).rejects.toMatchObject({
+        code: 'CORRUPT_STORAGE',
+        message: 'Missing sort scratch rows',
+      });
+      await db.write('scratch', [[`${ids[0]}x`, values[1]]]);
+      await expect(db.readScratchBatch(ids, bytes + 100)).rejects.toMatchObject({
+        code: 'CORRUPT_STORAGE',
+        message: 'Invalid storage record envelope; restore a backup',
+      });
+    } finally {
+      db.close();
+    }
+  });
+
   it('cancels an uncommitted record transaction with its ledger and preserves committed writes', async () => {
     const db = await Database.open(`abort-write-${crypto.randomUUID()}`);
     try {

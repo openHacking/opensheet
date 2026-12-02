@@ -157,6 +157,25 @@ export class Database {
       decode<T>(value, id),
     );
   }
+  /** Read contiguous, size-accounted JSON scratch records in one IndexedDB request. */
+  async readScratchBatch<T>(ids: readonly string[], maxBytes: number): Promise<T[]> {
+    const range = IDBKeyRange.bound(ids[0], ids[ids.length - 1]);
+    const records = await request<unknown[]>(
+      this.db.transaction('scratch').objectStore('scratch').getAll(range, ids.length),
+    );
+    assert(records.length === ids.length, 'CORRUPT_STORAGE', 'Missing sort scratch rows');
+    let bytes = 0;
+    for (const record of records) {
+      assert(
+        record instanceof Uint8Array && record[0] === 0,
+        'CORRUPT_STORAGE',
+        'Invalid sort scratch record',
+      );
+      bytes += record.byteLength;
+    }
+    assert(bytes <= maxBytes, 'CORRUPT_STORAGE', 'Sort scratch batch exceeds its recorded size');
+    return records.map((record, index) => decode<T>(record, ids[index])!);
+  }
   async hasAny(store: string, range: IDBKeyRange) {
     return (
       (await request(this.db.transaction(store).objectStore(store).getKey(range))) !== undefined
