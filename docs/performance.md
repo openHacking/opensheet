@@ -167,6 +167,20 @@ Merge time fell in all nine pairs. Total time fell in all Chromium and WebKit pa
 
 To repeat the pairs, build each commit into its own snapshot and serve each snapshot with a local static server. Use the same harness checkout for both variants. Pass each snapshot's directory and URL with `--build-directory` and `--url`, then alternate the starting variant for three pairs with `--rounds=1`. Each report includes SHA-256 digests of the verified production entry and Worker.
 
+### Batched scratch reads during sort writeback (2026-12-02)
+
+The final run now uses bounded reads. Unread rows count against the same working budget as the destination pages. If a large destination page needs that space, writeback releases its unread rows and reads those keys individually before resuming batches. A regression fills an adjacent page with 204 maximum-length values to force this path. It checks the complete sorted column, a neighboring value, resumption of batches and undo.
+
+The same 10,000-row cross-sheet harness compared the archived `ec14378` build with `eca0ee5`. Three alternating pairs per browser used the same local AC-powered Apple M4 with separate production snapshots. All 18 runs passed the complete cell, row identity, filter, history and reopen checks. Reported durations are medians, with the raw phase and transaction samples retained. [Paired evidence](../benchmarks/formula-sort-output-batch-pairs-2026-12-02.json).
+
+| Browser  | Writeback before → after (ms) | Sort transaction before → after (ms) |
+| -------- | ----------------------------: | -----------------------------------: |
+| Chromium |                     791 → 400 |                        2,434 → 1,943 |
+| Firefox  |                     887 → 382 |                        3,805 → 3,323 |
+| WebKit   |                   1,326 → 320 |                        3,706 → 2,888 |
+
+Writeback and total transaction times fell in all nine pairs. The measurements cover one workbook shape and three headless engines. Peak Worker memory and reference-device results remain open.
+
 # File-import verification cost — 2026-10-23
 
 `scripts/file-import-benchmark.mjs --output=benchmarks/new-report.json` records ZIP verification, SheetJS parsing and adapter conversion separately. Run it with Node after building packages, without concurrent tests/builds. It refuses to overwrite reports and records host/runtime, source/build fingerprints and input hashes. Fixture generation and post-import checks are outside timed stages.

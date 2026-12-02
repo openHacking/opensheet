@@ -1,0 +1,1058 @@
+{
+  "commits": {
+    "baseline": "ec14378823e5e3ed9ccd2b34a4d1218dd6f13c29",
+    "candidate": "eca0ee5de2ca0f03bae20430351f1201ea6abbd5"
+  },
+  "fixture": {
+    "name": "cross-sheet calculated two-key sort",
+    "rows": 10000,
+    "columns": 4,
+    "pairsPerBrowser": 3,
+    "powerMode": "AC",
+    "headless": true
+  },
+  "scope": "Alternating local production builds. One fresh browser context per sample. Raw frame sequences omitted; phase timings, all operation timings and frame summaries retained. Memory is not measured for the Worker.",
+  "builds": {
+    "baseline": {
+      "assetDigests": {
+        "index.html": "0f29288970e42625ff3f508b6edf37feef197831918e8a80c9823f6947f3d41d",
+        "assets/index-CWJ4gCVK.js": "5fd66871768f0fdf31d1282eea6b4d33df8692b53968a23e141fdbe14d659848",
+        "assets/engine.worker-Bqle2gIn.js": "f8c93e2509e7e0a480bfd461f31d864bf32755b41b60302a481859a389282047"
+      }
+    },
+    "candidate": {
+      "assetDigests": {
+        "index.html": "b15ddc252b95a1b2a8bc0415d5dc9d61e20036adb3dc30edacbab9d95591bfb6",
+        "assets/index-Dljb5Y3Z.js": "7a8f9035164dc984d97da7dc88fff59486ebeb7956fdd32caa069c20c343471d",
+        "assets/engine.worker-CHJpG5Ag.js": "bbca283fb1284e6c8ab27033bf1ceeb0c0f926bfd36e68932f34581917c12c7b"
+      }
+    }
+  },
+  "browsers": {
+    "chromium": {
+      "version": "153.0.8010.12",
+      "pairs": [
+        {
+          "pair": 1,
+          "order": [
+            "baseline",
+            "candidate"
+          ],
+          "baseline": {
+            "startedAt": "2026-12-02T09:57:23.553Z",
+            "finishedAt": "2026-12-02T09:57:29.027Z",
+            "frameSampleCount": 247,
+            "round": 1,
+            "timings": {
+              "populateMs": 337.20000076293945,
+              "filterMs": 28.399999618530273,
+              "clearFilterMs": 5.600000381469727,
+              "formulaMultiSortMs": 2520.0999994277954,
+              "sortedVerificationMs": 255.80000019073486,
+              "sortedFilterMs": 29.899999618530273,
+              "undoMs": 28,
+              "redoMs": 50,
+              "reopenMs": 144.5,
+              "reopenedVerificationMs": 258.30000019073486
+            },
+            "sortPhases": [
+              {
+                "phase": "sort-runs",
+                "completed": 10000,
+                "total": 10000,
+                "elapsedMs": 293.6000003814697,
+                "sortKeyCalculation": {
+                  "count": 10000,
+                  "elapsedMs": 72.5000114440918
+                }
+              },
+              {
+                "phase": "sort-merge",
+                "completed": 10000,
+                "total": 10000,
+                "elapsedMs": 1410
+              },
+              {
+                "phase": "sort-output",
+                "completed": 10000,
+                "total": 10000,
+                "elapsedMs": 785.5999994277954
+              }
+            ],
+            "verifiedCells": 40000,
+            "verification": "passed",
+            "storage": {
+              "bytes": 1296666,
+              "cacheBytes": 18190622,
+              "budgetBytes": 268435456,
+              "viewportCacheBytes": 222376
+            },
+            "frameP95Ms": 16.799999999999727,
+            "sampledMainHeapBytes": 24500000
+          },
+          "candidate": {
+            "startedAt": "2026-12-02T09:57:29.265Z",
+            "finishedAt": "2026-12-02T09:57:33.304Z",
+            "frameSampleCount": 212,
+            "round": 1,
+            "timings": {
+              "populateMs": 331.3999996185303,
+              "filterMs": 28.300000190734863,
+              "clearFilterMs": 5.100000381469727,
+              "formulaMultiSortMs": 1938.5,
+              "sortedVerificationMs": 247.69999980926514,
+              "sortedFilterMs": 32.89999961853027,
+              "undoMs": 25.300000190734863,
+              "redoMs": 51.10000038146973,
+              "reopenMs": 139.60000038146973,
+              "reopenedVerificationMs": 242.5999994277954
+            },
+            "sortPhases": [
+              {
+                "phase": "sort-runs",
+                "completed": 10000,
+                "total": 10000,
+                "elapsedMs": 326.29999923706055,
+                "sortKeyCalculation": {
+                  "count": 10000,
+                  "elapsedMs": 80.59999179840088
+                }
+              },
+              {
+                "phase": "sort-merge",
+                "completed": 10000,
+                "total": 10000,
+                "elapsedMs": 1197.1000003814697
+              },
+              {
+                "phase": "sort-output",
+                "completed": 10000,
+                "total": 10000,
+                "elapsedMs": 383.69999980926514
+              }
+            ],
+            "verifiedCells": 40000,
+            "verification": "passed",
+            "storage": {
+              "bytes": 1296922,
+              "cacheBytes": 18190622,
+              "budgetBytes": 268435456,
+              "viewportCacheBytes": 222376
+            },
+            "frameP95Ms": 16.799999999999955,
+            "sampledMainHeapBytes": 44700000
+          }
+        },
+        {
+          "pair": 2,
+          "order": [
+            "candidate",
+            "baseline"
+          ],
+          "candidate": {
+            "startedAt": "2026-12-02T09:57:33.496Z",
+            "finishedAt": "2026-12-02T09:57:37.423Z",
+            "frameSampleCount": 214,
+            "round": 1,
+            "timings": {
+              "populateMs": 340.79999923706055,
+              "filterMs": 29.200000762939453,
+              "clearFilterMs": 4.899999618530273,
+              "formulaMultiSortMs": 1942.6999998092651,
+              "sortedVerificationMs": 266.3999996185303,
+              "sortedFilterMs": 36.30000019073486,
+              "undoMs": 31.699999809265137,
+              "redoMs": 54,
+              "reopenMs": 144.9000005722046,
+              "reopenedVerificationMs": 250.69999980926514
+            },
+            "sortPhases": [
+              {
+                "phase": "sort-runs",
+                "completed": 10000,
+                "total": 10000,
+                "elapsedMs": 306.5,
+                "sortKeyCalculation": {
+                  "count": 10000,
+                  "elapsedMs": 76.19999885559082
+                }
+              },
+              {
+                "phase": "sort-merge",
+                "completed": 10000,
+                "total": 10000,
+                "elapsedMs": 1199.4000005722046
+              },
+              {
+                "phase": "sort-output",
+                "completed": 10000,
+                "total": 10000,
+                "elapsedMs": 399.69999980926514
+              }
+            ],
+            "verifiedCells": 40000,
+            "verification": "passed",
+            "storage": {
+              "bytes": 1303163,
+              "cacheBytes": 18190622,
+              "budgetBytes": 268435456,
+              "viewportCacheBytes": 222376
+            },
+            "frameP95Ms": 16.799999999999955,
+            "sampledMainHeapBytes": 24500000
+          },
+          "baseline": {
+            "startedAt": "2026-12-02T09:57:37.612Z",
+            "finishedAt": "2026-12-02T09:57:42.021Z",
+            "frameSampleCount": 243,
+            "round": 1,
+            "timings": {
+              "populateMs": 332.19999980926514,
+              "filterMs": 28.5,
+              "clearFilterMs": 7.100000381469727,
+              "formulaMultiSortMs": 2433.5,
+              "sortedVerificationMs": 270,
+              "sortedFilterMs": 32.19999980926514,
+              "undoMs": 29.899999618530273,
+              "redoMs": 49.90000057220459,
+              "reopenMs": 148,
+              "reopenedVerificationMs": 251.9000005722046
+            },
+            "sortPhases": [
+              {
+                "phase": "sort-runs",
+                "completed": 10000,
+                "total": 10000,
+                "elapsedMs": 314.5999994277954,
+                "sortKeyCalculation": {
+                  "count": 10000,
+                  "elapsedMs": 75.20001792907715
+                }
+              },
+              {
+                "phase": "sort-merge",
+                "completed": 10000,
+                "total": 10000,
+                "elapsedMs": 1290.3999996185303
+              },
+              {
+                "phase": "sort-output",
+                "completed": 10000,
+                "total": 10000,
+                "elapsedMs": 790.8000001907349
+              }
+            ],
+            "verifiedCells": 40000,
+            "verification": "passed",
+            "storage": {
+              "bytes": 1300171,
+              "cacheBytes": 18190622,
+              "budgetBytes": 268435456,
+              "viewportCacheBytes": 222376
+            },
+            "frameP95Ms": 16.700000000000273,
+            "sampledMainHeapBytes": 24500000
+          }
+        },
+        {
+          "pair": 3,
+          "order": [
+            "baseline",
+            "candidate"
+          ],
+          "baseline": {
+            "startedAt": "2026-12-02T09:57:42.213Z",
+            "finishedAt": "2026-12-02T09:57:46.534Z",
+            "frameSampleCount": 239,
+            "round": 1,
+            "timings": {
+              "populateMs": 329.19999980926514,
+              "filterMs": 28.200000762939453,
+              "clearFilterMs": 5.699999809265137,
+              "formulaMultiSortMs": 2371.800000190735,
+              "sortedVerificationMs": 262.9000005722046,
+              "sortedFilterMs": 34.5,
+              "undoMs": 28.199999809265137,
+              "redoMs": 51.29999923706055,
+              "reopenMs": 149.19999980926514,
+              "reopenedVerificationMs": 251.10000038146973
+            },
+            "sortPhases": [
+              {
+                "phase": "sort-runs",
+                "completed": 10000,
+                "total": 10000,
+                "elapsedMs": 293.8999996185303,
+                "sortKeyCalculation": {
+                  "count": 10000,
+                  "elapsedMs": 70.90000057220459
+                }
+              },
+              {
+                "phase": "sort-merge",
+                "completed": 10000,
+                "total": 10000,
+                "elapsedMs": 1236.3000001907349
+              },
+              {
+                "phase": "sort-output",
+                "completed": 10000,
+                "total": 10000,
+                "elapsedMs": 805.3000001907349
+              }
+            ],
+            "verifiedCells": 40000,
+            "verification": "passed",
+            "storage": {
+              "bytes": 1304406,
+              "cacheBytes": 18190622,
+              "budgetBytes": 268435456,
+              "viewportCacheBytes": 222376
+            },
+            "frameP95Ms": 16.700000000000273,
+            "sampledMainHeapBytes": 14300000
+          },
+          "candidate": {
+            "startedAt": "2026-12-02T09:57:46.725Z",
+            "finishedAt": "2026-12-02T09:57:50.714Z",
+            "frameSampleCount": 219,
+            "round": 1,
+            "timings": {
+              "populateMs": 323.1000003814697,
+              "filterMs": 27,
+              "clearFilterMs": 5,
+              "formulaMultiSortMs": 2034.6999998092651,
+              "sortedVerificationMs": 249.89999961853027,
+              "sortedFilterMs": 32.70000076293945,
+              "undoMs": 32.60000038146973,
+              "redoMs": 52.30000019073486,
+              "reopenMs": 157.79999923706055,
+              "reopenedVerificationMs": 258.9000005722046
+            },
+            "sortPhases": [
+              {
+                "phase": "sort-runs",
+                "completed": 10000,
+                "total": 10000,
+                "elapsedMs": 306.19999980926514,
+                "sortKeyCalculation": {
+                  "count": 10000,
+                  "elapsedMs": 76.59999370574951
+                }
+              },
+              {
+                "phase": "sort-merge",
+                "completed": 10000,
+                "total": 10000,
+                "elapsedMs": 1254.6999998092651
+              },
+              {
+                "phase": "sort-output",
+                "completed": 10000,
+                "total": 10000,
+                "elapsedMs": 439
+              }
+            ],
+            "verifiedCells": 40000,
+            "verification": "passed",
+            "storage": {
+              "bytes": 1300922,
+              "cacheBytes": 18190622,
+              "budgetBytes": 268435456,
+              "viewportCacheBytes": 222376
+            },
+            "frameP95Ms": 16.700000000000273,
+            "sampledMainHeapBytes": 14300000
+          }
+        }
+      ]
+    },
+    "firefox": {
+      "version": "155.0",
+      "pairs": [
+        {
+          "pair": 1,
+          "order": [
+            "baseline",
+            "candidate"
+          ],
+          "baseline": {
+            "startedAt": "2026-12-02T09:57:50.924Z",
+            "finishedAt": "2026-12-02T09:58:01.787Z",
+            "frameSampleCount": 586,
+            "round": 1,
+            "timings": {
+              "populateMs": 382,
+              "filterMs": 113,
+              "clearFilterMs": 13,
+              "formulaMultiSortMs": 3702,
+              "sortedVerificationMs": 916,
+              "sortedFilterMs": 122,
+              "undoMs": 62,
+              "redoMs": 172,
+              "reopenMs": 254,
+              "reopenedVerificationMs": 737
+            },
+            "sortPhases": [
+              {
+                "phase": "sort-runs",
+                "completed": 10000,
+                "total": 10000,
+                "elapsedMs": 811,
+                "sortKeyCalculation": {
+                  "count": 10000,
+                  "elapsedMs": 364
+                }
+              },
+              {
+                "phase": "sort-merge",
+                "completed": 10000,
+                "total": 10000,
+                "elapsedMs": 1935
+              },
+              {
+                "phase": "sort-output",
+                "completed": 10000,
+                "total": 10000,
+                "elapsedMs": 868
+              }
+            ],
+            "verifiedCells": 40000,
+            "verification": "passed",
+            "storage": {
+              "bytes": 1300917,
+              "cacheBytes": 18190622,
+              "budgetBytes": 268435456,
+              "viewportCacheBytes": 222376
+            },
+            "frameP95Ms": 13.900000000000546,
+            "sampledMainHeapBytes": null
+          },
+          "candidate": {
+            "startedAt": "2026-12-02T09:58:02.298Z",
+            "finishedAt": "2026-12-02T09:58:11.630Z",
+            "frameSampleCount": 553,
+            "round": 1,
+            "timings": {
+              "populateMs": 471,
+              "filterMs": 125,
+              "clearFilterMs": 11,
+              "formulaMultiSortMs": 3323,
+              "sortedVerificationMs": 715,
+              "sortedFilterMs": 110,
+              "undoMs": 56,
+              "redoMs": 180,
+              "reopenMs": 249,
+              "reopenedVerificationMs": 690
+            },
+            "sortPhases": [
+              {
+                "phase": "sort-runs",
+                "completed": 10000,
+                "total": 10000,
+                "elapsedMs": 774,
+                "sortKeyCalculation": {
+                  "count": 10000,
+                  "elapsedMs": 382
+                }
+              },
+              {
+                "phase": "sort-merge",
+                "completed": 10000,
+                "total": 10000,
+                "elapsedMs": 2084
+              },
+              {
+                "phase": "sort-output",
+                "completed": 10000,
+                "total": 10000,
+                "elapsedMs": 382
+              }
+            ],
+            "verifiedCells": 40000,
+            "verification": "passed",
+            "storage": {
+              "bytes": 1303658,
+              "cacheBytes": 18190622,
+              "budgetBytes": 268435456,
+              "viewportCacheBytes": 222376
+            },
+            "frameP95Ms": 13.820000000000618,
+            "sampledMainHeapBytes": null
+          }
+        },
+        {
+          "pair": 2,
+          "order": [
+            "candidate",
+            "baseline"
+          ],
+          "candidate": {
+            "startedAt": "2026-12-02T09:58:12.043Z",
+            "finishedAt": "2026-12-02T09:58:21.135Z",
+            "frameSampleCount": 547,
+            "round": 1,
+            "timings": {
+              "populateMs": 379,
+              "filterMs": 109,
+              "clearFilterMs": 12,
+              "formulaMultiSortMs": 3291,
+              "sortedVerificationMs": 741,
+              "sortedFilterMs": 111,
+              "undoMs": 53,
+              "redoMs": 189,
+              "reopenMs": 258,
+              "reopenedVerificationMs": 757
+            },
+            "sortPhases": [
+              {
+                "phase": "sort-runs",
+                "completed": 10000,
+                "total": 10000,
+                "elapsedMs": 745,
+                "sortKeyCalculation": {
+                  "count": 10000,
+                  "elapsedMs": 380
+                }
+              },
+              {
+                "phase": "sort-merge",
+                "completed": 10000,
+                "total": 10000,
+                "elapsedMs": 2099
+              },
+              {
+                "phase": "sort-output",
+                "completed": 10000,
+                "total": 10000,
+                "elapsedMs": 371
+              }
+            ],
+            "verifiedCells": 40000,
+            "verification": "passed",
+            "storage": {
+              "bytes": 1294926,
+              "cacheBytes": 18190622,
+              "budgetBytes": 268435456,
+              "viewportCacheBytes": 222376
+            },
+            "frameP95Ms": 13.5,
+            "sampledMainHeapBytes": null
+          },
+          "baseline": {
+            "startedAt": "2026-12-02T09:58:21.595Z",
+            "finishedAt": "2026-12-02T09:58:31.338Z",
+            "frameSampleCount": 590,
+            "round": 1,
+            "timings": {
+              "populateMs": 380,
+              "filterMs": 115,
+              "clearFilterMs": 13,
+              "formulaMultiSortMs": 3805,
+              "sortedVerificationMs": 877,
+              "sortedFilterMs": 116,
+              "undoMs": 89,
+              "redoMs": 155,
+              "reopenMs": 254,
+              "reopenedVerificationMs": 749
+            },
+            "sortPhases": [
+              {
+                "phase": "sort-runs",
+                "completed": 10000,
+                "total": 10000,
+                "elapsedMs": 713,
+                "sortKeyCalculation": {
+                  "count": 10000,
+                  "elapsedMs": 370
+                }
+              },
+              {
+                "phase": "sort-merge",
+                "completed": 10000,
+                "total": 10000,
+                "elapsedMs": 2135
+              },
+              {
+                "phase": "sort-output",
+                "completed": 10000,
+                "total": 10000,
+                "elapsedMs": 887
+              }
+            ],
+            "verifiedCells": 40000,
+            "verification": "passed",
+            "storage": {
+              "bytes": 1300172,
+              "cacheBytes": 18190622,
+              "budgetBytes": 268435456,
+              "viewportCacheBytes": 222376
+            },
+            "frameP95Ms": 13.61999999999989,
+            "sampledMainHeapBytes": null
+          }
+        },
+        {
+          "pair": 3,
+          "order": [
+            "baseline",
+            "candidate"
+          ],
+          "baseline": {
+            "startedAt": "2026-12-02T09:58:31.908Z",
+            "finishedAt": "2026-12-02T09:58:41.850Z",
+            "frameSampleCount": 602,
+            "round": 1,
+            "timings": {
+              "populateMs": 394,
+              "filterMs": 112,
+              "clearFilterMs": 11,
+              "formulaMultiSortMs": 3866,
+              "sortedVerificationMs": 891,
+              "sortedFilterMs": 116,
+              "undoMs": 57,
+              "redoMs": 146,
+              "reopenMs": 249,
+              "reopenedVerificationMs": 794
+            },
+            "sortPhases": [
+              {
+                "phase": "sort-runs",
+                "completed": 10000,
+                "total": 10000,
+                "elapsedMs": 702,
+                "sortKeyCalculation": {
+                  "count": 10000,
+                  "elapsedMs": 355
+                }
+              },
+              {
+                "phase": "sort-merge",
+                "completed": 10000,
+                "total": 10000,
+                "elapsedMs": 2087
+              },
+              {
+                "phase": "sort-output",
+                "completed": 10000,
+                "total": 10000,
+                "elapsedMs": 978
+              }
+            ],
+            "verifiedCells": 40000,
+            "verification": "passed",
+            "storage": {
+              "bytes": 1295183,
+              "cacheBytes": 18190622,
+              "budgetBytes": 268435456,
+              "viewportCacheBytes": 222376
+            },
+            "frameP95Ms": 13.360000000000582,
+            "sampledMainHeapBytes": null
+          },
+          "candidate": {
+            "startedAt": "2026-12-02T09:58:42.340Z",
+            "finishedAt": "2026-12-02T09:58:51.592Z",
+            "frameSampleCount": 546,
+            "round": 1,
+            "timings": {
+              "populateMs": 405,
+              "filterMs": 113,
+              "clearFilterMs": 10,
+              "formulaMultiSortMs": 3364,
+              "sortedVerificationMs": 751,
+              "sortedFilterMs": 117,
+              "undoMs": 55,
+              "redoMs": 171,
+              "reopenMs": 251,
+              "reopenedVerificationMs": 685
+            },
+            "sortPhases": [
+              {
+                "phase": "sort-runs",
+                "completed": 10000,
+                "total": 10000,
+                "elapsedMs": 726,
+                "sortKeyCalculation": {
+                  "count": 10000,
+                  "elapsedMs": 376
+                }
+              },
+              {
+                "phase": "sort-merge",
+                "completed": 10000,
+                "total": 10000,
+                "elapsedMs": 2144
+              },
+              {
+                "phase": "sort-output",
+                "completed": 10000,
+                "total": 10000,
+                "elapsedMs": 427
+              }
+            ],
+            "verifiedCells": 40000,
+            "verification": "passed",
+            "storage": {
+              "bytes": 1301167,
+              "cacheBytes": 18190622,
+              "budgetBytes": 268435456,
+              "viewportCacheBytes": 222376
+            },
+            "frameP95Ms": 13.360000000000127,
+            "sampledMainHeapBytes": null
+          }
+        }
+      ]
+    },
+    "webkit": {
+      "version": "26.6",
+      "pairs": [
+        {
+          "pair": 1,
+          "order": [
+            "baseline",
+            "candidate"
+          ],
+          "baseline": {
+            "startedAt": "2026-12-02T09:58:52.031Z",
+            "finishedAt": "2026-12-02T09:58:59.374Z",
+            "frameSampleCount": 413,
+            "round": 1,
+            "timings": {
+              "populateMs": 380,
+              "filterMs": 37,
+              "clearFilterMs": 9,
+              "formulaMultiSortMs": 3682,
+              "sortedVerificationMs": 203,
+              "sortedFilterMs": 33,
+              "undoMs": 46,
+              "redoMs": 68,
+              "reopenMs": 247,
+              "reopenedVerificationMs": 204
+            },
+            "sortPhases": [
+              {
+                "phase": "sort-runs",
+                "completed": 10000,
+                "total": 10000,
+                "elapsedMs": 338,
+                "sortKeyCalculation": {
+                  "count": 10000,
+                  "elapsedMs": 77
+                }
+              },
+              {
+                "phase": "sort-merge",
+                "completed": 10000,
+                "total": 10000,
+                "elapsedMs": 1910
+              },
+              {
+                "phase": "sort-output",
+                "completed": 10000,
+                "total": 10000,
+                "elapsedMs": 1326
+              }
+            ],
+            "verifiedCells": 40000,
+            "verification": "passed",
+            "storage": {
+              "bytes": 1297166,
+              "cacheBytes": 18190622,
+              "budgetBytes": 268435456,
+              "viewportCacheBytes": 222376
+            },
+            "frameP95Ms": 14,
+            "sampledMainHeapBytes": null
+          },
+          "candidate": {
+            "startedAt": "2026-12-02T09:58:59.735Z",
+            "finishedAt": "2026-12-02T09:59:05.319Z",
+            "frameSampleCount": 327,
+            "round": 1,
+            "timings": {
+              "populateMs": 427,
+              "filterMs": 41,
+              "clearFilterMs": 13,
+              "formulaMultiSortMs": 2774,
+              "sortedVerificationMs": 193,
+              "sortedFilterMs": 31,
+              "undoMs": 46,
+              "redoMs": 70,
+              "reopenMs": 207,
+              "reopenedVerificationMs": 201
+            },
+            "sortPhases": [
+              {
+                "phase": "sort-runs",
+                "completed": 10000,
+                "total": 10000,
+                "elapsedMs": 327,
+                "sortKeyCalculation": {
+                  "count": 10000,
+                  "elapsedMs": 66
+                }
+              },
+              {
+                "phase": "sort-merge",
+                "completed": 10000,
+                "total": 10000,
+                "elapsedMs": 2021
+              },
+              {
+                "phase": "sort-output",
+                "completed": 10000,
+                "total": 10000,
+                "elapsedMs": 320
+              }
+            ],
+            "verifiedCells": 40000,
+            "verification": "passed",
+            "storage": {
+              "bytes": 1300917,
+              "cacheBytes": 18190622,
+              "budgetBytes": 268435456,
+              "viewportCacheBytes": 222376
+            },
+            "frameP95Ms": 14,
+            "sampledMainHeapBytes": null
+          }
+        },
+        {
+          "pair": 2,
+          "order": [
+            "candidate",
+            "baseline"
+          ],
+          "candidate": {
+            "startedAt": "2026-12-02T09:59:05.600Z",
+            "finishedAt": "2026-12-02T09:59:11.497Z",
+            "frameSampleCount": 369,
+            "round": 1,
+            "timings": {
+              "populateMs": 516,
+              "filterMs": 54,
+              "clearFilterMs": 14,
+              "formulaMultiSortMs": 3120,
+              "sortedVerificationMs": 217,
+              "sortedFilterMs": 36,
+              "undoMs": 51,
+              "redoMs": 70,
+              "reopenMs": 230,
+              "reopenedVerificationMs": 222
+            },
+            "sortPhases": [
+              {
+                "phase": "sort-runs",
+                "completed": 10000,
+                "total": 10000,
+                "elapsedMs": 517,
+                "sortKeyCalculation": {
+                  "count": 10000,
+                  "elapsedMs": 105
+                }
+              },
+              {
+                "phase": "sort-merge",
+                "completed": 10000,
+                "total": 10000,
+                "elapsedMs": 2175
+              },
+              {
+                "phase": "sort-output",
+                "completed": 10000,
+                "total": 10000,
+                "elapsedMs": 320
+              }
+            ],
+            "verifiedCells": 40000,
+            "verification": "passed",
+            "storage": {
+              "bytes": 1301164,
+              "cacheBytes": 18190622,
+              "budgetBytes": 268435456,
+              "viewportCacheBytes": 222376
+            },
+            "frameP95Ms": 14,
+            "sampledMainHeapBytes": null
+          },
+          "baseline": {
+            "startedAt": "2026-12-02T09:59:11.796Z",
+            "finishedAt": "2026-12-02T09:59:18.673Z",
+            "frameSampleCount": 454,
+            "round": 1,
+            "timings": {
+              "populateMs": 391,
+              "filterMs": 36,
+              "clearFilterMs": 12,
+              "formulaMultiSortMs": 4362,
+              "sortedVerificationMs": 244,
+              "sortedFilterMs": 44,
+              "undoMs": 59,
+              "redoMs": 76,
+              "reopenMs": 219,
+              "reopenedVerificationMs": 203
+            },
+            "sortPhases": [
+              {
+                "phase": "sort-runs",
+                "completed": 10000,
+                "total": 10000,
+                "elapsedMs": 378,
+                "sortKeyCalculation": {
+                  "count": 10000,
+                  "elapsedMs": 63
+                }
+              },
+              {
+                "phase": "sort-merge",
+                "completed": 10000,
+                "total": 10000,
+                "elapsedMs": 2278
+              },
+              {
+                "phase": "sort-output",
+                "completed": 10000,
+                "total": 10000,
+                "elapsedMs": 1583
+              }
+            ],
+            "verifiedCells": 40000,
+            "verification": "passed",
+            "storage": {
+              "bytes": 1300915,
+              "cacheBytes": 18190622,
+              "budgetBytes": 268435456,
+              "viewportCacheBytes": 222376
+            },
+            "frameP95Ms": 15,
+            "sampledMainHeapBytes": null
+          }
+        },
+        {
+          "pair": 3,
+          "order": [
+            "baseline",
+            "candidate"
+          ],
+          "baseline": {
+            "startedAt": "2026-12-02T09:59:18.963Z",
+            "finishedAt": "2026-12-02T09:59:25.094Z",
+            "frameSampleCount": 396,
+            "round": 1,
+            "timings": {
+              "populateMs": 407,
+              "filterMs": 35,
+              "clearFilterMs": 11,
+              "formulaMultiSortMs": 3706,
+              "sortedVerificationMs": 206,
+              "sortedFilterMs": 33,
+              "undoMs": 45,
+              "redoMs": 66,
+              "reopenMs": 202,
+              "reopenedVerificationMs": 200
+            },
+            "sortPhases": [
+              {
+                "phase": "sort-runs",
+                "completed": 10000,
+                "total": 10000,
+                "elapsedMs": 319,
+                "sortKeyCalculation": {
+                  "count": 10000,
+                  "elapsedMs": 67
+                }
+              },
+              {
+                "phase": "sort-merge",
+                "completed": 10000,
+                "total": 10000,
+                "elapsedMs": 1988
+              },
+              {
+                "phase": "sort-output",
+                "completed": 10000,
+                "total": 10000,
+                "elapsedMs": 1299
+              }
+            ],
+            "verifiedCells": 40000,
+            "verification": "passed",
+            "storage": {
+              "bytes": 1293183,
+              "cacheBytes": 18190622,
+              "budgetBytes": 268435456,
+              "viewportCacheBytes": 222376
+            },
+            "frameP95Ms": 14,
+            "sampledMainHeapBytes": null
+          },
+          "candidate": {
+            "startedAt": "2026-12-02T09:59:25.380Z",
+            "finishedAt": "2026-12-02T09:59:30.974Z",
+            "frameSampleCount": 351,
+            "round": 1,
+            "timings": {
+              "populateMs": 388,
+              "filterMs": 37,
+              "clearFilterMs": 15,
+              "formulaMultiSortMs": 2888,
+              "sortedVerificationMs": 251,
+              "sortedFilterMs": 108,
+              "undoMs": 108,
+              "redoMs": 75,
+              "reopenMs": 239,
+              "reopenedVerificationMs": 207
+            },
+            "sortPhases": [
+              {
+                "phase": "sort-runs",
+                "completed": 10000,
+                "total": 10000,
+                "elapsedMs": 349,
+                "sortKeyCalculation": {
+                  "count": 10000,
+                  "elapsedMs": 74
+                }
+              },
+              {
+                "phase": "sort-merge",
+                "completed": 10000,
+                "total": 10000,
+                "elapsedMs": 2078
+              },
+              {
+                "phase": "sort-output",
+                "completed": 10000,
+                "total": 10000,
+                "elapsedMs": 352
+              }
+            ],
+            "verifiedCells": 40000,
+            "verification": "passed",
+            "storage": {
+              "bytes": 1303402,
+              "cacheBytes": 18190622,
+              "budgetBytes": 268435456,
+              "viewportCacheBytes": 222376
+            },
+            "frameP95Ms": 15,
+            "sampledMainHeapBytes": null
+          }
+        }
+      ]
+    }
+  },
+  "machine": {
+    "platform": "darwin",
+    "arch": "arm64",
+    "osRelease": "25.5.0",
+    "node": "v22.19.0",
+    "hardware": {
+      "cpu": "Apple M4",
+      "logicalCores": 10,
+      "memoryBytes": 17179869184
+    }
+  }
+}
