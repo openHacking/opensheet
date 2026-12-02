@@ -2,8 +2,8 @@ import { createHash } from 'node:crypto';
 import { existsSync, readFileSync } from 'node:fs';
 import { expect, it } from 'vitest';
 import * as XLSX from 'xlsx';
-import { FileReader, Workbook } from '@opensheetjs/core';
-import { fromSheetJS } from '@opensheetjs/adapter-sheetjs';
+import { createWorkbook, FileReader, Workbook } from '@opensheetjs/core';
+import { fromSheetJS, fromSheetJSWithRules } from '@opensheetjs/adapter-sheetjs';
 import { encodeClipboardText } from '../packages/renderer/src/clipboard-text.js';
 import { decodeWorkbookFile } from '../packages/core/src/file-codec.js';
 
@@ -179,8 +179,135 @@ it('maps each indexed XLSX scalar expectation to the actual source file', () => 
     });
     for (const [address, expected] of Object.entries(entry.expectedValues)) {
       const [sheet, cell] = address.split('!');
-      expect(workbook.Sheets[sheet]?.[cell]?.v, `${entry.id}: ${address}`).toEqual(expected);
+      expect(workbook.Sheets[sheet]?.[cell]?.v ?? null, `${entry.id}: ${address}`).toEqual(
+        expected,
+      );
     }
+  }
+});
+
+type RuleSamples = {
+  sheet: string;
+  count: number;
+  samples: Array<{ index: number } & Record<string, unknown>>;
+};
+type RetainedProfile = {
+  id: string;
+  source: string;
+  sha256: string;
+  evidence: string;
+  evidenceFilesPath: string[];
+  expectedValues: Record<string, unknown>;
+  expectedRecoveredValues?: Record<string, unknown>;
+  expectedBaseStyles?: Record<string, unknown>;
+  expectedNumberFormats?: Record<string, string>;
+  expectedDateSystem?: '1900' | '1904';
+  expectedValidation?: RuleSamples[];
+  expectedConditionalFormats?: RuleSamples[];
+  expectedImportIssues: Array<{ code: string; action: string; count: number }>;
+  strictImport: 'accepts' | 'rejects';
+};
+
+const retainedProfiles: RetainedProfile[] = manifest.fixtures.filter(
+  (entry: Partial<RetainedProfile>) => entry.evidenceFilesPath !== undefined,
+);
+
+it.each(retainedProfiles)('pins independent reader artifacts for $id', (entry) => {
+  const directory = new URL('./fixtures/interop/', import.meta.url);
+  const evidenceUrl = new URL(entry.evidence, directory);
+  let hashes: unknown = JSON.parse(readFileSync(evidenceUrl, 'utf8'));
+  for (const key of entry.evidenceFilesPath) {
+    if (!hashes || typeof hashes !== 'object' || !Object.hasOwn(hashes, key))
+      throw new Error(`Missing evidence hash field ${key} in ${entry.evidence}`);
+    hashes = (hashes as Record<string, unknown>)[key];
+  }
+  const source = new URL(entry.source, directory);
+  if (typeof hashes !== 'string' && (!hashes || typeof hashes !== 'object'))
+    throw new Error(`Invalid artifact hashes in ${entry.evidence}`);
+  const artifacts =
+    typeof hashes === 'string'
+      ? [[source, hashes] as const]
+      : Object.entries(hashes).map(([name, value]) => {
+          const digest = typeof value === 'string' ? value : (value as { sha256: string }).sha256;
+          return [new URL(name, evidenceUrl), digest] as const;
+        });
+  expect(artifacts.find(([url]) => url.href === source.href)?.[1]).toBe(entry.sha256);
+  for (const [url, digest] of artifacts) {
+    expect(digest, url.pathname).toMatch(/^[a-f\d]{64}$/);
+    expect(createHash('sha256').update(readFileSync(url)).digest('hex'), url.pathname).toBe(digest);
+  }
+});
+
+it.each(retainedProfiles)('enforces the indexed XLSX import contract for $id', async (entry) => {
+  const bytes = readFileSync(
+    new URL(entry.source, new URL('./fixtures/interop/', import.meta.url)),
+  );
+  const workbook = XLSX.read(bytes, { bookFiles: true, sheetStubs: true, cellNF: true });
+  const { file, report } = fromSheetJSWithRules(workbook);
+  const book = await createWorkbook();
+  const locate = (key: string) => {
+    const separator = key.lastIndexOf('!');
+    const sheet = book.getSheets().find(({ name }) => name === key.slice(0, separator));
+    if (!sheet) throw new Error(`Missing imported sheet for ${key}`);
+    return { sheet, cell: key.slice(separator + 1) };
+  };
+  const getCell = (key: string) => {
+    const { sheet, cell } = locate(key);
+    const { r, c } = XLSX.utils.decode_cell(cell);
+    return book.getCell(sheet.id, r, c);
+  };
+  try {
+    await book.importJSON(file);
+    for (const [key, expected] of Object.entries({
+      ...entry.expectedValues,
+      ...entry.expectedRecoveredValues,
+    })) {
+      const { sheet, cell } = locate(key);
+      expect(await sheet.range(cell).getValues(), key).toEqual([[expected]]);
+    }
+    for (const [key, expected] of Object.entries(entry.expectedBaseStyles ?? {}))
+      expect(book.getStyle((await getCell(key))?.styleId), key).toEqual(expected);
+    for (const [key, expected] of Object.entries(entry.expectedNumberFormats ?? {}))
+      expect((await getCell(key))?.numberFormat, key).toBe(expected);
+    const saved = await book.toNativeJSON();
+    if (entry.expectedDateSystem) expect(saved.dateSystem).toBe(entry.expectedDateSystem);
+    for (const [key, groups] of [
+      ['validation', entry.expectedValidation],
+      ['conditionalFormats', entry.expectedConditionalFormats],
+    ] as const) {
+      for (const { sheet, count, samples } of groups ?? []) {
+        const target = saved.sheets.find(({ name }) => name === sheet);
+        if (!target) throw new Error(`Missing imported sheet ${sheet}`);
+        const rules =
+          key === 'validation'
+            ? 'validation' in target && target.validation
+            : 'conditionalFormats' in target && target.conditionalFormats;
+        if (!Array.isArray(rules)) throw new Error(`Missing imported ${key} for ${sheet}`);
+        expect(rules, sheet).toHaveLength(count);
+        for (const { index, ...expected } of samples)
+          expect(rules[index], `${sheet} ${key} rule ${index}`).toMatchObject(expected);
+      }
+    }
+  } finally {
+    await book.deleteStorage();
+    await book.close();
+  }
+  for (const issue of entry.expectedImportIssues)
+    expect(report.issues).toContainEqual(expect.objectContaining(issue));
+  const strict = () => fromSheetJSWithRules(workbook, { unsupported: 'strict' });
+  if (entry.strictImport === 'accepts') expect(strict).not.toThrow();
+  else {
+    expect(entry.strictImport).toBe('rejects');
+    const losses = entry.expectedImportIssues.filter(({ action }) => action !== 'preserved');
+    expect(losses.length).toBeGreaterThan(0);
+    expect(strict).toThrow(
+      expect.objectContaining({
+        code: 'UNSUPPORTED_FEATURE',
+        details: expect.objectContaining({
+          issues: expect.arrayContaining(losses.map((issue) => expect.objectContaining(issue))),
+        }),
+      }),
+    );
   }
 });
 
@@ -258,6 +385,19 @@ it('covers the required baseline interoperability feature families', () => {
     'data-validation-list',
     'conditional-format-formula',
     'workbook-scoped-defined-names',
+    'worksheet-protection',
+    'base-style-byte-export',
+    'named-cell-style',
+    'theme-color',
+    'legacy-indexed-color',
+    'thin-uniform-border',
+    'same-sheet-conditional-expression',
+    'conditional-text-predicates',
+    'guarded-numeric-conditional',
+    'data-validation-decimal',
+    'data-validation-custom',
+    'data-validation-text-length',
+    'data-validation-date',
   ])
     expect(covered.has(feature), `missing ${feature}`).toBe(true);
 });

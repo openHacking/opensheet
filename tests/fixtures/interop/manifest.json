@@ -391,6 +391,1035 @@
       "independentProcedure": "Run python3 scripts/xlsx-graphics-fixture.py and python3 scripts/xlsx-graphics-reader.py; inspect the retained source and LibreOfficeDev headless save with openpyxl, then run pnpm exec vitest run tests/independent-interop.test.ts and pnpm exec playwright test tests/e2e/xlsx-graphics.spec.ts.",
       "evidence": "../../../benchmarks/xlsx-graphics-reader-2026-11-22.json",
       "limitations": "One chart and image, one openpyxl version and LibreOfficeDev alpha headless save; no Excel, stable LibreOffice or visual assessment. Raw parts are required for loss detection; counts include orphans and unsupported types may be missed."
+    },
+    {
+      "id": "xlsx-direct-styles",
+      "source": "../../../benchmarks/xlsx-direct-styles-reader-2026-12-03/source.xlsx",
+      "sha256": "f2813531ec6ae8495e792ce1ddd1af5c00934a2fe97ea1a47ffa6df2e869dd00",
+      "provenance": "Synthetic openpyxl workbook authored independently of OpenSheet. CC0 fixture data.",
+      "features": ["direct-font", "solid-fill", "alignment", "styled-blank"],
+      "expectedValues": {
+        "Direct styles!A1": 45,
+        "Direct styles!B1": 46,
+        "Direct styles!B2": null
+      },
+      "expectedLoss": "Indentation and named style details outside the direct profile are omitted. One theme color is stored as fixed RGB.",
+      "expectedImportIssues": [
+        {
+          "code": "STYLE_NOT_IMPORTED",
+          "action": "dropped",
+          "count": 2,
+          "address": "A2"
+        },
+        {
+          "code": "XLSX_STYLE_COLORS_FIXED",
+          "action": "approximated",
+          "count": 1
+        }
+      ],
+      "independentProcedure": "Read A1 and the styled blank B2 with openpyxl. Compare the recorded authored fields against the native snapshot and the separate base-style export fixture.",
+      "evidence": "../../../benchmarks/xlsx-direct-styles-reader-2026-12-03/report.json",
+      "evidenceFilesPath": ["sourceSha256"],
+      "limitations": "The assertions cover the indexed properties and sampled cells. Excel and visual equivalence remain open.",
+      "strictImport": "rejects",
+      "expectedBaseStyles": {
+        "Direct styles!A1": {
+          "bold": true,
+          "italic": true,
+          "underline": true,
+          "fontSize": 20,
+          "color": "#1a2b3c",
+          "background": "#abcdef",
+          "align": "left",
+          "wrap": true
+        },
+        "Direct styles!B2": {
+          "italic": true
+        }
+      },
+      "expectedNumberFormats": {
+        "Direct styles!A1": "0.00"
+      }
+    },
+    {
+      "id": "xlsx-base-style-export",
+      "source": "../../../benchmarks/xlsx-base-style-export-reader-2026-12-03/opensheet-export.xlsx",
+      "sha256": "a470d60d12bea8a4c2ffdd91ad20964f9393257f1906e95f98eb73f5961299ab",
+      "provenance": "Synthetic OpenSheet export derived from the independently authored direct-style fixture, with a distinct numeric format applied to B1. CC0 fixture data.",
+      "features": ["base-style-byte-export", "shared-style-distinct-number-formats"],
+      "expectedValues": {
+        "Direct styles!A1": 45,
+        "Direct styles!B1": 46,
+        "Direct styles!B2": null
+      },
+      "expectedLoss": "The retained export already contains the flattened style profile. Strict reimport accepts the sampled fixture.",
+      "expectedImportIssues": [
+        {
+          "code": "XLSX_BASE_STYLES_IMPORTED",
+          "action": "preserved",
+          "count": 3
+        }
+      ],
+      "independentProcedure": "Inspect the exported A1 and B1 and styled blank B2 with openpyxl before and after a Calc save. Compare the style and number format IDs in the report.",
+      "evidence": "../../../benchmarks/xlsx-base-style-export-reader-2026-12-03/report.json",
+      "evidenceFilesPath": ["files"],
+      "limitations": "The assertions cover the indexed properties and sampled cells. Excel and visual equivalence remain open.",
+      "strictImport": "accepts",
+      "expectedBaseStyles": {
+        "Direct styles!A1": {
+          "bold": true,
+          "italic": true,
+          "underline": true,
+          "fontSize": 20,
+          "color": "#1a2b3c",
+          "background": "#abcdef",
+          "align": "left",
+          "wrap": true
+        },
+        "Direct styles!B1": {
+          "bold": true,
+          "italic": true,
+          "underline": true,
+          "fontSize": 20,
+          "color": "#1a2b3c",
+          "background": "#abcdef",
+          "align": "left",
+          "wrap": true
+        },
+        "Direct styles!B2": {
+          "italic": true
+        }
+      },
+      "expectedNumberFormats": {
+        "Direct styles!A1": "0.00",
+        "Direct styles!B1": "0.0%"
+      }
+    },
+    {
+      "id": "xlsx-base-style",
+      "source": "../../../benchmarks/xlsx-base-style-reader-2026-12-03/source.xlsx",
+      "sha256": "51d018f2ae8caba21530dd14084d20ccc38c74201e110d527d99e27515976387",
+      "provenance": "Synthetic openpyxl workbook authored independently of OpenSheet. CC0 fixture data.",
+      "features": ["axis-styles", "worksheet-protection", "partial-base-style"],
+      "expectedValues": {
+        "Base styles!A1": "bold",
+        "Base styles!A2": "wrapped",
+        "Base styles!A3": 1234.5,
+        "Plain!A1": 5
+      },
+      "expectedLoss": "Worksheet editing protection, four axis style declarations and two base-style declarations are reported as dropped.",
+      "expectedImportIssues": [
+        {
+          "code": "XLSX_AXIS_STYLES_NOT_IMPORTED",
+          "action": "dropped",
+          "count": 4
+        },
+        {
+          "code": "XLSX_SHEET_PROTECTION_NOT_IMPORTED",
+          "action": "dropped",
+          "count": 1
+        },
+        {
+          "code": "STYLE_NOT_IMPORTED",
+          "action": "dropped",
+          "count": 2,
+          "address": "A5"
+        }
+      ],
+      "independentProcedure": "Inspect the styled cells, row and column styles and sheet protection with openpyxl, then compare the source and Calc save in the evidence.",
+      "evidence": "../../../benchmarks/xlsx-base-style-reader-2026-12-03/report.json",
+      "evidenceFilesPath": ["files"],
+      "limitations": "The assertions cover the indexed properties and sampled cells. Excel and visual equivalence remain open.",
+      "strictImport": "rejects",
+      "expectedBaseStyles": {
+        "Base styles!A1": {
+          "bold": true
+        },
+        "Base styles!A2": {
+          "wrap": true,
+          "align": "center"
+        }
+      },
+      "expectedNumberFormats": {
+        "Base styles!A3": "#,##0.00"
+      }
+    },
+    {
+      "id": "xlsx-uniform-border",
+      "source": "../../../benchmarks/xlsx-uniform-border-reader-2026-12-03/source.xlsx",
+      "sha256": "ef2b004f4e1451a7badd6df79b0002a8a7218b622a2bbf7b9aa44b12032aeb11",
+      "provenance": "Synthetic openpyxl workbook authored independently of OpenSheet. CC0 fixture data.",
+      "features": ["thin-uniform-border", "mixed-border-omission"],
+      "expectedValues": {
+        "Border profiles!A1": 10,
+        "Border profiles!B1": 20,
+        "Border profiles!D1": 40
+      },
+      "expectedLoss": "Two outlines use the native color. Five other border forms are outside the profile.",
+      "expectedImportIssues": [
+        {
+          "code": "XLSX_BORDER_COLOR_APPROXIMATED",
+          "action": "approximated",
+          "count": 2
+        },
+        {
+          "code": "STYLE_NOT_IMPORTED",
+          "action": "dropped",
+          "count": 5,
+          "address": "D1"
+        }
+      ],
+      "independentProcedure": "Read the four edge styles and colors in openpyxl before and after the OpenSheet export and its Calc save.",
+      "evidence": "../../../benchmarks/xlsx-uniform-border-reader-2026-12-03/report.json",
+      "evidenceFilesPath": ["files"],
+      "limitations": "The assertions cover the indexed properties and sampled cells. Excel and visual equivalence remain open.",
+      "strictImport": "rejects",
+      "expectedBaseStyles": {
+        "Border profiles!A1": {
+          "border": true
+        },
+        "Border profiles!B1": {
+          "border": true,
+          "bold": true
+        },
+        "Border profiles!D1": {
+          "bold": true
+        }
+      },
+      "expectedNumberFormats": {
+        "Border profiles!A1": "0.00"
+      }
+    },
+    {
+      "id": "xlsx-named-styles",
+      "source": "../../../benchmarks/xlsx-named-styles-reader-2026-12-03/source.xlsx",
+      "sha256": "c555c3aa7980aa98b651cd175c84806dc8ece6ae732454d0ea890f3c7bcf3d94",
+      "provenance": "Synthetic openpyxl workbook authored independently of OpenSheet. CC0 fixture data.",
+      "features": ["named-cell-style", "named-style-direct-override"],
+      "expectedValues": {
+        "Named styles!A1": 11,
+        "Named styles!A2": 12,
+        "Named styles!A3": 13,
+        "Named styles!A4": 14
+      },
+      "expectedLoss": "Four named styles are flattened at their use sites. Indentation on A3 is omitted.",
+      "expectedImportIssues": [
+        {
+          "code": "XLSX_NAMED_STYLE_FLATTENED",
+          "action": "approximated",
+          "count": 4
+        },
+        {
+          "code": "STYLE_NOT_IMPORTED",
+          "action": "dropped",
+          "count": 1,
+          "address": "A3"
+        }
+      ],
+      "independentProcedure": "Inspect the named style table and sampled cell properties with openpyxl. Save the source and flattened export in Calc and compare the fields in the readback.",
+      "evidence": "../../../benchmarks/xlsx-named-styles-reader-2026-12-03/report.json",
+      "evidenceFilesPath": ["files_sha256"],
+      "limitations": "The assertions cover the indexed properties and sampled cells. Excel and visual equivalence remain open.",
+      "strictImport": "rejects",
+      "expectedBaseStyles": {
+        "Named styles!A1": {
+          "bold": true,
+          "color": "#123456",
+          "background": "#ddeeff",
+          "border": true,
+          "align": "right",
+          "wrap": true
+        },
+        "Named styles!A2": {
+          "italic": true,
+          "color": "#654321",
+          "background": "#ddeeff",
+          "border": true,
+          "align": "right",
+          "wrap": true
+        }
+      },
+      "expectedNumberFormats": {
+        "Named styles!A1": "0.00",
+        "Named styles!A2": "0.0%"
+      }
+    },
+    {
+      "id": "xlsx-theme-colors",
+      "source": "../../../benchmarks/xlsx-theme-colors-reader-2026-12-03/source.xlsx",
+      "sha256": "328704595e4dc9b2fbf15c08b312a6d50c757a46383fa8036bc6a4cfc267d157",
+      "provenance": "Synthetic openpyxl workbook authored independently of OpenSheet. CC0 fixture data.",
+      "features": ["theme-color", "color-tint", "differential-color"],
+      "expectedValues": {
+        "Theme colors!A1": 1,
+        "Theme colors!A2": 2,
+        "Theme colors!B1": 11
+      },
+      "expectedLoss": "Theme linkage is lost in both cell and conditional styles. The unsupported color slot on A5 is omitted.",
+      "expectedImportIssues": [
+        {
+          "code": "XLSX_STYLE_COLORS_FIXED",
+          "action": "approximated",
+          "count": 5,
+          "feature": "style"
+        },
+        {
+          "code": "XLSX_STYLE_COLORS_FIXED",
+          "action": "approximated",
+          "count": 1,
+          "feature": "conditional-formatting"
+        },
+        {
+          "code": "STYLE_NOT_IMPORTED",
+          "action": "dropped",
+          "count": 1,
+          "address": "A5"
+        }
+      ],
+      "independentProcedure": "Inspect the workbook theme and tinted colors, independently compute HLS lightness and check the stored RGB in the OpenSheet export and Calc save.",
+      "evidence": "../../../benchmarks/xlsx-theme-colors-reader-2026-12-03/report.json",
+      "evidenceFilesPath": ["files"],
+      "limitations": "The assertions cover the indexed properties and sampled cells. Excel and visual equivalence remain open.",
+      "strictImport": "rejects",
+      "expectedBaseStyles": {
+        "Theme colors!A1": {
+          "bold": true,
+          "color": "#24a0d1",
+          "background": "#a0a0a0"
+        },
+        "Theme colors!A5": {
+          "bold": true
+        }
+      },
+      "expectedConditionalFormats": [
+        {
+          "sheet": "Theme colors",
+          "count": 1,
+          "samples": [
+            {
+              "index": 0,
+              "style": {
+                "italic": true,
+                "color": "#a12470",
+                "background": "#a0a0a0"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "xlsx-indexed-custom",
+      "source": "../../../benchmarks/xlsx-indexed-colors-reader-2026-12-03/custom.xlsx",
+      "sha256": "67747b80e4df44f599b41c2b0ee77f26acc874ac843884557beebc57bf7fcc7d",
+      "provenance": "Synthetic openpyxl palette fixture. The implicit version has its palette declaration removed. CC0 fixture data.",
+      "features": ["legacy-indexed-color", "custom-indexed-palette"],
+      "expectedValues": {
+        "Palette!A1": 12.5,
+        "Palette!B1": 7,
+        "Palette!A3": 3
+      },
+      "expectedLoss": "Palette linkage becomes fixed RGB and outline color can change. System colors and entries outside the supported palette profile are reported as omitted.",
+      "expectedImportIssues": [
+        {
+          "code": "XLSX_STYLE_COLORS_FIXED",
+          "action": "approximated",
+          "count": 2,
+          "feature": "style"
+        },
+        {
+          "code": "XLSX_STYLE_COLORS_FIXED",
+          "action": "approximated",
+          "count": 1,
+          "feature": "conditional-formatting"
+        },
+        {
+          "code": "STYLE_NOT_IMPORTED",
+          "action": "dropped",
+          "count": 2,
+          "address": "A3"
+        }
+      ],
+      "independentProcedure": "Open the source in Calc, compare resolved RGB with openpyxl and independently compute the tinted RGB. Check the OpenSheet export and its Calc save.",
+      "evidence": "../../../benchmarks/xlsx-indexed-colors-reader-2026-12-03/report.json",
+      "evidenceFilesPath": ["cases", "custom", "files"],
+      "limitations": "The assertions cover the indexed properties and sampled cells. Excel and visual equivalence remain open.",
+      "strictImport": "rejects",
+      "expectedBaseStyles": {
+        "Palette!A1": {
+          "bold": true,
+          "color": "#123456",
+          "background": "#8899aa"
+        },
+        "Palette!A3": {
+          "italic": true
+        },
+        "Palette!A4": {
+          "color": "#091a2b"
+        }
+      },
+      "expectedConditionalFormats": [
+        {
+          "sheet": "Palette",
+          "count": 1,
+          "samples": [
+            {
+              "index": 0,
+              "range": {
+                "startRow": 0,
+                "endRow": 2,
+                "startColumn": 1,
+                "endColumn": 2
+              },
+              "style": {
+                "italic": true,
+                "color": "#8899aa",
+                "background": "#123456"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "xlsx-indexed-implicit",
+      "source": "../../../benchmarks/xlsx-indexed-colors-reader-2026-12-03/implicit.xlsx",
+      "sha256": "a93ddd044e9790832d9265c2b0640d0d0863ed6d275d1515343408d3a7d14e99",
+      "provenance": "Synthetic openpyxl palette fixture. The implicit version has its palette declaration removed. CC0 fixture data.",
+      "features": ["legacy-indexed-color", "implicit-indexed-palette"],
+      "expectedValues": {
+        "Palette!A1": 12.5,
+        "Palette!B1": 7,
+        "Palette!A3": 3
+      },
+      "expectedLoss": "Palette linkage becomes fixed RGB and outline color can change. System colors and entries outside the supported palette profile are reported as omitted.",
+      "expectedImportIssues": [
+        {
+          "code": "XLSX_STYLE_COLORS_FIXED",
+          "action": "approximated",
+          "count": 2,
+          "feature": "style"
+        },
+        {
+          "code": "XLSX_STYLE_COLORS_FIXED",
+          "action": "approximated",
+          "count": 1,
+          "feature": "conditional-formatting"
+        },
+        {
+          "code": "STYLE_NOT_IMPORTED",
+          "action": "dropped",
+          "count": 1,
+          "address": "A3"
+        }
+      ],
+      "independentProcedure": "Open the source in Calc, compare resolved RGB with openpyxl and independently compute the tinted RGB. Check the OpenSheet export and its Calc save.",
+      "evidence": "../../../benchmarks/xlsx-indexed-colors-reader-2026-12-03/report.json",
+      "evidenceFilesPath": ["cases", "implicit", "files"],
+      "limitations": "The assertions cover the indexed properties and sampled cells. Excel and visual equivalence remain open.",
+      "strictImport": "rejects",
+      "expectedBaseStyles": {
+        "Palette!A1": {
+          "bold": true,
+          "color": "#9999ff",
+          "background": "#993366"
+        },
+        "Palette!A3": {
+          "italic": true
+        },
+        "Palette!A4": {
+          "color": "#0000cc"
+        }
+      },
+      "expectedConditionalFormats": [
+        {
+          "sheet": "Palette",
+          "count": 1,
+          "samples": [
+            {
+              "index": 0,
+              "range": {
+                "startRow": 0,
+                "endRow": 2,
+                "startColumn": 1,
+                "endColumn": 2
+              },
+              "style": {
+                "italic": true,
+                "color": "#993366",
+                "background": "#9999ff"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "xlsx-conditional-formula",
+      "source": "../../../benchmarks/xlsx-conditional-formula-reader-2026-12-03/source.xlsx",
+      "sha256": "6d2445aca17a488822dff87f019aca9012c8fc4950c9918f761b74d692d3be56",
+      "provenance": "Synthetic openpyxl workbook authored independently of OpenSheet. CC0 fixture data.",
+      "features": [
+        "same-sheet-conditional-expression",
+        "conditional-relative-references",
+        "conditional-rule-priority"
+      ],
+      "expectedValues": {
+        "Formula styles!A2": 4,
+        "Formula styles!B2": 7,
+        "Formula styles!C2": "Open",
+        "Limits!A1": 1
+      },
+      "expectedLoss": "Five formulas use the supported subset and receive an evaluation warning. Three other rules are omitted.",
+      "expectedImportIssues": [
+        {
+          "code": "XLSX_FORMULA_CONDITIONAL_IMPORTED",
+          "action": "approximated",
+          "count": 5
+        },
+        {
+          "code": "CONDITIONAL_FORMATTING_UNSUPPORTED",
+          "action": "dropped",
+          "count": 3
+        }
+      ],
+      "independentProcedure": "Read the relative references, priority and stop flags with openpyxl before and after Calc saves. Compare the recorded rule tables.",
+      "evidence": "../../../benchmarks/xlsx-conditional-formula-reader-2026-12-03/report.json",
+      "evidenceFilesPath": ["files"],
+      "limitations": "The assertions cover the indexed properties and sampled cells. Excel and visual equivalence remain open.",
+      "strictImport": "rejects",
+      "expectedConditionalFormats": [
+        {
+          "sheet": "Formula styles",
+          "count": 5,
+          "samples": [
+            {
+              "index": 0,
+              "range": {
+                "startRow": 1,
+                "endRow": 4,
+                "startColumn": 1,
+                "endColumn": 2
+              },
+              "condition": {
+                "kind": "formula",
+                "expression": "AND(($A2>=$F$2),(B2>$A2))"
+              },
+              "style": {
+                "bold": true,
+                "color": "#123abc"
+              },
+              "stopIfTrue": true
+            }
+          ]
+        },
+        {
+          "sheet": "Limits",
+          "count": 0,
+          "samples": []
+        }
+      ]
+    },
+    {
+      "id": "xlsx-conditional",
+      "source": "../../../benchmarks/xlsx-conditional-reader-2026-12-03/source.xlsx",
+      "sha256": "c2504f3de11e3db3e1c91b123d8b19faf2788956e32eaa5ffd2cf10fe835efaf",
+      "provenance": "Synthetic OpenSheet-generated workbook with an independently inspected Calc save. CC0 fixture data.",
+      "features": ["guarded-numeric-conditional", "data-validation-decimal"],
+      "expectedValues": {
+        "Data!A2": "-2",
+        "Data!B2": -2,
+        "Data!A4": 9,
+        "Rates!A1": 42
+      },
+      "expectedLoss": "Guarded numeric rules and the decimal bound are retained. Other source metadata includes reported rich-text flattening.",
+      "expectedImportIssues": [
+        {
+          "code": "XLSX_NUMERIC_CONDITIONAL_IMPORTED",
+          "action": "preserved",
+          "count": 2
+        },
+        {
+          "code": "XLSX_DECIMAL_VALIDATION_IMPORTED",
+          "action": "preserved",
+          "count": 1
+        },
+        {
+          "code": "RICH_TEXT_FLATTENED",
+          "action": "approximated",
+          "count": 2
+        }
+      ],
+      "independentProcedure": "Use the report to inspect the expressions, style records, relative range and sampled values before and after Calc.",
+      "evidence": "../../../benchmarks/xlsx-conditional-reader-2026-12-03/report.json",
+      "evidenceFilesPath": ["files"],
+      "limitations": "The assertions cover the indexed properties and sampled cells. Excel and visual equivalence remain open.",
+      "strictImport": "rejects",
+      "expectedValidation": [
+        {
+          "sheet": "Data",
+          "count": 1,
+          "samples": [
+            {
+              "index": 0,
+              "range": {
+                "startRow": 1,
+                "endRow": 5,
+                "startColumn": 1,
+                "endColumn": 2
+              },
+              "rule": {
+                "kind": "number",
+                "operator": "lte",
+                "first": 30,
+                "allowBlank": true,
+                "policy": "reject"
+              }
+            }
+          ]
+        }
+      ],
+      "expectedConditionalFormats": [
+        {
+          "sheet": "Data",
+          "count": 2,
+          "samples": [
+            {
+              "index": 0,
+              "range": {
+                "startRow": 1,
+                "endRow": 5,
+                "startColumn": 0,
+                "endColumn": 2
+              },
+              "condition": {
+                "kind": "number",
+                "operator": "between",
+                "first": -2,
+                "second": 9
+              },
+              "style": {
+                "bold": true,
+                "color": "#123abc",
+                "background": "#abcd12"
+              },
+              "stopIfTrue": true
+            }
+          ]
+        },
+        {
+          "sheet": "Rates",
+          "count": 1,
+          "samples": []
+        }
+      ]
+    },
+    {
+      "id": "xlsx-conditional-text",
+      "source": "../../../benchmarks/xlsx-conditional-text-reader-2026-12-03/source.xlsx",
+      "sha256": "1f6aac2e90c12001e3accc20e626a6861b5710fc7e128ba3f5038c0d93fb0c26",
+      "provenance": "Synthetic openpyxl workbook authored independently of OpenSheet. CC0 fixture data.",
+      "features": [
+        "conditional-text-predicates",
+        "conditional-cell-is",
+        "conditional-advanced-rule-omission"
+      ],
+      "expectedValues": {
+        "Formatting!A2": 2,
+        "Formatting!B2": "pre R&\"D\"*? tail",
+        "Formatting!C2": "Équipe A"
+      },
+      "expectedLoss": "Ordinary numeric and supported text predicates are approximated. One unsupported conditional rule is omitted.",
+      "expectedImportIssues": [
+        {
+          "code": "XLSX_CELL_IS_CONDITIONAL_IMPORTED",
+          "action": "approximated",
+          "count": 1
+        },
+        {
+          "code": "XLSX_TEXT_CONDITIONAL_IMPORTED",
+          "action": "approximated",
+          "count": 7
+        },
+        {
+          "code": "CONDITIONAL_FORMATTING_UNSUPPORTED",
+          "action": "dropped",
+          "count": 1
+        }
+      ],
+      "independentProcedure": "Inspect the source and Calc copies with openpyxl and compare numeric operators, text predicates, metacharacter literals and style groups.",
+      "evidence": "../../../benchmarks/xlsx-conditional-text-reader-2026-12-03/report.json",
+      "evidenceFilesPath": ["files"],
+      "limitations": "The assertions cover the indexed properties and sampled cells. Excel and visual equivalence remain open.",
+      "strictImport": "rejects",
+      "expectedConditionalFormats": [
+        {
+          "sheet": "Formatting",
+          "count": 8,
+          "samples": [
+            {
+              "index": 0,
+              "range": {
+                "startRow": 1,
+                "endRow": 6,
+                "startColumn": 0,
+                "endColumn": 1
+              },
+              "condition": {
+                "kind": "number",
+                "operator": "between",
+                "first": 1,
+                "second": 3
+              },
+              "stopIfTrue": true
+            },
+            {
+              "index": 1,
+              "range": {
+                "startRow": 1,
+                "endRow": 5,
+                "startColumn": 1,
+                "endColumn": 2
+              },
+              "condition": {
+                "kind": "text",
+                "operator": "contains",
+                "value": "R&\"D\"*?",
+                "caseSensitive": true
+              }
+            },
+            {
+              "index": 3,
+              "condition": {
+                "kind": "text",
+                "operator": "endsWith",
+                "value": "😀",
+                "caseSensitive": true
+              }
+            }
+          ]
+        }
+      ],
+      "expectedRecoveredValues": {
+        "Formatting!D2": "go 😀"
+      }
+    },
+    {
+      "id": "xlsx-custom-validation",
+      "source": "../../../benchmarks/xlsx-custom-validation-reader-2026-12-03/source.xlsx",
+      "sha256": "cd3e5e0ca52daa6201bc4a0507fc383c6904ddbe759dcc636afd5d19a552f174",
+      "provenance": "Synthetic openpyxl workbook authored independently of OpenSheet. CC0 fixture data.",
+      "features": ["data-validation-custom", "data-validation-relative-reference"],
+      "expectedValues": {
+        "Predicates!A2": 2,
+        "Predicates!B2": "first",
+        "Predicates!C3": 13
+      },
+      "expectedLoss": "Four rules are imported with comparison and blank-handling warnings, and four unsupported rules are omitted.",
+      "expectedImportIssues": [
+        {
+          "code": "XLSX_CUSTOM_VALIDATION_IMPORTED",
+          "action": "approximated",
+          "count": 4
+        },
+        {
+          "code": "DATA_VALIDATION_UNSUPPORTED",
+          "action": "dropped",
+          "count": 4
+        }
+      ],
+      "independentProcedure": "Read the validation targets, predicates and references in the source, exported workbook and Calc save. Compare the rule and cell tables in the report.",
+      "evidence": "../../../benchmarks/xlsx-custom-validation-reader-2026-12-03/report.json",
+      "evidenceFilesPath": ["files"],
+      "limitations": "The assertions cover the indexed properties and sampled cells. Excel and visual equivalence remain open.",
+      "strictImport": "rejects",
+      "expectedValidation": [
+        {
+          "sheet": "Predicates",
+          "count": 4,
+          "samples": [
+            {
+              "index": 0,
+              "range": {
+                "startRow": 1,
+                "endRow": 4,
+                "startColumn": 0,
+                "endColumn": 1
+              },
+              "rule": {
+                "kind": "formula",
+                "expression": "A2>0",
+                "allowBlank": true,
+                "policy": "reject"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "xlsx-text-length-validation",
+      "source": "../../../benchmarks/xlsx-text-length-validation-reader-2026-12-03/source.xlsx",
+      "sha256": "43f453981859ee3bb3a0642b868bcc274350872be4d60fbfc250e80caa7181cf",
+      "provenance": "Synthetic openpyxl workbook authored independently of OpenSheet. CC0 fixture data.",
+      "features": ["data-validation-text-length", "supplementary-unicode-recovery"],
+      "expectedValues": {
+        "Lengths!A3": "é",
+        "Lengths!A4": "中",
+        "Lengths!B3": 12
+      },
+      "expectedLoss": "Two text-length rules retain their bounds and report semantic differences. Three unsupported rules are omitted.",
+      "expectedImportIssues": [
+        {
+          "code": "XLSX_TEXT_LENGTH_VALIDATION_IMPORTED",
+          "action": "approximated",
+          "count": 2
+        },
+        {
+          "code": "DATA_VALIDATION_UNSUPPORTED",
+          "action": "dropped",
+          "count": 3
+        },
+        {
+          "code": "XLSX_ASTRAL_TEXT_RECOVERED",
+          "action": "preserved",
+          "count": 1,
+          "address": "A2"
+        }
+      ],
+      "independentProcedure": "Compare source and Calc validation records and inspect the supplementary text before and after conversion with openpyxl.",
+      "evidence": "../../../benchmarks/xlsx-text-length-validation-reader-2026-12-03/report.json",
+      "evidenceFilesPath": ["files"],
+      "limitations": "The assertions cover the indexed properties and sampled cells. Excel and visual equivalence remain open.",
+      "strictImport": "rejects",
+      "expectedValidation": [
+        {
+          "sheet": "Lengths",
+          "count": 2,
+          "samples": [
+            {
+              "index": 0,
+              "range": {
+                "startRow": 1,
+                "endRow": 103,
+                "startColumn": 0,
+                "endColumn": 1
+              },
+              "rule": {
+                "kind": "textLength",
+                "operator": "between",
+                "first": 1,
+                "second": 2,
+                "allowBlank": true,
+                "policy": "reject"
+              }
+            }
+          ]
+        }
+      ],
+      "expectedRecoveredValues": {
+        "Lengths!A2": "😀😀"
+      }
+    },
+    {
+      "id": "xlsx-list-validation",
+      "source": "../../../benchmarks/xlsx-list-validation-reader-2026-12-03/source.xlsx",
+      "sha256": "707e478167b0e4fdca961d5d26cd372f1503f0e13d13c9587a385c7b12f24511",
+      "provenance": "Synthetic openpyxl workbook authored independently of OpenSheet. CC0 fixture data.",
+      "features": [
+        "data-validation-inline-list",
+        "data-validation-range-list",
+        "data-validation-typed-options"
+      ],
+      "expectedValues": {
+        "Choices!A2": "R&D",
+        "Choices!B2": "007",
+        "Choices!B3": 7,
+        "Choices!B4": true
+      },
+      "expectedLoss": "Inline matching and range snapshotting are approximated. The formula-backed range is omitted.",
+      "expectedImportIssues": [
+        {
+          "code": "XLSX_INLINE_LIST_VALIDATION_IMPORTED",
+          "action": "approximated",
+          "count": 2
+        },
+        {
+          "code": "XLSX_RANGE_LIST_VALIDATION_IMPORTED",
+          "action": "approximated",
+          "count": 1
+        },
+        {
+          "code": "DATA_VALIDATION_UNSUPPORTED",
+          "action": "dropped",
+          "count": 1
+        }
+      ],
+      "independentProcedure": "Read source list expressions and typed catalog cells with openpyxl. Inspect the saved Calc rule and compare the Boolean cell representation and list entries.",
+      "evidence": "../../../benchmarks/xlsx-list-validation-reader-2026-12-03/report.json",
+      "evidenceFilesPath": ["files"],
+      "limitations": "The assertions cover the indexed properties and sampled cells. Excel and visual equivalence remain open.",
+      "strictImport": "rejects",
+      "expectedValidation": [
+        {
+          "sheet": "Choices",
+          "count": 3,
+          "samples": [
+            {
+              "index": 0,
+              "range": {
+                "startRow": 1,
+                "endRow": 4,
+                "startColumn": 0,
+                "endColumn": 1
+              },
+              "rule": {
+                "kind": "list",
+                "values": ["Open", "R&D", "He said \"Go\"", "Grün"],
+                "allowBlank": false,
+                "policy": "reject"
+              }
+            },
+            {
+              "index": 1,
+              "range": {
+                "startRow": 1,
+                "endRow": 5,
+                "startColumn": 1,
+                "endColumn": 2
+              },
+              "rule": {
+                "kind": "list",
+                "values": ["007", 7, true, "Closed"],
+                "allowBlank": false,
+                "policy": "reject"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "xlsx-date-validation-1900",
+      "source": "../../../benchmarks/xlsx-date-validation-reader-2026-12-03/source-1900.xlsx",
+      "sha256": "76d44d5e8bd5fa85f8f15885d7943c7db558d4464c421150c3aa42a6a8f30669",
+      "provenance": "Synthetic openpyxl workbook authored independently of OpenSheet. CC0 fixture data.",
+      "features": ["data-validation-date", "date-validation-1900"],
+      "expectedValues": {
+        "Dates!A2": 45351.5,
+        "Dates!B2": 45352,
+        "Dates!C2": 45352
+      },
+      "expectedLoss": "Three date rules are preserved in the source epoch. The report still includes rich-text flattening and omitted worksheet metadata.",
+      "expectedImportIssues": [
+        {
+          "code": "XLSX_DATE_VALIDATION_IMPORTED",
+          "action": "preserved",
+          "count": 3
+        },
+        {
+          "code": "RICH_TEXT_FLATTENED",
+          "action": "approximated",
+          "count": 3
+        },
+        {
+          "code": "UNSUPPORTED_METADATA",
+          "action": "dropped",
+          "count": 1
+        }
+      ],
+      "independentProcedure": "Read the XLSX epoch, stored serials and date rules with openpyxl and compare the report against the exported file and its Calc save.",
+      "evidence": "../../../benchmarks/xlsx-date-validation-reader-2026-12-03/report.json",
+      "evidenceFilesPath": ["files"],
+      "limitations": "The assertions cover the indexed properties and sampled cells. Excel and visual equivalence remain open.",
+      "strictImport": "rejects",
+      "expectedValidation": [
+        {
+          "sheet": "Dates",
+          "count": 3,
+          "samples": [
+            {
+              "index": 0,
+              "range": {
+                "startRow": 1,
+                "endRow": 3,
+                "startColumn": 0,
+                "endColumn": 1
+              },
+              "rule": {
+                "kind": "date",
+                "operator": "between",
+                "first": 45351,
+                "second": 45352.75,
+                "allowBlank": false,
+                "policy": "reject"
+              }
+            }
+          ]
+        }
+      ],
+      "expectedDateSystem": "1900"
+    },
+    {
+      "id": "xlsx-date-validation-1904",
+      "source": "../../../benchmarks/xlsx-date-validation-reader-2026-12-03/source-1904.xlsx",
+      "sha256": "b3f1e150325be44b378418de800d342d33cef6795e8040510fda4b2a2d68b59d",
+      "provenance": "Synthetic openpyxl workbook authored independently of OpenSheet. CC0 fixture data.",
+      "features": ["data-validation-date", "date-validation-1904"],
+      "expectedValues": {
+        "Dates!A2": 43889.5,
+        "Dates!B2": 43890,
+        "Dates!C2": 43890
+      },
+      "expectedLoss": "Three date rules are preserved in the source epoch. The report still includes rich-text flattening and omitted worksheet metadata.",
+      "expectedImportIssues": [
+        {
+          "code": "XLSX_DATE_VALIDATION_IMPORTED",
+          "action": "preserved",
+          "count": 3
+        },
+        {
+          "code": "RICH_TEXT_FLATTENED",
+          "action": "approximated",
+          "count": 3
+        },
+        {
+          "code": "UNSUPPORTED_METADATA",
+          "action": "dropped",
+          "count": 1
+        }
+      ],
+      "independentProcedure": "Read the XLSX epoch, stored serials and date rules with openpyxl and compare the report against the exported file and its Calc save.",
+      "evidence": "../../../benchmarks/xlsx-date-validation-reader-2026-12-03/report.json",
+      "evidenceFilesPath": ["files"],
+      "limitations": "The assertions cover the indexed properties and sampled cells. Excel and visual equivalence remain open.",
+      "strictImport": "rejects",
+      "expectedValidation": [
+        {
+          "sheet": "Dates",
+          "count": 3,
+          "samples": [
+            {
+              "index": 0,
+              "range": {
+                "startRow": 1,
+                "endRow": 3,
+                "startColumn": 0,
+                "endColumn": 1
+              },
+              "rule": {
+                "kind": "date",
+                "operator": "between",
+                "first": 43889,
+                "second": 43890.75,
+                "allowBlank": false,
+                "policy": "reject"
+              }
+            }
+          ]
+        }
+      ],
+      "expectedDateSystem": "1904"
     }
   ]
 }
