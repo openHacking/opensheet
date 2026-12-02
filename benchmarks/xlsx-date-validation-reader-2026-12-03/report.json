@@ -1,0 +1,302 @@
+{
+  "date": "2026-12-03",
+  "openpyxl": "3.1.5",
+  "reader": "LibreOfficeDev 26.8.0.0.alpha0 2c87e51eeaa2b413ff4ae097b2705eea1995d8e5",
+  "scope": "Openpyxl-authored XLSX fixtures, a Calc XLSX save of each and OpenSheet re-exports of the Calc saves. openpyxl independently checked epochs, worksheet date values and validation metadata. Validation dialogs and Excel were not exercised by the independent readers.",
+  "files": {
+    "calc-1900.xlsx": {
+      "sha256": "a1ed5960ba8a2b15b7e81f59648964ef1c6043cd1de5ceb0cda489f1d949cb94",
+      "dateSystem": "1900",
+      "epoch": "1899-12-30",
+      "serialsA2C3": [
+        [
+          45351.5,
+          45352.0,
+          45352.0
+        ],
+        [
+          45352.0,
+          45353.0,
+          45353.0
+        ]
+      ],
+      "validation": [
+        {
+          "target": "A2:A3",
+          "type": "date",
+          "operator": "between",
+          "first": "45351",
+          "second": "45352.75",
+          "allowBlank": false,
+          "errorStyle": "stop",
+          "showErrorMessage": true
+        },
+        {
+          "target": "B2:B101",
+          "type": "date",
+          "operator": "greaterThanOrEqual",
+          "first": "45351",
+          "second": "0",
+          "allowBlank": true,
+          "errorStyle": "warning",
+          "showErrorMessage": true
+        },
+        {
+          "target": "C2:C3",
+          "type": "date",
+          "operator": "greaterThan",
+          "first": "DATE(2024,2,29)",
+          "second": "0",
+          "allowBlank": false,
+          "errorStyle": "stop",
+          "showErrorMessage": true
+        }
+      ]
+    },
+    "calc-1904.xlsx": {
+      "sha256": "181d19d883bdd2a58d71218a149acae3a15278b9470e0649497ec8f002360a6f",
+      "dateSystem": "1904",
+      "epoch": "1904-01-01",
+      "serialsA2C3": [
+        [
+          43889.5,
+          43890.0,
+          43890.0
+        ],
+        [
+          43890.0,
+          43891.0,
+          43891.0
+        ]
+      ],
+      "validation": [
+        {
+          "target": "A2:A3",
+          "type": "date",
+          "operator": "between",
+          "first": "43889",
+          "second": "43890.75",
+          "allowBlank": false,
+          "errorStyle": "stop",
+          "showErrorMessage": true
+        },
+        {
+          "target": "B2:B101",
+          "type": "date",
+          "operator": "greaterThanOrEqual",
+          "first": "43889",
+          "second": "0",
+          "allowBlank": true,
+          "errorStyle": "warning",
+          "showErrorMessage": true
+        },
+        {
+          "target": "C2:C3",
+          "type": "date",
+          "operator": "greaterThan",
+          "first": "DATE(2024,2,29)",
+          "second": "0",
+          "allowBlank": false,
+          "errorStyle": "stop",
+          "showErrorMessage": true
+        }
+      ]
+    },
+    "source-1900.xlsx": {
+      "sha256": "76d44d5e8bd5fa85f8f15885d7943c7db558d4464c421150c3aa42a6a8f30669",
+      "dateSystem": "1900",
+      "epoch": "1899-12-30",
+      "serialsA2C3": [
+        [
+          45351.5,
+          45352.0,
+          45352.0
+        ],
+        [
+          45352.0,
+          45353.0,
+          45353.0
+        ]
+      ],
+      "validation": [
+        {
+          "target": "A2:A3",
+          "type": "date",
+          "operator": "between",
+          "first": "45351",
+          "second": "45352.75",
+          "allowBlank": false,
+          "errorStyle": "stop",
+          "showErrorMessage": true
+        },
+        {
+          "target": "B2:B101",
+          "type": "date",
+          "operator": "greaterThanOrEqual",
+          "first": "45351",
+          "second": null,
+          "allowBlank": true,
+          "errorStyle": "warning",
+          "showErrorMessage": true
+        },
+        {
+          "target": "C2:C3",
+          "type": "date",
+          "operator": "greaterThan",
+          "first": "DATE(2024,2,29)",
+          "second": null,
+          "allowBlank": false,
+          "errorStyle": "stop",
+          "showErrorMessage": true
+        }
+      ]
+    },
+    "source-1904.xlsx": {
+      "sha256": "b3f1e150325be44b378418de800d342d33cef6795e8040510fda4b2a2d68b59d",
+      "dateSystem": "1904",
+      "epoch": "1904-01-01",
+      "serialsA2C3": [
+        [
+          43889.5,
+          43890.0,
+          43890.0
+        ],
+        [
+          43890.0,
+          43891.0,
+          43891.0
+        ]
+      ],
+      "validation": [
+        {
+          "target": "A2:A3",
+          "type": "date",
+          "operator": "between",
+          "first": "43889",
+          "second": "43890.75",
+          "allowBlank": false,
+          "errorStyle": "stop",
+          "showErrorMessage": true
+        },
+        {
+          "target": "B2:B101",
+          "type": "date",
+          "operator": "greaterThanOrEqual",
+          "first": "43889",
+          "second": null,
+          "allowBlank": true,
+          "errorStyle": "warning",
+          "showErrorMessage": true
+        },
+        {
+          "target": "C2:C3",
+          "type": "date",
+          "operator": "greaterThan",
+          "first": "DATE(2024,2,29)",
+          "second": null,
+          "allowBlank": false,
+          "errorStyle": "stop",
+          "showErrorMessage": true
+        }
+      ]
+    },
+    "export-1900.xlsx": {
+      "sha256": "9659a13b36e68ce546af2ae445d74e0a537994ec499b73d06ab1c7c00b8f46d8",
+      "dateSystem": "1900",
+      "epoch": "1899-12-30",
+      "serialsA2C3": [
+        [
+          45351.5,
+          45352.0,
+          45352.0
+        ],
+        [
+          45352.0,
+          45353.0,
+          45353.0
+        ]
+      ],
+      "validation": [
+        {
+          "target": "A2:A3",
+          "type": "date",
+          "operator": "between",
+          "first": "45351",
+          "second": "45352.75",
+          "allowBlank": false,
+          "errorStyle": "stop",
+          "showErrorMessage": true
+        },
+        {
+          "target": "B2:B101",
+          "type": "date",
+          "operator": "greaterThanOrEqual",
+          "first": "45351",
+          "second": null,
+          "allowBlank": true,
+          "errorStyle": "warning",
+          "showErrorMessage": true
+        },
+        {
+          "target": "C2:C3",
+          "type": "date",
+          "operator": "greaterThan",
+          "first": "45351",
+          "second": null,
+          "allowBlank": false,
+          "errorStyle": "stop",
+          "showErrorMessage": true
+        }
+      ]
+    },
+    "export-1904.xlsx": {
+      "sha256": "c7182f059c7ed66648b759c7ab658988bfd8ca483f813fa8c948718eaad967e0",
+      "dateSystem": "1904",
+      "epoch": "1904-01-01",
+      "serialsA2C3": [
+        [
+          43889.5,
+          43890.0,
+          43890.0
+        ],
+        [
+          43890.0,
+          43891.0,
+          43891.0
+        ]
+      ],
+      "validation": [
+        {
+          "target": "A2:A3",
+          "type": "date",
+          "operator": "between",
+          "first": "43889",
+          "second": "43890.75",
+          "allowBlank": false,
+          "errorStyle": "stop",
+          "showErrorMessage": true
+        },
+        {
+          "target": "B2:B101",
+          "type": "date",
+          "operator": "greaterThanOrEqual",
+          "first": "43889",
+          "second": null,
+          "allowBlank": true,
+          "errorStyle": "warning",
+          "showErrorMessage": true
+        },
+        {
+          "target": "C2:C3",
+          "type": "date",
+          "operator": "greaterThan",
+          "first": "43889",
+          "second": null,
+          "allowBlank": false,
+          "errorStyle": "stop",
+          "showErrorMessage": true
+        }
+      ]
+    }
+  }
+}

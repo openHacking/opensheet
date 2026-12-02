@@ -145,7 +145,7 @@ export function writeXlsx(
   >();
   const prepareRules = () => {
     for (const sheet of nativeSheets) {
-      const plan = planValidationExport(sheet);
+      const plan = planValidationExport(sheet, source.dateSystem);
       if (plan.total) validations.set(sheet.name, { id: sheet.id, plan });
     }
     if (source.schemaVersion === 5)

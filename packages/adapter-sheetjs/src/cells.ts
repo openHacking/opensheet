@@ -16,6 +16,7 @@ import {
   toXlsxFormula,
 } from './formula.js';
 import type { CompatibilityReport, Issue } from './types.js';
+import { serialFromUtc } from './date-serial.js';
 const functionSupport = new Map<string, boolean>();
 export const XLSX_CELL_TEXT_LIMIT = 32767;
 /** SheetJS interprets literal OOXML escape-shaped text while reading XLSX. */
@@ -173,9 +174,7 @@ function dateSerial(value: Date | string, system: '1900' | '1904'): number {
       local -= (zone[0] === '+' ? 1 : -1) * (offsetHours * 60 + offsetMinutes) * 60000;
     }
   }
-  if (system === '1904') return (local - Date.UTC(1904, 0, 1)) / 86400000;
-  const days = (local - Date.UTC(1899, 11, 31)) / 86400000;
-  return days + (days >= 60 ? 1 : 0);
+  return serialFromUtc(local, system);
 }
 
 export type CellIssue = (

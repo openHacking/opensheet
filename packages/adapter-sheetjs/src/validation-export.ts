@@ -4,12 +4,16 @@ import {
   OpenSheetError,
   validationWorkbookFileSchema,
 } from '@opensheetjs/core';
-import type { ValidationWorkbookFile } from '@opensheetjs/core';
+import type { ValidationWorkbookFile, WorkbookFile } from '@opensheetjs/core';
 import { add } from './report.js';
 import type { CompatibilityReport } from './types.js';
 import { decimalOperators, isXlsxDecimalBound } from './validation-decimal.js';
+import { isXlsxDateBound } from './date-serial.js';
 
-export function planValidationExport(sheet: ValidationWorkbookFile['sheets'][number]) {
+export function planValidationExport(
+  sheet: ValidationWorkbookFile['sheets'][number],
+  dateSystem: WorkbookFile['dateSystem'],
+) {
   const parsed = validationWorkbookFileSchema.shape.sheets.element.shape.validation.safeParse(
     sheet.validation,
   );
@@ -34,14 +38,15 @@ export function planValidationExport(sheet: ValidationWorkbookFile['sheets'][num
     ids.add(id);
   }
   const rules: string[] = [];
+  let dates = 0;
   for (const entry of entries) {
     const { rule, range } = entry;
-    if (
-      rule.kind !== 'number' ||
-      !isXlsxDecimalBound(rule.first) ||
-      (rule.second !== undefined && !isXlsxDecimalBound(rule.second))
-    )
-      continue;
+    if (rule.kind !== 'number' && rule.kind !== 'date') continue;
+    const fits =
+      rule.kind === 'date'
+        ? (value: number) => isXlsxDateBound(value, dateSystem)
+        : isXlsxDecimalBound;
+    if (!fits(rule.first) || (rule.second !== undefined && !fits(rule.second))) continue;
     // Excel applies a single validation per cell. Retaining only one of several
     // OpenSheet rules would change which inputs pass in their intersection.
     if (entries.some((other) => other !== entry && intersects(range, other.range))) continue;
@@ -50,13 +55,16 @@ export function planValidationExport(sheet: ValidationWorkbookFile['sheets'][num
     const sqref = start === end ? start : `${start}:${end}`;
     const style = rule.policy === 'reject' ? 'stop' : 'warning';
     const formula2 = rule.second === undefined ? '' : `<formula2>${rule.second}</formula2>`;
+    const type = rule.kind === 'date' ? 'date' : 'decimal';
+    if (type === 'date') dates++;
     rules.push(
-      `<dataValidation type="decimal" operator="${decimalOperators[rule.operator]}" allowBlank="${rule.allowBlank ? 1 : 0}" showErrorMessage="1" errorStyle="${style}" sqref="${sqref}"><formula1>${rule.first}</formula1>${formula2}</dataValidation>`,
+      `<dataValidation type="${type}" operator="${decimalOperators[rule.operator]}" allowBlank="${rule.allowBlank ? 1 : 0}" showErrorMessage="1" errorStyle="${style}" sqref="${sqref}"><formula1>${rule.first}</formula1>${formula2}</dataValidation>`,
     );
   }
   return {
     total: entries.length,
     mapped: rules.length,
+    dates,
     xml: rules.length
       ? `<dataValidations count="${rules.length}">${rules.join('')}</dataValidations>`
       : '',
@@ -69,7 +77,7 @@ export function reportValidationExport(
   plan: ReturnType<typeof planValidationExport>,
   status: 'preflight' | 'patched' | 'skipped',
 ) {
-  if (status === 'patched' && plan.mapped)
+  if (status === 'patched' && plan.mapped > plan.dates)
     add(report, {
       code: 'XLSX_DECIMAL_VALIDATION_EXPORTED',
       feature: 'data-validation',
@@ -77,7 +85,17 @@ export function reportValidationExport(
       action: 'preserved',
       severity: 'info',
       sheetId,
-      count: plan.mapped,
+      count: plan.mapped - plan.dates,
+    });
+  if (status === 'patched' && plan.dates)
+    add(report, {
+      code: 'XLSX_DATE_VALIDATION_EXPORTED',
+      feature: 'data-validation',
+      message: 'Date validation written with serial bounds in the workbook date system',
+      action: 'preserved',
+      severity: 'info',
+      sheetId,
+      count: plan.dates,
     });
   const unsupported = plan.total - plan.mapped;
   if (unsupported)
@@ -85,7 +103,7 @@ export function reportValidationExport(
       code: 'XLSX_VALIDATION_NOT_EXPORTED',
       feature: 'data-validation',
       message:
-        'XLSX export supports only non-overlapping numeric validation with Excel-compatible bounds',
+        'XLSX export supports only non-overlapping numeric and date validation with Excel-compatible bounds',
       action: 'dropped',
       severity: 'warning',
       sheetId,
@@ -95,7 +113,7 @@ export function reportValidationExport(
     add(report, {
       code: 'XLSX_VALIDATION_REPACK_SKIPPED',
       feature: 'data-validation',
-      message: 'Numeric validation could not be written within the XLSX archive repacking limits',
+      message: 'Worksheet validation could not be written within the XLSX archive repacking limits',
       action: 'dropped',
       severity: 'warning',
       sheetId,

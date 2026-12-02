@@ -471,3 +471,106 @@ for (const [filename, stopIfTrue] of [
     expect(reopened).toEqual({ rules: [stopIfTrue, false], value: [[-3]], style: restored.edited });
   });
 }
+
+for (const [system, fixture, first] of [
+  ['1900', 'source-1900.xlsx', 45351],
+  ['1904', 'calc-1904.xlsx', 43889],
+] as const) {
+  test(`round-trips date validation through the XLSX Workers in the ${system} date system`, async ({
+    page,
+  }) => {
+    const buffer = readFileSync(
+      new URL(
+        `../../benchmarks/xlsx-date-validation-reader-2026-12-03/${fixture}`,
+        import.meta.url,
+      ),
+    );
+    await page.goto('/#budget');
+    await expect(page.locator('#scene-select')).toBeEnabled();
+    const dialog = page.getByRole('dialog', { name: 'Compatibility report' });
+    const restore = async (name: string, buffer: Buffer) => {
+      await page
+        .locator('#file')
+        .setInputFiles({ name, mimeType: 'application/octet-stream', buffer });
+      await expect(dialog).toContainText(
+        'Date validation imported with serial bounds in the workbook date system',
+      );
+      await dialog.getByRole('button', { name: 'Import converted workbook' }).click();
+      await expect(dialog).toBeHidden();
+      await expect(page.getByRole('tab', { name: 'Dates', exact: true })).toBeVisible();
+    };
+    await restore(fixture, buffer);
+    const checked = await page.evaluate(
+      async ({ day }) => {
+        const book = window.opensheet.getWorkbook();
+        const [sheet] = book.getSheets();
+        const value = await sheet.range('A2').getValues();
+        const code = (cell: string, value: number) =>
+          sheet
+            .range(cell)
+            .setValues([[value]])
+            .then(
+              () => 'accepted',
+              (error: { code: string }) => error.code,
+            );
+        return {
+          system: book.getMetadata().dateSystem,
+          value,
+          lower: await code('A2', day - 0.25),
+          upper: await code('A3', day + 1.8),
+          equal: await code('C2', day),
+          warning: await code('B101', day - 1),
+          inside: await code('A3', day + 1.75),
+        };
+      },
+      { day: first },
+    );
+    expect(checked).toEqual({
+      system,
+      value: [[first + 0.5]],
+      lower: 'VALIDATION_REJECTED',
+      upper: 'VALIDATION_REJECTED',
+      equal: 'VALIDATION_REJECTED',
+      warning: 'VALIDATION_WARNING',
+      inside: 'accepted',
+    });
+    await page.locator('#export-xlsx').click();
+    await expect(dialog).toContainText(
+      'Date validation written with serial bounds in the workbook date system',
+    );
+    const download = page.waitForEvent('download');
+    await dialog.getByRole('button', { name: 'Download converted XLSX' }).click();
+    const file = await download;
+    const exported = readFileSync((await file.path())!);
+    const xlsx = XLSX.read(exported, { type: 'buffer' });
+    expect(Boolean(xlsx.Workbook?.WBProps?.date1904)).toBe(system === '1904');
+    await restore(`roundtrip-${system}.xlsx`, exported);
+    await page.reload();
+    await expect(page.getByRole('tab', { name: 'Dates', exact: true })).toBeVisible();
+    const restored = await page.evaluate(async () => {
+      const book = window.opensheet.getWorkbook();
+      const [sheet] = book.getSheets();
+      return {
+        system: book.getMetadata().dateSystem,
+        rules: (await sheet.getValidationRules()).map(({ rule }) => rule),
+        changed: await sheet.range('A3').getValues(),
+      };
+    });
+    expect(restored).toEqual({
+      system,
+      changed: [[first + 1.75]],
+      rules: [
+        {
+          kind: 'date',
+          operator: 'between',
+          first,
+          second: first + 1.75,
+          policy: 'reject',
+          allowBlank: false,
+        },
+        { kind: 'date', operator: 'gte', first, policy: 'warn', allowBlank: true },
+        { kind: 'date', operator: 'gt', first, policy: 'reject', allowBlank: false },
+      ],
+    });
+  });
+}

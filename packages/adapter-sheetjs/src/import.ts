@@ -283,7 +283,7 @@ function convertSheetJS(
         });
     }
     const validation = sources?.get(name);
-    const validationPlan = validation && planValidationImport(validation);
+    const validationPlan = validation && planValidationImport(validation, snapshot.dateSystem);
     const blocks = new Map<string, CellRecord[]>();
     const issue = (
       code: string,
@@ -419,6 +419,8 @@ function convertSheetJS(
             axis.nextId = count;
             axis.order = [[0, count, 1]];
           }
+      }
+      if (plan.preserved > plan.dates)
         add(r, {
           code: 'XLSX_DECIMAL_VALIDATION_IMPORTED',
           feature: 'data-validation',
@@ -426,9 +428,18 @@ function convertSheetJS(
           severity: 'info',
           sheetId: sh.id,
           message: 'Numeric validation rules imported from XLSX decimal rules',
-          count: plan.preserved,
+          count: plan.preserved - plan.dates,
         });
-      }
+      if (plan.dates)
+        add(r, {
+          code: 'XLSX_DATE_VALIDATION_IMPORTED',
+          feature: 'data-validation',
+          action: 'preserved',
+          severity: 'info',
+          sheetId: sh.id,
+          message: 'Date validation imported with serial bounds in the workbook date system',
+          count: plan.dates,
+        });
       if (plan.preserved < validation.rules.length)
         add(r, {
           code: 'DATA_VALIDATION_UNSUPPORTED',

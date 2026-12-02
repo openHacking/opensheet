@@ -2000,6 +2000,105 @@ it('discloses ambiguous, unsupported and unverified XLSX conditional rules', () 
   );
 });
 
+it.each([
+  ['1900', 45351, 2958466],
+  ['1904', 43889, 2957004],
+] as const)(
+  'round-trips verified XLSX date bounds in the %s date system',
+  async (system, first, limit) => {
+    const read = (writer: 'source' | 'calc'): SheetJSWorkbook =>
+      XLSX.read(
+        readFileSync(`benchmarks/xlsx-date-validation-reader-2026-12-03/${writer}-${system}.xlsx`),
+        {
+          bookFiles: true,
+          sheetStubs: true,
+          cellFormula: true,
+        },
+      );
+    for (const writer of ['source', 'calc'] as const) {
+      const { file, report } = fromSheetJSWithRules(read(writer));
+      if (file.schemaVersion !== 4) throw new Error('Expected date validation');
+      expect(file.dateSystem).toBe(system);
+      expect(file.sheets[0].rows.nextId).toBe(101);
+      expect(file.sheets[0].validation.map(({ rule }) => rule)).toEqual([
+        {
+          kind: 'date',
+          operator: 'between',
+          first,
+          second: first + 1.75,
+          policy: 'reject',
+          allowBlank: false,
+        },
+        { kind: 'date', operator: 'gte', first, policy: 'warn', allowBlank: true },
+        { kind: 'date', operator: 'gt', first, policy: 'reject', allowBlank: false },
+      ]);
+      expect(report.issues).toContainEqual(
+        expect.objectContaining({ code: 'XLSX_DATE_VALIDATION_IMPORTED', count: 3 }),
+      );
+      expect(report.issues.some(({ code }) => code === 'DATA_VALIDATION_UNSUPPORTED')).toBe(false);
+
+      const book = await createWorkbook();
+      try {
+        await book.importJSON(file);
+        const [sheet] = book.getSheets();
+        expect(await sheet.range('A2').getValues()).toEqual([[first + 0.5]]);
+        await expect(sheet.range('A2').setValues([[first + 1.8]])).rejects.toMatchObject({
+          code: 'VALIDATION_REJECTED',
+        });
+        await expect(sheet.range('B101').setValues([[first - 1]])).rejects.toMatchObject({
+          code: 'VALIDATION_WARNING',
+        });
+        await sheet.range('A2').setValues([[first + 1.75]]);
+        const moved = await book.toNativeJSON();
+        expect(moved.dateSystem).toBe(system);
+        const exported = writeXlsx(moved, XLSX);
+        expect(exported.report.issues).toContainEqual(
+          expect.objectContaining({ code: 'XLSX_DATE_VALIDATION_EXPORTED', count: 3 }),
+        );
+        const exportedWorkbook = XLSX.read(exported.bytes, { bookFiles: true });
+        const reimported = fromSheetJSWithRules(exportedWorkbook).file;
+        expect(reimported.dateSystem).toBe(system);
+        expect(reimported.schemaVersion === 4 && reimported.sheets[0].validation).toEqual(
+          file.sheets[0].validation,
+        );
+        if (moved.schemaVersion !== 4) throw new Error('Expected native date rules');
+        const unsupported = structuredClone(moved);
+        const rule = unsupported.sheets[0].validation[0].rule;
+        if (rule.kind !== 'date') throw new Error('Expected a date range');
+        rule.second = limit;
+        expect(writeXlsx(unsupported, XLSX).report.issues).toContainEqual(
+          expect.objectContaining({ code: 'XLSX_VALIDATION_NOT_EXPORTED', count: 1 }),
+        );
+      } finally {
+        await book.deleteStorage();
+      }
+    }
+
+    const mismatched = read('source');
+    mismatched.Workbook.WBProps.date1904 = system !== '1904';
+    const rejected = fromSheetJSWithRules(mismatched);
+    expect(rejected.file.schemaVersion).toBe(3);
+    expect(rejected.report.issues).toContainEqual(
+      expect.objectContaining({ code: 'DATA_VALIDATION_UNSUPPORTED', count: 3 }),
+    );
+    const bad = read('source');
+    const xml = bad.files!['xl/worksheets/sheet1.xml'];
+    xml.content = new TextEncoder().encode(
+      new TextDecoder()
+        .decode(xml.content)
+        .replace('DATE(2024,2,29)', 'DATE(2024,2,30)')
+        .replace(`<formula2>${first + 1.75}</formula2>`, `<formula2>${limit}</formula2>`),
+    );
+    const remaining = fromSheetJSWithRules(bad);
+    expect(remaining.file.schemaVersion === 4 && remaining.file.sheets[0].validation).toHaveLength(
+      1,
+    );
+    expect(remaining.report.issues).toContainEqual(
+      expect.objectContaining({ code: 'DATA_VALIDATION_UNSUPPORTED', count: 2 }),
+    );
+  },
+);
+
 it('imports independently authored decimal rules and discloses every incompatible rule', async () => {
   const bytes = readFileSync('benchmarks/xlsx-decimal-validation.openpyxl.xlsx');
   expect(createHash('sha256').update(bytes).digest('hex')).toBe(

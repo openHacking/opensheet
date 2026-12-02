@@ -1,4 +1,11 @@
-import { LIMITS, OpenSheetError, address, parseAddress, parseRange } from '@opensheetjs/core';
+import {
+  LIMITS,
+  OpenSheetError,
+  address,
+  parseAddress,
+  parseRange,
+  type WorkbookFile,
+} from '@opensheetjs/core';
 import { add } from './report.js';
 import type { CompatibilityReport, SheetJSWorkbook } from './types.js';
 import type { XlsxValidationSheet, XlsxValidationSource } from './validation-import.js';
@@ -383,6 +390,26 @@ function relationshipTarget(target: string): string | undefined {
 const mainNamespace = 'http://schemas.openxmlformats.org/spreadsheetml/2006/main';
 const relationshipNamespace = 'http://schemas.openxmlformats.org/officeDocument/2006/relationships';
 const packageRelationshipNamespace = 'http://schemas.openxmlformats.org/package/2006/relationships';
+
+function rawWorkbookDateSystem(content: unknown): WorkbookFile['dateSystem'] | undefined {
+  if (!(content instanceof Uint8Array) || content.byteLength > 4 * 1024 * 1024) return;
+  const document = directXmlChildren(
+    decodeXml(content),
+    'workbook',
+    1,
+    (name) => name === 'workbookPr',
+  );
+  if (document?.fields.get('xmlns') !== mainNamespace) return;
+  const properties = document.children[0];
+  if (
+    properties &&
+    (!properties.fields || properties.fields.has('xmlns') || properties.body.trim())
+  )
+    return;
+  const mode = properties?.fields?.get('date1904');
+  if (mode === '1' || mode === 'true') return '1904';
+  if (mode === undefined || mode === '0' || mode === 'false') return '1900';
+}
 
 function rawWorkbookSheets(content: Uint8Array): Array<{ name: string; id: string }> | undefined {
   const stack: string[] = [];
@@ -1028,6 +1055,10 @@ export function reportWorksheetLosses(
       count: incompleteParts,
     });
   const mappings = worksheetMappings(parts, sheetNames, workbookSheets);
+  const dateSystem =
+    validationSources && mappings.size
+      ? rawWorkbookDateSystem(parts.get('xl/workbook.xml')?.content)
+      : undefined;
   let checkedDifferentialFormats = false;
   for (const [name, part] of parts) {
     if (declared.size ? !declared.has(name) : !/^xl\/worksheets\/[^/]+\.xml$/.test(name)) continue;
@@ -1179,7 +1210,7 @@ export function reportWorksheetLosses(
     if (validationCount) {
       const sources =
         validationSources && sheetName && worksheetValidationSources(xml, validationCount);
-      if (sources && sheetName) validationSources!.set(sheetName, sources);
+      if (sources && sheetName) validationSources!.set(sheetName, { ...sources, dateSystem });
       else validation += validationCount;
     }
     const freeze =

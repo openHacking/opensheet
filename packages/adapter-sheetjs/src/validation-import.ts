@@ -7,21 +7,27 @@ import {
   type CellInput,
   type Rect,
   type ValidationEntry,
+  type WorkbookFile,
 } from '@opensheetjs/core';
 import { decimalOperators, parseXlsxDecimalLiteral } from './validation-decimal.js';
+import { parseXlsxDateBound } from './date-serial.js';
 
 export type XlsxValidationSource = { fields: Map<string, string>; body?: string };
 export type XlsxValidationSheet = {
   rules: XlsxValidationSource[];
   formulaCells: string[];
   formulaRanges: string[];
+  dateSystem?: WorkbookFile['dateSystem'];
 };
-type DecimalRule = Extract<ValidationEntry['rule'], { kind: 'number' | 'date' | 'textLength' }> & {
-  kind: 'number';
+type ComparableRule = Extract<
+  ValidationEntry['rule'],
+  { kind: 'number' | 'date' | 'textLength' }
+> & {
+  kind: 'number' | 'date';
 };
 type Candidate = {
   ranges: Rect[];
-  rule: DecimalRule;
+  rule: ComparableRule;
   area: number;
   nonblank: number;
   incompatible: boolean;
@@ -79,15 +85,20 @@ function validationTargets(sources: XlsxValidationSource[]): Rect[][] | undefine
   return targets;
 }
 
-function parseDecimal({ fields, body }: XlsxValidationSource): DecimalRule | undefined {
-  const operator = (Object.keys(decimalOperators) as DecimalRule['operator'][]).find(
+function parseRule(
+  { fields, body }: XlsxValidationSource,
+  dateSystem: WorkbookFile['dateSystem'] | undefined,
+): ComparableRule | undefined {
+  const type = fields.get('type');
+  const operator = (Object.keys(decimalOperators) as ComparableRule['operator'][]).find(
     (key) => decimalOperators[key] === (fields.get('operator') ?? 'between'),
   );
   const errorStyle = fields.get('errorStyle') ?? 'stop';
   const blank = fields.get('allowBlank');
   if (
     !operator ||
-    fields.get('type') !== 'decimal' ||
+    (type !== 'decimal' && type !== 'date') ||
+    (type === 'date' && dateSystem === undefined) ||
     !trueSetting(fields.get('showErrorMessage')) ||
     (!falseSetting(blank) && !trueSetting(blank)) ||
     !['stop', 'warning'].includes(errorStyle) ||
@@ -100,10 +111,13 @@ function parseDecimal({ fields, body }: XlsxValidationSource): DecimalRule | und
   const formulas =
     /^\s*<formula1>([^<>]+)<\/formula1>\s*(?:<formula2>([^<>]+)<\/formula2>\s*)?$/.exec(body ?? '');
   if (!formulas) return;
-  const first = parseXlsxDecimalLiteral(formulas[1]);
+  const bound =
+    type === 'date' && dateSystem !== undefined
+      ? (value: string) => parseXlsxDateBound(value, dateSystem)
+      : parseXlsxDecimalLiteral;
+  const first = bound(formulas[1]);
   const needSecond = operator === 'between' || operator === 'notBetween';
-  const second =
-    needSecond && formulas[2] !== undefined ? parseXlsxDecimalLiteral(formulas[2]) : undefined;
+  const second = needSecond && formulas[2] !== undefined ? bound(formulas[2]) : undefined;
   // Calc writes a zero placeholder for the unused operand of one-sided rules.
   if (
     first === undefined ||
@@ -113,7 +127,7 @@ function parseDecimal({ fields, body }: XlsxValidationSource): DecimalRule | und
   )
     return;
   return {
-    kind: 'number',
+    kind: type === 'date' ? 'date' : 'number',
     operator,
     first,
     ...(second === undefined ? {} : { second }),
@@ -123,11 +137,10 @@ function parseDecimal({ fields, body }: XlsxValidationSource): DecimalRule | und
 }
 
 /** Plan range ownership and reserve work before inspecting imported cells. */
-export function planValidationImport({
-  rules: sources,
-  formulaCells,
-  formulaRanges,
-}: XlsxValidationSheet) {
+export function planValidationImport(
+  { rules: sources, formulaCells, formulaRanges, dateSystem: rawDateSystem }: XlsxValidationSheet,
+  dateSystem: WorkbookFile['dateSystem'],
+) {
   const candidates: Candidate[] = [];
   const byCell = new Map<number, Candidate>();
   const targets = validationTargets(sources);
@@ -135,7 +148,7 @@ export function planValidationImport({
   if (targets) {
     const allRanges = targets.flat();
     for (const [index, source] of sources.entries()) {
-      const rule = parseDecimal(source);
+      const rule = parseRule(source, rawDateSystem === dateSystem ? rawDateSystem : undefined);
       const ranges = targets[index];
       if (
         !rule ||
@@ -200,19 +213,22 @@ export function planValidationImport({
     finish() {
       const entries: ValidationEntry[] = [];
       let preserved = 0;
+      let dates = 0;
       let rows = 0;
       let columns = 0;
       for (const { ranges, rule, area, nonblank, incompatible } of candidates) {
         if (incompatible || (rule.policy === 'reject' && !rule.allowBlank && area !== nonblank))
           continue;
         preserved++;
+        if (rule.kind === 'date') dates++;
         for (const range of ranges) {
           rows = Math.max(rows, range.endRow);
           columns = Math.max(columns, range.endColumn);
-          entries.push({ id: `xlsx-decimal-${entries.length + 1}`, range, rule: { ...rule } });
+          const type = rule.kind === 'date' ? 'date' : 'decimal';
+          entries.push({ id: `xlsx-${type}-${entries.length + 1}`, range, rule: { ...rule } });
         }
       }
-      return { entries, preserved, rows, columns };
+      return { entries, preserved, dates, rows, columns };
     },
   };
 }

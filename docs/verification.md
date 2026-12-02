@@ -1,5 +1,11 @@
 # Verification
 
+## XLSX date validation round trip (2026-12-03)
+
+openpyxl 3.1.5 authored fixtures in the 1900 and 1904 date systems with numeric date bounds, a valid constant `DATE(2024,2,29)` boundary and stop and warning alerts. Headless LibreOfficeDev 26.8 alpha preserved both epochs, the worksheet date values and the rule targets. It added a zero placeholder to the unused second operand of the two one-sided rules. openpyxl independently verified both OpenSheet re-exports, including the folded `DATE` operand and fractional upper bound. Browser tests import the original 1900 fixture and the Calc-saved 1904 fixture, check values at the fractional upper boundary, verify stop and warning behavior, download an XLSX and restore it after reopening. [Browser tests](../tests/e2e/xlsx-rule-loss.spec.ts), [independent observations and SHA-256 hashes](../benchmarks/xlsx-date-validation-reader-2026-12-03/report.json).
+
+The adapter accepts date rules when the raw workbook epoch agrees with the parsed workbook properties. It folds valid calendar-date `DATE(year,month,day)` constants to serials in that epoch. XLSX export writes the serials as date-rule operands. Tests cover a mismatched epoch, an invalid calendar constant, out-of-range operands, the full fractional bound and targets extending beyond populated cells. Dynamic date-bound formulas and overlapping rules remain reported losses. Excel UI and early-1900 edge behavior were outside the independent reader run. [Adapter tests](../tests/interop.test.ts), [Excel date systems](https://support.microsoft.com/en-us/excel/date-systems-in-excel).
+
 ## XLSX guarded numeric conditional formatting import (2026-12-03)
 
 The playground Worker imports the previous numeric export and the independently saved Calc workbook after compatibility review. Both restore rule order, ranges and colors, ignore numeric-looking text and keep decimal validation active. The Calc file lacks stop-on-match, so its lower-priority italic style applies alongside the higher-priority fill. The browser cases also verify editing and reopening. One-sided decimal validation accepts the unused literal zero that Calc adds as its second operand. [Browser tests](../tests/e2e/xlsx-rule-loss.spec.ts), [independent files](../benchmarks/xlsx-conditional-reader-2026-12-03/report.json).
