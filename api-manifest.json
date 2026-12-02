@@ -84,6 +84,8 @@
     "toNativeJSON",
     "getNamedRanges",
     "setNamedRanges",
+    "renameNamedRange",
+    "removeNamedRange",
     "streamJSON",
     "streamBinary"
   ],
@@ -96,6 +98,8 @@
   ],
   "commands": [
     "core.workbook.namedRanges",
+    "core.workbook.renameNamedRange",
+    "core.workbook.removeNamedRange",
     "core.cells.pasteTile",
     "core.cells.paste",
     "core.cells.annotation",

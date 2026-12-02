@@ -37,6 +37,7 @@ import {
   validateStagedNamedRanges,
   type NamedRange,
 } from './named-range-model.js';
+import { namedRangeReferenceEdit } from './named-range-edit.js';
 import { openMigrationBackup } from './migration-backup.js';
 import { verifyValidationUpgrade } from './rule-free-validation-backup.js';
 import {
@@ -60,7 +61,7 @@ import {
   MAX_CONDITIONAL_WORK,
   type ConditionalRule,
 } from './conditional-format.js';
-import { abortable } from './verification-yield.js';
+import { abortable, verificationYield } from './verification-yield.js';
 import { AsyncCalculation } from './async-calculation.js';
 import { selectiveCopyCell } from './selective-copy.js';
 import { assertTextReplacementFits, replaceTextInputs } from './replace-text.js';
@@ -213,6 +214,7 @@ export type EngineView = {
   validationListSheets?: string[];
   conditionalFormatSheets?: string[];
   hasValidationRules?: boolean;
+  usesNamedFormulas?: boolean;
   canUndo: boolean;
   canRedo: boolean;
   bytes: number;
@@ -1600,6 +1602,7 @@ export class Engine {
       ...(validation && Object.values(validation).some((rules) => rules.length)
         ? { hasValidationRules: true }
         : {}),
+      ...(this.metadata.namedRanges ? { usesNamedFormulas: true } : {}),
       canUndo: !!this.head.past.length,
       canRedo: !!this.head.future.length,
       bytes: this.usedBytes,
@@ -3228,6 +3231,7 @@ export class Engine {
             'core.cells.clear',
             'core.cells.replace',
             'core.sheet.sort',
+            'core.workbook.renameNamedRange',
           ].includes(command.type);
         const p = command.payload as any;
         if (p.sheetId) {
@@ -3316,6 +3320,17 @@ export class Engine {
             namedRangeSheets(metadata.snapshot),
             publication.signal,
           );
+        } else if (command.type === 'core.workbook.renameNamedRange') {
+          const renamed = await this.editNamedRange(
+            p.id,
+            p.name,
+            next,
+            metadata,
+            publication.signal,
+          );
+          metadataDirty ||= renamed;
+        } else if (command.type === 'core.workbook.removeNamedRange') {
+          await this.editNamedRange(p.id, null, next, metadata, publication.signal);
         } else await this.applyLocal(command, next, metadata);
       }
       this.check();
@@ -3323,7 +3338,10 @@ export class Engine {
         commands.length &&
         !this.changed.size &&
         commands.every(
-          (command) => command.type === 'core.cells.replace' || fillDirection(command.type),
+          (command) =>
+            command.type === 'core.cells.replace' ||
+            (command.type === 'core.workbook.renameNamedRange' && !metadataDirty) ||
+            fillDirection(command.type),
         )
       ) {
         if (envelope) this.seen.set(envelope.commandId, { signature });
@@ -3950,6 +3968,60 @@ export class Engine {
       await this.storeBlock(address, cells, next, metadata);
     }
   }
+  private async editNamedRange(
+    id: string,
+    name: string | null,
+    next: Head,
+    metadata: Metadata,
+    signal: AbortSignal,
+  ) {
+    const before = metadata.namedRanges ?? [];
+    const edited = before.find((entry) => entry.id === id);
+    assert(edited, 'INVALID_ARGUMENT', 'Unknown named range');
+    if (edited.name === name) return false;
+    const sheets = namedRangeSheets(metadata.snapshot);
+    const after = await validateStagedNamedRanges(
+      name === null
+        ? before.filter((entry) => entry.id !== id)
+        : before.map((entry) => (entry.id === id ? { ...entry, name } : entry)),
+      sheets,
+      signal,
+    );
+    const rewrite = namedRangeReferenceEdit(edited, name, before, after, sheets);
+    const checkpoint = verificationYield(signal);
+    for (const address of Object.keys(next.blocks)) {
+      await checkpoint();
+      this.check();
+      const sheetId = address.split('/')[0];
+      const page = await this.block(address, next);
+      const edits = new Map<string, string>();
+      let textBytes = 0;
+      for (const cell of page.records(true)) {
+        await checkpoint();
+        if (cell.input.type !== 'formula') continue;
+        const expression = rewrite(sheetId, cell.input.expression);
+        if (expression === undefined) continue;
+        textBytes += expression.length * 2;
+        assert(
+          textBytes <= 32 * 1024 * 1024,
+          'LIMIT_EXCEEDED',
+          'Rewritten formulas exceed the page working budget',
+        );
+        edits.set(key(cell.rowId, cell.columnId), expression);
+      }
+      if (!edits.size) continue;
+      const cells = page.cells;
+      for (const [position, expression] of edits) {
+        const cell = cells[position];
+        cell.input = { type: 'formula', expression };
+        delete cell.cached;
+      }
+      await this.storeBlock(address, cells, next, metadata);
+    }
+    metadata.namedRanges = after;
+    return true;
+  }
+
   private async structural(command: Command, next: Head, metadata: Metadata) {
     const original = metadata.snapshot;
     const transformed = structuredClone(original);

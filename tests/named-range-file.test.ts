@@ -376,3 +376,88 @@ it('publishes named-range edits, keeps cross-sheet formulas live and reopens his
     }
   }
 });
+
+it('renames and removes only references bound to the edited definition', async () => {
+  const { v6 } = fixture();
+  const book = await createWorkbook();
+  try {
+    await book.importJSON(v6);
+    const [orders, rates] = book.getSheets();
+    const [global, local] = await book.getNamedRanges();
+    await book.setNamedRanges([
+      global,
+      { ...local, target: { sheetId: orders.id, range: firstCell } },
+      { ...global, id: 'global-other', name: 'OtherRate' },
+    ]);
+    await rates.range('A2:B2').setFormulas([['=unitrate', '=OtherRate']]);
+    await orders.range('B66').setFormulas([['=Rates!UNITRATE']]);
+    await orders.range('B67').setFormulas([['="UnitRate"']]);
+    await orders.range('A66').copyTo(rates.range('A3'), { mode: 'formulas' });
+    expect(await rates.range('A3').getValues()).toEqual([[16]]);
+
+    const revision = book.revision;
+    await expect(book.renameNamedRange(local.id, 'OtherRate')).rejects.toThrow(
+      'would change an existing reference',
+    );
+    expect(book.revision).toBe(revision);
+    expect(await rates.range('A2:B2').getFormulas()).toEqual([['unitrate', 'OtherRate']]);
+    await book.renameNamedRange(local.id, 'LocalRate');
+    expect(await rates.range('A2:B2').getFormulas()).toEqual([['LocalRate', 'OtherRate']]);
+    expect(await orders.range('A66:B66').getFormulas()).toEqual([
+      ['UnitRate*2', "'Rates'!LocalRate"],
+    ]);
+    expect(await orders.range('B67').getFormulas()).toEqual([['"UnitRate"']]);
+    expect(await book.getNamedRanges()).toContainEqual({
+      ...local,
+      name: 'LocalRate',
+      target: { sheetId: orders.id, range: firstCell },
+    });
+    const renamedRevision = book.revision;
+    await book.renameNamedRange(local.id, 'LocalRate');
+    expect(book.revision).toBe(renamedRevision);
+
+    await book.undo();
+    expect(await rates.range('A2:B2').getValues()).toEqual([[8, 12]]);
+    await book.removeNamedRange(local.id);
+    expect(await rates.range('A2:B2').getValues()).toEqual([[{ error: '#REF!' }, 12]]);
+    expect(await orders.range('A66:B66').getValues()).toEqual([[24, { error: '#REF!' }]]);
+    expect(await rates.range('A2').getFormulas()).toEqual([['#REF!']]);
+    expect(await book.undo()).toBe(true);
+    expect(await rates.range('A2').getFormulas()).toEqual([['unitrate']]);
+    expect(await book.redo()).toBe(true);
+    expect(await rates.range('A2').getValues()).toEqual([[{ error: '#REF!' }]]);
+  } finally {
+    await book.deleteStorage();
+    await book.close();
+  }
+});
+
+it('rolls back earlier page rewrites when a later formula would bind a shadowing name', async () => {
+  const { v6 } = fixture();
+  const book = await createWorkbook();
+  try {
+    await book.importJSON(v6);
+    const [orders, rates] = book.getSheets();
+    const [global] = await book.getNamedRanges();
+    await book.setNamedRanges([
+      global,
+      { ...global, id: 'local-new', name: 'NewRate', scopeSheetId: rates.id },
+    ]);
+    await rates.range('A2').setFormulas([['=UnitRate']]);
+    await rates.range('B2').setValues([[19]]);
+    await book.undo();
+    const revision = book.revision;
+    await expect(book.renameNamedRange(global.id, 'NewRate')).rejects.toThrow(
+      'shadowed where it is referenced',
+    );
+    expect(book.revision).toBe(revision);
+    expect(await orders.range('A66').getFormulas()).toEqual([['UnitRate*2']]);
+    expect(await rates.range('A2').getValues()).toEqual([[12]]);
+    expect(await book.redo()).toBe(true);
+    expect(await rates.range('B2').getValues()).toEqual([[19]]);
+    expect((await book.getNamedRanges())[0]).toEqual(global);
+  } finally {
+    await book.deleteStorage();
+    await book.close();
+  }
+});

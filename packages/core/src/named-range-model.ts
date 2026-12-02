@@ -180,22 +180,27 @@ export function indexNamedRanges(input: unknown, sheets: readonly NamedRangeShee
       locals.set(entry.scopeSheetId, scope);
     }
   }
+  const lookup = (name: string, contextSheetId: string, localOnly = false) => {
+    assert(
+      isFormulaName(name) && bySheet.has(contextSheetId),
+      'INVALID_ARGUMENT',
+      'Invalid named-range lookup',
+    );
+    const key = name.toUpperCase();
+    return locals.get(contextSheetId)?.get(key) ?? (localOnly ? undefined : globals.get(key));
+  };
   return {
     resolve(name: string, contextSheetId: string, localOnly = false): NamedRange | undefined {
-      assert(
-        isFormulaName(name) && bySheet.has(contextSheetId),
-        'INVALID_ARGUMENT',
-        'Invalid named-range lookup',
-      );
-      const key = name.toUpperCase();
-      const found =
-        locals.get(contextSheetId)?.get(key) ?? (localOnly ? undefined : globals.get(key));
+      const found = lookup(name, contextSheetId, localOnly);
       return found ? structuredClone(found) : undefined;
+    },
+    resolveId(name: string, contextSheetId: string, localOnly = false): string | undefined {
+      return lookup(name, contextSheetId, localOnly)?.id;
     },
   };
 }
 
-type FormulaSheet = NamedRangeSheet & { name: string };
+export type FormulaSheet = NamedRangeSheet & { name: string };
 export type NamedFormulaBinder = (sheetId: string, ast: AST) => AST;
 
 /** Bind one immutable workbook revision without rewriting its source formulas. */

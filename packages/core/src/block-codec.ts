@@ -486,8 +486,9 @@ export class ColumnPage {
     return { ...extra, rowId, columnId, input: input ?? extra?.input ?? { type: 'blank' } };
   }
   /** Scan occupied cells without constructing a page map or binary-searching each column. */
-  *records(): IterableIterator<CellRecord> {
+  *records(formulasOnly = false): IterableIterator<CellRecord> {
     for (const column of this.columns) {
+      if (formulasOnly && column.name !== 'formulas') continue;
       for (let index = 0; index < column.positions.length; index++) {
         const offset = column.positions[index];
         const rowId = this.row * 64 + Math.floor(offset / 32);
@@ -500,7 +501,8 @@ export class ColumnPage {
         };
       }
     }
-    for (const cell of Object.values(this.extra)) if (cell.input) yield { ...cell };
+    for (const cell of Object.values(this.extra))
+      if (cell.input && (!formulasOnly || cell.input.type === 'formula')) yield { ...cell };
   }
   get cells(): Record<string, CellRecord> {
     const offsets = new Set<number>(

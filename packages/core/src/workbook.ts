@@ -855,8 +855,18 @@ export class Workbook {
     assert(revision === this.revision, 'REVISION_CONFLICT', 'Workbook changed during read');
     return names;
   }
+  /** @internal Named formulas require the Worker copy path for the current revision. */
+  usesNamedFormulas() {
+    return this.view.usesNamedFormulas === true;
+  }
   setNamedRanges(names: readonly NamedRange[], options?: { signal?: AbortSignal }) {
     return this.execute({ type: 'core.workbook.namedRanges', payload: { names } }, options);
+  }
+  renameNamedRange(id: string, name: string, options?: { signal?: AbortSignal }) {
+    return this.execute({ type: 'core.workbook.renameNamedRange', payload: { id, name } }, options);
+  }
+  removeNamedRange(id: string, options?: { signal?: AbortSignal }) {
+    return this.execute({ type: 'core.workbook.removeNamedRange', payload: { id } }, options);
   }
   async conditionalFormatRules(sheetId: string): Promise<ConditionalRule[]> {
     await this.ready();

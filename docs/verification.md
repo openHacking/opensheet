@@ -1,5 +1,11 @@
 # Verification
 
+## Renaming and removing named ranges (2026-12-03)
+
+The tests exercise stable IDs, cross-sheet qualifiers, case-insensitive local shadowing, unchanged formula literals, and formula-only copy into a sheet with a different scope. They reject both directions of ambiguous rename, including a conflict found after staging an earlier page, and check the original formula, revision and redo branch. Removing a local definition produces `#REF!` instead of rebinding to the global definition. [Unit tests](../tests/named-range-file.test.ts).
+
+The browser Worker saves a renamed definition and its worksheet-qualified formula, reopens the workbook, removes the definition, and undoes the removal. [Browser test](../tests/e2e/named-range-stage-idb.spec.ts).
+
 ## Editable named ranges (2026-12-03)
 
 Unit tests import schema 6 via JSON streams and OSB6, edit another sheet's input, reject invalid and duplicate definitions atomically, and clear calculated caches across collection replacement and undo. They also verify axis insertion, worksheet removal, schema-3 export rejection, reopening, durable undo/redo and backup verification. [Unit tests](../tests/named-range-file.test.ts).

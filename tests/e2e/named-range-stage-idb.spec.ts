@@ -142,6 +142,17 @@ test('preflights and restores named-range snapshots with real Workers', async ({
         await book.undo();
         const undone = await read();
         await book.redo();
+        const redone = await read();
+        await book.renameNamedRange(name.id, 'OrderUnits');
+        const renamedDefinition = (await book.getSheets()[0].range('B3').getFormulas())[0][0];
+        await book.close();
+        closed = true;
+        book = await openWorkbook(id, { database });
+        closed = false;
+        const reopenedDefinition = (await book.getNamedRanges())[0].name;
+        await book.removeNamedRange(name.id);
+        const deletedDefinition = await read();
+        await book.undo();
         return {
           fromJSON,
           fromBinary,
@@ -150,7 +161,11 @@ test('preflights and restores named-range snapshots with real Workers', async ({
           recalculated,
           reopened,
           undone,
-          redone: await read(),
+          redone,
+          renamedDefinition,
+          reopenedDefinition,
+          deletedDefinition,
+          restoredDefinition: await read(),
         };
       } finally {
         if (!closed) {
@@ -170,5 +185,9 @@ test('preflights and restores named-range snapshots with real Workers', async ({
     reopened: [[20]],
     undone: [[18]],
     redone: [[20]],
+    renamedDefinition: "('Sales Quotes'!OrderUnits*2)",
+    reopenedDefinition: 'OrderUnits',
+    deletedDefinition: [[{ error: '#REF!' }]],
+    restoredDefinition: [[20]],
   });
 });

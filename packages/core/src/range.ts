@@ -138,7 +138,7 @@ export class Range {
     const destination = parseRange(target),
       source = { ...this.bounds },
       book = this.sheet.workbook;
-    if (book.isTransactionScope)
+    if (book.isTransactionScope || (mode === 'formulas' && book.usesNamedFormulas()))
       return book.execute(
         {
           type: 'core.cells.copySpecial',

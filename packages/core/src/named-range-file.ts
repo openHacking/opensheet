@@ -18,20 +18,24 @@ import {
   type RuleWorkbookFile,
 } from './validation-file-migration.js';
 
-const id = z.string().min(1).max(100).regex(NAMED_RANGE_ID_PATTERN);
+export const namedRangeIdSchema = z.string().min(1).max(100).regex(NAMED_RANGE_ID_PATTERN);
+export const namedRangeNameSchema = z
+  .string()
+  .min(1)
+  .max(255)
+  .regex(/^[A-Za-z_][A-Za-z_0-9.]*$/)
+  .refine(isFormulaName);
 export const namedRangesSchema = z
   .array(
     z
       .object({
-        id,
-        name: z
-          .string()
-          .min(1)
-          .max(255)
-          .regex(/^[A-Za-z_][A-Za-z_0-9.]*$/)
-          .refine(isFormulaName),
-        scopeSheetId: id.nullable(),
-        target: z.object({ sheetId: id, range: rectSchema.strict() }).strict().nullable(),
+        id: namedRangeIdSchema,
+        name: namedRangeNameSchema,
+        scopeSheetId: namedRangeIdSchema.nullable(),
+        target: z
+          .object({ sheetId: namedRangeIdSchema, range: rectSchema.strict() })
+          .strict()
+          .nullable(),
       })
       .strict(),
   )

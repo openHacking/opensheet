@@ -105,6 +105,8 @@ writeFileSync(
         'toNativeJSON',
         'getNamedRanges',
         'setNamedRanges',
+        'renameNamedRange',
+        'removeNamedRange',
         'streamJSON',
         'streamBinary',
       ],
