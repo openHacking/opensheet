@@ -296,21 +296,92 @@ it('keeps generated number formats and reports unsupported or unverified XLSX ba
     ).toBe(5);
     await sheet.range('A1').setStyle({ bold: true, border: true });
     const withBorder = await book.toNativeJSON();
-    const spy = vi.fn(XLSX.write);
-    expect(() => writeXlsx(withBorder, { ...XLSX, write: spy }, { unsupported: 'strict' })).toThrow(
-      'Strict compatibility check failed',
-    );
-    expect(spy).not.toHaveBeenCalled();
-    const partial = writeXlsx(withBorder, XLSX);
-    expect(partial.report.issues).toContainEqual(
-      expect.objectContaining({ code: 'STYLE_NOT_EXPORTED', count: 1, address: 'A1' }),
-    );
-    expect(partial.report.issues).toContainEqual(
+    const outlined = writeXlsx(withBorder, XLSX, { unsupported: 'strict' });
+    expect(outlined.report.issues).toContainEqual(
       expect.objectContaining({ code: 'XLSX_BASE_STYLES_EXPORTED', count: 4 }),
     );
+    const restored = fromSheetJSWithRules(XLSX.read(outlined.bytes, { bookFiles: true })).file;
+    expect(restored.styles).toContainEqual({ bold: true, border: true });
   } finally {
     await book.deleteStorage();
   }
+});
+
+it('round-trips uniform thin outlines and reports unrepresentable sides and colors', async () => {
+  for (const name of ['source.xlsx', 'calc-saved.xlsx']) {
+    const input = XLSX.read(
+      readFileSync(`benchmarks/xlsx-uniform-border-reader-2026-12-03/${name}`),
+      { bookFiles: true, sheetStubs: true, cellNF: true },
+    );
+    const { file, report } = fromSheetJSWithRules(input);
+    expect(report.issues).toContainEqual(
+      expect.objectContaining({ code: 'XLSX_BORDER_COLOR_APPROXIMATED', count: 2 }),
+    );
+    if (name === 'source.xlsx') {
+      expect(report.issues).toContainEqual(
+        expect.objectContaining({ code: 'STYLE_NOT_IMPORTED', count: 5, address: 'D1' }),
+      );
+    }
+    expect(() => fromSheetJSWithRules(input, { unsupported: 'strict' })).toThrow(
+      'Strict compatibility check failed',
+    );
+    const book = await createWorkbook();
+    try {
+      await book.importJSON(file);
+      const [sheet] = book.getSheets();
+      expect(
+        (await sheet.getConditionalStyles('A1:H1')).map((style) => style.border === true),
+      ).toEqual([true, true, true, false, false, false, false, name === 'calc-saved.xlsx']);
+      expect(await sheet.getConditionalStyles('D1')).toContainEqual(
+        expect.objectContaining({ bold: true }),
+      );
+      expect((await book.getCell(sheet.id, 1, 1))?.input).toEqual({ type: 'blank' });
+      expect((await sheet.getConditionalStyles('B2'))[0].border).toBe(true);
+      const output = writeXlsx(await book.toNativeJSON(), XLSX);
+      const xlsx: SheetJSWorkbook = XLSX.read(output.bytes, {
+        bookFiles: true,
+        sheetStubs: true,
+        cellNF: true,
+      });
+      const styles = new TextDecoder().decode(xlsx.files!['xl/styles.xml'].content);
+      expect(styles).toContain('<borders count="2">');
+      expect(styles.match(/rgb="FF8CA098"/g)).toHaveLength(4);
+      expect(xlsx.Sheets['Border profiles'].A1.z).toBe('0.00');
+      const reopened = fromSheetJSWithRules(xlsx);
+      expect(
+        reopened.report.issues.some(({ code }) => code === 'XLSX_BORDER_COLOR_APPROXIMATED'),
+      ).toBe(false);
+      await book.importJSON(reopened.file);
+      const [restored] = book.getSheets();
+      expect(
+        (await restored.getConditionalStyles('A1:H1')).map((style) => style.border === true),
+      ).toEqual([true, true, true, false, false, false, false, name === 'calc-saved.xlsx']);
+      expect((await restored.getConditionalStyles('B2'))[0].border).toBe(true);
+    } finally {
+      await book.deleteStorage();
+    }
+  }
+});
+
+it('omits an outline whose side contains malformed raw style data', () => {
+  const input: SheetJSWorkbook = XLSX.read(
+    readFileSync('benchmarks/xlsx-uniform-border-reader-2026-12-03/source.xlsx'),
+    { bookFiles: true, sheetStubs: true },
+  );
+  const part = input.files!['xl/styles.xml'];
+  const xml = new TextDecoder().decode(part.content);
+  const needle = '<left style="thin"><color rgb="FF8CA098"/></left>';
+  expect(xml).toContain(needle);
+  part.content = new TextEncoder().encode(
+    xml.replace(needle, '<left style="thin">unexpected</left>'),
+  );
+  const { report } = fromSheetJSWithRules(input);
+  expect(report.issues).toContainEqual(
+    expect.objectContaining({ code: 'STYLE_NOT_IMPORTED', count: 7, address: 'A1' }),
+  );
+  expect(report.issues).toContainEqual(
+    expect.objectContaining({ code: 'XLSX_BORDER_COLOR_APPROXIMATED', count: 2 }),
+  );
 });
 
 it('discloses literal boolean round-trip differences without rewriting the exported cells', () => {

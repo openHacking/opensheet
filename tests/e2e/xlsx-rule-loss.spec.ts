@@ -1076,3 +1076,74 @@ test('round-trips base cell styles and number formats through both XLSX workers'
     numberFormat: '0.00',
   });
 });
+
+test('renders and round-trips supported XLSX outlines after compatibility review', async ({
+  page,
+}) => {
+  const buffer = readFileSync(
+    new URL('../../benchmarks/xlsx-uniform-border-reader-2026-12-03/source.xlsx', import.meta.url),
+  );
+  await page.goto('/#budget');
+  await expect(page.locator('#scene-select')).toBeEnabled();
+  const review = page.getByRole('dialog', { name: 'Compatibility report' });
+  const upload = (bytes: Buffer) =>
+    page.locator('#file').setInputFiles({
+      name: 'outlines.xlsx',
+      mimeType: 'application/octet-stream',
+      buffer: bytes,
+    });
+  await upload(buffer);
+  await expect(review).toContainText('Uniform thin borders use the OpenSheet outline color');
+  await expect(review).toContainText('Some base cell style properties are not imported');
+  await review.getByRole('button', { name: 'Import converted workbook' }).click();
+  await expect(page.getByRole('tab', { name: 'Border profiles', exact: true })).toBeVisible();
+  const moveSelection = () =>
+    page.evaluate(() => {
+      const app = window.opensheet;
+      const [sheet] = app.getWorkbook().getSheets();
+      app.selection.set({ sheetId: sheet.id, ...sheet.range('A3').bounds });
+    });
+  await moveSelection();
+  const outlinePixel = () =>
+    page
+      .locator('.os-canvas')
+      .evaluate((element) =>
+        Array.from(
+          (element as HTMLCanvasElement)
+            .getContext('2d')!
+            .getImageData(
+              Math.round(58 * devicePixelRatio),
+              Math.round(30 * devicePixelRatio),
+              1,
+              1,
+            ).data,
+        ).slice(0, 3),
+      );
+  await expect.poll(outlinePixel).toEqual([140, 160, 152]);
+  await page.locator('#export-xlsx').click();
+  await expect(review).toContainText('Supported base cell styles written to XLSX');
+  const download = page.waitForEvent('download');
+  await review.getByRole('button', { name: 'Download converted XLSX' }).click();
+  const converted = await download;
+  const prior = await page.evaluate(() => window.opensheet.getWorkbook().id);
+  await upload(readFileSync((await converted.path())!));
+  await page.waitForFunction((id) => window.opensheet.getWorkbook().id !== id, prior);
+  await page.reload();
+  await expect(page.getByRole('tab', { name: 'Border profiles', exact: true })).toBeVisible();
+  await moveSelection();
+  await expect.poll(outlinePixel).toEqual([140, 160, 152]);
+  const restored = await page.evaluate(async () => {
+    const book = window.opensheet.getWorkbook();
+    const [sheet] = book.getSheets();
+    return {
+      borders: (await sheet.getConditionalStyles('A1:H1')).map((style) => style.border === true),
+      blank: (await sheet.getConditionalStyles('B2'))[0].border,
+      numberFormat: (await book.getCell(sheet.id, 0, 0))?.numberFormat,
+    };
+  });
+  expect(restored).toEqual({
+    borders: [true, true, true, false, false, false, false, false],
+    blank: true,
+    numberFormat: '0.00',
+  });
+});

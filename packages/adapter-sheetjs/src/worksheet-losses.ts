@@ -916,7 +916,64 @@ const neutralAlignment: Record<string, string[]> = {
   readingOrder: ['0'],
 };
 
-type StyleFlags = { visual: boolean; number: boolean; style?: CellStyle };
+// The native border is the renderer's uniform one-pixel outline.
+export const XLSX_DIRECT_BORDER_RGB = 'FF8CA098';
+export const XLSX_BORDER_EDGES = ['left', 'right', 'top', 'bottom'] as const;
+type StyleFlags = {
+  visual: boolean;
+  number: boolean;
+  style?: CellStyle;
+  borderApproximation: boolean;
+};
+
+function simpleBorder(xml: string): 'exact' | 'approximate' | undefined {
+  const border = directXmlChildren(xml, 'border', 7);
+  if (
+    !border ||
+    [...border.fields].some(
+      ([key, value]) =>
+        !(
+          (key === 'outline' && ['1', 'true'].includes(value)) ||
+          (['diagonalUp', 'diagonalDown'].includes(key) && ['0', 'false'].includes(value))
+        ),
+    ) ||
+    new Set(border.children.map(({ name }) => name)).size !== border.children.length
+  )
+    return;
+  const colors: string[] = [];
+  for (const child of border.children) {
+    if (!XLSX_BORDER_EDGES.some((edge) => edge === child.name)) {
+      if (
+        !['diagonal', 'horizontal', 'vertical'].includes(child.name) ||
+        !child.fields ||
+        child.fields.size ||
+        child.body.trim()
+      )
+        return;
+      continue;
+    }
+    const side = directXmlChildren(child.xml, child.name, 1);
+    if (side?.fields.size !== 1 || side.fields.get('style') !== 'thin') return;
+    const color = side.children[0];
+    if (child.body.trim() !== (color?.xml ?? '')) return;
+    if (!color) {
+      colors.push('automatic');
+      continue;
+    }
+    if (color.name !== 'color' || color.body.trim() || color.fields?.size !== 1) return;
+    const rgb = color.fields.get('rgb');
+    if (rgb && /^[\da-f]{8}$/i.test(rgb)) colors.push(rgb.toUpperCase());
+    else if (
+      ['1', 'true'].includes(color.fields.get('auto') ?? '') ||
+      color.fields.get('indexed') === '64'
+    )
+      colors.push('automatic');
+    else return;
+  }
+  if (colors.length !== XLSX_BORDER_EDGES.length || colors.some((color) => color !== colors[0]))
+    return;
+  return colors[0] === XLSX_DIRECT_BORDER_RGB ? 'exact' : 'approximate';
+}
 
 function opaqueRgb(fields?: Map<string, string>) {
   const value = fields?.get('rgb');
@@ -975,8 +1032,8 @@ function baseSolidFill(xml: string) {
 }
 
 function rawCellFormats(xml: string): StyleFlags[] | undefined {
-  const root = directXmlChildren(xml, 'styleSheet', 5, (name) =>
-    ['cellXfs', 'cellStyleXfs', 'numFmts', 'fonts', 'fills'].includes(name),
+  const root = directXmlChildren(xml, 'styleSheet', 6, (name) =>
+    ['cellXfs', 'cellStyleXfs', 'numFmts', 'fonts', 'fills', 'borders'].includes(name),
   );
   if (
     root?.fields.get('xmlns') !== mainNamespace ||
@@ -1000,6 +1057,7 @@ function rawCellFormats(xml: string): StyleFlags[] | undefined {
   const formats = children('numFmts');
   const fonts = children('fonts');
   const fills = children('fills');
+  const borders = children('borders');
   const baselineFont =
     fonts?.[0]?.name === 'font' ? directXmlChildren(fonts[0].xml, 'font', 32) : undefined;
   const defaultFontFields = new Map(
@@ -1011,6 +1069,7 @@ function rawCellFormats(xml: string): StyleFlags[] | undefined {
     defaultFontFields.clear();
   const fontStyles = new Map<number, { style: CellStyle; complete: boolean }>();
   const fillColors = new Map<number, string | undefined>();
+  const borderProfiles = new Map<number, ReturnType<typeof simpleBorder>>();
   if (!entries?.length || !bases || !formats) return;
   const general = new Set(['0']);
   for (const { name, fields } of formats) {
@@ -1022,6 +1081,7 @@ function rawCellFormats(xml: string): StyleFlags[] | undefined {
     const xf = directXmlChildren(entry.xml, 'xf', 4);
     if (!xf || xf.fields.has('xmlns')) return;
     const style: CellStyle = {};
+    let borderApproximation = false;
     const active = (fontOrFill: string) =>
       !['0', 'false'].includes(xf.fields.get(fontOrFill) ?? '');
     const unique = new Set(xf.children.map(({ name }) => name)).size === xf.children.length;
@@ -1064,6 +1124,20 @@ function rawCellFormats(xml: string): StyleFlags[] | undefined {
             const color = fillColors.get(index);
             if (color) {
               style.background = color;
+              return false;
+            }
+          } else if (key === 'borderId') {
+            if (!borderProfiles.has(index)) {
+              const border = borders?.[index];
+              borderProfiles.set(
+                index,
+                border?.name === 'border' ? simpleBorder(border.xml) : undefined,
+              );
+            }
+            const profile = borderProfiles.get(index);
+            if (profile) {
+              style.border = true;
+              borderApproximation = profile === 'approximate';
               return false;
             }
           }
@@ -1111,6 +1185,7 @@ function rawCellFormats(xml: string): StyleFlags[] | undefined {
     return {
       visual: visual || other || !unique || !validFlags,
       number: !general.has(xf.fields.get('numFmtId') ?? '0'),
+      borderApproximation,
       ...(Object.keys(style).length ? { style } : {}),
     };
   };
@@ -1139,7 +1214,7 @@ export type BaseStyleAudit = {
   protection: number;
   defaultStyle: boolean;
   unknown: number;
-  styles: Map<number, { style: CellStyle; partial: boolean }>;
+  styles: Map<number, { style: CellStyle; partial: boolean; borderApproximation: boolean }>;
   lastCell: number;
   sourceRow: number;
   looksUpStyles: boolean;
@@ -1198,7 +1273,11 @@ function auditWorksheetStyleTag(
     if (!flags) audit.unknown++;
     else if (cell) {
       if (flags.style && location !== undefined && audit.styles.size < audit.styleLimit) {
-        audit.styles.set(location, { style: flags.style, partial: flags.visual });
+        audit.styles.set(location, {
+          style: flags.style,
+          partial: flags.visual,
+          borderApproximation: flags.borderApproximation,
+        });
         if (!flags.visual) return true;
       }
       if (flags.visual || flags.style) {

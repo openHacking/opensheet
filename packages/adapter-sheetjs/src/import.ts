@@ -435,6 +435,7 @@ function convertSheetJS(
         address: a,
       });
     let restoredStyles = 0;
+    let approximatedBorders = 0;
     visitCells((row, col, c) => {
       if (c === undefined || c === null) return;
       if (repairedTexts?.size) {
@@ -507,6 +508,7 @@ function convertSheetJS(
           }
           record.styleId = id;
           restoredStyles++;
+          if (mapped.borderApproximation) approximatedBorders++;
           baseStyle.styles.delete(cell);
         }
       }
@@ -542,6 +544,16 @@ function convertSheetJS(
         severity: 'info',
         sheetId: sh.id,
         count: restoredStyles,
+      });
+    if (approximatedBorders)
+      add(r, {
+        code: 'XLSX_BORDER_COLOR_APPROXIMATED',
+        feature: 'style',
+        message: 'Uniform thin borders use the OpenSheet outline color',
+        action: 'approximated',
+        severity: 'warning',
+        sheetId: sh.id,
+        count: approximatedBorders,
       });
     if (baseStyle) {
       for (const [position, { partial }] of baseStyle.styles) {

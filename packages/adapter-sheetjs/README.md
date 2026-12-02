@@ -23,7 +23,7 @@ The same export writes numeric and text conditional formatting as type-guarded e
 
 Formula conditional formatting round-trips a bounded set of same-sheet comparisons, arithmetic, logical tests and aggregates. The adapter preserves operator precedence and reports unsupported predicates and differences in formula evaluation. [Formula verification](../../docs/verification.md#xlsx-formula-conditional-formatting-2026-12-03).
 
-XLSX import and byte export map supported direct font, fill and alignment properties and styled blanks. Export retains each cell's number format and discloses omitted fields or skipped patches. Import of styled blanks requires SheetJS stubs. [Style verification](../../docs/verification.md#xlsx-direct-base-style-export-2026-12-03).
+XLSX import and byte export map supported direct font, fill, alignment and uniform thin outlines, including styled blanks. Export retains each cell's number format and discloses omitted fields or skipped patches. Import of styled blanks requires SheetJS stubs. [Style verification](../../docs/verification.md#xlsx-direct-base-style-export-2026-12-03), [border verification](../../docs/verification.md#xlsx-uniform-cell-borders-2026-12-03).
 
 XLSX import and export report a potential semantic difference for detected `MATCH` and `VLOOKUP` calls. This conservative warning does not inspect the current lookup data: errors, blanks and wildcard matches can behave differently across applications. Strict conversion rejects the warning. The independent reader cases and their limits are documented in [formula reader findings](../../docs/formula-reader-findings.md). Other lookup functions and syntaxes are not fully audited.
 

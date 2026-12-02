@@ -1,7 +1,12 @@
 import type { CellStyle } from '@opensheetjs/core';
 import { add } from './report.js';
 import type { CompatibilityReport } from './types.js';
-import { directXmlChildren, elementTags } from './worksheet-losses.js';
+import {
+  directXmlChildren,
+  elementTags,
+  XLSX_BORDER_EDGES,
+  XLSX_DIRECT_BORDER_RGB,
+} from './worksheet-losses.js';
 
 const namespace = 'http://schemas.openxmlformats.org/spreadsheetml/2006/main';
 const cellBudget = 65536;
@@ -13,10 +18,11 @@ const fields = [
   'color',
   'fontSize',
   'background',
+  'border',
   'align',
   'wrap',
 ] as const;
-const safeFields = new Set<string>([...fields, 'numberFormat', 'border']);
+const safeFields = new Set<string>([...fields, 'numberFormat']);
 const boolean = (tag: string, value?: boolean) =>
   value === undefined ? '' : `<${tag} val="${value ? 1 : 0}"/>`;
 const rgb = (color: string) => `FF${color.slice(1).toUpperCase()}`;
@@ -37,8 +43,10 @@ export function planBaseStyleExport() {
     let profile = profiles.get(style);
     if (!profile) {
       profile = {
-        supported: fields.some((key) => style[key] !== undefined),
-        omitted: style.border === true || Object.keys(style).some((key) => !safeFields.has(key)),
+        supported: fields.some((key) =>
+          key === 'border' ? style.border === true : style[key] !== undefined,
+        ),
+        omitted: Object.keys(style).some((key) => !safeFields.has(key)),
       };
       profiles.set(style, profile);
     }
@@ -96,11 +104,11 @@ export function reportBaseStyleExport(
 }
 
 function cellFormats(xml: string) {
-  const root = directXmlChildren(xml, 'styleSheet', 3, (name) =>
-    ['fonts', 'fills', 'cellXfs'].includes(name),
+  const root = directXmlChildren(xml, 'styleSheet', 4, (name) =>
+    ['fonts', 'fills', 'borders', 'cellXfs'].includes(name),
   );
-  if (root?.fields.get('xmlns') !== namespace || root.children.length !== 3) return;
-  const [fonts, fills, xfs] = root.children;
+  if (root?.fields.get('xmlns') !== namespace || root.children.length !== 4) return;
+  const [fonts, fills, borders, xfs] = root.children;
   if (
     fonts.name !== 'fonts' ||
     fonts.fields?.size !== 1 ||
@@ -108,6 +116,8 @@ function cellFormats(xml: string) {
     fills.name !== 'fills' ||
     fills.fields?.size !== 1 ||
     fills.fields.get('count') !== '2' ||
+    borders.xml !==
+      '<borders count="1"><border><left/><right/><top/><bottom/><diagonal/></border></borders>' ||
     xfs.name !== 'cellXfs' ||
     xfs.fields?.size !== 1
   )
@@ -139,7 +149,7 @@ function cellFormats(xml: string) {
     )
   )
     return;
-  return { fonts, fills, xfs, formats };
+  return { fonts, fills, borders, xfs, formats };
 }
 
 function patchCells(
@@ -208,6 +218,7 @@ export function patchBaseStyles(
   if (!table) return;
   const fonts = new Map<string, number>();
   const fills = new Map<string, number>();
+  const borders = new Map<string, number>();
   const formats = new Map<string, number>();
   const indices = new WeakMap<VisualStyle, Map<number, number>>();
   const indexFor = (style: VisualStyle, base: number) => {
@@ -242,12 +253,20 @@ export function patchBaseStyles(
     const alignment =
       (style.align ? ` horizontal="${style.align}"` : '') +
       (style.wrap === undefined ? '' : ` wrapText="${style.wrap ? 1 : 0}"`);
+    if (style.border && !borders.size) {
+      const sides = XLSX_BORDER_EDGES.map(
+        (edge) => `<${edge} style="thin"><color rgb="${XLSX_DIRECT_BORDER_RGB}"/></${edge}>`,
+      );
+      borders.set(`<border>${sides.join('')}<diagonal/></border>`, 1);
+    }
     let entry = original.xml
       .replace('fontId="0"', `fontId="${fontId}"`)
-      .replace('fillId="0"', `fillId="${fillId}"`);
+      .replace('fillId="0"', `fillId="${fillId}"`)
+      .replace('borderId="0"', `borderId="${style.border ? 1 : 0}"`);
     const apply =
       (fontId ? ' applyFont="1"' : '') +
       (fillId ? ' applyFill="1"' : '') +
+      (style.border ? ' applyBorder="1"' : '') +
       (alignment ? ` applyAlignment="1"><alignment${alignment}/></xf>` : '/>');
     entry = entry.slice(0, -2) + apply;
     const index = formats.get(entry) ?? table.formats.length + formats.size;
@@ -274,6 +293,7 @@ export function patchBaseStyles(
   const stylesheet = styles
     .replace(table.fonts.xml, append(table.fonts.xml, 'fonts', 1, fonts))
     .replace(table.fills.xml, append(table.fills.xml, 'fills', 2, fills))
+    .replace(table.borders.xml, append(table.borders.xml, 'borders', 1, borders))
     .replace(table.xfs.xml, append(table.xfs.xml, 'cellXfs', table.formats.length, formats));
   if (stylesheet.length > stylesheetBudget) return;
   return { worksheets, stylesheet };

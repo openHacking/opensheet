@@ -1,10 +1,16 @@
 # Verification
 
+## XLSX uniform cell borders (2026-12-03)
+
+An openpyxl-authored workbook contains four matching thin edges in the native outline color, dark RGB and automatic color, plus single-edge, diagonal, heavier, mixed-color and inner-edge cases. Import retains supported outlines and reports the two color substitutions. Unsupported geometry is omitted. A separate Calc save of the source removed the inner edge from H1 before import, leaving a representable outline. [Independent observations and SHA-256 hashes](../benchmarks/xlsx-uniform-border-reader-2026-12-03/report.json), [SpreadsheetML border specification](https://learn.microsoft.com/en-us/dotnet/api/documentformat.openxml.spreadsheet.border).
+
+openpyxl confirmed that the export and its Calc save both store four thin RGB `#8ca098` edges on four cells, including a blank, and preserve the numeric format and sampled values. Both files reimport with the native outlines. Adapter tests cover rejected shapes, strict import before color substitution, strict export of the native outline and combinations with other styles. Browser tests sample the rendered outline before export and after reimport and reopen. [Adapter tests](../tests/interop.test.ts), [browser test](../tests/e2e/xlsx-rule-loss.spec.ts).
+
 ## XLSX direct base style export (2026-12-03)
 
 The authored direct-style fixture was imported by OpenSheet with B1 assigned a different numeric format and then exported. openpyxl verified that both populated cells kept bold, italic, single underline, RGB text and fill, 15-point font, left alignment and wrapping. The cells shared font and fill entries and used distinct cell-format indices for `0.00` and `0.0%`. B2 remained an italic blank. The same properties and values survived a Calc save and reimport. [Independent readback and SHA-256 hashes](../benchmarks/xlsx-base-style-export-reader-2026-12-03/report.json).
 
-Adapter tests cover number-format precedence, explicit default font size, unique and repeated style indices, an unsupported border next to a supported font, compressed and unverified archive fallbacks, strict refusal, and coexistence with frozen panes and conditional formatting. A three-browser test exercises import, edit, export, download, reimport and reopen through both Workers. These checks verify stored properties rather than native Excel rendering. [Adapter tests](../tests/interop.test.ts), [browser tests](../tests/e2e/xlsx-rule-loss.spec.ts).
+Adapter tests cover number-format precedence, explicit default font size, unique and repeated style indices, compressed and unverified archive fallbacks, strict refusal, and coexistence with frozen panes and conditional formatting. A three-browser test exercises import, edit, export, download, reimport and reopen through both Workers. These checks verify stored properties rather than native Excel rendering. [Adapter tests](../tests/interop.test.ts), [browser tests](../tests/e2e/xlsx-rule-loss.spec.ts).
 
 ## XLSX direct base style import (2026-12-03)
 

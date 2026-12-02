@@ -1,0 +1,932 @@
+{
+  "date": "2026-12-03",
+  "openpyxl": "3.1.5",
+  "calc": "LibreOfficeDev 26.8.0.0.alpha0 2c87e51eeaa2b413ff4ae097b2705eea1995d8e5",
+  "scope": "Inspect stored border edges, colors, cell values and styles across the authored fixture, the OpenSheet export and Calc saves.",
+  "files": {
+    "source.xlsx": {
+      "sha256": "ef2b004f4e1451a7badd6df79b0002a8a7218b622a2bbf7b9aa44b12032aeb11",
+      "cells": {
+        "A1": {
+          "value": 10,
+          "numberFormat": "0.00",
+          "bold": false,
+          "styleIndex": 1,
+          "diagonalDown": false,
+          "edges": {
+            "left": {
+              "line": "thin",
+              "color": {
+                "rgb": "FF8CA098"
+              }
+            },
+            "right": {
+              "line": "thin",
+              "color": {
+                "rgb": "FF8CA098"
+              }
+            },
+            "top": {
+              "line": "thin",
+              "color": {
+                "rgb": "FF8CA098"
+              }
+            },
+            "bottom": {
+              "line": "thin",
+              "color": {
+                "rgb": "FF8CA098"
+              }
+            }
+          }
+        },
+        "B1": {
+          "value": 20,
+          "numberFormat": "General",
+          "bold": true,
+          "styleIndex": 2,
+          "diagonalDown": false,
+          "edges": {
+            "left": {
+              "line": "thin",
+              "color": {
+                "rgb": "FF222222"
+              }
+            },
+            "right": {
+              "line": "thin",
+              "color": {
+                "rgb": "FF222222"
+              }
+            },
+            "top": {
+              "line": "thin",
+              "color": {
+                "rgb": "FF222222"
+              }
+            },
+            "bottom": {
+              "line": "thin",
+              "color": {
+                "rgb": "FF222222"
+              }
+            }
+          }
+        },
+        "C1": {
+          "value": 30,
+          "numberFormat": "General",
+          "bold": false,
+          "styleIndex": 3,
+          "diagonalDown": false,
+          "edges": {
+            "left": {
+              "line": "thin",
+              "color": null
+            },
+            "right": {
+              "line": "thin",
+              "color": null
+            },
+            "top": {
+              "line": "thin",
+              "color": null
+            },
+            "bottom": {
+              "line": "thin",
+              "color": null
+            }
+          }
+        },
+        "D1": {
+          "value": 40,
+          "numberFormat": "General",
+          "bold": true,
+          "styleIndex": 4,
+          "diagonalDown": false,
+          "edges": {
+            "bottom": {
+              "line": "thin",
+              "color": {
+                "rgb": "FF8CA098"
+              }
+            }
+          }
+        },
+        "E1": {
+          "value": 50,
+          "numberFormat": "General",
+          "bold": false,
+          "styleIndex": 5,
+          "diagonalDown": true,
+          "edges": {
+            "left": {
+              "line": "thin",
+              "color": {
+                "rgb": "FF8CA098"
+              }
+            },
+            "right": {
+              "line": "thin",
+              "color": {
+                "rgb": "FF8CA098"
+              }
+            },
+            "top": {
+              "line": "thin",
+              "color": {
+                "rgb": "FF8CA098"
+              }
+            },
+            "bottom": {
+              "line": "thin",
+              "color": {
+                "rgb": "FF8CA098"
+              }
+            },
+            "diagonal": {
+              "line": "thin",
+              "color": {
+                "rgb": "FF8CA098"
+              }
+            }
+          }
+        },
+        "F1": {
+          "value": 60,
+          "numberFormat": "General",
+          "bold": false,
+          "styleIndex": 6,
+          "diagonalDown": false,
+          "edges": {
+            "left": {
+              "line": "medium",
+              "color": {
+                "rgb": "FF8CA098"
+              }
+            },
+            "right": {
+              "line": "medium",
+              "color": {
+                "rgb": "FF8CA098"
+              }
+            },
+            "top": {
+              "line": "medium",
+              "color": {
+                "rgb": "FF8CA098"
+              }
+            },
+            "bottom": {
+              "line": "medium",
+              "color": {
+                "rgb": "FF8CA098"
+              }
+            }
+          }
+        },
+        "G1": {
+          "value": 70,
+          "numberFormat": "General",
+          "bold": false,
+          "styleIndex": 7,
+          "diagonalDown": false,
+          "edges": {
+            "left": {
+              "line": "thin",
+              "color": {
+                "rgb": "FF8CA098"
+              }
+            },
+            "right": {
+              "line": "thin",
+              "color": {
+                "rgb": "FF223344"
+              }
+            },
+            "top": {
+              "line": "thin",
+              "color": {
+                "rgb": "FF8CA098"
+              }
+            },
+            "bottom": {
+              "line": "thin",
+              "color": {
+                "rgb": "FF8CA098"
+              }
+            }
+          }
+        },
+        "H1": {
+          "value": 80,
+          "numberFormat": "General",
+          "bold": false,
+          "styleIndex": 8,
+          "diagonalDown": false,
+          "edges": {
+            "left": {
+              "line": "thin",
+              "color": {
+                "rgb": "FF8CA098"
+              }
+            },
+            "right": {
+              "line": "thin",
+              "color": {
+                "rgb": "FF8CA098"
+              }
+            },
+            "top": {
+              "line": "thin",
+              "color": {
+                "rgb": "FF8CA098"
+              }
+            },
+            "bottom": {
+              "line": "thin",
+              "color": {
+                "rgb": "FF8CA098"
+              }
+            },
+            "vertical": {
+              "line": "thin",
+              "color": {
+                "rgb": "FF8CA098"
+              }
+            }
+          }
+        },
+        "B2": {
+          "value": null,
+          "numberFormat": "General",
+          "bold": false,
+          "styleIndex": 9,
+          "diagonalDown": false,
+          "edges": {
+            "left": {
+              "line": "thin",
+              "color": {
+                "rgb": "FF8CA098"
+              }
+            },
+            "right": {
+              "line": "thin",
+              "color": {
+                "rgb": "FF8CA098"
+              }
+            },
+            "top": {
+              "line": "thin",
+              "color": {
+                "rgb": "FF8CA098"
+              }
+            },
+            "bottom": {
+              "line": "thin",
+              "color": {
+                "rgb": "FF8CA098"
+              }
+            }
+          }
+        }
+      }
+    },
+    "calc-saved.xlsx": {
+      "sha256": "ee2506fa5c9aee6891806587e3085df4785193d3361e4b91ac7c64ee09823bcc",
+      "cells": {
+        "A1": {
+          "value": 10,
+          "numberFormat": "0.00",
+          "bold": false,
+          "styleIndex": 10,
+          "diagonalDown": false,
+          "edges": {
+            "left": {
+              "line": "thin",
+              "color": {
+                "rgb": "FF8CA098"
+              }
+            },
+            "right": {
+              "line": "thin",
+              "color": {
+                "rgb": "FF8CA098"
+              }
+            },
+            "top": {
+              "line": "thin",
+              "color": {
+                "rgb": "FF8CA098"
+              }
+            },
+            "bottom": {
+              "line": "thin",
+              "color": {
+                "rgb": "FF8CA098"
+              }
+            }
+          }
+        },
+        "B1": {
+          "value": 20,
+          "numberFormat": "General",
+          "bold": true,
+          "styleIndex": 11,
+          "diagonalDown": false,
+          "edges": {
+            "left": {
+              "line": "thin",
+              "color": {
+                "rgb": "FF222222"
+              }
+            },
+            "right": {
+              "line": "thin",
+              "color": {
+                "rgb": "FF222222"
+              }
+            },
+            "top": {
+              "line": "thin",
+              "color": {
+                "rgb": "FF222222"
+              }
+            },
+            "bottom": {
+              "line": "thin",
+              "color": {
+                "rgb": "FF222222"
+              }
+            }
+          }
+        },
+        "C1": {
+          "value": 30,
+          "numberFormat": "General",
+          "bold": false,
+          "styleIndex": 12,
+          "diagonalDown": false,
+          "edges": {
+            "left": {
+              "line": "thin",
+              "color": null
+            },
+            "right": {
+              "line": "thin",
+              "color": null
+            },
+            "top": {
+              "line": "thin",
+              "color": null
+            },
+            "bottom": {
+              "line": "thin",
+              "color": null
+            }
+          }
+        },
+        "D1": {
+          "value": 40,
+          "numberFormat": "General",
+          "bold": true,
+          "styleIndex": 13,
+          "diagonalDown": false,
+          "edges": {
+            "bottom": {
+              "line": "thin",
+              "color": {
+                "rgb": "FF8CA098"
+              }
+            }
+          }
+        },
+        "E1": {
+          "value": 50,
+          "numberFormat": "General",
+          "bold": false,
+          "styleIndex": 14,
+          "diagonalDown": true,
+          "edges": {
+            "left": {
+              "line": "thin",
+              "color": {
+                "rgb": "FF8CA098"
+              }
+            },
+            "right": {
+              "line": "thin",
+              "color": {
+                "rgb": "FF8CA098"
+              }
+            },
+            "top": {
+              "line": "thin",
+              "color": {
+                "rgb": "FF8CA098"
+              }
+            },
+            "bottom": {
+              "line": "thin",
+              "color": {
+                "rgb": "FF8CA098"
+              }
+            },
+            "diagonal": {
+              "line": "thin",
+              "color": {
+                "rgb": "FF8CA098"
+              }
+            }
+          }
+        },
+        "F1": {
+          "value": 60,
+          "numberFormat": "General",
+          "bold": false,
+          "styleIndex": 15,
+          "diagonalDown": false,
+          "edges": {
+            "left": {
+              "line": "medium",
+              "color": {
+                "rgb": "FF8CA098"
+              }
+            },
+            "right": {
+              "line": "medium",
+              "color": {
+                "rgb": "FF8CA098"
+              }
+            },
+            "top": {
+              "line": "medium",
+              "color": {
+                "rgb": "FF8CA098"
+              }
+            },
+            "bottom": {
+              "line": "medium",
+              "color": {
+                "rgb": "FF8CA098"
+              }
+            }
+          }
+        },
+        "G1": {
+          "value": 70,
+          "numberFormat": "General",
+          "bold": false,
+          "styleIndex": 16,
+          "diagonalDown": false,
+          "edges": {
+            "left": {
+              "line": "thin",
+              "color": {
+                "rgb": "FF8CA098"
+              }
+            },
+            "right": {
+              "line": "thin",
+              "color": {
+                "rgb": "FF223344"
+              }
+            },
+            "top": {
+              "line": "thin",
+              "color": {
+                "rgb": "FF8CA098"
+              }
+            },
+            "bottom": {
+              "line": "thin",
+              "color": {
+                "rgb": "FF8CA098"
+              }
+            }
+          }
+        },
+        "H1": {
+          "value": 80,
+          "numberFormat": "General",
+          "bold": false,
+          "styleIndex": 17,
+          "diagonalDown": false,
+          "edges": {
+            "left": {
+              "line": "thin",
+              "color": {
+                "rgb": "FF8CA098"
+              }
+            },
+            "right": {
+              "line": "thin",
+              "color": {
+                "rgb": "FF8CA098"
+              }
+            },
+            "top": {
+              "line": "thin",
+              "color": {
+                "rgb": "FF8CA098"
+              }
+            },
+            "bottom": {
+              "line": "thin",
+              "color": {
+                "rgb": "FF8CA098"
+              }
+            }
+          }
+        },
+        "B2": {
+          "value": null,
+          "numberFormat": "General",
+          "bold": false,
+          "styleIndex": 18,
+          "diagonalDown": false,
+          "edges": {
+            "left": {
+              "line": "thin",
+              "color": {
+                "rgb": "FF8CA098"
+              }
+            },
+            "right": {
+              "line": "thin",
+              "color": {
+                "rgb": "FF8CA098"
+              }
+            },
+            "top": {
+              "line": "thin",
+              "color": {
+                "rgb": "FF8CA098"
+              }
+            },
+            "bottom": {
+              "line": "thin",
+              "color": {
+                "rgb": "FF8CA098"
+              }
+            }
+          }
+        }
+      }
+    },
+    "opensheet-export.xlsx": {
+      "sha256": "e0c5cf50cd85e1bc23362b31e7b31bd8cd3956a64d4abaeea89c3f9cd579c63e",
+      "cells": {
+        "A1": {
+          "value": 10,
+          "numberFormat": "0.00",
+          "bold": false,
+          "styleIndex": 2,
+          "diagonalDown": false,
+          "edges": {
+            "left": {
+              "line": "thin",
+              "color": {
+                "rgb": "FF8CA098"
+              }
+            },
+            "right": {
+              "line": "thin",
+              "color": {
+                "rgb": "FF8CA098"
+              }
+            },
+            "top": {
+              "line": "thin",
+              "color": {
+                "rgb": "FF8CA098"
+              }
+            },
+            "bottom": {
+              "line": "thin",
+              "color": {
+                "rgb": "FF8CA098"
+              }
+            }
+          }
+        },
+        "B1": {
+          "value": 20,
+          "numberFormat": "General",
+          "bold": true,
+          "styleIndex": 3,
+          "diagonalDown": false,
+          "edges": {
+            "left": {
+              "line": "thin",
+              "color": {
+                "rgb": "FF8CA098"
+              }
+            },
+            "right": {
+              "line": "thin",
+              "color": {
+                "rgb": "FF8CA098"
+              }
+            },
+            "top": {
+              "line": "thin",
+              "color": {
+                "rgb": "FF8CA098"
+              }
+            },
+            "bottom": {
+              "line": "thin",
+              "color": {
+                "rgb": "FF8CA098"
+              }
+            }
+          }
+        },
+        "C1": {
+          "value": 30,
+          "numberFormat": "General",
+          "bold": false,
+          "styleIndex": 4,
+          "diagonalDown": false,
+          "edges": {
+            "left": {
+              "line": "thin",
+              "color": {
+                "rgb": "FF8CA098"
+              }
+            },
+            "right": {
+              "line": "thin",
+              "color": {
+                "rgb": "FF8CA098"
+              }
+            },
+            "top": {
+              "line": "thin",
+              "color": {
+                "rgb": "FF8CA098"
+              }
+            },
+            "bottom": {
+              "line": "thin",
+              "color": {
+                "rgb": "FF8CA098"
+              }
+            }
+          }
+        },
+        "D1": {
+          "value": 40,
+          "numberFormat": "General",
+          "bold": true,
+          "styleIndex": 5,
+          "diagonalDown": false,
+          "edges": {}
+        },
+        "E1": {
+          "value": 50,
+          "numberFormat": "General",
+          "bold": false,
+          "styleIndex": 0,
+          "diagonalDown": false,
+          "edges": {}
+        },
+        "F1": {
+          "value": 60,
+          "numberFormat": "General",
+          "bold": false,
+          "styleIndex": 0,
+          "diagonalDown": false,
+          "edges": {}
+        },
+        "G1": {
+          "value": 70,
+          "numberFormat": "General",
+          "bold": false,
+          "styleIndex": 0,
+          "diagonalDown": false,
+          "edges": {}
+        },
+        "H1": {
+          "value": 80,
+          "numberFormat": "General",
+          "bold": false,
+          "styleIndex": 0,
+          "diagonalDown": false,
+          "edges": {}
+        },
+        "B2": {
+          "value": null,
+          "numberFormat": "General",
+          "bold": false,
+          "styleIndex": 4,
+          "diagonalDown": false,
+          "edges": {
+            "left": {
+              "line": "thin",
+              "color": {
+                "rgb": "FF8CA098"
+              }
+            },
+            "right": {
+              "line": "thin",
+              "color": {
+                "rgb": "FF8CA098"
+              }
+            },
+            "top": {
+              "line": "thin",
+              "color": {
+                "rgb": "FF8CA098"
+              }
+            },
+            "bottom": {
+              "line": "thin",
+              "color": {
+                "rgb": "FF8CA098"
+              }
+            }
+          }
+        }
+      }
+    },
+    "opensheet-calc-saved.xlsx": {
+      "sha256": "e18fefdc72521fb1b4e5e130254a1a141c146fadace73118c92a03e87a61b5b4",
+      "cells": {
+        "A1": {
+          "value": 10,
+          "numberFormat": "0.00",
+          "bold": false,
+          "styleIndex": 5,
+          "diagonalDown": false,
+          "edges": {
+            "left": {
+              "line": "thin",
+              "color": {
+                "rgb": "FF8CA098"
+              }
+            },
+            "right": {
+              "line": "thin",
+              "color": {
+                "rgb": "FF8CA098"
+              }
+            },
+            "top": {
+              "line": "thin",
+              "color": {
+                "rgb": "FF8CA098"
+              }
+            },
+            "bottom": {
+              "line": "thin",
+              "color": {
+                "rgb": "FF8CA098"
+              }
+            }
+          }
+        },
+        "B1": {
+          "value": 20,
+          "numberFormat": "General",
+          "bold": true,
+          "styleIndex": 6,
+          "diagonalDown": false,
+          "edges": {
+            "left": {
+              "line": "thin",
+              "color": {
+                "rgb": "FF8CA098"
+              }
+            },
+            "right": {
+              "line": "thin",
+              "color": {
+                "rgb": "FF8CA098"
+              }
+            },
+            "top": {
+              "line": "thin",
+              "color": {
+                "rgb": "FF8CA098"
+              }
+            },
+            "bottom": {
+              "line": "thin",
+              "color": {
+                "rgb": "FF8CA098"
+              }
+            }
+          }
+        },
+        "C1": {
+          "value": 30,
+          "numberFormat": "General",
+          "bold": false,
+          "styleIndex": 7,
+          "diagonalDown": false,
+          "edges": {
+            "left": {
+              "line": "thin",
+              "color": {
+                "rgb": "FF8CA098"
+              }
+            },
+            "right": {
+              "line": "thin",
+              "color": {
+                "rgb": "FF8CA098"
+              }
+            },
+            "top": {
+              "line": "thin",
+              "color": {
+                "rgb": "FF8CA098"
+              }
+            },
+            "bottom": {
+              "line": "thin",
+              "color": {
+                "rgb": "FF8CA098"
+              }
+            }
+          }
+        },
+        "D1": {
+          "value": 40,
+          "numberFormat": "General",
+          "bold": true,
+          "styleIndex": 8,
+          "diagonalDown": false,
+          "edges": {}
+        },
+        "E1": {
+          "value": 50,
+          "numberFormat": "General",
+          "bold": false,
+          "styleIndex": 9,
+          "diagonalDown": false,
+          "edges": {}
+        },
+        "F1": {
+          "value": 60,
+          "numberFormat": "General",
+          "bold": false,
+          "styleIndex": 9,
+          "diagonalDown": false,
+          "edges": {}
+        },
+        "G1": {
+          "value": 70,
+          "numberFormat": "General",
+          "bold": false,
+          "styleIndex": 9,
+          "diagonalDown": false,
+          "edges": {}
+        },
+        "H1": {
+          "value": 80,
+          "numberFormat": "General",
+          "bold": false,
+          "styleIndex": 9,
+          "diagonalDown": false,
+          "edges": {}
+        },
+        "B2": {
+          "value": null,
+          "numberFormat": "General",
+          "bold": false,
+          "styleIndex": 7,
+          "diagonalDown": false,
+          "edges": {
+            "left": {
+              "line": "thin",
+              "color": {
+                "rgb": "FF8CA098"
+              }
+            },
+            "right": {
+              "line": "thin",
+              "color": {
+                "rgb": "FF8CA098"
+              }
+            },
+            "top": {
+              "line": "thin",
+              "color": {
+                "rgb": "FF8CA098"
+              }
+            },
+            "bottom": {
+              "line": "thin",
+              "color": {
+                "rgb": "FF8CA098"
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}
