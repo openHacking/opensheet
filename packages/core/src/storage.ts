@@ -123,6 +123,22 @@ const decode = <T>(value: unknown, id: IDBValidKey): T | undefined => {
   );
   return tuple[1] as T;
 };
+
+function accountedRecordLength(id: string, record: unknown, ledger: unknown): number {
+  const size = decode<number>(ledger, id);
+  assert(
+    Number.isSafeInteger(size) && size! > 0,
+    'CORRUPT_STORAGE',
+    'Missing or invalid storage ledger; restore a backup',
+  );
+  assert(
+    record instanceof Uint8Array && record.byteLength === size,
+    'CORRUPT_STORAGE',
+    'Record length differs from storage ledger; restore a backup',
+  );
+  return size!;
+}
+
 export class Database {
   private constructor(readonly db: IDBDatabase) {}
   static async open(name = 'opensheet') {
@@ -181,6 +197,21 @@ export class Database {
       (await request(this.db.transaction(store).objectStore(store).getKey(range))) !== undefined
     );
   }
+  /** Use one read transaction so page compression cannot race its ledger lookup. */
+  async readAccountedPage(id: string): Promise<Uint8Array> {
+    const tx = this.db.transaction(['records', 'sizes']);
+    const [record, ledger] = await Promise.all([
+      request<unknown>(tx.objectStore('records').get(id)),
+      request<unknown>(tx.objectStore('sizes').get(id)),
+    ]);
+    assert(
+      record instanceof Uint8Array && record[0] === 1,
+      'CORRUPT_STORAGE',
+      'Invalid stored page record',
+    );
+    accountedRecordLength(id, record, ledger);
+    return record.subarray(1);
+  }
   /** Compare raw record lengths with their ledger entries in bounded read transactions. */
   async recordSizes(ids: readonly string[]): Promise<number[]> {
     const result: number[] = [];
@@ -200,18 +231,7 @@ export class Database {
           const check = () => {
             if (--pending !== 0) return;
             try {
-              const size = decode<number>(ledger.result, id);
-              assert(
-                Number.isSafeInteger(size) && size! > 0,
-                'CORRUPT_STORAGE',
-                'Missing or invalid storage ledger; restore a backup',
-              );
-              assert(
-                record.result instanceof Uint8Array && record.result.byteLength === size,
-                'CORRUPT_STORAGE',
-                'Record length differs from storage ledger; restore a backup',
-              );
-              result.push(size!);
+              result.push(accountedRecordLength(id, record.result, ledger.result));
               index++;
               next();
             } catch (error) {

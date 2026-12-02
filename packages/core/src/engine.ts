@@ -3669,6 +3669,69 @@ export class Engine {
       }
     }
   }
+  private async verifyHistoricalPage(address: string, pointer: Pointer, metadata: Metadata) {
+    this.check();
+    const [sheetId, row, column] = address.split('/');
+    const sheet = metadata.snapshot.sheets.find((item) => item.id === sheetId)!;
+    const rows = this.axis(sheet.rowOrder),
+      columns = this.axis(sheet.columnOrder);
+    let page: ColumnPage;
+    try {
+      page = decodeBlock(await this.inflate(await this.db.readAccountedPage(pointer.id)));
+    } catch (error) {
+      if (!(error instanceof OpenSheetError)) throw error;
+      throw new OpenSheetError(
+        'CORRUPT_STORAGE',
+        `Invalid historical page (${error.message}). Restore a backup.`,
+      );
+    }
+    this.check();
+    assert(
+      page.row === +row && page.column === +column,
+      'CORRUPT_STORAGE',
+      'Historical page address differs',
+    );
+    let count = 0,
+      retained = 0,
+      lowRows = 0,
+      highRows = 0,
+      columnMask = 0;
+    const styles = new Set<string>();
+    for (const cell of page.records()) {
+      assert(
+        rows.get(cell.rowId) !== undefined && columns.get(cell.columnId) !== undefined,
+        'CORRUPT_STORAGE',
+        'Historical page contains a cell outside the sheet axes',
+      );
+      if (cell.styleId !== undefined) {
+        assert(
+          Object.hasOwn(metadata.snapshot.styles, cell.styleId),
+          'CORRUPT_STORAGE',
+          'Historical page references an unknown style',
+        );
+        styles.add(cell.styleId);
+      }
+      retained++;
+      if (cell.input.type !== 'blank') count++;
+      const rowBit = cell.rowId % BLOCK_ROWS;
+      if (rowBit < 32) lowRows |= 1 << rowBit;
+      else highRows |= 1 << (rowBit - 32);
+      columnMask |= 1 << cell.columnId % BLOCK_COLUMNS;
+    }
+    const rowMask = (BigInt(highRows >>> 0) << 32n) | BigInt(lowRows >>> 0);
+    assert(
+      retained > 0 &&
+        count === pointer.count &&
+        (pointer.rowMask === undefined || BigInt(`0x${pointer.rowMask}`) === rowMask) &&
+        (pointer.columnMask === undefined || pointer.columnMask === columnMask >>> 0) &&
+        (pointer.styles === undefined ||
+          (styles.size === pointer.styles.length &&
+            pointer.styles.every((style) => styles.delete(style)))),
+      'CORRUPT_STORAGE',
+      'Historical page differs from its directory entry',
+    );
+    this.cache.set(pointer.id, page, page.bytes);
+  }
   async history(redo: boolean) {
     assert(this.writer, 'READ_ONLY', 'Workbook is open in another tab');
     this.cancelled = false;
@@ -3711,6 +3774,11 @@ export class Engine {
     };
     // Historical pages and metadata must agree before the new head is published.
     this.checkDirectorySheets(next, metadata);
+    for (const [address, before, after] of h.changes) {
+      const pointer = redo ? after : before;
+      if (pointer && !this.samePointer(pointer, this.head.blocks[address]))
+        await this.verifyHistoricalPage(address, pointer, metadata);
+    }
     await this.filters(next, metadata);
     await this.publish(next, metadata, next.meta === this.head.meta ? h.ranges : undefined);
     return {

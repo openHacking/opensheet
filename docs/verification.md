@@ -1,5 +1,13 @@
 # Verification
 
+## Historical data pages before history publication (2026-12-03)
+
+Undo and redo read each incoming page with its ledger in one IndexedDB read transaction. Before publication, the engine decodes the page, checks the checksum when the page is compressed, and verifies the address, cell identities, style references, occupancy masks and populated-cell count against the target revision. A page already present with the same directory entry is outside this check. The validation retains no separate copy of the workbook and uses the existing bounded page cache.
+
+Fault tests corrupt the second of two incoming pages with a same-length invalid header, wrong page coordinates, an out-of-axis cell, incorrect occupancy, a missing ledger or an invalid checksum. In both history directions, all 36 browser cases preserve the revision, calculated values, both history branches and all four IndexedDB stores. The tests repair the page, retry and verify the recovered values after reopening. The checksum case retries with a valid compressed page. The combined browser suite passed 129 cases, including compaction, sort publication and the 99,999-row deletion and restoration. [Fault tests](../tests/e2e/historical-page-publication.spec.ts) · [Large deletion tests](../tests/e2e/large-axis-delete.spec.ts).
+
+The packed candidate also passed the published npm 0.1.1 upgrade fixture in all three browsers, including undo and redo of the cross-sheet formula edit. [Historical upgrade probe](../scripts/historical-upgrade-acceptance.mjs).
+
 ## Historical metadata validation before recovery (2026-12-02)
 
 The engine validates worksheet geometry in every distinct undo and redo metadata revision before reclaiming local records. It checks the compressed axis runs for intersections and invalid identities, confirms that formatted row and column IDs are present, and checks sheet names, visibility, freezes, filters and merges with the same geometry checks used at import. The number of axis intervals depends on the stored runs. A contiguous 100,000-row run needs one interval.

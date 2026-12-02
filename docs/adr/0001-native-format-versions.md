@@ -27,6 +27,8 @@ The current reader also rejects unknown head and top-level stored-metadata field
 
 Opening also checks each distinct revision referenced by undo or redo before reclamation. It validates the metadata envelope, schema marker, sheet identities, compressed axis intervals and membership of axis metadata. Freeze, filter and merge limits use the validated dimensions. The check works on axis runs and defers expanding their identities until the revision is restored. It does not decode every historical cell page.
 
+Before undo or redo publishes a new head, the engine validates the pages that operation brings into the workbook. It reads each page and its size ledger together and checks the decoded page, its cell identities and its directory entry against the target metadata. A failed check preserves the published head and both history branches.
+
 ## Rules for future changes
 
 1. A semantic addition such as validation rules must have an explicit file-schema version and a reader that either preserves and enforces its semantics or rejects it. Hiding mandatory semantics in generic extensions is insufficient because older readers may ignore them.
