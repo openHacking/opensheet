@@ -18,6 +18,7 @@ test('performance example measures a complete workload and restores stored data'
   const file = await (await download).path();
   const fs = await import('node:fs');
   const result = JSON.parse(fs.readFileSync(file!, 'utf8'));
+  expect(result.protocol.generationBudget).toBe('previous-head-and-staging');
   expect(result.protocol.editRowSampling).toBe('evenly-spaced-inclusive-v1');
   expect(result.protocol.scrollSampling).toBe('evenly-spaced-2d-permuted-inclusive-v2');
   expect(result.protocol.viewportValidation).toBe('viewport-rectangle-cached-value-display-v2');

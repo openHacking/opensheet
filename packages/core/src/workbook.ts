@@ -1448,7 +1448,7 @@ export class Workbook {
       signal,
     ) as Promise<{ match?: { row: number; column: number }; count: number }>;
   }
-  async generate(count: number, budget = this.view.budget) {
+  async generate(count: number, budget = this.view.budget, options?: { sheetName?: string }) {
     assert(!this.isReadOnly, 'READ_ONLY', 'Workbook is read only');
     assert(
       !this.batch &&
@@ -1462,7 +1462,7 @@ export class Workbook {
     this.generateRunning = true;
     let acknowledged = false;
     try {
-      const view = await this.rpc('generate', [count, budget]);
+      const view = await this.rpc('generate', [count, budget, options?.sheetName]);
       acknowledged = true;
       this.adopt(view);
       this.notifyRevision();

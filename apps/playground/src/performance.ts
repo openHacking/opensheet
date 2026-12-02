@@ -192,9 +192,12 @@ export function createPerformance(
     const candidateStart = performance.now();
     const result: Measurement = { cells: count, passed: false, rounds: [] };
     try {
-      const book = await empty();
       abort.signal.throwIfAborted();
-      await book.generate(count, budgetMiB * 1048576);
+      const book = app.getWorkbook();
+      lastBook = book;
+      app.getGrid()!.setReadOnly(true);
+      await book.generate(count, budgetMiB * 1048576, { sheetName: 'Performance' });
+      state.dirty = false;
       await app.attachWorkbook(book);
       app.getGrid()!.setReadOnly(true);
       for (let round = 0; round < 3; round++) {
@@ -537,7 +540,6 @@ export function createPerformance(
         ? 'Stopped — incomplete tests do not count as passed.'
         : 'Finished — largest passed is an observed result, not a universal limit.';
       app.getGrid()?.setReadOnly(app.getWorkbook().isReadOnly);
-      state.dirty = false;
       update();
     }
   }
@@ -614,6 +616,7 @@ export function createPerformance(
                   ? 'finished'
                   : 'ready',
             protocol: {
+              generationBudget: 'previous-head-and-staging',
               operationTiming: traceOperations,
               rounds: 3,
               editWarmups: 5,

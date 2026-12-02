@@ -1,5 +1,11 @@
 # Verification
 
+## Atomic Performance Lab generation (2026-12-02)
+
+Capacity testing stages a fresh Performance sheet under the existing workbook ID and publishes one revision. The previous revision remains available until publication. The configured application budget includes the previous head and its reachable records, history, and the staged fixture. New capacity reports identify this policy with `protocol.generationBudget: "previous-head-and-staging"`. Earlier reports measured generation after an initial clear, so their budget cutoffs used a different starting footprint.
+
+The [browser regression](../tests/e2e/performance-generation.spec.ts) injects a quota error while storing a generated record, uses Stop while the IndexedDB head write is held open, closes a tab while that transaction is open, and closes a tab after commit while withholding the Worker acknowledgement. Chromium, Firefox and WebKit reopen the same workbook ID with the previous revision and undo history for the first three cases. After commit, they reopen the new revision with all 10,000 fixture values and empty undo history. The quota case first failed against the old implementation because reopening returned the interim cleared sheet. Physical interruption and tab closure during explicit Performance Lab Clear or Reset remain open.
+
 ## Automatic cleanup of interrupted demo creation and reset (2026-12-02)
 
 Regular scene creation and reset now use the same [workbook candidate journal](../apps/playground/src/workbook-candidates.ts) as backup restore. A freshly prepared workbook holds its lease through reference publication, which removes its journal entry in the same transaction. Template workbooks used to populate demos hold their own journal entry and lease until disposal. The app still builds and serializes the same templates, so sample edits stay out of the published workbook's undo history.

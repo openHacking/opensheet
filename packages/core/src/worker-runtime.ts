@@ -170,7 +170,7 @@ export function serveWorker(scope: {
               result = await engine.history(args[0]);
               break;
             case 'generate':
-              result = await engine.generate(args[0], args[1]);
+              result = await engine.generate(args[0], args[1], args[2]);
               break;
             case 'importBinary':
               result = await engine.importBinary(args[0]);

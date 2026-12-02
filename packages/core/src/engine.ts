@@ -47,7 +47,7 @@ import {
   type PasteCell,
 } from './commands/helpers.js';
 import { formatValue } from './format.js';
-import { checkBounds, validateJSONValue, validateSnapshot } from './model.js';
+import { checkBounds, createSnapshot, validateJSONValue, validateSnapshot } from './model.js';
 import {
   BLOCK_ROWS,
   BLOCK_COLUMNS,
@@ -198,7 +198,7 @@ export class Engine {
   private cache: ByteCache<ColumnPage>;
   private cancelled = false;
   private importRead?: AbortController;
-  private commandPublication?: AbortController;
+  private headPublication?: AbortController;
   private poisoned = false;
   private writer = false;
   private release?: () => void;
@@ -302,7 +302,7 @@ export class Engine {
     this.cancelled = true;
     const reason = new OpenSheetError('ABORTED', 'Operation cancelled');
     this.importRead?.abort(reason);
-    this.commandPublication?.abort(reason);
+    this.headPublication?.abort(reason);
   }
   async open(
     input?: WorkbookSnapshot | WorkbookFile,
@@ -2126,7 +2126,7 @@ export class Engine {
   importBinary(input: Blob | Uint8Array | ReadableStream<Uint8Array>) {
     return this.importJSON({ binary: input } as unknown as WorkbookFile);
   }
-  async generate(count: number, budget: number) {
+  async generate(count: number, budget: number, sheetName?: string) {
     assert(this.writer, 'READ_ONLY', 'Workbook is open in another tab');
     assert(
       Number.isSafeInteger(count) && count > 0 && count <= 10_000_000,
@@ -2138,7 +2138,13 @@ export class Engine {
     this.changed.clear();
     this.allocated.clear();
     this.pins.clear();
-    const metadata: Metadata = structuredClone(this.metadata);
+    const metadata: Metadata =
+      sheetName === undefined
+        ? structuredClone(this.metadata)
+        : {
+            snapshot: { ...createSnapshot({ sheets: [{ name: sheetName }] }), workbookId: this.id },
+            filtered: {},
+          };
     const sh = metadata.snapshot.sheets[0];
     sh.rowOrder = Array.from({ length: Math.ceil(count / 100) }, (_, i) => i);
     sh.columnOrder = Array.from({ length: 100 }, (_, i) => i);
@@ -2165,6 +2171,8 @@ export class Engine {
     };
     const old = await this.liveIds();
     for (const address of Object.keys(this.head.blocks)) this.changed.add(address);
+    const publication = new AbortController();
+    this.headPublication = publication;
     try {
       for (let r = 0; r < sh.rowOrder.length; r += BLOCK_ROWS)
         for (let c = 0; c < 100; c += BLOCK_COLUMNS) {
@@ -2193,12 +2201,14 @@ export class Engine {
           });
         }
       next.meta = await this.allocate(encodeMetadata(metadata), budget);
-      await this.publish(next, metadata);
+      await this.publish(next, metadata, undefined, publication.signal);
       await this.cleanup([...old, ...this.allocations]);
       return this.view();
     } catch (error) {
       await this.cleanup(this.allocations);
       throw error;
+    } finally {
+      this.headPublication = undefined;
     }
   }
   private async filters(head: Head, metadata: Metadata) {
@@ -2550,7 +2560,7 @@ export class Engine {
     let metadataDirty = false;
     const ranges: Selection[] = [];
     const publication = new AbortController();
-    this.commandPublication = publication;
+    this.headPublication = publication;
     try {
       for (const command of commands) {
         this.check();
@@ -2702,7 +2712,7 @@ export class Engine {
       await this.cleanup(this.allocations);
       throw error;
     } finally {
-      this.commandPublication = undefined;
+      this.headPublication = undefined;
     }
   }
   private async pasteTile(command: Command, next: Head, metadata: Metadata) {
