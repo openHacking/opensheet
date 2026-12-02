@@ -1,0 +1,96 @@
+{
+  "commit": "51700562cdfe180131dba3843f1a25f09de29fd7",
+  "comparisonSha256": "7eb55b836fc7cb6710f1464a5a1d83aa4072fcd16b507b4f3e554602646bb89c",
+  "packages": [
+    {
+      "name": "adapter-sheetjs",
+      "differingByteOffsets": [
+        9
+      ],
+      "macosOsByte": 19,
+      "linuxOsByte": 3,
+      "matchingTarSha256": "dddfead1ebe1d7b0f4e7aac31cf506ff24b0f6a4b987bf132d1a4a3ccfa394f4"
+    },
+    {
+      "name": "core",
+      "differingByteOffsets": [
+        9
+      ],
+      "macosOsByte": 19,
+      "linuxOsByte": 3,
+      "matchingTarSha256": "3b0591eb2ea695229ab49a91e83b477bdac9d69573adafe58c776992bdf0d519"
+    },
+    {
+      "name": "formats",
+      "differingByteOffsets": [
+        9
+      ],
+      "macosOsByte": 19,
+      "linuxOsByte": 3,
+      "matchingTarSha256": "cef3419cbd7c40c675091376cabd7bf8e0cea2adbc4c499cf8d813e7454fe5a4"
+    },
+    {
+      "name": "formula",
+      "differingByteOffsets": [
+        9
+      ],
+      "macosOsByte": 19,
+      "linuxOsByte": 3,
+      "matchingTarSha256": "23c5652734e2a87567662c828c884f49f5c15095dc8d37268dc21871f27f1c2c"
+    },
+    {
+      "name": "opensheet",
+      "differingByteOffsets": [
+        9
+      ],
+      "macosOsByte": 19,
+      "linuxOsByte": 3,
+      "matchingTarSha256": "b836e487714e1489627baf613a7f9c9b7320225ab360e6a18dc0ac8302469bb2"
+    },
+    {
+      "name": "plugin-sdk",
+      "differingByteOffsets": [
+        9
+      ],
+      "macosOsByte": 19,
+      "linuxOsByte": 3,
+      "matchingTarSha256": "2acc1911d85c1a18c318b9ea739d72b3f66a1a98259b6d1d00ed96e5c2cf70aa"
+    },
+    {
+      "name": "react",
+      "differingByteOffsets": [
+        9
+      ],
+      "macosOsByte": 19,
+      "linuxOsByte": 3,
+      "matchingTarSha256": "8e8296518e9100c11ade60dca3d8bb4b4e2d4a12dccd988143ea98abf46a40a2"
+    },
+    {
+      "name": "renderer",
+      "differingByteOffsets": [
+        9
+      ],
+      "macosOsByte": 19,
+      "linuxOsByte": 3,
+      "matchingTarSha256": "c0653c43e7b160b91c1cf868009213b80d46175a5d423d22b81dedf228adcaa2"
+    },
+    {
+      "name": "testing",
+      "differingByteOffsets": [
+        9
+      ],
+      "macosOsByte": 19,
+      "linuxOsByte": 3,
+      "matchingTarSha256": "0926866f251d0f33856b98da01e1e5449d9b75197fa4487c28babefd2001f0ab"
+    },
+    {
+      "name": "vue",
+      "differingByteOffsets": [
+        9
+      ],
+      "macosOsByte": 19,
+      "linuxOsByte": 3,
+      "matchingTarSha256": "52824ad9d018aa57fc879fa5f6d1b7dc0a6318251624f38e50a6f438e1e2a6fc"
+    }
+  ]
+}

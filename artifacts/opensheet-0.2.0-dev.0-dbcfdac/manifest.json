@@ -1,0 +1,98 @@
+{
+  "version": "0.2.0-dev.0",
+  "createdAt": "2026-12-02T08:28:52.853Z",
+  "source": {
+    "algorithm": "sha256-path-length-content-v1",
+    "files": 417,
+    "sha256": "857f50447a2e64f14a52059787d48dd28fa85c535106e77626f6266db7ec57bf"
+  },
+  "build": {
+    "algorithm": "sha256-path-length-content-v1",
+    "files": 12,
+    "sha256": "7c6b4a5b76e389e9a4715ee37effc76c0ab168b433cdd42f4a75440aa0f30285"
+  },
+  "evidence": {
+    "clean": {
+      "path": "benchmarks/clean-build-dbcfdac-macos-2026-12-02.json",
+      "sha256": "8475971909c8f8f00ba996b51b950d36bfcef3e82e291a147b05bb1586068291",
+      "commit": "dbcfdac9ce7f90d4221ba428b66b56c46cfdf8f6"
+    },
+    "consumer": {
+      "path": "benchmarks/release-pack-dbcfdac-2026-12-02.json",
+      "sha256": "825cfbe5ef38a5f5fa68073f797cac4dd20b9a17bd431c3ddc87124779fbca20"
+    }
+  },
+  "scope": "Unpublished development archives verified against same-host independent-directory builds and installed-consumer results; no signing, registry publication, cross-platform or release approval.",
+  "packages": [
+    {
+      "name": "@opensheetjs/adapter-sheetjs",
+      "version": "0.2.0-dev.0",
+      "file": "adapter-sheetjs.tgz",
+      "bytes": 66606,
+      "sha256": "39a2e355f0d03d044bb29f08133c9a66c79a27ab63452d99d35360431a0c95da"
+    },
+    {
+      "name": "@opensheetjs/core",
+      "version": "0.2.0-dev.0",
+      "file": "core.tgz",
+      "bytes": 252603,
+      "sha256": "31de236a3131b49f21ac9dc8aadf6a3c04137d8ff0fea8495834ec61ab4f2ec3"
+    },
+    {
+      "name": "@opensheetjs/formats",
+      "version": "0.2.0-dev.0",
+      "file": "formats.tgz",
+      "bytes": 19127,
+      "sha256": "7f08465ca170504d6719b51abcfc6038e798f29a0d94dac5dbe41b85ad7d1944"
+    },
+    {
+      "name": "@opensheetjs/formula",
+      "version": "0.2.0-dev.0",
+      "file": "formula.tgz",
+      "bytes": 45837,
+      "sha256": "4d875141ae75ae240defbaf48198f8e1a8e3416415bcbc7a457069f43cb50c9e"
+    },
+    {
+      "name": "opensheet",
+      "version": "0.2.0-dev.0",
+      "file": "opensheet.tgz",
+      "bytes": 84745,
+      "sha256": "fba9e6cbb15867bc5dbb068757874aecbdfbedbc880218f7053422e94e8edbc0"
+    },
+    {
+      "name": "@opensheetjs/plugin-sdk",
+      "version": "0.2.0-dev.0",
+      "file": "plugin-sdk.tgz",
+      "bytes": 16072,
+      "sha256": "9b0d0702214a57dd2634391d87e685b92ef395906a46661ec5de0e13fe4067e9"
+    },
+    {
+      "name": "@opensheetjs/react",
+      "version": "0.2.0-dev.0",
+      "file": "react.tgz",
+      "bytes": 6682,
+      "sha256": "3b319e6605fe7673a9e03fbfd20219ad89753f1553f6af82429e771a02909668"
+    },
+    {
+      "name": "@opensheetjs/renderer",
+      "version": "0.2.0-dev.0",
+      "file": "renderer.tgz",
+      "bytes": 80107,
+      "sha256": "7047dacde9702a5fb4e797e04316186e58ad155d569ee86125a2ecde428570dd"
+    },
+    {
+      "name": "@opensheetjs/testing",
+      "version": "0.2.0-dev.0",
+      "file": "testing.tgz",
+      "bytes": 6529,
+      "sha256": "099acd7db0e0be6f536c6ab94fd10b7098839157419f90682782f080e7c66c9d"
+    },
+    {
+      "name": "@opensheetjs/vue",
+      "version": "0.2.0-dev.0",
+      "file": "vue.tgz",
+      "bytes": 6309,
+      "sha256": "22b4a292879d9a7f0a5cfc88b24b140646c7da2e741cbe7b0077980b46b8e1d2"
+    }
+  ]
+}

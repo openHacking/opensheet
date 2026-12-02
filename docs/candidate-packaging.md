@@ -51,4 +51,24 @@ node scripts/create-candidate-artifacts.mjs artifacts/NEW_CANDIDATE benchmarks/N
 node scripts/local-candidate-host-acceptance.mjs benchmarks/NEW_HOST.json artifacts/NEW_CANDIDATE
 ```
 
-The two builds share the same host, toolchain and pnpm store. The archive manifest and checksums are retained as evidence, and the ignored `.tgz` files can be recreated with the commands above. Cross-platform reproducibility, signed provenance and publication remain separate release work.
+The two macOS builds share the same host, toolchain and pnpm store. The archive manifest and checksums are retained as evidence, and the ignored `.tgz` files can be recreated with the commands above.
+
+## Linux x64 comparison (2026-12-02)
+
+On commit `5170056`, all ten archive hashes differed between macOS arm64 and Alpine Linux x64 under Docker emulation on the same Mac. Both environments built from the same 199 input files with Node 22.19.0 and pnpm 10.22.0. Comparing the actual archives to their recorded hashes located one differing byte per archive at offset 9. Each decompressed tar matched byte for byte. [Original comparison](../benchmarks/candidate-cross-platform-5170056-2026-12-02.json) · [Byte comparison](../benchmarks/candidate-gzip-diff-5170056-2026-12-02.json) · [Linux environment](../benchmarks/clean-build-5170056-linux-image-2026-12-02.json).
+
+The staging packer now writes the gzip operating system field as `255`, leaving the compressed payload and trailer intact. It checks the gzip header before applying the change. The package acceptance script checks this field, compares the tar entries against direct pnpm packs and installs the staged archives. [Gzip format specification](https://www.rfc-editor.org/rfc/rfc1952.html#section-2.3.1).
+
+On commit `dbcfdac`, two clean builds per environment matched all ten archive hashes. The regenerated archives passed their checksums and were installed by the isolated Node/TypeScript consumer and the production example. Chromium, Firefox and WebKit passed the example's edit, replacement and reopen checks. The Linux result covers an emulated Alpine x64 environment on the same physical Mac. Independent hardware, Windows, signed provenance and registry publication remain open. [Archive comparison](../benchmarks/candidate-cross-platform-dbcfdac-2026-12-02.json) · [Candidate manifest](../artifacts/opensheet-0.2.0-dev.0-dbcfdac/manifest.json) · [Consumer report](../benchmarks/release-pack-dbcfdac-2026-12-02.json) · [Production host report](../benchmarks/local-candidate-host-dbcfdac-2026-12-02.json).
+
+Run the same named-commit gate in a Linux x64 checkout with Node 22.19.0 and pnpm 10.22.0. Use a clean dependency store for the Linux environment. The comparison takes the two clean-build reports and writes a new report with the source digest and per-package archive hashes.
+
+```sh
+node scripts/clean-build-acceptance.mjs benchmarks/NEW_LINUX_BUILD.json --commit=dbcfdac9ce7f90d4221ba428b66b56c46cfdf8f6
+node scripts/compare-candidate-builds.mjs \
+  benchmarks/clean-build-dbcfdac-macos-2026-12-02.json \
+  benchmarks/NEW_LINUX_BUILD.json \
+  benchmarks/NEW_COMPARISON.json
+```
+
+The comparison requires two passing repetitions per input, an identical full commit and toolchain, and distinct platform/architecture pairs. An archive or source mismatch writes the hashes to the report and exits unsuccessfully. An existing output path is preserved.

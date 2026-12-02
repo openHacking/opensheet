@@ -1,0 +1,677 @@
+{
+  "startedAt": "2026-12-02T08:28:55.697Z",
+  "source": {
+    "algorithm": "sha256-path-length-content-v1",
+    "files": 417,
+    "sha256": "857f50447a2e64f14a52059787d48dd28fa85c535106e77626f6266db7ec57bf"
+  },
+  "artifactDirectory": "/Volumes/github/private/opensheet/artifacts/opensheet-0.2.0-dev.0-dbcfdac",
+  "exampleDirectory": "/Volumes/github/private/opensheet/examples/local-candidate",
+  "results": [
+    {
+      "engine": "chromium",
+      "browser": "153.0.8010.12",
+      "initial": {
+        "values": [
+          [
+            7,
+            5,
+            12
+          ]
+        ],
+        "height": 500,
+        "stylesheets": 1
+      },
+      "refreshed": {
+        "id": "wb_7e352d19ebd743378097bcda79338e91",
+        "values": [
+          [
+            7,
+            5,
+            12
+          ],
+          [
+            42,
+            null,
+            null
+          ]
+        ],
+        "readOnly": false
+      },
+      "limitResult": {
+        "id": "wb_7e352d19ebd743378097bcda79338e91",
+        "savedId": "wb_7e352d19ebd743378097bcda79338e91",
+        "value": [
+          [
+            42
+          ]
+        ],
+        "enabled": true
+      },
+      "badRestore": {
+        "id": "wb_7e352d19ebd743378097bcda79338e91",
+        "savedId": "wb_7e352d19ebd743378097bcda79338e91",
+        "value": [
+          [
+            42
+          ]
+        ]
+      },
+      "badSchema": {
+        "id": "wb_7e352d19ebd743378097bcda79338e91",
+        "savedId": "wb_7e352d19ebd743378097bcda79338e91",
+        "value": [
+          [
+            42
+          ]
+        ]
+      },
+      "restoredViaUI": {
+        "id": "wb_12e9fbf4364b4b34b49bbe4b1f2f0deb",
+        "savedId": "wb_12e9fbf4364b4b34b49bbe4b1f2f0deb",
+        "values": [
+          [
+            7,
+            5,
+            12
+          ],
+          [
+            42,
+            null,
+            null
+          ]
+        ]
+      },
+      "saveFailure": {
+        "id": "wb_26d9b8a1581a490c9fff599cf1655a4f",
+        "savedId": "wb_12e9fbf4364b4b34b49bbe4b1f2f0deb",
+        "values": [
+          [
+            7,
+            5,
+            12
+          ],
+          [
+            42,
+            null,
+            null
+          ]
+        ]
+      },
+      "restoredAfterReload": {
+        "id": "wb_26d9b8a1581a490c9fff599cf1655a4f",
+        "values": [
+          [
+            7,
+            5,
+            12
+          ],
+          [
+            42,
+            null,
+            null
+          ]
+        ],
+        "readOnly": false
+      },
+      "failure": {
+        "retainedId": "missing_1796200144356",
+        "status": "Could not open workbook: Workbook does not exist or is locked",
+        "opened": false
+      },
+      "recovered": {
+        "id": "wb_26d9b8a1581a490c9fff599cf1655a4f",
+        "values": [
+          [
+            7,
+            5,
+            12
+          ],
+          [
+            42,
+            null,
+            null
+          ]
+        ],
+        "readOnly": false
+      },
+      "attachmentRace": {
+        "code": "DISPOSED",
+        "backupValues": [
+          [
+            7,
+            5,
+            12
+          ],
+          [
+            42,
+            null,
+            null
+          ]
+        ],
+        "same": true,
+        "value": [
+          [
+            42
+          ]
+        ],
+        "grids": 1
+      },
+      "draftGuard": {
+        "draft": true,
+        "enabled": true
+      },
+      "pendingGuard": 1,
+      "changedGuard": {
+        "value": [
+          [
+            888
+          ]
+        ],
+        "enabled": true
+      },
+      "lateDraftGuard": {
+        "draft": "321",
+        "active": true
+      },
+      "guardedDownloads": [],
+      "edited": {
+        "value": 42,
+        "removed": true,
+        "restoredValues": [
+          [
+            7,
+            5,
+            12
+          ],
+          [
+            42,
+            null,
+            null
+          ]
+        ],
+        "reopened": [
+          [
+            7,
+            5,
+            12
+          ],
+          [
+            42,
+            null,
+            null
+          ]
+        ]
+      },
+      "workerUrls": [
+        "/embedded/sheets/assets/engine.worker-DNYiScBF.js",
+        "/embedded/sheets/assets/engine.worker-DNYiScBF.js",
+        "/embedded/sheets/assets/engine.worker-DNYiScBF.js",
+        "/embedded/sheets/assets/engine.worker-DNYiScBF.js",
+        "/embedded/sheets/assets/engine.worker-DNYiScBF.js",
+        "/embedded/sheets/assets/engine.worker-DNYiScBF.js",
+        "/embedded/sheets/assets/engine.worker-DNYiScBF.js",
+        "/embedded/sheets/assets/engine.worker-DNYiScBF.js",
+        "/embedded/sheets/assets/engine.worker-DNYiScBF.js",
+        "/embedded/sheets/assets/engine.worker-DNYiScBF.js",
+        "/embedded/sheets/assets/engine.worker-DNYiScBF.js"
+      ],
+      "errors": []
+    },
+    {
+      "engine": "firefox",
+      "browser": "155.0",
+      "initial": {
+        "values": [
+          [
+            7,
+            5,
+            12
+          ]
+        ],
+        "height": 500,
+        "stylesheets": 1
+      },
+      "refreshed": {
+        "id": "wb_8d944b54bb39488b9df6778d8bdfc4fc",
+        "values": [
+          [
+            7,
+            5,
+            12
+          ],
+          [
+            42,
+            null,
+            null
+          ]
+        ],
+        "readOnly": false
+      },
+      "limitResult": {
+        "id": "wb_8d944b54bb39488b9df6778d8bdfc4fc",
+        "savedId": "wb_8d944b54bb39488b9df6778d8bdfc4fc",
+        "value": [
+          [
+            42
+          ]
+        ],
+        "enabled": true
+      },
+      "badRestore": {
+        "id": "wb_8d944b54bb39488b9df6778d8bdfc4fc",
+        "savedId": "wb_8d944b54bb39488b9df6778d8bdfc4fc",
+        "value": [
+          [
+            42
+          ]
+        ]
+      },
+      "badSchema": {
+        "id": "wb_8d944b54bb39488b9df6778d8bdfc4fc",
+        "savedId": "wb_8d944b54bb39488b9df6778d8bdfc4fc",
+        "value": [
+          [
+            42
+          ]
+        ]
+      },
+      "restoredViaUI": {
+        "id": "wb_586824a15caf4973bc63ce830dcec997",
+        "savedId": "wb_586824a15caf4973bc63ce830dcec997",
+        "values": [
+          [
+            7,
+            5,
+            12
+          ],
+          [
+            42,
+            null,
+            null
+          ]
+        ]
+      },
+      "saveFailure": {
+        "id": "wb_5b0119d9b6824c398428950907c32ba8",
+        "savedId": "wb_586824a15caf4973bc63ce830dcec997",
+        "values": [
+          [
+            7,
+            5,
+            12
+          ],
+          [
+            42,
+            null,
+            null
+          ]
+        ]
+      },
+      "restoredAfterReload": {
+        "id": "wb_5b0119d9b6824c398428950907c32ba8",
+        "values": [
+          [
+            7,
+            5,
+            12
+          ],
+          [
+            42,
+            null,
+            null
+          ]
+        ],
+        "readOnly": false
+      },
+      "failure": {
+        "retainedId": "missing_1796200148894",
+        "status": "Could not open workbook: Workbook does not exist or is locked",
+        "opened": false
+      },
+      "recovered": {
+        "id": "wb_5b0119d9b6824c398428950907c32ba8",
+        "values": [
+          [
+            7,
+            5,
+            12
+          ],
+          [
+            42,
+            null,
+            null
+          ]
+        ],
+        "readOnly": false
+      },
+      "attachmentRace": {
+        "code": "DISPOSED",
+        "backupValues": [
+          [
+            7,
+            5,
+            12
+          ],
+          [
+            42,
+            null,
+            null
+          ]
+        ],
+        "same": true,
+        "value": [
+          [
+            42
+          ]
+        ],
+        "grids": 1
+      },
+      "draftGuard": {
+        "draft": true,
+        "enabled": true
+      },
+      "pendingGuard": 1,
+      "changedGuard": {
+        "value": [
+          [
+            888
+          ]
+        ],
+        "enabled": true
+      },
+      "lateDraftGuard": {
+        "draft": "321",
+        "active": true
+      },
+      "guardedDownloads": [],
+      "edited": {
+        "value": 42,
+        "removed": true,
+        "restoredValues": [
+          [
+            7,
+            5,
+            12
+          ],
+          [
+            42,
+            null,
+            null
+          ]
+        ],
+        "reopened": [
+          [
+            7,
+            5,
+            12
+          ],
+          [
+            42,
+            null,
+            null
+          ]
+        ]
+      },
+      "workerUrls": [
+        "/embedded/sheets/assets/engine.worker-DNYiScBF.js",
+        "/embedded/sheets/assets/engine.worker-DNYiScBF.js",
+        "/embedded/sheets/assets/engine.worker-DNYiScBF.js",
+        "/embedded/sheets/assets/engine.worker-DNYiScBF.js",
+        "/embedded/sheets/assets/engine.worker-DNYiScBF.js",
+        "/embedded/sheets/assets/engine.worker-DNYiScBF.js",
+        "/embedded/sheets/assets/engine.worker-DNYiScBF.js",
+        "/embedded/sheets/assets/engine.worker-DNYiScBF.js",
+        "/embedded/sheets/assets/engine.worker-DNYiScBF.js",
+        "/embedded/sheets/assets/engine.worker-DNYiScBF.js",
+        "/embedded/sheets/assets/engine.worker-DNYiScBF.js"
+      ],
+      "errors": []
+    },
+    {
+      "engine": "webkit",
+      "browser": "26.6",
+      "initial": {
+        "values": [
+          [
+            7,
+            5,
+            12
+          ]
+        ],
+        "height": 500,
+        "stylesheets": 1
+      },
+      "refreshed": {
+        "id": "wb_f15705d29df24cab9ff1468cc234ac47",
+        "values": [
+          [
+            7,
+            5,
+            12
+          ],
+          [
+            42,
+            null,
+            null
+          ]
+        ],
+        "readOnly": false
+      },
+      "limitResult": {
+        "id": "wb_f15705d29df24cab9ff1468cc234ac47",
+        "savedId": "wb_f15705d29df24cab9ff1468cc234ac47",
+        "value": [
+          [
+            42
+          ]
+        ],
+        "enabled": true
+      },
+      "badRestore": {
+        "id": "wb_f15705d29df24cab9ff1468cc234ac47",
+        "savedId": "wb_f15705d29df24cab9ff1468cc234ac47",
+        "value": [
+          [
+            42
+          ]
+        ]
+      },
+      "badSchema": {
+        "id": "wb_f15705d29df24cab9ff1468cc234ac47",
+        "savedId": "wb_f15705d29df24cab9ff1468cc234ac47",
+        "value": [
+          [
+            42
+          ]
+        ]
+      },
+      "restoredViaUI": {
+        "id": "wb_59d9589263df4d2a936c4034b2542568",
+        "savedId": "wb_59d9589263df4d2a936c4034b2542568",
+        "values": [
+          [
+            7,
+            5,
+            12
+          ],
+          [
+            42,
+            null,
+            null
+          ]
+        ]
+      },
+      "saveFailure": {
+        "id": "wb_7a81606d116a406b9f089b4c56f561bc",
+        "savedId": "wb_59d9589263df4d2a936c4034b2542568",
+        "values": [
+          [
+            7,
+            5,
+            12
+          ],
+          [
+            42,
+            null,
+            null
+          ]
+        ]
+      },
+      "restoredAfterReload": {
+        "id": "wb_7a81606d116a406b9f089b4c56f561bc",
+        "values": [
+          [
+            7,
+            5,
+            12
+          ],
+          [
+            42,
+            null,
+            null
+          ]
+        ],
+        "readOnly": false
+      },
+      "failure": {
+        "retainedId": "missing_1796200153021",
+        "status": "Could not open workbook: Workbook does not exist or is locked",
+        "opened": false
+      },
+      "recovered": {
+        "id": "wb_7a81606d116a406b9f089b4c56f561bc",
+        "values": [
+          [
+            7,
+            5,
+            12
+          ],
+          [
+            42,
+            null,
+            null
+          ]
+        ],
+        "readOnly": false
+      },
+      "attachmentRace": {
+        "code": "DISPOSED",
+        "backupValues": [
+          [
+            7,
+            5,
+            12
+          ],
+          [
+            42,
+            null,
+            null
+          ]
+        ],
+        "same": true,
+        "value": [
+          [
+            42
+          ]
+        ],
+        "grids": 1
+      },
+      "draftGuard": {
+        "draft": true,
+        "enabled": true
+      },
+      "pendingGuard": 1,
+      "changedGuard": {
+        "value": [
+          [
+            888
+          ]
+        ],
+        "enabled": true
+      },
+      "lateDraftGuard": {
+        "draft": "321",
+        "active": true
+      },
+      "guardedDownloads": [],
+      "edited": {
+        "value": 42,
+        "removed": true,
+        "restoredValues": [
+          [
+            7,
+            5,
+            12
+          ],
+          [
+            42,
+            null,
+            null
+          ]
+        ],
+        "reopened": [
+          [
+            7,
+            5,
+            12
+          ],
+          [
+            42,
+            null,
+            null
+          ]
+        ]
+      },
+      "workerUrls": [
+        "/embedded/sheets/assets/engine.worker-DNYiScBF.js",
+        "/embedded/sheets/assets/engine.worker-DNYiScBF.js",
+        "/embedded/sheets/assets/engine.worker-DNYiScBF.js",
+        "/embedded/sheets/assets/engine.worker-DNYiScBF.js",
+        "/embedded/sheets/assets/engine.worker-DNYiScBF.js",
+        "/embedded/sheets/assets/engine.worker-DNYiScBF.js",
+        "/embedded/sheets/assets/engine.worker-DNYiScBF.js",
+        "/embedded/sheets/assets/engine.worker-DNYiScBF.js",
+        "/embedded/sheets/assets/engine.worker-DNYiScBF.js",
+        "/embedded/sheets/assets/engine.worker-DNYiScBF.js",
+        "/embedded/sheets/assets/engine.worker-DNYiScBF.js"
+      ],
+      "errors": []
+    }
+  ],
+  "scope": "Actual local candidate archives, isolated pnpm/Vite host under a subpath, three headless browsers. No registry publication of OpenSheet, strict CSP, SSR, native keyboard, memory or physical-device acceptance.",
+  "example": {
+    "package.json": "9307f6529730273bcb4f9427682c5e2f2516d16cccc44f95365b4d7e112944b0",
+    "index.html": "9f8723c33afe21a81920007e101c5f02bad387c2ab4baae0f510ccecef02a10f",
+    "main.js": "800846abbce8553b7bd7e7539b0155ed88d292b056e3e85fc5ee52c29bff3809",
+    "vite.config.js": "c426b6aa74865f556261f03b5ef08ecc8c9f1357b89c788711adade7e8c31373"
+  },
+  "archives": [
+    {
+      "name": "opensheet.tgz",
+      "sha256": "fba9e6cbb15867bc5dbb068757874aecbdfbedbc880218f7053422e94e8edbc0"
+    },
+    {
+      "name": "core.tgz",
+      "sha256": "31de236a3131b49f21ac9dc8aadf6a3c04137d8ff0fea8495834ec61ab4f2ec3"
+    },
+    {
+      "name": "formula.tgz",
+      "sha256": "4d875141ae75ae240defbaf48198f8e1a8e3416415bcbc7a457069f43cb50c9e"
+    },
+    {
+      "name": "plugin-sdk.tgz",
+      "sha256": "9b0d0702214a57dd2634391d87e685b92ef395906a46661ec5de0e13fe4067e9"
+    },
+    {
+      "name": "renderer.tgz",
+      "sha256": "7047dacde9702a5fb4e797e04316186e58ad155d569ee86125a2ecde428570dd"
+    }
+  ],
+  "lock": {
+    "path": "benchmarks/local-candidate-host-dbcfdac-2026-12-02.consumer-lock.yaml",
+    "sha256": "8e6f6a672f8b92654c1adf1766a736bf2faba05331cd052acb6b35dd2943d9a5",
+    "frozenReinstall": "passed"
+  },
+  "finishedAt": "2026-12-02T08:29:13.202Z"
+}

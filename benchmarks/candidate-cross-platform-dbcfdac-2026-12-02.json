@@ -1,0 +1,91 @@
+{
+  "commit": "dbcfdac9ce7f90d4221ba428b66b56c46cfdf8f6",
+  "node": "v22.19.0",
+  "pnpm": "10.22.0",
+  "builds": [
+    {
+      "path": "benchmarks/clean-build-dbcfdac-macos-2026-12-02.json",
+      "reportSha256": "8475971909c8f8f00ba996b51b950d36bfcef3e82e291a147b05bb1586068291",
+      "platform": "darwin",
+      "arch": "arm64",
+      "source": {
+        "files": 199,
+        "sha256": "f4e5c50af6fa3c032185c28008d1bc81e756c48ba4f97cd632a428d00c76bd91"
+      }
+    },
+    {
+      "path": "benchmarks/clean-build-dbcfdac-linux-2026-12-02.json",
+      "reportSha256": "3aae5da4da2a78acb3aee03874c91cb1f3fbb6bc3548d1979d7dba7f15a24600",
+      "platform": "linux",
+      "arch": "x64",
+      "source": {
+        "files": 199,
+        "sha256": "f4e5c50af6fa3c032185c28008d1bc81e756c48ba4f97cd632a428d00c76bd91"
+      }
+    }
+  ],
+  "sourcesMatch": true,
+  "packages": [
+    {
+      "name": "adapter-sheetjs",
+      "firstSha256": "39a2e355f0d03d044bb29f08133c9a66c79a27ab63452d99d35360431a0c95da",
+      "secondSha256": "39a2e355f0d03d044bb29f08133c9a66c79a27ab63452d99d35360431a0c95da",
+      "identical": true
+    },
+    {
+      "name": "core",
+      "firstSha256": "31de236a3131b49f21ac9dc8aadf6a3c04137d8ff0fea8495834ec61ab4f2ec3",
+      "secondSha256": "31de236a3131b49f21ac9dc8aadf6a3c04137d8ff0fea8495834ec61ab4f2ec3",
+      "identical": true
+    },
+    {
+      "name": "formats",
+      "firstSha256": "7f08465ca170504d6719b51abcfc6038e798f29a0d94dac5dbe41b85ad7d1944",
+      "secondSha256": "7f08465ca170504d6719b51abcfc6038e798f29a0d94dac5dbe41b85ad7d1944",
+      "identical": true
+    },
+    {
+      "name": "formula",
+      "firstSha256": "4d875141ae75ae240defbaf48198f8e1a8e3416415bcbc7a457069f43cb50c9e",
+      "secondSha256": "4d875141ae75ae240defbaf48198f8e1a8e3416415bcbc7a457069f43cb50c9e",
+      "identical": true
+    },
+    {
+      "name": "opensheet",
+      "firstSha256": "fba9e6cbb15867bc5dbb068757874aecbdfbedbc880218f7053422e94e8edbc0",
+      "secondSha256": "fba9e6cbb15867bc5dbb068757874aecbdfbedbc880218f7053422e94e8edbc0",
+      "identical": true
+    },
+    {
+      "name": "plugin-sdk",
+      "firstSha256": "9b0d0702214a57dd2634391d87e685b92ef395906a46661ec5de0e13fe4067e9",
+      "secondSha256": "9b0d0702214a57dd2634391d87e685b92ef395906a46661ec5de0e13fe4067e9",
+      "identical": true
+    },
+    {
+      "name": "react",
+      "firstSha256": "3b319e6605fe7673a9e03fbfd20219ad89753f1553f6af82429e771a02909668",
+      "secondSha256": "3b319e6605fe7673a9e03fbfd20219ad89753f1553f6af82429e771a02909668",
+      "identical": true
+    },
+    {
+      "name": "renderer",
+      "firstSha256": "7047dacde9702a5fb4e797e04316186e58ad155d569ee86125a2ecde428570dd",
+      "secondSha256": "7047dacde9702a5fb4e797e04316186e58ad155d569ee86125a2ecde428570dd",
+      "identical": true
+    },
+    {
+      "name": "testing",
+      "firstSha256": "099acd7db0e0be6f536c6ab94fd10b7098839157419f90682782f080e7c66c9d",
+      "secondSha256": "099acd7db0e0be6f536c6ab94fd10b7098839157419f90682782f080e7c66c9d",
+      "identical": true
+    },
+    {
+      "name": "vue",
+      "firstSha256": "22b4a292879d9a7f0a5cfc88b24b140646c7da2e741cbe7b0077980b46b8e1d2",
+      "secondSha256": "22b4a292879d9a7f0a5cfc88b24b140646c7da2e741cbe7b0077980b46b8e1d2",
+      "identical": true
+    }
+  ],
+  "identical": true
+}

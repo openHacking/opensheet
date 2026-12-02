@@ -1,0 +1,111 @@
+{
+  "startedAt": "2026-12-02T08:22:16.235Z",
+  "platform": "linux",
+  "arch": "x64",
+  "node": "v22.19.0",
+  "pnpm": "10.22.0",
+  "commit": "51700562cdfe180131dba3843f1a25f09de29fd7",
+  "runs": [
+    {
+      "run": 1,
+      "source": {
+        "files": 199,
+        "sha256": "c0935358663c149c119adc61bbe74950817999d7ddb740f1c9b7054cf23d5c86"
+      },
+      "packages": [
+        {
+          "name": "adapter-sheetjs",
+          "sha256": "8a8a1f84f43c8758ff390adfed5dd4057902d8e74a42e3f779308e4e1cac0184"
+        },
+        {
+          "name": "core",
+          "sha256": "b36c8aee3093a9f36438936844179f0c3552cbf5b5ca275072e4e56d6a31fb73"
+        },
+        {
+          "name": "formats",
+          "sha256": "8b1414e5aa74a07c6d376263951d56b719b6f63d5441c1d32055091cf85f348a"
+        },
+        {
+          "name": "formula",
+          "sha256": "9986ff7168f47696984a73390eb56af798a0f421c4ec70e6699bb8a2067f0161"
+        },
+        {
+          "name": "opensheet",
+          "sha256": "7ae1045f10c7600882f0cd1ed5d805f449eb1d4135d76c55c6a3823c4941de2c"
+        },
+        {
+          "name": "plugin-sdk",
+          "sha256": "732e01251e43ed38915afae7f239f2fe9803fe1cca1d34ab4f0e4bf13073539b"
+        },
+        {
+          "name": "react",
+          "sha256": "f4d42d0da55988531d5db4f408a5bd520d0fb3c3746ca92b6e11d8b06801c1b3"
+        },
+        {
+          "name": "renderer",
+          "sha256": "bf8df39b735b1ee391b17075545346d4d988c611149e30ed04f3272c800c7ea0"
+        },
+        {
+          "name": "testing",
+          "sha256": "11102bba4d0b007ee051972eb7b3c5f5e3782d9a3656d74c926eef203aa9a42e"
+        },
+        {
+          "name": "vue",
+          "sha256": "8f3ca697407ad51158644da2c262e57566a0f6373e2bea9576735a8e9f942750"
+        }
+      ]
+    },
+    {
+      "run": 2,
+      "source": {
+        "files": 199,
+        "sha256": "c0935358663c149c119adc61bbe74950817999d7ddb740f1c9b7054cf23d5c86"
+      },
+      "packages": [
+        {
+          "name": "adapter-sheetjs",
+          "sha256": "8a8a1f84f43c8758ff390adfed5dd4057902d8e74a42e3f779308e4e1cac0184"
+        },
+        {
+          "name": "core",
+          "sha256": "b36c8aee3093a9f36438936844179f0c3552cbf5b5ca275072e4e56d6a31fb73"
+        },
+        {
+          "name": "formats",
+          "sha256": "8b1414e5aa74a07c6d376263951d56b719b6f63d5441c1d32055091cf85f348a"
+        },
+        {
+          "name": "formula",
+          "sha256": "9986ff7168f47696984a73390eb56af798a0f421c4ec70e6699bb8a2067f0161"
+        },
+        {
+          "name": "opensheet",
+          "sha256": "7ae1045f10c7600882f0cd1ed5d805f449eb1d4135d76c55c6a3823c4941de2c"
+        },
+        {
+          "name": "plugin-sdk",
+          "sha256": "732e01251e43ed38915afae7f239f2fe9803fe1cca1d34ab4f0e4bf13073539b"
+        },
+        {
+          "name": "react",
+          "sha256": "f4d42d0da55988531d5db4f408a5bd520d0fb3c3746ca92b6e11d8b06801c1b3"
+        },
+        {
+          "name": "renderer",
+          "sha256": "bf8df39b735b1ee391b17075545346d4d988c611149e30ed04f3272c800c7ea0"
+        },
+        {
+          "name": "testing",
+          "sha256": "11102bba4d0b007ee051972eb7b3c5f5e3782d9a3656d74c926eef203aa9a42e"
+        },
+        {
+          "name": "vue",
+          "sha256": "8f3ca697407ad51158644da2c262e57566a0f6373e2bea9576735a8e9f942750"
+        }
+      ]
+    }
+  ],
+  "scope": "Two fresh extractions of the named Git commit’s package build inputs, with frozen-lockfile installs from the same pnpm store, package builds and staged packs on one host.",
+  "identical": true,
+  "finishedAt": "2026-12-02T08:23:57.369Z"
+}

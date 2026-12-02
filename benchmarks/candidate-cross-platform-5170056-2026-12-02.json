@@ -1,0 +1,91 @@
+{
+  "commit": "51700562cdfe180131dba3843f1a25f09de29fd7",
+  "node": "v22.19.0",
+  "pnpm": "10.22.0",
+  "builds": [
+    {
+      "path": "benchmarks/clean-build-5170056-2026-12-02.json",
+      "reportSha256": "50769e4e2e2bae7d4f77da436816b7f51e9ac47440f38c43a40d09299af40e21",
+      "platform": "darwin",
+      "arch": "arm64",
+      "source": {
+        "files": 199,
+        "sha256": "c0935358663c149c119adc61bbe74950817999d7ddb740f1c9b7054cf23d5c86"
+      }
+    },
+    {
+      "path": "benchmarks/clean-build-5170056-linux-2026-12-02.json",
+      "reportSha256": "c54bb7d5b30bc3c75216e937202740eef6247f5efd00c9d760def3ddf9cf4251",
+      "platform": "linux",
+      "arch": "x64",
+      "source": {
+        "files": 199,
+        "sha256": "c0935358663c149c119adc61bbe74950817999d7ddb740f1c9b7054cf23d5c86"
+      }
+    }
+  ],
+  "sourcesMatch": true,
+  "packages": [
+    {
+      "name": "adapter-sheetjs",
+      "firstSha256": "c82b44267a86104b458f6fabb8d2a1184829f0b9a6fd0a593aa3fa80533236df",
+      "secondSha256": "8a8a1f84f43c8758ff390adfed5dd4057902d8e74a42e3f779308e4e1cac0184",
+      "identical": false
+    },
+    {
+      "name": "core",
+      "firstSha256": "3aecf951e644a44c9cf44f094715d340917e80b36ccaf16fd43282784c23ca07",
+      "secondSha256": "b36c8aee3093a9f36438936844179f0c3552cbf5b5ca275072e4e56d6a31fb73",
+      "identical": false
+    },
+    {
+      "name": "formats",
+      "firstSha256": "aac30fa45b87874ec66dfb2d7d2b9ad80c942ccf7293fdccac34a1b0c0f98411",
+      "secondSha256": "8b1414e5aa74a07c6d376263951d56b719b6f63d5441c1d32055091cf85f348a",
+      "identical": false
+    },
+    {
+      "name": "formula",
+      "firstSha256": "cd5aa94f3bdaaf30b3ae440e1e52a61355ffad180edf69dd8c637910f6bb1d13",
+      "secondSha256": "9986ff7168f47696984a73390eb56af798a0f421c4ec70e6699bb8a2067f0161",
+      "identical": false
+    },
+    {
+      "name": "opensheet",
+      "firstSha256": "f82b47f470a5377ca9ba4a7840a126353a3c08c397d3d93d104f9722b6345bb6",
+      "secondSha256": "7ae1045f10c7600882f0cd1ed5d805f449eb1d4135d76c55c6a3823c4941de2c",
+      "identical": false
+    },
+    {
+      "name": "plugin-sdk",
+      "firstSha256": "0d5611cadc69684dfb9d86b7596f4758252c4596a5308df7853335d4fa6a31ce",
+      "secondSha256": "732e01251e43ed38915afae7f239f2fe9803fe1cca1d34ab4f0e4bf13073539b",
+      "identical": false
+    },
+    {
+      "name": "react",
+      "firstSha256": "e8f4285810af133ca14a574ed25720d16e77c962a1e41edd135415e8ec2d4bd4",
+      "secondSha256": "f4d42d0da55988531d5db4f408a5bd520d0fb3c3746ca92b6e11d8b06801c1b3",
+      "identical": false
+    },
+    {
+      "name": "renderer",
+      "firstSha256": "c41ec30ef9710b42faff95eb724b8572620f9be25a7e5f3a5da177e1bc070ee2",
+      "secondSha256": "bf8df39b735b1ee391b17075545346d4d988c611149e30ed04f3272c800c7ea0",
+      "identical": false
+    },
+    {
+      "name": "testing",
+      "firstSha256": "b6947cad4ad15fdc764bdbf6af70512ab71222c09bf0c273573c491063bad909",
+      "secondSha256": "11102bba4d0b007ee051972eb7b3c5f5e3782d9a3656d74c926eef203aa9a42e",
+      "identical": false
+    },
+    {
+      "name": "vue",
+      "firstSha256": "7a9c62822dce992812aa4d9070281b3aa67c51eac37b6963daa6134527439a04",
+      "secondSha256": "8f3ca697407ad51158644da2c262e57566a0f6373e2bea9576735a8e9f942750",
+      "identical": false
+    }
+  ],
+  "identical": false
+}

@@ -1,0 +1,123 @@
+{
+  "startedAt": "2026-12-02T08:28:23.659Z",
+  "version": "0.2.0-dev.0",
+  "source": {
+    "algorithm": "sha256-path-length-content-v1",
+    "files": 417,
+    "sha256": "857f50447a2e64f14a52059787d48dd28fa85c535106e77626f6266db7ec57bf"
+  },
+  "build": {
+    "algorithm": "sha256-path-length-content-v1",
+    "files": 12,
+    "sha256": "7c6b4a5b76e389e9a4715ee37effc76c0ab168b433cdd42f4a75440aa0f30285"
+  },
+  "node": "v22.19.0",
+  "packages": [
+    {
+      "name": "@opensheetjs/adapter-sheetjs",
+      "version": "0.2.0-dev.0",
+      "sha256": "39a2e355f0d03d044bb29f08133c9a66c79a27ab63452d99d35360431a0c95da",
+      "repeatSha256": "39a2e355f0d03d044bb29f08133c9a66c79a27ab63452d99d35360431a0c95da",
+      "identical": true,
+      "files": 16,
+      "bytes": 66606
+    },
+    {
+      "name": "@opensheetjs/core",
+      "version": "0.2.0-dev.0",
+      "sha256": "31de236a3131b49f21ac9dc8aadf6a3c04137d8ff0fea8495834ec61ab4f2ec3",
+      "repeatSha256": "31de236a3131b49f21ac9dc8aadf6a3c04137d8ff0fea8495834ec61ab4f2ec3",
+      "identical": true,
+      "files": 62,
+      "bytes": 252603
+    },
+    {
+      "name": "@opensheetjs/formats",
+      "version": "0.2.0-dev.0",
+      "sha256": "7f08465ca170504d6719b51abcfc6038e798f29a0d94dac5dbe41b85ad7d1944",
+      "repeatSha256": "7f08465ca170504d6719b51abcfc6038e798f29a0d94dac5dbe41b85ad7d1944",
+      "identical": true,
+      "files": 17,
+      "bytes": 19127
+    },
+    {
+      "name": "@opensheetjs/formula",
+      "version": "0.2.0-dev.0",
+      "sha256": "4d875141ae75ae240defbaf48198f8e1a8e3416415bcbc7a457069f43cb50c9e",
+      "repeatSha256": "4d875141ae75ae240defbaf48198f8e1a8e3416415bcbc7a457069f43cb50c9e",
+      "identical": true,
+      "files": 28,
+      "bytes": 45837
+    },
+    {
+      "name": "opensheet",
+      "version": "0.2.0-dev.0",
+      "sha256": "fba9e6cbb15867bc5dbb068757874aecbdfbedbc880218f7053422e94e8edbc0",
+      "repeatSha256": "fba9e6cbb15867bc5dbb068757874aecbdfbedbc880218f7053422e94e8edbc0",
+      "identical": true,
+      "files": 27,
+      "bytes": 84745
+    },
+    {
+      "name": "@opensheetjs/plugin-sdk",
+      "version": "0.2.0-dev.0",
+      "sha256": "9b0d0702214a57dd2634391d87e685b92ef395906a46661ec5de0e13fe4067e9",
+      "repeatSha256": "9b0d0702214a57dd2634391d87e685b92ef395906a46661ec5de0e13fe4067e9",
+      "identical": true,
+      "files": 11,
+      "bytes": 16072
+    },
+    {
+      "name": "@opensheetjs/react",
+      "version": "0.2.0-dev.0",
+      "sha256": "3b319e6605fe7673a9e03fbfd20219ad89753f1553f6af82429e771a02909668",
+      "repeatSha256": "3b319e6605fe7673a9e03fbfd20219ad89753f1553f6af82429e771a02909668",
+      "identical": true,
+      "files": 6,
+      "bytes": 6682
+    },
+    {
+      "name": "@opensheetjs/renderer",
+      "version": "0.2.0-dev.0",
+      "sha256": "7047dacde9702a5fb4e797e04316186e58ad155d569ee86125a2ecde428570dd",
+      "repeatSha256": "7047dacde9702a5fb4e797e04316186e58ad155d569ee86125a2ecde428570dd",
+      "identical": true,
+      "files": 22,
+      "bytes": 80107
+    },
+    {
+      "name": "@opensheetjs/testing",
+      "version": "0.2.0-dev.0",
+      "sha256": "099acd7db0e0be6f536c6ab94fd10b7098839157419f90682782f080e7c66c9d",
+      "repeatSha256": "099acd7db0e0be6f536c6ab94fd10b7098839157419f90682782f080e7c66c9d",
+      "identical": true,
+      "files": 6,
+      "bytes": 6529
+    },
+    {
+      "name": "@opensheetjs/vue",
+      "version": "0.2.0-dev.0",
+      "sha256": "22b4a292879d9a7f0a5cfc88b24b140646c7da2e741cbe7b0077980b46b8e1d2",
+      "repeatSha256": "22b4a292879d9a7f0a5cfc88b24b140646c7da2e741cbe7b0077980b46b8e1d2",
+      "identical": true,
+      "files": 6,
+      "bytes": 6309
+    }
+  ],
+  "scope": "Two staged pnpm packs of each built workspace package, compared to direct pnpm pack, plus an isolated consumer installed with prefer-offline. Byte reproducibility is observed on this host, not independently built or signed provenance. No publication, browser lifecycle, cross-version migration or registry installation of OpenSheet.",
+  "lock": {
+    "path": "benchmarks/release-pack-dbcfdac-2026-12-02.consumer-lock.yaml",
+    "sha256": "3b415a86be9fd0cef69a84e3f75a59c096b01e77693cd6b4aa4eeae120f37a3c"
+  },
+  "consumer": {
+    "imported": 10,
+    "values": [
+      [
+        7,
+        8
+      ]
+    ],
+    "types": "passed"
+  },
+  "finishedAt": "2026-12-02T08:28:34.754Z"
+}

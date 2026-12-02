@@ -1,0 +1,13 @@
+{
+  "id": "sha256:fb4cd12c85ee03686f6af5362a0b0d56d50c58a04632e6c0fb8363f609372293",
+  "os": "linux",
+  "architecture": "amd64",
+  "repoDigests": [
+    "node@sha256:fb4cd12c85ee03686f6af5362a0b0d56d50c58a04632e6c0fb8363f609372293"
+  ],
+  "tag": "node:20-alpine",
+  "node": {
+    "source": "https://unofficial-builds.nodejs.org/download/release/v22.19.0/node-v22.19.0-linux-x64-musl.tar.xz",
+    "sha256": "b2eb68fe2dae8c7a7d27255a4fcff6292179a6089835879932b2641aad0bc9d9"
+  }
+}
