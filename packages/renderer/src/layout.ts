@@ -69,6 +69,23 @@ export class GridLayout {
     collect(Math.max(frozen, this.index(offsets, scroll + offsets[frozen])), end, scroll);
     return out;
   }
+  /** The row and column indices painted by the current viewport. */
+  visibleAxes(scroll: HTMLElement, freeze: { rows: number; columns: number }) {
+    return {
+      rows: this.visiblePositions(
+        this.rowOffsets,
+        scroll.scrollTop,
+        scroll.clientHeight - TOP,
+        freeze.rows,
+      ),
+      columns: this.visiblePositions(
+        this.columnOffsets,
+        scroll.scrollLeft,
+        scroll.clientWidth - LEFT,
+        freeze.columns,
+      ),
+    };
+  }
   /** Resolve a hidden position in the requested direction, falling back at an edge. */
   visibleIndex(offsets: number[], index: number, direction: number) {
     if (!direction || offsets[index] !== offsets[index + 1]) return index;

@@ -1,5 +1,9 @@
 # Verification
 
+## Conditional formatting in the canvas viewport (2026-12-03)
+
+Canvas pixel assertions in Chromium, Firefox and WebKit check a delayed result from an earlier formula revision, recalculation after a cross-sheet edit, undo, sheet switching, reopening and removal of rules. Paint instrumentation confirms the superseded color was never drawn. A scrolled viewport keeps the frozen cell and the visible part of a merge whose anchor is above the viewport. The request excludes hidden and unrelated offscreen positions and contains each merge anchor once. Resolved appearance leaves the stored base style intact. Larger workload measurements remain open. [Browser tests](../tests/e2e/conditional-format-rendering.spec.ts).
+
 ## Persistent conditional formatting in core (2026-12-03)
 
 The workbook Worker commits numeric, text and formula rules alongside existing data validation. The browser test verifies first-match priority per style property, stop behavior, text matching, blanks and errors, a formula dependency on another sheet and separate base and resolved styles. A duplicate rule aborts a transaction containing a value edit. The test also checks a bounded viewport, cancellation, row insertion, rename, sheet removal, undo, redo and reopen. It inspects the stored engine and schema versions, and verifies that legacy file exports refuse active rules. Removing rules restores validation-only export while the engine version continues to protect newer history. The storage tests confirm that an inconsistent head version or invalid rule range fails before reclamation. [Browser test](../tests/e2e/conditional-format-workbook.spec.ts), [storage tests](../tests/storage.test.ts), [format policy](adr/0001-native-format-versions.md).

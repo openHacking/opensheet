@@ -858,6 +858,27 @@ export class Workbook {
     assert(revision === this.revision, 'REVISION_CONFLICT', 'Workbook changed during read');
     return rules;
   }
+  /** @internal Skip viewport work on sheets without conditional formatting. */
+  hasConditionalFormats(sheetId: string): boolean {
+    return this.view.conditionalFormatSheets?.includes(sheetId) ?? false;
+  }
+  /** @internal Read paint positions against the exact viewport revision. */
+  async readViewportConditionalStyles(
+    sheetId: string,
+    positions: { row: number; column: number }[],
+    revision: number,
+    signal: AbortSignal,
+  ): Promise<Array<{ row: number; column: number; style: CellStyle }>> {
+    assert(revision === this.revision, 'REVISION_CONFLICT', 'Workbook changed during read');
+    const styles = await this.rpc(
+      'readViewportConditionalStyles',
+      [sheetId, positions, revision],
+      [],
+      signal,
+    );
+    assert(revision === this.revision, 'REVISION_CONFLICT', 'Workbook changed during read');
+    return styles;
+  }
   async readConditionalStyles(
     sheetId: string,
     range: Rect,

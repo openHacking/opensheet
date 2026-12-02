@@ -192,6 +192,7 @@ export type EngineView = {
   filtered: Record<string, number[]>;
   used: Record<string, Rect>;
   validationListSheets?: string[];
+  conditionalFormatSheets?: string[];
   hasValidationRules?: boolean;
   canUndo: boolean;
   canRedo: boolean;
@@ -1053,6 +1054,77 @@ export class Engine {
       formats && Object.hasOwn(formats, sheetId)
         ? formats[sheetId].filter((rule) => intersects(rule.range, range))
         : [];
+    return this.resolveConditionalStyles(sheetId, rules, positions);
+  }
+  /** Resolve only painted cells covered by rules, including visible merge anchors. */
+  async readViewportConditionalStyles(
+    sheetId: string,
+    positions: { row: number; column: number }[],
+    revision: number,
+  ) {
+    assert(revision === this.head.revision, 'REVISION_CONFLICT', 'Workbook changed during read');
+    assert(
+      Array.isArray(positions) && positions.length <= 10_000,
+      'LIMIT_EXCEEDED',
+      'Conditional formatting viewport exceeds work budget',
+    );
+    const sheet = this.metadata.snapshot.sheets.find(({ id }) => id === sheetId);
+    assert(sheet, 'INVALID_ARGUMENT', 'Unknown conditional formatting sheet');
+    const formats = this.metadata.conditionalFormats;
+    const rules = formats && Object.hasOwn(formats, sheetId) ? formats[sheetId] : [];
+    const bounds = { startRow: Infinity, endRow: 0, startColumn: Infinity, endColumn: 0 };
+    for (const { row, column } of positions) {
+      assert(
+        Number.isInteger(row) &&
+          row >= 0 &&
+          row < sheet.rowOrder.length &&
+          Number.isInteger(column) &&
+          column >= 0 &&
+          column < sheet.columnOrder.length,
+        'INVALID_RANGE',
+        'Conditional formatting cell is outside the sheet',
+      );
+      bounds.startRow = Math.min(bounds.startRow, row);
+      bounds.endRow = Math.max(bounds.endRow, row + 1);
+      bounds.startColumn = Math.min(bounds.startColumn, column);
+      bounds.endColumn = Math.max(bounds.endColumn, column + 1);
+    }
+    const candidates = rules.filter((rule) => intersects(rule.range, bounds));
+    assert(
+      candidates.length * positions.length <= 1_000_000,
+      'LIMIT_EXCEEDED',
+      'Conditional formatting viewport exceeds work budget',
+    );
+    const active = new Set<ConditionalRule>();
+    const covered = positions.filter(({ row, column }) => {
+      let any = false;
+      for (const rule of candidates) {
+        const range = rule.range;
+        if (
+          row >= range.startRow &&
+          row < range.endRow &&
+          column >= range.startColumn &&
+          column < range.endColumn
+        ) {
+          active.add(rule);
+          any = true;
+        }
+      }
+      return any;
+    });
+    if (!covered.length) return [];
+    const styles = await this.resolveConditionalStyles(
+      sheetId,
+      candidates.filter((rule) => active.has(rule)),
+      covered,
+    );
+    return covered.map((position, index) => ({ ...position, style: styles[index] }));
+  }
+  private async resolveConditionalStyles(
+    sheetId: string,
+    rules: readonly ConditionalRule[],
+    positions: { row: number; column: number }[],
+  ) {
     const controller = new AbortController();
     this.conditionalRead = controller;
     try {
@@ -1467,6 +1539,9 @@ export class Engine {
       filtered: this.metadata.filtered,
       used,
       ...(validationListSheets?.length ? { validationListSheets } : {}),
+      ...(this.metadata.conditionalFormats
+        ? { conditionalFormatSheets: Object.keys(this.metadata.conditionalFormats) }
+        : {}),
       ...(validation && Object.values(validation).some((rules) => rules.length)
         ? { hasValidationRules: true }
         : {}),

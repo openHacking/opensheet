@@ -6,6 +6,7 @@ import { FormulaAssist } from './formula-assist.js';
 import { formulaReferenceColor, resolveFormulaReferenceSpans } from './formula-references.js';
 import { LEFT, TOP, type CellPosition } from './geometry.js';
 import { GridInput } from './input.js';
+import { GridConditionalStyles } from './grid-conditional-styles.js';
 import { GridLayout } from './layout.js';
 import { paintGrid } from './paint.js';
 import { GridSelection } from './selection.js';
@@ -34,6 +35,7 @@ export class CanvasGrid {
     this.selectionState.value = value;
   }
   private layoutState = new GridLayout();
+  private conditionalStyles = new GridConditionalStyles();
   private raf = 0;
   private abort = new AbortController();
   private resize: ResizeObserver;
@@ -537,6 +539,7 @@ export class CanvasGrid {
     if (this.layoutState.dirty) this.layout();
     this.scrollbars.update();
     void this.prepareViewport();
+    const conditional = this.prepareConditionalViewport();
     paintGrid(
       this.book,
       this.sheetId,
@@ -549,8 +552,28 @@ export class CanvasGrid {
       this.ariaCell,
       this.scroller,
       this.formulaReferences,
+      conditional && { axes: conditional.axes, styles: conditional.request.styles },
     );
     this.updateValidationControl();
+  }
+  private prepareConditionalViewport() {
+    if (!this.book.hasConditionalFormats(this.sheetId)) {
+      this.conditionalStyles.clear();
+      return;
+    }
+    const axes = this.layoutState.visibleAxes(
+      this.scroller,
+      this.book.sheetData(this.sheetId).freeze,
+    );
+    const request = this.conditionalStyles.update(
+      this.book,
+      this.sheetId,
+      axes,
+      this.selectionState,
+      () => this.schedule(),
+      this.options.onError,
+    );
+    return { axes, request };
   }
   private updateValidationControl() {
     const { sheetId, startRow: row, startColumn: column, endRow, endColumn } = this.selected;
@@ -760,6 +783,9 @@ export class CanvasGrid {
         this.fetchError = undefined;
         throw error;
       }
+      if (this.layoutState.dirty) continue;
+      const conditional = this.prepareConditionalViewport();
+      if (conditional) await this.waitForFetch(conditional.request.pending);
       record('viewportFetchMs');
       const painted = await new Promise<boolean>((resolve) =>
         requestAnimationFrame(() => {
@@ -1100,6 +1126,7 @@ export class CanvasGrid {
     this.cancelDataJump();
     this.cellEditor.dispose();
     this.abort.abort();
+    this.conditionalStyles.clear();
     this.input.dispose();
     this.stop();
     this.stopData();

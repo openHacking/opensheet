@@ -1,4 +1,11 @@
-import { address, columnName, type Selection, type Workbook } from '@opensheetjs/core';
+import {
+  address,
+  columnName,
+  type CellStyle,
+  type Selection,
+  type Workbook,
+} from '@opensheetjs/core';
+import { gridCellKey } from './grid-conditional-styles.js';
 import { LEFT, TOP } from './geometry.js';
 import type { GridLayout } from './layout.js';
 import type { GridSelection } from './selection.js';
@@ -15,6 +22,10 @@ export function paintGrid(
   ariaCell: HTMLElement,
   scroll: HTMLElement,
   references: readonly Selection[] = [],
+  conditional?: {
+    axes: ReturnType<GridLayout['visibleAxes']>;
+    styles?: ReadonlyMap<number, CellStyle>;
+  },
 ) {
   const position = (row: number, column: number) =>
     layout.position(row, column, book.sheetData(sheetId).freeze, scroll);
@@ -38,8 +49,7 @@ export function paintGrid(
     f = sh.freeze;
   const freezeX = LEFT + layout.columnOffsets[f.columns],
     freezeY = TOP + layout.rowOffsets[f.rows];
-  const rows = layout.visiblePositions(layout.rowOffsets, scroll.scrollTop, h - TOP, f.rows),
-    cols = layout.visiblePositions(layout.columnOffsets, scroll.scrollLeft, w - LEFT, f.columns);
+  const { rows, columns: cols } = conditional?.axes ?? layout.visibleAxes(scroll, f);
   const drawCell = (r: number, c: number) => {
     const merge = selection.mergeAt(r, c);
     if (merge && (r !== merge.startRow || c !== merge.startColumn)) return;
@@ -48,7 +58,7 @@ export function paintGrid(
       cw = layout.columnOffsets[endColumn] - layout.columnOffsets[c],
       rh = layout.rowOffsets[merge?.endRow ?? r + 1] - layout.rowOffsets[r];
     const cell = book.peekCell(sheetId, r, c),
-      style = book.getStyle(cell?.styleId);
+      style = conditional?.styles?.get(gridCellKey(r, c)) ?? book.getStyle(cell?.styleId);
     const horizontal = c < f.columns && endColumn > f.columns ? [false, true] : [c >= f.columns];
     const vertical = r < f.rows && endRow > f.rows ? [false, true] : [r >= f.rows];
     for (const scrollX of horizontal)
