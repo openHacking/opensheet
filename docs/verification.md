@@ -1,5 +1,11 @@
 # Verification
 
+## Retrying interrupted first workbook creation (2026-12-02)
+
+While holding a workbook's writer lock, initial creation records a marker before staging records. The first head write removes the marker in the same IndexedDB transaction. A later creation attempt for the same ID can reclaim marked staging if the head is absent. Unmarked data still follows the missing-head recovery path, and workbooks under other IDs are untouched. Existing provisional data that predates the marker still requires explicit recovery.
+
+The [Performance Lab startup tests](../tests/e2e/performance-initial-termination.spec.ts) close a tab while the first head transaction is open or after it commits before acknowledgement. Chromium, Firefox and WebKit recreate only the unpublished workbook and reopen an already committed workbook with its original metadata. Reopen verifies writer access, a single metadata record, a matching ledger and no scratch records. Separate startup regressions preserve corrupt head bytes and records left behind by a lost committed head. A [populated creation test](../tests/storage.test.ts) rejects the marker removal, verifies the head and marker roll back together, and reopens the populated fixture on retry. Physical interruption remains open.
+
 ## Performance Lab Clear and Reset on tab close (2026-12-02)
 
 The [browser cases](../tests/e2e/performance-clear-reset-termination.spec.ts) invoke each control and close the writing tab after the head write succeeds inside a held IndexedDB transaction, or after that transaction commits while the Worker still awaits its completion callback. The post-commit checkpoint also prevents the Worker from reclaiming records before the tab closes.

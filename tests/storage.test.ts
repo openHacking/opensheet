@@ -519,6 +519,51 @@ describe('paged storage contracts', () => {
     expect(await db.get('records', orphan)).toBeUndefined();
     engine.close();
   });
+  it('retries a marked first creation when deleting its marker aborts the head write', async () => {
+    const database = `creation-marker-${crypto.randomUUID()}`;
+    const db = await Database.open(database);
+    const snapshot = createSnapshot();
+    const id = snapshot.workbookId;
+    const marker = `${id}/new-workbook`;
+    const sheet = snapshot.sheets[0];
+    sheet.cells[key(0, 0)] = { rowId: 0, columnId: 0, input: { type: 'number', value: 421 } };
+    const file = encodeWorkbookFile(snapshot);
+    await db.write('records', [['unrelated/record', 23]]);
+    const provisional = new Engine(db, id);
+    const original = IDBObjectStore.prototype.delete;
+    const fault = vi.spyOn(IDBObjectStore.prototype, 'delete').mockImplementation(function (
+      this: IDBObjectStore,
+      target,
+    ) {
+      if (this.name === 'scratch' && target === marker)
+        throw new DOMException('Could not remove creation marker', 'QuotaExceededError');
+      return original.call(this, target);
+    });
+    try {
+      await expect(provisional.open(file)).rejects.toMatchObject({ name: 'QuotaExceededError' });
+      expect(await db.get('heads', id)).toBeUndefined();
+      expect(await db.get('scratch', marker)).toBe('unpublished-workbook-v1');
+    } finally {
+      fault.mockRestore();
+      provisional.close();
+    }
+    const reopened = await Database.open(database);
+    const recovered = new Engine(reopened, id);
+    try {
+      await recovered.open(file);
+      const cells = await recovered.read(sheet.id, {
+        startRow: 0,
+        endRow: 1,
+        startColumn: 0,
+        endColumn: 1,
+      });
+      expect(cells.calculated[key(0, 0)]).toBe(421);
+      expect(await reopened.get('scratch', marker)).toBeUndefined();
+      expect(await reopened.get('records', 'unrelated/record')).toBe(23);
+    } finally {
+      recovered.close();
+    }
+  });
   it.each(['records', 'sizes', 'scratch'])(
     'preserves %s by default when the head is missing',
     async (store) => {

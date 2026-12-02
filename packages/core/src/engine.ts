@@ -164,6 +164,7 @@ export type ReadTiming = {
 export const blockAddress = (sheet: string, row: number, column: number) =>
   `${sheet}/${Math.floor(row / BLOCK_ROWS)}/${Math.floor(column / BLOCK_COLUMNS)}`;
 const prefixRange = (id: string) => IDBKeyRange.bound(`${id}/`, `${id}/￿`);
+const UNPUBLISHED_WORKBOOK = 'unpublished-workbook-v1';
 export class Engine {
   private head!: Head;
   private metadata!: Metadata;
@@ -304,6 +305,9 @@ export class Engine {
     this.importRead?.abort(reason);
     this.headPublication?.abort(reason);
   }
+  private get creationKey() {
+    return `${this.id}/new-workbook`;
+  }
   async open(
     input?: WorkbookSnapshot | WorkbookFile,
     budget = 256 * 1024 * 1024,
@@ -339,9 +343,12 @@ export class Engine {
       await this.recover();
     } else {
       assert(snapshot && this.writer, 'INVALID_ARGUMENT', 'Workbook does not exist or is locked');
-      // Existing records without a head may be an interrupted creation or lost user data.
-      if (preserveOrphans) {
-        const range = prefixRange(this.id);
+      const range = prefixRange(this.id);
+      // The marker is removed with the first head write. Unmarked data may belong to a lost head.
+      if (
+        preserveOrphans &&
+        (await this.db.get<string>('scratch', this.creationKey)) !== UNPUBLISHED_WORKBOOK
+      ) {
         const [records, sizes, scratch] = await Promise.all([
           this.db.hasAny('records', range),
           this.db.hasAny('sizes', range),
@@ -353,8 +360,8 @@ export class Engine {
           'Workbook head is missing but stored data remains; restore a backup',
         );
       }
-      await this.db.write('records', [], [prefixRange(this.id)]);
-      await this.db.write('scratch', [], [prefixRange(this.id)]);
+      await this.db.write('records', [], [range]);
+      await this.db.write('scratch', [[this.creationKey, UNPUBLISHED_WORKBOOK]], [range]);
       this.head = {
         meta: '',
         blocks: {},
@@ -1089,7 +1096,13 @@ export class Engine {
       recordBytes(this.id, this.storedHead(next));
     assert(bytes <= next.budget, 'STORAGE_BUDGET', 'Application storage budget exceeded');
     this.check();
-    await this.db.write('heads', [[this.id, this.storedHead(next)]], [], signal);
+    await this.db.write(
+      'heads',
+      [[this.id, this.storedHead(next)]],
+      [],
+      signal,
+      this.head.meta ? undefined : this.creationKey,
+    );
     try {
       const old = this.head;
       if ([...this.changed].some((a) => !!old.blocks[a] !== !!next.blocks[a]))

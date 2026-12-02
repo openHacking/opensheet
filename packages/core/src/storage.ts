@@ -175,9 +175,11 @@ export class Database {
     puts: Array<[IDBValidKey, unknown]>,
     deletes: Array<IDBValidKey | IDBKeyRange> = [],
     signal?: AbortSignal,
+    removeScratchKey?: string,
   ) {
     signal?.throwIfAborted();
     const stores = store === 'records' ? [store, 'sizes'] : [store];
+    if (removeScratchKey !== undefined) stores.push('scratch');
     const tx = this.db.transaction(stores, 'readwrite');
     const done = completed(tx);
     const target = tx.objectStore(store);
@@ -202,6 +204,7 @@ export class Database {
         target.put(encode(id, value), id);
         ledger?.put(encode(id, recordBytes(id, value)), id);
       }
+      if (removeScratchKey !== undefined) tx.objectStore('scratch').delete(removeScratchKey);
       await done;
     } catch (error) {
       // Synchronous put/delete exceptions must not auto-commit earlier queued writes.
