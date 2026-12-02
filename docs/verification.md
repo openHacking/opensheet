@@ -1,5 +1,13 @@
 # Verification
 
+## Browser process crash at scene reference publication (2026-12-02)
+
+The [process tests](../tests/e2e/workbook-candidate-browser-crash.spec.ts) import an independently authored XLSX through compatibility review and restore a native `.opensheet` backup through startup recovery. Each test runs in a dedicated browser process group with a temporary persistent profile. The harness sends `SIGKILL` after the scene-reference put succeeds inside a held IndexedDB transaction, or after the transaction commits before the editor sees the result. It waits for the browser to exit and restarts on the same profile.
+
+An observer checks the saved reference, journal and workbook-store counts before the app starts. Before commit, startup opens the previous revision as writer, reclaims all four stores for the abandoned candidate and lets the same import succeed under a fresh ID. After commit, the reference points to the candidate and the journal entry is already cleared. Startup opens the candidate as writer and preserves its stored records. The XLSX checks cover the filename, typed cells and a cross-sheet formula and result. The binary backup checks cover the restored input, formula and calculated value. The previous workbook can still be opened independently with write access and its original revision and data. The test covers a browser process crash while the operating system keeps running. Power loss and disk failure remain open.
+
+All 12 new cases passed on macOS across Chromium, Firefox and WebKit. The combined run passed 69 cases, including the Performance Lab process-crash tests and the workbook-candidate tab-closure tests.
+
 ## Converted import publication on tab close (2026-12-02)
 
 The [candidate recovery tests](../tests/e2e/workbook-candidate-termination.spec.ts) use a CSV that imports directly and an independently authored XLSX that requires compatibility review. They close a real tab after the scene-reference put succeeds inside a held transaction, or after the transaction commits while completion is withheld from the editor. In the pre-commit case, the fixture withholds the abort notification so the app cannot clean up before the tab closes. A same-origin observer without the app checks the saved reference and journal before starting recovery.
