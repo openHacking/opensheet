@@ -13,6 +13,7 @@ import { showAxisSizeDialog } from './axis-size-dialog.js';
 import { readClipboard } from './clipboard-access.js';
 import { showCopyRangeDialog } from './copy-range-dialog.js';
 import { showFilterDialog } from './filter-dialog.js';
+import { showNamedRangeDialog } from './named-range-dialog.js';
 import { showPasteDialog } from './paste-dialog.js';
 import { showSeriesDialog } from './series-dialog.js';
 import { showSortDialog } from './sort-dialog.js';
@@ -164,6 +165,21 @@ export class WorkbookActions {
     const ctx = this.context();
     if (!ctx || this.host.preserveFocus()) return;
     this.host.run(ctx.item('Note & link', () => this.annotation(ctx), false).action!);
+  }
+
+  namedRanges() {
+    const ctx = this.context();
+    if (!ctx || this.host.preserveFocus()) return;
+    return showNamedRangeDialog(
+      ctx.book,
+      ctx.selection,
+      ctx.feedback,
+      ctx.canWrite,
+      (selection) => {
+        this.host.select(selection);
+        ctx.grid.focus();
+      },
+    );
   }
 
   toolbar(kind: ToolbarMenu, trigger: HTMLElement) {

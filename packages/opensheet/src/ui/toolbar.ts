@@ -15,6 +15,7 @@ import {
   ArrowDownUp,
   Filter,
   StickyNote,
+  Tag,
   Italic,
   Merge,
   PanelTop,
@@ -38,6 +39,7 @@ export interface ToolbarActions {
   fill: CanvasGrid['fill'];
   openMenu(kind: ToolbarMenu, trigger: HTMLElement): void;
   annotate(): void;
+  namedRanges(): Promise<void> | undefined;
   openSelectionMenu(kind: 'cell' | 'row' | 'column', trigger: HTMLElement): void;
 }
 export class Toolbar {
@@ -285,6 +287,16 @@ export class Toolbar {
     ];
     this.updateDataTools(false, false);
     group(this.dataTools[0], this.dataTools[1], annotationButton, this.dataTools[2]);
+    const namedRanges = this.button(
+      '',
+      () => this.actions.namedRanges(),
+      'Named ranges',
+      Tag,
+      false,
+    );
+    namedRanges.dataset.menuLabel = 'true';
+    namedRanges.setAttribute('aria-haspopup', 'dialog');
+    group(namedRanges);
     const fmt = document.createElement('select');
     fmt.setAttribute('aria-label', 'Number format');
     for (const [value, label] of [

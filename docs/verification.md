@@ -1,5 +1,9 @@
 # Verification
 
+## Named ranges dialog (2026-12-03)
+
+The playground browser tests create equally named workbook and worksheet definitions, navigate across sheets, rename and delete a local definition, and undo the deletion. They also check read-only navigation, a stale dialog after a row insertion, disabled navigation for broken and hidden targets, and duplicate-name feedback at a narrow viewport. [Browser tests](../tests/e2e/named-range-dialog.spec.ts).
+
 ## Renaming and removing named ranges (2026-12-03)
 
 The tests exercise stable IDs, cross-sheet qualifiers, case-insensitive local shadowing, unchanged formula literals, and formula-only copy into a sheet with a different scope. They reject both directions of ambiguous rename, including a conflict found after staging an earlier page, and check the original formula, revision and redo branch. Removing a local definition produces `#REF!` instead of rebinding to the global definition. [Unit tests](../tests/named-range-file.test.ts).

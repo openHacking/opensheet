@@ -14,7 +14,7 @@ The model limits a collection to 8,192 names and one million UTF-16 units of nam
 
 The binder resolves stable sheet IDs against the names and dimensions in a detached metadata revision. Both calculators evaluate bound targets through their regular reference paths, preserving cycle and work-budget checks. The Worker also indexes the projected value range of conditional aggregates. Replacing a named-range revision requires a new binder and calculation cache. Validation formulas offset ordinary relative references before binding names, keeping named targets fixed. Unit and real browser Worker cases cover local shadowing, quoted scope names, broken targets, reference cycles and recalculation after edits to cross-sheet and projected cells.
 
-Formula-defined names, Unicode names, external references and multi-area ranges are outside the rectangle model. Names inside worksheet rule expressions, editor controls and XLSX mapping remain open. Worksheet rename updates explicit scope qualifiers.
+Formula-defined names, Unicode names, external references and multi-area ranges are outside the rectangle model. Names inside worksheet rule expressions and XLSX mapping remain open. Worksheet rename updates explicit scope qualifiers.
 
 ## Schema 6 JSON preflight
 
@@ -41,3 +41,9 @@ The editable Worker accepts OSB6 and uses it to export named-range workbooks. En
 `Workbook.renameNamedRange(id, name, { signal })` updates cell formulas that resolve to that ID in the prior revision. It preserves explicit worksheet qualifiers. The rename fails atomically if an updated reference would resolve to a shadowing definition or an existing reference would switch from a different definition to the renamed one. An unresolved reference using the new spelling can resolve after the rename. `Workbook.removeNamedRange(id, { signal })` replaces references bound to the removed definition with `#REF!`, including when a same-spelling definition is visible. Undo and redo restore the definition and the formula revisions together.
 
 Formula-only copy applies the usual offsets to relative cell references. A copied unqualified name resolves in the destination worksheet, and an explicit qualifier retains its scope.
+
+## Editor dialog
+
+Select a range and open **Named ranges** in the toolbar. Choose **New named range**, enter a name, and choose workbook or current-sheet scope. Existing definitions display their scope and target and offer **Go to range**, **Rename**, and **Delete name**. Read-only workbooks support browsing and navigation. Broken targets and targets on hidden sheets appear in the list with navigation disabled.
+
+Creation uses the selection from when the dialog opened. A workbook or selection change requires reopening the dialog before creating a name, so an intervening structural edit cannot silently change the target. The collection API also supports replacing target geometry.

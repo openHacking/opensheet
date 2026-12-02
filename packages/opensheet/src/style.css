@@ -620,6 +620,18 @@
 .os-workbook-dialog .os-validation-form [hidden] {
   display: none;
 }
+.os-named-range-controls,
+.os-named-range-controls > label {
+  display: grid;
+  gap: 8px;
+}
+.os-workbook-dialog .os-named-range-form [hidden],
+.os-named-range-form p:empty {
+  display: none;
+}
+.os-named-range-controls output {
+  overflow-wrap: anywhere;
+}
 .os-validation-form fieldset {
   border: 0;
   margin: 0;
