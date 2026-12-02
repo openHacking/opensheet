@@ -203,6 +203,16 @@ node scripts/formula-reader.mjs --tag=round-multiple \
   --output=benchmarks/NEW_ROUND_MULTIPLE.json
 ```
 
+## Volatile clock formulas (2026-12-02)
+
+LibreOffice 26.8.2.2 recalculated four clock invariants in a 1900 workbook and agreed on all four. The cases check that TODAY is integral, that NOW falls within the current date, and that two NOW calls within one expression agree. A fixed-clock test in Chromium, Firefox and WebKit moves across UTC midnight without changing the workbook revision. It verifies transitive dependents, previously searched text and reopening. Fixed-clock unit tests check both date systems and XLSX formula preservation. The Calc comparison covers expressions evaluated at its own clock and has no absolute timestamp or Excel timezone parity result. [Report](../benchmarks/formula-reader-volatile-clock-2026-12-02.json) · [Source XLSX](../benchmarks/formula-reader-volatile-clock-2026-12-02.source.xlsx) · [Recalculated XLSX](../benchmarks/formula-reader-volatile-clock-2026-12-02.recalculated.xlsx).
+
+```sh
+pnpm build
+TZ=UTC node scripts/formula-reader.mjs --tag=date-volatile \
+  --output=benchmarks/NEW_VOLATILE_CLOCK.json
+```
+
 ## Truncation, nearest multiples and parity (2026-12-02)
 
 LibreOffice 26.8.2.2 agreed on 31 of 34 cases. Calc rounds opposite-sign MROUND operands to 6 and −6 in the two cases. OpenSheet returns `#NUM!`, following the documented Excel sign rule. Calc also rewrites the literal in `ODD(9007199254740992)` as `9.00719925474099E+015` and caches an even value. OpenSheet returns `#NUM!` because its numeric representation cannot hold the required odd result. Calc and OpenSheet round `MROUND(6.05,0.1)` and `MROUND(7.05,0.1)` to 6.1 and 7.1 respectively. Microsoft gives 6.0 and 7.1 for the same formulas. Direct Excel execution remains pending. [Microsoft MROUND](https://support.microsoft.com/en-us/excel/functions/mround-function).

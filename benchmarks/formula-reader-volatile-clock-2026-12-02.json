@@ -1,0 +1,52 @@
+{
+  "schemaVersion": 1,
+  "dateSystem": "1900",
+  "tags": [
+    "date-volatile"
+  ],
+  "date": "2026-12-02T15:33:52.664Z",
+  "reader": "LibreOffice 26.8.2.2 9dea406ab7695df6325b11b0e19fdca8db4b7276",
+  "sourceCommit": "bb0c634ced887bb0a4e0b13c7005e220a291e24a",
+  "sourceDirty": true,
+  "provenance": "Synthetic public formula corpus; expected results hand-authored, cached actual results produced by LibreOffice conversion, decoded by SheetJS. No OpenSheet-generated expected values.",
+  "fixtureSha256": "57eac4066ab053daada28a0ffcd332fccda168e2a104fd506f5a8cef012ed4d6",
+  "sourceWorkbook": "formula-reader-volatile-clock-2026-12-02.source.xlsx",
+  "sourceSha256": "c0c9d00b4d6f84d30f9d55603d0f90a4b1b4bd26e055787636da14b65c529d8c",
+  "recalculatedWorkbook": "formula-reader-volatile-clock-2026-12-02.recalculated.xlsx",
+  "recalculatedSha256": "47e51d3d25418959fabf3ce1a88a402ddfbd7d58638529221167913ae42e1834",
+  "conversionLog": "convert /var/folders/t4/5jpgr2kj5ygcf_9jq59b0ykm0000gn/T/opensheet-reader-Pt9Bh9/semantics.xlsx as a Calc document -> /private/var/folders/t4/5jpgr2kj5ygcf_9jq59b0ykm0000gn/T/opensheet-reader-Pt9Bh9/recalculated/semantics.xlsx using filter : Calc MS Excel 2007 XML",
+  "observations": [
+    {
+      "expression": "TODAY()=INT(NOW())",
+      "tag": "date-volatile",
+      "expected": true,
+      "actual": true,
+      "agrees": true,
+      "readerFormula": "TODAY()=INT(NOW())"
+    },
+    {
+      "expression": "NOW()-NOW()",
+      "tag": "date-volatile",
+      "expected": 0,
+      "actual": 0,
+      "agrees": true,
+      "readerFormula": "NOW()-NOW()"
+    },
+    {
+      "expression": "AND(NOW()>=TODAY(),NOW()<TODAY()+1)",
+      "tag": "date-volatile",
+      "expected": true,
+      "actual": true,
+      "agrees": true,
+      "readerFormula": "AND(NOW()>=TODAY(),NOW()<TODAY()+1)"
+    },
+    {
+      "expression": "MOD(TODAY(),1)",
+      "tag": "date-volatile",
+      "expected": 0,
+      "actual": 0,
+      "agrees": true,
+      "readerFormula": "MOD(TODAY(),1)"
+    }
+  ]
+}
