@@ -1,5 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
-import { createWorkbookFile } from '@opensheetjs/core';
+import { createWorkbookFile, type ConditionalRule } from '@opensheetjs/core';
 
 async function setup(page: Page) {
   await page.goto('/');
@@ -39,6 +39,7 @@ test('paints only the current conditional style when a dependency changes during
     await data.range('A1').setStyle({ background: '#1450bc' });
     await rates.range('A1').setValues([[1]]);
     app.selection.set({ sheetId: data.id, ...data.range('B2').bounds });
+    await app.getGrid()!.ready();
   });
   await expect.poll(() => pixel(page, 58, 39)).toEqual([20, 80, 188]);
   await page.evaluate(async () => {
@@ -182,4 +183,71 @@ test('keeps frozen formatting and visible merge anchors while omitting hidden an
   expect(asked.some(({ row }) => row >= 5 && row < 60)).toBe(false);
   expect(asked.some(({ row }) => row === 4 || row >= 150)).toBe(false);
   expect(new Set(asked.map(({ row, column }) => `${row}:${column}`)).size).toBe(asked.length);
+});
+
+test('ignores rules inside sparse viewport gaps before charging the evaluation budget', async ({
+  page,
+}) => {
+  await setup(page);
+  const result = await page.evaluate(async () => {
+    const book = window.opensheet.getWorkbook();
+    const [sheet] = book.getSheets();
+    const anchor = sheet.range('A1');
+    const visible = sheet.range('C151');
+    await anchor.setValues([[10]]);
+    const positions = [
+      { row: 0, column: 0 },
+      ...Array.from({ length: 1000 }, (_, index) => ({
+        row: 150 + Math.floor(index / 20),
+        column: 2 + (index % 20),
+      })),
+    ];
+    const offscreen: ConditionalRule[] = Array.from({ length: 1022 }, (_, index) => ({
+      id: `gap-${index}`,
+      range: sheet.range(index % 2 === 0 ? 'A11:V140' : 'C1:D1').bounds,
+      condition: { kind: 'formula', expression: 'TRUE()' },
+      style: { underline: true },
+      stopIfTrue: false,
+    }));
+    const formatted: ConditionalRule[] = [
+      {
+        id: 'anchor',
+        range: anchor.bounds,
+        condition: { kind: 'number', operator: 'gt', first: 0 },
+        style: { bold: true },
+        stopIfTrue: false,
+      },
+      {
+        id: 'visible',
+        range: visible.bounds,
+        condition: { kind: 'formula', expression: 'TRUE()' },
+        style: { background: '#663bbc' },
+        stopIfTrue: false,
+      },
+    ];
+    const signal = new AbortController().signal;
+    const read = (cells = positions) =>
+      book.readViewportConditionalStyles(sheet.id, cells, book.revision, signal);
+    await sheet.setConditionalFormats([...offscreen, ...formatted]);
+    await window.opensheet.getGrid()!.ready();
+    const sparse = await read();
+    await sheet.setConditionalFormats([
+      ...offscreen.map((rule) => ({ ...rule, range: sheet.range('C151:V200').bounds })),
+      ...formatted,
+    ]);
+    await window.opensheet.getGrid()!.ready();
+    const overflow = await read().then(
+      () => 'accepted',
+      (error: { code: string }) => error.code,
+    );
+    return { sparse, overflow, retry: await read(positions.slice(0, 1)) };
+  });
+  expect(result).toEqual({
+    sparse: [
+      { row: 0, column: 0, style: { bold: true } },
+      { row: 150, column: 2, style: { background: '#663bbc' } },
+    ],
+    overflow: 'LIMIT_EXCEEDED',
+    retry: [{ row: 0, column: 0, style: { bold: true } }],
+  });
 });

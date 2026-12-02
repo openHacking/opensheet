@@ -1,0 +1,2135 @@
+{
+  "date": "2026-12-02T19:53:35.331Z",
+  "browserName": "chromium",
+  "host": {
+    "platform": "darwin",
+    "release": "25.5.0",
+    "arch": "arm64",
+    "cpu": "Apple M4",
+    "memoryBytes": 17179869184
+  },
+  "node": "v22.19.0",
+  "headless": true,
+  "viewport": {
+    "width": 1280,
+    "height": 800
+  },
+  "build": {
+    "algorithm": "sha256-path-length-content-v1",
+    "files": 12,
+    "sha256": "a2451d69688b6d7efa3a4e46a71e383402bf1bc03720f2bd499ad663d2dcad58"
+  },
+  "artifactsVerified": 11,
+  "timing": "Programmatic scroll to grid.ready() with a visible-coordinate assertion inside each style RPC. Pixel checks follow timing. Four warm-up scrolls precede 24 timed scrolls in each run.",
+  "scenarios": [
+    {
+      "count": 100000,
+      "rows": 1000,
+      "columns": 100,
+      "canvasWidth": 689,
+      "canvasHeight": 410,
+      "verifiedPixels": 1008,
+      "runs": [
+        {
+          "round": 1,
+          "rules": 0,
+          "samples": [
+            {
+              "row": 231,
+              "column": 13,
+              "scrollToPaintMs": 18,
+              "styleRpcMs": null,
+              "cells": 0
+            },
+            {
+              "row": 234,
+              "column": 13,
+              "scrollToPaintMs": 15,
+              "styleRpcMs": null,
+              "cells": 0
+            },
+            {
+              "row": 237,
+              "column": 13,
+              "scrollToPaintMs": 15.399999618530273,
+              "styleRpcMs": null,
+              "cells": 0
+            },
+            {
+              "row": 240,
+              "column": 13,
+              "scrollToPaintMs": 17.299999237060547,
+              "styleRpcMs": null,
+              "cells": 0
+            },
+            {
+              "row": 430,
+              "column": 26,
+              "scrollToPaintMs": 33.19999980926514,
+              "styleRpcMs": null,
+              "cells": 0
+            },
+            {
+              "row": 433,
+              "column": 26,
+              "scrollToPaintMs": 14.59999942779541,
+              "styleRpcMs": null,
+              "cells": 0
+            },
+            {
+              "row": 436,
+              "column": 26,
+              "scrollToPaintMs": 16.40000057220459,
+              "styleRpcMs": null,
+              "cells": 0
+            },
+            {
+              "row": 439,
+              "column": 26,
+              "scrollToPaintMs": 16.800000190734863,
+              "styleRpcMs": null,
+              "cells": 0
+            },
+            {
+              "row": 629,
+              "column": 39,
+              "scrollToPaintMs": 16.199999809265137,
+              "styleRpcMs": null,
+              "cells": 0
+            },
+            {
+              "row": 632,
+              "column": 39,
+              "scrollToPaintMs": 16,
+              "styleRpcMs": null,
+              "cells": 0
+            },
+            {
+              "row": 635,
+              "column": 39,
+              "scrollToPaintMs": 16.100000381469727,
+              "styleRpcMs": null,
+              "cells": 0
+            },
+            {
+              "row": 638,
+              "column": 39,
+              "scrollToPaintMs": 17,
+              "styleRpcMs": null,
+              "cells": 0
+            },
+            {
+              "row": 828,
+              "column": 52,
+              "scrollToPaintMs": 18,
+              "styleRpcMs": null,
+              "cells": 0
+            },
+            {
+              "row": 831,
+              "column": 52,
+              "scrollToPaintMs": 14.200000762939453,
+              "styleRpcMs": null,
+              "cells": 0
+            },
+            {
+              "row": 834,
+              "column": 52,
+              "scrollToPaintMs": 15.700000762939453,
+              "styleRpcMs": null,
+              "cells": 0
+            },
+            {
+              "row": 837,
+              "column": 52,
+              "scrollToPaintMs": 17.300000190734863,
+              "styleRpcMs": null,
+              "cells": 0
+            },
+            {
+              "row": 123,
+              "column": 65,
+              "scrollToPaintMs": 32.5,
+              "styleRpcMs": null,
+              "cells": 0
+            },
+            {
+              "row": 126,
+              "column": 65,
+              "scrollToPaintMs": 15.800000190734863,
+              "styleRpcMs": null,
+              "cells": 0
+            },
+            {
+              "row": 129,
+              "column": 65,
+              "scrollToPaintMs": 16.90000057220459,
+              "styleRpcMs": null,
+              "cells": 0
+            },
+            {
+              "row": 132,
+              "column": 65,
+              "scrollToPaintMs": 17,
+              "styleRpcMs": null,
+              "cells": 0
+            },
+            {
+              "row": 322,
+              "column": 78,
+              "scrollToPaintMs": 16.100000381469727,
+              "styleRpcMs": null,
+              "cells": 0
+            },
+            {
+              "row": 325,
+              "column": 78,
+              "scrollToPaintMs": 16.899999618530273,
+              "styleRpcMs": null,
+              "cells": 0
+            },
+            {
+              "row": 328,
+              "column": 78,
+              "scrollToPaintMs": 16,
+              "styleRpcMs": null,
+              "cells": 0
+            },
+            {
+              "row": 331,
+              "column": 78,
+              "scrollToPaintMs": 16.100000381469727,
+              "styleRpcMs": null,
+              "cells": 0
+            }
+          ]
+        },
+        {
+          "round": 1,
+          "rules": 128,
+          "samples": [
+            {
+              "row": 231,
+              "column": 13,
+              "scrollToPaintMs": 17.100000381469727,
+              "styleRpcMs": 1,
+              "cells": 78
+            },
+            {
+              "row": 234,
+              "column": 13,
+              "scrollToPaintMs": 16.600000381469727,
+              "styleRpcMs": 1,
+              "cells": 78
+            },
+            {
+              "row": 237,
+              "column": 13,
+              "scrollToPaintMs": 15,
+              "styleRpcMs": 0.6999998092651367,
+              "cells": 78
+            },
+            {
+              "row": 240,
+              "column": 13,
+              "scrollToPaintMs": 17.600000381469727,
+              "styleRpcMs": 1.8000001907348633,
+              "cells": 78
+            },
+            {
+              "row": 430,
+              "column": 26,
+              "scrollToPaintMs": 30.699999809265137,
+              "styleRpcMs": 12.299999237060547,
+              "cells": 78
+            },
+            {
+              "row": 433,
+              "column": 26,
+              "scrollToPaintMs": 16.5,
+              "styleRpcMs": 1.0999994277954102,
+              "cells": 78
+            },
+            {
+              "row": 436,
+              "column": 26,
+              "scrollToPaintMs": 17.59999942779541,
+              "styleRpcMs": 1.4000005722045898,
+              "cells": 78
+            },
+            {
+              "row": 439,
+              "column": 26,
+              "scrollToPaintMs": 15.200000762939453,
+              "styleRpcMs": 1.3000001907348633,
+              "cells": 78
+            },
+            {
+              "row": 629,
+              "column": 39,
+              "scrollToPaintMs": 17,
+              "styleRpcMs": 1.5,
+              "cells": 78
+            },
+            {
+              "row": 632,
+              "column": 39,
+              "scrollToPaintMs": 14.59999942779541,
+              "styleRpcMs": 0.6000003814697266,
+              "cells": 78
+            },
+            {
+              "row": 635,
+              "column": 39,
+              "scrollToPaintMs": 17.799999237060547,
+              "styleRpcMs": 1.1000003814697266,
+              "cells": 78
+            },
+            {
+              "row": 638,
+              "column": 39,
+              "scrollToPaintMs": 15.5,
+              "styleRpcMs": 0.8000001907348633,
+              "cells": 78
+            },
+            {
+              "row": 828,
+              "column": 52,
+              "scrollToPaintMs": 15.800000190734863,
+              "styleRpcMs": 1,
+              "cells": 78
+            },
+            {
+              "row": 831,
+              "column": 52,
+              "scrollToPaintMs": 15.799999237060547,
+              "styleRpcMs": 0.6000003814697266,
+              "cells": 78
+            },
+            {
+              "row": 834,
+              "column": 52,
+              "scrollToPaintMs": 15.899999618530273,
+              "styleRpcMs": 0.5,
+              "cells": 78
+            },
+            {
+              "row": 837,
+              "column": 52,
+              "scrollToPaintMs": 17.300000190734863,
+              "styleRpcMs": 0.8000001907348633,
+              "cells": 78
+            },
+            {
+              "row": 123,
+              "column": 65,
+              "scrollToPaintMs": 32,
+              "styleRpcMs": 6,
+              "cells": 78
+            },
+            {
+              "row": 126,
+              "column": 65,
+              "scrollToPaintMs": 17.300000190734863,
+              "styleRpcMs": 0.8999996185302734,
+              "cells": 78
+            },
+            {
+              "row": 129,
+              "column": 65,
+              "scrollToPaintMs": 15.800000190734863,
+              "styleRpcMs": 1.5,
+              "cells": 78
+            },
+            {
+              "row": 132,
+              "column": 65,
+              "scrollToPaintMs": 16.399999618530273,
+              "styleRpcMs": 0.7999992370605469,
+              "cells": 78
+            },
+            {
+              "row": 322,
+              "column": 78,
+              "scrollToPaintMs": 33.29999923706055,
+              "styleRpcMs": 1.3000001907348633,
+              "cells": 78
+            },
+            {
+              "row": 325,
+              "column": 78,
+              "scrollToPaintMs": 15.5,
+              "styleRpcMs": 1.2000007629394531,
+              "cells": 78
+            },
+            {
+              "row": 328,
+              "column": 78,
+              "scrollToPaintMs": 17,
+              "styleRpcMs": 0.5999994277954102,
+              "cells": 78
+            },
+            {
+              "row": 331,
+              "column": 78,
+              "scrollToPaintMs": 14.90000057220459,
+              "styleRpcMs": 0.6000003814697266,
+              "cells": 78
+            }
+          ]
+        },
+        {
+          "round": 2,
+          "rules": 128,
+          "samples": [
+            {
+              "row": 231,
+              "column": 13,
+              "scrollToPaintMs": 16.199999809265137,
+              "styleRpcMs": 0.5,
+              "cells": 78
+            },
+            {
+              "row": 234,
+              "column": 13,
+              "scrollToPaintMs": 16.699999809265137,
+              "styleRpcMs": 0.5999994277954102,
+              "cells": 78
+            },
+            {
+              "row": 237,
+              "column": 13,
+              "scrollToPaintMs": 14.699999809265137,
+              "styleRpcMs": 0.6000003814697266,
+              "cells": 78
+            },
+            {
+              "row": 240,
+              "column": 13,
+              "scrollToPaintMs": 17.800000190734863,
+              "styleRpcMs": 1,
+              "cells": 78
+            },
+            {
+              "row": 430,
+              "column": 26,
+              "scrollToPaintMs": 31.899999618530273,
+              "styleRpcMs": 5.699999809265137,
+              "cells": 78
+            },
+            {
+              "row": 433,
+              "column": 26,
+              "scrollToPaintMs": 15.600000381469727,
+              "styleRpcMs": 0.40000057220458984,
+              "cells": 78
+            },
+            {
+              "row": 436,
+              "column": 26,
+              "scrollToPaintMs": 17.600000381469727,
+              "styleRpcMs": 1.1999998092651367,
+              "cells": 78
+            },
+            {
+              "row": 439,
+              "column": 26,
+              "scrollToPaintMs": 15.5,
+              "styleRpcMs": 0.6000003814697266,
+              "cells": 78
+            },
+            {
+              "row": 629,
+              "column": 39,
+              "scrollToPaintMs": 16.699999809265137,
+              "styleRpcMs": 0.5,
+              "cells": 78
+            },
+            {
+              "row": 632,
+              "column": 39,
+              "scrollToPaintMs": 14.899999618530273,
+              "styleRpcMs": 0.5,
+              "cells": 78
+            },
+            {
+              "row": 635,
+              "column": 39,
+              "scrollToPaintMs": 17.699999809265137,
+              "styleRpcMs": 0.5,
+              "cells": 78
+            },
+            {
+              "row": 638,
+              "column": 39,
+              "scrollToPaintMs": 15.600000381469727,
+              "styleRpcMs": 0.8000001907348633,
+              "cells": 78
+            },
+            {
+              "row": 828,
+              "column": 52,
+              "scrollToPaintMs": 16.699999809265137,
+              "styleRpcMs": 0.5999994277954102,
+              "cells": 78
+            },
+            {
+              "row": 831,
+              "column": 52,
+              "scrollToPaintMs": 15,
+              "styleRpcMs": 0.5,
+              "cells": 78
+            },
+            {
+              "row": 834,
+              "column": 52,
+              "scrollToPaintMs": 16,
+              "styleRpcMs": 1.6000003814697266,
+              "cells": 78
+            },
+            {
+              "row": 837,
+              "column": 52,
+              "scrollToPaintMs": 17.300000190734863,
+              "styleRpcMs": 0.6000003814697266,
+              "cells": 78
+            },
+            {
+              "row": 123,
+              "column": 65,
+              "scrollToPaintMs": 31.699999809265137,
+              "styleRpcMs": 6.399999618530273,
+              "cells": 78
+            },
+            {
+              "row": 126,
+              "column": 65,
+              "scrollToPaintMs": 17.300000190734863,
+              "styleRpcMs": 0.6000003814697266,
+              "cells": 78
+            },
+            {
+              "row": 129,
+              "column": 65,
+              "scrollToPaintMs": 15.899999618530273,
+              "styleRpcMs": 0.5999994277954102,
+              "cells": 78
+            },
+            {
+              "row": 132,
+              "column": 65,
+              "scrollToPaintMs": 16.899999618530273,
+              "styleRpcMs": 0.6999998092651367,
+              "cells": 78
+            },
+            {
+              "row": 322,
+              "column": 78,
+              "scrollToPaintMs": 31.100000381469727,
+              "styleRpcMs": 1.6999998092651367,
+              "cells": 78
+            },
+            {
+              "row": 325,
+              "column": 78,
+              "scrollToPaintMs": 17.100000381469727,
+              "styleRpcMs": 0.6000003814697266,
+              "cells": 78
+            },
+            {
+              "row": 328,
+              "column": 78,
+              "scrollToPaintMs": 17.199999809265137,
+              "styleRpcMs": 0.6000003814697266,
+              "cells": 78
+            },
+            {
+              "row": 331,
+              "column": 78,
+              "scrollToPaintMs": 14.59999942779541,
+              "styleRpcMs": 0.5999994277954102,
+              "cells": 78
+            }
+          ]
+        },
+        {
+          "round": 2,
+          "rules": 0,
+          "samples": [
+            {
+              "row": 231,
+              "column": 13,
+              "scrollToPaintMs": 17.699999809265137,
+              "styleRpcMs": null,
+              "cells": 0
+            },
+            {
+              "row": 234,
+              "column": 13,
+              "scrollToPaintMs": 14,
+              "styleRpcMs": null,
+              "cells": 0
+            },
+            {
+              "row": 237,
+              "column": 13,
+              "scrollToPaintMs": 17.300000190734863,
+              "styleRpcMs": null,
+              "cells": 0
+            },
+            {
+              "row": 240,
+              "column": 13,
+              "scrollToPaintMs": 17.300000190734863,
+              "styleRpcMs": null,
+              "cells": 0
+            },
+            {
+              "row": 430,
+              "column": 26,
+              "scrollToPaintMs": 33.59999942779541,
+              "styleRpcMs": null,
+              "cells": 0
+            },
+            {
+              "row": 433,
+              "column": 26,
+              "scrollToPaintMs": 14.300000190734863,
+              "styleRpcMs": null,
+              "cells": 0
+            },
+            {
+              "row": 436,
+              "column": 26,
+              "scrollToPaintMs": 17.399999618530273,
+              "styleRpcMs": null,
+              "cells": 0
+            },
+            {
+              "row": 439,
+              "column": 26,
+              "scrollToPaintMs": 16,
+              "styleRpcMs": null,
+              "cells": 0
+            },
+            {
+              "row": 629,
+              "column": 39,
+              "scrollToPaintMs": 16,
+              "styleRpcMs": null,
+              "cells": 0
+            },
+            {
+              "row": 632,
+              "column": 39,
+              "scrollToPaintMs": 15.800000190734863,
+              "styleRpcMs": null,
+              "cells": 0
+            },
+            {
+              "row": 635,
+              "column": 39,
+              "scrollToPaintMs": 17.399999618530273,
+              "styleRpcMs": null,
+              "cells": 0
+            },
+            {
+              "row": 638,
+              "column": 39,
+              "scrollToPaintMs": 15.699999809265137,
+              "styleRpcMs": null,
+              "cells": 0
+            },
+            {
+              "row": 828,
+              "column": 52,
+              "scrollToPaintMs": 17.300000190734863,
+              "styleRpcMs": null,
+              "cells": 0
+            },
+            {
+              "row": 831,
+              "column": 52,
+              "scrollToPaintMs": 14.799999237060547,
+              "styleRpcMs": null,
+              "cells": 0
+            },
+            {
+              "row": 834,
+              "column": 52,
+              "scrollToPaintMs": 17.399999618530273,
+              "styleRpcMs": null,
+              "cells": 0
+            },
+            {
+              "row": 837,
+              "column": 52,
+              "scrollToPaintMs": 15.399999618530273,
+              "styleRpcMs": null,
+              "cells": 0
+            },
+            {
+              "row": 123,
+              "column": 65,
+              "scrollToPaintMs": 32.69999980926514,
+              "styleRpcMs": null,
+              "cells": 0
+            },
+            {
+              "row": 126,
+              "column": 65,
+              "scrollToPaintMs": 17.5,
+              "styleRpcMs": null,
+              "cells": 0
+            },
+            {
+              "row": 129,
+              "column": 65,
+              "scrollToPaintMs": 15.40000057220459,
+              "styleRpcMs": null,
+              "cells": 0
+            },
+            {
+              "row": 132,
+              "column": 65,
+              "scrollToPaintMs": 16.800000190734863,
+              "styleRpcMs": null,
+              "cells": 0
+            },
+            {
+              "row": 322,
+              "column": 78,
+              "scrollToPaintMs": 16.200000762939453,
+              "styleRpcMs": null,
+              "cells": 0
+            },
+            {
+              "row": 325,
+              "column": 78,
+              "scrollToPaintMs": 16.899999618530273,
+              "styleRpcMs": null,
+              "cells": 0
+            },
+            {
+              "row": 328,
+              "column": 78,
+              "scrollToPaintMs": 15.300000190734863,
+              "styleRpcMs": null,
+              "cells": 0
+            },
+            {
+              "row": 331,
+              "column": 78,
+              "scrollToPaintMs": 17,
+              "styleRpcMs": null,
+              "cells": 0
+            }
+          ]
+        },
+        {
+          "round": 3,
+          "rules": 0,
+          "samples": [
+            {
+              "row": 231,
+              "column": 13,
+              "scrollToPaintMs": 18.5,
+              "styleRpcMs": null,
+              "cells": 0
+            },
+            {
+              "row": 234,
+              "column": 13,
+              "scrollToPaintMs": 14.899999618530273,
+              "styleRpcMs": null,
+              "cells": 0
+            },
+            {
+              "row": 237,
+              "column": 13,
+              "scrollToPaintMs": 15.300000190734863,
+              "styleRpcMs": null,
+              "cells": 0
+            },
+            {
+              "row": 240,
+              "column": 13,
+              "scrollToPaintMs": 16.5,
+              "styleRpcMs": null,
+              "cells": 0
+            },
+            {
+              "row": 430,
+              "column": 26,
+              "scrollToPaintMs": 33.80000019073486,
+              "styleRpcMs": null,
+              "cells": 0
+            },
+            {
+              "row": 433,
+              "column": 26,
+              "scrollToPaintMs": 14.600000381469727,
+              "styleRpcMs": null,
+              "cells": 0
+            },
+            {
+              "row": 436,
+              "column": 26,
+              "scrollToPaintMs": 16.699999809265137,
+              "styleRpcMs": null,
+              "cells": 0
+            },
+            {
+              "row": 439,
+              "column": 26,
+              "scrollToPaintMs": 17.199999809265137,
+              "styleRpcMs": null,
+              "cells": 0
+            },
+            {
+              "row": 629,
+              "column": 39,
+              "scrollToPaintMs": 16.5,
+              "styleRpcMs": null,
+              "cells": 0
+            },
+            {
+              "row": 632,
+              "column": 39,
+              "scrollToPaintMs": 16.59999942779541,
+              "styleRpcMs": null,
+              "cells": 0
+            },
+            {
+              "row": 635,
+              "column": 39,
+              "scrollToPaintMs": 14.699999809265137,
+              "styleRpcMs": null,
+              "cells": 0
+            },
+            {
+              "row": 638,
+              "column": 39,
+              "scrollToPaintMs": 16.300000190734863,
+              "styleRpcMs": null,
+              "cells": 0
+            },
+            {
+              "row": 828,
+              "column": 52,
+              "scrollToPaintMs": 17.699999809265137,
+              "styleRpcMs": null,
+              "cells": 0
+            },
+            {
+              "row": 831,
+              "column": 52,
+              "scrollToPaintMs": 15.300000190734863,
+              "styleRpcMs": null,
+              "cells": 0
+            },
+            {
+              "row": 834,
+              "column": 52,
+              "scrollToPaintMs": 16.300000190734863,
+              "styleRpcMs": null,
+              "cells": 0
+            },
+            {
+              "row": 837,
+              "column": 52,
+              "scrollToPaintMs": 17.600000381469727,
+              "styleRpcMs": null,
+              "cells": 0
+            },
+            {
+              "row": 123,
+              "column": 65,
+              "scrollToPaintMs": 33.30000019073486,
+              "styleRpcMs": null,
+              "cells": 0
+            },
+            {
+              "row": 126,
+              "column": 65,
+              "scrollToPaintMs": 14.5,
+              "styleRpcMs": null,
+              "cells": 0
+            },
+            {
+              "row": 129,
+              "column": 65,
+              "scrollToPaintMs": 17.5,
+              "styleRpcMs": null,
+              "cells": 0
+            },
+            {
+              "row": 132,
+              "column": 65,
+              "scrollToPaintMs": 15.800000190734863,
+              "styleRpcMs": null,
+              "cells": 0
+            },
+            {
+              "row": 322,
+              "column": 78,
+              "scrollToPaintMs": 17,
+              "styleRpcMs": null,
+              "cells": 0
+            },
+            {
+              "row": 325,
+              "column": 78,
+              "scrollToPaintMs": 15.300000190734863,
+              "styleRpcMs": null,
+              "cells": 0
+            },
+            {
+              "row": 328,
+              "column": 78,
+              "scrollToPaintMs": 17.59999942779541,
+              "styleRpcMs": null,
+              "cells": 0
+            },
+            {
+              "row": 331,
+              "column": 78,
+              "scrollToPaintMs": 15.40000057220459,
+              "styleRpcMs": null,
+              "cells": 0
+            }
+          ]
+        },
+        {
+          "round": 3,
+          "rules": 128,
+          "samples": [
+            {
+              "row": 231,
+              "column": 13,
+              "scrollToPaintMs": 16.300000190734863,
+              "styleRpcMs": 0.6000003814697266,
+              "cells": 78
+            },
+            {
+              "row": 234,
+              "column": 13,
+              "scrollToPaintMs": 16.5,
+              "styleRpcMs": 1.1999998092651367,
+              "cells": 78
+            },
+            {
+              "row": 237,
+              "column": 13,
+              "scrollToPaintMs": 15.399999618530273,
+              "styleRpcMs": 0.5,
+              "cells": 78
+            },
+            {
+              "row": 240,
+              "column": 13,
+              "scrollToPaintMs": 16.299999237060547,
+              "styleRpcMs": 0.5999994277954102,
+              "cells": 78
+            },
+            {
+              "row": 430,
+              "column": 26,
+              "scrollToPaintMs": 31.399999618530273,
+              "styleRpcMs": 7.199999809265137,
+              "cells": 78
+            },
+            {
+              "row": 433,
+              "column": 26,
+              "scrollToPaintMs": 17.5,
+              "styleRpcMs": 0.5,
+              "cells": 78
+            },
+            {
+              "row": 436,
+              "column": 26,
+              "scrollToPaintMs": 16.899999618530273,
+              "styleRpcMs": 0.5,
+              "cells": 78
+            },
+            {
+              "row": 439,
+              "column": 26,
+              "scrollToPaintMs": 14.800000190734863,
+              "styleRpcMs": 0.5,
+              "cells": 78
+            },
+            {
+              "row": 629,
+              "column": 39,
+              "scrollToPaintMs": 16,
+              "styleRpcMs": 0.5,
+              "cells": 78
+            },
+            {
+              "row": 632,
+              "column": 39,
+              "scrollToPaintMs": 17.100000381469727,
+              "styleRpcMs": 0.6000003814697266,
+              "cells": 78
+            },
+            {
+              "row": 635,
+              "column": 39,
+              "scrollToPaintMs": 17.100000381469727,
+              "styleRpcMs": 0.5,
+              "cells": 78
+            },
+            {
+              "row": 638,
+              "column": 39,
+              "scrollToPaintMs": 14.699999809265137,
+              "styleRpcMs": 0.5,
+              "cells": 78
+            },
+            {
+              "row": 828,
+              "column": 52,
+              "scrollToPaintMs": 17.699999809265137,
+              "styleRpcMs": 0.6999998092651367,
+              "cells": 78
+            },
+            {
+              "row": 831,
+              "column": 52,
+              "scrollToPaintMs": 15.5,
+              "styleRpcMs": 1,
+              "cells": 78
+            },
+            {
+              "row": 834,
+              "column": 52,
+              "scrollToPaintMs": 17.100000381469727,
+              "styleRpcMs": 0.5,
+              "cells": 78
+            },
+            {
+              "row": 837,
+              "column": 52,
+              "scrollToPaintMs": 15.100000381469727,
+              "styleRpcMs": 0.9000005722045898,
+              "cells": 78
+            },
+            {
+              "row": 123,
+              "column": 65,
+              "scrollToPaintMs": 33.40000057220459,
+              "styleRpcMs": 5.899999618530273,
+              "cells": 78
+            },
+            {
+              "row": 126,
+              "column": 65,
+              "scrollToPaintMs": 17,
+              "styleRpcMs": 0.5,
+              "cells": 78
+            },
+            {
+              "row": 129,
+              "column": 65,
+              "scrollToPaintMs": 14.600000381469727,
+              "styleRpcMs": 0.6000003814697266,
+              "cells": 78
+            },
+            {
+              "row": 132,
+              "column": 65,
+              "scrollToPaintMs": 16.800000190734863,
+              "styleRpcMs": 0.5,
+              "cells": 78
+            },
+            {
+              "row": 322,
+              "column": 78,
+              "scrollToPaintMs": 16.299999237060547,
+              "styleRpcMs": 0.39999961853027344,
+              "cells": 78
+            },
+            {
+              "row": 325,
+              "column": 78,
+              "scrollToPaintMs": 16.800000190734863,
+              "styleRpcMs": 0.5,
+              "cells": 78
+            },
+            {
+              "row": 328,
+              "column": 78,
+              "scrollToPaintMs": 15,
+              "styleRpcMs": 0.40000057220458984,
+              "cells": 78
+            },
+            {
+              "row": 331,
+              "column": 78,
+              "scrollToPaintMs": 16.300000190734863,
+              "styleRpcMs": 0.5999994277954102,
+              "cells": 78
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "count": 1000000,
+      "rows": 10000,
+      "columns": 100,
+      "canvasWidth": 689,
+      "canvasHeight": 410,
+      "verifiedPixels": 1008,
+      "runs": [
+        {
+          "round": 1,
+          "rules": 0,
+          "samples": [
+            {
+              "row": 1135,
+              "column": 13,
+              "scrollToPaintMs": 16.800000190734863,
+              "styleRpcMs": null,
+              "cells": 0
+            },
+            {
+              "row": 1138,
+              "column": 13,
+              "scrollToPaintMs": 16.199999809265137,
+              "styleRpcMs": null,
+              "cells": 0
+            },
+            {
+              "row": 1141,
+              "column": 13,
+              "scrollToPaintMs": 16,
+              "styleRpcMs": null,
+              "cells": 0
+            },
+            {
+              "row": 1144,
+              "column": 13,
+              "scrollToPaintMs": 15.699999809265137,
+              "styleRpcMs": null,
+              "cells": 0
+            },
+            {
+              "row": 2238,
+              "column": 26,
+              "scrollToPaintMs": 34.09999942779541,
+              "styleRpcMs": null,
+              "cells": 0
+            },
+            {
+              "row": 2241,
+              "column": 26,
+              "scrollToPaintMs": 15.699999809265137,
+              "styleRpcMs": null,
+              "cells": 0
+            },
+            {
+              "row": 2244,
+              "column": 26,
+              "scrollToPaintMs": 15.899999618530273,
+              "styleRpcMs": null,
+              "cells": 0
+            },
+            {
+              "row": 2247,
+              "column": 26,
+              "scrollToPaintMs": 16.199999809265137,
+              "styleRpcMs": null,
+              "cells": 0
+            },
+            {
+              "row": 3341,
+              "column": 39,
+              "scrollToPaintMs": 17.899999618530273,
+              "styleRpcMs": null,
+              "cells": 0
+            },
+            {
+              "row": 3344,
+              "column": 39,
+              "scrollToPaintMs": 15.699999809265137,
+              "styleRpcMs": null,
+              "cells": 0
+            },
+            {
+              "row": 3347,
+              "column": 39,
+              "scrollToPaintMs": 15.59999942779541,
+              "styleRpcMs": null,
+              "cells": 0
+            },
+            {
+              "row": 3350,
+              "column": 39,
+              "scrollToPaintMs": 15.300000190734863,
+              "styleRpcMs": null,
+              "cells": 0
+            },
+            {
+              "row": 4444,
+              "column": 52,
+              "scrollToPaintMs": 18.399999618530273,
+              "styleRpcMs": null,
+              "cells": 0
+            },
+            {
+              "row": 4447,
+              "column": 52,
+              "scrollToPaintMs": 15.5,
+              "styleRpcMs": null,
+              "cells": 0
+            },
+            {
+              "row": 4450,
+              "column": 52,
+              "scrollToPaintMs": 15.600000381469727,
+              "styleRpcMs": null,
+              "cells": 0
+            },
+            {
+              "row": 4453,
+              "column": 52,
+              "scrollToPaintMs": 15.899999618530273,
+              "styleRpcMs": null,
+              "cells": 0
+            },
+            {
+              "row": 5547,
+              "column": 65,
+              "scrollToPaintMs": 33.09999942779541,
+              "styleRpcMs": null,
+              "cells": 0
+            },
+            {
+              "row": 5550,
+              "column": 65,
+              "scrollToPaintMs": 16.40000057220459,
+              "styleRpcMs": null,
+              "cells": 0
+            },
+            {
+              "row": 5553,
+              "column": 65,
+              "scrollToPaintMs": 15.09999942779541,
+              "styleRpcMs": null,
+              "cells": 0
+            },
+            {
+              "row": 5556,
+              "column": 65,
+              "scrollToPaintMs": 17.700000762939453,
+              "styleRpcMs": null,
+              "cells": 0
+            },
+            {
+              "row": 6650,
+              "column": 78,
+              "scrollToPaintMs": 16.899999618530273,
+              "styleRpcMs": null,
+              "cells": 0
+            },
+            {
+              "row": 6653,
+              "column": 78,
+              "scrollToPaintMs": 16,
+              "styleRpcMs": null,
+              "cells": 0
+            },
+            {
+              "row": 6656,
+              "column": 78,
+              "scrollToPaintMs": 14.100000381469727,
+              "styleRpcMs": null,
+              "cells": 0
+            },
+            {
+              "row": 6659,
+              "column": 78,
+              "scrollToPaintMs": 18.199999809265137,
+              "styleRpcMs": null,
+              "cells": 0
+            }
+          ]
+        },
+        {
+          "round": 1,
+          "rules": 128,
+          "samples": [
+            {
+              "row": 1135,
+              "column": 13,
+              "scrollToPaintMs": 15.800000190734863,
+              "styleRpcMs": 0.6999998092651367,
+              "cells": 78
+            },
+            {
+              "row": 1138,
+              "column": 13,
+              "scrollToPaintMs": 17.40000057220459,
+              "styleRpcMs": 1.1999998092651367,
+              "cells": 78
+            },
+            {
+              "row": 1141,
+              "column": 13,
+              "scrollToPaintMs": 16.299999237060547,
+              "styleRpcMs": 0.9000005722045898,
+              "cells": 78
+            },
+            {
+              "row": 1144,
+              "column": 13,
+              "scrollToPaintMs": 15.5,
+              "styleRpcMs": 0.8000001907348633,
+              "cells": 78
+            },
+            {
+              "row": 2238,
+              "column": 26,
+              "scrollToPaintMs": 33.30000019073486,
+              "styleRpcMs": 5.800000190734863,
+              "cells": 78
+            },
+            {
+              "row": 2241,
+              "column": 26,
+              "scrollToPaintMs": 16.199999809265137,
+              "styleRpcMs": 1,
+              "cells": 78
+            },
+            {
+              "row": 2244,
+              "column": 26,
+              "scrollToPaintMs": 15.5,
+              "styleRpcMs": 0.7000007629394531,
+              "cells": 78
+            },
+            {
+              "row": 2247,
+              "column": 26,
+              "scrollToPaintMs": 15.800000190734863,
+              "styleRpcMs": 1.3999996185302734,
+              "cells": 78
+            },
+            {
+              "row": 3341,
+              "column": 39,
+              "scrollToPaintMs": 17.100000381469727,
+              "styleRpcMs": 0.5,
+              "cells": 78
+            },
+            {
+              "row": 3344,
+              "column": 39,
+              "scrollToPaintMs": 16.399999618530273,
+              "styleRpcMs": 0.6999998092651367,
+              "cells": 78
+            },
+            {
+              "row": 3347,
+              "column": 39,
+              "scrollToPaintMs": 15.5,
+              "styleRpcMs": 0.6999998092651367,
+              "cells": 78
+            },
+            {
+              "row": 3350,
+              "column": 39,
+              "scrollToPaintMs": 16.799999237060547,
+              "styleRpcMs": 1.1999998092651367,
+              "cells": 78
+            },
+            {
+              "row": 4444,
+              "column": 52,
+              "scrollToPaintMs": 16.399999618530273,
+              "styleRpcMs": 0.6999998092651367,
+              "cells": 78
+            },
+            {
+              "row": 4447,
+              "column": 52,
+              "scrollToPaintMs": 15.800000190734863,
+              "styleRpcMs": 0.8000001907348633,
+              "cells": 78
+            },
+            {
+              "row": 4450,
+              "column": 52,
+              "scrollToPaintMs": 15.699999809265137,
+              "styleRpcMs": 0.6000003814697266,
+              "cells": 78
+            },
+            {
+              "row": 4453,
+              "column": 52,
+              "scrollToPaintMs": 15.09999942779541,
+              "styleRpcMs": 1.8999996185302734,
+              "cells": 78
+            },
+            {
+              "row": 5547,
+              "column": 65,
+              "scrollToPaintMs": 32.39999961853027,
+              "styleRpcMs": 6.300000190734863,
+              "cells": 78
+            },
+            {
+              "row": 5550,
+              "column": 65,
+              "scrollToPaintMs": 17.100000381469727,
+              "styleRpcMs": 0.6999998092651367,
+              "cells": 78
+            },
+            {
+              "row": 5553,
+              "column": 65,
+              "scrollToPaintMs": 16.300000190734863,
+              "styleRpcMs": 1,
+              "cells": 78
+            },
+            {
+              "row": 5556,
+              "column": 65,
+              "scrollToPaintMs": 16.899999618530273,
+              "styleRpcMs": 1,
+              "cells": 78
+            },
+            {
+              "row": 6650,
+              "column": 78,
+              "scrollToPaintMs": 31.90000057220459,
+              "styleRpcMs": 1.6999998092651367,
+              "cells": 78
+            },
+            {
+              "row": 6653,
+              "column": 78,
+              "scrollToPaintMs": 15.800000190734863,
+              "styleRpcMs": 1.3999996185302734,
+              "cells": 78
+            },
+            {
+              "row": 6656,
+              "column": 78,
+              "scrollToPaintMs": 17.600000381469727,
+              "styleRpcMs": 1.3000001907348633,
+              "cells": 78
+            },
+            {
+              "row": 6659,
+              "column": 78,
+              "scrollToPaintMs": 14,
+              "styleRpcMs": 0.6999998092651367,
+              "cells": 78
+            }
+          ]
+        },
+        {
+          "round": 2,
+          "rules": 128,
+          "samples": [
+            {
+              "row": 1135,
+              "column": 13,
+              "scrollToPaintMs": 17.09999942779541,
+              "styleRpcMs": 0.5,
+              "cells": 78
+            },
+            {
+              "row": 1138,
+              "column": 13,
+              "scrollToPaintMs": 15.90000057220459,
+              "styleRpcMs": 0.39999961853027344,
+              "cells": 78
+            },
+            {
+              "row": 1141,
+              "column": 13,
+              "scrollToPaintMs": 16,
+              "styleRpcMs": 0.5,
+              "cells": 78
+            },
+            {
+              "row": 1144,
+              "column": 13,
+              "scrollToPaintMs": 15.40000057220459,
+              "styleRpcMs": 1.3000001907348633,
+              "cells": 78
+            },
+            {
+              "row": 2238,
+              "column": 26,
+              "scrollToPaintMs": 34.19999980926514,
+              "styleRpcMs": 6.600000381469727,
+              "cells": 78
+            },
+            {
+              "row": 2241,
+              "column": 26,
+              "scrollToPaintMs": 15.5,
+              "styleRpcMs": 0.6000003814697266,
+              "cells": 78
+            },
+            {
+              "row": 2244,
+              "column": 26,
+              "scrollToPaintMs": 15.199999809265137,
+              "styleRpcMs": 1.0999994277954102,
+              "cells": 78
+            },
+            {
+              "row": 2247,
+              "column": 26,
+              "scrollToPaintMs": 17.799999237060547,
+              "styleRpcMs": 0.6000003814697266,
+              "cells": 78
+            },
+            {
+              "row": 3341,
+              "column": 39,
+              "scrollToPaintMs": 16.300000190734863,
+              "styleRpcMs": 1.0999994277954102,
+              "cells": 78
+            },
+            {
+              "row": 3344,
+              "column": 39,
+              "scrollToPaintMs": 15.699999809265137,
+              "styleRpcMs": 0.6000003814697266,
+              "cells": 78
+            },
+            {
+              "row": 3347,
+              "column": 39,
+              "scrollToPaintMs": 15.100000381469727,
+              "styleRpcMs": 1.3000001907348633,
+              "cells": 78
+            },
+            {
+              "row": 3350,
+              "column": 39,
+              "scrollToPaintMs": 17.5,
+              "styleRpcMs": 0.5999994277954102,
+              "cells": 78
+            },
+            {
+              "row": 4444,
+              "column": 52,
+              "scrollToPaintMs": 16.299999237060547,
+              "styleRpcMs": 0.3000001907348633,
+              "cells": 78
+            },
+            {
+              "row": 4447,
+              "column": 52,
+              "scrollToPaintMs": 15.699999809265137,
+              "styleRpcMs": 0.5999994277954102,
+              "cells": 78
+            },
+            {
+              "row": 4450,
+              "column": 52,
+              "scrollToPaintMs": 15.700000762939453,
+              "styleRpcMs": 0.9000005722045898,
+              "cells": 78
+            },
+            {
+              "row": 4453,
+              "column": 52,
+              "scrollToPaintMs": 17.600000381469727,
+              "styleRpcMs": 0.7999992370605469,
+              "cells": 78
+            },
+            {
+              "row": 5547,
+              "column": 65,
+              "scrollToPaintMs": 32,
+              "styleRpcMs": 5.59999942779541,
+              "cells": 78
+            },
+            {
+              "row": 5550,
+              "column": 65,
+              "scrollToPaintMs": 16.700000762939453,
+              "styleRpcMs": 0.5,
+              "cells": 78
+            },
+            {
+              "row": 5553,
+              "column": 65,
+              "scrollToPaintMs": 16.5,
+              "styleRpcMs": 0.5999994277954102,
+              "cells": 78
+            },
+            {
+              "row": 5556,
+              "column": 65,
+              "scrollToPaintMs": 16.100000381469727,
+              "styleRpcMs": 0.6000003814697266,
+              "cells": 78
+            },
+            {
+              "row": 6650,
+              "column": 78,
+              "scrollToPaintMs": 15.59999942779541,
+              "styleRpcMs": 0.5,
+              "cells": 78
+            },
+            {
+              "row": 6653,
+              "column": 78,
+              "scrollToPaintMs": 15.5,
+              "styleRpcMs": 0.5,
+              "cells": 78
+            },
+            {
+              "row": 6656,
+              "column": 78,
+              "scrollToPaintMs": 17.90000057220459,
+              "styleRpcMs": 0.6000003814697266,
+              "cells": 78
+            },
+            {
+              "row": 6659,
+              "column": 78,
+              "scrollToPaintMs": 16.09999942779541,
+              "styleRpcMs": 0.39999961853027344,
+              "cells": 78
+            }
+          ]
+        },
+        {
+          "round": 2,
+          "rules": 0,
+          "samples": [
+            {
+              "row": 1135,
+              "column": 13,
+              "scrollToPaintMs": 16.100000381469727,
+              "styleRpcMs": null,
+              "cells": 0
+            },
+            {
+              "row": 1138,
+              "column": 13,
+              "scrollToPaintMs": 17.300000190734863,
+              "styleRpcMs": null,
+              "cells": 0
+            },
+            {
+              "row": 1141,
+              "column": 13,
+              "scrollToPaintMs": 16.300000190734863,
+              "styleRpcMs": null,
+              "cells": 0
+            },
+            {
+              "row": 1144,
+              "column": 13,
+              "scrollToPaintMs": 15.699999809265137,
+              "styleRpcMs": null,
+              "cells": 0
+            },
+            {
+              "row": 2238,
+              "column": 26,
+              "scrollToPaintMs": 33.80000019073486,
+              "styleRpcMs": null,
+              "cells": 0
+            },
+            {
+              "row": 2241,
+              "column": 26,
+              "scrollToPaintMs": 16.100000381469727,
+              "styleRpcMs": null,
+              "cells": 0
+            },
+            {
+              "row": 2244,
+              "column": 26,
+              "scrollToPaintMs": 15.700000762939453,
+              "styleRpcMs": null,
+              "cells": 0
+            },
+            {
+              "row": 2247,
+              "column": 26,
+              "scrollToPaintMs": 15.600000381469727,
+              "styleRpcMs": null,
+              "cells": 0
+            },
+            {
+              "row": 3341,
+              "column": 39,
+              "scrollToPaintMs": 18,
+              "styleRpcMs": null,
+              "cells": 0
+            },
+            {
+              "row": 3344,
+              "column": 39,
+              "scrollToPaintMs": 14.100000381469727,
+              "styleRpcMs": null,
+              "cells": 0
+            },
+            {
+              "row": 3347,
+              "column": 39,
+              "scrollToPaintMs": 17.40000057220459,
+              "styleRpcMs": null,
+              "cells": 0
+            },
+            {
+              "row": 3350,
+              "column": 39,
+              "scrollToPaintMs": 15.199999809265137,
+              "styleRpcMs": null,
+              "cells": 0
+            },
+            {
+              "row": 4444,
+              "column": 52,
+              "scrollToPaintMs": 18.300000190734863,
+              "styleRpcMs": null,
+              "cells": 0
+            },
+            {
+              "row": 4447,
+              "column": 52,
+              "scrollToPaintMs": 15.09999942779541,
+              "styleRpcMs": null,
+              "cells": 0
+            },
+            {
+              "row": 4450,
+              "column": 52,
+              "scrollToPaintMs": 16.300000190734863,
+              "styleRpcMs": null,
+              "cells": 0
+            },
+            {
+              "row": 4453,
+              "column": 52,
+              "scrollToPaintMs": 15.40000057220459,
+              "styleRpcMs": null,
+              "cells": 0
+            },
+            {
+              "row": 5547,
+              "column": 65,
+              "scrollToPaintMs": 34.70000076293945,
+              "styleRpcMs": null,
+              "cells": 0
+            },
+            {
+              "row": 5550,
+              "column": 65,
+              "scrollToPaintMs": 15.09999942779541,
+              "styleRpcMs": null,
+              "cells": 0
+            },
+            {
+              "row": 5553,
+              "column": 65,
+              "scrollToPaintMs": 16.199999809265137,
+              "styleRpcMs": null,
+              "cells": 0
+            },
+            {
+              "row": 5556,
+              "column": 65,
+              "scrollToPaintMs": 16.899999618530273,
+              "styleRpcMs": null,
+              "cells": 0
+            },
+            {
+              "row": 6650,
+              "column": 78,
+              "scrollToPaintMs": 16.699999809265137,
+              "styleRpcMs": null,
+              "cells": 0
+            },
+            {
+              "row": 6653,
+              "column": 78,
+              "scrollToPaintMs": 15.299999237060547,
+              "styleRpcMs": null,
+              "cells": 0
+            },
+            {
+              "row": 6656,
+              "column": 78,
+              "scrollToPaintMs": 15.100000381469727,
+              "styleRpcMs": null,
+              "cells": 0
+            },
+            {
+              "row": 6659,
+              "column": 78,
+              "scrollToPaintMs": 17.699999809265137,
+              "styleRpcMs": null,
+              "cells": 0
+            }
+          ]
+        },
+        {
+          "round": 3,
+          "rules": 0,
+          "samples": [
+            {
+              "row": 1135,
+              "column": 13,
+              "scrollToPaintMs": 16.600000381469727,
+              "styleRpcMs": null,
+              "cells": 0
+            },
+            {
+              "row": 1138,
+              "column": 13,
+              "scrollToPaintMs": 15.5,
+              "styleRpcMs": null,
+              "cells": 0
+            },
+            {
+              "row": 1141,
+              "column": 13,
+              "scrollToPaintMs": 17.200000762939453,
+              "styleRpcMs": null,
+              "cells": 0
+            },
+            {
+              "row": 1144,
+              "column": 13,
+              "scrollToPaintMs": 15,
+              "styleRpcMs": null,
+              "cells": 0
+            },
+            {
+              "row": 2238,
+              "column": 26,
+              "scrollToPaintMs": 33,
+              "styleRpcMs": null,
+              "cells": 0
+            },
+            {
+              "row": 2241,
+              "column": 26,
+              "scrollToPaintMs": 17.199999809265137,
+              "styleRpcMs": null,
+              "cells": 0
+            },
+            {
+              "row": 2244,
+              "column": 26,
+              "scrollToPaintMs": 14.300000190734863,
+              "styleRpcMs": null,
+              "cells": 0
+            },
+            {
+              "row": 2247,
+              "column": 26,
+              "scrollToPaintMs": 17.300000190734863,
+              "styleRpcMs": null,
+              "cells": 0
+            },
+            {
+              "row": 3341,
+              "column": 39,
+              "scrollToPaintMs": 16.600000381469727,
+              "styleRpcMs": null,
+              "cells": 0
+            },
+            {
+              "row": 3344,
+              "column": 39,
+              "scrollToPaintMs": 16.699999809265137,
+              "styleRpcMs": null,
+              "cells": 0
+            },
+            {
+              "row": 3347,
+              "column": 39,
+              "scrollToPaintMs": 15.100000381469727,
+              "styleRpcMs": null,
+              "cells": 0
+            },
+            {
+              "row": 3350,
+              "column": 39,
+              "scrollToPaintMs": 17,
+              "styleRpcMs": null,
+              "cells": 0
+            },
+            {
+              "row": 4444,
+              "column": 52,
+              "scrollToPaintMs": 16.600000381469727,
+              "styleRpcMs": null,
+              "cells": 0
+            },
+            {
+              "row": 4447,
+              "column": 52,
+              "scrollToPaintMs": 16.59999942779541,
+              "styleRpcMs": null,
+              "cells": 0
+            },
+            {
+              "row": 4450,
+              "column": 52,
+              "scrollToPaintMs": 16.299999237060547,
+              "styleRpcMs": null,
+              "cells": 0
+            },
+            {
+              "row": 4453,
+              "column": 52,
+              "scrollToPaintMs": 15.399999618530273,
+              "styleRpcMs": null,
+              "cells": 0
+            },
+            {
+              "row": 5547,
+              "column": 65,
+              "scrollToPaintMs": 34.19999980926514,
+              "styleRpcMs": null,
+              "cells": 0
+            },
+            {
+              "row": 5550,
+              "column": 65,
+              "scrollToPaintMs": 14,
+              "styleRpcMs": null,
+              "cells": 0
+            },
+            {
+              "row": 5553,
+              "column": 65,
+              "scrollToPaintMs": 17.199999809265137,
+              "styleRpcMs": null,
+              "cells": 0
+            },
+            {
+              "row": 5556,
+              "column": 65,
+              "scrollToPaintMs": 16.09999942779541,
+              "styleRpcMs": null,
+              "cells": 0
+            },
+            {
+              "row": 6650,
+              "column": 78,
+              "scrollToPaintMs": 17.800000190734863,
+              "styleRpcMs": null,
+              "cells": 0
+            },
+            {
+              "row": 6653,
+              "column": 78,
+              "scrollToPaintMs": 15.5,
+              "styleRpcMs": null,
+              "cells": 0
+            },
+            {
+              "row": 6656,
+              "column": 78,
+              "scrollToPaintMs": 15.5,
+              "styleRpcMs": null,
+              "cells": 0
+            },
+            {
+              "row": 6659,
+              "column": 78,
+              "scrollToPaintMs": 15.40000057220459,
+              "styleRpcMs": null,
+              "cells": 0
+            }
+          ]
+        },
+        {
+          "round": 3,
+          "rules": 128,
+          "samples": [
+            {
+              "row": 1135,
+              "column": 13,
+              "scrollToPaintMs": 15.5,
+              "styleRpcMs": 0.5,
+              "cells": 78
+            },
+            {
+              "row": 1138,
+              "column": 13,
+              "scrollToPaintMs": 17.699999809265137,
+              "styleRpcMs": 0.6999998092651367,
+              "cells": 78
+            },
+            {
+              "row": 1141,
+              "column": 13,
+              "scrollToPaintMs": 16,
+              "styleRpcMs": 0.5999994277954102,
+              "cells": 78
+            },
+            {
+              "row": 1144,
+              "column": 13,
+              "scrollToPaintMs": 15.90000057220459,
+              "styleRpcMs": 0.5999994277954102,
+              "cells": 78
+            },
+            {
+              "row": 2238,
+              "column": 26,
+              "scrollToPaintMs": 33.19999980926514,
+              "styleRpcMs": 6.09999942779541,
+              "cells": 78
+            },
+            {
+              "row": 2241,
+              "column": 26,
+              "scrollToPaintMs": 16.199999809265137,
+              "styleRpcMs": 0.5,
+              "cells": 78
+            },
+            {
+              "row": 2244,
+              "column": 26,
+              "scrollToPaintMs": 15.600000381469727,
+              "styleRpcMs": 0.6999998092651367,
+              "cells": 78
+            },
+            {
+              "row": 2247,
+              "column": 26,
+              "scrollToPaintMs": 15.799999237060547,
+              "styleRpcMs": 0.6999998092651367,
+              "cells": 78
+            },
+            {
+              "row": 3341,
+              "column": 39,
+              "scrollToPaintMs": 17.300000190734863,
+              "styleRpcMs": 0.39999961853027344,
+              "cells": 78
+            },
+            {
+              "row": 3344,
+              "column": 39,
+              "scrollToPaintMs": 16,
+              "styleRpcMs": 0.5999994277954102,
+              "cells": 78
+            },
+            {
+              "row": 3347,
+              "column": 39,
+              "scrollToPaintMs": 15.90000057220459,
+              "styleRpcMs": 0.39999961853027344,
+              "cells": 78
+            },
+            {
+              "row": 3350,
+              "column": 39,
+              "scrollToPaintMs": 16,
+              "styleRpcMs": 0.5,
+              "cells": 78
+            },
+            {
+              "row": 4444,
+              "column": 52,
+              "scrollToPaintMs": 17.5,
+              "styleRpcMs": 0.40000057220458984,
+              "cells": 78
+            },
+            {
+              "row": 4447,
+              "column": 52,
+              "scrollToPaintMs": 13.899999618530273,
+              "styleRpcMs": 0.6999998092651367,
+              "cells": 78
+            },
+            {
+              "row": 4450,
+              "column": 52,
+              "scrollToPaintMs": 17.399999618530273,
+              "styleRpcMs": 0.6000003814697266,
+              "cells": 78
+            },
+            {
+              "row": 4453,
+              "column": 52,
+              "scrollToPaintMs": 15.799999237060547,
+              "styleRpcMs": 1.1999998092651367,
+              "cells": 78
+            },
+            {
+              "row": 5547,
+              "column": 65,
+              "scrollToPaintMs": 33.60000038146973,
+              "styleRpcMs": 6.800000190734863,
+              "cells": 78
+            },
+            {
+              "row": 5550,
+              "column": 65,
+              "scrollToPaintMs": 15.699999809265137,
+              "styleRpcMs": 0.6999998092651367,
+              "cells": 78
+            },
+            {
+              "row": 5553,
+              "column": 65,
+              "scrollToPaintMs": 15.800000190734863,
+              "styleRpcMs": 1.2000007629394531,
+              "cells": 78
+            },
+            {
+              "row": 5556,
+              "column": 65,
+              "scrollToPaintMs": 17,
+              "styleRpcMs": 0.8000001907348633,
+              "cells": 78
+            },
+            {
+              "row": 6650,
+              "column": 78,
+              "scrollToPaintMs": 14.699999809265137,
+              "styleRpcMs": 1.8000001907348633,
+              "cells": 78
+            },
+            {
+              "row": 6653,
+              "column": 78,
+              "scrollToPaintMs": 16.899999618530273,
+              "styleRpcMs": 0.6999998092651367,
+              "cells": 78
+            },
+            {
+              "row": 6656,
+              "column": 78,
+              "scrollToPaintMs": 15.40000057220459,
+              "styleRpcMs": 1,
+              "cells": 78
+            },
+            {
+              "row": 6659,
+              "column": 78,
+              "scrollToPaintMs": 17.600000381469727,
+              "styleRpcMs": 0.6999998092651367,
+              "cells": 78
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "browserVersion": "153.0.8010.12"
+}

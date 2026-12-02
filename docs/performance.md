@@ -542,6 +542,25 @@ For a separate 200,000-cell repeat, the benchmark sampled main-document `request
 
 `node scripts/conditional-range-worker-benchmark.mjs NEW_REPORT` compares the current projected-cell bounds check with a reconstructed previous helper. Six alternating rounds per headless browser run five synthetic 100,000-row SUMIF passes and verify every pass result. Previous/current medians were 30.95/30.70 ms in Chromium, 122.5/123 ms in Firefox and 27.5/27.5 ms in WebKit; [raw samples](../benchmarks/conditional-range-worker-2026-11-11.json) include first-round outliers. This single-host microbenchmark uses constant numeric reads and excludes real workbook reads, storage, rendering, process/Worker memory, other data and devices. It does not establish end-to-end latency or a performance guarantee.
 
+## Conditional formatting in large canvas viewports (2026-12-03)
+
+The production playground ran on a 16 GiB Apple M4 in headless Chromium 153, Firefox 155 and WebKit 26.6. Each browser used the same 11 verified production assets. At each size, three runs with 128 numeric, text and relative-formula rules shared the same generated workbook and scroll targets with three rule-free runs. Each run checked six pixels per scroll and timed 24 programmatic scrolls after four warm-ups. The canvas measured 689 × 410 pixels within a 1,280 × 800 browser viewport. At both workbook sizes, each scroll with rules made one style request for the exact 78 displayed cells. Rule-free scrolls made zero style requests. The six size/browser combinations checked 6,048 pixels, including warm-ups.
+
+Ranges show the lowest and highest per-run P95 in milliseconds. Scroll measurements include reaching the target, fetching the viewport and drawing it when `grid.ready()` finishes. Style RPC measurements include the viewport coordinate assertion and the Worker round trip.
+
+| Browser | Generated cells | Scroll without rules | Scroll with rules | Style RPC |
+| --- | ---: | ---: | ---: | ---: |
+| Chromium | 100,000 | 32.5–33.3 | 31.4–32.0 | 5.7–6.0 |
+| Chromium | 1,000,000 | 33.0–33.8 | 32.0–33.2 | 5.6–6.1 |
+| Firefox | 100,000 | 40.0–41.0 | 38.0–39.0 | 21.0–24.0 |
+| Firefox | 1,000,000 | 40.0–46.0 | 38.0–39.0 | 21.0–24.0 |
+| WebKit | 100,000 | 15.0–26.0 | 25.0–26.0 | 2.0–4.0 |
+| WebKit | 1,000,000 | 15.0–26.0 | 25.0–26.0 | 3.0–8.0 |
+
+Frame scheduling and cache state contribute to the measured ranges. The local results establish visible request size and accuracy for the sampled workload. Native input, compositor presentation, peak process memory, other devices and more expensive formulas remain outside this run. [Chromium samples](../benchmarks/conditional-viewport-2026-12-03-chromium.json), [Firefox samples](../benchmarks/conditional-viewport-2026-12-03-firefox.json), [WebKit samples](../benchmarks/conditional-viewport-2026-12-03-webkit.json).
+
+Build with `pnpm build`, serve with `pnpm preview --host 127.0.0.1 --port 4179` and run `node scripts/conditional-viewport-browser-benchmark.mjs NEW_REPORT chromium`. Repeat with `firefox` and `webkit` for the other engines.
+
 ## Formula precedence conversion (2026-11-11)
 
 `node scripts/precedence-import-benchmark.mjs NEW_REPORT [distinct]` compares adapter conversion with a reconstructed baseline that skips the precedence rewrite. Six alternating in-process Node rounds verify every one of 20,000 formula strings outside timing. Before memoization, repeated-formula baseline/current medians were 33.85/63.38 ms in [the initial run](../benchmarks/precedence-import-2026-11-11.json). A bounded per-conversion cache was added; the [repeat](../benchmarks/precedence-import-2026-11-11-cached-repeat.json) recorded 33.44/32.10 ms, while [20,000 distinct formulas](../benchmarks/precedence-import-2026-11-11-distinct.json) recorded 34.79/83.22 ms. An intermediate [cached run](../benchmarks/precedence-import-2026-11-11-cached.json) is also retained. The baseline does not preserve spreadsheet precedence and is only a cost reference; the separate runs are not interleaved with each other.

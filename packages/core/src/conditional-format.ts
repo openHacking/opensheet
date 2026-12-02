@@ -63,6 +63,7 @@ const ruleSchema = z
 export type ConditionalRule = z.infer<typeof ruleSchema>;
 const MAX_RULES = 1024;
 export const conditionalRulesSchema = z.array(ruleSchema).max(MAX_RULES);
+export const MAX_CONDITIONAL_WORK = 1_000_000;
 const MAX_TEXT = 1_000_000;
 
 /** Validate and detach rules; array order is priority, highest first. */
@@ -245,6 +246,47 @@ export function conditionalViewport(
 }
 
 type ViewCell = { row: number; column: number; value: CellValue; base: CellStyle };
+
+function lowerBound(sorted: readonly number[], value: number) {
+  let start = 0;
+  let end = sorted.length;
+  while (start < end) {
+    const middle = (start + end) >>> 1;
+    if (sorted[middle] < value) start = middle + 1;
+    else end = middle;
+  }
+  return start;
+}
+
+/** Reject rules that only intersect gaps within the viewport's enclosing rectangle. */
+export function rulesCoveringPositions(
+  candidates: readonly ConditionalRule[],
+  positions: readonly { row: number; column: number }[],
+) {
+  const columnsByRow = new Map<number, number[]>();
+  for (const { row, column } of positions) {
+    const columns = columnsByRow.get(row);
+    if (columns) columns.push(column);
+    else columnsByRow.set(row, [column]);
+  }
+  const rows = [...columnsByRow.keys()].sort((a, b) => a - b);
+  for (const columns of columnsByRow.values()) columns.sort((a, b) => a - b);
+  let rowChecks = 0;
+  return candidates.filter(({ range }) => {
+    for (let i = lowerBound(rows, range.startRow); i < rows.length && rows[i] < range.endRow; i++) {
+      assert(
+        ++rowChecks <= MAX_CONDITIONAL_WORK,
+        'LIMIT_EXCEEDED',
+        'Conditional formatting viewport exceeds work budget',
+      );
+      const columns = columnsByRow.get(rows[i])!;
+      const index = lowerBound(columns, range.startColumn);
+      if (index < columns.length && columns[index] < range.endColumn) return true;
+    }
+    return false;
+  });
+}
+
 type FormulaRequest = {
   row: number;
   column: number;
@@ -259,7 +301,7 @@ function checkViewportWork(rules: readonly ConditionalRule[], cells: readonly Vi
       rules.length <= MAX_RULES &&
       Array.isArray(cells) &&
       cells.length <= 10_000 &&
-      rules.length * cells.length <= 1_000_000,
+      rules.length * cells.length <= MAX_CONDITIONAL_WORK,
     'LIMIT_EXCEEDED',
     'Conditional formatting viewport exceeds work budget',
   );

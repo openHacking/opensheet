@@ -198,3 +198,47 @@ test('publishes conditional styles with history while preserving stored cell sty
   expect(result.clearedVersion).toBe(3);
   expect(result.exportSchema).toBe(4);
 });
+
+test('sorting reapplies rules at their positions and column edits move relative references', async ({
+  page,
+}) => {
+  await page.goto('/');
+  await expect(page.locator('#scene-select')).toBeEnabled();
+  const result = await page.evaluate(async () => {
+    const book = window.opensheet.getWorkbook();
+    const [sheet] = book.getSheets();
+    await sheet.range('B1:B3').setValues([[30], [10], [20]]);
+    await sheet.range('B1:B3').setStyle({ bold: false });
+    await sheet.setConditionalFormats([
+      {
+        id: 'mark',
+        range: sheet.range('B1:B2').bounds,
+        condition: { kind: 'formula', expression: 'B1>15' },
+        style: { bold: true },
+        stopIfTrue: false,
+      },
+    ]);
+    const flags = async (range: string) =>
+      (await sheet.getConditionalStyles(range)).map(({ bold }) => bold === true);
+    const initial = await flags('B1:B3');
+    await sheet.sort('B1:B3', 1);
+    const sorted = await flags('B1:B3');
+    await book.undo();
+    const undone = await flags('B1:B3');
+    await book.redo();
+    await sheet.insertColumns(1);
+    const shifted = await flags('C1:C3');
+    await sheet.deleteColumns(2);
+    const removed = await sheet.getConditionalFormats();
+    await book.undo();
+    return { initial, sorted, undone, shifted, removed, restored: await flags('C1:C3') };
+  });
+  expect(result).toEqual({
+    initial: [true, false, false],
+    sorted: [false, true, false],
+    undone: [true, false, false],
+    shifted: [false, true, false],
+    removed: [],
+    restored: [false, true, false],
+  });
+});

@@ -1,0 +1,2135 @@
+{
+  "date": "2026-12-02T19:53:57.837Z",
+  "browserName": "webkit",
+  "host": {
+    "platform": "darwin",
+    "release": "25.5.0",
+    "arch": "arm64",
+    "cpu": "Apple M4",
+    "memoryBytes": 17179869184
+  },
+  "node": "v22.19.0",
+  "headless": true,
+  "viewport": {
+    "width": 1280,
+    "height": 800
+  },
+  "build": {
+    "algorithm": "sha256-path-length-content-v1",
+    "files": 12,
+    "sha256": "a2451d69688b6d7efa3a4e46a71e383402bf1bc03720f2bd499ad663d2dcad58"
+  },
+  "artifactsVerified": 11,
+  "timing": "Programmatic scroll to grid.ready() with a visible-coordinate assertion inside each style RPC. Pixel checks follow timing. Four warm-up scrolls precede 24 timed scrolls in each run.",
+  "scenarios": [
+    {
+      "count": 100000,
+      "rows": 1000,
+      "columns": 100,
+      "canvasWidth": 689,
+      "canvasHeight": 410,
+      "verifiedPixels": 1008,
+      "runs": [
+        {
+          "round": 1,
+          "rules": 0,
+          "samples": [
+            {
+              "row": 231,
+              "column": 13,
+              "scrollToPaintMs": 14,
+              "styleRpcMs": null,
+              "cells": 0
+            },
+            {
+              "row": 234,
+              "column": 13,
+              "scrollToPaintMs": 12,
+              "styleRpcMs": null,
+              "cells": 0
+            },
+            {
+              "row": 237,
+              "column": 13,
+              "scrollToPaintMs": 12,
+              "styleRpcMs": null,
+              "cells": 0
+            },
+            {
+              "row": 240,
+              "column": 13,
+              "scrollToPaintMs": 12,
+              "styleRpcMs": null,
+              "cells": 0
+            },
+            {
+              "row": 430,
+              "column": 26,
+              "scrollToPaintMs": 26,
+              "styleRpcMs": null,
+              "cells": 0
+            },
+            {
+              "row": 433,
+              "column": 26,
+              "scrollToPaintMs": 11,
+              "styleRpcMs": null,
+              "cells": 0
+            },
+            {
+              "row": 436,
+              "column": 26,
+              "scrollToPaintMs": 14,
+              "styleRpcMs": null,
+              "cells": 0
+            },
+            {
+              "row": 439,
+              "column": 26,
+              "scrollToPaintMs": 16,
+              "styleRpcMs": null,
+              "cells": 0
+            },
+            {
+              "row": 629,
+              "column": 39,
+              "scrollToPaintMs": 12,
+              "styleRpcMs": null,
+              "cells": 0
+            },
+            {
+              "row": 632,
+              "column": 39,
+              "scrollToPaintMs": 12,
+              "styleRpcMs": null,
+              "cells": 0
+            },
+            {
+              "row": 635,
+              "column": 39,
+              "scrollToPaintMs": 12,
+              "styleRpcMs": null,
+              "cells": 0
+            },
+            {
+              "row": 638,
+              "column": 39,
+              "scrollToPaintMs": 13,
+              "styleRpcMs": null,
+              "cells": 0
+            },
+            {
+              "row": 828,
+              "column": 52,
+              "scrollToPaintMs": 13,
+              "styleRpcMs": null,
+              "cells": 0
+            },
+            {
+              "row": 831,
+              "column": 52,
+              "scrollToPaintMs": 12,
+              "styleRpcMs": null,
+              "cells": 0
+            },
+            {
+              "row": 834,
+              "column": 52,
+              "scrollToPaintMs": 13,
+              "styleRpcMs": null,
+              "cells": 0
+            },
+            {
+              "row": 837,
+              "column": 52,
+              "scrollToPaintMs": 12,
+              "styleRpcMs": null,
+              "cells": 0
+            },
+            {
+              "row": 123,
+              "column": 65,
+              "scrollToPaintMs": 27,
+              "styleRpcMs": null,
+              "cells": 0
+            },
+            {
+              "row": 126,
+              "column": 65,
+              "scrollToPaintMs": 12,
+              "styleRpcMs": null,
+              "cells": 0
+            },
+            {
+              "row": 129,
+              "column": 65,
+              "scrollToPaintMs": 13,
+              "styleRpcMs": null,
+              "cells": 0
+            },
+            {
+              "row": 132,
+              "column": 65,
+              "scrollToPaintMs": 13,
+              "styleRpcMs": null,
+              "cells": 0
+            },
+            {
+              "row": 322,
+              "column": 78,
+              "scrollToPaintMs": 15,
+              "styleRpcMs": null,
+              "cells": 0
+            },
+            {
+              "row": 325,
+              "column": 78,
+              "scrollToPaintMs": 11,
+              "styleRpcMs": null,
+              "cells": 0
+            },
+            {
+              "row": 328,
+              "column": 78,
+              "scrollToPaintMs": 12,
+              "styleRpcMs": null,
+              "cells": 0
+            },
+            {
+              "row": 331,
+              "column": 78,
+              "scrollToPaintMs": 12,
+              "styleRpcMs": null,
+              "cells": 0
+            }
+          ]
+        },
+        {
+          "round": 1,
+          "rules": 128,
+          "samples": [
+            {
+              "row": 231,
+              "column": 13,
+              "scrollToPaintMs": 13,
+              "styleRpcMs": 1,
+              "cells": 78
+            },
+            {
+              "row": 234,
+              "column": 13,
+              "scrollToPaintMs": 13,
+              "styleRpcMs": 2,
+              "cells": 78
+            },
+            {
+              "row": 237,
+              "column": 13,
+              "scrollToPaintMs": 13,
+              "styleRpcMs": 1,
+              "cells": 78
+            },
+            {
+              "row": 240,
+              "column": 13,
+              "scrollToPaintMs": 13,
+              "styleRpcMs": 2,
+              "cells": 78
+            },
+            {
+              "row": 430,
+              "column": 26,
+              "scrollToPaintMs": 26,
+              "styleRpcMs": 3,
+              "cells": 78
+            },
+            {
+              "row": 433,
+              "column": 26,
+              "scrollToPaintMs": 11,
+              "styleRpcMs": 1,
+              "cells": 78
+            },
+            {
+              "row": 436,
+              "column": 26,
+              "scrollToPaintMs": 14,
+              "styleRpcMs": 1,
+              "cells": 78
+            },
+            {
+              "row": 439,
+              "column": 26,
+              "scrollToPaintMs": 12,
+              "styleRpcMs": 2,
+              "cells": 78
+            },
+            {
+              "row": 629,
+              "column": 39,
+              "scrollToPaintMs": 13,
+              "styleRpcMs": 0,
+              "cells": 78
+            },
+            {
+              "row": 632,
+              "column": 39,
+              "scrollToPaintMs": 12,
+              "styleRpcMs": 1,
+              "cells": 78
+            },
+            {
+              "row": 635,
+              "column": 39,
+              "scrollToPaintMs": 13,
+              "styleRpcMs": 1,
+              "cells": 78
+            },
+            {
+              "row": 638,
+              "column": 39,
+              "scrollToPaintMs": 11,
+              "styleRpcMs": 1,
+              "cells": 78
+            },
+            {
+              "row": 828,
+              "column": 52,
+              "scrollToPaintMs": 13,
+              "styleRpcMs": 0,
+              "cells": 78
+            },
+            {
+              "row": 831,
+              "column": 52,
+              "scrollToPaintMs": 14,
+              "styleRpcMs": 2,
+              "cells": 78
+            },
+            {
+              "row": 834,
+              "column": 52,
+              "scrollToPaintMs": 13,
+              "styleRpcMs": 1,
+              "cells": 78
+            },
+            {
+              "row": 837,
+              "column": 52,
+              "scrollToPaintMs": 11,
+              "styleRpcMs": 1,
+              "cells": 78
+            },
+            {
+              "row": 123,
+              "column": 65,
+              "scrollToPaintMs": 27,
+              "styleRpcMs": 4,
+              "cells": 78
+            },
+            {
+              "row": 126,
+              "column": 65,
+              "scrollToPaintMs": 13,
+              "styleRpcMs": 1,
+              "cells": 78
+            },
+            {
+              "row": 129,
+              "column": 65,
+              "scrollToPaintMs": 11,
+              "styleRpcMs": 1,
+              "cells": 78
+            },
+            {
+              "row": 132,
+              "column": 65,
+              "scrollToPaintMs": 14,
+              "styleRpcMs": 1,
+              "cells": 78
+            },
+            {
+              "row": 322,
+              "column": 78,
+              "scrollToPaintMs": 12,
+              "styleRpcMs": 1,
+              "cells": 78
+            },
+            {
+              "row": 325,
+              "column": 78,
+              "scrollToPaintMs": 13,
+              "styleRpcMs": 2,
+              "cells": 78
+            },
+            {
+              "row": 328,
+              "column": 78,
+              "scrollToPaintMs": 11,
+              "styleRpcMs": 1,
+              "cells": 78
+            },
+            {
+              "row": 331,
+              "column": 78,
+              "scrollToPaintMs": 13,
+              "styleRpcMs": 2,
+              "cells": 78
+            }
+          ]
+        },
+        {
+          "round": 2,
+          "rules": 128,
+          "samples": [
+            {
+              "row": 231,
+              "column": 13,
+              "scrollToPaintMs": 12,
+              "styleRpcMs": 1,
+              "cells": 78
+            },
+            {
+              "row": 234,
+              "column": 13,
+              "scrollToPaintMs": 13,
+              "styleRpcMs": 2,
+              "cells": 78
+            },
+            {
+              "row": 237,
+              "column": 13,
+              "scrollToPaintMs": 12,
+              "styleRpcMs": 1,
+              "cells": 78
+            },
+            {
+              "row": 240,
+              "column": 13,
+              "scrollToPaintMs": 13,
+              "styleRpcMs": 2,
+              "cells": 78
+            },
+            {
+              "row": 430,
+              "column": 26,
+              "scrollToPaintMs": 26,
+              "styleRpcMs": 3,
+              "cells": 78
+            },
+            {
+              "row": 433,
+              "column": 26,
+              "scrollToPaintMs": 13,
+              "styleRpcMs": 1,
+              "cells": 78
+            },
+            {
+              "row": 436,
+              "column": 26,
+              "scrollToPaintMs": 13,
+              "styleRpcMs": 1,
+              "cells": 78
+            },
+            {
+              "row": 439,
+              "column": 26,
+              "scrollToPaintMs": 13,
+              "styleRpcMs": 1,
+              "cells": 78
+            },
+            {
+              "row": 629,
+              "column": 39,
+              "scrollToPaintMs": 13,
+              "styleRpcMs": 1,
+              "cells": 78
+            },
+            {
+              "row": 632,
+              "column": 39,
+              "scrollToPaintMs": 13,
+              "styleRpcMs": 0,
+              "cells": 78
+            },
+            {
+              "row": 635,
+              "column": 39,
+              "scrollToPaintMs": 12,
+              "styleRpcMs": 1,
+              "cells": 78
+            },
+            {
+              "row": 638,
+              "column": 39,
+              "scrollToPaintMs": 13,
+              "styleRpcMs": 1,
+              "cells": 78
+            },
+            {
+              "row": 828,
+              "column": 52,
+              "scrollToPaintMs": 13,
+              "styleRpcMs": 1,
+              "cells": 78
+            },
+            {
+              "row": 831,
+              "column": 52,
+              "scrollToPaintMs": 12,
+              "styleRpcMs": 1,
+              "cells": 78
+            },
+            {
+              "row": 834,
+              "column": 52,
+              "scrollToPaintMs": 13,
+              "styleRpcMs": 2,
+              "cells": 78
+            },
+            {
+              "row": 837,
+              "column": 52,
+              "scrollToPaintMs": 13,
+              "styleRpcMs": 1,
+              "cells": 78
+            },
+            {
+              "row": 123,
+              "column": 65,
+              "scrollToPaintMs": 25,
+              "styleRpcMs": 5,
+              "cells": 78
+            },
+            {
+              "row": 126,
+              "column": 65,
+              "scrollToPaintMs": 13,
+              "styleRpcMs": 2,
+              "cells": 78
+            },
+            {
+              "row": 129,
+              "column": 65,
+              "scrollToPaintMs": 12,
+              "styleRpcMs": 1,
+              "cells": 78
+            },
+            {
+              "row": 132,
+              "column": 65,
+              "scrollToPaintMs": 11,
+              "styleRpcMs": 2,
+              "cells": 78
+            },
+            {
+              "row": 322,
+              "column": 78,
+              "scrollToPaintMs": 14,
+              "styleRpcMs": 1,
+              "cells": 78
+            },
+            {
+              "row": 325,
+              "column": 78,
+              "scrollToPaintMs": 12,
+              "styleRpcMs": 1,
+              "cells": 78
+            },
+            {
+              "row": 328,
+              "column": 78,
+              "scrollToPaintMs": 13,
+              "styleRpcMs": 4,
+              "cells": 78
+            },
+            {
+              "row": 331,
+              "column": 78,
+              "scrollToPaintMs": 13,
+              "styleRpcMs": 0,
+              "cells": 78
+            }
+          ]
+        },
+        {
+          "round": 2,
+          "rules": 0,
+          "samples": [
+            {
+              "row": 231,
+              "column": 13,
+              "scrollToPaintMs": 14,
+              "styleRpcMs": null,
+              "cells": 0
+            },
+            {
+              "row": 234,
+              "column": 13,
+              "scrollToPaintMs": 12,
+              "styleRpcMs": null,
+              "cells": 0
+            },
+            {
+              "row": 237,
+              "column": 13,
+              "scrollToPaintMs": 13,
+              "styleRpcMs": null,
+              "cells": 0
+            },
+            {
+              "row": 240,
+              "column": 13,
+              "scrollToPaintMs": 13,
+              "styleRpcMs": null,
+              "cells": 0
+            },
+            {
+              "row": 430,
+              "column": 26,
+              "scrollToPaintMs": 26,
+              "styleRpcMs": null,
+              "cells": 0
+            },
+            {
+              "row": 433,
+              "column": 26,
+              "scrollToPaintMs": 12,
+              "styleRpcMs": null,
+              "cells": 0
+            },
+            {
+              "row": 436,
+              "column": 26,
+              "scrollToPaintMs": 12,
+              "styleRpcMs": null,
+              "cells": 0
+            },
+            {
+              "row": 439,
+              "column": 26,
+              "scrollToPaintMs": 13,
+              "styleRpcMs": null,
+              "cells": 0
+            },
+            {
+              "row": 629,
+              "column": 39,
+              "scrollToPaintMs": 13,
+              "styleRpcMs": null,
+              "cells": 0
+            },
+            {
+              "row": 632,
+              "column": 39,
+              "scrollToPaintMs": 13,
+              "styleRpcMs": null,
+              "cells": 0
+            },
+            {
+              "row": 635,
+              "column": 39,
+              "scrollToPaintMs": 13,
+              "styleRpcMs": null,
+              "cells": 0
+            },
+            {
+              "row": 638,
+              "column": 39,
+              "scrollToPaintMs": 12,
+              "styleRpcMs": null,
+              "cells": 0
+            },
+            {
+              "row": 828,
+              "column": 52,
+              "scrollToPaintMs": 13,
+              "styleRpcMs": null,
+              "cells": 0
+            },
+            {
+              "row": 831,
+              "column": 52,
+              "scrollToPaintMs": 12,
+              "styleRpcMs": null,
+              "cells": 0
+            },
+            {
+              "row": 834,
+              "column": 52,
+              "scrollToPaintMs": 12,
+              "styleRpcMs": null,
+              "cells": 0
+            },
+            {
+              "row": 837,
+              "column": 52,
+              "scrollToPaintMs": 13,
+              "styleRpcMs": null,
+              "cells": 0
+            },
+            {
+              "row": 123,
+              "column": 65,
+              "scrollToPaintMs": 15,
+              "styleRpcMs": null,
+              "cells": 0
+            },
+            {
+              "row": 126,
+              "column": 65,
+              "scrollToPaintMs": 11,
+              "styleRpcMs": null,
+              "cells": 0
+            },
+            {
+              "row": 129,
+              "column": 65,
+              "scrollToPaintMs": 13,
+              "styleRpcMs": null,
+              "cells": 0
+            },
+            {
+              "row": 132,
+              "column": 65,
+              "scrollToPaintMs": 12,
+              "styleRpcMs": null,
+              "cells": 0
+            },
+            {
+              "row": 322,
+              "column": 78,
+              "scrollToPaintMs": 13,
+              "styleRpcMs": null,
+              "cells": 0
+            },
+            {
+              "row": 325,
+              "column": 78,
+              "scrollToPaintMs": 12,
+              "styleRpcMs": null,
+              "cells": 0
+            },
+            {
+              "row": 328,
+              "column": 78,
+              "scrollToPaintMs": 12,
+              "styleRpcMs": null,
+              "cells": 0
+            },
+            {
+              "row": 331,
+              "column": 78,
+              "scrollToPaintMs": 12,
+              "styleRpcMs": null,
+              "cells": 0
+            }
+          ]
+        },
+        {
+          "round": 3,
+          "rules": 0,
+          "samples": [
+            {
+              "row": 231,
+              "column": 13,
+              "scrollToPaintMs": 13,
+              "styleRpcMs": null,
+              "cells": 0
+            },
+            {
+              "row": 234,
+              "column": 13,
+              "scrollToPaintMs": 12,
+              "styleRpcMs": null,
+              "cells": 0
+            },
+            {
+              "row": 237,
+              "column": 13,
+              "scrollToPaintMs": 13,
+              "styleRpcMs": null,
+              "cells": 0
+            },
+            {
+              "row": 240,
+              "column": 13,
+              "scrollToPaintMs": 12,
+              "styleRpcMs": null,
+              "cells": 0
+            },
+            {
+              "row": 430,
+              "column": 26,
+              "scrollToPaintMs": 26,
+              "styleRpcMs": null,
+              "cells": 0
+            },
+            {
+              "row": 433,
+              "column": 26,
+              "scrollToPaintMs": 12,
+              "styleRpcMs": null,
+              "cells": 0
+            },
+            {
+              "row": 436,
+              "column": 26,
+              "scrollToPaintMs": 12,
+              "styleRpcMs": null,
+              "cells": 0
+            },
+            {
+              "row": 439,
+              "column": 26,
+              "scrollToPaintMs": 13,
+              "styleRpcMs": null,
+              "cells": 0
+            },
+            {
+              "row": 629,
+              "column": 39,
+              "scrollToPaintMs": 13,
+              "styleRpcMs": null,
+              "cells": 0
+            },
+            {
+              "row": 632,
+              "column": 39,
+              "scrollToPaintMs": 12,
+              "styleRpcMs": null,
+              "cells": 0
+            },
+            {
+              "row": 635,
+              "column": 39,
+              "scrollToPaintMs": 12,
+              "styleRpcMs": null,
+              "cells": 0
+            },
+            {
+              "row": 638,
+              "column": 39,
+              "scrollToPaintMs": 13,
+              "styleRpcMs": null,
+              "cells": 0
+            },
+            {
+              "row": 828,
+              "column": 52,
+              "scrollToPaintMs": 11,
+              "styleRpcMs": null,
+              "cells": 0
+            },
+            {
+              "row": 831,
+              "column": 52,
+              "scrollToPaintMs": 14,
+              "styleRpcMs": null,
+              "cells": 0
+            },
+            {
+              "row": 834,
+              "column": 52,
+              "scrollToPaintMs": 12,
+              "styleRpcMs": null,
+              "cells": 0
+            },
+            {
+              "row": 837,
+              "column": 52,
+              "scrollToPaintMs": 13,
+              "styleRpcMs": null,
+              "cells": 0
+            },
+            {
+              "row": 123,
+              "column": 65,
+              "scrollToPaintMs": 27,
+              "styleRpcMs": null,
+              "cells": 0
+            },
+            {
+              "row": 126,
+              "column": 65,
+              "scrollToPaintMs": 12,
+              "styleRpcMs": null,
+              "cells": 0
+            },
+            {
+              "row": 129,
+              "column": 65,
+              "scrollToPaintMs": 13,
+              "styleRpcMs": null,
+              "cells": 0
+            },
+            {
+              "row": 132,
+              "column": 65,
+              "scrollToPaintMs": 12,
+              "styleRpcMs": null,
+              "cells": 0
+            },
+            {
+              "row": 322,
+              "column": 78,
+              "scrollToPaintMs": 13,
+              "styleRpcMs": null,
+              "cells": 0
+            },
+            {
+              "row": 325,
+              "column": 78,
+              "scrollToPaintMs": 12,
+              "styleRpcMs": null,
+              "cells": 0
+            },
+            {
+              "row": 328,
+              "column": 78,
+              "scrollToPaintMs": 12,
+              "styleRpcMs": null,
+              "cells": 0
+            },
+            {
+              "row": 331,
+              "column": 78,
+              "scrollToPaintMs": 13,
+              "styleRpcMs": null,
+              "cells": 0
+            }
+          ]
+        },
+        {
+          "round": 3,
+          "rules": 128,
+          "samples": [
+            {
+              "row": 231,
+              "column": 13,
+              "scrollToPaintMs": 13,
+              "styleRpcMs": 1,
+              "cells": 78
+            },
+            {
+              "row": 234,
+              "column": 13,
+              "scrollToPaintMs": 13,
+              "styleRpcMs": 2,
+              "cells": 78
+            },
+            {
+              "row": 237,
+              "column": 13,
+              "scrollToPaintMs": 11,
+              "styleRpcMs": 1,
+              "cells": 78
+            },
+            {
+              "row": 240,
+              "column": 13,
+              "scrollToPaintMs": 14,
+              "styleRpcMs": 2,
+              "cells": 78
+            },
+            {
+              "row": 430,
+              "column": 26,
+              "scrollToPaintMs": 26,
+              "styleRpcMs": 2,
+              "cells": 78
+            },
+            {
+              "row": 433,
+              "column": 26,
+              "scrollToPaintMs": 13,
+              "styleRpcMs": 1,
+              "cells": 78
+            },
+            {
+              "row": 436,
+              "column": 26,
+              "scrollToPaintMs": 11,
+              "styleRpcMs": 1,
+              "cells": 78
+            },
+            {
+              "row": 439,
+              "column": 26,
+              "scrollToPaintMs": 12,
+              "styleRpcMs": 1,
+              "cells": 78
+            },
+            {
+              "row": 629,
+              "column": 39,
+              "scrollToPaintMs": 12,
+              "styleRpcMs": 1,
+              "cells": 78
+            },
+            {
+              "row": 632,
+              "column": 39,
+              "scrollToPaintMs": 14,
+              "styleRpcMs": 1,
+              "cells": 78
+            },
+            {
+              "row": 635,
+              "column": 39,
+              "scrollToPaintMs": 12,
+              "styleRpcMs": 1,
+              "cells": 78
+            },
+            {
+              "row": 638,
+              "column": 39,
+              "scrollToPaintMs": 13,
+              "styleRpcMs": 2,
+              "cells": 78
+            },
+            {
+              "row": 828,
+              "column": 52,
+              "scrollToPaintMs": 13,
+              "styleRpcMs": 1,
+              "cells": 78
+            },
+            {
+              "row": 831,
+              "column": 52,
+              "scrollToPaintMs": 12,
+              "styleRpcMs": 1,
+              "cells": 78
+            },
+            {
+              "row": 834,
+              "column": 52,
+              "scrollToPaintMs": 12,
+              "styleRpcMs": 1,
+              "cells": 78
+            },
+            {
+              "row": 837,
+              "column": 52,
+              "scrollToPaintMs": 13,
+              "styleRpcMs": 1,
+              "cells": 78
+            },
+            {
+              "row": 123,
+              "column": 65,
+              "scrollToPaintMs": 26,
+              "styleRpcMs": 2,
+              "cells": 78
+            },
+            {
+              "row": 126,
+              "column": 65,
+              "scrollToPaintMs": 13,
+              "styleRpcMs": 1,
+              "cells": 78
+            },
+            {
+              "row": 129,
+              "column": 65,
+              "scrollToPaintMs": 12,
+              "styleRpcMs": 1,
+              "cells": 78
+            },
+            {
+              "row": 132,
+              "column": 65,
+              "scrollToPaintMs": 13,
+              "styleRpcMs": 2,
+              "cells": 78
+            },
+            {
+              "row": 322,
+              "column": 78,
+              "scrollToPaintMs": 13,
+              "styleRpcMs": 1,
+              "cells": 78
+            },
+            {
+              "row": 325,
+              "column": 78,
+              "scrollToPaintMs": 13,
+              "styleRpcMs": 0,
+              "cells": 78
+            },
+            {
+              "row": 328,
+              "column": 78,
+              "scrollToPaintMs": 13,
+              "styleRpcMs": 1,
+              "cells": 78
+            },
+            {
+              "row": 331,
+              "column": 78,
+              "scrollToPaintMs": 13,
+              "styleRpcMs": 2,
+              "cells": 78
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "count": 1000000,
+      "rows": 10000,
+      "columns": 100,
+      "canvasWidth": 689,
+      "canvasHeight": 410,
+      "verifiedPixels": 1008,
+      "runs": [
+        {
+          "round": 1,
+          "rules": 0,
+          "samples": [
+            {
+              "row": 1135,
+              "column": 13,
+              "scrollToPaintMs": 14,
+              "styleRpcMs": null,
+              "cells": 0
+            },
+            {
+              "row": 1138,
+              "column": 13,
+              "scrollToPaintMs": 12,
+              "styleRpcMs": null,
+              "cells": 0
+            },
+            {
+              "row": 1141,
+              "column": 13,
+              "scrollToPaintMs": 12,
+              "styleRpcMs": null,
+              "cells": 0
+            },
+            {
+              "row": 1144,
+              "column": 13,
+              "scrollToPaintMs": 13,
+              "styleRpcMs": null,
+              "cells": 0
+            },
+            {
+              "row": 2238,
+              "column": 26,
+              "scrollToPaintMs": 27,
+              "styleRpcMs": null,
+              "cells": 0
+            },
+            {
+              "row": 2241,
+              "column": 26,
+              "scrollToPaintMs": 12,
+              "styleRpcMs": null,
+              "cells": 0
+            },
+            {
+              "row": 2244,
+              "column": 26,
+              "scrollToPaintMs": 12,
+              "styleRpcMs": null,
+              "cells": 0
+            },
+            {
+              "row": 2247,
+              "column": 26,
+              "scrollToPaintMs": 12,
+              "styleRpcMs": null,
+              "cells": 0
+            },
+            {
+              "row": 3341,
+              "column": 39,
+              "scrollToPaintMs": 14,
+              "styleRpcMs": null,
+              "cells": 0
+            },
+            {
+              "row": 3344,
+              "column": 39,
+              "scrollToPaintMs": 12,
+              "styleRpcMs": null,
+              "cells": 0
+            },
+            {
+              "row": 3347,
+              "column": 39,
+              "scrollToPaintMs": 12,
+              "styleRpcMs": null,
+              "cells": 0
+            },
+            {
+              "row": 3350,
+              "column": 39,
+              "scrollToPaintMs": 13,
+              "styleRpcMs": null,
+              "cells": 0
+            },
+            {
+              "row": 4444,
+              "column": 52,
+              "scrollToPaintMs": 14,
+              "styleRpcMs": null,
+              "cells": 0
+            },
+            {
+              "row": 4447,
+              "column": 52,
+              "scrollToPaintMs": 12,
+              "styleRpcMs": null,
+              "cells": 0
+            },
+            {
+              "row": 4450,
+              "column": 52,
+              "scrollToPaintMs": 11,
+              "styleRpcMs": null,
+              "cells": 0
+            },
+            {
+              "row": 4453,
+              "column": 52,
+              "scrollToPaintMs": 13,
+              "styleRpcMs": null,
+              "cells": 0
+            },
+            {
+              "row": 5547,
+              "column": 65,
+              "scrollToPaintMs": 26,
+              "styleRpcMs": null,
+              "cells": 0
+            },
+            {
+              "row": 5550,
+              "column": 65,
+              "scrollToPaintMs": 12,
+              "styleRpcMs": null,
+              "cells": 0
+            },
+            {
+              "row": 5553,
+              "column": 65,
+              "scrollToPaintMs": 12,
+              "styleRpcMs": null,
+              "cells": 0
+            },
+            {
+              "row": 5556,
+              "column": 65,
+              "scrollToPaintMs": 13,
+              "styleRpcMs": null,
+              "cells": 0
+            },
+            {
+              "row": 6650,
+              "column": 78,
+              "scrollToPaintMs": 14,
+              "styleRpcMs": null,
+              "cells": 0
+            },
+            {
+              "row": 6653,
+              "column": 78,
+              "scrollToPaintMs": 12,
+              "styleRpcMs": null,
+              "cells": 0
+            },
+            {
+              "row": 6656,
+              "column": 78,
+              "scrollToPaintMs": 13,
+              "styleRpcMs": null,
+              "cells": 0
+            },
+            {
+              "row": 6659,
+              "column": 78,
+              "scrollToPaintMs": 13,
+              "styleRpcMs": null,
+              "cells": 0
+            }
+          ]
+        },
+        {
+          "round": 1,
+          "rules": 128,
+          "samples": [
+            {
+              "row": 1135,
+              "column": 13,
+              "scrollToPaintMs": 12,
+              "styleRpcMs": 1,
+              "cells": 78
+            },
+            {
+              "row": 1138,
+              "column": 13,
+              "scrollToPaintMs": 13,
+              "styleRpcMs": 2,
+              "cells": 78
+            },
+            {
+              "row": 1141,
+              "column": 13,
+              "scrollToPaintMs": 13,
+              "styleRpcMs": 2,
+              "cells": 78
+            },
+            {
+              "row": 1144,
+              "column": 13,
+              "scrollToPaintMs": 13,
+              "styleRpcMs": 1,
+              "cells": 78
+            },
+            {
+              "row": 2238,
+              "column": 26,
+              "scrollToPaintMs": 25,
+              "styleRpcMs": 3,
+              "cells": 78
+            },
+            {
+              "row": 2241,
+              "column": 26,
+              "scrollToPaintMs": 13,
+              "styleRpcMs": 1,
+              "cells": 78
+            },
+            {
+              "row": 2244,
+              "column": 26,
+              "scrollToPaintMs": 13,
+              "styleRpcMs": 1,
+              "cells": 78
+            },
+            {
+              "row": 2247,
+              "column": 26,
+              "scrollToPaintMs": 12,
+              "styleRpcMs": 1,
+              "cells": 78
+            },
+            {
+              "row": 3341,
+              "column": 39,
+              "scrollToPaintMs": 12,
+              "styleRpcMs": 1,
+              "cells": 78
+            },
+            {
+              "row": 3344,
+              "column": 39,
+              "scrollToPaintMs": 13,
+              "styleRpcMs": 1,
+              "cells": 78
+            },
+            {
+              "row": 3347,
+              "column": 39,
+              "scrollToPaintMs": 11,
+              "styleRpcMs": 2,
+              "cells": 78
+            },
+            {
+              "row": 3350,
+              "column": 39,
+              "scrollToPaintMs": 15,
+              "styleRpcMs": 1,
+              "cells": 78
+            },
+            {
+              "row": 4444,
+              "column": 52,
+              "scrollToPaintMs": 13,
+              "styleRpcMs": 1,
+              "cells": 78
+            },
+            {
+              "row": 4447,
+              "column": 52,
+              "scrollToPaintMs": 13,
+              "styleRpcMs": 1,
+              "cells": 78
+            },
+            {
+              "row": 4450,
+              "column": 52,
+              "scrollToPaintMs": 12,
+              "styleRpcMs": 1,
+              "cells": 78
+            },
+            {
+              "row": 4453,
+              "column": 52,
+              "scrollToPaintMs": 13,
+              "styleRpcMs": 2,
+              "cells": 78
+            },
+            {
+              "row": 5547,
+              "column": 65,
+              "scrollToPaintMs": 25,
+              "styleRpcMs": 6,
+              "cells": 78
+            },
+            {
+              "row": 5550,
+              "column": 65,
+              "scrollToPaintMs": 12,
+              "styleRpcMs": 1,
+              "cells": 78
+            },
+            {
+              "row": 5553,
+              "column": 65,
+              "scrollToPaintMs": 13,
+              "styleRpcMs": 1,
+              "cells": 78
+            },
+            {
+              "row": 5556,
+              "column": 65,
+              "scrollToPaintMs": 12,
+              "styleRpcMs": 1,
+              "cells": 78
+            },
+            {
+              "row": 6650,
+              "column": 78,
+              "scrollToPaintMs": 13,
+              "styleRpcMs": 0,
+              "cells": 78
+            },
+            {
+              "row": 6653,
+              "column": 78,
+              "scrollToPaintMs": 13,
+              "styleRpcMs": 1,
+              "cells": 78
+            },
+            {
+              "row": 6656,
+              "column": 78,
+              "scrollToPaintMs": 12,
+              "styleRpcMs": 1,
+              "cells": 78
+            },
+            {
+              "row": 6659,
+              "column": 78,
+              "scrollToPaintMs": 12,
+              "styleRpcMs": 1,
+              "cells": 78
+            }
+          ]
+        },
+        {
+          "round": 2,
+          "rules": 128,
+          "samples": [
+            {
+              "row": 1135,
+              "column": 13,
+              "scrollToPaintMs": 12,
+              "styleRpcMs": 1,
+              "cells": 78
+            },
+            {
+              "row": 1138,
+              "column": 13,
+              "scrollToPaintMs": 12,
+              "styleRpcMs": 1,
+              "cells": 78
+            },
+            {
+              "row": 1141,
+              "column": 13,
+              "scrollToPaintMs": 13,
+              "styleRpcMs": 1,
+              "cells": 78
+            },
+            {
+              "row": 1144,
+              "column": 13,
+              "scrollToPaintMs": 13,
+              "styleRpcMs": 1,
+              "cells": 78
+            },
+            {
+              "row": 2238,
+              "column": 26,
+              "scrollToPaintMs": 25,
+              "styleRpcMs": 5,
+              "cells": 78
+            },
+            {
+              "row": 2241,
+              "column": 26,
+              "scrollToPaintMs": 13,
+              "styleRpcMs": 1,
+              "cells": 78
+            },
+            {
+              "row": 2244,
+              "column": 26,
+              "scrollToPaintMs": 12,
+              "styleRpcMs": 2,
+              "cells": 78
+            },
+            {
+              "row": 2247,
+              "column": 26,
+              "scrollToPaintMs": 12,
+              "styleRpcMs": 1,
+              "cells": 78
+            },
+            {
+              "row": 3341,
+              "column": 39,
+              "scrollToPaintMs": 12,
+              "styleRpcMs": 1,
+              "cells": 78
+            },
+            {
+              "row": 3344,
+              "column": 39,
+              "scrollToPaintMs": 14,
+              "styleRpcMs": 1,
+              "cells": 78
+            },
+            {
+              "row": 3347,
+              "column": 39,
+              "scrollToPaintMs": 13,
+              "styleRpcMs": 2,
+              "cells": 78
+            },
+            {
+              "row": 3350,
+              "column": 39,
+              "scrollToPaintMs": 13,
+              "styleRpcMs": 1,
+              "cells": 78
+            },
+            {
+              "row": 4444,
+              "column": 52,
+              "scrollToPaintMs": 12,
+              "styleRpcMs": 1,
+              "cells": 78
+            },
+            {
+              "row": 4447,
+              "column": 52,
+              "scrollToPaintMs": 13,
+              "styleRpcMs": 1,
+              "cells": 78
+            },
+            {
+              "row": 4450,
+              "column": 52,
+              "scrollToPaintMs": 12,
+              "styleRpcMs": 1,
+              "cells": 78
+            },
+            {
+              "row": 4453,
+              "column": 52,
+              "scrollToPaintMs": 12,
+              "styleRpcMs": 2,
+              "cells": 78
+            },
+            {
+              "row": 5547,
+              "column": 65,
+              "scrollToPaintMs": 24,
+              "styleRpcMs": 8,
+              "cells": 78
+            },
+            {
+              "row": 5550,
+              "column": 65,
+              "scrollToPaintMs": 14,
+              "styleRpcMs": 1,
+              "cells": 78
+            },
+            {
+              "row": 5553,
+              "column": 65,
+              "scrollToPaintMs": 13,
+              "styleRpcMs": 1,
+              "cells": 78
+            },
+            {
+              "row": 5556,
+              "column": 65,
+              "scrollToPaintMs": 13,
+              "styleRpcMs": 1,
+              "cells": 78
+            },
+            {
+              "row": 6650,
+              "column": 78,
+              "scrollToPaintMs": 25,
+              "styleRpcMs": 3,
+              "cells": 78
+            },
+            {
+              "row": 6653,
+              "column": 78,
+              "scrollToPaintMs": 13,
+              "styleRpcMs": 9,
+              "cells": 78
+            },
+            {
+              "row": 6656,
+              "column": 78,
+              "scrollToPaintMs": 12,
+              "styleRpcMs": 6,
+              "cells": 78
+            },
+            {
+              "row": 6659,
+              "column": 78,
+              "scrollToPaintMs": 13,
+              "styleRpcMs": 2,
+              "cells": 78
+            }
+          ]
+        },
+        {
+          "round": 2,
+          "rules": 0,
+          "samples": [
+            {
+              "row": 1135,
+              "column": 13,
+              "scrollToPaintMs": 14,
+              "styleRpcMs": null,
+              "cells": 0
+            },
+            {
+              "row": 1138,
+              "column": 13,
+              "scrollToPaintMs": 12,
+              "styleRpcMs": null,
+              "cells": 0
+            },
+            {
+              "row": 1141,
+              "column": 13,
+              "scrollToPaintMs": 13,
+              "styleRpcMs": null,
+              "cells": 0
+            },
+            {
+              "row": 1144,
+              "column": 13,
+              "scrollToPaintMs": 12,
+              "styleRpcMs": null,
+              "cells": 0
+            },
+            {
+              "row": 2238,
+              "column": 26,
+              "scrollToPaintMs": 26,
+              "styleRpcMs": null,
+              "cells": 0
+            },
+            {
+              "row": 2241,
+              "column": 26,
+              "scrollToPaintMs": 12,
+              "styleRpcMs": null,
+              "cells": 0
+            },
+            {
+              "row": 2244,
+              "column": 26,
+              "scrollToPaintMs": 12,
+              "styleRpcMs": null,
+              "cells": 0
+            },
+            {
+              "row": 2247,
+              "column": 26,
+              "scrollToPaintMs": 11,
+              "styleRpcMs": null,
+              "cells": 0
+            },
+            {
+              "row": 3341,
+              "column": 39,
+              "scrollToPaintMs": 15,
+              "styleRpcMs": null,
+              "cells": 0
+            },
+            {
+              "row": 3344,
+              "column": 39,
+              "scrollToPaintMs": 13,
+              "styleRpcMs": null,
+              "cells": 0
+            },
+            {
+              "row": 3347,
+              "column": 39,
+              "scrollToPaintMs": 13,
+              "styleRpcMs": null,
+              "cells": 0
+            },
+            {
+              "row": 3350,
+              "column": 39,
+              "scrollToPaintMs": 12,
+              "styleRpcMs": null,
+              "cells": 0
+            },
+            {
+              "row": 4444,
+              "column": 52,
+              "scrollToPaintMs": 13,
+              "styleRpcMs": null,
+              "cells": 0
+            },
+            {
+              "row": 4447,
+              "column": 52,
+              "scrollToPaintMs": 12,
+              "styleRpcMs": null,
+              "cells": 0
+            },
+            {
+              "row": 4450,
+              "column": 52,
+              "scrollToPaintMs": 12,
+              "styleRpcMs": null,
+              "cells": 0
+            },
+            {
+              "row": 4453,
+              "column": 52,
+              "scrollToPaintMs": 12,
+              "styleRpcMs": null,
+              "cells": 0
+            },
+            {
+              "row": 5547,
+              "column": 65,
+              "scrollToPaintMs": 14,
+              "styleRpcMs": null,
+              "cells": 0
+            },
+            {
+              "row": 5550,
+              "column": 65,
+              "scrollToPaintMs": 11,
+              "styleRpcMs": null,
+              "cells": 0
+            },
+            {
+              "row": 5553,
+              "column": 65,
+              "scrollToPaintMs": 13,
+              "styleRpcMs": null,
+              "cells": 0
+            },
+            {
+              "row": 5556,
+              "column": 65,
+              "scrollToPaintMs": 13,
+              "styleRpcMs": null,
+              "cells": 0
+            },
+            {
+              "row": 6650,
+              "column": 78,
+              "scrollToPaintMs": 13,
+              "styleRpcMs": null,
+              "cells": 0
+            },
+            {
+              "row": 6653,
+              "column": 78,
+              "scrollToPaintMs": 12,
+              "styleRpcMs": null,
+              "cells": 0
+            },
+            {
+              "row": 6656,
+              "column": 78,
+              "scrollToPaintMs": 13,
+              "styleRpcMs": null,
+              "cells": 0
+            },
+            {
+              "row": 6659,
+              "column": 78,
+              "scrollToPaintMs": 12,
+              "styleRpcMs": null,
+              "cells": 0
+            }
+          ]
+        },
+        {
+          "round": 3,
+          "rules": 0,
+          "samples": [
+            {
+              "row": 1135,
+              "column": 13,
+              "scrollToPaintMs": 13,
+              "styleRpcMs": null,
+              "cells": 0
+            },
+            {
+              "row": 1138,
+              "column": 13,
+              "scrollToPaintMs": 11,
+              "styleRpcMs": null,
+              "cells": 0
+            },
+            {
+              "row": 1141,
+              "column": 13,
+              "scrollToPaintMs": 14,
+              "styleRpcMs": null,
+              "cells": 0
+            },
+            {
+              "row": 1144,
+              "column": 13,
+              "scrollToPaintMs": 13,
+              "styleRpcMs": null,
+              "cells": 0
+            },
+            {
+              "row": 2238,
+              "column": 26,
+              "scrollToPaintMs": 26,
+              "styleRpcMs": null,
+              "cells": 0
+            },
+            {
+              "row": 2241,
+              "column": 26,
+              "scrollToPaintMs": 13,
+              "styleRpcMs": null,
+              "cells": 0
+            },
+            {
+              "row": 2244,
+              "column": 26,
+              "scrollToPaintMs": 13,
+              "styleRpcMs": null,
+              "cells": 0
+            },
+            {
+              "row": 2247,
+              "column": 26,
+              "scrollToPaintMs": 13,
+              "styleRpcMs": null,
+              "cells": 0
+            },
+            {
+              "row": 3341,
+              "column": 39,
+              "scrollToPaintMs": 13,
+              "styleRpcMs": null,
+              "cells": 0
+            },
+            {
+              "row": 3344,
+              "column": 39,
+              "scrollToPaintMs": 13,
+              "styleRpcMs": null,
+              "cells": 0
+            },
+            {
+              "row": 3347,
+              "column": 39,
+              "scrollToPaintMs": 13,
+              "styleRpcMs": null,
+              "cells": 0
+            },
+            {
+              "row": 3350,
+              "column": 39,
+              "scrollToPaintMs": 12,
+              "styleRpcMs": null,
+              "cells": 0
+            },
+            {
+              "row": 4444,
+              "column": 52,
+              "scrollToPaintMs": 14,
+              "styleRpcMs": null,
+              "cells": 0
+            },
+            {
+              "row": 4447,
+              "column": 52,
+              "scrollToPaintMs": 12,
+              "styleRpcMs": null,
+              "cells": 0
+            },
+            {
+              "row": 4450,
+              "column": 52,
+              "scrollToPaintMs": 12,
+              "styleRpcMs": null,
+              "cells": 0
+            },
+            {
+              "row": 4453,
+              "column": 52,
+              "scrollToPaintMs": 13,
+              "styleRpcMs": null,
+              "cells": 0
+            },
+            {
+              "row": 5547,
+              "column": 65,
+              "scrollToPaintMs": 26,
+              "styleRpcMs": null,
+              "cells": 0
+            },
+            {
+              "row": 5550,
+              "column": 65,
+              "scrollToPaintMs": 12,
+              "styleRpcMs": null,
+              "cells": 0
+            },
+            {
+              "row": 5553,
+              "column": 65,
+              "scrollToPaintMs": 12,
+              "styleRpcMs": null,
+              "cells": 0
+            },
+            {
+              "row": 5556,
+              "column": 65,
+              "scrollToPaintMs": 12,
+              "styleRpcMs": null,
+              "cells": 0
+            },
+            {
+              "row": 6650,
+              "column": 78,
+              "scrollToPaintMs": 13,
+              "styleRpcMs": null,
+              "cells": 0
+            },
+            {
+              "row": 6653,
+              "column": 78,
+              "scrollToPaintMs": 13,
+              "styleRpcMs": null,
+              "cells": 0
+            },
+            {
+              "row": 6656,
+              "column": 78,
+              "scrollToPaintMs": 13,
+              "styleRpcMs": null,
+              "cells": 0
+            },
+            {
+              "row": 6659,
+              "column": 78,
+              "scrollToPaintMs": 13,
+              "styleRpcMs": null,
+              "cells": 0
+            }
+          ]
+        },
+        {
+          "round": 3,
+          "rules": 128,
+          "samples": [
+            {
+              "row": 1135,
+              "column": 13,
+              "scrollToPaintMs": 25,
+              "styleRpcMs": 2,
+              "cells": 78
+            },
+            {
+              "row": 1138,
+              "column": 13,
+              "scrollToPaintMs": 13,
+              "styleRpcMs": 1,
+              "cells": 78
+            },
+            {
+              "row": 1141,
+              "column": 13,
+              "scrollToPaintMs": 12,
+              "styleRpcMs": 1,
+              "cells": 78
+            },
+            {
+              "row": 1144,
+              "column": 13,
+              "scrollToPaintMs": 12,
+              "styleRpcMs": 1,
+              "cells": 78
+            },
+            {
+              "row": 2238,
+              "column": 26,
+              "scrollToPaintMs": 26,
+              "styleRpcMs": 6,
+              "cells": 78
+            },
+            {
+              "row": 2241,
+              "column": 26,
+              "scrollToPaintMs": 12,
+              "styleRpcMs": 1,
+              "cells": 78
+            },
+            {
+              "row": 2244,
+              "column": 26,
+              "scrollToPaintMs": 13,
+              "styleRpcMs": 1,
+              "cells": 78
+            },
+            {
+              "row": 2247,
+              "column": 26,
+              "scrollToPaintMs": 13,
+              "styleRpcMs": 2,
+              "cells": 78
+            },
+            {
+              "row": 3341,
+              "column": 39,
+              "scrollToPaintMs": 13,
+              "styleRpcMs": 1,
+              "cells": 78
+            },
+            {
+              "row": 3344,
+              "column": 39,
+              "scrollToPaintMs": 12,
+              "styleRpcMs": 1,
+              "cells": 78
+            },
+            {
+              "row": 3347,
+              "column": 39,
+              "scrollToPaintMs": 13,
+              "styleRpcMs": 1,
+              "cells": 78
+            },
+            {
+              "row": 3350,
+              "column": 39,
+              "scrollToPaintMs": 12,
+              "styleRpcMs": 1,
+              "cells": 78
+            },
+            {
+              "row": 4444,
+              "column": 52,
+              "scrollToPaintMs": 13,
+              "styleRpcMs": 1,
+              "cells": 78
+            },
+            {
+              "row": 4447,
+              "column": 52,
+              "scrollToPaintMs": 11,
+              "styleRpcMs": 1,
+              "cells": 78
+            },
+            {
+              "row": 4450,
+              "column": 52,
+              "scrollToPaintMs": 14,
+              "styleRpcMs": 2,
+              "cells": 78
+            },
+            {
+              "row": 4453,
+              "column": 52,
+              "scrollToPaintMs": 12,
+              "styleRpcMs": 2,
+              "cells": 78
+            },
+            {
+              "row": 5547,
+              "column": 65,
+              "scrollToPaintMs": 26,
+              "styleRpcMs": 5,
+              "cells": 78
+            },
+            {
+              "row": 5550,
+              "column": 65,
+              "scrollToPaintMs": 13,
+              "styleRpcMs": 1,
+              "cells": 78
+            },
+            {
+              "row": 5553,
+              "column": 65,
+              "scrollToPaintMs": 12,
+              "styleRpcMs": 1,
+              "cells": 78
+            },
+            {
+              "row": 5556,
+              "column": 65,
+              "scrollToPaintMs": 14,
+              "styleRpcMs": 1,
+              "cells": 78
+            },
+            {
+              "row": 6650,
+              "column": 78,
+              "scrollToPaintMs": 11,
+              "styleRpcMs": 1,
+              "cells": 78
+            },
+            {
+              "row": 6653,
+              "column": 78,
+              "scrollToPaintMs": 14,
+              "styleRpcMs": 1,
+              "cells": 78
+            },
+            {
+              "row": 6656,
+              "column": 78,
+              "scrollToPaintMs": 11,
+              "styleRpcMs": 1,
+              "cells": 78
+            },
+            {
+              "row": 6659,
+              "column": 78,
+              "scrollToPaintMs": 14,
+              "styleRpcMs": 1,
+              "cells": 78
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "browserVersion": "26.6"
+}

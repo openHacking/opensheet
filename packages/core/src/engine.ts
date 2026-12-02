@@ -47,6 +47,8 @@ import {
   rewriteConditionalSheetReferences,
   transformConditionalRules,
   validateConditionalRules,
+  rulesCoveringPositions,
+  MAX_CONDITIONAL_WORK,
   type ConditionalRule,
 } from './conditional-format.js';
 import { abortable } from './verification-yield.js';
@@ -1087,9 +1089,11 @@ export class Engine {
       bounds.startColumn = Math.min(bounds.startColumn, column);
       bounds.endColumn = Math.max(bounds.endColumn, column + 1);
     }
-    const candidates = rules.filter((rule) => intersects(rule.range, bounds));
+    let candidates = rules.filter((rule) => intersects(rule.range, bounds));
+    if (candidates.length * positions.length > MAX_CONDITIONAL_WORK)
+      candidates = rulesCoveringPositions(candidates, positions);
     assert(
-      candidates.length * positions.length <= 1_000_000,
+      candidates.length * positions.length <= MAX_CONDITIONAL_WORK,
       'LIMIT_EXCEEDED',
       'Conditional formatting viewport exceeds work budget',
     );
