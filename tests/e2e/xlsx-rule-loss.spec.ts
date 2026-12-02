@@ -1,5 +1,6 @@
 import { expect, test } from '@playwright/test';
 import * as XLSX from 'xlsx';
+import { readForPoll } from './read-for-poll.js';
 
 test('imports delimited text with empty fields after enabling worksheet stubs', async ({
   page,
@@ -572,5 +573,84 @@ for (const [system, fixture, first] of [
         { kind: 'date', operator: 'gt', first, policy: 'reject', allowBlank: false },
       ],
     });
+  });
+}
+
+for (const [fixture, typed] of [
+  ['source.xlsx', true],
+  ['calc-saved.xlsx', false],
+] as const) {
+  test(`restores available list validation from ${fixture}`, async ({ page }) => {
+    const buffer = readFileSync(
+      new URL(
+        `../../benchmarks/xlsx-list-validation-reader-2026-12-03/${fixture}`,
+        import.meta.url,
+      ),
+    );
+    await page.goto('/#budget');
+    await expect(page.locator('#scene-select')).toBeEnabled();
+    const review = page.getByRole('dialog', { name: 'Compatibility report' });
+    await page
+      .locator('#file')
+      .setInputFiles({ name: fixture, mimeType: 'application/octet-stream', buffer });
+    await expect(review).toContainText('XLSX list options imported as text');
+    await expect(review).toContainText('Some data validation rules are not imported');
+    if (typed) await expect(review).toContainText('Source edits will not update the options');
+    await review.getByRole('button', { name: 'Import converted workbook' }).click();
+    await expect(page.getByRole('tab', { name: 'Choices', exact: true })).toBeVisible();
+    const inline = ['Open', 'R&D', 'He said "Go"', 'Grün'];
+    const options = await page.evaluate(async () => {
+      const [sheet] = window.opensheet.getWorkbook().getSheets();
+      return (await sheet.getValidationRules()).map(
+        ({ rule }) => rule.kind === 'list' && rule.values,
+      );
+    });
+    expect(options).toEqual([
+      inline,
+      ...(typed ? [['007', 7, true, 'Closed']] : []),
+      ['Approve', 'Review'],
+    ]);
+
+    if (typed) {
+      await page.evaluate(() => {
+        const app = window.opensheet;
+        const [sheet] = app.getWorkbook().getSheets();
+        app.selection.set({ sheetId: sheet.id, ...sheet.range('B2').bounds });
+      });
+      const dropdown = page.getByRole('combobox', { name: 'Choose a value for B2' });
+      await expect(dropdown.getByRole('option')).toHaveText([
+        'Choose value',
+        '007',
+        '7',
+        'TRUE',
+        'Closed',
+      ]);
+      await dropdown.selectOption({ label: '7' });
+      await expect.poll(() => readForPoll(page, 'B2')).toEqual([[7]]);
+    }
+    await page.locator('#export-xlsx').click();
+    await expect(review).toContainText('Text options written as XLSX drop-down lists');
+    if (typed) await expect(review).toContainText('short text lists with Excel-compatible values');
+    const download = page.waitForEvent('download');
+    await review.getByRole('button', { name: 'Download converted XLSX' }).click();
+    const saved = await download;
+    const prior = await page.evaluate(() => window.opensheet.getWorkbook().id);
+    await page.locator('#file').setInputFiles({
+      name: 'list-roundtrip.xlsx',
+      mimeType: 'application/octet-stream',
+      buffer: readFileSync((await saved.path())!),
+    });
+    await expect(review).toContainText('XLSX list options imported as text');
+    await review.getByRole('button', { name: 'Import converted workbook' }).click();
+    await page.waitForFunction((id) => window.opensheet.getWorkbook().id !== id, prior);
+    await page.reload();
+    await expect(page.getByRole('tab', { name: 'Choices', exact: true })).toBeVisible();
+    const loaded = await page.evaluate(async () => {
+      const [sheet] = window.opensheet.getWorkbook().getSheets();
+      return (await sheet.getValidationRules()).map(
+        ({ rule }) => rule.kind === 'list' && rule.values,
+      );
+    });
+    expect(loaded).toEqual([inline, ['Approve', 'Review']]);
   });
 }

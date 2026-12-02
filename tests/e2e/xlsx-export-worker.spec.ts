@@ -53,7 +53,7 @@ test('downloads supported validation after reviewing XLSX rule losses', async ({
   await page.evaluate(async () => {
     const [sheet] = window.opensheet.getWorkbook().getSheets();
     await sheet.range('A1').setValues([[42]]);
-    await sheet.range('B1').setValues([['Open']]);
+    await sheet.range('B1').setValues([['Open, pending']]);
     await sheet.setValidationRules([
       {
         id: 'quantity',
@@ -63,7 +63,7 @@ test('downloads supported validation after reviewing XLSX rule losses', async ({
       {
         id: 'status',
         range: sheet.range('B1').bounds,
-        rule: { kind: 'list', values: ['Open'], allowBlank: true, policy: 'warn' },
+        rule: { kind: 'list', values: ['Open, pending'], allowBlank: true, policy: 'warn' },
       },
     ]);
   });
@@ -75,7 +75,7 @@ test('downloads supported validation after reviewing XLSX rule losses', async ({
   const dialog = page.getByRole('dialog', { name: 'Compatibility report' });
   await expect(dialog).toContainText('Numeric validation rules written as XLSX decimal rules');
   await expect(dialog).toContainText(
-    'XLSX export supports only non-overlapping numeric and date validation',
+    'XLSX export requires non-overlapping numeric rules, date rules or short text lists',
   );
   const download = page.waitForEvent('download');
   await dialog.getByRole('button', { name: 'Download converted XLSX' }).click();

@@ -283,7 +283,20 @@ function convertSheetJS(
         });
     }
     const validation = sources?.get(name);
-    const validationPlan = validation && planValidationImport(validation, snapshot.dateSystem);
+    const validationPlan =
+      validation &&
+      planValidationImport(validation, snapshot.dateSystem, (row, column) => {
+        const ref = address(row, column);
+        const cell = hasDense
+          ? dense?.[row]?.[column]
+          : Object.hasOwn(ws, ref)
+            ? ws[ref]
+            : undefined;
+        if (!cell || cell.f !== undefined || cell.F !== undefined || cell.D !== undefined) return;
+        if (cell.t === 's' && typeof cell.v === 'string') return cell.v;
+        if (cell.t === 'n' && typeof cell.v === 'number' && Number.isFinite(cell.v)) return cell.v;
+        if (cell.t === 'b' && typeof cell.v === 'boolean') return cell.v;
+      });
     const blocks = new Map<string, CellRecord[]>();
     const issue = (
       code: string,
@@ -420,7 +433,8 @@ function convertSheetJS(
             axis.order = [[0, count, 1]];
           }
       }
-      if (plan.preserved > plan.dates)
+      const decimals = plan.preserved - plan.dates - plan.inlineLists - plan.rangeLists;
+      if (decimals)
         add(r, {
           code: 'XLSX_DECIMAL_VALIDATION_IMPORTED',
           feature: 'data-validation',
@@ -428,7 +442,7 @@ function convertSheetJS(
           severity: 'info',
           sheetId: sh.id,
           message: 'Numeric validation rules imported from XLSX decimal rules',
-          count: plan.preserved - plan.dates,
+          count: decimals,
         });
       if (plan.dates)
         add(r, {
@@ -439,6 +453,28 @@ function convertSheetJS(
           sheetId: sh.id,
           message: 'Date validation imported with serial bounds in the workbook date system',
           count: plan.dates,
+        });
+      if (plan.inlineLists)
+        add(r, {
+          code: 'XLSX_INLINE_LIST_VALIDATION_IMPORTED',
+          feature: 'data-validation',
+          action: 'approximated',
+          severity: 'warning',
+          sheetId: sh.id,
+          message:
+            'XLSX list options imported as text. Matching in OpenSheet is case- and type-sensitive.',
+          count: plan.inlineLists,
+        });
+      if (plan.rangeLists)
+        add(r, {
+          code: 'XLSX_RANGE_LIST_VALIDATION_IMPORTED',
+          feature: 'data-validation',
+          action: 'approximated',
+          severity: 'warning',
+          sheetId: sh.id,
+          message:
+            'List options copied from worksheet cells. Source edits will not update the options.',
+          count: plan.rangeLists,
         });
       if (plan.preserved < validation.rules.length)
         add(r, {

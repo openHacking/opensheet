@@ -2099,6 +2099,159 @@ it.each([
   },
 );
 
+it('retains inline list choices and snapshots only verified typed literal ranges', async () => {
+  for (const fileName of ['source.xlsx', 'calc-saved.xlsx']) {
+    const source = fileName === 'source.xlsx';
+    const parsed = XLSX.read(
+      readFileSync(`benchmarks/xlsx-list-validation-reader-2026-12-03/${fileName}`),
+      {
+        bookFiles: true,
+        // A cached formula value must still fail literal-source verification.
+        cellFormula: false,
+      },
+    );
+    const { file, report } = fromSheetJSWithRules(parsed);
+    if (file.schemaVersion !== 4) throw new Error('Expected list metadata');
+    expect(file.sheets[0].rows.nextId).toBe(101);
+    expect(file.sheets[0].validation.map(({ rule }) => rule)).toEqual([
+      {
+        kind: 'list',
+        values: ['Open', 'R&D', 'He said "Go"', 'Grün'],
+        allowBlank: false,
+        policy: 'reject',
+      },
+      ...(source
+        ? [
+            {
+              kind: 'list',
+              values: ['007', 7, true, 'Closed'],
+              allowBlank: false,
+              policy: 'reject',
+            },
+          ]
+        : []),
+      { kind: 'list', values: ['Approve', 'Review'], allowBlank: true, policy: 'warn' },
+    ]);
+    expect(report.issues.filter(({ feature }) => feature === 'data-validation')).toEqual([
+      expect.objectContaining({
+        code: 'XLSX_INLINE_LIST_VALIDATION_IMPORTED',
+        action: 'approximated',
+        count: 2,
+      }),
+      ...(source
+        ? [
+            expect.objectContaining({
+              code: 'XLSX_RANGE_LIST_VALIDATION_IMPORTED',
+              action: 'approximated',
+              count: 1,
+            }),
+          ]
+        : []),
+      expect.objectContaining({
+        code: 'DATA_VALIDATION_UNSUPPORTED',
+        action: 'dropped',
+        count: source ? 1 : 2,
+      }),
+    ]);
+    expect(() => fromSheetJSWithRules(parsed, { unsupported: 'strict' })).toThrow(
+      expect.objectContaining({
+        code: 'UNSUPPORTED_FEATURE',
+        details: expect.objectContaining({
+          issues: expect.arrayContaining([
+            expect.objectContaining({ code: 'XLSX_INLINE_LIST_VALIDATION_IMPORTED' }),
+          ]),
+        }),
+      }),
+    );
+    const book = await createWorkbook();
+    try {
+      await book.importJSON(file);
+      const [sheet] = book.getSheets();
+      await expect(sheet.range('A2').setValues([['open']])).rejects.toMatchObject({
+        code: 'VALIDATION_REJECTED',
+      });
+      await expect(sheet.range('C101').setValues([['Unknown']])).rejects.toMatchObject({
+        code: 'VALIDATION_WARNING',
+      });
+      if (source) {
+        await expect(sheet.range('B2').setValues([['7']])).rejects.toMatchObject({
+          code: 'VALIDATION_REJECTED',
+        });
+        await sheet.range('B2').setValues([[7]]);
+        await sheet.range('F2').setValues([['Changed']]);
+        expect((await sheet.getValidationRules())[1].rule).toMatchObject({
+          values: ['007', 7, true, 'Closed'],
+        });
+      }
+    } finally {
+      await book.deleteStorage();
+    }
+  }
+});
+
+it('writes only representable inline text lists and reports membership differences', async () => {
+  const book = await createWorkbook();
+  try {
+    const [sheet] = book.getSheets();
+    const lists = [
+      ['R&D', 'He said "Go"', 'Grün', '✅'],
+      ['&'.repeat(255)],
+      ['a,b'],
+      ['&'.repeat(256)],
+      ['_x0041_'],
+      [' '],
+      [true, 7],
+    ];
+    await sheet.setValidationRules(
+      lists.map((values, index) => ({
+        id: `list-${index}`,
+        range: sheet.range(`A${index + 1}`).bounds,
+        rule: { kind: 'list', values, allowBlank: true, policy: 'warn' },
+      })),
+    );
+    const file = await book.toNativeJSON();
+    const output = writeXlsx(file, XLSX);
+    expect(output.report.issues.filter(({ feature }) => feature === 'data-validation')).toEqual([
+      expect.objectContaining({
+        code: 'XLSX_LIST_VALIDATION_EXPORTED',
+        count: 2,
+        action: 'approximated',
+      }),
+      expect.objectContaining({
+        code: 'XLSX_VALIDATION_NOT_EXPORTED',
+        count: 5,
+        action: 'dropped',
+      }),
+    ]);
+    const xlsx: SheetJSWorkbook = XLSX.read(output.bytes, { bookFiles: true });
+    const xml = new TextDecoder().decode(xlsx.files!['xl/worksheets/sheet1.xml'].content);
+    expect(xml).toContain('<dataValidations count="2">');
+    expect(xml).toContain('<formula1>"R&amp;D,He said ""Go"",Grün,✅"</formula1>');
+    const { file: restored } = fromSheetJSWithRules(xlsx);
+    expect(
+      restored.schemaVersion === 4 && restored.sheets[0].validation.map(({ rule }) => rule),
+    ).toEqual(
+      lists
+        .slice(0, 2)
+        .map((values) => ({ kind: 'list', values, allowBlank: true, policy: 'warn' })),
+    );
+    const spy = vi.fn(XLSX.write);
+    expect(() => writeXlsx(file, { ...XLSX, write: spy }, { unsupported: 'strict' })).toThrow(
+      expect.objectContaining({
+        code: 'UNSUPPORTED_FEATURE',
+        details: expect.objectContaining({
+          issues: expect.arrayContaining([
+            expect.objectContaining({ code: 'XLSX_LIST_VALIDATION_EXPORTED' }),
+          ]),
+        }),
+      }),
+    );
+    expect(spy).not.toHaveBeenCalled();
+  } finally {
+    await book.deleteStorage();
+  }
+});
+
 it('imports independently authored decimal rules and discloses every incompatible rule', async () => {
   const bytes = readFileSync('benchmarks/xlsx-decimal-validation.openpyxl.xlsx');
   expect(createHash('sha256').update(bytes).digest('hex')).toBe(

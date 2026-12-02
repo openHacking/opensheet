@@ -183,7 +183,8 @@ function worksheetValidationSources(xml: string, count: number): XlsxValidationS
       if (stack.pop() !== name) return;
       if (name === 'dataValidation' && stack.length === 2 && stack[1] === 'dataValidations') {
         const last = rules.at(-1)!;
-        if (location.start - ruleStart <= 512) last.body = xml.slice(ruleStart, location.start);
+        // A 255-character inline list can expand when OOXML escapes its text.
+        if (location.start - ruleStart <= 2048) last.body = xml.slice(ruleStart, location.start);
       }
       continue;
     }
@@ -211,13 +212,16 @@ function worksheetValidationSources(xml: string, count: number): XlsxValidationS
     }
     if (stack.length === 3 && stack[1] === 'sheetData' && stack[2] === 'row' && name === 'c')
       cellTag = tag;
-    if (
-      stack.length === 4 &&
-      stack[1] === 'sheetData' &&
-      stack[2] === 'row' &&
-      stack[3] === 'c' &&
-      name === 'f'
-    ) {
+    if (name === 'f' || name.endsWith(':f')) {
+      // An unverified formula location may be hidden when cellFormula is disabled.
+      if (
+        name !== 'f' ||
+        stack.length !== 4 ||
+        stack[1] !== 'sheetData' ||
+        stack[2] !== 'row' ||
+        stack[3] !== 'c'
+      )
+        return;
       const cell = attributes(cellTag)?.get('r');
       const formula = attributes(tag);
       if (

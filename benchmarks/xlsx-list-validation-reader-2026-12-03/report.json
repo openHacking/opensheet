@@ -1,0 +1,277 @@
+{
+  "date": "2026-12-03",
+  "openpyxl": "3.1.5",
+  "reader": "LibreOfficeDev 26.8.0.0.alpha0 2c87e51eeaa2b413ff4ae097b2705eea1995d8e5",
+  "scope": "Independently inspect the authored XLSX, a Calc save and the OpenSheet export. Native dropdown behaviour in Excel was not measured.",
+  "files": {
+    "calc-saved.xlsx": {
+      "sha256": "457a119fc8a0973587c15457ae9e982679b7e37b0cca0a3ce5a754c8fa3b1130",
+      "cells": {
+        "A2": {
+          "value": "R&D",
+          "type": "s"
+        },
+        "A3": {
+          "value": "He said \"Go\"",
+          "type": "s"
+        },
+        "A4": {
+          "value": "Gr\u00fcn",
+          "type": "s"
+        },
+        "B2": {
+          "value": "007",
+          "type": "s"
+        },
+        "B3": {
+          "value": 7,
+          "type": "n"
+        },
+        "B4": {
+          "value": "=TRUE()",
+          "type": "f"
+        },
+        "B5": {
+          "value": "Closed",
+          "type": "s"
+        },
+        "C2": {
+          "value": "Unknown",
+          "type": "s"
+        },
+        "D2": {
+          "value": "3",
+          "type": "s"
+        },
+        "F2": {
+          "value": "007",
+          "type": "s"
+        },
+        "F3": {
+          "value": 7,
+          "type": "n"
+        },
+        "F4": {
+          "value": "=TRUE()",
+          "type": "f"
+        },
+        "F5": {
+          "value": "Closed",
+          "type": "s"
+        },
+        "G2": {
+          "value": "=SUM(1,2)",
+          "type": "f"
+        }
+      },
+      "validation": [
+        {
+          "target": "A2:A4",
+          "type": "list",
+          "formula1": "\"Open,R&D,He said \"\"Go\"\",Gr\u00fcn\"",
+          "formula2": "0",
+          "alert": "stop",
+          "allowBlank": false
+        },
+        {
+          "target": "B2:B5",
+          "type": "list",
+          "formula1": "$F$2:$F$5",
+          "formula2": "0",
+          "alert": "stop",
+          "allowBlank": false
+        },
+        {
+          "target": "C2:C101",
+          "type": "list",
+          "formula1": "\"Approve,Review\"",
+          "formula2": "0",
+          "alert": "warning",
+          "allowBlank": true
+        },
+        {
+          "target": "D2",
+          "type": "list",
+          "formula1": "$G$2",
+          "formula2": "0",
+          "alert": "stop",
+          "allowBlank": true
+        }
+      ]
+    },
+    "source.xlsx": {
+      "sha256": "707e478167b0e4fdca961d5d26cd372f1503f0e13d13c9587a385c7b12f24511",
+      "cells": {
+        "A2": {
+          "value": "R&D",
+          "type": "s"
+        },
+        "A3": {
+          "value": "He said \"Go\"",
+          "type": "s"
+        },
+        "A4": {
+          "value": "Gr\u00fcn",
+          "type": "s"
+        },
+        "B2": {
+          "value": "007",
+          "type": "s"
+        },
+        "B3": {
+          "value": 7,
+          "type": "n"
+        },
+        "B4": {
+          "value": true,
+          "type": "b"
+        },
+        "B5": {
+          "value": "Closed",
+          "type": "s"
+        },
+        "C2": {
+          "value": "Unknown",
+          "type": "s"
+        },
+        "D2": {
+          "value": "3",
+          "type": "s"
+        },
+        "F2": {
+          "value": "007",
+          "type": "s"
+        },
+        "F3": {
+          "value": 7,
+          "type": "n"
+        },
+        "F4": {
+          "value": true,
+          "type": "b"
+        },
+        "F5": {
+          "value": "Closed",
+          "type": "s"
+        },
+        "G2": {
+          "value": "=SUM(1,2)",
+          "type": "f"
+        }
+      },
+      "validation": [
+        {
+          "target": "A2:A4",
+          "type": "list",
+          "formula1": "\"Open,R&D,He said \"\"Go\"\",Gr\u00fcn\"",
+          "formula2": null,
+          "alert": "stop",
+          "allowBlank": false
+        },
+        {
+          "target": "B2:B5",
+          "type": "list",
+          "formula1": "$F$2:$F$5",
+          "formula2": null,
+          "alert": "stop",
+          "allowBlank": false
+        },
+        {
+          "target": "C2:C101",
+          "type": "list",
+          "formula1": "\"Approve,Review\"",
+          "formula2": null,
+          "alert": "warning",
+          "allowBlank": true
+        },
+        {
+          "target": "D2",
+          "type": "list",
+          "formula1": "$G$2",
+          "formula2": null,
+          "alert": "stop",
+          "allowBlank": true
+        }
+      ]
+    },
+    "opensheet-export.xlsx": {
+      "sha256": "dc1a75da3080d37a5eff07f4f18a93c074b2f73cf4e00fa639ec15c4c0f2fe92",
+      "cells": {
+        "A2": {
+          "value": "R&D",
+          "type": "s"
+        },
+        "A3": {
+          "value": "He said \"Go\"",
+          "type": "s"
+        },
+        "A4": {
+          "value": "Gr\u00fcn",
+          "type": "s"
+        },
+        "B2": {
+          "value": "007",
+          "type": "s"
+        },
+        "B3": {
+          "value": 7,
+          "type": "n"
+        },
+        "B4": {
+          "value": true,
+          "type": "b"
+        },
+        "B5": {
+          "value": "Closed",
+          "type": "s"
+        },
+        "C2": {
+          "value": "Unknown",
+          "type": "s"
+        },
+        "D2": {
+          "value": "3",
+          "type": "s"
+        },
+        "F2": {
+          "value": "007",
+          "type": "s"
+        },
+        "F3": {
+          "value": 7,
+          "type": "n"
+        },
+        "F4": {
+          "value": true,
+          "type": "b"
+        },
+        "F5": {
+          "value": "Closed",
+          "type": "s"
+        },
+        "G2": {
+          "value": "=SUM(1,2)",
+          "type": "f"
+        }
+      },
+      "validation": [
+        {
+          "target": "A2:A4",
+          "type": "list",
+          "formula1": "\"Open,R&D,He said \"\"Go\"\",Gr\u00fcn\"",
+          "formula2": null,
+          "alert": "stop",
+          "allowBlank": false
+        },
+        {
+          "target": "C2:C101",
+          "type": "list",
+          "formula1": "\"Approve,Review\"",
+          "formula2": null,
+          "alert": "warning",
+          "allowBlank": true
+        }
+      ]
+    }
+  }
+}

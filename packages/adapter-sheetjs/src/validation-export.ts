@@ -9,6 +9,7 @@ import { add } from './report.js';
 import type { CompatibilityReport } from './types.js';
 import { decimalOperators, isXlsxDecimalBound } from './validation-decimal.js';
 import { isXlsxDateBound } from './date-serial.js';
+import { inlineListFormula } from './validation-list.js';
 
 export function planValidationExport(
   sheet: ValidationWorkbookFile['sheets'][number],
@@ -39,14 +40,9 @@ export function planValidationExport(
   }
   const rules: string[] = [];
   let dates = 0;
+  let lists = 0;
   for (const entry of entries) {
     const { rule, range } = entry;
-    if (rule.kind !== 'number' && rule.kind !== 'date') continue;
-    const fits =
-      rule.kind === 'date'
-        ? (value: number) => isXlsxDateBound(value, dateSystem)
-        : isXlsxDecimalBound;
-    if (!fits(rule.first) || (rule.second !== undefined && !fits(rule.second))) continue;
     // Excel applies a single validation per cell. Retaining only one of several
     // OpenSheet rules would change which inputs pass in their intersection.
     if (entries.some((other) => other !== entry && intersects(range, other.range))) continue;
@@ -54,17 +50,34 @@ export function planValidationExport(
     const end = address(range.endRow - 1, range.endColumn - 1);
     const sqref = start === end ? start : `${start}:${end}`;
     const style = rule.policy === 'reject' ? 'stop' : 'warning';
+    const attributes = `allowBlank="${rule.allowBlank ? 1 : 0}" showErrorMessage="1" errorStyle="${style}" sqref="${sqref}"`;
+    if (rule.kind === 'list') {
+      const formula = inlineListFormula(rule.values);
+      if (!formula) continue;
+      lists++;
+      rules.push(
+        `<dataValidation type="list" ${attributes}><formula1>${formula}</formula1></dataValidation>`,
+      );
+      continue;
+    }
+    if (rule.kind !== 'number' && rule.kind !== 'date') continue;
+    const fits =
+      rule.kind === 'date'
+        ? (value: number) => isXlsxDateBound(value, dateSystem)
+        : isXlsxDecimalBound;
+    if (!fits(rule.first) || (rule.second !== undefined && !fits(rule.second))) continue;
     const formula2 = rule.second === undefined ? '' : `<formula2>${rule.second}</formula2>`;
     const type = rule.kind === 'date' ? 'date' : 'decimal';
     if (type === 'date') dates++;
     rules.push(
-      `<dataValidation type="${type}" operator="${decimalOperators[rule.operator]}" allowBlank="${rule.allowBlank ? 1 : 0}" showErrorMessage="1" errorStyle="${style}" sqref="${sqref}"><formula1>${rule.first}</formula1>${formula2}</dataValidation>`,
+      `<dataValidation type="${type}" operator="${decimalOperators[rule.operator]}" ${attributes}><formula1>${rule.first}</formula1>${formula2}</dataValidation>`,
     );
   }
   return {
     total: entries.length,
     mapped: rules.length,
     dates,
+    lists,
     xml: rules.length
       ? `<dataValidations count="${rules.length}">${rules.join('')}</dataValidations>`
       : '',
@@ -77,7 +90,8 @@ export function reportValidationExport(
   plan: ReturnType<typeof planValidationExport>,
   status: 'preflight' | 'patched' | 'skipped',
 ) {
-  if (status === 'patched' && plan.mapped > plan.dates)
+  const decimals = plan.mapped - plan.dates - plan.lists;
+  if (status === 'patched' && decimals)
     add(report, {
       code: 'XLSX_DECIMAL_VALIDATION_EXPORTED',
       feature: 'data-validation',
@@ -85,7 +99,7 @@ export function reportValidationExport(
       action: 'preserved',
       severity: 'info',
       sheetId,
-      count: plan.mapped - plan.dates,
+      count: decimals,
     });
   if (status === 'patched' && plan.dates)
     add(report, {
@@ -97,13 +111,26 @@ export function reportValidationExport(
       sheetId,
       count: plan.dates,
     });
+  if (status !== 'skipped' && plan.lists)
+    add(report, {
+      code: 'XLSX_LIST_VALIDATION_EXPORTED',
+      feature: 'data-validation',
+      message:
+        status === 'patched'
+          ? 'Text options written as XLSX drop-down lists. Other editors may match case or value types differently.'
+          : 'XLSX drop-down lists may match case or value types differently.',
+      action: 'approximated',
+      severity: 'warning',
+      sheetId,
+      count: plan.lists,
+    });
   const unsupported = plan.total - plan.mapped;
   if (unsupported)
     add(report, {
       code: 'XLSX_VALIDATION_NOT_EXPORTED',
       feature: 'data-validation',
       message:
-        'XLSX export supports only non-overlapping numeric and date validation with Excel-compatible bounds',
+        'XLSX export requires non-overlapping numeric rules, date rules or short text lists with Excel-compatible values',
       action: 'dropped',
       severity: 'warning',
       sheetId,
