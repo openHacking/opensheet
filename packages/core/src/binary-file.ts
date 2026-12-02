@@ -1,7 +1,7 @@
 import { assert, OpenSheetError, type WorkbookSnapshot } from './types.js';
 import { yieldToTask } from './task-yield.js';
 import { decodeFileMetadata } from './file-codec.js';
-import { decodeValidationMetadata, type NativeWorkbookFile } from './validation-file-migration.js';
+import { decodeValidationMetadata, type BinaryWorkbookFile } from './validation-file-migration.js';
 import type { ValidationEntry } from './validation-model.js';
 function parseBinaryJSON(bytes: Uint8Array, part: 'metadata' | 'directory'): unknown {
   try {
@@ -124,12 +124,12 @@ function binaryVersion(header: Uint8Array) {
   return version;
 }
 type BinaryMetadata = {
-  metadata: NativeWorkbookFile;
+  metadata: BinaryWorkbookFile;
   snapshot: WorkbookSnapshot;
   validation?: Record<string, ValidationEntry[]>;
 };
 function readBinaryMetadata(bytes: Uint8Array, version: 3 | 4): BinaryMetadata {
-  const metadata = parseBinaryJSON(bytes, 'metadata') as NativeWorkbookFile;
+  const metadata = parseBinaryJSON(bytes, 'metadata') as BinaryWorkbookFile;
   if (version === 4) {
     const { file, validation } = decodeValidationMetadata(metadata, true);
     return { metadata, snapshot: decodeFileMetadata(file), validation };
@@ -178,7 +178,7 @@ export class BinaryDirectoryBudget {
   }
 }
 export async function* writeBinary(
-  metadata: NativeWorkbookFile,
+  metadata: BinaryWorkbookFile,
   pages: AsyncIterable<{ sheet: number; row: number; column: number; bytes: Uint8Array }>,
   signal?: AbortSignal,
 ): AsyncGenerator<Uint8Array> {
@@ -423,7 +423,7 @@ export async function* readBinary(
 export class BinaryReader {
   private constructor(
     private source: Blob,
-    readonly metadata: NativeWorkbookFile,
+    readonly metadata: BinaryWorkbookFile,
     readonly directory: Entry[],
   ) {}
   static async open(input: Blob | Uint8Array) {

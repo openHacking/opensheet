@@ -10,14 +10,14 @@ A validation rule changes workbook meaning: an older reader must not silently dr
 
 | Layer | Current identifier | Reader behavior | Compatibility scope |
 | --- | --- | --- | --- |
-| Native JSON | `schemaVersion: 3` for rule-free workbooks and `schemaVersion: 4` with validation rules | Streaming import and verification check the selected schema and reject unknown fields | Schema 3 object APIs remain available. A schema 4 file carries a validation collection on every worksheet |
+| Native JSON | Schema 3 for rule-free workbooks, schema 4 with validation, schema 5 with conditional formatting | Streaming import and verification check the selected schema and reject unknown fields | Schema 5 carries both rule collections on every worksheet |
 | Native binary | `OSB` signature and container byte `3` or `4` | Checks the container and metadata separately | Container 3 carries schema-3 metadata. Container 4 carries schema-4 validation metadata. Both use OSP3 cell pages |
 | IndexedDB physical database | IndexedDB database version 1 and four object stores | Browser opens the existing database without a format migration | This version describes object stores, not workbook semantics |
 | Persisted engine head | Version 1 uses schema-3 metadata. Version 2 adds validation metadata in schema 4. Version 3 adds conditional formatting metadata in schema 5. | Accepts versions 1 through 3 and the existing unversioned directory layout | A head retains its highest engine version, including after rules are removed |
 
 Schema 3 rejects unknown native fields, including nested styles, axis metadata, freeze settings and cached scalars. The explicitly open `extensions` namespace is not an enforcement boundary; an older reader can ignore its contents.
 
-Recognizable versions outside the relevant reader's support return `UNSUPPORTED_VERSION`. Streaming JSON and native binary accept their respective versions 3 and 4. The legacy object validator accepts schema 3. Unsupported metadata-container pairings and malformed data fail before restoration.
+Recognizable versions outside the relevant reader's support return `UNSUPPORTED_VERSION`. Streaming JSON accepts schemas 3 through 5. Native binary accepts containers 3 and 4. The legacy object validator accepts schema 3. Unsupported metadata-container pairings and malformed data fail before restoration.
 
 Pre-0.1.1 persisted engine layouts are **unsupported**. Keep a separate backup and use a compatible application to export data in a supported form. Verify unsupported features and conversion loss before replacing the original.
 
@@ -45,8 +45,8 @@ Before undo or redo publishes a new head, the engine validates the pages that op
 
 Streaming JSON writes schema 4 and the playground Save action writes binary OSB4 whenever the saved revision has validation rules. Import stages pages and validates rule definitions and hard rejections before publishing. Warning values in a saved snapshot are restored and later edits use the normal warning policy. Older readers reject the new schema or binary container version. Legacy object exports reject active rules. Wider historical compatibility and physical interruption testing remain open.
 
-Local engine format 3 permits conditional formatting in stored metadata schema 5 and continues to read schema-3 and schema-4 history records. Clearing rules, undoing or replacing a workbook retains the engine version gate because the existing store can contain newer records. The engine validates conditional rules before adopting stored metadata. Portable JSON and binary writers reject active conditional rules until a public format can carry them.
+Local engine format 3 permits conditional formatting in stored metadata schema 5 and continues to read schema-3 and schema-4 history records. Clearing rules, undoing or replacing a workbook retains the engine version gate because the existing store can contain newer records. The engine validates conditional rules before adopting stored metadata. Native JSON schema 5 carries conditional formatting and validation rules across workbooks. Binary and legacy JSON exports reject active conditional formatting.
 
 The guarded internal importer also compares a candidate's metadata and pages with a separately verified schema-3 backup. Its rule-free path rejects active rules, and its explicit retain-rules mode requires the candidate to pass validation before committing.
 
-A separate internal schema 5 experiment carries validation rules and conditional formatting and rejects lossy downgrade to schema 4. Schema 5 remains internal and its staging helpers publish no engine head.
+The internal schema-5 downgrade helper rejects lossy conversion to schema 4. Public JSON import publishes only after page and rule validation finish.

@@ -17,10 +17,7 @@ import { Sheet } from './sheet.js';
 import type { ValidationEntry } from './validation-model.js';
 import type { ConditionalRule } from './conditional-format.js';
 import type { NativeWorkbookFile } from './validation-file-migration.js';
-import {
-  withValidationMetadata,
-  type ValidationWorkbookFile,
-} from './validation-file-migration.js';
+import { withNativeRuleMetadata } from './validation-file-migration.js';
 import { MAX_JSON_BLOCK_BYTES, MAX_JSON_METADATA_BYTES } from './json-stream.js';
 import {
   BLOCK_ROWS,
@@ -1671,7 +1668,7 @@ export class Workbook {
     return { revision: this.revision, start, ids: ids.slice(start, start + count) };
   }
   async importJSON(
-    input: WorkbookFile | ValidationWorkbookFile | string | Blob | ReadableStream<Uint8Array>,
+    input: NativeWorkbookFile | string | Blob | ReadableStream<Uint8Array>,
     options: { signal?: AbortSignal } = {},
   ) {
     assert(!this.isReadOnly, 'READ_ONLY', 'Workbook is read only');
@@ -1726,32 +1723,38 @@ export class Workbook {
     file.styles = ids.map((id) => this.metadata.styles[id]);
     return { file, ids };
   }
-  private async exportNativeMetadata(revision: number, signal?: AbortSignal) {
+  private async exportNativeMetadata(
+    revision: number,
+    format: 'json' | 'binary',
+    signal?: AbortSignal,
+  ) {
     const {
       ids,
       validation,
+      conditionalFormats,
       pages,
     }: {
       ids: string[];
       validation?: Record<string, ValidationEntry[]>;
+      conditionalFormats?: Record<string, ConditionalRule[]>;
       pages: number;
-    } = await this.rpc('exportNativeMetadata', [revision], [], signal);
+    } = await this.rpc('exportNativeMetadata', [revision, format], [], signal);
     assert(!signal?.aborted, 'ABORTED', 'Export aborted');
     assert(this.revision === revision, 'REVISION_CONFLICT', 'Workbook changed during export');
     const file = encodeWorkbookFile(this.metadata);
     file.styles = ids.map((id) => this.metadata.styles[id]);
-    return { file: withValidationMetadata(file, validation), ids, pages };
+    return { file: withNativeRuleMetadata(file, validation, conditionalFormats), ids, pages };
   }
   async toJSON(options: { signal?: AbortSignal } = {}): Promise<WorkbookFile> {
     const revision = this.revision;
     return this.materializeJSON(revision, await this.exportMetadata(revision), options.signal);
   }
-  /** Materialize the native snapshot, including worksheet validation when present. */
+  /** Materialize the native JSON snapshot with its worksheet rules. */
   async toNativeJSON(options: { signal?: AbortSignal } = {}): Promise<NativeWorkbookFile> {
     const revision = this.revision;
     return this.materializeJSON(
       revision,
-      await this.exportNativeMetadata(revision, options.signal),
+      await this.exportNativeMetadata(revision, 'json', options.signal),
       options.signal,
     );
   }
@@ -1781,19 +1784,19 @@ export class Workbook {
   }
   async *streamJSON(options: { signal?: AbortSignal } = {}): AsyncGenerator<string> {
     const revision = this.revision,
-      { file, ids, pages } = await this.exportNativeMetadata(revision, options.signal);
+      { file, ids, pages } = await this.exportNativeMetadata(revision, 'json', options.signal);
     const check = () => {
       assert(!options.signal?.aborted, 'ABORTED', 'Export aborted');
       assert(revision === this.revision, 'REVISION_CONFLICT', 'Workbook changed during export');
     };
     check();
-    const validation = file.schemaVersion === 4;
+    const ruleSnapshot = file.schemaVersion !== 3;
     const styles = new Map(ids.map((id, i) => [id, i]));
     const { sheets, ...header } = file;
     const headerText = JSON.stringify(header);
     const sheetHeader = ({ blocks: _blocks, ...meta }: (typeof sheets)[number]) =>
       JSON.stringify(meta);
-    if (validation) {
+    if (ruleSnapshot) {
       // The streaming reader charges each opening block delimiter and separator to metadata.
       const metadataUnits = sheets.reduce(
         (total, sheet) => total + sheetHeader(sheet).length + 16,
@@ -1830,7 +1833,7 @@ export class Workbook {
               this.view.importRevision === revision,
             ),
           });
-          if (validation)
+          if (ruleSnapshot)
             assert(
               json.length * 2 <= MAX_JSON_BLOCK_BYTES,
               'LIMIT_EXCEEDED',
@@ -1848,8 +1851,13 @@ export class Workbook {
   }
   async *streamBinary(options: { signal?: AbortSignal } = {}) {
     const revision = this.revision,
-      { file: metadata, ids } = await this.exportNativeMetadata(revision, options.signal),
+      { file: metadata, ids } = await this.exportNativeMetadata(revision, 'binary', options.signal),
       book = this;
+    assert(
+      metadata.schemaVersion !== 5,
+      'UNSUPPORTED_FEATURE',
+      'Active conditional formatting cannot be represented in binary backups',
+    );
     const styles = new Map(ids.map((id, i) => [id, `s${i}`]));
     async function* pages() {
       for (let sheet = 0; sheet < metadata.sheets.length; sheet++) {

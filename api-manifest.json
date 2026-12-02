@@ -3,7 +3,8 @@
   "schemaVersion": 3,
   "nativeJSONSchemaVersions": [
     3,
-    4
+    4,
+    5
   ],
   "nativeBinaryVersions": [
     3,
@@ -21,6 +22,7 @@
       "Workbook",
       "workbookFileSchema",
       "validationWorkbookFileSchema",
+      "conditionalWorkbookFileSchema",
       "createWorkbookFile",
       "validateWorkbookFile",
       "FileReader",
@@ -60,6 +62,7 @@
     "importJSON",
     "importBinary",
     "toJSON",
+    "toNativeJSON",
     "streamJSON",
     "streamBinary"
   ],
@@ -132,6 +135,7 @@
   "schemas": [
     "schemas/workbook.schema.json",
     "schemas/workbook-validation.schema.json",
+    "schemas/workbook-conditional.schema.json",
     "schemas/commands.schema.json"
   ]
 }

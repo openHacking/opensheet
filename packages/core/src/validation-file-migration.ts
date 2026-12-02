@@ -14,7 +14,11 @@ import {
   type ValidationEntry,
 } from './validation-model.js';
 import { verificationYield } from './verification-yield.js';
-import { validateConditionalRules, type ConditionalRule } from './conditional-format.js';
+import {
+  conditionalRulesSchema,
+  validateConditionalRules,
+  type ConditionalRule,
+} from './conditional-format.js';
 
 /** Rule-bearing native JSON workbook. */
 export const validationWorkbookFileSchema = workbookFileSchema.extend({
@@ -29,11 +33,12 @@ export const validationWorkbookFileSchema = workbookFileSchema.extend({
     .max(LIMITS.sheets),
 });
 export type ValidationWorkbookFile = z.infer<typeof validationWorkbookFileSchema>;
-export type NativeWorkbookFile = WorkbookFile | ValidationWorkbookFile;
+export type BinaryWorkbookFile = WorkbookFile | ValidationWorkbookFile;
+export type NativeWorkbookFile = BinaryWorkbookFile | ConditionalWorkbookFile;
 export function withValidationMetadata(
   file: WorkbookFile,
   validation?: Record<string, ValidationEntry[]>,
-): NativeWorkbookFile {
+): BinaryWorkbookFile {
   if (!validation) return file;
   return {
     ...file,
@@ -44,7 +49,24 @@ export function withValidationMetadata(
     })),
   };
 }
-type ValidationSheet = ValidationWorkbookFile['sheets'][number];
+export function withNativeRuleMetadata(
+  file: WorkbookFile,
+  validation?: Record<string, ValidationEntry[]>,
+  conditionalFormats?: Record<string, ConditionalRule[]>,
+): NativeWorkbookFile {
+  if (!conditionalFormats) return withValidationMetadata(file, validation);
+  return {
+    ...file,
+    schemaVersion: 5,
+    sheets: file.sheets.map((sheet) => ({
+      ...sheet,
+      validation: validation && Object.hasOwn(validation, sheet.id) ? validation[sheet.id] : [],
+      conditionalFormats: Object.hasOwn(conditionalFormats, sheet.id)
+        ? conditionalFormats[sheet.id]
+        : [],
+    })),
+  };
+}
 export function hasValidationJSONVersion(input: unknown): boolean {
   return (
     input !== null &&
@@ -228,12 +250,19 @@ export async function stageValidationDowngrade(
   return stagePages(legacy, stage, signal, (file) => rejectRules(file, validation));
 }
 
-// Experimental schema 5 extends the validation JSON shape with conditional formatting.
-type ConditionalSheet = ValidationSheet & { conditionalFormats: ConditionalRule[] };
-export type ConditionalWorkbookFile = Omit<WorkbookFile, 'schemaVersion' | 'sheets'> & {
-  schemaVersion: 5;
-  sheets: ConditionalSheet[];
-};
+/** Native JSON schema 5 carries validation and conditional formatting. */
+export const conditionalWorkbookFileSchema = validationWorkbookFileSchema.extend({
+  schemaVersion: z.literal(5),
+  sheets: z
+    .array(
+      validationWorkbookFileSchema.shape.sheets.element.extend({
+        conditionalFormats: conditionalRulesSchema,
+      }),
+    )
+    .min(1)
+    .max(LIMITS.sheets),
+});
+export type ConditionalWorkbookFile = z.infer<typeof conditionalWorkbookFileSchema>;
 
 function splitV5(input: unknown) {
   assert(
@@ -273,6 +302,45 @@ function validatedConditionalRules(file: WorkbookFile, conditional: unknown[]) {
       sheet.columns.order.reduce((length, [, count]) => length + count, 0),
     ),
   );
+}
+
+function nonemptyRuleCollections<T>(file: WorkbookFile, entries: T[][]) {
+  const collections = file.sheets.flatMap((sheet, index) =>
+    entries[index].length ? [[sheet.id, entries[index]] as const] : [],
+  );
+  return collections.length ? Object.fromEntries(collections) : undefined;
+}
+
+/** Decode native JSON rule metadata while leaving streamed cell pages to their separate validator. */
+export function decodeNativeJSONMetadata(input: unknown): {
+  file: unknown;
+  validation?: Record<string, ValidationEntry[]>;
+  conditionalFormats?: Record<string, ConditionalRule[]>;
+  ruleSnapshot: boolean;
+} {
+  if (hasValidationJSONVersion(input))
+    return { ...decodeValidationMetadata(input, true), ruleSnapshot: true };
+  if (
+    !input ||
+    typeof input !== 'object' ||
+    (input as { schemaVersion?: unknown }).schemaVersion !== 5
+  )
+    return { file: input, ruleSnapshot: false };
+  const { legacy, validation, conditional } = splitV5(input);
+  assert(
+    legacy.sheets.every((sheet) => Array.isArray(sheet.blocks) && sheet.blocks.length === 0),
+    'INVALID_ARGUMENT',
+    'Native metadata must not contain cell pages',
+  );
+  const file = validateWorkbookFile(legacy);
+  const entries = validatedRules(file, validation);
+  const formats = validatedConditionalRules(file, conditional);
+  return {
+    file,
+    ruleSnapshot: true,
+    validation: nonemptyRuleCollections(file, entries),
+    conditionalFormats: nonemptyRuleCollections(file, formats),
+  };
 }
 
 function rejectConditionalRules(rules: ConditionalRule[][]) {

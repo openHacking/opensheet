@@ -533,7 +533,7 @@ export function createRouting(
       const reference = await loadSceneReference(scene);
       if (reference.value !== previous.id) throw new Error(conflict);
       await withWorkbookCandidate(
-        snapshot.schemaVersion === 4 ? createWorkbookFile() : snapshot,
+        snapshot.schemaVersion === 3 ? snapshot : createWorkbookFile(),
         async (candidate) => {
           let ready = false;
           let published = false;
@@ -541,7 +541,7 @@ export function createRouting(
             await candidate.ready();
             ready = true;
             signal.throwIfAborted();
-            if (snapshot.schemaVersion === 4) await candidate.importJSON(snapshot, { signal });
+            if (snapshot.schemaVersion !== 3) await candidate.importJSON(snapshot, { signal });
             const result = await publishSceneReference(
               scene,
               reference,

@@ -23,10 +23,10 @@ import { crc32, gzipPage, unpackPage, readBinary } from './binary-file.js';
 import { decodeVerifiedBinaryPage } from './binary-verify.js';
 import { parseWorkbookJSON, type JSONSource } from './json-stream.js';
 import {
+  decodeNativeJSONMetadata,
   decodeValidationMetadata,
-  hasValidationJSONVersion,
   withValidationMetadata,
-  type ValidationWorkbookFile,
+  type NativeWorkbookFile,
 } from './validation-file-migration.js';
 import { openMigrationBackup } from './migration-backup.js';
 import { verifyValidationUpgrade } from './rule-free-validation-backup.js';
@@ -151,9 +151,7 @@ type Metadata = {
 };
 type ImportMetadata = { file: WorkbookFile; validation?: Metadata['validation'] };
 type BinaryImportSource = Blob | Uint8Array | ReadableStream<Uint8Array>;
-type ImportSource =
-  | { json: WorkbookFile | ValidationWorkbookFile | JSONSource }
-  | { binary: BinaryImportSource };
+type ImportSource = { json: NativeWorkbookFile | JSONSource } | { binary: BinaryImportSource };
 type StoredWorkbook =
   | WorkbookFile
   | (Omit<WorkbookFile, 'schemaVersion'> & { schemaVersion: 4 | 5 });
@@ -1156,9 +1154,9 @@ export class Engine {
     );
     return Object.keys(this.metadata.snapshot.styles).filter((id) => used.has(id));
   }
-  exportNativeMetadata(revision: number) {
+  exportNativeMetadata(revision: number, format: 'json' | 'binary' = 'binary') {
     assert(revision === this.head.revision, 'REVISION_CONFLICT', 'Workbook changed during export');
-    this.assertNoConditionalExportLoss();
+    if (format !== 'json') this.assertNoConditionalExportLoss();
     const validation = this.metadata.validation;
     return {
       ids: this.usedExportStyles(),
@@ -1166,6 +1164,7 @@ export class Engine {
         validation && Object.values(validation).some((rules) => rules.length)
           ? validation
           : undefined,
+      conditionalFormats: format === 'json' ? this.metadata.conditionalFormats : undefined,
       pages: Object.keys(this.head.blocks).length,
     };
   }
@@ -1173,7 +1172,7 @@ export class Engine {
     assert(
       !Object.values(this.metadata.conditionalFormats ?? {}).some((rules) => rules.length),
       'UNSUPPORTED_FEATURE',
-      'Active conditional formatting cannot be represented in this backup format',
+      'Active conditional formatting requires native schema-5 JSON export',
     );
   }
   async exportBlock(address: string, revision: number): Promise<EncodedBlock> {
@@ -2415,10 +2414,7 @@ export class Engine {
       throw error;
     }
   }
-  async importJSON(
-    input: WorkbookFile | ValidationWorkbookFile | JSONSource,
-    budget = this.head.budget,
-  ) {
+  async importJSON(input: NativeWorkbookFile | JSONSource, budget = this.head.budget) {
     return this.importStaged({ json: input }, budget);
   }
   /** Internal migration path with an explicit rule-free downgrade guard. */
@@ -2489,6 +2485,7 @@ export class Engine {
     for (const address of Object.keys(this.head.blocks)) this.changed.add(address);
     let file: unknown,
       validation: Metadata['validation'],
+      conditionalFormats: Metadata['conditionalFormats'],
       binarySnapshot: WorkbookSnapshot | undefined,
       nativeValidationSnapshot = false,
       staged = 0;
@@ -2499,10 +2496,13 @@ export class Engine {
     this.importRead = reader;
     const readJSONMetadata = (input: unknown) => {
       if (convertMetadata) ({ file, validation } = convertMetadata(input));
-      else if (hasValidationJSONVersion(input)) {
-        ({ file, validation } = decodeValidationMetadata(input, true));
-        nativeValidationSnapshot = true;
-      } else file = input;
+      else
+        ({
+          file,
+          validation,
+          conditionalFormats,
+          ruleSnapshot: nativeValidationSnapshot,
+        } = decodeNativeJSONMetadata(input));
     };
     const stage = async (value: unknown, suffix = '') => {
       this.check();
@@ -2570,6 +2570,7 @@ export class Engine {
         importRevision: snapshot.revision,
         filtered: {},
         ...(validation && { validation }),
+        ...(conditionalFormats && { conditionalFormats }),
       };
       const next: Head = {
         meta: '',

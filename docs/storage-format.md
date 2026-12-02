@@ -1,10 +1,12 @@
 # Native format and storage
 
-`WorkbookFile` describes schema 3. `toJSON()` returns the complete schema-3 occupied-cell document. `streamJSON()` writes page-sized chunks and uses schema 4 when validation rules are active. JSON backups use the `.opensheet.json` suffix. The binary `.opensheet` container uses version 3 for rule-free workbooks and version 4 for rule-bearing workbooks. An unversioned directory head with the current layout receives a version marker on its next successful publication. Pre-0.1.1 persisted-engine layouts remain unsupported. See the [version ADR](adr/0001-native-format-versions.md). Database `opensheet` and scene key `opensheet.scene.<id>` have no version suffix.
+`WorkbookFile` describes schema 3. `toJSON()` returns the complete schema-3 occupied-cell document. `streamJSON()` writes page-sized chunks and uses schema 5 for conditional formatting, schema 4 for validation alone and schema 3 for workbooks without either collection. JSON backups use the `.opensheet.json` suffix. The binary `.opensheet` container supports version 3 and validation-only version 4. An unversioned directory head with the current layout receives a version marker on its next successful publication. Pre-0.1.1 persisted-engine layouts remain unsupported. Database `opensheet` and scene key `opensheet.scene.<id>` have no version suffix. [Version ADR](adr/0001-native-format-versions.md).
 
 The generated [JSON schema](../schemas/workbook.schema.json) describes shape; `validateWorkbookFile()` also verifies semantic constraints such as duplicate identities, offset collisions, references and dimension bounds. Hosts and agents should use [the API](api.md) for ordinary reads and writes.
 
 [JSON schema 4](../schemas/workbook-validation.schema.json) uses the same pages and axes and adds a required `validation` array to every sheet. Entries contain an ID, a zero-based half-open range and the typed rule. The importer checks the collections against the sheet dimensions and re-evaluates hard rules before publishing. Stored warning values carry forward as snapshot contents. Undo and redo history remains local to the source workbook.
+
+[JSON schema 5](../schemas/workbook-conditional.schema.json) adds a required `conditionalFormats` array to every sheet, alongside its `validation` array. It preserves the array order used to resolve style priority. The importer checks both collections and all pages before publication. The backup contains rules and base cell styles. The renderer recalculates the resulting visual styles after restore.
 
 ## Identity and axes
 

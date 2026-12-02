@@ -104,6 +104,11 @@ export function writeXlsx(
   writer: XlsxWriter,
   options: AdapterOptions = {},
 ) {
+  if (source.schemaVersion === 5)
+    throw new OpenSheetError(
+      'UNSUPPORTED_FEATURE',
+      'XLSX export cannot represent conditional formatting. Export native JSON to preserve the rules.',
+    );
   const nativeSheets = source.schemaVersion === 4 ? source.sheets : [];
   const input: WorkbookFile =
     source.schemaVersion === 4

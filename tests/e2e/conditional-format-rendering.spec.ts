@@ -39,6 +39,12 @@ test('paints only the current conditional style when a dependency changes during
     await data.range('A1').setStyle({ background: '#1450bc' });
     await rates.range('A1').setValues([[1]]);
     app.selection.set({ sheetId: data.id, ...data.range('B2').bounds });
+  });
+  await expect.poll(() => pixel(page, 58, 39)).toEqual([20, 80, 188]);
+  await page.evaluate(async () => {
+    const app = window.opensheet;
+    const book = app.getWorkbook();
+    const [data] = book.getSheets();
     const canvas = app.getGrid()!.element.querySelector('canvas')!;
     const context = canvas.getContext('2d')!;
     const fill = context.fillRect.bind(context);

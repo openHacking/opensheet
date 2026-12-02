@@ -1,5 +1,11 @@
 # Verification
 
+## Conditional formatting in native JSON (2026-12-03)
+
+Schema 5 preserves both worksheet rule collections in streamed and materialized JSON. The browser fixture imports both forms and checks the resolved style, base style, a cross-sheet formula and a previously accepted warning value after reopening. Missing collections and invalid ranges fail file verification and import. A structurally valid file that violates a hard rule fails import without changing the destination's revision, cells, charged bytes or redo branch. Cancellation while staging pages preserves the same state. The playground round-trips the file through Export JSON and Import. [Browser tests](../tests/e2e/native-conditional-json.spec.ts), [schema](../schemas/workbook-conditional.schema.json).
+
+The verifier built from `4d936ff` and the current verifier both accepted schema 3 and 4 fixtures. The earlier verifier rejected schema 5 with `UNSUPPORTED_VERSION`, and the current verifier accepted the same file. The playground reports that XLSX cannot represent active conditional rules before it starts a download.
+
 ## Conditional formatting in the canvas viewport (2026-12-03)
 
 Canvas pixel assertions in Chromium, Firefox and WebKit check a delayed result from an earlier formula revision, recalculation after a cross-sheet edit, undo, sheet switching, reopening and removal of rules. Paint instrumentation confirms the superseded color was never drawn. A scrolled viewport keeps the frozen cell and the visible part of a merge whose anchor is above the viewport. The request excludes hidden and unrelated offscreen positions and contains each merge anchor once. Resolved appearance leaves the stored base style intact. Larger workload measurements remain open. [Browser tests](../tests/e2e/conditional-format-rendering.spec.ts).

@@ -10,7 +10,7 @@ import {
   type CommandEnvelope,
   type Selection,
   type WorkbookFile,
-  type ValidationWorkbookFile,
+  type NativeWorkbookFile,
 } from '@opensheetjs/core';
 import { PluginRegistry, type Plugin } from '@opensheetjs/plugin-sdk';
 import { CanvasGrid, executeWithValidationReview } from '@opensheetjs/renderer';
@@ -263,7 +263,7 @@ export class OpenSheet {
     }
   }
   async loadJSON(
-    input: WorkbookFile | ValidationWorkbookFile | string | Blob | ReadableStream<Uint8Array>,
+    input: NativeWorkbookFile | string | Blob | ReadableStream<Uint8Array>,
     options: { signal?: AbortSignal } = {},
   ) {
     await this.importWorkbook((book) => book.importJSON(input, options));
