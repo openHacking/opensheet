@@ -1,6 +1,11 @@
 import { LIMITS, parseAddress, type ConditionalRule } from '@opensheetjs/core';
-import { parseXlsxDecimalLiteral } from './validation-decimal.js';
+import { decimalOperators, parseXlsxDecimalLiteral } from './validation-decimal.js';
 import { directXmlChildren, xmlAttribute } from './worksheet-losses.js';
+import {
+  guardedTextConditional,
+  literalTextConditional,
+  literalTextTypes,
+} from './conditional-text.js';
 
 const numberToken = '[+-]?(?:\\d+(?:\\.\\d*)?|\\.\\d+)(?:E[+-]?\\d+)?';
 const operators = {
@@ -14,6 +19,7 @@ const operators = {
 type NumberCondition = Extract<ConditionalRule['condition'], { kind: 'number' }>;
 
 function guardedNumber(formula: string, cell: string): NumberCondition | undefined {
+  if (formula.length > 512) return;
   const source = xmlAttribute(formula).trim().toUpperCase();
   const match = new RegExp(`^IF\\(ISNUMBER\\(${cell}\\),(.+),FALSE\\(\\)\\)$`).exec(source);
   if (!match) return;
@@ -105,7 +111,7 @@ export function readDifferentialFormat(xml: string): ConditionalRule['style'] | 
       style.background = background;
     } else return;
   }
-  return style;
+  if (Object.keys(style).length) return style;
 }
 
 function unsigned(value: string | undefined) {
@@ -113,15 +119,39 @@ function unsigned(value: string | undefined) {
     return Number(value);
 }
 
-function expressionAttributes(fields: Map<string, string>) {
-  if (fields.get('type') !== 'expression') return false;
+type RuleType = 'expression' | 'cellIs' | keyof typeof literalTextTypes;
+
+function isRuleType(type: string | undefined): type is RuleType {
+  return (
+    type === 'expression' ||
+    type === 'cellIs' ||
+    (type !== undefined && Object.hasOwn(literalTextTypes, type))
+  );
+}
+
+function ruleAttributes(fields: Map<string, string>, type: RuleType) {
   return [...fields].every(([name, value]) => {
     if (['type', 'priority', 'dxfId', 'stopIfTrue'].includes(name)) return true;
+    if (name === 'operator') return type !== 'expression';
     if (['aboveAverage', 'equalAverage', 'bottom', 'percent'].includes(name))
       return value === '0' || value === 'false';
     if (name === 'rank') return value === '0';
-    return name === 'text' && value === '';
+    return name === 'text' && (Object.hasOwn(literalTextTypes, type) || value === '');
   });
+}
+
+function cellIs(condition: string | undefined, formulas: string[]): NumberCondition | undefined {
+  const operator = (Object.keys(decimalOperators) as NumberCondition['operator'][]).find(
+    (key) => decimalOperators[key] === condition,
+  );
+  if (!operator) return;
+  const interval = operator === 'between' || operator === 'notBetween';
+  if (formulas.length !== (interval ? 2 : 1)) return;
+  const first = parseXlsxDecimalLiteral(xmlAttribute(formulas[0]));
+  if (first === undefined) return;
+  if (!interval) return { kind: 'number', operator, first };
+  const second = parseXlsxDecimalLiteral(xmlAttribute(formulas[1]));
+  if (second !== undefined && first <= second) return { kind: 'number', operator, first, second };
 }
 
 export function planConditionalImport(
@@ -129,7 +159,7 @@ export function planConditionalImport(
   styles: ReadonlyArray<ConditionalRule['style'] | undefined>,
 ) {
   const priorities = new Set<number>();
-  const retained: { priority: number; rule: ConditionalRule }[] = [];
+  const retained: { priority: number; rule: ConditionalRule; cellIs: boolean }[] = [];
   let total = 0;
   let ambiguous = false;
   for (const source of sources) {
@@ -167,6 +197,7 @@ export function planConditionalImport(
         : undefined;
     for (const child of group.children) {
       const { fields } = child;
+      const type = fields?.get('type');
       const priority = unsigned(fields?.get('priority'));
       if (!priority || priorities.has(priority)) ambiguous = true;
       if (priority) priorities.add(priority);
@@ -175,27 +206,44 @@ export function planConditionalImport(
         child.name !== 'cfRule' ||
         !fields ||
         !range ||
-        !expressionAttributes(fields)
+        !isRuleType(type) ||
+        !ruleAttributes(fields, type)
       )
         continue;
       const index = unsigned(fields.get('dxfId'));
       const style = index === undefined ? undefined : styles[index];
       const stopIfTrue = bool(fields.get('stopIfTrue'), false);
       if (!style || stopIfTrue === undefined) continue;
-      const definition = directXmlChildren(child.xml, 'cfRule', 1);
-      const formula = definition?.children[0];
-      if (formula?.name !== 'formula' || formula.fields?.size !== 0 || formula.body.length > 512)
+      const definition = directXmlChildren(child.xml, 'cfRule', type === 'cellIs' ? 2 : 1);
+      if (
+        !definition?.children.length ||
+        definition.children.some(
+          (formula) =>
+            formula.name !== 'formula' ||
+            formula.fields?.size !== 0 ||
+            formula.body.length > (type === 'cellIs' ? 256 : 4096),
+        )
+      )
         continue;
-      const condition = guardedNumber(formula.body, origin);
+      const formulas = definition.children.map(({ body }) => body);
+      const condition =
+        type === 'cellIs'
+          ? cellIs(fields.get('operator'), formulas)
+          : type === 'expression'
+            ? (guardedNumber(formulas[0], origin) ?? guardedTextConditional(formulas[0], origin))
+            : literalTextConditional(type, fields, formulas[0], origin);
       if (condition)
         retained.push({
           priority,
           rule: { id: `xlsx-${priority}`, range, condition, style: { ...style }, stopIfTrue },
+          cellIs: type === 'cellIs',
         });
     }
   }
   const rules = ambiguous
     ? []
     : retained.sort((a, b) => a.priority - b.priority).map(({ rule }) => rule);
-  return { total, rules };
+  const cellIsRules = ambiguous ? 0 : retained.filter((entry) => entry.cellIs).length;
+  const textRules = rules.filter(({ condition }) => condition.kind === 'text').length;
+  return { total, rules, cellIsRules, textRules };
 }

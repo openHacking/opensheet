@@ -93,7 +93,7 @@ test('downloads supported validation after reviewing XLSX rule losses', async ({
   expect(parsed.Sheets[parsed.SheetNames[0]].A1.v).toBe(42);
 });
 
-test('downloads numeric conditional formatting and discloses unsupported rules', async ({
+test('downloads numeric and text conditional formatting and discloses unsupported rules', async ({
   page,
 }) => {
   const revision = await page.evaluate(async () => {
@@ -115,6 +115,13 @@ test('downloads numeric conditional formatting and discloses unsupported rules',
         style: { italic: true },
         stopIfTrue: false,
       },
+      {
+        id: 'formula',
+        range: sheet.range('B2').bounds,
+        condition: { kind: 'formula', expression: 'B2>0' },
+        style: { italic: true },
+        stopIfTrue: false,
+      },
     ]);
     return book.revision;
   });
@@ -123,7 +130,10 @@ test('downloads numeric conditional formatting and discloses unsupported rules',
   await page.evaluate(() => (window as any).releaseExport());
   const dialog = page.getByRole('dialog', { name: 'Compatibility report' });
   await expect(dialog).toContainText('XLSX includes stop-if-true, but LibreOffice can remove it');
-  await expect(dialog).toContainText('XLSX export supports only numeric conditional formatting');
+  await expect(dialog).toContainText(
+    'XLSX export omitted conditional rules with unsupported predicates',
+  );
+  await expect(dialog).toContainText('Text conditional formatting uses XLSX text functions');
   const download = page.waitForEvent('download');
   await dialog.getByRole('button', { name: 'Download converted XLSX' }).click();
   const file = await download;
@@ -135,7 +145,10 @@ test('downloads numeric conditional formatting and discloses unsupported rules',
   expect(xml('xl/worksheets/sheet1.xml')).toContain(
     '<conditionalFormatting sqref="A1:A2"><cfRule type="expression" dxfId="0" priority="1" stopIfTrue="1"><formula>IF(ISNUMBER(A1),A1&gt;0,FALSE())</formula></cfRule></conditionalFormatting>',
   );
-  expect(xml('xl/worksheets/sheet1.xml')).not.toContain('sqref="A2"');
+  expect(xml('xl/worksheets/sheet1.xml')).toContain(
+    '<formula>IF(ISTEXT(A2),EXACT(A2,"Open"),FALSE())</formula>',
+  );
+  expect(xml('xl/worksheets/sheet1.xml')).not.toContain('sqref="B2"');
   expect(xml('xl/styles.xml')).toContain('<bgColor rgb="FFAA5577"/>');
   const [sheetName] = parsed.SheetNames;
   expect(parsed.Sheets[sheetName].A1.v).toBe(42);

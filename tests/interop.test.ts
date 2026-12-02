@@ -1816,7 +1816,7 @@ it('writes scoped numeric conditional rules and styles alongside validation with
     expect(writeXlsx(file, XLSX).report.issues).toContainEqual(
       expect.objectContaining({
         code: 'XLSX_CONDITIONAL_NOT_EXPORTED',
-        count: 2,
+        count: 1,
         action: 'dropped',
       }),
     );
@@ -1828,7 +1828,7 @@ it('writes scoped numeric conditional rules and styles alongside validation with
     expect(writeXlsx(file, compressed).report.issues).toContainEqual(
       expect.objectContaining({
         code: 'XLSX_CONDITIONAL_REPACK_SKIPPED',
-        count: 2,
+        count: 3,
         action: 'dropped',
       }),
     );
@@ -1896,6 +1896,139 @@ it('imports guarded numeric rules in priority order from the export and an indep
       await destination.deleteStorage();
     }
   }
+});
+
+it('restores ordinary conditional rules and round-trips all six guarded text operators', async () => {
+  for (const fixture of ['source.xlsx', 'calc-saved.xlsx']) {
+    const path = `benchmarks/xlsx-conditional-text-reader-2026-12-03/${fixture}`;
+    const input = XLSX.read(readFileSync(path), { bookFiles: true, sheetStubs: true });
+    const { file, report } = fromSheetJSWithRules(input);
+    if (file.schemaVersion !== 5) throw new Error(`Missing conditional rules in ${fixture}`);
+    const entries = file.sheets[0].conditionalFormats;
+    expect(entries.map(({ condition }) => condition)).toEqual([
+      { kind: 'number', operator: 'between', first: 1, second: 3 },
+      { kind: 'text', operator: 'contains', value: 'R&"D"*?', caseSensitive: true },
+      { kind: 'text', operator: 'startsWith', value: 'Équipe', caseSensitive: false },
+      { kind: 'text', operator: 'endsWith', value: '😀', caseSensitive: true },
+      { kind: 'text', operator: 'equals', value: 'Open', caseSensitive: true },
+      { kind: 'text', operator: 'notEquals', value: 'hold', caseSensitive: false },
+      { kind: 'text', operator: 'notContains', value: '*', caseSensitive: true },
+      { kind: 'text', operator: 'contains', value: 'overdue', caseSensitive: false },
+    ]);
+    expect(report.issues).toEqual(
+      expect.arrayContaining([
+        expect.objectContaining({ code: 'XLSX_CELL_IS_CONDITIONAL_IMPORTED', count: 1 }),
+        expect.objectContaining({ code: 'XLSX_TEXT_CONDITIONAL_IMPORTED', count: 7 }),
+        expect.objectContaining({ code: 'CONDITIONAL_FORMATTING_UNSUPPORTED', count: 1 }),
+      ]),
+    );
+    expect(() => fromSheetJSWithRules(input, { unsupported: 'strict' })).toThrow(
+      'Strict compatibility check failed',
+    );
+    const book = await createWorkbook();
+    try {
+      await book.importJSON(file);
+      const [sheet] = book.getSheets();
+      const style = { bold: true, color: '#123abc' };
+      expect(await sheet.getConditionalStyles('A2:I3')).toEqual([
+        style,
+        style,
+        style,
+        style,
+        style,
+        style,
+        style,
+        {},
+        style,
+        {},
+        {},
+        style,
+        {},
+        {},
+        {},
+        {},
+        {},
+        style,
+      ]);
+      expect(await sheet.getConditionalStyles('A4:I4')).toEqual(Array(9).fill({}));
+      const strictWrite = vi.fn(XLSX.write);
+      expect(() =>
+        writeXlsx(file, { ...XLSX, write: strictWrite }, { unsupported: 'strict' }),
+      ).toThrow('Strict compatibility check failed');
+      expect(strictWrite).not.toHaveBeenCalled();
+      const output = writeXlsx(file, XLSX);
+      expect(output.report.issues).toContainEqual(
+        expect.objectContaining({ code: 'XLSX_TEXT_CONDITIONAL_EXPORTED', count: 7 }),
+      );
+      const restored = fromSheetJSWithRules(XLSX.read(output.bytes, { bookFiles: true })).file;
+      const withoutIds = (rules: typeof entries) => rules.map(({ id: _id, ...rule }) => rule);
+      expect(
+        restored.schemaVersion === 5 && withoutIds(restored.sheets[0].conditionalFormats),
+      ).toEqual(withoutIds(entries));
+    } finally {
+      await book.deleteStorage();
+    }
+  }
+});
+
+it('omits conditional text patterns, unverified operands and empty styles', () => {
+  const path = 'benchmarks/xlsx-conditional-text-reader-2026-12-03/source.xlsx';
+  const edit = (part: string, mutate: (xml: string) => string) => {
+    const input: SheetJSWorkbook = XLSX.read(readFileSync(path), { bookFiles: true });
+    const entry = input.files![part];
+    entry.content = new TextEncoder().encode(mutate(new TextDecoder().decode(entry.content)));
+    return fromSheetJSWithRules(input);
+  };
+  const part = 'xl/worksheets/sheet1.xml';
+  for (const [from, to] of [
+    ['overdue', 'over*due'],
+    ['SEARCH("overdue",I2)', 'SEARCH("overdue",I3)'],
+    ['SEARCH("overdue",I2)', 'SEARCH("unexpected",I2)'],
+    ['<formula>1</formula>', '<formula>$J$1</formula>'],
+    ['<formula>3</formula>', '<formula>0.123456789012345678</formula>'],
+    ['IF(ISTEXT(B2)', 'IF(ISTEXT(B3)'],
+  ]) {
+    const { report } = edit(part, (xml) => xml.replaceAll(from, to));
+    expect(report.issues, from).toContainEqual(
+      expect.objectContaining({ code: 'CONDITIONAL_FORMATTING_UNSUPPORTED', count: 2 }),
+    );
+  }
+  for (const [type, operator, expression, expected] of [
+    ['notContainsText', 'notContains', 'ISERROR(SEARCH("overdue",I2))', 'notContains'],
+    ['beginsWith', 'beginsWith', 'LEFT(I2,LEN("overdue"))="overdue"', 'startsWith'],
+    ['endsWith', 'endsWith', 'RIGHT(I2,LEN("overdue"))="overdue"', 'endsWith'],
+  ]) {
+    const { file } = edit(part, (xml) =>
+      xml
+        .replace('type="containsText"', `type="${type}"`)
+        .replace('operator="containsText"', `operator="${operator}"`)
+        .replace('NOT(ISERROR(SEARCH("overdue",I2)))', expression),
+    );
+    expect(file.schemaVersion === 5 && file.sheets[0].conditionalFormats.at(-1)?.condition).toEqual(
+      { kind: 'text', caseSensitive: false, operator: expected, value: 'overdue' },
+    );
+  }
+  const ordinary = edit(part, (xml) => xml).file;
+  if (ordinary.schemaVersion !== 5) throw new Error('Expected conditional formatting');
+  const text = ordinary.sheets[0].conditionalFormats[2].condition;
+  if (text.kind !== 'text') throw new Error('Expected text conditioning');
+  text.value = '&'.repeat(255);
+  const output = writeXlsx(ordinary, XLSX);
+  const restored = fromSheetJSWithRules(XLSX.read(output.bytes, { bookFiles: true })).file;
+  expect(
+    restored.schemaVersion === 5 && restored.sheets[0].conditionalFormats[2].condition,
+  ).toEqual(text);
+  for (const value of ['&'.repeat(256), '_x0041_', '\ud800', '\u0001']) {
+    text.value = value;
+    expect(writeXlsx(ordinary, XLSX).report.issues).toContainEqual(
+      expect.objectContaining({ code: 'XLSX_CONDITIONAL_NOT_EXPORTED', count: 1 }),
+    );
+  }
+  const empty = edit('xl/styles.xml', (xml) => xml.replace(/<dxf>.*?<\/dxf>/, '<dxf/>'));
+  expect(empty.file.schemaVersion).toBe(3);
+  expect(empty.report.issues).toContainEqual(
+    expect.objectContaining({ code: 'CONDITIONAL_FORMATTING_UNSUPPORTED', count: 9 }),
+  );
 });
 
 it('discloses ambiguous, unsupported and unverified XLSX conditional rules', () => {

@@ -8,6 +8,7 @@ import {
 import { add } from './report.js';
 import type { CompatibilityReport } from './types.js';
 import { isXlsxDecimalBound } from './validation-decimal.js';
+import { textConditionalFormula } from './conditional-text.js';
 
 const comparisons = { eq: '=', neq: '<>', lt: '<', lte: '<=', gt: '>', gte: '>=' } as const;
 
@@ -16,13 +17,14 @@ function numericFormula(
   condition: Extract<ConditionalRule['condition'], { kind: 'number' }>,
 ) {
   const { operator, first, second } = condition;
+  if (!isXlsxDecimalBound(first) || (second !== undefined && !isXlsxDecimalBound(second))) return;
   let test: string;
   if (operator === 'between') test = `AND(${cell}>=${first},${cell}<=${second})`;
   else if (operator === 'notBetween') test = `OR(${cell}<${first},${cell}>${second})`;
   else test = `${cell}${comparisons[operator]}${first}`;
   // Spreadsheet comparisons can coerce blank and nonnumeric cells. Native numeric
   // rules match only numbers, so keep the type check inside the relative expression.
-  return `IF(ISNUMBER(${cell}),${test},FALSE())`.replaceAll('<', '&lt;').replaceAll('>', '&gt;');
+  return `IF(ISNUMBER(${cell}),${test},FALSE())`;
 }
 
 function differentialFormat(style: ConditionalRule['style']) {
@@ -56,6 +58,8 @@ export function planConditionalExport(
   const ids = new Set<string>();
   const rules: string[] = [];
   let stopRules = 0;
+  let exactNumbers = 0;
+  let textRules = 0;
   for (const [position, { id, range, condition, style, stopIfTrue }] of parsed.data.entries()) {
     if (
       ids.has(id) ||
@@ -69,13 +73,18 @@ export function planConditionalExport(
         'Invalid XLSX conditional formatting source range or identity',
       );
     ids.add(id);
-    if (
-      condition.kind !== 'number' ||
-      !isXlsxDecimalBound(condition.first) ||
-      (condition.second !== undefined && !isXlsxDecimalBound(condition.second))
-    )
-      continue;
     const start = address(range.startRow, range.startColumn);
+    const expression =
+      condition.kind === 'number'
+        ? numericFormula(start, condition)
+        : condition.kind === 'text'
+          ? textConditionalFormula(start, condition)
+          : undefined;
+    if (!expression) continue;
+    const formula = expression
+      .replaceAll('&', '&amp;')
+      .replaceAll('<', '&lt;')
+      .replaceAll('>', '&gt;');
     const end = address(range.endRow - 1, range.endColumn - 1);
     const sqref = start === end ? start : `${start}:${end}`;
     const format = differentialFormat(style);
@@ -83,11 +92,20 @@ export function planConditionalExport(
     formats.set(format, index);
     const stop = stopIfTrue ? ' stopIfTrue="1"' : '';
     if (stopIfTrue) stopRules++;
+    if (condition.kind === 'number' && !stopIfTrue) exactNumbers++;
+    if (condition.kind === 'text') textRules++;
     rules.push(
-      `<conditionalFormatting sqref="${sqref}"><cfRule type="expression" dxfId="${index}" priority="${position + 1}"${stop}><formula>${numericFormula(start, condition)}</formula></cfRule></conditionalFormatting>`,
+      `<conditionalFormatting sqref="${sqref}"><cfRule type="expression" dxfId="${index}" priority="${position + 1}"${stop}><formula>${formula}</formula></cfRule></conditionalFormatting>`,
     );
   }
-  return { total: parsed.data.length, mapped: rules.length, stopRules, xml: rules.join('') };
+  return {
+    total: parsed.data.length,
+    mapped: rules.length,
+    stopRules,
+    exactNumbers,
+    textRules,
+    xml: rules.join(''),
+  };
 }
 
 export function reportConditionalExport(
@@ -96,7 +114,7 @@ export function reportConditionalExport(
   plan: ReturnType<typeof planConditionalExport>,
   status: 'preflight' | 'patched' | 'skipped',
 ) {
-  if (status === 'patched' && plan.mapped > plan.stopRules)
+  if (status === 'patched' && plan.exactNumbers)
     add(report, {
       code: 'XLSX_NUMERIC_CONDITIONAL_EXPORTED',
       feature: 'conditional-formatting',
@@ -104,7 +122,18 @@ export function reportConditionalExport(
       action: 'preserved',
       severity: 'info',
       sheetId,
-      count: plan.mapped - plan.stopRules,
+      count: plan.exactNumbers,
+    });
+  if (status !== 'skipped' && plan.textRules)
+    add(report, {
+      code: 'XLSX_TEXT_CONDITIONAL_EXPORTED',
+      feature: 'conditional-formatting',
+      message:
+        'Text conditional formatting uses XLSX text functions. Unicode case and character handling may differ between editors.',
+      action: 'approximated',
+      severity: 'warning',
+      sheetId,
+      count: plan.textRules,
     });
   if (status !== 'skipped' && plan.stopRules)
     add(report, {
@@ -121,7 +150,7 @@ export function reportConditionalExport(
       code: 'XLSX_CONDITIONAL_NOT_EXPORTED',
       feature: 'conditional-formatting',
       message:
-        'XLSX export supports only numeric conditional formatting with Excel-compatible bounds',
+        'XLSX export omitted conditional rules with unsupported predicates, text or numeric bounds',
       action: 'dropped',
       severity: 'warning',
       sheetId,
@@ -132,7 +161,7 @@ export function reportConditionalExport(
       code: 'XLSX_CONDITIONAL_REPACK_SKIPPED',
       feature: 'conditional-formatting',
       message:
-        'Numeric conditional formatting could not be written within the XLSX archive repacking limits',
+        'Conditional formatting could not be written within the XLSX archive repacking limits',
       action: 'dropped',
       severity: 'warning',
       sheetId,

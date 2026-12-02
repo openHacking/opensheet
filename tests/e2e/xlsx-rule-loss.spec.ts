@@ -815,3 +815,62 @@ test('round-trips Calc custom validation through both XLSX workers', async ({ pa
     expressions: ['A2>0', '$F2<10', '$F$2>=0', 'TRUE()'],
   });
 });
+
+test('round-trips Calc numeric and text conditional formatting through both XLSX workers', async ({
+  page,
+}) => {
+  const buffer = readFileSync(
+    new URL(
+      '../../benchmarks/xlsx-conditional-text-reader-2026-12-03/calc-saved.xlsx',
+      import.meta.url,
+    ),
+  );
+  await page.goto('/#budget');
+  await expect(page.locator('#scene-select')).toBeEnabled();
+  const review = page.getByRole('dialog', { name: 'Compatibility report' });
+  await page
+    .locator('#file')
+    .setInputFiles({ name: 'conditional.xlsx', mimeType: 'application/octet-stream', buffer });
+  await expect(review).toContainText('Cell comparisons imported as numeric rules');
+  await expect(review).toContainText('Text conditional formatting imported');
+  await expect(review).toContainText('Some conditional formatting rules were omitted');
+  await review.getByRole('button', { name: 'Import converted workbook' }).click();
+  await expect(page.getByRole('tab', { name: 'Formatting', exact: true })).toBeVisible();
+  const result = await page.evaluate(async () => {
+    const [sheet] = window.opensheet.getWorkbook().getSheets();
+    const initial = await sheet.getConditionalStyles('A2:B3');
+    await sheet.range('A2:B2').setValues([['2', 'pre R&"D"XX tail']]);
+    const removed = await sheet.getConditionalStyles('A2:B2');
+    await sheet.range('D3').setValues([['now 😀']]);
+    return { initial, removed, added: await sheet.getConditionalStyles('D3') };
+  });
+  const bold = { bold: true, color: '#123abc' };
+  expect(result).toEqual({ initial: [bold, bold, {}, {}], removed: [{}, {}], added: [bold] });
+  await page.locator('#export-xlsx').click();
+  await expect(review).toContainText('Text conditional formatting uses XLSX text functions');
+  const download = page.waitForEvent('download');
+  await review.getByRole('button', { name: 'Download converted XLSX' }).click();
+  const converted = await download;
+  const prior = await page.evaluate(() => window.opensheet.getWorkbook().id);
+  await page.locator('#file').setInputFiles({
+    name: 'conditional-roundtrip.xlsx',
+    mimeType: 'application/octet-stream',
+    buffer: readFileSync((await converted.path())!),
+  });
+  await expect(review).toContainText('Guarded numeric conditional formatting imported from XLSX');
+  await expect(review).toContainText('Text conditional formatting imported');
+  await review.getByRole('button', { name: 'Import converted workbook' }).click();
+  await page.waitForFunction((id) => window.opensheet.getWorkbook().id !== id, prior);
+  await page.reload();
+  await expect(page.getByRole('tab', { name: 'Formatting', exact: true })).toBeVisible();
+  const reopened = await page.evaluate(async () => {
+    const [sheet] = window.opensheet.getWorkbook().getSheets();
+    const entries = await sheet.getConditionalFormats();
+    return {
+      count: entries.length,
+      styles: await sheet.getConditionalStyles('A3:D3'),
+      value: await sheet.range('D3').getValues(),
+    };
+  });
+  expect(reopened).toEqual({ count: 8, styles: [{}, {}, bold, bold], value: [['now 😀']] });
+});

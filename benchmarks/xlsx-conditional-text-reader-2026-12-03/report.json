@@ -1,0 +1,1098 @@
+{
+  "date": "2026-12-03",
+  "openpyxl": "3.1.5",
+  "reader": "LibreOfficeDev 26.8.0.0.alpha0 2c87e51eeaa2b413ff4ae097b2705eea1995d8e5",
+  "scope": "Compare stored conditional rules, font overrides, sampled cell inputs and cached values. No visual Excel rendering is verified.",
+  "files": {
+    "source.xlsx": {
+      "sha256": "1f6aac2e90c12001e3accc20e626a6861b5710fc7e128ba3f5038c0d93fb0c26",
+      "rules": [
+        {
+          "target": "A2:A6",
+          "priority": 1,
+          "type": "cellIs",
+          "operator": "between",
+          "text": null,
+          "formulas": [
+            "1",
+            "3"
+          ],
+          "stopIfTrue": true,
+          "font": {
+            "bold": true,
+            "color": "FF123ABC"
+          }
+        },
+        {
+          "target": "B2:B5",
+          "priority": 2,
+          "type": "expression",
+          "operator": null,
+          "text": null,
+          "formulas": [
+            "IF(ISTEXT(B2),ISNUMBER(FIND(\"R&\"\"D\"\"*?\",B2)),FALSE())"
+          ],
+          "stopIfTrue": false,
+          "font": {
+            "bold": true,
+            "color": "FF123ABC"
+          }
+        },
+        {
+          "target": "C2:C5",
+          "priority": 3,
+          "type": "expression",
+          "operator": null,
+          "text": null,
+          "formulas": [
+            "IF(ISTEXT(C2),EXACT(LEFT(LOWER(C2),LEN(LOWER(\"Équipe\"))),LOWER(\"Équipe\")),FALSE())"
+          ],
+          "stopIfTrue": false,
+          "font": {
+            "bold": true,
+            "color": "FF123ABC"
+          }
+        },
+        {
+          "target": "D2:D5",
+          "priority": 4,
+          "type": "expression",
+          "operator": null,
+          "text": null,
+          "formulas": [
+            "IF(ISTEXT(D2),EXACT(RIGHT(D2,LEN(\"😀\")),\"😀\"),FALSE())"
+          ],
+          "stopIfTrue": false,
+          "font": {
+            "bold": true,
+            "color": "FF123ABC"
+          }
+        },
+        {
+          "target": "E2:E5",
+          "priority": 5,
+          "type": "expression",
+          "operator": null,
+          "text": null,
+          "formulas": [
+            "IF(ISTEXT(E2),EXACT(E2,\"Open\"),FALSE())"
+          ],
+          "stopIfTrue": false,
+          "font": {
+            "bold": true,
+            "color": "FF123ABC"
+          }
+        },
+        {
+          "target": "F2:F5",
+          "priority": 6,
+          "type": "expression",
+          "operator": null,
+          "text": null,
+          "formulas": [
+            "IF(ISTEXT(F2),NOT(EXACT(LOWER(F2),LOWER(\"hold\"))),FALSE())"
+          ],
+          "stopIfTrue": false,
+          "font": {
+            "bold": true,
+            "color": "FF123ABC"
+          }
+        },
+        {
+          "target": "G2:G5",
+          "priority": 7,
+          "type": "expression",
+          "operator": null,
+          "text": null,
+          "formulas": [
+            "IF(ISTEXT(G2),NOT(ISNUMBER(FIND(\"*\",G2))),FALSE())"
+          ],
+          "stopIfTrue": false,
+          "font": {
+            "bold": true,
+            "color": "FF123ABC"
+          }
+        },
+        {
+          "target": "H2:H6",
+          "priority": 8,
+          "type": "colorScale",
+          "operator": null,
+          "text": null,
+          "formulas": [],
+          "stopIfTrue": false,
+          "font": null
+        },
+        {
+          "target": "I2:I6",
+          "priority": 9,
+          "type": "containsText",
+          "operator": "containsText",
+          "text": "overdue",
+          "formulas": [
+            "NOT(ISERROR(SEARCH(\"overdue\",I2)))"
+          ],
+          "stopIfTrue": false,
+          "font": {
+            "bold": true,
+            "color": "FF123ABC"
+          }
+        }
+      ],
+      "cells": {
+        "A2": {
+          "value": 2,
+          "type": "n",
+          "cached": 2
+        },
+        "A3": {
+          "value": "2",
+          "type": "s",
+          "cached": "2"
+        },
+        "A4": {
+          "value": false,
+          "type": "b",
+          "cached": false
+        },
+        "A5": {
+          "value": null,
+          "type": "n",
+          "cached": null
+        },
+        "A6": {
+          "value": -1,
+          "type": "n",
+          "cached": -1
+        },
+        "B2": {
+          "value": "pre R&\"D\"*? tail",
+          "type": "s",
+          "cached": "pre R&\"D\"*? tail"
+        },
+        "B3": {
+          "value": "pre R&\"D\"XX tail",
+          "type": "s",
+          "cached": "pre R&\"D\"XX tail"
+        },
+        "B4": {
+          "value": 12,
+          "type": "n",
+          "cached": 12
+        },
+        "B5": {
+          "value": false,
+          "type": "b",
+          "cached": false
+        },
+        "C2": {
+          "value": "Équipe A",
+          "type": "s",
+          "cached": "Équipe A"
+        },
+        "C3": {
+          "value": "équipe B",
+          "type": "s",
+          "cached": "équipe B"
+        },
+        "D2": {
+          "value": "go 😀",
+          "type": "s",
+          "cached": "go 😀"
+        },
+        "D3": {
+          "value": "go 😀 later",
+          "type": "s",
+          "cached": "go 😀 later"
+        },
+        "D4": {
+          "value": false,
+          "type": "b",
+          "cached": false
+        },
+        "D5": {
+          "value": "😀",
+          "type": "s",
+          "cached": "😀"
+        },
+        "E2": {
+          "value": "Open",
+          "type": "s",
+          "cached": "Open"
+        },
+        "E3": {
+          "value": "OPEN",
+          "type": "s",
+          "cached": "OPEN"
+        },
+        "E4": {
+          "value": null,
+          "type": "inlineStr",
+          "cached": null
+        },
+        "E5": {
+          "value": "oPeN",
+          "type": "s",
+          "cached": "oPeN"
+        },
+        "F2": {
+          "value": "Done",
+          "type": "s",
+          "cached": "Done"
+        },
+        "F3": {
+          "value": "HOLD",
+          "type": "s",
+          "cached": "HOLD"
+        },
+        "G2": {
+          "value": "free",
+          "type": "s",
+          "cached": "free"
+        },
+        "G3": {
+          "value": "x*",
+          "type": "s",
+          "cached": "x*"
+        },
+        "G4": {
+          "value": 1,
+          "type": "n",
+          "cached": 1
+        },
+        "H2": {
+          "value": 1,
+          "type": "n",
+          "cached": 1
+        },
+        "I2": {
+          "value": "overdue now",
+          "type": "s",
+          "cached": "overdue now"
+        },
+        "I3": {
+          "value": "OVERDUE",
+          "type": "s",
+          "cached": "OVERDUE"
+        },
+        "I4": {
+          "value": 20,
+          "type": "n",
+          "cached": 20
+        }
+      }
+    },
+    "calc-saved.xlsx": {
+      "sha256": "3dcb47c9ddaa9a4c2b16bcf9e537204d96f98651828a1d12fa1ba15dac6a2633",
+      "rules": [
+        {
+          "target": "A2:A6",
+          "priority": 2,
+          "type": "cellIs",
+          "operator": "between",
+          "text": null,
+          "formulas": [
+            "1",
+            "3"
+          ],
+          "stopIfTrue": false,
+          "font": {
+            "bold": true,
+            "color": "FF123ABC"
+          }
+        },
+        {
+          "target": "B2:B5",
+          "priority": 3,
+          "type": "expression",
+          "operator": null,
+          "text": null,
+          "formulas": [
+            "IF(ISTEXT(B2),ISNUMBER(FIND(\"R&\"\"D\"\"*?\",B2)),FALSE())"
+          ],
+          "stopIfTrue": false,
+          "font": {
+            "bold": true,
+            "color": "FF123ABC"
+          }
+        },
+        {
+          "target": "C2:C5",
+          "priority": 4,
+          "type": "expression",
+          "operator": null,
+          "text": null,
+          "formulas": [
+            "IF(ISTEXT(C2),EXACT(LEFT(LOWER(C2),LEN(LOWER(\"Équipe\"))),LOWER(\"Équipe\")),FALSE())"
+          ],
+          "stopIfTrue": false,
+          "font": {
+            "bold": true,
+            "color": "FF123ABC"
+          }
+        },
+        {
+          "target": "D2:D5",
+          "priority": 5,
+          "type": "expression",
+          "operator": null,
+          "text": null,
+          "formulas": [
+            "IF(ISTEXT(D2),EXACT(RIGHT(D2,LEN(\"😀\")),\"😀\"),FALSE())"
+          ],
+          "stopIfTrue": false,
+          "font": {
+            "bold": true,
+            "color": "FF123ABC"
+          }
+        },
+        {
+          "target": "E2:E5",
+          "priority": 6,
+          "type": "expression",
+          "operator": null,
+          "text": null,
+          "formulas": [
+            "IF(ISTEXT(E2),EXACT(E2,\"Open\"),FALSE())"
+          ],
+          "stopIfTrue": false,
+          "font": {
+            "bold": true,
+            "color": "FF123ABC"
+          }
+        },
+        {
+          "target": "F2:F5",
+          "priority": 7,
+          "type": "expression",
+          "operator": null,
+          "text": null,
+          "formulas": [
+            "IF(ISTEXT(F2),NOT(EXACT(LOWER(F2),LOWER(\"hold\"))),FALSE())"
+          ],
+          "stopIfTrue": false,
+          "font": {
+            "bold": true,
+            "color": "FF123ABC"
+          }
+        },
+        {
+          "target": "G2:G5",
+          "priority": 8,
+          "type": "expression",
+          "operator": null,
+          "text": null,
+          "formulas": [
+            "IF(ISTEXT(G2),NOT(ISNUMBER(FIND(\"*\",G2))),FALSE())"
+          ],
+          "stopIfTrue": false,
+          "font": {
+            "bold": true,
+            "color": "FF123ABC"
+          }
+        },
+        {
+          "target": "H2:H6",
+          "priority": 9,
+          "type": "colorScale",
+          "operator": null,
+          "text": null,
+          "formulas": [],
+          "stopIfTrue": false,
+          "font": null
+        },
+        {
+          "target": "I2:I6",
+          "priority": 10,
+          "type": "containsText",
+          "operator": "containsText",
+          "text": "overdue",
+          "formulas": [
+            "NOT(ISERROR(SEARCH(\"overdue\",I2)))"
+          ],
+          "stopIfTrue": false,
+          "font": {
+            "bold": true,
+            "color": "FF123ABC"
+          }
+        }
+      ],
+      "cells": {
+        "A2": {
+          "value": 2,
+          "type": "n",
+          "cached": 2
+        },
+        "A3": {
+          "value": "2",
+          "type": "s",
+          "cached": "2"
+        },
+        "A4": {
+          "value": "=FALSE()",
+          "type": "f",
+          "cached": false
+        },
+        "A5": {
+          "value": null,
+          "type": "n",
+          "cached": null
+        },
+        "A6": {
+          "value": -1,
+          "type": "n",
+          "cached": -1
+        },
+        "B2": {
+          "value": "pre R&\"D\"*? tail",
+          "type": "s",
+          "cached": "pre R&\"D\"*? tail"
+        },
+        "B3": {
+          "value": "pre R&\"D\"XX tail",
+          "type": "s",
+          "cached": "pre R&\"D\"XX tail"
+        },
+        "B4": {
+          "value": 12,
+          "type": "n",
+          "cached": 12
+        },
+        "B5": {
+          "value": "=FALSE()",
+          "type": "f",
+          "cached": false
+        },
+        "C2": {
+          "value": "Équipe A",
+          "type": "s",
+          "cached": "Équipe A"
+        },
+        "C3": {
+          "value": "équipe B",
+          "type": "s",
+          "cached": "équipe B"
+        },
+        "D2": {
+          "value": "go 😀",
+          "type": "s",
+          "cached": "go 😀"
+        },
+        "D3": {
+          "value": "go 😀 later",
+          "type": "s",
+          "cached": "go 😀 later"
+        },
+        "D4": {
+          "value": "=FALSE()",
+          "type": "f",
+          "cached": false
+        },
+        "D5": {
+          "value": "😀",
+          "type": "s",
+          "cached": "😀"
+        },
+        "E2": {
+          "value": "Open",
+          "type": "s",
+          "cached": "Open"
+        },
+        "E3": {
+          "value": "OPEN",
+          "type": "s",
+          "cached": "OPEN"
+        },
+        "E4": {
+          "value": null,
+          "type": "n",
+          "cached": null
+        },
+        "E5": {
+          "value": "oPeN",
+          "type": "s",
+          "cached": "oPeN"
+        },
+        "F2": {
+          "value": "Done",
+          "type": "s",
+          "cached": "Done"
+        },
+        "F3": {
+          "value": "HOLD",
+          "type": "s",
+          "cached": "HOLD"
+        },
+        "G2": {
+          "value": "free",
+          "type": "s",
+          "cached": "free"
+        },
+        "G3": {
+          "value": "x*",
+          "type": "s",
+          "cached": "x*"
+        },
+        "G4": {
+          "value": 1,
+          "type": "n",
+          "cached": 1
+        },
+        "H2": {
+          "value": 1,
+          "type": "n",
+          "cached": 1
+        },
+        "I2": {
+          "value": "overdue now",
+          "type": "s",
+          "cached": "overdue now"
+        },
+        "I3": {
+          "value": "OVERDUE",
+          "type": "s",
+          "cached": "OVERDUE"
+        },
+        "I4": {
+          "value": 20,
+          "type": "n",
+          "cached": 20
+        }
+      }
+    },
+    "opensheet-export.xlsx": {
+      "sha256": "334df330b89ea0d1de8dfb1e07d174c201872ce874d2b4e77ad0c728370ee876",
+      "rules": [
+        {
+          "target": "A2:A6",
+          "priority": 1,
+          "type": "expression",
+          "operator": null,
+          "text": null,
+          "formulas": [
+            "IF(ISNUMBER(A2),AND(A2>=1,A2<=3),FALSE())"
+          ],
+          "stopIfTrue": true,
+          "font": {
+            "bold": true,
+            "color": "FF123ABC"
+          }
+        },
+        {
+          "target": "B2:B5",
+          "priority": 2,
+          "type": "expression",
+          "operator": null,
+          "text": null,
+          "formulas": [
+            "IF(ISTEXT(B2),ISNUMBER(FIND(\"R&\"\"D\"\"*?\",B2)),FALSE())"
+          ],
+          "stopIfTrue": false,
+          "font": {
+            "bold": true,
+            "color": "FF123ABC"
+          }
+        },
+        {
+          "target": "C2:C5",
+          "priority": 3,
+          "type": "expression",
+          "operator": null,
+          "text": null,
+          "formulas": [
+            "IF(ISTEXT(C2),EXACT(LEFT(LOWER(C2),LEN(LOWER(\"Équipe\"))),LOWER(\"Équipe\")),FALSE())"
+          ],
+          "stopIfTrue": false,
+          "font": {
+            "bold": true,
+            "color": "FF123ABC"
+          }
+        },
+        {
+          "target": "D2:D5",
+          "priority": 4,
+          "type": "expression",
+          "operator": null,
+          "text": null,
+          "formulas": [
+            "IF(ISTEXT(D2),EXACT(RIGHT(D2,LEN(\"😀\")),\"😀\"),FALSE())"
+          ],
+          "stopIfTrue": false,
+          "font": {
+            "bold": true,
+            "color": "FF123ABC"
+          }
+        },
+        {
+          "target": "E2:E5",
+          "priority": 5,
+          "type": "expression",
+          "operator": null,
+          "text": null,
+          "formulas": [
+            "IF(ISTEXT(E2),EXACT(E2,\"Open\"),FALSE())"
+          ],
+          "stopIfTrue": false,
+          "font": {
+            "bold": true,
+            "color": "FF123ABC"
+          }
+        },
+        {
+          "target": "F2:F5",
+          "priority": 6,
+          "type": "expression",
+          "operator": null,
+          "text": null,
+          "formulas": [
+            "IF(ISTEXT(F2),NOT(EXACT(LOWER(F2),LOWER(\"hold\"))),FALSE())"
+          ],
+          "stopIfTrue": false,
+          "font": {
+            "bold": true,
+            "color": "FF123ABC"
+          }
+        },
+        {
+          "target": "G2:G5",
+          "priority": 7,
+          "type": "expression",
+          "operator": null,
+          "text": null,
+          "formulas": [
+            "IF(ISTEXT(G2),NOT(ISNUMBER(FIND(\"*\",G2))),FALSE())"
+          ],
+          "stopIfTrue": false,
+          "font": {
+            "bold": true,
+            "color": "FF123ABC"
+          }
+        },
+        {
+          "target": "I2:I6",
+          "priority": 8,
+          "type": "expression",
+          "operator": null,
+          "text": null,
+          "formulas": [
+            "IF(ISTEXT(I2),ISNUMBER(FIND(LOWER(\"overdue\"),LOWER(I2))),FALSE())"
+          ],
+          "stopIfTrue": false,
+          "font": {
+            "bold": true,
+            "color": "FF123ABC"
+          }
+        }
+      ],
+      "cells": {
+        "A2": {
+          "value": 2,
+          "type": "n",
+          "cached": 2
+        },
+        "A3": {
+          "value": "2",
+          "type": "s",
+          "cached": "2"
+        },
+        "A4": {
+          "value": false,
+          "type": "b",
+          "cached": false
+        },
+        "A5": {
+          "value": null,
+          "type": "n",
+          "cached": null
+        },
+        "A6": {
+          "value": -1,
+          "type": "n",
+          "cached": -1
+        },
+        "B2": {
+          "value": "pre R&\"D\"*? tail",
+          "type": "s",
+          "cached": "pre R&\"D\"*? tail"
+        },
+        "B3": {
+          "value": "pre R&\"D\"XX tail",
+          "type": "s",
+          "cached": "pre R&\"D\"XX tail"
+        },
+        "B4": {
+          "value": 12,
+          "type": "n",
+          "cached": 12
+        },
+        "B5": {
+          "value": false,
+          "type": "b",
+          "cached": false
+        },
+        "C2": {
+          "value": "Équipe A",
+          "type": "s",
+          "cached": "Équipe A"
+        },
+        "C3": {
+          "value": "équipe B",
+          "type": "s",
+          "cached": "équipe B"
+        },
+        "D2": {
+          "value": "go 😀",
+          "type": "s",
+          "cached": "go 😀"
+        },
+        "D3": {
+          "value": "go 😀 later",
+          "type": "s",
+          "cached": "go 😀 later"
+        },
+        "D4": {
+          "value": false,
+          "type": "b",
+          "cached": false
+        },
+        "D5": {
+          "value": "😀",
+          "type": "s",
+          "cached": "😀"
+        },
+        "E2": {
+          "value": "Open",
+          "type": "s",
+          "cached": "Open"
+        },
+        "E3": {
+          "value": "OPEN",
+          "type": "s",
+          "cached": "OPEN"
+        },
+        "E4": {
+          "value": null,
+          "type": "str",
+          "cached": null
+        },
+        "E5": {
+          "value": "oPeN",
+          "type": "s",
+          "cached": "oPeN"
+        },
+        "F2": {
+          "value": "Done",
+          "type": "s",
+          "cached": "Done"
+        },
+        "F3": {
+          "value": "HOLD",
+          "type": "s",
+          "cached": "HOLD"
+        },
+        "G2": {
+          "value": "free",
+          "type": "s",
+          "cached": "free"
+        },
+        "G3": {
+          "value": "x*",
+          "type": "s",
+          "cached": "x*"
+        },
+        "G4": {
+          "value": 1,
+          "type": "n",
+          "cached": 1
+        },
+        "H2": {
+          "value": 1,
+          "type": "n",
+          "cached": 1
+        },
+        "I2": {
+          "value": "overdue now",
+          "type": "s",
+          "cached": "overdue now"
+        },
+        "I3": {
+          "value": "OVERDUE",
+          "type": "s",
+          "cached": "OVERDUE"
+        },
+        "I4": {
+          "value": 20,
+          "type": "n",
+          "cached": 20
+        }
+      }
+    },
+    "opensheet-calc-saved.xlsx": {
+      "sha256": "16ec0c58dc15c22c99a149051ad9731883cff6b63f89c0c6d142d9cca14c0351",
+      "rules": [
+        {
+          "target": "A2:A6",
+          "priority": 2,
+          "type": "expression",
+          "operator": null,
+          "text": null,
+          "formulas": [
+            "IF(ISNUMBER(A2),AND(A2>=1,A2<=3),FALSE())"
+          ],
+          "stopIfTrue": false,
+          "font": {
+            "bold": true,
+            "color": "FF123ABC"
+          }
+        },
+        {
+          "target": "B2:B5",
+          "priority": 3,
+          "type": "expression",
+          "operator": null,
+          "text": null,
+          "formulas": [
+            "IF(ISTEXT(B2),ISNUMBER(FIND(\"R&\"\"D\"\"*?\",B2)),FALSE())"
+          ],
+          "stopIfTrue": false,
+          "font": {
+            "bold": true,
+            "color": "FF123ABC"
+          }
+        },
+        {
+          "target": "C2:C5",
+          "priority": 4,
+          "type": "expression",
+          "operator": null,
+          "text": null,
+          "formulas": [
+            "IF(ISTEXT(C2),EXACT(LEFT(LOWER(C2),LEN(LOWER(\"Équipe\"))),LOWER(\"Équipe\")),FALSE())"
+          ],
+          "stopIfTrue": false,
+          "font": {
+            "bold": true,
+            "color": "FF123ABC"
+          }
+        },
+        {
+          "target": "D2:D5",
+          "priority": 5,
+          "type": "expression",
+          "operator": null,
+          "text": null,
+          "formulas": [
+            "IF(ISTEXT(D2),EXACT(RIGHT(D2,LEN(\"😀\")),\"😀\"),FALSE())"
+          ],
+          "stopIfTrue": false,
+          "font": {
+            "bold": true,
+            "color": "FF123ABC"
+          }
+        },
+        {
+          "target": "E2:E5",
+          "priority": 6,
+          "type": "expression",
+          "operator": null,
+          "text": null,
+          "formulas": [
+            "IF(ISTEXT(E2),EXACT(E2,\"Open\"),FALSE())"
+          ],
+          "stopIfTrue": false,
+          "font": {
+            "bold": true,
+            "color": "FF123ABC"
+          }
+        },
+        {
+          "target": "F2:F5",
+          "priority": 7,
+          "type": "expression",
+          "operator": null,
+          "text": null,
+          "formulas": [
+            "IF(ISTEXT(F2),NOT(EXACT(LOWER(F2),LOWER(\"hold\"))),FALSE())"
+          ],
+          "stopIfTrue": false,
+          "font": {
+            "bold": true,
+            "color": "FF123ABC"
+          }
+        },
+        {
+          "target": "G2:G5",
+          "priority": 8,
+          "type": "expression",
+          "operator": null,
+          "text": null,
+          "formulas": [
+            "IF(ISTEXT(G2),NOT(ISNUMBER(FIND(\"*\",G2))),FALSE())"
+          ],
+          "stopIfTrue": false,
+          "font": {
+            "bold": true,
+            "color": "FF123ABC"
+          }
+        },
+        {
+          "target": "I2:I6",
+          "priority": 9,
+          "type": "expression",
+          "operator": null,
+          "text": null,
+          "formulas": [
+            "IF(ISTEXT(I2),ISNUMBER(FIND(LOWER(\"overdue\"),LOWER(I2))),FALSE())"
+          ],
+          "stopIfTrue": false,
+          "font": {
+            "bold": true,
+            "color": "FF123ABC"
+          }
+        }
+      ],
+      "cells": {
+        "A2": {
+          "value": 2,
+          "type": "n",
+          "cached": 2
+        },
+        "A3": {
+          "value": "2",
+          "type": "s",
+          "cached": "2"
+        },
+        "A4": {
+          "value": "=FALSE()",
+          "type": "f",
+          "cached": false
+        },
+        "A5": {
+          "value": null,
+          "type": "n",
+          "cached": null
+        },
+        "A6": {
+          "value": -1,
+          "type": "n",
+          "cached": -1
+        },
+        "B2": {
+          "value": "pre R&\"D\"*? tail",
+          "type": "s",
+          "cached": "pre R&\"D\"*? tail"
+        },
+        "B3": {
+          "value": "pre R&\"D\"XX tail",
+          "type": "s",
+          "cached": "pre R&\"D\"XX tail"
+        },
+        "B4": {
+          "value": 12,
+          "type": "n",
+          "cached": 12
+        },
+        "B5": {
+          "value": "=FALSE()",
+          "type": "f",
+          "cached": false
+        },
+        "C2": {
+          "value": "Équipe A",
+          "type": "s",
+          "cached": "Équipe A"
+        },
+        "C3": {
+          "value": "équipe B",
+          "type": "s",
+          "cached": "équipe B"
+        },
+        "D2": {
+          "value": "go 😀",
+          "type": "s",
+          "cached": "go 😀"
+        },
+        "D3": {
+          "value": "go 😀 later",
+          "type": "s",
+          "cached": "go 😀 later"
+        },
+        "D4": {
+          "value": "=FALSE()",
+          "type": "f",
+          "cached": false
+        },
+        "D5": {
+          "value": "😀",
+          "type": "s",
+          "cached": "😀"
+        },
+        "E2": {
+          "value": "Open",
+          "type": "s",
+          "cached": "Open"
+        },
+        "E3": {
+          "value": "OPEN",
+          "type": "s",
+          "cached": "OPEN"
+        },
+        "E4": {
+          "value": null,
+          "type": "n",
+          "cached": null
+        },
+        "E5": {
+          "value": "oPeN",
+          "type": "s",
+          "cached": "oPeN"
+        },
+        "F2": {
+          "value": "Done",
+          "type": "s",
+          "cached": "Done"
+        },
+        "F3": {
+          "value": "HOLD",
+          "type": "s",
+          "cached": "HOLD"
+        },
+        "G2": {
+          "value": "free",
+          "type": "s",
+          "cached": "free"
+        },
+        "G3": {
+          "value": "x*",
+          "type": "s",
+          "cached": "x*"
+        },
+        "G4": {
+          "value": 1,
+          "type": "n",
+          "cached": 1
+        },
+        "H2": {
+          "value": 1,
+          "type": "n",
+          "cached": 1
+        },
+        "I2": {
+          "value": "overdue now",
+          "type": "s",
+          "cached": "overdue now"
+        },
+        "I3": {
+          "value": "OVERDUE",
+          "type": "s",
+          "cached": "OVERDUE"
+        },
+        "I4": {
+          "value": 20,
+          "type": "n",
+          "cached": 20
+        }
+      }
+    }
+  }
+}

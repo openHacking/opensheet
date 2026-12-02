@@ -278,9 +278,10 @@ function convertSheetJS(
     sh.hidden = !!input.Workbook?.Sheets?.[index]?.Hidden;
     snapshot.sheets.push(sh);
     if (conditionalPlan) {
-      const { rules, total } = conditionalPlan;
-      if (rules.length) {
-        retainedConditional!.set(sh.id, rules);
+      const { rules, total, cellIsRules, textRules } = conditionalPlan;
+      const guardedNumbers = rules.length - cellIsRules - textRules;
+      if (rules.length) retainedConditional!.set(sh.id, rules);
+      if (guardedNumbers)
         add(r, {
           code: 'XLSX_NUMERIC_CONDITIONAL_IMPORTED',
           feature: 'conditional-formatting',
@@ -288,9 +289,30 @@ function convertSheetJS(
           severity: 'info',
           sheetId: sh.id,
           message: 'Guarded numeric conditional formatting imported from XLSX',
-          count: rules.length,
+          count: guardedNumbers,
         });
-      }
+      if (cellIsRules)
+        add(r, {
+          code: 'XLSX_CELL_IS_CONDITIONAL_IMPORTED',
+          feature: 'conditional-formatting',
+          action: 'approximated',
+          severity: 'warning',
+          sheetId: sh.id,
+          message:
+            'Cell comparisons imported as numeric rules. Blanks, text and logical values may be highlighted differently.',
+          count: cellIsRules,
+        });
+      if (textRules)
+        add(r, {
+          code: 'XLSX_TEXT_CONDITIONAL_IMPORTED',
+          feature: 'conditional-formatting',
+          action: 'approximated',
+          severity: 'warning',
+          sheetId: sh.id,
+          message:
+            'Text conditional formatting imported. Unicode comparisons and treatment of non-text cells may differ between editors.',
+          count: textRules,
+        });
       if (rules.length < total)
         add(r, {
           code: 'CONDITIONAL_FORMATTING_UNSUPPORTED',
