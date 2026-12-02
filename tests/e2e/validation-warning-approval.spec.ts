@@ -235,6 +235,107 @@ self.addEventListener('message', (event) => {
   expect(result.committed).toBe(result.ready + 1);
 });
 
+test('reviews newly invalid values without repeating existing warnings', async ({ page }) => {
+  await page.goto('/');
+  const result = await page.evaluate(async (path) => {
+    const { createWorkbook, openWorkbook } = (await import(
+      /* @vite-ignore */ path
+    )) as typeof import('../../packages/core/src/index.js');
+    const database = `existing-validation-warnings-${crypto.randomUUID()}`;
+    let book = await createWorkbook(
+      { sheets: [{ name: 'Data' }, { name: 'Inputs' }] },
+      { database },
+    );
+    const review = async (pending: Promise<unknown>) => {
+      try {
+        await pending;
+        throw new Error('Expected validation warning');
+      } catch (error) {
+        const { code, details } = error as { code?: string; details: ValidationWarningDetails };
+        if (code !== 'VALIDATION_WARNING') throw error;
+        return details;
+      }
+    };
+    const violations = (result: ValidationWarningDetails) =>
+      result.details.map(({ row, column, ruleId }) => [row, column, ruleId]);
+    try {
+      const [data, inputs] = book.getSheets();
+      await inputs.range('A1').setValues([[10]]);
+      await data.range('A1:B2').setValues([
+        [5, 50],
+        [7, null],
+      ]);
+      const minimum = {
+        id: 'minimum',
+        range: { startRow: 0, endRow: 2, startColumn: 0, endColumn: 1 },
+        rule: { kind: 'number', operator: 'gte', first: 0, policy: 'warn', allowBlank: true },
+      } as const;
+      const dependent = {
+        id: 'dependency',
+        range: { startRow: 0, endRow: 1, startColumn: 1, endColumn: 2 },
+        rule: { kind: 'formula', expression: 'Inputs!$A$1>=10', policy: 'warn', allowBlank: false },
+      } as const;
+      await data.setValidationRules([minimum, dependent]);
+      const first = await review(data.range('A1').setValues([[-1]]));
+      await book.confirmValidationWarning(first.approval!);
+      // An unrelated edit and a write of the same calculated invalid value can commit.
+      await inputs.range('B1').setValues([[8]]);
+      await data.range('A1').setValues([[-1]]);
+      const additional = await review(data.range('A2').setValues([[-1]]));
+      const overwritten = await review(data.range('A1').setValues([[-2]]));
+      const revisedRule = await review(
+        data.setValidationRules([{ ...minimum, rule: { ...minimum.rule, first: 1 } }, dependent]),
+      );
+      const changedDependency = await review(inputs.range('A1').setValues([[9]]));
+      await book.confirmValidationWarning(changedDependency.approval!);
+      await inputs.range('A1').setValues([[8]]);
+      // Stable cell identities keep the old violations when their coordinates move.
+      await data.insertRows(0);
+      const moved = await data.range('A2:B2').getValues();
+      const id = book.id;
+      await book.close();
+      book = await openWorkbook(id, { database });
+      const [reopened, reopenedInputs] = book.getSheets();
+      await reopenedInputs.range('B2').setValues([[17]]);
+      const rejectedPaste = await review(reopened.range('A2:A3').setValues([[-1], [-1]]));
+      await book.undo();
+      await book.redo();
+      const afterHistory = await reopenedInputs.range('B2').getValues();
+      await reopenedInputs.range('A1').setValues([[10]]);
+      const breaksAgain = await review(reopenedInputs.range('A1').setValues([[8]]));
+      return {
+        first: violations(first),
+        additional: violations(additional),
+        overwritten: violations(overwritten),
+        revisedRule: violations(revisedRule),
+        changedDependency: violations(changedDependency),
+        moved,
+        rejectedPaste: violations(rejectedPaste),
+        afterHistory,
+        breaksAgain: violations(breaksAgain),
+        committed: await reopened.range('A2:B3').getValues(),
+      };
+    } finally {
+      await book.deleteStorage();
+    }
+  }, `/@fs${process.cwd()}/packages/core/src/index.ts`);
+  expect(result).toEqual({
+    first: [[0, 0, 'minimum']],
+    additional: [[1, 0, 'minimum']],
+    overwritten: [[0, 0, 'minimum']],
+    revisedRule: [[0, 0, 'minimum']],
+    changedDependency: [[0, 1, 'dependency']],
+    moved: [[-1, 50]],
+    rejectedPaste: [[2, 0, 'minimum']],
+    afterHistory: [[17]],
+    breaksAgain: [[1, 1, 'dependency']],
+    committed: [
+      [-1, 50],
+      [7, null],
+    ],
+  });
+});
+
 test('in-cell editing retains a warned value until Save anyway is chosen', async ({ page }) => {
   await page.goto('/');
   await expect(page.locator('#scene-select')).toBeEnabled();

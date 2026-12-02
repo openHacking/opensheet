@@ -1,5 +1,9 @@
 # Verification
 
+## Existing validation warnings (2026-12-03)
+
+The command pipeline compares each staged warning with the prior committed rule and calculated value. The test approves a numeric warning, edits unrelated cells, changes the invalid value, and changes the rule definition. It also changes a cross-sheet dependency so an unchanged cell becomes invalid. Only new violations enter the review. Inserting a row moves existing warnings with their cell identities, and the same behavior survives reopen and undo/redo. A multi-cell write that adds a new violation leaves the committed values in place until approval. [Browser regression](../tests/e2e/validation-warning-approval.spec.ts).
+
 ## Revision-bound validation warning approval (2026-12-03)
 
 The Worker tests compare the revision, charged bytes and values before and after a warning and a mixed-sheet hard rejection. A hard reject on a later sheet prevents approval of the batch. A separate edit invalidates an earlier token. A confirmed agent envelope produces one commit, returns the original receipt on retry, and restores the expected values through undo and redo. An approved transaction publishes all its original edits without running its callback again.

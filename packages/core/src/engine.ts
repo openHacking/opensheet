@@ -25,7 +25,11 @@ import { parseWorkbookJSON, type JSONSource } from './json-stream.js';
 import { decodeValidationMetadata } from './validation-file-migration.js';
 import { openMigrationBackup } from './migration-backup.js';
 import { verifyValidationUpgrade } from './rule-free-validation-backup.js';
-import { checkStagedValidation } from './validation-batch.js';
+import {
+  checkStagedValidation,
+  type ValidationWarningCandidate,
+  type ValidationWarningHooks,
+} from './validation-batch.js';
 import { validationCandidates } from './validation-candidates.js';
 import {
   rewriteValidationSheetReferences,
@@ -199,6 +203,7 @@ export const blockAddress = (sheet: string, row: number, column: number) =>
   `${sheet}/${Math.floor(row / BLOCK_ROWS)}/${Math.floor(column / BLOCK_COLUMNS)}`;
 const UNPUBLISHED_WORKBOOK = 'unpublished-workbook-v1';
 type WarningMasks = Map<string, Uint8Array>;
+type ValidationReview = { instant: number; masks?: WarningMasks };
 type PendingValidationWarning = {
   token: string;
   head: Head;
@@ -1408,20 +1413,13 @@ export class Engine {
     }
     return page;
   }
-  /** Internal bridge; caller must keep head and metadata immutable until validation returns. */
-  private async validateStagedCells(
+  private validationReader(
     head: Head,
     metadata: Metadata,
     sheetId: string,
-    rules: readonly ValidationEntry[],
-    positions: readonly { row: number; column: number }[],
     signal?: AbortSignal,
-    markWarning?: (index: number) => void,
+    instant?: number,
   ) {
-    this.check();
-    signal?.throwIfAborted();
-    const sheet = metadata.snapshot.sheets.find((candidate) => candidate.id === sheetId);
-    assert(sheet, 'INVALID_ARGUMENT', 'Unknown validation sheet');
     const calculator = new AsyncCalculation(
       (id, row, column) => this.stagedCell(id, row, column, head, metadata),
       (name) =>
@@ -1432,8 +1430,26 @@ export class Engine {
       undefined,
       () => metadata.snapshot.dateSystem,
       () => this.check(),
+      instant === undefined ? undefined : () => instant,
     );
-    const reader = calculator.validationSession(signal).forSheet(sheetId);
+    return calculator.validationSession(signal).forSheet(sheetId);
+  }
+  /** Internal bridge; caller must keep head and metadata immutable until validation returns. */
+  private async validateStagedCells(
+    head: Head,
+    metadata: Metadata,
+    sheetId: string,
+    rules: readonly ValidationEntry[],
+    positions: readonly { row: number; column: number }[],
+    signal?: AbortSignal,
+    warning?: ValidationWarningHooks,
+    instant?: number,
+  ) {
+    this.check();
+    signal?.throwIfAborted();
+    const sheet = metadata.snapshot.sheets.find((candidate) => candidate.id === sheetId);
+    assert(sheet, 'INVALID_ARGUMENT', 'Unknown validation sheet');
+    const reader = this.validationReader(head, metadata, sheetId, signal, instant);
     const report = await checkStagedValidation(
       rules,
       positions,
@@ -1441,11 +1457,73 @@ export class Engine {
       signal,
       reader.evaluateFormula,
       { rows: sheet.rowOrder.length, columns: sheet.columnOrder.length },
-      markWarning,
+      warning,
     );
     this.check();
     signal?.throwIfAborted();
     return report;
+  }
+  private existingValidationWarning(
+    sheet: SheetSnapshot,
+    signal: AbortSignal | undefined,
+    instant: number,
+  ) {
+    const committedHead = this.head;
+    const committedMetadata = this.metadata;
+    const collections = committedMetadata.validation;
+    if (!collections || !Object.hasOwn(collections, sheet.id)) return;
+    const before = committedMetadata.snapshot.sheets.find(({ id }) => id === sheet.id);
+    if (!before) return;
+    const entries = new Map(collections[sheet.id].map((entry) => [entry.id, entry]));
+    const unchangedRules = new Map<string, boolean>();
+    let reader: ReturnType<Engine['validationReader']> | undefined;
+    let remainingText = 1_000_000;
+    return async ({ position, entry, value }: ValidationWarningCandidate) => {
+      const prior = entries.get(entry.id);
+      if (!prior) return false;
+      let unchanged = unchangedRules.get(entry.id);
+      if (unchanged === undefined) {
+        unchanged = JSON.stringify(prior.rule) === JSON.stringify(entry.rule);
+        unchangedRules.set(entry.id, unchanged);
+      }
+      if (!unchanged) return false;
+      const row =
+        sheet.rowOrder === before.rowOrder
+          ? position.row
+          : this.axis(before.rowOrder).get(sheet.rowOrder[position.row]);
+      const column =
+        sheet.columnOrder === before.columnOrder
+          ? position.column
+          : this.axis(before.columnOrder).get(sheet.columnOrder[position.column]);
+      const { range, rule } = prior;
+      if (
+        row === undefined ||
+        column === undefined ||
+        row < range.startRow ||
+        row >= range.endRow ||
+        column < range.startColumn ||
+        column >= range.endColumn
+      )
+        return false;
+      if (typeof value === 'string') {
+        if (value.length > remainingText) return false;
+        remainingText -= value.length;
+      }
+      reader ??= this.validationReader(committedHead, committedMetadata, sheet.id, signal, instant);
+      const previous = await reader.read(row, column);
+      if (value && typeof value === 'object')
+        return previous !== null && typeof previous === 'object' && value.error === previous.error;
+      if (!Object.is(previous, value)) return false;
+      if (rule.kind !== 'formula' || value === null || value === '') return true;
+      const result = await reader.evaluateFormula({
+        expression: rule.expression,
+        rowOffset: row - range.startRow,
+        columnOffset: column - range.startColumn,
+      });
+      return (
+        result !== true && !(result && typeof result === 'object' && result.error === '#LIMIT!')
+      );
+    };
   }
   /** Internal bridge for directly edited ranges; formula dependents require separate enumeration. */
   private async validateStagedRanges(
@@ -1455,7 +1533,7 @@ export class Engine {
     rules: readonly ValidationEntry[],
     ranges: readonly Rect[],
     signal?: AbortSignal,
-    masks?: WarningMasks,
+    review?: ValidationReview,
   ) {
     this.check();
     const sheet = metadata.snapshot.sheets.find((candidate) => candidate.id === sheetId);
@@ -1467,6 +1545,18 @@ export class Engine {
       signal,
     );
     this.check();
+    const masks = review?.masks;
+    const warning: ValidationWarningHooks | undefined = masks && {
+      isExisting: this.existingValidationWarning(sheet, signal, review.instant),
+      mark(index) {
+        let mask = masks.get(sheetId);
+        if (!mask) {
+          mask = new Uint8Array(Math.ceil((selected.rules.length * selected.positions.length) / 8));
+          masks.set(sheetId, mask);
+        }
+        mask[index >> 3] |= 1 << (index & 7);
+      },
+    };
     return this.validateStagedCells(
       head,
       metadata,
@@ -1474,17 +1564,8 @@ export class Engine {
       selected.rules,
       selected.positions,
       signal,
-      masks &&
-        ((index) => {
-          let mask = masks.get(sheetId);
-          if (!mask) {
-            mask = new Uint8Array(
-              Math.ceil((selected.rules.length * selected.positions.length) / 8),
-            );
-            masks.set(sheetId, mask);
-          }
-          mask[index >> 3] |= 1 << (index & 7);
-        }),
+      warning,
+      review?.instant,
     );
   }
   private async checkWorkbookValidation(
@@ -1499,6 +1580,7 @@ export class Engine {
       details: [],
       truncated: false,
     };
+    const context: ValidationReview = { instant: Date.now(), masks };
     for (const [sheetId, rules] of Object.entries(metadata.validation ?? {})) {
       if (!rules.length) continue;
       // A cell outside the rule rectangles can still affect a formula inside them.
@@ -1509,7 +1591,7 @@ export class Engine {
         rules,
         rules.map((entry) => entry.range),
         signal,
-        masks,
+        context,
       );
       if (report.rejected)
         throw new OpenSheetError('VALIDATION_REJECTED', 'Staged values violate data validation', {
