@@ -1,5 +1,11 @@
 # Verification
 
+## Browser process crash at Performance Lab publication (2026-12-02)
+
+The process crash tests launch a browser with a temporary persistent profile and invoke Performance Lab Clear. They send `SIGKILL` to the test-owned browser process group after the head write succeeds inside a held IndexedDB transaction, or after the transaction commits before Worker cleanup and acknowledgement. Each case confirms the browser exits and starts a fresh browser on the same profile. [Browser tests](../tests/e2e/performance-browser-crash.spec.ts).
+
+All six cases passed on macOS across Chromium, Firefox and WebKit. Before commit, the actual head and record keys match the preceding revision, the saved formula evaluates correctly, and undo and redo replay both edits. After commit, the browser opens the empty revision and startup reclaims the previous records. Both checkpoints preserve writer access, matching record and size-ledger keys, empty scratch and exact charged bytes. This evidence covers a browser process crash while the operating system remains running. Power loss and disk failure remain open.
+
 ## Concurrent first opens of one workbook (2026-12-02)
 
 An opener that finds a busy writer and no head waits up to five seconds for the first revision or for the writer lock to become available. When the first tab publishes, the second opens that same revision read-only. When the first tab closes before publication, the second can acquire the lock and retry creation. If the writer is still busy after the wait, the opener reports `REVISION_CONFLICT` and the playground offers Try again.
