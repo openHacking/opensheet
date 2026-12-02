@@ -18,6 +18,8 @@ const clean = JSON.parse(cleanBytes),
   consumer = JSON.parse(consumerBytes);
 const version = JSON.parse(readFileSync('package.json', 'utf8')).version;
 assert.equal(clean.identical, true, 'Independent-directory build did not pass');
+if (clean.commit !== undefined)
+  assert.match(clean.commit, /^(?:[0-9a-f]{40}|[0-9a-f]{64})$/, 'Invalid clean-build commit');
 assert.equal(consumer.version, version, 'Consumer report version differs');
 assert.equal(consumer.consumer?.types, 'passed', 'Consumer type check did not pass');
 const directories = readdirSync('packages', { withFileTypes: true })
@@ -35,7 +37,11 @@ const manifest = {
   source: sourceFingerprint(),
   build: localBuildFingerprint(),
   evidence: {
-    clean: { path: cleanReportArg, sha256: sha256(cleanBytes) },
+    clean: {
+      path: cleanReportArg,
+      sha256: sha256(cleanBytes),
+      ...(clean.commit ? { commit: clean.commit } : {}),
+    },
     consumer: { path: consumerReportArg, sha256: sha256(consumerBytes) },
   },
   scope:

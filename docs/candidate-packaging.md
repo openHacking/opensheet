@@ -31,3 +31,24 @@ Subsequent playground recovery changes and the core zero-cache search change pos
 After the search change, a fresh [pack-and-consumer rehearsal](../benchmarks/release-pack-search-final-2026-11-12.json) packed and inspected all ten current packages twice and passed the isolated consumer checks. This is a local dirty-tree rehearsal, not a clean-commit or independent-toolchain build; it does not replace the older candidate archives or constitute publication.
 
 Because these candidate package versions are not published to the registry, installing only `opensheet.tgz` cannot be assumed to resolve its internal dependencies. The [local candidate host](../examples/local-candidate/README.md) shows a pnpm override for each required local archive. Its [updated isolated production-host test](../benchmarks/local-candidate-host-security-fix-2026-11-12.json) verifies archive hashes and lockfile paths, a frozen-lockfile reinstall, editor creation, automated keyboard editing, disposal and reopen in Chromium, Firefox and WebKit under a subpath. It also holds a target's readiness pending, deletes it and verifies that the current workbook stays attached. The example does not establish npm/Yarn, strict CSP, SSR or native-keyboard compatibility.
+
+## Named-commit rehearsal (2026-12-02)
+
+`clean-build-acceptance.mjs` accepts `--commit=REF`. It resolves the full commit SHA and extracts the committed package build inputs into two fresh directories. The archive excludes working-tree edits and untracked files. Both extractions reject tracked `dist` or `node_modules` entries before installing dependencies. Leaving out `--commit` retains the working-tree copy mode for development probes.
+
+Two extractions of commit `51700562cdfe180131dba3843f1a25f09de29fd7` built byte-identical archives for all ten packages on macOS arm64 with Node 22.19.0 and pnpm 10.22.0. The archives matched the packs inspected and installed in the separate Node/TypeScript consumer. The candidate manifest records the full commit with the build report hash, and all ten archive checksums passed. [Clean build report](../benchmarks/clean-build-5170056-2026-12-02.json) · [Consumer report](../benchmarks/release-pack-5170056-2026-12-02.json) · [Candidate manifest](../artifacts/opensheet-0.2.0-dev.0-5170056/manifest.json) · [Checksums](../artifacts/opensheet-0.2.0-dev.0-5170056/SHA256SUMS).
+
+The isolated production example used the matching archives, generated its lockfile and passed a frozen reinstall. Chromium, Firefox and WebKit passed its edit, replacement and reopen checks. A separate working-tree-mode run still passed and matched the named-commit archive hashes. Negative probes rejected a commit containing tracked build output, an unknown revision, a reused report path and a package hash mismatch. They also confirmed that the existing archive directory survives a repeated creation attempt. [Production host report](../benchmarks/local-candidate-host-5170056-2026-12-02.json).
+
+Reproduce from the repository root with a checkout whose package bytes match the named commit and fresh report paths:
+
+```sh
+pnpm build
+node scripts/clean-build-acceptance.mjs benchmarks/NEW_CLEAN.json --commit=REF
+node scripts/release-pack-acceptance.mjs benchmarks/NEW_CONSUMER.json
+node scripts/create-candidate-artifacts.mjs artifacts/NEW_CANDIDATE benchmarks/NEW_CLEAN.json benchmarks/NEW_CONSUMER.json
+(cd artifacts/NEW_CANDIDATE && shasum -a 256 -c SHA256SUMS)
+node scripts/local-candidate-host-acceptance.mjs benchmarks/NEW_HOST.json artifacts/NEW_CANDIDATE
+```
+
+The two builds share the same host, toolchain and pnpm store. The archive manifest and checksums are retained as evidence, and the ignored `.tgz` files can be recreated with the commands above. Cross-platform reproducibility, signed provenance and publication remain separate release work.

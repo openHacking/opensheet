@@ -14,45 +14,79 @@ import { tmpdir } from 'node:os';
 import { join, relative, sep } from 'node:path';
 import { sourceFingerprint } from './benchmark-fingerprint.mjs';
 
-const output = process.argv[2];
-if (!output) throw new Error('Usage: node scripts/clean-build-acceptance.mjs NEW_REPORT.json');
+const [output, commitOption, ...extra] = process.argv.slice(2);
+const ref = commitOption?.startsWith('--commit=') ? commitOption.slice('--commit='.length) : '';
+if (!output || extra.length || (commitOption !== undefined && !ref))
+  throw new Error('Usage: node scripts/clean-build-acceptance.mjs NEW_REPORT.json [--commit=REF]');
 const root = process.cwd();
+const commit = ref
+  ? execFileSync('git', ['rev-parse', '--verify', '--end-of-options', `${ref}^{commit}`], {
+      cwd: root,
+      encoding: 'utf8',
+    }).trim()
+  : undefined;
+const rootInputs = [
+  'package.json',
+  'pnpm-lock.yaml',
+  'pnpm-workspace.yaml',
+  'tsconfig.json',
+  '.npmrc',
+  'LICENSE',
+  'scripts/build.mjs',
+  'scripts/pack-candidate.mjs',
+];
 const digest = (bytes) => createHash('sha256').update(bytes).digest('hex');
 const report = {
   startedAt: new Date().toISOString(),
+  platform: process.platform,
+  arch: process.arch,
   node: process.version,
   pnpm: execFileSync('pnpm', ['--version'], { encoding: 'utf8' }).trim(),
-  source: sourceFingerprint(),
+  ...(commit ? { commit } : { source: sourceFingerprint() }),
   runs: [],
-  scope:
-    'Two fresh temporary workspace copies, frozen-lockfile prefer-offline installs, package builds and staged packs on one host using the same pnpm store and toolchain. Not independent hardware, a clean git commit, cross-platform provenance, registry publication or browser acceptance.',
+  scope: commit
+    ? 'Two fresh extractions of the named Git commit’s package build inputs, with frozen-lockfile installs from the same pnpm store, package builds and staged packs on one host.'
+    : 'Two fresh copies of working-tree package build inputs, with frozen-lockfile installs from the same pnpm store, package builds and staged packs on one host.',
 };
 const save = (flag = 'w') =>
   writeFileSync(output, JSON.stringify(report, null, 2) + '\n', { flag });
 save('wx');
 const temp = mkdtempSync(join(tmpdir(), 'opensheet-clean-build-'));
+const archive = join(temp, 'commit.tar');
+
+function prepareWorkspace(workspace) {
+  mkdirSync(workspace);
+  if (commit) {
+    execFileSync('tar', ['-xf', archive, '-C', workspace], { stdio: 'pipe' });
+    return;
+  }
+  const packages = join(root, 'packages');
+  cpSync(packages, join(workspace, 'packages'), {
+    recursive: true,
+    filter: (path) =>
+      !relative(packages, path)
+        .split(sep)
+        .some((part) => part === 'node_modules' || part === 'dist'),
+  });
+  mkdirSync(join(workspace, 'scripts'));
+  for (const path of rootInputs) cpSync(join(root, path), join(workspace, path));
+}
+
 function sourceHash(base) {
   const files = [];
   function walk(path) {
     for (const item of readdirSync(path, { withFileTypes: true })) {
-      if (item.name === 'node_modules' || item.name === 'dist') continue;
       const next = join(path, item.name);
+      assert.ok(
+        item.name !== 'node_modules' && item.name !== 'dist',
+        `Clean source unexpectedly includes ${relative(base, next)}`,
+      );
       if (item.isDirectory()) walk(next);
       else if (item.isFile()) files.push(next);
     }
   }
   walk(join(base, 'packages'));
-  for (const path of [
-    'package.json',
-    'pnpm-lock.yaml',
-    'pnpm-workspace.yaml',
-    'tsconfig.json',
-    '.npmrc',
-    'LICENSE',
-    'scripts/build.mjs',
-    'scripts/pack-candidate.mjs',
-  ])
-    files.push(join(base, path));
+  for (const path of rootInputs) files.push(join(base, path));
   const hash = createHash('sha256');
   for (const path of files.sort()) {
     const rel = relative(base, path),
@@ -63,28 +97,18 @@ function sourceHash(base) {
   return { files: files.length, sha256: hash.digest('hex') };
 }
 try {
+  if (commit)
+    execFileSync(
+      'git',
+      ['archive', '--format=tar', `--output=${archive}`, commit, '--', 'packages', ...rootInputs],
+      {
+        cwd: root,
+        stdio: 'pipe',
+      },
+    );
   for (let run = 1; run <= 2; run++) {
     const workspace = join(temp, `workspace-${run}`);
-    mkdirSync(workspace);
-    cpSync(join(root, 'packages'), join(workspace, 'packages'), {
-      recursive: true,
-      filter: (path) =>
-        !relative(join(root, 'packages'), path)
-          .split(sep)
-          .some((part) => part === 'node_modules' || part === 'dist'),
-    });
-    mkdirSync(join(workspace, 'scripts'));
-    for (const path of [
-      'package.json',
-      'pnpm-lock.yaml',
-      'pnpm-workspace.yaml',
-      'tsconfig.json',
-      '.npmrc',
-      'LICENSE',
-      'scripts/build.mjs',
-      'scripts/pack-candidate.mjs',
-    ])
-      cpSync(join(root, path), join(workspace, path));
+    prepareWorkspace(workspace);
     const data = { run, source: sourceHash(workspace), packages: [] };
     report.runs.push(data);
     save();
