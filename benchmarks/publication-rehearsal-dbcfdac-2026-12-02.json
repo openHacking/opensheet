@@ -1,0 +1,131 @@
+{
+  "checkedAt": "2026-12-02T08:34:20.136Z",
+  "commit": "dbcfdac9ce7f90d4221ba428b66b56c46cfdf8f6",
+  "manifestSha256": "33e46abde2a4b5883754e7b48a04bbfb4ee58f2d0d4f4e766d7c1fdb8cc9b48f",
+  "npm": "11.6.0",
+  "registry": "https://registry.npmjs.org/",
+  "tag": "next",
+  "packages": [
+    {
+      "name": "@opensheetjs/formula",
+      "version": "0.2.0-dev.0",
+      "file": "formula.tgz",
+      "sha256": "4d875141ae75ae240defbaf48198f8e1a8e3416415bcbc7a457069f43cb50c9e",
+      "integrity": "sha512-MNhY+DncL+lOgT/zyH3vl0xC8U5q4Nqs8PsG/3lmWA0aT+ZcM2LJVo0H70ChxlrvT14ZknUJk6jUrBLKclioDQ==",
+      "dependencies": [],
+      "registryStatus": "absent",
+      "registryIntegrity": null
+    },
+    {
+      "name": "@opensheetjs/core",
+      "version": "0.2.0-dev.0",
+      "file": "core.tgz",
+      "sha256": "31de236a3131b49f21ac9dc8aadf6a3c04137d8ff0fea8495834ec61ab4f2ec3",
+      "integrity": "sha512-xqYX1TZPczDsx9kqCGzoF3zEtHKbrnYO1FXsZdBsPBhWspPtbvKW2yptOHNBA+c8KpvGmfQvNNSiBSrwd4FWUg==",
+      "dependencies": [
+        "@opensheetjs/formula"
+      ],
+      "registryStatus": "absent",
+      "registryIntegrity": null
+    },
+    {
+      "name": "@opensheetjs/adapter-sheetjs",
+      "version": "0.2.0-dev.0",
+      "file": "adapter-sheetjs.tgz",
+      "sha256": "39a2e355f0d03d044bb29f08133c9a66c79a27ab63452d99d35360431a0c95da",
+      "integrity": "sha512-RwqqOoPFULbx7WnhHmXL3JsFY4+CubW4Z/2UWAE8hZmbJqCAHV7NHCO9litq2266hEg29+Arb6hBsODIRWjvSg==",
+      "dependencies": [
+        "@opensheetjs/core"
+      ],
+      "registryStatus": "absent",
+      "registryIntegrity": null
+    },
+    {
+      "name": "@opensheetjs/formats",
+      "version": "0.2.0-dev.0",
+      "file": "formats.tgz",
+      "sha256": "7f08465ca170504d6719b51abcfc6038e798f29a0d94dac5dbe41b85ad7d1944",
+      "integrity": "sha512-wqaiTJT2l7EoVsmyZb7fja3UyfF3O4vsYIJPuHxFDaC/zc2gbFQlsw2lkysHLhmGngWWv+gtd4vTtUHxwSQDsg==",
+      "dependencies": [
+        "@opensheetjs/core"
+      ],
+      "registryStatus": "absent",
+      "registryIntegrity": null
+    },
+    {
+      "name": "@opensheetjs/plugin-sdk",
+      "version": "0.2.0-dev.0",
+      "file": "plugin-sdk.tgz",
+      "sha256": "9b0d0702214a57dd2634391d87e685b92ef395906a46661ec5de0e13fe4067e9",
+      "integrity": "sha512-AIr3sFFzD/ZJh7IhU8ezgH+xEsPTH7ChTHdzfw8iul8UOKNbOvhnpKKJ8PA4O6b8V7y63QLIjkpT3+dm/KCThw==",
+      "dependencies": [
+        "@opensheetjs/core"
+      ],
+      "registryStatus": "absent",
+      "registryIntegrity": null
+    },
+    {
+      "name": "@opensheetjs/renderer",
+      "version": "0.2.0-dev.0",
+      "file": "renderer.tgz",
+      "sha256": "7047dacde9702a5fb4e797e04316186e58ad155d569ee86125a2ecde428570dd",
+      "integrity": "sha512-Epm3ALQXPunePo57kaOkMg1UZjsLEHXJ2lyF4l7s22Y0cDJ+Yn41Pdel0linK7XD+sZk23QemH5TGpmFShwN2Q==",
+      "dependencies": [
+        "@opensheetjs/core"
+      ],
+      "registryStatus": "absent",
+      "registryIntegrity": null
+    },
+    {
+      "name": "opensheet",
+      "version": "0.2.0-dev.0",
+      "file": "opensheet.tgz",
+      "sha256": "fba9e6cbb15867bc5dbb068757874aecbdfbedbc880218f7053422e94e8edbc0",
+      "integrity": "sha512-5y6iW/xo9w0Y6tSQgqqFRf2m6veho5WKRIbbLqC8280UZ7/nF1b64V9sl2EHKO3fccTNioQs0A0+hZrpfm7eLw==",
+      "dependencies": [
+        "@opensheetjs/core",
+        "@opensheetjs/plugin-sdk",
+        "@opensheetjs/renderer"
+      ],
+      "registryStatus": "absent",
+      "registryIntegrity": null
+    },
+    {
+      "name": "@opensheetjs/react",
+      "version": "0.2.0-dev.0",
+      "file": "react.tgz",
+      "sha256": "3b319e6605fe7673a9e03fbfd20219ad89753f1553f6af82429e771a02909668",
+      "integrity": "sha512-70LBpmeSzJbnOktdndk259PLcbajy1Zj6T6SGA2Fd2vMcJ0ROQziyVRACJKhue9LRTfprRoqdlDzJAQ+Xx23yA==",
+      "dependencies": [
+        "opensheet"
+      ],
+      "registryStatus": "absent",
+      "registryIntegrity": null
+    },
+    {
+      "name": "@opensheetjs/testing",
+      "version": "0.2.0-dev.0",
+      "file": "testing.tgz",
+      "sha256": "099acd7db0e0be6f536c6ab94fd10b7098839157419f90682782f080e7c66c9d",
+      "integrity": "sha512-W4ciFl9E+R+FSb7bwJ4Gb8ptGpqjgl48vUgnT+EIAee9PJHsuwf8foGIkwnQf1Ox70rylEibVZFumgo9BzqpjA==",
+      "dependencies": [
+        "@opensheetjs/core"
+      ],
+      "registryStatus": "absent",
+      "registryIntegrity": null
+    },
+    {
+      "name": "@opensheetjs/vue",
+      "version": "0.2.0-dev.0",
+      "file": "vue.tgz",
+      "sha256": "22b4a292879d9a7f0a5cfc88b24b140646c7da2e741cbe7b0077980b46b8e1d2",
+      "integrity": "sha512-RuGBdCvdj/vqNHNKpbE24hFpV44XhOjeBVcqsuRI8RkRJN9cYOE/1K8QlO9Z3DPvnl6Jw1BZf2+megqPVLdY0A==",
+      "dependencies": [
+        "opensheet"
+      ],
+      "registryStatus": "absent",
+      "registryIntegrity": null
+    }
+  ],
+  "conflict": false
+}

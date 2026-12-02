@@ -72,3 +72,34 @@ node scripts/compare-candidate-builds.mjs \
 ```
 
 The comparison requires two passing repetitions per input, an identical full commit and toolchain, and distinct platform/architecture pairs. An archive or source mismatch writes the hashes to the report and exits unsuccessfully. An existing output path is preserved.
+
+## npm publication rehearsal (2026-12-02)
+
+Run from a checkout containing the candidate's named build commit. Pass the verified candidate directory and a new report path.
+
+```sh
+node scripts/rehearse-candidate-publication.mjs \
+  artifacts/opensheet-0.2.0-dev.0-dbcfdac \
+  benchmarks/NEW_PUBLICATION_REHEARSAL.json
+```
+
+The script checks the archive set against the named commit, validates the manifest and archive hashes, and derives dependency order from the packed manifests. It checks the staged tarballs with npm's offline, script-disabled dry-run under the `next` tag, then queries public metadata for each exact version. If your network requires a proxy, configure Node to honor it, as with `NODE_USE_ENV_PROXY=1` on the tested Node 22.19.0 setup.
+
+npm 11.6.0 accepted all ten archives from `dbcfdac` and reported the expected SHA-512 integrity for each. The public registry returned HTTP 404 for all ten candidate versions at the time of the check. That observation covers publicly visible versions. Pending stages and publish access require authenticated maintainer checks. The rehearsal performs no registry writes. [Rehearsal report](../benchmarks/publication-rehearsal-dbcfdac-2026-12-02.json).
+
+### Proposed authorization and verification
+
+1. A maintainer records the approved source commit, candidate manifest SHA-256 and prerelease version. Retain the original archives and comparison, consumer and provenance evidence as release records.
+2. Use a dedicated, manually dispatched workflow on a GitHub-hosted runner behind a protected release environment. Pin the checkout to the approved commit and compare rebuilt or transferred archive digests to the approved manifest. Give the build job `contents: read`. Give the stage job only `contents: read` and `id-token: write`. Configure npm's trusted publisher for the exact repository, workflow and environment with staging permission and leave direct publishing and dist-tag permissions disabled. Use a pinned npm CLI with staged publishing support (11.15.0 or newer) and Node 22.14.0 or newer. The dry-run above uses a separate, older npm CLI and exercises local archive handling only. [npm trusted publishing](https://docs.npmjs.com/trusted-publishers/) · [npm staged publishing](https://docs.npmjs.com/staged-publishing/).
+3. Before staging, verify ownership of each package, inspect pending stages with an authenticated maintainer account, and record each package's existing `next` and `latest` tags. Stop on an unrelated stage or tag change. An initial stage for a new package can create a public placeholder, so it belongs in the authorized workflow.
+4. Record each stage ID and check the staged archive against the approved digest. A maintainer approves with 2FA in dependency order. Verify each dependency is public and matches its expected integrity before approving its dependents. Use `next` for this prerelease and verify that every `latest` tag retains its recorded value.
+5. Download the exact published versions, verify their SHA-256 against the approved archive set and compare the registry's `dist.integrity` to the recorded SHA-512. In an isolated consumer, install the exact versions and run `npm audit signatures`. Also inspect the provenance source and workflow for every version and match them to the approved repository and commit. Keep signature results with the consumer and release reports. [npm provenance verification](https://docs.npmjs.com/viewing-package-provenance/).
+
+### Recovering from an interrupted or failed release
+
+1. Stop approvals and tag changes. Preserve the approved manifest, candidate bytes, stage IDs, workflow logs and pre-release tag values. Re-run the rehearsal and query pending stages with an authenticated account. A timeout does not establish whether a write succeeded.
+2. For an absent public version, inspect its pending stage. Resume the matching stage after verifying its bytes, or stage the original archive if the version is absent and there is no pending stage. Reject a mismatched pending stage after confirming ownership and recording its ID.
+3. For a matching public version, verify the downloaded bytes and provenance and record the step as complete. Continue with outstanding dependencies before their dependents. A public version with conflicting or unverified integrity stops the release. Preserve the evidence and use a new version for corrected archives because a published name and version cannot be reused. [npm unpublish policy](https://docs.npmjs.com/policies/unpublish/).
+4. If a broken prerelease reached `next`, an authorized maintainer restores the prior tag value or removes the new tag if it had no prior value. Check the remote tags immediately before and after to avoid overwriting a concurrent release. A tag change leaves exact-version installs possible, so deprecate affected versions when needed and report the replacement version in the release notes. Verify that an isolated consumer can install the restored tags. [npm dist-tags](https://docs.npmjs.com/adding-dist-tags-to-packages/) · [npm deprecation](https://docs.npmjs.com/policies/unpublish/).
+
+Local fault probes covered a matching partial release, a conflicting public digest, a registry outage, an altered archive and a reused report path. The OIDC staging workflow, human approval, signed registry artifacts and tag recovery still require an authorized registry exercise.
