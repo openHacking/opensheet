@@ -456,7 +456,7 @@ test('unsupported native versions are explicit and leave current data and histor
     const parts: BlobPart[] = [];
     for await (const chunk of book.streamBinary()) parts.push(chunk as BlobPart);
     const binary = new Uint8Array(await new Blob(parts).arrayBuffer());
-    binary[3] = 4;
+    binary[3] = 5;
     return {
       id: book.id,
       revision: book.revision,
@@ -478,7 +478,7 @@ test('unsupported native versions are explicit and leave current data and histor
     mimeType: 'application/octet-stream',
     buffer: Buffer.from(fixture.binary),
   });
-  await expect(page.locator('#notice')).toContainText('Binary workbook version 4 is unsupported');
+  await expect(page.locator('#notice')).toContainText('Binary workbook version 5 is unsupported');
   const result = await page.evaluate(async () => {
     const book = window.opensheet.getWorkbook();
     const value = await book.getSheets()[0].range('A1').getValues();

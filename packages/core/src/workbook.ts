@@ -15,7 +15,10 @@ import { validateCommand } from './commands.js';
 import { createSheet, createSnapshot, checkBounds } from './model.js';
 import { Sheet } from './sheet.js';
 import type { ValidationEntry } from './validation-model.js';
-import type { ValidationWorkbookFile } from './validation-file-migration.js';
+import {
+  withValidationMetadata,
+  type ValidationWorkbookFile,
+} from './validation-file-migration.js';
 import { MAX_JSON_BLOCK_BYTES, MAX_JSON_METADATA_BYTES } from './json-stream.js';
 import {
   BLOCK_ROWS,
@@ -1677,6 +1680,22 @@ export class Workbook {
     file.styles = ids.map((id) => this.metadata.styles[id]);
     return { file, ids };
   }
+  private async exportNativeMetadata(revision: number, signal?: AbortSignal) {
+    const {
+      ids,
+      validation,
+      pages,
+    }: {
+      ids: string[];
+      validation?: Record<string, ValidationEntry[]>;
+      pages: number;
+    } = await this.rpc('exportNativeMetadata', [revision], [], signal);
+    assert(!signal?.aborted, 'ABORTED', 'Export aborted');
+    assert(this.revision === revision, 'REVISION_CONFLICT', 'Workbook changed during export');
+    const file = encodeWorkbookFile(this.metadata);
+    file.styles = ids.map((id) => this.metadata.styles[id]);
+    return { file: withValidationMetadata(file, validation), ids, pages };
+  }
   async toJSON(options: { signal?: AbortSignal } = {}): Promise<WorkbookFile> {
     const revision = this.revision,
       metadata = await this.exportMetadata(revision),
@@ -1702,31 +1721,18 @@ export class Workbook {
   }
   async *streamJSON(options: { signal?: AbortSignal } = {}): AsyncGenerator<string> {
     const revision = this.revision,
-      {
-        ids,
-        validation,
-        pages,
-      }: {
-        ids: string[];
-        validation?: Record<string, ValidationEntry[]>;
-        pages: number;
-      } = await this.rpc('exportJSONMetadata', [revision], [], options.signal);
+      { file, ids, pages } = await this.exportNativeMetadata(revision, options.signal);
     const check = () => {
       assert(!options.signal?.aborted, 'ABORTED', 'Export aborted');
       assert(revision === this.revision, 'REVISION_CONFLICT', 'Workbook changed during export');
     };
     check();
-    const file = encodeWorkbookFile(this.metadata);
-    file.styles = ids.map((id) => this.metadata.styles[id]);
+    const validation = file.schemaVersion === 4;
     const styles = new Map(ids.map((id, i) => [id, i]));
     const { sheets, ...header } = file;
-    const headerText = JSON.stringify({ ...header, schemaVersion: validation ? 4 : 3 });
-    const sheetHeader = ({ blocks: _blocks, ...meta }: WorkbookFile['sheets'][number]) =>
-      JSON.stringify(
-        validation
-          ? { ...meta, validation: Object.hasOwn(validation, meta.id) ? validation[meta.id] : [] }
-          : meta,
-      );
+    const headerText = JSON.stringify(header);
+    const sheetHeader = ({ blocks: _blocks, ...meta }: (typeof sheets)[number]) =>
+      JSON.stringify(meta);
     if (validation) {
       // The streaming reader charges each opening block delimiter and separator to metadata.
       const metadataUnits = sheets.reduce(
@@ -1782,7 +1788,7 @@ export class Workbook {
   }
   async *streamBinary(options: { signal?: AbortSignal } = {}) {
     const revision = this.revision,
-      { file: metadata, ids } = await this.exportMetadata(revision),
+      { file: metadata, ids } = await this.exportNativeMetadata(revision, options.signal),
       book = this;
     const styles = new Map(ids.map((id, i) => [id, `s${i}`]));
     async function* pages() {

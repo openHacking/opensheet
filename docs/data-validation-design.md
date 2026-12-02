@@ -1,8 +1,8 @@
 # Data validation implementation boundary
 
-Worksheet validation rules can be edited in the Data validation dialog, read and replaced through the public sheet API, and saved and restored in schema-4 native JSON. The selected cell offers typed list choices or a checkbox for the two boolean values. The workbook API, in-cell editor, list controls, paste and fill support warning confirmation. Rule-preserving binary export remains open under DATA-01 and COR-02.
+Worksheet validation rules can be edited in the Data validation dialog, read and replaced through the public sheet API, and saved and restored in schema-4 JSON and binary OSB4 backups. The selected cell offers typed list choices or a checkbox for the two boolean values. The workbook API, in-cell editor, list controls, paste and fill support warning confirmation.
 
-Persisted rules use engine format 2 and a schema-4 marker in the engine-owned metadata. The separately backed-up source is verified before the converted file is staged and the source head is checked again at publication. Schema-3 JSON and binary exports reject active validation instead of losing it. [Version policy](adr/0001-native-format-versions.md).
+Persisted rules use engine format 2 and a schema-4 marker in the engine-owned metadata. A guarded binary restore verifies the backup against the source revision before staging and checks the source head again at publication. The schema-3 object export rejects active validation. [Version policy](adr/0001-native-format-versions.md).
 
 ## Enforcement on the committed workbook
 
@@ -14,7 +14,7 @@ One pending review per Worker retains the original normalized commands within a 
 
 Command validation checks all covered cells. After a warning, it compares the failing rule and calculated value with the committed revision at the same stable row and column identities. If the same rule failed there on the same value, the Worker omits that warning from the review. Formula rules evaluate in both revisions with the same clock instant and their respective range anchors. The comparison reads the committed revision on demand within separate calculation and text work budgets. An inconclusive comparison retains the warning. Hard rejections and validation of imported files keep their full checks.
 
-Axis insertion and deletion transform rule ranges and formulas. Sheet rename and removal rewrite explicit sheet references. Undo and redo restore the rule metadata alongside the earlier cells. On reopen the engine validates the stored rule collections against worksheet dimensions before using them. Public JSON schema 4 restores existing warning values and rejects hard violations at import. The native binary container remains at version 3.
+Axis insertion and deletion transform rule ranges and formulas. Sheet rename and removal rewrite explicit sheet references. Undo and redo restore the rule metadata alongside the earlier cells. On reopen the engine validates the stored rule collections against worksheet dimensions before using them. JSON schema 4 and binary OSB4 restore existing warning values and reject hard violations at import.
 
 ## Prototype contract
 

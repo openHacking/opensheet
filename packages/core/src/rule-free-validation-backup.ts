@@ -9,6 +9,11 @@ import { abortable, verificationYield } from './verification-yield.js';
 
 async function openSource(input: Blob, signal?: AbortSignal) {
   const reader = await abortable(BinaryReader.open(input), signal);
+  assert(
+    reader.metadata.schemaVersion === 3,
+    'UNSUPPORTED_FEATURE',
+    'Conversion requires a schema 3 backup',
+  );
   const snapshot = decodeFileMetadata(reader.metadata);
   const ids = Object.keys(snapshot.styles);
   const styles = new Set(ids);

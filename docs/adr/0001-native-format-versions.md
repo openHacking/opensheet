@@ -11,13 +11,13 @@ A validation rule changes workbook meaning: an older reader must not silently dr
 | Layer | Current identifier | Reader behavior | Compatibility scope |
 | --- | --- | --- | --- |
 | Native JSON | `schemaVersion: 3` for rule-free workbooks and `schemaVersion: 4` with validation rules | Streaming import and verification check the selected schema and reject unknown fields | Schema 3 object APIs remain available. A schema 4 file carries a validation collection on every worksheet |
-| Native binary | `OSB` signature and container byte `3`; metadata is a schema 3 WorkbookFile | Checks the container and metadata separately | Container 3 with supported metadata only |
+| Native binary | `OSB` signature and container byte `3` or `4` | Checks the container and metadata separately | Container 3 carries schema-3 metadata. Container 4 carries schema-4 validation metadata. Both use OSP3 cell pages |
 | IndexedDB physical database | IndexedDB database version 1 and four object stores | Browser opens the existing database without a format migration | This version describes object stores, not workbook semantics |
 | Persisted engine head | Version 1 uses schema-3 metadata. Version 2 supports rule-bearing schema-4 metadata. | Accepts both versions and the existing unversioned directory layout | Version 2 stays marked when a later revision removes all rules |
 
 Schema 3 rejects unknown native fields, including nested styles, axis metadata, freeze settings and cached scalars. The explicitly open `extensions` namespace is not an enforcement boundary; an older reader can ignore its contents.
 
-Recognizable versions outside the relevant reader's support return `UNSUPPORTED_VERSION`. Streaming JSON accepts schemas 3 and 4. The binary container and legacy object validator support version 3. Invalid signatures, incomplete objects and malformed current-version data remain invalid input. Detection does not prove a future format is otherwise well formed.
+Recognizable versions outside the relevant reader's support return `UNSUPPORTED_VERSION`. Streaming JSON and native binary accept their respective versions 3 and 4. The legacy object validator accepts schema 3. Unsupported metadata-container pairings and malformed data fail before restoration.
 
 Pre-0.1.1 persisted engine layouts are **unsupported**. Keep a separate backup and use a compatible application to export data in a supported form. Verify unsupported features and conversion loss before replacing the original.
 
@@ -31,7 +31,7 @@ Before undo or redo publishes a new head, the engine validates the pages that op
 
 `Workbook.verifyHistory()` audits the saved revision and both history branches, including unchanged pages when historical sheet metadata changes. `Workbook.verifyMigrationBackup(blob)` verifies a separately saved native backup against the same saved revision within that audit. Both preflight methods require a stable head. The native backup holds the current revision, so rollback of historical data still requires retaining the source workbook. A migration must stage converted records, check the verified revision and publish atomically.
 
-`destination.importMigrationBackup(source, blob)` implements the guarded publication path for a schema-3 backup. The destination Worker verifies the source snapshot and history, then writes the destination head only if the source head still matches in that transaction. The two workbooks have distinct IDs in the same browser database. The successful import starts fresh history in the destination, and the original remains available with its undo and redo branches.
+`destination.importMigrationBackup(source, blob)` implements guarded publication for native binary backups in either supported version. The destination Worker verifies the source snapshot, including any rules, and history, then writes the destination head only if the source head still matches in that transaction. The two workbooks have distinct IDs in the same browser database. The successful import starts fresh history in the destination, and the original remains available with its undo and redo branches.
 
 ## Rules for future changes
 
@@ -43,7 +43,7 @@ Before undo or redo publishes a new head, the engine validates the pages that op
 
 ## Not yet implemented
 
-Streaming native JSON writes schema 4 with validation collections whenever the saved revision has rules. The playground Save action uses that stream for rule-bearing workbooks. Import stages pages and validates rule definitions and hard rejections before publishing. Warning values already present in a saved snapshot are restored and later edits use the normal warning policy. Older schema-3 readers reject schema 4. Binary and legacy object exports reject active rules. Rule-preserving binary backups, wider historical compatibility and physical interruption testing remain open.
+Streaming JSON writes schema 4 and the playground Save action writes binary OSB4 whenever the saved revision has validation rules. Import stages pages and validates rule definitions and hard rejections before publishing. Warning values in a saved snapshot are restored and later edits use the normal warning policy. Older readers reject the new schema or binary container version. Legacy object exports reject active rules. Wider historical compatibility and physical interruption testing remain open.
 
 The guarded internal importer also compares a candidate's metadata and pages with a separately verified schema-3 backup. Its rule-free path rejects active rules, and its explicit retain-rules mode requires the candidate to pass validation before committing.
 

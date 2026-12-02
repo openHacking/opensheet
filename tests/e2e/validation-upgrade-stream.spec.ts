@@ -203,7 +203,6 @@ for (const retainRules of [false, true])
               .setValues([[40]]),
           );
           const nativeExport = await reject(target.toJSON());
-          const binaryExport = await reject(target.streamBinary().next());
           const failedRevision = target.revision;
           await restored.range('A66').setValues([[20]]);
           await restored.insertRows(0, 1);
@@ -223,7 +222,6 @@ for (const retainRules of [false, true])
               warning,
               dependentReject,
               nativeExport,
-              binaryExport,
               failedRevision,
               startingRevision,
               shiftedReject,
@@ -270,7 +268,6 @@ for (const retainRules of [false, true])
         warning: 'VALIDATION_WARNING',
         dependentReject: 'VALIDATION_REJECTED',
         nativeExport: 'UNSUPPORTED_FEATURE',
-        binaryExport: 'UNSUPPORTED_FEATURE',
         failedRevision: 1,
         startingRevision: 1,
         shiftedReject: 'VALIDATION_REJECTED',

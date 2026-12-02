@@ -62,10 +62,7 @@ test('schema-4 JSON restores rule semantics and rejects corrupt replacements ato
       const blob = new Blob(pieces);
       const content = validationWorkbookFileSchema.parse(JSON.parse(await blob.text()));
       const verified = await verifyJSON(blob);
-      const legacy = {
-        object: (await failure(source.toJSON())).code,
-        binary: (await failure(source.streamBinary().next())).code,
-      };
+      const legacy = (await failure(source.toJSON())).code;
       const old = target.getSheets()[0];
       await old.range('A1').setValues([[77]]);
       await old.range('A1').setValues([[88]]);
@@ -166,7 +163,7 @@ test('schema-4 JSON restores rule semantics and rejects corrupt replacements ato
   expect(result).toMatchObject({
     schema: 4,
     verified: { workbookId: result.sourceId, sheets: 2, pages: 3, cells: 5 },
-    legacy: { object: 'UNSUPPORTED_FEATURE', binary: 'UNSUPPORTED_FEATURE' },
+    legacy: 'UNSUPPORTED_FEATURE',
     malformed: [
       { code: 'INVALID_ARGUMENT', unchanged: true },
       { code: 'INVALID_ARGUMENT', unchanged: true },
@@ -190,7 +187,7 @@ test('schema-4 JSON restores rule semantics and rejects corrupt replacements ato
   expect(result.fromObject).toEqual(result.rules);
 });
 
-test('the playground Save and Import controls round-trip rules in a JSON backup', async ({
+test('the playground Export JSON and Import controls round-trip rules in a JSON backup', async ({
   page,
 }) => {
   await page.goto('/#budget');
@@ -207,7 +204,7 @@ test('the playground Save and Import controls round-trip rules in a JSON backup'
     ]);
   });
   const download = page.waitForEvent('download');
-  await page.locator('#save-native').click();
+  await page.locator('#save-json').click();
   const saved = await download;
   expect(saved.suggestedFilename()).toMatch(/\.opensheet\.json$/);
   const bytes = await readFile((await saved.path())!);

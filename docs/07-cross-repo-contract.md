@@ -12,7 +12,7 @@ This document describes future transport integration requirements. OpenSheet 0.1
 
 A future transport should explicitly negotiate coreVersion, schemaVersion, commandProtocolVersion, formulaVersion and supported capabilities. Reject incompatible writable clients; read-only loading also requires a schema the client can interpret. Unknown commands must not be silently skipped.
 
-`WorkbookFile` (schema 3) can be passed directly to `app.load` or `new Workbook`. Rule-bearing schema-4 files use `app.loadJSON` or `Workbook.importJSON` and `Workbook.streamJSON`. Binary native files remain at version 3. Hosts should use semantic metadata, field-selected range reads, revision-bound cursors and validated command envelopes for agent operations. See [API](api.md) and [format](storage-format.md).
+`WorkbookFile` (schema 3) can be passed directly to `app.load` or `new Workbook`. Use the native streaming APIs for rule-bearing JSON schema-4 files and binary OSB4 backups. Hosts should use semantic metadata, field-selected range reads, revision-bound cursors and validated command envelopes for agent operations. See [API](api.md) and [format](storage-format.md).
 
 ## Transport responsibilities
 

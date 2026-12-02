@@ -1,6 +1,8 @@
 import { assert, OpenSheetError, type WorkbookSnapshot } from './types.js';
 import { yieldToTask } from './task-yield.js';
-import { decodeFileMetadata, type WorkbookFile } from './file-codec.js';
+import { decodeFileMetadata } from './file-codec.js';
+import { decodeValidationMetadata, type NativeWorkbookFile } from './validation-file-migration.js';
+import type { ValidationEntry } from './validation-model.js';
 function parseBinaryJSON(bytes: Uint8Array, part: 'metadata' | 'directory'): unknown {
   try {
     return JSON.parse(new TextDecoder('utf-8', { fatal: true }).decode(bytes));
@@ -107,17 +109,38 @@ export async function unpackPage(
   }
   return result;
 }
-function assertBinaryHeader(header: Uint8Array) {
+function binaryVersion(header: Uint8Array) {
+  const version = header[3];
   assert(
     header[0] === 79 && header[1] === 83 && header[2] === 66,
     'INVALID_ARGUMENT',
     'Invalid binary workbook signature',
   );
   assert(
-    header[3] === 3,
+    version === 3 || version === 4,
     'UNSUPPORTED_VERSION',
-    `Binary workbook version ${header[3]} is unsupported; open it with a compatible version and export a schema 3 backup`,
+    `Binary workbook version ${version} is unsupported; open it with a compatible version`,
   );
+  return version;
+}
+type BinaryMetadata = {
+  metadata: NativeWorkbookFile;
+  snapshot: WorkbookSnapshot;
+  validation?: Record<string, ValidationEntry[]>;
+};
+function readBinaryMetadata(bytes: Uint8Array, version: 3 | 4): BinaryMetadata {
+  const metadata = parseBinaryJSON(bytes, 'metadata') as NativeWorkbookFile;
+  if (version === 4) {
+    const { file, validation } = decodeValidationMetadata(metadata, true);
+    return { metadata, snapshot: decodeFileMetadata(file), validation };
+  }
+  const snapshot = decodeFileMetadata(metadata);
+  assert(
+    metadata.sheets.every((sheet) => sheet.blocks.length === 0),
+    'INVALID_ARGUMENT',
+    'Binary metadata contains inline blocks',
+  );
+  return { metadata, snapshot };
 }
 type Entry = { sheet: number; row: number; column: number; offset: number; length: number };
 function hasDirectoryFields(value: unknown): value is Entry {
@@ -155,7 +178,7 @@ export class BinaryDirectoryBudget {
   }
 }
 export async function* writeBinary(
-  metadata: WorkbookFile,
+  metadata: NativeWorkbookFile,
   pages: AsyncIterable<{ sheet: number; row: number; column: number; bytes: Uint8Array }>,
   signal?: AbortSignal,
 ): AsyncGenerator<Uint8Array> {
@@ -165,7 +188,7 @@ export async function* writeBinary(
   assert(text.length <= 32 * 1024 * 1024, 'LIMIT_EXCEEDED', 'Binary metadata exceeds 32 MiB');
   const header = new Uint8Array(12),
     hv = new DataView(header.buffer);
-  header.set([79, 83, 66, 3]);
+  header.set([79, 83, 66, metadata.schemaVersion === 4 ? 4 : 3]);
   hv.setUint32(4, text.length, true);
   hv.setUint32(8, crc32(text), true);
   yield header;
@@ -307,8 +330,7 @@ export async function* readBinary(
   source: Blob | Uint8Array | ReadableStream<Uint8Array>,
   options: { signal?: AbortSignal } = {},
 ): AsyncGenerator<
-  | { metadata: WorkbookFile; snapshot: WorkbookSnapshot }
-  | { sheet: number; row: number; column: number; bytes: Uint8Array }
+  BinaryMetadata | { sheet: number; row: number; column: number; bytes: Uint8Array }
 > {
   const reader = new StreamReader(source, options.signal);
   const entries: Entry[] = [];
@@ -317,17 +339,12 @@ export async function* readBinary(
   try {
     const header = await reader.read(12),
       hv = new DataView(header.buffer);
-    assertBinaryHeader(header);
+    const version = binaryVersion(header);
     const text = await reader.read(hv.getUint32(4, true));
     assert(crc32(text) === hv.getUint32(8, true), 'INVALID_ARGUMENT', 'Header checksum differs');
-    const metadata = parseBinaryJSON(text, 'metadata') as WorkbookFile;
-    const snapshot = decodeFileMetadata(metadata);
-    assert(
-      metadata.sheets.every((sheet) => sheet.blocks.length === 0),
-      'INVALID_ARGUMENT',
-      'Binary metadata contains inline blocks',
-    );
-    yield { metadata, snapshot };
+    const decoded = readBinaryMetadata(text, version);
+    const { metadata } = decoded;
+    yield decoded;
     while (true) {
       const offset = reader.offset,
         first = await reader.read(4),
@@ -406,7 +423,7 @@ export async function* readBinary(
 export class BinaryReader {
   private constructor(
     private source: Blob,
-    readonly metadata: WorkbookFile,
+    readonly metadata: NativeWorkbookFile,
     readonly directory: Entry[],
   ) {}
   static async open(input: Blob | Uint8Array) {
@@ -414,7 +431,7 @@ export class BinaryReader {
     assert(source.size >= 36, 'INVALID_ARGUMENT', 'Truncated binary file');
     const header = new Uint8Array(await source.slice(0, 12).arrayBuffer()),
       hv = new DataView(header.buffer);
-    assertBinaryHeader(header);
+    const version = binaryVersion(header);
     const footer = new Uint8Array(await source.slice(-24).arrayBuffer()),
       fv = new DataView(footer.buffer),
       offset = Number(fv.getBigUint64(4, true)),
@@ -453,13 +470,7 @@ export class BinaryReader {
     );
     const text = new Uint8Array(await source.slice(12, 12 + size).arrayBuffer());
     assert(crc32(text) === hv.getUint32(8, true), 'INVALID_ARGUMENT', 'Header checksum differs');
-    const metadata = parseBinaryJSON(text, 'metadata') as WorkbookFile;
-    decodeFileMetadata(metadata);
-    assert(
-      metadata.sheets.every((sheet) => sheet.blocks.length === 0),
-      'INVALID_ARGUMENT',
-      'Binary metadata contains inline blocks',
-    );
+    const { metadata } = readBinaryMetadata(text, version);
     const seen = new Set<string>();
     const entries = parseBinaryJSON(directory, 'directory') as Entry[];
     assert(Array.isArray(entries), 'INVALID_ARGUMENT', 'Invalid directory');

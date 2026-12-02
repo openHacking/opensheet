@@ -1,8 +1,12 @@
 # Verification
 
+## Native binary validation round trip (2026-12-03)
+
+Rule-bearing backups use an OSB4 header with schema-4 metadata and retain OSP3 cell pages. The browser tests verify and compare a saved backup, reject changed rules at the same source revision, reject mismatched headers and metadata, and restore rules and saved warning values through a guarded migration. A hard violation or cancellation after staging every page preserves the destination revision and charged bytes. The playground Save and Import controls round-trip the new container. A separately bundled reader from `cce69b7` opened an OSB3 fixture and rejected OSB4 with `UNSUPPORTED_VERSION`. The current reader opened both. [Browser tests](../tests/e2e/native-validation-binary.spec.ts).
+
 ## Native JSON validation round trip (2026-12-03)
 
-Schema-4 JSON exports include every sheet's validation collection. Browser tests restore the same file through the stream and object APIs, reopen the result, check a saved warning and reject an edit that breaks a cross-sheet formula rule. They also verify negative zero, the 1904 date system, formatting, notes and hidden sheets. Missing rule collections, invalid bounds, a hard validation failure and cancellation after staging pages preserve the existing revision, charged bytes, cells and redo. A JSON object with an embedded binary backup is rejected as malformed JSON. The playground Save action downloads a JSON backup when rules are active and Import restores it. The legacy object and binary exports continue to reject active rules. [Browser tests](../tests/e2e/native-validation-json.spec.ts).
+Schema-4 JSON exports include every sheet's validation collection. Browser tests restore the same file through the stream and object APIs, reopen the result, check a saved warning and reject an edit that breaks a cross-sheet formula rule. They also verify negative zero, the 1904 date system, formatting, notes and hidden sheets. Missing rule collections, invalid bounds, a hard validation failure and cancellation after staging pages preserve the existing revision, charged bytes, cells and redo. A JSON object with an embedded binary backup is rejected as malformed JSON. The playground Export JSON action downloads the rule-bearing file and Import restores it. The legacy schema-3 object export rejects active rules. [Browser tests](../tests/e2e/native-validation-json.spec.ts).
 
 ## Typed validation cell controls (2026-12-03)
 

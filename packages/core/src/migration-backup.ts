@@ -2,7 +2,7 @@ import { BinaryReader } from './binary-file.js';
 import { encodeNativeExportPage, type ColumnPage } from './block-codec.js';
 import { assert } from './types.js';
 import { abortable, verificationYield } from './verification-yield.js';
-import type { WorkbookFile } from './file-codec.js';
+import type { NativeWorkbookFile } from './validation-file-migration.js';
 
 export function sameBackupJSON(expected: unknown, actual: unknown): boolean {
   if (expected === actual) return true;
@@ -26,7 +26,7 @@ export function sameBackupJSON(expected: unknown, actual: unknown): boolean {
 /** Match a separately saved native export without depending on frame compression or order. */
 export async function openMigrationBackup(
   input: Blob,
-  expected: WorkbookFile,
+  expected: NativeWorkbookFile,
   addressCount: number,
   styles: ReadonlyMap<string, string>,
   keepCached: boolean,

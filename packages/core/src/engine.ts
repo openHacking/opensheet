@@ -25,6 +25,7 @@ import { parseWorkbookJSON, type JSONSource } from './json-stream.js';
 import {
   decodeValidationMetadata,
   hasValidationJSONVersion,
+  withValidationMetadata,
   type ValidationWorkbookFile,
 } from './validation-file-migration.js';
 import { openMigrationBackup } from './migration-backup.js';
@@ -1001,7 +1002,7 @@ export class Engine {
     );
     return Object.keys(this.metadata.snapshot.styles).filter((id) => used.has(id));
   }
-  exportJSONMetadata(revision: number) {
+  exportNativeMetadata(revision: number) {
     assert(revision === this.head.revision, 'REVISION_CONFLICT', 'Workbook changed during export');
     const validation = this.metadata.validation;
     return {
@@ -2319,7 +2320,7 @@ export class Engine {
     let file: unknown,
       validation: Metadata['validation'],
       binarySnapshot: WorkbookSnapshot | undefined,
-      nativeValidationJSON = false,
+      nativeValidationSnapshot = false,
       staged = 0;
     const scratch = `${this.id}/import`;
     let scratchWriteMs = 0;
@@ -2330,7 +2331,7 @@ export class Engine {
       if (convertMetadata) ({ file, validation } = convertMetadata(input));
       else if (hasValidationJSONVersion(input)) {
         ({ file, validation } = decodeValidationMetadata(input, true));
-        nativeValidationJSON = true;
+        nativeValidationSnapshot = true;
       } else file = input;
     };
     const stage = async (value: unknown, suffix = '') => {
@@ -2357,6 +2358,8 @@ export class Engine {
           if ('metadata' in item) {
             file = item.metadata;
             binarySnapshot = item.snapshot;
+            validation = item.validation;
+            nativeValidationSnapshot = item.metadata.schemaVersion === 4;
           } else {
             await stage(item.bytes, `/${item.sheet}/${item.row}/${item.column}`);
           }
@@ -2467,7 +2470,7 @@ export class Engine {
       for (const [phase, elapsedMs] of Object.entries(times))
         this.progress({ phase, elapsedMs, completed, total: staged });
       const review = await this.checkWorkbookValidation(next, metadata, reader.signal);
-      if (review.warnings && !nativeValidationJSON)
+      if (review.warnings && !nativeValidationSnapshot)
         throw new OpenSheetError(
           'VALIDATION_WARNING',
           'Staged values require validation approval',
@@ -4263,9 +4266,10 @@ export class Engine {
       const addresses = Object.keys(reader.head.blocks);
       let compare;
       if (backup !== undefined) {
-        const expected = encodeWorkbookFile({ ...reader.metadata.snapshot, revision });
-        const ids = reader.exportStyles(revision);
-        expected.styles = ids.map((id) => reader.metadata.snapshot.styles[id]);
+        const file = encodeWorkbookFile({ ...reader.metadata.snapshot, revision });
+        const { ids, validation } = reader.exportNativeMetadata(revision);
+        file.styles = ids.map((id) => reader.metadata.snapshot.styles[id]);
+        const expected = withValidationMetadata(file, validation);
         compare = await openMigrationBackup(
           backup,
           expected,

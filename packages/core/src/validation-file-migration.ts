@@ -29,6 +29,21 @@ export const validationWorkbookFileSchema = workbookFileSchema.extend({
     .max(LIMITS.sheets),
 });
 export type ValidationWorkbookFile = z.infer<typeof validationWorkbookFileSchema>;
+export type NativeWorkbookFile = WorkbookFile | ValidationWorkbookFile;
+export function withValidationMetadata(
+  file: WorkbookFile,
+  validation?: Record<string, ValidationEntry[]>,
+): NativeWorkbookFile {
+  if (!validation) return file;
+  return {
+    ...file,
+    schemaVersion: 4,
+    sheets: file.sheets.map((sheet) => ({
+      ...sheet,
+      validation: Object.hasOwn(validation, sheet.id) ? validation[sheet.id] : [],
+    })),
+  };
+}
 type ValidationSheet = ValidationWorkbookFile['sheets'][number];
 export function hasValidationJSONVersion(input: unknown): boolean {
   return (
