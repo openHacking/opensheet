@@ -40,15 +40,15 @@ export function validatePasteTile(sheet: SheetSnapshot, tile: PasteTile): number
 }
 
 /** Bound the per-command cache by both source text and number of parsed formulas. */
-export function createTileOffsetter() {
+export function createTileOffsetter(names = false) {
   const cache = new Map<string, (rows: number, columns: number) => string>();
   let units = 0;
   return (expression: string, rows: number, columns: number): string => {
     let offset = cache.get(expression);
     if (!offset) {
       if (cache.size >= 128 || units + expression.length > 256 * 1024)
-        return offsetFormula(expression, rows, columns);
-      offset = createFormulaOffsetter(expression);
+        return offsetFormula(expression, rows, columns, names);
+      offset = createFormulaOffsetter(expression, names);
       cache.set(expression, offset);
       units += expression.length;
     }

@@ -16,8 +16,8 @@ import { createSheet, createSnapshot, checkBounds } from './model.js';
 import { Sheet } from './sheet.js';
 import type { ValidationEntry } from './validation-model.js';
 import type { ConditionalRule } from './conditional-format.js';
-import type { NativeWorkbookFile } from './validation-file-migration.js';
-import { withNativeRuleMetadata } from './validation-file-migration.js';
+import { withNativeMetadata, type NativeWorkbookFile } from './named-range-file.js';
+import type { NamedRange } from './named-range-model.js';
 import { MAX_JSON_BLOCK_BYTES, MAX_JSON_METADATA_BYTES } from './json-stream.js';
 import {
   BLOCK_ROWS,
@@ -847,6 +847,16 @@ export class Workbook {
     const rules: ValidationEntry[] = await this.rpc('validationRules', [sheetId, revision]);
     assert(revision === this.revision, 'REVISION_CONFLICT', 'Workbook changed during read');
     return rules;
+  }
+  async getNamedRanges(): Promise<NamedRange[]> {
+    await this.ready();
+    const revision = this.revision;
+    const names: NamedRange[] = await this.rpc('namedRanges', [revision]);
+    assert(revision === this.revision, 'REVISION_CONFLICT', 'Workbook changed during read');
+    return names;
+  }
+  setNamedRanges(names: readonly NamedRange[], options?: { signal?: AbortSignal }) {
+    return this.execute({ type: 'core.workbook.namedRanges', payload: { names } }, options);
   }
   async conditionalFormatRules(sheetId: string): Promise<ConditionalRule[]> {
     await this.ready();
@@ -1728,18 +1738,24 @@ export class Workbook {
       ids,
       validation,
       conditionalFormats,
+      namedRanges,
       pages,
     }: {
       ids: string[];
       validation?: Record<string, ValidationEntry[]>;
       conditionalFormats?: Record<string, ConditionalRule[]>;
+      namedRanges?: NamedRange[];
       pages: number;
     } = await this.rpc('exportNativeMetadata', [revision], [], signal);
     assert(!signal?.aborted, 'ABORTED', 'Export aborted');
     assert(this.revision === revision, 'REVISION_CONFLICT', 'Workbook changed during export');
     const file = encodeWorkbookFile(this.metadata);
     file.styles = ids.map((id) => this.metadata.styles[id]);
-    return { file: withNativeRuleMetadata(file, validation, conditionalFormats), ids, pages };
+    return {
+      file: withNativeMetadata(file, validation, conditionalFormats, namedRanges),
+      ids,
+      pages,
+    };
   }
   async toJSON(options: { signal?: AbortSignal } = {}): Promise<WorkbookFile> {
     const revision = this.revision;

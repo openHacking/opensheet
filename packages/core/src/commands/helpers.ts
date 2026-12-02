@@ -1,6 +1,7 @@
 import {
   offsetFormula,
   parseFormula,
+  parseNamedFormula,
   printFormula,
   transformReferences,
 } from '@opensheetjs/formula';
@@ -35,8 +36,13 @@ export function sameInput(a: CellInput | null, b: CellInput | null): boolean {
       return 'value' in b && a.value === b.value;
   }
 }
-export function offsetCellFormula(expression: string, rows: number, columns: number): string {
-  const result = offsetFormula(expression, rows, columns);
+export function offsetCellFormula(
+  expression: string,
+  rows: number,
+  columns: number,
+  names = false,
+): string {
+  const result = offsetFormula(expression, rows, columns, names);
   assert(result.length <= LIMITS.text, 'LIMIT_EXCEEDED', 'Moved formula exceeds the text limit');
   return result;
 }
@@ -130,6 +136,8 @@ type StructuralRangeTransform = (
 export function createCellFormulaTransformer(
   fn: Parameters<typeof transformReferences>[1],
   rangeTransform?: StructuralRangeTransform,
+  names = false,
+  transformName?: Parameters<typeof transformReferences>[3],
 ) {
   const bySheet = new Map<string | undefined, Map<string, string>>();
   let remaining = 256 * 1024;
@@ -146,12 +154,13 @@ export function createCellFormulaTransformer(
         let rewritten = cache?.get(original);
         try {
           if (rewritten === undefined) {
-            const ast = parseFormula(original);
+            const ast = (names ? parseNamedFormula : parseFormula)(original);
             rewritten = printFormula(
               transformReferences(
                 ast,
                 (r) => fn({ ...r, sheet: r.sheet ?? localSheet }),
                 rangeTransform ? (start, end) => rangeTransform(start, end, localSheet) : undefined,
+                transformName,
               ),
             );
             const cost = 96 + 2 * (original.length + rewritten.length + (localSheet?.length ?? 0));

@@ -660,7 +660,7 @@ describe('native column files and binary pages', () => {
       .setValues([[91]]);
     const revision = book.revision;
     const file = await book.toJSON();
-    for (const version of [2, 6]) {
+    for (const version of [2, 7]) {
       const incompatible = { ...file, schemaVersion: version };
       expect(() => decodeWorkbookFile(incompatible)).toThrow(
         expect.objectContaining({ code: 'UNSUPPORTED_VERSION' }),
@@ -671,7 +671,7 @@ describe('native column files and binary pages', () => {
       expect(book.revision).toBe(revision);
       expect(await book.getSheets()[0].range('A1').getValues()).toEqual([[91]]);
     }
-    for (const version of [4, 5]) {
+    for (const version of [4, 5, 6]) {
       await expect(
         book.importJSON(JSON.stringify({ ...file, schemaVersion: version })),
       ).rejects.toMatchObject({ code: 'INVALID_ARGUMENT' });
@@ -682,9 +682,10 @@ describe('native column files and binary pages', () => {
     const bytes = new Uint8Array(await (await binary(book)).arrayBuffer());
     bytes[3] = 6;
     await expect(BinaryReader.open(bytes)).rejects.toMatchObject({ code: 'INVALID_ARGUMENT' });
-    await expect(book.importBinary(bytes)).rejects.toMatchObject({ code: 'UNSUPPORTED_VERSION' });
+    await expect(book.importBinary(bytes)).rejects.toMatchObject({ code: 'INVALID_ARGUMENT' });
     bytes[3] = 7;
     await expect(BinaryReader.open(bytes)).rejects.toMatchObject({ code: 'UNSUPPORTED_VERSION' });
+    await expect(book.importBinary(bytes)).rejects.toMatchObject({ code: 'UNSUPPORTED_VERSION' });
     expect(book.revision).toBe(revision);
     expect(await book.getSheets()[0].range('A1').getValues()).toEqual([[91]]);
     expect(await book.undo()).toBe(true);

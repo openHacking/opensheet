@@ -48,9 +48,9 @@ writeFileSync(
     {
       version: JSON.parse(readFileSync('package.json', 'utf8')).version,
       schemaVersion: 3,
-      nativeJSONSchemaVersions: [3, 4, 5],
+      nativeJSONSchemaVersions: [3, 4, 5, 6],
       readableJSONSchemaVersions: [3, 4, 5, 6],
-      nativeBinaryVersions: [3, 4, 5],
+      nativeBinaryVersions: [3, 4, 5, 6],
       readableBinaryVersions: [3, 4, 5, 6],
       pluginApiVersion: '0.1.0',
       entrypoints: {
@@ -103,6 +103,8 @@ writeFileSync(
         'importBinary',
         'toJSON',
         'toNativeJSON',
+        'getNamedRanges',
+        'setNamedRanges',
         'streamJSON',
         'streamBinary',
       ],

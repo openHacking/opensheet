@@ -8,6 +8,7 @@ export function selectiveCopyCell(
   mode: 'values' | 'formulas' | 'formats',
   rowOffset: number,
   columnOffset: number,
+  names = false,
 ) {
   const position = { row: cell.row + rowOffset, column: cell.column + columnOffset };
   if (mode === 'formats')
@@ -33,7 +34,7 @@ export function selectiveCopyCell(
   if (input.type === 'formula')
     input = {
       type: 'formula',
-      expression: offsetFormula(input.expression, rowOffset, columnOffset),
+      expression: offsetFormula(input.expression, rowOffset, columnOffset, names),
     };
   return { ...position, input };
 }

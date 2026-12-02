@@ -1,22 +1,28 @@
 # Verification
 
+## Editable named ranges (2026-12-03)
+
+Unit tests import schema 6 via JSON streams and OSB6, edit another sheet's input, reject invalid and duplicate definitions atomically, and clear calculated caches across collection replacement and undo. They also verify axis insertion, worksheet removal, schema-3 export rejection, reopening, durable undo/redo and backup verification. [Unit tests](../tests/named-range-file.test.ts).
+
+The browser Worker installs both representations, uses a worksheet-scoped name, renames that worksheet, and verifies the updated formula source. Changing the target cell updates the formula before and after reopening. Undo and redo restore the expected values. [Browser test](../tests/e2e/named-range-stage-idb.spec.ts).
+
 ## Named-range binary snapshots (2026-12-03)
 
-The binary round trip preserves the metadata, including global and broken local names and both worksheet rule collections, and retains the original formula expression on a second page. The sequential and indexed readers reject invalid name metadata before exposing pages. The converter rejects duplicate pages. When the editor rejects a valid OSB6 backup it retains the active revision, value and redo history. [Unit tests](../tests/named-range-file.test.ts).
+The binary round trip preserves the metadata, including global and broken local names and both worksheet rule collections, and retains the original formula expression on a second page. The sequential and indexed readers reject invalid name metadata before exposing pages. The converter rejects duplicate pages. [Unit tests](../tests/named-range-file.test.ts).
 
-A browser Worker converts and verifies the same schema-6 snapshot and reads its saved names by index. The editor rejects both the JSON and OSB6 versions and retains the active cell and revision. [Browser test](../tests/e2e/named-range-stage-idb.spec.ts).
+A browser Worker converts and verifies the same schema-6 snapshot and reads its saved names by index. [Browser test](../tests/e2e/named-range-stage-idb.spec.ts).
 
 ## Read-only named-range JSON (2026-12-03)
 
 File-reader tests check a cross-sheet formula on a second page, worksheet-qualified local shadowing, a broken target, a cycle, unchanged formula source and isolation from changes to the caller's name collection. Schemas 3–5 retain their existing formula semantics. Public JSON verification rejects missing names and duplicate pages. [Unit tests](../tests/named-range-file.test.ts).
 
-The browser Worker verifies a schema-6 Blob and calculates a named formula from the parsed file. The editor rejects installation of the same file and retains the active revision and cell contents. [Browser test](../tests/e2e/named-range-stage-idb.spec.ts).
+The browser Worker verifies a schema-6 Blob and calculates a named formula from the parsed file. [Browser test](../tests/e2e/named-range-stage-idb.spec.ts).
 
 ## Named-range JSON preflight (2026-12-03)
 
 The schema-6 preview stages existing schema-3, schema-4 and schema-5 pages with detached metadata and keeps both worksheet rule collections. The named-range fixture contains a global rectangle and a broken local shadow. Tests bind its staged formula source, verify streamed pages, reject invalid names and targets before page writes, and reject downgrade with a nonempty name collection. [File staging tests](../tests/named-range-file.test.ts).
 
-A browser Worker stages a schema-6 page in IndexedDB and verifies the JSON. Cancellation leaves neither a scratch page nor its size record, and downgrade makes zero writes. The current workbook rejects the same JSON while retaining its revision and cell values. [Browser test](../tests/e2e/named-range-stage-idb.spec.ts).
+A browser Worker stages a schema-6 page in IndexedDB and verifies the JSON. Cancellation leaves neither a scratch page nor its size record, and downgrade makes zero writes. [Browser test](../tests/e2e/named-range-stage-idb.spec.ts).
 
 ## Vertical cell alignment (2026-12-03)
 

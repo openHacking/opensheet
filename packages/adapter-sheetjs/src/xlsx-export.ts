@@ -122,6 +122,11 @@ export function writeXlsx(
   writer: XlsxWriter,
   options: AdapterOptions = {},
 ) {
+  if (source.schemaVersion === 6)
+    throw new OpenSheetError(
+      'UNSUPPORTED_FEATURE',
+      'Named-range workbooks require a native backup for export',
+    );
   const nativeSheets = source.schemaVersion === 3 ? [] : source.sheets;
   const input: WorkbookFile =
     source.schemaVersion === 5

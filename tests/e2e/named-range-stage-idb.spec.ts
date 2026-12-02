@@ -1,9 +1,7 @@
 import { expect, test } from '@playwright/test';
 import { fileURLToPath } from 'node:url';
 
-test('preflights named-range JSON in a Worker without publishing workbook metadata', async ({
-  page,
-}) => {
+test('preflights and restores named-range snapshots with real Workers', async ({ page }) => {
   const modulePath = (name: string) =>
     `/@fs${fileURLToPath(new URL(`../../packages/core/src/${name}.ts`, import.meta.url))}`;
   await page.route('**/named-range-stage.worker.js', (route) =>
@@ -109,37 +107,68 @@ test('preflights named-range JSON in a Worker without publishing workbook metada
     version: 6,
     names: ['Units'],
   });
-  const refusal = await page.evaluate(
-    async ({ input, binary }) => {
-      const book = window.opensheet.getWorkbook();
-      const [sheet] = book.getSheets();
-      await sheet.range('A1').setValues([['retained']]);
-      const revision = book.revision;
-      let jsonCode: string | undefined;
-      let binaryCode: string | undefined;
+  const installed = await page.evaluate(
+    async ({ input, binary, url }) => {
+      const { createWorkbook, openWorkbook } = (await import(
+        /* @vite-ignore */ url
+      )) as typeof import('@opensheetjs/core');
+      const database = 'named-range-install-' + crypto.randomUUID();
+      let book = await createWorkbook({}, { database });
+      let closed = false;
       try {
         await book.importJSON(input);
-      } catch (error) {
-        jsonCode = (error as { code?: string }).code;
-      }
-      try {
+        const read = () => book.getSheets()[0].range('B3').getValues();
+        const fromJSON = await read();
         await book.importBinary(Uint8Array.from(binary));
-      } catch (error) {
-        binaryCode = (error as { code?: string }).code;
+        const fromBinary = await read();
+        const [sheet] = book.getSheets();
+        const [name] = await book.getNamedRanges();
+        await book.setNamedRanges([{ ...name, scopeSheetId: sheet.id }]);
+        await sheet.range('B3').setFormulas([['=Orders!Units*2']]);
+        await book.renameSheet(sheet.id, 'Sales Quotes');
+        const renamed = await read();
+        const formula = (await book.getSheets()[0].range('B3').getFormulas())[0][0];
+        await book
+          .getSheets()[0]
+          .range('A1')
+          .setValues([[10]]);
+        const recalculated = await read();
+        const id = book.id;
+        await book.close();
+        closed = true;
+        book = await openWorkbook(id, { database });
+        closed = false;
+        const reopened = await read();
+        await book.undo();
+        const undone = await read();
+        await book.redo();
+        return {
+          fromJSON,
+          fromBinary,
+          renamed,
+          formula,
+          recalculated,
+          reopened,
+          undone,
+          redone: await read(),
+        };
+      } finally {
+        if (!closed) {
+          await book.deleteStorage();
+          await book.close();
+        }
       }
-      return {
-        jsonCode,
-        binaryCode,
-        sameRevision: book.revision === revision,
-        value: await sheet.range('A1').getValues(),
-      };
     },
-    { input: result.input as string, binary: result.binary as number[] },
+    { input: result.input as string, binary: result.binary as number[], url: modulePath('index') },
   );
-  expect(refusal).toEqual({
-    jsonCode: 'UNSUPPORTED_VERSION',
-    binaryCode: 'UNSUPPORTED_VERSION',
-    sameRevision: true,
-    value: [['retained']],
+  expect(installed).toEqual({
+    fromJSON: [[18]],
+    fromBinary: [[18]],
+    renamed: [[18]],
+    formula: "('Sales Quotes'!Units*2)",
+    recalculated: [[20]],
+    reopened: [[20]],
+    undone: [[18]],
+    redone: [[20]],
   });
 });

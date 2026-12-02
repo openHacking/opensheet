@@ -2,6 +2,7 @@ import { z } from 'zod';
 import { filterSchema } from '../filter-schema.js';
 import { validationEntriesSchema } from '../validation-model.js';
 import { conditionalRulesSchema } from '../conditional-format.js';
+import { namedRangesSchema } from '../named-range-file.js';
 import {
   assert,
   inputSchema,
@@ -20,6 +21,7 @@ const annotation = {
   link: linkSchema.nullable(),
 };
 export const commandSchemas = {
+  'core.workbook.namedRanges': z.object({ names: namedRangesSchema }).strict(),
   'core.cells.pasteTile': z
     .object({
       ...base,

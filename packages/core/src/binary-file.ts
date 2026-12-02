@@ -112,7 +112,7 @@ export async function unpackPage(
   }
   return result;
 }
-function binaryVersion(header: Uint8Array, maxVersion: 5 | 6 = 6) {
+function binaryVersion(header: Uint8Array) {
   const version = header[3];
   assert(
     header[0] === 79 && header[1] === 83 && header[2] === 66,
@@ -120,7 +120,7 @@ function binaryVersion(header: Uint8Array, maxVersion: 5 | 6 = 6) {
     'Invalid binary workbook signature',
   );
   assert(
-    version === 3 || version === 4 || version === 5 || (version === 6 && maxVersion === 6),
+    version === 3 || version === 4 || version === 5 || version === 6,
     'UNSUPPORTED_VERSION',
     `Binary workbook version ${version} is unsupported; open it with a compatible version`,
   );
@@ -340,7 +340,7 @@ class StreamReader {
 }
 export async function* readBinary(
   source: Blob | Uint8Array | ReadableStream<Uint8Array>,
-  options: { signal?: AbortSignal; maxVersion?: 5 | 6 } = {},
+  options: { signal?: AbortSignal } = {},
 ): AsyncGenerator<
   BinaryMetadata | { sheet: number; row: number; column: number; bytes: Uint8Array }
 > {
@@ -351,7 +351,7 @@ export async function* readBinary(
   try {
     const header = await reader.read(12),
       hv = new DataView(header.buffer);
-    const version = binaryVersion(header, options.maxVersion);
+    const version = binaryVersion(header);
     const text = await reader.read(hv.getUint32(4, true));
     assert(crc32(text) === hv.getUint32(8, true), 'INVALID_ARGUMENT', 'Header checksum differs');
     const decoded = readBinaryMetadata(text, version);

@@ -1,4 +1,4 @@
-import { parseFormula } from './parser.js';
+import { parseFormula, parseNamedFormula } from './parser.js';
 import { printFormula } from './printer.js';
 import type { AST, Reference } from './types.js';
 import { FORMULA_COLUMNS, FORMULA_ROWS } from './reference-bounds.js';
@@ -20,7 +20,9 @@ export function transformReferences(
   ast: AST,
   fn: (ref: Reference) => Reference | null,
   transformRange?: (start: Reference, end: Reference) => [Reference, Reference] | null,
+  transformName?: (name: Extract<AST, { kind: 'name' }>) => AST,
 ): AST {
+  if (ast.kind === 'name') return transformName?.(ast) ?? ast;
   if (ast.kind === 'ref')
     return checkedReference(ast, fn) ?? { kind: 'literal', value: { error: '#REF!' } };
   if (ast.kind === 'range') {
@@ -33,15 +35,18 @@ export function transformReferences(
       : { kind: 'literal', value: { error: '#REF!' } };
   }
   if (ast.kind === 'unary')
-    return { ...ast, value: transformReferences(ast.value, fn, transformRange) };
+    return { ...ast, value: transformReferences(ast.value, fn, transformRange, transformName) };
   if (ast.kind === 'binary')
     return {
       ...ast,
-      left: transformReferences(ast.left, fn, transformRange),
-      right: transformReferences(ast.right, fn, transformRange),
+      left: transformReferences(ast.left, fn, transformRange, transformName),
+      right: transformReferences(ast.right, fn, transformRange, transformName),
     };
   if (ast.kind === 'call')
-    return { ...ast, args: ast.args.map((a) => transformReferences(a, fn, transformRange)) };
+    return {
+      ...ast,
+      args: ast.args.map((a) => transformReferences(a, fn, transformRange, transformName)),
+    };
   return ast;
 }
 function offsetAST(ast: AST, rows: number, columns: number): string {
@@ -53,15 +58,21 @@ function offsetAST(ast: AST, rows: number, columns: number): string {
     }),
   );
 }
-export function offsetFormula(expression: string, rows: number, columns: number): string {
-  return offsetAST(parseFormula(expression), rows, columns);
+export function offsetFormula(
+  expression: string,
+  rows: number,
+  columns: number,
+  names = false,
+): string {
+  return offsetAST((names ? parseNamedFormula : parseFormula)(expression), rows, columns);
 }
 
 /** Parse once for repeated reference relocation; the returned function owns its immutable AST. */
 export function createFormulaOffsetter(
   expression: string,
+  names = false,
 ): (rows: number, columns: number) => string {
-  const ast = parseFormula(expression);
+  const ast = (names ? parseNamedFormula : parseFormula)(expression);
   const movable = (node: AST): boolean => {
     if (node.kind === 'ref') return !node.absoluteRow || !node.absoluteColumn;
     if (node.kind === 'range') return movable(node.start) || movable(node.end);

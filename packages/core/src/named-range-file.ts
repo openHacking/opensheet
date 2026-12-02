@@ -14,11 +14,12 @@ import {
   stageConditionalFile,
   stageConditionalUpgrade,
   stageValidationUpgrade,
-  type NativeWorkbookFile,
+  withNativeRuleMetadata,
+  type RuleWorkbookFile,
 } from './validation-file-migration.js';
 
 const id = z.string().min(1).max(100).regex(NAMED_RANGE_ID_PATTERN);
-const namesSchema = z
+export const namedRangesSchema = z
   .array(
     z
       .object({
@@ -39,10 +40,25 @@ const namesSchema = z
 /** Preview format for an explicit, mandatory named-range collection. */
 export const namedRangeWorkbookFileSchema = conditionalWorkbookFileSchema.extend({
   schemaVersion: z.literal(6),
-  namedRanges: namesSchema,
+  namedRanges: namedRangesSchema,
 });
 export type NamedRangeWorkbookFile = z.infer<typeof namedRangeWorkbookFileSchema>;
-export type ReadableWorkbookFile = NativeWorkbookFile | NamedRangeWorkbookFile;
+export type NativeWorkbookFile = RuleWorkbookFile | NamedRangeWorkbookFile;
+export type ReadableWorkbookFile = NativeWorkbookFile;
+
+export function withNativeMetadata(
+  file: WorkbookFile,
+  validation: Parameters<typeof withNativeRuleMetadata>[1],
+  conditionalFormats: Parameters<typeof withNativeRuleMetadata>[2],
+  namedRanges?: NamedRange[],
+): NativeWorkbookFile {
+  if (!namedRanges) return withNativeRuleMetadata(file, validation, conditionalFormats);
+  return {
+    ...withNativeRuleMetadata(file, validation, conditionalFormats ?? {}),
+    schemaVersion: 6,
+    namedRanges,
+  };
+}
 
 type StagePage = (sheetIndex: number, block: FileBlock, signal?: AbortSignal) => Promise<void>;
 
@@ -64,7 +80,10 @@ function split(input: unknown) {
   return { legacy: { ...file, schemaVersion: 5 }, namedRanges };
 }
 
-function validateNames(names: unknown, sheets: WorkbookFile['sheets']): NamedRange[] {
+export function validateNamedRangeFileGeometry(
+  names: unknown,
+  sheets: WorkbookFile['sheets'],
+): NamedRange[] {
   return validateNamedRanges(
     names,
     sheets.map(({ id, rows, columns }) => ({
@@ -81,7 +100,7 @@ export async function stageNamedRangeFile(input: unknown, stage: StagePage, sign
   const { legacy, namedRanges } = split(input);
   let names: NamedRange[] | undefined;
   const metadata = await stageConditionalFile(legacy, stage, signal, (file) => {
-    names = validateNames(namedRanges, file.sheets);
+    names = validateNamedRangeFileGeometry(namedRanges, file.sheets);
   });
   assert(names, 'INVALID_ARGUMENT', 'Missing named-range metadata');
   return { ...metadata, schemaVersion: 6 as const, namedRanges: names };
@@ -126,7 +145,7 @@ export async function stageNamedRangeDowngrade(
   const { legacy, namedRanges } = split(input);
   return stageConditionalFile(legacy, stage, signal, (file) => {
     assert(
-      validateNames(namedRanges, file.sheets).length === 0,
+      validateNamedRangeFileGeometry(namedRanges, file.sheets).length === 0,
       'UNSUPPORTED_FEATURE',
       'Named ranges cannot be represented in schema 5',
     );

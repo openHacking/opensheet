@@ -456,12 +456,12 @@ test('unsupported native versions are explicit and leave current data and histor
     const parts: BlobPart[] = [];
     for await (const chunk of book.streamBinary()) parts.push(chunk as BlobPart);
     const binary = new Uint8Array(await new Blob(parts).arrayBuffer());
-    binary[3] = 6;
+    binary[3] = 7;
     return {
       id: book.id,
       revision: book.revision,
       original,
-      json: JSON.stringify({ ...file, schemaVersion: 6 }),
+      json: JSON.stringify({ ...file, schemaVersion: 7 }),
       binary: Array.from(binary),
     };
   });
@@ -470,7 +470,7 @@ test('unsupported native versions are explicit and leave current data and histor
     mimeType: 'application/json',
     buffer: Buffer.from(fixture.json),
   });
-  await expect(page.locator('#notice')).toContainText('Workbook schema 6 is unsupported');
+  await expect(page.locator('#notice')).toContainText('Workbook schema 7 is unsupported');
   expect(await page.evaluate(() => window.opensheet.getWorkbook().id)).toBe(fixture.id);
   expect(await page.evaluate(() => window.opensheet.getWorkbook().revision)).toBe(fixture.revision);
   await page.locator('#file').setInputFiles({
@@ -478,7 +478,7 @@ test('unsupported native versions are explicit and leave current data and histor
     mimeType: 'application/octet-stream',
     buffer: Buffer.from(fixture.binary),
   });
-  await expect(page.locator('#notice')).toContainText('Binary workbook version 6 is unsupported');
+  await expect(page.locator('#notice')).toContainText('Binary workbook version 7 is unsupported');
   const result = await page.evaluate(async () => {
     const book = window.opensheet.getWorkbook();
     const value = await book.getSheets()[0].range('A1').getValues();

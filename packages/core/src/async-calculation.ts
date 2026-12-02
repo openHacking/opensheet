@@ -37,6 +37,9 @@ export class AsyncCalculation {
   get cacheBudget() {
     return this.cache.budget;
   }
+  get hasNameBinder() {
+    return this.bindNames !== undefined;
+  }
   constructor(
     private read: (sheet: string, row: number, column: number) => Promise<CellRecord | undefined>,
     private find: (name: string) => string | undefined,
@@ -80,6 +83,10 @@ export class AsyncCalculation {
     this.scalarGeneration++;
     this.cache.clear();
     this.dependencies.clear();
+  }
+  setNameBinder(binder: NamedFormulaBinder | undefined) {
+    this.bindNames = binder;
+    this.clear();
   }
   invalidate(ranges: Selection[]) {
     this.cacheGeneration++;
@@ -163,7 +170,7 @@ export class AsyncCalculation {
     let result: CellValue;
     let ast: AST | undefined;
     try {
-      const persisted = await this.persistedAST?.(sheet, row, column);
+      const persisted = this.bindNames ? undefined : await this.persistedAST?.(sheet, row, column);
       ast = persisted ?? (this.bindNames ? parseNamedFormula : parseFormula)(cell.input.expression);
       if (this.bindNames) ast = this.bindNames(sheet, ast);
       result = await this.evaluate(

@@ -33,7 +33,7 @@ export const validationWorkbookFileSchema = workbookFileSchema.extend({
     .max(LIMITS.sheets),
 });
 export type ValidationWorkbookFile = z.infer<typeof validationWorkbookFileSchema>;
-export type NativeWorkbookFile = WorkbookFile | ValidationWorkbookFile | ConditionalWorkbookFile;
+export type RuleWorkbookFile = WorkbookFile | ValidationWorkbookFile | ConditionalWorkbookFile;
 function withValidationMetadata(
   file: WorkbookFile,
   validation?: Record<string, ValidationEntry[]>,
@@ -50,9 +50,19 @@ function withValidationMetadata(
 }
 export function withNativeRuleMetadata(
   file: WorkbookFile,
+  validation: Record<string, ValidationEntry[]> | undefined,
+  conditionalFormats: Record<string, ConditionalRule[]>,
+): ConditionalWorkbookFile;
+export function withNativeRuleMetadata(
+  file: WorkbookFile,
   validation?: Record<string, ValidationEntry[]>,
   conditionalFormats?: Record<string, ConditionalRule[]>,
-): NativeWorkbookFile {
+): RuleWorkbookFile;
+export function withNativeRuleMetadata(
+  file: WorkbookFile,
+  validation?: Record<string, ValidationEntry[]>,
+  conditionalFormats?: Record<string, ConditionalRule[]>,
+): RuleWorkbookFile {
   if (!conditionalFormats) return withValidationMetadata(file, validation);
   return {
     ...file,

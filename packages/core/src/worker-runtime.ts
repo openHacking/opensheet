@@ -160,6 +160,9 @@ export function serveWorker(scope: {
             case 'validationRules':
               result = engine.validationRules(args[0], args[1]);
               break;
+            case 'namedRanges':
+              result = engine.namedRanges(args[0]);
+              break;
             case 'conditionalFormatRules':
               result = engine.conditionalFormatRules(args[0], args[1]);
               break;

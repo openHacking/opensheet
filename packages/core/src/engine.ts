@@ -10,7 +10,7 @@ import { compareSortKeys, sortColumns, sortKey } from './sort-values.js';
 import { AxisIndex } from './axis-index.js';
 import { overlay } from './copy-on-write.js';
 import { contains, intersects, validateRect } from './address.js';
-import { parseFormula, type AST } from '@opensheetjs/formula';
+import { parseFormula, parseNamedFormula, type AST } from '@opensheetjs/formula';
 import { decodeBlock, encodeBlock, ColumnPage, type EncodedBlock } from './block-codec.js';
 import {
   decodeFileMetadata,
@@ -22,12 +22,21 @@ import {
 import { crc32, gzipPage, unpackPage, readBinary } from './binary-file.js';
 import { decodeVerifiedBinaryPage } from './binary-verify.js';
 import { parseWorkbookJSON, type JSONSource } from './json-stream.js';
+import { decodeNativeRuleMetadata, decodeValidationMetadata } from './validation-file-migration.js';
 import {
-  decodeNativeRuleMetadata,
-  decodeValidationMetadata,
-  withNativeRuleMetadata,
+  decodeNamedRangeMetadata,
+  namedRangeSheets,
+  validateNamedRangeFileGeometry,
+  withNativeMetadata,
   type NativeWorkbookFile,
-} from './validation-file-migration.js';
+} from './named-range-file.js';
+import {
+  createNamedRangeBinder,
+  removeNamedRangeSheet,
+  transformNamedRanges,
+  validateStagedNamedRanges,
+  type NamedRange,
+} from './named-range-model.js';
 import { openMigrationBackup } from './migration-backup.js';
 import { verifyValidationUpgrade } from './rule-free-validation-backup.js';
 import {
@@ -150,13 +159,14 @@ type Metadata = {
   filtered: Record<string, number[]>;
   validation?: Record<string, ValidationEntry[]>;
   conditionalFormats?: Record<string, ConditionalRule[]>;
+  namedRanges?: NamedRange[];
 };
 type ImportMetadata = { file: WorkbookFile; validation?: Metadata['validation'] };
 type BinaryImportSource = Blob | Uint8Array | ReadableStream<Uint8Array>;
 type ImportSource = { json: NativeWorkbookFile | JSONSource } | { binary: BinaryImportSource };
 type StoredWorkbook =
   | WorkbookFile
-  | (Omit<WorkbookFile, 'schemaVersion'> & { schemaVersion: 4 | 5 });
+  | (Omit<WorkbookFile, 'schemaVersion'> & { schemaVersion: 4 | 5 | 6 });
 type StoredMetadata = Omit<Metadata, 'snapshot'> & { snapshot: StoredWorkbook; styleIds: string[] };
 type HistoryAudit = {
   signal: AbortSignal;
@@ -173,10 +183,19 @@ const encodeMetadata = (metadata: Metadata): StoredMetadata => ({
   ...metadata,
   snapshot: {
     ...encodeWorkbookFile(metadata.snapshot),
-    schemaVersion: metadata.conditionalFormats ? 5 : metadata.validation ? 4 : 3,
+    schemaVersion: metadata.namedRanges
+      ? 6
+      : metadata.conditionalFormats
+        ? 5
+        : metadata.validation
+          ? 4
+          : 3,
   },
   styleIds: Object.keys(metadata.snapshot.styles),
 });
+const nameBinder = (metadata: Metadata) =>
+  metadata.namedRanges &&
+  createNamedRangeBinder(metadata.namedRanges, namedRangeSheets(metadata.snapshot));
 type History = {
   before: string;
   after: string;
@@ -410,6 +429,7 @@ export class Engine {
     if (existing) {
       this.head = existing;
       this.metadata = await this.readMetadata(this.head.meta);
+      if (this.metadata.namedRanges) this.calculator.setNameBinder(nameBinder(this.metadata));
       assert(this.metadata, 'CORRUPT_STORAGE', 'Workbook metadata is missing');
       this.checkDirectorySheets();
       // Visibility is derived from cells; scalar history entries can share metadata.
@@ -791,6 +811,7 @@ export class Engine {
     assert(storedHead, 'CORRUPT_STORAGE', 'Workbook head is missing; restore a backup');
     this.head = await this.restoreHead(storedHead);
     this.metadata = await this.readMetadata(this.head.meta);
+    this.calculator.setNameBinder(nameBinder(this.metadata));
     this.checkDirectorySheets();
     this.exportAddresses = undefined;
     this.cache.clear();
@@ -820,6 +841,7 @@ export class Engine {
       try {
         this.head = await this.restoreHead(stored);
         this.metadata = await this.readMetadata(this.head.meta);
+        this.calculator.setNameBinder(nameBinder(this.metadata));
         this.checkDirectorySheets();
         this.exportAddresses = undefined;
         this.cache.clear();
@@ -875,7 +897,8 @@ export class Engine {
           (key) =>
             ['snapshot', 'styleIds', 'filtered', 'importRevision'].includes(key) ||
             (key === 'validation' && engineVersion >= 2) ||
-            (key === 'conditionalFormats' && engineVersion === 3),
+            (key === 'conditionalFormats' && engineVersion >= 3) ||
+            (key === 'namedRanges' && engineVersion >= 4),
         ),
       'CORRUPT_STORAGE',
       'Unknown stored workbook metadata; open with a compatible version or restore a backup',
@@ -894,9 +917,15 @@ export class Engine {
           engineVersion >= 2 &&
           stored.validation !== undefined &&
           stored.conditionalFormats === undefined) ||
-        (version === 5 && engineVersion === 3 && stored.conditionalFormats !== undefined),
+        (version === 5 && engineVersion >= 3 && stored.conditionalFormats !== undefined) ||
+        (version === 6 && engineVersion >= 4 && stored.namedRanges !== undefined),
       'UNSUPPORTED_VERSION',
       `Stored workbook schema ${version} is unsupported; use a compatible version`,
+    );
+    assert(
+      version === 6 || stored.namedRanges === undefined,
+      'CORRUPT_STORAGE',
+      'Unexpected stored named ranges',
     );
     return stored;
   }
@@ -931,6 +960,17 @@ export class Engine {
     return { ...metadata, snapshot };
   }
   private checkStoredRules(stored: StoredMetadata) {
+    if (stored.namedRanges !== undefined) {
+      try {
+        validateNamedRangeFileGeometry(stored.namedRanges, stored.snapshot.sheets);
+      } catch (error) {
+        if (!(error instanceof OpenSheetError)) throw error;
+        throw new OpenSheetError(
+          'CORRUPT_STORAGE',
+          `Invalid stored named ranges: ${error.message}`,
+        );
+      }
+    }
     this.checkStoredRuleCollection(
       stored,
       stored.validation,
@@ -1019,6 +1059,10 @@ export class Engine {
     );
     const rules = this.metadata.validation;
     return rules && Object.hasOwn(rules, sheetId) ? structuredClone(rules[sheetId]) : [];
+  }
+  namedRanges(revision: number): NamedRange[] {
+    assert(revision === this.head.revision, 'REVISION_CONFLICT', 'Workbook changed during read');
+    return structuredClone(this.metadata.namedRanges ?? []);
   }
   conditionalFormatRules(sheetId: string, revision: number): ConditionalRule[] {
     assert(revision === this.head.revision, 'REVISION_CONFLICT', 'Workbook changed during read');
@@ -1146,6 +1190,11 @@ export class Engine {
     assert(revision === this.head.revision, 'REVISION_CONFLICT', 'Workbook changed during export');
     this.assertNoConditionalExportLoss();
     assert(
+      !this.metadata.namedRanges,
+      'UNSUPPORTED_FEATURE',
+      'Named ranges require a schema-6 native backup',
+    );
+    assert(
       !Object.values(this.metadata.validation ?? {}).some((rules) => rules.length),
       'UNSUPPORTED_FEATURE',
       'Active validation rules cannot be exported to schema 3',
@@ -1168,6 +1217,7 @@ export class Engine {
           ? validation
           : undefined,
       conditionalFormats: this.metadata.conditionalFormats,
+      namedRanges: this.metadata.namedRanges,
       pages: Object.keys(this.head.blocks).length,
     };
   }
@@ -1299,7 +1349,8 @@ export class Engine {
       assert(
         head.engineFormatVersion === 1 ||
           head.engineFormatVersion === 2 ||
-          head.engineFormatVersion === 3,
+          head.engineFormatVersion === 3 ||
+          head.engineFormatVersion === 4,
         'UNSUPPORTED_VERSION',
         `Workbook engine format ${head.engineFormatVersion} is unsupported; use a compatible version`,
       );
@@ -1408,7 +1459,7 @@ export class Engine {
     next.directory = directory;
     next.engineFormatVersion = Math.max(
       this.head.engineFormatVersion ?? 1,
-      metadata.conditionalFormats ? 3 : metadata.validation ? 2 : 1,
+      metadata.namedRanges ? 4 : metadata.conditionalFormats ? 3 : metadata.validation ? 2 : 1,
     );
     const bytes =
       this.usedBytes -
@@ -1492,7 +1543,9 @@ export class Engine {
         )
           delete this.used[a.split('/')[0]];
       this.usedBytes = bytes;
-      if (ranges) this.calculator.invalidate(ranges);
+      if (old.meta !== next.meta && (metadata.namedRanges || this.calculator.hasNameBinder))
+        this.calculator.setNameBinder(nameBinder(metadata));
+      else if (ranges) this.calculator.invalidate(ranges);
       else this.calculator.clear();
       await this.cleanup(oldDirectoryIds);
     } catch {
@@ -1642,6 +1695,7 @@ export class Engine {
       () => metadata.snapshot.dateSystem,
       () => this.check(),
       instant === undefined ? undefined : () => instant,
+      nameBinder(metadata),
     );
     return calculator.validationSession(signal).forSheet(sheetId);
   }
@@ -1878,6 +1932,8 @@ export class Engine {
       undefined,
       () => metadata.snapshot.dateSystem,
       () => this.check(),
+      undefined,
+      nameBinder(metadata),
     );
     const reader = calculator.validationSession(signal).forSheet(sheetId);
     const cells: Array<{ row: number; column: number; value: CellValue; base: CellStyle }> = [];
@@ -2282,6 +2338,7 @@ export class Engine {
     const styles = new Set<string>();
     const visit = (node: AST) => {
       if (node.kind === 'ref') formulas.add(node.sheet ?? sh.name);
+      else if (node.kind === 'name' && node.sheet !== undefined) formulas.add(node.sheet);
       else if (node.kind === 'range') {
         formulas.add(node.start.sheet ?? sh.name);
         formulas.add(node.end.sheet ?? sh.name);
@@ -2320,7 +2377,7 @@ export class Engine {
       endColumn = Math.max(endColumn, cols.get(c.columnId)! + 1);
       if (c.input.type === 'formula') {
         try {
-          visit(parseFormula(c.input.expression));
+          visit((metadata.namedRanges ? parseNamedFormula : parseFormula)(c.input.expression));
         } catch {
           formulas.add('*');
         }
@@ -2489,7 +2546,8 @@ export class Engine {
     let file: unknown,
       validation: Metadata['validation'],
       conditionalFormats: Metadata['conditionalFormats'],
-      binarySnapshot: WorkbookSnapshot | undefined,
+      namedRanges: Metadata['namedRanges'],
+      decodedSnapshot: WorkbookSnapshot | undefined,
       nativeValidationSnapshot = false,
       staged = 0;
     const scratch = `${this.id}/import`;
@@ -2499,7 +2557,16 @@ export class Engine {
     this.importRead = reader;
     const readJSONMetadata = (input: unknown) => {
       if (convertMetadata) ({ file, validation } = convertMetadata(input));
-      else
+      else if ((input as { schemaVersion?: unknown } | null)?.schemaVersion === 6) {
+        ({
+          snapshot: decodedSnapshot,
+          validation,
+          conditionalFormats,
+          namedRanges,
+        } = decodeNamedRangeMetadata(input));
+        file = input;
+        nativeValidationSnapshot = true;
+      } else
         ({
           file,
           validation,
@@ -2529,13 +2596,13 @@ export class Engine {
       if ('binary' in source) {
         for await (const item of readBinary(source.binary, {
           signal: reader.signal,
-          maxVersion: 5,
         })) {
           if ('metadata' in item) {
             file = item.metadata;
-            binarySnapshot = item.snapshot;
+            decodedSnapshot = item.snapshot;
             validation = item.validation;
             conditionalFormats = item.conditionalFormats;
+            namedRanges = item.namedRanges;
             nativeValidationSnapshot = item.metadata.schemaVersion !== 3;
           } else {
             await stage(item.bytes, `/${item.sheet}/${item.row}/${item.column}`);
@@ -2568,7 +2635,7 @@ export class Engine {
       });
       this.check();
       assert(file, 'INVALID_ARGUMENT', 'Missing workbook metadata');
-      const snapshot = binarySnapshot ?? decodeFileMetadata(file);
+      const snapshot = decodedSnapshot ?? decodeFileMetadata(file);
       snapshot.workbookId = this.id;
       // Import is a logical change even if the source revision is older.
       snapshot.revision = this.head.meta ? this.head.revision + 1 : snapshot.revision;
@@ -2578,6 +2645,7 @@ export class Engine {
         filtered: {},
         ...(validation && { validation }),
         ...(conditionalFormats && { conditionalFormats }),
+        ...(namedRanges && { namedRanges }),
       };
       const next: Head = {
         meta: '',
@@ -2589,7 +2657,7 @@ export class Engine {
         budget,
       };
       const styles = Object.keys(snapshot.styles),
-        styleSet = binarySnapshot ? new Set(styles) : undefined,
+        styleSet = 'binary' in source ? new Set(styles) : undefined,
         rows = snapshot.sheets.map((sh) => new Set(sh.rowOrder)),
         columns = snapshot.sheets.map((sh) => new Set(sh.columnOrder));
       // Filters may immediately read staged pages (including cross-sheet references).
@@ -2621,7 +2689,7 @@ export class Engine {
             ? String(id).split('/').slice(-3).map(Number)
             : [item.sheet, item.block.row, item.block.column];
           assert(
-            Number.isInteger(sheet) && !!snapshot.sheets[sheet] && binary === !!binarySnapshot,
+            Number.isInteger(sheet) && !!snapshot.sheets[sheet] && binary === 'binary' in source,
             'INVALID_ARGUMENT',
             'Unknown imported sheet',
           );
@@ -2713,6 +2781,7 @@ export class Engine {
     metadata.filtered = {};
     delete metadata.validation;
     delete metadata.conditionalFormats;
+    delete metadata.namedRanges;
     const next: Head = {
       meta: '',
       blocks: {},
@@ -2776,6 +2845,8 @@ export class Engine {
       undefined,
       () => metadata.snapshot.dateSystem,
       () => this.check(),
+      undefined,
+      nameBinder(metadata),
     );
     const calculate = calculator.readSession();
     for (const sh of metadata.snapshot.sheets)
@@ -2986,7 +3057,7 @@ export class Engine {
       const owner = destinations.has(address) ? target : source;
       Object.assign(owner!.cells, structuredClone(block.cells));
     }
-    reduceCommand(snapshot, command);
+    reduceCommand(snapshot, command, !!metadata.namedRanges);
     if (command.type === 'core.sheet.add') {
       const index = snapshot.sheets.findIndex((sheet) => sheet.id === p.sheet.id);
       const added = snapshot.sheets[index];
@@ -3239,6 +3310,12 @@ export class Engine {
           else delete formats[sheet.id];
           metadata.conditionalFormats = Object.keys(formats).length ? formats : undefined;
           if (metadata.conditionalFormats === undefined) delete metadata.conditionalFormats;
+        } else if (command.type === 'core.workbook.namedRanges') {
+          metadata.namedRanges = await validateStagedNamedRanges(
+            p.names,
+            namedRangeSheets(metadata.snapshot),
+            publication.signal,
+          );
         } else await this.applyLocal(command, next, metadata);
       }
       this.check();
@@ -3374,7 +3451,7 @@ export class Engine {
       );
     };
     if (changesStyles(command)) metadata.snapshot.styles = { ...metadata.snapshot.styles };
-    const offset = createTileOffsetter();
+    const offset = createTileOffsetter(!!metadata.namedRanges);
     const rowGroups = groupAxis(sh.rowOrder, tile.range.startRow, tile.range.endRow, BLOCK_ROWS);
     const columnGroups = groupAxis(
       sh.columnOrder,
@@ -3445,6 +3522,8 @@ export class Engine {
             undefined,
             () => metadata.snapshot.dateSystem,
             () => this.check(),
+            undefined,
+            nameBinder(metadata),
           ).readSession()
         : undefined;
     const page: StagedReadPage = {};
@@ -3482,6 +3561,7 @@ export class Engine {
           mode,
           target.startRow - range.startRow,
           target.startColumn - range.startColumn,
+          !!metadata.namedRanges,
         );
         bytes += JSON.stringify(item).length * 2;
         assert(bytes <= 32 * 1024 * 1024, 'LIMIT_EXCEEDED', 'Copy working set is too large');
@@ -3737,6 +3817,7 @@ export class Engine {
                       original.input.expression,
                       horizontal ? 0 : row.index - source.startRow,
                       horizontal ? column.index - source.startColumn : 0,
+                      !!metadata.namedRanges,
                     ),
                   }
                 : original.input;
@@ -3899,6 +3980,14 @@ export class Engine {
     const rewrite = createCellFormulaTransformer(
       structuralReferences(command, sourceSheet.name),
       structuralRangeReferences(command, sourceSheet.name),
+      !!metadata.namedRanges,
+      (name) => {
+        if (name.sheet?.toLowerCase() !== sourceName) return name;
+        if (command.type === 'core.sheet.rename') return { ...name, sheet: payload.name };
+        if (command.type === 'core.sheet.remove')
+          return { kind: 'literal', value: { error: '#REF!' } };
+        return name;
+      },
     );
     const axisEdit = command.type === 'core.axis.insert' || command.type === 'core.axis.delete';
     const nextName = transformed.sheets.find((sheet) => sheet.id === sourceSheet.id)?.name ?? null;
@@ -3915,6 +4004,18 @@ export class Engine {
             payload.axis === 'row' ? sourceSheet.rowOrder.length : sourceSheet.columnOrder.length,
         }
       : undefined;
+    if (metadata.namedRanges) {
+      const sheets = namedRangeSheets(original);
+      if (axisEdit)
+        metadata.namedRanges = transformNamedRanges(
+          metadata.namedRanges,
+          sheets,
+          sourceSheet.id,
+          ...axisChange,
+        );
+      else if (command.type === 'core.sheet.remove')
+        metadata.namedRanges = removeNamedRangeSheet(metadata.namedRanges, sheets, sourceSheet.id);
+    }
     if (metadata.validation) {
       const validation: Record<string, ValidationEntry[]> = {};
       for (const sheet of original.sheets) {
@@ -4045,6 +4146,8 @@ export class Engine {
       undefined,
       () => metadata.snapshot.dateSystem,
       () => this.check(),
+      undefined,
+      nameBinder(metadata),
     );
     const calculate = calculator.readSession();
     try {
@@ -4323,6 +4426,7 @@ export class Engine {
                 copied.input.expression,
                 row - entry.row,
                 0,
+                !!metadata.namedRanges,
               );
             const growth =
               (encodedBytes(copied) -
@@ -4484,9 +4588,10 @@ export class Engine {
       let compare;
       if (backup !== undefined) {
         const file = encodeWorkbookFile({ ...reader.metadata.snapshot, revision });
-        const { ids, validation, conditionalFormats } = reader.exportNativeMetadata(revision);
+        const { ids, validation, conditionalFormats, namedRanges } =
+          reader.exportNativeMetadata(revision);
         file.styles = ids.map((id) => reader.metadata.snapshot.styles[id]);
-        const expected = withNativeRuleMetadata(file, validation, conditionalFormats);
+        const expected = withNativeMetadata(file, validation, conditionalFormats, namedRanges);
         compare = await openMigrationBackup(
           backup,
           expected,
@@ -4656,6 +4761,8 @@ export class Engine {
           },
           () => metadata.snapshot.dateSystem,
           () => this.check(),
+          undefined,
+          nameBinder(metadata),
         );
     const calculate = calculator.readSession(this.calculator.cacheBudget ? 0 : 16 * 1024);
     let wrap: number | undefined,

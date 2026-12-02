@@ -3,6 +3,7 @@ import {
   BinaryReader,
   createWorkbook,
   FileReader,
+  openWorkbook,
   streamNamedRangeBinary,
   verifyBinary,
   verifyJSON,
@@ -165,7 +166,7 @@ it('stops staging on cancellation before calling the next page sink', async () =
   expect(stage).toHaveBeenCalledTimes(1);
 });
 
-it('verifies schema 6 JSON while workbook import keeps its existing version gate', async () => {
+it('verifies schema 6 JSON and rejects a malformed replacement atomically', async () => {
   const { v6 } = fixture();
   const text = JSON.stringify(v6);
   expect(await verifyJSON(text)).toEqual({
@@ -188,7 +189,7 @@ it('verifies schema 6 JSON while workbook import keeps its existing version gate
     const [sheet] = book.getSheets();
     await sheet.range('A1').setValues([['Original']]);
     const revision = book.revision;
-    await expect(book.importJSON(text)).rejects.toMatchObject({ code: 'UNSUPPORTED_VERSION' });
+    await expect(book.importJSON(duplicate)).rejects.toMatchObject({ code: 'INVALID_ARGUMENT' });
     expect(book.revision).toBe(revision);
     expect(await sheet.range('A1').getValues()).toEqual([['Original']]);
   } finally {
@@ -280,13 +281,11 @@ it('round-trips schema 6 names, worksheet rules and formula cells through OSB6',
     await sheet.range('A1').setValues([[92]]);
     expect(await installed.undo()).toBe(true);
     const revision = installed.revision;
-    await expect(installed.importBinary(backup)).rejects.toMatchObject({
-      code: 'UNSUPPORTED_VERSION',
-    });
-    expect(installed.revision).toBe(revision);
-    expect(await sheet.range('A1').getValues()).toEqual([[91]]);
-    expect(await installed.redo()).toBe(true);
-    expect(await sheet.range('A1').getValues()).toEqual([[92]]);
+    await installed.importBinary(backup);
+    expect(installed.revision).toBe(revision + 1);
+    expect(await installed.getNamedRanges()).toEqual(v6.namedRanges);
+    expect(await installed.getSheets()[0].range('A66').getValues()).toEqual([[24]]);
+    expect(await installed.redo()).toBe(false);
   } finally {
     await installed.deleteStorage();
     await installed.close();
@@ -321,4 +320,59 @@ it('rejects invalid OSB6 metadata before yielding any page or starting conversio
   await expect(collectBinary(streamNamedRangeBinary(v6))).rejects.toThrow(
     'Duplicate imported block',
   );
+});
+
+it('publishes named-range edits, keeps cross-sheet formulas live and reopens history', async () => {
+  const { v6, orders, rates } = fixture();
+  const database = 'names-' + crypto.randomUUID();
+  let book = await createWorkbook({}, { database });
+  let closed = false;
+  try {
+    await book.importJSON(new Blob([JSON.stringify(v6)]).stream());
+    const current = () => book.getSheetById(orders.id)!;
+    const value = () => current().range('A66').getValues();
+    expect(await value()).toEqual([[24]]);
+    const source = book.getSheetById(rates.id)!;
+    await source.range('A1').setValues([[15]]);
+    expect(await value()).toEqual([[30]]);
+    const names = await book.getNamedRanges();
+    const revision = book.revision;
+    await expect(
+      book.setNamedRanges([...names, { ...names[0], id: 'duplicate' }]),
+    ).rejects.toMatchObject({ code: 'INVALID_ARGUMENT' });
+    expect(book.revision).toBe(revision);
+    expect(await book.getNamedRanges()).toEqual(v6.namedRanges);
+    await book.setNamedRanges(names.map((name) => ({ ...name, target: null })));
+    expect(await value()).toEqual([[{ error: '#REF!' }]]);
+    expect(await book.undo()).toBe(true);
+    expect(await value()).toEqual([[30]]);
+    await source.insertRows(0);
+    expect((await book.getNamedRanges())[0].target?.range.startRow).toBe(1);
+    expect(await value()).toEqual([[30]]);
+    const id = book.id;
+    await book.close();
+    closed = true;
+    book = await openWorkbook(id, { database });
+    closed = false;
+    expect(await value()).toEqual([[30]]);
+    expect(await book.undo()).toBe(true);
+    expect((await book.getNamedRanges())[0].target?.range.startRow).toBe(0);
+    expect(await book.redo()).toBe(true);
+    expect((await book.getNamedRanges())[0].target?.range.startRow).toBe(1);
+    expect(await book.toNativeJSON()).toMatchObject({
+      schemaVersion: 6,
+      namedRanges: await book.getNamedRanges(),
+    });
+    await expect(book.toJSON()).rejects.toMatchObject({ code: 'UNSUPPORTED_FEATURE' });
+    const backup = await collectBinary(book.streamBinary());
+    await book.verifyMigrationBackup(backup);
+    await book.removeSheet(rates.id);
+    expect(await value()).toEqual([[{ error: '#REF!' }]]);
+    expect(await book.getNamedRanges()).toEqual([{ ...names[0], target: null }]);
+  } finally {
+    if (!closed) {
+      await book.deleteStorage();
+      await book.close();
+    }
+  }
 });

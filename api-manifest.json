@@ -4,7 +4,8 @@
   "nativeJSONSchemaVersions": [
     3,
     4,
-    5
+    5,
+    6
   ],
   "readableJSONSchemaVersions": [
     3,
@@ -15,7 +16,8 @@
   "nativeBinaryVersions": [
     3,
     4,
-    5
+    5,
+    6
   ],
   "readableBinaryVersions": [
     3,
@@ -80,6 +82,8 @@
     "importBinary",
     "toJSON",
     "toNativeJSON",
+    "getNamedRanges",
+    "setNamedRanges",
     "streamJSON",
     "streamBinary"
   ],
@@ -91,6 +95,7 @@
     "getConditionalStyles"
   ],
   "commands": [
+    "core.workbook.namedRanges",
     "core.cells.pasteTile",
     "core.cells.paste",
     "core.cells.annotation",

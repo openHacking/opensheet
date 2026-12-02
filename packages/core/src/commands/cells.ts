@@ -27,7 +27,7 @@ import {
   sheetFor,
   styleId,
 } from './helpers.js';
-export function cellsCommand(s: WorkbookSnapshot, command: Command): void {
+export function cellsCommand(s: WorkbookSnapshot, command: Command, names = false): void {
   const p = command.payload as any; // Validated before dispatch.
   const sh = sheetFor(s, p.sheetId);
   switch (command.type) {
@@ -220,7 +220,7 @@ export function cellsCommand(s: WorkbookSnapshot, command: Command): void {
           const sc = horizontal ? source.startColumn : source.startColumn + c - target.startColumn;
           const stored = original.get(`${sr}:${sc}`);
           if (stored?.input.type === 'formula')
-            offsetCellFormula(stored.input.expression, r - sr, c - sc);
+            offsetCellFormula(stored.input.expression, r - sr, c - sc, names);
         });
       iterate(destination, target, (r, c) => {
         const sr = vertical ? source.startRow : source.startRow + r - target.startRow;
@@ -235,7 +235,7 @@ export function cellsCommand(s: WorkbookSnapshot, command: Command): void {
         value.rowId = destination.rowOrder[r];
         value.columnId = destination.columnOrder[c];
         if (value.input.type === 'formula')
-          value.input.expression = offsetCellFormula(value.input.expression, r - sr, c - sc);
+          value.input.expression = offsetCellFormula(value.input.expression, r - sr, c - sc, names);
         delete value.cached;
         destination.cells[k] = value;
       });
