@@ -15,6 +15,13 @@ export const corruptSceneReference = Symbol('corrupt scene reference');
 
 const databaseName = 'opensheet-playground-references';
 const storeName = 'references';
+const backupCandidatePrefix = 'backup-candidate:';
+const backupCandidateIdPattern = /^wb_restore_[0-9a-f]{32}$/;
+
+function backupCandidateKey(id: string) {
+  if (!backupCandidateIdPattern.test(id)) throw new Error('Invalid backup candidate ID');
+  return `${backupCandidatePrefix}${id}`;
+}
 
 function validValue(value: unknown): value is string | null {
   return (
@@ -81,6 +88,47 @@ async function openReferences(): Promise<IDBDatabase> {
   });
 }
 
+async function accessBackupCandidates<T>(
+  mode: IDBTransactionMode,
+  request: (store: IDBObjectStore) => IDBRequest<T>,
+): Promise<T> {
+  const db = await openReferences();
+  try {
+    return await new Promise<T>((resolve, reject) => {
+      const tx = db.transaction(storeName, mode);
+      const result = request(tx.objectStore(storeName));
+      tx.oncomplete = () => resolve(result.result);
+      tx.onabort = () => reject(tx.error ?? new Error('Backup candidate transaction aborted'));
+    });
+  } finally {
+    db.close();
+  }
+}
+
+export async function recordBackupCandidate(id: string) {
+  await accessBackupCandidates('readwrite', (store) => store.add(true, backupCandidateKey(id)));
+}
+
+export async function listBackupCandidates() {
+  const keys = await accessBackupCandidates('readonly', (store) =>
+    store.getAllKeys(IDBKeyRange.bound(backupCandidatePrefix, `${backupCandidatePrefix}\uffff`)),
+  );
+  return keys
+    .filter((key): key is string => typeof key === 'string')
+    .map((key) => key.slice(backupCandidatePrefix.length))
+    .filter((id) => backupCandidateIdPattern.test(id));
+}
+
+export function isPendingBackupCandidate(id: string) {
+  return accessBackupCandidates('readonly', (store) => store.get(backupCandidateKey(id))).then(
+    (value) => value === true,
+  );
+}
+
+export async function forgetBackupCandidate(id: string) {
+  await accessBackupCandidates('readwrite', (store) => store.delete(backupCandidateKey(id)));
+}
+
 /** Reads an existing record without initializing or consulting legacy storage. */
 export async function readSceneReference(key: string): Promise<SceneReference | null> {
   checkKey(key);
@@ -134,7 +182,7 @@ export async function initializeSceneReference(
       if (!validValue(value)) throw new Error('Invalid legacy scene reference');
       return { value, revision: 0 };
     },
-    options.signal,
+    { signal: options.signal },
   );
   if (!result) throw new Error('Scene reference initialization failed');
   return result;
@@ -145,12 +193,17 @@ export async function compareSceneReference(
   key: string,
   expected: SceneReference | null | typeof corruptSceneReference,
   next: string | null,
-  options: { signal?: AbortSignal; beforeWrite?: () => undefined } = {},
+  options: {
+    signal?: AbortSignal;
+    beforeWrite?: () => undefined;
+    publishBackupCandidate?: boolean;
+  } = {},
 ): Promise<{ updated: boolean; current: SceneReference | null }> {
   checkKey(key);
   const snapshot =
     expected === null || expected === corruptSceneReference ? expected : checkedReference(expected);
   if (!validValue(next)) throw new Error('Invalid scene reference value');
+  const candidateKey = options.publishBackupCandidate ? backupCandidateKey(next ?? '') : undefined;
   let updated = false;
   const current = await update(
     key,
@@ -166,8 +219,7 @@ export async function compareSceneReference(
       if (corrupt) return { value: next, revision: 0, generation: crypto.randomUUID() };
       return { ...existing, value: next, revision: revision + 1 };
     },
-    options.signal,
-    snapshot === corruptSceneReference,
+    { signal: options.signal, allowRepair: snapshot === corruptSceneReference, candidateKey },
   );
   return { updated, current };
 }
@@ -175,8 +227,11 @@ export async function compareSceneReference(
 async function update(
   key: string,
   transform: (current: SceneReference | null, corrupt: boolean) => SceneReference | null,
-  signal?: AbortSignal,
-  allowRepair = false,
+  {
+    signal,
+    allowRepair,
+    candidateKey,
+  }: { signal?: AbortSignal; allowRepair?: boolean; candidateKey?: string },
 ): Promise<SceneReference | null> {
   signal?.throwIfAborted();
   const db = await openReferences();
@@ -221,7 +276,10 @@ async function update(
             }
           }
           result = transform(current, corrupt);
-          if (!cancelled && result && !sameSceneReference(result, current)) store.put(result, key);
+          if (!cancelled && result && !sameSceneReference(result, current)) {
+            store.put(result, key);
+            if (candidateKey) store.delete(candidateKey);
+          }
         } catch (error) {
           failure = error;
           if (!cancelled) tx.abort();

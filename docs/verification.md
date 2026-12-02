@@ -1,10 +1,20 @@
 # Verification
 
+## Automatic cleanup of interrupted backup restores (2026-12-02)
+
+The [backup candidate journal](../apps/playground/src/backup-candidates.ts) records a new workbook ID before creation. The recovery route holds a Web Lock for that ID through import and publication. The reference transaction publishes the restored workbook and removes its journal entry together. A workbook that was published remains available if another tab later changes its scene reference.
+
+Startup checks the journal in the background. Cleanup must acquire the candidate lease, confirm the entry still exists, and obtain the workbook writer lock. It deletes only the recorded workbook's head, records, size ledger and scratch. A failed cleanup leaves the entry available for a later attempt. [Browser tests](../tests/e2e/backup-reference-termination.spec.ts) cover JSON and native tab closure before and after commit, a restore in progress, a candidate with another writer, and a candidate missing its head. The original workbook and the published backup survive cleanup.
+
+The journal covers backups started by this implementation. Earlier untracked workbooks and interrupted demo creation or reset require separate recovery work. The tests use tab closure and injected storage states. Physical interruption and corrupt candidate heads remain open.
+
+The broad three-browser recovery run passed 170 of 171 cases. The remaining WebKit case timed out on the test's instrumentation of the lock callback. With that instrumentation replaced by an awaited call to the cleanup routine, all 30 focused cleanup and reference-interruption cases passed on a fresh server. Type checking, architecture, documentation consistency and the production build also passed.
+
 ## Backup reference publication on tab close (2026-12-02)
 
 The [browser tests](../tests/e2e/backup-reference-termination.spec.ts) restore an actual JSON or native backup while the original workbook stays open in another tab. An injected open denial exposes the recovery screen without changing the original head. The test closes the recovery tab either after the reference `put` succeeds inside a held transaction, or after the transaction commits while the route is still waiting for the completion callback.
 
-Before commit, a new tab opens the original workbook with its latest values and formula. The fully imported candidate still exists and can be opened by ID after its writer lock releases. Retrying the same backup publishes a different workbook. After commit, a new tab opens the published candidate as the writer and reads the backup values and formula. In both cases the original open tab retains its workbook, revision, values and writer. These are controlled tab closures. Automatic reclamation of the unreferenced candidate and physical interruption remain open.
+Before commit, a new tab opens the original workbook with its latest values and formula. The fully imported candidate can be opened by ID after its writer lock releases and before startup cleanup. Retrying the same backup publishes a different workbook. After commit, a new tab opens the published candidate as the writer and reads the backup values and formula. In both cases the original open tab retains its workbook, revision, values and writer. These are controlled tab closures. Physical interruption remains open.
 
 The 12 end-to-end restore cases and 12 reference-transaction cases passed across Chromium, WebKit and Firefox. Type checking and all eight documentation consistency checks passed.
 

@@ -1,4 +1,5 @@
-import { createWorkbook, openWorkbook, OpenSheetError, Workbook, type OpenSheet } from 'opensheet';
+import { openWorkbook, OpenSheetError, Workbook, type OpenSheet } from 'opensheet';
+import { reclaimAbandonedBackupCandidates, withBackupCandidate } from './backup-candidates.js';
 import { createBindings } from './bindings.js';
 import { sample } from './budget.js';
 import { $ } from './dom.js';
@@ -9,6 +10,7 @@ import {
   compareSceneReference,
   CorruptSceneReferenceError,
   corruptSceneReference,
+  forgetBackupCandidate,
   initializeSceneReference,
   readSceneReference,
   sameSceneReference,
@@ -75,10 +77,10 @@ async function publishSceneReference(
   expected: SceneReference | null | typeof corruptSceneReference,
   candidateId: string,
   beforeWrite: () => undefined,
-  signal?: AbortSignal,
+  options: { signal?: AbortSignal; publishBackupCandidate?: boolean } = {},
 ) {
   try {
-    return await compareSceneReference(scene, expected, candidateId, { beforeWrite, signal });
+    return await compareSceneReference(scene, expected, candidateId, { ...options, beforeWrite });
   } catch (error) {
     throw sceneReferenceFailure(error);
   }
@@ -491,57 +493,62 @@ export function createRouting(
       const reference = await readRecoveryReference(scene);
       signal.throwIfAborted();
       checkRestoreAccess(scene, reference);
-      const candidate = await createWorkbook();
-      let attached = false;
-      let referenceWritten = false;
-      try {
-        if (/\.json$/i.test(file.name)) await candidate.importJSON(file, { signal });
-        else await candidate.importBinary(file, { signal });
-        signal.throwIfAborted();
-        const conflict = 'Workbook or saved scene changed during backup restore; try again';
-        const check = (): undefined => {
-          checkCurrentWorkbook(previous, revision, conflict);
-          if (requestedScene() !== scene) throw new Error(conflict);
-        };
-        const result = await publishSceneReference(
-          scene,
-          reference.record,
-          candidate.id,
-          () => {
-            check();
-            checkRecoveryReference(scene, reference, conflict);
-          },
-          signal,
-        );
-        if (!result.updated) throw new Error(conflict);
-        referenceWritten = true;
-        if (crossOriginFrame) openedSceneReferences.set(scene, candidate.id);
-        // The saved reference is now visible to other tabs, so finish opening the candidate.
-        onPublished();
-        check();
-        await app.attachWorkbook(candidate);
-        attached = true;
-        state.currentScene = scene;
-        completeScene(scene);
-        showPage('spreadsheet');
-      } catch (error) {
+      await withBackupCandidate(signal, async (candidate) => {
+        let attached = false;
+        let referenceWritten = false;
         try {
-          if (!attached && app.getWorkbook() === candidate) attached = true;
-        } catch {
-          /* No workbook is attached. */
-        }
-        if (attached || referenceWritten) {
-          if (!attached) await closeCandidate(candidate);
-          const message = error instanceof Error ? error.message : String(error);
-          throw new RetainedBackupError(
+          signal.throwIfAborted();
+          if (/\.json$/i.test(file.name)) await candidate.importJSON(file, { signal });
+          else await candidate.importBinary(file, { signal });
+          signal.throwIfAborted();
+          const conflict = 'Workbook or saved scene changed during backup restore; try again';
+          const check = (): undefined => {
+            checkCurrentWorkbook(previous, revision, conflict);
+            if (requestedScene() !== scene) throw new Error(conflict);
+          };
+          const result = await publishSceneReference(
+            scene,
+            reference.record,
             candidate.id,
-            `Backup restored as workbook ${candidate.id}, but recovery could not finish: ${message}. The restored workbook was retained. Try again opens the currently saved scene, which may have changed in another tab.`,
-            error,
+            () => {
+              check();
+              checkRecoveryReference(scene, reference, conflict);
+            },
+            { signal, publishBackupCandidate: true },
           );
+          if (!result.updated) throw new Error(conflict);
+          referenceWritten = true;
+          if (crossOriginFrame) openedSceneReferences.set(scene, candidate.id);
+          // The saved reference is now visible to other tabs, so finish opening the candidate.
+          onPublished();
+          check();
+          await app.attachWorkbook(candidate);
+          attached = true;
+          state.currentScene = scene;
+          completeScene(scene);
+          showPage('spreadsheet');
+        } catch (error) {
+          try {
+            if (!attached && app.getWorkbook() === candidate) attached = true;
+          } catch {
+            /* No workbook is attached. */
+          }
+          if (attached || referenceWritten) {
+            if (!attached) await closeCandidate(candidate);
+            const message = error instanceof Error ? error.message : String(error);
+            throw new RetainedBackupError(
+              candidate.id,
+              `Backup restored as workbook ${candidate.id}, but recovery could not finish: ${message}. The restored workbook was retained. Try again opens the currently saved scene, which may have changed in another tab.`,
+              error,
+            );
+          }
+          if (!(await discardCandidate(candidate))) throw cleanupFailure(error, candidate);
+          await forgetBackupCandidate(candidate.id).catch(() => {
+            // A failed journal deletion can be retried on the next startup.
+          });
+          throw error;
         }
-        if (!(await discardCandidate(candidate))) throw cleanupFailure(error, candidate);
-        throw error;
-      }
+      });
     },
     openRetainedBackup: async (id: string) => {
       const scene = requestedScene();
@@ -601,6 +608,9 @@ export function createRouting(
         showPage(page === 'api' || page === 'plugins' ? page : 'spreadsheet');
       } finally {
         routeBusy = false;
+        void reclaimAbandonedBackupCandidates().catch(() => {
+          // An inaccessible journal must not block workbook startup or recovery.
+        });
       }
     },
     dispose: bindings.dispose,
