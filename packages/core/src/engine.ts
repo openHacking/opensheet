@@ -3528,7 +3528,39 @@ export class Engine {
         elapsedMs: performance.now() - stageStart,
       });
       stageStart = performance.now();
+      const finalRun = runs[0];
       let position = 0;
+      let bufferedRows: SortRow[] = [],
+        scalarUntil = 0;
+      const bufferedBytes = () => bufferedRows.length * finalRun.maxRowBytes;
+      const nextOutputRow = async () => {
+        if (!bufferedRows.length && position >= scalarUntil) {
+          // Leave room for the encoded IndexedDB result and its decoded rows.
+          const count = Math.min(
+            64,
+            finalRun.count - position,
+            Math.floor(
+              Math.min(workingBudget / 8, (workingBudget - groupedBytes) / 2) /
+                finalRun.maxRowBytes,
+            ),
+          );
+          if (count > 1) {
+            const ids = Array.from({ length: count }, (_, offset) =>
+              rowKey(finalRun.id, position + offset),
+            );
+            bufferedRows = await this.db.readScratchBatch<SortRow>(
+              ids,
+              count * finalRun.maxRowBytes,
+            );
+          }
+        }
+        const index = position++;
+        const row = bufferedRows.length
+          ? bufferedRows.shift()
+          : await this.db.get<SortRow>('scratch', rowKey(finalRun.id, index));
+        assert(row, 'CORRUPT_STORAGE', 'Missing sort output row');
+        return row;
+      };
       const grouped = new Map<string, Record<string, CellRecord>>();
       let groupedBytes = 0,
         rowBand = -1;
@@ -3542,23 +3574,34 @@ export class Engine {
       };
       for (let row = p.range.startRow; row < p.range.endRow; row++) {
         this.check();
-        const entry = (await this.db.get<SortRow>('scratch', rowKey(runs[0].id, position++)))!;
+        const band = Math.floor(sh.rowOrder[row] / 64);
+        if (rowBand !== band) await flush();
+        rowBand = band;
+        const entry = await nextOutputRow();
+        this.check();
         const entryBytes = encodedBytes(entry) * 4;
         assert(
           entryBytes <= workingBudget,
           'LIMIT_EXCEEDED',
           'Sort output row exceeds the operation budget',
         );
-        const band = Math.floor(sh.rowOrder[row] / 64);
-        if (rowBand !== band || groupedBytes + entryBytes > workingBudget) await flush();
-        rowBand = band;
+        if (groupedBytes + entryBytes + bufferedBytes() > workingBudget) await flush();
         const pageFor = async (address: string, extra = 0) => {
-          if (grouped.has(address) && groupedBytes + entryBytes + extra > workingBudget)
+          if (
+            grouped.has(address) &&
+            groupedBytes + entryBytes + extra + bufferedBytes() > workingBudget
+          )
             await flush();
           if (!grouped.has(address)) {
             const cells = (await this.block(address, next)).cells;
             const bytes = encodedBytes(cells) * 4;
-            if (groupedBytes + bytes + entryBytes + extra > workingBudget) await flush();
+            if (groupedBytes + bytes + entryBytes + extra + bufferedBytes() > workingBudget)
+              await flush();
+            if (bytes + entryBytes + extra + bufferedBytes() > workingBudget) {
+              // Re-read the unconsumed rows one at a time when a destination page needs the room.
+              scalarUntil = Math.max(scalarUntil, position + bufferedRows.length);
+              bufferedRows = [];
+            }
             assert(
               bytes + entryBytes + extra <= workingBudget,
               'LIMIT_EXCEEDED',

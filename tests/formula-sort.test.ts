@@ -98,6 +98,74 @@ describe('revision-bound formula sorting', () => {
     }
   });
 
+  it('releases buffered output rows when an adjacent large page needs the budget', async () => {
+    const rows = 130;
+    const snapshot = createSnapshot({ sheets: [{ name: 'Wide page', rows, columns: 32 }] });
+    const sheet = snapshot.sheets[0];
+    const longText = 'x'.repeat(32768);
+    const lastKey = 'sort-key'.repeat(2048);
+    for (let row = 0; row < rows; row++)
+      sheet.cells[key(row, 0)] = {
+        rowId: row,
+        columnId: 0,
+        input:
+          row === rows - 1
+            ? { type: 'string', value: lastKey }
+            : { type: 'number', value: rows - row - 1 },
+      };
+    for (let index = 0; index < 204; index++) {
+      const rowId = Math.floor(index / 31);
+      const columnId = 1 + (index % 31);
+      sheet.cells[key(rowId, columnId)] = {
+        rowId,
+        columnId,
+        input: { type: 'string', value: longText },
+      };
+    }
+    const db = await Database.open(`sort-output-budget-${crypto.randomUUID()}`);
+    const engine = new Engine(db, snapshot.workbookId);
+    try {
+      await engine.open(snapshot);
+      const batches = vi.spyOn(db, 'readScratchBatch');
+      const scalar = vi.spyOn(db, 'get');
+      await engine.execute([
+        {
+          type: 'core.sheet.sort',
+          payload: {
+            sheetId: sheet.id,
+            range: { startRow: 0, endRow: rows, startColumn: 0, endColumn: 1 },
+            column: 0,
+            direction: 'asc',
+          },
+        },
+      ]);
+      expect(batches.mock.calls.length).toBeGreaterThan(1);
+      expect(batches.mock.calls.every(([ids]) => ids.length > 1 && ids.length <= 64)).toBe(true);
+      expect(
+        scalar.mock.calls.some(
+          ([store, id]) => store === 'scratch' && String(id).endsWith('/00000001'),
+        ),
+      ).toBe(true);
+      for (let row = 0; row < rows; row++)
+        expect((await engine.cell(sheet.id, row, 0))?.input).toEqual(
+          row === rows - 1
+            ? { type: 'string', value: lastKey }
+            : { type: 'number', value: row + 1 },
+        );
+      expect((await engine.cell(sheet.id, 0, 1))?.input).toEqual({
+        type: 'string',
+        value: longText,
+      });
+      await engine.history(false);
+      expect((await engine.cell(sheet.id, 0, 0))?.input).toEqual({
+        type: 'number',
+        value: rows - 1,
+      });
+    } finally {
+      engine.close();
+    }
+  }, 30000);
+
   it('reports measured sort phases and detaches progress listeners', async () => {
     const book = await createWorkbook();
     try {
