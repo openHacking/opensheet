@@ -1,6 +1,6 @@
 # Data validation implementation boundary
 
-Worksheet validation rules can be edited in the Data validation dialog, read and replaced through the public sheet API, or installed through a guarded schema-4 import. The workbook API, in-cell editor, paste and fill support warning confirmation. Rule-preserving native export and typed cell entry controls remain open under DATA-01 and COR-02.
+Worksheet validation rules can be edited in the Data validation dialog, read and replaced through the public sheet API, or installed through a guarded schema-4 import. The selected cell offers typed list choices or a checkbox for the two boolean values. The workbook API, in-cell editor, list controls, paste and fill support warning confirmation. Rule-preserving native export remains open under DATA-01 and COR-02.
 
 Persisted rules use engine format 2 and a schema-4 marker in the engine-owned metadata. The separately backed-up source is verified before the converted file is staged and the source head is checked again at publication. Schema-3 JSON and binary exports reject active validation instead of losing it. [Version policy](adr/0001-native-format-versions.md).
 

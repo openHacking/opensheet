@@ -1,5 +1,9 @@
 # Verification
 
+## Typed validation cell controls (2026-12-03)
+
+The grid tests choose text and numeric values with identical display text, intersect two reject lists, and exercise a boolean checkbox by keyboard. Inserted rows move the control with its rule and read-only mode hides it. A separate rule can warn about a list choice, so cancellation leaves the old value and confirmation writes the exact choice. Changing the rule revision while the dropdown has focus invalidates its previous interaction. [Browser tests](../tests/e2e/validation-cell-control.spec.ts).
+
 ## Worksheet validation rule editor (2026-12-03)
 
 The Data validation dialog defaults to the selected range and offers existing rules on the same sheet. Browser tests create, edit and delete rules, verify that an edit keeps the original rule ID, and undo deletion with the other rules intact after reopening. They exercise all five rule types, including a list containing both the text and the number `1`. Moving a range preserves the original list text and formula source, including CRLF line endings. The dialog shows the first rejected cell when saving an incompatible rule. Cancelling a warning retains the form input. A later workbook revision prevents the original form from overwriting committed rules. [Browser tests](../tests/e2e/validation-dialog.spec.ts).

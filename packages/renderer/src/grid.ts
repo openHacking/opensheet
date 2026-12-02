@@ -1,4 +1,4 @@
-import { OpenSheetError, Workbook, type Selection } from '@opensheetjs/core';
+import { OpenSheetError, toInput, Workbook, type Selection } from '@opensheetjs/core';
 import { copyText, pasteText, pasteHTML } from './clipboard.js';
 import { copyClipboard, writeClipboard } from './copy-clipboard.js';
 import { CellEditor } from './editor.js';
@@ -12,6 +12,7 @@ import { GridSelection } from './selection.js';
 import { GridScrollbars } from './scrollbars.js';
 import type { GridOptions, GridTarget } from './types.js';
 import { writeWithValidationReview, type ValidationReviewOptions } from './validation-review.js';
+import { ValidationCellControl, type ValidationCellTarget } from './validation-cell-control.js';
 export class CanvasGrid {
   readonly element: HTMLDivElement;
   readonly scroller: HTMLDivElement;
@@ -19,6 +20,7 @@ export class CanvasGrid {
   private scrollbars: GridScrollbars;
   private canvas: HTMLCanvasElement;
   private cellEditor: CellEditor;
+  private validationControl: ValidationCellControl;
   private cellReferenceMirror = document.createElement('div');
   private formulaAssist: FormulaAssist;
   private input: GridInput;
@@ -94,8 +96,16 @@ export class CanvasGrid {
         this.setFormulaReferences([]);
         this.cellReferenceMirror.hidden = true;
         this.cellReferenceMirror.replaceChildren();
+        this.schedule();
       },
       (dirty) => this.options.onDraft?.(dirty),
+    );
+    this.validationControl = new ValidationCellControl(
+      book,
+      this.abort.signal,
+      () => this.schedule(),
+      (target, value) => this.chooseValidationValue(target, value),
+      (error) => this.options.onError?.(error),
     );
     this.formulaAssist = new FormulaAssist(this.cellEditor.element, this.abort.signal, 'cell');
     this.cellReferenceMirror.className = 'os-cell-reference-mirror';
@@ -114,6 +124,7 @@ export class CanvasGrid {
       this.canvas,
       this.cellEditor.element,
       this.cellEditor.recovery,
+      this.validationControl.element,
       this.cellReferenceMirror,
       this.formulaAssist.element,
       ariaRow,
@@ -154,6 +165,7 @@ export class CanvasGrid {
       run: (fn) => this.run(fn),
       range: () => this.activeRange(),
       fillDown: () => this.fill('fillDown'),
+      focusValidationControl: () => this.validationControl.focus(),
       readOnly: () => !!this.options.readOnly,
       paste: (text, html) => (html ? this.pasteHTML(html, text) : this.pasteText(text)),
       positionEditor: () => this.positionEditor(),
@@ -228,6 +240,7 @@ export class CanvasGrid {
       'focus',
       () => {
         this.positionEditor();
+        this.validationControl.update();
         refreshCellReferences();
       },
       { signal },
@@ -335,6 +348,7 @@ export class CanvasGrid {
     this.options.readOnly = value;
     if (value) this.cancelEditing();
     this.element.setAttribute('aria-readonly', String(value));
+    this.schedule();
   }
   setZoom(value: number) {
     if (!Number.isFinite(value))
@@ -526,6 +540,82 @@ export class CanvasGrid {
       this.ariaCell,
       this.scroller,
       this.formulaReferences,
+    );
+    this.updateValidationControl();
+  }
+  private updateValidationControl() {
+    const { sheetId, startRow: row, startColumn: column, endRow, endColumn } = this.selected;
+    const stamp = this.book.validationListMetadataId(sheetId);
+    if (
+      !stamp ||
+      this.options.readOnly ||
+      this.cellEditor.isEditing ||
+      endRow !== row + 1 ||
+      endColumn !== column + 1 ||
+      !this.book.isLoaded(sheetId, row, column)
+    ) {
+      this.validationControl.update();
+      return;
+    }
+    const freeze = this.book.sheetData(sheetId).freeze;
+    const { x, y } = this.position(row, column);
+    const { rowOffsets, columnOffsets } = this.layoutState;
+    const left = Math.max(x, column < freeze.columns ? LEFT : LEFT + columnOffsets[freeze.columns]);
+    const top = Math.max(y, row < freeze.rows ? TOP : TOP + rowOffsets[freeze.rows]);
+    const right = Math.min(
+      this.scroller.clientWidth,
+      x + columnOffsets[column + 1] - columnOffsets[column],
+    );
+    const bottom = Math.min(this.scroller.clientHeight, y + rowOffsets[row + 1] - rowOffsets[row]);
+    if (right - left < 24 || bottom - top < 20) {
+      this.validationControl.update();
+      return;
+    }
+    this.validationControl.update({
+      stamp,
+      sheetId,
+      row,
+      column,
+      revision: this.book.revision,
+      selectionVersion: this.selectionRevision,
+      x: right - 24,
+      y: top + Math.floor((bottom - top - 20) / 2),
+      value: this.book.peekValue(sheetId, row, column),
+    });
+  }
+  private async chooseValidationValue(
+    target: ValidationCellTarget,
+    value: string | number | boolean,
+  ) {
+    if (
+      this.disposed ||
+      this.options.readOnly ||
+      this.cellEditor.isEditing ||
+      this.selectionRevision !== target.selectionVersion ||
+      this.book.revision !== target.revision ||
+      this.book.persistenceState.pending
+    )
+      throw new OpenSheetError(
+        'REVISION_CONFLICT',
+        'Selection or workbook changed. Choose the value again.',
+      );
+    const { sheetId, row, column } = target;
+    const options = this.validationReview();
+    await writeWithValidationReview(
+      this.book,
+      () =>
+        this.book.execute(
+          {
+            protocolVersion: 1,
+            workbookId: this.book.id,
+            commandId: crypto.randomUUID(),
+            baseRevision: target.revision,
+            type: 'core.cells.set',
+            payload: { sheetId, cells: [{ row, column, input: toInput(value) }] },
+          },
+          { signal: options.signal },
+        ),
+      options,
     );
   }
   private viewportRanges(): Selection[] {

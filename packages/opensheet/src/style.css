@@ -357,6 +357,28 @@
 .os-cell-editor[hidden] {
   display: none;
 }
+.os-validation-cell-control {
+  position: absolute;
+  z-index: 2;
+  width: 24px;
+  height: 20px;
+}
+.os-validation-cell-control select {
+  width: 24px;
+  height: 20px;
+  background: #fff;
+  color: #263b31;
+  border: 1px solid #dce6de;
+  border-radius: 3px;
+}
+.os-validation-cell-control input {
+  display: block;
+  margin: 3px auto;
+  accent-color: var(--os-green);
+}
+.os-validation-cell-control [hidden] {
+  display: none;
+}
 .os-draft-recovery:not([hidden]) {
   position: absolute;
   z-index: 10;

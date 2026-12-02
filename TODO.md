@@ -520,6 +520,7 @@ All unchecked items are **planned**, not implemented or verified by this documen
 ## F. Worksheet data features
 
 - [ ] **DATA-01 — Add validation rules end to end.** P1 / M2 / XL / Core + UI / deps: CALC-02, COR-02.
+  - [x] Choose list values in the grid with typed dropdowns and boolean checkboxes (2026-12-03). Controls follow the selected cell and use revision-bound writes and the same warning confirmation as other edits. [Verification](docs/verification.md#typed-validation-cell-controls-2026-12-03).
   - [x] Edit worksheet validation rules in the grid UI (2026-12-03). Cell actions opens an editor for number, date-serial, text-length, typed list and custom-formula rules. Saves use the opening revision and the existing warning review. [Verification](docs/verification.md#worksheet-validation-rule-editor-2026-12-03).
   - [x] Review warnings before publishing clipboard pastes and fills (2026-12-03). Grid and menu paste, Paste special, directional fill and series fill use the revision-bound confirmation. Cancellation preserves the workbook and Paste special retains its input and options. [Verification](docs/verification.md#paste-and-fill-warning-review-2026-12-03).
   - [x] Keep existing warning violations out of later reviews (2026-12-03). The Worker compares the rule and calculated value at the same stable cell identity. New violations, including cross-sheet failures, still require confirmation. [Verification](docs/verification.md#existing-validation-warnings-2026-12-03).

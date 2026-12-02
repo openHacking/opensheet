@@ -829,6 +829,10 @@ export class Workbook {
   filteredRows(id: string) {
     return Object.hasOwn(this.view.filtered, id) ? this.view.filtered[id] : [];
   }
+  /** @internal Identifies the committed rule collection for list-backed grid controls. */
+  validationListMetadataId(sheetId: string): string | undefined {
+    return this.view.validationListSheets?.includes(sheetId) ? this.view.metadataId : undefined;
+  }
   /** @internal Read rules from the committed revision. */
   async validationRules(sheetId: string): Promise<ValidationEntry[]> {
     await this.ready();

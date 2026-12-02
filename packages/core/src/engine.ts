@@ -177,6 +177,7 @@ export type EngineView = {
   snapshot: WorkbookSnapshot;
   filtered: Record<string, number[]>;
   used: Record<string, Rect>;
+  validationListSheets?: string[];
   canUndo: boolean;
   canRedo: boolean;
   bytes: number;
@@ -260,6 +261,7 @@ export class Engine {
   private historyAudit?: AbortController;
   private headPublication?: AbortController;
   private pendingValidationWarning?: PendingValidationWarning;
+  private validationListSheets = new WeakMap<NonNullable<Metadata['validation']>, string[]>();
   private poisoned = false;
   private writer = false;
   private release?: () => void;
@@ -1329,6 +1331,14 @@ export class Engine {
       }
       used[s.id] = { startRow: 0, startColumn: 0, endRow, endColumn };
     }
+    const validation = this.metadata.validation;
+    let validationListSheets = validation && this.validationListSheets.get(validation);
+    if (validation && !validationListSheets) {
+      validationListSheets = Object.entries(validation)
+        .filter(([, entries]) => entries.some(({ rule }) => rule.kind === 'list'))
+        .map(([sheetId]) => sheetId);
+      this.validationListSheets.set(validation, validationListSheets);
+    }
     return {
       snapshot: { ...this.metadata.snapshot, revision: this.head.revision },
       metadataId: this.head.meta,
@@ -1336,6 +1346,7 @@ export class Engine {
       importRevision: this.metadata.importRevision,
       filtered: this.metadata.filtered,
       used,
+      ...(validationListSheets?.length ? { validationListSheets } : {}),
       canUndo: !!this.head.past.length,
       canRedo: !!this.head.future.length,
       bytes: this.usedBytes,

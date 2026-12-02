@@ -294,6 +294,8 @@ Native import reports cumulative `elapsedMs` summaries for `import-scratch-read`
 
 In the editor, choose **Cell actions → Data validation**. The dialog opens a rule that overlaps the selection when available. Choose **New rule** to use the selection as the starting range. You can edit the range, condition, blank policy and warning policy, or delete an existing rule. Dates use the workbook's numeric serials, and a list can mix text, numbers and booleans.
 
+Select a cell with a list rule to show its dropdown. A list whose available values are `TRUE` and `FALSE` shows a checkbox instead. Press **Alt+Down** from the grid to focus the control. With multiple reject lists, the dropdown offers their common values. Other validation rules still apply when the choice is saved. Use ordinary cell editing or Delete to enter a value directly or clear the cell.
+
 ```ts
 import type { ValidationEntry } from 'opensheet';
 

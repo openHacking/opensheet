@@ -22,6 +22,7 @@ export interface InputActions {
   run(action: () => unknown): void;
   range(): Range;
   fillDown(): Promise<void>;
+  focusValidationControl(): boolean;
   readOnly(): boolean;
   paste(text: string, html?: string): void;
   positionEditor(): void;
@@ -254,6 +255,18 @@ export class GridInput {
     if (e.defaultPrevented) return;
     if (e.target instanceof Node && this.editor.recovery.contains(e.target)) return;
     if (e.isComposing || this.editor.isComposing || e.keyCode === 229) return;
+    if (
+      !this.editor.isEditing &&
+      e.key === 'ArrowDown' &&
+      e.altKey &&
+      !e.ctrlKey &&
+      !e.metaKey &&
+      !e.shiftKey &&
+      this.actions.focusValidationControl()
+    ) {
+      e.preventDefault();
+      return;
+    }
     if (e.getModifierState('AltGraph')) {
       if (!this.editor.isEditing && !e.metaKey && textKey.test(e.key)) {
         this.actions.cancelDataJump();
