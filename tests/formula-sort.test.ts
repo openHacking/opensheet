@@ -3,7 +3,7 @@ import { createWorkbook, openWorkbook, key } from '@opensheetjs/core';
 import { compareSortValues } from '../packages/core/src/sort-values.js';
 import { createSnapshot } from '../packages/core/src/model.js';
 import { reduceCommand } from '../packages/core/src/commands.js';
-import { Engine } from '../packages/core/src/engine.js';
+import { Engine, type Progress } from '../packages/core/src/engine.js';
 import { Database } from '../packages/core/src/storage.js';
 
 describe('revision-bound formula sorting', () => {
@@ -103,7 +103,8 @@ describe('revision-bound formula sorting', () => {
     try {
       const sheet = book.getSheets()[0];
       await sheet.range('A1:A3').setValues([[3], [1], [2]]);
-      const events: { phase: string; elapsedMs?: number }[] = [];
+      await sheet.range('A2').setFormulas([['1']]);
+      const events: Progress[] = [];
       const stop = book.onProgress((progress) => events.push(progress));
       await sheet.sort('A1:A3', 0);
       expect(events.map((event) => event.phase)).toEqual([
@@ -114,6 +115,10 @@ describe('revision-bound formula sorting', () => {
       expect(
         events.every((event) => Number.isFinite(event.elapsedMs) && event.elapsedMs! >= 0),
       ).toBe(true);
+      expect(events[0].sortKeyCalculation?.count).toBe(1);
+      expect(events[0].sortKeyCalculation?.elapsedMs).toBeGreaterThanOrEqual(0);
+      expect(events[0].sortKeyCalculation?.elapsedMs).toBeLessThanOrEqual(events[0].elapsedMs!);
+      expect(events.slice(1).every((event) => event.sortKeyCalculation === undefined)).toBe(true);
       stop();
       await sheet.sort('A1:A3', 0, 'desc');
       expect(events).toHaveLength(3);

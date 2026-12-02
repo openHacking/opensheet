@@ -153,7 +153,13 @@ export type EngineView = {
   cacheBytes: number;
   budget: number;
 };
-export type Progress = { phase: string; completed: number; total?: number; elapsedMs?: number };
+export type Progress = {
+  phase: string;
+  completed: number;
+  total?: number;
+  elapsedMs?: number;
+  sortKeyCalculation?: { count: number; elapsedMs: number };
+};
 export type ReadTiming = {
   cacheHits: number;
   cacheMisses: number;
@@ -3349,6 +3355,7 @@ export class Engine {
     );
     try {
       let stageStart = performance.now();
+      const sortKeyCalculation = { count: 0, elapsedMs: 0 };
       const totalRows = p.range.endRow - p.range.startRow;
       const runRows = Math.max(
         1,
@@ -3376,20 +3383,21 @@ export class Engine {
           const values: CellValue[] = [];
           for (const key of keys) {
             const input = cells[key.column - p.range.startColumn]?.input;
-            const value = sortKey(
-              input?.type === 'formula'
-                ? await calculator.value(sh.id, r, key.column)
-                : input
-                  ? scalarValue(input)
-                  : null,
-            );
-            workingBytes += encodedBytes(value) * 4;
+            let value: CellValue = null;
+            if (input?.type === 'formula') {
+              const started = performance.now();
+              value = await calculator.value(sh.id, r, key.column);
+              sortKeyCalculation.elapsedMs += performance.now() - started;
+              sortKeyCalculation.count++;
+            } else if (input) value = scalarValue(input);
+            const keyValue = sortKey(value);
+            workingBytes += encodedBytes(keyValue) * 4;
             assert(
               workingBytes <= workingBudget,
               'LIMIT_EXCEEDED',
               'Sort keys exceed the operation working-set budget',
             );
-            values.push(value);
+            values.push(keyValue);
           }
           batch.push({ row: r, cells, values });
         }
@@ -3425,6 +3433,7 @@ export class Engine {
         completed: totalRows,
         total: totalRows,
         elapsedMs: performance.now() - stageStart,
+        sortKeyCalculation,
       });
       stageStart = performance.now();
       // Pairwise merge buffers are sized by the largest persisted row, not just row count.
