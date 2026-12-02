@@ -10,7 +10,12 @@ import {
 import { add } from './report.js';
 import type { CompatibilityReport, SheetJSWorkbook } from './types.js';
 import type { XlsxValidationSheet, XlsxValidationSource } from './validation-import.js';
-import { resolveStyleColor, type ThemeColors } from './xlsx-style-colors.js';
+import {
+  DEFAULT_INDEXED_COLORS,
+  resolveStyleColor,
+  type ColorPalette,
+  type StyleColors,
+} from './xlsx-style-colors.js';
 
 const worksheetContentType =
   'application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml';
@@ -407,7 +412,7 @@ export function directXmlChildren(
 export type ConditionalSources = {
   sheets: Map<string, string[]>;
   styles?: string[];
-  theme?: ThemeColors;
+  colors?: StyleColors;
 };
 
 function relationshipTarget(target: string): string | undefined {
@@ -883,10 +888,54 @@ function rawStylesXml(parts: Map<string, { content?: Uint8Array } | undefined>, 
   return decodeXml(content);
 }
 
+function rawIndexedColors(xml: string): ColorPalette | undefined {
+  const sheet = directXmlChildren(
+    xml,
+    'styleSheet',
+    1,
+    (name) => name === 'colors' || name.endsWith(':colors'),
+  );
+  if (sheet?.fields.get('xmlns') !== mainNamespace) return;
+  const colors = sheet.children[0];
+  if (!colors) return DEFAULT_INDEXED_COLORS;
+  if (colors.name !== 'colors') return;
+  const container = directXmlChildren(colors.xml, 'colors', 2);
+  if (
+    !container ||
+    container.fields.size ||
+    container.children.some(
+      ({ name, fields }) =>
+        !['indexedColors', 'mruColors'].includes(name) || !fields || fields.has('xmlns'),
+    ) ||
+    new Set(container.children.map(({ name }) => name)).size !== container.children.length
+  )
+    return;
+  const indexed = container.children.find(({ name }) => name === 'indexedColors');
+  if (!indexed) return DEFAULT_INDEXED_COLORS;
+  const palette = directXmlChildren(indexed.xml, 'indexedColors', DEFAULT_INDEXED_COLORS.length);
+  if (!palette || palette.fields.size) return;
+  let offset = 0;
+  for (const child of palette.children) {
+    const start = indexed.body.indexOf(child.xml, offset);
+    if (child.name !== 'rgbColor' || start < 0 || indexed.body.slice(offset, start).trim()) return;
+    offset = start + child.xml.length;
+  }
+  if (indexed.body.slice(offset).trim()) return;
+  // A partial custom table supplies only its own entries. The implied palette
+  // applies only in the absence of an indexedColors element.
+  // The standard legacy palette uses a zero high byte. Other alpha
+  // encodings of custom entries lack consistent reader behavior.
+  return palette.children.map(({ fields, body }) => {
+    const argb = fields?.get('rgb');
+    if (fields?.size === 1 && argb && /^00[\da-f]{6}$/i.test(argb) && !body.trim())
+      return `#${argb.slice(2).toLowerCase()}`;
+  });
+}
+
 function rawThemeColors(
   parts: Map<string, { content?: Uint8Array } | undefined>,
   manifest: string,
-): ThemeColors | undefined {
+): ColorPalette | undefined {
   const path = workbookPartRelationship(parts.get('xl/_rels/workbook.xml.rels')?.content, 'theme');
   if (
     !path ||
@@ -996,7 +1045,7 @@ type StyleFlags = {
   fixedColors: boolean;
 };
 
-function simpleBorder(xml: string): 'exact' | 'approximate' | undefined {
+function simpleBorder(xml: string, palette: StyleColors): 'exact' | 'approximate' | undefined {
   const border = directXmlChildren(xml, 'border', 7);
   if (
     !border ||
@@ -1011,6 +1060,7 @@ function simpleBorder(xml: string): 'exact' | 'approximate' | undefined {
   )
     return;
   const colors: string[] = [];
+  let fixed = false;
   for (const child of border.children) {
     if (!XLSX_BORDER_EDGES.some((edge) => edge === child.name)) {
       if (
@@ -1030,26 +1080,32 @@ function simpleBorder(xml: string): 'exact' | 'approximate' | undefined {
       colors.push('automatic');
       continue;
     }
-    if (color.name !== 'color' || color.body.trim() || color.fields?.size !== 1) return;
+    if (color.name !== 'color' || color.body.trim() || !color.fields) return;
+    const resolved = resolveStyleColor(color.fields, palette);
     const rgb = color.fields.get('rgb');
-    if (rgb && /^[\da-f]{8}$/i.test(rgb)) colors.push(rgb.toUpperCase());
+    if (resolved) {
+      colors.push(`FF${resolved.rgb.slice(1).toUpperCase()}`);
+      fixed ||= resolved.fixed;
+    } else if (color.fields.size === 1 && rgb && /^[\da-f]{8}$/i.test(rgb))
+      colors.push(rgb.toUpperCase());
     else if (
-      ['1', 'true'].includes(color.fields.get('auto') ?? '') ||
-      color.fields.get('indexed') === '64'
+      color.fields.size === 1 &&
+      (['1', 'true'].includes(color.fields.get('auto') ?? '') ||
+        color.fields.get('indexed') === '64')
     )
       colors.push('automatic');
     else return;
   }
   if (colors.length !== XLSX_BORDER_EDGES.length || colors.some((color) => color !== colors[0]))
     return;
-  return colors[0] === XLSX_DIRECT_BORDER_RGB ? 'exact' : 'approximate';
+  return !fixed && colors[0] === XLSX_DIRECT_BORDER_RGB ? 'exact' : 'approximate';
 }
 
 function baseFont(
   xml: string,
   baseline: Map<string, string>,
   style: CellStyle,
-  theme?: ThemeColors,
+  colors: StyleColors,
 ) {
   const font = directXmlChildren(xml, 'font', 32);
   if (
@@ -1065,7 +1121,7 @@ function baseFont(
     const value = fields?.get('val');
     if (!fields || body.trim()) complete = false;
     else if (name === 'color') {
-      const color = resolveStyleColor(fields, theme);
+      const color = resolveStyleColor(fields, colors);
       if (color) {
         style.color = color.rgb;
         fixedColors ||= color.fixed;
@@ -1086,7 +1142,7 @@ function baseFont(
   return { complete: complete && font.children.length > 0, fixedColors };
 }
 
-function baseSolidFill(xml: string, theme?: ThemeColors) {
+function baseSolidFill(xml: string, palette: StyleColors) {
   const fill = directXmlChildren(xml, 'fill', 1);
   if (!fill || fill.fields.size || fill.children.length !== 1) return;
   const pattern = directXmlChildren(fill.children[0].xml, 'patternFill', 2);
@@ -1100,10 +1156,10 @@ function baseSolidFill(xml: string, theme?: ThemeColors) {
     )
   )
     return;
-  return resolveStyleColor(colors.find(({ name }) => name === 'fgColor')?.fields, theme);
+  return resolveStyleColor(colors.find(({ name }) => name === 'fgColor')?.fields, palette);
 }
 
-function rawCellFormats(xml: string, theme?: ThemeColors): StyleFlags[] | undefined {
+function rawCellFormats(xml: string, colors: StyleColors): StyleFlags[] | undefined {
   const root = directXmlChildren(xml, 'styleSheet', 6, (name) =>
     ['cellXfs', 'cellStyleXfs', 'numFmts', 'fonts', 'fills', 'borders'].includes(name),
   );
@@ -1187,7 +1243,7 @@ function rawCellFormats(xml: string, theme?: ThemeColors): StyleFlags[] | undefi
               result = {
                 style: fields,
                 ...(font?.name === 'font'
-                  ? baseFont(font.xml, defaultFontFields, fields, theme)
+                  ? baseFont(font.xml, defaultFontFields, fields, colors)
                   : { complete: false, fixedColors: false }),
               };
               fontStyles.set(index, result);
@@ -1200,7 +1256,7 @@ function rawCellFormats(xml: string, theme?: ThemeColors): StyleFlags[] | undefi
               const fill = fills?.[index];
               fillColors.set(
                 index,
-                fill?.name === 'fill' ? baseSolidFill(fill.xml, theme) : undefined,
+                fill?.name === 'fill' ? baseSolidFill(fill.xml, colors) : undefined,
               );
             }
             const color = fillColors.get(index);
@@ -1214,7 +1270,7 @@ function rawCellFormats(xml: string, theme?: ThemeColors): StyleFlags[] | undefi
               const border = borders?.[index];
               borderProfiles.set(
                 index,
-                border?.name === 'border' ? simpleBorder(border.xml) : undefined,
+                border?.name === 'border' ? simpleBorder(border.xml, colors) : undefined,
               );
             }
             const profile = borderProfiles.get(index);
@@ -1587,13 +1643,13 @@ export function reportWorksheetLosses(
     }
     return stylesheet;
   };
-  const styleXml = baseStyleAudits && readStyles();
-  const theme =
-    manifestXml && (baseStyleAudits || conditionalSources)
-      ? rawThemeColors(parts, manifestXml)
-      : undefined;
-  if (conditionalSources) conditionalSources.theme = theme;
-  const cellFormats = styleXml ? rawCellFormats(styleXml, theme) : undefined;
+  const styleXml = (baseStyleAudits || conditionalSources) && readStyles();
+  const colors: StyleColors = {
+    theme: styleXml && manifestXml ? rawThemeColors(parts, manifestXml) : undefined,
+    indexed: styleXml ? rawIndexedColors(styleXml) : undefined,
+  };
+  if (conditionalSources) conditionalSources.colors = colors;
+  const cellFormats = styleXml && baseStyleAudits ? rawCellFormats(styleXml, colors) : undefined;
   const defaultStyle = cellFormats?.[0]?.visual === true || cellFormats?.[0]?.number === true;
   const hasMappedStyles = cellFormats?.some(({ style }) => style !== undefined) ?? false;
   let availableStyleCells = 65536;

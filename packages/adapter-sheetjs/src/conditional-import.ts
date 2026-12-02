@@ -2,7 +2,7 @@ import { LIMITS, parseAddress, type ConditionalRule } from '@opensheetjs/core';
 import { decimalOperators, parseXlsxDecimalLiteral } from './validation-decimal.js';
 import { directXmlChildren, xmlAttribute } from './worksheet-losses.js';
 import { conditionalFormula } from './conditional-formula.js';
-import { resolveStyleColor, type ThemeColors } from './xlsx-style-colors.js';
+import { resolveStyleColor, type StyleColors } from './xlsx-style-colors.js';
 import {
   guardedTextConditional,
   literalTextConditional,
@@ -56,7 +56,7 @@ type DifferentialFormat = { style: ConditionalRule['style']; fixedColors: boolea
 
 export function readDifferentialFormat(
   xml: string,
-  theme?: ThemeColors,
+  colors?: StyleColors,
 ): DifferentialFormat | undefined {
   const differential = directXmlChildren(xml, 'dxf', 2);
   if (
@@ -79,7 +79,7 @@ export function readDifferentialFormat(
       for (const { name, fields, body } of font.children) {
         if (!fields || body.trim()) return;
         if (name === 'color') {
-          const color = resolveStyleColor(fields, theme);
+          const color = resolveStyleColor(fields, colors);
           if (!color) return;
           style.color = color.rgb;
           fixedColors ||= color.fixed;
@@ -110,7 +110,7 @@ export function readDifferentialFormat(
         pattern.fields.get('patternType') === 'solid' &&
         color.name === 'fgColor';
       const background =
-        (plain || solid) && !color.body.trim() && resolveStyleColor(color.fields, theme);
+        (plain || solid) && !color.body.trim() && resolveStyleColor(color.fields, colors);
       if (!background) return;
       style.background = background.rgb;
       fixedColors ||= background.fixed;

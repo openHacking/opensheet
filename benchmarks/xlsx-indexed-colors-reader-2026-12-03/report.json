@@ -1,0 +1,76 @@
+{
+  "openpyxl": "3.1.5",
+  "calc": "LibreOfficeDev 26.8.0.0.alpha0 2c87e51eeaa2b413ff4ae097b2705eea1995d8e5",
+  "procedure": "Author both sources with openpyxl. For the implicit case remove the palette element from the archive. Convert both with the built adapter and save source and converted copies in Calc. Compare palette references, explicit RGB colors, values, formats, borders and conditional rule styles with openpyxl, and independently compute tinted RGB with colorsys.",
+  "cases": {
+    "custom": {
+      "files": {
+        "custom.xlsx": "67747b80e4df44f599b41c2b0ee77f26acc874ac843884557beebc57bf7fcc7d",
+        "custom-source-calc.xlsx": "329110ca6932f09376e0b5ed4753761816a659556c934209a428ab25eb377415",
+        "custom-export.xlsx": "521a5bdfb35cb8bd3b59d307d55d2ab487dc8e79177d1cb1a6288b121f5469eb",
+        "custom-export-calc.xlsx": "c3aa52bf52810f5d6c088c0fe94c8e4d7157ccf9fc84c0fffaaee3e2802e2e05"
+      },
+      "A1": {
+        "value": 12.5,
+        "number_format": "0.00",
+        "font": "123456",
+        "solid_fill": "8899AA"
+      },
+      "A2": {
+        "source_border": "8CA098",
+        "converted_border": "8CA098"
+      },
+      "A3": {
+        "source_index": 65,
+        "calc_source_rgb": "FFFFFF",
+        "converted_font": "default, italic preserved"
+      },
+      "A4": {
+        "tint": -0.5,
+        "font": "091A2B"
+      },
+      "B1:B2": {
+        "converted_predicate": "IF(ISNUMBER(B1),B1>4,FALSE())",
+        "font": "8899AA",
+        "fill": "123456"
+      },
+      "A5": {
+        "palette_argb": "FF775533",
+        "calc_source_font": "color omitted, bold preserved",
+        "converted_font": "default, bold preserved"
+      }
+    },
+    "implicit": {
+      "files": {
+        "implicit.xlsx": "a93ddd044e9790832d9265c2b0640d0d0863ed6d275d1515343408d3a7d14e99",
+        "implicit-source-calc.xlsx": "5da590fb56c093e9cce610bd556fad8f9a9bba37df306666febd664f52cbcb7d",
+        "implicit-export.xlsx": "37cd939504bca6c7d5ed35ec9b647d01509401461fbf886f89e04fd13bbec29d",
+        "implicit-export-calc.xlsx": "a7f2e01346d8629c8176de52e81ca50923c2a88127f9d670912833e160a0ceb6"
+      },
+      "A1": {
+        "value": 12.5,
+        "number_format": "0.00",
+        "font": "9999FF",
+        "solid_fill": "993366"
+      },
+      "A2": {
+        "source_border": "FFFFCC",
+        "converted_border": "8CA098"
+      },
+      "A3": {
+        "source_index": 65,
+        "calc_source_rgb": "FFFFFF",
+        "converted_font": "default, italic preserved"
+      },
+      "A4": {
+        "tint": -0.5,
+        "font": "0000CC"
+      },
+      "B1:B2": {
+        "converted_predicate": "IF(ISNUMBER(B1),B1>4,FALSE())",
+        "font": "993366",
+        "fill": "9999FF"
+      }
+    }
+  }
+}

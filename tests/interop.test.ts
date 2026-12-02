@@ -331,6 +331,118 @@ it('ignores unverified theme parts while still resolving direct RGB tints', () =
   );
 });
 
+it.each([
+  ['custom', '#123456', '#8899aa', '#091a2b', 2],
+  ['implicit', '#9999ff', '#993366', '#0000cc', 1],
+] as const)(
+  'maps the %s XLSX indexed palette into direct and conditional styles',
+  async (name, color, background, tinted, losses) => {
+    const bytes = readFileSync(`benchmarks/xlsx-indexed-colors-reader-2026-12-03/${name}.xlsx`);
+    const input = XLSX.read(bytes, { bookFiles: true, cellStyles: false, cellNF: true });
+    const { file, report } = fromSheetJSWithRules(input);
+    expect(report.issues).toEqual(
+      expect.arrayContaining([
+        expect.objectContaining({ code: 'XLSX_STYLE_COLORS_FIXED', feature: 'style', count: 2 }),
+        expect.objectContaining({
+          code: 'XLSX_STYLE_COLORS_FIXED',
+          feature: 'conditional-formatting',
+          count: 1,
+        }),
+        expect.objectContaining({ code: 'XLSX_BORDER_COLOR_APPROXIMATED', count: 1 }),
+        expect.objectContaining({ code: 'STYLE_NOT_IMPORTED', address: 'A3', count: losses }),
+      ]),
+    );
+    expect(() => fromSheetJSWithRules(input, { unsupported: 'strict' })).toThrow(
+      expect.objectContaining({
+        details: expect.objectContaining({
+          issues: expect.arrayContaining([
+            expect.objectContaining({ code: 'XLSX_STYLE_COLORS_FIXED' }),
+          ]),
+        }),
+      }),
+    );
+    const book = await createWorkbook();
+    try {
+      await book.importJSON(file);
+      const [sheet] = book.getSheets();
+      expect(await sheet.getConditionalStyles('A1:A4')).toEqual([
+        { bold: true, color, background },
+        { border: true },
+        { italic: true },
+        { color: tinted },
+      ]);
+      expect(await sheet.getConditionalStyles('B1:B2')).toEqual([
+        { italic: true, color: background, background: color },
+        {},
+      ]);
+      expect((await book.getCell(sheet.id, 0, 0))?.numberFormat).toBe('0.00');
+      const output = writeXlsx(file, XLSX);
+      const reopened = fromSheetJSWithRules(XLSX.read(output.bytes, { bookFiles: true }));
+      expect(reopened.file.styles).toContainEqual({ bold: true, color, background });
+      expect(reopened.report.issues.some(({ code }) => code === 'XLSX_STYLE_COLORS_FIXED')).toBe(
+        false,
+      );
+    } finally {
+      await book.deleteStorage();
+    }
+  },
+);
+
+it('keeps indexed palette positions and declines to guess entries in ambiguous tables', () => {
+  const bytes = readFileSync('benchmarks/xlsx-indexed-colors-reader-2026-12-03/custom.xlsx');
+  const edit = (mutate: (xml: string) => string, part = 'xl/styles.xml') => {
+    const input: SheetJSWorkbook = XLSX.read(bytes, { bookFiles: true, cellStyles: false });
+    const entry = input.files![part];
+    const xml = new TextDecoder().decode(entry.content);
+    const changed = mutate(xml);
+    expect(changed).not.toBe(xml);
+    entry.content = new TextEncoder().encode(changed);
+    return fromSheetJSWithRules(input);
+  };
+  const partial = edit((xml) =>
+    xml.replace(
+      /(<indexedColors>)(.*?)(<\/indexedColors>)/,
+      (_whole, start: string, body: string, end: string) =>
+        start +
+        body
+          .match(/<rgbColor[^>]*\/>/g)!
+          .slice(0, 25)
+          .join('') +
+        end,
+    ),
+  );
+  expect(partial.file.styles).toContainEqual({ bold: true, color: '#123456' });
+  expect(partial.file.styles).not.toContainEqual(
+    expect.objectContaining({ background: '#993366' }),
+  );
+  const invalidSlot = edit((xml) =>
+    xml.replace('rgb="00123456"', 'xmlns="urn:other" rgb="00123456"'),
+  );
+  expect(invalidSlot.file.styles).toContainEqual({ bold: true, background: '#8899aa' });
+  for (const mutate of [
+    (xml: string) => xml.replace('</indexedColors>', '</indexedColors><indexedColors/>'),
+    (xml: string) => xml.replace('</indexedColors>', '<rgbColor rgb="00FFFFFF"/></indexedColors>'),
+    (xml: string) => xml.replace('<colors>', '<colors xmlns="urn:other">'),
+    (xml: string) =>
+      xml
+        .replace(/<(\/?)colors(?=>)/g, '<$1x:colors')
+        .replace(
+          '<x:colors>',
+          '<x:colors xmlns:x="http://schemas.openxmlformats.org/spreadsheetml/2006/main">',
+        ),
+    (xml: string) => xml.replace('<indexedColors>', '<indexedColors>invalid'),
+  ]) {
+    const { file, report } = edit(mutate);
+    expect(file.styles).toContainEqual({ bold: true });
+    expect(report.issues.some(({ code }) => code === 'XLSX_STYLE_COLORS_FIXED')).toBe(false);
+  }
+  const unbound = edit(
+    (xml) => xml.replace('spreadsheetml.styles+xml', 'officedocument.theme+xml'),
+    '[Content_Types].xml',
+  );
+  expect(unbound.report.issues.some(({ code }) => code === 'XLSX_STYLE_COLORS_FIXED')).toBe(false);
+});
+
 it('keeps generated number formats and reports unsupported or unverified XLSX base style patches', async () => {
   const book = await createWorkbook();
   try {

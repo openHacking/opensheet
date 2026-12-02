@@ -190,7 +190,7 @@ function convertSheetJS(
   );
   const differentialFormats =
     conditionalSources?.styles?.map((xml) =>
-      readDifferentialFormat(xml, conditionalSources.theme),
+      readDifferentialFormat(xml, conditionalSources.colors),
     ) ?? [];
   const textRepairs = astralTextRepairs(textParts);
   let textRecoveryIncomplete = textRepairs.incomplete;
@@ -389,7 +389,7 @@ function convertSheetJS(
           action: 'approximated',
           severity: 'warning',
           sheetId: sh.id,
-          message: 'Theme and tinted conditional-format colors were stored as fixed RGB',
+          message: 'Theme, indexed, and tinted conditional-format colors were stored as fixed RGB',
           count: fixedColorRules,
         });
       if (rules.length < total)
@@ -577,7 +577,7 @@ function convertSheetJS(
       add(r, {
         code: 'XLSX_STYLE_COLORS_FIXED',
         feature: 'style',
-        message: 'Theme and tinted cell colors were stored as fixed RGB',
+        message: 'Theme, indexed, and tinted cell colors were stored as fixed RGB',
         action: 'approximated',
         severity: 'warning',
         sheetId: sh.id,

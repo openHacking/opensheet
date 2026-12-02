@@ -1164,9 +1164,11 @@ test('keeps theme and tinted cell colors after exporting fixed RGB and reopening
       buffer: bytes,
     });
   await upload(buffer);
-  await expect(review).toContainText('Theme and tinted cell colors were stored as fixed RGB');
   await expect(review).toContainText(
-    'Theme and tinted conditional-format colors were stored as fixed RGB',
+    'Theme, indexed, and tinted cell colors were stored as fixed RGB',
+  );
+  await expect(review).toContainText(
+    'Theme, indexed, and tinted conditional-format colors were stored as fixed RGB',
   );
   await review.getByRole('button', { name: 'Import converted workbook' }).click();
   await expect(page.getByRole('tab', { name: 'Theme colors', exact: true })).toBeVisible();
@@ -1213,4 +1215,62 @@ test('keeps theme and tinted cell colors after exporting fixed RGB and reopening
     ],
     fmt: '0.00',
   });
+});
+
+test('keeps custom indexed colors in cell styles and conditional formatting after XLSX reimport', async ({
+  page,
+}) => {
+  await page.goto('/#budget');
+  await expect(page.locator('#scene-select')).toBeEnabled();
+  const bytes = readFileSync(
+    new URL('../../benchmarks/xlsx-indexed-colors-reader-2026-12-03/custom.xlsx', import.meta.url),
+  );
+  const upload = (buffer: Buffer) =>
+    page.locator('#file').setInputFiles({
+      name: 'palette.xlsx',
+      mimeType: 'application/octet-stream',
+      buffer,
+    });
+  const review = page.getByRole('dialog', { name: 'Compatibility report' });
+  await upload(bytes);
+  await expect(review).toContainText(
+    'Theme, indexed, and tinted cell colors were stored as fixed RGB',
+  );
+  await expect(review).toContainText(
+    'Theme, indexed, and tinted conditional-format colors were stored as fixed RGB',
+  );
+  await expect(review).toContainText('Uniform thin borders use the OpenSheet outline color');
+  await review.getByRole('button', { name: 'Import converted workbook' }).click();
+  const sheetTab = page.getByRole('tab', { name: 'Palette', exact: true });
+  await expect(sheetTab).toBeVisible();
+  const readStyles = () =>
+    page.evaluate(async () => {
+      const book = window.opensheet.getWorkbook();
+      const [sheet] = book.getSheets();
+      return {
+        styles: await sheet.getConditionalStyles('A1:B2'),
+        format: (await book.getCell(sheet.id, 0, 0))?.numberFormat,
+      };
+    });
+  const expected = {
+    styles: [
+      { bold: true, color: '#123456', background: '#8899aa' },
+      { italic: true, color: '#8899aa', background: '#123456' },
+      { border: true },
+      {},
+    ],
+    format: '0.00',
+  };
+  await expect.poll(readStyles).toEqual(expected);
+  await page.locator('#export-xlsx').click();
+  await expect(review).toContainText('Supported base cell styles written to XLSX');
+  const download = page.waitForEvent('download');
+  await review.getByRole('button', { name: 'Download converted XLSX' }).click();
+  const converted = await download;
+  const prior = await page.evaluate(() => window.opensheet.getWorkbook().id);
+  await upload(readFileSync((await converted.path())!));
+  await page.waitForFunction((id) => window.opensheet.getWorkbook().id !== id, prior);
+  await page.reload();
+  await expect(sheetTab).toBeVisible();
+  await expect.poll(readStyles).toEqual(expected);
 });

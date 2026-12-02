@@ -1,5 +1,11 @@
 # Verification
 
+## XLSX legacy indexed colors (2026-12-03)
+
+Two openpyxl-authored workbooks use the same indexed font, fill, border and conditional styles with different palettes. One declares custom colors and the other uses the implied XLSX defaults. Calc source readback and Python's HLS conversion independently confirm the supported RGB and tinted colors. Calc resolves system background index 65 to white in these samples and drops the custom entry with a nonzero alpha byte. OpenSheet reports both as omitted and retains italic and bold. [Files, independent observations and SHA-256 hashes](../benchmarks/xlsx-indexed-colors-reader-2026-12-03/report.json), [SpreadsheetML indexed-color table](https://learn.microsoft.com/en-us/dotnet/api/documentformat.openxml.spreadsheet.indexedcolors).
+
+openpyxl verified the stored RGB, values, sampled number format and guarded conditional predicate in both OpenSheet exports and their Calc saves. The exports use the OpenSheet outline color. Tests cover malformed and ambiguous palettes, a missing part binding, strict-mode rejection, and import, download, reimport and reopen in three browsers. [Adapter tests](../tests/interop.test.ts), [browser test](../tests/e2e/xlsx-rule-loss.spec.ts).
+
 ## XLSX theme and tinted colors (2026-12-03)
 
 An openpyxl-authored workbook uses a custom theme with distinct light and dark slots, accent colors, system-color fallbacks and positive and negative tints. The adapter also resolves a directly tinted RGB and themed font and fill colors in a conditional rule. It warns when colors are stored as fixed RGB. An unsupported scRGB slot loses its font color and retains the cell's bold style. [Independent observations and SHA-256 hashes](../benchmarks/xlsx-theme-colors-reader-2026-12-03/report.json), [SpreadsheetML tint definition](https://learn.microsoft.com/en-us/dotnet/api/documentformat.openxml.spreadsheet.color).

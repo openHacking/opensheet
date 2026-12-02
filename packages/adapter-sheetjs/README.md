@@ -25,7 +25,7 @@ Formula conditional formatting round-trips a bounded set of same-sheet compariso
 
 XLSX import and byte export map supported direct font, fill, alignment and uniform thin outlines, including styled blanks. Export retains each cell's number format and discloses omitted fields or skipped patches. Import of styled blanks requires SheetJS stubs. [Style verification](../../docs/verification.md#xlsx-direct-base-style-export-2026-12-03), [border verification](../../docs/verification.md#xlsx-uniform-cell-borders-2026-12-03).
 
-Verified XLSX theme colors and lightness tints in cell and conditional styles are imported as fixed RGB. The compatibility report records the lost theme linkage. [Color verification](../../docs/verification.md#xlsx-theme-and-tinted-colors-2026-12-03).
+Supported XLSX theme colors, legacy indexed colors and lightness tints in cell and conditional styles are imported as fixed RGB. The compatibility report records the lost palette linkage. [Theme color verification](../../docs/verification.md#xlsx-theme-and-tinted-colors-2026-12-03), [indexed color verification](../../docs/verification.md#xlsx-legacy-indexed-colors-2026-12-03).
 
 XLSX import and export report a potential semantic difference for detected `MATCH` and `VLOOKUP` calls. This conservative warning does not inspect the current lookup data: errors, blanks and wildcard matches can behave differently across applications. Strict conversion rejects the warning. The independent reader cases and their limits are documented in [formula reader findings](../../docs/formula-reader-findings.md). Other lookup functions and syntaxes are not fully audited.
 
