@@ -5,7 +5,10 @@ import {
   parseAddress,
   parseRange,
   type CellStyle,
+  type FilterCriterion,
+  type Rect,
   type WorkbookFile,
+  type WorksheetFilter,
 } from '@opensheetjs/core';
 import { add } from './report.js';
 import type { CompatibilityReport, SheetJSWorkbook } from './types.js';
@@ -1620,11 +1623,117 @@ function neutralSheetView(view: Map<string, string>): boolean {
   );
 }
 
+type ImportedFilter = Extract<NonNullable<WorksheetFilter>, { criteria: unknown }> & {
+  range: Rect;
+};
+
 export type WorksheetStructure = {
-  filter?: { address?: string };
+  filter?: { address?: string; native?: ImportedFilter; hiddenRows?: number[] };
   sorts: { address?: string }[];
   incomplete?: boolean;
 };
+
+const filterNumber = /^[+-]?(?:\d+(?:\.\d*)?|\.\d+)(?:[eE][+-]?\d+)?$/;
+const orderedFilterOperators = new Map<string, 'gt' | 'gte' | 'lt' | 'lte'>([
+  ['greaterThan', 'gt'],
+  ['greaterThanOrEqual', 'gte'],
+  ['lessThan', 'lt'],
+  ['lessThanOrEqual', 'lte'],
+]);
+
+function readFilterColumn(xml: string, range: Rect) {
+  const group = directXmlChildren(xml, 'filterColumn', 1);
+  const id = group?.fields.get('colId');
+  if (
+    !group ||
+    id === undefined ||
+    !/^\d{1,4}$/.test(id) ||
+    Number(id) >= range.endColumn - range.startColumn ||
+    [...group.fields.keys()].some((key) => !['colId', 'hiddenButton', 'showButton'].includes(key))
+  )
+    return;
+  const column = range.startColumn + Number(id);
+  const child = group.children[0];
+  if (!child || !['filters', 'customFilters'].includes(child.name)) return;
+  const list = child.name === 'filters';
+  const contents = directXmlChildren(child.xml, child.name, list ? 64 : 2);
+  if (!contents) return;
+  const booleanKey = list ? 'blank' : 'and';
+  const flag = contents.fields.get(booleanKey);
+  if ([...contents.fields.keys()].some((key) => key !== booleanKey)) return;
+  if (flag !== undefined && !['0', '1', 'false', 'true'].includes(flag)) return;
+  const enabled = flag === '1' || flag === 'true';
+  const criteria: FilterCriterion[] = [];
+  for (const item of contents.children) {
+    const value = item.fields?.get('val');
+    if (value === undefined || item.body.trim() || value.length > 1000) return;
+    if (list) {
+      if (
+        item.name !== 'filter' ||
+        item.fields?.size !== 1 ||
+        !value.trim() ||
+        filterNumber.test(value.trim()) ||
+        /^(?:true|false)$/i.test(value.trim()) ||
+        /[\u0000-\u001f]|_x[\da-f]{4}_/i.test(value)
+      )
+        return;
+      criteria.push({ column, operator: 'eq', value });
+    } else {
+      const operator = orderedFilterOperators.get(item.fields?.get('operator') ?? '');
+      if (
+        item.name !== 'customFilter' ||
+        item.fields?.size !== 2 ||
+        !operator ||
+        !filterNumber.test(value) ||
+        !Number.isFinite(Number(value))
+      )
+        return;
+      criteria.push({ column, operator, value: Number(value) });
+    }
+  }
+  if (list && enabled) criteria.unshift({ column, operator: 'isBlank' });
+  if (!criteria.length) return;
+  return { column, criteria, any: criteria.length > 1 && (list || !enabled) };
+}
+
+function nativeWorksheetFilter(
+  xml: string,
+  fields: Map<string, string>,
+): ImportedFilter | undefined {
+  const ref = fields.get('ref');
+  if (fields.size !== 1 || !ref || !/^[A-Z]{1,3}[1-9]\d{0,6}:[A-Z]{1,3}[1-9]\d{0,6}$/.test(ref))
+    return;
+  let range: Rect;
+  try {
+    range = parseRange(ref);
+  } catch {
+    return;
+  }
+  const [first, last] = ref.split(':');
+  if (
+    address(range.startRow, range.startColumn) !== first ||
+    address(range.endRow - 1, range.endColumn - 1) !== last ||
+    range.endRow - range.startRow < 2
+  )
+    return;
+  const filter = directXmlChildren(xml, 'autoFilter', 65);
+  if (!filter) return;
+  const criteria: FilterCriterion[] = [];
+  const columns = new Set<number>();
+  let any = false;
+  for (const entry of filter.children) {
+    if (entry.name === 'sortState' && entry.fields && !entry.fields.has('xmlns')) continue;
+    if (entry.name !== 'filterColumn') return;
+    const group = readFilterColumn(entry.xml, range);
+    if (!group || columns.has(group.column)) return;
+    columns.add(group.column);
+    any ||= group.any;
+    criteria.push(...group.criteria);
+    if (criteria.length > 64) return;
+  }
+  if (!criteria.length || (any && columns.size > 1)) return;
+  return { mode: any ? 'any' : 'all', headerRows: 1, range, criteria };
+}
 
 function inspectWorksheetStructure(xml: string): WorksheetStructure | undefined {
   if (!/<(?:[\w.-]+:)?(?:autoFilter|sortState)(?=[\s/>])/.test(xml)) return;
@@ -1649,7 +1758,7 @@ function inspectWorksheetStructure(xml: string): WorksheetStructure | undefined 
     if (name === 'sortState') result.sorts.push(location(fields));
     else {
       if (result.filter) result.incomplete = true;
-      result.filter ??= location(fields);
+      result.filter ??= { ...location(fields), native: nativeWorksheetFilter(child, fields) };
       const filter = directXmlChildren(child, 'autoFilter', 2, sortName);
       if (!filter) result.incomplete = true;
       for (const sort of filter?.children ?? []) {
@@ -1659,6 +1768,7 @@ function inspectWorksheetStructure(xml: string): WorksheetStructure | undefined 
       }
     }
   }
+  if (result.incomplete && result.filter) delete result.filter.native;
   return result;
 }
 
@@ -1669,11 +1779,17 @@ export function reportWorksheetStructure(
 ) {
   if (structure.filter)
     add(report, {
-      code: 'XLSX_WORKSHEET_FILTER_DROPPED',
+      code:
+        sheetId && structure.filter.native
+          ? 'XLSX_WORKSHEET_FILTER_IMPORTED'
+          : 'XLSX_WORKSHEET_FILTER_DROPPED',
       feature: 'worksheet-filter',
-      action: 'dropped',
+      action: sheetId && structure.filter.native ? 'approximated' : 'dropped',
       severity: 'warning',
-      message: 'Worksheet filter range and criteria are not imported',
+      message:
+        sheetId && structure.filter.native
+          ? 'Worksheet filter imported. Matching uses typed cell values, and hidden rows stay hidden when the filter is cleared'
+          : 'Worksheet filter range and criteria are not imported',
       sheetId,
       address: sheetId ? structure.filter.address : undefined,
     });
@@ -1926,7 +2042,13 @@ export function reportWorksheetLosses(
         (defaultStyle ||
           /<(?:[\w.-]+:)?(?:(?:c|row|col)\b[^<>]*\s(?:s|style)\s*=|sheetProtection\b)/.test(xml)),
     );
-    const inspectTree = inspectViews || (inspectStyles && sheetName !== undefined);
+    const restoredFilter = sheetName ? structure?.filter?.native : undefined;
+    const hiddenRows: number[] = [];
+    let filterRowsVerified = !!restoredFilter;
+    let sawSheetData = false;
+    let lastFilterRow = -1;
+    const inspectTree =
+      inspectViews || (inspectStyles && sheetName !== undefined) || !!restoredFilter;
     const audit: BaseStyleAudit = {
       covered: false,
       cells: 0,
@@ -1997,6 +2119,44 @@ export function reportWorksheetLosses(
             safeTree = false;
           if (safeStyleTree)
             safeStyleTree = auditWorksheetStyleTag(nodeName, tag, stack, cellFormats, audit);
+          if (restoredFilter && filterRowsVerified) {
+            if (
+              stack.length === 1 &&
+              (nodeName === 'sheetData' || nodeName.endsWith(':sheetData'))
+            ) {
+              filterRowsVerified =
+                !sawSheetData && nodeName === 'sheetData' && attributes(tag)?.size === 0;
+              sawSheetData = true;
+            }
+            if (
+              stack.length === 2 &&
+              stack[1] === 'sheetData' &&
+              (nodeName === 'row' || nodeName.endsWith(':row'))
+            ) {
+              const fields = attributes(tag);
+              const index = fields?.get('r') ?? '';
+              const hidden = fields?.get('hidden') ?? '0';
+              const row = Number(index) - 1;
+              if (
+                nodeName !== 'row' ||
+                !fields ||
+                fields.has('xmlns') ||
+                !/^[1-9]\d{0,6}$/.test(index) ||
+                row <= lastFilterRow ||
+                !['0', '1', 'false', 'true'].includes(hidden)
+              )
+                filterRowsVerified = false;
+              else {
+                lastFilterRow = row;
+                if (
+                  (hidden === '1' || hidden === 'true') &&
+                  row >= restoredFilter.range.startRow &&
+                  row < restoredFilter.range.endRow
+                )
+                  hiddenRows.push(row);
+              }
+            }
+          }
           if (
             nodeName === 'selection' &&
             stack.length === 3 &&
@@ -2052,6 +2212,13 @@ export function reportWorksheetLosses(
       }
     }
     if (stack.length) safeTree = safeStyleTree = false;
+    if (restoredFilter && structure?.filter) {
+      if (filterRowsVerified && sawSheetData) structure.filter.hiddenRows = hiddenRows;
+      else {
+        delete structure.filter.native;
+        structure.incomplete = true;
+      }
+    }
     if (inspectStyles) {
       if (sheetName && safeStyleTree && rootSeen) {
         availableStyleCells -= audit.styles.size;

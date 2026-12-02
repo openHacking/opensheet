@@ -1,0 +1,208 @@
+{
+  "openpyxl": "3.1.5",
+  "calc": "LibreOfficeDev 26.8.0.0.alpha0 2c87e51eeaa2b413ff4ae097b2705eea1995d8e5",
+  "procedure": "Author the workbook with openpyxl, save it as XLSX in Calc, then compare each filter range, its criteria, hidden row flags and cell values with openpyxl.",
+  "scope": "A rectangle starting away from A1 combines one literal text option with two inclusive/exclusive numeric bounds. A second rectangle combines literal options and blank on one column. A third combines multi-option OR with a separate column and is outside the supported flat native predicate profile.",
+  "files": {
+    "source-calc.xlsx": {
+      "sha256": "b9fe90ffa4f182467fa6338fdb9ea00fd943ddb493fe1ec39690d5f8942e9e3e",
+      "sheets": {
+        "Orders": {
+          "range": "B3:C7",
+          "criteria": [
+            {
+              "column": 0,
+              "values": [
+                "North"
+              ],
+              "blank": false
+            },
+            {
+              "column": 1,
+              "bounds": [
+                {
+                  "operator": "greaterThanOrEqual",
+                  "value": "10"
+                },
+                {
+                  "operator": "lessThan",
+                  "value": "40"
+                }
+              ],
+              "and": true
+            }
+          ],
+          "hiddenRows": [
+            4
+          ],
+          "values": {
+            "B3": "Region",
+            "C3": "Units",
+            "B4": "North",
+            "C4": 15,
+            "B5": "South",
+            "C5": 30,
+            "B6": "North",
+            "C6": 2,
+            "B7": "North",
+            "C7": 16,
+            "B8": "South",
+            "C8": 1
+          }
+        },
+        "Options": {
+          "range": "A1:A5",
+          "criteria": [
+            {
+              "column": 0,
+              "values": [
+                "Open",
+                "Review"
+              ],
+              "blank": true
+            }
+          ],
+          "hiddenRows": [],
+          "values": {
+            "A1": "Status",
+            "A2": "Open",
+            "A3": "Closed",
+            "A4": "Review",
+            "A6": "Outside"
+          }
+        },
+        "Mixed": {
+          "range": "A1:B3",
+          "criteria": [
+            {
+              "column": 0,
+              "values": [
+                "North",
+                "South"
+              ],
+              "blank": false
+            },
+            {
+              "column": 1,
+              "bounds": [
+                {
+                  "operator": "greaterThan",
+                  "value": "10"
+                }
+              ]
+            }
+          ],
+          "hiddenRows": [],
+          "values": {
+            "A1": "Region",
+            "B1": "Units",
+            "A2": "North",
+            "B2": 5,
+            "A3": "South",
+            "B3": 15
+          }
+        }
+      }
+    },
+    "source.xlsx": {
+      "sha256": "f7230833188056501852b248da1046e2d3f254c1c142d9daf42a22977797addd",
+      "sheets": {
+        "Orders": {
+          "range": "B3:C7",
+          "criteria": [
+            {
+              "column": 0,
+              "values": [
+                "North"
+              ],
+              "blank": false
+            },
+            {
+              "column": 1,
+              "bounds": [
+                {
+                  "operator": "greaterThanOrEqual",
+                  "value": "10"
+                },
+                {
+                  "operator": "lessThan",
+                  "value": "40"
+                }
+              ],
+              "and": true
+            }
+          ],
+          "hiddenRows": [
+            4
+          ],
+          "values": {
+            "B3": "Region",
+            "C3": "Units",
+            "B4": "North",
+            "C4": 15,
+            "B5": "South",
+            "C5": 30,
+            "B6": "North",
+            "C6": 2,
+            "B7": "North",
+            "C7": 16,
+            "B8": "South",
+            "C8": 1
+          }
+        },
+        "Options": {
+          "range": "A1:A5",
+          "criteria": [
+            {
+              "column": 0,
+              "values": [
+                "Open",
+                "Review"
+              ],
+              "blank": true
+            }
+          ],
+          "hiddenRows": [],
+          "values": {
+            "A1": "Status",
+            "A2": "Open",
+            "A3": "Closed",
+            "A4": "Review",
+            "A6": "Outside"
+          }
+        },
+        "Mixed": {
+          "range": "A1:B3",
+          "criteria": [
+            {
+              "column": 0,
+              "values": [
+                "North",
+                "South"
+              ],
+              "blank": false
+            },
+            {
+              "column": 1,
+              "bounds": [
+                {
+                  "operator": "greaterThan",
+                  "value": "10"
+                }
+              ]
+            }
+          ],
+          "hiddenRows": [],
+          "values": {
+            "A1": "Region",
+            "B1": "Units",
+            "A2": "North",
+            "B2": 5,
+            "A3": "South",
+            "B3": 15
+          }
+        }
+      }
+    }
+  }
+}

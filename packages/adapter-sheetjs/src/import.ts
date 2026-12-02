@@ -288,13 +288,23 @@ function convertSheetJS(
         maxCol = Math.max(maxCol, range.endColumn);
       }
     }
+    const structure = worksheetStructures.get(name);
+    if (structure?.filter?.native && Object.hasOwn(ws, '!fullref')) {
+      delete structure.filter.native;
+      structure.incomplete = true;
+    }
+    const nativeFilter = structure?.filter?.native;
+    if (nativeFilter) {
+      maxRow = Math.max(maxRow, nativeFilter.range.endRow);
+      maxCol = Math.max(maxCol, nativeFilter.range.endColumn);
+    }
     const sh = createWorkbookFile({
       sheets: [{ name, rows: Math.max(100, maxRow), columns: Math.max(26, maxCol) }],
     }).sheets[0];
     if (freeze) sh.freeze = freeze;
+    if (nativeFilter) sh.filter = nativeFilter;
     sh.hidden = !!input.Workbook?.Sheets?.[index]?.Hidden;
     snapshot.sheets.push(sh);
-    const structure = worksheetStructures.get(name);
     if (structure) reportWorksheetStructure(r, structure, sh.id);
     const baseStyle = baseStyles.get(name);
     if (baseStyle) {
@@ -639,6 +649,11 @@ function convertSheetJS(
           ...(m.hidden ? { hidden: true } : {}),
         };
     });
+    if (nativeFilter)
+      for (const row of structure?.filter?.hiddenRows ?? []) {
+        const rows = (sh.rows.meta ??= {});
+        rows[row] = { ...rows[row], hidden: true };
+      }
     colMeta.forEach((m: any, i: number) => {
       if (m) {
         (sh.columns.meta ??= {})[i] = {

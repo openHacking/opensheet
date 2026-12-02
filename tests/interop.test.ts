@@ -591,8 +591,8 @@ it.each([
     const expected = [
       { code: 'XLSX_TABLE_PARTS_DROPPED', action: 'dropped', count: 2 },
       {
-        code: 'XLSX_WORKSHEET_FILTER_DROPPED',
-        action: 'dropped',
+        code: 'XLSX_WORKSHEET_FILTER_IMPORTED',
+        action: 'approximated',
         sheetId: filtered.id,
         address: 'B3',
         count: 1,
@@ -619,7 +619,12 @@ it.each([
         }),
       }),
     );
-    expect(filtered.filter).toBeNull();
+    expect(filtered.filter).toEqual({
+      mode: 'all',
+      headerRows: 1,
+      range: { startRow: 2, endRow: 6, startColumn: 1, endColumn: 4 },
+      criteria: [{ column: 1, operator: 'eq', value: 'North' }],
+    });
     const book = await createWorkbook();
     try {
       await book.importJSON(result.file);
@@ -670,7 +675,7 @@ it('scopes filter and sort reporting while counting declared table package parts
   expect(result.report.issues).toContainEqual(
     expect.objectContaining({ code: 'XLSX_TABLE_PARTS_DROPPED', count: 2 }),
   );
-  for (const code of ['XLSX_WORKSHEET_FILTER_DROPPED', 'XLSX_WORKSHEET_SORT_STATE_DROPPED']) {
+  for (const code of ['XLSX_WORKSHEET_FILTER_IMPORTED', 'XLSX_WORKSHEET_SORT_STATE_DROPPED']) {
     const [issue, ...duplicates] = result.report.issues.filter((issue) => issue.code === code);
     expect(issue).toMatchObject({ sheetId: result.file.sheets[1].id, address: 'B3', count: 1 });
     expect(duplicates).toHaveLength(0);
@@ -683,13 +688,109 @@ it('scopes filter and sort reporting while counting declared table package parts
     expect.objectContaining({ code: 'XLSX_WORKSHEET_FILTER_INSPECTION_INCOMPLETE', count: 1 }),
   );
   expect(
-    incomplete.report.issues.some(({ code }) => code === 'XLSX_WORKSHEET_FILTER_DROPPED'),
+    incomplete.report.issues.some(({ code }) => code === 'XLSX_WORKSHEET_FILTER_IMPORTED'),
   ).toBe(false);
   const parsedOnly = fromSheetJS({ ...input, files: undefined }).report.issues;
   expect(parsedOnly).toContainEqual(
     expect.objectContaining({ code: 'UNSUPPORTED_METADATA', feature: '!autofilter' }),
   );
   expect(parsedOnly.some(({ code }) => code === 'XLSX_TABLE_PARTS_DROPPED')).toBe(false);
+});
+
+it.each(['source.xlsx', 'source-calc.xlsx'])(
+  'restores scoped XLSX filters and the separate hidden flag in %s',
+  async (name) => {
+    const bytes = readFileSync(`benchmarks/xlsx-worksheet-filter-reader-2026-12-03/${name}`);
+    const input = XLSX.read(bytes, { bookFiles: true, cellStyles: false, sheetStubs: true });
+    const { file, report } = fromSheetJSWithRules(input);
+    const [orders, options, mixed] = file.sheets;
+    expect(orders.filter).toEqual({
+      mode: 'all',
+      headerRows: 1,
+      range: { startRow: 2, endRow: 7, startColumn: 1, endColumn: 3 },
+      criteria: [
+        { column: 1, operator: 'eq', value: 'North' },
+        { column: 2, operator: 'gte', value: 10 },
+        { column: 2, operator: 'lt', value: 40 },
+      ],
+    });
+    expect(options.filter).toEqual({
+      mode: 'any',
+      headerRows: 1,
+      range: { startRow: 0, endRow: 5, startColumn: 0, endColumn: 1 },
+      criteria: [
+        { column: 0, operator: 'isBlank' },
+        { column: 0, operator: 'eq', value: 'Open' },
+        { column: 0, operator: 'eq', value: 'Review' },
+      ],
+    });
+    expect(mixed.filter).toBeNull();
+    expect(report.issues).toEqual(
+      expect.arrayContaining([
+        expect.objectContaining({
+          code: 'XLSX_WORKSHEET_FILTER_IMPORTED',
+          sheetId: orders.id,
+          action: 'approximated',
+          address: 'B3',
+        }),
+        expect.objectContaining({
+          code: 'XLSX_WORKSHEET_FILTER_DROPPED',
+          sheetId: mixed.id,
+          action: 'dropped',
+          address: 'A1',
+        }),
+      ]),
+    );
+    const book = await createWorkbook();
+    try {
+      await book.importJSON(file);
+      const [first, second] = book.getSheets();
+      const manual = () => {
+        const sheet = book.sheetData(first.id);
+        return sheet.rows[sheet.rowOrder[3]]?.hidden;
+      };
+      expect(book.filteredRows(first.id)).toEqual([4, 5]);
+      expect(book.filteredRows(second.id)).toEqual([2]);
+      expect(manual()).toBe(true);
+      await first.range('C6').setValues([[12]]);
+      expect(book.filteredRows(first.id)).toEqual([4]);
+      await first.setFilter(null);
+      expect(book.filteredRows(first.id)).toEqual([]);
+      expect(manual()).toBe(true);
+      await book.undo();
+      expect(book.filteredRows(first.id)).toEqual([4]);
+    } finally {
+      await book.deleteStorage();
+    }
+  },
+);
+
+it('declines ambiguous and unsupported raw filter representations', () => {
+  const bytes = readFileSync('benchmarks/xlsx-worksheet-filter-reader-2026-12-03/source.xlsx');
+  for (const mutate of [
+    (xml: string) => xml.replace('ref="B3:C7"', 'ref="C7:B3"'),
+    (xml: string) => xml.replace('val="North"', 'val="100"'),
+    (xml: string) => xml.replace('and="1"', 'and="0"'),
+    (xml: string) => xml.replace('colId="1"', 'colId="0"'),
+    (xml: string) => xml.replace('hidden="1"', 'hidden="bogus"'),
+    (xml: string) => xml.replace('<row r="5">', '<row r="4">'),
+    (xml: string) => xml.replace('<filters ', '<filters xmlns="urn:other" '),
+  ]) {
+    const input: SheetJSWorkbook = XLSX.read(bytes, { bookFiles: true });
+    const entry = input.files!['xl/worksheets/sheet1.xml'];
+    const xml = new TextDecoder().decode(entry.content);
+    const changed = mutate(xml);
+    expect(changed).not.toBe(xml);
+    entry.content = new TextEncoder().encode(changed);
+    const { file, report } = fromSheetJS(input);
+    expect(file.sheets[0].filter).toBeNull();
+    expect(report.issues).toContainEqual(
+      expect.objectContaining({
+        code: 'XLSX_WORKSHEET_FILTER_DROPPED',
+        sheetId: file.sheets[0].id,
+      }),
+    );
+  }
 });
 
 it('keeps generated number formats and reports unsupported or unverified XLSX base style patches', async () => {

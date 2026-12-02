@@ -1438,7 +1438,7 @@
         "Region & Month!D5": 20,
         "Plain!A2": 9
       },
-      "expectedLoss": "Two table parts, one worksheet filter and one sort declaration are dropped. Cell content, row visibility and the sampled number format are retained.",
+      "expectedLoss": "Two table parts and one sort declaration are dropped. The worksheet filter uses the typed native matching profile with a warning. Cell content, hidden row flags and the sampled number format are retained.",
       "expectedImportIssues": [
         {
           "code": "XLSX_TABLE_PARTS_DROPPED",
@@ -1446,8 +1446,8 @@
           "count": 2
         },
         {
-          "code": "XLSX_WORKSHEET_FILTER_DROPPED",
-          "action": "dropped",
+          "code": "XLSX_WORKSHEET_FILTER_IMPORTED",
+          "action": "approximated",
           "count": 1,
           "address": "B3"
         },
@@ -1466,6 +1466,51 @@
       "expectedNumberFormats": {
         "Orders!B2": "0.00"
       }
+    },
+    {
+      "id": "xlsx-worksheet-filter",
+      "source": "../../../benchmarks/xlsx-worksheet-filter-reader-2026-12-03/source.xlsx",
+      "sha256": "f7230833188056501852b248da1046e2d3f254c1c142d9daf42a22977797addd",
+      "provenance": "Synthetic openpyxl workbook with offset and single-column worksheet filters and a separate hidden row. CC0 fixture data.",
+      "features": [
+        "scoped-worksheet-filter",
+        "worksheet-filter-text-and-number",
+        "worksheet-filter-blank-option"
+      ],
+      "expectedValues": {
+        "Orders!B4": "North",
+        "Orders!C4": 15,
+        "Orders!C6": 2,
+        "Orders!C8": 1,
+        "Options!A5": null,
+        "Mixed!B3": 15
+      },
+      "expectedLoss": "Two worksheet filters use typed native matching and one nested expression is reported as dropped. The source hidden row is retained.",
+      "expectedImportIssues": [
+        {
+          "code": "XLSX_WORKSHEET_FILTER_IMPORTED",
+          "action": "approximated",
+          "count": 1,
+          "address": "B3"
+        },
+        {
+          "code": "XLSX_WORKSHEET_FILTER_IMPORTED",
+          "action": "approximated",
+          "count": 1,
+          "address": "A1"
+        },
+        {
+          "code": "XLSX_WORKSHEET_FILTER_DROPPED",
+          "action": "dropped",
+          "count": 1,
+          "address": "A1"
+        }
+      ],
+      "independentProcedure": "Author the workbook with openpyxl, save it as XLSX in Calc, then compare each filter range, its criteria, hidden row flags and cell values with openpyxl.",
+      "evidence": "../../../benchmarks/xlsx-worksheet-filter-reader-2026-12-03/report.json",
+      "evidenceFilesPath": ["files"],
+      "limitations": "Single source and Calc save. Typed matching and Excel filter behavior may differ.",
+      "strictImport": "rejects"
     }
   ]
 }

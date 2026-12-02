@@ -1,5 +1,11 @@
 # Verification
 
+## XLSX worksheet filter import (2026-12-03)
+
+openpyxl and Calc agree on three worksheet ranges, their literals and comparison bounds, all cell values and the explicitly hidden matching row. OpenSheet restores the offset text-and-numeric interval and the single-column alternatives with a blank option. It reports the unsupported expression that combines alternatives on one column with a condition on another. The imported filter uses typed matching and the original hidden row remains hidden after clearing it. [Independent files and hashes](../benchmarks/xlsx-worksheet-filter-reader-2026-12-03/report.json), [SpreadsheetML AutoFilter](https://learn.microsoft.com/en-us/dotnet/api/documentformat.openxml.spreadsheet.autofilter).
+
+Adapter tests check the source and Calc save with parsed styles disabled, raw row visibility, strict mode, duplicate and conflicting conditions, malformed row records and namespaces. The browser test edits an imported numeric criterion's input, reopens the workbook and clears and restores the filter through undo. [Adapter tests](../tests/interop.test.ts), [browser test](../tests/e2e/xlsx-rule-loss.spec.ts).
+
 ## Range-scoped native filters (2026-12-03)
 
 The native filter test covers a two-row header in a rectangle, conditions on absolute columns, invalid range rejection without a revision change, inserts at both ends and inside the range, and deletion of header rows, condition columns and the last data rows. Undo, redo, and JSON and binary import restore the scoped filter and its visibility. The browser dialog test verifies range editing, a manual hidden row, reopening, clearing and undo. [Core tests](../tests/filter.test.ts), [browser test](../tests/e2e/filter.spec.ts).
@@ -8,7 +14,7 @@ A separate XLSX probe used openpyxl to write `A1:A5` with header `Units`, values
 
 ## XLSX table, filter and sort losses (2026-12-03)
 
-An openpyxl-authored workbook contains two structured tables, a worksheet filter for `North`, a descending sort on its units column, and one hidden row. Calc preserved both tables and the worksheet criteria, and changed the sort key from `D4:D6` to `B4:B6`. OpenSheet reports two omitted table parts plus one worksheet filter and sort declaration on the named sheet. The sort location follows the range in each source file. [Files, independent readback and SHA-256 hashes](../benchmarks/xlsx-workbook-structures-reader-2026-12-03/report.json).
+An openpyxl-authored workbook contains two structured tables, a worksheet filter for `North`, a descending sort on its units column, and one hidden row. Calc preserved both tables and the worksheet criteria, and changed the sort key from `D4:D6` to `B4:B6`. The original readback recorded two omitted table parts and the worksheet filter and sort declaration. The current importer maps that worksheet filter through the supported profile above. The sort location follows the range in each source file. [Files, independent readback and SHA-256 hashes](../benchmarks/xlsx-workbook-structures-reader-2026-12-03/report.json).
 
 The OpenSheet export and its Calc save retain every populated value, the hidden row and the sampled `0.00` format. openpyxl confirms that both exports omit table definitions, filter criteria and sort settings. Adapter tests cover strict rejection, a custom table path, standalone and filter-nested sort records, foreign namespaces and parsed-only fallback. Browser tests check the warnings and their locations before conversion, retention in the export review, and data after reopen and reimport. [Compatibility matrix](xlsx-compatibility.md), [adapter tests](../tests/interop.test.ts), [browser test](../tests/e2e/xlsx-rule-loss.spec.ts).
 

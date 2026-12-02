@@ -1342,7 +1342,7 @@ test('round-trips flattened named cell styles and direct overrides', async ({ pa
   await expect.poll(styles).toEqual(expected);
 });
 
-test('reports dropped table, filter and sort definitions before XLSX conversion', async ({
+test('reports table and sort losses and restores the worksheet filter before XLSX conversion', async ({
   page,
 }) => {
   await page.goto('/#budget');
@@ -1364,7 +1364,8 @@ test('reports dropped table, filter and sort definitions before XLSX conversion'
   const review = page.getByRole('dialog', { name: 'Compatibility report' });
   await upload(source);
   const tableMessage = 'Structured table definitions in the XLSX package are not imported';
-  const filterMessage = 'Worksheet filter range and criteria are not imported';
+  const filterMessage =
+    'Worksheet filter imported. Matching uses typed cell values, and hidden rows stay hidden when the filter is cleared';
   const sortMessage = 'Worksheet sort settings are not imported';
   await expect(review).toContainText(tableMessage);
   await expect(review).toContainText(filterMessage);
@@ -1413,4 +1414,57 @@ test('reports dropped table, filter and sort definitions before XLSX conversion'
   await review.getByRole('button', { name: 'Import converted workbook' }).click();
   await page.waitForFunction((id) => window.opensheet.getWorkbook().id !== id, imported);
   await expect.poll(values).toEqual(expected);
+});
+
+test('reopens imported XLSX filter conditions and clears them independently of hidden rows', async ({
+  page,
+}) => {
+  await page.goto('/#budget');
+  await expect(page.locator('#scene-select')).toBeEnabled();
+  await page.locator('#file').setInputFiles({
+    name: 'worksheet-filter.xlsx',
+    mimeType: 'application/octet-stream',
+    buffer: readFileSync(
+      new URL(
+        '../../benchmarks/xlsx-worksheet-filter-reader-2026-12-03/source.xlsx',
+        import.meta.url,
+      ),
+    ),
+  });
+  const review = page.getByRole('dialog', { name: 'Compatibility report' });
+  await expect(review).toContainText('Orders: B3: Worksheet filter imported');
+  await expect(review).toContainText('Options: A1: Worksheet filter imported');
+  await expect(review).toContainText(
+    'Mixed: A1: Worksheet filter range and criteria are not imported',
+  );
+  await review.getByRole('button', { name: 'Import converted workbook' }).click();
+  await expect(page.getByRole('tab', { name: 'Options', exact: true })).toBeVisible();
+  const read = () =>
+    page.evaluate(() => {
+      const book = window.opensheet.getWorkbook();
+      const [orders, options] = book.getSheets();
+      const sheet = book.sheetData(orders.id);
+      return {
+        orders: book.filteredRows(orders.id),
+        options: book.filteredRows(options.id),
+        manuallyHidden: sheet.rows[sheet.rowOrder[3]]?.hidden,
+      };
+    });
+  await expect.poll(read).toEqual({ orders: [4, 5], options: [2], manuallyHidden: true });
+  await page.evaluate(async () => {
+    await window.opensheet
+      .getWorkbook()
+      .getSheets()[0]
+      .range('C6')
+      .setValues([[12]]);
+  });
+  await page.reload();
+  await expect(page.getByRole('tab', { name: 'Options', exact: true })).toBeVisible();
+  await expect.poll(read).toEqual({ orders: [4], options: [2], manuallyHidden: true });
+  await page.evaluate(async () => {
+    await window.opensheet.getWorkbook().getSheets()[0].setFilter(null);
+  });
+  await expect.poll(read).toEqual({ orders: [], options: [2], manuallyHidden: true });
+  await page.evaluate(() => window.opensheet.getWorkbook().undo());
+  await expect.poll(read).toEqual({ orders: [4], options: [2], manuallyHidden: true });
 });
