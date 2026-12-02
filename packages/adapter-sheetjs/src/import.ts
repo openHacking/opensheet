@@ -191,6 +191,8 @@ function convertSheetJS(
   let textRecoveryIncomplete = textRepairs.incomplete;
   let rawLinks: ReturnType<typeof rawHyperlinkTargets> | undefined;
   let rawLinksWithAscii: ReturnType<typeof rawHyperlinkTargets> | undefined;
+  const styleIds = new Map<WorkbookFile['styles'][number], string>();
+  const styleIndices = new Map<string, number>();
   for (const [index, name] of input.SheetNames.entries()) {
     const ws =
       input.Sheets && typeof input.Sheets === 'object' && Object.hasOwn(input.Sheets, name)
@@ -285,17 +287,6 @@ function convertSheetJS(
     snapshot.sheets.push(sh);
     const baseStyle = baseStyles.get(name);
     if (baseStyle) {
-      if (baseStyle.cells)
-        add(r, {
-          code: 'STYLE_NOT_IMPORTED',
-          feature: 'style',
-          message: 'Base cell styles are not imported',
-          action: 'dropped',
-          severity: 'warning',
-          sheetId: sh.id,
-          address: baseStyle.firstCell,
-          count: baseStyle.cells,
-        });
       if (baseStyle.axes)
         add(r, {
           code: 'XLSX_AXIS_STYLES_NOT_IMPORTED',
@@ -443,6 +434,7 @@ function convertSheetJS(
         sheetId: sh.id,
         address: a,
       });
+    let restoredStyles = 0;
     visitCells((row, col, c) => {
       if (c === undefined || c === null) return;
       if (repairedTexts?.size) {
@@ -501,6 +493,23 @@ function convertSheetJS(
         trustedLinkTarget,
         !baseStyle?.covered,
       );
+      if (baseStyle?.styles.size) {
+        const cell = row * LIMITS.columns + col;
+        const mapped = baseStyle.styles.get(cell);
+        if (mapped) {
+          let id = styleIds.get(mapped.style);
+          if (id === undefined) {
+            const index = snapshot.styles.length;
+            id = `s${index}`;
+            snapshot.styles.push(mapped.style);
+            styleIds.set(mapped.style, id);
+            styleIndices.set(id, index);
+          }
+          record.styleId = id;
+          restoredStyles++;
+          baseStyle.styles.delete(cell);
+        }
+      }
       if (
         record.input.type === 'formula' &&
         referencesDefinedName(
@@ -524,10 +533,42 @@ function convertSheetJS(
       blocks.get(blockKey)!.push(record);
       r.summary.exact++;
     });
+    if (restoredStyles)
+      add(r, {
+        code: 'XLSX_BASE_STYLES_IMPORTED',
+        feature: 'style',
+        message: 'Supported base cell style properties imported',
+        action: 'preserved',
+        severity: 'info',
+        sheetId: sh.id,
+        count: restoredStyles,
+      });
+    if (baseStyle) {
+      for (const [position, { partial }] of baseStyle.styles) {
+        if (partial) continue;
+        baseStyle.cells++;
+        baseStyle.firstCell ??= address(
+          Math.floor(position / LIMITS.columns),
+          position % LIMITS.columns,
+        );
+      }
+      baseStyle.styles.clear();
+      if (baseStyle.cells)
+        add(r, {
+          code: 'STYLE_NOT_IMPORTED',
+          feature: 'style',
+          message: 'Some base cell style properties are not imported',
+          action: 'dropped',
+          severity: 'warning',
+          sheetId: sh.id,
+          address: baseStyle.firstCell,
+          count: baseStyle.cells,
+        });
+    }
     if (repairedTexts?.size) textRecoveryIncomplete = true;
     sh.blocks = [...blocks].map(([address, cells]) => {
       const [row, column] = address.split('/').map(Number);
-      return { row, column, data: encodeFileCells(cells, new Map()) };
+      return { row, column, data: encodeFileCells(cells, styleIndices) };
     });
     rowMeta.forEach((m: any, i: number) => {
       if (m)

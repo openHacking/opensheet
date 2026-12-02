@@ -954,7 +954,10 @@ test('reviews XLSX base-style and worksheet-protection losses before opening the
     });
   await upload();
   await expect(review).toContainText(
-    'Base styles: A1: Base cell styles are not imported (6 occurrences',
+    'Base styles: A5: Some base cell style properties are not imported (2 occurrences',
+  );
+  await expect(review).toContainText(
+    'Supported base cell style properties imported (4 occurrences',
   );
   await expect(review).toContainText(
     'Row and column styles, including their default number formats',
@@ -976,11 +979,15 @@ test('reviews XLSX base-style and worksheet-protection losses before opening the
         (await book.getCell(sheet.id, 2, 0))?.numberFormat,
         (await book.getCell(plain.id, 0, 0))?.numberFormat,
       ],
+      styles: await sheet.getConditionalStyles('A1:A4'),
+      blank: await sheet.getConditionalStyles('B1'),
     };
   });
   expect(imported).toEqual({
     values: ['bold', 'wrapped', 1234.5, 'shaded', 'name', 'editable'],
     formats: ['#,##0.00', '0.00'],
+    styles: [{ bold: true }, { align: 'center', wrap: true }, {}, { background: '#abcdef' }],
+    blank: [{ italic: true }],
   });
   await page.evaluate(async () => {
     const [sheet] = window.opensheet.getWorkbook().getSheets();
@@ -993,7 +1000,15 @@ test('reviews XLSX base-style and worksheet-protection losses before opening the
       const book = window.opensheet.getWorkbook();
       const [sheet] = book.getSheets();
       const cell = await book.getCell(sheet.id, 2, 0);
-      return { value: await sheet.range('A3').getValues(), format: cell?.numberFormat };
+      return {
+        value: await sheet.range('A3').getValues(),
+        format: cell?.numberFormat,
+        styles: await sheet.getConditionalStyles('A1:A2'),
+      };
     }),
-  ).toEqual({ value: [[15]], format: '#,##0.00' });
+  ).toEqual({
+    value: [[15]],
+    format: '#,##0.00',
+    styles: [{ bold: true }, { align: 'center', wrap: true }],
+  });
 });

@@ -1,5 +1,11 @@
 # Verification
 
+## XLSX direct base style import (2026-12-03)
+
+An independently authored workbook combines bold, italic, single underline, RGB text color, RGB solid fill, 15-point font, left alignment and wrapping on a numeric cell. openpyxl verified all eight source properties and the individual number format. The adapter restored them in the native snapshot, converted the font size to 20 pixels and retained an italic blank. It preserved bold alongside an omitted theme color and right alignment alongside omitted indentation. The named border was reported as omitted. [Independent source and native snapshot readback](../benchmarks/xlsx-direct-styles-reader-2026-12-03/report.json).
+
+The older base-style fixture exercises both authored and Calc-saved XLSX files. Tests verify explicit formatting with SheetJS parsed styles disabled, dense input, style reuse, styled blanks, loss reporting when stubs are disabled, strict acceptance when all style properties can be mapped, and persisted formatting after browser reopen. XLSX export still reports omitted base visual styles. The previous loss-disclosure evidence below describes the earlier adapter behavior. [Adapter tests](../tests/interop.test.ts), [browser tests](../tests/e2e/xlsx-rule-loss.spec.ts).
+
 ## XLSX base style and protection losses (2026-12-03)
 
 The authored fixture has a bold cell, wrapped alignment, a solid fill, a named border, cell protection, a styled blank and four row or column style declarations. An openpyxl read confirms these properties in the source and the Calc save. The pinned SheetJS cell objects expose the fill on the solid cell and omit the other sampled visual properties. The import review reports six base-cell style declarations in the original and eight in the Calc save, which applies explicit fonts to two otherwise plain cells. It also reports the four axis declarations and worksheet editing restrictions. [Independent observations and SHA-256 hashes](../benchmarks/xlsx-base-style-reader-2026-12-03/report.json).

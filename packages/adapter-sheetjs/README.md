@@ -23,7 +23,7 @@ The same export writes numeric and text conditional formatting as type-guarded e
 
 Formula conditional formatting round-trips a bounded set of same-sheet comparisons, arithmetic, logical tests and aggregates. The adapter preserves operator precedence and reports unsupported predicates and differences in formula evaluation. [Formula verification](../../docs/verification.md#xlsx-formula-conditional-formatting-2026-12-03).
 
-Raw XLSX inspection reports omitted base cell and axis styles, including styled blanks, and detected worksheet protection even when SheetJS omits those settings from its parsed cell objects. Individual number-format codes are handled separately. [Style loss verification](../../docs/verification.md#xlsx-base-style-and-protection-losses-2026-12-03).
+Raw XLSX inspection restores supported direct base styles, including styled blanks when SheetJS supplies stubs. It reports omitted fields, axis styles and detected worksheet protection. Individual number-format codes are handled separately. XLSX export still reports visual base styles as omitted. [Style verification](../../docs/verification.md#xlsx-direct-base-style-import-2026-12-03).
 
 XLSX import and export report a potential semantic difference for detected `MATCH` and `VLOOKUP` calls. This conservative warning does not inspect the current lookup data: errors, blanks and wildcard matches can behave differently across applications. Strict conversion rejects the warning. The independent reader cases and their limits are documented in [formula reader findings](../../docs/formula-reader-findings.md). Other lookup functions and syntaxes are not fully audited.
 

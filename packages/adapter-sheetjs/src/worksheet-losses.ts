@@ -4,6 +4,7 @@ import {
   address,
   parseAddress,
   parseRange,
+  type CellStyle,
   type WorkbookFile,
 } from '@opensheetjs/core';
 import { add } from './report.js';
@@ -912,10 +913,67 @@ const neutralAlignment: Record<string, string[]> = {
   readingOrder: ['0'],
 };
 
-type StyleFlags = { visual: boolean; number: boolean };
+type StyleFlags = { visual: boolean; number: boolean; style?: CellStyle };
+
+function opaqueRgb(fields?: Map<string, string>) {
+  const value = fields?.get('rgb');
+  if (fields?.size === 1 && value && /^FF[\dA-F]{6}$/i.test(value))
+    return `#${value.slice(2).toLowerCase()}`;
+}
+
+function baseFont(xml: string, baseline: Map<string, string>, style: CellStyle) {
+  const font = directXmlChildren(xml, 'font', 32);
+  if (
+    !font ||
+    font.fields.size ||
+    new Set(font.children.map(({ name }) => name)).size !== font.children.length
+  )
+    return false;
+  let complete = true;
+  for (const { name, fields, body, xml } of font.children) {
+    if (baseline.get(name) === xml) continue;
+    const value = fields?.get('val');
+    if (!fields || body.trim()) complete = false;
+    else if (name === 'color') {
+      const color = opaqueRgb(fields);
+      if (color) style.color = color;
+      else complete = false;
+    } else if (fields.size !== Number(fields.has('val'))) complete = false;
+    else if (name === 'b' || name === 'i') {
+      if (value === undefined || ['0', '1', 'false', 'true'].includes(value))
+        style[name === 'b' ? 'bold' : 'italic'] = value !== '0' && value !== 'false';
+      else complete = false;
+    } else if (name === 'u' && (value === undefined || value === 'single' || value === 'none'))
+      style.underline = value !== 'none';
+    else if (name === 'sz' && value && /^\d+(?:\.\d+)?$/.test(value)) {
+      const pixels = (Number(value) * 96) / 72;
+      if (pixels >= 8 && pixels <= 72) style.fontSize = pixels;
+      else complete = false;
+    } else complete = false;
+  }
+  return complete && font.children.length > 0;
+}
+
+function baseSolidFill(xml: string) {
+  const fill = directXmlChildren(xml, 'fill', 1);
+  if (!fill || fill.fields.size || fill.children.length !== 1) return;
+  const pattern = directXmlChildren(fill.children[0].xml, 'patternFill', 2);
+  if (pattern?.fields.size !== 1 || pattern.fields.get('patternType') !== 'solid') return;
+  const colors = pattern.children;
+  if (
+    new Set(colors.map(({ name }) => name)).size !== colors.length ||
+    colors.some(
+      ({ name, fields, body }) =>
+        (name !== 'fgColor' && name !== 'bgColor') || !fields || fields.has('xmlns') || body.trim(),
+    )
+  )
+    return;
+  return opaqueRgb(colors.find(({ name }) => name === 'fgColor')?.fields);
+}
+
 function rawCellFormats(xml: string): StyleFlags[] | undefined {
-  const root = directXmlChildren(xml, 'styleSheet', 3, (name) =>
-    ['cellXfs', 'cellStyleXfs', 'numFmts'].includes(name),
+  const root = directXmlChildren(xml, 'styleSheet', 5, (name) =>
+    ['cellXfs', 'cellStyleXfs', 'numFmts', 'fonts', 'fills'].includes(name),
   );
   if (
     root?.fields.get('xmlns') !== mainNamespace ||
@@ -937,6 +995,19 @@ function rawCellFormats(xml: string): StyleFlags[] | undefined {
   const entries = children('cellXfs');
   const bases = children('cellStyleXfs');
   const formats = children('numFmts');
+  const fonts = children('fonts');
+  const fills = children('fills');
+  const baselineFont =
+    fonts?.[0]?.name === 'font' ? directXmlChildren(fonts[0].xml, 'font', 32) : undefined;
+  const defaultFontFields = new Map(
+    baselineFont?.fields.size === 0
+      ? baselineFont.children.map(({ name, xml }) => [name, xml])
+      : [],
+  );
+  if (baselineFont && defaultFontFields.size !== baselineFont.children.length)
+    defaultFontFields.clear();
+  const fontStyles = new Map<number, { style: CellStyle; complete: boolean }>();
+  const fillColors = new Map<number, string | undefined>();
   if (!entries?.length || !bases || !formats) return;
   const general = new Set(['0']);
   for (const { name, fields } of formats) {
@@ -944,46 +1015,112 @@ function rawCellFormats(xml: string): StyleFlags[] | undefined {
     const id = fields.get('numFmtId');
     if (id && fields.get('formatCode') === 'General') general.add(id);
   }
-  const classify = (entry: (typeof entries)[number]): StyleFlags | undefined => {
+  const classify = (entry: (typeof entries)[number], restore = false): StyleFlags | undefined => {
     const xf = directXmlChildren(entry.xml, 'xf', 4);
     if (!xf || xf.fields.has('xmlns')) return;
-    const visual = [...xf.fields].some(([key, value]) => {
-      if (nonVisual.has(key) || applyFlags.has(key)) return false;
-      if (['quotePrefix', 'pivotButton'].includes(key)) return value !== '0' && value !== 'false';
-      if (!zeroDefaults.has(key)) return true;
-      const apply = { fontId: 'applyFont', fillId: 'applyFill', borderId: 'applyBorder' } as Record<
-        string,
-        string
-      >;
-      const enabled = xf.fields.get(apply[key]);
-      return value !== '0' && enabled !== '0' && enabled !== 'false';
-    });
-    const other = xf.children.some(({ name, fields, body }) => {
-      if (!fields || body.trim()) return true;
-      if (name === 'alignment')
-        return [...fields].some(
-          ([key, value]) =>
-            !Object.hasOwn(neutralAlignment, key) || !neutralAlignment[key].includes(value),
-        );
-      if (name === 'protection')
-        return [...fields].some(
+    const style: CellStyle = {};
+    const active = (fontOrFill: string) =>
+      !['0', 'false'].includes(xf.fields.get(fontOrFill) ?? '');
+    const unique = new Set(xf.children.map(({ name }) => name)).size === xf.children.length;
+    const validFlags = [...applyFlags].every(
+      (flag) => !xf.fields.has(flag) || ['0', '1', 'false', 'true'].includes(xf.fields.get(flag)!),
+    );
+    const canRestore = restore && unique && validFlags && (xf.fields.get('xfId') ?? '0') === '0';
+    const visual = [...xf.fields]
+      .map(([key, value]) => {
+        if (nonVisual.has(key) || applyFlags.has(key)) return false;
+        if (['quotePrefix', 'pivotButton'].includes(key)) return value !== '0' && value !== 'false';
+        if (!zeroDefaults.has(key)) return true;
+        const apply = {
+          fontId: 'applyFont',
+          fillId: 'applyFill',
+          borderId: 'applyBorder',
+        } as Record<string, string>;
+        const enabled = xf.fields.get(apply[key]);
+        if (value === '0' || enabled === '0' || enabled === 'false') return false;
+        if (canRestore && /^[1-9][0-9]{0,9}$/.test(value)) {
+          const index = Number(value);
+          if (key === 'fontId') {
+            let result = fontStyles.get(index);
+            if (!result) {
+              const font = fonts?.[index];
+              const fields: CellStyle = {};
+              result = {
+                style: fields,
+                complete: font?.name === 'font' && baseFont(font.xml, defaultFontFields, fields),
+              };
+              fontStyles.set(index, result);
+            }
+            Object.assign(style, result.style);
+            return !result.complete;
+          } else if (key === 'fillId') {
+            if (!fillColors.has(index)) {
+              const fill = fills?.[index];
+              fillColors.set(index, fill?.name === 'fill' ? baseSolidFill(fill.xml) : undefined);
+            }
+            const color = fillColors.get(index);
+            if (color) {
+              style.background = color;
+              return false;
+            }
+          }
+        }
+        return true;
+      })
+      .some(Boolean);
+    let other = false;
+    for (const { name, fields, body } of xf.children) {
+      if (name === 'alignment' && fields && !fields.has('xmlns') && !body.trim()) {
+        for (const [key, value] of fields) {
+          if (
+            canRestore &&
+            active('applyAlignment') &&
+            key === 'horizontal' &&
+            (value === 'left' || value === 'center' || value === 'right')
+          )
+            style.align = value;
+          else if (
+            canRestore &&
+            active('applyAlignment') &&
+            key === 'wrapText' &&
+            ['1', 'true', '0', 'false'].includes(value)
+          ) {
+            if (value === '1' || value === 'true') style.wrap = true;
+          } else if (
+            !Object.hasOwn(neutralAlignment, key) ||
+            !neutralAlignment[key].includes(value)
+          )
+            other = true;
+        }
+        continue;
+      }
+      if (!fields || body.trim()) other = true;
+      else if (name === 'protection')
+        other ||= [...fields].some(
           ([key, value]) =>
             !(
               (key === 'locked' && ['1', 'true'].includes(value)) ||
               (key === 'hidden' && ['0', 'false'].includes(value))
             ),
         );
-      return true;
-    });
-    return { visual: visual || other, number: !general.has(xf.fields.get('numFmtId') ?? '0') };
+      else other = true;
+    }
+    return {
+      visual: visual || other || !unique || !validFlags,
+      number: !general.has(xf.fields.get('numFmtId') ?? '0'),
+      ...(Object.keys(style).length ? { style } : {}),
+    };
   };
   const base = bases.length ? classify(bases[0]) : undefined;
   if (bases.length && !base) return;
+  const defaultCell = classify(entries[0]);
+  if (!defaultCell) return;
   const result: StyleFlags[] = [];
-  for (const entry of entries) {
-    const flags = classify(entry);
+  for (const [index, entry] of entries.entries()) {
+    const flags = classify(entry, index !== 0 && !base?.visual && !defaultCell.visual);
     if (!flags) return;
     result.push({
+      ...flags,
       visual: flags.visual || base?.visual === true,
       number: flags.number || base?.number === true,
     });
@@ -999,6 +1136,11 @@ export type BaseStyleAudit = {
   protection: number;
   defaultStyle: boolean;
   unknown: number;
+  styles: Map<number, { style: CellStyle; partial: boolean }>;
+  lastCell: number;
+  sourceRow: number;
+  looksUpStyles: boolean;
+  styleLimit: number;
 };
 
 function auditWorksheetStyleTag(
@@ -1025,16 +1167,43 @@ function auditWorksheetStyleTag(
       ['sheet', 'objects', 'scenarios'].some((key) => ['1', 'true'].includes(fields.get(key) ?? ''))
     )
       audit.protection++;
-  } else if ((cell || row || column) && /\s(?:s|style)\s*=/.test(tag)) {
+  } else if (
+    cell ||
+    (row && audit.looksUpStyles) ||
+    ((row || column) && /\s(?:s|style)\s*=/.test(tag))
+  ) {
     const fields = attributes(tag);
+    if (row && audit.looksUpStyles) {
+      const raw = fields?.get('r');
+      if (!raw || !/^[1-9][0-9]{0,6}$/.test(raw)) return false;
+      audit.sourceRow = Number(raw) - 1;
+    }
     const index = fields?.get(column ? 'style' : 's');
+    let location: number | undefined;
+    const ref = fields?.get('r');
+    if (cell && audit.looksUpStyles) {
+      if (ref && /^[A-Z]{1,3}[1-9][0-9]{0,6}$/.test(ref)) {
+        const { row, column } = parseAddress(ref);
+        if (row === audit.sourceRow && row < LIMITS.rows && column < LIMITS.columns)
+          location = row * LIMITS.columns + column;
+      }
+      if (location === undefined || location <= audit.lastCell) return false;
+      audit.lastCell = location;
+    }
+    if (index === undefined && fields) return true;
     const flags = index && /^[0-9]{1,10}$/.test(index) ? cellFormats?.[Number(index)] : undefined;
     if (!flags) audit.unknown++;
-    else if (cell && flags.visual) {
-      audit.cells++;
-      const ref = fields?.get('r');
-      if (!audit.firstCell && ref && /^[A-Z]{1,3}[1-9][0-9]{0,6}$/.test(ref)) audit.firstCell = ref;
-    } else if (!cell && (flags.visual || flags.number)) audit.axes++;
+    else if (cell) {
+      if (flags.style && location !== undefined && audit.styles.size < audit.styleLimit) {
+        audit.styles.set(location, { style: flags.style, partial: flags.visual });
+        if (!flags.visual) return true;
+      }
+      if (flags.visual || flags.style) {
+        audit.cells++;
+        if (!audit.firstCell && ref && /^[A-Z]{1,3}[1-9][0-9]{0,6}$/.test(ref))
+          audit.firstCell = ref;
+      }
+    } else if (flags.visual || flags.number || flags.style) audit.axes++;
   }
   return true;
 }
@@ -1251,6 +1420,8 @@ export function reportWorksheetLosses(
   const styleXml = baseStyleAudits && readStyles();
   const cellFormats = styleXml ? rawCellFormats(styleXml) : undefined;
   const defaultStyle = cellFormats?.[0]?.visual === true || cellFormats?.[0]?.number === true;
+  const hasMappedStyles = cellFormats?.some(({ style }) => style !== undefined) ?? false;
+  let availableStyleCells = 65536;
   let unboundStyles = 0;
   let textBudget = 16 * 1024 * 1024;
   const partBudget = 4 * 1024 * 1024;
@@ -1321,6 +1492,11 @@ export function reportWorksheetLosses(
       protection: 0,
       defaultStyle,
       unknown: 0,
+      styles: new Map(),
+      lastCell: -1,
+      sourceRow: -1,
+      looksUpStyles: hasMappedStyles && availableStyleCells > 0,
+      styleLimit: availableStyleCells,
     };
     let safeStyleTree = inspectStyles && sheetName !== undefined;
     let viewCount = 0;
@@ -1436,6 +1612,7 @@ export function reportWorksheetLosses(
     if (stack.length) safeTree = safeStyleTree = false;
     if (inspectStyles) {
       if (sheetName && safeStyleTree && rootSeen) {
+        availableStyleCells -= audit.styles.size;
         audit.covered = cellFormats !== undefined && audit.unknown === 0;
         baseStyleAudits!.set(sheetName, audit);
       } else unboundStyles++;

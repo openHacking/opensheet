@@ -26,24 +26,30 @@ import { buildSheetJS } from '../packages/adapter-sheetjs/src/export.js';
 import { evaluateFormula, parseFormula } from '@opensheetjs/formula';
 import { parseSpreadsheetFormula } from '../packages/formula/src/parser.js';
 
-it('reports XLSX base styles and sheet protection even when SheetJS supplies no cell style metadata', async () => {
+it('restores supported XLSX base styles and reports the remaining styles and protection', async () => {
   for (const [fixture, expectedCells] of [
-    ['source.xlsx', 6],
-    ['calc-saved.xlsx', 8],
+    ['source.xlsx', 2],
+    ['calc-saved.xlsx', 7],
   ] as const) {
     const bytes = readFileSync(`benchmarks/xlsx-base-style-reader-2026-12-03/${fixture}`);
     for (const cellStyles of [false, true]) {
-      const input = XLSX.read(bytes, { bookFiles: true, cellStyles, cellNF: true });
+      const input = XLSX.read(bytes, {
+        bookFiles: true,
+        cellStyles,
+        cellNF: true,
+        sheetStubs: true,
+      });
       const { file, report } = fromSheetJSWithRules(input);
       expect(report.issues.filter(({ code }) => code === 'STYLE_NOT_IMPORTED')).toEqual([
         expect.objectContaining({
           sheetId: file.sheets[0].id,
           count: expectedCells,
-          address: 'A1',
+          address: fixture === 'source.xlsx' ? 'A5' : 'A1',
         }),
       ]);
       expect(report.issues).toEqual(
         expect.arrayContaining([
+          expect.objectContaining({ code: 'XLSX_BASE_STYLES_IMPORTED', count: 4 }),
           expect.objectContaining({ code: 'XLSX_AXIS_STYLES_NOT_IMPORTED', count: 4 }),
           expect.objectContaining({ code: 'XLSX_SHEET_PROTECTION_NOT_IMPORTED', count: 1 }),
         ]),
@@ -75,6 +81,16 @@ it('reports XLSX base styles and sheet protection even when SheetJS supplies no 
         ]);
         expect((await workbook.getCell(sheet.id, 2, 0))?.numberFormat).toBe('#,##0.00');
         expect((await workbook.getCell(plain.id, 0, 0))?.numberFormat).toBe('0.00');
+        expect(await sheet.getConditionalStyles('A1:A6')).toEqual([
+          { bold: true },
+          { align: 'center', wrap: true },
+          {},
+          { background: '#abcdef' },
+          {},
+          {},
+        ]);
+        expect(await sheet.getConditionalStyles('B1')).toEqual([{ italic: true }]);
+        expect((await workbook.getCell(sheet.id, 0, 1))?.input).toEqual({ type: 'blank' });
       } finally {
         await workbook.deleteStorage();
       }
@@ -94,6 +110,13 @@ it('discloses styles with unverifiable references and ignores unused style defin
   const invalid = edit(worksheet, (xml) => xml.replace('r="A1" s="3"', 'r="A1" s="99999"'));
   expect(invalid.report.issues).toContainEqual(
     expect.objectContaining({ code: 'XLSX_STYLE_INSPECTION_INCOMPLETE', count: 1 }),
+  );
+  const mismatchedRow = edit(worksheet, (xml) => xml.replace('<row r="1">', '<row r="2">'));
+  expect(mismatchedRow.report.issues).toContainEqual(
+    expect.objectContaining({ code: 'XLSX_STYLE_INSPECTION_INCOMPLETE' }),
+  );
+  expect(mismatchedRow.report.issues.some(({ code }) => code === 'XLSX_BASE_STYLES_IMPORTED')).toBe(
+    false,
   );
   const untrusted = edit('xl/_rels/workbook.xml.rels', (xml) =>
     xml.replace('Target="styles.xml"', 'Target="styles.xml" TargetMode="External"'),
@@ -116,6 +139,63 @@ it('discloses styles with unverifiable references and ignores unused style defin
   expect(
     plain.report.issues.some(({ feature }) => ['style', 'sheet-protection'].includes(feature)),
   ).toBe(false);
+});
+
+it('keeps supported direct style fields when their neighbors are unrepresentable', async () => {
+  const bytes = readFileSync('benchmarks/xlsx-direct-styles-reader-2026-12-03/source.xlsx');
+  const read = (sheetStubs: boolean): SheetJSWorkbook =>
+    XLSX.read(bytes, { bookFiles: true, sheetStubs, cellNF: true, cellStyles: false, dense: true });
+  const direct = read(true);
+  const { file, report } = fromSheetJSWithRules(direct);
+  expect(report.issues.filter(({ code }) => code === 'STYLE_NOT_IMPORTED')).toEqual([
+    expect.objectContaining({ sheetId: file.sheets[1].id, count: 3, address: 'A1' }),
+  ]);
+  expect(fromSheetJSWithRules(read(false)).report.issues).toContainEqual(
+    expect.objectContaining({ code: 'STYLE_NOT_IMPORTED', count: 1, address: 'B2' }),
+  );
+  const defuse = read(true);
+  const part = defuse.files!['xl/worksheets/sheet2.xml'];
+  part.content = new TextEncoder().encode(
+    new TextDecoder().decode(part.content).replaceAll(/\ss="[0-9]+"/g, ''),
+  );
+  expect(fromSheetJSWithRules(defuse, { unsupported: 'strict' }).report.summary.dropped).toBe(0);
+  const book = await createWorkbook();
+  try {
+    await book.importJSON(file);
+    const [supported, partial] = book.getSheets();
+    const style = {
+      bold: true,
+      italic: true,
+      underline: true,
+      color: '#1a2b3c',
+      background: '#abcdef',
+      fontSize: 20,
+      align: 'left',
+      wrap: true,
+    };
+    expect(await supported.getConditionalStyles('A1:B2')).toEqual([
+      style,
+      style,
+      {},
+      { italic: true },
+    ]);
+    expect(await partial.getConditionalStyles('A1:A3')).toEqual([
+      { bold: true },
+      { align: 'right' },
+      {},
+    ]);
+    const first = await book.getCell(supported.id, 0, 0);
+    const second = await book.getCell(supported.id, 0, 1);
+    expect(first?.styleId).toBeTruthy();
+    expect(second?.styleId).toBe(first?.styleId);
+    expect(first?.numberFormat).toBe('0.00');
+    const native = await book.toNativeJSON();
+    expect(writeXlsx(native, XLSX).report.issues).toContainEqual(
+      expect.objectContaining({ feature: 'style', action: 'dropped' }),
+    );
+  } finally {
+    await book.deleteStorage();
+  }
 });
 
 it('discloses literal boolean round-trip differences without rewriting the exported cells', () => {

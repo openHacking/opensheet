@@ -1,0 +1,94 @@
+{
+  "date": "2026-12-03",
+  "openpyxl": "3.1.5",
+  "sourceSha256": "f2813531ec6ae8495e792ce1ddd1af5c00934a2fe97ea1a47ffa6df2e869dd00",
+  "independentSource": {
+    "Direct styles": {
+      "A1": {
+        "value": 45,
+        "style": {
+          "bold": true,
+          "italic": true,
+          "underline": "single",
+          "fontSizePoints": 15.0,
+          "colorArgb": "FF1A2B3C",
+          "backgroundArgb": "FFABCDEF",
+          "align": "left",
+          "wrap": true
+        },
+        "numberFormat": "0.00"
+      },
+      "B2": {
+        "value": null,
+        "italic": true
+      }
+    },
+    "Partial styles": {
+      "A1": {
+        "bold": true,
+        "theme": 3,
+        "tint": 0.2
+      },
+      "A2": {
+        "align": "right",
+        "indent": 2.0
+      },
+      "A3": {
+        "border": "dotted"
+      }
+    }
+  },
+  "openSheetSnapshotReadback": {
+    "Direct styles": {
+      "A1": {
+        "value": 45,
+        "style": {
+          "bold": true,
+          "italic": true,
+          "color": "#1a2b3c",
+          "fontSize": 20,
+          "underline": true,
+          "background": "#abcdef",
+          "align": "left",
+          "wrap": true
+        },
+        "numberFormat": "0.00"
+      },
+      "B2": {
+        "value": null,
+        "style": {
+          "italic": true
+        }
+      }
+    },
+    "Partial styles": {
+      "A1": {
+        "bold": true
+      },
+      "A2": {
+        "align": "right"
+      },
+      "A3": {}
+    },
+    "issues": [
+      {
+        "code": "XLSX_BASE_STYLES_IMPORTED",
+        "action": "preserved",
+        "sheet": "Direct styles",
+        "count": 3
+      },
+      {
+        "code": "XLSX_BASE_STYLES_IMPORTED",
+        "action": "preserved",
+        "sheet": "Partial styles",
+        "count": 2
+      },
+      {
+        "code": "STYLE_NOT_IMPORTED",
+        "action": "dropped",
+        "sheet": "Partial styles",
+        "count": 3
+      }
+    ]
+  }
+}
