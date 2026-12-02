@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { parseFormula } from '@opensheetjs/formula';
+import { parseFormula, parseNamedFormula } from '@opensheetjs/formula';
 import {
   assert,
   LIMITS,
@@ -71,6 +71,7 @@ export function validateConditionalRules(
   input: unknown,
   rows: number,
   columns: number,
+  names = false,
 ): ConditionalRule[] {
   assert(
     Number.isInteger(rows) &&
@@ -116,7 +117,7 @@ export function validateConditionalRules(
       text += rule.condition.expression.length;
       if (!expressions.has(rule.condition.expression)) {
         try {
-          parseFormula(rule.condition.expression);
+          (names ? parseNamedFormula : parseFormula)(rule.condition.expression);
         } catch {
           assert(false, 'INVALID_ARGUMENT', 'Invalid conditional formatting formula');
         }
@@ -346,6 +347,7 @@ export async function conditionalViewportWithFormulas(
   inputCells: readonly ViewCell[],
   evaluate: (request: FormulaRequest) => Promise<CellValue>,
   signal?: AbortSignal,
+  names = false,
 ): Promise<CellStyle[]> {
   signal?.throwIfAborted();
   assert(
@@ -353,7 +355,7 @@ export async function conditionalViewportWithFormulas(
     'LIMIT_EXCEEDED',
     'Conditional formatting viewport exceeds work budget',
   );
-  const rules = validateConditionalRules(input, LIMITS.rows, LIMITS.columns);
+  const rules = validateConditionalRules(input, LIMITS.rows, LIMITS.columns, names);
   checkViewportWork(rules, inputCells);
   signal?.throwIfAborted();
   const cells = structuredClone(inputCells);
@@ -429,8 +431,9 @@ export function transformConditionalRules(
   count: number,
   sheetName?: string,
   editedSheet?: { name: string; axisLength: number },
+  names = false,
 ): ConditionalRule[] {
-  const rules = validateConditionalRules(input, rows, columns);
+  const rules = validateConditionalRules(input, rows, columns, names);
   if (rules.some((rule) => rule.condition.kind === 'formula') || editedSheet) {
     const entries = rules.map((rule) => ({
       id: rule.id,
@@ -455,6 +458,7 @@ export function transformConditionalRules(
       count,
       sheetName,
       editedSheet,
+      names,
     );
     const byId = new Map(rules.map((rule) => [rule.id, rule]));
     const output = transformed.map((entry) => {
@@ -474,6 +478,7 @@ export function transformConditionalRules(
       output,
       rows + (axis === 'row' ? delta : 0),
       columns + (axis === 'column' ? delta : 0),
+      names,
     );
   }
   const axisLength = axis === 'row' ? rows : columns;
@@ -502,6 +507,7 @@ export function transformConditionalRules(
     transformed,
     rows + (axis === 'row' ? delta : 0),
     columns + (axis === 'column' ? delta : 0),
+    names,
   );
 }
 
@@ -512,8 +518,9 @@ export function rewriteConditionalSheetReferences(
   columns: number,
   oldName: string,
   newName: string | null,
+  names = false,
 ): ConditionalRule[] {
-  const rules = validateConditionalRules(input, rows, columns);
+  const rules = validateConditionalRules(input, rows, columns, names);
   const entries = rules.flatMap((rule) =>
     rule.condition.kind === 'formula'
       ? [
@@ -530,7 +537,14 @@ export function rewriteConditionalSheetReferences(
         ]
       : [],
   );
-  const rewritten = rewriteValidationSheetReferences(entries, rows, columns, oldName, newName);
+  const rewritten = rewriteValidationSheetReferences(
+    entries,
+    rows,
+    columns,
+    oldName,
+    newName,
+    names,
+  );
   const expressions = new Map(rewritten.map((entry) => [entry.id, entry.rule]));
   for (const rule of rules) {
     if (rule.condition.kind !== 'formula') continue;
@@ -538,5 +552,5 @@ export function rewriteConditionalSheetReferences(
     assert(rewrittenRule?.kind === 'formula', 'INVALID_ARGUMENT', 'Missing rewritten formula');
     rule.condition.expression = rewrittenRule.expression;
   }
-  return validateConditionalRules(rules, rows, columns);
+  return validateConditionalRules(rules, rows, columns, names);
 }

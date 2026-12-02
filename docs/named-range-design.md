@@ -1,6 +1,6 @@
 # Named-range integration boundary
 
-The rectangle model supports formula binding against a detached metadata revision. Schema-6 JSON, OSB6, and engine version 4 preserve the same named-range definitions. CALC-05 and its COR-02 dependency remain open.
+The rectangle model supports formula binding against a detached metadata revision. Schema-6 JSON, OSB6, and engine version 4 preserve the same named-range definitions.
 
 The prototype identifies a name and its optional worksheet scope with stable IDs. Its target is either a half-open rectangle on a stable sheet ID or a broken target. ASCII names are case-insensitive within a scope; a sheet-local name shadows a workbook name of the same spelling, even if the local target is broken. Duplicate IDs and duplicate names within one scope are rejected. Names that conflict with the current parser's A1 tokenization, booleans, or the reserved single letters `R` and `C` are rejected. This is a deliberately narrow provisional syntax, not an Excel compatibility claim.
 
@@ -14,13 +14,15 @@ The model limits a collection to 8,192 names and one million UTF-16 units of nam
 
 The binder resolves stable sheet IDs against the names and dimensions in a detached metadata revision. Both calculators evaluate bound targets through their regular reference paths, preserving cycle and work-budget checks. The Worker also indexes the projected value range of conditional aggregates. Replacing a named-range revision requires a new binder and calculation cache. Validation formulas offset ordinary relative references before binding names, keeping named targets fixed. Unit and real browser Worker cases cover local shadowing, quoted scope names, broken targets, reference cycles and recalculation after edits to cross-sheet and projected cells.
 
-Formula-defined names, Unicode names, external references and multi-area ranges are outside the rectangle model. Names inside worksheet rule expressions remain open. Worksheet rename updates explicit scope qualifiers.
+Formula-defined names, Unicode names, external references and multi-area ranges are outside the rectangle model. Worksheet rename updates explicit scope qualifiers in cells and native rules.
+
+Native validation and conditional formatting resolve names against the staged metadata revision. Ordinary relative references offset per covered cell, while a named rectangle retains its saved coordinates. Renaming a definition rewrites bound rule expressions. Removing a referenced definition can produce a hard validation failure and leave the workbook at the original revision. For conditional formatting, a broken reference makes the predicate fail to match.
 
 ## Schema 6 JSON preflight
 
 The preview schema reserves version 6 for the schema-5 worksheet collections plus a required top-level `namedRanges` array. Each entry carries a stable ID, name, scope and rectangle or broken target. Range and scope validation use the saved sheet identities and dimensions. [Preview JSON schema](../schemas/workbook-named-ranges.schema.json).
 
-The staging reader upgrades schemas 3, 4 and 5 into detached schema-6 metadata with an empty name collection. It preserves the source cell pages and supported worksheet rules. For a schema-6 candidate it validates all rule collections and named targets before requesting the first page write. Stage callers own the input and scratch records until the operation settles. Downgrade to 5 requires an empty name collection. A broken target still counts as a definition.
+The staging reader upgrades schemas 3, 4 and 5 into detached schema-6 metadata with an empty name collection. It preserves the source cell pages and supported worksheet rules. For a schema-6 candidate it validates all rule collections and named targets before requesting the first page write. Stage callers own the input and scratch records until the operation settles. Downgrade to 5 requires an empty name collection and formula syntax with the same meaning in the older dialect. A broken target still counts as a definition.
 
 ## Read-only schema 6 JSON
 
@@ -52,4 +54,4 @@ Creation uses the selection from when the dialog opened. A workbook or selection
 
 `fromSheetJSWithRules` and the playground XLSX import carry absolute single-sheet rectangles and standalone `#REF!` targets into schema 6. Names retain workbook or worksheet scope, and import assigns IDs from their source order. Named targets can extend worksheet dimensions past the last populated cell. `writeXlsx` writes explicit absolute A1 references and worksheet scope indices. [Excel names and scope](https://support.microsoft.com/en-us/excel/names-in-formulas), [SheetJS name storage](https://docs.sheetjs.com/docs/csf/features/names/).
 
-The compatibility report counts definitions outside this profile, such as relative references, formulas, external targets and unions. It also reports comments and hidden visibility that cannot be represented in native definitions. If a lost local definition would expose a retained global name, references to the lost definition become `#NAME?`. The legacy `fromSheetJS` and `fromSheetJSWithValidation` paths report name loss.
+The compatibility report counts definitions outside this profile, such as relative references, formulas, external targets and unions. It also reports comments and hidden visibility that cannot be represented in native definitions. If a lost local definition would expose a retained global name, references to the lost definition become `#NAME?`. The legacy `fromSheetJS` and `fromSheetJSWithValidation` paths report name loss. XLSX mapping for named references inside worksheet rules remains part of IO-04.

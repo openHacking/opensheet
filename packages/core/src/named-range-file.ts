@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { isFormulaName } from '@opensheetjs/formula';
+import { isFormulaName, parseFormula, parseNamedFormula } from '@opensheetjs/formula';
 import { decodeFileMetadata, type FileBlock, type WorkbookFile } from './file-codec.js';
 import {
   MAX_NAMED_RANGES,
@@ -8,6 +8,7 @@ import {
   type NamedRange,
 } from './named-range-model.js';
 import { assert, rectSchema, type WorkbookSnapshot } from './types.js';
+import { verificationYield } from './verification-yield.js';
 import {
   conditionalWorkbookFileSchema,
   decodeNativeRuleMetadata,
@@ -103,9 +104,15 @@ export async function stageNamedRangeFile(input: unknown, stage: StagePage, sign
   signal?.throwIfAborted();
   const { legacy, namedRanges } = split(input);
   let names: NamedRange[] | undefined;
-  const metadata = await stageConditionalFile(legacy, stage, signal, (file) => {
-    names = validateNamedRangeFileGeometry(namedRanges, file.sheets);
-  });
+  const metadata = await stageConditionalFile(
+    legacy,
+    stage,
+    signal,
+    (file) => {
+      names = validateNamedRangeFileGeometry(namedRanges, file.sheets);
+    },
+    true,
+  );
   assert(names, 'INVALID_ARGUMENT', 'Missing named-range metadata');
   return { ...metadata, schemaVersion: 6 as const, namedRanges: names };
 }
@@ -147,13 +154,50 @@ export async function stageNamedRangeDowngrade(
 ) {
   signal?.throwIfAborted();
   const { legacy, namedRanges } = split(input);
-  return stageConditionalFile(legacy, stage, signal, (file) => {
+  const requireEmptyNames = (file: WorkbookFile) => {
     assert(
       validateNamedRangeFileGeometry(namedRanges, file.sheets).length === 0,
       'UNSUPPORTED_FEATURE',
       'Named ranges cannot be represented in schema 5',
     );
-  });
+  };
+  // The name grammar can change a formula's result even when every name is unresolved.
+  const metadata = await stageConditionalFile(
+    legacy,
+    async (_sheet, block) => {
+      for (const expression of block.data.formulas?.values ?? []) requireLegacyFormula(expression);
+    },
+    signal,
+    requireEmptyNames,
+    true,
+  );
+  const checkpoint = verificationYield(signal);
+  for (const sheet of metadata.sheets) {
+    for (const { rule } of sheet.validation) {
+      await checkpoint();
+      if (rule.kind === 'formula') requireLegacyFormula(rule.expression);
+    }
+    for (const { condition } of sheet.conditionalFormats) {
+      await checkpoint();
+      if (condition.kind === 'formula') requireLegacyFormula(condition.expression);
+    }
+  }
+  return stageConditionalFile(legacy, stage, signal);
+}
+
+function requireLegacyFormula(expression: string) {
+  try {
+    parseFormula(expression);
+    return;
+  } catch {
+    // A formula rejected in both grammars has no valid name references to lose.
+    try {
+      parseNamedFormula(expression);
+    } catch {
+      return;
+    }
+  }
+  assert(false, 'UNSUPPORTED_FEATURE', 'Named formulas cannot be represented in schema 5');
 }
 
 /** Decode a native JSON header for read-only access. */
@@ -169,7 +213,7 @@ export function decodeReadableJSONMetadata(input: unknown): {
 
 export function decodeNamedRangeMetadata(input: unknown) {
   const { legacy, namedRanges } = split(input);
-  const { file, validation, conditionalFormats } = decodeNativeRuleMetadata(legacy);
+  const { file, validation, conditionalFormats } = decodeNativeRuleMetadata(legacy, true);
   const snapshot = decodeFileMetadata(file);
   const sheets = namedRangeSheets(snapshot);
   return {

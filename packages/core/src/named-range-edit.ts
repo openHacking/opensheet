@@ -7,6 +7,18 @@ import {
 import { indexNamedRanges, type FormulaSheet, type NamedRange } from './named-range-model.js';
 import { assert, LIMITS } from './types.js';
 
+/** Rewrite a qualified name when its worksheet is renamed or removed. */
+export function rewriteNameQualifier(
+  node: Extract<AST, { kind: 'name' }>,
+  foldedSheetName: string,
+  newSheetName: string | null,
+): AST {
+  if (node.sheet?.toLowerCase() !== foldedSheetName) return node;
+  return newSheetName === null
+    ? { kind: 'literal', value: { error: '#REF!' } }
+    : { ...node, sheet: newSheetName };
+}
+
 /** Rewrite references by their binding in the pre-edit revision. */
 export function namedRangeReferenceEdit(
   edited: NamedRange,

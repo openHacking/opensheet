@@ -37,7 +37,7 @@ import {
   validateStagedNamedRanges,
   type NamedRange,
 } from './named-range-model.js';
-import { namedRangeReferenceEdit } from './named-range-edit.js';
+import { namedRangeReferenceEdit, rewriteNameQualifier } from './named-range-edit.js';
 import { openMigrationBackup } from './migration-backup.js';
 import { verifyValidationUpgrade } from './rule-free-validation-backup.js';
 import {
@@ -989,7 +989,7 @@ export class Engine {
   private checkStoredRuleCollection(
     stored: StoredMetadata,
     collection: Metadata['validation'] | Metadata['conditionalFormats'],
-    validate: (input: unknown, rows: number, columns: number) => unknown,
+    validate: (input: unknown, rows: number, columns: number, names: boolean) => unknown,
     label: string,
   ) {
     if (collection === undefined) return;
@@ -1006,6 +1006,7 @@ export class Engine {
           rules,
           sheet.rows.order.reduce((sum, run) => sum + run[1], 0),
           sheet.columns.order.reduce((sum, run) => sum + run[1], 0),
+          stored.namedRanges !== undefined,
         );
       } catch (error) {
         if (!(error instanceof OpenSheetError)) throw error;
@@ -1724,7 +1725,11 @@ export class Engine {
       reader.read,
       signal,
       reader.evaluateFormula,
-      { rows: sheet.rowOrder.length, columns: sheet.columnOrder.length },
+      {
+        rows: sheet.rowOrder.length,
+        columns: sheet.columnOrder.length,
+        names: !!metadata.namedRanges,
+      },
       warning,
     );
     this.check();
@@ -1809,7 +1814,11 @@ export class Engine {
     const selected = await validationCandidates(
       rules,
       ranges,
-      { rows: sheet.rowOrder.length, columns: sheet.columnOrder.length },
+      {
+        rows: sheet.rowOrder.length,
+        columns: sheet.columnOrder.length,
+        names: !!metadata.namedRanges,
+      },
       signal,
     );
     this.check();
@@ -1890,6 +1899,7 @@ export class Engine {
       rules,
       sheet.rowOrder.length,
       sheet.columnOrder.length,
+      !!metadata.namedRanges,
     );
     assert(
       Array.isArray(positions) &&
@@ -1988,6 +1998,7 @@ export class Engine {
       cells,
       reader.evaluateFormula,
       signal,
+      !!metadata.namedRanges,
     );
     this.check();
     signal?.throwIfAborted();
@@ -3295,6 +3306,7 @@ export class Engine {
             p.rules,
             sheet.rowOrder.length,
             sheet.columnOrder.length,
+            !!metadata.namedRanges,
           );
           if (rules.length) metadata.validation = { ...metadata.validation, [sheet.id]: rules };
           else if (metadata.validation && Object.hasOwn(metadata.validation, sheet.id)) {
@@ -3308,6 +3320,7 @@ export class Engine {
             p.rules,
             sheet.rowOrder.length,
             sheet.columnOrder.length,
+            !!metadata.namedRanges,
           );
           const formats = { ...metadata.conditionalFormats };
           if (rules.length) formats[sheet.id] = rules;
@@ -3989,6 +4002,39 @@ export class Engine {
     );
     const rewrite = namedRangeReferenceEdit(edited, name, before, after, sheets);
     const checkpoint = verificationYield(signal);
+    const validation = metadata.validation && { ...metadata.validation };
+    const conditionalFormats = metadata.conditionalFormats && { ...metadata.conditionalFormats };
+    for (const { id: sheetId, rows, columns } of sheets) {
+      await checkpoint();
+      if (validation && Object.hasOwn(validation, sheetId)) {
+        validation[sheetId] = validateValidationEntries(
+          validation[sheetId].map((entry) => {
+            if (entry.rule.kind !== 'formula') return entry;
+            const expression = rewrite(sheetId, entry.rule.expression);
+            return expression === undefined
+              ? entry
+              : { ...entry, rule: { ...entry.rule, expression } };
+          }),
+          rows,
+          columns,
+          true,
+        );
+      }
+      if (conditionalFormats && Object.hasOwn(conditionalFormats, sheetId)) {
+        conditionalFormats[sheetId] = validateConditionalRules(
+          conditionalFormats[sheetId].map((entry) => {
+            if (entry.condition.kind !== 'formula') return entry;
+            const expression = rewrite(sheetId, entry.condition.expression);
+            return expression === undefined
+              ? entry
+              : { ...entry, condition: { ...entry.condition, expression } };
+          }),
+          rows,
+          columns,
+          true,
+        );
+      }
+    }
     for (const address of Object.keys(next.blocks)) {
       await checkpoint();
       this.check();
@@ -4019,6 +4065,8 @@ export class Engine {
       await this.storeBlock(address, cells, next, metadata);
     }
     metadata.namedRanges = after;
+    if (validation) metadata.validation = validation;
+    if (conditionalFormats) metadata.conditionalFormats = conditionalFormats;
     return true;
   }
 
@@ -4054,10 +4102,10 @@ export class Engine {
       structuralRangeReferences(command, sourceSheet.name),
       !!metadata.namedRanges,
       (name) => {
-        if (name.sheet?.toLowerCase() !== sourceName) return name;
-        if (command.type === 'core.sheet.rename') return { ...name, sheet: payload.name };
+        if (command.type === 'core.sheet.rename')
+          return rewriteNameQualifier(name, sourceName, payload.name);
         if (command.type === 'core.sheet.remove')
-          return { kind: 'literal', value: { error: '#REF!' } };
+          return rewriteNameQualifier(name, sourceName, null);
         return name;
       },
     );
@@ -4103,6 +4151,7 @@ export class Engine {
               ...axisChange,
               sheet.name,
               editedSheet,
+              !!metadata.namedRanges,
             )
           : rewriteValidationSheetReferences(
               rules,
@@ -4110,6 +4159,7 @@ export class Engine {
               sheet.columnOrder.length,
               sourceSheet.name,
               nextName,
+              !!metadata.namedRanges,
             );
       }
       metadata.validation = validation;
@@ -4126,8 +4176,23 @@ export class Engine {
         const rows = sheet.rowOrder.length;
         const columns = sheet.columnOrder.length;
         const revised = axisEdit
-          ? transformConditionalRules(rules, rows, columns, ...axisChange, sheet.name, editedSheet)
-          : rewriteConditionalSheetReferences(rules, rows, columns, sourceSheet.name, nextName);
+          ? transformConditionalRules(
+              rules,
+              rows,
+              columns,
+              ...axisChange,
+              sheet.name,
+              editedSheet,
+              !!metadata.namedRanges,
+            )
+          : rewriteConditionalSheetReferences(
+              rules,
+              rows,
+              columns,
+              sourceSheet.name,
+              nextName,
+              !!metadata.namedRanges,
+            );
         if (revised.length) formats[sheet.id] = revised;
       }
       if (Object.keys(formats).length) metadata.conditionalFormats = formats;

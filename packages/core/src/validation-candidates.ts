@@ -11,13 +11,13 @@ const MAX_WORK = 1_000_000;
 export async function validationCandidates(
   inputRules: readonly ValidationEntry[],
   inputRanges: readonly Rect[],
-  dimensions: { rows: number; columns: number },
+  dimensions: { rows: number; columns: number; names?: boolean },
   signal?: AbortSignal,
 ) {
   signal?.throwIfAborted();
   assert(inputRanges.length <= MAX_RANGES, 'LIMIT_EXCEEDED', 'Too many validation ranges');
-  const { rows, columns } = dimensions;
-  const rules = validateValidationEntries(inputRules, rows, columns);
+  const { rows, columns, names } = dimensions;
+  const rules = validateValidationEntries(inputRules, rows, columns, names);
   const ranges = inputRanges.map((range) => {
     validateRect(range);
     assert(

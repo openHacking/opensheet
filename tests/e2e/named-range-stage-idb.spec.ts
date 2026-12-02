@@ -153,6 +153,47 @@ test('preflights and restores named-range snapshots with real Workers', async ({
         await book.removeNamedRange(name.id);
         const deletedDefinition = await read();
         await book.undo();
+        const reopenedSheet = book.getSheets()[0];
+        const range = reopenedSheet.range('B3').bounds;
+        await reopenedSheet.setValidationRules([
+          {
+            id: 'require-total',
+            range,
+            rule: {
+              kind: 'formula',
+              expression: 'B3=OrderUnits*2',
+              allowBlank: false,
+              policy: 'reject',
+            },
+          },
+        ]);
+        await reopenedSheet.setConditionalFormats([
+          {
+            id: 'match-total',
+            range,
+            condition: { kind: 'formula', expression: 'B3=OrderUnits*2' },
+            style: { bold: true },
+            stopIfTrue: false,
+          },
+        ]);
+        await book.renameNamedRange(name.id, 'ActiveUnits');
+        const namedRuleStyle = await reopenedSheet.getConditionalStyles('B3');
+        let rejectedNamedRule: string | undefined;
+        try {
+          await reopenedSheet.range('B3').setValues([[31]]);
+        } catch (error) {
+          rejectedNamedRule = (error as { code?: string }).code;
+        }
+        await book.setNamedRanges([
+          ...(await book.getNamedRanges()),
+          {
+            id: 'cycle',
+            name: 'CycleValue',
+            scopeSheetId: null,
+            target: { sheetId: reopenedSheet.id, range: reopenedSheet.range('A3').bounds },
+          },
+        ]);
+        await reopenedSheet.range('A3').setFormulas([['=CycleValue']]);
         return {
           fromJSON,
           fromBinary,
@@ -166,6 +207,9 @@ test('preflights and restores named-range snapshots with real Workers', async ({
           reopenedDefinition,
           deletedDefinition,
           restoredDefinition: await read(),
+          namedRuleStyle,
+          rejectedNamedRule,
+          cycle: await reopenedSheet.range('A3').getValues(),
         };
       } finally {
         if (!closed) {
@@ -189,5 +233,8 @@ test('preflights and restores named-range snapshots with real Workers', async ({
     reopenedDefinition: 'OrderUnits',
     deletedDefinition: [[{ error: '#REF!' }]],
     restoredDefinition: [[20]],
+    namedRuleStyle: [{ bold: true }],
+    rejectedNamedRule: 'VALIDATION_REJECTED',
+    cycle: [[{ error: '#CYCLE!' }]],
   });
 });

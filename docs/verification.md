@@ -1,5 +1,11 @@
 # Verification
 
+## Named ranges in worksheet rules (2026-12-03)
+
+A two-sheet fixture enforces a named limit across multiple validation rows and applies conditional formatting to the matching row. It verifies relative offsets, rejected cross-sheet changes, definition and worksheet renames, target shifts after insertion, and JSON and OSB6 export and restore. A failed removal leaves existing hard validation intact. Removing the rule first allows the definition to be deleted, and undo restores the formatting behavior. Downgrade tests reject schema-6 formula syntax before writing any page, even with an empty collection. [Native tests](../tests/named-range-file.test.ts).
+
+The real Worker fixture checks named validation and conditional formatting after reopen and definition rename. It verifies that a hard validation failure preserves the prior cell and that a self-referencing named formula returns `#CYCLE!`. [Browser test](../tests/e2e/named-range-stage-idb.spec.ts).
+
 ## XLSX named-range round trip (2026-12-03)
 
 The adapter writes workbook and local names, quoted sheet references, absolute rectangles, blank targets beyond the populated region and broken targets. The unit round trip checks local shadowing, sheet-qualified references, and exponent precedence in named formulas. Unsupported relative, computed, duplicate, multi-area and external definitions are reported. The loss of a local definition cannot silently bind its formula to a global homonym. [Adapter tests](../tests/interop.test.ts).

@@ -146,7 +146,28 @@ it('rejects bad names, broken geometry and lossy downgrade before the page sink'
     stageNamedRangeDowngrade({ ...v6, namedRanges: [v6.namedRanges[1]] }, stage),
   ).rejects.toMatchObject({ code: 'UNSUPPORTED_FEATURE' });
   expect(stage).not.toHaveBeenCalled();
-  const legacy = await stageNamedRangeDowngrade({ ...v6, namedRanges: [] }, stage);
+  const empty = { ...structuredClone(v6), namedRanges: [] };
+  await expect(stageNamedRangeDowngrade(empty, stage)).rejects.toMatchObject({
+    code: 'UNSUPPORTED_FEATURE',
+  });
+  expect(stage).not.toHaveBeenCalled();
+  empty.sheets[0].blocks[1].data.formulas!.values[0] = 'A1*2';
+  empty.sheets[0].validation.push({
+    id: 'missing-name',
+    range: firstCell,
+    rule: {
+      kind: 'formula',
+      expression: 'IFERROR(MissingName,TRUE)',
+      allowBlank: false,
+      policy: 'reject',
+    },
+  });
+  await expect(stageNamedRangeDowngrade(empty, stage)).rejects.toMatchObject({
+    code: 'UNSUPPORTED_FEATURE',
+  });
+  expect(stage).not.toHaveBeenCalled();
+  empty.sheets[0].validation.pop();
+  const legacy = await stageNamedRangeDowngrade(empty, stage);
   expect(legacy.schemaVersion).toBe(5);
   expect(legacy.sheets[1].conditionalFormats).toEqual(v6.sheets[1].conditionalFormats);
   expect(legacy.sheets[0].validation).toEqual(v6.sheets[0].validation);
@@ -456,6 +477,115 @@ it('rolls back earlier page rewrites when a later formula would bind a shadowing
     expect(await book.redo()).toBe(true);
     expect(await rates.range('B2').getValues()).toEqual([[19]]);
     expect((await book.getNamedRanges())[0]).toEqual(global);
+  } finally {
+    await book.deleteStorage();
+    await book.close();
+  }
+});
+
+it('preserves named rule bindings through relative evaluation, structural edits and native backups', async () => {
+  const book = await createWorkbook({
+    sheets: [
+      { name: 'Orders', rows: 4, columns: 2 },
+      { name: 'Rates', rows: 4, columns: 2 },
+    ],
+  });
+  try {
+    const [orders, rates] = book.getSheets();
+    await orders.range('A1:A2').setValues([[3], [8]]);
+    await rates.range('A1').setValues([[8]]);
+    const ruleRange = orders.range('A1:A2').bounds;
+    const validation = {
+      id: 'maximum',
+      range: ruleRange,
+      rule: {
+        kind: 'formula' as const,
+        expression: "A1<='Rates'!CeilingValue",
+        policy: 'reject' as const,
+        allowBlank: false,
+      },
+    };
+    const conditional = {
+      id: 'at-maximum',
+      range: ruleRange,
+      condition: { kind: 'formula' as const, expression: "A1='Rates'!CeilingValue" },
+      style: { bold: true },
+      stopIfTrue: false,
+    };
+    await expect(orders.setValidationRules([validation])).rejects.toThrow(
+      'Invalid validation formula syntax',
+    );
+    await expect(orders.setConditionalFormats([conditional])).rejects.toThrow(
+      'Invalid conditional formatting formula',
+    );
+    await book.setNamedRanges([
+      {
+        id: 'ceiling',
+        name: 'CeilingValue',
+        scopeSheetId: rates.id,
+        target: { sheetId: rates.id, range: firstCell },
+      },
+    ]);
+    await orders.setValidationRules([validation]);
+    await orders.setConditionalFormats([conditional]);
+    const styles = () => orders.getConditionalStyles('A1:A2');
+    expect(await styles()).toEqual([{}, { bold: true }]);
+    await expect(rates.range('A1').setValues([[7]])).rejects.toMatchObject({
+      code: 'VALIDATION_REJECTED',
+    });
+    await book.renameNamedRange('ceiling', 'OrderCap');
+    await book.renameSheet(rates.id, 'Fee schedule');
+    await rates.insertRows(0);
+    expect((await orders.getValidationRules())[0].rule).toMatchObject({
+      expression: "(A1<='Fee schedule'!OrderCap)",
+    });
+    expect((await orders.getConditionalFormats())[0].condition).toEqual({
+      kind: 'formula',
+      expression: "(A1='Fee schedule'!OrderCap)",
+    });
+    expect(await styles()).toEqual([{}, { bold: true }]);
+    await expect(rates.range('A2').setValues([[7]])).rejects.toMatchObject({
+      code: 'VALIDATION_REJECTED',
+    });
+
+    const native = await book.toNativeJSON();
+    const json = JSON.stringify(native);
+    await expect(verifyJSON(json)).resolves.toMatchObject({ sheets: 2, cells: 3 });
+    await expect(stageNamedRangeFile(native, async () => {})).resolves.toMatchObject({
+      schemaVersion: 6,
+    });
+    const parts = await collectBinary(book.streamBinary());
+    await expect(verifyBinary(parts)).resolves.toMatchObject({ sheets: 2, cells: 3 });
+    await book.verifyMigrationBackup(parts);
+    const restore = await createWorkbook();
+    try {
+      for (const imported of [() => restore.importJSON(json), () => restore.importBinary(parts)]) {
+        await imported();
+        const [first, second] = restore.getSheets();
+        expect(await first.getValidationRules()).toEqual(await orders.getValidationRules());
+        expect(await first.getConditionalStyles('A1:A2')).toEqual([{}, { bold: true }]);
+        await expect(second.range('A2').setValues([[7]])).rejects.toMatchObject({
+          code: 'VALIDATION_REJECTED',
+        });
+      }
+    } finally {
+      await restore.deleteStorage();
+      await restore.close();
+    }
+
+    const revision = book.revision;
+    await expect(book.removeNamedRange('ceiling')).rejects.toMatchObject({
+      code: 'VALIDATION_REJECTED',
+    });
+    expect(book.revision).toBe(revision);
+    await orders.setValidationRules([]);
+    await book.removeNamedRange('ceiling');
+    expect((await orders.getConditionalFormats())[0].condition).toMatchObject({
+      expression: '(A1=#REF!)',
+    });
+    expect(await styles()).toEqual([{}, {}]);
+    await book.undo();
+    expect(await styles()).toEqual([{}, { bold: true }]);
   } finally {
     await book.deleteStorage();
     await book.close();

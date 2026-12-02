@@ -165,13 +165,14 @@ function splitV4(input: unknown) {
   return { legacy: { ...candidate, schemaVersion: 3, sheets }, validation };
 }
 
-function validatedRules(legacy: WorkbookFile, validation: unknown[]) {
+function validatedRules(legacy: WorkbookFile, validation: unknown[], names = false) {
   return legacy.sheets.map((sheet, index) => {
     // The legacy validator already checked every axis run and its identities.
     return validateValidationEntries(
       validation[index],
       sheet.rows.order.reduce((length, [, count]) => length + count, 0),
       sheet.columns.order.reduce((length, [, count]) => length + count, 0),
+      names,
     );
   });
 }
@@ -303,12 +304,13 @@ function splitV5(input: unknown) {
   return { ...splitV4({ ...candidate, schemaVersion: 4, sheets }), conditional };
 }
 
-function validatedConditionalRules(file: WorkbookFile, conditional: unknown[]) {
+function validatedConditionalRules(file: WorkbookFile, conditional: unknown[], names = false) {
   return file.sheets.map((sheet, index) =>
     validateConditionalRules(
       conditional[index],
       sheet.rows.order.reduce((length, [, count]) => length + count, 0),
       sheet.columns.order.reduce((length, [, count]) => length + count, 0),
+      names,
     ),
   );
 }
@@ -321,7 +323,10 @@ function nonemptyRuleCollections<T>(file: WorkbookFile, entries: T[][]) {
 }
 
 /** Decode native rule metadata separately from the cell pages. */
-export function decodeNativeRuleMetadata(input: unknown): {
+export function decodeNativeRuleMetadata(
+  input: unknown,
+  names = false,
+): {
   file: unknown;
   validation?: Record<string, ValidationEntry[]>;
   conditionalFormats?: Record<string, ConditionalRule[]>;
@@ -342,8 +347,8 @@ export function decodeNativeRuleMetadata(input: unknown): {
     'Native metadata must not contain cell pages',
   );
   const file = validateWorkbookFile(legacy);
-  const entries = validatedRules(file, validation);
-  const formats = validatedConditionalRules(file, conditional);
+  const entries = validatedRules(file, validation, names);
+  const formats = validatedConditionalRules(file, conditional, names);
   return {
     file,
     ruleSnapshot: true,
@@ -419,15 +424,16 @@ export async function stageConditionalFile(
   stage: StagePage,
   signal?: AbortSignal,
   beforePages?: (file: WorkbookFile) => void,
+  names = false,
 ): Promise<FileMetadata<ConditionalWorkbookFile>> {
   signal?.throwIfAborted();
   const { legacy, validation, conditional } = splitV5(input);
   let validationRules: ValidationEntry[][] | undefined;
   let conditionalRules: ConditionalRule[][] | undefined;
   const metadata = await stagePages(legacy, stage, signal, (file) => {
-    validationRules = validatedRules(file, validation);
-    conditionalRules = validatedConditionalRules(file, conditional);
     beforePages?.(file);
+    validationRules = validatedRules(file, validation, names);
+    conditionalRules = validatedConditionalRules(file, conditional, names);
   });
   assert(validationRules && conditionalRules, 'INVALID_ARGUMENT', 'Missing conditional metadata');
   return {

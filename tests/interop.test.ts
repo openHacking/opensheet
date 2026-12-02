@@ -1235,6 +1235,29 @@ it('round-trips absolute named rectangles, local shadowing, and broken targets t
     expect(reader.getSheetById(other.id)?.range('A1').getValues()).toEqual([[11]]);
     expect(reader.getSheetById(data.id)?.range('B150').getValues()).toEqual([[null]]);
   }
+  if (first.file.schemaVersion !== 6) throw new Error('Expected named-range workbook');
+  const withRules = structuredClone(first.file);
+  const range = { startRow: 0, endRow: 1, startColumn: 0, endColumn: 1 };
+  withRules.sheets[0].validation.push({
+    id: 'named-validation',
+    range,
+    rule: { kind: 'formula', expression: 'A1<=LocalValue', allowBlank: false, policy: 'reject' },
+  });
+  withRules.sheets[0].conditionalFormats.push({
+    id: 'named-conditional',
+    range,
+    condition: { kind: 'formula', expression: 'A1=LocalValue' },
+    style: { bold: true },
+    stopIfTrue: false,
+  });
+  const { report } = writeXlsx(withRules, XLSX);
+  expect(report.issues).toEqual(
+    expect.arrayContaining([
+      expect.objectContaining({ code: 'XLSX_NAMED_RANGES_EXPORTED', count: 5 }),
+      expect.objectContaining({ code: 'XLSX_VALIDATION_NOT_EXPORTED', count: 1 }),
+      expect.objectContaining({ code: 'XLSX_CONDITIONAL_NOT_EXPORTED', count: 1 }),
+    ]),
+  );
 });
 
 it('reports unsupported definitions without letting a formula fall through a lost local shadow', () => {

@@ -2,9 +2,11 @@ import { assert, LIMITS, rectSchema, type Rect } from './types.js';
 import { validationRuleSchema, type ValidationRule } from './validation-rule.js';
 import { transformValidationRange } from './validation-range.js';
 import { transformDeletedFormulaRange } from './deleted-formula-range.js';
+import { rewriteNameQualifier } from './named-range-edit.js';
 import {
   offsetFormula,
   parseFormula,
+  parseNamedFormula,
   printFormula,
   transformReferences,
 } from '@opensheetjs/formula';
@@ -29,6 +31,7 @@ export function validateValidationEntries(
   input: unknown,
   rows: number,
   columns: number,
+  names = false,
 ): ValidationEntry[] {
   assert(
     Number.isInteger(rows) &&
@@ -91,7 +94,7 @@ export function validateValidationEntries(
     );
     if (rule.kind === 'formula' && !parsedFormulas.has(rule.expression)) {
       try {
-        parseFormula(rule.expression);
+        (names ? parseNamedFormula : parseFormula)(rule.expression);
       } catch {
         assert(false, 'INVALID_ARGUMENT', 'Invalid validation formula syntax');
       }
@@ -108,6 +111,7 @@ export function rewriteValidationSheetReferences(
   columns: number,
   oldName: string,
   newName: string | null,
+  names = false,
 ): ValidationEntry[] {
   assert(
     oldName && (newName === null || newName),
@@ -115,22 +119,31 @@ export function rewriteValidationSheetReferences(
     'Missing validation sheet name',
   );
   const name = oldName.toLowerCase();
-  const entries = validateValidationEntries(input, rows, columns);
+  const entries = validateValidationEntries(input, rows, columns, names);
   for (const { rule } of entries) {
     if (rule.kind !== 'formula') continue;
     try {
       let changed = false;
-      const ast = transformReferences(parseFormula(rule.expression), (ref) => {
-        if (ref.sheet?.toLowerCase() !== name) return ref;
-        changed = true;
-        return newName === null ? null : { ...ref, sheet: newName };
-      });
+      const ast = transformReferences(
+        (names ? parseNamedFormula : parseFormula)(rule.expression),
+        (ref) => {
+          if (ref.sheet?.toLowerCase() !== name) return ref;
+          changed = true;
+          return newName === null ? null : { ...ref, sheet: newName };
+        },
+        undefined,
+        (node) => {
+          const next = rewriteNameQualifier(node, name, newName);
+          changed ||= next !== node;
+          return next;
+        },
+      );
       if (changed) rule.expression = printFormula(ast);
     } catch {
       assert(false, 'UNSUPPORTED_FEATURE', 'Validation formula cannot safely be rewritten');
     }
   }
-  return validateValidationEntries(entries, rows, columns);
+  return validateValidationEntries(entries, rows, columns, names);
 }
 
 /** Apply insertion/deletion to every range while retaining rule identity and order. */
@@ -144,8 +157,9 @@ export function transformValidationEntries(
   count: number,
   sheetName?: string,
   editedSheet?: { name: string; axisLength: number },
+  names = false,
 ): ValidationEntry[] {
-  const entries = validateValidationEntries(input, rows, columns);
+  const entries = validateValidationEntries(input, rows, columns, names);
   assert(
     !editedSheet || (sheetName && editedSheet.name),
     'INVALID_ARGUMENT',
@@ -178,6 +192,7 @@ export function transformValidationEntries(
             entry.rule.expression,
             axis === 'row' ? delta : 0,
             axis === 'column' ? delta : 0,
+            names,
           )
         : entry.rule.expression;
       let changed = delta !== 0;
@@ -190,7 +205,7 @@ export function transformValidationEntries(
         return position < index + count ? null : { ...ref, [coordinate]: position - count };
       };
       const rewritten = transformReferences(
-        parseFormula(source),
+        (names ? parseNamedFormula : parseFormula)(source),
         rewriteReference,
         operation === 'delete'
           ? (start, end) => {
@@ -224,6 +239,7 @@ export function transformValidationEntries(
     transformed,
     rows + (axis === 'row' ? delta : 0),
     columns + (axis === 'column' ? delta : 0),
+    names,
   );
 }
 import { z } from 'zod';

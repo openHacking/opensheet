@@ -17,7 +17,7 @@ type Position = Pick<Cell, 'row' | 'column'>;
 type Violation = { row: number; column: number; ruleId: string; policy: 'reject' | 'warn' };
 type Report = { rejected: number; warnings: number; details: Violation[]; truncated: boolean };
 type FormulaRequest = Position & { expression: string; rowOffset: number; columnOffset: number };
-type Dimensions = { rows: number; columns: number };
+type Dimensions = { rows: number; columns: number; names?: boolean };
 export type ValidationWarningCandidate = {
   position: Position;
   entry: Rule;
@@ -49,7 +49,12 @@ function* checkPositions(
     'LIMIT_EXCEEDED',
     'Validation work budget exceeded',
   );
-  const checkedRules = validateValidationEntries(rules, dimensions.rows, dimensions.columns);
+  const checkedRules = validateValidationEntries(
+    rules,
+    dimensions.rows,
+    dimensions.columns,
+    dimensions.names,
+  );
   const lists: Array<ReadonlySet<string | number | boolean> | undefined> = [];
   const bounds = { startRow: Infinity, endRow: 0, startColumn: Infinity, endColumn: 0 };
   let work = rules.length * cells.length;
