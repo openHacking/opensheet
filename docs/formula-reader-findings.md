@@ -128,3 +128,20 @@ node scripts/formula-reader.mjs --tag=text-clean --tag=text-substitute \
 ```
 
 The shared evaluator corpus covers literal dollar signs, case sensitivity, nonoverlapping matches, Unicode, blank and error propagation, and invalid occurrences. A Worker fixture reaches exactly 32,767 UTF-16 code units and then crosses the limit. It checks the resulting error, fallback, undo, redo and reopen in Chromium, Firefox and WebKit. Excel calculation remains unverified. [Microsoft CLEAN reference](https://support.microsoft.com/en-gb/excel/functions/clean-function) · [Microsoft SUBSTITUTE reference](https://support.microsoft.com/en-us/excel/functions/substitute-function).
+
+## EDATE and EOMONTH (2026-12-02)
+
+LibreOffice 26.8.2.2 independently recalculated 23 formulas in the 1900 date system and 14 in the 1904 system. It agreed with 18 and 11 respectively. Agreements cover month-end clamping, signed fractional offsets, removal of the time fraction, leap years and 2100, ISO date text, and ordinary error propagation. Results were identical on a second conversion. [1900 report](../benchmarks/formula-reader-month-shift-1900-2026-12-02.json) · [1904 report](../benchmarks/formula-reader-month-shift-1904-2026-12-02.json).
+
+The eight differences cover the fictional February 29, 1900, month-end at 1900 serial zero, negative or above-maximum serials, and the error code for an enormous finite offset. OpenSheet keeps its nonnegative serial range through December 31, 9999. For month arithmetic it treats 1900 serial zero as December 31, 1899, and serial 60 as February 29, 1900. For example, moving one month from serial 60 produces March 29 in OpenSheet and March 28 in Calc. Actual Excel behavior at these boundaries remains unverified. [Microsoft EDATE](https://support.microsoft.com/en-us/excel/functions/edate-function) · [Microsoft EOMONTH](https://support.microsoft.com/en-us/excel/functions/eomonth-function).
+
+Formula tests also evaluate the EDATE expressions from the 14 independently saved calendar-fill sequences. XLSX tests recalculate selected reader-saved EDATE and EOMONTH cells after invalidating imported caches, then check the exported names and date system. The real Worker tests edit the month offset and verify the date display through undo, redo and reopen in Chromium, Firefox and WebKit. [Date tests](../tests/date-formula.test.ts) · [Calendar-fill tests](../tests/calendar-series.test.ts) · [Worker tests](../tests/e2e/formula.spec.ts).
+
+Use the built adapter and the desired `soffice` executable on `PATH`. Run once with each date system and fresh output paths.
+
+```sh
+node scripts/formula-reader.mjs --tag=date-month-shift --date-system=1900 \
+  --output=benchmarks/NEW_MONTH_SHIFT_1900.json
+node scripts/formula-reader.mjs --tag=date-month-shift --date-system=1904 \
+  --output=benchmarks/NEW_MONTH_SHIFT_1904.json
+```

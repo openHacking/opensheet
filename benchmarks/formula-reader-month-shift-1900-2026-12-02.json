@@ -1,0 +1,224 @@
+{
+  "schemaVersion": 1,
+  "dateSystem": "1900",
+  "tags": [
+    "date-month-shift"
+  ],
+  "date": "2026-12-02T12:10:24.883Z",
+  "reader": "LibreOffice 26.8.2.2 9dea406ab7695df6325b11b0e19fdca8db4b7276",
+  "sourceCommit": "35d7b223709289f8ad845a3dce8e44ab40a2c532",
+  "sourceDirty": true,
+  "provenance": "Synthetic public formula corpus; expected results hand-authored, cached actual results produced by LibreOffice conversion, decoded by SheetJS. No OpenSheet-generated expected values.",
+  "fixtureSha256": "ae05e6a09e00845c5b7464490226e27fab9da65d57e8695abb741b7088bbfdc2",
+  "sourceWorkbook": "formula-reader-month-shift-1900-2026-12-02.source.xlsx",
+  "sourceSha256": "06e047d964fc1aad64f7626890d59efdc4570b11872c475f46139bc249d2f18f",
+  "recalculatedWorkbook": "formula-reader-month-shift-1900-2026-12-02.recalculated.xlsx",
+  "recalculatedSha256": "a328898b7739197a8420d13abeb238eaad62e9bf9cc5e62384c00b89731a9b71",
+  "conversionLog": "convert /var/folders/t4/5jpgr2kj5ygcf_9jq59b0ykm0000gn/T/opensheet-reader-fmaEL5/semantics.xlsx as a Calc document -> /private/var/folders/t4/5jpgr2kj5ygcf_9jq59b0ykm0000gn/T/opensheet-reader-fmaEL5/recalculated/semantics.xlsx using filter : Calc MS Excel 2007 XML",
+  "observations": [
+    {
+      "expression": "EDATE(DATE(2011,1,15),1)",
+      "tag": "date-month-shift",
+      "expected": 40589,
+      "actual": 40589,
+      "agrees": true,
+      "readerFormula": "EDATE(DATE(2011,1,15),1)"
+    },
+    {
+      "expression": "EDATE(DATE(2024,1,31)+0.75,1.9)",
+      "tag": "date-month-shift",
+      "expected": 45351,
+      "actual": 45351,
+      "agrees": true,
+      "readerFormula": "EDATE(DATE(2024,1,31)+0.75,1.9)"
+    },
+    {
+      "expression": "EDATE(DATE(2024,3,31),-1.9)",
+      "tag": "date-month-shift",
+      "expected": 45351,
+      "actual": 45351,
+      "agrees": true,
+      "readerFormula": "EDATE(DATE(2024,3,31),-1.9)"
+    },
+    {
+      "expression": "EDATE(DATE(2024,2,28),0)",
+      "tag": "date-month-shift",
+      "expected": 45350,
+      "actual": 45350,
+      "agrees": true,
+      "readerFormula": "EDATE(DATE(2024,2,28),0)"
+    },
+    {
+      "expression": "EDATE(\"2023-01-31\",1)",
+      "tag": "date-month-shift",
+      "expected": 44985,
+      "actual": 44985,
+      "agrees": true,
+      "readerFormula": "EDATE(\"2023-01-31\",1)"
+    },
+    {
+      "expression": "EDATE(DATE(2024,12,31),1)",
+      "tag": "date-month-shift",
+      "expected": 45688,
+      "actual": 45688,
+      "agrees": true,
+      "readerFormula": "EDATE(DATE(2024,12,31),1)"
+    },
+    {
+      "expression": "EDATE(DATE(2100,1,31),1)",
+      "tag": "date-month-shift",
+      "expected": 73109,
+      "actual": 73109,
+      "agrees": true,
+      "readerFormula": "EDATE(DATE(2100,1,31),1)"
+    },
+    {
+      "expression": "EDATE(31,1)",
+      "tag": "date-month-shift",
+      "expected": 60,
+      "actual": 60,
+      "agrees": true,
+      "readerFormula": "EDATE(31,1)"
+    },
+    {
+      "expression": "EDATE(60,1)",
+      "tag": "date-month-shift",
+      "expected": 89,
+      "actual": 88,
+      "agrees": false,
+      "readerFormula": "EDATE(60,1)"
+    },
+    {
+      "expression": "EDATE(0,1)",
+      "tag": "date-month-shift",
+      "expected": 31,
+      "actual": 31,
+      "agrees": true,
+      "readerFormula": "EDATE(0,1)"
+    },
+    {
+      "expression": "EDATE(-1,1)",
+      "tag": "date-month-shift",
+      "expected": {
+        "error": "#NUM!"
+      },
+      "actual": 30,
+      "agrees": false,
+      "readerFormula": "EDATE(-1,1)"
+    },
+    {
+      "expression": "EDATE(1,1e20)",
+      "tag": "date-month-shift",
+      "expected": {
+        "error": "#NUM!"
+      },
+      "actual": {
+        "error": "#VALUE!"
+      },
+      "agrees": false,
+      "readerFormula": "EDATE(1,1E+020)"
+    },
+    {
+      "expression": "EDATE(A6,1)",
+      "tag": "date-month-shift",
+      "expected": {
+        "error": "#DIV/0!"
+      },
+      "actual": {
+        "error": "#DIV/0!"
+      },
+      "agrees": true,
+      "readerFormula": "EDATE(A6,1)"
+    },
+    {
+      "expression": "EDATE(\"2023-02-29\",1)",
+      "tag": "date-month-shift",
+      "expected": {
+        "error": "#VALUE!"
+      },
+      "actual": {
+        "error": "#VALUE!"
+      },
+      "agrees": true,
+      "readerFormula": "EDATE(\"2023-02-29\",1)"
+    },
+    {
+      "expression": "EDATE(1)",
+      "tag": "date-month-shift",
+      "expected": {
+        "error": "#VALUE!"
+      },
+      "actual": {
+        "error": "#VALUE!"
+      },
+      "agrees": true,
+      "readerFormula": "EDATE(1)"
+    },
+    {
+      "expression": "EOMONTH(DATE(2011,1,1),-3)",
+      "tag": "date-month-shift",
+      "expected": 40482,
+      "actual": 40482,
+      "agrees": true,
+      "readerFormula": "EOMONTH(DATE(2011,1,1),-3)"
+    },
+    {
+      "expression": "EOMONTH(DATE(2011,1,1),1)",
+      "tag": "date-month-shift",
+      "expected": 40602,
+      "actual": 40602,
+      "agrees": true,
+      "readerFormula": "EOMONTH(DATE(2011,1,1),1)"
+    },
+    {
+      "expression": "EOMONTH(45350.75,0)",
+      "tag": "date-month-shift",
+      "expected": 45351,
+      "actual": 45351,
+      "agrees": true,
+      "readerFormula": "EOMONTH(45350.75,0)"
+    },
+    {
+      "expression": "EOMONTH(\"2024-02-15\",1.9)",
+      "tag": "date-month-shift",
+      "expected": 45382,
+      "actual": 45382,
+      "agrees": true,
+      "readerFormula": "EOMONTH(\"2024-02-15\",1.9)"
+    },
+    {
+      "expression": "EOMONTH(61,-1)",
+      "tag": "date-month-shift",
+      "expected": 60,
+      "actual": 60,
+      "agrees": true,
+      "readerFormula": "EOMONTH(61,-1)"
+    },
+    {
+      "expression": "EOMONTH(0,0)",
+      "tag": "date-month-shift",
+      "expected": 0,
+      "actual": 1,
+      "agrees": false,
+      "readerFormula": "EOMONTH(0,0)"
+    },
+    {
+      "expression": "EOMONTH(2958465,0)",
+      "tag": "date-month-shift",
+      "expected": 2958465,
+      "actual": 2958465,
+      "agrees": true,
+      "readerFormula": "EOMONTH(2958465,0)"
+    },
+    {
+      "expression": "EOMONTH(2958465,1)",
+      "tag": "date-month-shift",
+      "expected": {
+        "error": "#NUM!"
+      },
+      "actual": 2958496,
+      "agrees": false,
+      "readerFormula": "EOMONTH(2958465,1)"
+    }
+  ]
+}

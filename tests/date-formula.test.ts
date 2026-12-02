@@ -7,6 +7,53 @@ import { readFileSync } from 'node:fs';
 import * as XLSX from 'xlsx';
 
 describe('workbook date system', () => {
+  it.each(['1900', '1904'] as const)(
+    'imports and re-exports independently recalculated month formulas in %s mode',
+    async (system) => {
+      const input = XLSX.read(
+        readFileSync(
+          new URL(
+            `../benchmarks/formula-reader-month-shift-${system}-2026-12-02.recalculated.xlsx`,
+            import.meta.url,
+          ),
+        ),
+        { type: 'buffer', xlfn: true },
+      );
+      const file = fromSheetJS(input).file;
+      expect(file.dateSystem).toBe(system);
+      const book = await new Workbook(file).ready();
+      try {
+        const sheet = book.getSheets()[0];
+        await sheet.range('D1').setValues([['invalidate imported caches']]);
+        const cases =
+          system === '1900'
+            ? [
+                ['EDATE("2023-01-31",1)', 44985],
+                ['EOMONTH(45350.75,0)', 45351],
+              ]
+            : [
+                ['EDATE(30,1)', 59],
+                ['EOMONTH(59,1)', 90],
+              ];
+        const source = input.Sheets.Semantics;
+        const saved = await book.toJSON();
+        const output = toSheetJS(saved).workbook;
+        expect(!!output.Workbook?.WBProps?.date1904).toBe(system === '1904');
+        for (const [expression, expected] of cases) {
+          const key = Object.keys(source).find(
+            (key) => /^C\d+$/.test(key) && source[key].v === expression,
+          );
+          expect(key).toBeDefined();
+          const address = `B${key!.slice(1)}`;
+          expect(await sheet.range(address).getValues()).toEqual([[expected]]);
+          expect(output.Sheets.Semantics[address].f).toBe(expression);
+        }
+      } finally {
+        await book.close();
+      }
+    },
+  );
+
   it('recalculates an independently saved 1904 workbook after imported caches expire', async () => {
     const input = XLSX.read(
       readFileSync(
