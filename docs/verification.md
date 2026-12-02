@@ -1,5 +1,11 @@
 # Verification
 
+## Composition in workbook tool dialogs (2026-12-02)
+
+Chromium reproduced two early submissions. Enter from a composing link-description field saved the partial text, and a filter form applied a condition while the Enter event still reported composition. The shared workbook dialog now intercepts form submission and Escape cancellation while composition or its initiating key is active. The dialog tracks that key until release, including repeats after composition ends. Moving focus or opening a fresh dialog clears the relevant state.
+
+The regression cases use synthetic composition events and browser keyboard actions. They verify that Enter and Escape leave the annotation dialog open during composition, and that a new Enter saves the final Unicode description in one revision and preserves it after reload. The filter case checks ordinary Escape after focus leaves the composing field and applies the final Unicode condition with a fresh Enter. Chromium, Firefox and WebKit passed all six cases in three repetitions. The related run passed 333 cases, including dialog replacement, annotations, sort, filter, paste, copy, fill series and Replace. [Browser tests](../tests/e2e/dialog-keyboard.spec.ts) · [Native input method matrix](native-ime-verification.md).
+
 ## Browser process crash at scene reference publication (2026-12-02)
 
 The [process tests](../tests/e2e/workbook-candidate-browser-crash.spec.ts) import an independently authored XLSX through compatibility review and restore a native `.opensheet` backup through startup recovery. Each test runs in a dedicated browser process group with a temporary persistent profile. The harness sends `SIGKILL` after the scene-reference put succeeds inside a held IndexedDB transaction, or after the transaction commits before the editor sees the result. It waits for the browser to exit and restarts on the same profile.

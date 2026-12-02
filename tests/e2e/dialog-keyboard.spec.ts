@@ -171,3 +171,92 @@ test('note link and actions are keyboard reachable', async ({ page }) => {
   await page.keyboard.press('Tab');
   await expect(page.getByRole('button', { name: 'Remove note and link' })).toBeFocused();
 });
+
+test('annotation keeps composition keys in the input and saves the final description once', async ({
+  page,
+}) => {
+  await workbookTool(page, 'annotation');
+  const dialog = page.getByRole('dialog', { name: /Note and link/ });
+  const description = dialog.getByLabel('Link description');
+  const save = dialog.getByRole('button', { name: 'Save note and link' });
+  await dialog.getByLabel('Link URL').fill('https://example.com/source');
+  await description.fill('yu');
+  const revision = await page.evaluate(() => window.opensheet.getWorkbook().revision);
+  await description.dispatchEvent('compositionstart');
+  // Playwright's key events omit native composition flags.
+  await page.keyboard.press('Enter');
+  await expect(dialog).toBeVisible();
+  await expect(save).toBeEnabled();
+  await page.keyboard.press('Escape');
+  await expect(dialog).toBeVisible();
+  await expect(description).toBeFocused();
+  expect(await page.evaluate(() => window.opensheet.getWorkbook().revision)).toBe(revision);
+
+  const cancelled = await description.evaluate((field: HTMLInputElement) => {
+    const dialog = field.closest('dialog')!;
+    field.dispatchEvent(new CompositionEvent('compositionstart', { bubbles: true }));
+    field.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
+    field.dispatchEvent(new CompositionEvent('compositionend', { bubbles: true }));
+    field.dispatchEvent(
+      new KeyboardEvent('keydown', { key: 'Escape', repeat: true, bubbles: true }),
+    );
+    const cancelled = !dialog.dispatchEvent(new Event('cancel', { cancelable: true }));
+    field.dispatchEvent(new KeyboardEvent('keyup', { key: 'Escape', bubbles: true }));
+
+    field.dispatchEvent(new CompositionEvent('compositionstart', { bubbles: true }));
+    field.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true }));
+    field.dispatchEvent(new CompositionEvent('compositionend', { bubbles: true }));
+    field.value = '预算';
+    field.dispatchEvent(new InputEvent('input', { bubbles: true }));
+    field.closest('form')!.requestSubmit();
+    field.dispatchEvent(new KeyboardEvent('keyup', { key: 'Enter', bubbles: true }));
+    return cancelled;
+  });
+  expect(cancelled).toBe(true);
+  await expect(save).toBeEnabled();
+  expect(await page.evaluate(() => window.opensheet.getWorkbook().revision)).toBe(revision);
+  await page.keyboard.press('Enter');
+  await expect(dialog).toBeHidden();
+  await page.reload();
+  await expect(page.locator('#scene-title')).toHaveText('Budget Simulator');
+  expect(
+    await page.evaluate(async () => {
+      const book = window.opensheet.getWorkbook();
+      return { revision: book.revision, links: await book.getSheets()[0].range('A1').getLinks() };
+    }),
+  ).toEqual({
+    revision: revision + 1,
+    links: [[{ target: 'https://example.com/source', tooltip: '预算' }]],
+  });
+});
+
+test('filter allows ordinary Escape and submit after composition loses focus', async ({ page }) => {
+  await workbookTool(page, 'filter-custom');
+  const dialog = page.getByRole('dialog', { name: 'Custom filter' });
+  const operator = dialog.getByLabel('Condition 1 operator');
+  const value = dialog.getByLabel('Condition 1 value', { exact: true });
+  await operator.selectOption('eq');
+  await value.fill('예산');
+  await value.dispatchEvent('compositionstart');
+  await operator.focus();
+  await page.keyboard.press('Escape');
+  await expect(dialog).toBeHidden();
+
+  await workbookTool(page, 'filter-custom');
+  await operator.selectOption('eq');
+  await value.fill('予算');
+  // A browser can identify the key as part of composition without delivering compositionstart.
+  await value.dispatchEvent('keydown', { key: 'Enter', isComposing: true });
+  await value.evaluate((field) => (field.closest('form') as HTMLFormElement).requestSubmit());
+  await expect(dialog).toBeVisible();
+  await expect(dialog.getByRole('button', { name: 'Apply filter' })).toBeEnabled();
+  await value.dispatchEvent('keyup', { key: 'Enter' });
+  await page.keyboard.press('Enter');
+  await expect(dialog).toBeHidden();
+  expect(
+    await page.evaluate(() => {
+      const book = window.opensheet.getWorkbook();
+      return book.sheetData(book.getSheets()[0].id).filter;
+    }),
+  ).toMatchObject({ criteria: [{ operator: 'eq', value: '予算' }] });
+});

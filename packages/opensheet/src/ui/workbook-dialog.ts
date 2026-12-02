@@ -56,6 +56,8 @@ export class WorkbookDialog {
   private title = document.createElement('h2');
   private content = document.createElement('div');
   private close = document.createElement('button');
+  private composingField: Node | null = null;
+  private compositionKey: 'Enter' | 'Escape' | undefined;
 
   constructor(container: HTMLElement) {
     this.element.className = 'os-workbook-dialog';
@@ -65,6 +67,41 @@ export class WorkbookDialog {
     this.close.setAttribute('aria-label', 'Close dialog');
     this.close.textContent = '×';
     this.close.onclick = () => this.element.close();
+    this.content.addEventListener('compositionstart', (event) => {
+      if (event.target instanceof Node) this.composingField = event.target;
+    });
+    this.content.addEventListener('compositionend', (event) => {
+      if (this.composingField === event.target) this.composingField = null;
+    });
+    this.content.addEventListener('focusout', (event) => {
+      if (this.composingField === event.target) this.composingField = null;
+      this.compositionKey = undefined;
+    });
+    this.element.addEventListener('keydown', (event) => {
+      if (event.key !== 'Enter' && event.key !== 'Escape') return;
+      if (event.repeat && event.key === this.compositionKey) return;
+      // Composition can finish before the browser performs this key's default action.
+      this.compositionKey =
+        this.content.contains(this.composingField) || event.isComposing || event.keyCode === 229
+          ? event.key
+          : undefined;
+    });
+    this.element.addEventListener('keyup', (event) => {
+      if (this.compositionKey === event.key) this.compositionKey = undefined;
+    });
+    this.element.addEventListener('cancel', (event) => {
+      if (this.content.contains(this.composingField) || this.compositionKey === 'Escape')
+        event.preventDefault();
+    });
+    this.content.addEventListener(
+      'submit',
+      (event) => {
+        if (!this.content.contains(this.composingField) && this.compositionKey !== 'Enter') return;
+        event.preventDefault();
+        event.stopPropagation();
+      },
+      { capture: true },
+    );
     const header = document.createElement('header');
     header.append(this.title, this.close);
     this.element.append(header, this.content);
@@ -72,6 +109,8 @@ export class WorkbookDialog {
   }
 
   show(title: string, content: HTMLElement) {
+    this.composingField = null;
+    this.compositionKey = undefined;
     this.title.textContent = title;
     this.content.replaceChildren(content);
     this.element.scrollTop = 0;
