@@ -30,8 +30,8 @@ Keep a bounded calculation cache (at most 4 MiB) and deduct it from the existing
 - A transaction that edits a dependency before sorting proves command-stage reads; stale baseRevision rejection proves revision isolation at publication.
 - Relative/absolute formula movement, row identity, edit/undo/redo, zero-cache mode and reopen comparisons.
 - Cancellation during key calculation and output staging, limited-memory/storage rejection, scratch cleanup and no partially published results.
-- A bounded formula-heavy workload with measured key-evaluation, staging, merge and total timings. Existing scalar capacity benchmarks cannot establish formula-sort performance.
+- A bounded formula-heavy workload with measured key-evaluation, staging, merge and total timings. The [10,000-row cross-sheet trace](performance.md#cross-sheet-formula-sort-2026-12-02) meets this measurement requirement for one workload on local Chromium, Firefox and WebKit. Reference devices, retained memory and broader formula workloads remain open.
 
 ## Adversarial review
 
-Five likely failures: using committed-head values after a preceding transaction edit; recomputing keys after rows move; losing type/error distinctions in comparison; missing the calculation cache in the operation budget; and publishing partial output after cancellation. Each needs a regression before this task is marked complete. Implementation now uses a separate stage-bound calculator, shared total comparator, immediate key-byte accounting and cache reservation within the operation budget. Regression results are recorded in `verification.md`; large-workload phase timings and exhaustive fault injection remain acceptance work.
+Review covers committed-head values after a preceding transaction edit, key recomputation after rows move, type/error distinctions, calculation-cache accounting and partial output after cancellation. The implementation uses a separate stage-bound calculator, a shared total comparator, immediate key-byte accounting and cache reservation within the operation budget. Regression results are recorded in `verification.md`. Exhaustive fault injection remains acceptance work.

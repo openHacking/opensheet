@@ -128,7 +128,28 @@ Run `node scripts/data-operations-benchmark.mjs --url=http://127.0.0.1:5186/ --r
 
 The subsequent phase-profiled implementation reduced the same 10k-row formula sort to 2.90–2.96 seconds in three sequential local rounds, with matching post-run fingerprints and complete verification (`benchmarks/data-operations-2026-10-23-merge-buffered-repeat.json`). Earlier artifacts remain intact, including the slower baseline and a non-isolated diagnostic. See verification.md for stage timings and test scope; the improvement does not close cross-platform or retained-memory gates.
 
-For staged filter calculation, `--formula-only=true` makes all 10,000 rows evaluate a formula-based predicate. Three local Chromium production-preview rounds with the current staged evaluator measured 64.1–70.7 ms for initial filtering and 66.2–69.5 ms after sort; all 40,000 cells, filter masks, undo/redo and reopen checks passed. An experiment reusing the staged page's parsed formula AST measured 68.4–70.3 ms and 70.2–75.7 ms respectively and was not retained. The [current samples](../benchmarks/formula-filter-2026-11-11-staged-unparsed.json) and [experiment](../benchmarks/formula-filter-2026-11-11-staged-parsed.json) are sequential, small single-host runs; they do not prove a general regression or improvement. The preview script records local build fingerprints but does not independently hash the assets served by the URL, and these results do not measure Worker/process peak memory or other browsers.
+For staged filter calculation, `--formula-only=true` makes all 10,000 rows evaluate a formula-based predicate. Three local Chromium production-preview rounds with the current staged evaluator measured 64.1–70.7 ms for initial filtering and 66.2–69.5 ms after sort; all 40,000 cells, filter masks, undo/redo and reopen checks passed. An experiment reusing the staged page's parsed formula AST measured 68.4–70.3 ms and 70.2–75.7 ms respectively and was not retained. The [current samples](../benchmarks/formula-filter-2026-11-11-staged-unparsed.json) and [experiment](../benchmarks/formula-filter-2026-11-11-staged-parsed.json) are sequential, small single-host runs; they do not prove a general regression or improvement. That version of the preview script recorded local build fingerprints without checking the assets served by the URL, and these results do not measure Worker/process peak memory or other browsers.
+
+### Cross-sheet formula sort (2026-12-02)
+
+Commit `6588eff` ran three sequential rounds per browser against the same production build on an AC-powered Apple M4. The fixture sets 10,000 formulas that multiply a row-relative value by `Rates!$A$1`. The sort transaction flips that shared rate from 2 to −2 and sorts by the scalar group then the calculated key. The flip reverses unequal formula keys within each group, so committed-head reads would produce a different row order. Unique payload IDs distinguish equal-key rows. Each round checks the single revision increment, row identities, all 40,000 values, filtered visibility, undo, redo and reopen.
+
+| Browser  | Key calls within runs (ms) | Run creation (ms) | Scratch merge (ms) | Output staging (ms) | Transaction (ms) |
+| -------- | -------------------------: | ----------------: | -----------------: | ------------------: | ---------------: |
+| Chromium |                  68.5–73.1 |       285.8–300.2 |    1,563.2–1,657.3 |         782.1–820.5 |  2,672.5–2,811.7 |
+| Firefox  |                    350–376 |           756–786 |        2,066–2,177 |             871–895 |      3,780–3,897 |
+| WebKit   |                      64–72 |           312–397 |        2,555–2,667 |         1,260–1,364 |      4,323–4,386 |
+
+Each run calculated exactly 10,000 formula keys. The key figure sums the elapsed time around each awaited calculation call, including storage waits and timer overhead. Run creation already includes that figure. Scratch merge took the largest share in every round. This fixture gives a baseline for further merge work on three headless engines on one machine. It sets no latency threshold and measures no Worker memory. [Chromium](../benchmarks/formula-sort-cross-sheet-chromium-2026-12-02.json) · [Firefox](../benchmarks/formula-sort-cross-sheet-firefox-2026-12-02.json) · [WebKit](../benchmarks/formula-sort-cross-sheet-webkit-2026-12-02.json).
+
+The 15 formula-sort unit tests and 36 browser regressions passed, including sort staging faults, history and existing mixed-type ordering. A separate harness probe rejected stale served HTML and preserved an existing report path.
+
+Build and serve the production preview on port 5186, then run the command once per browser with distinct output paths. The harness checks the served HTML, application bundle and engine Worker against the local build.
+
+```sh
+node scripts/data-operations-benchmark.mjs --browser=chromium --rows=10000 --rounds=3 \
+  --cross-sheet=true --power-mode=AC --output=benchmarks/NEW_CROSS_SHEET_SORT.json
+```
 
 # File-import verification cost — 2026-10-23
 

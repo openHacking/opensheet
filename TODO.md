@@ -474,6 +474,7 @@ All unchecked items are **planned**, not implemented or verified by this documen
   - Accept: rename/delete/copy/insert/sheet removal, shadowing, cycles, undo/reopen and file mapping all have defined tested results; invalid names fail atomically.
 
 - [ ] **CALC-06 — Support sorting by calculated values safely.** P1 / M2 / L / Core + formula / deps: CALC-02, PERF-03.
+  - [x] Measure cross-sheet formula sorting (2026-12-02). A 10,000-row production fixture changes a cross-sheet dependency and sorts in one transaction. Three rounds each in Chromium, Firefox and WebKit verify all values, stable ties, row identities, filters, history and reopen. Formula-key timing is recorded inside the run phase. Scratch merge consumed the most time in all nine rounds. [Results and reproduction](docs/performance.md#cross-sheet-formula-sort-2026-12-02).
   - Deliver: a design for revision-bound sort keys, stable ordering, errors/blanks, reference movement and bounded staging; implement after semantic review.
   - Accept: cross-sheet dependencies, equal keys, cancellation, stale revisions, undo and reopen match approved fixtures; sort cannot observe keys from mixed revisions or exceed declared memory budgets unnoticed.
 
