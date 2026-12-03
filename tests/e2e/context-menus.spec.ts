@@ -131,6 +131,9 @@ test('keyboard and narrow-width menu entry, plus read-only protection', async ({
   await expect(grid(page)).toBeFocused();
 
   await page.getByLabel('Read only', { exact: true }).check();
+  await grid(page).press('Shift+F10');
+  await expect(item(page, 'Clear formats')).toBeDisabled();
+  await page.keyboard.press('Escape');
   await (await toolbarTool(page, 'Row actions')).click();
   await expect(page.getByRole('menu', { name: 'Row actions' })).toBeVisible();
   await expect(item(page, 'Insert 1 row above')).toBeDisabled();
@@ -278,4 +281,78 @@ test('sheet tab menus rename their own sheet and confirm deletion', async ({ pag
   page.once('dialog', (dialog) => dialog.accept());
   await item(page, 'Delete sheet…').click();
   await expect(page.getByRole('tab', { name: 'Practice', exact: true })).toHaveCount(0);
+});
+
+test('clear formats resets styled cells across pages while preserving worksheet contents', async ({
+  page,
+}) => {
+  await ready(page);
+  await page.evaluate(async (url) => {
+    const { createWorkbookFile } = await import(/* @vite-ignore */ url);
+    const app = window.opensheet;
+    await app.loadJSON(createWorkbookFile({ sheets: [{ name: 'Formats', rows: 80, columns: 4 }] }));
+    const [sheet] = app.getWorkbook().getSheets();
+    await sheet.range('A1').setValues([[7]]);
+    await sheet.range('A2').setFormulas([['A1*2']]);
+    await sheet.range('A2').setNote('Keep note');
+    await sheet.range('A2').setLink({ target: 'https://example.test/keep' });
+    await sheet.range('A1:A66').setStyle({ bold: true, numberFormat: '0.00' });
+    await sheet.range('B1').setStyle({ italic: true });
+    await sheet.setConditionalFormats([
+      {
+        id: 'positive',
+        range: sheet.range('A2').bounds,
+        condition: { kind: 'number', operator: 'gt', first: 0 },
+        style: { strike: true },
+        stopIfTrue: false,
+      },
+    ]);
+    app.selection.set({ ...sheet.range('A1:A66').bounds, sheetId: sheet.id });
+    await app.getGrid()!.ready();
+  }, `/@fs${process.cwd()}/packages/core/src/index.ts`);
+
+  const originalSelection = await selection(page);
+  const revision = () => page.evaluate(() => window.opensheet.getWorkbook().revision);
+  const styledRevision = await revision();
+  await grid(page).press('Shift+F10');
+  await expect(item(page, 'Clear formats')).toBeEnabled();
+  await item(page, 'Clear formats').click();
+  await expect.poll(revision).toBeGreaterThan(styledRevision);
+  const snapshot = () =>
+    page.evaluate(async () => {
+      const book = window.opensheet.getWorkbook();
+      const [sheet] = book.getSheets();
+      return {
+        display: await sheet.range('A1:A2').getDisplayValues(),
+        formula: await sheet.range('A2').getFormulas(),
+        notes: await sheet.range('A2').getNotes(),
+        links: await sheet.range('A2').getLinks(),
+        effective: await sheet.getConditionalStyles('A2'),
+        blankStillStored: (await book.getCell(sheet.id, 65, 0)) !== undefined,
+        neighbour: await sheet.getConditionalStyles('B1'),
+      };
+    });
+  const cleared = {
+    display: [['7'], ['14']],
+    formula: [['A1*2']],
+    notes: [['Keep note']],
+    links: [[{ target: 'https://example.test/keep' }]],
+    effective: [{ strike: true }],
+    blankStillStored: false,
+    neighbour: [{ italic: true }],
+  };
+  expect(await snapshot()).toEqual(cleared);
+  expect(await selection(page)).toEqual(originalSelection);
+  await page.evaluate(() => window.opensheet.getWorkbook().undo());
+  expect(await snapshot()).toMatchObject({
+    display: [['7.00'], ['14.00']],
+    blankStillStored: true,
+  });
+  await page.evaluate(async () => {
+    const app = window.opensheet;
+    const book = app.getWorkbook();
+    await book.redo();
+    await app.open(book.id);
+  });
+  expect(await snapshot()).toEqual(cleared);
 });

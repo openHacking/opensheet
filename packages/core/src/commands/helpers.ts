@@ -72,15 +72,21 @@ export type PasteCell = {
   note?: string | null;
   link?: CellRecord['link'] | null;
 };
+export function clearCellFormatting(target: CellRecord | undefined): boolean {
+  if (!target || (target.styleId === undefined && target.numberFormat === undefined)) return false;
+  delete target.styleId;
+  delete target.numberFormat;
+  return true;
+}
+
 export function applyPastedCell(s: WorkbookSnapshot, target: CellRecord, item: PasteCell): void {
   if (item.input !== undefined) {
     target.input = item.input;
     delete target.cached;
   }
   if (item.style !== undefined) {
-    delete target.numberFormat;
+    clearCellFormatting(target);
     if (Object.keys(item.style).length) target.styleId = styleId(s, item.style);
-    else delete target.styleId;
   }
   if (item.note !== undefined) {
     if (item.note === null) delete target.note;

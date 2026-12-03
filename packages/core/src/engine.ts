@@ -70,6 +70,7 @@ import { reduceCommand, validateCommand } from './commands.js';
 import { moveSheetInOrder } from './commands/sheets.js';
 import {
   applyPastedCell,
+  clearCellFormatting,
   createCellFormulaTransformer,
   structuralRangeReferences,
   offsetCellFormula,
@@ -3393,6 +3394,7 @@ export class Engine {
             'core.cells.copy',
             'core.cells.fillSeries',
             'core.cells.clear',
+            'core.cells.clearFormats',
             'core.cells.replace',
             'core.sheet.sort',
             'core.workbook.renameNamedRange',
@@ -3447,7 +3449,7 @@ export class Engine {
         else if (direction) await this.fill(command, direction, next, metadata);
         else if (command.type === 'core.cells.fillSeries')
           await this.fillSeries(command, next, metadata);
-        else if (command.type === 'core.cells.style')
+        else if (command.type === 'core.cells.style' || command.type === 'core.cells.clearFormats')
           await this.applyStyle(command, next, metadata);
         else if (command.type === 'core.cells.replace')
           await this.replaceText(command, next, metadata);
@@ -3506,6 +3508,7 @@ export class Engine {
         commands.every(
           (command) =>
             command.type === 'core.cells.replace' ||
+            command.type === 'core.cells.clearFormats' ||
             ((command.type === 'core.workbook.renameNamedRange' ||
               command.type === 'core.sheet.move') &&
               !metadataDirty) ||
@@ -3515,7 +3518,12 @@ export class Engine {
         if (envelope) this.seen.set(envelope.commandId, { signature });
         return { view: this.view() };
       }
-      if (metadata.validation && commands.some(({ type }) => type !== 'core.sheet.move')) {
+      if (
+        metadata.validation &&
+        commands.some(
+          ({ type }) => type !== 'core.sheet.move' && type !== 'core.cells.clearFormats',
+        )
+      ) {
         const masks: WarningMasks = new Map();
         const review = await this.checkWorkbookValidation(
           next,
@@ -3883,7 +3891,7 @@ export class Engine {
     const { sheetId, range, style } = command.payload as {
       sheetId: string;
       range: Rect;
-      style: CellStyle;
+      style?: CellStyle;
     };
     const sh = metadata.snapshot.sheets.find((sheet) => sheet.id === sheetId);
     assert(sh, 'INVALID_ARGUMENT', 'Sheet no longer exists');
@@ -3898,7 +3906,7 @@ export class Engine {
       'INVALID_RANGE',
       'Operation cuts through a merged cell',
     );
-    metadata.snapshot.styles = { ...metadata.snapshot.styles };
+    if (style) metadata.snapshot.styles = { ...metadata.snapshot.styles };
     const styles = new Map<string, string>();
     const rowGroups = groupAxis(sh.rowOrder, range.startRow, range.endRow, BLOCK_ROWS);
     const columnGroups = groupAxis(
@@ -3911,10 +3919,16 @@ export class Engine {
       for (const columns of columnGroups.values()) {
         this.check();
         const address = blockAddress(sheetId, rows[0].id, columns[0].id);
+        if (!style && !next.blocks[address]) continue;
         const cells = structuredClone((await this.block(address, next)).cells);
+        let changed = false;
         for (const row of rows)
           for (const column of columns) {
             const position = key(row.id, column.id);
+            if (!style) {
+              if (clearCellFormatting(cells[position])) changed = true;
+              continue;
+            }
             const target =
               cells[position] ??
               (cells[position] = {
@@ -3934,7 +3948,7 @@ export class Engine {
             target.styleId = nextStyle;
             if (style.numberFormat !== undefined) delete target.numberFormat;
           }
-        await this.storeBlock(address, cells, next, metadata);
+        if (style || changed) await this.storeBlock(address, cells, next, metadata);
       }
     }
   }

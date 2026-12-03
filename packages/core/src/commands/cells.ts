@@ -20,6 +20,7 @@ import {
 import {
   applyPastedCell,
   cell,
+  clearCellFormatting,
   guardMerges,
   iterate,
   offsetCellFormula,
@@ -325,6 +326,12 @@ export function cellsCommand(s: WorkbookSnapshot, command: Command, names = fals
         x.styleId = styleId(s, { ...(x.styleId ? s.styles[x.styleId] : {}), ...p.style });
         // Style formats live in the shared style table, not in every cell.
         if (p.style.numberFormat !== undefined) delete x.numberFormat;
+      });
+      break;
+    case 'core.cells.clearFormats':
+      guardMerges(sh, p.range);
+      iterate(sh, p.range, (r, c) => {
+        clearCellFormatting(sh.cells[key(sh.rowOrder[r], sh.columnOrder[c])]);
       });
       break;
     case 'core.cells.clear':

@@ -134,6 +134,7 @@ export const commandSchemas = {
       .max(LIMITS.rangeCells),
   }),
   'core.cells.style': z.object({ ...base, range: rectSchema, style: styleSchema }),
+  'core.cells.clearFormats': z.object({ ...base, range: rectSchema }).strict(),
   'core.cells.clear': z.object({ ...base, range: rectSchema, all: z.boolean().default(false) }),
   'core.cells.merge': z.object({
     ...base,

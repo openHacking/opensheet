@@ -107,6 +107,7 @@
     "core.cells.replace",
     "core.cells.set",
     "core.cells.style",
+    "core.cells.clearFormats",
     "core.cells.clear",
     "core.cells.merge",
     "core.cells.unmerge",

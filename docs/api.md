@@ -118,11 +118,14 @@ const values = await sheet.range('A1:B2').getValues();
 const inputs = await sheet.range('A1:B2').getInputs();
 await sheet.range('C2').setFormulas([['B2*2']]);
 await sheet.range('A1:C1').setStyle({ bold: true });
+await sheet.range('A1:C1').clearFormats();
 await book.undo();
 await book.redo();
 ```
 
 `setValues` and `setFormulas` require a dense rectangular array matching the target dimensions; sparse rows or cells are rejected before submission. Use explicit `null` in `setValues` to clear a cell.
+
+`range.clearFormats({ signal })` clears direct styles and legacy per-cell number formats while preserving inputs, notes, links and conditional formatting rules. It uses the same range size and merge constraints as `setStyle`. If the range already has no direct formats, the command preserves the revision and undo history. The equivalent command is `core.cells.clearFormats` with `sheetId` and `range`.
 
 Range matrix and single-cell reads capture their bounds or position and row/column identities when invoked. If the Worker returns a different revision, the read rejects with `REVISION_CONFLICT`; a result already obtained for the captured revision can still resolve after a later edit. Callers that require the latest revision should compare or retry explicitly. Streamed reads capture their bounds, value option and abort signal when iteration starts and reject if the revision changes between batches.
 

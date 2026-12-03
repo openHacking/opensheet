@@ -256,6 +256,7 @@ export class WorkbookActions {
             .some((candidate) => candidate.id !== sheet.id && !book.sheetData(candidate.id).hidden),
         ),
         item('Clear contents', () => grid.clearContents()),
+        item('Clear formats', () => sheet.range(selection).clearFormats()),
         item('Fill series…', () => showSeriesDialog(book, selection, feedback)),
         item('Data validation…', () => showValidationDialog(book, selection, feedback)),
         item('Note & link…', () => this.annotation(ctx, target), false),

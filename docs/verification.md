@@ -1,5 +1,9 @@
 # Verification
 
+## Clear cell formats (2026-12-03)
+
+Core tests cover legacy number formats, display-based filter refresh, merge boundaries, unchanged clears and transaction order. Chromium, Firefox and WebKit exercise the keyboard context menu over a selection spanning storage pages. They check formula results, notes, links, conditional styling, removal of style-only cells, neighboring styles, selection, undo, redo and reopen. [Core tests](../tests/clear-formats.test.ts), [browser tests](../tests/e2e/context-menus.spec.ts).
+
 ## XLSX inline rich text without HTML metadata (2026-12-03)
 
 The adapter inspects raw worksheet parts bound to their worksheet names. Formatted inline runs are counted once at their parsed cell addresses, including when SheetJS reads with `cellHTML: false` in sparse or dense mode. The text is still flattened and strict conversion rejects the loss. Tests use the independently authored openpyxl workbook and check its original strings, count and first affected address. Conflicting namespaces, duplicate addresses, missing parsed cells and worksheets beyond the existing 4 MiB part or 16 MiB combined text-inspection budget produce an incomplete-inspection warning when run markup is detected. Parser metadata remains useful when raw parts are unavailable. [Adapter and corpus tests](../tests/independent-interop.test.ts), [independent readback](../benchmarks/xlsx-text-runs-reader-2026-12-03/report.json).
