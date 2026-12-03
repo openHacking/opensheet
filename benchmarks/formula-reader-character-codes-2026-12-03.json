@@ -1,0 +1,230 @@
+{
+  "schemaVersion": 1,
+  "dateSystem": "1900",
+  "tags": [
+    "text-character-codes"
+  ],
+  "date": "2026-12-03T06:18:52.702Z",
+  "reader": "LibreOfficeDev 26.8.0.0.alpha0 2c87e51eeaa2b413ff4ae097b2705eea1995d8e5",
+  "sourceCommit": "94f30bf5827facb6de41fab69fbf7d91bcd1f846",
+  "sourceDirty": true,
+  "provenance": "Synthetic public formula corpus; expected results hand-authored, cached actual results produced by LibreOffice conversion, decoded by SheetJS. No OpenSheet-generated expected values.",
+  "fixtureSha256": "3bacc0d161174a55ddbca1b6eeacf5cfc97b60208a4de8be69faad7894dad79e",
+  "sourceWorkbook": "formula-reader-character-codes-2026-12-03.source.xlsx",
+  "sourceSha256": "15cc829a066879abcfb238468d4cd57ccc446c3eac49abfea85a1bb605e1de05",
+  "recalculatedWorkbook": "formula-reader-character-codes-2026-12-03.recalculated.xlsx",
+  "recalculatedSha256": "1a0a80c22cd46ccb4c9bb3dfa4d76a8b898dd282ddcba446589db6a9d207ea83",
+  "conversionLog": "convert /var/folders/t4/5jpgr2kj5ygcf_9jq59b0ykm0000gn/T/opensheet-reader-lDK5po/semantics.xlsx as a Calc document -> /private/var/folders/t4/5jpgr2kj5ygcf_9jq59b0ykm0000gn/T/opensheet-reader-lDK5po/recalculated/semantics.xlsx using filter : Calc MS Excel 2007 XML",
+  "observations": [
+    {
+      "expression": "EXACT(\"Cat\",\"cat\")",
+      "tag": "text-character-codes",
+      "expected": false,
+      "actual": false,
+      "agrees": true,
+      "readerFormula": "EXACT(\"Cat\",\"cat\")"
+    },
+    {
+      "expression": "EXACT(\"中🙂\",\"中🙂\")",
+      "tag": "text-character-codes",
+      "expected": true,
+      "actual": true,
+      "agrees": true,
+      "readerFormula": "EXACT(\"中🙂\",\"中🙂\")"
+    },
+    {
+      "expression": "EXACT(\"cat \",\"cat\")",
+      "tag": "text-character-codes",
+      "expected": false,
+      "actual": false,
+      "agrees": true,
+      "readerFormula": "EXACT(\"cat \",\"cat\")"
+    },
+    {
+      "expression": "EXACT(\"é\",\"é\")",
+      "tag": "text-character-codes",
+      "expected": false,
+      "actual": false,
+      "agrees": true,
+      "readerFormula": "EXACT(\"é\",\"é\")"
+    },
+    {
+      "expression": "EXACT(42,\"42\")",
+      "tag": "text-character-codes",
+      "expected": true,
+      "actual": true,
+      "agrees": true,
+      "readerFormula": "EXACT(42,\"42\")"
+    },
+    {
+      "expression": "EXACT(TRUE(),\"TRUE\")",
+      "tag": "text-character-codes",
+      "expected": true,
+      "actual": false,
+      "agrees": false,
+      "readerFormula": "EXACT(TRUE(),\"TRUE\")"
+    },
+    {
+      "expression": "EXACT(A4,\"\")",
+      "tag": "text-character-codes",
+      "expected": true,
+      "actual": true,
+      "agrees": true,
+      "readerFormula": "EXACT(A4,\"\")"
+    },
+    {
+      "expression": "EXACT(\"x\",A6)",
+      "tag": "text-character-codes",
+      "expected": {
+        "error": "#DIV/0!"
+      },
+      "actual": {
+        "error": "#DIV/0!"
+      },
+      "agrees": true,
+      "readerFormula": "EXACT(\"x\",A6)"
+    },
+    {
+      "expression": "UNICODE(\"🙂A\")",
+      "tag": "text-character-codes",
+      "expected": 128578,
+      "actual": 128578,
+      "agrees": true,
+      "readerFormula": "UNICODE(\"🙂A\")"
+    },
+    {
+      "expression": "UNICODE(\"中\")",
+      "tag": "text-character-codes",
+      "expected": 20013,
+      "actual": 20013,
+      "agrees": true,
+      "readerFormula": "UNICODE(\"中\")"
+    },
+    {
+      "expression": "UNICODE(42)",
+      "tag": "text-character-codes",
+      "expected": 52,
+      "actual": 52,
+      "agrees": true,
+      "readerFormula": "UNICODE(42)"
+    },
+    {
+      "expression": "UNICODE(A4)",
+      "tag": "text-character-codes",
+      "expected": {
+        "error": "#VALUE!"
+      },
+      "actual": {
+        "error": "#VALUE!"
+      },
+      "agrees": true,
+      "readerFormula": "UNICODE(A4)"
+    },
+    {
+      "expression": "UNICODE(A6)",
+      "tag": "text-character-codes",
+      "expected": {
+        "error": "#DIV/0!"
+      },
+      "actual": {
+        "error": "#DIV/0!"
+      },
+      "agrees": true,
+      "readerFormula": "UNICODE(A6)"
+    },
+    {
+      "expression": "UNICHAR(128578)",
+      "tag": "text-character-codes",
+      "expected": "🙂",
+      "actual": "🙂",
+      "agrees": true,
+      "readerFormula": "UNICHAR(128578)"
+    },
+    {
+      "expression": "UNICHAR(\"20013\")",
+      "tag": "text-character-codes",
+      "expected": "中",
+      "actual": "中",
+      "agrees": true,
+      "readerFormula": "UNICHAR(\"20013\")"
+    },
+    {
+      "expression": "UNICHAR(65.9)",
+      "tag": "text-character-codes",
+      "expected": "A",
+      "actual": "A",
+      "agrees": true,
+      "readerFormula": "UNICHAR(65.9)"
+    },
+    {
+      "expression": "UNICHAR(0)",
+      "tag": "text-character-codes",
+      "expected": {
+        "error": "#VALUE!"
+      },
+      "actual": "\u0000",
+      "agrees": false,
+      "readerFormula": "UNICHAR(0)"
+    },
+    {
+      "expression": "UNICHAR(-1)",
+      "tag": "text-character-codes",
+      "expected": {
+        "error": "#VALUE!"
+      },
+      "actual": {
+        "error": "#VALUE!"
+      },
+      "agrees": true,
+      "readerFormula": "UNICHAR(-1)"
+    },
+    {
+      "expression": "UNICHAR(1114112)",
+      "tag": "text-character-codes",
+      "expected": {
+        "error": "#VALUE!"
+      },
+      "actual": {
+        "error": "#VALUE!"
+      },
+      "agrees": true,
+      "readerFormula": "UNICHAR(1114112)"
+    },
+    {
+      "expression": "UNICHAR(55296)",
+      "tag": "text-character-codes",
+      "expected": {
+        "error": "#N/A"
+      },
+      "actual": "",
+      "agrees": false,
+      "readerFormula": "UNICHAR(55296)"
+    },
+    {
+      "expression": "UNICHAR(57343)",
+      "tag": "text-character-codes",
+      "expected": {
+        "error": "#N/A"
+      },
+      "actual": "?",
+      "agrees": false,
+      "readerFormula": "UNICHAR(57343)"
+    },
+    {
+      "expression": "UNICODE(UNICHAR(1114111))",
+      "tag": "text-character-codes",
+      "expected": 1114111,
+      "actual": 1114111,
+      "agrees": true,
+      "readerFormula": "UNICODE(UNICHAR(1114111))"
+    },
+    {
+      "expression": "IFERROR(UNICHAR(0),\"invalid\")",
+      "tag": "text-character-codes",
+      "expected": "invalid",
+      "actual": "\u0000",
+      "agrees": false,
+      "readerFormula": "IFERROR(UNICHAR(0),\"invalid\")"
+    }
+  ]
+}

@@ -52,6 +52,9 @@ Generated from the runtime function registry by `pnpm formula:docs` after buildi
 | TRIM | `TRIM(text)` | 1–1 | scalar | Remove leading/trailing ASCII spaces and collapse repeated ASCII spaces. |
 | UPPER | `UPPER(text)` | 1–1 | scalar | Locale-independent Unicode uppercase. |
 | LOWER | `LOWER(text)` | 1–1 | scalar | Locale-independent Unicode lowercase. |
+| EXACT | `EXACT(text1, text2)` | 2–2 | scalar | Compare text with case and spacing preserved. |
+| UNICODE | `UNICODE(text)` | 1–1 | scalar | Return the code point of the first character. |
+| UNICHAR | `UNICHAR(number)` | 1–1 | scalar | Return the Unicode character for a code point. |
 | CLEAN | `CLEAN(text)` | 1–1 | scalar | Remove ASCII control characters U+0000 to U+001F. |
 | SUBSTITUTE | `SUBSTITUTE(text, old_text, new_text, [instance_num])` | 3–4 | scalar | Replace literal, case-sensitive matches, or a single 1-based occurrence. |
 | REPLACE | `REPLACE(old_text, start_num, num_chars, new_text)` | 4–4 | scalar | Replace text at a 1-based Unicode code-point position. |

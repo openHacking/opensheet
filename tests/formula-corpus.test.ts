@@ -70,6 +70,13 @@ describe('independent formula contract corpus', () => {
     expect(evaluate('CLEAN(A1)', asciiControls + '中\u007f\u0085🙂')).toBe('中\u007f\u0085🙂');
   });
 
+  it('rejects a lone surrogate anywhere in UNICODE input', () => {
+    const call = parseFormula('UNICODE(A1)');
+    for (const value of ['\ud800', '\udc00', '🙂\ud800', 'A\udc00'])
+      expect(evaluateFormula(call, () => value)).toEqual({ error: '#VALUE!' });
+    expect(evaluateFormula(call, () => '🙂\ud800\udc00')).toBe(128578);
+  });
+
   it.each([Infinity, -Infinity, NaN])(
     'treats nonfinite external reference %s as an error at every use',
     (value) => {

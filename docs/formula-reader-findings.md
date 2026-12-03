@@ -25,6 +25,12 @@ The 290 formula-and-tag pairs shared with the earlier 260-case 1900 and 30-case 
 
 After `pnpm build`, run `node scripts/formula-reader.mjs --date-system=1900 --soffice=/path/to/soffice --output=NEW.json`. Repeat with `--date-system=1904` and a fresh path.
 
+## Unicode character codes and exact text comparison (2026-12-03)
+
+LibreOfficeDev 26.8.0.0.alpha0 matched 18 of 23 hand-authored expectations. The matches include supplementary Unicode characters, case and space distinctions, decimal truncation and out-of-range errors. Calc compared the coerced logical value differently from the text `"TRUE"`. Its saved cells contained U+0000 for code zero and the corresponding `IFERROR` probe, an empty string for the first high surrogate and `?` for the last low surrogate. OpenSheet uses its shared logical-to-text coercion and returns the documented Excel errors for zero and surrogate code points. [Report and hashes](../benchmarks/formula-reader-character-codes-2026-12-03.json), [source workbook](../benchmarks/formula-reader-character-codes-2026-12-03.source.xlsx), [Calc save](../benchmarks/formula-reader-character-codes-2026-12-03.recalculated.xlsx), [Microsoft UNICHAR](https://support.microsoft.com/en-us/excel/functions/unichar-function).
+
+After `pnpm build`, run `node scripts/formula-reader.mjs --tag=text-character-codes --output=NEW.json`. Excel and stable LibreOffice remain unverified for these cases.
+
 ## Observed differences
 
 The [260-case 1900 run](../benchmarks/formula-reader-2026-11-12-nested-1900.json) adds six hand-authored nested IF, IFERROR, aggregation and arithmetic cases; all six agree with this LibreOfficeDev build. The [exact corpus snapshot](../tests/fixtures/formula-corpus-nested-2026-11-12.txt) and source/recalculated workbooks are retained. The run records 203 agreements and 57 differences overall; it does not establish Excel or stable LibreOffice compatibility.

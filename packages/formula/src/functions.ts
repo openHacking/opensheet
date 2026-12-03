@@ -290,6 +290,9 @@ const definitionsInput: ReadonlyArray<
   ],
   ['UPPER', 1, 1, 'UPPER(text)', 'scalar', 'Locale-independent Unicode uppercase.'],
   ['LOWER', 1, 1, 'LOWER(text)', 'scalar', 'Locale-independent Unicode lowercase.'],
+  ['EXACT', 2, 2, 'EXACT(text1, text2)', 'scalar', 'Compare text with case and spacing preserved.'],
+  ['UNICODE', 1, 1, 'UNICODE(text)', 'scalar', 'Return the code point of the first character.'],
+  ['UNICHAR', 1, 1, 'UNICHAR(number)', 'scalar', 'Return the Unicode character for a code point.'],
   ['CLEAN', 1, 1, 'CLEAN(text)', 'scalar', 'Remove ASCII control characters U+0000 to U+001F.'],
   [
     'SUBSTITUTE',

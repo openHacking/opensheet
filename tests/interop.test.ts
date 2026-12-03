@@ -2126,6 +2126,29 @@ describe('SheetJS', () => {
     }
   });
 
+  it('recalculates and preserves the XLSX names of Unicode conversion and exact comparison', async () => {
+    const source = XLSX.utils.book_new();
+    const sheet = XLSX.utils.aoa_to_sheet([[128578]]);
+    sheet.B1 = { t: 'n', f: '_xlfn.UNICHAR(A1)' };
+    sheet.C1 = { t: 'n', f: '_xlfn.UNICODE(B1)' };
+    sheet.D1 = { t: 'n', f: 'EXACT(B1,"🙂")' };
+    sheet.E1 = { t: 'n', f: 'EXACT("UNICODE(","UNICODE(")' };
+    sheet['!ref'] = 'A1:E1';
+    XLSX.utils.book_append_sheet(source, sheet, 'Characters');
+    const book = await new Workbook(fromSheetJS(source).file).ready();
+    try {
+      const [characters] = book.getSheets();
+      expect(await characters.range('B1:E1').getValues()).toEqual([['🙂', 128578, true, true]]);
+      const bytes = writeXlsx(await book.toNativeJSON(), XLSX).bytes;
+      const reopened = XLSX.read(bytes, { xlfn: true }).Sheets.Characters;
+      for (const cell of ['B1', 'C1', 'D1', 'E1']) expect(reopened[cell].f).toBe(sheet[cell].f);
+      await characters.range('A1').setValues([[65]]);
+      expect(await characters.range('B1:E1').getValues()).toEqual([['A', 65, false, true]]);
+    } finally {
+      await book.deleteStorage();
+    }
+  });
+
   it('recalculates and preserves the OOXML names of independently saved multiple rounding formulas', async () => {
     const input = XLSX.read(
       readFileSync(

@@ -269,6 +269,47 @@ test('positional replacement and repetition preserve Unicode and history after r
   expect(result.redone).toEqual(result.changed);
 });
 
+test('character codes and exact text recalculate after edits and reopen', async ({ page }) => {
+  await page.goto('/');
+  const result = await page.evaluate(async (url) => {
+    const { createWorkbook, openWorkbook } = await import(/* @vite-ignore */ url);
+    let book = await createWorkbook(
+      { sheets: [{ name: 'Characters', rows: 2, columns: 5 }] },
+      { cacheBytes: 0 },
+    );
+    try {
+      let sheet = book.getSheets()[0];
+      await sheet.range('A1:B1').setValues([['🙂rest', 128578]]);
+      await sheet
+        .range('C1:E1')
+        .setFormulas([['UNICODE(A1)', 'UNICHAR(B1)', 'EXACT(LEFT(A1),D1)']]);
+      const read = () => sheet.range('C1:E1').getValues();
+      const initial = await read();
+      await sheet.range('A1:B1').setValues([['a', 65]]);
+      const changed = await read();
+      await sheet.range('B1').setValues([[55296]]);
+      const invalid = await read();
+      const id = book.id;
+      await book.close();
+      book = await openWorkbook(id, { cacheBytes: 0 });
+      sheet = book.getSheets()[0];
+      const reopened = await read();
+      await book.undo();
+      const undone = await read();
+      await book.redo();
+      return { initial, changed, invalid, reopened, undone, redone: await read() };
+    } finally {
+      await book.deleteStorage();
+    }
+  }, `/@fs${process.cwd()}/packages/core/src/index.ts`);
+  expect(result.initial).toEqual([[128578, '🙂', true]]);
+  expect(result.changed).toEqual([[97, 'A', false]]);
+  expect(result.invalid).toEqual([[97, { error: '#N/A' }, { error: '#N/A' }]]);
+  expect(result.reopened).toEqual(result.invalid);
+  expect(result.undone).toEqual(result.changed);
+  expect(result.redone).toEqual(result.invalid);
+});
+
 test('decimal rounding survives real Worker calculation, edit and reopen', async ({ page }) => {
   await page.goto('/#budget');
   await expect(page.locator('#scene-title')).toHaveText('Budget Simulator');

@@ -120,6 +120,12 @@ export function findText(
 }
 
 export function evaluateText(name: string, values: FormulaValue[]): FormulaValue | undefined {
+  if (name === 'UNICHAR') {
+    const point = Math.trunc(number(values[0]));
+    if (point < 1 || point > 0x10ffff) fail();
+    if (point >= 0xd800 && point <= 0xdfff) fail('#N/A');
+    return String.fromCodePoint(point);
+  }
   if (
     ![
       'LEFT',
@@ -129,6 +135,8 @@ export function evaluateText(name: string, values: FormulaValue[]): FormulaValue
       'TRIM',
       'UPPER',
       'LOWER',
+      'EXACT',
+      'UNICODE',
       'CLEAN',
       'SUBSTITUTE',
       'REPLACE',
@@ -137,6 +145,11 @@ export function evaluateText(name: string, values: FormulaValue[]): FormulaValue
   )
     return undefined;
   const value = formulaText(values[0]);
+  if (name === 'EXACT') return value === formulaText(values[1]);
+  if (name === 'UNICODE') {
+    if (!value || /[\uD800-\uDFFF]/u.test(value)) fail();
+    return value.codePointAt(0)!;
+  }
   if (name === 'LEN') return length(value);
   if (name === 'TRIM') return bounded(value.replace(/ +/g, ' ').replace(/^ | $/g, ''));
   if (name === 'UPPER') return bounded(value.toUpperCase());
