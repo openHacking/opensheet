@@ -3,6 +3,7 @@ export { FormulaAssist } from './formula-assist.js';
 export {
   canInsertFormulaReference,
   formulaReferenceColor,
+  FormulaReferencePreview,
   resolveFormulaReferences,
   resolveFormulaReferenceSpans,
 } from './formula-references.js';

@@ -7,8 +7,10 @@ export { formulaHelp } from './help.js';
 export {
   formulaReferenceHints,
   formulaReferenceSpans,
+  formulaDraftReferenceSpans,
   formulaReferenceSpanAt,
 } from './reference-hints.js';
+export type { FormulaDraftReferenceSpan } from './reference-hints.js';
 export type { FormulaReferenceHint } from './reference-hints.js';
 export type { FormulaHelp } from './help.js';
 export type { FunctionDefinition } from './functions.js';

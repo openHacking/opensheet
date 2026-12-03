@@ -1,11 +1,33 @@
 import { describe, expect, it } from 'vitest';
 import {
+  formulaDraftReferenceSpans,
   formulaReferenceHints,
   formulaReferenceSpans,
   formulaReferenceSpanAt,
 } from '@opensheetjs/formula';
 
 describe('formula reference hints', () => {
+  it('preserves draft order and UTF-16 offsets for scoped names and A1 references', () => {
+    const source = `=SUM("😀Units", Units, 'O''Brien'!_Rate, B2:C3, TRUE, #VALUE!, LOG10(1E-3)`;
+    const hints = formulaDraftReferenceSpans(source);
+    expect(hints.map(({ start, end }) => source.slice(start, end))).toEqual([
+      'Units',
+      "'O''Brien'!_Rate",
+      'B2:C3',
+    ]);
+    expect(hints[0]).toMatchObject({ name: 'Units' });
+    expect(hints[1]).toMatchObject({ sheet: "O'Brien", name: '_Rate' });
+    expect(hints[2]).toMatchObject({ startRow: 1, endRow: 3 });
+    expect(formulaReferenceSpans(source)).toEqual([hints[2]]);
+  });
+
+  it('shares the draft hint limit across both reference kinds', () => {
+    const source = '=' + 'Units+A1+'.repeat(65) + 'B2';
+    const hints = formulaDraftReferenceSpans(source);
+    expect(hints).toHaveLength(64);
+    expect(hints.filter((hint) => 'name' in hint)).toHaveLength(32);
+    expect(formulaDraftReferenceSpans('=' + 'Units+'.repeat(6000))).toEqual([]);
+  });
   it('finds a late selection while preserving the 64-reference highlighting limit', () => {
     const source = `=${Array.from({ length: 100 }, () => 'A1').join('+')}+B2`;
     expect(formulaReferenceSpans(source)).toHaveLength(64);

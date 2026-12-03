@@ -1,9 +1,45 @@
 import {
+  formulaDraftReferenceSpans,
   formulaReferenceSpanAt,
   formulaReferenceSpans,
+  type FormulaDraftReferenceSpan,
+  type NamedRange,
   type Selection,
   type Workbook,
 } from '@opensheetjs/core';
+
+type ResolvedReference = { start: number; end: number; selection: Selection };
+type NameIndex = Map<string, Map<string | null, NamedRange>>;
+type CachedNames = { revision: number; names?: NameIndex; pending: Promise<NameIndex | undefined> };
+const nameIndexes = new WeakMap<Workbook, CachedNames>();
+
+function namesAtRevision(book: Workbook) {
+  const revision = book.revision;
+  const existing = nameIndexes.get(book);
+  if (existing?.revision === revision) return existing;
+  const entry: CachedNames = {
+    revision,
+    pending: book.getNamedRanges().then(
+      (names) => {
+        const scopes: NameIndex = new Map();
+        for (const definition of names) {
+          const key = definition.name.toUpperCase();
+          const scope = scopes.get(key) ?? new Map<string | null, NamedRange>();
+          scope.set(definition.scopeSheetId, definition);
+          scopes.set(key, scope);
+        }
+        entry.names = scopes;
+        return scopes;
+      },
+      () => {
+        if (nameIndexes.get(book) === entry) nameIndexes.delete(book);
+        return undefined;
+      },
+    ),
+  };
+  nameIndexes.set(book, entry);
+  return entry;
+}
 
 const colors = ['#2563eb', '#d97706', '#9333ea', '#be123c'];
 export const formulaReferenceColor = (index: number) => colors[index % colors.length];
@@ -90,14 +126,35 @@ export function resolveFormulaReferenceSpans(
   originSheetId: string,
   source: string,
 ) {
-  const hints = formulaReferenceSpans(source);
+  return resolveSpans(book, originSheetId, formulaReferenceSpans(source));
+}
+
+function resolveSpans(
+  book: Workbook,
+  originSheetId: string,
+  hints: FormulaDraftReferenceSpan[],
+  names?: NameIndex,
+): ResolvedReference[] {
   if (!hints.length) return [];
   const sheets = new Map(book.getSheets().map((sheet) => [sheet.name.toLowerCase(), sheet]));
   const origin = book.getSheetById(originSheetId);
-  const result: { start: number; end: number; selection: Selection }[] = [];
+  const result: ResolvedReference[] = [];
   for (const hint of hints) {
     const sheet = hint.sheet === undefined ? origin : sheets.get(hint.sheet.toLowerCase());
-    if (!sheet || hint.endRow > sheet.rowCount || hint.endColumn > sheet.columnCount) continue;
+    if (!sheet) continue;
+    if ('name' in hint) {
+      const scope = names?.get(hint.name.toUpperCase());
+      const entry =
+        scope?.get(sheet.id) ?? (hint.sheet === undefined ? scope?.get(null) : undefined);
+      if (entry?.target)
+        result.push({
+          start: hint.start,
+          end: hint.end,
+          selection: { ...entry.target.range, sheetId: entry.target.sheetId },
+        });
+      continue;
+    }
+    if (hint.endRow > sheet.rowCount || hint.endColumn > sheet.columnCount) continue;
     result.push({
       start: hint.start,
       end: hint.end,
@@ -111,4 +168,46 @@ export function resolveFormulaReferenceSpans(
     });
   }
   return result;
+}
+
+/** Resolve previews in draft order, sharing one name lookup per workbook revision. */
+export class FormulaReferencePreview {
+  private nameRequest?: CachedNames;
+  private renderNames?: (names: NameIndex) => void;
+
+  clear() {
+    this.renderNames = undefined;
+  }
+
+  update(
+    book: Workbook,
+    sheetId: string,
+    source: string,
+    render: (references: ResolvedReference[]) => void,
+    isEditing: () => boolean,
+  ) {
+    this.clear();
+    if (!book.usesNamedFormulas()) {
+      render(resolveFormulaReferenceSpans(book, sheetId, source));
+      return;
+    }
+    const revision = book.revision;
+    const hints = formulaDraftReferenceSpans(source);
+    const names = hints.some((hint) => 'name' in hint) ? namesAtRevision(book) : undefined;
+    render(resolveSpans(book, sheetId, hints, names?.names));
+    if (!names || names.names) return;
+    this.renderNames = (resolved) => {
+      if (revision === book.revision && isEditing())
+        render(resolveSpans(book, sheetId, hints, resolved));
+    };
+    if (this.nameRequest === names) return;
+    this.nameRequest = names;
+    void names.pending.then((resolved) => {
+      if (this.nameRequest !== names) return;
+      this.nameRequest = undefined;
+      const renderNames = this.renderNames;
+      this.clear();
+      if (resolved) renderNames?.(resolved);
+    });
+  }
 }

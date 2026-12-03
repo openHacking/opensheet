@@ -14,8 +14,8 @@ import {
 } from '@opensheetjs/core';
 import {
   FormulaAssist,
+  FormulaReferencePreview,
   canInsertFormulaReference,
-  resolveFormulaReferenceSpans,
   formulaReferenceColor,
 } from '@opensheetjs/renderer';
 let nextErrorId = 0;
@@ -58,6 +58,8 @@ export class FormulaBar {
   private namebox: HTMLInputElement;
   private formula: HTMLInputElement;
   private referenceMirror = document.createElement('div');
+  private referencePreview = new FormulaReferencePreview();
+  private referenceRevision?: number;
   private referenceResize?: ResizeObserver;
   private abort = new AbortController();
   private assist: FormulaAssist;
@@ -226,6 +228,7 @@ export class FormulaBar {
         this.keyboardPick = undefined;
         this.assist.setPicking(false);
         this.actions.references([]);
+        this.referencePreview.clear();
         this.referenceMirror.replaceChildren();
       },
       { signal: this.abort.signal },
@@ -583,23 +586,39 @@ export class FormulaBar {
     this.formula.dispatchEvent(new Event('input', { bubbles: true }));
   }
   private refreshReferences() {
-    if (!this.editTarget || !this.editBook) return;
+    const book = this.editBook;
+    const sheetId = this.editTarget?.sheetId;
+    if (!sheetId || !book) return;
+    this.referenceRevision = book.revision;
     const source = this.formula.value;
-    const references = resolveFormulaReferenceSpans(this.editBook, this.editTarget.sheetId, source);
-    this.actions.references(references.map(({ selection }) => selection));
-    const nodes: Node[] = [];
-    let position = 0;
-    references.forEach(({ start, end }, index) => {
-      nodes.push(document.createTextNode(source.slice(position, start)));
-      const mark = document.createElement('b');
-      mark.textContent = source.slice(start, end);
-      mark.style.textDecorationColor = formulaReferenceColor(index);
-      nodes.push(mark);
-      position = end;
-    });
-    nodes.push(document.createTextNode(source.slice(position)));
-    this.referenceMirror.replaceChildren(...nodes);
-    this.syncReferenceMirror();
+    this.referencePreview.update(
+      book,
+      sheetId,
+      source,
+      (references) => {
+        this.actions.references(references.map(({ selection }) => selection));
+        const nodes: Node[] = [];
+        let position = 0;
+        references.forEach(({ start, end }, index) => {
+          nodes.push(document.createTextNode(source.slice(position, start)));
+          const mark = document.createElement('b');
+          mark.textContent = source.slice(start, end);
+          mark.style.textDecorationColor = formulaReferenceColor(index);
+          nodes.push(mark);
+          position = end;
+        });
+        nodes.push(document.createTextNode(source.slice(position)));
+        this.referenceMirror.replaceChildren(...nodes);
+        this.syncReferenceMirror();
+      },
+      () =>
+        !this.abort.signal.aborted &&
+        !this.composing &&
+        document.activeElement === this.formula &&
+        this.editBook === book &&
+        this.editTarget?.sheetId === sheetId &&
+        this.formula.value === source,
+    );
   }
   private syncReferenceMirror() {
     // WebKit may scroll the native input internally while reporting scrollLeft=0.
@@ -724,6 +743,13 @@ export class FormulaBar {
   }
   update(book: Workbook, s: Selection | null) {
     if (this.editBook && this.editBook !== book) this.formula.blur();
+    if (
+      this.editBook === book &&
+      document.activeElement === this.formula &&
+      !this.composing &&
+      this.referenceRevision !== book.revision
+    )
+      this.refreshReferences();
     if (!s) {
       this.clearError();
       return;

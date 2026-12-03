@@ -6,9 +6,10 @@ export { formulaErrorExplanation } from '@opensheetjs/formula';
 export {
   formulaReferenceHints,
   formulaReferenceSpans,
+  formulaDraftReferenceSpans,
   formulaReferenceSpanAt,
 } from '@opensheetjs/formula';
-export type { FormulaReferenceHint } from '@opensheetjs/formula';
+export type { FormulaDraftReferenceSpan, FormulaReferenceHint } from '@opensheetjs/formula';
 export type { FormulaHelp } from '@opensheetjs/formula';
 export { commandSchemas } from './commands/schemas.js';
 export { formatValue, isSupportedNumberFormat } from './format.js';

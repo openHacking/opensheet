@@ -1,4 +1,5 @@
 import { columnIndex } from './address.js';
+import { isFormulaName } from './parser.js';
 import { FORMULA_COLUMNS, FORMULA_ROWS } from './reference-bounds.js';
 
 export interface FormulaReferenceHint {
@@ -9,8 +10,14 @@ export interface FormulaReferenceHint {
   endColumn: number;
 }
 export type FormulaReferenceSpan = FormulaReferenceHint & { start: number; end: number };
+export type FormulaDraftReferenceSpan =
+  | FormulaReferenceSpan
+  | { start: number; end: number; sheet?: string; name: string };
 
-function* referenceSpans(source: string): Generator<FormulaReferenceSpan> {
+function* referenceSpans(
+  source: string,
+  includeNames = false,
+): Generator<FormulaDraftReferenceSpan> {
   if (!source.startsWith('=') || source.length > 32767) return;
   const word = /[A-Za-z0-9_.$]/;
   let i = 1;
@@ -86,7 +93,12 @@ function* referenceSpans(source: string): Generator<FormulaReferenceSpan> {
     }
     const a = cell(first.text);
     i = first.end;
-    if (!a || source[after] === '(') continue;
+    if (source[after] === '(') continue;
+    if (!a) {
+      if (includeNames && isFormulaName(first.text))
+        yield { start, end: i, ...(sheet === undefined ? {} : { sheet }), name: first.text };
+      continue;
+    }
     let b = a;
     if (source[after] === ':') {
       const last = token(skipSpace(after + 1));
@@ -112,6 +124,17 @@ function* referenceSpans(source: string): Generator<FormulaReferenceSpan> {
 export function formulaReferenceSpans(source: string): FormulaReferenceSpan[] {
   const result: FormulaReferenceSpan[] = [];
   for (const span of referenceSpans(source)) {
+    if ('name' in span) continue;
+    result.push(span);
+    if (result.length === 64) break;
+  }
+  return result;
+}
+
+/** Extract at most 64 A1 and named references in draft order without evaluating them. */
+export function formulaDraftReferenceSpans(source: string): FormulaDraftReferenceSpan[] {
+  const result: FormulaDraftReferenceSpan[] = [];
+  for (const span of referenceSpans(source, true)) {
     result.push(span);
     if (result.length === 64) break;
   }
@@ -130,7 +153,7 @@ export function formulaReferenceSpanAt(source: string, start: number, end: numbe
     return undefined;
   for (const span of referenceSpans(source)) {
     if (span.start > start) break;
-    if (start >= span.start && end <= span.end) return span;
+    if (!('name' in span) && start >= span.start && end <= span.end) return span;
   }
   return undefined;
 }

@@ -3,7 +3,7 @@ import { copyText, cutText, pasteText, pasteHTML } from './clipboard.js';
 import { copyClipboard, writeClipboard } from './copy-clipboard.js';
 import { CellEditor } from './editor.js';
 import { FormulaAssist } from './formula-assist.js';
-import { formulaReferenceColor, resolveFormulaReferenceSpans } from './formula-references.js';
+import { formulaReferenceColor, FormulaReferencePreview } from './formula-references.js';
 import { LEFT, TOP, type CellPosition } from './geometry.js';
 import { GridInput } from './input.js';
 import { GridConditionalStyles } from './grid-conditional-styles.js';
@@ -23,6 +23,7 @@ export class CanvasGrid {
   private cellEditor: CellEditor;
   private validationControl: ValidationCellControl;
   private cellReferenceMirror = document.createElement('div');
+  private cellReferencePreview = new FormulaReferencePreview();
   private formulaAssist: FormulaAssist;
   private input: GridInput;
   private ariaCell: HTMLDivElement;
@@ -95,6 +96,7 @@ export class CanvasGrid {
       () => !!this.options.readOnly,
       (error) => this.options.onError?.(error),
       () => {
+        this.cellReferencePreview.clear();
         this.setFormulaReferences([]);
         this.cellReferenceMirror.hidden = true;
         this.cellReferenceMirror.replaceChildren();
@@ -230,22 +232,36 @@ export class CanvasGrid {
     const refreshCellReferences = () => {
       if (this.disposed || !this.cellEditor.isEditing || this.cellEditor.isComposing) return;
       const source = this.cellEditor.element.value;
-      const references = resolveFormulaReferenceSpans(this.book, this.sheetId, source);
-      this.setFormulaReferences(references.map(({ selection }) => selection));
-      const nodes: Node[] = [];
-      let position = 0;
-      references.forEach(({ start, end }, index) => {
-        nodes.push(document.createTextNode(source.slice(position, start)));
-        const mark = document.createElement('b');
-        mark.textContent = source.slice(start, end);
-        mark.style.textDecorationColor = formulaReferenceColor(index);
-        nodes.push(mark);
-        position = end;
-      });
-      nodes.push(document.createTextNode(source.slice(position)));
-      this.cellReferenceMirror.replaceChildren(...nodes);
-      this.cellReferenceMirror.hidden = references.length === 0;
-      this.syncCellReferenceMirror();
+      const sheetId = this.sheetId;
+      this.cellReferencePreview.update(
+        this.book,
+        sheetId,
+        source,
+        (references) => {
+          this.setFormulaReferences(references.map(({ selection }) => selection));
+          const nodes: Node[] = [];
+          let position = 0;
+          references.forEach(({ start, end }, index) => {
+            nodes.push(document.createTextNode(source.slice(position, start)));
+            const mark = document.createElement('b');
+            mark.textContent = source.slice(start, end);
+            mark.style.textDecorationColor = formulaReferenceColor(index);
+            nodes.push(mark);
+            position = end;
+          });
+          nodes.push(document.createTextNode(source.slice(position)));
+          this.cellReferenceMirror.replaceChildren(...nodes);
+          this.cellReferenceMirror.hidden = references.length === 0;
+          this.syncCellReferenceMirror();
+        },
+        () =>
+          !this.disposed &&
+          this.cellEditor.isEditing &&
+          !this.cellEditor.isComposing &&
+          document.activeElement === this.cellEditor.element &&
+          this.sheetId === sheetId &&
+          this.cellEditor.element.value === source,
+      );
     };
     this.cellEditor.element.addEventListener(
       'focus',
@@ -330,7 +346,10 @@ export class CanvasGrid {
         this.selectionRevision++;
         this.options.onSelection?.(this.selection);
       }
-      if (this.cellEditor.isEditing) this.positionEditor();
+      if (this.cellEditor.isEditing) {
+        this.positionEditor();
+        refreshCellReferences();
+      }
       this.schedule();
     });
     this.stopData = book.onData(() => this.schedule());

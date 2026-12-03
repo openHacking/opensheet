@@ -1,5 +1,11 @@
 # Verification
 
+## Named references in formula drafts (2026-12-03)
+
+Chromium, Firefox and WebKit type the same mixed formula in both editors and verify that each underlined span reaches the corresponding selection in the grid's outline renderer. The worksheet-local name takes precedence over a global name. A quoted qualifier resolves its worksheet scope and can target the sheet being edited. A broken local definition shadows the global definition and leaves both the token and its target unmarked. Escape clears the preview, and the workbook revision, selection and draft text are checked. [Browser tests](../tests/e2e/formula-reference-colors.spec.ts).
+
+The two editors share one name lookup for the same workbook revision. A controlled delay holds an old lookup while the draft changes and a name moves at a new revision. The previews adopt the new target and reject the late old result. Workbooks without named metadata still highlight ordinary references without a name lookup. The scanner tests verify UTF-16 offsets after an emoji, quoting, function and literal exclusions, the 64-candidate bound and the draft-length bound. A1-only hint and F4 behavior have separate regression coverage. Native input and manual assistive-technology acceptance remain open. [Scanner tests](../tests/formula-reference-hints.test.ts), [anchor-cycling tests](../tests/e2e/formula-reference-cycle.spec.ts).
+
 ## Named-range migration from a published 0.1.1 workbook (2026-12-03)
 
 The published npm 0.1.1 core created a two-sheet workbook and OSB3 backup, with styled cells, formulas, a merge, freezes, axis settings and repeated Unicode and ASCII text. The freshly packed candidate audited revision 15 against that backup, including 13 undo entries, one redo entry and 19 page checks. It imported the backup into a separate workbook ID with an empty undo and redo history. [Archive hashes, consumer locks and browser results](../benchmarks/historical-named-copy-head-abort-2026-12-03.json).
