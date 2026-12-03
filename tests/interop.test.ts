@@ -130,10 +130,17 @@ it.each(['1900', '1904'])(
   },
 );
 
-it.each(['1900', '1904'])(
-  'preserves elapsed formats and numeric values through strict XLSX conversion in %s mode',
-  async (system) => {
-    const prefix = `benchmarks/datetime-format-elapsed-2026-12-03.${system}`;
+it.each(
+  [
+    ['datetime-format-elapsed', 'Durations'],
+    ['numeric-format-exponential', 'Numbers'],
+  ].flatMap(([fixture, sheetName]) =>
+    ['1900', '1904'].map((system) => ({ fixture, sheetName, system })),
+  ),
+)(
+  'preserves $fixture numeric values and codes through strict XLSX conversion in $system mode',
+  async ({ fixture, sheetName, system }) => {
+    const prefix = `benchmarks/${fixture}-2026-12-03.${system}`;
     const options = { bookFiles: true, cellNF: true };
     const source = XLSX.read(readFileSync(`${prefix}.xlsx`), options);
     const { file } = fromSheetJS(source, { unsupported: 'strict' });
@@ -148,8 +155,8 @@ it.each(['1900', '1904'])(
       expect(reopened.Workbook?.WBProps?.date1904 ?? false).toBe(system === '1904');
       for (let row = 1; row <= expected.length; row++) {
         const ref = `A${row}`;
-        const { t, v, z } = source.Sheets.Durations[ref];
-        expect(reopened.Sheets.Durations[ref], ref).toMatchObject({ t, v, z });
+        const { t, v, z } = source.Sheets[sheetName][ref];
+        expect(reopened.Sheets[sheetName][ref], ref).toMatchObject({ t, v, z });
       }
     } finally {
       await book.deleteStorage();
@@ -2966,7 +2973,7 @@ it('reports unsupported number formats while retaining their original codes', as
     Sheets: {
       Data: {
         A1: { t: 'n', v: 45293.5, z: 'd-mmm-yy h:mm' },
-        A2: { t: 'n', v: 1234, z: '0.00E+00' },
+        A2: { t: 'n', v: 1234, z: '0.##E+00' },
         '!ref': 'A1:A2',
       },
     },
@@ -2987,7 +2994,7 @@ it('reports unsupported number formats while retaining their original codes', as
   );
   const exported = toSheetJS(imported.file);
   expect(exported.workbook.Sheets.Data.A1.z).toBe('d-mmm-yy h:mm');
-  expect(exported.workbook.Sheets.Data.A2.z).toBe('0.00E+00');
+  expect(exported.workbook.Sheets.Data.A2.z).toBe('0.##E+00');
 });
 
 it('recognizes escaped date-time separators and displays the time', async () => {

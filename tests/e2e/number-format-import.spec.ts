@@ -2,6 +2,66 @@ import { expect, test } from '@playwright/test';
 import { readFileSync } from 'node:fs';
 import * as XLSX from 'xlsx';
 
+test('imports exponential formats and applies the scientific preset to a formula', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1600, height: 900 });
+  await page.goto('/#budget');
+  await expect(page.locator('#scene-title')).toHaveText('Budget Simulator');
+  await page.locator('#file').setInputFiles({
+    name: 'exponential.xlsx',
+    mimeType: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+    buffer: readFileSync('benchmarks/numeric-format-exponential-2026-12-03.1900.xlsx'),
+  });
+  await expect(page.getByRole('tab', { name: 'Numbers', exact: true })).toBeVisible();
+  const picker = page.getByRole('combobox', { name: 'Number format' });
+  await expect(picker).toHaveValue('0.00E+00');
+  const imported = await page.evaluate(async () => {
+    const app = window.opensheet;
+    const sheet = app.getWorkbook().getSheets()[0];
+    app.selection.set({ sheetId: sheet.id, ...sheet.range('A13').bounds });
+    return await sheet.range('A13').getDisplayValues();
+  });
+  await expect(picker).toHaveValue('0.00E+00');
+  expect(imported).toEqual([['1.20e+03']]);
+  const revision = await page.evaluate(async () => {
+    const app = window.opensheet;
+    const book = app.getWorkbook();
+    const sheet = book.getSheets()[0];
+    await sheet.range('B1').setFormulas([['A1/2']]);
+    app.selection.set({ sheetId: sheet.id, ...sheet.range('B1').bounds });
+    return book.revision;
+  });
+  await expect(picker).toHaveValue('General');
+  await picker.selectOption({ label: 'Scientific' });
+  await expect
+    .poll(() => page.evaluate(() => window.opensheet.getWorkbook().revision))
+    .toBeGreaterThan(revision);
+  const result = await page.evaluate(async () => {
+    const app = window.opensheet;
+    const book = app.getWorkbook();
+    const formula = book.getSheets()[0].range('B1');
+    const { text } = await app.getGrid()!.copyClipboard();
+    await book.undo();
+    const undone = await formula.getDisplayValues();
+    await book.redo();
+    await app.open(book.id);
+    const reopened = app.getWorkbook().getSheets()[0].range('B1');
+    return {
+      text,
+      undone,
+      display: await reopened.getDisplayValues(),
+      value: await reopened.getValues(),
+    };
+  });
+  expect(result).toEqual({
+    text: '6.10E+06',
+    undone: [['6100000']],
+    display: [['6.10E+06']],
+    value: [[6100000]],
+  });
+});
+
 test('imports durations and applies the duration preset to a total above 24 hours', async ({
   page,
 }) => {
@@ -120,7 +180,7 @@ test('warns about unsupported numeric display and retains the XLSX format code',
   await expect(page.locator('#scene-title')).toHaveText('Budget Simulator');
   const workbook = {
     SheetNames: ['Data'],
-    Sheets: { Data: { A1: { t: 'n', v: 1234, z: '0.00E+00' }, '!ref': 'A1' } },
+    Sheets: { Data: { A1: { t: 'n', v: 1234, z: '0.##E+00' }, '!ref': 'A1' } },
   };
   const bytes = XLSX.write(workbook, { type: 'buffer', bookType: 'xlsx' });
   const upload = () =>
@@ -141,14 +201,14 @@ test('warns about unsupported numeric display and retains the XLSX format code',
   await expect(page.getByRole('tab', { name: 'Data', exact: true })).toBeVisible();
   const picker = page.getByRole('combobox', { name: 'Number format' });
   await expect(picker).toHaveValue('custom');
-  await expect(picker).toHaveAttribute('title', '0.00E+00');
+  await expect(picker).toHaveAttribute('title', '0.##E+00');
   const detail = await page.evaluate(async () => {
     const book = window.opensheet.getWorkbook(),
       sheet = book.getSheets()[0];
     const cell = await book.getCell(sheet.id, 0, 0);
     return { value: await sheet.range('A1').getValues(), format: cell?.numberFormat };
   });
-  expect(detail).toEqual({ value: [[1234]], format: '0.00E+00' });
+  expect(detail).toEqual({ value: [[1234]], format: '0.##E+00' });
 });
 
 test('imports common slash date-time formats without losing the displayed time', async ({

@@ -21,8 +21,6 @@ import { sourceFingerprint, localBuildFingerprint } from './benchmark-fingerprin
 const output = process.argv.find((arg) => arg.startsWith('--output='))?.slice(9);
 if (!output) throw new Error('Supply a new --output path');
 const profile = process.argv.find((arg) => arg.startsWith('--profile='))?.slice(10) ?? 'basic';
-if (!['basic', 'sections'].includes(profile))
-  throw new Error(`Unknown numeric profile: ${profile}`);
 const reportPath = resolve(output),
   prefix = reportPath.replace(/\.json$/, '');
 const artifacts = Object.fromEntries(
@@ -60,7 +58,28 @@ const sectionalCases = [
   { value: 0, format: '0;(0);"No; balance"' },
   { value: 0, format: '0;(0);0.00' },
 ];
-const cases = profile === 'sections' ? sectionalCases : basicCases;
+const exponentialCases = [
+  { value: 12_200_000, format: '0.00E+00' },
+  { value: 0.000122, format: '0.00E+00' },
+  { value: -1234, format: '0.00E+00' },
+  { value: 0, format: '0.00E+00' },
+  { value: 9999, format: '0.00E+00' },
+  { value: 1.005, format: '0.00E+00' },
+  { value: 0.0123, format: '0.0E-000' },
+  { value: 1200, format: '0.0E-000' },
+  { value: 5e120, format: '0E+0' },
+  { value: 12345, format: '##0.0E+0' },
+  { value: 0.000012345, format: '##0.0E+0' },
+  { value: 999.96, format: '##0.0E+0' },
+  { value: 1200, format: '0.00e+00' },
+];
+const profiles = new Map([
+  ['basic', basicCases],
+  ['sections', sectionalCases],
+  ['exponential', exponentialCases],
+]);
+const cases = profiles.get(profile);
+if (!cases) throw new Error(`Unknown numeric profile: ${profile}`);
 try {
   const results = [];
   for (const system of ['1900', '1904']) {

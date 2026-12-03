@@ -89,8 +89,15 @@ describe('number format support profile', () => {
       'm/d/yy h:mm',
     ])
       expect(isSupportedNumberFormat(code), code).toBe(true);
-    for (const code of ['0.##', '0;[Red]-0', 'd-mmm-yy', '0.00E+00', 'yyyy-mm-dd hh:mm AM/PM'])
+    for (const code of ['0.##', '0;[Red]-0', 'd-mmm-yy', '0.##E+00', 'yyyy-mm-dd hh:mm AM/PM'])
       expect(isSupportedNumberFormat(code), code).toBe(false);
+  });
+
+  it('formats finite exponential extremes without rescaling the input', () => {
+    expect(formatValue(Number.MAX_VALUE, '0.00E+0')).toBe('1.80E+308');
+    expect(formatValue(Number.MIN_VALUE, '0.00E-0')).toBe('5.00E-324');
+    expect(formatValue(-0, '0.00E+00')).toBe('0.00E+00');
+    expect(isSupportedNumberFormat('0E\\-0')).toBe(false);
   });
 });
 
@@ -337,6 +344,7 @@ it.each([
   ['numeric-format-2026-10-31.json', [true, true, false, true, true, true, true, true]],
   ['numeric-format-sections-2026-12-03.json', Array<boolean>(12).fill(true)],
   ['datetime-format-elapsed-2026-12-03.json', Array<boolean>(14).fill(true)],
+  ['numeric-format-exponential-2026-12-03.json', Array<boolean>(13).fill(true)],
 ] as const)('pins independent display observations in %s', async (name, agreement) => {
   const { readFileSync } = await import('node:fs');
   const { createHash } = await import('node:crypto');

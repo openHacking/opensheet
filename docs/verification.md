@@ -1,5 +1,11 @@
 # Verification
 
+## XLSX scientific and engineering formats (2026-12-03)
+
+LibreOfficeDev 26.8.0.0.alpha0 matches all 26 display observations across the two workbook date systems. Cases include positive and negative exponents, zero, an exponent wider than its minimum padding, lowercase markers, decimal ties, and mantissas that round into the next exponent. Strict XLSX conversion retains the original numeric values and format codes. Separate formatter tests cover finite binary64 extremes and keep literal escaped exponent signs outside the supported profile. [Reader results and hashes](../benchmarks/numeric-format-exponential-2026-12-03.json), [Microsoft format guidance](https://support.microsoft.com/en-us/excel/review-guidelines-for-customizing-a-number-format).
+
+Chromium, Firefox and WebKit verify import, preset selection, copying a formatted formula result, undo and reopen. Excel rendering remains unverified. Reproduce the independent readback after `pnpm build` with `node scripts/numeric-format-reader.mjs --profile=exponential --output=NEW.json`. [Browser tests](../tests/e2e/number-format-import.spec.ts).
+
 ## Multi-page edit recovery after a browser process crash (2026-12-03)
 
 A single range edit changes cells in three stored pages and updates a cross-sheet sum. The test kills the dedicated browser process group on each side of the IndexedDB head commit, then also after the workbook receives the Worker acknowledgement. Before commit, the test holds the real transaction open after the head write succeeds. In the committed but unacknowledged case, the Worker explicitly withholds the edit reply and the client still exposes the prior revision.

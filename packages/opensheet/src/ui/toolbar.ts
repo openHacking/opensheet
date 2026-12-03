@@ -38,11 +38,15 @@ const numberFormats = new Map([
   ['$#,##0.00', 'Currency'],
   ['$#,##0.00;($#,##0.00);"—"', 'Currency (parentheses)'],
   ['0.0%', 'Percent'],
+  ['0.00E+00', 'Scientific'],
   ['yyyy-mm-dd', 'Date'],
   ['hh:mm:ss', 'Time'],
   ['[h]:mm:ss', 'Duration'],
   ['yyyy-mm-dd hh:mm:ss', 'Date and time'],
 ]);
+const numberFormatCodes = new Map(
+  [...numberFormats.keys()].map((code) => [code.toLowerCase(), code]),
+);
 
 export interface ToolbarActions {
   getWorkbook(): Workbook;
@@ -456,9 +460,10 @@ export class Toolbar {
       );
   }
   private showNumberFormat(code?: string) {
-    const normalized = code?.toLowerCase();
-    const format = normalized === 'general' || normalized === '' ? 'General' : normalized;
-    this.confirmedFormat = !format ? '' : numberFormats.has(format) ? format : 'custom';
+    this.confirmedFormat =
+      code === undefined
+        ? ''
+        : (numberFormatCodes.get(code.toLowerCase() || 'general') ?? 'custom');
     this.numberFormat.value = this.confirmedFormat;
     this.numberFormat.title = this.confirmedFormat === 'custom' ? (code ?? '') : '';
   }

@@ -10,14 +10,22 @@ const dateAndTime = new RegExp(`^(${datePattern}[ T])?(h{1,2}):mm(?::(ss))?$`, '
 const elapsedTime =
   /^(?:\[(h{1,2})\]:mm(?::(ss))?|\[(m{1,2})\]:ss|\[(s{1,2})\](?:\.(0{1,3}))?)(?:;@)?$/i;
 const decimalPattern = /^\$?(?:0|#,##0)(?:\.0{1,12})?%?$/;
+const exponentialPattern = /^(##)?0(?:\.(0{1,12}))?([Ee])([+-])(0{1,3})$/;
 const numberFormatters = new Map<number, Intl.NumberFormat>();
 
-function numberFormatter(decimals: number, grouping: boolean, percent = false): Intl.NumberFormat {
-  const key = decimals * 4 + Number(grouping) * 2 + Number(percent);
+function numberFormatter(
+  decimals: number,
+  grouping: boolean,
+  percent = false,
+  notation: 'standard' | 'scientific' | 'engineering' = 'standard',
+): Intl.NumberFormat {
+  const mode = notation === 'scientific' ? 4 : notation === 'engineering' ? 8 : 0;
+  const key = decimals * 12 + mode + Number(grouping) * 2 + Number(percent);
   let formatter = numberFormatters.get(key);
   if (!formatter) {
     formatter = new Intl.NumberFormat('en-US', {
       style: percent ? 'percent' : 'decimal',
+      notation,
       minimumFractionDigits: decimals,
       maximumFractionDigits: decimals,
       useGrouping: grouping,
@@ -25,6 +33,22 @@ function numberFormatter(decimals: number, grouping: boolean, percent = false): 
     numberFormatters.set(key, formatter);
   }
   return formatter;
+}
+
+function formatExponential(value: number, match: RegExpExecArray): string {
+  if (!Number.isFinite(value)) return String(value);
+  const [, engineering, fraction, marker, exponentSign, exponentDigits] = match;
+  const formatter = numberFormatter(
+    fraction?.length ?? 0,
+    false,
+    false,
+    engineering ? 'engineering' : 'scientific',
+  );
+  const [mantissa, exponent] = formatter.format(value === 0 ? 0 : value).split('E');
+  const negative = exponent.startsWith('-');
+  const sign = negative ? '-' : exponentSign === '+' ? '+' : '';
+  const digits = (negative ? exponent.slice(1) : exponent).padStart(exponentDigits.length, '0');
+  return `${mantissa}${marker}${sign}${digits}`;
 }
 
 function calendarDate(day: number, format: string, system: '1900' | '1904'): string {
@@ -107,6 +131,7 @@ export function isSupportedNumberFormat(format: string): boolean {
   return (
     /^general$/i.test(code) ||
     decimalPattern.test(code) ||
+    exponentialPattern.test(format) ||
     !!decimalSections(format) ||
     dateOnly.test(code) ||
     dateAndTime.test(code) ||
@@ -123,6 +148,8 @@ export function formatValue(
   if (typeof value === 'object') return value.error;
   if (typeof value === 'boolean') return value ? 'TRUE' : 'FALSE';
   if (typeof value !== 'number' || !format || /^general$/i.test(format)) return String(value);
+  const exponential = exponentialPattern.exec(format);
+  if (exponential) return formatExponential(value, exponential);
   const separator = format.indexOf(';');
   const sections = decimalSections(format, separator);
   if (sections) {
