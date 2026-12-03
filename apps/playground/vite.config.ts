@@ -1,6 +1,8 @@
 import { defineConfig } from 'vite';
 import { aliases } from '../../scripts/aliases';
+import { playgroundNoticePlugins } from '../../scripts/notices.mjs';
 export default defineConfig({
+  ...playgroundNoticePlugins(),
   root: 'apps/playground',
   base: process.env.OPENSHEET_BASE_PATH ?? '/',
   resolve: { alias: aliases },

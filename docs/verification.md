@@ -352,6 +352,12 @@ All 114 related browser cases and 1,175 unit tests passed. The independent reade
 
 To regenerate, run the [order workload browser test](../tests/e2e/order-workload.spec.ts) in Chromium and pass its `orders.xlsx` download to `python3 scripts/order-stable-roundtrip.py SOURCE.xlsx NEW_OUTPUT_DIRECTORY --soffice /path/to/soffice`. The script requires openpyxl and isolates the Calc profile. The retained artifacts can be rechecked the same way using the saved source workbook. [Reproduction script](../scripts/order-stable-roundtrip.py).
 
+## Playground dependency notices (2026-12-03)
+
+The production page includes Immer 11.1.21, Lucide 1.52.0 and Zod 4.6.6. The engine and backup verifier Workers include Zod. The file import and XLSX export Workers also include SheetJS CE 0.20.3. The generated notices record the exact versions and declared licenses, along with the full installed license and any notice files. The production output contains an identical copy of the reviewed file. [Third-party notices](../THIRD-PARTY-NOTICES.md), [generated license text](../apps/playground/public/third-party-licenses.txt).
+
+The Vite build reads the module lists of emitted page and Worker chunks and fails when their dependencies and notice text differ from the reviewed file. Focused tests cover the page and Worker sets. A controlled production build added React 19.2.0 only to the file import Worker and correctly failed with that package in the diagnostic. The check covers packages resolved as modules in the playground JavaScript graph. Bundled code embedded inside an upstream module and licenses for host-supplied packages require separate review. [Build tests](../scripts/notices.test.mjs), [Rollup output hooks](https://rollupjs.org/plugin-development/#generatebundle).
+
 ## Installed framework startup diagnostics (2026-12-03)
 
 Two Linux CI workspace runs timed out while waiting for the React development fixture before it could mount. Both reports had an empty page-error list and no fixture state, leaving the historical cause unresolved. [First CI run](https://github.com/openHacking/opensheet/actions/runs/47008285829), [second CI run](https://github.com/openHacking/opensheet/actions/runs/47010474844).
