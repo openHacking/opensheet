@@ -471,19 +471,32 @@ export class AsyncCalculation {
     // Internal failures depend on the active traversal and are not stable cached values.
     if (result && typeof result === 'object' && ['#LIMIT!', '#CYCLE!'].includes(result.error))
       return result;
-    const refs: Array<{ sheet: string; range: Rect }> = [];
+    if (!this.cache.budget || generation !== this.cacheGeneration) return result;
+    const references = new Map<string, { sheet: string; range: Rect }>();
+    const addRange = (
+      target: string,
+      startRow: number,
+      endRow: number,
+      startColumn: number,
+      endColumn: number,
+    ) => {
+      const key = `${target}:${startRow}:${endRow}:${startColumn}:${endColumn}`;
+      if (!references.has(key))
+        references.set(key, {
+          sheet: target,
+          range: { startRow, endRow, startColumn, endColumn },
+        });
+    };
     const add = (ref: Reference, end = ref) => {
       const target = ref.sheet ? this.find(ref.sheet) : sheet;
-      if (target)
-        refs.push({
-          sheet: target,
-          range: {
-            startRow: Math.min(ref.row, end.row),
-            endRow: Math.max(ref.row, end.row) + 1,
-            startColumn: Math.min(ref.column, end.column),
-            endColumn: Math.max(ref.column, end.column) + 1,
-          },
-        });
+      if (!target) return;
+      addRange(
+        target,
+        Math.min(ref.row, end.row),
+        Math.max(ref.row, end.row) + 1,
+        Math.min(ref.column, end.column),
+        Math.max(ref.column, end.column) + 1,
+      );
     };
     const visit = (node: AST) => {
       if (node.kind === 'ref') add(node);
@@ -510,16 +523,13 @@ export class AsyncCalculation {
       }
     };
     if (ast) visit(ast);
-    refs.push({
-      sheet,
-      range: { startRow: row, endRow: row + 1, startColumn: column, endColumn: column + 1 },
-    });
+    addRange(sheet, row, row + 1, column, column + 1);
+    const refs = [...references.values()];
     const bytes = 80 + JSON.stringify(refs).length * 2 + JSON.stringify(result).length * 2;
     if (bytes > this.cache.budget) {
       this.cacheGeneration++;
       return result;
     }
-    if (generation !== this.cacheGeneration) return result;
     this.cache.set(id, { value: result, depth }, bytes);
     if (generation !== this.cacheGeneration) this.cache.delete(id);
     else this.dependencies.add(id, refs);

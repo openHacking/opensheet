@@ -852,3 +852,15 @@ Snapshot cell iteration now returns copies to protect cached data. The [paired e
 Three fresh Node processes per mode read and verify one million blank cells in a 1,000 × 1,000 range. The [initial samples](../benchmarks/file-reader-batches-2026-11-12.json) returned at most 16,000 cells per batch versus one million in the whole matrix, but process peak RSS overlapped at roughly 150–151 MiB. Heap samples are taken only between batches; process RSS includes setup. This does not demonstrate a substantial total-memory reduction or cover formulas, occupied pages, browsers or other devices.
 
 An experiment delayed allocation of formula cycle-detection sets until a formula was encountered. Two alternating, fresh-process comparisons retained both bundle hashes: in the [first](../benchmarks/file-reader-batches-lazy-stack-2026-11-12.json), batch samples were 826–879 ms before and 817–1,001 ms after; in the [repeat](../benchmarks/file-reader-batches-lazy-stack-repeat-2026-11-12.json), they were 782–953 ms before and 761–770 ms after. Matrix samples and memory are in the reports. Because the direction was not stable and the workload is narrow, the experiment was reverted. The [harness](../scripts/file-reader-batch-benchmark.mjs) accepts two built bundles for another controlled comparison; these local samples do not establish a performance guarantee.
+
+# Repeated dependency rectangles (2026-12-03)
+
+A paired local Node probe measured `AsyncCalculation.value` at commit `f6e3d7b` and with deduplicated cache dependencies. It used an instrumented in-memory backing reader and evaluated `SUM` of 128 copies of `Source!A1:A2` plus `Source!A2:A3` twice, checking 650 on both reads. Reads count the formula cell and all source requests. Cache bytes are the entry's accounting estimate.
+
+| Calculation budget | Baseline cold / second read | Candidate cold / second read | Baseline / candidate retained bytes |
+| ------------------ | --------------------------: | ---------------------------: | ----------------------------------: |
+| 0 B                |                   259 / 259 |                    259 / 259 |                               0 / 0 |
+| 1 KiB              |                   259 / 259 |                      259 / 0 |                             0 / 586 |
+| 64 KiB             |                     259 / 0 |                      259 / 0 |                        21,668 / 586 |
+
+A control with one copy of each range used 584 bytes in either version and made five cold and zero second-read requests at both nonzero budgets. The unit regression checks unaffected cells, overlapping ranges, opposite endpoint orders and identical coordinates on different sheets. The browser regression covers edits, undo, redo and reopen through the Worker with a 1 KiB calculation budget. Heap usage and browser latency for this workload remain unmeasured.

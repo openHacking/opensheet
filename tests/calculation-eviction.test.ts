@@ -1,6 +1,49 @@
 import { expect, it, vi } from 'vitest';
 import { AsyncCalculation } from '../packages/core/src/async-calculation.js';
 
+it('caches repeated cross-sheet ranges once and preserves distinct invalidation targets', async () => {
+  const source = [2, 3, 7, 0];
+  const other = [5, 6];
+  const repeated = Array.from({ length: 128 }, (_, index) =>
+    index % 2 ? 'Source!$A$1:$A$2' : 'Source!A2:A1',
+  );
+  const expression = `SUM(${repeated.join(',')},Source!A2:A3,Other!A1:A2)`;
+  const read = vi.fn(async (sheet: string, row: number, column: number) => ({
+    rowId: row,
+    columnId: column,
+    input:
+      sheet === 'output'
+        ? ({ type: 'formula', expression } as const)
+        : ({ type: 'number', value: (sheet === 'source' ? source : other)[row] } as const),
+  }));
+  const calculation = new AsyncCalculation(read, (name) => name.toLowerCase(), 1024);
+  const value = () => calculation.value('output', 0, 0);
+  const invalidate = (sheetId: string, row: number) =>
+    calculation.invalidate([
+      { sheetId, startRow: row, endRow: row + 1, startColumn: 0, endColumn: 1 },
+    ]);
+
+  expect(await value()).toBe(661);
+  expect(calculation.cacheBytes).toBeGreaterThan(0);
+  expect(calculation.cacheBytes).toBeLessThanOrEqual(calculation.cacheBudget);
+
+  read.mockClear();
+  source[3] = 9;
+  invalidate('source', 3);
+  expect(await value()).toBe(661);
+  expect(read).not.toHaveBeenCalled();
+
+  source[2] = 8;
+  invalidate('source', 2);
+  expect(await value()).toBe(662);
+  other[0] = 9;
+  invalidate('other', 0);
+  expect(await value()).toBe(666);
+  source[0] = 3;
+  invalidate('source', 0);
+  expect(await value()).toBe(794);
+});
+
 it('reuses overlapping scalar reads only while a read session remains current', async () => {
   let sourceReads = 0;
   let source = 1;
