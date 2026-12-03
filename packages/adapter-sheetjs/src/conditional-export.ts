@@ -33,6 +33,7 @@ function differentialFormat(style: ConditionalRule['style']) {
   const font =
     (style.bold === undefined ? '' : style.bold ? '<b/>' : '<b val="0"/>') +
     (style.italic === undefined ? '' : style.italic ? '<i/>' : '<i val="0"/>') +
+    (style.strike === undefined ? '' : style.strike ? '<strike/>' : '<strike val="0"/>') +
     (style.underline === undefined ? '' : style.underline ? '<u/>' : '<u val="none"/>') +
     (style.color ? `<color rgb="${rgb(style.color)}"/>` : '');
   const fill = style.background

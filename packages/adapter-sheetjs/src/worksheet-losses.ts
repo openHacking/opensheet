@@ -1232,9 +1232,10 @@ function baseFont(
         fixedColors ||= color.fixed;
       } else complete = false;
     } else if (fields.size !== Number(fields.has('val'))) complete = false;
-    else if (name === 'b' || name === 'i') {
+    else if (name === 'b' || name === 'i' || name === 'strike') {
       if (value === undefined || ['0', '1', 'false', 'true'].includes(value))
-        style[name === 'b' ? 'bold' : 'italic'] = value !== '0' && value !== 'false';
+        style[name === 'b' ? 'bold' : name === 'i' ? 'italic' : 'strike'] =
+          value !== '0' && value !== 'false';
       else complete = false;
     } else if (name === 'u' && (value === undefined || value === 'single' || value === 'none'))
       style.underline = value !== 'none';

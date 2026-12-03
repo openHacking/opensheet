@@ -609,6 +609,46 @@ it.each(['source.xlsx', 'source-calc.xlsx'])(
   },
 );
 
+it('round-trips direct and conditional strikethrough with independently authored XLSX', async () => {
+  const read = (data: Uint8Array) =>
+    XLSX.read(data, { bookFiles: true, cellNF: true, sheetStubs: true });
+  const input = read(readFileSync('benchmarks/xlsx-strike-reader-2026-12-03/source.xlsx'));
+  const { file, report } = fromSheetJSWithRules(input);
+  const exported = writeXlsx(file, XLSX);
+  const reopened = fromSheetJSWithRules(read(exported.bytes));
+  for (const review of [report, exported.report, reopened.report]) {
+    expect(review.issues.filter(({ code }) => code.startsWith('STYLE_NOT_'))).toEqual([]);
+    expect(
+      review.issues.filter(({ action }) => action === 'dropped').map(({ code }) => code),
+    ).toEqual(review === reopened.report ? [] : ['UNSUPPORTED_METADATA']);
+  }
+  const base = fromSheetJS(input).file;
+  const html = exportRange(base, { sheetId: base.sheets[0].id, format: 'html' }).text;
+  expect(html).toContain('text-decoration:underline line-through');
+  const book = await createWorkbook();
+  try {
+    for (const snapshot of [file, reopened.file]) {
+      await book.importJSON(snapshot);
+      const [sheet] = book.getSheets();
+      expect(await sheet.getConditionalStyles('A1:E1')).toEqual([
+        { underline: true, strike: true, color: '#123456' },
+        { bold: true, strike: false },
+        { strike: true },
+        { strike: false },
+        { strike: true },
+      ]);
+      expect(await sheet.getConditionalStyles('C2')).toEqual([{}]);
+      expect(book.getStyle((await book.getCell(sheet.id, 0, 3))?.styleId)).toEqual({
+        strike: true,
+      });
+      expect((await book.getCell(sheet.id, 0, 1))?.numberFormat).toBe('0.00');
+      expect((await book.getCell(sheet.id, 0, 4))?.input).toEqual({ type: 'blank' });
+    }
+  } finally {
+    await book.deleteStorage();
+  }
+});
+
 it('declines to flatten a named style when the master or its binding is ambiguous', () => {
   const bytes = readFileSync('benchmarks/xlsx-named-styles-reader-2026-12-03/source.xlsx');
   for (const mutate of [

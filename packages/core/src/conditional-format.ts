@@ -44,7 +44,7 @@ const formula = z
   .object({ kind: z.literal('formula'), expression: z.string().min(1).max(4096) })
   .strict();
 const visualStyle = styleSchema
-  .pick({ bold: true, italic: true, underline: true, color: true, background: true })
+  .pick({ bold: true, italic: true, underline: true, strike: true, color: true, background: true })
   .strict();
 const ruleSchema = z
   .object({
@@ -182,6 +182,7 @@ function applyVisual(overlay: CellStyle, style: ConditionalRule['style']) {
   if (overlay.italic === undefined && style.italic !== undefined) overlay.italic = style.italic;
   if (overlay.underline === undefined && style.underline !== undefined)
     overlay.underline = style.underline;
+  if (overlay.strike === undefined && style.strike !== undefined) overlay.strike = style.strike;
   if (overlay.color === undefined && style.color !== undefined) overlay.color = style.color;
   if (overlay.background === undefined && style.background !== undefined)
     overlay.background = style.background;

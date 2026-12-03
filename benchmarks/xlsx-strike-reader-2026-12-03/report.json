@@ -1,0 +1,113 @@
+{
+  "reader": "openpyxl 3.1.5",
+  "source": "Synthetic workbook authored with openpyxl Font and CellIsRule.",
+  "conversion": "SheetJS bookFiles, cellNF and sheetStubs enabled. OpenSheet fromSheetJSWithRules then writeXlsx.",
+  "artifacts": {
+    "source.xlsx": {
+      "sha256": "f06ffc6901bc4dd90ede58c5ab6c4b28731f179e0baae143326656e70cd70ba1",
+      "cells": {
+        "A1": {
+          "value": "Done",
+          "strike": true,
+          "underline": "single",
+          "numberFormat": "General"
+        },
+        "B1": {
+          "value": 42,
+          "strike": false,
+          "underline": null,
+          "numberFormat": "0.00"
+        },
+        "C1": {
+          "value": 2,
+          "strike": null,
+          "underline": null,
+          "numberFormat": "General"
+        },
+        "C2": {
+          "value": 0,
+          "strike": null,
+          "underline": null,
+          "numberFormat": "General"
+        },
+        "D1": {
+          "value": 5,
+          "strike": true,
+          "underline": null,
+          "numberFormat": "General"
+        },
+        "E1": {
+          "value": null,
+          "strike": true,
+          "underline": null,
+          "numberFormat": "General"
+        }
+      },
+      "rules": [
+        {
+          "range": "C1:C2",
+          "type": "cellIs",
+          "strike": true
+        },
+        {
+          "range": "D1",
+          "type": "cellIs",
+          "strike": false
+        }
+      ]
+    },
+    "opensheet.xlsx": {
+      "sha256": "6514c3161c4df3630fa4db7aa33ccddcba3e84530684b62c6824ba386d219e4f",
+      "cells": {
+        "A1": {
+          "value": "Done",
+          "strike": true,
+          "underline": "single",
+          "numberFormat": "General"
+        },
+        "B1": {
+          "value": 42,
+          "strike": false,
+          "underline": null,
+          "numberFormat": "0.00"
+        },
+        "C1": {
+          "value": 2,
+          "strike": null,
+          "underline": null,
+          "numberFormat": "General"
+        },
+        "C2": {
+          "value": 0,
+          "strike": null,
+          "underline": null,
+          "numberFormat": "General"
+        },
+        "D1": {
+          "value": 5,
+          "strike": true,
+          "underline": null,
+          "numberFormat": "General"
+        },
+        "E1": {
+          "value": null,
+          "strike": true,
+          "underline": null,
+          "numberFormat": "General"
+        }
+      },
+      "rules": [
+        {
+          "range": "C1:C2",
+          "type": "expression",
+          "strike": true
+        },
+        {
+          "range": "D1",
+          "type": "expression",
+          "strike": false
+        }
+      ]
+    }
+  }
+}

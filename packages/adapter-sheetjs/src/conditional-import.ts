@@ -69,7 +69,7 @@ export function readDifferentialFormat(
   let fixedColors = false;
   for (const { name, xml } of differential.children) {
     if (name === 'font') {
-      const font = directXmlChildren(xml, 'font', 4);
+      const font = directXmlChildren(xml, 'font', 5);
       if (
         !font ||
         font.fields.size ||
@@ -86,10 +86,10 @@ export function readDifferentialFormat(
         } else {
           if (fields.size !== Number(fields.has('val'))) return;
           const value = fields.get('val');
-          if (name === 'b' || name === 'i') {
+          if (name === 'b' || name === 'i' || name === 'strike') {
             const active = bool(value, true);
             if (active === undefined) return;
-            style[name === 'b' ? 'bold' : 'italic'] = active;
+            style[name === 'b' ? 'bold' : name === 'i' ? 'italic' : 'strike'] = active;
           } else if (
             name === 'u' &&
             (value === undefined || value === 'single' || value === 'none')

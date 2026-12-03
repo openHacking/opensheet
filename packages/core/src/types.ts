@@ -31,6 +31,7 @@ export const styleSchema = z.object({
   bold: z.boolean().optional(),
   italic: z.boolean().optional(),
   underline: z.boolean().optional(),
+  strike: z.boolean().optional(),
   color: z
     .string()
     .regex(/^#[\da-fA-F]{6}$/)

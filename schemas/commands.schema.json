@@ -373,6 +373,9 @@
                       "underline": {
                         "type": "boolean"
                       },
+                      "strike": {
+                        "type": "boolean"
+                      },
                       "color": {
                         "type": "string",
                         "pattern": "^#[\\da-fA-F]{6}$"
@@ -642,6 +645,9 @@
                         "type": "boolean"
                       },
                       "underline": {
+                        "type": "boolean"
+                      },
+                      "strike": {
                         "type": "boolean"
                       },
                       "color": {
@@ -1349,6 +1355,9 @@
                   "type": "boolean"
                 },
                 "underline": {
+                  "type": "boolean"
+                },
+                "strike": {
                   "type": "boolean"
                 },
                 "color": {
@@ -3843,6 +3852,9 @@
                         "type": "boolean"
                       },
                       "underline": {
+                        "type": "boolean"
+                      },
+                      "strike": {
                         "type": "boolean"
                       },
                       "color": {

@@ -12,9 +12,14 @@ test('style toggles read an unloaded cell and preserve other properties through 
     await app.load(createWorkbookFile({ sheets: [{ name: 'Sheet', rows: 8, columns: 8 }] }));
     const sheet = app.getWorkbook().getSheets()[0];
     await sheet.range('A1').setValues([[42]]);
-    await sheet
-      .range('A1')
-      .setStyle({ bold: true, italic: true, underline: true, wrap: true, color: '#123456' });
+    await sheet.range('A1').setStyle({
+      bold: true,
+      italic: true,
+      underline: true,
+      strike: true,
+      wrap: true,
+      color: '#123456',
+    });
     app.selection.set({ sheetId: sheet.id, startRow: 0, endRow: 1, startColumn: 0, endColumn: 1 });
     await app.getGrid()!.ready();
   }, `/@fs${process.cwd()}/packages/core/src/index.ts`);
@@ -22,6 +27,7 @@ test('style toggles read an unloaded cell and preserve other properties through 
     ['Bold', 'bold'],
     ['Italic', 'italic'],
     ['Underline', 'underline'],
+    ['Strikethrough', 'strike'],
     ['Wrap text', 'wrap'],
   ] as const) {
     const before = await page.evaluate((title) => {
@@ -59,6 +65,7 @@ test('style toggles read an unloaded cell and preserve other properties through 
     bold: false,
     italic: false,
     underline: false,
+    strike: false,
     wrap: false,
     color: '#123456',
   });

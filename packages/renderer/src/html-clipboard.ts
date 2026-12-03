@@ -152,7 +152,9 @@ function styleOf(cell: HTMLElement): CellStyle {
     style.bold = false;
   if (css.fontStyle === 'italic' || css.fontStyle === 'oblique') style.italic = true;
   else if (css.fontStyle === 'normal') style.italic = false;
-  if (css.textDecoration.includes('underline')) style.underline = true;
+  const decorations = (css.textDecorationLine || css.textDecoration).split(/\s+/);
+  if (decorations.includes('underline')) style.underline = true;
+  if (decorations.includes('line-through')) style.strike = true;
   if (['left', 'center', 'right'].includes(css.textAlign))
     style.align = css.textAlign as CellStyle['align'];
   if (['top', 'middle', 'bottom'].includes(css.verticalAlign))

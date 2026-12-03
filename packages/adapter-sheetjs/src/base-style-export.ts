@@ -15,6 +15,7 @@ const fields = [
   'bold',
   'italic',
   'underline',
+  'strike',
   'color',
   'fontSize',
   'background',
@@ -237,6 +238,7 @@ export function patchBaseStyles(
     const font =
       boolean('b', style.bold) +
       boolean('i', style.italic) +
+      boolean('strike', style.strike) +
       (style.underline === undefined ? '' : `<u val="${style.underline ? 'single' : 'none'}"/>`);
     let fontId = 0;
     if (font || style.color || style.fontSize !== undefined) {

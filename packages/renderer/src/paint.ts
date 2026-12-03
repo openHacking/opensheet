@@ -139,14 +139,12 @@ export function paintGrid(
           const line = lines ? lines[index] : text.replace(/\r?\n/g, ' ');
           const baseline = top + index * lineHeight;
           if (line) ctx.fillText(line, x, baseline);
-          if (line && (style.underline || cell?.link)) {
+          const underline = style.underline || cell?.link;
+          if (line && (underline || style.strike)) {
             const length = Math.max(0, Math.min(ctx.measureText(line).width, cw - 20));
-            ctx.fillRect(
-              align === 'right' ? x - length : align === 'center' ? x - length / 2 : x,
-              baseline + fontSize * 0.6,
-              length,
-              1,
-            );
+            const start = align === 'right' ? x - length : align === 'center' ? x - length / 2 : x;
+            if (underline) ctx.fillRect(start, baseline + fontSize * 0.6, length, 1);
+            if (style.strike) ctx.fillRect(start, baseline, length, 1);
           }
         }
         ctx.restore();

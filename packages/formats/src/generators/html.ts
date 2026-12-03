@@ -20,10 +20,16 @@ export function renderHtml(prepared: PreparedRange): ExportResult {
               if (m && (r !== m.startRow || c !== m.startColumn)) return '';
               const tag = i === 0 && opt.header !== false ? 'th' : 'td';
               const style = book.getStyle(book.getCell(sheet.id, r, c)?.styleId);
+              const decorations = [
+                style.underline ? 'underline' : '',
+                style.strike ? 'line-through' : '',
+              ]
+                .filter(Boolean)
+                .join(' ');
               const css = [
                 style.bold ? 'font-weight:bold' : '',
                 style.italic ? 'font-style:italic' : '',
-                style.underline ? 'text-decoration:underline' : '',
+                decorations ? `text-decoration:${decorations}` : '',
                 style.color ? `color:${style.color}` : '',
                 style.background ? `background-color:${style.background}` : '',
                 style.align ? `text-align:${style.align}` : '',

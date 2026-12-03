@@ -11,10 +11,13 @@ function escape(value: string) {
     .replace(/"/g, '&quot;');
 }
 function css(style: CellStyle) {
+  const decorations = [style.underline ? 'underline' : '', style.strike ? 'line-through' : '']
+    .filter(Boolean)
+    .join(' ');
   return Object.entries({
     'font-weight': style.bold === undefined ? undefined : style.bold ? 'bold' : 'normal',
     'font-style': style.italic === undefined ? undefined : style.italic ? 'italic' : 'normal',
-    'text-decoration': style.underline ? 'underline' : undefined,
+    'text-decoration': decorations || undefined,
     color: style.color,
     'background-color': style.background,
     'text-align': style.align,

@@ -110,6 +110,14 @@ The schema-6 preview stages existing schema-3, schema-4 and schema-5 pages with 
 
 A browser Worker stages a schema-6 page in IndexedDB and verifies the JSON. Cancellation leaves neither a scratch page nor its size record, and downgrade makes zero writes. [Browser test](../tests/e2e/named-range-stage-idb.spec.ts).
 
+## Cell strikethrough (2026-12-03)
+
+Chromium, WebKit and Firefox tests cover the canvas stroke alongside underline, toolbar toggling, undo, redo and reload. The HTML tests exercise both CSS spellings and paste ordinary HTML without the private structured payload. The structured clipboard tests preserve both boolean values with formulas and number formats. [Canvas and reload](../tests/e2e/strikethrough.spec.ts), [HTML clipboard](../tests/e2e/html-clipboard.spec.ts), [structured clipboard](../tests/e2e/structured-clipboard.spec.ts).
+
+openpyxl 3.1.5 authored the source workbook and independently read the OpenSheet XLSX export. It recovered the direct font flags at A1, B1, D1 and the styled blank E1, plus the two differential flags for C1:C2 and D1. The adapter regression also applies the rules, including the disabled differential override over an enabled base font. The source reports omitted default page settings and an approximation for the ordinary numeric predicate. [Source, export and readback hashes](../benchmarks/xlsx-strike-reader-2026-12-03/report.json), [adapter tests](../tests/interop.test.ts), [SpreadsheetML strike element](https://learn.microsoft.com/en-us/dotnet/api/documentformat.openxml.spreadsheet.strike?view=openxml-3.0.1).
+
+To repeat the readback, import `source.xlsx` with `bookFiles`, `cellNF` and `sheetStubs` enabled and export via `writeXlsx()`. Open both files with openpyxl, read `cell.font.strike` for the selected cells and iterate `sheet.conditional_formatting` to read `rule.dxf.font.strike` for each target. Excel execution and clipboard exchange with external applications remain unverified.
+
 ## Vertical cell alignment (2026-12-03)
 
 An openpyxl-authored workbook contains a top-aligned number, centered wrapped lines, bottom-aligned text and blank cells, distributed text and an unstyled control. OpenSheet reports the unsupported distributed alignment and keeps its horizontal alignment. Both the XLSX export and the Calc save retain the mapped alignment, styled blank, sample number format, tall row and cell values. [Independent files, observations and SHA-256 hashes](../benchmarks/xlsx-vertical-alignment-reader-2026-12-03/report.json), [SpreadsheetML alignment values](https://learn.microsoft.com/en-us/dotnet/api/documentformat.openxml.spreadsheet.verticalalignmentvalues).

@@ -60,6 +60,8 @@ test('structured copy preserves exact inputs, relocates formulas and pastes capt
     await sheet.range('C2:D2').setNote('old target');
     await sheet.range('B1').setFormulas([['A1+$A$1']]);
     await sheet.range('A1:B1').setStyle({ bold: true, numberFormat: '0.00' });
+    await sheet.range('A1').setStyle({ strike: true });
+    await sheet.range('B1').setStyle({ strike: false });
     await sheet.range('C1').setValues([['<script>literal</script>\r\n"quoted"']]);
     app.selection.set({ sheetId: sheet.id, startRow: 0, endRow: 1, startColumn: 0, endColumn: 3 });
     return app.getGrid()!.copyClipboard();
@@ -82,9 +84,14 @@ test('structured copy preserves exact inputs, relocates formulas and pastes capt
       return {
         formulas: await sheet.range('C2:D2').getFormulas(),
         display: await sheet.range('C2:D2').getDisplayValues(),
+        strike: (await sheet.getConditionalStyles('C2:D2')).map((style) => style.strike),
       };
     }),
-  ).toEqual({ formulas: [[null, '(C2+$A$1)']], display: [['7.00', '14.00']] });
+  ).toEqual({
+    formulas: [[null, '(C2+$A$1)']],
+    display: [['7.00', '14.00']],
+    strike: [true, false],
+  });
   expect(
     await page.evaluate(async () => {
       const sheet = window.opensheet.getWorkbook().getSheets()[0];

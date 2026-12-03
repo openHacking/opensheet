@@ -913,6 +913,9 @@
           "underline": {
             "type": "boolean"
           },
+          "strike": {
+            "type": "boolean"
+          },
           "color": {
             "type": "string",
             "pattern": "^#[\\da-fA-F]{6}$"

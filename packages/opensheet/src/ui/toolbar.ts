@@ -22,6 +22,7 @@ import {
   Redo2,
   Split,
   Square,
+  Strikethrough,
   Underline,
   Undo2,
   WrapText,
@@ -222,7 +223,7 @@ export class Toolbar {
       return book.getSheetById(s.sheetId)!.range(s);
     };
     const style = async (s: CellStyle) => await range().setStyle(s);
-    const toggle = async (property: 'bold' | 'italic' | 'underline' | 'wrap') => {
+    const toggle = async (property: 'bold' | 'italic' | 'underline' | 'strike' | 'wrap') => {
       const selected = this.actions.getSelection();
       if (!selected) throw new Error('No selection');
       const selection = { ...selected };
@@ -319,6 +320,7 @@ export class Toolbar {
       this.button('', () => toggle('bold'), 'Bold', Bold),
       this.button('', () => toggle('italic'), 'Italic', Italic),
       this.button('', () => toggle('underline'), 'Underline', Underline),
+      this.button('', () => toggle('strike'), 'Strikethrough', Strikethrough),
     );
     const color = document.createElement('input');
     color.type = 'color';
