@@ -2,6 +2,7 @@ import {
   Workbook,
   createWorkbookFile,
   fixtureValue,
+  type CompactionTiming,
   type OpenSheet,
   type OperationTiming,
   type WorkbookOptions,
@@ -48,7 +49,7 @@ export function createPerformance(
   const getLastExecuteTiming = () => lastExecuteTiming;
   let largest = 0,
     smallest: number | undefined;
-  const options = (): WorkbookOptions => ({
+  const options = (compactionSamples?: CompactionTiming[]): WorkbookOptions => ({
     database: DATABASE,
     preserveOrphans: true,
     ...(traceOperations
@@ -57,6 +58,9 @@ export function createPerformance(
             if (timing.method === 'execute') lastExecuteTiming = timing;
             if (timing.method === 'read') currentScrollReads?.push(timing);
           },
+          ...(compactionSamples
+            ? { onCompactionTiming: (timing: CompactionTiming) => compactionSamples.push(timing) }
+            : {}),
         }
       : {}),
     budgetBytes: budgetMiB * 1048576,
@@ -106,6 +110,7 @@ export function createPerformance(
             | 'rpcSamplesMs'
             | 'workerActiveSamples'
             | 'workerQueuedAheadSamples'
+            | 'compactionSamples'
             | 'scrollReadTraces'
             | 'scrollPhaseTraces'
             | 'scrollExtents'
@@ -205,7 +210,8 @@ export function createPerformance(
         progress = `Round ${round + 1}/3 · reopen ${count.toLocaleString()} cells`;
         update();
         const restoreStart = performance.now();
-        lastBook = await app.open(ID, options());
+        const compactionSamples: CompactionTiming[] = [];
+        lastBook = await app.open(ID, options(compactionSamples));
         const restoreMs = performance.now() - restoreStart;
         const current = lastBook;
         app.getGrid()!.setReadOnly(true);
@@ -392,6 +398,11 @@ export function createPerformance(
                 decodeMs: reads.reduce((sum, r) => sum + (r.read?.decodeMs ?? 0), 0),
                 inflateMs: reads.reduce((sum, r) => sum + (r.read?.inflateMs ?? 0), 0),
                 pageDecodeMs: reads.reduce((sum, r) => sum + (r.read?.pageDecodeMs ?? 0), 0),
+                queueSamples: reads.map(({ queueMs, activeAtArrival, queuedAhead }) => ({
+                  queueMs,
+                  activeAtArrival,
+                  queuedAhead,
+                })),
               });
             if (phases) scrollPhaseTraces.push(phases);
           }
@@ -429,6 +440,7 @@ export function createPerformance(
                 rpcSamplesMs: rpcs,
                 workerActiveSamples: workerActive,
                 workerQueuedAheadSamples: workerAhead,
+                compactionSamples: compactionSamples.slice(),
                 scrollReadTraces,
                 scrollPhaseTraces,
               }

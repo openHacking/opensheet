@@ -313,6 +313,7 @@ test('opt-in Worker timing reports one bounded sample per measured edit', async 
     expect(round.workerQueueSamplesMs).toHaveLength(100);
     expect(round.scrollReadTraces).toHaveLength(300);
     expect(round.scrollPhaseTraces).toHaveLength(300);
+    expect(Array.isArray(round.compactionSamples)).toBe(true);
     for (let i = 0; i < 300; i++) {
       const phase = round.scrollPhaseTraces[i];
       const durations = [
@@ -328,6 +329,16 @@ test('opt-in Worker timing reports one bounded sample per measured edit', async 
       );
     }
     for (const trace of round.scrollReadTraces) {
+      expect(trace.queueSamples).toHaveLength(trace.count);
+      expect(
+        Math.max(0, ...trace.queueSamples.map(({ queueMs }: { queueMs: number }) => queueMs)),
+      ).toBe(trace.maxQueueMs);
+      for (const sample of trace.queueSamples) {
+        expect(typeof sample.activeAtArrival).toBe('string');
+        expect(Number.isInteger(sample.queuedAhead)).toBe(true);
+        expect(sample.queuedAhead).toBeGreaterThanOrEqual(0);
+        expect(sample.queueMs).toBeGreaterThanOrEqual(0);
+      }
       expect(trace.count).toBeGreaterThanOrEqual(0);
       expect(trace.maxRoundTripMs).toBeGreaterThanOrEqual(0);
       expect(trace.sumExecutionMs).toBeGreaterThanOrEqual(0);

@@ -7,6 +7,7 @@ import {
   key,
   type Workbook,
   type OperationTiming,
+  type CompactionTiming,
 } from '@opensheetjs/core';
 import { AsyncCalculation } from '../packages/core/src/async-calculation.js';
 import { Engine } from '../packages/core/src/engine.js';
@@ -1050,6 +1051,28 @@ describe('paged storage contracts', () => {
       inflateMs: 0,
       pageDecodeMs: 0,
     });
+  });
+  it('reports opt-in background compaction phases after a stored page is rewritten', async () => {
+    let resolveTiming!: (timing: CompactionTiming) => void;
+    const completed = new Promise<CompactionTiming>((resolve) => {
+      resolveTiming = resolve;
+    });
+    const book = await make(64, 1, {
+      onCompactionTiming: (timing: CompactionTiming) => {
+        if (timing.recordsRewritten || timing.failed) resolveTiming(timing);
+      },
+    });
+    const sheet = book.getSheets()[0];
+    const values = Array.from({ length: 64 }, (_, row) => [`row-${row}-${'A'.repeat(1024)}`]);
+    await sheet.range('A1:A64').setValues(values);
+    const timing = await completed;
+    expect(timing).toMatchObject({ recordsRead: 1, recordsRewritten: 1, failed: false });
+    for (const elapsed of [timing.queueMs, timing.readMs, timing.compressMs, timing.writeMs])
+      expect(elapsed).toBeGreaterThanOrEqual(0);
+    expect(timing.readMs + timing.compressMs + timing.writeMs).toBeLessThanOrEqual(
+      timing.executionMs,
+    );
+    expect(await sheet.range('A1:A64').getValues()).toEqual(values);
   });
   it.each([0, 4 * 1024 * 1024])(
     'attributes cross-sheet formula reads separately from viewport pages with cache budget %i',

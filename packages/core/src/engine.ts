@@ -244,6 +244,16 @@ export type ReadTiming = PageReadTiming & {
     pages: PageReadTiming;
   };
 };
+export type CompactionTiming = {
+  queueMs: number;
+  executionMs: number;
+  readMs: number;
+  compressMs: number;
+  writeMs: number;
+  recordsRead: number;
+  recordsRewritten: number;
+  failed: boolean;
+};
 export function pageReadTiming(): PageReadTiming {
   return {
     cacheHits: 0,
@@ -1268,14 +1278,21 @@ export class Engine {
   get hasPendingCompaction() {
     return this.compressionQueue.size > 0;
   }
-  async compact(count = 8) {
+  async compact(count = 8, timing?: CompactionTiming) {
     if (!this.writer) return;
     for (const id of [...this.compressionQueue].slice(0, count)) {
       this.compressionQueue.delete(id);
       if (!this.references.has(id)) continue;
+      const readStarted = timing ? performance.now() : 0;
       const bytes = await this.db.get<unknown>('records', id);
+      if (timing) {
+        timing.readMs += performance.now() - readStarted;
+        timing.recordsRead++;
+      }
       if (!(bytes instanceof Uint8Array) || bytes.length < 512 || bytes[2] !== 80) continue;
+      const compressStarted = timing ? performance.now() : 0;
       const compressed = await gzipPage(bytes);
+      if (timing) timing.compressMs += performance.now() - compressStarted;
       if (compressed.codec === 0 || compressed.bytes.length + 12 > bytes.length * 0.9) continue;
       const record = new Uint8Array(compressed.bytes.length + 12),
         view = new DataView(record.buffer);
@@ -1288,7 +1305,12 @@ export class Engine {
         old = this.sizes.get(id)!;
       // Include replacement staging before the atomic record/ledger transaction.
       if (this.usedBytes + size > this.head.budget) continue;
+      const writeStarted = timing ? performance.now() : 0;
       await this.db.write('records', [[id, record]]);
+      if (timing) {
+        timing.writeMs += performance.now() - writeStarted;
+        timing.recordsRewritten++;
+      }
       this.sizes.set(id, size);
       this.usedBytes += size - old;
     }

@@ -1,3 +1,5 @@
+import type { CompactionTiming, OperationTiming } from 'opensheet';
+
 export const LIMIT = 10_000_000;
 export const STEP = 10_000;
 /** Warmups use row zero; the 100 measured edits span both ends of the worksheet. */
@@ -28,6 +30,7 @@ export interface Round {
   rpcSamplesMs?: number[];
   workerActiveSamples?: string[];
   workerQueuedAheadSamples?: number[];
+  compactionSamples?: CompactionTiming[];
   scrollReadTraces?: Array<{
     count: number;
     maxRoundTripMs: number;
@@ -43,6 +46,7 @@ export interface Round {
     decodeMs: number;
     inflateMs: number;
     pageDecodeMs: number;
+    queueSamples?: Array<Pick<OperationTiming, 'queueMs' | 'activeAtArrival' | 'queuedAhead'>>;
   }>;
   scrollPhaseTraces?: Array<{
     layoutMs: number;

@@ -29,7 +29,13 @@ import {
   requestWorkbookWriter,
   workbookStorageKey,
 } from './storage.js';
-import { blockAddress, type EngineView, type Progress, type ReadTiming } from './engine.js';
+import {
+  blockAddress,
+  type CompactionTiming,
+  type EngineView,
+  type Progress,
+  type ReadTiming,
+} from './engine.js';
 import {
   assert,
   LIMITS,
@@ -96,6 +102,7 @@ export interface WorkbookOptions {
   operationTimeoutMs?: number;
   onProgress?: (progress: Progress) => void;
   onOperationTiming?: (timing: OperationTiming) => void;
+  onCompactionTiming?: (timing: CompactionTiming) => void;
 }
 export type RangeData = {
   sheetId: string;
@@ -317,6 +324,11 @@ export class Workbook {
         }
         return;
       }
+      if (message.compactionTiming) {
+        if (options.onCompactionTiming)
+          notifyObserver(options.onCompactionTiming.bind(options), message.compactionTiming);
+        return;
+      }
       if (message.progress) {
         const task = this.pending.get(message.requestId);
         if (task) {
@@ -386,6 +398,7 @@ export class Workbook {
         budgetBytes: options.budgetBytes,
         preserveOrphans: options.preserveOrphans,
         operationTiming: !!options.onOperationTiming,
+        compactionTiming: !!options.onCompactionTiming,
         cacheBytes: options.cacheBytes,
       },
     ])

@@ -1,4 +1,4 @@
-import { Engine, pageReadTiming, type ReadTiming } from './engine.js';
+import { Engine, pageReadTiming, type CompactionTiming, type ReadTiming } from './engine.js';
 import { encodeWorkbookFile } from './file-codec.js';
 import { Database } from './storage.js';
 import { OpenSheetError, type Command, type Rect } from './types.js';
@@ -10,6 +10,7 @@ export function serveWorker(scope: {
   let engine: Engine | undefined;
   let queue = Promise.resolve();
   let operationTiming = false;
+  let compactionTiming = false;
   let activeMethod = '';
   let waitingTasks = 0;
   let compactTimer: ReturnType<typeof setTimeout> | undefined;
@@ -24,22 +25,45 @@ export function serveWorker(scope: {
       if (compactQueued) return;
       compactQueued = true;
       const traced = operationTiming;
+      const queuedAt = compactionTiming ? performance.now() : undefined;
       if (traced) waitingTasks++;
       queue = queue.then(async () => {
         if (traced) {
           waitingTasks--;
           activeMethod = 'compact';
         }
+        const startedAt =
+          queuedAt !== undefined && engine?.isWriter && engine.hasPendingCompaction
+            ? performance.now()
+            : undefined;
+        const timing: CompactionTiming | undefined =
+          startedAt !== undefined && queuedAt !== undefined
+            ? {
+                queueMs: startedAt - queuedAt,
+                executionMs: 0,
+                readMs: 0,
+                compressMs: 0,
+                writeMs: 0,
+                recordsRead: 0,
+                recordsRewritten: 0,
+                failed: false,
+              }
+            : undefined;
         let again = false;
         try {
-          const storage = await engine?.compact(1);
+          const storage = await engine?.compact(1, timing);
           if (storage) scope.postMessage({ storage });
           again = !!engine?.hasPendingCompaction;
         } catch {
+          if (timing) timing.failed = true;
           /* Keep raw records if compression fails. */
         } finally {
           compactQueued = false;
           if (traced) activeMethod = '';
+          if (timing && startedAt !== undefined) {
+            timing.executionMs = performance.now() - startedAt;
+            scope.postMessage({ compactionTiming: timing });
+          }
         }
         if (again) scheduleCompact(100);
       });
@@ -115,9 +139,11 @@ export function serveWorker(scope: {
               cacheBytes?: number;
               preserveOrphans?: boolean;
               operationTiming?: boolean;
+              compactionTiming?: boolean;
             },
           ];
           operationTiming = !!options.operationTiming;
+          compactionTiming = !!options.compactionTiming;
           engine = new Engine(
             await Database.open(options.database),
             bookId,

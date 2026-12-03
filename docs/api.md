@@ -102,6 +102,8 @@ Storage options: `database`, `budgetBytes` (256 MiB default), `cacheBytes` (64 M
 
 For `read` requests, the top-level `read` counters describe pages visited while scanning the requested rectangle. When the request calculates formula results, `read.formula.cells` counts the requested formula cells, including result-cache hits. `read.formula.elapsedMs` measures their inclusive elapsed time. `read.formula.pages` reports page activity inside those calculations, including reads for persisted formula expressions and referenced cells. Its storage and decode durations are already included in the formula elapsed time.
 
+`onCompactionTiming` is an optional diagnostic callback for background page compaction. It reports Worker queue and execution elapsed time, the durations of completed record reads, compression and writes, counts of records read and rewritten, and a failure flag. Execution time includes the phase durations and other Worker overhead. Like operation timing, the callback is opt-in and its exceptions are isolated.
+
 ## Reads and writes
 
 Metadata methods (`getSheets`, `getSheetById`, `sheetData`, `getStyle`, `usedRange`) are synchronous and do not enumerate stored cells. Shared sheet metadata, used-range bounds and filtered-row lists are frozen; `getStyle` returns a detached object. An empty filtered-row list may be a detached empty array. `usedRange()` returns `undefined` when no committed range exists, including unknown or newly staged sheet IDs; `getUsedRange()` uses persisted block extents.

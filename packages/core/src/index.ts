@@ -47,6 +47,7 @@ export type {
   SheetSnapshot,
 } from './types.js';
 export { Workbook, createWorkbook, openWorkbook } from './workbook.js';
+export type { CompactionTiming } from './engine.js';
 
 export type {
   WorkbookOptions,
