@@ -110,7 +110,7 @@ To reproduce native I/O validation, serve the built playground with `pnpm previe
 
 ## Reproducible diagnosis options
 
-Use a production preview and a new output path so historical results are never overwritten:
+Use a production preview and a new output path. The capacity CLI refuses an existing report and claims the output atomically before publishing updates.
 
 ```sh
 pnpm benchmark:capacity --url=http://127.0.0.1:5186/ --cells=1000000 --output=benchmarks/capacity-local.json --power-mode=AC
@@ -1015,6 +1015,25 @@ The [10m production repeat](../benchmarks/capacity-c514cd1-2026-12-03-10m-select
 | Scroll samples over 33 ms                  |              6 |                       12 |
 
 The repeat's scroll P95 was 20.6, 20.3 and 20.1 ms. The previous range was 20.1–20.5 ms. The P95 ranges overlap. The cause of the earlier intermittent threshold failure remains open.
+
+# Untraced production capacity repeat (2026-12-03)
+
+The production build from tracked commit `1a82b6a` ran the 1m and 10m mixed fixtures sequentially in headless Chromium 153 on an AC-powered Apple M4 with 16 GiB RAM and macOS 26.5. Both runs verified the same served HTML and ten assets before and after measurement. Source fingerprints match across the two reports. Untracked workspace files account for the recorded dirty status. Worker operation tracing, CPU profiling and process sampling were disabled. The budget was 256 MiB and the limits stayed at 100 ms edit P95, 33 ms scroll P95 and 10 s reopen.
+
+| Cells | Round | Edit P95 | Scroll P95 | Reopen | Scroll samples over 33 ms |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| 1m | 1 | 32.4 ms | 20.6 ms | 132.9 ms | 1 / 300 |
+| 1m | 2 | 33.2 ms | 20.1 ms | 144.8 ms | 0 / 300 |
+| 1m | 3 | 33.2 ms | 20.2 ms | 149.7 ms | 0 / 300 |
+| 10m | 1 | 34.8 ms | 20.1 ms | 757.0 ms | 2 / 300 |
+| 10m | 2 | 33.5 ms | 20.1 ms | 879.2 ms | 1 / 300 |
+| 10m | 3 | 34.1 ms | 20.1 ms | 816.4 ms | 5 / 300 |
+
+Each of the six passing rounds verified all generated cells, exercised dispersed edits with undo/redo and reached both ends of each scroll axis. Each 1m round checked 28,009 cached viewport values and displays, and each 10m round checked 28,036. The October 7 strict runs stopped in round one at 35.3 ms and 52.8 ms scroll P95. Those runs used earlier scroll sampling and validation, and observed faster 10m reopen. The latest runs did not reproduce the earlier same-day 60.6 ms round. These comparisons leave the cause of that slowdown, device coverage, physical memory and other workload shapes open. [1m raw samples](../benchmarks/capacity-1a82b6a-2026-12-03-1000000.json), [10m raw samples](../benchmarks/capacity-1a82b6a-2026-12-03-10000000.json), [October 7 observations](#binary-engine-observations--october-7-2026), [earlier 10m failure](../benchmarks/capacity-ea62e0c-2026-12-03-10000000.json).
+
+Reproduce with `pnpm preview --port 5186 --strictPort` after building. Run `pnpm benchmark:capacity --url=http://127.0.0.1:5186/ --cells=1000000 --power-mode=AC --verify-build --output=NEW.json`, then repeat at `--cells=10000000` with a new path.
+
+A separate 10,000-cell run exercised the report-writing change. The CLI published a complete report at a new path and refused to reuse it. When a second publisher claimed a different path after benchmarking started, the CLI exited with `EEXIST` and preserved that file byte for byte. Both cases cleared their temporary snapshots.
 
 # Large metadata and history lifecycle (2026-12-03)
 

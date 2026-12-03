@@ -1,7 +1,17 @@
 import { chromium, firefox, webkit } from '@playwright/test';
-import { readFileSync, readdirSync, writeFileSync, mkdirSync, renameSync } from 'node:fs';
+import {
+  existsSync,
+  linkSync,
+  mkdirSync,
+  mkdtempSync,
+  readFileSync,
+  readdirSync,
+  renameSync,
+  rmSync,
+  writeFileSync,
+} from 'node:fs';
 import { createHash } from 'node:crypto';
-import { dirname, resolve } from 'node:path';
+import { dirname, join, resolve } from 'node:path';
 import { arch, platform, cpus, totalmem, release } from 'node:os';
 import { execFileSync } from 'node:child_process';
 import { sourceFingerprint, localBuildFingerprint } from './benchmark-fingerprint.mjs';
@@ -11,6 +21,7 @@ const option = (name, fallback) =>
 const url = new URL(option('url', 'http://127.0.0.1:5173/'));
 url.hash = 'performance';
 const output = resolve(option('output', 'benchmarks/capacity-baseline.json'));
+if (existsSync(output)) throw new Error(`Capacity report already exists: ${output}`);
 const timeout = Number(option('timeout-ms', '3600000'));
 const budget = Number(option('budget-mib', '256'));
 if (
@@ -59,9 +70,13 @@ const memorySampler = process.argv.includes('--process-memory')
   : undefined;
 let interval,
   profiler,
+  snapshotDirectory,
   saved = Promise.resolve(),
   previous = '';
 try {
+  mkdirSync(dirname(output), { recursive: true });
+  snapshotDirectory = mkdtempSync(join(dirname(output), '.capacity-'));
+  let published = false;
   const page = await browser.newPage({ viewport: { width: 1280, height: 800 } });
   if (cpuProfilePath) {
     profiler = await page.context().newCDPSession(page);
@@ -103,9 +118,13 @@ try {
           .join(' + ') || 'none',
       ...(memorySampler ? { processMemory: memorySampler.snapshot() } : {}),
     });
-    mkdirSync(dirname(output), { recursive: true });
-    writeFileSync(output + '.tmp', JSON.stringify(result, null, 2) + '\n');
-    renameSync(output + '.tmp', output);
+    const snapshot = join(snapshotDirectory, published ? 'update.json' : 'initial.json');
+    writeFileSync(snapshot, JSON.stringify(result, null, 2) + '\n');
+    // Claim the output without replacing another run's report. Later snapshots update our file.
+    if (!published) {
+      linkSync(snapshot, output);
+      published = true;
+    } else renameSync(snapshot, output);
     return result;
   };
   const cells = option('cells', '');
@@ -131,6 +150,7 @@ try {
   try {
     await page.locator('#perf-progress').filter({ hasText: 'Finished' }).waitFor({ timeout });
   } catch (error) {
+    clearInterval(interval);
     await page.locator('#perf-stop').click();
     await saved;
     await save();
@@ -160,15 +180,19 @@ try {
   );
 } finally {
   clearInterval(interval);
-  await memorySampler?.stop();
-  if (profiler) {
-    try {
+  try {
+    await memorySampler?.stop();
+    if (profiler) {
       const { profile } = await profiler.send('Profiler.stop');
       const path = resolve(cpuProfilePath);
       mkdirSync(dirname(path), { recursive: true });
       writeFileSync(path, JSON.stringify(profile));
-    } finally {
-      await browser.close();
     }
-  } else await browser.close();
+  } finally {
+    try {
+      await browser.close();
+    } finally {
+      if (snapshotDirectory) rmSync(snapshotDirectory, { recursive: true, force: true });
+    }
+  }
 }
