@@ -228,7 +228,7 @@ export type Progress = {
   elapsedMs?: number;
   sortKeyCalculation?: { count: number; elapsedMs: number };
 };
-export type ReadTiming = {
+type PageReadTiming = {
   cacheHits: number;
   cacheMisses: number;
   absentPages: number;
@@ -237,6 +237,24 @@ export type ReadTiming = {
   inflateMs: number;
   pageDecodeMs: number;
 };
+export type ReadTiming = PageReadTiming & {
+  formula?: {
+    cells: number;
+    elapsedMs: number;
+    pages: PageReadTiming;
+  };
+};
+export function pageReadTiming(): PageReadTiming {
+  return {
+    cacheHits: 0,
+    cacheMisses: 0,
+    absentPages: 0,
+    storageMs: 0,
+    decodeMs: 0,
+    inflateMs: 0,
+    pageDecodeMs: 0,
+  };
+}
 export const blockAddress = (sheet: string, row: number, column: number) =>
   `${sheet}/${Math.floor(row / BLOCK_ROWS)}/${Math.floor(column / BLOCK_COLUMNS)}`;
 const UNPUBLISHED_WORKBOOK = 'unpublished-workbook-v1';
@@ -320,18 +338,7 @@ export class Engine {
       (name) =>
         this.metadata.snapshot.sheets.find((s) => s.name.toLowerCase() === name.toLowerCase())?.id,
       calculationBytes,
-      async (sheet, row, column) => {
-        const sh = this.metadata.snapshot.sheets.find((s) => s.id === sheet)!;
-        return (
-          await this.block(
-            blockAddress(
-              sheet,
-              this.metadata.snapshot.sheets.find((s) => s.id === sheet)!.rowOrder[row],
-              this.metadata.snapshot.sheets.find((s) => s.id === sheet)!.columnOrder[column],
-            ),
-          )
-        ).dependencies[key(sh.rowOrder[row], sh.columnOrder[column])] as AST | null | undefined;
-      },
+      (sheet, row, column) => this.formulaAST(sheet, row, column),
       () => this.metadata.snapshot.dateSystem,
       () => this.check(),
     );
@@ -1610,7 +1617,11 @@ export class Engine {
       budget: this.head.budget,
     };
   }
-  private async block(address: string, head = this.head, timing?: ReadTiming): Promise<ColumnPage> {
+  private async block(
+    address: string,
+    head = this.head,
+    timing?: PageReadTiming,
+  ): Promise<ColumnPage> {
     const p = head.blocks[address];
     if (!p) {
       if (timing) timing.absentPages++;
@@ -1644,8 +1655,20 @@ export class Engine {
     this.cache.set(p.id, block, block.bytes);
     return block;
   }
-  async cell(sheet: string, row: number, column: number): Promise<CellRecord | undefined> {
-    return this.stagedCell(sheet, row, column, this.head, this.metadata);
+  private async formulaAST(sheet: string, row: number, column: number, timing?: PageReadTiming) {
+    const sh = this.metadata.snapshot.sheets.find((item) => item.id === sheet)!;
+    const rowId = sh.rowOrder[row];
+    const columnId = sh.columnOrder[column];
+    const page = await this.block(blockAddress(sheet, rowId, columnId), this.head, timing);
+    return page.dependencies[key(rowId, columnId)] as AST | null | undefined;
+  }
+  async cell(
+    sheet: string,
+    row: number,
+    column: number,
+    timing?: PageReadTiming,
+  ): Promise<CellRecord | undefined> {
+    return this.stagedCell(sheet, row, column, this.head, this.metadata, undefined, timing);
   }
   private async stagedCell(
     sheet: string,
@@ -1654,6 +1677,7 @@ export class Engine {
     head: Head,
     metadata: Metadata,
     local?: StagedReadPage,
+    timing?: PageReadTiming,
   ): Promise<CellRecord | undefined> {
     this.check();
     const sh = metadata.snapshot.sheets.find((s) => s.id === sheet);
@@ -1666,13 +1690,18 @@ export class Engine {
     )
       return { rowId: 0, columnId: 0, input: { type: 'error', code: '#REF!' } };
     const address = blockAddress(sheet, sh.rowOrder[row], sh.columnOrder[column]);
-    const page = await this.stagedPage(address, head, local);
+    const page = await this.stagedPage(address, head, local, timing);
     return page.cell((sh.rowOrder[row] % 64) * 32 + (sh.columnOrder[column] % 32));
   }
-  private async stagedPage(address: string, head: Head, local?: StagedReadPage) {
+  private async stagedPage(
+    address: string,
+    head: Head,
+    local?: StagedReadPage,
+    timing?: PageReadTiming,
+  ) {
     let page = local?.address === address ? local.page : undefined;
     if (!page) {
-      page = await this.block(address, head);
+      page = await this.block(address, head, timing);
       if (local) {
         local.address = page.bytes <= CONDITIONAL_READ_PAGE_BUDGET ? address : undefined;
         local.page = page.bytes <= CONDITIONAL_READ_PAGE_BUDGET ? page : undefined;
@@ -2125,6 +2154,7 @@ export class Engine {
     let loadedAddress: string | undefined;
     let loadedPage: ColumnPage | undefined;
     let calculate: ReturnType<AsyncCalculation['readSession']> | undefined;
+    let formula: ReadTiming['formula'];
     let visited = 0;
     for (let row = range.startRow; row < range.endRow; row++)
       for (let column = range.startColumn; column < range.endColumn; column++) {
@@ -2150,16 +2180,28 @@ export class Engine {
           }
         }
         if (values) {
-          const v =
-            cell?.input.type === 'formula'
-              ? await (calculate ??= this.calculator.readSession(16 * 1024, () => this.check()))(
-                  sheetId,
-                  row,
-                  column,
-                )
-              : cell
-                ? scalarValue(cell.input)
-                : null;
+          let v: CellValue;
+          if (cell?.input.type === 'formula') {
+            if (!calculate) {
+              if (timing)
+                formula = timing.formula ??= { cells: 0, elapsedMs: 0, pages: pageReadTiming() };
+              const pages = formula?.pages;
+              calculate = this.calculator.readSession(
+                16 * 1024,
+                () => this.check(),
+                pages && {
+                  read: (id, row, column) => this.cell(id, row, column, pages),
+                  persistedAST: (id, row, column) => this.formulaAST(id, row, column, pages),
+                },
+              );
+            }
+            const started = formula ? performance.now() : 0;
+            v = await calculate(sheetId, row, column);
+            if (formula) {
+              formula.cells++;
+              formula.elapsedMs += performance.now() - started;
+            }
+          } else v = cell ? scalarValue(cell.input) : null;
           calculated[k] = v;
           if (render)
             display[k] =

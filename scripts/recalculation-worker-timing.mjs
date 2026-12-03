@@ -4,21 +4,22 @@ import { writeFileSync } from 'node:fs';
 import { cpus, release } from 'node:os';
 import { sourceFingerprint } from './benchmark-fingerprint.mjs';
 
-const [output, engine = 'chromium'] = process.argv.slice(2);
+const [output, engine = 'chromium', url = 'http://127.0.0.1:5173/'] = process.argv.slice(2);
 if (!output || !['chromium', 'firefox', 'webkit'].includes(engine))
   throw new Error(
-    'Usage: node scripts/recalculation-worker-timing.mjs NEW_REPORT [chromium|firefox|webkit]',
+    'Usage: node scripts/recalculation-worker-timing.mjs NEW_REPORT [chromium|firefox|webkit] [URL]',
   );
 const browser = await { chromium, firefox, webkit }[engine].launch();
 const report = {
   startedAt: new Date().toISOString(),
   engine,
   browser: browser.version(),
+  url,
   sourceFingerprint: sourceFingerprint(),
   cpu: cpus()[0]?.model,
   platform: `${process.platform}/${process.arch}/${release()}`,
   scope:
-    'Development-server direct Workbook Worker with opt-in operation timing; three fresh contexts, five edits per context. All outputs checked after timing. Queue, Worker execution and round trip include instrumentation and scheduling, not CPU attribution. No production asset, UI, peak memory, other devices or reference acceptance.',
+    'Development-server direct Workbook Worker with opt-in operation timing; three fresh contexts, five edits per context. All outputs checked after timing. Formula elapsed time includes dependency pages and scheduling; page subphases are nested. No production asset, UI, peak memory, other devices or reference acceptance.',
   rounds: [],
 };
 writeFileSync(output, JSON.stringify(report, null, 2), { flag: 'wx' });
@@ -27,7 +28,7 @@ try {
     const context = await browser.newContext();
     try {
       const page = await context.newPage();
-      await page.goto('http://127.0.0.1:5173/');
+      await page.goto(url);
       const result = await page.evaluate(
         async ({ moduleUrl, file }) => {
           const { Workbook } = await import(/* @vite-ignore */ moduleUrl);
@@ -62,7 +63,17 @@ try {
                 const start = performance.now();
                 const values = await sheet.range(range).getValues();
                 const elapsedMs = performance.now() - start;
-                if (!lastRead) throw new Error('Missing Worker read timing');
+                const formula = lastRead?.read?.formula;
+                const expectedCells = name === 'fanout' ? 256 : 128;
+                if (
+                  formula?.cells !== expectedCells ||
+                  formula.elapsedMs < 0 ||
+                  formula.elapsedMs > lastRead.executionMs ||
+                  formula.pages.storageMs + formula.pages.decodeMs > formula.elapsedMs + 1
+                )
+                  throw new Error(
+                    `Invalid formula timing for ${name}: ${JSON.stringify(lastRead)}`,
+                  );
                 outputs.push({ name, elapsedMs, timing: lastRead });
                 for (let i = 0; i < 128; i++) {
                   const expected = name === 'overlap' ? target + 31 + i : target + i;
@@ -72,13 +83,19 @@ try {
               }
               return outputs;
             };
-            await verify(1);
+            const firstRead = await verify(1);
+            const secondRead = await verify(1);
+            for (const { name, timing } of secondRead) {
+              const pages = timing.read.formula.pages;
+              if (pages.cacheHits || pages.cacheMisses || pages.absentPages)
+                throw new Error(`Expected warm formula results in ${name}`);
+            }
             const samples = [];
             for (let target = 2; target <= 6; target++) {
               await source.range('A1').setValues([[target]]);
               samples.push({ target, outputs: await verify(target) });
             }
-            return { samples, verifiedOutputsPerSample: 512 };
+            return { firstRead, secondRead, samples, verifiedOutputsPerSample: 512 };
           } finally {
             await book.deleteStorage();
             book.dispose();

@@ -906,3 +906,17 @@ The same [paired Worker harness](../scripts/recalculation-range-resolution-paire
 Cache misses still await their reads, and cached references still consume work budget and count toward cooperative yields. A regression warms every input to a 1,056-reference aggregate, cancels it at the checkpoint and retries successfully. The paired timings cover instrumented Worker execution on one machine. Worker heap and other devices remain unmeasured. [Chromium](../benchmarks/recalculation-sync-cache-2026-12-03-chromium.json), [Firefox](../benchmarks/recalculation-sync-cache-2026-12-03-firefox.json), [WebKit](../benchmarks/recalculation-sync-cache-2026-12-03-webkit.json).
 
 A separate Firefox production-preview rerun matched all 11 served artifacts to the local build and verified 122,880 values across three rounds, including undo, redo and reopen. Its six overlap reads after editing `Source!A32` took 43–88 ms. The earlier production run saw 148–179 ms. These runs are unpaired and the builds differ in both aggregate range resolution and synchronous cache consumption. [Production rerun](../benchmarks/recalculation-sync-cache-wide-2026-12-03-firefox.json).
+
+# Formula and dependency page read phases (2026-12-03)
+
+The opt-in `onOperationTiming` callback now reports a formula cell count, inclusive elapsed time, and page activity within the formula work. The requested range scan keeps its existing top-level page counters. Formula storage and decode time are nested within the formula elapsed time, which also includes parsing, evaluation and time spent yielding. The measurements cannot isolate formula CPU time.
+
+Run `node scripts/recalculation-worker-timing.mjs NEW_REPORT ENGINE URL` against the development server. Three fresh contexts per browser each verify 512 results for two initial reads and five edits. Across 15 post-edit reads per workload, fan-out and chain reads each recorded 257 inner page-cache hits, and overlap reads recorded 288. There were zero inner cache misses or IndexedDB record reads. The second reads after setup recorded zero inner page visits in every workload, with all formula results verified.
+
+| Browser  | Fan-out formula median (range), ms | Chain formula median (range), ms | Overlap formula median (range), ms |
+| -------- | ---------------------------------: | -------------------------------: | ---------------------------------: |
+| Chromium |                      0.8 (0.4–1.1) |                    0.5 (0.4–1.2) |                      1.3 (0.8–2.5) |
+| Firefox  |                            4 (3–7) |                          4 (2–5) |                            5 (4–7) |
+| WebKit   |                            1 (0–3) |                          0 (0–1) |                            2 (0–2) |
+
+Unit tests cover an uncached cross-sheet formula that makes four stored-page reads and visits one absent page during evaluation, in addition to the output page read for the scan. The browser traces use a warm page cache and include instrumentation overhead. Zero elapsed samples reflect coarse timer resolution. Cold-cache browser traces, production timing and reference-device coverage remain open for this diagnostic. [Chromium](../benchmarks/recalculation-phases-2026-12-03-chromium.json), [Firefox](../benchmarks/recalculation-phases-2026-12-03-firefox.json), [WebKit](../benchmarks/recalculation-phases-2026-12-03-webkit.json).

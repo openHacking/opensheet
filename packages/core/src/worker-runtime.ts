@@ -1,4 +1,4 @@
-import { Engine } from './engine.js';
+import { Engine, pageReadTiming, type ReadTiming } from './engine.js';
 import { encodeWorkbookFile } from './file-codec.js';
 import { Database } from './storage.js';
 import { OpenSheetError, type Command, type Rect } from './types.js';
@@ -88,18 +88,8 @@ export function serveWorker(scope: {
         activeMethod = method;
       }
       const startedAt = queuedAt === undefined ? undefined : performance.now();
-      const readTiming =
-        startedAt !== undefined && method === 'read'
-          ? {
-              cacheHits: 0,
-              cacheMisses: 0,
-              absentPages: 0,
-              storageMs: 0,
-              decodeMs: 0,
-              inflateMs: 0,
-              pageDecodeMs: 0,
-            }
-          : undefined;
+      const readTiming: ReadTiming | undefined =
+        startedAt !== undefined && method === 'read' ? pageReadTiming() : undefined;
       const timing = () =>
         startedAt === undefined || queuedAt === undefined
           ? undefined

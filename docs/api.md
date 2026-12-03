@@ -100,6 +100,8 @@ Storage options: `database`, `budgetBytes` (256 MiB default), `cacheBytes` (64 M
 
 `onOperationTiming` is an optional diagnostic callback. When supplied, completed Worker requests report time in the Worker queue, Worker execution time through response preparation, round-trip time measured on the caller, the active Worker task on arrival and the number of tasks already waiting. These are observations, not hard latency guarantees; caller-to-Worker message delivery before arrival is outside the queue measurement. Callback exceptions are isolated from the operation. Timings are not enabled when the callback is omitted.
 
+For `read` requests, the top-level `read` counters describe pages visited while scanning the requested rectangle. When the request calculates formula results, `read.formula.cells` counts the requested formula cells, including result-cache hits. `read.formula.elapsedMs` measures their inclusive elapsed time. `read.formula.pages` reports page activity inside those calculations, including reads for persisted formula expressions and referenced cells. Its storage and decode durations are already included in the formula elapsed time.
+
 ## Reads and writes
 
 Metadata methods (`getSheets`, `getSheetById`, `sheetData`, `getStyle`, `usedRange`) are synchronous and do not enumerate stored cells. Shared sheet metadata, used-range bounds and filtered-row lists are frozen; `getStyle` returns a detached object. An empty filtered-row list may be a detached empty array. `usedRange()` returns `undefined` when no committed range exists, including unknown or newly staged sheet IDs; `getUsedRange()` uses persisted block extents.

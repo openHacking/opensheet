@@ -23,7 +23,11 @@ type ScalarMemo = { generation: number; cache: ByteCache<CellValue> };
 type EvaluationDepth = { depth: number; volatile?: boolean };
 type TimedValue = { value: CellValue; depth: number };
 type ReadClock = { instant?: number; generation?: number; values?: ByteCache<TimedValue> };
-type Traversal = { references: number; clock: ReadClock };
+type CalculationReader = {
+  read: (sheet: string, row: number, column: number) => Promise<CellRecord | undefined>;
+  persistedAST?: (sheet: string, row: number, column: number) => Promise<AST | null | undefined>;
+};
+type Traversal = { references: number; clock: ReadClock; reader?: CalculationReader };
 export class AsyncCalculation {
   private cache: ByteCache<{ value: CellValue; depth: number }>;
   private dependencies = new ReferenceIndex();
@@ -41,14 +45,10 @@ export class AsyncCalculation {
     return this.bindNames !== undefined;
   }
   constructor(
-    private read: (sheet: string, row: number, column: number) => Promise<CellRecord | undefined>,
+    private read: CalculationReader['read'],
     private find: (name: string) => string | undefined,
     budget = 4 * 1024 * 1024,
-    private persistedAST?: (
-      sheet: string,
-      row: number,
-      column: number,
-    ) => Promise<AST | null | undefined>,
+    private persistedAST?: CalculationReader['persistedAST'],
     private dateSystem: () => '1900' | '1904' = () => '1900',
     private checkpoint?: () => void,
     private clock = () => Date.now(),
@@ -190,7 +190,8 @@ export class AsyncCalculation {
     const generation = this.cacheGeneration;
     const scalarGeneration = this.scalarGeneration;
     const clock = traversal.clock;
-    const cell = await this.read(sheet, row, column);
+    const reader = traversal.reader;
+    const cell = await (reader ? reader.read(sheet, row, column) : this.read(sheet, row, column));
     work?.signal?.throwIfAborted();
     if (!cell || cell.input.type !== 'formula') {
       const result = cell && cell.input.type !== 'formula' ? scalarValue(cell.input) : null;
@@ -210,7 +211,11 @@ export class AsyncCalculation {
     let result: CellValue;
     let ast: AST | undefined;
     try {
-      const persisted = this.bindNames ? undefined : await this.persistedAST?.(sheet, row, column);
+      const persisted = this.bindNames
+        ? undefined
+        : await (reader?.persistedAST
+            ? reader.persistedAST(sheet, row, column)
+            : this.persistedAST?.(sheet, row, column));
       ast = persisted ?? (this.bindNames ? parseNamedFormula : parseFormula)(cell.input.expression);
       if (this.bindNames) ast = this.bindNames(sheet, ast);
       result = await this.evaluate(
@@ -250,7 +255,7 @@ export class AsyncCalculation {
     return this.remember(id, sheet, row, column, ast, result, generation, depth);
   }
   /** Reuse bounded scalar references only for the lifetime of one caller-owned read. */
-  readSession(minimumScratchBytes = 0, checkpoint?: () => void) {
+  readSession(minimumScratchBytes = 0, checkpoint?: () => void, reader?: CalculationReader) {
     assert(
       Number.isSafeInteger(minimumScratchBytes) &&
         minimumScratchBytes >= 0 &&
@@ -267,6 +272,7 @@ export class AsyncCalculation {
       this.value(sheet, row, column, new Set(), undefined, memo, undefined, checkpoint, {
         references: 0,
         clock,
+        reader,
       });
     return Object.assign(read, { usedClock: () => clock.instant !== undefined });
   }

@@ -1035,6 +1035,7 @@ describe('paged storage contracts', () => {
     expect(await sheet.range('A1').getValues()).toEqual([[123]]);
     const cold = timings.filter((item) => item.method === 'read').at(-1)!.read!;
     expect(cold).toMatchObject({ cacheHits: 0, cacheMisses: 1, absentPages: 0 });
+    expect(cold.formula).toBeUndefined();
     expect(cold.storageMs).toBeGreaterThanOrEqual(0);
     expect(cold.decodeMs).toBeGreaterThanOrEqual(0);
     expect(cold.inflateMs + cold.pageDecodeMs).toBeCloseTo(cold.decodeMs, 5);
@@ -1050,6 +1051,59 @@ describe('paged storage contracts', () => {
       pageDecodeMs: 0,
     });
   });
+  it.each([0, 4 * 1024 * 1024])(
+    'attributes cross-sheet formula reads separately from viewport pages with cache budget %i',
+    async (cacheBytes) => {
+      const timings: OperationTiming[] = [];
+      const book = await createWorkbook(
+        {
+          sheets: [
+            { name: 'Source', rows: 129, columns: 1 },
+            { name: 'Output', rows: 1, columns: 1 },
+          ],
+        },
+        { cacheBytes, onOperationTiming: (timing) => timings.push(timing) },
+      );
+      books.push(book);
+      const [source, output] = book.getSheets();
+      await source.range('A1').setValues([[2]]);
+      await source.range('A65').setValues([[3]]);
+      await output.range('A1').setFormulas([['SUM(Source!A1,Source!A65,Source!A129)+1']]);
+
+      const read = async (expected: number) => {
+        expect(await output.range('A1').getValues()).toEqual([[expected]]);
+        const trace = timings.filter((item) => item.method === 'read').at(-1)!;
+        expect(trace.read).toMatchObject({
+          cacheHits: cacheBytes ? 1 : 0,
+          cacheMisses: cacheBytes ? 0 : 1,
+          absentPages: 0,
+          formula: { cells: 1 },
+        });
+        const formula = trace.read!.formula!;
+        expect(formula.elapsedMs).toBeGreaterThanOrEqual(0);
+        expect(formula.elapsedMs).toBeLessThanOrEqual(trace.executionMs);
+        expect(formula.pages.inflateMs + formula.pages.pageDecodeMs).toBeCloseTo(
+          formula.pages.decodeMs,
+          5,
+        );
+        expect(formula.pages.storageMs + formula.pages.decodeMs).toBeLessThanOrEqual(
+          formula.elapsedMs + 1,
+        );
+        return formula.pages;
+      };
+      const computed = {
+        cacheHits: cacheBytes ? 4 : 0,
+        cacheMisses: cacheBytes ? 0 : 4,
+        absentPages: 1,
+      };
+      expect(await read(6)).toMatchObject(computed);
+      expect(await read(6)).toMatchObject(
+        cacheBytes ? { cacheHits: 0, cacheMisses: 0, absentPages: 0 } : computed,
+      );
+      await source.range('A65').setValues([[4]]);
+      expect(await read(7)).toMatchObject(computed);
+    },
+  );
   it('reports a cached page read through opt-in Worker timing', async () => {
     const timings: OperationTiming[] = [];
     const book = await make(200, 100, {
