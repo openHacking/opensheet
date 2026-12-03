@@ -101,7 +101,7 @@ for (const format of ['plain', 'rich'] as const) {
   });
 }
 
-test('cut keeps its text path for a complete merged range', async ({ page }) => {
+test('cut writes a complete merge as rich HTML before clearing its source', async ({ page }) => {
   await page.evaluate(async () => {
     const app = window.opensheet;
     const [sheet] = app.getWorkbook().getSheets();
@@ -112,8 +112,9 @@ test('cut keeps its text path for a complete merged range', async ({ page }) => 
     Object.defineProperty(navigator, 'clipboard', {
       configurable: true,
       value: {
-        write: async () => {
-          throw new Error('Merged cut should write text');
+        write: async ([item]: ClipboardItem[]) => {
+          document.body.dataset.mergedCut = await (await item.getType('text/plain')).text();
+          document.body.dataset.mergeHtml = await (await item.getType('text/html')).text();
         },
         writeText: async (text: string) => {
           document.body.dataset.mergedCut = text;
@@ -123,7 +124,14 @@ test('cut keeps its text path for a complete merged range', async ({ page }) => 
   });
   await page.getByRole('grid', { exact: true }).dispatchEvent('cut');
   await expect(page.locator('body')).toHaveAttribute('data-merged-cut', '42\t');
+  await expect(page.locator('body')).toHaveAttribute('data-merge-html', /colspan="2"/);
   await expect.poll(() => readForPoll(page, 'A1:B1')).toEqual([[null, null]]);
+  expect(
+    await page.evaluate(() => {
+      const book = window.opensheet.getWorkbook();
+      return book.sheetData(book.getSheets()[0].id).merges;
+    }),
+  ).toEqual([{ startRow: 0, endRow: 1, startColumn: 0, endColumn: 2 }]);
 });
 
 test('pending cut keeps the captured source when selection moves and is undoable', async ({

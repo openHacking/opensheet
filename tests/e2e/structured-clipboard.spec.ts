@@ -131,6 +131,144 @@ test('structured copy preserves exact inputs, relocates formulas and pastes capt
   ).toEqual([['keep target']]);
 });
 
+test('copies complete merges, relative formulas and metadata under a merge', async ({ page }) => {
+  await page.goto('/');
+  await expect(page.locator('#scene-select')).toBeEnabled();
+  const result = await page.evaluate(async (url) => {
+    const { copyClipboard, pasteClipboard }: typeof import('@opensheetjs/renderer') = await import(
+      /* @vite-ignore */ url
+    );
+    const app = window.opensheet;
+    const book = app.getWorkbook();
+    const [sheet] = book.getSheets();
+    const selection = (ref: string) => ({ sheetId: sheet.id, ...sheet.range(ref).bounds });
+    await sheet.range('A1:G10').clear({ all: true });
+    await sheet.range('C1:D1').setValues([[5, 10]]);
+    await sheet.range('A1').setFormulas([['C1+$D$1']]);
+    await sheet.range('B1').setStyle({ italic: true });
+    await sheet.range('B1').setNote('covered <note>');
+    await sheet.range('B1').setLink({ target: 'https://example.com/covered' });
+    await sheet.range('A2').setValues([[7]]);
+    await sheet.range('B3:C3').setValues([[8, 9]]);
+    await sheet.range('A1:B1').merge();
+    await sheet.range('A2:A3').merge();
+    const revision = book.revision;
+    const data = await copyClipboard(sheet.range('A1:C3'));
+    const partial = await copyClipboard(sheet.range('A1')).then(
+      () => 'copied',
+      (error) => error.code,
+    );
+    const markup = new DOMParser().parseFromString(data.html, 'text/html');
+    const source = markup.querySelector('table')!;
+    const version = source.getAttribute('data-opensheet-clipboard');
+    const widths = Array.from(source.rows, (row) => row.cells.length);
+    const spans = Array.from(source.querySelectorAll('[colspan]'), (element) => [
+      element.getAttribute('rowspan'),
+      element.getAttribute('colspan'),
+    ]);
+    const unchanged = book.revision === revision;
+    await sheet.range('D1').setValues([[20]]);
+    const beforePaste = book.revision;
+    await pasteClipboard(book, selection('E4'), data);
+    const afterPaste = book.revision;
+    const installed = await sheet.range('E4:G6').getValues();
+    const formula = await sheet.range('E4').getFormulas();
+    const style = book.getStyle((await book.getCell(sheet.id, 3, 5))?.styleId);
+    const note = await sheet.range('F4').getNotes();
+    const link = await sheet.range('F4').getLinks();
+    await book.undo();
+    const countAfterUndo = book.sheetData(sheet.id).merges.length;
+    await book.redo();
+    await pasteClipboard(book, selection('A8'), data, { mode: 'values' });
+    const scalar = await sheet.range('A8:C10').getValues();
+    // A covered-cell entry must not overwrite an anchor or an ordinary table cell.
+    source.setAttribute('data-opensheet-covered', JSON.stringify([[0, 0, {}, 'forged', null]]));
+    const beforeRejected = book.revision;
+    const rejected = await pasteClipboard(book, selection('E8'), {
+      text: data.text,
+      html: source.outerHTML,
+    }).then(
+      () => 'pasted',
+      (error) => error.code,
+    );
+    const unchangedOnReject = book.revision === beforeRejected;
+    for (const element of source.querySelectorAll('td'))
+      element.removeAttribute('data-opensheet-cell');
+    for (const attribute of [...source.attributes])
+      if (attribute.name.startsWith('data-')) source.removeAttribute(attribute.name);
+    await pasteClipboard(book, selection('E8'), { text: data.text, html: source.outerHTML });
+    const ordinary = await sheet.range('E8:G10').getValues();
+    const ordinaryFormula = await sheet.range('E8').getFormulas();
+    await app.open(book.id);
+    const reopened = app.getWorkbook();
+    const [restored] = reopened.getSheets();
+    return {
+      unchanged,
+      partial,
+      version,
+      widths,
+      spans,
+      installed,
+      formula,
+      style,
+      note,
+      link,
+      pasteRevisions: afterPaste - beforePaste,
+      countAfterUndo,
+      scalar,
+      rejected,
+      unchangedOnReject,
+      ordinary,
+      ordinaryFormula,
+      reopened: await restored.range('E4:G6').getValues(),
+      merges: reopened.sheetData(restored.id).merges,
+    };
+  }, `/@fs${process.cwd()}/packages/renderer/src/index.ts`);
+  expect(result).toMatchObject({
+    unchanged: true,
+    partial: 'INVALID_RANGE',
+    version: '2',
+    widths: [2, 3, 2],
+    spans: [
+      ['1', '2'],
+      ['2', '1'],
+    ],
+    installed: [
+      [25, null, 5],
+      [7, null, null],
+      [null, 8, 9],
+    ],
+    formula: [['(G4+$D$1)']],
+    style: { italic: true },
+    note: [['covered <note>']],
+    link: [[{ target: 'https://example.com/covered' }]],
+    pasteRevisions: 1,
+    countAfterUndo: 2,
+    scalar: [
+      [15, null, 5],
+      [7, null, null],
+      [null, 8, 9],
+    ],
+    rejected: 'INVALID_ARGUMENT',
+    unchangedOnReject: true,
+    ordinary: [
+      [15, null, 5],
+      [7, null, null],
+      [null, 8, 9],
+    ],
+    ordinaryFormula: [[null]],
+  });
+  expect(result.reopened).toEqual(result.installed);
+  expect(result.merges).toEqual([
+    { startRow: 0, endRow: 1, startColumn: 0, endColumn: 2 },
+    { startRow: 1, endRow: 3, startColumn: 0, endColumn: 1 },
+    { startRow: 3, endRow: 4, startColumn: 4, endColumn: 6 },
+    { startRow: 4, endRow: 6, startColumn: 4, endColumn: 5 },
+    { startRow: 7, endRow: 8, startColumn: 4, endColumn: 6 },
+    { startRow: 8, endRow: 10, startColumn: 4, endColumn: 5 },
+  ]);
+});
+
 test('structured values paste keeps exact strings and captured calculated values', async ({
   page,
 }) => {

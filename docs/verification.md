@@ -1,5 +1,11 @@
 # Verification
 
+## Copying and cutting merged grid ranges (2026-12-03)
+
+Structured copy and cut emit ordinary HTML spans and a version-2 payload for complete merged ranges. Clipboard text contains the formatted anchor followed by blank covered slots. OpenSheet restores supported formatting and annotations under the spans and relocates relative formulas. Values-only paste uses the captured results. The parser checks that each covered metadata entry belongs to a distinct covered slot. It also accepts existing version-1 copies. [Clipboard API](api.md#structured-clipboard-copies).
+
+Chromium, Firefox and WebKit verify horizontal and vertical merges, relative formula relocation, exact captured results, covered styles and annotations, undo, redo and reopen. They also exercise HTML with the custom attributes removed, rich cut followed by source clearing, and atomic rejection of covered metadata aimed at an anchor. The clipboard tests use browser clipboard stubs. Native transfer to Excel and LibreOffice remains open. [Structured clipboard tests](../tests/e2e/structured-clipboard.spec.ts), [cut tests](../tests/e2e/clipboard.spec.ts).
+
 ## Merged HTML clipboard tables (2026-12-03)
 
 All-content HTML paste maps table spans to native merged ranges. The parser places following cells in their original columns, handles a zero rowspan within a row group and checks the rectangular footprint before allocating covered slots. The Worker rejects overlapping ranges, values hidden under a merge, destination intersections and the worksheet merge limit before publication. Cell validation can reject the paste without publishing either the cells or the merges. [HTML table rules](https://html.spec.whatwg.org/multipage/tables.html), [command tests](../tests/paste-tile.test.ts).

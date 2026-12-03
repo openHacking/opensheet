@@ -48,6 +48,41 @@ function hasOnlyScalarFields(value: unknown, formula: boolean): boolean {
   return hasOnlyKeys(value, field ? ['type', field] : ['type']);
 }
 
+function readCoveredCells(table: HTMLTableElement) {
+  const covered = new Map<number, Pick<HtmlClipboardCell, 'style' | 'note' | 'link'>>();
+  const encoded = table.getAttribute('data-opensheet-covered');
+  if (encoded === null) return covered;
+  const invalid = () => new OpenSheetError('INVALID_ARGUMENT', 'Invalid covered clipboard cell');
+  let entries: unknown;
+  try {
+    entries = JSON.parse(encoded);
+  } catch {
+    throw invalid();
+  }
+  if (!Array.isArray(entries)) throw invalid();
+  for (const entry of entries) {
+    if (!Array.isArray(entry) || entry.length !== 5) throw invalid();
+    const [row, column, style, note, link] = entry;
+    if (
+      !Number.isInteger(row) ||
+      row < 0 ||
+      row >= LIMITS.rows ||
+      !Number.isInteger(column) ||
+      column < 0 ||
+      column >= LIMITS.columns
+    )
+      throw invalid();
+    const key = row * LIMITS.columns + column;
+    const parsedStyle = styleSchema.strict().safeParse(style);
+    const parsedNote = cellSchema.shape.note.nullable().safeParse(note);
+    const parsedLink = cellSchema.shape.link.nullable().safeParse(link);
+    if (!parsedStyle.success || !parsedNote.success || !parsedLink.success || covered.has(key))
+      throw invalid();
+    covered.set(key, { style: parsedStyle.data, note: parsedNote.data, link: parsedLink.data });
+  }
+  return covered;
+}
+
 function color(value: string): string | undefined {
   if (/^#[0-9a-f]{6}$/i.test(value)) return value.toLowerCase();
   if (/^#[0-9a-f]{3}$/i.test(value))
@@ -192,7 +227,7 @@ export function parseClipboardHTML(
   const version = table.getAttribute('data-opensheet-clipboard');
   let source: { row: number; column: number } | undefined;
   if (version !== null) {
-    if (version !== '1')
+    if (version !== '1' && version !== '2')
       throw new OpenSheetError('UNSUPPORTED_FEATURE', 'Unknown structured clipboard version');
     const row = table.getAttribute('data-row') ?? '',
       column = table.getAttribute('data-column') ?? '';
@@ -215,9 +250,14 @@ export function parseClipboardHTML(
   const tableRows = table.rows;
   if (tableRows.length > LIMITS.rows)
     throw new OpenSheetError('LIMIT_EXCEEDED', 'Paste has too many rows');
-  const rows: HtmlClipboardCell[][] = Array.from({ length: tableRows.length }, () => []);
+  const rows: Array<Array<HtmlClipboardCell | undefined>> = Array.from(
+    { length: tableRows.length },
+    () => [],
+  );
   const merges: Rect[] = [];
   const blank: HtmlClipboardCell = { input: { type: 'blank' }, style: {} };
+  const structuredBlank = { ...blank, note: null, link: null };
+  const covered = version === '2' ? readCoveredCells(table) : undefined;
   let width = 0;
   let groupEnd = 0;
   for (let rowIndex = 0; rowIndex < tableRows.length; rowIndex++) {
@@ -237,7 +277,7 @@ export function parseClipboardHTML(
       if (width > LIMITS.columns || rows.length * width > LIMITS.rangeCells)
         throw new OpenSheetError('LIMIT_EXCEEDED', 'Paste dimensions are too large');
       const merged = endRow !== rowIndex + 1 || endColumn !== column + 1;
-      if (endRow > groupEnd || (source && (cell.rowSpan !== 1 || cell.colSpan !== 1)))
+      if (endRow > groupEnd || (version === '1' && (cell.rowSpan !== 1 || cell.colSpan !== 1)))
         throw new OpenSheetError('INVALID_ARGUMENT', 'Invalid clipboard table span');
       if (source) {
         let payload: any;
@@ -260,8 +300,8 @@ export function parseClipboardHTML(
           !style.success ||
           !note.success ||
           !link.success ||
-          source.row + rowIndex >= LIMITS.rows ||
-          source.column + column >= LIMITS.columns
+          source.row + endRow > LIMITS.rows ||
+          source.column + endColumn > LIMITS.columns
         )
           throw new OpenSheetError('INVALID_ARGUMENT', 'Invalid structured clipboard cell');
         row[column] = {
@@ -283,7 +323,15 @@ export function parseClipboardHTML(
             if (r === rowIndex && c === column) continue;
             if (rows[r][c])
               throw new OpenSheetError('INVALID_ARGUMENT', 'Overlapping clipboard table spans');
-            rows[r][c] = blank;
+            if (covered && source) {
+              const key = r * LIMITS.columns + c;
+              rows[r][c] = {
+                ...structuredBlank,
+                ...covered.get(key),
+                source: { row: source.row + r, column: source.column + c },
+              };
+              covered.delete(key);
+            } else rows[r][c] = blank;
           }
         }
       }
@@ -292,7 +340,9 @@ export function parseClipboardHTML(
   }
   if (!rows.length || !width)
     throw new OpenSheetError('INVALID_ARGUMENT', 'Clipboard table has no cells');
-  if (source && rows.some((row) => row.length !== width))
+  if (covered?.size)
+    throw new OpenSheetError('INVALID_ARGUMENT', 'Covered clipboard cell is outside its merge');
+  if (source && rows.some((row) => row.length !== width || row.includes(undefined)))
     throw new OpenSheetError('INVALID_ARGUMENT', 'Structured clipboard must be rectangular');
   return {
     rows: rows.map((row) => Array.from({ length: width }, (_, i) => row[i] ?? blank)),

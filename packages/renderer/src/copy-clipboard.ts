@@ -1,4 +1,4 @@
-import { OpenSheetError, toInput, type Range, type CellStyle } from '@opensheetjs/core';
+import { OpenSheetError, toInput, type Range, type Rect, type CellStyle } from '@opensheetjs/core';
 import { CLIPBOARD_TEXT_LIMIT, clipboardTextUnits, encodeClipboardText } from './clipboard-text.js';
 import { clearAfterClipboard, copyText } from './clipboard.js';
 import { clipboardBatches } from './clipboard-batches.js';
@@ -31,17 +31,32 @@ function css(style: CellStyle) {
     .join(';');
 }
 
-function includesMerge(range: Range): boolean {
-  const { bounds, sheet } = range;
-  return sheet.workbook
-    .sheetData(sheet.id)
-    .merges.some(
-      (m) =>
-        m.startRow < bounds.endRow &&
-        m.endRow > bounds.startRow &&
-        m.startColumn < bounds.endColumn &&
-        m.endColumn > bounds.startColumn,
-    );
+function copiedMerges(bounds: Rect, merges: readonly Rect[]) {
+  const slots = new Map<number, Rect | null>();
+  const width = bounds.endColumn - bounds.startColumn;
+  for (const merge of merges) {
+    if (
+      merge.startRow >= bounds.endRow ||
+      merge.endRow <= bounds.startRow ||
+      merge.startColumn >= bounds.endColumn ||
+      merge.endColumn <= bounds.startColumn
+    )
+      continue;
+    if (
+      merge.startRow < bounds.startRow ||
+      merge.endRow > bounds.endRow ||
+      merge.startColumn < bounds.startColumn ||
+      merge.endColumn > bounds.endColumn
+    )
+      throw new OpenSheetError('INVALID_RANGE', 'Copy must include the whole merged cell');
+    for (let row = merge.startRow; row < merge.endRow; row++)
+      for (let column = merge.startColumn; column < merge.endColumn; column++)
+        slots.set(
+          (row - bounds.startRow) * width + column - bounds.startColumn,
+          row === merge.startRow && column === merge.startColumn ? merge : null,
+        );
+  }
+  return slots;
 }
 
 export function copyClipboard(range: Range, options: { signal?: AbortSignal } = {}) {
@@ -57,12 +72,16 @@ async function captureClipboard(
     bounds = { ...range.bounds };
   const revision = book.revision;
   if (signal?.aborted) throw new OpenSheetError('ABORTED', 'Operation cancelled');
-  if (includesMerge(range))
-    throw new OpenSheetError('INVALID_RANGE', 'Unmerge before copying structured cells');
+  const batches = clipboardBatches(book, range.sheet.id, bounds);
+  const merges = copiedMerges(bounds, book.sheetData(range.sheet.id).merges);
+  const width = bounds.endColumn - bounds.startColumn;
   const rows: string[][] = [];
   let plainUnits = 0;
-  let html = `<table data-opensheet-clipboard="1" data-row="${bounds.startRow}" data-column="${bounds.startColumn}">`;
-  for (const batch of clipboardBatches(book, range.sheet.id, bounds)) {
+  const table = `<table data-opensheet-clipboard="${merges.size ? 2 : 1}" data-row="${bounds.startRow}" data-column="${bounds.startColumn}"`;
+  const covered: string[] = [];
+  let coveredLength = 0;
+  let html: string | undefined = '';
+  for (const batch of batches) {
     if (signal?.aborted) throw new OpenSheetError('ABORTED', 'Operation cancelled');
     const data = await book.readCells(range.sheet.id, batch, {
       fields: ['input', 'value', 'display', 'style', 'numberFormat', 'note', 'link'],
@@ -73,20 +92,23 @@ async function captureClipboard(
       throw new OpenSheetError('REVISION_CONFLICT', 'Workbook changed during copy');
     for (const cell of data.cells) {
       if (cell.column === bounds.startColumn) {
-        if (html) html += '<tr>';
+        if (html !== undefined) html += '<tr>';
         rows.push([]);
       }
       const value = cell.value ?? null;
       if (value && typeof value === 'object' && value.error === '#LIMIT!')
         throw new OpenSheetError('LIMIT_EXCEEDED', 'Cannot copy an incomplete calculation');
-      const display = cell.display ?? '';
+      const row = cell.row - bounds.startRow;
+      const column = cell.column - bounds.startColumn;
+      const merge = merges.get(row * width + column);
+      const display = merge === null ? '' : (cell.display ?? '');
       rows[rows.length - 1].push(display);
       if (plainOnOverflow) {
         plainUnits += clipboardTextUnits(display, bounds, cell.row, cell.column);
         if (plainUnits > CLIPBOARD_TEXT_LIMIT)
           throw new OpenSheetError('LIMIT_EXCEEDED', 'Copied text is too large');
       }
-      if (!html) continue;
+      if (html === undefined) continue;
       const scalar =
         value && typeof value === 'object' ? { type: 'error', code: value.error } : toInput(value);
       const style = {
@@ -100,21 +122,40 @@ async function captureClipboard(
         note: cell.note ?? null,
         link: cell.link ?? null,
       };
-      const label = escape(display).replace(/\r\n|\r|\n/g, '<br>');
-      const link = cell.link;
-      const title = link?.tooltip === undefined ? '' : ` title="${escape(link.tooltip)}"`;
-      const body =
-        link && display.trim() ? `<a href="${escape(link.target)}"${title}>${label}</a>` : label;
-      html += `<td data-opensheet-cell="${escape(JSON.stringify(payload))}" style="${escape(css(style))}">${body}</td>`;
+      if (merge === null) {
+        if (Object.keys(style).length || payload.note !== null || payload.link !== null) {
+          const entry = escape(JSON.stringify([row, column, style, payload.note, payload.link]));
+          covered.push(entry);
+          coveredLength += entry.length + (covered.length === 1 ? 0 : 1);
+        }
+      } else {
+        const label = escape(display).replace(/\r\n|\r|\n/g, '<br>');
+        const link = cell.link;
+        const title = link?.tooltip === undefined ? '' : ` title="${escape(link.tooltip)}"`;
+        const body =
+          link && display.trim() ? `<a href="${escape(link.target)}"${title}>${label}</a>` : label;
+        const span = merge
+          ? ` rowspan="${merge.endRow - merge.startRow}" colspan="${merge.endColumn - merge.startColumn}"`
+          : '';
+        html += `<td${span} data-opensheet-cell="${escape(JSON.stringify(payload))}" style="${escape(css(style))}">${body}</td>`;
+      }
       if (cell.column === bounds.endColumn - 1) html += '</tr>';
-      if (html.length + 8 > 2 * 1024 * 1024) {
+      const metadataLength = covered.length
+        ? ' data-opensheet-covered="[]"'.length + coveredLength
+        : 0;
+      if (table.length + metadataLength + html.length + '></table>'.length > 2 * 1024 * 1024) {
         if (!plainOnOverflow)
           throw new OpenSheetError('LIMIT_EXCEEDED', 'Structured clipboard is too large');
-        html = '';
+        html = undefined;
+        covered.length = 0;
       }
     }
   }
-  return { text: encodeClipboardText(rows), html: html && html + '</table>' };
+  const metadata = covered.length ? ` data-opensheet-covered="[${covered.join(',')}]"` : '';
+  return {
+    text: encodeClipboardText(rows),
+    html: html === undefined ? '' : `${table}${metadata}>${html}</table>`,
+  };
 }
 
 export function cutClipboard(range: Range, canClear: () => boolean) {
@@ -132,11 +173,7 @@ export async function writeClipboard(
 ) {
   const clipboard = navigator.clipboard;
   if (!clipboard) throw new Error('Clipboard is unavailable.');
-  if (
-    typeof ClipboardItem === 'undefined' ||
-    !clipboard.write ||
-    (allowPlainFallback && includesMerge(range))
-  ) {
+  if (typeof ClipboardItem === 'undefined' || !clipboard.write) {
     await clipboard.writeText(await copyText(range));
     return;
   }
