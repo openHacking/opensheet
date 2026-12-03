@@ -1,4 +1,5 @@
 import { columnName } from './address.js';
+import { acceptsOmittedArgument } from './functions.js';
 import type { AST, Reference } from './types.js';
 
 export function printFormula(n: AST): string {
@@ -36,9 +37,8 @@ function print(n: AST, explicitUnary: boolean): string {
     case 'binary':
       return `(${print(n.left, explicitUnary)}${n.op}${print(n.right, explicitUnary)})`;
     case 'call': {
-      const optionalCalendarArguments = n.name === 'WORKDAY.INTL' || n.name === 'NETWORKDAYS.INTL';
       const args = n.args.map((arg, index) =>
-        optionalCalendarArguments && index >= 2 && arg.kind === 'literal' && arg.value === null
+        acceptsOmittedArgument(n.name, index) && arg.kind === 'literal' && arg.value === null
           ? ''
           : print(arg, explicitUnary),
       );

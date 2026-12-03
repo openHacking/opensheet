@@ -7,6 +7,47 @@ import {
 } from '../fixtures/formula-corpus.js';
 import { createWorkbookFile } from '@opensheetjs/core';
 
+test('XMATCH returns a position and drives INDEX through edits, undo and reopen', async ({
+  page,
+}) => {
+  await page.goto('/');
+  await expect(page.locator('#scene-select')).toBeEnabled();
+  const result = await page.evaluate(async (fileJSON) => {
+    const app = window.opensheet;
+    await app.load(JSON.parse(fileJSON));
+    const book = app.getWorkbook();
+    const [sheet] = book.getSheets();
+    await sheet.range('D1:E4').setValues([
+      ['alpha', 10],
+      ['beta', 20],
+      ['ALPHA', 30],
+      ['delta', 40],
+    ]);
+    await sheet.range('A1').setValues([['alpha']]);
+    await sheet
+      .range('B1:C1')
+      .setFormulas([['XMATCH(A1,D1:D4,,-1)', 'INDEX(E1:E4,XMATCH(A1,D1:D4))']]);
+    const read = () => sheet.range('B1:C1').getValues();
+    const initial = await read();
+    await book.transaction({}, async (tx) => {
+      const [staged] = tx.getSheets();
+      await staged.range('D1').setValues([['gamma']]);
+      await staged.range('D4').setValues([['alpha']]);
+    });
+    const changed = await read();
+    await book.undo();
+    const undone = await read();
+    await book.redo();
+    await app.open(book.id);
+    const [reopened] = app.getWorkbook().getSheets();
+    return { initial, changed, undone, reopened: await reopened.range('B1:C1').getValues() };
+  }, JSON.stringify(createWorkbookFile()));
+  expect(result.initial).toEqual([[3, 10]]);
+  expect(result.changed).toEqual([[4, 30]]);
+  expect(result.undone).toEqual(result.initial);
+  expect(result.reopened).toEqual(result.changed);
+});
+
 test('conditional extrema follow cross-sheet criteria and value edits through history and reopen', async ({
   page,
 }) => {

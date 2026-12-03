@@ -26,6 +26,42 @@ import { buildSheetJS } from '../packages/adapter-sheetjs/src/export.js';
 import { evaluateFormula, parseFormula } from '@opensheetjs/formula';
 import { parseSpreadsheetFormula } from '../packages/formula/src/parser.js';
 
+it.each(['source', 'recalculated'])(
+  'round-trips XMATCH in the %s workbook with a lookup warning',
+  async (kind) => {
+    const input = XLSX.read(
+      readFileSync(`benchmarks/formula-reader-xmatch-2026-12-03.${kind}.xlsx`),
+      {
+        xlfn: true,
+      },
+    );
+    const source = input.Sheets.Semantics;
+    expect(source.B1.f).toMatch(/^_xlfn\.XMATCH\(/);
+    expect(source.B2.f).toContain(',,');
+    const { file, report } = fromSheetJS(input);
+    expect(report.issues).toContainEqual(
+      expect.objectContaining({ code: 'XLSX_LOOKUP_IMPORT_INTEROP', count: 19, address: 'B1' }),
+    );
+    const book = await new Workbook(file).ready();
+    try {
+      const [sheet] = book.getSheets();
+      await sheet.range('D1').setValues([['new']]);
+      await sheet.range('D4').setValues([['alpha']]);
+      expect(await sheet.range('B1:B2').getValues()).toEqual([[3], [4]]);
+      const exported = writeXlsx(await book.toNativeJSON(), XLSX);
+      expect(exported.report.issues).toContainEqual(
+        expect.objectContaining({ code: 'XLSX_LOOKUP_EXPORT_INTEROP', count: 19, address: 'B1' }),
+      );
+      const saved = XLSX.read(exported.bytes, { xlfn: true }).Sheets.Semantics;
+      expect(saved.B1.f).toMatch(/^_xlfn\.XMATCH\(/);
+      expect(saved.B2.f).toContain(',,');
+      expect(parseFormula(saved.B2.f)).toEqual(parseFormula(source.B2.f));
+    } finally {
+      await book.deleteStorage();
+    }
+  },
+);
+
 it.each(['1900', '1904'])(
   'preserves sectional formats through strict XLSX conversion in %s mode',
   async (system) => {

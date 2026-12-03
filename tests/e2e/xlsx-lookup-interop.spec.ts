@@ -5,7 +5,7 @@ const source = readFileSync(
   new URL('../../benchmarks/lookup-error-reader-2026-11-22.source.xlsx', import.meta.url),
 );
 const warning =
-  'MATCH and VLOOKUP may handle lookup errors, blank cells or wildcards differently across spreadsheet applications';
+  'MATCH, VLOOKUP and XMATCH may handle lookup errors, blank cells, duplicate keys or wildcards differently across spreadsheet applications';
 
 test('previews lookup semantics before XLSX import and export', async ({ page }) => {
   await page.goto('/#budget');

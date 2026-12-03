@@ -25,6 +25,12 @@ The 290 formula-and-tag pairs shared with the earlier 260-case 1900 and 30-case 
 
 After `pnpm build`, run `node scripts/formula-reader.mjs --date-system=1900 --soffice=/path/to/soffice --output=NEW.json`. Repeat with `--date-system=1904` and a fresh path.
 
+## XMATCH positions (2026-12-03)
+
+LibreOfficeDev 26.8.0.0.alpha0 agreed on 15 of 19 cases, including reverse exact search with an omitted match mode, wildcard matching, nearest positions and an `INDEX` composition. Its results differed for descending binary duplicates, a blank cell compared with zero, an error encountered during lookup and an explicitly empty trailing search argument. OpenSheet returns the first exact duplicate in binary search, compares blanks as zero, propagates encountered errors and uses the default search mode when that argument is omitted. Excel runtime behavior remains unverified. [Report and hashes](../benchmarks/formula-reader-xmatch-2026-12-03.json), [source workbook](../benchmarks/formula-reader-xmatch-2026-12-03.source.xlsx), [Calc save](../benchmarks/formula-reader-xmatch-2026-12-03.recalculated.xlsx).
+
+The XLSX tests verify recalculation after dependency edits and check the `_xlfn.XMATCH` name, the omitted argument and the lookup warning on both conversion paths. Chromium, Firefox and WebKit verify the returned position and its use by `INDEX` across edits, undo, redo and reopen. Run `node scripts/formula-reader.mjs --tag=lookup-xmatch --output=NEW.json` after `pnpm build` to repeat the independent run. [XLSX tests](../tests/interop.test.ts), [browser tests](../tests/e2e/formula.spec.ts).
+
 ## Conditional minimum and maximum (2026-12-03)
 
 LibreOfficeDev 26.8.0.0.alpha0 agreed on 16 of 17 `MINIFS` and `MAXIFS` cases. These include wildcard criteria, multiple conditions, offset ranges of the same shape, missing matches, shape errors and selected value-cell errors. The remaining case matches a logical `TRUE` in the result range. Calc returns 1, while OpenSheet skips logical values in result cells and returns 0. Excel execution remains unverified. [Report and hashes](../benchmarks/formula-reader-conditional-extrema-2026-12-03.json), [source workbook](../benchmarks/formula-reader-conditional-extrema-2026-12-03.source.xlsx), [Calc save](../benchmarks/formula-reader-conditional-extrema-2026-12-03.recalculated.xlsx).

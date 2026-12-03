@@ -308,6 +308,14 @@ const definitionsInput: ReadonlyArray<
     'lookup',
     'Scalar result; exact/nearest/wildcard matching and linear or sorted binary search.',
   ],
+  [
+    'XMATCH',
+    2,
+    4,
+    'XMATCH(value, vector, [matchMode], [searchMode])',
+    'lookup',
+    'Return the matching 1-based position with exact, nearest, wildcard or sorted binary lookup.',
+  ],
   ['TRUE', 0, 0, 'TRUE()', 'scalar', 'Return the logical value true.'],
   ['FALSE', 0, 0, 'FALSE()', 'scalar', 'Return the logical value false.'],
   [
@@ -461,6 +469,13 @@ const definitionsInput: ReadonlyArray<
   ],
   ['ABS', 1, 1, 'ABS(number)', 'scalar', 'Absolute numeric value.'],
 ];
+
+export function acceptsOmittedArgument(name: string, index: number): boolean {
+  return (
+    (name === 'XMATCH' || name === 'WORKDAY.INTL' || name === 'NETWORKDAYS.INTL') &&
+    (index === 2 || index === 3)
+  );
+}
 export const functionDefinitions: readonly FunctionDefinition[] = Object.freeze(
   definitionsInput.map(([name, minArgs, maxArgs, signature, evaluation, description]) =>
     Object.freeze({ name, minArgs, maxArgs, signature, evaluation, description }),

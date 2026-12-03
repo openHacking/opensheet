@@ -45,6 +45,8 @@ export function* lookup(
     if (row > range.rows || column > range.columns) return fail('#REF!');
     return (yield cell(range, row - 1, column - 1)) ?? 0;
   }
+  const xlookup = name === 'XLOOKUP';
+  const xmatch = name === 'XMATCH';
   const target = checked(yield args[0]);
   const range = area(args[1]);
   let resultRange: Area | undefined,
@@ -68,10 +70,15 @@ export function* lookup(
       ordered = matchType !== 0;
       mode = -matchType;
     } else {
-      resultRange = area(args[2]);
-      if (resultRange.rows !== range.rows || resultRange.columns !== range.columns) return fail();
-      mode = args[4] ? number(yield args[4]) : 0;
-      direction = args[5] ? number(yield args[5]) : 1;
+      if (xlookup) {
+        resultRange = area(args[2]);
+        if (resultRange.rows !== range.rows || resultRange.columns !== range.columns) return fail();
+      }
+      const matchMode = args[xlookup ? 4 : 2],
+        searchMode = args[xlookup ? 5 : 3];
+      if (matchMode) mode = number(yield matchMode);
+      if (searchMode && !(xmatch && searchMode.kind === 'literal' && searchMode.value === null))
+        direction = number(yield searchMode);
       if (
         ![0, -1, 1, 2].includes(mode) ||
         ![1, -1, 2, -2].includes(direction) ||
@@ -80,7 +87,7 @@ export function* lookup(
         return fail();
     }
   }
-  if (name === 'XLOOKUP' && Math.abs(direction) === 2) {
+  if (Math.abs(direction) === 2) {
     // The caller must supply sorted keys; checking every key would defeat binary search.
     let low = 0,
       high = length;
@@ -102,11 +109,12 @@ export function* lookup(
       const candidate = (mode === -1) === ascending ? low - 1 : low;
       if (candidate >= 0 && candidate < length) found = candidate;
     }
-    if (found < 0) return args[3] ? yield args[3] : { error: '#N/A' };
+    if (found < 0) return xlookup && args[3] ? yield args[3] : { error: '#N/A' };
+    if (xmatch) return found + 1;
     return (yield vectorCell(resultRange!, found)) ?? 0;
   }
   const pattern =
-    typeof target === 'string' && !ordered && (name !== 'XLOOKUP' || mode === 2)
+    typeof target === 'string' && !ordered && (!(xlookup || xmatch) || mode === 2)
       ? wildcard(target, work)
       : undefined;
   let found = -1,
@@ -149,8 +157,8 @@ export function* lookup(
       }
     }
   }
-  if (found < 0) return name === 'XLOOKUP' && args[3] ? yield args[3] : { error: '#N/A' };
-  if (name === 'MATCH') return found + 1;
+  if (found < 0) return xlookup && args[3] ? yield args[3] : { error: '#N/A' };
+  if (name === 'MATCH' || xmatch) return found + 1;
   return (
     (yield name === 'VLOOKUP' ? cell(range, found, column) : vectorCell(resultRange!, found)) ?? 0
   );

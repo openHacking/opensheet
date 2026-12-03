@@ -49,6 +49,7 @@ Generated from the runtime function registry by `pnpm formula:docs` after buildi
 | MATCH | `MATCH(value, vector, [matchType])` | 2–3 | lookup | Exact/wildcard or ordered approximate match; default match type is 1. |
 | VLOOKUP | `VLOOKUP(value, table, column, [approximate])` | 3–4 | lookup | Exact/wildcard or ordered approximate match; approximate is the default. |
 | XLOOKUP | `XLOOKUP(value, vector, results, [missing], [matchMode], [searchMode])` | 3–6 | lookup | Scalar result; exact/nearest/wildcard matching and linear or sorted binary search. |
+| XMATCH | `XMATCH(value, vector, [matchMode], [searchMode])` | 2–4 | lookup | Return the matching 1-based position with exact, nearest, wildcard or sorted binary lookup. |
 | TRUE | `TRUE()` | 0–0 | scalar | Return the logical value true. |
 | FALSE | `FALSE()` | 0–0 | scalar | Return the logical value false. |
 | LEFT | `LEFT(text, [count])` | 1–2 | scalar | Leading Unicode code points; count defaults to 1. |

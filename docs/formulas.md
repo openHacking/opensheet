@@ -21,7 +21,7 @@ Unreleased 0.2.0-dev.0 development candidate. The [generated function reference]
 
 ## Text and boolean function profile
 
-The registry now contains 78 functions, including zero-argument `TRUE()`/`FALSE()` and `LEFT`, `RIGHT`, `MID`, `LEN`, `TRIM`, `UPPER`, `LOWER`, `EXACT`, `UNICODE`, `UNICHAR`, `CLEAN`, `SUBSTITUTE`, `REPLACE`, `REPT`, `FIND`, `SEARCH`, `CONCAT`, `TEXTJOIN`.
+The registry now contains 79 functions, including zero-argument `TRUE()`/`FALSE()` and `LEFT`, `RIGHT`, `MID`, `LEN`, `TRIM`, `UPPER`, `LOWER`, `EXACT`, `UNICODE`, `UNICHAR`, `CLEAN`, `SUBSTITUTE`, `REPLACE`, `REPT`, `FIND`, `SEARCH`, `CONCAT`, `TEXTJOIN`.
 
 - Character positions and lengths count Unicode code points, not UTF-16 units or grapheme clusters. Supplementary emoji count once; combining marks and variation selectors count separately. Legacy Excel compatibility modes may differ.
 - Text-producing functions cap output at 32,767 UTF-16 code units and return `#VALUE!` above that limit. `LEN` can inspect longer input. Range joins stream without retaining an item array, including empty ranges; work budgets still apply.
@@ -91,7 +91,7 @@ This is the explicit supported coercion/error profile; per-reader differences re
 
 ## Lookup profile
 
-INDEX, MATCH, VLOOKUP and XLOOKUP share a streaming lookup runner in pure and Worker evaluation. The explicit supported modes are:
+INDEX, MATCH, VLOOKUP, XLOOKUP and XMATCH share a streaming lookup runner in pure and Worker evaluation. The explicit supported modes are:
 
 | Function | Supported                                                                                                                          | Explicitly unsupported                                              |
 | -------- | ---------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------- |
@@ -99,12 +99,15 @@ INDEX, MATCH, VLOOKUP and XLOOKUP share a streaming lookup runner in pure and Wo
 | MATCH    | Match type 0 exact/wildcard; 1 or omitted ascending nearest; -1 descending nearest, in a row or column vector                      | Mixed-type or unsorted approximate vectors, matrix inputs           |
 | VLOOKUP  | FALSE/0 exact/wildcard; TRUE or omitted ascending nearest in the first column; scalar result column                                | Mixed-type or unsorted approximate keys                             |
 | XLOOKUP  | Scalar vector result, exact/nearest/wildcard linear search and exact/nearest binary search on sorted keys; lazy not-found fallback | Binary wildcard search, matrix/array results, computed arrays       |
+| XMATCH   | 1-based position in a row or column, with the XLOOKUP match and search modes and exact forward search by default                    | Binary wildcard search, matrix inputs, computed arrays               |
 
 Unsupported modes return `#VALUE!` instead of silently changing their meaning. Out-of-range INDEX/VLOOKUP result coordinates return `#REF!`; no match returns `#N/A` unless XLOOKUP has a fallback. Return vectors must have the same shape as lookup vectors. Only the selected result cell is read. Ordered MATCH/VLOOKUP scans and verifies the entire key vector, returning the last duplicate candidate; unsorted or mixed-type keys return `#VALUE!`. XLOOKUP nearest-mode ties retain the first candidate in the selected direction and do not require sorted data. All scans remain subject to the formula work budget.
 
 Matching is case-insensitive and type-sensitive: number 7 and text "7" remain distinct. Blanks compare as numeric zero; empty text remains text. Blank result cells return zero. Approximate comparisons use values of the same type and locale-independent lowercase UTF-16 text ordering. Encountered lookup-cell errors propagate; unvisited later cells and an unused fallback are not evaluated. Text comparisons and wildcard matching consume the per-expression budget shared with conditional aggregates; exhaustion returns `#LIMIT!`, including in binary lookup. Patterns are limited to 32,767 units. XLOOKUP exact mode treats wildcard characters literally. Reference-work budgets also apply.
 
-XLOOKUP search modes 2 and -2 perform binary search on keys supplied in ascending or descending order respectively. They do not scan to verify order; unsorted keys can produce incorrect results. Keys sampled during the search must be comparable with the lookup value. For an exact match among equal keys this implementation selects the first index in the provided vector; for an approximate match it selects the duplicate at the insertion boundary. A LibreOffice development build differs on a descending exact-duplicate case; Excel behavior remains unverified. Wildcard match mode 2 cannot be combined with binary search.
+XLOOKUP and XMATCH search modes 2 and -2 perform binary search on keys supplied in ascending or descending order respectively. They do not scan to verify order; unsorted keys can produce incorrect results. Keys sampled during the search must be comparable with the lookup value. For an exact match among equal keys this implementation selects the first index in the provided vector; for an approximate match it selects the duplicate at the insertion boundary. A LibreOffice development build differs on a descending exact-duplicate case; Excel behavior remains unverified. Wildcard match mode 2 cannot be combined with binary search.
+
+With XMATCH, match mode defaults to exact and search mode defaults to forward. `XMATCH(A1,B1:B10,,-1)` searches for the last exact match. An empty trailing search argument also uses the default in OpenSheet. XLSX uses `_xlfn.XMATCH`, and the compatibility report discloses lookup differences. [Microsoft XMATCH](https://support.microsoft.com/en-gb/excel/functions/xmatch-function), [XlsxWriter formula encoding](https://xlsxwriter.readthedocs.io/working_with_formulas.html), [reader findings](formula-reader-findings.md#xmatch-positions-2026-12-03).
 
 Sources consulted 2026-10-23: Microsoft [MATCH](https://support.microsoft.com/en-us/excel/functions/match-function), [VLOOKUP](https://support.microsoft.com/en-us/excel/functions/vlookup-function), and [XLOOKUP](https://support.microsoft.com/en-us/excel/functions/xlookup-function). Supported-mode tests do not assert compatibility for excluded modes or all reader-specific coercion rules.
 

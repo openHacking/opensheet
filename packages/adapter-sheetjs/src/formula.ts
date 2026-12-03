@@ -3,7 +3,7 @@ import { normalizeFormulaPrecedence } from '@opensheetjs/core';
 /** OOXML requires the future-function prefix for these supported modern functions. */
 export function toXlsxFormula(expression: string): string {
   return expression.replace(
-    /"(?:[^"]|"")*"|'(?:[^']|'')*'|(?<![\w.])(?:_xlfn\.)?(CONCAT|TEXTJOIN|IFNA|IFS|DAYS|XLOOKUP|CEILING\.MATH|FLOOR\.MATH|ISOWEEKNUM|UNICHAR|UNICODE|MINIFS|MAXIFS)(?=\s*\()/gi,
+    /"(?:[^"]|"")*"|'(?:[^']|'')*'|(?<![\w.])(?:_xlfn\.)?(CONCAT|TEXTJOIN|IFNA|IFS|DAYS|XLOOKUP|XMATCH|CEILING\.MATH|FLOOR\.MATH|ISOWEEKNUM|UNICHAR|UNICODE|MINIFS|MAXIFS)(?=\s*\()/gi,
     (token, name: string | undefined) => (name ? `_xlfn.${name.toUpperCase()}` : token),
   );
 }

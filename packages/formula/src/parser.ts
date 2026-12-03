@@ -1,5 +1,6 @@
 import { columnIndex } from './address.js';
 import { fail } from './errors.js';
+import { acceptsOmittedArgument } from './functions.js';
 import type { AST, Reference } from './types.js';
 import { FORMULA_COLUMNS, FORMULA_ROWS } from './reference-bounds.js';
 
@@ -99,15 +100,10 @@ function parse(expression: string, spreadsheet: boolean, allowNames = false): AS
     } else if (peek() === '(') {
       next();
       const name = t.toUpperCase().replace(/^_XLFN\.(?:_XLWS\.)?/, '');
-      const optionalCalendarArguments = name === 'WORKDAY.INTL' || name === 'NETWORKDAYS.INTL';
       const args: AST[] = [];
       if (peek() !== ')') {
         do {
-          if (
-            optionalCalendarArguments &&
-            (args.length === 2 || args.length === 3) &&
-            (peek() === ',' || peek() === ')')
-          )
+          if (acceptsOmittedArgument(name, args.length) && (peek() === ',' || peek() === ')'))
             args.push({ kind: 'literal', value: null });
           else args.push(expr(0));
           if (peek() !== ',') break;

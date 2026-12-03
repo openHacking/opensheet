@@ -18,6 +18,13 @@ import {
 } from './fixtures/formula-corpus.js';
 
 describe('independent formula contract corpus', () => {
+  it('finds a position in a large sorted range without scanning it', () => {
+    const read = vi.fn(({ row }) => row + 1);
+    const expression = parseFormula('XMATCH(65535,A1:A65536,0,2)');
+    expect(evaluateFormula(expression, read, 64)).toBe(65535);
+    expect(read.mock.calls.length).toBeLessThanOrEqual(18);
+  });
+
   it('computes conditional extrema without summing values or bypassing criteria limits', () => {
     const values = [Number.MAX_VALUE, Number.MAX_VALUE / 2];
     const read = vi.fn(({ column, row }) => (column === 0 ? values[row] : 'group'));

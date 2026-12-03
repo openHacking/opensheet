@@ -117,13 +117,16 @@ function isStandaloneFunction(expression: string, start: number): boolean {
 function lookupInteropRisk(expression: string): boolean {
   if (!/(?:MATCH|VLOOKUP)\s*\(/i.test(expression)) return false;
   for (const { name, start } of functionNames(expression)) {
-    if ((name === 'MATCH' || name === 'VLOOKUP') && isStandaloneFunction(expression, start))
+    if (
+      (name === 'MATCH' || name === 'VLOOKUP' || name === 'XMATCH') &&
+      isStandaloneFunction(expression, start)
+    )
       return true;
   }
   return false;
 }
 const lookupInteropMessage =
-  'MATCH and VLOOKUP may handle lookup errors, blank cells or wildcards differently across spreadsheet applications';
+  'MATCH, VLOOKUP and XMATCH may handle lookup errors, blank cells, duplicate keys or wildcards differently across spreadsheet applications';
 
 function countInteropRisk(expression: string): boolean {
   if (!/COUNT\s*\(/i.test(expression)) return false;

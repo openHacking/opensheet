@@ -1,0 +1,200 @@
+{
+  "schemaVersion": 1,
+  "dateSystem": "1900",
+  "tags": [
+    "lookup-xmatch"
+  ],
+  "date": "2026-12-03T08:11:30.740Z",
+  "reader": "LibreOfficeDev 26.8.0.0.alpha0 2c87e51eeaa2b413ff4ae097b2705eea1995d8e5",
+  "sourceCommit": "38cec0fb9e5ad198fb092e07d2fff5e03d6dcaf8",
+  "sourceDirty": true,
+  "provenance": "Synthetic public formula corpus; expected results hand-authored, cached actual results produced by LibreOffice conversion, decoded by SheetJS. No OpenSheet-generated expected values.",
+  "fixtureSha256": "0a5a03e05e6742708b2dcdfdd57f9c7d743709ff067fa77d73ecc776fb80f070",
+  "sourceWorkbook": "formula-reader-xmatch-2026-12-03.source.xlsx",
+  "sourceSha256": "2eaa4c0be27edceb91de94bb1d69ac1a9c26fe300dad318300b963c3dc8fafbb",
+  "recalculatedWorkbook": "formula-reader-xmatch-2026-12-03.recalculated.xlsx",
+  "recalculatedSha256": "7fbacce8ccd71d3d76f98956942dbdb5156defd1ab3cf74f4e8f9784caf533ad",
+  "conversionLog": "convert /var/folders/t4/5jpgr2kj5ygcf_9jq59b0ykm0000gn/T/opensheet-reader-X1fqhg/semantics.xlsx as a Calc document -> /private/var/folders/t4/5jpgr2kj5ygcf_9jq59b0ykm0000gn/T/opensheet-reader-X1fqhg/recalculated/semantics.xlsx using filter : Calc MS Excel 2007 XML",
+  "observations": [
+    {
+      "expression": "XMATCH(\"alpha\",D1:D5)",
+      "tag": "lookup-xmatch",
+      "expected": 1,
+      "actual": 1,
+      "agrees": true,
+      "readerFormula": "XMATCH(\"alpha\",D1:D5)"
+    },
+    {
+      "expression": "XMATCH(\"alpha\",D1:D5,,-1)",
+      "tag": "lookup-xmatch",
+      "expected": 3,
+      "actual": 3,
+      "agrees": true,
+      "readerFormula": "XMATCH(\"alpha\",D1:D5,,-1)"
+    },
+    {
+      "expression": "XMATCH(\"a*\",D1:D5)",
+      "tag": "lookup-xmatch",
+      "expected": {
+        "error": "#N/A"
+      },
+      "actual": {
+        "error": "#N/A"
+      },
+      "agrees": true,
+      "readerFormula": "XMATCH(\"a*\",D1:D5)"
+    },
+    {
+      "expression": "XMATCH(\"a*\",D1:D5,2,-1)",
+      "tag": "lookup-xmatch",
+      "expected": 3,
+      "actual": 3,
+      "agrees": true,
+      "readerFormula": "XMATCH(\"a*\",D1:D5,2,-1)"
+    },
+    {
+      "expression": "XMATCH(5,G1:I1,-1)",
+      "tag": "lookup-xmatch",
+      "expected": 1,
+      "actual": 1,
+      "agrees": true,
+      "readerFormula": "XMATCH(5,G1:I1,-1)"
+    },
+    {
+      "expression": "XMATCH(5,G1:I1,1)",
+      "tag": "lookup-xmatch",
+      "expected": 3,
+      "actual": 3,
+      "agrees": true,
+      "readerFormula": "XMATCH(5,G1:I1,1)"
+    },
+    {
+      "expression": "XMATCH(2,G1:G5,0,2)",
+      "tag": "lookup-xmatch",
+      "expected": 2,
+      "actual": 2,
+      "agrees": true,
+      "readerFormula": "XMATCH(2,G1:G5,0,2)"
+    },
+    {
+      "expression": "XMATCH(2,I1:I5,0,-2)",
+      "tag": "lookup-xmatch",
+      "expected": 3,
+      "actual": 4,
+      "agrees": false,
+      "readerFormula": "XMATCH(2,I1:I5,0,-2)"
+    },
+    {
+      "expression": "XMATCH(2.5,I1:I5,-1,-2)",
+      "tag": "lookup-xmatch",
+      "expected": 3,
+      "actual": 3,
+      "agrees": true,
+      "readerFormula": "XMATCH(2.5,I1:I5,-1,-2)"
+    },
+    {
+      "expression": "XMATCH(3,I1:I5,1,-2)",
+      "tag": "lookup-xmatch",
+      "expected": 2,
+      "actual": 2,
+      "agrees": true,
+      "readerFormula": "XMATCH(3,I1:I5,1,-2)"
+    },
+    {
+      "expression": "XMATCH(0,A1:A5)",
+      "tag": "lookup-xmatch",
+      "expected": 4,
+      "actual": {
+        "error": "#N/A"
+      },
+      "agrees": false,
+      "readerFormula": "XMATCH(0,A1:A5)"
+    },
+    {
+      "expression": "XMATCH(7,A1:A5)",
+      "tag": "lookup-xmatch",
+      "expected": {
+        "error": "#N/A"
+      },
+      "actual": {
+        "error": "#N/A"
+      },
+      "agrees": true,
+      "readerFormula": "XMATCH(7,A1:A5)"
+    },
+    {
+      "expression": "XMATCH(99,A1:A7)",
+      "tag": "lookup-xmatch",
+      "expected": {
+        "error": "#DIV/0!"
+      },
+      "actual": {
+        "error": "#N/A"
+      },
+      "agrees": false,
+      "readerFormula": "XMATCH(99,A1:A7)"
+    },
+    {
+      "expression": "XMATCH(FALSE,A1:A7,0,-1)",
+      "tag": "lookup-xmatch",
+      "expected": 7,
+      "actual": 7,
+      "agrees": true,
+      "readerFormula": "XMATCH(FALSE(),A1:A7,0,-1)"
+    },
+    {
+      "expression": "XMATCH(2,G1:H2)",
+      "tag": "lookup-xmatch",
+      "expected": {
+        "error": "#VALUE!"
+      },
+      "actual": {
+        "error": "#VALUE!"
+      },
+      "agrees": true,
+      "readerFormula": "XMATCH(2,G1:H2)"
+    },
+    {
+      "expression": "XMATCH(2,G1:G5,0,3)",
+      "tag": "lookup-xmatch",
+      "expected": {
+        "error": "#VALUE!"
+      },
+      "actual": {
+        "error": "#VALUE!"
+      },
+      "agrees": true,
+      "readerFormula": "XMATCH(2,G1:G5,0,3)"
+    },
+    {
+      "expression": "XMATCH(\"a*\",D1:D5,2,2)",
+      "tag": "lookup-xmatch",
+      "expected": {
+        "error": "#VALUE!"
+      },
+      "actual": {
+        "error": "#VALUE!"
+      },
+      "agrees": true,
+      "readerFormula": "XMATCH(\"a*\",D1:D5,2,2)"
+    },
+    {
+      "expression": "XMATCH(2,G1:G5,0,)",
+      "tag": "lookup-xmatch",
+      "expected": 2,
+      "actual": {
+        "error": "#VALUE!"
+      },
+      "agrees": false,
+      "readerFormula": "XMATCH(2,G1:G5,0,)"
+    },
+    {
+      "expression": "INDEX(E1:E5,XMATCH(\"alpha\",D1:D5,,-1))",
+      "tag": "lookup-xmatch",
+      "expected": 30,
+      "actual": 30,
+      "agrees": true,
+      "readerFormula": "INDEX(E1:E5,XMATCH(\"alpha\",D1:D5,,-1))"
+    }
+  ]
+}
