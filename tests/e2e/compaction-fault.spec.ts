@@ -1,5 +1,6 @@
 import { expect, test } from '@playwright/test';
 import type { CompactionTiming } from '@opensheetjs/core';
+import { holdCompactionWorker } from './compaction-worker.js';
 
 type Boundary = { phase: 'before-commit' | 'after-commit'; key: string };
 type CompactionEvent = { timing: CompactionTiming } | { boundary: Boundary };
@@ -7,68 +8,13 @@ type CompactionEvent = { timing: CompactionTiming } | { boundary: Boundary };
 for (const phase of ['abort', 'before-commit', 'after-commit'] as const) {
   test(`background compaction recovers data and history after ${phase}`, async ({ page }) => {
     const core = `/@fs${process.cwd()}/packages/core/src`;
-    await page.route('**/compaction-test.worker.js*', (route) =>
-      route.fulfill({
-        contentType: 'text/javascript',
-        body: `
-import { serveWorker } from ${JSON.stringify(`${core}/worker-runtime.ts`)};
-const originalTimeout = self.setTimeout.bind(self);
-const originalClearTimeout = self.clearTimeout.bind(self);
-let scheduled = 0, token = 0;
-const heldTimers = new Map();
-self.setTimeout = (callback, delay, ...args) => {
-  if (delay !== 100 && delay !== 1000) return originalTimeout(callback, delay, ...args);
-  scheduled++;
-  const id = --token;
-  heldTimers.set(id, () => callback(...args));
-  return id;
-};
-self.clearTimeout = (id) => {
-  if (typeof id === 'number' && id < 0) heldTimers.delete(id);
-  else originalClearTimeout(id);
-};
-let fault = new URL(self.location.href).searchParams.get('fault');
-const originalPut = IDBObjectStore.prototype.put;
-IDBObjectStore.prototype.put = function (value, key) {
-  const request = originalPut.call(this, value, key);
-  if (fault && this.name === 'records' && value instanceof Uint8Array &&
-      value[0] === 1 && value[1] === 79 && value[2] === 83 && value[3] === 71) {
-    const transaction = this.transaction;
-    const phase = fault;
-    fault = null;
-    const reached = () => postMessage({ compactionBoundary: { phase, key } });
-    if (phase === 'abort')
-      request.addEventListener('success', () => transaction.abort(), { once: true });
-    else if (phase === 'before-commit')
-      request.addEventListener('success', () => {
-        const ledger = transaction.objectStore('sizes');
-        const keepAlive = () => { ledger.get(key).onsuccess = keepAlive; };
-        const fence = ledger.get(key);
-        fence.onsuccess = () => { keepAlive(); reached(); };
-      }, { once: true });
-    else transaction.oncomplete = reached;
-  }
-  return request;
-};
-serveWorker(self);
-const handle = self.onmessage;
-self.onmessage = (event) => {
-  if (event.data.compactionTest === 'inspect') {
-    postMessage({ compactionTest: 'inspect', scheduled, pending: heldTimers.size });
-  } else if (event.data.compactionTest === 'release') {
-    const next = heldTimers.entries().next().value;
-    if (next) {
-      heldTimers.delete(next[0]);
-      next[1]();
-    }
-    postMessage({ compactionTest: 'release', released: !!next });
-  } else handle.call(self, event);
-};`,
-      }),
-    );
+    await holdCompactionWorker(page, core);
     await page.goto('/');
     const result = await page.evaluate(
-      async ({ core, phase }) => {
+      async ({ core, phase, storageModule }) => {
+        const { readCompactionStorage }: typeof import('./compaction-storage.js') = await import(
+          /* @vite-ignore */ storageModule
+        );
         const { Workbook, createWorkbookFile, openWorkbook } = await import(
           /* @vite-ignore */ `${core}/index.ts`
         );
@@ -120,47 +66,7 @@ self.onmessage = (event) => {
             },
           };
         };
-        const readRequest = <T>(request: IDBRequest<T>) =>
-          new Promise<T>((resolve, reject) => {
-            request.onsuccess = () => resolve(request.result);
-            request.onerror = () => reject(request.error);
-          });
-        const raw = async (id: string) => {
-          const db = await readRequest(indexedDB.open(database));
-          try {
-            const tx = db.transaction(['heads', 'records', 'sizes', 'scratch']);
-            const range = IDBKeyRange.bound(`${id}/`, `${id}/\uffff`);
-            const entries = async (name: string) => {
-              const store = tx.objectStore(name);
-              const [keys, values] = await Promise.all([
-                readRequest(store.getAllKeys(range)),
-                readRequest<Uint8Array[]>(store.getAll(range)),
-              ]);
-              return keys.map((key, i) => [String(key), [...values[i]]] as const);
-            };
-            const [head, records, sizes, scratch] = await Promise.all([
-              readRequest<Uint8Array>(tx.objectStore('heads').get(id)),
-              entries('records'),
-              entries('sizes'),
-              entries('scratch'),
-            ]);
-            const ledger = new Map(sizes);
-            for (const [key, bytes] of records) {
-              const stored = ledger.get(key);
-              if (!stored) throw new Error('Missing ledger entry');
-              const [name, size] = JSON.parse(
-                new TextDecoder().decode(new Uint8Array(stored.slice(1))),
-              );
-              if (name !== key || size !== bytes.length) throw new Error('Ledger mismatch');
-            }
-            if (records.length !== sizes.length) throw new Error('Extra ledger entry');
-            const charged =
-              head.length + [...records, ...sizes].reduce((n, [, bytes]) => n + bytes.length, 0);
-            return { head: [...head], records, sizes, scratch, charged };
-          } finally {
-            db.close();
-          }
-        };
+        const raw = (id: string) => readCompactionStorage(database, id);
         const first = connect(phase);
         const book = await new Workbook(file, first.options).ready();
         const empty = await first.command('inspect');
@@ -247,7 +153,7 @@ self.onmessage = (event) => {
           afterUndo,
         };
       },
-      { core, phase },
+      { core, phase, storageModule: `/@fs${process.cwd()}/tests/e2e/compaction-storage.ts` },
     );
 
     expect(result.empty).toMatchObject({ scheduled: 0, pending: 0 });
