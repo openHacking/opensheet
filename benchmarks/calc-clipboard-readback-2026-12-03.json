@@ -1,0 +1,196 @@
+{
+  "reader": "LibreOfficeDev 26.8.0.0.alpha0 2c87e51eeaa2b413ff4ae097b2705eea1995d8e5",
+  "unoClient": "org.libreoffice:libreoffice:26.2.2",
+  "transport": "Calc XTransferableSupplier.insertTransferable with CF_HTML and UTF-8 byte offsets. OpenSheet HTML captured from the Chromium test pastes the Calc clipboard flavors with exact types, formats and merges.",
+  "controlDescription": "Same HTML after removing only sdval and sdnum attributes. Calc observations match a baseline capture from 2dfe010.",
+  "control": {
+    "html": "<table data-opensheet-clipboard=\"2\" data-row=\"0\" data-column=\"0\"><tr><td rowspan=\"1\" colspan=\"2\" data-opensheet-cell=\"{&quot;input&quot;:{&quot;type&quot;:&quot;string&quot;,&quot;value&quot;:&quot;Region &amp; stock&quot;},&quot;value&quot;:{&quot;type&quot;:&quot;string&quot;,&quot;value&quot;:&quot;Region &amp; stock&quot;},&quot;style&quot;:{&quot;align&quot;:&quot;left&quot;},&quot;note&quot;:null,&quot;link&quot;:null}\" style=\"text-align:left;white-space:pre\">Region &amp; stock</td><td data-opensheet-cell=\"{&quot;input&quot;:{&quot;type&quot;:&quot;string&quot;,&quot;value&quot;:&quot;Units&quot;},&quot;value&quot;:{&quot;type&quot;:&quot;string&quot;,&quot;value&quot;:&quot;Units&quot;},&quot;style&quot;:{&quot;align&quot;:&quot;left&quot;},&quot;note&quot;:null,&quot;link&quot;:null}\" style=\"text-align:left;white-space:pre\">Units</td></tr><tr><td rowspan=\"2\" colspan=\"1\" data-opensheet-cell=\"{&quot;input&quot;:{&quot;type&quot;:&quot;string&quot;,&quot;value&quot;:&quot;North&quot;},&quot;value&quot;:{&quot;type&quot;:&quot;string&quot;,&quot;value&quot;:&quot;North&quot;},&quot;style&quot;:{&quot;align&quot;:&quot;left&quot;},&quot;note&quot;:null,&quot;link&quot;:null}\" style=\"text-align:left;white-space:pre\">North</td><td data-opensheet-cell=\"{&quot;input&quot;:{&quot;type&quot;:&quot;string&quot;,&quot;value&quot;:&quot;Desk&quot;},&quot;value&quot;:{&quot;type&quot;:&quot;string&quot;,&quot;value&quot;:&quot;Desk&quot;},&quot;style&quot;:{&quot;align&quot;:&quot;left&quot;},&quot;note&quot;:null,&quot;link&quot;:null}\" style=\"text-align:left;white-space:pre\">Desk</td><td data-opensheet-cell=\"{&quot;input&quot;:{&quot;type&quot;:&quot;number&quot;,&quot;value&quot;:5},&quot;value&quot;:{&quot;type&quot;:&quot;number&quot;,&quot;value&quot;:5},&quot;style&quot;:{&quot;align&quot;:&quot;right&quot;},&quot;note&quot;:null,&quot;link&quot;:null}\" style=\"text-align:right;white-space:pre\">5</td></tr><tr><td data-opensheet-cell=\"{&quot;input&quot;:{&quot;type&quot;:&quot;string&quot;,&quot;value&quot;:&quot;Lamp&quot;},&quot;value&quot;:{&quot;type&quot;:&quot;string&quot;,&quot;value&quot;:&quot;Lamp&quot;},&quot;style&quot;:{&quot;align&quot;:&quot;left&quot;},&quot;note&quot;:null,&quot;link&quot;:null}\" style=\"text-align:left;white-space:pre\">Lamp</td><td data-opensheet-cell=\"{&quot;input&quot;:{&quot;type&quot;:&quot;number&quot;,&quot;value&quot;:8},&quot;value&quot;:{&quot;type&quot;:&quot;number&quot;,&quot;value&quot;:8},&quot;style&quot;:{&quot;align&quot;:&quot;right&quot;},&quot;note&quot;:null,&quot;link&quot;:null}\" style=\"text-align:right;white-space:pre\">8</td></tr><tr><td data-opensheet-cell=\"{&quot;input&quot;:{&quot;type&quot;:&quot;string&quot;,&quot;value&quot;:&quot;007&quot;},&quot;value&quot;:{&quot;type&quot;:&quot;string&quot;,&quot;value&quot;:&quot;007&quot;},&quot;style&quot;:{&quot;align&quot;:&quot;left&quot;},&quot;note&quot;:null,&quot;link&quot;:null}\" style=\"text-align:left;white-space:pre\">007</td><td data-opensheet-cell=\"{&quot;input&quot;:{&quot;type&quot;:&quot;string&quot;,&quot;value&quot;:&quot;=2+3&quot;},&quot;value&quot;:{&quot;type&quot;:&quot;string&quot;,&quot;value&quot;:&quot;=2+3&quot;},&quot;style&quot;:{&quot;align&quot;:&quot;left&quot;},&quot;note&quot;:null,&quot;link&quot;:null}\" style=\"text-align:left;white-space:pre\">=2+3</td><td data-opensheet-cell=\"{&quot;input&quot;:{&quot;type&quot;:&quot;number&quot;,&quot;value&quot;:-0.125},&quot;value&quot;:{&quot;type&quot;:&quot;number&quot;,&quot;value&quot;:-0.125},&quot;style&quot;:{&quot;align&quot;:&quot;right&quot;,&quot;numberFormat&quot;:&quot;0.0%&quot;},&quot;note&quot;:null,&quot;link&quot;:null}\" style=\"text-align:right;white-space:pre\">-12.5%</td></tr><tr><td data-opensheet-cell=\"{&quot;input&quot;:{&quot;type&quot;:&quot;string&quot;,&quot;value&quot;:&quot;'literal&quot;},&quot;value&quot;:{&quot;type&quot;:&quot;string&quot;,&quot;value&quot;:&quot;'literal&quot;},&quot;style&quot;:{&quot;align&quot;:&quot;left&quot;},&quot;note&quot;:null,&quot;link&quot;:null}\" style=\"text-align:left;white-space:pre\">'literal</td><td data-opensheet-cell=\"{&quot;input&quot;:{&quot;type&quot;:&quot;string&quot;,&quot;value&quot;:&quot;line one\\nline two&quot;},&quot;value&quot;:{&quot;type&quot;:&quot;string&quot;,&quot;value&quot;:&quot;line one\\nline two&quot;},&quot;style&quot;:{&quot;align&quot;:&quot;left&quot;},&quot;note&quot;:null,&quot;link&quot;:null}\" style=\"text-align:left;white-space:pre\">line one<br>line two</td><td data-opensheet-cell=\"{&quot;input&quot;:{&quot;type&quot;:&quot;number&quot;,&quot;value&quot;:1220},&quot;value&quot;:{&quot;type&quot;:&quot;number&quot;,&quot;value&quot;:1220},&quot;style&quot;:{&quot;align&quot;:&quot;right&quot;,&quot;numberFormat&quot;:&quot;0.0E+00&quot;},&quot;note&quot;:null,&quot;link&quot;:null}\" style=\"text-align:right;white-space:pre\">1.2E+03</td></tr></table>",
+    "sha256": "12b801f58725d67e2851fee73dbd22ea4da40692ab0aecdbc816a6553f3c6aae",
+    "cells": {
+      "A1": {
+        "type": "text",
+        "value": "Region & stock",
+        "format": "常规"
+      },
+      "B1": {
+        "type": "empty",
+        "value": null,
+        "format": "常规"
+      },
+      "C1": {
+        "type": "text",
+        "value": "Units",
+        "format": "常规"
+      },
+      "A2": {
+        "type": "text",
+        "value": "North",
+        "format": "常规"
+      },
+      "B2": {
+        "type": "text",
+        "value": "Desk",
+        "format": "常规"
+      },
+      "C2": {
+        "type": "number",
+        "value": 5,
+        "format": "常规"
+      },
+      "A3": {
+        "type": "empty",
+        "value": null,
+        "format": "常规"
+      },
+      "B3": {
+        "type": "text",
+        "value": "Lamp",
+        "format": "常规"
+      },
+      "C3": {
+        "type": "number",
+        "value": 8,
+        "format": "常规"
+      },
+      "A4": {
+        "type": "number",
+        "value": 7,
+        "format": "常规"
+      },
+      "B4": {
+        "type": "formula",
+        "value": "=2+3",
+        "format": "常规"
+      },
+      "C4": {
+        "type": "number",
+        "value": -0.125,
+        "format": "0.00%"
+      },
+      "A5": {
+        "type": "text",
+        "value": "'literal",
+        "format": "常规"
+      },
+      "B5": {
+        "type": "text",
+        "value": "line one\nline two",
+        "format": "常规"
+      },
+      "C5": {
+        "type": "number",
+        "value": 1200,
+        "format": "0.00E+00"
+      }
+    },
+    "merges": [
+      {
+        "startRow": 0,
+        "endRow": 1,
+        "startColumn": 0,
+        "endColumn": 2
+      },
+      {
+        "startRow": 1,
+        "endRow": 3,
+        "startColumn": 0,
+        "endColumn": 1
+      }
+    ]
+  },
+  "candidate": {
+    "html": "<table data-opensheet-clipboard=\"2\" data-row=\"0\" data-column=\"0\"><tr><td rowspan=\"1\" colspan=\"2\" sdnum=\"1033;0;@\" data-opensheet-cell=\"{&quot;input&quot;:{&quot;type&quot;:&quot;string&quot;,&quot;value&quot;:&quot;Region &amp; stock&quot;},&quot;value&quot;:{&quot;type&quot;:&quot;string&quot;,&quot;value&quot;:&quot;Region &amp; stock&quot;},&quot;style&quot;:{&quot;align&quot;:&quot;left&quot;},&quot;note&quot;:null,&quot;link&quot;:null}\" style=\"text-align:left;white-space:pre\">Region &amp; stock</td><td sdnum=\"1033;0;@\" data-opensheet-cell=\"{&quot;input&quot;:{&quot;type&quot;:&quot;string&quot;,&quot;value&quot;:&quot;Units&quot;},&quot;value&quot;:{&quot;type&quot;:&quot;string&quot;,&quot;value&quot;:&quot;Units&quot;},&quot;style&quot;:{&quot;align&quot;:&quot;left&quot;},&quot;note&quot;:null,&quot;link&quot;:null}\" style=\"text-align:left;white-space:pre\">Units</td></tr><tr><td rowspan=\"2\" colspan=\"1\" sdnum=\"1033;0;@\" data-opensheet-cell=\"{&quot;input&quot;:{&quot;type&quot;:&quot;string&quot;,&quot;value&quot;:&quot;North&quot;},&quot;value&quot;:{&quot;type&quot;:&quot;string&quot;,&quot;value&quot;:&quot;North&quot;},&quot;style&quot;:{&quot;align&quot;:&quot;left&quot;},&quot;note&quot;:null,&quot;link&quot;:null}\" style=\"text-align:left;white-space:pre\">North</td><td sdnum=\"1033;0;@\" data-opensheet-cell=\"{&quot;input&quot;:{&quot;type&quot;:&quot;string&quot;,&quot;value&quot;:&quot;Desk&quot;},&quot;value&quot;:{&quot;type&quot;:&quot;string&quot;,&quot;value&quot;:&quot;Desk&quot;},&quot;style&quot;:{&quot;align&quot;:&quot;left&quot;},&quot;note&quot;:null,&quot;link&quot;:null}\" style=\"text-align:left;white-space:pre\">Desk</td><td data-opensheet-cell=\"{&quot;input&quot;:{&quot;type&quot;:&quot;number&quot;,&quot;value&quot;:5},&quot;value&quot;:{&quot;type&quot;:&quot;number&quot;,&quot;value&quot;:5},&quot;style&quot;:{&quot;align&quot;:&quot;right&quot;},&quot;note&quot;:null,&quot;link&quot;:null}\" style=\"text-align:right;white-space:pre\">5</td></tr><tr><td sdnum=\"1033;0;@\" data-opensheet-cell=\"{&quot;input&quot;:{&quot;type&quot;:&quot;string&quot;,&quot;value&quot;:&quot;Lamp&quot;},&quot;value&quot;:{&quot;type&quot;:&quot;string&quot;,&quot;value&quot;:&quot;Lamp&quot;},&quot;style&quot;:{&quot;align&quot;:&quot;left&quot;},&quot;note&quot;:null,&quot;link&quot;:null}\" style=\"text-align:left;white-space:pre\">Lamp</td><td data-opensheet-cell=\"{&quot;input&quot;:{&quot;type&quot;:&quot;number&quot;,&quot;value&quot;:8},&quot;value&quot;:{&quot;type&quot;:&quot;number&quot;,&quot;value&quot;:8},&quot;style&quot;:{&quot;align&quot;:&quot;right&quot;},&quot;note&quot;:null,&quot;link&quot;:null}\" style=\"text-align:right;white-space:pre\">8</td></tr><tr><td sdnum=\"1033;0;@\" data-opensheet-cell=\"{&quot;input&quot;:{&quot;type&quot;:&quot;string&quot;,&quot;value&quot;:&quot;007&quot;},&quot;value&quot;:{&quot;type&quot;:&quot;string&quot;,&quot;value&quot;:&quot;007&quot;},&quot;style&quot;:{&quot;align&quot;:&quot;left&quot;},&quot;note&quot;:null,&quot;link&quot;:null}\" style=\"text-align:left;white-space:pre\">007</td><td sdnum=\"1033;0;@\" data-opensheet-cell=\"{&quot;input&quot;:{&quot;type&quot;:&quot;string&quot;,&quot;value&quot;:&quot;=2+3&quot;},&quot;value&quot;:{&quot;type&quot;:&quot;string&quot;,&quot;value&quot;:&quot;=2+3&quot;},&quot;style&quot;:{&quot;align&quot;:&quot;left&quot;},&quot;note&quot;:null,&quot;link&quot;:null}\" style=\"text-align:left;white-space:pre\">=2+3</td><td sdval=\"-0.125\" sdnum=\"1033;1033;0.0%\" data-opensheet-cell=\"{&quot;input&quot;:{&quot;type&quot;:&quot;number&quot;,&quot;value&quot;:-0.125},&quot;value&quot;:{&quot;type&quot;:&quot;number&quot;,&quot;value&quot;:-0.125},&quot;style&quot;:{&quot;align&quot;:&quot;right&quot;,&quot;numberFormat&quot;:&quot;0.0%&quot;},&quot;note&quot;:null,&quot;link&quot;:null}\" style=\"text-align:right;white-space:pre\">-12.5%</td></tr><tr><td sdnum=\"1033;0;@\" data-opensheet-cell=\"{&quot;input&quot;:{&quot;type&quot;:&quot;string&quot;,&quot;value&quot;:&quot;'literal&quot;},&quot;value&quot;:{&quot;type&quot;:&quot;string&quot;,&quot;value&quot;:&quot;'literal&quot;},&quot;style&quot;:{&quot;align&quot;:&quot;left&quot;},&quot;note&quot;:null,&quot;link&quot;:null}\" style=\"text-align:left;white-space:pre\">'literal</td><td sdnum=\"1033;0;@\" data-opensheet-cell=\"{&quot;input&quot;:{&quot;type&quot;:&quot;string&quot;,&quot;value&quot;:&quot;line one\\nline two&quot;},&quot;value&quot;:{&quot;type&quot;:&quot;string&quot;,&quot;value&quot;:&quot;line one\\nline two&quot;},&quot;style&quot;:{&quot;align&quot;:&quot;left&quot;},&quot;note&quot;:null,&quot;link&quot;:null}\" style=\"text-align:left;white-space:pre\">line one<br>line two</td><td sdval=\"1220\" sdnum=\"1033;1033;0.0E+00\" data-opensheet-cell=\"{&quot;input&quot;:{&quot;type&quot;:&quot;number&quot;,&quot;value&quot;:1220},&quot;value&quot;:{&quot;type&quot;:&quot;number&quot;,&quot;value&quot;:1220},&quot;style&quot;:{&quot;align&quot;:&quot;right&quot;,&quot;numberFormat&quot;:&quot;0.0E+00&quot;},&quot;note&quot;:null,&quot;link&quot;:null}\" style=\"text-align:right;white-space:pre\">1.2E+03</td></tr></table>",
+    "sha256": "a47ed695798a3d41dd57f2c48959706d89a71a62daa46ba196f8851e38d79dab",
+    "cells": {
+      "A1": {
+        "type": "text",
+        "value": "Region & stock",
+        "format": "@"
+      },
+      "B1": {
+        "type": "empty",
+        "value": null,
+        "format": "常规"
+      },
+      "C1": {
+        "type": "text",
+        "value": "Units",
+        "format": "@"
+      },
+      "A2": {
+        "type": "text",
+        "value": "North",
+        "format": "@"
+      },
+      "B2": {
+        "type": "text",
+        "value": "Desk",
+        "format": "@"
+      },
+      "C2": {
+        "type": "number",
+        "value": 5,
+        "format": "常规"
+      },
+      "A3": {
+        "type": "empty",
+        "value": null,
+        "format": "常规"
+      },
+      "B3": {
+        "type": "text",
+        "value": "Lamp",
+        "format": "@"
+      },
+      "C3": {
+        "type": "number",
+        "value": 8,
+        "format": "常规"
+      },
+      "A4": {
+        "type": "text",
+        "value": "007",
+        "format": "@"
+      },
+      "B4": {
+        "type": "text",
+        "value": "=2+3",
+        "format": "@"
+      },
+      "C4": {
+        "type": "number",
+        "value": -0.125,
+        "format": "0.0%"
+      },
+      "A5": {
+        "type": "text",
+        "value": "'literal",
+        "format": "@"
+      },
+      "B5": {
+        "type": "text",
+        "value": "line one\nline two",
+        "format": "@"
+      },
+      "C5": {
+        "type": "number",
+        "value": 1220,
+        "format": "0.0E+00"
+      }
+    },
+    "merges": [
+      {
+        "startRow": 0,
+        "endRow": 1,
+        "startColumn": 0,
+        "endColumn": 2
+      },
+      {
+        "startRow": 1,
+        "endRow": 3,
+        "startColumn": 0,
+        "endColumn": 1
+      }
+    ]
+  }
+}

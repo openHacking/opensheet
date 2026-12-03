@@ -2,6 +2,7 @@ import { OpenSheetError, toInput, type Range, type Rect, type CellStyle } from '
 import { CLIPBOARD_TEXT_LIMIT, clipboardTextUnits, encodeClipboardText } from './clipboard-text.js';
 import { clearAfterClipboard, copyText } from './clipboard.js';
 import { clipboardBatches } from './clipboard-batches.js';
+import { isClipboardNumberFormat } from './html-clipboard.js';
 
 function escape(value: string) {
   return value
@@ -110,7 +111,9 @@ async function captureClipboard(
       }
       if (html === undefined) continue;
       const scalar =
-        value && typeof value === 'object' ? { type: 'error', code: value.error } : toInput(value);
+        value && typeof value === 'object'
+          ? { type: 'error' as const, code: value.error }
+          : toInput(value);
       const style = {
         ...cell.style,
         ...(cell.numberFormat !== undefined ? { numberFormat: cell.numberFormat } : {}),
@@ -137,7 +140,12 @@ async function captureClipboard(
         const span = merge
           ? ` rowspan="${merge.endRow - merge.startRow}" colspan="${merge.endColumn - merge.startColumn}"`
           : '';
-        html += `<td${span} data-opensheet-cell="${escape(JSON.stringify(payload))}" style="${escape(css(style))}">${body}</td>`;
+        const format = style.numberFormat;
+        let typeAttributes = '';
+        if (scalar.type === 'string') typeAttributes = ' sdnum="1033;0;@"';
+        else if (scalar.type === 'number' && format && isClipboardNumberFormat(format))
+          typeAttributes = ` sdval="${scalar.value}" sdnum="1033;1033;${format}"`;
+        html += `<td${span}${typeAttributes} data-opensheet-cell="${escape(JSON.stringify(payload))}" style="${escape(css(style))}">${body}</td>`;
       }
       if (cell.column === bounds.endColumn - 1) html += '</tr>';
       const metadataLength = covered.length

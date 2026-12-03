@@ -216,6 +216,10 @@ function styleOf(cell: HTMLElement): CellStyle {
   return style;
 }
 
+export function isClipboardNumberFormat(code: string): boolean {
+  return /^[#0.,$%Ee+\-]{1,100}$/.test(code) && isSupportedNumberFormat(code);
+}
+
 function clipboardScalar(
   cell: HTMLTableCellElement,
   text: string,
@@ -231,17 +235,16 @@ function clipboardScalar(
       // Malformed external metadata leaves the ordinary HTML text path available.
     }
   }
+  const code = /^\d{1,5};\d{1,5};([^;]{1,100})$/.exec(cell.getAttribute('sdnum') ?? '')?.[1];
+  if (code === '@') return { type: 'string', value: text };
   const raw = cell.getAttribute('sdval');
   if (!raw || !/^[+-]?(?:\d+(?:\.\d*)?|\.\d+)(?:e[+-]?\d+)?$/i.test(raw)) return;
-  const code = /^\d{1,5};\d{1,5};([#0.,$%Ee+\-]{1,100})$/.exec(
-    cell.getAttribute('sdnum') ?? '',
-  )?.[1];
   const value = Number(raw);
   // A foreign date serial can have a different epoch. Only accept numeric
   // formats that reproduce the visible text with the stored scalar.
   if (
     !code ||
-    !isSupportedNumberFormat(code) ||
+    !isClipboardNumberFormat(code) ||
     !Number.isFinite(value) ||
     formatValue(value, code) !== text
   )

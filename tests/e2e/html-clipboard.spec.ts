@@ -56,6 +56,8 @@ test('pastes the Calc clipboard flavors with exact types, formats and merges', a
     await app.open(book.id);
     const reopened = app.getWorkbook();
     const [reopenedSheet] = reopened.getSheets();
+    app.selection.set({ sheetId: reopenedSheet.id, ...reopenedSheet.range('A1:C5').bounds });
+    const { html: copied } = await app.getGrid()!.copyClipboard();
     return {
       initial,
       formulas,
@@ -64,9 +66,11 @@ test('pastes the Calc clipboard flavors with exact types, formats and merges', a
       mergesAfterUndo,
       reopened: await reopenedSheet.range('A1:C5').getValues(),
       merges: reopened.sheetData(reopenedSheet.id).merges,
+      copied,
     };
   });
-  expect(result).toEqual({
+  const { copied, ...readback } = result;
+  expect(readback).toEqual({
     initial: expected,
     formulas: [[null, null]],
     display: [['-12.5%'], ['1.2E+03']],
@@ -78,6 +82,10 @@ test('pastes the Calc clipboard flavors with exact types, formats and merges', a
       { startRow: 1, endRow: 3, startColumn: 0, endColumn: 1 },
     ],
   });
+  expect(copied).toContain('<td sdnum="1033;0;@"');
+  expect(copied).toContain('sdval="-0.125" sdnum="1033;1033;0.0%"');
+  expect(copied).toContain('sdval="1220" sdnum="1033;1033;0.0E+00"');
+  await test.info().attach('calc-readback.html', { body: copied, contentType: 'text/html' });
 });
 
 test('checks typed clipboard metadata against displayed text and supported formats', async ({
@@ -92,12 +100,13 @@ test('checks typed clipboard metadata against displayed text and supported forma
           '<td sdval="0.8" sdnum="2052;1033;0.0%">-12.5%</td>' +
           '<td sdval="60" sdnum="2052;1033;yyyy-mm-dd">1900-02-28</td>' +
           '<td sdval="1e999" sdnum="2052;1033;0.0E+00">12</td>' +
+          '<td sdnum="1033;0;@">=2+3</td>' +
           '</tr></table>',
       ),
   );
   await expect
-    .poll(() => readForPoll(page, 'A1:D1'))
-    .toEqual([['visible', '-12.5%', '1900-02-28', 12]]);
+    .poll(() => readForPoll(page, 'A1:E1'))
+    .toEqual([['visible', '-12.5%', '1900-02-28', 12, '=2+3']]);
 });
 
 test('handles deep markup and exact text limits without counting a removed block newline', async ({

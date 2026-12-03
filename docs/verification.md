@@ -1,5 +1,11 @@
 # Verification
 
+## Calc readback of OpenSheet clipboard HTML (2026-12-03)
+
+OpenSheet copies the five-row Calc fixture through the browser grid. LibreOfficeDev 26.8.0.0.alpha0 inserts the generated HTML through UNO using the HTML Format flavor and UTF-8 byte offsets. Both runs preserve the two merges. The control removes only the numeric and text attributes. Calc then reads `007` as the number 7, executes the literal `=2+3` as a formula, and reads the scientific cell as 1200. With the attributes present, Calc retains the two strings and the raw value 1220. Percent and scientific formats retain their original precision. [HTML and Calc observations](../benchmarks/calc-clipboard-readback-2026-12-03.json), [HTML Format specification](https://learn.microsoft.com/en-us/windows/win32/dataxchg/html-clipboard-format).
+
+The browser test named “pastes the Calc clipboard flavors with exact types, formats and merges” attaches `calc-readback.html`. Run `java -cp /path/to/libreoffice-26.2.2.jar scripts/CalcClipboardFixture.java /path/to/soffice NEW_PREFIX calc-readback.html` to inspect the types, values, formats and merged bounds in a fresh Calc workbook. The TSV encodes cell values in Base64 to preserve line breaks. Calc's direct transfer path exercises conversion without using the OS clipboard. Excel, native OS clipboard transfer and date formats remain open. [Capture script](../scripts/CalcClipboardFixture.java), [browser test](../tests/e2e/html-clipboard.spec.ts).
+
 ## Paste from Calc's HTML clipboard flavor (2026-12-03)
 
 LibreOfficeDev 26.8.0.0.alpha0 created a synthetic five-row selection. Its spreadsheet controller exposed HTML and text through UNO's XTransferableSupplier. Two captures produced identical HTML bytes and text. The JSON retains both flavors, their hashes, and the reader version. Calc supplied a percent cell whose raw `sdval` was `-0.125` while its secondary numeric attribute said `0`. OpenSheet accepts the raw value and format when they reproduce the visible `-12.5%`. It applies the same rule to the scientific cell, which displays `1.2E+03` and retains the underlying 1220. [Captured data](../benchmarks/calc-clipboard-2026-12-03.json), [UNO API](https://api.libreoffice.org/docs/idl/ref/interfacecom_1_1sun_1_1star_1_1datatransfer_1_1XTransferableSupplier.html).
