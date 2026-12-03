@@ -2160,7 +2160,7 @@ export class Engine {
       for (let column = range.startColumn; column < range.endColumn; column++) {
         this.check();
         if (++visited % 1024 === 0) {
-          await new Promise<void>((resolve) => setTimeout(resolve, 0));
+          await yieldToTask();
           this.check();
         }
         const rowId = sh.rowOrder[row],

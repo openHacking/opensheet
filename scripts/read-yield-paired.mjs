@@ -13,7 +13,7 @@ if (!output || !launchers[browserName])
 const enginePath = resolve('packages/core/src/engine.ts');
 const source = readFileSync(enginePath, 'utf8');
 const needle =
-  'if (++visited % 1024 === 0) {\n          await new Promise<void>((resolve) => setTimeout(resolve, 0));\n          this.check();\n        }';
+  'if (++visited % 1024 === 0) {\n          await yieldToTask();\n          this.check();\n        }\n        const rowId';
 if (source.split(needle).length !== 2) throw new Error('Cannot reconstruct old scheduling');
 const paths = ['control', 'current'].map((name) => `apps/playground/public/read-yield-${name}.mjs`);
 if (paths.some(existsSync)) throw new Error('Refusing to overwrite bundles');
@@ -27,7 +27,7 @@ const report = {
   bundles: {},
   samples: [],
   scope:
-    'Three alternating fresh-context pairs, real Worker and IndexedDB; 50 repeated blank 16x16 viewport reads and one 2048x1 narrow read. Control reconstructs the prior coordinate-based yield condition. Counts Worker setTimeout calls, verifies all returned cells, excludes setup, production UI, concurrent user input, peak memory and other devices.',
+    'Three alternating fresh-context pairs, real Worker and IndexedDB; 50 repeated blank 16x16 viewport reads and one 2048x1 narrow read. Control reconstructs the prior coordinate-based yield condition. Counts Worker timer and message-channel yields, verifies all returned cells, excludes setup, production UI, concurrent user input, peak memory and other devices.',
 };
 const save = (flag = 'w') =>
   writeFileSync(output, JSON.stringify(report, null, 2) + '\n', { flag });
@@ -51,7 +51,7 @@ try {
                 name === 'control'
                   ? source.replace(
                       needle,
-                      'if ((row * sh.columnOrder.length + column) % 1024 === 0)\n          await new Promise<void>((resolve) => setTimeout(resolve, 0));',
+                      'if ((row * sh.columnOrder.length + column) % 1024 === 0)\n          await new Promise<void>((resolve) => setTimeout(resolve, 0));\n        const rowId',
                     )
                   : source,
               loader: 'ts',
@@ -89,15 +89,16 @@ import {Engine,createSnapshot,Database} from '/read-yield-${variant}.mjs';
  const sheet=snapshot.sheets[0],db=await Database.open('read-yield-'+crypto.randomUUID());
  const engine=new Engine(db,snapshot.workbookId);await engine.open(snapshot);
  try {
-  let timers=0;const oldSetTimeout=self.setTimeout;self.setTimeout=(...args)=>{timers++;return oldSetTimeout(...args);};
+  let yields=0;const oldSetTimeout=self.setTimeout;self.setTimeout=(...args)=>{yields++;return oldSetTimeout(...args);};
+  self.MessageChannel=class extends self.MessageChannel {constructor(){super();yields++;}};
   const small={startRow:0,endRow:16,startColumn:0,endColumn:16};
   const begin=performance.now();let checked=0;
   for(let i=0;i<50;i++){const r=await engine.read(sheet.id,small,true,false);const values=Object.values(r.calculated);if(values.length!==256||values.some(x=>x!==null))throw Error('small mismatch');checked+=values.length;}
-  const smallMs=performance.now()-begin,smallTimers=timers;timers=0;
+  const smallMs=performance.now()-begin,smallYields=yields;yields=0;
   const start=performance.now();const r=await engine.read(sheet.id,{startRow:0,endRow:2048,startColumn:1,endColumn:2},true,false);
-  const largeMs=performance.now()-start,largeTimers=timers;const values=Object.values(r.calculated);
+  const largeMs=performance.now()-start,largeYields=yields;const values=Object.values(r.calculated);
   if(values.length!==2048||values.some(x=>x!==null))throw Error('large mismatch');
-  self.postMessage({smallMs,smallTimers,largeMs,largeTimers,verified:checked+values.length});
+  self.postMessage({smallMs,smallYields,largeMs,largeYields,verified:checked+values.length});
  }finally{engine.close();}
 })().catch(error=>self.postMessage({error:String(error),stack:error.stack}));`,
           }),
@@ -126,7 +127,7 @@ import {Engine,createSnapshot,Database} from '/read-yield-${variant}.mjs';
         if (result.error) throw Error(result.error);
         const expectedSmall = variant === 'control' ? 50 : 0,
           expectedLarge = variant === 'control' ? 0 : 2;
-        if (result.smallTimers !== expectedSmall || result.largeTimers !== expectedLarge)
+        if (result.smallYields !== expectedSmall || result.largeYields !== expectedLarge)
           throw Error('Unexpected yield counts ' + JSON.stringify(result));
         report.samples.push({ round, variant, ...result });
         save();

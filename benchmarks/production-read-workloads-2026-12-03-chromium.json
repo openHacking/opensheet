@@ -1,0 +1,660 @@
+{
+  "startedAt": "2026-12-03T00:29:46.680Z",
+  "engine": "chromium",
+  "url": "http://127.0.0.1:5191/#budget",
+  "commit": "2537f592bdf170ed210c853bed7bd7837019136b",
+  "source": {
+    "algorithm": "sha256-path-length-content-v1",
+    "files": 451,
+    "sha256": "eaa4cb9ae49576deac2d385fbdd674f5754081a29bd0b25d9f2fcc4aa57d4512"
+  },
+  "build": {
+    "algorithm": "sha256-path-length-content-v1",
+    "files": 12,
+    "sha256": "a68b99b09d380867f56292957b198808781103edbe1ced87ba08b145cb8a8cef"
+  },
+  "host": {
+    "node": "v22.19.0",
+    "cpu": "Apple M4",
+    "memoryBytes": 17179869184,
+    "platform": "darwin",
+    "arch": "arm64",
+    "release": "25.5.0"
+  },
+  "scope": "Headless local production preview with opt-in Worker timing. Fresh context per fixture; fixture order rotates by round. Reopen includes closing and attaching the editor to an empty landing sheet. Cold and repeat reads cover the other sheet and verify every cell. Timings exclude result verification and are not paint, heap or physical disk measurements.",
+  "rows": 512,
+  "columns": 32,
+  "sheetRows": 16384,
+  "cases": [
+    "dense",
+    "sparse",
+    "strings",
+    "strings-with-row-metadata"
+  ],
+  "samples": [
+    {
+      "round": 1,
+      "workload": "dense",
+      "reopenMs": 60.5,
+      "verifiedCells": 32768,
+      "populatedCells": 16384,
+      "metadataEntries": 0,
+      "cold": {
+        "elapsedMs": 40.5,
+        "timing": {
+          "method": "read",
+          "queueMs": 0,
+          "executionMs": 18.699999809265137,
+          "roundTripMs": 38.89999961853027,
+          "activeAtArrival": "",
+          "queuedAhead": 0,
+          "read": {
+            "cacheHits": 0,
+            "cacheMisses": 8,
+            "absentPages": 0,
+            "storageMs": 1.3000001907348633,
+            "decodeMs": 5.600000381469727,
+            "inflateMs": 0.10000038146972656,
+            "pageDecodeMs": 5.5
+          }
+        }
+      },
+      "repeat": {
+        "elapsedMs": 85.40000057220459,
+        "timing": {
+          "method": "read",
+          "queueMs": 0,
+          "executionMs": 65.30000019073486,
+          "roundTripMs": 84.20000076293945,
+          "activeAtArrival": "",
+          "queuedAhead": 0,
+          "read": {
+            "cacheHits": 8,
+            "cacheMisses": 0,
+            "absentPages": 0,
+            "storageMs": 0,
+            "decodeMs": 0,
+            "inflateMs": 0,
+            "pageDecodeMs": 0
+          }
+        }
+      }
+    },
+    {
+      "round": 1,
+      "workload": "sparse",
+      "reopenMs": 36.80000019073486,
+      "verifiedCells": 32768,
+      "populatedCells": 2048,
+      "metadataEntries": 0,
+      "cold": {
+        "elapsedMs": 24.199999809265137,
+        "timing": {
+          "method": "read",
+          "queueMs": 0,
+          "executionMs": 10.5,
+          "roundTripMs": 22.59999942779541,
+          "activeAtArrival": "",
+          "queuedAhead": 0,
+          "read": {
+            "cacheHits": 0,
+            "cacheMisses": 4,
+            "absentPages": 4,
+            "storageMs": 0.39999961853027344,
+            "decodeMs": 2.3999996185302734,
+            "inflateMs": 0,
+            "pageDecodeMs": 2.3999996185302734
+          }
+        }
+      },
+      "repeat": {
+        "elapsedMs": 71.69999980926514,
+        "timing": {
+          "method": "read",
+          "queueMs": 0,
+          "executionMs": 62.30000019073486,
+          "roundTripMs": 70.10000038146973,
+          "activeAtArrival": "",
+          "queuedAhead": 0,
+          "read": {
+            "cacheHits": 4,
+            "cacheMisses": 0,
+            "absentPages": 4,
+            "storageMs": 0,
+            "decodeMs": 0,
+            "inflateMs": 0,
+            "pageDecodeMs": 0
+          }
+        }
+      }
+    },
+    {
+      "round": 1,
+      "workload": "strings",
+      "reopenMs": 51,
+      "verifiedCells": 32768,
+      "populatedCells": 16384,
+      "metadataEntries": 0,
+      "cold": {
+        "elapsedMs": 49.09999942779541,
+        "timing": {
+          "method": "read",
+          "queueMs": 0,
+          "executionMs": 26.5,
+          "roundTripMs": 47.30000019073486,
+          "activeAtArrival": "",
+          "queuedAhead": 0,
+          "read": {
+            "cacheHits": 0,
+            "cacheMisses": 8,
+            "absentPages": 0,
+            "storageMs": 1.7999992370605469,
+            "decodeMs": 11.500000953674316,
+            "inflateMs": 0,
+            "pageDecodeMs": 11.500000953674316
+          }
+        }
+      },
+      "repeat": {
+        "elapsedMs": 95.30000019073486,
+        "timing": {
+          "method": "read",
+          "queueMs": 0,
+          "executionMs": 68.90000057220459,
+          "roundTripMs": 93.60000038146973,
+          "activeAtArrival": "",
+          "queuedAhead": 0,
+          "read": {
+            "cacheHits": 8,
+            "cacheMisses": 0,
+            "absentPages": 0,
+            "storageMs": 0,
+            "decodeMs": 0,
+            "inflateMs": 0,
+            "pageDecodeMs": 0
+          }
+        }
+      }
+    },
+    {
+      "round": 1,
+      "workload": "strings-with-row-metadata",
+      "reopenMs": 96,
+      "verifiedCells": 32768,
+      "populatedCells": 16384,
+      "metadataEntries": 16384,
+      "cold": {
+        "elapsedMs": 60.09999942779541,
+        "timing": {
+          "method": "read",
+          "queueMs": 0,
+          "executionMs": 29.40000057220459,
+          "roundTripMs": 57.5,
+          "activeAtArrival": "",
+          "queuedAhead": 0,
+          "read": {
+            "cacheHits": 0,
+            "cacheMisses": 8,
+            "absentPages": 0,
+            "storageMs": 1.9000005722045898,
+            "decodeMs": 13.09999942779541,
+            "inflateMs": 0,
+            "pageDecodeMs": 13.09999942779541
+          }
+        }
+      },
+      "repeat": {
+        "elapsedMs": 101.69999980926514,
+        "timing": {
+          "method": "read",
+          "queueMs": 0,
+          "executionMs": 71.5,
+          "roundTripMs": 99,
+          "activeAtArrival": "",
+          "queuedAhead": 0,
+          "read": {
+            "cacheHits": 8,
+            "cacheMisses": 0,
+            "absentPages": 0,
+            "storageMs": 0,
+            "decodeMs": 0,
+            "inflateMs": 0,
+            "pageDecodeMs": 0
+          }
+        }
+      }
+    },
+    {
+      "round": 2,
+      "workload": "sparse",
+      "reopenMs": 38.30000019073486,
+      "verifiedCells": 32768,
+      "populatedCells": 2048,
+      "metadataEntries": 0,
+      "cold": {
+        "elapsedMs": 22.5,
+        "timing": {
+          "method": "read",
+          "queueMs": 0,
+          "executionMs": 9.5,
+          "roundTripMs": 20.899999618530273,
+          "activeAtArrival": "",
+          "queuedAhead": 0,
+          "read": {
+            "cacheHits": 0,
+            "cacheMisses": 4,
+            "absentPages": 4,
+            "storageMs": 0.5,
+            "decodeMs": 2.1000003814697266,
+            "inflateMs": 0.20000076293945312,
+            "pageDecodeMs": 1.8999996185302734
+          }
+        }
+      },
+      "repeat": {
+        "elapsedMs": 72,
+        "timing": {
+          "method": "read",
+          "queueMs": 0.09999942779541016,
+          "executionMs": 63.40000057220459,
+          "roundTripMs": 70.59999942779541,
+          "activeAtArrival": "",
+          "queuedAhead": 0,
+          "read": {
+            "cacheHits": 4,
+            "cacheMisses": 0,
+            "absentPages": 4,
+            "storageMs": 0,
+            "decodeMs": 0,
+            "inflateMs": 0,
+            "pageDecodeMs": 0
+          }
+        }
+      }
+    },
+    {
+      "round": 2,
+      "workload": "strings",
+      "reopenMs": 52,
+      "verifiedCells": 32768,
+      "populatedCells": 16384,
+      "metadataEntries": 0,
+      "cold": {
+        "elapsedMs": 55.19999980926514,
+        "timing": {
+          "method": "read",
+          "queueMs": 0,
+          "executionMs": 25.600000381469727,
+          "roundTripMs": 49,
+          "activeAtArrival": "",
+          "queuedAhead": 0,
+          "read": {
+            "cacheHits": 0,
+            "cacheMisses": 8,
+            "absentPages": 0,
+            "storageMs": 1.4999980926513672,
+            "decodeMs": 11.500001907348633,
+            "inflateMs": 0,
+            "pageDecodeMs": 11.500001907348633
+          }
+        }
+      },
+      "repeat": {
+        "elapsedMs": 94.19999980926514,
+        "timing": {
+          "method": "read",
+          "queueMs": 0,
+          "executionMs": 68.5,
+          "roundTripMs": 92.29999923706055,
+          "activeAtArrival": "",
+          "queuedAhead": 0,
+          "read": {
+            "cacheHits": 8,
+            "cacheMisses": 0,
+            "absentPages": 0,
+            "storageMs": 0,
+            "decodeMs": 0,
+            "inflateMs": 0,
+            "pageDecodeMs": 0
+          }
+        }
+      }
+    },
+    {
+      "round": 2,
+      "workload": "strings-with-row-metadata",
+      "reopenMs": 93.30000019073486,
+      "verifiedCells": 32768,
+      "populatedCells": 16384,
+      "metadataEntries": 16384,
+      "cold": {
+        "elapsedMs": 60.79999923706055,
+        "timing": {
+          "method": "read",
+          "queueMs": 0,
+          "executionMs": 31.5,
+          "roundTripMs": 58.09999942779541,
+          "activeAtArrival": "",
+          "queuedAhead": 0,
+          "read": {
+            "cacheHits": 0,
+            "cacheMisses": 8,
+            "absentPages": 0,
+            "storageMs": 2,
+            "decodeMs": 13.799999237060547,
+            "inflateMs": 0.09999942779541016,
+            "pageDecodeMs": 13.699999809265137
+          }
+        }
+      },
+      "repeat": {
+        "elapsedMs": 98.29999923706055,
+        "timing": {
+          "method": "read",
+          "queueMs": 0,
+          "executionMs": 67.90000057220459,
+          "roundTripMs": 95.60000038146973,
+          "activeAtArrival": "",
+          "queuedAhead": 0,
+          "read": {
+            "cacheHits": 8,
+            "cacheMisses": 0,
+            "absentPages": 0,
+            "storageMs": 0,
+            "decodeMs": 0,
+            "inflateMs": 0,
+            "pageDecodeMs": 0
+          }
+        }
+      }
+    },
+    {
+      "round": 2,
+      "workload": "dense",
+      "reopenMs": 45.40000057220459,
+      "verifiedCells": 32768,
+      "populatedCells": 16384,
+      "metadataEntries": 0,
+      "cold": {
+        "elapsedMs": 38.80000019073486,
+        "timing": {
+          "method": "read",
+          "queueMs": 0.10000038146972656,
+          "executionMs": 17.300000190734863,
+          "roundTripMs": 37.30000019073486,
+          "activeAtArrival": "",
+          "queuedAhead": 0,
+          "read": {
+            "cacheHits": 0,
+            "cacheMisses": 8,
+            "absentPages": 0,
+            "storageMs": 1.4000024795532227,
+            "decodeMs": 5.399997711181641,
+            "inflateMs": 0.09999942779541016,
+            "pageDecodeMs": 5.2999982833862305
+          }
+        }
+      },
+      "repeat": {
+        "elapsedMs": 84.80000019073486,
+        "timing": {
+          "method": "read",
+          "queueMs": 0,
+          "executionMs": 63.5,
+          "roundTripMs": 83.5,
+          "activeAtArrival": "",
+          "queuedAhead": 0,
+          "read": {
+            "cacheHits": 8,
+            "cacheMisses": 0,
+            "absentPages": 0,
+            "storageMs": 0,
+            "decodeMs": 0,
+            "inflateMs": 0,
+            "pageDecodeMs": 0
+          }
+        }
+      }
+    },
+    {
+      "round": 3,
+      "workload": "strings",
+      "reopenMs": 53.30000019073486,
+      "verifiedCells": 32768,
+      "populatedCells": 16384,
+      "metadataEntries": 0,
+      "cold": {
+        "elapsedMs": 53.29999923706055,
+        "timing": {
+          "method": "read",
+          "queueMs": 0,
+          "executionMs": 25.600000381469727,
+          "roundTripMs": 51.5,
+          "activeAtArrival": "",
+          "queuedAhead": 0,
+          "read": {
+            "cacheHits": 0,
+            "cacheMisses": 8,
+            "absentPages": 0,
+            "storageMs": 1.8000001907348633,
+            "decodeMs": 11.399999618530273,
+            "inflateMs": 0,
+            "pageDecodeMs": 11.399999618530273
+          }
+        }
+      },
+      "repeat": {
+        "elapsedMs": 95.90000057220459,
+        "timing": {
+          "method": "read",
+          "queueMs": 0,
+          "executionMs": 70.60000038146973,
+          "roundTripMs": 94.40000057220459,
+          "activeAtArrival": "",
+          "queuedAhead": 0,
+          "read": {
+            "cacheHits": 8,
+            "cacheMisses": 0,
+            "absentPages": 0,
+            "storageMs": 0,
+            "decodeMs": 0,
+            "inflateMs": 0,
+            "pageDecodeMs": 0
+          }
+        }
+      }
+    },
+    {
+      "round": 3,
+      "workload": "strings-with-row-metadata",
+      "reopenMs": 78.30000019073486,
+      "verifiedCells": 32768,
+      "populatedCells": 16384,
+      "metadataEntries": 16384,
+      "cold": {
+        "elapsedMs": 57.80000019073486,
+        "timing": {
+          "method": "read",
+          "queueMs": 0,
+          "executionMs": 28.5,
+          "roundTripMs": 55.30000019073486,
+          "activeAtArrival": "",
+          "queuedAhead": 0,
+          "read": {
+            "cacheHits": 0,
+            "cacheMisses": 8,
+            "absentPages": 0,
+            "storageMs": 1.9000005722045898,
+            "decodeMs": 13,
+            "inflateMs": 0.09999942779541016,
+            "pageDecodeMs": 12.90000057220459
+          }
+        }
+      },
+      "repeat": {
+        "elapsedMs": 99.19999980926514,
+        "timing": {
+          "method": "read",
+          "queueMs": 0,
+          "executionMs": 68.19999980926514,
+          "roundTripMs": 96.59999942779541,
+          "activeAtArrival": "",
+          "queuedAhead": 0,
+          "read": {
+            "cacheHits": 8,
+            "cacheMisses": 0,
+            "absentPages": 0,
+            "storageMs": 0,
+            "decodeMs": 0,
+            "inflateMs": 0,
+            "pageDecodeMs": 0
+          }
+        }
+      }
+    },
+    {
+      "round": 3,
+      "workload": "dense",
+      "reopenMs": 41.30000019073486,
+      "verifiedCells": 32768,
+      "populatedCells": 16384,
+      "metadataEntries": 0,
+      "cold": {
+        "elapsedMs": 38.89999961853027,
+        "timing": {
+          "method": "read",
+          "queueMs": 0,
+          "executionMs": 15.799999237060547,
+          "roundTripMs": 37.5,
+          "activeAtArrival": "",
+          "queuedAhead": 0,
+          "read": {
+            "cacheHits": 0,
+            "cacheMisses": 8,
+            "absentPages": 0,
+            "storageMs": 0.6000022888183594,
+            "decodeMs": 5.399997711181641,
+            "inflateMs": 0,
+            "pageDecodeMs": 5.399997711181641
+          }
+        }
+      },
+      "repeat": {
+        "elapsedMs": 84.60000038146973,
+        "timing": {
+          "method": "read",
+          "queueMs": 0,
+          "executionMs": 63.39999961853027,
+          "roundTripMs": 83.19999980926514,
+          "activeAtArrival": "",
+          "queuedAhead": 0,
+          "read": {
+            "cacheHits": 8,
+            "cacheMisses": 0,
+            "absentPages": 0,
+            "storageMs": 0,
+            "decodeMs": 0,
+            "inflateMs": 0,
+            "pageDecodeMs": 0
+          }
+        }
+      }
+    },
+    {
+      "round": 3,
+      "workload": "sparse",
+      "reopenMs": 54,
+      "verifiedCells": 32768,
+      "populatedCells": 2048,
+      "metadataEntries": 0,
+      "cold": {
+        "elapsedMs": 21.100000381469727,
+        "timing": {
+          "method": "read",
+          "queueMs": 0,
+          "executionMs": 9.09999942779541,
+          "roundTripMs": 19.800000190734863,
+          "activeAtArrival": "",
+          "queuedAhead": 0,
+          "read": {
+            "cacheHits": 0,
+            "cacheMisses": 4,
+            "absentPages": 4,
+            "storageMs": 0.3000001907348633,
+            "decodeMs": 1.5,
+            "inflateMs": 0.09999942779541016,
+            "pageDecodeMs": 1.4000005722045898
+          }
+        }
+      },
+      "repeat": {
+        "elapsedMs": 74.5,
+        "timing": {
+          "method": "read",
+          "queueMs": 0,
+          "executionMs": 65.5,
+          "roundTripMs": 73,
+          "activeAtArrival": "",
+          "queuedAhead": 0,
+          "read": {
+            "cacheHits": 4,
+            "cacheMisses": 0,
+            "absentPages": 4,
+            "storageMs": 0,
+            "decodeMs": 0,
+            "inflateMs": 0,
+            "pageDecodeMs": 0
+          }
+        }
+      }
+    }
+  ],
+  "assets": [
+    {
+      "file": "index.html",
+      "sha256": "14414f8db8f0e0019313e26d4d75cae545c2009671244730423f10742395158c"
+    },
+    {
+      "file": "assets/backup-verifier.worker-C_fMBagI.js",
+      "sha256": "a3212ed88e8418424f5c75533ea530b7dadb88f8d10511388c956d33f88d01dc"
+    },
+    {
+      "file": "assets/engine.worker-BhDPclqz.js",
+      "sha256": "7b96d0602d392512742e047a87d9f5d4d428afa7aec62987ce5b1c4a94a8f4fa"
+    },
+    {
+      "file": "assets/file.worker-D7wIPzsL.js",
+      "sha256": "1e55072cdbc593fff0ad2b467e12e9ca263dd239b4f13291b9dd2a5629c3ad48"
+    },
+    {
+      "file": "assets/icon.svg",
+      "sha256": "97b531f11fbbcbb9139eb2466a7d00a8c837fbb48652a2aca9feafa4efb62c8b"
+    },
+    {
+      "file": "assets/index-BxR47pR3.js",
+      "sha256": "649c11ba95e4ec7c55c62086e03128e2f73558d31a5a637b7d4367ce22d3f68c"
+    },
+    {
+      "file": "assets/index-DxYqEbw9.css",
+      "sha256": "9d7d0183b66786d82e18b803231931c994f1d2bd4122e54f593261b6724512e0"
+    },
+    {
+      "file": "assets/logo-dark.svg",
+      "sha256": "6f5d7e96d0f013b451d6a086a259c1c331c54f66d0589f2bcde4d975deab15b6"
+    },
+    {
+      "file": "assets/logo.svg",
+      "sha256": "4af3263647bce5596c22e7d3a8dc1a9c58defc9b68473fb2c209ae4360988b09"
+    },
+    {
+      "file": "assets/social-preview.png",
+      "sha256": "6388166dcd8d1b496d3217fd4b78371e5f8631120465d383a76d52e8abb61c06"
+    },
+    {
+      "file": "assets/xlsx-export.worker-ho8SK8fB.js",
+      "sha256": "b4a127f714e342334dd6078dc60679b0fbc350a2904be8aa1aeaab02929b5b6b"
+    }
+  ],
+  "browser": "153.0.8010.12",
+  "completed": true
+}

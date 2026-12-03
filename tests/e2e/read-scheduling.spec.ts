@@ -16,18 +16,24 @@ import { Database } from ${JSON.stringify(`/@fs${core}storage.ts`)};
  const snapshot=createSnapshot({sheets:[{name:'Data',rows:1024,columns:2}]});
  const db=await Database.open('read-scheduling-'+crypto.randomUUID());
  const engine=new Engine(db,snapshot.workbookId);await engine.open(snapshot);
- const original=self.setTimeout;let timers=0, cancelAtYield=false;
- self.setTimeout=(fn,ms,...args)=>{timers++;return original(()=>{if(cancelAtYield)engine.cancel();fn(...args);},ms);};
+ const OriginalChannel=self.MessageChannel;let yields=0, cancelAtYield=false;
+ self.MessageChannel=class extends OriginalChannel {
+  constructor(){
+   super();
+   yields++;
+   this.port1.addEventListener('message',()=>{if(cancelAtYield)engine.cancel();});
+  }
+ };
  try {
   const id=snapshot.sheets[0].id;
   await engine.read(id,{startRow:0,endRow:1,startColumn:0,endColumn:1},false,false);
-  const smallTimers=timers;timers=0;cancelAtYield=true;let error;
+  const smallYields=yields;yields=0;cancelAtYield=true;let error;
   try{await engine.read(id,{startRow:0,endRow:1024,startColumn:1,endColumn:2},true,false);}catch(e){error=e.code;}
-  const cancelledTimers=timers;cancelAtYield=false;engine.begin();timers=0;
+  const cancelledYields=yields;cancelAtYield=false;engine.begin();yields=0;
   const result=await engine.read(id,{startRow:0,endRow:1024,startColumn:1,endColumn:2},true,false);
   const values=Object.values(result.calculated);
-  self.postMessage({smallTimers,cancelledTimers,error,retryTimers:timers,count:values.length,empty:values.every(v=>v===null)});
- }finally{self.setTimeout=original;engine.close();}
+  self.postMessage({smallYields,cancelledYields,error,retryYields:yields,count:values.length,empty:values.every(v=>v===null)});
+ }finally{self.MessageChannel=OriginalChannel;engine.close();}
 })().catch(error=>self.postMessage({error:String(error),stack:error.stack}));`,
     }),
   );
@@ -47,10 +53,10 @@ import { Database } from ${JSON.stringify(`/@fs${core}storage.ts`)};
       }),
   );
   expect(result).toEqual({
-    smallTimers: 0,
-    cancelledTimers: 1,
+    smallYields: 0,
+    cancelledYields: 1,
     error: 'ABORTED',
-    retryTimers: 1,
+    retryYields: 1,
     count: 1024,
     empty: true,
   });

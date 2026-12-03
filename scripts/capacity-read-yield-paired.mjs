@@ -12,11 +12,11 @@ if (!output) throw new Error('Usage: node scripts/capacity-read-yield-paired.mjs
 const enginePath = resolve('packages/core/src/engine.ts');
 const current = readFileSync(enginePath, 'utf8');
 const needle =
-  'if (++visited % 1024 === 0) {\n          await new Promise<void>((resolve) => setTimeout(resolve, 0));\n          this.check();\n        }';
+  'if (++visited % 1024 === 0) {\n          await yieldToTask();\n          this.check();\n        }\n        const rowId';
 if (current.split(needle).length !== 2) throw Error('Cannot reconstruct prior scheduling');
 const control = current.replace(
   needle,
-  'if ((row * sh.columnOrder.length + column) % 1024 === 0)\n          await new Promise<void>((resolve) => setTimeout(resolve, 0));',
+  'if ((row * sh.columnOrder.length + column) % 1024 === 0)\n          await new Promise<void>((resolve) => setTimeout(resolve, 0));\n        const rowId',
 );
 const sha256 = (data) => createHash('sha256').update(data).digest('hex');
 let powerMode = 'unavailable';

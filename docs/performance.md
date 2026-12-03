@@ -934,3 +934,21 @@ All nine first reads per browser recorded two output-page misses and eight formu
 | WebKit   |                       0–3 |                    0–3 |                 7–11 |                    0–1 |
 
 Dependency fetch and decode are included in formula elapsed time. The traces measure empty Worker caches after reopen, and IndexedDB requests can still hit browser or operating-system caches. A zero-duration sample can occur at coarse clock resolution even when the request count is nonzero. Production timing, physical disk reads, peak memory and reference-device performance remain outside this run. [Chromium](../benchmarks/recalculation-cold-reopen-2026-12-03-chromium.json), [Firefox](../benchmarks/recalculation-cold-reopen-2026-12-03-firefox.json), [WebKit](../benchmarks/recalculation-cold-reopen-2026-12-03-webkit.json).
+
+# Production read workloads (2026-12-03)
+
+Run `node scripts/production-read-workloads.mjs NEW_REPORT ENGINE URL` against a production preview. The harness matches the served HTML and assets against the local build before and after the run. Each browser runs three fresh contexts per workload and rotates workload order by round. The first read after reopening scans an off-screen data sheet while the editor displays an empty landing sheet. A second read repeats the same 512 × 32 range, and the harness verifies all values after both reads.
+
+The dense fixture stores 16,384 integers. The sparse fixture stores 2,048 integers across four pages and leaves four pages absent. The string fixture stores 16,384 distinct strings. The row-metadata fixture uses those same strings and adds 16,384 row height and visibility entries, all verified against the reopened workbook. All populated pages miss on the first read and hit on the second. Results include client read and reopen latency, Worker queue and execution time, and page storage, inflation and decode durations. Reopen measures editor attachment as well as opening storage.
+
+The initial production build yielded with a zero-delay timer every 1,024 range cells. Repeat reads had zero stored-page misses, yet took longer than first reads in the Chromium and Firefox samples. The follow-up build switched the same checkpoints to the existing message-task scheduler and kept the cancellation check after each yield. Both builds verified 393,216 results per browser.
+
+Client repeat-read medians in milliseconds, shown as timer → message task.
+
+| Browser  |       Dense |      Sparse |     Strings | Strings with row metadata |
+| -------- | ----------: | ----------: | ----------: | ------------------------: |
+| Chromium | 84.8 → 26.7 | 72.0 → 13.6 | 95.3 → 34.9 |               99.2 → 42.0 |
+| Firefox  |    101 → 29 |     87 → 15 |    110 → 51 |                  131 → 54 |
+| WebKit   |     67 → 30 |     47 → 19 |     76 → 49 |                   77 → 61 |
+
+These are sequential, unpaired runs on one host. WebKit's metadata-heavy reopen range rose from 132–136 ms to 169–241 ms in the later run. The reopen observation needs independent replication and attribution. These samples do not establish 1m/10m scroll acceptance, peak memory or reference-device performance. The raw traces retain cold reads, repeat reads and reopen times for every sample. Timer build [Chromium](../benchmarks/production-read-workloads-2026-12-03-chromium.json), [Firefox](../benchmarks/production-read-workloads-2026-12-03-firefox.json), [WebKit](../benchmarks/production-read-workloads-2026-12-03-webkit.json). Message-task build [Chromium](../benchmarks/production-read-workloads-message-yield-2026-12-03-chromium.json), [Firefox](../benchmarks/production-read-workloads-message-yield-2026-12-03-firefox.json), [WebKit](../benchmarks/production-read-workloads-message-yield-2026-12-03-webkit.json).
