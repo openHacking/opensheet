@@ -78,7 +78,7 @@ const readyServer = async (args, port) => {
       try {
         const response = await fetch(url, { signal: AbortSignal.timeout(1000) });
         await response.body?.cancel();
-        if (response.ok) return url;
+        if (response.ok) return { url, readLog: () => log.slice(-4000) };
         probeFailure = `HTTP ${response.status}`;
       } catch (error) {
         probeFailure = error.cause?.code ?? error.message;
@@ -170,7 +170,7 @@ try {
   for (const engine of option('engines', 'chromium,webkit,firefox').split(',')) {
     const browser = await launchers[engine].launch();
     try {
-      for (const [mode, url] of Object.entries(urls))
+      for (const [mode, { url, readLog }] of Object.entries(urls))
         for (const framework of ['react', 'vue']) {
           const context = await browser.newContext(),
             page = await context.newPage(),
@@ -179,6 +179,20 @@ try {
           const consoleErrors = [];
           page.on('console', (message) => {
             if (message.type() === 'error') consoleErrors.push(message.text());
+          });
+          const pending = new Set();
+          const failedRequests = [];
+          const failedResponses = [];
+          page.on('request', (request) => pending.add(request));
+          page.on('requestfinished', (request) => pending.delete(request));
+          page.on('requestfailed', (request) => {
+            pending.delete(request);
+            if (failedRequests.length < 20)
+              failedRequests.push({ url: request.url(), error: request.failure()?.errorText });
+          });
+          page.on('response', (response) => {
+            if (response.status() >= 400 && failedResponses.length < 20)
+              failedResponses.push({ url: response.url(), status: response.status() });
           });
           await page.addInitScript(() => {
             window.cspViolations = [];
@@ -193,16 +207,26 @@ try {
           report.results.push(result);
           save();
           try {
-            const response = await page.goto(
-              `${url}${mode === 'hydration' ? `${framework}.html` : ''}?framework=${framework}`,
-              { waitUntil: 'commit' },
+            const target = `${url}${mode === 'hydration' ? `${framework}.html` : ''}?framework=${framework}`;
+            const started = performance.now();
+            result.startup = { url: target };
+            const response = await page.goto(target, {
+              waitUntil: 'domcontentloaded',
+              timeout: 60_000,
+            });
+            result.startup.status = response?.status();
+            result.startup.domContentLoadedMs = Math.round(performance.now() - started);
+            assert.ok(response?.ok(), `Framework document returned HTTP ${response?.status()}`);
+            // The HTML's static module registers the fixture during evaluation.
+            assert.ok(
+              await page.evaluate(() => !!window.hostFixture),
+              'Framework module did not register its fixture',
             );
             if (mode !== 'development') {
               result.csp = response.headers()['content-security-policy'];
               assert.ok(result.csp?.includes("worker-src 'self'"));
               assert.ok(!result.csp.includes('unsafe-'));
             }
-            await page.waitForFunction(() => !!window.hostFixture, undefined, { timeout: 60_000 });
             const invoke = (method, arg) =>
               page.evaluate(({ method, arg }) => window.hostFixture[method](arg), { method, arg });
             const snapshot = () =>
@@ -457,6 +481,19 @@ try {
             result.status = 'failed';
             result.error = String(error);
             result.pageErrors = pageErrors;
+            result.consoleErrors = consoleErrors.slice(-20);
+            result.network = {
+              failedRequests,
+              failedResponses,
+              pending: [...pending].slice(0, 20).map((request) => ({
+                url: request.url(),
+                type: request.resourceType(),
+              })),
+            };
+            result.serverLog = readLog();
+            result.document = await page
+              .evaluate(() => ({ url: location.href, readyState: document.readyState }))
+              .catch(() => null);
             result.observation = await page
               .evaluate(() =>
                 window.hostFixture

@@ -1,0 +1,45 @@
+{
+  "startedAt": "2026-12-03T02:32:10.640Z",
+  "source": {
+    "algorithm": "sha256-path-length-content-v1",
+    "files": 453,
+    "sha256": "c9e599792463087b8eb6cafa35fae44c684d7a99d956a1564b52cbecbf0391fd"
+  },
+  "fixtureSha256": "d500018875a6b4b67edbb51d0e81271dd1308e86589f454162c73c8e8f2d5c7f",
+  "injection": "Playwright fulfilled requests for the framework development entry module with HTTP 503",
+  "engine": "chromium",
+  "browserVersion": "153.0.8010.12",
+  "mode": "development",
+  "framework": "react",
+  "startup": {
+    "url": "http://127.0.0.1:5191/embedded/sheets/?framework=react",
+    "status": 200,
+    "domContentLoadedMs": 171
+  },
+  "status": "failed",
+  "error": "AssertionError [ERR_ASSERTION]: Framework module did not register its fixture",
+  "pageErrors": [],
+  "consoleErrors": [
+    "Failed to load resource: the server responded with a status of 503 (Service Unavailable)"
+  ],
+  "network": {
+    "failedRequests": [
+      {
+        "url": "http://127.0.0.1:5191/embedded/sheets/main.js",
+        "error": "net::ERR_ABORTED"
+      }
+    ],
+    "failedResponses": [
+      {
+        "url": "http://127.0.0.1:5191/embedded/sheets/main.js",
+        "status": 503
+      }
+    ],
+    "pending": []
+  },
+  "document": {
+    "url": "http://127.0.0.1:5191/embedded/sheets/?framework=react",
+    "readyState": "complete"
+  },
+  "observation": null
+}

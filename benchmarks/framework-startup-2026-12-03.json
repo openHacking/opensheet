@@ -1,0 +1,1123 @@
+{
+  "startedAt": "2026-12-03T02:33:38.984Z",
+  "source": {
+    "algorithm": "sha256-path-length-content-v1",
+    "files": 453,
+    "sha256": "c9e599792463087b8eb6cafa35fae44c684d7a99d956a1564b52cbecbf0391fd"
+  },
+  "artifactDirectory": null,
+  "packages": [
+    {
+      "name": "@opensheetjs/formula",
+      "version": "0.2.0-dev.0",
+      "sha256": "19e80c5c3a6004c61a697f3b5f9633d760b4c37ce7da60e1eb86b6fa8a7d9c9e"
+    },
+    {
+      "name": "@opensheetjs/core",
+      "version": "0.2.0-dev.0",
+      "sha256": "2ba40c33b557bce3d7c87c00b0355582e3efdac9b25c2386b62faeb2f114f979"
+    },
+    {
+      "name": "@opensheetjs/renderer",
+      "version": "0.2.0-dev.0",
+      "sha256": "a21dd901f68c710fc97dd2ca3944fbf3313ba8f887f9f8111e796d410e99319a"
+    },
+    {
+      "name": "@opensheetjs/plugin-sdk",
+      "version": "0.2.0-dev.0",
+      "sha256": "0d5611cadc69684dfb9d86b7596f4758252c4596a5308df7853335d4fa6a31ce"
+    },
+    {
+      "name": "opensheet",
+      "version": "0.2.0-dev.0",
+      "sha256": "cd4b6ab0d57b2383492e19526882a23d865246ae446ad5f693360c19af24ed3d"
+    },
+    {
+      "name": "@opensheetjs/react",
+      "version": "0.2.0-dev.0",
+      "sha256": "e8f4285810af133ca14a574ed25720d16e77c962a1e41edd135415e8ec2d4bd4"
+    },
+    {
+      "name": "@opensheetjs/vue",
+      "version": "0.2.0-dev.0",
+      "sha256": "7a9c62822dce992812aa4d9070281b3aa67c51eac37b6963daa6134527439a04"
+    }
+  ],
+  "results": [
+    {
+      "engine": "chromium",
+      "browserVersion": "153.0.8010.12",
+      "mode": "development",
+      "framework": "react",
+      "checks": [
+        "initialFile is mount-only; readOnly updates",
+        "current callbacks, controlled replacement, unmount and writer lock release",
+        "unmount during async readiness suppresses stale callbacks",
+        "Strict Mode replay releases its Worker after delayed storage cleanup",
+        "ten rapid navigation cycles leave no stale readiness or Workers",
+        "async initialization errors reach host",
+        "nine construction failures release resources and permit remount",
+        "throwing and rejecting initialization observers are contained",
+        "pending action rejection after unmount is silent"
+      ],
+      "startup": {
+        "url": "http://127.0.0.1:5191/embedded/sheets/?framework=react",
+        "status": 200,
+        "domContentLoadedMs": 788
+      },
+      "deployment": {
+        "violations": [],
+        "styles": [],
+        "workers": [
+          "http://127.0.0.1:5191/embedded/sheets/node_modules/.pnpm/@opensheetjs+core@file+tarballs+core.tgz/node_modules/@opensheetjs/core/dist/engine.worker.js?worker_file&type=module",
+          "http://127.0.0.1:5191/embedded/sheets/node_modules/.pnpm/@opensheetjs+core@file+tarballs+core.tgz/node_modules/@opensheetjs/core/dist/engine.worker.js?worker_file&type=module",
+          "http://127.0.0.1:5191/embedded/sheets/node_modules/.pnpm/@opensheetjs+core@file+tarballs+core.tgz/node_modules/@opensheetjs/core/dist/engine.worker.js?worker_file&type=module",
+          "http://127.0.0.1:5191/embedded/sheets/node_modules/.pnpm/@opensheetjs+core@file+tarballs+core.tgz/node_modules/@opensheetjs/core/dist/engine.worker.js?worker_file&type=module",
+          "http://127.0.0.1:5191/embedded/sheets/node_modules/.pnpm/@opensheetjs+core@file+tarballs+core.tgz/node_modules/@opensheetjs/core/dist/engine.worker.js?worker_file&type=module",
+          "http://127.0.0.1:5191/embedded/sheets/node_modules/.pnpm/@opensheetjs+core@file+tarballs+core.tgz/node_modules/@opensheetjs/core/dist/engine.worker.js?worker_file&type=module",
+          "http://127.0.0.1:5191/embedded/sheets/node_modules/.pnpm/@opensheetjs+core@file+tarballs+core.tgz/node_modules/@opensheetjs/core/dist/engine.worker.js?worker_file&type=module",
+          "http://127.0.0.1:5191/embedded/sheets/node_modules/.pnpm/@opensheetjs+core@file+tarballs+core.tgz/node_modules/@opensheetjs/core/dist/engine.worker.js?worker_file&type=module",
+          "http://127.0.0.1:5191/embedded/sheets/node_modules/.pnpm/@opensheetjs+core@file+tarballs+core.tgz/node_modules/@opensheetjs/core/dist/engine.worker.js?worker_file&type=module",
+          "http://127.0.0.1:5191/embedded/sheets/node_modules/.pnpm/@opensheetjs+core@file+tarballs+core.tgz/node_modules/@opensheetjs/core/dist/engine.worker.js?worker_file&type=module",
+          "http://127.0.0.1:5191/embedded/sheets/node_modules/.pnpm/@opensheetjs+core@file+tarballs+core.tgz/node_modules/@opensheetjs/core/dist/engine.worker.js?worker_file&type=module",
+          "http://127.0.0.1:5191/embedded/sheets/node_modules/.pnpm/@opensheetjs+core@file+tarballs+core.tgz/node_modules/@opensheetjs/core/dist/engine.worker.js?worker_file&type=module",
+          "http://127.0.0.1:5191/embedded/sheets/node_modules/.pnpm/@opensheetjs+core@file+tarballs+core.tgz/node_modules/@opensheetjs/core/dist/engine.worker.js?worker_file&type=module",
+          "http://127.0.0.1:5191/embedded/sheets/node_modules/.pnpm/@opensheetjs+core@file+tarballs+core.tgz/node_modules/@opensheetjs/core/dist/engine.worker.js?worker_file&type=module",
+          "http://127.0.0.1:5191/embedded/sheets/node_modules/.pnpm/@opensheetjs+core@file+tarballs+core.tgz/node_modules/@opensheetjs/core/dist/engine.worker.js?worker_file&type=module",
+          "http://127.0.0.1:5191/embedded/sheets/node_modules/.pnpm/@opensheetjs+core@file+tarballs+core.tgz/node_modules/@opensheetjs/core/dist/engine.worker.js?worker_file&type=module",
+          "http://127.0.0.1:5191/embedded/sheets/node_modules/.pnpm/@opensheetjs+core@file+tarballs+core.tgz/node_modules/@opensheetjs/core/dist/engine.worker.js?worker_file&type=module",
+          "http://127.0.0.1:5191/embedded/sheets/node_modules/.pnpm/@opensheetjs+core@file+tarballs+core.tgz/node_modules/@opensheetjs/core/dist/engine.worker.js?worker_file&type=module",
+          "http://127.0.0.1:5191/embedded/sheets/node_modules/.pnpm/@opensheetjs+core@file+tarballs+core.tgz/node_modules/@opensheetjs/core/dist/engine.worker.js?worker_file&type=module",
+          "http://127.0.0.1:5191/embedded/sheets/node_modules/.pnpm/@opensheetjs+core@file+tarballs+core.tgz/node_modules/@opensheetjs/core/dist/engine.worker.js?worker_file&type=module",
+          "http://127.0.0.1:5191/embedded/sheets/node_modules/.pnpm/@opensheetjs+core@file+tarballs+core.tgz/node_modules/@opensheetjs/core/dist/engine.worker.js?worker_file&type=module",
+          "http://127.0.0.1:5191/embedded/sheets/node_modules/.pnpm/@opensheetjs+core@file+tarballs+core.tgz/node_modules/@opensheetjs/core/dist/engine.worker.js?worker_file&type=module",
+          "http://127.0.0.1:5191/embedded/sheets/node_modules/.pnpm/@opensheetjs+core@file+tarballs+core.tgz/node_modules/@opensheetjs/core/dist/engine.worker.js?worker_file&type=module",
+          "http://127.0.0.1:5191/embedded/sheets/node_modules/.pnpm/@opensheetjs+core@file+tarballs+core.tgz/node_modules/@opensheetjs/core/dist/engine.worker.js?worker_file&type=module",
+          "http://127.0.0.1:5191/embedded/sheets/node_modules/.pnpm/@opensheetjs+core@file+tarballs+core.tgz/node_modules/@opensheetjs/core/dist/engine.worker.js?worker_file&type=module",
+          "http://127.0.0.1:5191/embedded/sheets/node_modules/.pnpm/@opensheetjs+core@file+tarballs+core.tgz/node_modules/@opensheetjs/core/dist/engine.worker.js?worker_file&type=module",
+          "http://127.0.0.1:5191/embedded/sheets/node_modules/.pnpm/@opensheetjs+core@file+tarballs+core.tgz/node_modules/@opensheetjs/core/dist/engine.worker.js?worker_file&type=module",
+          "http://127.0.0.1:5191/embedded/sheets/node_modules/.pnpm/@opensheetjs+core@file+tarballs+core.tgz/node_modules/@opensheetjs/core/dist/engine.worker.js?worker_file&type=module",
+          "http://127.0.0.1:5191/embedded/sheets/node_modules/.pnpm/@opensheetjs+core@file+tarballs+core.tgz/node_modules/@opensheetjs/core/dist/engine.worker.js?worker_file&type=module",
+          "http://127.0.0.1:5191/embedded/sheets/node_modules/.pnpm/@opensheetjs+core@file+tarballs+core.tgz/node_modules/@opensheetjs/core/dist/engine.worker.js?worker_file&type=module",
+          "http://127.0.0.1:5191/embedded/sheets/node_modules/.pnpm/@opensheetjs+core@file+tarballs+core.tgz/node_modules/@opensheetjs/core/dist/engine.worker.js?worker_file&type=module",
+          "http://127.0.0.1:5191/embedded/sheets/node_modules/.pnpm/@opensheetjs+core@file+tarballs+core.tgz/node_modules/@opensheetjs/core/dist/engine.worker.js?worker_file&type=module",
+          "http://127.0.0.1:5191/embedded/sheets/node_modules/.pnpm/@opensheetjs+core@file+tarballs+core.tgz/node_modules/@opensheetjs/core/dist/engine.worker.js?worker_file&type=module",
+          "http://127.0.0.1:5191/embedded/sheets/node_modules/.pnpm/@opensheetjs+core@file+tarballs+core.tgz/node_modules/@opensheetjs/core/dist/engine.worker.js?worker_file&type=module",
+          "http://127.0.0.1:5191/embedded/sheets/node_modules/.pnpm/@opensheetjs+core@file+tarballs+core.tgz/node_modules/@opensheetjs/core/dist/engine.worker.js?worker_file&type=module",
+          "http://127.0.0.1:5191/embedded/sheets/node_modules/.pnpm/@opensheetjs+core@file+tarballs+core.tgz/node_modules/@opensheetjs/core/dist/engine.worker.js?worker_file&type=module",
+          "http://127.0.0.1:5191/embedded/sheets/node_modules/.pnpm/@opensheetjs+core@file+tarballs+core.tgz/node_modules/@opensheetjs/core/dist/engine.worker.js?worker_file&type=module",
+          "http://127.0.0.1:5191/embedded/sheets/node_modules/.pnpm/@opensheetjs+core@file+tarballs+core.tgz/node_modules/@opensheetjs/core/dist/engine.worker.js?worker_file&type=module",
+          "http://127.0.0.1:5191/embedded/sheets/node_modules/.pnpm/@opensheetjs+core@file+tarballs+core.tgz/node_modules/@opensheetjs/core/dist/engine.worker.js?worker_file&type=module",
+          "http://127.0.0.1:5191/embedded/sheets/node_modules/.pnpm/@opensheetjs+core@file+tarballs+core.tgz/node_modules/@opensheetjs/core/dist/engine.worker.js?worker_file&type=module",
+          "http://127.0.0.1:5191/embedded/sheets/node_modules/.pnpm/@opensheetjs+core@file+tarballs+core.tgz/node_modules/@opensheetjs/core/dist/engine.worker.js?worker_file&type=module",
+          "http://127.0.0.1:5191/embedded/sheets/node_modules/.pnpm/@opensheetjs+core@file+tarballs+core.tgz/node_modules/@opensheetjs/core/dist/engine.worker.js?worker_file&type=module",
+          "http://127.0.0.1:5191/embedded/sheets/node_modules/.pnpm/@opensheetjs+core@file+tarballs+core.tgz/node_modules/@opensheetjs/core/dist/engine.worker.js?worker_file&type=module",
+          "http://127.0.0.1:5191/embedded/sheets/node_modules/.pnpm/@opensheetjs+core@file+tarballs+core.tgz/node_modules/@opensheetjs/core/dist/engine.worker.js?worker_file&type=module",
+          "http://127.0.0.1:5191/embedded/sheets/node_modules/.pnpm/@opensheetjs+core@file+tarballs+core.tgz/node_modules/@opensheetjs/core/dist/engine.worker.js?worker_file&type=module",
+          "http://127.0.0.1:5191/embedded/sheets/node_modules/.pnpm/@opensheetjs+core@file+tarballs+core.tgz/node_modules/@opensheetjs/core/dist/engine.worker.js?worker_file&type=module",
+          "http://127.0.0.1:5191/embedded/sheets/node_modules/.pnpm/@opensheetjs+core@file+tarballs+core.tgz/node_modules/@opensheetjs/core/dist/engine.worker.js?worker_file&type=module",
+          "http://127.0.0.1:5191/embedded/sheets/node_modules/.pnpm/@opensheetjs+core@file+tarballs+core.tgz/node_modules/@opensheetjs/core/dist/engine.worker.js?worker_file&type=module"
+        ]
+      },
+      "status": "passed"
+    },
+    {
+      "engine": "chromium",
+      "browserVersion": "153.0.8010.12",
+      "mode": "development",
+      "framework": "vue",
+      "checks": [
+        "initialFile is mount-only; readOnly updates",
+        "current callbacks, controlled replacement, unmount and writer lock release",
+        "unmount during async readiness suppresses stale callbacks",
+        "ten rapid navigation cycles leave no stale readiness or Workers",
+        "async initialization errors reach host",
+        "nine construction failures release resources and permit remount",
+        "pending action rejection after unmount is silent"
+      ],
+      "startup": {
+        "url": "http://127.0.0.1:5191/embedded/sheets/?framework=vue",
+        "status": 200,
+        "domContentLoadedMs": 660
+      },
+      "deployment": {
+        "violations": [],
+        "styles": [],
+        "workers": [
+          "http://127.0.0.1:5191/embedded/sheets/node_modules/.pnpm/@opensheetjs+core@file+tarballs+core.tgz/node_modules/@opensheetjs/core/dist/engine.worker.js?worker_file&type=module",
+          "http://127.0.0.1:5191/embedded/sheets/node_modules/.pnpm/@opensheetjs+core@file+tarballs+core.tgz/node_modules/@opensheetjs/core/dist/engine.worker.js?worker_file&type=module",
+          "http://127.0.0.1:5191/embedded/sheets/node_modules/.pnpm/@opensheetjs+core@file+tarballs+core.tgz/node_modules/@opensheetjs/core/dist/engine.worker.js?worker_file&type=module",
+          "http://127.0.0.1:5191/embedded/sheets/node_modules/.pnpm/@opensheetjs+core@file+tarballs+core.tgz/node_modules/@opensheetjs/core/dist/engine.worker.js?worker_file&type=module",
+          "http://127.0.0.1:5191/embedded/sheets/node_modules/.pnpm/@opensheetjs+core@file+tarballs+core.tgz/node_modules/@opensheetjs/core/dist/engine.worker.js?worker_file&type=module",
+          "http://127.0.0.1:5191/embedded/sheets/node_modules/.pnpm/@opensheetjs+core@file+tarballs+core.tgz/node_modules/@opensheetjs/core/dist/engine.worker.js?worker_file&type=module",
+          "http://127.0.0.1:5191/embedded/sheets/node_modules/.pnpm/@opensheetjs+core@file+tarballs+core.tgz/node_modules/@opensheetjs/core/dist/engine.worker.js?worker_file&type=module",
+          "http://127.0.0.1:5191/embedded/sheets/node_modules/.pnpm/@opensheetjs+core@file+tarballs+core.tgz/node_modules/@opensheetjs/core/dist/engine.worker.js?worker_file&type=module",
+          "http://127.0.0.1:5191/embedded/sheets/node_modules/.pnpm/@opensheetjs+core@file+tarballs+core.tgz/node_modules/@opensheetjs/core/dist/engine.worker.js?worker_file&type=module",
+          "http://127.0.0.1:5191/embedded/sheets/node_modules/.pnpm/@opensheetjs+core@file+tarballs+core.tgz/node_modules/@opensheetjs/core/dist/engine.worker.js?worker_file&type=module",
+          "http://127.0.0.1:5191/embedded/sheets/node_modules/.pnpm/@opensheetjs+core@file+tarballs+core.tgz/node_modules/@opensheetjs/core/dist/engine.worker.js?worker_file&type=module",
+          "http://127.0.0.1:5191/embedded/sheets/node_modules/.pnpm/@opensheetjs+core@file+tarballs+core.tgz/node_modules/@opensheetjs/core/dist/engine.worker.js?worker_file&type=module",
+          "http://127.0.0.1:5191/embedded/sheets/node_modules/.pnpm/@opensheetjs+core@file+tarballs+core.tgz/node_modules/@opensheetjs/core/dist/engine.worker.js?worker_file&type=module",
+          "http://127.0.0.1:5191/embedded/sheets/node_modules/.pnpm/@opensheetjs+core@file+tarballs+core.tgz/node_modules/@opensheetjs/core/dist/engine.worker.js?worker_file&type=module",
+          "http://127.0.0.1:5191/embedded/sheets/node_modules/.pnpm/@opensheetjs+core@file+tarballs+core.tgz/node_modules/@opensheetjs/core/dist/engine.worker.js?worker_file&type=module",
+          "http://127.0.0.1:5191/embedded/sheets/node_modules/.pnpm/@opensheetjs+core@file+tarballs+core.tgz/node_modules/@opensheetjs/core/dist/engine.worker.js?worker_file&type=module",
+          "http://127.0.0.1:5191/embedded/sheets/node_modules/.pnpm/@opensheetjs+core@file+tarballs+core.tgz/node_modules/@opensheetjs/core/dist/engine.worker.js?worker_file&type=module",
+          "http://127.0.0.1:5191/embedded/sheets/node_modules/.pnpm/@opensheetjs+core@file+tarballs+core.tgz/node_modules/@opensheetjs/core/dist/engine.worker.js?worker_file&type=module",
+          "http://127.0.0.1:5191/embedded/sheets/node_modules/.pnpm/@opensheetjs+core@file+tarballs+core.tgz/node_modules/@opensheetjs/core/dist/engine.worker.js?worker_file&type=module",
+          "http://127.0.0.1:5191/embedded/sheets/node_modules/.pnpm/@opensheetjs+core@file+tarballs+core.tgz/node_modules/@opensheetjs/core/dist/engine.worker.js?worker_file&type=module",
+          "http://127.0.0.1:5191/embedded/sheets/node_modules/.pnpm/@opensheetjs+core@file+tarballs+core.tgz/node_modules/@opensheetjs/core/dist/engine.worker.js?worker_file&type=module",
+          "http://127.0.0.1:5191/embedded/sheets/node_modules/.pnpm/@opensheetjs+core@file+tarballs+core.tgz/node_modules/@opensheetjs/core/dist/engine.worker.js?worker_file&type=module",
+          "http://127.0.0.1:5191/embedded/sheets/node_modules/.pnpm/@opensheetjs+core@file+tarballs+core.tgz/node_modules/@opensheetjs/core/dist/engine.worker.js?worker_file&type=module",
+          "http://127.0.0.1:5191/embedded/sheets/node_modules/.pnpm/@opensheetjs+core@file+tarballs+core.tgz/node_modules/@opensheetjs/core/dist/engine.worker.js?worker_file&type=module",
+          "http://127.0.0.1:5191/embedded/sheets/node_modules/.pnpm/@opensheetjs+core@file+tarballs+core.tgz/node_modules/@opensheetjs/core/dist/engine.worker.js?worker_file&type=module"
+        ]
+      },
+      "status": "passed"
+    },
+    {
+      "engine": "chromium",
+      "browserVersion": "153.0.8010.12",
+      "mode": "production",
+      "framework": "react",
+      "checks": [
+        "initialFile is mount-only; readOnly updates",
+        "current callbacks, controlled replacement, unmount and writer lock release",
+        "unmount during async readiness suppresses stale callbacks",
+        "ten rapid navigation cycles leave no stale readiness or Workers",
+        "async initialization errors reach host",
+        "nine construction failures release resources and permit remount",
+        "throwing and rejecting initialization observers are contained",
+        "pending action rejection after unmount is silent"
+      ],
+      "startup": {
+        "url": "http://127.0.0.1:5192/embedded/sheets/?framework=react",
+        "status": 200,
+        "domContentLoadedMs": 45
+      },
+      "csp": "default-src 'none'; script-src 'self'; worker-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'self'; font-src 'self'; base-uri 'none'; object-src 'none'; frame-ancestors 'none'",
+      "deployment": {
+        "violations": [],
+        "styles": [
+          "http://127.0.0.1:5192/embedded/sheets/assets/main-D-j6LMi3.css"
+        ],
+        "workers": [
+          "http://127.0.0.1:5192/embedded/sheets/assets/engine.worker-yZnvT7rU.js",
+          "http://127.0.0.1:5192/embedded/sheets/assets/engine.worker-yZnvT7rU.js",
+          "http://127.0.0.1:5192/embedded/sheets/assets/engine.worker-yZnvT7rU.js",
+          "http://127.0.0.1:5192/embedded/sheets/assets/engine.worker-yZnvT7rU.js",
+          "http://127.0.0.1:5192/embedded/sheets/assets/engine.worker-yZnvT7rU.js",
+          "http://127.0.0.1:5192/embedded/sheets/assets/engine.worker-yZnvT7rU.js",
+          "http://127.0.0.1:5192/embedded/sheets/assets/engine.worker-yZnvT7rU.js",
+          "http://127.0.0.1:5192/embedded/sheets/assets/engine.worker-yZnvT7rU.js",
+          "http://127.0.0.1:5192/embedded/sheets/assets/engine.worker-yZnvT7rU.js",
+          "http://127.0.0.1:5192/embedded/sheets/assets/engine.worker-yZnvT7rU.js",
+          "http://127.0.0.1:5192/embedded/sheets/assets/engine.worker-yZnvT7rU.js",
+          "http://127.0.0.1:5192/embedded/sheets/assets/engine.worker-yZnvT7rU.js",
+          "http://127.0.0.1:5192/embedded/sheets/assets/engine.worker-yZnvT7rU.js",
+          "http://127.0.0.1:5192/embedded/sheets/assets/engine.worker-yZnvT7rU.js",
+          "http://127.0.0.1:5192/embedded/sheets/assets/engine.worker-yZnvT7rU.js",
+          "http://127.0.0.1:5192/embedded/sheets/assets/engine.worker-yZnvT7rU.js",
+          "http://127.0.0.1:5192/embedded/sheets/assets/engine.worker-yZnvT7rU.js",
+          "http://127.0.0.1:5192/embedded/sheets/assets/engine.worker-yZnvT7rU.js",
+          "http://127.0.0.1:5192/embedded/sheets/assets/engine.worker-yZnvT7rU.js",
+          "http://127.0.0.1:5192/embedded/sheets/assets/engine.worker-yZnvT7rU.js",
+          "http://127.0.0.1:5192/embedded/sheets/assets/engine.worker-yZnvT7rU.js",
+          "http://127.0.0.1:5192/embedded/sheets/assets/engine.worker-yZnvT7rU.js",
+          "http://127.0.0.1:5192/embedded/sheets/assets/engine.worker-yZnvT7rU.js",
+          "http://127.0.0.1:5192/embedded/sheets/assets/engine.worker-yZnvT7rU.js",
+          "http://127.0.0.1:5192/embedded/sheets/assets/engine.worker-yZnvT7rU.js"
+        ]
+      },
+      "status": "passed"
+    },
+    {
+      "engine": "chromium",
+      "browserVersion": "153.0.8010.12",
+      "mode": "production",
+      "framework": "vue",
+      "checks": [
+        "initialFile is mount-only; readOnly updates",
+        "current callbacks, controlled replacement, unmount and writer lock release",
+        "unmount during async readiness suppresses stale callbacks",
+        "ten rapid navigation cycles leave no stale readiness or Workers",
+        "async initialization errors reach host",
+        "nine construction failures release resources and permit remount",
+        "pending action rejection after unmount is silent"
+      ],
+      "startup": {
+        "url": "http://127.0.0.1:5192/embedded/sheets/?framework=vue",
+        "status": 200,
+        "domContentLoadedMs": 42
+      },
+      "csp": "default-src 'none'; script-src 'self'; worker-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'self'; font-src 'self'; base-uri 'none'; object-src 'none'; frame-ancestors 'none'",
+      "deployment": {
+        "violations": [],
+        "styles": [
+          "http://127.0.0.1:5192/embedded/sheets/assets/main-D-j6LMi3.css"
+        ],
+        "workers": [
+          "http://127.0.0.1:5192/embedded/sheets/assets/engine.worker-yZnvT7rU.js",
+          "http://127.0.0.1:5192/embedded/sheets/assets/engine.worker-yZnvT7rU.js",
+          "http://127.0.0.1:5192/embedded/sheets/assets/engine.worker-yZnvT7rU.js",
+          "http://127.0.0.1:5192/embedded/sheets/assets/engine.worker-yZnvT7rU.js",
+          "http://127.0.0.1:5192/embedded/sheets/assets/engine.worker-yZnvT7rU.js",
+          "http://127.0.0.1:5192/embedded/sheets/assets/engine.worker-yZnvT7rU.js",
+          "http://127.0.0.1:5192/embedded/sheets/assets/engine.worker-yZnvT7rU.js",
+          "http://127.0.0.1:5192/embedded/sheets/assets/engine.worker-yZnvT7rU.js",
+          "http://127.0.0.1:5192/embedded/sheets/assets/engine.worker-yZnvT7rU.js",
+          "http://127.0.0.1:5192/embedded/sheets/assets/engine.worker-yZnvT7rU.js",
+          "http://127.0.0.1:5192/embedded/sheets/assets/engine.worker-yZnvT7rU.js",
+          "http://127.0.0.1:5192/embedded/sheets/assets/engine.worker-yZnvT7rU.js",
+          "http://127.0.0.1:5192/embedded/sheets/assets/engine.worker-yZnvT7rU.js",
+          "http://127.0.0.1:5192/embedded/sheets/assets/engine.worker-yZnvT7rU.js",
+          "http://127.0.0.1:5192/embedded/sheets/assets/engine.worker-yZnvT7rU.js",
+          "http://127.0.0.1:5192/embedded/sheets/assets/engine.worker-yZnvT7rU.js",
+          "http://127.0.0.1:5192/embedded/sheets/assets/engine.worker-yZnvT7rU.js",
+          "http://127.0.0.1:5192/embedded/sheets/assets/engine.worker-yZnvT7rU.js",
+          "http://127.0.0.1:5192/embedded/sheets/assets/engine.worker-yZnvT7rU.js",
+          "http://127.0.0.1:5192/embedded/sheets/assets/engine.worker-yZnvT7rU.js",
+          "http://127.0.0.1:5192/embedded/sheets/assets/engine.worker-yZnvT7rU.js",
+          "http://127.0.0.1:5192/embedded/sheets/assets/engine.worker-yZnvT7rU.js",
+          "http://127.0.0.1:5192/embedded/sheets/assets/engine.worker-yZnvT7rU.js",
+          "http://127.0.0.1:5192/embedded/sheets/assets/engine.worker-yZnvT7rU.js",
+          "http://127.0.0.1:5192/embedded/sheets/assets/engine.worker-yZnvT7rU.js"
+        ]
+      },
+      "status": "passed"
+    },
+    {
+      "engine": "chromium",
+      "browserVersion": "153.0.8010.12",
+      "mode": "hydration",
+      "framework": "react",
+      "checks": [
+        "hydrates the server-rendered host without replacement or mismatch",
+        "initialFile is mount-only; readOnly updates",
+        "current callbacks, controlled replacement, unmount and writer lock release",
+        "unmount during async readiness suppresses stale callbacks",
+        "ten rapid navigation cycles leave no stale readiness or Workers",
+        "async initialization errors reach host",
+        "nine construction failures release resources and permit remount",
+        "throwing and rejecting initialization observers are contained",
+        "pending action rejection after unmount is silent"
+      ],
+      "startup": {
+        "url": "http://127.0.0.1:5192/embedded/sheets/react.html?framework=react",
+        "status": 200,
+        "domContentLoadedMs": 42
+      },
+      "csp": "default-src 'none'; script-src 'self'; worker-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'self'; font-src 'self'; base-uri 'none'; object-src 'none'; frame-ancestors 'none'",
+      "deployment": {
+        "violations": [],
+        "styles": [
+          "http://127.0.0.1:5192/embedded/sheets/assets/main-D-j6LMi3.css"
+        ],
+        "workers": [
+          "http://127.0.0.1:5192/embedded/sheets/assets/engine.worker-yZnvT7rU.js",
+          "http://127.0.0.1:5192/embedded/sheets/assets/engine.worker-yZnvT7rU.js",
+          "http://127.0.0.1:5192/embedded/sheets/assets/engine.worker-yZnvT7rU.js",
+          "http://127.0.0.1:5192/embedded/sheets/assets/engine.worker-yZnvT7rU.js",
+          "http://127.0.0.1:5192/embedded/sheets/assets/engine.worker-yZnvT7rU.js",
+          "http://127.0.0.1:5192/embedded/sheets/assets/engine.worker-yZnvT7rU.js",
+          "http://127.0.0.1:5192/embedded/sheets/assets/engine.worker-yZnvT7rU.js",
+          "http://127.0.0.1:5192/embedded/sheets/assets/engine.worker-yZnvT7rU.js",
+          "http://127.0.0.1:5192/embedded/sheets/assets/engine.worker-yZnvT7rU.js",
+          "http://127.0.0.1:5192/embedded/sheets/assets/engine.worker-yZnvT7rU.js",
+          "http://127.0.0.1:5192/embedded/sheets/assets/engine.worker-yZnvT7rU.js",
+          "http://127.0.0.1:5192/embedded/sheets/assets/engine.worker-yZnvT7rU.js",
+          "http://127.0.0.1:5192/embedded/sheets/assets/engine.worker-yZnvT7rU.js",
+          "http://127.0.0.1:5192/embedded/sheets/assets/engine.worker-yZnvT7rU.js",
+          "http://127.0.0.1:5192/embedded/sheets/assets/engine.worker-yZnvT7rU.js",
+          "http://127.0.0.1:5192/embedded/sheets/assets/engine.worker-yZnvT7rU.js",
+          "http://127.0.0.1:5192/embedded/sheets/assets/engine.worker-yZnvT7rU.js",
+          "http://127.0.0.1:5192/embedded/sheets/assets/engine.worker-yZnvT7rU.js",
+          "http://127.0.0.1:5192/embedded/sheets/assets/engine.worker-yZnvT7rU.js",
+          "http://127.0.0.1:5192/embedded/sheets/assets/engine.worker-yZnvT7rU.js",
+          "http://127.0.0.1:5192/embedded/sheets/assets/engine.worker-yZnvT7rU.js",
+          "http://127.0.0.1:5192/embedded/sheets/assets/engine.worker-yZnvT7rU.js",
+          "http://127.0.0.1:5192/embedded/sheets/assets/engine.worker-yZnvT7rU.js",
+          "http://127.0.0.1:5192/embedded/sheets/assets/engine.worker-yZnvT7rU.js",
+          "http://127.0.0.1:5192/embedded/sheets/assets/engine.worker-yZnvT7rU.js"
+        ]
+      },
+      "status": "passed"
+    },
+    {
+      "engine": "chromium",
+      "browserVersion": "153.0.8010.12",
+      "mode": "hydration",
+      "framework": "vue",
+      "checks": [
+        "hydrates the server-rendered host without replacement or mismatch",
+        "initialFile is mount-only; readOnly updates",
+        "current callbacks, controlled replacement, unmount and writer lock release",
+        "unmount during async readiness suppresses stale callbacks",
+        "ten rapid navigation cycles leave no stale readiness or Workers",
+        "async initialization errors reach host",
+        "nine construction failures release resources and permit remount",
+        "pending action rejection after unmount is silent"
+      ],
+      "startup": {
+        "url": "http://127.0.0.1:5192/embedded/sheets/vue.html?framework=vue",
+        "status": 200,
+        "domContentLoadedMs": 45
+      },
+      "csp": "default-src 'none'; script-src 'self'; worker-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'self'; font-src 'self'; base-uri 'none'; object-src 'none'; frame-ancestors 'none'",
+      "deployment": {
+        "violations": [],
+        "styles": [
+          "http://127.0.0.1:5192/embedded/sheets/assets/main-D-j6LMi3.css"
+        ],
+        "workers": [
+          "http://127.0.0.1:5192/embedded/sheets/assets/engine.worker-yZnvT7rU.js",
+          "http://127.0.0.1:5192/embedded/sheets/assets/engine.worker-yZnvT7rU.js",
+          "http://127.0.0.1:5192/embedded/sheets/assets/engine.worker-yZnvT7rU.js",
+          "http://127.0.0.1:5192/embedded/sheets/assets/engine.worker-yZnvT7rU.js",
+          "http://127.0.0.1:5192/embedded/sheets/assets/engine.worker-yZnvT7rU.js",
+          "http://127.0.0.1:5192/embedded/sheets/assets/engine.worker-yZnvT7rU.js",
+          "http://127.0.0.1:5192/embedded/sheets/assets/engine.worker-yZnvT7rU.js",
+          "http://127.0.0.1:5192/embedded/sheets/assets/engine.worker-yZnvT7rU.js",
+          "http://127.0.0.1:5192/embedded/sheets/assets/engine.worker-yZnvT7rU.js",
+          "http://127.0.0.1:5192/embedded/sheets/assets/engine.worker-yZnvT7rU.js",
+          "http://127.0.0.1:5192/embedded/sheets/assets/engine.worker-yZnvT7rU.js",
+          "http://127.0.0.1:5192/embedded/sheets/assets/engine.worker-yZnvT7rU.js",
+          "http://127.0.0.1:5192/embedded/sheets/assets/engine.worker-yZnvT7rU.js",
+          "http://127.0.0.1:5192/embedded/sheets/assets/engine.worker-yZnvT7rU.js",
+          "http://127.0.0.1:5192/embedded/sheets/assets/engine.worker-yZnvT7rU.js",
+          "http://127.0.0.1:5192/embedded/sheets/assets/engine.worker-yZnvT7rU.js",
+          "http://127.0.0.1:5192/embedded/sheets/assets/engine.worker-yZnvT7rU.js",
+          "http://127.0.0.1:5192/embedded/sheets/assets/engine.worker-yZnvT7rU.js",
+          "http://127.0.0.1:5192/embedded/sheets/assets/engine.worker-yZnvT7rU.js",
+          "http://127.0.0.1:5192/embedded/sheets/assets/engine.worker-yZnvT7rU.js",
+          "http://127.0.0.1:5192/embedded/sheets/assets/engine.worker-yZnvT7rU.js",
+          "http://127.0.0.1:5192/embedded/sheets/assets/engine.worker-yZnvT7rU.js",
+          "http://127.0.0.1:5192/embedded/sheets/assets/engine.worker-yZnvT7rU.js",
+          "http://127.0.0.1:5192/embedded/sheets/assets/engine.worker-yZnvT7rU.js",
+          "http://127.0.0.1:5192/embedded/sheets/assets/engine.worker-yZnvT7rU.js"
+        ]
+      },
+      "status": "passed"
+    },
+    {
+      "engine": "webkit",
+      "browserVersion": "26.6",
+      "mode": "development",
+      "framework": "react",
+      "checks": [
+        "initialFile is mount-only; readOnly updates",
+        "current callbacks, controlled replacement, unmount and writer lock release",
+        "unmount during async readiness suppresses stale callbacks",
+        "Strict Mode replay releases its Worker after delayed storage cleanup",
+        "ten rapid navigation cycles leave no stale readiness or Workers",
+        "async initialization errors reach host",
+        "nine construction failures release resources and permit remount",
+        "throwing and rejecting initialization observers are contained",
+        "pending action rejection after unmount is silent"
+      ],
+      "startup": {
+        "url": "http://127.0.0.1:5191/embedded/sheets/?framework=react",
+        "status": 200,
+        "domContentLoadedMs": 1287
+      },
+      "deployment": {
+        "violations": [],
+        "styles": [],
+        "workers": [
+          "http://127.0.0.1:5191/embedded/sheets/node_modules/.pnpm/@opensheetjs+core@file+tarballs+core.tgz/node_modules/@opensheetjs/core/dist/engine.worker.js?worker_file&type=module",
+          "http://127.0.0.1:5191/embedded/sheets/node_modules/.pnpm/@opensheetjs+core@file+tarballs+core.tgz/node_modules/@opensheetjs/core/dist/engine.worker.js?worker_file&type=module",
+          "http://127.0.0.1:5191/embedded/sheets/node_modules/.pnpm/@opensheetjs+core@file+tarballs+core.tgz/node_modules/@opensheetjs/core/dist/engine.worker.js?worker_file&type=module",
+          "http://127.0.0.1:5191/embedded/sheets/node_modules/.pnpm/@opensheetjs+core@file+tarballs+core.tgz/node_modules/@opensheetjs/core/dist/engine.worker.js?worker_file&type=module",
+          "http://127.0.0.1:5191/embedded/sheets/node_modules/.pnpm/@opensheetjs+core@file+tarballs+core.tgz/node_modules/@opensheetjs/core/dist/engine.worker.js?worker_file&type=module",
+          "http://127.0.0.1:5191/embedded/sheets/node_modules/.pnpm/@opensheetjs+core@file+tarballs+core.tgz/node_modules/@opensheetjs/core/dist/engine.worker.js?worker_file&type=module",
+          "http://127.0.0.1:5191/embedded/sheets/node_modules/.pnpm/@opensheetjs+core@file+tarballs+core.tgz/node_modules/@opensheetjs/core/dist/engine.worker.js?worker_file&type=module",
+          "http://127.0.0.1:5191/embedded/sheets/node_modules/.pnpm/@opensheetjs+core@file+tarballs+core.tgz/node_modules/@opensheetjs/core/dist/engine.worker.js?worker_file&type=module",
+          "http://127.0.0.1:5191/embedded/sheets/node_modules/.pnpm/@opensheetjs+core@file+tarballs+core.tgz/node_modules/@opensheetjs/core/dist/engine.worker.js?worker_file&type=module",
+          "http://127.0.0.1:5191/embedded/sheets/node_modules/.pnpm/@opensheetjs+core@file+tarballs+core.tgz/node_modules/@opensheetjs/core/dist/engine.worker.js?worker_file&type=module",
+          "http://127.0.0.1:5191/embedded/sheets/node_modules/.pnpm/@opensheetjs+core@file+tarballs+core.tgz/node_modules/@opensheetjs/core/dist/engine.worker.js?worker_file&type=module",
+          "http://127.0.0.1:5191/embedded/sheets/node_modules/.pnpm/@opensheetjs+core@file+tarballs+core.tgz/node_modules/@opensheetjs/core/dist/engine.worker.js?worker_file&type=module",
+          "http://127.0.0.1:5191/embedded/sheets/node_modules/.pnpm/@opensheetjs+core@file+tarballs+core.tgz/node_modules/@opensheetjs/core/dist/engine.worker.js?worker_file&type=module",
+          "http://127.0.0.1:5191/embedded/sheets/node_modules/.pnpm/@opensheetjs+core@file+tarballs+core.tgz/node_modules/@opensheetjs/core/dist/engine.worker.js?worker_file&type=module",
+          "http://127.0.0.1:5191/embedded/sheets/node_modules/.pnpm/@opensheetjs+core@file+tarballs+core.tgz/node_modules/@opensheetjs/core/dist/engine.worker.js?worker_file&type=module",
+          "http://127.0.0.1:5191/embedded/sheets/node_modules/.pnpm/@opensheetjs+core@file+tarballs+core.tgz/node_modules/@opensheetjs/core/dist/engine.worker.js?worker_file&type=module",
+          "http://127.0.0.1:5191/embedded/sheets/node_modules/.pnpm/@opensheetjs+core@file+tarballs+core.tgz/node_modules/@opensheetjs/core/dist/engine.worker.js?worker_file&type=module",
+          "http://127.0.0.1:5191/embedded/sheets/node_modules/.pnpm/@opensheetjs+core@file+tarballs+core.tgz/node_modules/@opensheetjs/core/dist/engine.worker.js?worker_file&type=module",
+          "http://127.0.0.1:5191/embedded/sheets/node_modules/.pnpm/@opensheetjs+core@file+tarballs+core.tgz/node_modules/@opensheetjs/core/dist/engine.worker.js?worker_file&type=module",
+          "http://127.0.0.1:5191/embedded/sheets/node_modules/.pnpm/@opensheetjs+core@file+tarballs+core.tgz/node_modules/@opensheetjs/core/dist/engine.worker.js?worker_file&type=module",
+          "http://127.0.0.1:5191/embedded/sheets/node_modules/.pnpm/@opensheetjs+core@file+tarballs+core.tgz/node_modules/@opensheetjs/core/dist/engine.worker.js?worker_file&type=module",
+          "http://127.0.0.1:5191/embedded/sheets/node_modules/.pnpm/@opensheetjs+core@file+tarballs+core.tgz/node_modules/@opensheetjs/core/dist/engine.worker.js?worker_file&type=module",
+          "http://127.0.0.1:5191/embedded/sheets/node_modules/.pnpm/@opensheetjs+core@file+tarballs+core.tgz/node_modules/@opensheetjs/core/dist/engine.worker.js?worker_file&type=module",
+          "http://127.0.0.1:5191/embedded/sheets/node_modules/.pnpm/@opensheetjs+core@file+tarballs+core.tgz/node_modules/@opensheetjs/core/dist/engine.worker.js?worker_file&type=module",
+          "http://127.0.0.1:5191/embedded/sheets/node_modules/.pnpm/@opensheetjs+core@file+tarballs+core.tgz/node_modules/@opensheetjs/core/dist/engine.worker.js?worker_file&type=module",
+          "http://127.0.0.1:5191/embedded/sheets/node_modules/.pnpm/@opensheetjs+core@file+tarballs+core.tgz/node_modules/@opensheetjs/core/dist/engine.worker.js?worker_file&type=module",
+          "http://127.0.0.1:5191/embedded/sheets/node_modules/.pnpm/@opensheetjs+core@file+tarballs+core.tgz/node_modules/@opensheetjs/core/dist/engine.worker.js?worker_file&type=module",
+          "http://127.0.0.1:5191/embedded/sheets/node_modules/.pnpm/@opensheetjs+core@file+tarballs+core.tgz/node_modules/@opensheetjs/core/dist/engine.worker.js?worker_file&type=module",
+          "http://127.0.0.1:5191/embedded/sheets/node_modules/.pnpm/@opensheetjs+core@file+tarballs+core.tgz/node_modules/@opensheetjs/core/dist/engine.worker.js?worker_file&type=module",
+          "http://127.0.0.1:5191/embedded/sheets/node_modules/.pnpm/@opensheetjs+core@file+tarballs+core.tgz/node_modules/@opensheetjs/core/dist/engine.worker.js?worker_file&type=module",
+          "http://127.0.0.1:5191/embedded/sheets/node_modules/.pnpm/@opensheetjs+core@file+tarballs+core.tgz/node_modules/@opensheetjs/core/dist/engine.worker.js?worker_file&type=module",
+          "http://127.0.0.1:5191/embedded/sheets/node_modules/.pnpm/@opensheetjs+core@file+tarballs+core.tgz/node_modules/@opensheetjs/core/dist/engine.worker.js?worker_file&type=module",
+          "http://127.0.0.1:5191/embedded/sheets/node_modules/.pnpm/@opensheetjs+core@file+tarballs+core.tgz/node_modules/@opensheetjs/core/dist/engine.worker.js?worker_file&type=module",
+          "http://127.0.0.1:5191/embedded/sheets/node_modules/.pnpm/@opensheetjs+core@file+tarballs+core.tgz/node_modules/@opensheetjs/core/dist/engine.worker.js?worker_file&type=module",
+          "http://127.0.0.1:5191/embedded/sheets/node_modules/.pnpm/@opensheetjs+core@file+tarballs+core.tgz/node_modules/@opensheetjs/core/dist/engine.worker.js?worker_file&type=module",
+          "http://127.0.0.1:5191/embedded/sheets/node_modules/.pnpm/@opensheetjs+core@file+tarballs+core.tgz/node_modules/@opensheetjs/core/dist/engine.worker.js?worker_file&type=module",
+          "http://127.0.0.1:5191/embedded/sheets/node_modules/.pnpm/@opensheetjs+core@file+tarballs+core.tgz/node_modules/@opensheetjs/core/dist/engine.worker.js?worker_file&type=module",
+          "http://127.0.0.1:5191/embedded/sheets/node_modules/.pnpm/@opensheetjs+core@file+tarballs+core.tgz/node_modules/@opensheetjs/core/dist/engine.worker.js?worker_file&type=module",
+          "http://127.0.0.1:5191/embedded/sheets/node_modules/.pnpm/@opensheetjs+core@file+tarballs+core.tgz/node_modules/@opensheetjs/core/dist/engine.worker.js?worker_file&type=module",
+          "http://127.0.0.1:5191/embedded/sheets/node_modules/.pnpm/@opensheetjs+core@file+tarballs+core.tgz/node_modules/@opensheetjs/core/dist/engine.worker.js?worker_file&type=module",
+          "http://127.0.0.1:5191/embedded/sheets/node_modules/.pnpm/@opensheetjs+core@file+tarballs+core.tgz/node_modules/@opensheetjs/core/dist/engine.worker.js?worker_file&type=module",
+          "http://127.0.0.1:5191/embedded/sheets/node_modules/.pnpm/@opensheetjs+core@file+tarballs+core.tgz/node_modules/@opensheetjs/core/dist/engine.worker.js?worker_file&type=module",
+          "http://127.0.0.1:5191/embedded/sheets/node_modules/.pnpm/@opensheetjs+core@file+tarballs+core.tgz/node_modules/@opensheetjs/core/dist/engine.worker.js?worker_file&type=module",
+          "http://127.0.0.1:5191/embedded/sheets/node_modules/.pnpm/@opensheetjs+core@file+tarballs+core.tgz/node_modules/@opensheetjs/core/dist/engine.worker.js?worker_file&type=module",
+          "http://127.0.0.1:5191/embedded/sheets/node_modules/.pnpm/@opensheetjs+core@file+tarballs+core.tgz/node_modules/@opensheetjs/core/dist/engine.worker.js?worker_file&type=module",
+          "http://127.0.0.1:5191/embedded/sheets/node_modules/.pnpm/@opensheetjs+core@file+tarballs+core.tgz/node_modules/@opensheetjs/core/dist/engine.worker.js?worker_file&type=module",
+          "http://127.0.0.1:5191/embedded/sheets/node_modules/.pnpm/@opensheetjs+core@file+tarballs+core.tgz/node_modules/@opensheetjs/core/dist/engine.worker.js?worker_file&type=module",
+          "http://127.0.0.1:5191/embedded/sheets/node_modules/.pnpm/@opensheetjs+core@file+tarballs+core.tgz/node_modules/@opensheetjs/core/dist/engine.worker.js?worker_file&type=module"
+        ]
+      },
+      "status": "passed"
+    },
+    {
+      "engine": "webkit",
+      "browserVersion": "26.6",
+      "mode": "development",
+      "framework": "vue",
+      "checks": [
+        "initialFile is mount-only; readOnly updates",
+        "current callbacks, controlled replacement, unmount and writer lock release",
+        "unmount during async readiness suppresses stale callbacks",
+        "ten rapid navigation cycles leave no stale readiness or Workers",
+        "async initialization errors reach host",
+        "nine construction failures release resources and permit remount",
+        "pending action rejection after unmount is silent"
+      ],
+      "startup": {
+        "url": "http://127.0.0.1:5191/embedded/sheets/?framework=vue",
+        "status": 200,
+        "domContentLoadedMs": 1027
+      },
+      "deployment": {
+        "violations": [],
+        "styles": [],
+        "workers": [
+          "http://127.0.0.1:5191/embedded/sheets/node_modules/.pnpm/@opensheetjs+core@file+tarballs+core.tgz/node_modules/@opensheetjs/core/dist/engine.worker.js?worker_file&type=module",
+          "http://127.0.0.1:5191/embedded/sheets/node_modules/.pnpm/@opensheetjs+core@file+tarballs+core.tgz/node_modules/@opensheetjs/core/dist/engine.worker.js?worker_file&type=module",
+          "http://127.0.0.1:5191/embedded/sheets/node_modules/.pnpm/@opensheetjs+core@file+tarballs+core.tgz/node_modules/@opensheetjs/core/dist/engine.worker.js?worker_file&type=module",
+          "http://127.0.0.1:5191/embedded/sheets/node_modules/.pnpm/@opensheetjs+core@file+tarballs+core.tgz/node_modules/@opensheetjs/core/dist/engine.worker.js?worker_file&type=module",
+          "http://127.0.0.1:5191/embedded/sheets/node_modules/.pnpm/@opensheetjs+core@file+tarballs+core.tgz/node_modules/@opensheetjs/core/dist/engine.worker.js?worker_file&type=module",
+          "http://127.0.0.1:5191/embedded/sheets/node_modules/.pnpm/@opensheetjs+core@file+tarballs+core.tgz/node_modules/@opensheetjs/core/dist/engine.worker.js?worker_file&type=module",
+          "http://127.0.0.1:5191/embedded/sheets/node_modules/.pnpm/@opensheetjs+core@file+tarballs+core.tgz/node_modules/@opensheetjs/core/dist/engine.worker.js?worker_file&type=module",
+          "http://127.0.0.1:5191/embedded/sheets/node_modules/.pnpm/@opensheetjs+core@file+tarballs+core.tgz/node_modules/@opensheetjs/core/dist/engine.worker.js?worker_file&type=module",
+          "http://127.0.0.1:5191/embedded/sheets/node_modules/.pnpm/@opensheetjs+core@file+tarballs+core.tgz/node_modules/@opensheetjs/core/dist/engine.worker.js?worker_file&type=module",
+          "http://127.0.0.1:5191/embedded/sheets/node_modules/.pnpm/@opensheetjs+core@file+tarballs+core.tgz/node_modules/@opensheetjs/core/dist/engine.worker.js?worker_file&type=module",
+          "http://127.0.0.1:5191/embedded/sheets/node_modules/.pnpm/@opensheetjs+core@file+tarballs+core.tgz/node_modules/@opensheetjs/core/dist/engine.worker.js?worker_file&type=module",
+          "http://127.0.0.1:5191/embedded/sheets/node_modules/.pnpm/@opensheetjs+core@file+tarballs+core.tgz/node_modules/@opensheetjs/core/dist/engine.worker.js?worker_file&type=module",
+          "http://127.0.0.1:5191/embedded/sheets/node_modules/.pnpm/@opensheetjs+core@file+tarballs+core.tgz/node_modules/@opensheetjs/core/dist/engine.worker.js?worker_file&type=module",
+          "http://127.0.0.1:5191/embedded/sheets/node_modules/.pnpm/@opensheetjs+core@file+tarballs+core.tgz/node_modules/@opensheetjs/core/dist/engine.worker.js?worker_file&type=module",
+          "http://127.0.0.1:5191/embedded/sheets/node_modules/.pnpm/@opensheetjs+core@file+tarballs+core.tgz/node_modules/@opensheetjs/core/dist/engine.worker.js?worker_file&type=module",
+          "http://127.0.0.1:5191/embedded/sheets/node_modules/.pnpm/@opensheetjs+core@file+tarballs+core.tgz/node_modules/@opensheetjs/core/dist/engine.worker.js?worker_file&type=module",
+          "http://127.0.0.1:5191/embedded/sheets/node_modules/.pnpm/@opensheetjs+core@file+tarballs+core.tgz/node_modules/@opensheetjs/core/dist/engine.worker.js?worker_file&type=module",
+          "http://127.0.0.1:5191/embedded/sheets/node_modules/.pnpm/@opensheetjs+core@file+tarballs+core.tgz/node_modules/@opensheetjs/core/dist/engine.worker.js?worker_file&type=module",
+          "http://127.0.0.1:5191/embedded/sheets/node_modules/.pnpm/@opensheetjs+core@file+tarballs+core.tgz/node_modules/@opensheetjs/core/dist/engine.worker.js?worker_file&type=module",
+          "http://127.0.0.1:5191/embedded/sheets/node_modules/.pnpm/@opensheetjs+core@file+tarballs+core.tgz/node_modules/@opensheetjs/core/dist/engine.worker.js?worker_file&type=module",
+          "http://127.0.0.1:5191/embedded/sheets/node_modules/.pnpm/@opensheetjs+core@file+tarballs+core.tgz/node_modules/@opensheetjs/core/dist/engine.worker.js?worker_file&type=module",
+          "http://127.0.0.1:5191/embedded/sheets/node_modules/.pnpm/@opensheetjs+core@file+tarballs+core.tgz/node_modules/@opensheetjs/core/dist/engine.worker.js?worker_file&type=module",
+          "http://127.0.0.1:5191/embedded/sheets/node_modules/.pnpm/@opensheetjs+core@file+tarballs+core.tgz/node_modules/@opensheetjs/core/dist/engine.worker.js?worker_file&type=module",
+          "http://127.0.0.1:5191/embedded/sheets/node_modules/.pnpm/@opensheetjs+core@file+tarballs+core.tgz/node_modules/@opensheetjs/core/dist/engine.worker.js?worker_file&type=module",
+          "http://127.0.0.1:5191/embedded/sheets/node_modules/.pnpm/@opensheetjs+core@file+tarballs+core.tgz/node_modules/@opensheetjs/core/dist/engine.worker.js?worker_file&type=module"
+        ]
+      },
+      "status": "passed"
+    },
+    {
+      "engine": "webkit",
+      "browserVersion": "26.6",
+      "mode": "production",
+      "framework": "react",
+      "checks": [
+        "initialFile is mount-only; readOnly updates",
+        "current callbacks, controlled replacement, unmount and writer lock release",
+        "unmount during async readiness suppresses stale callbacks",
+        "ten rapid navigation cycles leave no stale readiness or Workers",
+        "async initialization errors reach host",
+        "nine construction failures release resources and permit remount",
+        "throwing and rejecting initialization observers are contained",
+        "pending action rejection after unmount is silent"
+      ],
+      "startup": {
+        "url": "http://127.0.0.1:5192/embedded/sheets/?framework=react",
+        "status": 200,
+        "domContentLoadedMs": 51
+      },
+      "csp": "default-src 'none'; script-src 'self'; worker-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'self'; font-src 'self'; base-uri 'none'; object-src 'none'; frame-ancestors 'none'",
+      "deployment": {
+        "violations": [],
+        "styles": [
+          "http://127.0.0.1:5192/embedded/sheets/assets/main-D-j6LMi3.css"
+        ],
+        "workers": [
+          "http://127.0.0.1:5192/embedded/sheets/assets/engine.worker-yZnvT7rU.js",
+          "http://127.0.0.1:5192/embedded/sheets/assets/engine.worker-yZnvT7rU.js",
+          "http://127.0.0.1:5192/embedded/sheets/assets/engine.worker-yZnvT7rU.js",
+          "http://127.0.0.1:5192/embedded/sheets/assets/engine.worker-yZnvT7rU.js",
+          "http://127.0.0.1:5192/embedded/sheets/assets/engine.worker-yZnvT7rU.js",
+          "http://127.0.0.1:5192/embedded/sheets/assets/engine.worker-yZnvT7rU.js",
+          "http://127.0.0.1:5192/embedded/sheets/assets/engine.worker-yZnvT7rU.js",
+          "http://127.0.0.1:5192/embedded/sheets/assets/engine.worker-yZnvT7rU.js",
+          "http://127.0.0.1:5192/embedded/sheets/assets/engine.worker-yZnvT7rU.js",
+          "http://127.0.0.1:5192/embedded/sheets/assets/engine.worker-yZnvT7rU.js",
+          "http://127.0.0.1:5192/embedded/sheets/assets/engine.worker-yZnvT7rU.js",
+          "http://127.0.0.1:5192/embedded/sheets/assets/engine.worker-yZnvT7rU.js",
+          "http://127.0.0.1:5192/embedded/sheets/assets/engine.worker-yZnvT7rU.js",
+          "http://127.0.0.1:5192/embedded/sheets/assets/engine.worker-yZnvT7rU.js",
+          "http://127.0.0.1:5192/embedded/sheets/assets/engine.worker-yZnvT7rU.js",
+          "http://127.0.0.1:5192/embedded/sheets/assets/engine.worker-yZnvT7rU.js",
+          "http://127.0.0.1:5192/embedded/sheets/assets/engine.worker-yZnvT7rU.js",
+          "http://127.0.0.1:5192/embedded/sheets/assets/engine.worker-yZnvT7rU.js",
+          "http://127.0.0.1:5192/embedded/sheets/assets/engine.worker-yZnvT7rU.js",
+          "http://127.0.0.1:5192/embedded/sheets/assets/engine.worker-yZnvT7rU.js",
+          "http://127.0.0.1:5192/embedded/sheets/assets/engine.worker-yZnvT7rU.js",
+          "http://127.0.0.1:5192/embedded/sheets/assets/engine.worker-yZnvT7rU.js",
+          "http://127.0.0.1:5192/embedded/sheets/assets/engine.worker-yZnvT7rU.js",
+          "http://127.0.0.1:5192/embedded/sheets/assets/engine.worker-yZnvT7rU.js",
+          "http://127.0.0.1:5192/embedded/sheets/assets/engine.worker-yZnvT7rU.js"
+        ]
+      },
+      "status": "passed"
+    },
+    {
+      "engine": "webkit",
+      "browserVersion": "26.6",
+      "mode": "production",
+      "framework": "vue",
+      "checks": [
+        "initialFile is mount-only; readOnly updates",
+        "current callbacks, controlled replacement, unmount and writer lock release",
+        "unmount during async readiness suppresses stale callbacks",
+        "ten rapid navigation cycles leave no stale readiness or Workers",
+        "async initialization errors reach host",
+        "nine construction failures release resources and permit remount",
+        "pending action rejection after unmount is silent"
+      ],
+      "startup": {
+        "url": "http://127.0.0.1:5192/embedded/sheets/?framework=vue",
+        "status": 200,
+        "domContentLoadedMs": 38
+      },
+      "csp": "default-src 'none'; script-src 'self'; worker-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'self'; font-src 'self'; base-uri 'none'; object-src 'none'; frame-ancestors 'none'",
+      "deployment": {
+        "violations": [],
+        "styles": [
+          "http://127.0.0.1:5192/embedded/sheets/assets/main-D-j6LMi3.css"
+        ],
+        "workers": [
+          "http://127.0.0.1:5192/embedded/sheets/assets/engine.worker-yZnvT7rU.js",
+          "http://127.0.0.1:5192/embedded/sheets/assets/engine.worker-yZnvT7rU.js",
+          "http://127.0.0.1:5192/embedded/sheets/assets/engine.worker-yZnvT7rU.js",
+          "http://127.0.0.1:5192/embedded/sheets/assets/engine.worker-yZnvT7rU.js",
+          "http://127.0.0.1:5192/embedded/sheets/assets/engine.worker-yZnvT7rU.js",
+          "http://127.0.0.1:5192/embedded/sheets/assets/engine.worker-yZnvT7rU.js",
+          "http://127.0.0.1:5192/embedded/sheets/assets/engine.worker-yZnvT7rU.js",
+          "http://127.0.0.1:5192/embedded/sheets/assets/engine.worker-yZnvT7rU.js",
+          "http://127.0.0.1:5192/embedded/sheets/assets/engine.worker-yZnvT7rU.js",
+          "http://127.0.0.1:5192/embedded/sheets/assets/engine.worker-yZnvT7rU.js",
+          "http://127.0.0.1:5192/embedded/sheets/assets/engine.worker-yZnvT7rU.js",
+          "http://127.0.0.1:5192/embedded/sheets/assets/engine.worker-yZnvT7rU.js",
+          "http://127.0.0.1:5192/embedded/sheets/assets/engine.worker-yZnvT7rU.js",
+          "http://127.0.0.1:5192/embedded/sheets/assets/engine.worker-yZnvT7rU.js",
+          "http://127.0.0.1:5192/embedded/sheets/assets/engine.worker-yZnvT7rU.js",
+          "http://127.0.0.1:5192/embedded/sheets/assets/engine.worker-yZnvT7rU.js",
+          "http://127.0.0.1:5192/embedded/sheets/assets/engine.worker-yZnvT7rU.js",
+          "http://127.0.0.1:5192/embedded/sheets/assets/engine.worker-yZnvT7rU.js",
+          "http://127.0.0.1:5192/embedded/sheets/assets/engine.worker-yZnvT7rU.js",
+          "http://127.0.0.1:5192/embedded/sheets/assets/engine.worker-yZnvT7rU.js",
+          "http://127.0.0.1:5192/embedded/sheets/assets/engine.worker-yZnvT7rU.js",
+          "http://127.0.0.1:5192/embedded/sheets/assets/engine.worker-yZnvT7rU.js",
+          "http://127.0.0.1:5192/embedded/sheets/assets/engine.worker-yZnvT7rU.js",
+          "http://127.0.0.1:5192/embedded/sheets/assets/engine.worker-yZnvT7rU.js",
+          "http://127.0.0.1:5192/embedded/sheets/assets/engine.worker-yZnvT7rU.js"
+        ]
+      },
+      "status": "passed"
+    },
+    {
+      "engine": "webkit",
+      "browserVersion": "26.6",
+      "mode": "hydration",
+      "framework": "react",
+      "checks": [
+        "hydrates the server-rendered host without replacement or mismatch",
+        "initialFile is mount-only; readOnly updates",
+        "current callbacks, controlled replacement, unmount and writer lock release",
+        "unmount during async readiness suppresses stale callbacks",
+        "ten rapid navigation cycles leave no stale readiness or Workers",
+        "async initialization errors reach host",
+        "nine construction failures release resources and permit remount",
+        "throwing and rejecting initialization observers are contained",
+        "pending action rejection after unmount is silent"
+      ],
+      "startup": {
+        "url": "http://127.0.0.1:5192/embedded/sheets/react.html?framework=react",
+        "status": 200,
+        "domContentLoadedMs": 37
+      },
+      "csp": "default-src 'none'; script-src 'self'; worker-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'self'; font-src 'self'; base-uri 'none'; object-src 'none'; frame-ancestors 'none'",
+      "deployment": {
+        "violations": [],
+        "styles": [
+          "http://127.0.0.1:5192/embedded/sheets/assets/main-D-j6LMi3.css"
+        ],
+        "workers": [
+          "http://127.0.0.1:5192/embedded/sheets/assets/engine.worker-yZnvT7rU.js",
+          "http://127.0.0.1:5192/embedded/sheets/assets/engine.worker-yZnvT7rU.js",
+          "http://127.0.0.1:5192/embedded/sheets/assets/engine.worker-yZnvT7rU.js",
+          "http://127.0.0.1:5192/embedded/sheets/assets/engine.worker-yZnvT7rU.js",
+          "http://127.0.0.1:5192/embedded/sheets/assets/engine.worker-yZnvT7rU.js",
+          "http://127.0.0.1:5192/embedded/sheets/assets/engine.worker-yZnvT7rU.js",
+          "http://127.0.0.1:5192/embedded/sheets/assets/engine.worker-yZnvT7rU.js",
+          "http://127.0.0.1:5192/embedded/sheets/assets/engine.worker-yZnvT7rU.js",
+          "http://127.0.0.1:5192/embedded/sheets/assets/engine.worker-yZnvT7rU.js",
+          "http://127.0.0.1:5192/embedded/sheets/assets/engine.worker-yZnvT7rU.js",
+          "http://127.0.0.1:5192/embedded/sheets/assets/engine.worker-yZnvT7rU.js",
+          "http://127.0.0.1:5192/embedded/sheets/assets/engine.worker-yZnvT7rU.js",
+          "http://127.0.0.1:5192/embedded/sheets/assets/engine.worker-yZnvT7rU.js",
+          "http://127.0.0.1:5192/embedded/sheets/assets/engine.worker-yZnvT7rU.js",
+          "http://127.0.0.1:5192/embedded/sheets/assets/engine.worker-yZnvT7rU.js",
+          "http://127.0.0.1:5192/embedded/sheets/assets/engine.worker-yZnvT7rU.js",
+          "http://127.0.0.1:5192/embedded/sheets/assets/engine.worker-yZnvT7rU.js",
+          "http://127.0.0.1:5192/embedded/sheets/assets/engine.worker-yZnvT7rU.js",
+          "http://127.0.0.1:5192/embedded/sheets/assets/engine.worker-yZnvT7rU.js",
+          "http://127.0.0.1:5192/embedded/sheets/assets/engine.worker-yZnvT7rU.js",
+          "http://127.0.0.1:5192/embedded/sheets/assets/engine.worker-yZnvT7rU.js",
+          "http://127.0.0.1:5192/embedded/sheets/assets/engine.worker-yZnvT7rU.js",
+          "http://127.0.0.1:5192/embedded/sheets/assets/engine.worker-yZnvT7rU.js",
+          "http://127.0.0.1:5192/embedded/sheets/assets/engine.worker-yZnvT7rU.js",
+          "http://127.0.0.1:5192/embedded/sheets/assets/engine.worker-yZnvT7rU.js"
+        ]
+      },
+      "status": "passed"
+    },
+    {
+      "engine": "webkit",
+      "browserVersion": "26.6",
+      "mode": "hydration",
+      "framework": "vue",
+      "checks": [
+        "hydrates the server-rendered host without replacement or mismatch",
+        "initialFile is mount-only; readOnly updates",
+        "current callbacks, controlled replacement, unmount and writer lock release",
+        "unmount during async readiness suppresses stale callbacks",
+        "ten rapid navigation cycles leave no stale readiness or Workers",
+        "async initialization errors reach host",
+        "nine construction failures release resources and permit remount",
+        "pending action rejection after unmount is silent"
+      ],
+      "startup": {
+        "url": "http://127.0.0.1:5192/embedded/sheets/vue.html?framework=vue",
+        "status": 200,
+        "domContentLoadedMs": 41
+      },
+      "csp": "default-src 'none'; script-src 'self'; worker-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'self'; font-src 'self'; base-uri 'none'; object-src 'none'; frame-ancestors 'none'",
+      "deployment": {
+        "violations": [],
+        "styles": [
+          "http://127.0.0.1:5192/embedded/sheets/assets/main-D-j6LMi3.css"
+        ],
+        "workers": [
+          "http://127.0.0.1:5192/embedded/sheets/assets/engine.worker-yZnvT7rU.js",
+          "http://127.0.0.1:5192/embedded/sheets/assets/engine.worker-yZnvT7rU.js",
+          "http://127.0.0.1:5192/embedded/sheets/assets/engine.worker-yZnvT7rU.js",
+          "http://127.0.0.1:5192/embedded/sheets/assets/engine.worker-yZnvT7rU.js",
+          "http://127.0.0.1:5192/embedded/sheets/assets/engine.worker-yZnvT7rU.js",
+          "http://127.0.0.1:5192/embedded/sheets/assets/engine.worker-yZnvT7rU.js",
+          "http://127.0.0.1:5192/embedded/sheets/assets/engine.worker-yZnvT7rU.js",
+          "http://127.0.0.1:5192/embedded/sheets/assets/engine.worker-yZnvT7rU.js",
+          "http://127.0.0.1:5192/embedded/sheets/assets/engine.worker-yZnvT7rU.js",
+          "http://127.0.0.1:5192/embedded/sheets/assets/engine.worker-yZnvT7rU.js",
+          "http://127.0.0.1:5192/embedded/sheets/assets/engine.worker-yZnvT7rU.js",
+          "http://127.0.0.1:5192/embedded/sheets/assets/engine.worker-yZnvT7rU.js",
+          "http://127.0.0.1:5192/embedded/sheets/assets/engine.worker-yZnvT7rU.js",
+          "http://127.0.0.1:5192/embedded/sheets/assets/engine.worker-yZnvT7rU.js",
+          "http://127.0.0.1:5192/embedded/sheets/assets/engine.worker-yZnvT7rU.js",
+          "http://127.0.0.1:5192/embedded/sheets/assets/engine.worker-yZnvT7rU.js",
+          "http://127.0.0.1:5192/embedded/sheets/assets/engine.worker-yZnvT7rU.js",
+          "http://127.0.0.1:5192/embedded/sheets/assets/engine.worker-yZnvT7rU.js",
+          "http://127.0.0.1:5192/embedded/sheets/assets/engine.worker-yZnvT7rU.js",
+          "http://127.0.0.1:5192/embedded/sheets/assets/engine.worker-yZnvT7rU.js",
+          "http://127.0.0.1:5192/embedded/sheets/assets/engine.worker-yZnvT7rU.js",
+          "http://127.0.0.1:5192/embedded/sheets/assets/engine.worker-yZnvT7rU.js",
+          "http://127.0.0.1:5192/embedded/sheets/assets/engine.worker-yZnvT7rU.js",
+          "http://127.0.0.1:5192/embedded/sheets/assets/engine.worker-yZnvT7rU.js",
+          "http://127.0.0.1:5192/embedded/sheets/assets/engine.worker-yZnvT7rU.js"
+        ]
+      },
+      "status": "passed"
+    },
+    {
+      "engine": "firefox",
+      "browserVersion": "155.0",
+      "mode": "development",
+      "framework": "react",
+      "checks": [
+        "initialFile is mount-only; readOnly updates",
+        "current callbacks, controlled replacement, unmount and writer lock release",
+        "unmount during async readiness suppresses stale callbacks",
+        "Strict Mode replay releases its Worker after delayed storage cleanup",
+        "ten rapid navigation cycles leave no stale readiness or Workers",
+        "async initialization errors reach host",
+        "nine construction failures release resources and permit remount",
+        "throwing and rejecting initialization observers are contained",
+        "pending action rejection after unmount is silent"
+      ],
+      "startup": {
+        "url": "http://127.0.0.1:5191/embedded/sheets/?framework=react",
+        "status": 200,
+        "domContentLoadedMs": 1318
+      },
+      "deployment": {
+        "violations": [],
+        "styles": [],
+        "workers": [
+          "http://127.0.0.1:5191/embedded/sheets/node_modules/.pnpm/@opensheetjs+core@file+tarballs+core.tgz/node_modules/@opensheetjs/core/dist/engine.worker.js?worker_file&type=module",
+          "http://127.0.0.1:5191/embedded/sheets/node_modules/.pnpm/@opensheetjs+core@file+tarballs+core.tgz/node_modules/@opensheetjs/core/dist/engine.worker.js?worker_file&type=module",
+          "http://127.0.0.1:5191/embedded/sheets/node_modules/.pnpm/@opensheetjs+core@file+tarballs+core.tgz/node_modules/@opensheetjs/core/dist/engine.worker.js?worker_file&type=module",
+          "http://127.0.0.1:5191/embedded/sheets/node_modules/.pnpm/@opensheetjs+core@file+tarballs+core.tgz/node_modules/@opensheetjs/core/dist/engine.worker.js?worker_file&type=module",
+          "http://127.0.0.1:5191/embedded/sheets/node_modules/.pnpm/@opensheetjs+core@file+tarballs+core.tgz/node_modules/@opensheetjs/core/dist/engine.worker.js?worker_file&type=module",
+          "http://127.0.0.1:5191/embedded/sheets/node_modules/.pnpm/@opensheetjs+core@file+tarballs+core.tgz/node_modules/@opensheetjs/core/dist/engine.worker.js?worker_file&type=module",
+          "http://127.0.0.1:5191/embedded/sheets/node_modules/.pnpm/@opensheetjs+core@file+tarballs+core.tgz/node_modules/@opensheetjs/core/dist/engine.worker.js?worker_file&type=module",
+          "http://127.0.0.1:5191/embedded/sheets/node_modules/.pnpm/@opensheetjs+core@file+tarballs+core.tgz/node_modules/@opensheetjs/core/dist/engine.worker.js?worker_file&type=module",
+          "http://127.0.0.1:5191/embedded/sheets/node_modules/.pnpm/@opensheetjs+core@file+tarballs+core.tgz/node_modules/@opensheetjs/core/dist/engine.worker.js?worker_file&type=module",
+          "http://127.0.0.1:5191/embedded/sheets/node_modules/.pnpm/@opensheetjs+core@file+tarballs+core.tgz/node_modules/@opensheetjs/core/dist/engine.worker.js?worker_file&type=module",
+          "http://127.0.0.1:5191/embedded/sheets/node_modules/.pnpm/@opensheetjs+core@file+tarballs+core.tgz/node_modules/@opensheetjs/core/dist/engine.worker.js?worker_file&type=module",
+          "http://127.0.0.1:5191/embedded/sheets/node_modules/.pnpm/@opensheetjs+core@file+tarballs+core.tgz/node_modules/@opensheetjs/core/dist/engine.worker.js?worker_file&type=module",
+          "http://127.0.0.1:5191/embedded/sheets/node_modules/.pnpm/@opensheetjs+core@file+tarballs+core.tgz/node_modules/@opensheetjs/core/dist/engine.worker.js?worker_file&type=module",
+          "http://127.0.0.1:5191/embedded/sheets/node_modules/.pnpm/@opensheetjs+core@file+tarballs+core.tgz/node_modules/@opensheetjs/core/dist/engine.worker.js?worker_file&type=module",
+          "http://127.0.0.1:5191/embedded/sheets/node_modules/.pnpm/@opensheetjs+core@file+tarballs+core.tgz/node_modules/@opensheetjs/core/dist/engine.worker.js?worker_file&type=module",
+          "http://127.0.0.1:5191/embedded/sheets/node_modules/.pnpm/@opensheetjs+core@file+tarballs+core.tgz/node_modules/@opensheetjs/core/dist/engine.worker.js?worker_file&type=module",
+          "http://127.0.0.1:5191/embedded/sheets/node_modules/.pnpm/@opensheetjs+core@file+tarballs+core.tgz/node_modules/@opensheetjs/core/dist/engine.worker.js?worker_file&type=module",
+          "http://127.0.0.1:5191/embedded/sheets/node_modules/.pnpm/@opensheetjs+core@file+tarballs+core.tgz/node_modules/@opensheetjs/core/dist/engine.worker.js?worker_file&type=module",
+          "http://127.0.0.1:5191/embedded/sheets/node_modules/.pnpm/@opensheetjs+core@file+tarballs+core.tgz/node_modules/@opensheetjs/core/dist/engine.worker.js?worker_file&type=module",
+          "http://127.0.0.1:5191/embedded/sheets/node_modules/.pnpm/@opensheetjs+core@file+tarballs+core.tgz/node_modules/@opensheetjs/core/dist/engine.worker.js?worker_file&type=module",
+          "http://127.0.0.1:5191/embedded/sheets/node_modules/.pnpm/@opensheetjs+core@file+tarballs+core.tgz/node_modules/@opensheetjs/core/dist/engine.worker.js?worker_file&type=module",
+          "http://127.0.0.1:5191/embedded/sheets/node_modules/.pnpm/@opensheetjs+core@file+tarballs+core.tgz/node_modules/@opensheetjs/core/dist/engine.worker.js?worker_file&type=module",
+          "http://127.0.0.1:5191/embedded/sheets/node_modules/.pnpm/@opensheetjs+core@file+tarballs+core.tgz/node_modules/@opensheetjs/core/dist/engine.worker.js?worker_file&type=module",
+          "http://127.0.0.1:5191/embedded/sheets/node_modules/.pnpm/@opensheetjs+core@file+tarballs+core.tgz/node_modules/@opensheetjs/core/dist/engine.worker.js?worker_file&type=module",
+          "http://127.0.0.1:5191/embedded/sheets/node_modules/.pnpm/@opensheetjs+core@file+tarballs+core.tgz/node_modules/@opensheetjs/core/dist/engine.worker.js?worker_file&type=module",
+          "http://127.0.0.1:5191/embedded/sheets/node_modules/.pnpm/@opensheetjs+core@file+tarballs+core.tgz/node_modules/@opensheetjs/core/dist/engine.worker.js?worker_file&type=module",
+          "http://127.0.0.1:5191/embedded/sheets/node_modules/.pnpm/@opensheetjs+core@file+tarballs+core.tgz/node_modules/@opensheetjs/core/dist/engine.worker.js?worker_file&type=module",
+          "http://127.0.0.1:5191/embedded/sheets/node_modules/.pnpm/@opensheetjs+core@file+tarballs+core.tgz/node_modules/@opensheetjs/core/dist/engine.worker.js?worker_file&type=module",
+          "http://127.0.0.1:5191/embedded/sheets/node_modules/.pnpm/@opensheetjs+core@file+tarballs+core.tgz/node_modules/@opensheetjs/core/dist/engine.worker.js?worker_file&type=module",
+          "http://127.0.0.1:5191/embedded/sheets/node_modules/.pnpm/@opensheetjs+core@file+tarballs+core.tgz/node_modules/@opensheetjs/core/dist/engine.worker.js?worker_file&type=module",
+          "http://127.0.0.1:5191/embedded/sheets/node_modules/.pnpm/@opensheetjs+core@file+tarballs+core.tgz/node_modules/@opensheetjs/core/dist/engine.worker.js?worker_file&type=module",
+          "http://127.0.0.1:5191/embedded/sheets/node_modules/.pnpm/@opensheetjs+core@file+tarballs+core.tgz/node_modules/@opensheetjs/core/dist/engine.worker.js?worker_file&type=module",
+          "http://127.0.0.1:5191/embedded/sheets/node_modules/.pnpm/@opensheetjs+core@file+tarballs+core.tgz/node_modules/@opensheetjs/core/dist/engine.worker.js?worker_file&type=module",
+          "http://127.0.0.1:5191/embedded/sheets/node_modules/.pnpm/@opensheetjs+core@file+tarballs+core.tgz/node_modules/@opensheetjs/core/dist/engine.worker.js?worker_file&type=module",
+          "http://127.0.0.1:5191/embedded/sheets/node_modules/.pnpm/@opensheetjs+core@file+tarballs+core.tgz/node_modules/@opensheetjs/core/dist/engine.worker.js?worker_file&type=module",
+          "http://127.0.0.1:5191/embedded/sheets/node_modules/.pnpm/@opensheetjs+core@file+tarballs+core.tgz/node_modules/@opensheetjs/core/dist/engine.worker.js?worker_file&type=module",
+          "http://127.0.0.1:5191/embedded/sheets/node_modules/.pnpm/@opensheetjs+core@file+tarballs+core.tgz/node_modules/@opensheetjs/core/dist/engine.worker.js?worker_file&type=module",
+          "http://127.0.0.1:5191/embedded/sheets/node_modules/.pnpm/@opensheetjs+core@file+tarballs+core.tgz/node_modules/@opensheetjs/core/dist/engine.worker.js?worker_file&type=module",
+          "http://127.0.0.1:5191/embedded/sheets/node_modules/.pnpm/@opensheetjs+core@file+tarballs+core.tgz/node_modules/@opensheetjs/core/dist/engine.worker.js?worker_file&type=module",
+          "http://127.0.0.1:5191/embedded/sheets/node_modules/.pnpm/@opensheetjs+core@file+tarballs+core.tgz/node_modules/@opensheetjs/core/dist/engine.worker.js?worker_file&type=module",
+          "http://127.0.0.1:5191/embedded/sheets/node_modules/.pnpm/@opensheetjs+core@file+tarballs+core.tgz/node_modules/@opensheetjs/core/dist/engine.worker.js?worker_file&type=module",
+          "http://127.0.0.1:5191/embedded/sheets/node_modules/.pnpm/@opensheetjs+core@file+tarballs+core.tgz/node_modules/@opensheetjs/core/dist/engine.worker.js?worker_file&type=module",
+          "http://127.0.0.1:5191/embedded/sheets/node_modules/.pnpm/@opensheetjs+core@file+tarballs+core.tgz/node_modules/@opensheetjs/core/dist/engine.worker.js?worker_file&type=module",
+          "http://127.0.0.1:5191/embedded/sheets/node_modules/.pnpm/@opensheetjs+core@file+tarballs+core.tgz/node_modules/@opensheetjs/core/dist/engine.worker.js?worker_file&type=module",
+          "http://127.0.0.1:5191/embedded/sheets/node_modules/.pnpm/@opensheetjs+core@file+tarballs+core.tgz/node_modules/@opensheetjs/core/dist/engine.worker.js?worker_file&type=module",
+          "http://127.0.0.1:5191/embedded/sheets/node_modules/.pnpm/@opensheetjs+core@file+tarballs+core.tgz/node_modules/@opensheetjs/core/dist/engine.worker.js?worker_file&type=module",
+          "http://127.0.0.1:5191/embedded/sheets/node_modules/.pnpm/@opensheetjs+core@file+tarballs+core.tgz/node_modules/@opensheetjs/core/dist/engine.worker.js?worker_file&type=module",
+          "http://127.0.0.1:5191/embedded/sheets/node_modules/.pnpm/@opensheetjs+core@file+tarballs+core.tgz/node_modules/@opensheetjs/core/dist/engine.worker.js?worker_file&type=module"
+        ]
+      },
+      "status": "passed"
+    },
+    {
+      "engine": "firefox",
+      "browserVersion": "155.0",
+      "mode": "development",
+      "framework": "vue",
+      "checks": [
+        "initialFile is mount-only; readOnly updates",
+        "current callbacks, controlled replacement, unmount and writer lock release",
+        "unmount during async readiness suppresses stale callbacks",
+        "ten rapid navigation cycles leave no stale readiness or Workers",
+        "async initialization errors reach host",
+        "nine construction failures release resources and permit remount",
+        "pending action rejection after unmount is silent"
+      ],
+      "startup": {
+        "url": "http://127.0.0.1:5191/embedded/sheets/?framework=vue",
+        "status": 200,
+        "domContentLoadedMs": 844
+      },
+      "deployment": {
+        "violations": [],
+        "styles": [],
+        "workers": [
+          "http://127.0.0.1:5191/embedded/sheets/node_modules/.pnpm/@opensheetjs+core@file+tarballs+core.tgz/node_modules/@opensheetjs/core/dist/engine.worker.js?worker_file&type=module",
+          "http://127.0.0.1:5191/embedded/sheets/node_modules/.pnpm/@opensheetjs+core@file+tarballs+core.tgz/node_modules/@opensheetjs/core/dist/engine.worker.js?worker_file&type=module",
+          "http://127.0.0.1:5191/embedded/sheets/node_modules/.pnpm/@opensheetjs+core@file+tarballs+core.tgz/node_modules/@opensheetjs/core/dist/engine.worker.js?worker_file&type=module",
+          "http://127.0.0.1:5191/embedded/sheets/node_modules/.pnpm/@opensheetjs+core@file+tarballs+core.tgz/node_modules/@opensheetjs/core/dist/engine.worker.js?worker_file&type=module",
+          "http://127.0.0.1:5191/embedded/sheets/node_modules/.pnpm/@opensheetjs+core@file+tarballs+core.tgz/node_modules/@opensheetjs/core/dist/engine.worker.js?worker_file&type=module",
+          "http://127.0.0.1:5191/embedded/sheets/node_modules/.pnpm/@opensheetjs+core@file+tarballs+core.tgz/node_modules/@opensheetjs/core/dist/engine.worker.js?worker_file&type=module",
+          "http://127.0.0.1:5191/embedded/sheets/node_modules/.pnpm/@opensheetjs+core@file+tarballs+core.tgz/node_modules/@opensheetjs/core/dist/engine.worker.js?worker_file&type=module",
+          "http://127.0.0.1:5191/embedded/sheets/node_modules/.pnpm/@opensheetjs+core@file+tarballs+core.tgz/node_modules/@opensheetjs/core/dist/engine.worker.js?worker_file&type=module",
+          "http://127.0.0.1:5191/embedded/sheets/node_modules/.pnpm/@opensheetjs+core@file+tarballs+core.tgz/node_modules/@opensheetjs/core/dist/engine.worker.js?worker_file&type=module",
+          "http://127.0.0.1:5191/embedded/sheets/node_modules/.pnpm/@opensheetjs+core@file+tarballs+core.tgz/node_modules/@opensheetjs/core/dist/engine.worker.js?worker_file&type=module",
+          "http://127.0.0.1:5191/embedded/sheets/node_modules/.pnpm/@opensheetjs+core@file+tarballs+core.tgz/node_modules/@opensheetjs/core/dist/engine.worker.js?worker_file&type=module",
+          "http://127.0.0.1:5191/embedded/sheets/node_modules/.pnpm/@opensheetjs+core@file+tarballs+core.tgz/node_modules/@opensheetjs/core/dist/engine.worker.js?worker_file&type=module",
+          "http://127.0.0.1:5191/embedded/sheets/node_modules/.pnpm/@opensheetjs+core@file+tarballs+core.tgz/node_modules/@opensheetjs/core/dist/engine.worker.js?worker_file&type=module",
+          "http://127.0.0.1:5191/embedded/sheets/node_modules/.pnpm/@opensheetjs+core@file+tarballs+core.tgz/node_modules/@opensheetjs/core/dist/engine.worker.js?worker_file&type=module",
+          "http://127.0.0.1:5191/embedded/sheets/node_modules/.pnpm/@opensheetjs+core@file+tarballs+core.tgz/node_modules/@opensheetjs/core/dist/engine.worker.js?worker_file&type=module",
+          "http://127.0.0.1:5191/embedded/sheets/node_modules/.pnpm/@opensheetjs+core@file+tarballs+core.tgz/node_modules/@opensheetjs/core/dist/engine.worker.js?worker_file&type=module",
+          "http://127.0.0.1:5191/embedded/sheets/node_modules/.pnpm/@opensheetjs+core@file+tarballs+core.tgz/node_modules/@opensheetjs/core/dist/engine.worker.js?worker_file&type=module",
+          "http://127.0.0.1:5191/embedded/sheets/node_modules/.pnpm/@opensheetjs+core@file+tarballs+core.tgz/node_modules/@opensheetjs/core/dist/engine.worker.js?worker_file&type=module",
+          "http://127.0.0.1:5191/embedded/sheets/node_modules/.pnpm/@opensheetjs+core@file+tarballs+core.tgz/node_modules/@opensheetjs/core/dist/engine.worker.js?worker_file&type=module",
+          "http://127.0.0.1:5191/embedded/sheets/node_modules/.pnpm/@opensheetjs+core@file+tarballs+core.tgz/node_modules/@opensheetjs/core/dist/engine.worker.js?worker_file&type=module",
+          "http://127.0.0.1:5191/embedded/sheets/node_modules/.pnpm/@opensheetjs+core@file+tarballs+core.tgz/node_modules/@opensheetjs/core/dist/engine.worker.js?worker_file&type=module",
+          "http://127.0.0.1:5191/embedded/sheets/node_modules/.pnpm/@opensheetjs+core@file+tarballs+core.tgz/node_modules/@opensheetjs/core/dist/engine.worker.js?worker_file&type=module",
+          "http://127.0.0.1:5191/embedded/sheets/node_modules/.pnpm/@opensheetjs+core@file+tarballs+core.tgz/node_modules/@opensheetjs/core/dist/engine.worker.js?worker_file&type=module",
+          "http://127.0.0.1:5191/embedded/sheets/node_modules/.pnpm/@opensheetjs+core@file+tarballs+core.tgz/node_modules/@opensheetjs/core/dist/engine.worker.js?worker_file&type=module",
+          "http://127.0.0.1:5191/embedded/sheets/node_modules/.pnpm/@opensheetjs+core@file+tarballs+core.tgz/node_modules/@opensheetjs/core/dist/engine.worker.js?worker_file&type=module"
+        ]
+      },
+      "status": "passed"
+    },
+    {
+      "engine": "firefox",
+      "browserVersion": "155.0",
+      "mode": "production",
+      "framework": "react",
+      "checks": [
+        "initialFile is mount-only; readOnly updates",
+        "current callbacks, controlled replacement, unmount and writer lock release",
+        "unmount during async readiness suppresses stale callbacks",
+        "ten rapid navigation cycles leave no stale readiness or Workers",
+        "async initialization errors reach host",
+        "nine construction failures release resources and permit remount",
+        "throwing and rejecting initialization observers are contained",
+        "pending action rejection after unmount is silent"
+      ],
+      "startup": {
+        "url": "http://127.0.0.1:5192/embedded/sheets/?framework=react",
+        "status": 200,
+        "domContentLoadedMs": 78
+      },
+      "csp": "default-src 'none'; script-src 'self'; worker-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'self'; font-src 'self'; base-uri 'none'; object-src 'none'; frame-ancestors 'none'",
+      "deployment": {
+        "violations": [],
+        "styles": [
+          "http://127.0.0.1:5192/embedded/sheets/assets/main-D-j6LMi3.css"
+        ],
+        "workers": [
+          "http://127.0.0.1:5192/embedded/sheets/assets/engine.worker-yZnvT7rU.js",
+          "http://127.0.0.1:5192/embedded/sheets/assets/engine.worker-yZnvT7rU.js",
+          "http://127.0.0.1:5192/embedded/sheets/assets/engine.worker-yZnvT7rU.js",
+          "http://127.0.0.1:5192/embedded/sheets/assets/engine.worker-yZnvT7rU.js",
+          "http://127.0.0.1:5192/embedded/sheets/assets/engine.worker-yZnvT7rU.js",
+          "http://127.0.0.1:5192/embedded/sheets/assets/engine.worker-yZnvT7rU.js",
+          "http://127.0.0.1:5192/embedded/sheets/assets/engine.worker-yZnvT7rU.js",
+          "http://127.0.0.1:5192/embedded/sheets/assets/engine.worker-yZnvT7rU.js",
+          "http://127.0.0.1:5192/embedded/sheets/assets/engine.worker-yZnvT7rU.js",
+          "http://127.0.0.1:5192/embedded/sheets/assets/engine.worker-yZnvT7rU.js",
+          "http://127.0.0.1:5192/embedded/sheets/assets/engine.worker-yZnvT7rU.js",
+          "http://127.0.0.1:5192/embedded/sheets/assets/engine.worker-yZnvT7rU.js",
+          "http://127.0.0.1:5192/embedded/sheets/assets/engine.worker-yZnvT7rU.js",
+          "http://127.0.0.1:5192/embedded/sheets/assets/engine.worker-yZnvT7rU.js",
+          "http://127.0.0.1:5192/embedded/sheets/assets/engine.worker-yZnvT7rU.js",
+          "http://127.0.0.1:5192/embedded/sheets/assets/engine.worker-yZnvT7rU.js",
+          "http://127.0.0.1:5192/embedded/sheets/assets/engine.worker-yZnvT7rU.js",
+          "http://127.0.0.1:5192/embedded/sheets/assets/engine.worker-yZnvT7rU.js",
+          "http://127.0.0.1:5192/embedded/sheets/assets/engine.worker-yZnvT7rU.js",
+          "http://127.0.0.1:5192/embedded/sheets/assets/engine.worker-yZnvT7rU.js",
+          "http://127.0.0.1:5192/embedded/sheets/assets/engine.worker-yZnvT7rU.js",
+          "http://127.0.0.1:5192/embedded/sheets/assets/engine.worker-yZnvT7rU.js",
+          "http://127.0.0.1:5192/embedded/sheets/assets/engine.worker-yZnvT7rU.js",
+          "http://127.0.0.1:5192/embedded/sheets/assets/engine.worker-yZnvT7rU.js",
+          "http://127.0.0.1:5192/embedded/sheets/assets/engine.worker-yZnvT7rU.js"
+        ]
+      },
+      "status": "passed"
+    },
+    {
+      "engine": "firefox",
+      "browserVersion": "155.0",
+      "mode": "production",
+      "framework": "vue",
+      "checks": [
+        "initialFile is mount-only; readOnly updates",
+        "current callbacks, controlled replacement, unmount and writer lock release",
+        "unmount during async readiness suppresses stale callbacks",
+        "ten rapid navigation cycles leave no stale readiness or Workers",
+        "async initialization errors reach host",
+        "nine construction failures release resources and permit remount",
+        "pending action rejection after unmount is silent"
+      ],
+      "startup": {
+        "url": "http://127.0.0.1:5192/embedded/sheets/?framework=vue",
+        "status": 200,
+        "domContentLoadedMs": 58
+      },
+      "csp": "default-src 'none'; script-src 'self'; worker-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'self'; font-src 'self'; base-uri 'none'; object-src 'none'; frame-ancestors 'none'",
+      "deployment": {
+        "violations": [],
+        "styles": [
+          "http://127.0.0.1:5192/embedded/sheets/assets/main-D-j6LMi3.css"
+        ],
+        "workers": [
+          "http://127.0.0.1:5192/embedded/sheets/assets/engine.worker-yZnvT7rU.js",
+          "http://127.0.0.1:5192/embedded/sheets/assets/engine.worker-yZnvT7rU.js",
+          "http://127.0.0.1:5192/embedded/sheets/assets/engine.worker-yZnvT7rU.js",
+          "http://127.0.0.1:5192/embedded/sheets/assets/engine.worker-yZnvT7rU.js",
+          "http://127.0.0.1:5192/embedded/sheets/assets/engine.worker-yZnvT7rU.js",
+          "http://127.0.0.1:5192/embedded/sheets/assets/engine.worker-yZnvT7rU.js",
+          "http://127.0.0.1:5192/embedded/sheets/assets/engine.worker-yZnvT7rU.js",
+          "http://127.0.0.1:5192/embedded/sheets/assets/engine.worker-yZnvT7rU.js",
+          "http://127.0.0.1:5192/embedded/sheets/assets/engine.worker-yZnvT7rU.js",
+          "http://127.0.0.1:5192/embedded/sheets/assets/engine.worker-yZnvT7rU.js",
+          "http://127.0.0.1:5192/embedded/sheets/assets/engine.worker-yZnvT7rU.js",
+          "http://127.0.0.1:5192/embedded/sheets/assets/engine.worker-yZnvT7rU.js",
+          "http://127.0.0.1:5192/embedded/sheets/assets/engine.worker-yZnvT7rU.js",
+          "http://127.0.0.1:5192/embedded/sheets/assets/engine.worker-yZnvT7rU.js",
+          "http://127.0.0.1:5192/embedded/sheets/assets/engine.worker-yZnvT7rU.js",
+          "http://127.0.0.1:5192/embedded/sheets/assets/engine.worker-yZnvT7rU.js",
+          "http://127.0.0.1:5192/embedded/sheets/assets/engine.worker-yZnvT7rU.js",
+          "http://127.0.0.1:5192/embedded/sheets/assets/engine.worker-yZnvT7rU.js",
+          "http://127.0.0.1:5192/embedded/sheets/assets/engine.worker-yZnvT7rU.js",
+          "http://127.0.0.1:5192/embedded/sheets/assets/engine.worker-yZnvT7rU.js",
+          "http://127.0.0.1:5192/embedded/sheets/assets/engine.worker-yZnvT7rU.js",
+          "http://127.0.0.1:5192/embedded/sheets/assets/engine.worker-yZnvT7rU.js",
+          "http://127.0.0.1:5192/embedded/sheets/assets/engine.worker-yZnvT7rU.js",
+          "http://127.0.0.1:5192/embedded/sheets/assets/engine.worker-yZnvT7rU.js",
+          "http://127.0.0.1:5192/embedded/sheets/assets/engine.worker-yZnvT7rU.js"
+        ]
+      },
+      "status": "passed"
+    },
+    {
+      "engine": "firefox",
+      "browserVersion": "155.0",
+      "mode": "hydration",
+      "framework": "react",
+      "checks": [
+        "hydrates the server-rendered host without replacement or mismatch",
+        "initialFile is mount-only; readOnly updates",
+        "current callbacks, controlled replacement, unmount and writer lock release",
+        "unmount during async readiness suppresses stale callbacks",
+        "ten rapid navigation cycles leave no stale readiness or Workers",
+        "async initialization errors reach host",
+        "nine construction failures release resources and permit remount",
+        "throwing and rejecting initialization observers are contained",
+        "pending action rejection after unmount is silent"
+      ],
+      "startup": {
+        "url": "http://127.0.0.1:5192/embedded/sheets/react.html?framework=react",
+        "status": 200,
+        "domContentLoadedMs": 64
+      },
+      "csp": "default-src 'none'; script-src 'self'; worker-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'self'; font-src 'self'; base-uri 'none'; object-src 'none'; frame-ancestors 'none'",
+      "deployment": {
+        "violations": [],
+        "styles": [
+          "http://127.0.0.1:5192/embedded/sheets/assets/main-D-j6LMi3.css"
+        ],
+        "workers": [
+          "http://127.0.0.1:5192/embedded/sheets/assets/engine.worker-yZnvT7rU.js",
+          "http://127.0.0.1:5192/embedded/sheets/assets/engine.worker-yZnvT7rU.js",
+          "http://127.0.0.1:5192/embedded/sheets/assets/engine.worker-yZnvT7rU.js",
+          "http://127.0.0.1:5192/embedded/sheets/assets/engine.worker-yZnvT7rU.js",
+          "http://127.0.0.1:5192/embedded/sheets/assets/engine.worker-yZnvT7rU.js",
+          "http://127.0.0.1:5192/embedded/sheets/assets/engine.worker-yZnvT7rU.js",
+          "http://127.0.0.1:5192/embedded/sheets/assets/engine.worker-yZnvT7rU.js",
+          "http://127.0.0.1:5192/embedded/sheets/assets/engine.worker-yZnvT7rU.js",
+          "http://127.0.0.1:5192/embedded/sheets/assets/engine.worker-yZnvT7rU.js",
+          "http://127.0.0.1:5192/embedded/sheets/assets/engine.worker-yZnvT7rU.js",
+          "http://127.0.0.1:5192/embedded/sheets/assets/engine.worker-yZnvT7rU.js",
+          "http://127.0.0.1:5192/embedded/sheets/assets/engine.worker-yZnvT7rU.js",
+          "http://127.0.0.1:5192/embedded/sheets/assets/engine.worker-yZnvT7rU.js",
+          "http://127.0.0.1:5192/embedded/sheets/assets/engine.worker-yZnvT7rU.js",
+          "http://127.0.0.1:5192/embedded/sheets/assets/engine.worker-yZnvT7rU.js",
+          "http://127.0.0.1:5192/embedded/sheets/assets/engine.worker-yZnvT7rU.js",
+          "http://127.0.0.1:5192/embedded/sheets/assets/engine.worker-yZnvT7rU.js",
+          "http://127.0.0.1:5192/embedded/sheets/assets/engine.worker-yZnvT7rU.js",
+          "http://127.0.0.1:5192/embedded/sheets/assets/engine.worker-yZnvT7rU.js",
+          "http://127.0.0.1:5192/embedded/sheets/assets/engine.worker-yZnvT7rU.js",
+          "http://127.0.0.1:5192/embedded/sheets/assets/engine.worker-yZnvT7rU.js",
+          "http://127.0.0.1:5192/embedded/sheets/assets/engine.worker-yZnvT7rU.js",
+          "http://127.0.0.1:5192/embedded/sheets/assets/engine.worker-yZnvT7rU.js",
+          "http://127.0.0.1:5192/embedded/sheets/assets/engine.worker-yZnvT7rU.js",
+          "http://127.0.0.1:5192/embedded/sheets/assets/engine.worker-yZnvT7rU.js"
+        ]
+      },
+      "status": "passed"
+    },
+    {
+      "engine": "firefox",
+      "browserVersion": "155.0",
+      "mode": "hydration",
+      "framework": "vue",
+      "checks": [
+        "hydrates the server-rendered host without replacement or mismatch",
+        "initialFile is mount-only; readOnly updates",
+        "current callbacks, controlled replacement, unmount and writer lock release",
+        "unmount during async readiness suppresses stale callbacks",
+        "ten rapid navigation cycles leave no stale readiness or Workers",
+        "async initialization errors reach host",
+        "nine construction failures release resources and permit remount",
+        "pending action rejection after unmount is silent"
+      ],
+      "startup": {
+        "url": "http://127.0.0.1:5192/embedded/sheets/vue.html?framework=vue",
+        "status": 200,
+        "domContentLoadedMs": 64
+      },
+      "csp": "default-src 'none'; script-src 'self'; worker-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'self'; font-src 'self'; base-uri 'none'; object-src 'none'; frame-ancestors 'none'",
+      "deployment": {
+        "violations": [],
+        "styles": [
+          "http://127.0.0.1:5192/embedded/sheets/assets/main-D-j6LMi3.css"
+        ],
+        "workers": [
+          "http://127.0.0.1:5192/embedded/sheets/assets/engine.worker-yZnvT7rU.js",
+          "http://127.0.0.1:5192/embedded/sheets/assets/engine.worker-yZnvT7rU.js",
+          "http://127.0.0.1:5192/embedded/sheets/assets/engine.worker-yZnvT7rU.js",
+          "http://127.0.0.1:5192/embedded/sheets/assets/engine.worker-yZnvT7rU.js",
+          "http://127.0.0.1:5192/embedded/sheets/assets/engine.worker-yZnvT7rU.js",
+          "http://127.0.0.1:5192/embedded/sheets/assets/engine.worker-yZnvT7rU.js",
+          "http://127.0.0.1:5192/embedded/sheets/assets/engine.worker-yZnvT7rU.js",
+          "http://127.0.0.1:5192/embedded/sheets/assets/engine.worker-yZnvT7rU.js",
+          "http://127.0.0.1:5192/embedded/sheets/assets/engine.worker-yZnvT7rU.js",
+          "http://127.0.0.1:5192/embedded/sheets/assets/engine.worker-yZnvT7rU.js",
+          "http://127.0.0.1:5192/embedded/sheets/assets/engine.worker-yZnvT7rU.js",
+          "http://127.0.0.1:5192/embedded/sheets/assets/engine.worker-yZnvT7rU.js",
+          "http://127.0.0.1:5192/embedded/sheets/assets/engine.worker-yZnvT7rU.js",
+          "http://127.0.0.1:5192/embedded/sheets/assets/engine.worker-yZnvT7rU.js",
+          "http://127.0.0.1:5192/embedded/sheets/assets/engine.worker-yZnvT7rU.js",
+          "http://127.0.0.1:5192/embedded/sheets/assets/engine.worker-yZnvT7rU.js",
+          "http://127.0.0.1:5192/embedded/sheets/assets/engine.worker-yZnvT7rU.js",
+          "http://127.0.0.1:5192/embedded/sheets/assets/engine.worker-yZnvT7rU.js",
+          "http://127.0.0.1:5192/embedded/sheets/assets/engine.worker-yZnvT7rU.js",
+          "http://127.0.0.1:5192/embedded/sheets/assets/engine.worker-yZnvT7rU.js",
+          "http://127.0.0.1:5192/embedded/sheets/assets/engine.worker-yZnvT7rU.js",
+          "http://127.0.0.1:5192/embedded/sheets/assets/engine.worker-yZnvT7rU.js",
+          "http://127.0.0.1:5192/embedded/sheets/assets/engine.worker-yZnvT7rU.js",
+          "http://127.0.0.1:5192/embedded/sheets/assets/engine.worker-yZnvT7rU.js",
+          "http://127.0.0.1:5192/embedded/sheets/assets/engine.worker-yZnvT7rU.js"
+        ]
+      },
+      "status": "passed"
+    }
+  ],
+  "scope": "Installs locally packed package tarballs in an isolated consumer with no OpenSheet source aliases; explicit Zod CSP configuration shim. Development Strict Mode and production Vite builds. Exact direct runtime versions; generated consumer dependency lock is preserved. Browser lifecycle assertions, not a memory benchmark.",
+  "fixtureSha256": "d500018875a6b4b67edbb51d0e81271dd1308e86589f454162c73c8e8f2d5c7f",
+  "configSha256": "8d84b397d2ed62b22ae3545a9ea9bd71fe0cfd4761cce05d92b476b8bab6055d",
+  "cspShimSha256": "7693d472308248bf6811f06e7f4820cf66fcb869da790d0ab1c74790605b1eb6",
+  "ssrFixtureSha256": "7b7dc10e3c6ea527f554c0d7be9b64a5e2617685b454896cacaf8e251303e1ba",
+  "lock": {
+    "file": "/Volumes/github/private/opensheet/benchmarks/framework-startup-2026-12-03.consumer-lock.yaml",
+    "sha256": "32c59f9319484e9ec3e94e03fa728b38d55652d4a8334d63e9fabda60f95118c"
+  },
+  "ssr": {
+    "react": "<div class=\"os-framework-host\"></div>",
+    "vue": "<div class=\"os-framework-host\"></div>",
+    "ready": 0,
+    "status": "passed"
+  },
+  "finishedAt": "2026-12-03T02:35:03.731Z"
+}

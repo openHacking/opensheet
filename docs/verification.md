@@ -352,6 +352,14 @@ All 114 related browser cases and 1,175 unit tests passed. The independent reade
 
 To regenerate, run the [order workload browser test](../tests/e2e/order-workload.spec.ts) in Chromium and pass its `orders.xlsx` download to `python3 scripts/order-stable-roundtrip.py SOURCE.xlsx NEW_OUTPUT_DIRECTORY --soffice /path/to/soffice`. The script requires openpyxl and isolates the Calc profile. The retained artifacts can be rechecked the same way using the saved source workbook. [Reproduction script](../scripts/order-stable-roundtrip.py).
 
+## Installed framework startup diagnostics (2026-12-03)
+
+Two Linux CI workspace runs timed out while waiting for the React development fixture before it could mount. Both reports had an empty page-error list and no fixture state, leaving the historical cause unresolved. [First CI run](https://github.com/openHacking/opensheet/actions/runs/47008285829), [second CI run](https://github.com/openHacking/opensheet/actions/runs/47010474844).
+
+The runner now waits for `DOMContentLoaded`, checks the document response and requires the static module to have registered its fixture. If a case fails, the report retains the document URL and readiness, console errors, up to 20 HTTP failures, transport errors and pending requests per category, and the end of the Vite log. HTTP error responses and transport failures are recorded separately. [Playwright network events](https://playwright.dev/docs/api/class-page#page-event-requestfailed).
+
+A Chromium request override returned HTTP 503 for the development entry module while the HTML returned HTTP 200. The runner reported the missing fixture with the module URL and response status as soon as the document finished loading. The normal isolated tarball matrix passed all 18 React and Vue cases in Chromium, Firefox and WebKit, including production CSP, hydration, Strict Mode replay, rapid unmount, and remount after construction failures. [Normal run](../benchmarks/framework-startup-2026-12-03.json), [injected failure](../benchmarks/framework-startup-module-fault-2026-12-03.json).
+
 ## XLSX COUNT reference coercion (2026-12-03)
 
 LibreOffice 26.8.2.2 counts referenced booleans in the measured `COUNT` formulas. In the corpus, Calc returns 3 for `COUNT(A1:A7)` where OpenSheet returns 1. Microsoft's documented Excel behavior excludes referenced booleans. [Calc corpus and workbooks](formula-reader-findings.md#complete-corpus-in-libreoffice-2026-12-03), [Microsoft COUNT reference](https://support.microsoft.com/en-us/excel/functions/count-function).
