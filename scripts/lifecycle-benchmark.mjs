@@ -5,6 +5,7 @@ import { existsSync, readFileSync, readdirSync, writeFileSync } from 'node:fs';
 import { cpus, totalmem } from 'node:os';
 import { sourceFingerprint, localBuildFingerprint } from './benchmark-fingerprint.mjs';
 import { startProcessMemorySampler } from './process-memory-sampler.mjs';
+import { createWorkerHeapSampler } from './worker-heap-sampler.mjs';
 const option = (name, fallback) =>
   process.argv.find((arg) => arg.startsWith(`--${name}=`))?.slice(name.length + 3) ?? fallback;
 const output = option('output', ''),
@@ -23,8 +24,11 @@ const launchers = { chromium, webkit, firefox },
   engines = option('engines', 'chromium,webkit,firefox').split(',');
 if (engines.some((name) => !launchers[name])) throw new Error('Unknown engine');
 const processMemory = process.argv.includes('--process-memory');
+const workerMemory = process.argv.includes('--worker-memory');
 if (processMemory && engines.some((name) => name !== 'chromium'))
   throw new Error('Process memory sampling currently supports Chromium only');
+if (workerMemory && engines.some((name) => name !== 'chromium'))
+  throw new Error('Worker heap sampling currently supports Chromium only');
 const report = {
   startedAt: new Date().toISOString(),
   cycles,
@@ -35,7 +39,10 @@ const report = {
   build: localBuildFingerprint(),
   host: { node: process.version, cpu: cpus()[0].model, memoryBytes: totalmem() },
   scope:
-    'Fresh isolated browser contexts. Each cycle creates, edits, reattaches twice, replaces, reopens and disposes an editor; owned storage is deleted. Tracks newly constructed Workers/BroadcastChannels/ResizeObservers and workbook data/commit/dispose subscriptions. Counts measure explicit terminate/close/disconnect/unsubscribe calls, not physical process retention. Chromium main-target heap/DOM samples follow requested GC every 10 cycles; Worker heap is unavailable. ' +
+    'Fresh isolated browser contexts. Each cycle creates, edits, reattaches twice, replaces, reopens and disposes an editor; owned storage is deleted. Tracks newly constructed Workers/BroadcastChannels/ResizeObservers and workbook data/commit/dispose subscriptions. Counts measure explicit terminate/close/disconnect/unsubscribe calls, not physical process retention. Chromium main-target heap/DOM samples follow requested GC every 10 cycles. ' +
+    (workerMemory
+      ? 'The current lifecycle engine Worker is sampled after requested Worker GC before deletion at checkpoints. Engine targets are enumerated again after disposal. Instrumented cycle durations include sampling. '
+      : 'Worker heap is unavailable. ') +
     (processMemory
       ? 'Browser process RSS is sampled and checkpointed after requested main-target GC; shared pages can be counted repeatedly and Worker memory is not isolated. '
       : 'Browser process memory is unavailable. ') +
@@ -142,7 +149,7 @@ try {
               };
             };
           }
-          window.__lifecycleCycle = async (cycle) => {
+          window.__lifecycleCycle = async (cycle, sampleWorker) => {
             const host = document.createElement('div');
             host.style.height = '300px';
             document.body.append(host);
@@ -254,6 +261,7 @@ try {
                 (await book.getSheets()[0].range('H1').getValues())[0][0] !== 20
               )
                 throw new Error('Lifecycle replacement history value mismatch');
+              if (sampleWorker) await window.__lifecycleSampleWorker();
               await book.deleteStorage();
             } finally {
               editor.dispose();
@@ -280,6 +288,27 @@ try {
       report.results.push(result);
       save();
       const cdp = engine === 'chromium' ? await context.newCDPSession(page) : null;
+      const workerHeap =
+        cdp && workerMemory
+          ? await createWorkerHeapSampler(
+              cdp,
+              new URL(
+                report.artifacts.find(({ file }) => /\/engine\.worker-.*\.js$/.test(file)).file,
+                report.url,
+              ).href,
+            )
+          : undefined;
+      let workerSample;
+      if (workerHeap) {
+        result.workerHeap = {
+          pageIsolateId: workerHeap.pageIsolateId,
+          baselineTargets: workerHeap.baselineTargets,
+          checkpoints: [],
+        };
+        await page.exposeFunction('__lifecycleSampleWorker', async () => {
+          workerSample = await workerHeap.sample();
+        });
+      }
       const sample = async (cycle) => {
         if (!cdp) {
           result.memorySamples.push({
@@ -333,8 +362,32 @@ try {
       };
       await sample(0);
       for (let cycle = 1; cycle <= cycles; cycle++) {
-        result.cycles.push(await page.evaluate((cycle) => window.__lifecycleCycle(cycle), cycle));
-        if (cycle % 10 === 0 || cycle === cycles) {
+        const checkpoint = cycle % 10 === 0 || cycle === cycles;
+        const sampleWorker = !!workerHeap && checkpoint;
+        workerSample = undefined;
+        result.cycles.push(
+          await page.evaluate(
+            ({ cycle, sampleWorker }) => window.__lifecycleCycle(cycle, sampleWorker),
+            {
+              cycle,
+              sampleWorker,
+            },
+          ),
+        );
+        if (checkpoint) {
+          if (workerHeap) {
+            const afterDispose = await workerHeap.targets();
+            result.workerHeap.checkpoints.push({
+              cycle,
+              beforeDispose: workerSample,
+              afterDispose,
+            });
+            if (
+              !workerSample ||
+              JSON.stringify(afterDispose) !== JSON.stringify(workerHeap.baselineTargets)
+            )
+              throw new Error(`Lifecycle Worker target retained after cycle ${cycle}`);
+          }
           await sample(cycle);
           save();
           process.stdout.write(
