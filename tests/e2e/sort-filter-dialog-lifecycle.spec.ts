@@ -122,8 +122,14 @@ IDBObjectStore.prototype.put = function (...args) {
       name: isSort ? 'Apply sort' : action === 'clear' ? 'Clear all filters' : 'Apply filter',
     });
     const cancel = dialog.getByRole('button', { name: isSort ? 'Cancel sort' : 'Cancel filter' });
-    if (isSort) await dialog.getByLabel('Level 1 order').selectOption('desc');
-    else if (action === 'filter') {
+    const moveFirstDown = dialog.getByRole('button', { name: 'Move level 1 down' });
+    if (isSort) {
+      await dialog.getByLabel('Level 1 column').selectOption('1');
+      await dialog.getByRole('button', { name: 'Add sort level' }).click();
+      await dialog.getByLabel('Level 2 order').selectOption('desc');
+      await dialog.getByRole('button', { name: 'Move level 2 up' }).click();
+      await expect(moveFirstDown).toBeEnabled();
+    } else if (action === 'filter') {
       await dialog.getByLabel('Header rows').fill('0');
       await dialog.getByLabel('Condition 1 operator').selectOption('gt');
       await dialog.getByLabel('Condition 1 value', { exact: true }).fill('1');
@@ -133,6 +139,7 @@ IDBObjectStore.prototype.put = function (...args) {
     await page.waitForFunction(() => 'dialogHeadReached' in window);
     await expect(cancel).toBeFocused();
     await expect(apply).toBeDisabled();
+    if (isSort) await expect(moveFirstDown).toBeDisabled();
     await cancel.press('Enter');
 
     const state = () =>
@@ -154,9 +161,14 @@ IDBObjectStore.prototype.put = function (...args) {
       );
       await expect(apply).toBeFocused();
       await expect(cancel).toBeHidden();
-      await expect(
-        dialog.getByRole('button', { name: isSort ? 'Remove level 1' : 'Remove condition 1' }),
-      ).toBeDisabled();
+      if (isSort) {
+        await expect(moveFirstDown).toBeEnabled();
+        await expect(dialog.getByRole('button', { name: 'Move level 1 up' })).toBeDisabled();
+        await expect(dialog.getByLabel('Level 1 column')).toHaveValue('0');
+        await expect(dialog.getByLabel('Level 2 column')).toHaveValue('1');
+      } else {
+        await expect(dialog.getByRole('button', { name: 'Remove condition 1' })).toBeDisabled();
+      }
       expect(await state()).toEqual(before);
       await expect(page.locator('#save-state')).toHaveText('Saved locally');
       if (isSort) await expect(dialog.getByLabel('Level 1 order')).toHaveValue('desc');

@@ -8,6 +8,8 @@ import {
   type Workbook,
 } from '@opensheetjs/core';
 import { writeWithValidationReview } from '@opensheetjs/renderer';
+import { ArrowDown, ArrowUp } from 'lucide';
+import { button } from './button.js';
 import {
   currentWorkbookDialog,
   dialogWarningReviewer,
@@ -97,7 +99,11 @@ export function showSortDialog(
       const selects = row.querySelectorAll('select');
       selects[0].setAttribute('aria-label', `Level ${index + 1} column`);
       selects[1].setAttribute('aria-label', `Level ${index + 1} order`);
-      const remove = row.querySelector('button')!;
+      const [up, down, remove] = row.querySelectorAll('button');
+      up.setAttribute('aria-label', `Move level ${index + 1} up`);
+      down.setAttribute('aria-label', `Move level ${index + 1} down`);
+      up.disabled = index === 0;
+      down.disabled = index === keys.length - 1;
       remove.setAttribute('aria-label', `Remove level ${index + 1}`);
       remove.disabled = keys.length === 1;
     });
@@ -106,15 +112,12 @@ export function showSortDialog(
   function render(append = false) {
     const start = append ? levels.childElementCount : 0;
     if (!append) levels.replaceChildren();
-    keys.slice(start).forEach((key, offset) => {
-      const index = start + offset;
+    keys.slice(start).forEach((key) => {
       const row = document.createElement('div');
       row.className = 'sort-level';
       const label = document.createElement('span');
-      label.textContent = `Level ${index + 1}`;
       const column = document.createElement('select');
       column.tabIndex = 0;
-      column.setAttribute('aria-label', `Level ${index + 1} column`);
       for (let c = range.startColumn; c < range.endColumn; c++)
         column.add(new Option(`Column ${columnName(c)}`, String(c)));
       column.value = String(key.column);
@@ -123,7 +126,6 @@ export function showSortDialog(
       };
       const direction = document.createElement('select');
       direction.tabIndex = 0;
-      direction.setAttribute('aria-label', `Level ${index + 1} order`);
       direction.add(new Option('Ascending', 'asc'));
       direction.add(new Option('Descending', 'desc'));
       direction.value = key.direction;
@@ -134,8 +136,6 @@ export function showSortDialog(
       remove.tabIndex = 0;
       remove.type = 'button';
       remove.textContent = 'Remove';
-      remove.setAttribute('aria-label', `Remove level ${index + 1}`);
-      remove.disabled = keys.length === 1;
       remove.onclick = () => {
         const position = keys.indexOf(key);
         if (position < 0) return;
@@ -144,7 +144,24 @@ export function showSortDialog(
         syncRows();
         add.focus();
       };
-      row.append(label, column, direction, remove);
+      const actions = document.createElement('div');
+      actions.className = 'os-sort-level-actions';
+      const move = (step: -1 | 1) => {
+        const position = keys.indexOf(key);
+        const next = position + step;
+        if (pending || position < 0 || next < 0 || next >= keys.length) return;
+        const neighbor = levels.children[next];
+        keys.splice(position, 1);
+        keys.splice(next, 0, key);
+        levels.insertBefore(row, step === -1 ? neighbor : neighbor.nextSibling);
+        syncRows();
+        const [same, opposite] = step === -1 ? [up, down] : [down, up];
+        (same.disabled ? opposite : same).focus();
+      };
+      const up = button('', () => move(-1), 'Move up', ArrowUp);
+      const down = button('', () => move(1), 'Move down', ArrowDown);
+      actions.append(up, down, remove);
+      row.append(label, column, direction, actions);
       levels.append(row);
     });
     syncRows();

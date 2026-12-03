@@ -651,6 +651,13 @@
   gap: 8px;
   margin-block: 4px;
 }
+.os-workbook-dialog .os-sort-level-actions {
+  display: flex;
+  gap: 4px;
+}
+.os-sort-level-actions svg {
+  display: block;
+}
 .os-workbook-dialog :is(button, select, input:not([type='checkbox']), textarea) {
   min-width: 0;
   min-height: 32px;

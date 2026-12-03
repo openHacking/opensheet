@@ -38,15 +38,32 @@ for (const kind of ['sort', 'filter'] as const) {
       for (let i = 0; i < 15; i++) button.click();
       const ms = performance.now() - start;
       const records = observer.takeRecords();
+      let movement;
+      if (kind === 'sort') {
+        const moved = container.lastElementChild!.querySelector('select');
+        container.querySelector<HTMLButtonElement>('[aria-label="Move level 16 up"]')!.click();
+        const changes = observer.takeRecords();
+        movement = {
+          nodeRetained: container.children[14].querySelector('select') === moved,
+          added: changes.reduce((sum, record) => sum + record.addedNodes.length, 0),
+          removed: changes.reduce((sum, record) => sum + record.removedNodes.length, 0),
+          label: moved?.getAttribute('aria-label'),
+        };
+      }
       const last = container.lastElementChild!.querySelector('select');
       const beforeRemoval = [
         ...container.querySelectorAll<HTMLSelectElement>('select[aria-label$="column"]'),
       ].map((select) => select.options.length);
-      container.children[7].querySelector('button')!.click();
+      container.children[7]
+        .querySelector<HTMLButtonElement>(
+          kind === 'sort' ? '[aria-label="Remove level 8"]' : 'button',
+        )!
+        .click();
       const removalRecords = observer.takeRecords();
       observer.disconnect();
       return {
         ms,
+        movement,
         rows: container.childElementCount,
         removed: records.reduce((sum, record) => sum + record.removedNodes.length, 0),
         added: records.reduce((sum, record) => sum + record.addedNodes.length, 0),
@@ -67,6 +84,13 @@ for (const kind of ['sort', 'filter'] as const) {
     expect(result.removalRemoved).toBe(1);
     expect(result.lastRetained).toBe(true);
     expect(result.lastLabel).toBe(kind === 'sort' ? 'Level 15 column' : 'Condition 15 column');
+    if (kind === 'sort')
+      expect(result.movement).toEqual({
+        nodeRetained: true,
+        added: 1,
+        removed: 1,
+        label: 'Level 15 column',
+      });
     console.log(`${kind} 15 additions, 1000 columns: ${result.ms.toFixed(1)} ms`);
   });
 }

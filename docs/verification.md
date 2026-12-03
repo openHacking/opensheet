@@ -1,5 +1,9 @@
 # Verification
 
+## Sort level priority (2026-12-03)
+
+The Custom sort dialog moves the existing row and its configured sort key together. Keyboard focus follows the moved level, and moves beyond the first and last positions are disabled. No revision changes until Apply. Chromium, Firefox and WebKit verify the changed primary key, opposing sort directions, stable ties, header and selection preservation, undo, redo and reopen at a narrow viewport. A 1,000-column dialog checks that a move detaches and reinserts only one row and retains its existing controls. The cancellation test verifies that an in-flight sort disables the controls and that rollback restores the chosen priority. [Sort tests](../tests/e2e/sort.spec.ts), [wide-dialog tests](../tests/e2e/wide-dialog-append.spec.ts), [cancellation tests](../tests/e2e/sort-filter-dialog-lifecycle.spec.ts).
+
 ## Number format toolbar (2026-12-03)
 
 For a single cell, the toolbar shows its direct number format, including an imported cell-level format. A custom format shows its original code in the control's tooltip. A larger selection starts with Choose format and can apply any preset to the entire range. Time and Date and time use the existing display formats and preserve the stored values. The toolbar reads only the format field for an unloaded cell and ignores replies from a superseded selection. Three-browser tests cover a held response followed by navigation, imported custom codes, applying both time presets, undo, redo, read-only navigation and reopening. [Toolbar tests](../tests/e2e/number-format-toolbar.spec.ts), [XLSX import tests](../tests/e2e/number-format-import.spec.ts).
