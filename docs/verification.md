@@ -352,6 +352,14 @@ All 114 related browser cases and 1,175 unit tests passed. The independent reade
 
 To regenerate, run the [order workload browser test](../tests/e2e/order-workload.spec.ts) in Chromium and pass its `orders.xlsx` download to `python3 scripts/order-stable-roundtrip.py SOURCE.xlsx NEW_OUTPUT_DIRECTORY --soffice /path/to/soffice`. The script requires openpyxl and isolates the Calc profile. The retained artifacts can be rechecked the same way using the saved source workbook. [Reproduction script](../scripts/order-stable-roundtrip.py).
 
+## XLSX COUNT reference coercion (2026-12-03)
+
+LibreOffice 26.8.2.2 counts referenced booleans in the measured `COUNT` formulas. In the corpus, Calc returns 3 for `COUNT(A1:A7)` where OpenSheet returns 1. Microsoft's documented Excel behavior excludes referenced booleans. [Calc corpus and workbooks](formula-reader-findings.md#complete-corpus-in-libreoffice-2026-12-03), [Microsoft COUNT reference](https://support.microsoft.com/en-us/excel/functions/count-function).
+
+XLSX import and export now issue a compatibility warning for detected `COUNT` calls that take direct cells, ranges or names. A recognized `COUNT` in syntax the native parser cannot inspect also receives a warning. The detector does not inspect referenced cell values. The report aggregates occurrences per sheet and keeps the first address. The formulas and native results are preserved, and strict conversion rejects the issue. Literal-only `COUNT` remains outside this warning and the existing export recalculation notice still applies. Unit tests cover nested and prefixed calls, quoted text and lookalike identifiers. [Adapter tests](../tests/count-interop-report.test.ts).
+
+Chromium, Firefox and WebKit show the warning before import and download. They verify the original workbook remains open before confirmation, the native results and revision survive reload, and downloaded formulas retain their text. A separate Calc save of the Chromium download counts the two referenced booleans in both reference formulas. [Browser tests](../tests/e2e/xlsx-count-interop.spec.ts).
+
 ## Occupied-cell scan cursor identity (2026-12-03)
 
 A Chromium regression reproduced `scanCells` resuming in a different IndexedDB database when the workbook ID, sheet ID, revision and page position matched. The two workbooks held distinct data. The storage Worker now checks the cursor against the durable metadata record as well as the sheet and revision. Cursors previously issued without that identity return `REVISION_CONFLICT` and the caller can restart the scan.

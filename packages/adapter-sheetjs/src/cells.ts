@@ -9,6 +9,7 @@ import {
   type Scalar,
   type CellStyle,
 } from '@opensheetjs/core';
+import { parseNamedFormula, type AST } from '@opensheetjs/formula';
 import { add } from './report.js';
 import {
   createPrecedenceNormalizer,
@@ -95,22 +96,56 @@ function unsupportedFunction(expression: string): string | undefined {
     if (!supported) return name;
   }
 }
+function isStandaloneFunction(expression: string, start: number): boolean {
+  if (start === 0) return true;
+  const previous = expression.codePointAt(start - 1)!;
+  const code =
+    previous >= 0xdc00 && previous <= 0xdfff && start > 1
+      ? expression.codePointAt(start - 2)!
+      : previous;
+  return !/[\p{L}\p{N}\p{M}_.\\]/u.test(String.fromCodePoint(code));
+}
 function lookupInteropRisk(expression: string): boolean {
   if (!/(?:MATCH|VLOOKUP)\s*\(/i.test(expression)) return false;
   for (const { name, start } of functionNames(expression)) {
-    if (name !== 'MATCH' && name !== 'VLOOKUP') continue;
-    const previous = start > 0 ? expression.codePointAt(start - 1)! : 0;
-    const code =
-      previous >= 0xdc00 && previous <= 0xdfff && start > 1
-        ? expression.codePointAt(start - 2)!
-        : previous;
-    if (code && /[\p{L}\p{N}\p{M}_.\\]/u.test(String.fromCodePoint(code))) continue;
-    return true;
+    if ((name === 'MATCH' || name === 'VLOOKUP') && isStandaloneFunction(expression, start))
+      return true;
   }
   return false;
 }
 const lookupInteropMessage =
   'MATCH and VLOOKUP may handle lookup errors, blank cells or wildcards differently across spreadsheet applications';
+
+function countInteropRisk(expression: string): boolean {
+  if (!/COUNT\s*\(/i.test(expression)) return false;
+  for (const { name, start } of functionNames(expression)) {
+    if (name !== 'COUNT' || !isStandaloneFunction(expression, start)) continue;
+    let root: AST;
+    try {
+      root = parseNamedFormula(expression);
+    } catch {
+      // A detected COUNT may use references in syntax outside the native parser.
+      return true;
+    }
+    const pending = [root];
+    while (pending.length) {
+      const node = pending.pop()!;
+      if (node.kind === 'call') {
+        if (
+          node.name === 'COUNT' &&
+          node.args.some((arg) => arg.kind === 'ref' || arg.kind === 'range' || arg.kind === 'name')
+        )
+          return true;
+        pending.push(...node.args);
+      } else if (node.kind === 'binary') pending.push(node.left, node.right);
+      else if (node.kind === 'unary') pending.push(node.value);
+    }
+    return false;
+  }
+  return false;
+}
+const countInteropMessage =
+  'COUNT may include referenced Boolean cells in some spreadsheet applications';
 
 export const errors: Record<number, string> = {
   0: '#NULL!',
@@ -296,6 +331,14 @@ export function importCell(
       'approximated',
       address(row, col),
     );
+  if (formula && countInteropRisk(formula))
+    issue(
+      'XLSX_COUNT_IMPORT_INTEROP',
+      'count-semantics',
+      countInteropMessage,
+      'approximated',
+      address(row, col),
+    );
   if (formula) {
     const name = unsupportedFunction(formula);
     if (name)
@@ -394,6 +437,16 @@ export function exportCell(
         code: 'XLSX_LOOKUP_EXPORT_INTEROP',
         feature: 'lookup-semantics',
         message: lookupInteropMessage,
+        action: 'approximated',
+        severity: 'warning',
+        sheetId: id,
+        address: address(row, col),
+      });
+    if (countInteropRisk(v.expression))
+      add(r, {
+        code: 'XLSX_COUNT_EXPORT_INTEROP',
+        feature: 'count-semantics',
+        message: countInteropMessage,
         action: 'approximated',
         severity: 'warning',
         sheetId: id,
