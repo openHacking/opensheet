@@ -24,7 +24,7 @@ export const featureGuide = `
   </details>
   <details>
     <summary>Format, merge and annotate</summary>
-    <p>Try currency, percent or date in the Number format menu at ${sample('Practice', 'D2')}. Try borders, alignment, text styles, background and wrapping at ${sample('Practice', 'A9')}.</p>
+    <p>Try currency, percent, date or time in the Number format menu at ${sample('Practice', 'D2')}. Try borders, alignment, text styles, background and wrapping at ${sample('Practice', 'A9')}.</p>
     <p>Select ${sample('Practice', 'A8:C8')} to unmerge and remerge a heading. Select ${sample('Orders', 'A2')} and click <b>Note &amp; link</b> to edit its annotation.</p>
   </details>
   <details>

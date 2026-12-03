@@ -27,6 +27,9 @@ test('warns about unsupported numeric display and retains the XLSX format code',
   await upload();
   await dialog.getByRole('button', { name: 'Import converted workbook' }).click();
   await expect(page.getByRole('tab', { name: 'Data', exact: true })).toBeVisible();
+  const picker = page.getByRole('combobox', { name: 'Number format' });
+  await expect(picker).toHaveValue('custom');
+  await expect(picker).toHaveAttribute('title', '0.00E+00');
   const detail = await page.evaluate(async () => {
     const book = window.opensheet.getWorkbook(),
       sheet = book.getSheets()[0];

@@ -549,16 +549,16 @@ export class OpenSheet {
   private updateDataTools() {
     const book = this.book;
     const sheetId = this.grid?.activeSheetId;
-    const editable =
-      !!book && !!sheetId && !this.importing && !book.isReadOnly && !book.persistenceState.pending;
+    const editable = !!book && !!sheetId && !this.importing && !book.isReadOnly;
     const filtered =
       !!book && !!sheetId && !!book.getSheetById(sheetId) && !!book.sheetData(sheetId).filter;
-    this.toolbarView.updateDataTools(editable, filtered);
+    this.toolbarView.updateDataTools(editable, filtered, !!book?.persistenceState.pending);
   }
   private updateSelection() {
     if (!this.book) return;
     const s = this.grid?.selection ?? null;
     this.updateDataTools();
+    this.toolbarView.updateNumberFormat(this.book, s, this.grid);
     this.formulaBar.update(this.book, s);
     void this.statusBar.update(this.book, s).catch((e) => {
       if (!this.disposed) this.error(e);

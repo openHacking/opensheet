@@ -32,6 +32,16 @@ import type { ToolbarMenu } from './workbook-actions.js';
 import type { CanvasGrid } from '@opensheetjs/renderer';
 import { button } from './button.js';
 let toolbarMenuId = 0;
+const numberFormats = new Map([
+  ['General', 'Automatic'],
+  ['0.00', 'Number'],
+  ['$#,##0.00', 'Currency'],
+  ['0.0%', 'Percent'],
+  ['yyyy-mm-dd', 'Date'],
+  ['hh:mm:ss', 'Time'],
+  ['yyyy-mm-dd hh:mm:ss', 'Date and time'],
+]);
+
 export interface ToolbarActions {
   getWorkbook(): Workbook;
   getSelection(): Selection | null;
@@ -50,6 +60,17 @@ export class Toolbar {
   private moreMenu: HTMLDivElement;
   private dataTools: HTMLButtonElement[] = [];
   private filterButton?: HTMLButtonElement;
+  private numberFormat = document.createElement('select');
+  private confirmedFormat = '';
+  private formatRead?: {
+    book: Workbook;
+    grid: CanvasGrid;
+    revision: number;
+    sheetId: string;
+    row: number;
+    column: number;
+    abort: AbortController;
+  };
   private contextTools = document.createElement('div');
   private pluginToolbar: HTMLDivElement;
   private cleanups: Array<() => void> = [];
@@ -286,7 +307,7 @@ export class Toolbar {
       this.filterButton,
       menuButton('freeze', 'Freeze', PanelTop),
     ];
-    this.updateDataTools(false, false);
+    this.updateDataTools(false, false, false);
     group(this.dataTools[0], this.dataTools[1], annotationButton, this.dataTools[2]);
     const namedRanges = this.button(
       '',
@@ -298,23 +319,31 @@ export class Toolbar {
     namedRanges.dataset.menuLabel = 'true';
     namedRanges.setAttribute('aria-haspopup', 'dialog');
     group(namedRanges);
-    const fmt = document.createElement('select');
+    const fmt = this.numberFormat;
     fmt.setAttribute('aria-label', 'Number format');
     for (const [value, label] of [
-      ['General', 'Automatic'],
-      ['0.00', 'Number'],
-      ['$#,##0.00', 'Currency'],
-      ['0.0%', 'Percent'],
-      ['yyyy-mm-dd', 'Date'],
+      ['', 'Choose format'],
+      ...numberFormats,
+      ['custom', 'Custom format'],
     ]) {
       const o = document.createElement('option');
       o.value = value;
       o.textContent = label;
+      o.disabled = !numberFormats.has(value);
       fmt.append(o);
     }
-    fmt.addEventListener('change', () => this.runStable(() => style({ numberFormat: fmt.value })), {
-      signal: this.abort.signal,
-    });
+    fmt.value = '';
+    fmt.addEventListener(
+      'change',
+      () => {
+        const format = fmt.value;
+        fmt.value = this.confirmedFormat;
+        if (numberFormats.has(format)) this.runStable(() => style({ numberFormat: format }));
+      },
+      {
+        signal: this.abort.signal,
+      },
+    );
     group(fmt);
     group(
       this.button('', () => toggle('bold'), 'Bold', Bold),
@@ -369,10 +398,67 @@ export class Toolbar {
       this.button('', () => this.actions.fill('fillLeft'), 'Fill left', ArrowLeft),
     );
   }
-  updateDataTools(canEdit: boolean, filtered: boolean) {
-    this.dataTools.forEach((tool) => (tool.disabled = !canEdit));
+  updateDataTools(canEdit: boolean, filtered: boolean, pending: boolean) {
+    this.dataTools.forEach((tool) => (tool.disabled = !canEdit || pending));
+    this.numberFormat.disabled = !canEdit;
     this.filterButton?.classList.toggle('os-filter-active', filtered);
     this.filterButton?.setAttribute('aria-label', filtered ? 'Filter (active)' : 'Filter');
+  }
+  updateNumberFormat(book: Workbook, selection: Selection | null, grid: CanvasGrid | undefined) {
+    if (this.disposed || this.element.hidden) return;
+    const previous = this.formatRead;
+    if (
+      !selection ||
+      !grid ||
+      selection.endRow - selection.startRow !== 1 ||
+      selection.endColumn - selection.startColumn !== 1
+    ) {
+      previous?.abort.abort();
+      this.formatRead = undefined;
+      this.showNumberFormat();
+      return;
+    }
+    const { sheetId, startRow: row, startColumn: column } = selection;
+    const revision = book.revision;
+    if (
+      previous?.book === book &&
+      previous.grid === grid &&
+      previous.revision === revision &&
+      previous.sheetId === sheetId &&
+      previous.row === row &&
+      previous.column === column
+    )
+      return;
+    previous?.abort.abort();
+    const abort = new AbortController();
+    const read = { book, grid, revision, sheetId, row, column, abort };
+    this.formatRead = read;
+    if (book.isLoaded(sheetId, row, column)) {
+      const cell = book.peekCell(sheetId, row, column);
+      this.showNumberFormat(
+        cell?.numberFormat ?? book.getStyle(cell?.styleId).numberFormat ?? 'General',
+      );
+      return;
+    }
+    this.showNumberFormat();
+    void book
+      .readCells(sheetId, selection, { fields: ['numberFormat'], signal: abort.signal })
+      .then(
+        ({ cells }) => {
+          if (this.formatRead === read && !abort.signal.aborted && book.revision === revision)
+            this.showNumberFormat(cells[0]?.numberFormat ?? 'General');
+        },
+        () => {
+          if (this.formatRead === read) this.formatRead = undefined;
+        },
+      );
+  }
+  private showNumberFormat(code?: string) {
+    const normalized = code?.toLowerCase();
+    const format = normalized === 'general' || normalized === '' ? 'General' : normalized;
+    this.confirmedFormat = !format ? '' : numberFormats.has(format) ? format : 'custom';
+    this.numberFormat.value = this.confirmedFormat;
+    this.numberFormat.title = this.confirmedFormat === 'custom' ? (code ?? '') : '';
   }
   add(action: { id: string; label: string; run(): void }) {
     if (this.pluginToolbar.querySelector(`[data-action="${CSS.escape(action.id)}"]`))
@@ -396,6 +482,7 @@ export class Toolbar {
   }
   dispose() {
     this.disposed = true;
+    this.formatRead?.abort.abort();
     cancelAnimationFrame(this.frame);
     this.abort.abort();
     let failure: unknown;

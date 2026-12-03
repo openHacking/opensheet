@@ -1,5 +1,9 @@
 # Verification
 
+## Number format toolbar (2026-12-03)
+
+For a single cell, the toolbar shows its direct number format, including an imported cell-level format. A custom format shows its original code in the control's tooltip. A larger selection starts with Choose format and can apply any preset to the entire range. Time and Date and time use the existing display formats and preserve the stored values. The toolbar reads only the format field for an unloaded cell and ignores replies from a superseded selection. Three-browser tests cover a held response followed by navigation, imported custom codes, applying both time presets, undo, redo, read-only navigation and reopening. [Toolbar tests](../tests/e2e/number-format-toolbar.spec.ts), [XLSX import tests](../tests/e2e/number-format-import.spec.ts).
+
 ## XLSX uniform border colors (2026-12-03)
 
 Direct styles store the color of four equal thin opaque edges. Verified theme and palette colors keep their resolved RGB and report the lost linkage. Automatic and non-opaque edges use the default outline color and report the approximation. Mixed, diagonal and heavy borders remain outside the mapping. Three browsers check canvas pixels, native reopen, XLSX reimport and both structured and ordinary HTML clipboard paste. HTML export is also checked. [Adapter tests](../tests/interop.test.ts), [browser XLSX tests](../tests/e2e/xlsx-rule-loss.spec.ts), [clipboard tests](../tests/e2e/structured-clipboard.spec.ts).
