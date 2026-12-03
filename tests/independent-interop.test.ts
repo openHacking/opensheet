@@ -3,7 +3,11 @@ import { existsSync, readFileSync } from 'node:fs';
 import { expect, it } from 'vitest';
 import * as XLSX from 'xlsx';
 import { createWorkbook, FileReader, Workbook } from '@opensheetjs/core';
-import { fromSheetJS, fromSheetJSWithRules } from '@opensheetjs/adapter-sheetjs';
+import {
+  fromSheetJS,
+  fromSheetJSWithRules,
+  type SheetJSWorkbook,
+} from '@opensheetjs/adapter-sheetjs';
 import { encodeClipboardText } from '../packages/renderer/src/clipboard-text.js';
 import { decodeWorkbookFile } from '../packages/core/src/file-codec.js';
 
@@ -359,6 +363,75 @@ it('reports run XML exposed without SheetJS HTML metadata', () => {
   expect(() => fromSheetJS(source, { unsupported: 'strict' })).toThrow(
     'Strict compatibility check failed',
   );
+});
+
+const richInlineSource = new URL('xlsx-text-runs-reader-2026-12-03/source.xlsx', root);
+const worksheetPath = 'xl/worksheets/sheet1.xml';
+
+it.each([false, true])('reports inline rich text with cellHTML disabled and dense=%s', (dense) => {
+  const input = XLSX.read(readFileSync(richInlineSource), {
+    bookFiles: true,
+    cellHTML: false,
+    dense,
+  });
+  const sheet = input.Sheets.Text;
+  const cells = dense ? sheet['!data'] : undefined;
+  expect((cells ? cells[2][0] : sheet.A3).h).toBeUndefined();
+  expect((cells ? cells[2][0] : sheet.A3).r).toBeUndefined();
+  const { file, report } = fromSheetJSWithRules(input);
+  expect(report.issues.filter(({ feature }) => feature === 'rich-text')).toEqual([
+    expect.objectContaining({ code: 'RICH_TEXT_FLATTENED', address: 'A3', count: 2 }),
+  ]);
+  expect(() => fromSheetJSWithRules(input, { unsupported: 'strict' })).toThrow(
+    expect.objectContaining({
+      details: expect.objectContaining({
+        issues: expect.arrayContaining([expect.objectContaining({ code: 'RICH_TEXT_FLATTENED' })]),
+      }),
+    }),
+  );
+  const reader = new FileReader(file);
+  try {
+    const [sheet] = file.sheets;
+    expect(reader.getSheetById(sheet.id)!.range('A1:A5').getValues()).toEqual([
+      ['ordinary <r> & text'],
+      [' leading\ntrailing '],
+      ['plain bold'],
+      ['italic and text'],
+      ['display <span> not markup'],
+    ]);
+  } finally {
+    reader.dispose();
+  }
+});
+
+it.each([
+  ['duplicate address', (xml: string) => xml.replace('r="A4"', 'r="A3"')],
+  ['rebound namespace', (xml: string) => xml.replaceAll('<rPr>', '<rPr xmlns="urn:other">')],
+  ['oversized worksheet', (xml: string) => `<!--${'x'.repeat(4 * 1024 * 1024)}-->${xml}`],
+])('reports uncertain inline runs instead of locating them for a %s', (_, edit) => {
+  const source: SheetJSWorkbook = XLSX.read(readFileSync(richInlineSource), {
+    bookFiles: true,
+    cellHTML: false,
+  });
+  const part = source.files![worksheetPath];
+  const xml = new TextDecoder().decode(part.content);
+  const amended = edit(xml);
+  expect(amended).not.toBe(xml);
+  part.content = new TextEncoder().encode(amended);
+  expect(
+    fromSheetJS(source).report.issues.filter(({ feature }) => feature === 'rich-text'),
+  ).toEqual([expect.objectContaining({ code: 'XLSX_RICH_TEXT_INSPECTION_INCOMPLETE', count: 1 })]);
+});
+
+it('reports a missing parsed inline cell as an incomplete inspection', () => {
+  const source = XLSX.read(readFileSync(richInlineSource), { bookFiles: true, cellHTML: false });
+  delete source.Sheets.Text.A3;
+  expect(
+    fromSheetJS(source).report.issues.filter(({ feature }) => feature === 'rich-text'),
+  ).toEqual([
+    expect.objectContaining({ code: 'RICH_TEXT_FLATTENED', address: 'A4', count: 1 }),
+    expect.objectContaining({ code: 'XLSX_RICH_TEXT_INSPECTION_INCOMPLETE', count: 1 }),
+  ]);
 });
 
 it('matches indexed annotation values and metadata against independent reader evidence', () => {

@@ -2,6 +2,7 @@ import { LIMITS, parseAddress } from '@opensheetjs/core';
 import {
   directXmlChildren,
   hasAstralCharacterReference,
+  hasRunProperties,
   xmlAttribute,
   type XlsxTextParts,
 } from './worksheet-losses.js';
@@ -83,7 +84,32 @@ function sharedRepairs(xml?: string) {
   return { repairs, incomplete };
 }
 
-function sheetRepairs(xml: string, shared: Map<number, Repair>) {
+function inlineRunProperties(xml: string): boolean | undefined {
+  const cell = directXmlChildren(xml, 'c', 1);
+  const inline = cell?.children[0];
+  if (!inline || inline.name !== 'is') return;
+  const content = directXmlChildren(inline.xml, 'is', LIMITS.text);
+  if (!content || content.fields.size) return;
+  let formatted = false;
+  for (const item of content.children) {
+    if (item.name !== 'r' || !hasRunProperties(item.body)) continue;
+    const run = directXmlChildren(item.xml, 'r', 2);
+    if (!run || run.fields.size) return;
+    const [properties, text] = run.children;
+    if (
+      properties?.name !== 'rPr' ||
+      properties.fields?.size !== 0 ||
+      text?.name !== 't' ||
+      !text.fields ||
+      text.fields.has('xmlns')
+    )
+      return;
+    formatted = true;
+  }
+  return formatted;
+}
+
+function inspectTextCells(xml: string, shared: Map<number, Repair>) {
   const worksheet = directXmlChildren(xml, 'worksheet', 1, (name) => name === 'sheetData');
   if (worksheet?.fields.get('xmlns') !== main || worksheet.children.length !== 1) return;
   const rows = directXmlChildren(worksheet.children[0].xml, 'sheetData', LIMITS.rows);
@@ -91,6 +117,8 @@ function sheetRepairs(xml: string, shared: Map<number, Repair>) {
   const repairs = new Map<string, Repair>();
   let incomplete = false;
   let entityIncomplete = false;
+  let richTextIncomplete = false;
+  const richText = new Set<string>();
   let previous = -1;
   for (const row of rows.children) {
     const cells = directXmlChildren(row.xml, 'row', LIMITS.columns);
@@ -111,6 +139,11 @@ function sheetRepairs(xml: string, shared: Map<number, Repair>) {
       if (key <= previous || position.row >= LIMITS.rows || position.column >= LIMITS.columns)
         return;
       previous = key;
+      if (fields.get('t') === 'inlineStr' && hasRunProperties(cell.body)) {
+        const formatted = inlineRunProperties(cell.xml);
+        if (formatted) richText.add(ref);
+        else if (formatted === undefined) richTextIncomplete = true;
+      }
       if (fields.get('t') === 'str' && hasEncodedSheetJsEntityText(cell.body)) {
         const content = directXmlChildren(cell.xml, 'c', 2);
         const value = content?.children.find((child) => child.name === 'v');
@@ -147,25 +180,28 @@ function sheetRepairs(xml: string, shared: Map<number, Repair>) {
       }
     }
   }
-  return { repairs, incomplete, entityIncomplete };
+  return { repairs, richText, incomplete, entityIncomplete, richTextIncomplete };
 }
 
-/** Repair only corroborated simple text cells in verified workbook parts. */
-export function xlsxTextRepairs(parts: XlsxTextParts) {
+/** Locate formatted runs and recover simple text from verified workbook parts. */
+export function inspectXlsxText(parts: XlsxTextParts) {
   const shared = sharedRepairs(parts.shared);
   let incomplete = parts.incomplete || shared.incomplete;
   let entityIncomplete = parts.entityIncomplete;
-  const sheets = new Map<string, Map<string, Repair>>();
+  let richTextIncomplete = parts.richTextIncomplete;
+  const sheets = new Map<string, NonNullable<ReturnType<typeof inspectTextCells>>>();
   for (const [name, xml] of parts.sheets) {
-    const sheet = sheetRepairs(xml, shared.repairs);
+    const sheet = inspectTextCells(xml, shared.repairs);
     if (sheet) {
-      sheets.set(name, sheet.repairs);
+      sheets.set(name, sheet);
       incomplete ||= sheet.incomplete;
       entityIncomplete ||= sheet.entityIncomplete;
+      richTextIncomplete ||= sheet.richTextIncomplete;
     } else {
       incomplete ||= Boolean(parts.shared) || hasAstralCharacterReference(xml);
       entityIncomplete ||= hasEncodedSheetJsEntityText(xml);
+      richTextIncomplete ||= hasRunProperties(xml);
     }
   }
-  return { sheets, incomplete, entityIncomplete };
+  return { sheets, incomplete, entityIncomplete, richTextIncomplete };
 }

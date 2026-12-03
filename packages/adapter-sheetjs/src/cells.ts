@@ -237,6 +237,7 @@ export function importCell(
   normalize: ReturnType<typeof createPrecedenceNormalizer>,
   trustedLinkTarget?: string,
   auditParsedStyle = true,
+  verifiedInlineRuns = false,
 ) {
   let formula = c.f ? String(c.f) : undefined;
   if (formula && formula.length > LIMITS.text)
@@ -410,7 +411,7 @@ export function importCell(
       'dropped',
       address(row, col),
     );
-  if (hasRichText(c.r, c.h))
+  if (verifiedInlineRuns || hasRichText(c.r, c.h))
     issue(
       'RICH_TEXT_FLATTENED',
       'rich-text',

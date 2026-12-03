@@ -132,6 +132,10 @@ export function xmlAttribute(value: string) {
   });
 }
 
+export function hasRunProperties(xml: string) {
+  return xml.includes('rPr') && /<(?:[\w.-]+:)?rPr(?=[\s/>])/.test(xml);
+}
+
 export function hasAstralCharacterReference(xml: string) {
   for (const match of xml.matchAll(/&#(x[\da-fA-F]{5,6}|\d{5,7});/g)) {
     const code = match[1].startsWith('x')
@@ -1566,6 +1570,7 @@ export type XlsxTextParts = {
   shared?: string;
   incomplete: boolean;
   entityIncomplete: boolean;
+  richTextIncomplete: boolean;
 };
 
 function importableFreeze(tag: string): Freeze | undefined {
@@ -2033,18 +2038,21 @@ export function reportWorksheetLosses(
       const entities =
         /<(?:[\w.-]+:)?c\b[^<>]*\st\s*=\s*(?:"str"|'str')/.test(xml) &&
         hasEncodedSheetJsEntityText(xml);
-      const sheet = mappings.get(name);
+      const richText =
+        hasRunProperties(xml) &&
+        /<(?:[\w.-]+:)?c\b[^<>]*\st\s*=\s*(?:"inlineStr"|'inlineStr')/.test(xml);
       if (
-        (astral || entities) &&
-        sheet &&
+        (astral || entities || richText) &&
+        sheetName &&
         content.byteLength <= partBudget &&
         content.byteLength <= textBudget
       ) {
-        textParts.sheets.set(sheet, xml);
+        textParts.sheets.set(sheetName, xml);
         textBudget -= content.byteLength;
       } else {
         textParts.incomplete ||= astral;
         textParts.entityIncomplete ||= entities;
+        textParts.richTextIncomplete ||= richText;
       }
     }
     // Unfrozen sheets can still carry an active tab or selection that the

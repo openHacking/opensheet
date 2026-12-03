@@ -26,7 +26,7 @@ import {
   type WorksheetStructure,
 } from './worksheet-losses.js';
 import { createPrecedenceNormalizer } from './formula.js';
-import { xlsxTextRepairs } from './text-recovery.js';
+import { inspectXlsxText } from './text-recovery.js';
 import { definedNameIndex, referencesDefinedName } from './defined-name-scan.js';
 import { planDefinedNameImport, type XlsxName } from './defined-name-mapping.js';
 import { planValidationImport, type XlsxValidationSheet } from './validation-import.js';
@@ -207,6 +207,7 @@ function convertSheetJS(
     sheets: new Map(),
     incomplete: false,
     entityIncomplete: false,
+    richTextIncomplete: false,
   };
   const baseStyles = new Map<string, BaseStyleAudit>();
   const worksheetStructures = new Map<string, WorksheetStructure>();
@@ -225,9 +226,10 @@ function convertSheetJS(
     conditionalSources?.styles?.map((xml) =>
       readDifferentialFormat(xml, conditionalSources.colors),
     ) ?? [];
-  const textRepairs = xlsxTextRepairs(textParts);
-  let textRecoveryIncomplete = textRepairs.incomplete;
-  let entityRecoveryIncomplete = textRepairs.entityIncomplete;
+  const textInspection = inspectXlsxText(textParts);
+  let textRecoveryIncomplete = textInspection.incomplete;
+  let entityRecoveryIncomplete = textInspection.entityIncomplete;
+  let richTextIncomplete = textInspection.richTextIncomplete;
   const unverifiedText = (kind: 'astral' | 'entities') => {
     if (kind === 'astral') textRecoveryIncomplete = true;
     else entityRecoveryIncomplete = true;
@@ -254,7 +256,9 @@ function convertSheetJS(
       maxRow = Math.max(maxRow, names.dimensions[index].rows);
       maxCol = Math.max(maxCol, names.dimensions[index].columns);
     }
-    const repairedTexts = textRepairs.sheets.get(name);
+    const textAudit = textInspection.sheets.get(name);
+    const repairedTexts = textAudit?.repairs;
+    const inlineRuns = textAudit?.richText;
     const recoveredText = (cell: any, ref: string) => {
       const proof = repairedTexts?.get(ref);
       if (
@@ -510,8 +514,17 @@ function convertSheetJS(
     let fixedColors = 0;
     visitCells((row, col, c) => {
       if (c === undefined || c === null) return;
-      if (repairedTexts?.size) {
-        const ref = address(row, col);
+      const ref = repairedTexts?.size || inlineRuns?.size ? address(row, col) : undefined;
+      const locatedRun = ref !== undefined && inlineRuns?.delete(ref);
+      const verifiedInlineRuns =
+        !!locatedRun &&
+        c.t === 's' &&
+        typeof c.v === 'string' &&
+        c.f === undefined &&
+        c.F === undefined &&
+        c.D === undefined;
+      if (locatedRun && !verifiedInlineRuns) richTextIncomplete = true;
+      if (ref !== undefined && repairedTexts?.size) {
         const proof = repairedTexts.get(ref);
         const recovered = proof && recoveredText(c, ref);
         if (proof && recovered !== undefined) {
@@ -569,6 +582,7 @@ function convertSheetJS(
         normalize,
         trustedLinkTarget,
         !baseStyle?.covered,
+        verifiedInlineRuns,
       );
       if (baseStyle?.styles.size) {
         const cell = row * LIMITS.columns + col;
@@ -680,6 +694,7 @@ function convertSheetJS(
         });
     }
     for (const pending of repairedTexts?.values() ?? []) unverifiedText(pending.kind);
+    if (inlineRuns?.size) richTextIncomplete = true;
     sh.blocks = [...blocks].map(([address, cells]) => {
       const [row, column] = address.split('/').map(Number);
       return { row, column, data: encodeFileCells(cells, styleIndices) };
@@ -840,6 +855,14 @@ function convertSheetJS(
       action: 'approximated',
       severity: 'warning',
       message: 'Some literal entity text could not be verified against the XLSX parts',
+    });
+  if (richTextIncomplete)
+    add(r, {
+      code: 'XLSX_RICH_TEXT_INSPECTION_INCOMPLETE',
+      feature: 'rich-text',
+      action: 'approximated',
+      severity: 'warning',
+      message: 'Some inline text runs could not be verified against the XLSX parts',
     });
   if (input.vbaraw)
     add(r, {
