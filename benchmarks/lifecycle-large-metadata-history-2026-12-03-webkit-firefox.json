@@ -1,0 +1,2178 @@
+{
+  "startedAt": "2026-12-03T01:38:01.184Z",
+  "cycles": 100,
+  "fixture": "history",
+  "metadataRows": 25000,
+  "url": "http://127.0.0.1:5196/",
+  "source": {
+    "algorithm": "sha256-path-length-content-v1",
+    "files": 451,
+    "sha256": "e5696e65226c8ae61b447a2cee1f80e547b1742b3f11a3df4a45d1af6ffe03ef"
+  },
+  "build": {
+    "algorithm": "sha256-path-length-content-v1",
+    "files": 12,
+    "sha256": "dd16c88f4d8a3397eaae1b2d6448d923ee00f78c02faa1d2bdfbf415a188570a"
+  },
+  "host": {
+    "node": "v22.19.0",
+    "cpu": "Apple M4",
+    "memoryBytes": 17179869184
+  },
+  "scope": "Fresh isolated browser contexts. Each cycle creates, edits, reattaches twice, replaces, reopens and disposes an editor; owned storage is deleted. Tracks newly constructed Workers/BroadcastChannels/ResizeObservers and workbook data/commit/dispose subscriptions. Counts measure explicit terminate/close/disconnect/unsubscribe calls, not physical process retention. Chromium main-target heap/DOM samples follow requested GC every 10 cycles; Worker heap is unavailable. Browser process memory is unavailable. No hard heap threshold or universal leak-free certification.",
+  "results": [
+    {
+      "engine": "webkit",
+      "browserVersion": "26.6",
+      "cycles": [
+        {
+          "cycle": 1,
+          "durationMs": 1308,
+          "counts": {
+            "workers": 0,
+            "channels": 0,
+            "observers": 0,
+            "subscriptions": 0
+          }
+        },
+        {
+          "cycle": 2,
+          "durationMs": 1062,
+          "counts": {
+            "workers": 0,
+            "channels": 0,
+            "observers": 0,
+            "subscriptions": 0
+          }
+        },
+        {
+          "cycle": 3,
+          "durationMs": 1238,
+          "counts": {
+            "workers": 0,
+            "channels": 0,
+            "observers": 0,
+            "subscriptions": 0
+          }
+        },
+        {
+          "cycle": 4,
+          "durationMs": 1196,
+          "counts": {
+            "workers": 0,
+            "channels": 0,
+            "observers": 0,
+            "subscriptions": 0
+          }
+        },
+        {
+          "cycle": 5,
+          "durationMs": 1291,
+          "counts": {
+            "workers": 0,
+            "channels": 0,
+            "observers": 0,
+            "subscriptions": 0
+          }
+        },
+        {
+          "cycle": 6,
+          "durationMs": 1324,
+          "counts": {
+            "workers": 0,
+            "channels": 0,
+            "observers": 0,
+            "subscriptions": 0
+          }
+        },
+        {
+          "cycle": 7,
+          "durationMs": 1103,
+          "counts": {
+            "workers": 0,
+            "channels": 0,
+            "observers": 0,
+            "subscriptions": 0
+          }
+        },
+        {
+          "cycle": 8,
+          "durationMs": 1051,
+          "counts": {
+            "workers": 0,
+            "channels": 0,
+            "observers": 0,
+            "subscriptions": 0
+          }
+        },
+        {
+          "cycle": 9,
+          "durationMs": 1079,
+          "counts": {
+            "workers": 0,
+            "channels": 0,
+            "observers": 0,
+            "subscriptions": 0
+          }
+        },
+        {
+          "cycle": 10,
+          "durationMs": 1224,
+          "counts": {
+            "workers": 0,
+            "channels": 0,
+            "observers": 0,
+            "subscriptions": 0
+          }
+        },
+        {
+          "cycle": 11,
+          "durationMs": 1166,
+          "counts": {
+            "workers": 0,
+            "channels": 0,
+            "observers": 0,
+            "subscriptions": 0
+          }
+        },
+        {
+          "cycle": 12,
+          "durationMs": 1131,
+          "counts": {
+            "workers": 0,
+            "channels": 0,
+            "observers": 0,
+            "subscriptions": 0
+          }
+        },
+        {
+          "cycle": 13,
+          "durationMs": 1156,
+          "counts": {
+            "workers": 0,
+            "channels": 0,
+            "observers": 0,
+            "subscriptions": 0
+          }
+        },
+        {
+          "cycle": 14,
+          "durationMs": 1263,
+          "counts": {
+            "workers": 0,
+            "channels": 0,
+            "observers": 0,
+            "subscriptions": 0
+          }
+        },
+        {
+          "cycle": 15,
+          "durationMs": 1063,
+          "counts": {
+            "workers": 0,
+            "channels": 0,
+            "observers": 0,
+            "subscriptions": 0
+          }
+        },
+        {
+          "cycle": 16,
+          "durationMs": 1065,
+          "counts": {
+            "workers": 0,
+            "channels": 0,
+            "observers": 0,
+            "subscriptions": 0
+          }
+        },
+        {
+          "cycle": 17,
+          "durationMs": 1225,
+          "counts": {
+            "workers": 0,
+            "channels": 0,
+            "observers": 0,
+            "subscriptions": 0
+          }
+        },
+        {
+          "cycle": 18,
+          "durationMs": 1264,
+          "counts": {
+            "workers": 0,
+            "channels": 0,
+            "observers": 0,
+            "subscriptions": 0
+          }
+        },
+        {
+          "cycle": 19,
+          "durationMs": 1305,
+          "counts": {
+            "workers": 0,
+            "channels": 0,
+            "observers": 0,
+            "subscriptions": 0
+          }
+        },
+        {
+          "cycle": 20,
+          "durationMs": 1303,
+          "counts": {
+            "workers": 0,
+            "channels": 0,
+            "observers": 0,
+            "subscriptions": 0
+          }
+        },
+        {
+          "cycle": 21,
+          "durationMs": 1498,
+          "counts": {
+            "workers": 0,
+            "channels": 0,
+            "observers": 0,
+            "subscriptions": 0
+          }
+        },
+        {
+          "cycle": 22,
+          "durationMs": 1729,
+          "counts": {
+            "workers": 0,
+            "channels": 0,
+            "observers": 0,
+            "subscriptions": 0
+          }
+        },
+        {
+          "cycle": 23,
+          "durationMs": 1315,
+          "counts": {
+            "workers": 0,
+            "channels": 0,
+            "observers": 0,
+            "subscriptions": 0
+          }
+        },
+        {
+          "cycle": 24,
+          "durationMs": 1105,
+          "counts": {
+            "workers": 0,
+            "channels": 0,
+            "observers": 0,
+            "subscriptions": 0
+          }
+        },
+        {
+          "cycle": 25,
+          "durationMs": 1144,
+          "counts": {
+            "workers": 0,
+            "channels": 0,
+            "observers": 0,
+            "subscriptions": 0
+          }
+        },
+        {
+          "cycle": 26,
+          "durationMs": 1079,
+          "counts": {
+            "workers": 0,
+            "channels": 0,
+            "observers": 0,
+            "subscriptions": 0
+          }
+        },
+        {
+          "cycle": 27,
+          "durationMs": 1078,
+          "counts": {
+            "workers": 0,
+            "channels": 0,
+            "observers": 0,
+            "subscriptions": 0
+          }
+        },
+        {
+          "cycle": 28,
+          "durationMs": 1091,
+          "counts": {
+            "workers": 0,
+            "channels": 0,
+            "observers": 0,
+            "subscriptions": 0
+          }
+        },
+        {
+          "cycle": 29,
+          "durationMs": 1331,
+          "counts": {
+            "workers": 0,
+            "channels": 0,
+            "observers": 0,
+            "subscriptions": 0
+          }
+        },
+        {
+          "cycle": 30,
+          "durationMs": 1183,
+          "counts": {
+            "workers": 0,
+            "channels": 0,
+            "observers": 0,
+            "subscriptions": 0
+          }
+        },
+        {
+          "cycle": 31,
+          "durationMs": 1165,
+          "counts": {
+            "workers": 0,
+            "channels": 0,
+            "observers": 0,
+            "subscriptions": 0
+          }
+        },
+        {
+          "cycle": 32,
+          "durationMs": 1198,
+          "counts": {
+            "workers": 0,
+            "channels": 0,
+            "observers": 0,
+            "subscriptions": 0
+          }
+        },
+        {
+          "cycle": 33,
+          "durationMs": 1077,
+          "counts": {
+            "workers": 0,
+            "channels": 0,
+            "observers": 0,
+            "subscriptions": 0
+          }
+        },
+        {
+          "cycle": 34,
+          "durationMs": 1198,
+          "counts": {
+            "workers": 0,
+            "channels": 0,
+            "observers": 0,
+            "subscriptions": 0
+          }
+        },
+        {
+          "cycle": 35,
+          "durationMs": 1117,
+          "counts": {
+            "workers": 0,
+            "channels": 0,
+            "observers": 0,
+            "subscriptions": 0
+          }
+        },
+        {
+          "cycle": 36,
+          "durationMs": 1289,
+          "counts": {
+            "workers": 0,
+            "channels": 0,
+            "observers": 0,
+            "subscriptions": 0
+          }
+        },
+        {
+          "cycle": 37,
+          "durationMs": 1904,
+          "counts": {
+            "workers": 0,
+            "channels": 0,
+            "observers": 0,
+            "subscriptions": 0
+          }
+        },
+        {
+          "cycle": 38,
+          "durationMs": 1409,
+          "counts": {
+            "workers": 0,
+            "channels": 0,
+            "observers": 0,
+            "subscriptions": 0
+          }
+        },
+        {
+          "cycle": 39,
+          "durationMs": 1369,
+          "counts": {
+            "workers": 0,
+            "channels": 0,
+            "observers": 0,
+            "subscriptions": 0
+          }
+        },
+        {
+          "cycle": 40,
+          "durationMs": 1184,
+          "counts": {
+            "workers": 0,
+            "channels": 0,
+            "observers": 0,
+            "subscriptions": 0
+          }
+        },
+        {
+          "cycle": 41,
+          "durationMs": 1183,
+          "counts": {
+            "workers": 0,
+            "channels": 0,
+            "observers": 0,
+            "subscriptions": 0
+          }
+        },
+        {
+          "cycle": 42,
+          "durationMs": 1345,
+          "counts": {
+            "workers": 0,
+            "channels": 0,
+            "observers": 0,
+            "subscriptions": 0
+          }
+        },
+        {
+          "cycle": 43,
+          "durationMs": 1143,
+          "counts": {
+            "workers": 0,
+            "channels": 0,
+            "observers": 0,
+            "subscriptions": 0
+          }
+        },
+        {
+          "cycle": 44,
+          "durationMs": 1237,
+          "counts": {
+            "workers": 0,
+            "channels": 0,
+            "observers": 0,
+            "subscriptions": 0
+          }
+        },
+        {
+          "cycle": 45,
+          "durationMs": 1383,
+          "counts": {
+            "workers": 0,
+            "channels": 0,
+            "observers": 0,
+            "subscriptions": 0
+          }
+        },
+        {
+          "cycle": 46,
+          "durationMs": 1530,
+          "counts": {
+            "workers": 0,
+            "channels": 0,
+            "observers": 0,
+            "subscriptions": 0
+          }
+        },
+        {
+          "cycle": 47,
+          "durationMs": 1513,
+          "counts": {
+            "workers": 0,
+            "channels": 0,
+            "observers": 0,
+            "subscriptions": 0
+          }
+        },
+        {
+          "cycle": 48,
+          "durationMs": 1579,
+          "counts": {
+            "workers": 0,
+            "channels": 0,
+            "observers": 0,
+            "subscriptions": 0
+          }
+        },
+        {
+          "cycle": 49,
+          "durationMs": 1157,
+          "counts": {
+            "workers": 0,
+            "channels": 0,
+            "observers": 0,
+            "subscriptions": 0
+          }
+        },
+        {
+          "cycle": 50,
+          "durationMs": 1265,
+          "counts": {
+            "workers": 0,
+            "channels": 0,
+            "observers": 0,
+            "subscriptions": 0
+          }
+        },
+        {
+          "cycle": 51,
+          "durationMs": 1181,
+          "counts": {
+            "workers": 0,
+            "channels": 0,
+            "observers": 0,
+            "subscriptions": 0
+          }
+        },
+        {
+          "cycle": 52,
+          "durationMs": 1131,
+          "counts": {
+            "workers": 0,
+            "channels": 0,
+            "observers": 0,
+            "subscriptions": 0
+          }
+        },
+        {
+          "cycle": 53,
+          "durationMs": 1183,
+          "counts": {
+            "workers": 0,
+            "channels": 0,
+            "observers": 0,
+            "subscriptions": 0
+          }
+        },
+        {
+          "cycle": 54,
+          "durationMs": 1250,
+          "counts": {
+            "workers": 0,
+            "channels": 0,
+            "observers": 0,
+            "subscriptions": 0
+          }
+        },
+        {
+          "cycle": 55,
+          "durationMs": 1119,
+          "counts": {
+            "workers": 0,
+            "channels": 0,
+            "observers": 0,
+            "subscriptions": 0
+          }
+        },
+        {
+          "cycle": 56,
+          "durationMs": 1118,
+          "counts": {
+            "workers": 0,
+            "channels": 0,
+            "observers": 0,
+            "subscriptions": 0
+          }
+        },
+        {
+          "cycle": 57,
+          "durationMs": 1103,
+          "counts": {
+            "workers": 0,
+            "channels": 0,
+            "observers": 0,
+            "subscriptions": 0
+          }
+        },
+        {
+          "cycle": 58,
+          "durationMs": 1157,
+          "counts": {
+            "workers": 0,
+            "channels": 0,
+            "observers": 0,
+            "subscriptions": 0
+          }
+        },
+        {
+          "cycle": 59,
+          "durationMs": 1185,
+          "counts": {
+            "workers": 0,
+            "channels": 0,
+            "observers": 0,
+            "subscriptions": 0
+          }
+        },
+        {
+          "cycle": 60,
+          "durationMs": 1077,
+          "counts": {
+            "workers": 0,
+            "channels": 0,
+            "observers": 0,
+            "subscriptions": 0
+          }
+        },
+        {
+          "cycle": 61,
+          "durationMs": 1275,
+          "counts": {
+            "workers": 0,
+            "channels": 0,
+            "observers": 0,
+            "subscriptions": 0
+          }
+        },
+        {
+          "cycle": 62,
+          "durationMs": 1184,
+          "counts": {
+            "workers": 0,
+            "channels": 0,
+            "observers": 0,
+            "subscriptions": 0
+          }
+        },
+        {
+          "cycle": 63,
+          "durationMs": 1532,
+          "counts": {
+            "workers": 0,
+            "channels": 0,
+            "observers": 0,
+            "subscriptions": 0
+          }
+        },
+        {
+          "cycle": 64,
+          "durationMs": 1277,
+          "counts": {
+            "workers": 0,
+            "channels": 0,
+            "observers": 0,
+            "subscriptions": 0
+          }
+        },
+        {
+          "cycle": 65,
+          "durationMs": 1410,
+          "counts": {
+            "workers": 0,
+            "channels": 0,
+            "observers": 0,
+            "subscriptions": 0
+          }
+        },
+        {
+          "cycle": 66,
+          "durationMs": 1117,
+          "counts": {
+            "workers": 0,
+            "channels": 0,
+            "observers": 0,
+            "subscriptions": 0
+          }
+        },
+        {
+          "cycle": 67,
+          "durationMs": 1090,
+          "counts": {
+            "workers": 0,
+            "channels": 0,
+            "observers": 0,
+            "subscriptions": 0
+          }
+        },
+        {
+          "cycle": 68,
+          "durationMs": 1064,
+          "counts": {
+            "workers": 0,
+            "channels": 0,
+            "observers": 0,
+            "subscriptions": 0
+          }
+        },
+        {
+          "cycle": 69,
+          "durationMs": 1237,
+          "counts": {
+            "workers": 0,
+            "channels": 0,
+            "observers": 0,
+            "subscriptions": 0
+          }
+        },
+        {
+          "cycle": 70,
+          "durationMs": 1545,
+          "counts": {
+            "workers": 0,
+            "channels": 0,
+            "observers": 0,
+            "subscriptions": 0
+          }
+        },
+        {
+          "cycle": 71,
+          "durationMs": 1580,
+          "counts": {
+            "workers": 0,
+            "channels": 0,
+            "observers": 0,
+            "subscriptions": 0
+          }
+        },
+        {
+          "cycle": 72,
+          "durationMs": 1155,
+          "counts": {
+            "workers": 0,
+            "channels": 0,
+            "observers": 0,
+            "subscriptions": 0
+          }
+        },
+        {
+          "cycle": 73,
+          "durationMs": 1152,
+          "counts": {
+            "workers": 0,
+            "channels": 0,
+            "observers": 0,
+            "subscriptions": 0
+          }
+        },
+        {
+          "cycle": 74,
+          "durationMs": 1145,
+          "counts": {
+            "workers": 0,
+            "channels": 0,
+            "observers": 0,
+            "subscriptions": 0
+          }
+        },
+        {
+          "cycle": 75,
+          "durationMs": 1091,
+          "counts": {
+            "workers": 0,
+            "channels": 0,
+            "observers": 0,
+            "subscriptions": 0
+          }
+        },
+        {
+          "cycle": 76,
+          "durationMs": 1065,
+          "counts": {
+            "workers": 0,
+            "channels": 0,
+            "observers": 0,
+            "subscriptions": 0
+          }
+        },
+        {
+          "cycle": 77,
+          "durationMs": 1105,
+          "counts": {
+            "workers": 0,
+            "channels": 0,
+            "observers": 0,
+            "subscriptions": 0
+          }
+        },
+        {
+          "cycle": 78,
+          "durationMs": 1397,
+          "counts": {
+            "workers": 0,
+            "channels": 0,
+            "observers": 0,
+            "subscriptions": 0
+          }
+        },
+        {
+          "cycle": 79,
+          "durationMs": 1368,
+          "counts": {
+            "workers": 0,
+            "channels": 0,
+            "observers": 0,
+            "subscriptions": 0
+          }
+        },
+        {
+          "cycle": 80,
+          "durationMs": 1182,
+          "counts": {
+            "workers": 0,
+            "channels": 0,
+            "observers": 0,
+            "subscriptions": 0
+          }
+        },
+        {
+          "cycle": 81,
+          "durationMs": 1529,
+          "counts": {
+            "workers": 0,
+            "channels": 0,
+            "observers": 0,
+            "subscriptions": 0
+          }
+        },
+        {
+          "cycle": 82,
+          "durationMs": 1370,
+          "counts": {
+            "workers": 0,
+            "channels": 0,
+            "observers": 0,
+            "subscriptions": 0
+          }
+        },
+        {
+          "cycle": 83,
+          "durationMs": 1487,
+          "counts": {
+            "workers": 0,
+            "channels": 0,
+            "observers": 0,
+            "subscriptions": 0
+          }
+        },
+        {
+          "cycle": 84,
+          "durationMs": 1125,
+          "counts": {
+            "workers": 0,
+            "channels": 0,
+            "observers": 0,
+            "subscriptions": 0
+          }
+        },
+        {
+          "cycle": 85,
+          "durationMs": 1117,
+          "counts": {
+            "workers": 0,
+            "channels": 0,
+            "observers": 0,
+            "subscriptions": 0
+          }
+        },
+        {
+          "cycle": 86,
+          "durationMs": 1251,
+          "counts": {
+            "workers": 0,
+            "channels": 0,
+            "observers": 0,
+            "subscriptions": 0
+          }
+        },
+        {
+          "cycle": 87,
+          "durationMs": 1064,
+          "counts": {
+            "workers": 0,
+            "channels": 0,
+            "observers": 0,
+            "subscriptions": 0
+          }
+        },
+        {
+          "cycle": 88,
+          "durationMs": 1078,
+          "counts": {
+            "workers": 0,
+            "channels": 0,
+            "observers": 0,
+            "subscriptions": 0
+          }
+        },
+        {
+          "cycle": 89,
+          "durationMs": 1118,
+          "counts": {
+            "workers": 0,
+            "channels": 0,
+            "observers": 0,
+            "subscriptions": 0
+          }
+        },
+        {
+          "cycle": 90,
+          "durationMs": 1091,
+          "counts": {
+            "workers": 0,
+            "channels": 0,
+            "observers": 0,
+            "subscriptions": 0
+          }
+        },
+        {
+          "cycle": 91,
+          "durationMs": 1116,
+          "counts": {
+            "workers": 0,
+            "channels": 0,
+            "observers": 0,
+            "subscriptions": 0
+          }
+        },
+        {
+          "cycle": 92,
+          "durationMs": 1091,
+          "counts": {
+            "workers": 0,
+            "channels": 0,
+            "observers": 0,
+            "subscriptions": 0
+          }
+        },
+        {
+          "cycle": 93,
+          "durationMs": 1092,
+          "counts": {
+            "workers": 0,
+            "channels": 0,
+            "observers": 0,
+            "subscriptions": 0
+          }
+        },
+        {
+          "cycle": 94,
+          "durationMs": 1104,
+          "counts": {
+            "workers": 0,
+            "channels": 0,
+            "observers": 0,
+            "subscriptions": 0
+          }
+        },
+        {
+          "cycle": 95,
+          "durationMs": 1198,
+          "counts": {
+            "workers": 0,
+            "channels": 0,
+            "observers": 0,
+            "subscriptions": 0
+          }
+        },
+        {
+          "cycle": 96,
+          "durationMs": 1064,
+          "counts": {
+            "workers": 0,
+            "channels": 0,
+            "observers": 0,
+            "subscriptions": 0
+          }
+        },
+        {
+          "cycle": 97,
+          "durationMs": 1146,
+          "counts": {
+            "workers": 0,
+            "channels": 0,
+            "observers": 0,
+            "subscriptions": 0
+          }
+        },
+        {
+          "cycle": 98,
+          "durationMs": 1077,
+          "counts": {
+            "workers": 0,
+            "channels": 0,
+            "observers": 0,
+            "subscriptions": 0
+          }
+        },
+        {
+          "cycle": 99,
+          "durationMs": 1091,
+          "counts": {
+            "workers": 0,
+            "channels": 0,
+            "observers": 0,
+            "subscriptions": 0
+          }
+        },
+        {
+          "cycle": 100,
+          "durationMs": 1050,
+          "counts": {
+            "workers": 0,
+            "channels": 0,
+            "observers": 0,
+            "subscriptions": 0
+          }
+        }
+      ],
+      "memorySamples": [
+        {
+          "cycle": 0,
+          "unavailable": "No CDP main-target GC/heap measurement for this engine"
+        },
+        {
+          "cycle": 10,
+          "unavailable": "No CDP main-target GC/heap measurement for this engine"
+        },
+        {
+          "cycle": 20,
+          "unavailable": "No CDP main-target GC/heap measurement for this engine"
+        },
+        {
+          "cycle": 30,
+          "unavailable": "No CDP main-target GC/heap measurement for this engine"
+        },
+        {
+          "cycle": 40,
+          "unavailable": "No CDP main-target GC/heap measurement for this engine"
+        },
+        {
+          "cycle": 50,
+          "unavailable": "No CDP main-target GC/heap measurement for this engine"
+        },
+        {
+          "cycle": 60,
+          "unavailable": "No CDP main-target GC/heap measurement for this engine"
+        },
+        {
+          "cycle": 70,
+          "unavailable": "No CDP main-target GC/heap measurement for this engine"
+        },
+        {
+          "cycle": 80,
+          "unavailable": "No CDP main-target GC/heap measurement for this engine"
+        },
+        {
+          "cycle": 90,
+          "unavailable": "No CDP main-target GC/heap measurement for this engine"
+        },
+        {
+          "cycle": 100,
+          "unavailable": "No CDP main-target GC/heap measurement for this engine"
+        }
+      ],
+      "databaseCleanup": "deleted"
+    },
+    {
+      "engine": "firefox",
+      "browserVersion": "155.0",
+      "cycles": [
+        {
+          "cycle": 1,
+          "durationMs": 1060,
+          "counts": {
+            "workers": 0,
+            "channels": 0,
+            "observers": 0,
+            "subscriptions": 0
+          }
+        },
+        {
+          "cycle": 2,
+          "durationMs": 971,
+          "counts": {
+            "workers": 0,
+            "channels": 0,
+            "observers": 0,
+            "subscriptions": 0
+          }
+        },
+        {
+          "cycle": 3,
+          "durationMs": 1010,
+          "counts": {
+            "workers": 0,
+            "channels": 0,
+            "observers": 0,
+            "subscriptions": 0
+          }
+        },
+        {
+          "cycle": 4,
+          "durationMs": 944,
+          "counts": {
+            "workers": 0,
+            "channels": 0,
+            "observers": 0,
+            "subscriptions": 0
+          }
+        },
+        {
+          "cycle": 5,
+          "durationMs": 944,
+          "counts": {
+            "workers": 0,
+            "channels": 0,
+            "observers": 0,
+            "subscriptions": 0
+          }
+        },
+        {
+          "cycle": 6,
+          "durationMs": 998,
+          "counts": {
+            "workers": 0,
+            "channels": 0,
+            "observers": 0,
+            "subscriptions": 0
+          }
+        },
+        {
+          "cycle": 7,
+          "durationMs": 1145,
+          "counts": {
+            "workers": 0,
+            "channels": 0,
+            "observers": 0,
+            "subscriptions": 0
+          }
+        },
+        {
+          "cycle": 8,
+          "durationMs": 1023,
+          "counts": {
+            "workers": 0,
+            "channels": 0,
+            "observers": 0,
+            "subscriptions": 0
+          }
+        },
+        {
+          "cycle": 9,
+          "durationMs": 1037,
+          "counts": {
+            "workers": 0,
+            "channels": 0,
+            "observers": 0,
+            "subscriptions": 0
+          }
+        },
+        {
+          "cycle": 10,
+          "durationMs": 1011,
+          "counts": {
+            "workers": 0,
+            "channels": 0,
+            "observers": 0,
+            "subscriptions": 0
+          }
+        },
+        {
+          "cycle": 11,
+          "durationMs": 1047,
+          "counts": {
+            "workers": 0,
+            "channels": 0,
+            "observers": 0,
+            "subscriptions": 0
+          }
+        },
+        {
+          "cycle": 12,
+          "durationMs": 1037,
+          "counts": {
+            "workers": 0,
+            "channels": 0,
+            "observers": 0,
+            "subscriptions": 0
+          }
+        },
+        {
+          "cycle": 13,
+          "durationMs": 1119,
+          "counts": {
+            "workers": 0,
+            "channels": 0,
+            "observers": 0,
+            "subscriptions": 0
+          }
+        },
+        {
+          "cycle": 14,
+          "durationMs": 997,
+          "counts": {
+            "workers": 0,
+            "channels": 0,
+            "observers": 0,
+            "subscriptions": 0
+          }
+        },
+        {
+          "cycle": 15,
+          "durationMs": 1024,
+          "counts": {
+            "workers": 0,
+            "channels": 0,
+            "observers": 0,
+            "subscriptions": 0
+          }
+        },
+        {
+          "cycle": 16,
+          "durationMs": 1329,
+          "counts": {
+            "workers": 0,
+            "channels": 0,
+            "observers": 0,
+            "subscriptions": 0
+          }
+        },
+        {
+          "cycle": 17,
+          "durationMs": 1050,
+          "counts": {
+            "workers": 0,
+            "channels": 0,
+            "observers": 0,
+            "subscriptions": 0
+          }
+        },
+        {
+          "cycle": 18,
+          "durationMs": 984,
+          "counts": {
+            "workers": 0,
+            "channels": 0,
+            "observers": 0,
+            "subscriptions": 0
+          }
+        },
+        {
+          "cycle": 19,
+          "durationMs": 1075,
+          "counts": {
+            "workers": 0,
+            "channels": 0,
+            "observers": 0,
+            "subscriptions": 0
+          }
+        },
+        {
+          "cycle": 20,
+          "durationMs": 944,
+          "counts": {
+            "workers": 0,
+            "channels": 0,
+            "observers": 0,
+            "subscriptions": 0
+          }
+        },
+        {
+          "cycle": 21,
+          "durationMs": 987,
+          "counts": {
+            "workers": 0,
+            "channels": 0,
+            "observers": 0,
+            "subscriptions": 0
+          }
+        },
+        {
+          "cycle": 22,
+          "durationMs": 930,
+          "counts": {
+            "workers": 0,
+            "channels": 0,
+            "observers": 0,
+            "subscriptions": 0
+          }
+        },
+        {
+          "cycle": 23,
+          "durationMs": 917,
+          "counts": {
+            "workers": 0,
+            "channels": 0,
+            "observers": 0,
+            "subscriptions": 0
+          }
+        },
+        {
+          "cycle": 24,
+          "durationMs": 943,
+          "counts": {
+            "workers": 0,
+            "channels": 0,
+            "observers": 0,
+            "subscriptions": 0
+          }
+        },
+        {
+          "cycle": 25,
+          "durationMs": 1397,
+          "counts": {
+            "workers": 0,
+            "channels": 0,
+            "observers": 0,
+            "subscriptions": 0
+          }
+        },
+        {
+          "cycle": 26,
+          "durationMs": 1052,
+          "counts": {
+            "workers": 0,
+            "channels": 0,
+            "observers": 0,
+            "subscriptions": 0
+          }
+        },
+        {
+          "cycle": 27,
+          "durationMs": 1025,
+          "counts": {
+            "workers": 0,
+            "channels": 0,
+            "observers": 0,
+            "subscriptions": 0
+          }
+        },
+        {
+          "cycle": 28,
+          "durationMs": 1143,
+          "counts": {
+            "workers": 0,
+            "channels": 0,
+            "observers": 0,
+            "subscriptions": 0
+          }
+        },
+        {
+          "cycle": 29,
+          "durationMs": 1090,
+          "counts": {
+            "workers": 0,
+            "channels": 0,
+            "observers": 0,
+            "subscriptions": 0
+          }
+        },
+        {
+          "cycle": 30,
+          "durationMs": 971,
+          "counts": {
+            "workers": 0,
+            "channels": 0,
+            "observers": 0,
+            "subscriptions": 0
+          }
+        },
+        {
+          "cycle": 31,
+          "durationMs": 941,
+          "counts": {
+            "workers": 0,
+            "channels": 0,
+            "observers": 0,
+            "subscriptions": 0
+          }
+        },
+        {
+          "cycle": 32,
+          "durationMs": 1186,
+          "counts": {
+            "workers": 0,
+            "channels": 0,
+            "observers": 0,
+            "subscriptions": 0
+          }
+        },
+        {
+          "cycle": 33,
+          "durationMs": 1090,
+          "counts": {
+            "workers": 0,
+            "channels": 0,
+            "observers": 0,
+            "subscriptions": 0
+          }
+        },
+        {
+          "cycle": 34,
+          "durationMs": 958,
+          "counts": {
+            "workers": 0,
+            "channels": 0,
+            "observers": 0,
+            "subscriptions": 0
+          }
+        },
+        {
+          "cycle": 35,
+          "durationMs": 1331,
+          "counts": {
+            "workers": 0,
+            "channels": 0,
+            "observers": 0,
+            "subscriptions": 0
+          }
+        },
+        {
+          "cycle": 36,
+          "durationMs": 944,
+          "counts": {
+            "workers": 0,
+            "channels": 0,
+            "observers": 0,
+            "subscriptions": 0
+          }
+        },
+        {
+          "cycle": 37,
+          "durationMs": 1330,
+          "counts": {
+            "workers": 0,
+            "channels": 0,
+            "observers": 0,
+            "subscriptions": 0
+          }
+        },
+        {
+          "cycle": 38,
+          "durationMs": 1155,
+          "counts": {
+            "workers": 0,
+            "channels": 0,
+            "observers": 0,
+            "subscriptions": 0
+          }
+        },
+        {
+          "cycle": 39,
+          "durationMs": 959,
+          "counts": {
+            "workers": 0,
+            "channels": 0,
+            "observers": 0,
+            "subscriptions": 0
+          }
+        },
+        {
+          "cycle": 40,
+          "durationMs": 971,
+          "counts": {
+            "workers": 0,
+            "channels": 0,
+            "observers": 0,
+            "subscriptions": 0
+          }
+        },
+        {
+          "cycle": 41,
+          "durationMs": 929,
+          "counts": {
+            "workers": 0,
+            "channels": 0,
+            "observers": 0,
+            "subscriptions": 0
+          }
+        },
+        {
+          "cycle": 42,
+          "durationMs": 931,
+          "counts": {
+            "workers": 0,
+            "channels": 0,
+            "observers": 0,
+            "subscriptions": 0
+          }
+        },
+        {
+          "cycle": 43,
+          "durationMs": 918,
+          "counts": {
+            "workers": 0,
+            "channels": 0,
+            "observers": 0,
+            "subscriptions": 0
+          }
+        },
+        {
+          "cycle": 44,
+          "durationMs": 1079,
+          "counts": {
+            "workers": 0,
+            "channels": 0,
+            "observers": 0,
+            "subscriptions": 0
+          }
+        },
+        {
+          "cycle": 45,
+          "durationMs": 970,
+          "counts": {
+            "workers": 0,
+            "channels": 0,
+            "observers": 0,
+            "subscriptions": 0
+          }
+        },
+        {
+          "cycle": 46,
+          "durationMs": 905,
+          "counts": {
+            "workers": 0,
+            "channels": 0,
+            "observers": 0,
+            "subscriptions": 0
+          }
+        },
+        {
+          "cycle": 47,
+          "durationMs": 1023,
+          "counts": {
+            "workers": 0,
+            "channels": 0,
+            "observers": 0,
+            "subscriptions": 0
+          }
+        },
+        {
+          "cycle": 48,
+          "durationMs": 1048,
+          "counts": {
+            "workers": 0,
+            "channels": 0,
+            "observers": 0,
+            "subscriptions": 0
+          }
+        },
+        {
+          "cycle": 49,
+          "durationMs": 926,
+          "counts": {
+            "workers": 0,
+            "channels": 0,
+            "observers": 0,
+            "subscriptions": 0
+          }
+        },
+        {
+          "cycle": 50,
+          "durationMs": 969,
+          "counts": {
+            "workers": 0,
+            "channels": 0,
+            "observers": 0,
+            "subscriptions": 0
+          }
+        },
+        {
+          "cycle": 51,
+          "durationMs": 1052,
+          "counts": {
+            "workers": 0,
+            "channels": 0,
+            "observers": 0,
+            "subscriptions": 0
+          }
+        },
+        {
+          "cycle": 52,
+          "durationMs": 925,
+          "counts": {
+            "workers": 0,
+            "channels": 0,
+            "observers": 0,
+            "subscriptions": 0
+          }
+        },
+        {
+          "cycle": 53,
+          "durationMs": 904,
+          "counts": {
+            "workers": 0,
+            "channels": 0,
+            "observers": 0,
+            "subscriptions": 0
+          }
+        },
+        {
+          "cycle": 54,
+          "durationMs": 918,
+          "counts": {
+            "workers": 0,
+            "channels": 0,
+            "observers": 0,
+            "subscriptions": 0
+          }
+        },
+        {
+          "cycle": 55,
+          "durationMs": 943,
+          "counts": {
+            "workers": 0,
+            "channels": 0,
+            "observers": 0,
+            "subscriptions": 0
+          }
+        },
+        {
+          "cycle": 56,
+          "durationMs": 958,
+          "counts": {
+            "workers": 0,
+            "channels": 0,
+            "observers": 0,
+            "subscriptions": 0
+          }
+        },
+        {
+          "cycle": 57,
+          "durationMs": 918,
+          "counts": {
+            "workers": 0,
+            "channels": 0,
+            "observers": 0,
+            "subscriptions": 0
+          }
+        },
+        {
+          "cycle": 58,
+          "durationMs": 1053,
+          "counts": {
+            "workers": 0,
+            "channels": 0,
+            "observers": 0,
+            "subscriptions": 0
+          }
+        },
+        {
+          "cycle": 59,
+          "durationMs": 945,
+          "counts": {
+            "workers": 0,
+            "channels": 0,
+            "observers": 0,
+            "subscriptions": 0
+          }
+        },
+        {
+          "cycle": 60,
+          "durationMs": 986,
+          "counts": {
+            "workers": 0,
+            "channels": 0,
+            "observers": 0,
+            "subscriptions": 0
+          }
+        },
+        {
+          "cycle": 61,
+          "durationMs": 914,
+          "counts": {
+            "workers": 0,
+            "channels": 0,
+            "observers": 0,
+            "subscriptions": 0
+          }
+        },
+        {
+          "cycle": 62,
+          "durationMs": 943,
+          "counts": {
+            "workers": 0,
+            "channels": 0,
+            "observers": 0,
+            "subscriptions": 0
+          }
+        },
+        {
+          "cycle": 63,
+          "durationMs": 919,
+          "counts": {
+            "workers": 0,
+            "channels": 0,
+            "observers": 0,
+            "subscriptions": 0
+          }
+        },
+        {
+          "cycle": 64,
+          "durationMs": 944,
+          "counts": {
+            "workers": 0,
+            "channels": 0,
+            "observers": 0,
+            "subscriptions": 0
+          }
+        },
+        {
+          "cycle": 65,
+          "durationMs": 984,
+          "counts": {
+            "workers": 0,
+            "channels": 0,
+            "observers": 0,
+            "subscriptions": 0
+          }
+        },
+        {
+          "cycle": 66,
+          "durationMs": 918,
+          "counts": {
+            "workers": 0,
+            "channels": 0,
+            "observers": 0,
+            "subscriptions": 0
+          }
+        },
+        {
+          "cycle": 67,
+          "durationMs": 918,
+          "counts": {
+            "workers": 0,
+            "channels": 0,
+            "observers": 0,
+            "subscriptions": 0
+          }
+        },
+        {
+          "cycle": 68,
+          "durationMs": 1120,
+          "counts": {
+            "workers": 0,
+            "channels": 0,
+            "observers": 0,
+            "subscriptions": 0
+          }
+        },
+        {
+          "cycle": 69,
+          "durationMs": 1050,
+          "counts": {
+            "workers": 0,
+            "channels": 0,
+            "observers": 0,
+            "subscriptions": 0
+          }
+        },
+        {
+          "cycle": 70,
+          "durationMs": 904,
+          "counts": {
+            "workers": 0,
+            "channels": 0,
+            "observers": 0,
+            "subscriptions": 0
+          }
+        },
+        {
+          "cycle": 71,
+          "durationMs": 903,
+          "counts": {
+            "workers": 0,
+            "channels": 0,
+            "observers": 0,
+            "subscriptions": 0
+          }
+        },
+        {
+          "cycle": 72,
+          "durationMs": 959,
+          "counts": {
+            "workers": 0,
+            "channels": 0,
+            "observers": 0,
+            "subscriptions": 0
+          }
+        },
+        {
+          "cycle": 73,
+          "durationMs": 1091,
+          "counts": {
+            "workers": 0,
+            "channels": 0,
+            "observers": 0,
+            "subscriptions": 0
+          }
+        },
+        {
+          "cycle": 74,
+          "durationMs": 890,
+          "counts": {
+            "workers": 0,
+            "channels": 0,
+            "observers": 0,
+            "subscriptions": 0
+          }
+        },
+        {
+          "cycle": 75,
+          "durationMs": 970,
+          "counts": {
+            "workers": 0,
+            "channels": 0,
+            "observers": 0,
+            "subscriptions": 0
+          }
+        },
+        {
+          "cycle": 76,
+          "durationMs": 942,
+          "counts": {
+            "workers": 0,
+            "channels": 0,
+            "observers": 0,
+            "subscriptions": 0
+          }
+        },
+        {
+          "cycle": 77,
+          "durationMs": 944,
+          "counts": {
+            "workers": 0,
+            "channels": 0,
+            "observers": 0,
+            "subscriptions": 0
+          }
+        },
+        {
+          "cycle": 78,
+          "durationMs": 931,
+          "counts": {
+            "workers": 0,
+            "channels": 0,
+            "observers": 0,
+            "subscriptions": 0
+          }
+        },
+        {
+          "cycle": 79,
+          "durationMs": 990,
+          "counts": {
+            "workers": 0,
+            "channels": 0,
+            "observers": 0,
+            "subscriptions": 0
+          }
+        },
+        {
+          "cycle": 80,
+          "durationMs": 916,
+          "counts": {
+            "workers": 0,
+            "channels": 0,
+            "observers": 0,
+            "subscriptions": 0
+          }
+        },
+        {
+          "cycle": 81,
+          "durationMs": 1008,
+          "counts": {
+            "workers": 0,
+            "channels": 0,
+            "observers": 0,
+            "subscriptions": 0
+          }
+        },
+        {
+          "cycle": 82,
+          "durationMs": 905,
+          "counts": {
+            "workers": 0,
+            "channels": 0,
+            "observers": 0,
+            "subscriptions": 0
+          }
+        },
+        {
+          "cycle": 83,
+          "durationMs": 876,
+          "counts": {
+            "workers": 0,
+            "channels": 0,
+            "observers": 0,
+            "subscriptions": 0
+          }
+        },
+        {
+          "cycle": 84,
+          "durationMs": 919,
+          "counts": {
+            "workers": 0,
+            "channels": 0,
+            "observers": 0,
+            "subscriptions": 0
+          }
+        },
+        {
+          "cycle": 85,
+          "durationMs": 918,
+          "counts": {
+            "workers": 0,
+            "channels": 0,
+            "observers": 0,
+            "subscriptions": 0
+          }
+        },
+        {
+          "cycle": 86,
+          "durationMs": 1023,
+          "counts": {
+            "workers": 0,
+            "channels": 0,
+            "observers": 0,
+            "subscriptions": 0
+          }
+        },
+        {
+          "cycle": 87,
+          "durationMs": 917,
+          "counts": {
+            "workers": 0,
+            "channels": 0,
+            "observers": 0,
+            "subscriptions": 0
+          }
+        },
+        {
+          "cycle": 88,
+          "durationMs": 945,
+          "counts": {
+            "workers": 0,
+            "channels": 0,
+            "observers": 0,
+            "subscriptions": 0
+          }
+        },
+        {
+          "cycle": 89,
+          "durationMs": 986,
+          "counts": {
+            "workers": 0,
+            "channels": 0,
+            "observers": 0,
+            "subscriptions": 0
+          }
+        },
+        {
+          "cycle": 90,
+          "durationMs": 916,
+          "counts": {
+            "workers": 0,
+            "channels": 0,
+            "observers": 0,
+            "subscriptions": 0
+          }
+        },
+        {
+          "cycle": 91,
+          "durationMs": 902,
+          "counts": {
+            "workers": 0,
+            "channels": 0,
+            "observers": 0,
+            "subscriptions": 0
+          }
+        },
+        {
+          "cycle": 92,
+          "durationMs": 944,
+          "counts": {
+            "workers": 0,
+            "channels": 0,
+            "observers": 0,
+            "subscriptions": 0
+          }
+        },
+        {
+          "cycle": 93,
+          "durationMs": 985,
+          "counts": {
+            "workers": 0,
+            "channels": 0,
+            "observers": 0,
+            "subscriptions": 0
+          }
+        },
+        {
+          "cycle": 94,
+          "durationMs": 905,
+          "counts": {
+            "workers": 0,
+            "channels": 0,
+            "observers": 0,
+            "subscriptions": 0
+          }
+        },
+        {
+          "cycle": 95,
+          "durationMs": 877,
+          "counts": {
+            "workers": 0,
+            "channels": 0,
+            "observers": 0,
+            "subscriptions": 0
+          }
+        },
+        {
+          "cycle": 96,
+          "durationMs": 918,
+          "counts": {
+            "workers": 0,
+            "channels": 0,
+            "observers": 0,
+            "subscriptions": 0
+          }
+        },
+        {
+          "cycle": 97,
+          "durationMs": 930,
+          "counts": {
+            "workers": 0,
+            "channels": 0,
+            "observers": 0,
+            "subscriptions": 0
+          }
+        },
+        {
+          "cycle": 98,
+          "durationMs": 944,
+          "counts": {
+            "workers": 0,
+            "channels": 0,
+            "observers": 0,
+            "subscriptions": 0
+          }
+        },
+        {
+          "cycle": 99,
+          "durationMs": 931,
+          "counts": {
+            "workers": 0,
+            "channels": 0,
+            "observers": 0,
+            "subscriptions": 0
+          }
+        },
+        {
+          "cycle": 100,
+          "durationMs": 958,
+          "counts": {
+            "workers": 0,
+            "channels": 0,
+            "observers": 0,
+            "subscriptions": 0
+          }
+        }
+      ],
+      "memorySamples": [
+        {
+          "cycle": 0,
+          "unavailable": "No CDP main-target GC/heap measurement for this engine"
+        },
+        {
+          "cycle": 10,
+          "unavailable": "No CDP main-target GC/heap measurement for this engine"
+        },
+        {
+          "cycle": 20,
+          "unavailable": "No CDP main-target GC/heap measurement for this engine"
+        },
+        {
+          "cycle": 30,
+          "unavailable": "No CDP main-target GC/heap measurement for this engine"
+        },
+        {
+          "cycle": 40,
+          "unavailable": "No CDP main-target GC/heap measurement for this engine"
+        },
+        {
+          "cycle": 50,
+          "unavailable": "No CDP main-target GC/heap measurement for this engine"
+        },
+        {
+          "cycle": 60,
+          "unavailable": "No CDP main-target GC/heap measurement for this engine"
+        },
+        {
+          "cycle": 70,
+          "unavailable": "No CDP main-target GC/heap measurement for this engine"
+        },
+        {
+          "cycle": 80,
+          "unavailable": "No CDP main-target GC/heap measurement for this engine"
+        },
+        {
+          "cycle": 90,
+          "unavailable": "No CDP main-target GC/heap measurement for this engine"
+        },
+        {
+          "cycle": 100,
+          "unavailable": "No CDP main-target GC/heap measurement for this engine"
+        }
+      ],
+      "databaseCleanup": "deleted"
+    }
+  ],
+  "artifacts": [
+    {
+      "file": "index.html",
+      "sha256": "9f8b29e9c319a71d48c60b37cf0535447e1277364f6f25cb3f3a85b6f75c8696"
+    },
+    {
+      "file": "assets/backup-verifier.worker-C_fMBagI.js",
+      "sha256": "a3212ed88e8418424f5c75533ea530b7dadb88f8d10511388c956d33f88d01dc"
+    },
+    {
+      "file": "assets/engine.worker-KtSN18YK.js",
+      "sha256": "f34de9053e64907d33b87b0370db04f395938d4181d6478c3aee7963ebca6144"
+    },
+    {
+      "file": "assets/file.worker-D7wIPzsL.js",
+      "sha256": "1e55072cdbc593fff0ad2b467e12e9ca263dd239b4f13291b9dd2a5629c3ad48"
+    },
+    {
+      "file": "assets/icon.svg",
+      "sha256": "97b531f11fbbcbb9139eb2466a7d00a8c837fbb48652a2aca9feafa4efb62c8b"
+    },
+    {
+      "file": "assets/index-DciYxM7Q.js",
+      "sha256": "39e83e0207a828b8135e920790a0928e9ccefab89262e280f5d21a6eaa52928c"
+    },
+    {
+      "file": "assets/index-DxYqEbw9.css",
+      "sha256": "9d7d0183b66786d82e18b803231931c994f1d2bd4122e54f593261b6724512e0"
+    },
+    {
+      "file": "assets/logo-dark.svg",
+      "sha256": "6f5d7e96d0f013b451d6a086a259c1c331c54f66d0589f2bcde4d975deab15b6"
+    },
+    {
+      "file": "assets/logo.svg",
+      "sha256": "4af3263647bce5596c22e7d3a8dc1a9c58defc9b68473fb2c209ae4360988b09"
+    },
+    {
+      "file": "assets/social-preview.png",
+      "sha256": "6388166dcd8d1b496d3217fd4b78371e5f8631120465d383a76d52e8abb61c06"
+    },
+    {
+      "file": "assets/xlsx-export.worker-ho8SK8fB.js",
+      "sha256": "b4a127f714e342334dd6078dc60679b0fbc350a2904be8aa1aeaab02929b5b6b"
+    }
+  ],
+  "finishedAt": "2026-12-03T01:41:53.006Z"
+}

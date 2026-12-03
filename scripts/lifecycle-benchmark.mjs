@@ -1,4 +1,5 @@
 import { chromium, firefox, webkit } from '@playwright/test';
+import { createWorkbookFile } from '../packages/core/dist/index.js';
 import { createHash } from 'node:crypto';
 import { existsSync, readFileSync, readdirSync, writeFileSync } from 'node:fs';
 import { cpus, totalmem } from 'node:os';
@@ -8,8 +9,14 @@ const option = (name, fallback) =>
   process.argv.find((arg) => arg.startsWith(`--${name}=`))?.slice(name.length + 3) ?? fallback;
 const output = option('output', ''),
   cycles = Number(option('cycles', '100')),
-  fixture = option('fixture', 'scalar');
+  fixture = option('fixture', 'scalar'),
+  metadataRows = Number(option('metadata-rows', '0'));
 if (!['scalar', 'metadata', 'history'].includes(fixture)) throw new Error('Unknown fixture');
+if (
+  !Number.isSafeInteger(metadataRows) ||
+  (metadataRows !== 0 && (metadataRows < 100 || metadataRows > 100_000 || fixture === 'scalar'))
+)
+  throw new Error('Use 100–100000 --metadata-rows with a metadata or history fixture');
 if (!output || existsSync(output) || !Number.isSafeInteger(cycles) || cycles < 1 || cycles > 1000)
   throw new Error('Use a new --output path and 1–1000 cycles');
 const launchers = { chromium, webkit, firefox },
@@ -22,6 +29,7 @@ const report = {
   startedAt: new Date().toISOString(),
   cycles,
   fixture,
+  metadataRows,
   url: option('url', 'http://127.0.0.1:5186/'),
   source: sourceFingerprint(),
   build: localBuildFingerprint(),
@@ -36,19 +44,37 @@ const report = {
 };
 const save = () => writeFileSync(output, JSON.stringify(report, null, 2) + '\n');
 writeFileSync(output, JSON.stringify(report, null, 2) + '\n', { flag: 'wx' });
-try {
+async function verifyArtifacts() {
   const hash = (bytes) => createHash('sha256').update(bytes).digest('hex');
-  report.artifacts = [];
+  const artifacts = [];
   for (const file of [
     'index.html',
-    ...readdirSync('apps/playground/dist/assets').map((name) => `assets/${name}`),
+    ...readdirSync('apps/playground/dist/assets')
+      .sort()
+      .map((name) => `assets/${name}`),
   ]) {
-    const response = await fetch(new URL(file, report.url));
+    const response = await fetch(new URL(file, report.url), {
+      signal: AbortSignal.timeout(10_000),
+    });
     const sha256 = hash(new Uint8Array(await response.arrayBuffer()));
     if (!response.ok || sha256 !== hash(readFileSync(`apps/playground/dist/${file}`)))
       throw new Error(`Build mismatch: ${file}`);
-    report.artifacts.push({ file, sha256 });
+    artifacts.push({ file, sha256 });
   }
+  return artifacts;
+}
+try {
+  report.artifacts = await verifyArtifacts();
+  const seed = metadataRows
+    ? createWorkbookFile({ sheets: [{ name: 'Cycle', rows: metadataRows, columns: 8 }] })
+    : undefined;
+  if (seed)
+    seed.sheets[0].rows.meta = Object.fromEntries(
+      Array.from({ length: metadataRows }, (_, row) => [
+        String(row),
+        { size: 24 + (row % 7), hidden: row % 13 === 12 },
+      ]),
+    );
   for (const engine of engines) {
     const browser = await launchers[engine].launch();
     const memorySampler = processMemory ? startProcessMemorySampler() : undefined;
@@ -63,172 +89,192 @@ try {
         () =>
           !!window.opensheet?.selection.get() && !document.querySelector('#scene-select').disabled,
       );
-      await page.evaluate(async (fixture) => {
-        await window.opensheet.getGrid().ready();
-        const workers = new Set(),
-          channels = new Set(),
-          observers = new Set(),
-          subscriptions = new Set();
-        const NativeWorker = Worker,
-          NativeChannel = BroadcastChannel,
-          NativeObserver = ResizeObserver;
-        window.Worker = class extends NativeWorker {
-          constructor(...args) {
-            super(...args);
-            workers.add(this);
-          }
-          terminate() {
-            workers.delete(this);
-            super.terminate();
-          }
-        };
-        window.BroadcastChannel = class extends NativeChannel {
-          constructor(...args) {
-            super(...args);
-            channels.add(this);
-          }
-          close() {
-            channels.delete(this);
-            super.close();
-          }
-        };
-        window.ResizeObserver = class extends NativeObserver {
-          observe(...args) {
-            observers.add(this);
-            return super.observe(...args);
-          }
-          disconnect() {
-            observers.delete(this);
-            super.disconnect();
-          }
-        };
-        const prototype = Object.getPrototypeOf(window.opensheet.getWorkbook());
-        for (const method of ['onData', 'onCommit', 'onDispose']) {
-          const original = prototype[method];
-          prototype[method] = function (...args) {
-            const token = {};
-            subscriptions.add(token);
-            const stop = original.apply(this, args);
-            return () => {
-              subscriptions.delete(token);
-              stop();
-            };
-          };
-        }
-        window.__lifecycleCycle = async (cycle) => {
-          const host = document.createElement('div');
-          host.style.height = '300px';
-          document.body.append(host);
-          const Editor = window.opensheet.constructor,
-            editor = new Editor({ container: host });
-          const started = performance.now();
-          try {
-            let book = await editor.createWorkbook({
-              sheets: [{ name: 'Cycle', rows: 100, columns: 8 }],
-            });
-            await book
-              .getSheets()[0]
-              .range('A1')
-              .setValues([[cycle]]);
-            if (fixture === 'metadata' || fixture === 'history') {
-              await book.transaction({}, async (tx) => {
-                const sheet = tx.getSheets()[0];
-                await sheet
-                  .range('B1:B16')
-                  .setValues(Array.from({ length: 16 }, (_, i) => [i + cycle]));
-                await sheet
-                  .range('E1:E16')
-                  .setFormulas(Array.from({ length: 16 }, (_, i) => [`B${i + 1}*2`]));
-                for (let row = 1; row <= 16; row++) {
-                  await sheet.range(`A${row}`).setStyle({
-                    bold: row % 2 === 0,
-                    color: `#${row.toString(16).padStart(6, '0')}`,
-                  });
-                  await sheet.range(`C${row}:D${row}`).merge();
-                }
-              });
+      await page.evaluate(
+        async ({ fixture, seed, metadataRows }) => {
+          await window.opensheet.getGrid().ready();
+          const workers = new Set(),
+            channels = new Set(),
+            observers = new Set(),
+            subscriptions = new Set();
+          const NativeWorker = Worker,
+            NativeChannel = BroadcastChannel,
+            NativeObserver = ResizeObserver;
+          window.Worker = class extends NativeWorker {
+            constructor(...args) {
+              super(...args);
+              workers.add(this);
             }
-            await editor.attachWorkbook(book);
-            await editor.attachWorkbook(book);
-            if (fixture === 'history') {
-              for (let value = 1; value <= 20; value++)
-                await book
-                  .getSheets()[0]
-                  .range('H1')
-                  .setValues([[value]]);
-              for (let i = 0; i < 5; i++) await book.undo();
-              if ((await book.getSheets()[0].range('H1').getValues())[0][0] !== 15)
-                throw new Error('Lifecycle undo mismatch');
+            terminate() {
+              workers.delete(this);
+              super.terminate();
+            }
+          };
+          window.BroadcastChannel = class extends NativeChannel {
+            constructor(...args) {
+              super(...args);
+              channels.add(this);
+            }
+            close() {
+              channels.delete(this);
+              super.close();
+            }
+          };
+          window.ResizeObserver = class extends NativeObserver {
+            observe(...args) {
+              observers.add(this);
+              return super.observe(...args);
+            }
+            disconnect() {
+              observers.delete(this);
+              super.disconnect();
+            }
+          };
+          const prototype = Object.getPrototypeOf(window.opensheet.getWorkbook());
+          for (const method of ['onData', 'onCommit', 'onDispose']) {
+            const original = prototype[method];
+            prototype[method] = function (...args) {
+              const token = {};
+              subscriptions.add(token);
+              const stop = original.apply(this, args);
+              return () => {
+                subscriptions.delete(token);
+                stop();
+              };
+            };
+          }
+          window.__lifecycleCycle = async (cycle) => {
+            const host = document.createElement('div');
+            host.style.height = '300px';
+            document.body.append(host);
+            const Editor = window.opensheet.constructor,
+              editor = new Editor({ container: host });
+            const started = performance.now();
+            try {
+              if (seed) await editor.load(seed);
+              let book = seed
+                ? editor.getWorkbook()
+                : await editor.createWorkbook({
+                    sheets: [{ name: 'Cycle', rows: 100, columns: 8 }],
+                  });
+              await book
+                .getSheets()[0]
+                .range('A1')
+                .setValues([[cycle]]);
+              if (fixture === 'metadata' || fixture === 'history') {
+                await book.transaction({}, async (tx) => {
+                  const sheet = tx.getSheets()[0];
+                  await sheet
+                    .range('B1:B16')
+                    .setValues(Array.from({ length: 16 }, (_, i) => [i + cycle]));
+                  await sheet
+                    .range('E1:E16')
+                    .setFormulas(Array.from({ length: 16 }, (_, i) => [`B${i + 1}*2`]));
+                  for (let row = 1; row <= 16; row++) {
+                    await sheet.range(`A${row}`).setStyle({
+                      bold: row % 2 === 0,
+                      color: `#${row.toString(16).padStart(6, '0')}`,
+                    });
+                    await sheet.range(`C${row}:D${row}`).merge();
+                  }
+                });
+              }
+              await editor.attachWorkbook(book);
+              await editor.attachWorkbook(book);
+              if (fixture === 'history') {
+                for (let value = 1; value <= 20; value++)
+                  await book
+                    .getSheets()[0]
+                    .range('H1')
+                    .setValues([[value]]);
+                for (let i = 0; i < 5; i++) await book.undo();
+                if ((await book.getSheets()[0].range('H1').getValues())[0][0] !== 15)
+                  throw new Error('Lifecycle undo mismatch');
+                await editor.open(book.id);
+                book = editor.getWorkbook();
+                if ((await book.getSheets()[0].range('H1').getValues())[0][0] !== 15)
+                  throw new Error('Lifecycle history reopen mismatch');
+                for (let i = 0; i < 5; i++) await book.redo();
+                if ((await book.getSheets()[0].range('H1').getValues())[0][0] !== 20)
+                  throw new Error('Lifecycle redo mismatch');
+              }
+              const file = await book.toJSON();
+              await book.deleteStorage();
+              if (fixture === 'history')
+                await new Promise((resolve) => requestAnimationFrame(() => resolve()));
+              await editor.load(file);
+              book = editor.getWorkbook();
               await editor.open(book.id);
               book = editor.getWorkbook();
-              if ((await book.getSheets()[0].range('H1').getValues())[0][0] !== 15)
-                throw new Error('Lifecycle history reopen mismatch');
-              for (let i = 0; i < 5; i++) await book.redo();
-              if ((await book.getSheets()[0].range('H1').getValues())[0][0] !== 20)
-                throw new Error('Lifecycle redo mismatch');
-            }
-            const file = await book.toJSON();
-            await book.deleteStorage();
-            if (fixture === 'history')
-              await new Promise((resolve) => requestAnimationFrame(() => resolve()));
-            await editor.load(file);
-            book = editor.getWorkbook();
-            await editor.open(book.id);
-            book = editor.getWorkbook();
-            if ((await book.getSheets()[0].range('A1').getValues())[0][0] !== cycle)
-              throw new Error('Lifecycle data mismatch');
-            if (fixture === 'metadata' || fixture === 'history') {
-              const sheet = book.getSheets()[0];
-              const calculated = await sheet.range('E1:E16').getValues();
-              const formatted = await book.readCells(
-                sheet.id,
-                { startRow: 0, endRow: 16, startColumn: 0, endColumn: 1 },
-                { fields: ['style'] },
-              );
-              if (
-                sheet.workbook.sheetData(sheet.id).merges.length !== 16 ||
-                sheet.workbook
-                  .sheetData(sheet.id)
-                  .merges.some(
-                    (merge, i) =>
-                      merge.startRow !== i ||
-                      merge.endRow !== i + 1 ||
-                      merge.startColumn !== 2 ||
-                      merge.endColumn !== 4,
-                  ) ||
-                calculated.length !== 16 ||
-                formatted.cells.length !== 16 ||
-                calculated.some((row, i) => row[0] !== (i + cycle) * 2) ||
-                formatted.cells.some(
-                  (cell, i) => cell.style?.color !== `#${(i + 1).toString(16).padStart(6, '0')}`,
+              if ((await book.getSheets()[0].range('A1').getValues())[0][0] !== cycle)
+                throw new Error('Lifecycle data mismatch');
+              if (fixture === 'metadata' || fixture === 'history') {
+                const sheet = book.getSheets()[0];
+                if (metadataRows) {
+                  const metadata = book.sheetData(sheet.id);
+                  if (
+                    metadata.rowOrder.length !== metadataRows ||
+                    Object.keys(metadata.rows).length !== metadataRows
+                  )
+                    throw new Error('Lifecycle row metadata count mismatch');
+                  for (let row = 0; row < metadataRows; row++) {
+                    const id = metadata.rowOrder[row];
+                    const entry = metadata.rows[id];
+                    if (entry?.size !== 24 + (row % 7) || !!entry.hidden !== (row % 13 === 12))
+                      throw new Error(`Lifecycle row metadata mismatch at row ${row}`);
+                  }
+                }
+                const calculated = await sheet.range('E1:E16').getValues();
+                const formatted = await book.readCells(
+                  sheet.id,
+                  { startRow: 0, endRow: 16, startColumn: 0, endColumn: 1 },
+                  { fields: ['style'] },
+                );
+                if (
+                  sheet.workbook.sheetData(sheet.id).merges.length !== 16 ||
+                  sheet.workbook
+                    .sheetData(sheet.id)
+                    .merges.some(
+                      (merge, i) =>
+                        merge.startRow !== i ||
+                        merge.endRow !== i + 1 ||
+                        merge.startColumn !== 2 ||
+                        merge.endColumn !== 4,
+                    ) ||
+                  calculated.length !== 16 ||
+                  formatted.cells.length !== 16 ||
+                  calculated.some((row, i) => row[0] !== (i + cycle) * 2) ||
+                  formatted.cells.some(
+                    (cell, i) => cell.style?.color !== `#${(i + 1).toString(16).padStart(6, '0')}`,
+                  )
                 )
+                  throw new Error('Lifecycle metadata mismatch');
+              }
+              if (
+                fixture === 'history' &&
+                (await book.getSheets()[0].range('H1').getValues())[0][0] !== 20
               )
-                throw new Error('Lifecycle metadata mismatch');
+                throw new Error('Lifecycle replacement history value mismatch');
+              await book.deleteStorage();
+            } finally {
+              editor.dispose();
+              host.remove();
             }
-            if (
-              fixture === 'history' &&
-              (await book.getSheets()[0].range('H1').getValues())[0][0] !== 20
-            )
-              throw new Error('Lifecycle replacement history value mismatch');
-            await book.deleteStorage();
-          } finally {
-            editor.dispose();
-            host.remove();
-          }
-          await new Promise((resolve) =>
-            requestAnimationFrame(() => requestAnimationFrame(resolve)),
-          );
-          const counts = {
-            workers: workers.size,
-            channels: channels.size,
-            observers: observers.size,
-            subscriptions: subscriptions.size,
+            await new Promise((resolve) =>
+              requestAnimationFrame(() => requestAnimationFrame(resolve)),
+            );
+            const counts = {
+              workers: workers.size,
+              channels: channels.size,
+              observers: observers.size,
+              subscriptions: subscriptions.size,
+            };
+            if (Object.values(counts).some((count) => count !== 0))
+              throw new Error(`Retained resources: ${JSON.stringify(counts)}`);
+            return { cycle, durationMs: performance.now() - started, counts };
           };
-          if (Object.values(counts).some((count) => count !== 0))
-            throw new Error(`Retained resources: ${JSON.stringify(counts)}`);
-          return { cycle, durationMs: performance.now() - started, counts };
-        };
-      }, fixture);
+        },
+        { fixture, seed, metadataRows },
+      );
       result = { engine, browserVersion: browser.version(), cycles: [], memorySamples: [] };
       if (memorySampler) result.processMemoryCheckpoints = [];
       report.results.push(result);
@@ -328,7 +374,10 @@ try {
       await browser.close();
     }
   }
-  if (JSON.stringify(localBuildFingerprint()) !== JSON.stringify(report.build))
+  if (
+    JSON.stringify(localBuildFingerprint()) !== JSON.stringify(report.build) ||
+    JSON.stringify(await verifyArtifacts()) !== JSON.stringify(report.artifacts)
+  )
     throw new Error('Build changed during run');
   report.finishedAt = new Date().toISOString();
   save();

@@ -1015,3 +1015,13 @@ The [10m production repeat](../benchmarks/capacity-c514cd1-2026-12-03-10m-select
 | Scroll samples over 33 ms                  |              6 |                       12 |
 
 The repeat's scroll P95 was 20.6, 20.3 and 20.1 ms. The previous range was 20.1–20.5 ms. The P95 ranges overlap. The cause of the earlier intermittent threshold failure remains open.
+
+# Large metadata and history lifecycle (2026-12-03)
+
+The lifecycle harness accepts `--fixture=history --metadata-rows=25000 --cycles=100`. Every cycle creates a new workbook from the row-metadata seed, adds the existing history, formula, style and merge fixtures, reattaches the editor, replaces the workbook, opens it again, and disposes it. The harness verifies all 25,000 row heights and visibility settings in the reopened workbook alongside formulas, styles, merge coordinates and the final history value. It also verifies undo and redo earlier in each cycle. The served HTML and assets are checked against the local production build before and after the runs.
+
+In [Chromium](../benchmarks/lifecycle-large-metadata-history-2026-12-03-chromium.json), tracked Workers, channels, observers and subscriptions returned to zero after all 100 cycles. Requested main-target GC was followed by one original editor, workbook and grid at every checkpoint, with DOM and event-listener counts unchanged. Main-target JavaScript heap rose from 4.27 MiB at baseline to 5.52 MiB at cycle 10, then ranged from 5.52 to 5.54 MiB through cycle 100. Cycle duration P50 and P95 were 698 and 915 ms.
+
+Chromium aggregate RSS was 432.5 MiB before the first cycle, ranged from 336.6 to 398.4 MiB at the remaining checkpoints, and ended at 356.1 MiB. The largest of 96 process samples was 519.0 MiB. RSS can count shared pages repeatedly, and the main-target GC and heap readings cover the page only. Isolated Worker heap and memory on reference devices remain unmeasured.
+
+[WebKit and Firefox](../benchmarks/lifecycle-large-metadata-history-2026-12-03-webkit-firefox.json) also completed 100 cycles each with the four tracked counts at zero and successful IndexedDB cleanup. Cycle P50/P95 was 1,181/1,532 ms in WebKit and 958/1,155 ms in Firefox. Their heap and process RSS are unavailable in this run. Across the three engines, 300 cycles checked 7.5 million row metadata entries after reopen.
