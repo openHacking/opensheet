@@ -1,5 +1,11 @@
 # Verification
 
+## Ordinary HTML clipboard hyperlinks (2026-12-03)
+
+Chromium, Firefox and WebKit preserve an absolute HTTP/HTTPS or mailto link when a single anchor covers a cell's pasted text. The tests confirm that escaped title text and line breaks round-trip, and verify the prior link, note and value after undo and the pasted metadata after redo and reopen. Relative and unsupported URLs, partial or multiple anchors, empty anchor text and oversized titles leave the prior destination link in place.
+
+The copy test removes OpenSheet's custom attributes from the actual generated HTML. The remaining standard anchor carries the destination and tooltip into tiled paste. Only all-content paste imports the link, and selective paste retains the destination metadata. Plain TSV still carries the cell display text. The existing inert-markup regression checks that scripts and embedded resources stay inactive. Native clipboard transformations by other applications remain unverified. [Browser tests](../tests/e2e/html-clipboard.spec.ts).
+
 ## Deterministic agent task evidence (2026-12-03)
 
 Run `node scripts/agent-workflow-acceptance.mjs benchmarks/NEW-REPORT.json` from the workspace. It starts a fresh Vite server, runs the three agent test files serially in Chromium, Firefox and WebKit, and writes a report with source hashes, browser versions, test outcomes and nine task samples. It fails if a browser is missing evidence or the tests fail, skip or flake. [Raw report](../benchmarks/agent-workflow-acceptance-2026-12-03.json).

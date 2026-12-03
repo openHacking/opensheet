@@ -82,7 +82,12 @@ export async function copyClipboard(
       };
       const display = cell.display ?? '';
       rows[rows.length - 1].push(display);
-      html += `<td data-opensheet-cell="${escape(JSON.stringify(payload))}" style="${escape(css(style))}">${escape(display).replace(/\r\n|\r|\n/g, '<br>')}</td>`;
+      const label = escape(display).replace(/\r\n|\r|\n/g, '<br>');
+      const link = cell.link;
+      const title = link?.tooltip === undefined ? '' : ` title="${escape(link.tooltip)}"`;
+      const body =
+        link && display.trim() ? `<a href="${escape(link.target)}"${title}>${label}</a>` : label;
+      html += `<td data-opensheet-cell="${escape(JSON.stringify(payload))}" style="${escape(css(style))}">${body}</td>`;
       if (cell.column === bounds.endColumn - 1) html += '</tr>';
       if (html.length + 8 > 2 * 1024 * 1024)
         throw new OpenSheetError('LIMIT_EXCEEDED', 'Structured clipboard is too large');

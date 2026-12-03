@@ -79,9 +79,11 @@ function color(value: string): string | undefined {
   )[value.toLowerCase()];
 }
 
-function textOf(cell: HTMLElement): string {
+function readExternalCell(cell: HTMLElement) {
   let text = '',
     generatedBreak = false;
+  let anchor: { node: HTMLAnchorElement; start: number; end: number } | undefined;
+  let ambiguousLink = false;
   const tag = (node: Node) => (node instanceof Element ? node.tagName.toUpperCase() : '');
   const block = (node: Node) => /^(P|DIV|LI|PRE|BLOCKQUOTE|H[1-6])$/.test(tag(node));
   function append(value: string, generated = false) {
@@ -102,6 +104,10 @@ function textOf(cell: HTMLElement): string {
         tag(node),
       );
     if (!excluded) {
+      if (node instanceof HTMLAnchorElement) {
+        if (anchor) ambiguousLink = true;
+        else anchor = { node, start: text.length, end: text.length };
+      }
       if (node.nodeType === Node.TEXT_NODE) append(node.textContent ?? '');
       else if (tag(node) === 'BR') append('\n');
       else if (block(node)) boundary();
@@ -111,6 +117,7 @@ function textOf(cell: HTMLElement): string {
       }
     }
     while (node && node !== cell) {
+      if (anchor?.node === node) anchor.end = text.length;
       if (block(node)) boundary();
       if (node.nextSibling) {
         node = node.nextSibling;
@@ -120,7 +127,21 @@ function textOf(cell: HTMLElement): string {
     }
     if (node === cell) break;
   }
-  return generatedBreak ? text.slice(0, -1) : text;
+  if (generatedBreak) text = text.slice(0, -1);
+  if (
+    !anchor ||
+    ambiguousLink ||
+    text.slice(0, anchor.start).trim() ||
+    text.slice(anchor.end).trim() ||
+    !text.slice(anchor.start, anchor.end).trim()
+  )
+    return { text };
+  const tooltip = anchor.node.getAttribute('title');
+  const link = cellSchema.shape.link.safeParse({
+    target: anchor.node.getAttribute('href'),
+    ...(tooltip === null ? {} : { tooltip }),
+  });
+  return { text, ...(link.success ? { link: link.data } : {}) };
 }
 
 function styleOf(cell: HTMLElement): CellStyle {
@@ -222,8 +243,8 @@ export function parseClipboardHTML(html: string): HtmlClipboardCell[][] | null {
           source: { row: source.row + rows.length, column: source.column + row.length },
         });
       } else {
-        const text = textOf(cell);
-        row.push({ input: parseInput(text), style: styleOf(cell), externalText: text });
+        const { text, link } = readExternalCell(cell);
+        row.push({ input: parseInput(text), style: styleOf(cell), externalText: text, link });
       }
       width = Math.max(width, row.length);
       if (width > LIMITS.columns || (rows.length + 1) * width > LIMITS.rangeCells)

@@ -143,6 +143,176 @@ test('clipboard markup remains inert and does not import script or embedded reso
   ).toHaveCount(0);
 });
 
+test('imports a cell-wide absolute link and retains annotations for unsupported anchors', async ({
+  page,
+}) => {
+  const target = 'https://example.test/plan?day=1&view=review';
+  const tooltip = 'Read "plan" <today>';
+  const before = await page.evaluate(async () => {
+    const book = window.opensheet.getWorkbook();
+    const [sheet] = book.getSheets();
+    await sheet.range('A1').setValues([['Original']]);
+    await sheet.range('A1').setNote('keep note');
+    await sheet.range('A1').setLink({ target: 'https://example.test/original' });
+    await sheet.range('C1:H1').setLink({ target: 'https://example.test/keep' });
+    return book.revision;
+  });
+  await page.evaluate(() =>
+    window.opensheet
+      .getGrid()!
+      .pasteHTML(
+        '<table><tr>' +
+          '<td style="font-weight:bold"><p> <a href="https://example.test/plan?day=1&amp;view=review" title="Read &quot;plan&quot; &lt;today&gt;"><b>Project</b><br>plan</a> </p></td>' +
+          '<td><a href="mailto:team@example.test">Team</a></td>' +
+          '<td><a href="/relative">Relative</a></td>' +
+          '<td><a href="javascript:void(0)">Unsupported</a></td>' +
+          '<td>Prefix <a href="https://example.test/partial">partial</a></td>' +
+          '<td><a href="https://example.test/one">One</a> <a href="https://example.test/two">Two</a></td>' +
+          '<td><a href="https://example.test/empty"> </a></td>' +
+          '<td><a href="https://example.test/title" title="' +
+          'x'.repeat(1001) +
+          '">Long title</a></td>' +
+          '</tr></table>',
+      ),
+  );
+  await expect
+    .poll(() => page.evaluate(() => window.opensheet.getWorkbook().revision))
+    .toBe(before + 1);
+  const result = await page.evaluate(async () => {
+    const app = window.opensheet;
+    const read = async () => {
+      const book = app.getWorkbook();
+      const [sheet] = book.getSheets();
+      const data = await book.readCells(sheet.id, sheet.range('A1:H1').bounds, {
+        fields: ['input', 'link', 'note', 'style'],
+      });
+      return data.cells.map(({ input, link, note, style }) => ({
+        value: input?.type === 'string' ? input.value : null,
+        link,
+        note,
+        bold: style?.bold,
+      }));
+    };
+    const initial = await read();
+    await app.getWorkbook().undo();
+    const undone = await read();
+    await app.getWorkbook().redo();
+    await app.open(app.getWorkbook().id);
+    return { initial, undone, reopened: await read() };
+  });
+  expect(result.initial.map(({ value }) => value)).toEqual([
+    ' Project\nplan ',
+    'Team',
+    'Relative',
+    'Unsupported',
+    'Prefix partial',
+    'One Two',
+    ' ',
+    'Long title',
+  ]);
+  expect(result.initial[0]).toMatchObject({
+    link: { target, tooltip },
+    note: 'keep note',
+    bold: true,
+  });
+  expect(result.initial[1].link).toEqual({ target: 'mailto:team@example.test' });
+  for (const cell of result.initial.slice(2))
+    expect(cell.link).toEqual({ target: 'https://example.test/keep' });
+  expect(result.undone[0]).toMatchObject({
+    value: 'Original',
+    link: { target: 'https://example.test/original' },
+    note: 'keep note',
+  });
+  expect(result.undone[1].link).toBeUndefined();
+  expect(result.reopened).toEqual(result.initial);
+});
+
+test('round-trips standards-only HTML links in tiled paste and preserves links in values mode', async ({
+  page,
+}) => {
+  const rendererUrl = `/@fs${process.cwd()}/packages/renderer/src/index.ts`;
+  const exercise = await page.evaluate(async (rendererUrl) => {
+    const { pasteClipboard } = (await import(
+      /* @vite-ignore */ rendererUrl
+    )) as typeof import('../../packages/renderer/src/index.js');
+    const app = window.opensheet;
+    const book = app.getWorkbook();
+    const [sheet] = book.getSheets();
+    const link = { target: 'https://example.test/?q=a&b=2', tooltip: '"Q" <brief> & response' };
+    const inner = '<Plan> & review\nnext';
+    await sheet.range('A1').setValues([[inner]]);
+    await sheet.range('A1').setLink(link);
+    await sheet.range('B1').setLink({ target: 'https://example.test/blank' });
+    app.selection.set({ ...sheet.range('A1:B1').bounds, sheetId: sheet.id });
+    const copy = await app.getGrid()!.copyClipboard();
+    const template = document.createElement('template');
+    template.innerHTML = copy.html;
+    const table = template.content.querySelector('table')!;
+    const anchors = [...table.querySelectorAll('a')].map((anchor) => ({
+      target: anchor.getAttribute('href'),
+      tooltip: anchor.getAttribute('title'),
+    }));
+    for (const element of [table, ...table.querySelectorAll('td')]) {
+      for (const name of element.getAttributeNames()) {
+        if (name.startsWith('data-')) element.removeAttribute(name);
+      }
+    }
+    const selection = (address: string) => ({ ...sheet.range(address).bounds, sheetId: sheet.id });
+    const clipboard = { text: copy.text, html: table.outerHTML };
+    await sheet.range('C1').setNote('first');
+    await sheet.range('C2').setNote('second');
+    const keep = { target: 'https://example.test/keep' };
+    await sheet.range('D1:D2').setLink(keep);
+    await sheet.range('E1').setLink(keep);
+    const before = book.revision;
+    await pasteClipboard(book, selection('C1:D2'), clipboard);
+    const afterTile = book.revision;
+    const tiled = (
+      await book.readCells(sheet.id, selection('C1:D2'), { fields: ['input', 'note', 'link'] })
+    ).cells;
+    await pasteClipboard(book, selection('E1:F1'), clipboard, { mode: 'values' });
+    const selective = (
+      await book.readCells(sheet.id, selection('E1:F1'), { fields: ['input', 'link'] })
+    ).cells;
+    return {
+      before,
+      afterTile,
+      anchors,
+      link,
+      keep,
+      tiled,
+      selective,
+      text: copy.text,
+      inner,
+    };
+  }, rendererUrl);
+  expect(exercise.anchors).toEqual([exercise.link]);
+  expect(exercise.text).toBe('"<Plan> & review\nnext"\t');
+  expect(exercise.afterTile).toBe(exercise.before + 1);
+  expect(exercise.tiled).toEqual([
+    {
+      row: 0,
+      column: 2,
+      input: { type: 'string', value: exercise.inner },
+      note: 'first',
+      link: exercise.link,
+    },
+    { row: 0, column: 3, input: { type: 'blank' }, link: exercise.keep },
+    {
+      row: 1,
+      column: 2,
+      input: { type: 'string', value: exercise.inner },
+      note: 'second',
+      link: exercise.link,
+    },
+    { row: 1, column: 3, input: { type: 'blank' }, link: exercise.keep },
+  ]);
+  expect(exercise.selective).toEqual([
+    { row: 0, column: 4, input: { type: 'string', value: exercise.inner }, link: exercise.keep },
+    { row: 0, column: 5, input: { type: 'blank' } },
+  ]);
+});
+
 test('rejects merged, nested and oversized HTML atomically and falls back for non-table HTML', async ({
   page,
 }) => {

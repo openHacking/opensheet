@@ -10,7 +10,7 @@ import {
   type Selection,
   type Workbook,
 } from '@opensheetjs/core';
-import { parseClipboardHTML } from './html-clipboard.js';
+import { parseClipboardHTML, type HtmlClipboardCell } from './html-clipboard.js';
 import { clipboardTextCellLength, encodeClipboardText } from './clipboard-text.js';
 import { clipboardBatches } from './clipboard-batches.js';
 import { writeWithValidationReview, type ValidationReviewOptions } from './validation-review.js';
@@ -28,6 +28,13 @@ function pasteTextInput(text: string, options: PasteOptions, parsed?: CellInput)
   return options.mode === 'values' && text.startsWith("'")
     ? { type: 'string', value: text }
     : pasteInput(parsed ?? parseInput(text), options);
+}
+function pasteAnnotations(cell: HtmlClipboardCell, mode: PasteOptions['mode']) {
+  if (mode !== undefined && mode !== 'all') return {};
+  return {
+    ...(cell.source ? { note: cell.note } : {}),
+    ...(cell.link !== undefined ? { link: cell.link } : {}),
+  };
 }
 function executePaste(book: Workbook, command: Command, options: PasteOptions) {
   if (
@@ -125,9 +132,7 @@ export async function pasteHTML(
           ...(options.mode !== 'formats' && input.type === 'formula' && cell.source
             ? { source: cell.source }
             : {}),
-          ...((options.mode === undefined || options.mode === 'all') && cell.source
-            ? { note: cell.note, link: cell.link }
-            : {}),
+          ...pasteAnnotations(cell, options.mode),
           ...(options.mode === undefined || options.mode === 'all' || options.mode === 'formats'
             ? { style: cell.style }
             : {}),
@@ -180,9 +185,7 @@ export async function pasteHTML(
         row: target.startRow + i,
         column: target.startColumn + j,
         ...(options.mode !== 'formats' ? { input } : {}),
-        ...((options.mode === undefined || options.mode === 'all') && cell.source
-          ? { note: cell.note, link: cell.link }
-          : {}),
+        ...pasteAnnotations(cell, options.mode),
         ...(options.mode === undefined || options.mode === 'all' || options.mode === 'formats'
           ? { style: cell.style }
           : {}),
