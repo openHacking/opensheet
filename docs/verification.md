@@ -1,5 +1,11 @@
 # Verification
 
+## Multi-page edit recovery after a browser process crash (2026-12-03)
+
+A single range edit changes cells in three stored pages and updates a cross-sheet sum. The test kills the dedicated browser process group on each side of the IndexedDB head commit, then also after the workbook receives the Worker acknowledgement. Before commit, the test holds the real transaction open after the head write succeeds. In the committed but unacknowledged case, the Worker explicitly withholds the edit reply and the client still exposes the prior revision.
+
+Chromium, Firefox and WebKit reopen the same profile and verify the complete edited range, formula result, recovered revision, record ledger and history. Before commit, all four workbook stores match the baseline after recovery and the prior redo branch remains usable. Both committed cases preserve the new range and replace the old redo branch. The acknowledged case also matches the exact saved store contents after reopen. The fixture exercises process termination and one numeric edit profile on macOS. Physical power loss, additional edit shapes and Windows remain outside this run. [Browser tests](../tests/e2e/edit-browser-crash.spec.ts).
+
 ## XLSX elapsed time formats (2026-12-03)
 
 LibreOfficeDev 26.8.0.0.alpha0 matched OpenSheet on all 28 CSV observations across the 1900 and 1904 date systems. The fixtures cover totals beyond 24 hours and 60 minutes, rounding into the next hour or day, zero padding, fractional seconds and a negative duration. Strict XLSX tests compare those displays with the CSV results and verify the stored number, format code and date system after re-export. The formatter also checks the exact supported patterns and falls back to numeric text if the rounded units exceed the safe integer range. [Reader results and hashes](../benchmarks/datetime-format-elapsed-2026-12-03.json), [Microsoft format guidance](https://support.microsoft.com/en-us/excel/review-guidelines-for-customizing-a-number-format).
