@@ -148,5 +148,7 @@ On import, numeric/formula cells whose number-format code is outside the conserv
 
 The fixed English month/day profile also supports `m/d/yy`, `mm/dd/yyyy` and combinations of one/two-digit month/day with two/four-digit years, optionally followed by the supported time patterns. Serial zero in the 1900 system displays the Excel-compatible fictitious date `1900-01-00`; serial 60 displays `1900-02-29`. This is a fixed display convention and does not follow the host locale. LibreOffice’s locale-specific short-date rendering can differ.
 
+Elapsed formats use the numeric value in days in either workbook date system. The supported patterns are `[h]:mm`, `[h]:mm:ss`, `[m]:ss` and `[s]`, with optional doubled bracketed letters for two-digit padding. Total seconds also accept one to three decimal zeros. Each pattern accepts an optional `;@` suffix. The Duration preset uses `[h]:mm:ss`, so `1.25` displays as `30:00:00`. Negative durations have a leading minus sign when their rounded magnitude is nonzero. [Reader verification](verification.md#xlsx-elapsed-time-formats-2026-12-03).
+
 
 A synthetic numeric display comparison with LibreOfficeDev is recorded in [the numeric-format report](../benchmarks/numeric-format-2026-10-31.json). Positive and negative grouped currency, percentage and selected rounding values agreed in 14 of 16 observations across the two workbook date systems. For `-0.001` with `$0.00`, OpenSheet shows `-$0.00` while that reader's CSV shows `$0.00`. This is one reader and locale, not an Excel or visual compatibility guarantee.

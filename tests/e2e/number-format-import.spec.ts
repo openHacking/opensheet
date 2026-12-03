@@ -2,6 +2,62 @@ import { expect, test } from '@playwright/test';
 import { readFileSync } from 'node:fs';
 import * as XLSX from 'xlsx';
 
+test('imports durations and applies the duration preset to a total above 24 hours', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1600, height: 900 });
+  await page.goto('/#budget');
+  await expect(page.locator('#scene-title')).toHaveText('Budget Simulator');
+  await page.locator('#file').setInputFiles({
+    name: 'durations.xlsx',
+    mimeType: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+    buffer: readFileSync('benchmarks/datetime-format-elapsed-2026-12-03.1904.xlsx'),
+  });
+  await expect(page.getByRole('tab', { name: 'Durations', exact: true })).toBeVisible();
+  const picker = page.getByRole('combobox', { name: 'Number format' });
+  await expect(picker).toHaveValue('[h]:mm:ss');
+  const baseline = await page.evaluate(async () => {
+    const app = window.opensheet;
+    const book = app.getWorkbook();
+    const [sheet] = book.getSheets();
+    const total = sheet.range('C1');
+    await sheet.range('B1:B2').setValues([[1.25], [0.5]]);
+    await total.setFormulas([['SUM(B1:B2)']]);
+    app.selection.set({ sheetId: sheet.id, ...total.bounds });
+    return {
+      imported: await sheet.range('A1:A2').getDisplayValues(),
+      revision: book.revision,
+    };
+  });
+  expect(baseline.imported).toEqual([['30:00:00'], ['42:00:00']]);
+  await expect(picker).toHaveValue('General');
+  await picker.selectOption({ label: 'Duration' });
+  await expect
+    .poll(() => page.evaluate(() => window.opensheet.getWorkbook().revision))
+    .toBeGreaterThan(baseline.revision);
+  const result = await page.evaluate(async () => {
+    const app = window.opensheet;
+    const book = app.getWorkbook();
+    const total = book.getSheets()[0].range('C1');
+    const value = await total.getValues();
+    const display = await total.getDisplayValues();
+    const { text } = await app.getGrid()!.copyClipboard();
+    await book.undo();
+    const undone = await total.getDisplayValues();
+    await book.redo();
+    await app.open(book.id);
+    const reopened = app.getWorkbook().getSheets()[0].range('C1');
+    return { value, display, text, undone, reopened: await reopened.getDisplayValues() };
+  });
+  expect(result).toEqual({
+    value: [[1.75]],
+    display: [['42:00:00']],
+    text: '42:00:00',
+    undone: [['1.75']],
+    reopened: [['42:00:00']],
+  });
+});
+
 test('imports and applies sectional currency formats without changing numeric inputs', async ({
   page,
 }) => {

@@ -130,6 +130,33 @@ it.each(['1900', '1904'])(
   },
 );
 
+it.each(['1900', '1904'])(
+  'preserves elapsed formats and numeric values through strict XLSX conversion in %s mode',
+  async (system) => {
+    const prefix = `benchmarks/datetime-format-elapsed-2026-12-03.${system}`;
+    const options = { bookFiles: true, cellNF: true };
+    const source = XLSX.read(readFileSync(`${prefix}.xlsx`), options);
+    const { file } = fromSheetJS(source, { unsupported: 'strict' });
+    expect(file.dateSystem ?? '1900').toBe(system);
+    const book = await new Workbook(file).ready();
+    try {
+      const [sheet] = book.getSheets();
+      const expected = parseDelimited(readFileSync(`${prefix}.csv`, 'utf8'));
+      expect(await sheet.range(`A1:A${expected.length}`).getDisplayValues()).toEqual(expected);
+      const exported = writeXlsx(await book.toNativeJSON(), XLSX, { unsupported: 'strict' });
+      const reopened = XLSX.read(exported.bytes, options);
+      expect(reopened.Workbook?.WBProps?.date1904 ?? false).toBe(system === '1904');
+      for (let row = 1; row <= expected.length; row++) {
+        const ref = `A${row}`;
+        const { t, v, z } = source.Sheets.Durations[ref];
+        expect(reopened.Sheets.Durations[ref], ref).toMatchObject({ t, v, z });
+      }
+    } finally {
+      await book.deleteStorage();
+    }
+  },
+);
+
 it('restores supported XLSX base styles and reports the remaining styles and protection', async () => {
   for (const [fixture, expectedCells] of [
     ['source.xlsx', 2],

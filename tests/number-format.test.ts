@@ -106,6 +106,17 @@ describe('date and time presentation', () => {
     expect(formatValue(0.5, 'h:mm:ss')).toBe('12:00:00');
     expect(formatValue(-0.5, 'hh:mm')).toBe('#####');
   });
+  it('bounds the elapsed-time profile and preserves text and out-of-range values', () => {
+    const code = '[H]\\:mm;@';
+    expect(isSupportedNumberFormat(code)).toBe(true);
+    expect(formatValue(1.25, code)).toBe('30:00');
+    expect(formatValue('total', code)).toBe('total');
+    expect(formatValue(-0.25 / 86400, '[s]')).toBe('0');
+    expect(formatValue(Number.MAX_VALUE, '[h]:mm:ss')).toBe(String(Number.MAX_VALUE));
+    for (const unsupported of ['[h]:mm AM/PM', '[h]:[m]', '[h]:mm;[Red]-[h]:mm', '[ss].0000']) {
+      expect(isSupportedNumberFormat(unsupported), unsupported).toBe(false);
+    }
+  });
   it('keeps datetime display and clipboard text after undo and reopen', async () => {
     let book = await createWorkbook();
     try {
@@ -325,7 +336,8 @@ it('preserves negative currency presentation through clipboard, undo and reopen'
 it.each([
   ['numeric-format-2026-10-31.json', [true, true, false, true, true, true, true, true]],
   ['numeric-format-sections-2026-12-03.json', Array<boolean>(12).fill(true)],
-] as const)('pins independent numeric display observations in %s', async (name, agreement) => {
+  ['datetime-format-elapsed-2026-12-03.json', Array<boolean>(14).fill(true)],
+] as const)('pins independent display observations in %s', async (name, agreement) => {
   const { readFileSync } = await import('node:fs');
   const { createHash } = await import('node:crypto');
   const { parseDelimited } = await import('@opensheetjs/formats');

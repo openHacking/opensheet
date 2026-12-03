@@ -7,6 +7,8 @@ function normalizeFormat(format: string) {
 const datePattern = '(?:yyyy-mm-dd|m{1,2}/d{1,2}/(?:yyyy|yy))';
 const dateOnly = new RegExp(`^${datePattern}$`, 'i');
 const dateAndTime = new RegExp(`^(${datePattern}[ T])?(h{1,2}):mm(?::(ss))?$`, 'i');
+const elapsedTime =
+  /^(?:\[(h{1,2})\]:mm(?::(ss))?|\[(m{1,2})\]:ss|\[(s{1,2})\](?:\.(0{1,3}))?)(?:;@)?$/i;
 const decimalPattern = /^\$?(?:0|#,##0)(?:\.0{1,12})?%?$/;
 const numberFormatters = new Map<number, Intl.NumberFormat>();
 
@@ -73,6 +75,32 @@ function formatDecimal(value: number, format: string): string {
   return text;
 }
 
+function formatElapsedTime(value: number, match: RegExpExecArray): string {
+  const [, hours, hourSeconds, minutes, seconds, fraction] = match;
+  const precision = fraction?.length ?? 0;
+  const scale = 10 ** precision;
+  const minutePrecision = hours && !hourSeconds;
+  const units = Math.round(Math.abs(value) * (minutePrecision ? 1440 : 86400 * scale));
+  if (!Number.isSafeInteger(units)) return String(value);
+  const sign = value < 0 && units !== 0 ? '-' : '';
+  const part = (number: number, width = 2) => String(number).padStart(width, '0');
+
+  if (hours) {
+    const unitsPerHour = minutePrecision ? 60 : 3600;
+    const remainder = units % unitsPerHour;
+    const hour = part(Math.floor(units / unitsPerHour), hours.length);
+    if (minutePrecision) return `${sign}${hour}:${part(remainder)}`;
+    return `${sign}${hour}:${part(Math.floor(remainder / 60))}:${part(remainder % 60)}`;
+  }
+  if (minutes) {
+    return `${sign}${part(Math.floor(units / 60), minutes.length)}:${part(units % 60)}`;
+  }
+  const wholeSeconds = part(Math.floor(units / scale), seconds.length);
+  return precision
+    ? `${sign}${wholeSeconds}.${part(units % scale, precision)}`
+    : sign + wholeSeconds;
+}
+
 /** Conservative display profile; other codes are retained but may render approximately. */
 export function isSupportedNumberFormat(format: string): boolean {
   const code = normalizeFormat(format);
@@ -81,7 +109,8 @@ export function isSupportedNumberFormat(format: string): boolean {
     decimalPattern.test(code) ||
     !!decimalSections(format) ||
     dateOnly.test(code) ||
-    dateAndTime.test(code)
+    dateAndTime.test(code) ||
+    elapsedTime.test(code)
   );
 }
 
@@ -110,6 +139,8 @@ export function formatValue(
     if (decimalPattern.test(first)) return formatDecimal(value, first);
   }
   format = normalizeFormat(format);
+  const elapsed = elapsedTime.exec(format);
+  if (elapsed) return formatElapsedTime(value, elapsed);
   const dateTime = dateAndTime.exec(format);
   if (dateTime) {
     if (value < 0) return '#####';

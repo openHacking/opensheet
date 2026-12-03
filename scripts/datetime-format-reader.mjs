@@ -32,23 +32,41 @@ if ([reportPath, ...Object.values(artifacts)].some(existsSync))
   throw new Error('Refusing to overwrite evidence');
 const work = mkdtempSync(join(tmpdir(), 'opensheet-datetime-'));
 const reader = execFileSync('soffice', ['--version'], { encoding: 'utf8', timeout: 30000 }).trim();
-const cases = [
-  { value: 45293.5, format: 'yyyy-mm-dd hh:mm' },
-  { value: 45293.999999, format: 'yyyy-mm-dd hh:mm' },
-  { value: 0.5, format: 'hh:mm' },
-  { value: 60.5, format: 'yyyy-mm-dd hh:mm:ss' },
-  { value: 0, format: 'm/d/yy' },
-  { value: 60, format: 'mm/dd/yyyy' },
-  { value: 45293.5, format: 'm/d/yy h:mm' },
-  { value: 45293.999999, format: 'm/d/yy h:mm' },
-];
+const elapsed = process.argv.includes('--elapsed');
+const cases = elapsed
+  ? [
+      { value: 1.25, format: '[h]:mm:ss' },
+      { value: 1.75, format: '[h]:mm:ss' },
+      { value: 0, format: '[h]:mm:ss' },
+      { value: 1.25, format: '[h]:mm;@' },
+      { value: 86399.75 / 86400, format: '[h]:mm' },
+      { value: 29.75 / 86400, format: '[hh]:mm' },
+      { value: 3599.75 / 86400, format: '[h]:mm:ss' },
+      { value: 3676 / 86400, format: '[mm]:ss' },
+      { value: 42 / 86400, format: '[m]:ss' },
+      { value: 65 / 86400, format: '[s]' },
+      { value: 4 / 86400, format: '[ss]' },
+      { value: 3735.804 / 86400, format: '[ss].00' },
+      { value: 59.9996 / 86400, format: '[ss].000' },
+      { value: -(4 / 24), format: '[h]:mm:ss' },
+    ]
+  : [
+      { value: 45293.5, format: 'yyyy-mm-dd hh:mm' },
+      { value: 45293.999999, format: 'yyyy-mm-dd hh:mm' },
+      { value: 0.5, format: 'hh:mm' },
+      { value: 60.5, format: 'yyyy-mm-dd hh:mm:ss' },
+      { value: 0, format: 'm/d/yy' },
+      { value: 60, format: 'mm/dd/yyyy' },
+      { value: 45293.5, format: 'm/d/yy h:mm' },
+      { value: 45293.999999, format: 'm/d/yy h:mm' },
+    ];
 try {
   const results = [];
   for (const system of ['1900', '1904']) {
     const dir = join(work, system);
     mkdirSync(dir);
     const file = createWorkbookFile({
-      sheets: [{ name: 'Dates', rows: cases.length, columns: 1 }],
+      sheets: [{ name: elapsed ? 'Durations' : 'Dates', rows: cases.length, columns: 1 }],
     });
     file.dateSystem = system;
     file.sheets[0].blocks = [
@@ -100,7 +118,7 @@ try {
     date: new Date().toISOString(),
     reader,
     provenance:
-      'CC0 synthetic numeric date/time cells exported through OpenSheet and SheetJS; display text independently produced by LibreOffice CSV conversion. Excel and visual layout not tested.',
+      'CC0 synthetic numeric cells exported through OpenSheet and SheetJS; display text independently produced by LibreOffice CSV conversion. Excel and visual layout not tested.',
     source: sourceFingerprint(),
     build: localBuildFingerprint(),
     results,

@@ -40,6 +40,7 @@ const numberFormats = new Map([
   ['0.0%', 'Percent'],
   ['yyyy-mm-dd', 'Date'],
   ['hh:mm:ss', 'Time'],
+  ['[h]:mm:ss', 'Duration'],
   ['yyyy-mm-dd hh:mm:ss', 'Date and time'],
 ]);
 

@@ -1,0 +1,243 @@
+{
+  "date": "2026-12-03T08:55:19.689Z",
+  "reader": "LibreOfficeDev 26.8.0.0.alpha0 2c87e51eeaa2b413ff4ae097b2705eea1995d8e5",
+  "provenance": "CC0 synthetic numeric cells exported through OpenSheet and SheetJS; display text independently produced by LibreOffice CSV conversion. Excel and visual layout not tested.",
+  "source": {
+    "algorithm": "sha256-path-length-content-v1",
+    "files": 461,
+    "sha256": "75e9de04c8ee5d438df63ad98da0354b74b20a6bd6fbdfc3fd4b82c664a6fe61"
+  },
+  "build": {
+    "algorithm": "sha256-path-length-content-v1",
+    "files": 12,
+    "sha256": "ad937614fb72bd459f6b279515cb7616dfb6716e23f74e7fc6f259b2ad8e31ca"
+  },
+  "results": [
+    {
+      "system": "1900",
+      "comparisons": [
+        {
+          "value": 1.25,
+          "format": "[h]:mm:ss",
+          "opensheet": "30:00:00",
+          "reader": "30:00:00",
+          "agrees": true
+        },
+        {
+          "value": 1.75,
+          "format": "[h]:mm:ss",
+          "opensheet": "42:00:00",
+          "reader": "42:00:00",
+          "agrees": true
+        },
+        {
+          "value": 0,
+          "format": "[h]:mm:ss",
+          "opensheet": "0:00:00",
+          "reader": "0:00:00",
+          "agrees": true
+        },
+        {
+          "value": 1.25,
+          "format": "[h]:mm;@",
+          "opensheet": "30:00",
+          "reader": "30:00",
+          "agrees": true
+        },
+        {
+          "value": 0.9999971064814814,
+          "format": "[h]:mm",
+          "opensheet": "24:00",
+          "reader": "24:00",
+          "agrees": true
+        },
+        {
+          "value": 0.0003443287037037037,
+          "format": "[hh]:mm",
+          "opensheet": "00:00",
+          "reader": "00:00",
+          "agrees": true
+        },
+        {
+          "value": 0.04166377314814815,
+          "format": "[h]:mm:ss",
+          "opensheet": "1:00:00",
+          "reader": "1:00:00",
+          "agrees": true
+        },
+        {
+          "value": 0.0425462962962963,
+          "format": "[mm]:ss",
+          "opensheet": "61:16",
+          "reader": "61:16",
+          "agrees": true
+        },
+        {
+          "value": 0.0004861111111111111,
+          "format": "[m]:ss",
+          "opensheet": "0:42",
+          "reader": "0:42",
+          "agrees": true
+        },
+        {
+          "value": 0.0007523148148148148,
+          "format": "[s]",
+          "opensheet": "65",
+          "reader": "65",
+          "agrees": true
+        },
+        {
+          "value": 0.000046296296296296294,
+          "format": "[ss]",
+          "opensheet": "04",
+          "reader": "04",
+          "agrees": true
+        },
+        {
+          "value": 0.04323847222222222,
+          "format": "[ss].00",
+          "opensheet": "3735.80",
+          "reader": "3735.80",
+          "agrees": true
+        },
+        {
+          "value": 0.0006944398148148148,
+          "format": "[ss].000",
+          "opensheet": "60.000",
+          "reader": "60.000",
+          "agrees": true
+        },
+        {
+          "value": -0.16666666666666666,
+          "format": "[h]:mm:ss",
+          "opensheet": "-4:00:00",
+          "reader": "-4:00:00",
+          "agrees": true
+        }
+      ],
+      "log": "convert /var/folders/t4/5jpgr2kj5ygcf_9jq59b0ykm0000gn/T/opensheet-datetime-fP1dMA/1900/source.xlsx as a Calc document -> /private/var/folders/t4/5jpgr2kj5ygcf_9jq59b0ykm0000gn/T/opensheet-datetime-fP1dMA/1900/source.csv using filter : Text - txt - csv (StarCalc):44,34,76,1"
+    },
+    {
+      "system": "1904",
+      "comparisons": [
+        {
+          "value": 1.25,
+          "format": "[h]:mm:ss",
+          "opensheet": "30:00:00",
+          "reader": "30:00:00",
+          "agrees": true
+        },
+        {
+          "value": 1.75,
+          "format": "[h]:mm:ss",
+          "opensheet": "42:00:00",
+          "reader": "42:00:00",
+          "agrees": true
+        },
+        {
+          "value": 0,
+          "format": "[h]:mm:ss",
+          "opensheet": "0:00:00",
+          "reader": "0:00:00",
+          "agrees": true
+        },
+        {
+          "value": 1.25,
+          "format": "[h]:mm;@",
+          "opensheet": "30:00",
+          "reader": "30:00",
+          "agrees": true
+        },
+        {
+          "value": 0.9999971064814814,
+          "format": "[h]:mm",
+          "opensheet": "24:00",
+          "reader": "24:00",
+          "agrees": true
+        },
+        {
+          "value": 0.0003443287037037037,
+          "format": "[hh]:mm",
+          "opensheet": "00:00",
+          "reader": "00:00",
+          "agrees": true
+        },
+        {
+          "value": 0.04166377314814815,
+          "format": "[h]:mm:ss",
+          "opensheet": "1:00:00",
+          "reader": "1:00:00",
+          "agrees": true
+        },
+        {
+          "value": 0.0425462962962963,
+          "format": "[mm]:ss",
+          "opensheet": "61:16",
+          "reader": "61:16",
+          "agrees": true
+        },
+        {
+          "value": 0.0004861111111111111,
+          "format": "[m]:ss",
+          "opensheet": "0:42",
+          "reader": "0:42",
+          "agrees": true
+        },
+        {
+          "value": 0.0007523148148148148,
+          "format": "[s]",
+          "opensheet": "65",
+          "reader": "65",
+          "agrees": true
+        },
+        {
+          "value": 0.000046296296296296294,
+          "format": "[ss]",
+          "opensheet": "04",
+          "reader": "04",
+          "agrees": true
+        },
+        {
+          "value": 0.04323847222222222,
+          "format": "[ss].00",
+          "opensheet": "3735.80",
+          "reader": "3735.80",
+          "agrees": true
+        },
+        {
+          "value": 0.0006944398148148148,
+          "format": "[ss].000",
+          "opensheet": "60.000",
+          "reader": "60.000",
+          "agrees": true
+        },
+        {
+          "value": -0.16666666666666666,
+          "format": "[h]:mm:ss",
+          "opensheet": "-4:00:00",
+          "reader": "-4:00:00",
+          "agrees": true
+        }
+      ],
+      "log": "convert /var/folders/t4/5jpgr2kj5ygcf_9jq59b0ykm0000gn/T/opensheet-datetime-fP1dMA/1904/source.xlsx as a Calc document -> /private/var/folders/t4/5jpgr2kj5ygcf_9jq59b0ykm0000gn/T/opensheet-datetime-fP1dMA/1904/source.csv using filter : Text - txt - csv (StarCalc):44,34,76,1"
+    }
+  ],
+  "artifacts": {
+    "1900xlsx": {
+      "file": "datetime-format-elapsed-2026-12-03.1900.xlsx",
+      "sha256": "5a8f081a03bddd07f50452b93ff0b37d5e90ff33f4db4f7608e4a18bb6d61871"
+    },
+    "1900csv": {
+      "file": "datetime-format-elapsed-2026-12-03.1900.csv",
+      "sha256": "483a74eddcfa59e51d9e0542e029bb80b97ef5b46fc28b2c94de6e8b95359e1f"
+    },
+    "1904xlsx": {
+      "file": "datetime-format-elapsed-2026-12-03.1904.xlsx",
+      "sha256": "be1ce380ee64ded5823ccdf37ce922d579123abacdadfacbfec3d70ce0aa9150"
+    },
+    "1904csv": {
+      "file": "datetime-format-elapsed-2026-12-03.1904.csv",
+      "sha256": "483a74eddcfa59e51d9e0542e029bb80b97ef5b46fc28b2c94de6e8b95359e1f"
+    }
+  }
+}

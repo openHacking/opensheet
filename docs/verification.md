@@ -1,5 +1,11 @@
 # Verification
 
+## XLSX elapsed time formats (2026-12-03)
+
+LibreOfficeDev 26.8.0.0.alpha0 matched OpenSheet on all 28 CSV observations across the 1900 and 1904 date systems. The fixtures cover totals beyond 24 hours and 60 minutes, rounding into the next hour or day, zero padding, fractional seconds and a negative duration. Strict XLSX tests compare those displays with the CSV results and verify the stored number, format code and date system after re-export. The formatter also checks the exact supported patterns and falls back to numeric text if the rounded units exceed the safe integer range. [Reader results and hashes](../benchmarks/datetime-format-elapsed-2026-12-03.json), [Microsoft format guidance](https://support.microsoft.com/en-us/excel/review-guidelines-for-customizing-a-number-format).
+
+Chromium, Firefox and WebKit import a 1904 workbook, then apply the Duration preset to a formula total of 1.75 days. The grid clipboard and workbook display show `42:00:00`. Undo, redo and reopen preserve the formula value and restore the chosen display. Excel rendering, including negative durations, remains unverified. Reproduce the independent readback after `pnpm build` with `node scripts/datetime-format-reader.mjs --elapsed --output=NEW.json`. [Browser tests](../tests/e2e/number-format-import.spec.ts).
+
 ## Worksheet visibility (2026-12-03)
 
 The worksheet tab menu hides a sheet or restores one by name. Hiding the active sheet opens the first visible sheet and restores keyboard focus. Unhiding restores the tab in its saved position. The Worker rejects hiding the last visible sheet, rolls back a failed batch and preserves redo for unchanged visibility. A hidden sheet is still available to formulas and the workbook API. Native JSON, binary backups and XLSX retain worksheet visibility. Browser tests check keyboard navigation, read-only controls, undo, redo and reopen. They also verify that an external visibility change recovers uncommitted text from either editor and keeps the stored value. [Browser tests](../tests/e2e/sheet-visibility.spec.ts), [core and export tests](../tests/sheet-order.test.ts).
