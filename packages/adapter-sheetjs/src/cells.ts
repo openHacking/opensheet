@@ -33,6 +33,15 @@ export function hasXlsxUnpairedSurrogate(value: unknown): boolean {
     /[\uD800-\uDBFF](?![\uDC00-\uDFFF])|(?<![\uD800-\uDBFF])[\uDC00-\uDFFF]/u.test(value)
   );
 }
+// SheetJS also attaches escaped HTML and a single XML text element to plain strings.
+const plainSharedText =
+  /^\s*<((?:[\w.-]+:)?t)(?:\s+xml:space\s*=\s*(?:"(?:default|preserve)"|'(?:default|preserve)'))?\s*(?:\/>|>[^<]*<\/\1\s*>)\s*$/;
+
+function hasRichText(raw: unknown, html: unknown): boolean {
+  if (raw && (typeof raw !== 'string' || !plainSharedText.test(raw))) return true;
+  return typeof html === 'string' && /<(?!br\/>)/.test(html);
+}
+
 function hasBracketedReference(expression: string): boolean {
   if (!expression.includes('[')) return false;
   let quoted = false;
@@ -401,8 +410,14 @@ export function importCell(
       'dropped',
       address(row, col),
     );
-  if (c.r || c.h)
-    issue('RICH_TEXT_FLATTENED', 'rich-text', 'Rich text flattened to plain text', 'approximated');
+  if (hasRichText(c.r, c.h))
+    issue(
+      'RICH_TEXT_FLATTENED',
+      'rich-text',
+      'Rich text flattened to plain text',
+      'approximated',
+      address(row, col),
+    );
   if (c.F || c.D) {
     issue(
       'ARRAY_FORMULA',

@@ -1,5 +1,11 @@
 # Verification
 
+## XLSX plain and rich text reporting (2026-12-03)
+
+The adapter distinguishes text-run markup from SheetJS metadata for ordinary strings, including escaped HTML, line breaks and the single XML text element used for shared strings. Strict import accepts plain-only controls. In the independent openpyxl fixture, exactly two cells contain formatted runs. The adapter reports two flattened cells starting at A3. Chromium, Firefox and WebKit verify the warning location and the preserved text after reopen. Detection uses the run metadata exposed by the parser. Inline runs may be invisible when callers disable SheetJS `cellHTML`; native Excel rendering remains unverified. [Corpus](../tests/fixtures/interop/manifest.json), [openpyxl report](../benchmarks/xlsx-text-runs-reader-2026-12-03/report.json), [browser tests](../tests/e2e/local-file-review.spec.ts).
+
+The manifest also indexes entity recovery and both versions of the strikethrough workbook. Native readback checks the conditional override after import, and strict import accepts the guarded OpenSheet export. The independent profile reader checks the indexed scalars, number formats, font flags and formatted text cell locations. [Readback procedure](../tests/fixtures/interop/README.md).
+
 ## Structured grid cut (2026-12-03)
 
 The grid publishes the same bounded HTML and TSV for cut and copy. The cut handler waits for both data capture and write acceptance before clearing inputs at the captured revision. Chromium, Firefox and WebKit tests verify clipboard rejection, delayed acceptance, formula paste, formatting, notes, links, undo and redo of both actions, and reopen. Plain fallback tests cover a fully merged selection and an HTML payload above the limit. The existing cut tests cover newer workbook revisions, changed selections, read-only transitions and grid disposal. The tests substitute the browser clipboard writer and exercise the real workbook Worker. Native application exchange and retargeting references to moved cells remain open. [Browser tests](../tests/e2e/structured-clipboard.spec.ts), [clipboard regressions](../tests/e2e/clipboard.spec.ts).

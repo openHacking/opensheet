@@ -1,0 +1,41 @@
+{
+  "reader": "openpyxl 3.1.5",
+  "files": {
+    "source.xlsx": "c053a69f2bc10ae3f4a132b312ab6b5dc7b3dd2312e2e9c26e00d2d655b2f282"
+  },
+  "sheet": "Text",
+  "cells": {
+    "A1": {
+      "value": "ordinary <r> & text",
+      "runs": []
+    },
+    "A2": {
+      "value": " leading\ntrailing ",
+      "runs": []
+    },
+    "A3": {
+      "value": "plain bold",
+      "runs": [
+        {
+          "text": "bold",
+          "bold": true,
+          "italic": false
+        }
+      ]
+    },
+    "A4": {
+      "value": "italic and text",
+      "runs": [
+        {
+          "text": "italic",
+          "bold": false,
+          "italic": true
+        }
+      ]
+    },
+    "A5": {
+      "value": "display <span> not markup",
+      "runs": []
+    }
+  }
+}

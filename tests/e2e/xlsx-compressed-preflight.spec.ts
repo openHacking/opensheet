@@ -18,9 +18,9 @@ test('compressed XLSX preflight imports and reopens all fixture values', async (
     buffer,
   });
   const dialog = page.getByRole('dialog', { name: 'Compatibility report' });
-  await expect(dialog).toBeVisible();
-  await dialog.getByRole('button', { name: 'Import converted workbook' }).click();
   await expect(page.getByRole('tab', { name: 'Compressed', exact: true })).toBeVisible();
+  await expect(dialog).toBeVisible();
+  await expect(dialog.getByRole('button', { name: 'Import converted workbook' })).toHaveCount(0);
   const actual = await page.evaluate(async () => {
     const app = window.opensheet;
     let book = app.getWorkbook();

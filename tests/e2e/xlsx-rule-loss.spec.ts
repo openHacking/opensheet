@@ -421,8 +421,15 @@ for (const [filename, stopIfTrue] of [
       .setInputFiles({ name: filename, mimeType: 'application/octet-stream', buffer });
     const dialog = page.getByRole('dialog', { name: 'Compatibility report' });
     await expect(dialog).toContainText('Guarded numeric conditional formatting imported from XLSX');
-    expect(await page.evaluate(() => window.opensheet.getWorkbook().id)).toBe(original);
-    await dialog.getByRole('button', { name: 'Import converted workbook' }).click();
+    const confirm = dialog.getByRole('button', { name: 'Import converted workbook' });
+    if (filename === 'source.xlsx') {
+      await expect(confirm).toHaveCount(0);
+      await page.waitForFunction((id) => window.opensheet.getWorkbook().id !== id, original);
+      await dialog.getByRole('button', { name: 'Close dialog' }).click();
+    } else {
+      expect(await page.evaluate(() => window.opensheet.getWorkbook().id)).toBe(original);
+      await confirm.click();
+    }
     await expect(page.getByRole('tab', { name: 'Data', exact: true })).toBeVisible();
     const restored = await page.evaluate(async () => {
       const [data, rates] = window.opensheet.getWorkbook().getSheets();
@@ -489,18 +496,25 @@ for (const [system, fixture, first] of [
     await page.goto('/#budget');
     await expect(page.locator('#scene-select')).toBeEnabled();
     const dialog = page.getByRole('dialog', { name: 'Compatibility report' });
-    const restore = async (name: string, buffer: Buffer) => {
+    const restore = async (name: string, buffer: Buffer, needsReview: boolean) => {
+      const previous = await page.evaluate(() => window.opensheet.getWorkbook().id);
       await page
         .locator('#file')
         .setInputFiles({ name, mimeType: 'application/octet-stream', buffer });
       await expect(dialog).toContainText(
         'Date validation imported with serial bounds in the workbook date system',
       );
-      await dialog.getByRole('button', { name: 'Import converted workbook' }).click();
+      const confirm = dialog.getByRole('button', { name: 'Import converted workbook' });
+      if (needsReview) await confirm.click();
+      else {
+        await expect(confirm).toHaveCount(0);
+        await dialog.getByRole('button', { name: 'Close dialog' }).click();
+      }
+      await page.waitForFunction((id) => window.opensheet.getWorkbook().id !== id, previous);
       await expect(dialog).toBeHidden();
       await expect(page.getByRole('tab', { name: 'Dates', exact: true })).toBeVisible();
     };
-    await restore(fixture, buffer);
+    await restore(fixture, buffer, true);
     const checked = await page.evaluate(
       async ({ day }) => {
         const book = window.opensheet.getWorkbook();
@@ -545,7 +559,7 @@ for (const [system, fixture, first] of [
     const exported = readFileSync((await file.path())!);
     const xlsx = XLSX.read(exported, { type: 'buffer' });
     expect(Boolean(xlsx.Workbook?.WBProps?.date1904)).toBe(system === '1904');
-    await restore(`roundtrip-${system}.xlsx`, exported);
+    await restore(`roundtrip-${system}.xlsx`, exported, false);
     await page.reload();
     await expect(page.getByRole('tab', { name: 'Dates', exact: true })).toBeVisible();
     const restored = await page.evaluate(async () => {
@@ -1408,7 +1422,7 @@ test('reports table and sort losses and restores the worksheet filter before XLS
   const converted = await download;
   const imported = await workbookId();
   await upload(readFileSync((await converted.path())!));
-  await expect(review).toContainText('Rich text flattened to plain text');
+  await expect(review).not.toContainText('Rich text flattened to plain text');
   await expect(review).toContainText(filterMessage);
   for (const message of [tableMessage, sortMessage])
     await expect(review).not.toContainText(message);
@@ -1568,9 +1582,10 @@ test('paints and round-trips explicit vertical alignment through the XLSX Worker
   const file = await download;
   const before = await page.evaluate(() => window.opensheet.getWorkbook().id);
   await upload(readFileSync((await file.path())!));
-  await expect(review).toContainText('Rich text flattened to plain text');
-  await expect(review).not.toContainText('Some base cell style properties are not imported');
-  await review.getByRole('button', { name: 'Import converted workbook' }).click();
   await page.waitForFunction((id) => window.opensheet.getWorkbook().id !== id, before);
+  await expect(review).toContainText('Supported base cell style properties imported');
+  await expect(review).not.toContainText('Rich text flattened to plain text');
+  await expect(review).not.toContainText('Some base cell style properties are not imported');
+  await expect(review.getByRole('button', { name: 'Import converted workbook' })).toHaveCount(0);
   await expect.poll(compareCanvasRows).toEqual([true, true, false, true]);
 });

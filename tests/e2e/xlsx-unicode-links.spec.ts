@@ -105,8 +105,8 @@ test('restores Unicode range links through worker import and reopen', async ({ p
   await expect(dialog).toContainText(
     'Unicode link target restored from a verified XLSX relationship',
   );
-  await dialog.getByRole('button', { name: 'Import converted workbook' }).click();
   await expect(page.getByRole('tab', { name: 'Range', exact: true })).toBeVisible();
+  await expect(dialog.getByRole('button', { name: 'Import converted workbook' })).toHaveCount(0);
   const result = await page.evaluate(async () => {
     const app = window.opensheet;
     let book = app.getWorkbook();
@@ -179,8 +179,8 @@ test('imports a verified Unicode fragment without a false link warning', async (
   await expect(dialog).not.toContainText(
     'A non-ASCII hyperlink target may have been decoded incorrectly',
   );
-  await dialog.getByRole('button', { name: 'Import converted workbook' }).click();
   await expect(page.getByRole('tab', { name: 'Fragment', exact: true })).toBeVisible();
+  await expect(dialog.getByRole('button', { name: 'Import converted workbook' })).toHaveCount(0);
   const result = await page.evaluate(async () => {
     const app = window.opensheet;
     let book = app.getWorkbook();

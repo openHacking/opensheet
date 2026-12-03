@@ -200,6 +200,8 @@ type RetainedProfile = {
   expectedValues: Record<string, unknown>;
   expectedRecoveredValues?: Record<string, unknown>;
   expectedBaseStyles?: Record<string, unknown>;
+  expectedEffectiveStyles?: Record<string, unknown>;
+  expectedLossTotals?: { approximated: number; dropped: number; blocked: number };
   expectedNumberFormats?: Record<string, string>;
   expectedDateSystem?: '1900' | '1904';
   expectedValidation?: RuleSamples[];
@@ -267,6 +269,10 @@ it.each(retainedProfiles)('enforces the indexed XLSX import contract for $id', a
     }
     for (const [key, expected] of Object.entries(entry.expectedBaseStyles ?? {}))
       expect(book.getStyle((await getCell(key))?.styleId), key).toEqual(expected);
+    for (const [key, expected] of Object.entries(entry.expectedEffectiveStyles ?? {})) {
+      const { sheet, cell } = locate(key);
+      expect(await sheet.getConditionalStyles(cell), key).toEqual([expected]);
+    }
     for (const [key, expected] of Object.entries(entry.expectedNumberFormats ?? {}))
       expect((await getCell(key))?.numberFormat, key).toBe(expected);
     const saved = await book.toNativeJSON();
@@ -292,6 +298,7 @@ it.each(retainedProfiles)('enforces the indexed XLSX import contract for $id', a
     await book.deleteStorage();
     await book.close();
   }
+  if (entry.expectedLossTotals) expect(report.summary).toMatchObject(entry.expectedLossTotals);
   for (const issue of entry.expectedImportIssues)
     expect(report.issues).toContainEqual(expect.objectContaining(issue));
   const strict = () => fromSheetJSWithRules(workbook, { unsupported: 'strict' });
@@ -309,6 +316,49 @@ it.each(retainedProfiles)('enforces the indexed XLSX import contract for $id', a
       }),
     );
   }
+});
+
+it.each([false, true])('accepts ordinary text in strict mode with bookSST=%s', (bookSST) => {
+  const strings = [' leading\ntrailing ', 'literal <b> & <br/>', '"quoted" then\tTabbed'];
+  const workbook = XLSX.utils.book_new();
+  XLSX.utils.book_append_sheet(
+    workbook,
+    XLSX.utils.aoa_to_sheet(strings.map((text) => [text])),
+    'Text',
+  );
+  const source = XLSX.read(XLSX.write(workbook, { type: 'buffer', bookSST }));
+  expect(source.Sheets.Text.A1.h).toContain('<br/>');
+  if (bookSST) expect(source.Sheets.Text.A1.r).toContain('xml:space="preserve"');
+  const { file, report } = fromSheetJSWithRules(source, { unsupported: 'strict' });
+  expect(report.summary).toMatchObject({ approximated: 0, dropped: 0, blocked: 0 });
+  const reader = new FileReader(file);
+  try {
+    expect(strings.map((_, row) => reader.getCell(file.sheets[0].id, row, 0)?.input)).toEqual(
+      strings.map((value) => ({ type: 'string', value })),
+    );
+  } finally {
+    reader.dispose();
+  }
+});
+
+it('reports run XML exposed without SheetJS HTML metadata', () => {
+  const source = {
+    SheetNames: ['Text'],
+    Sheets: {
+      Text: {
+        '!ref': 'A1:A2',
+        A1: { t: 's', v: ' plain ', r: '<x:t xml:space="preserve"> plain </x:t>' },
+        A2: { t: 's', v: 'Bold', r: '<r><rPr><b/></rPr><t>Bold</t></r>' },
+      },
+    },
+  };
+  const { report } = fromSheetJS(source);
+  expect(report.issues.filter(({ code }) => code === 'RICH_TEXT_FLATTENED')).toEqual([
+    expect.objectContaining({ address: 'A2', count: 1 }),
+  ]);
+  expect(() => fromSheetJS(source, { unsupported: 'strict' })).toThrow(
+    'Strict compatibility check failed',
+  );
 });
 
 it('matches indexed annotation values and metadata against independent reader evidence', () => {
@@ -401,6 +451,10 @@ it('covers the required baseline interoperability feature families', () => {
     'structured-table-parts',
     'worksheet-filter-criteria',
     'worksheet-sort-settings',
+    'cell-strikethrough',
+    'conditional-strikethrough',
+    'inline-rich-text',
+    'raw-worksheet-text-recovery',
   ])
     expect(covered.has(feature), `missing ${feature}`).toBe(true);
 });

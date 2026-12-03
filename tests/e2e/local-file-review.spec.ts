@@ -703,3 +703,33 @@ self.onmessage = function (event) {
     await expect(page.getByRole('tab', { name: 'Other', exact: true })).toBeVisible();
   });
 }
+
+test('reports only the formatted text runs in a mixed inline-text XLSX', async ({ page }) => {
+  await page.goto('/#budget');
+  await expect(page.locator('#scene-title')).toHaveText('Budget Simulator');
+  const source = new URL(
+    '../../benchmarks/xlsx-text-runs-reader-2026-12-03/source.xlsx',
+    import.meta.url,
+  );
+  await page.locator('#file').setInputFiles(fileURLToPath(source));
+  const report = page.getByRole('dialog', { name: 'Compatibility report' });
+  const warning = report.locator('li', { hasText: 'Rich text flattened to plain text' });
+  await expect(warning).toHaveCount(1);
+  await expect(warning).toContainText('Text: A3:');
+  await report.getByRole('button', { name: 'Import converted workbook' }).click();
+  const text = page.getByRole('tab', { name: 'Text', exact: true });
+  await expect(text).toBeVisible();
+  await page.reload();
+  await expect(text).toBeVisible();
+  expect(
+    await page.evaluate(() =>
+      window.opensheet.getWorkbook().getSheets()[0].range('A1:A5').getValues(),
+    ),
+  ).toEqual([
+    ['ordinary <r> & text'],
+    [' leading\ntrailing '],
+    ['plain bold'],
+    ['italic and text'],
+    ['display <span> not markup'],
+  ]);
+});

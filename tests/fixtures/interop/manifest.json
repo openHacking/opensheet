@@ -932,7 +932,7 @@
         "Data!A4": 9,
         "Rates!A1": 42
       },
-      "expectedLoss": "Guarded numeric rules and the decimal bound are retained. Other source metadata includes reported rich-text flattening.",
+      "expectedLoss": "Guarded numeric rules, text cells and the decimal bound are preserved.",
       "expectedImportIssues": [
         {
           "code": "XLSX_NUMERIC_CONDITIONAL_IMPORTED",
@@ -943,18 +943,13 @@
           "code": "XLSX_DECIMAL_VALIDATION_IMPORTED",
           "action": "preserved",
           "count": 1
-        },
-        {
-          "code": "RICH_TEXT_FLATTENED",
-          "action": "approximated",
-          "count": 2
         }
       ],
       "independentProcedure": "Use the report to inspect the expressions, style records, relative range and sampled values before and after Calc.",
       "evidence": "../../../benchmarks/xlsx-conditional-reader-2026-12-03/report.json",
       "evidenceFilesPath": ["files"],
       "limitations": "The assertions cover the indexed properties and sampled cells. Excel and visual equivalence remain open.",
-      "strictImport": "rejects",
+      "strictImport": "accepts",
       "expectedValidation": [
         {
           "sheet": "Data",
@@ -1310,16 +1305,11 @@
         "Dates!B2": 45352,
         "Dates!C2": 45352
       },
-      "expectedLoss": "Three date rules are preserved in the source epoch. The report still includes rich-text flattening and omitted worksheet metadata.",
+      "expectedLoss": "Three date rules are preserved in the source epoch. Default page margins are omitted.",
       "expectedImportIssues": [
         {
           "code": "XLSX_DATE_VALIDATION_IMPORTED",
           "action": "preserved",
-          "count": 3
-        },
-        {
-          "code": "RICH_TEXT_FLATTENED",
-          "action": "approximated",
           "count": 3
         },
         {
@@ -1371,16 +1361,11 @@
         "Dates!B2": 43890,
         "Dates!C2": 43890
       },
-      "expectedLoss": "Three date rules are preserved in the source epoch. The report still includes rich-text flattening and omitted worksheet metadata.",
+      "expectedLoss": "Three date rules are preserved in the source epoch. Default page margins are omitted.",
       "expectedImportIssues": [
         {
           "code": "XLSX_DATE_VALIDATION_IMPORTED",
           "action": "preserved",
-          "count": 3
-        },
-        {
-          "code": "RICH_TEXT_FLATTENED",
-          "action": "approximated",
           "count": 3
         },
         {
@@ -1562,6 +1547,316 @@
       "evidenceFilesPath": ["files"],
       "limitations": "The CI checks sampled stored properties and browser canvas placement. Native Excel rendering and additional layouts remain open.",
       "strictImport": "rejects"
+    },
+    {
+      "id": "xlsx-strikethrough-source",
+      "source": "../../../benchmarks/xlsx-strike-reader-2026-12-03/source.xlsx",
+      "sha256": "f06ffc6901bc4dd90ede58c5ab6c4b28731f179e0baae143326656e70cd70ba1",
+      "provenance": "Synthetic openpyxl workbook with direct and differential fonts. CC0 fixture data.",
+      "features": ["cell-strikethrough", "conditional-strikethrough", "styled-blank"],
+      "expectedValues": {
+        "Completion!A1": "Done",
+        "Completion!B1": 42,
+        "Completion!C1": 2,
+        "Completion!C2": 0,
+        "Completion!D1": 5,
+        "Completion!E1": null
+      },
+      "expectedBaseStyles": {
+        "Completion!A1": {
+          "color": "#123456",
+          "underline": true,
+          "strike": true
+        },
+        "Completion!B1": {
+          "bold": true,
+          "strike": false
+        },
+        "Completion!D1": {
+          "strike": true
+        },
+        "Completion!E1": {
+          "strike": true
+        }
+      },
+      "expectedEffectiveStyles": {
+        "Completion!C1": {
+          "strike": true
+        },
+        "Completion!C2": {},
+        "Completion!D1": {
+          "strike": false
+        }
+      },
+      "expectedNumberFormats": {
+        "Completion!B1": "0.00"
+      },
+      "expectedConditionalFormats": [
+        {
+          "sheet": "Completion",
+          "count": 2,
+          "samples": [
+            {
+              "index": 0,
+              "range": {
+                "startRow": 0,
+                "endRow": 2,
+                "startColumn": 2,
+                "endColumn": 3
+              },
+              "condition": {
+                "kind": "number",
+                "operator": "gt",
+                "first": 1
+              },
+              "style": {
+                "strike": true
+              }
+            },
+            {
+              "index": 1,
+              "range": {
+                "startRow": 0,
+                "endRow": 1,
+                "startColumn": 3,
+                "endColumn": 4
+              },
+              "condition": {
+                "kind": "number",
+                "operator": "gt",
+                "first": 1
+              },
+              "style": {
+                "strike": false
+              }
+            }
+          ]
+        }
+      ],
+      "expectedLoss": "The two ordinary comparisons are approximated and default page margins are omitted.",
+      "expectedImportIssues": [
+        {
+          "code": "XLSX_BASE_STYLES_IMPORTED",
+          "action": "preserved",
+          "count": 4
+        },
+        {
+          "code": "XLSX_CELL_IS_CONDITIONAL_IMPORTED",
+          "action": "approximated",
+          "count": 2
+        },
+        {
+          "code": "UNSUPPORTED_METADATA",
+          "action": "dropped",
+          "count": 1,
+          "feature": "!margins"
+        }
+      ],
+      "expectedLossTotals": {
+        "approximated": 2,
+        "dropped": 1,
+        "blocked": 0
+      },
+      "strictImport": "rejects",
+      "independentProcedure": "Use openpyxl to read direct font flags and each conditional differential font in the source and byte export.",
+      "evidence": "../../../benchmarks/xlsx-strike-reader-2026-12-03/report.json",
+      "evidenceFilesPath": ["artifacts"],
+      "limitations": "Stored styles and representative conditional results are checked. Excel rendering remains open."
+    },
+    {
+      "id": "xlsx-strikethrough-export",
+      "source": "../../../benchmarks/xlsx-strike-reader-2026-12-03/opensheet.xlsx",
+      "sha256": "6514c3161c4df3630fa4db7aa33ccddcba3e84530684b62c6824ba386d219e4f",
+      "provenance": "OpenSheet byte export of the independently authored strikethrough workbook. CC0 fixture data.",
+      "features": ["cell-strikethrough", "conditional-strikethrough", "styled-blank"],
+      "expectedValues": {
+        "Completion!A1": "Done",
+        "Completion!B1": 42,
+        "Completion!C1": 2,
+        "Completion!C2": 0,
+        "Completion!D1": 5,
+        "Completion!E1": null
+      },
+      "expectedBaseStyles": {
+        "Completion!A1": {
+          "color": "#123456",
+          "underline": true,
+          "strike": true
+        },
+        "Completion!B1": {
+          "bold": true,
+          "strike": false
+        },
+        "Completion!D1": {
+          "strike": true
+        },
+        "Completion!E1": {
+          "strike": true
+        }
+      },
+      "expectedEffectiveStyles": {
+        "Completion!C1": {
+          "strike": true
+        },
+        "Completion!C2": {},
+        "Completion!D1": {
+          "strike": false
+        }
+      },
+      "expectedNumberFormats": {
+        "Completion!B1": "0.00"
+      },
+      "expectedConditionalFormats": [
+        {
+          "sheet": "Completion",
+          "count": 2,
+          "samples": [
+            {
+              "index": 0,
+              "range": {
+                "startRow": 0,
+                "endRow": 2,
+                "startColumn": 2,
+                "endColumn": 3
+              },
+              "condition": {
+                "kind": "number",
+                "operator": "gt",
+                "first": 1
+              },
+              "style": {
+                "strike": true
+              }
+            },
+            {
+              "index": 1,
+              "range": {
+                "startRow": 0,
+                "endRow": 1,
+                "startColumn": 3,
+                "endColumn": 4
+              },
+              "condition": {
+                "kind": "number",
+                "operator": "gt",
+                "first": 1
+              },
+              "style": {
+                "strike": false
+              }
+            }
+          ]
+        }
+      ],
+      "expectedLoss": "Both guarded comparisons, direct font flags and conditional overrides are preserved.",
+      "expectedImportIssues": [
+        {
+          "code": "XLSX_BASE_STYLES_IMPORTED",
+          "action": "preserved",
+          "count": 4
+        },
+        {
+          "code": "XLSX_NUMERIC_CONDITIONAL_IMPORTED",
+          "action": "preserved",
+          "count": 2
+        }
+      ],
+      "expectedLossTotals": {
+        "approximated": 0,
+        "dropped": 0,
+        "blocked": 0
+      },
+      "strictImport": "accepts",
+      "independentProcedure": "Use openpyxl to read direct font flags and each conditional differential font in the source and byte export.",
+      "evidence": "../../../benchmarks/xlsx-strike-reader-2026-12-03/report.json",
+      "evidenceFilesPath": ["artifacts"],
+      "limitations": "Stored styles and representative conditional results are checked. Excel rendering remains open."
+    },
+    {
+      "id": "xlsx-mixed-text-runs",
+      "source": "../../../benchmarks/xlsx-text-runs-reader-2026-12-03/source.xlsx",
+      "sha256": "c053a69f2bc10ae3f4a132b312ab6b5dc7b3dd2312e2e9c26e00d2d655b2f282",
+      "provenance": "Synthetic openpyxl workbook with ordinary inline strings and two formatted text runs. CC0 fixture data.",
+      "features": ["inline-rich-text", "plain-inline-text", "unicode-multiline"],
+      "expectedValues": {
+        "Text!A1": "ordinary <r> & text",
+        "Text!A2": " leading\ntrailing ",
+        "Text!A3": "plain bold",
+        "Text!A4": "italic and text",
+        "Text!A5": "display <span> not markup"
+      },
+      "expectedRichTextAddresses": ["Text!A3", "Text!A4"],
+      "expectedLoss": "Bold and italic runs are flattened. Text and line breaks remain intact. Default margins are omitted.",
+      "expectedImportIssues": [
+        {
+          "code": "RICH_TEXT_FLATTENED",
+          "action": "approximated",
+          "count": 2,
+          "address": "A3"
+        },
+        {
+          "code": "UNSUPPORTED_METADATA",
+          "action": "dropped",
+          "count": 1,
+          "feature": "!margins"
+        }
+      ],
+      "expectedLossTotals": {
+        "approximated": 2,
+        "dropped": 1,
+        "blocked": 0
+      },
+      "strictImport": "rejects",
+      "independentProcedure": "Open the source with openpyxl rich_text enabled and inspect the two formatted runs and all plain text controls.",
+      "evidence": "../../../benchmarks/xlsx-text-runs-reader-2026-12-03/report.json",
+      "evidenceFilesPath": ["files"],
+      "limitations": "The pinned SheetJS parser exposes inline run HTML by default. Other formats and parser settings can expose fewer run properties."
+    },
+    {
+      "id": "xlsx-literal-entity-recovery",
+      "source": "../../../benchmarks/xlsx-literal-entities-openpyxl-2026-12-03.xlsx",
+      "sha256": "9a90861060b02010ba4479d5151bbcb360ce3b4432add3ccd3d498c1e3b8c758",
+      "provenance": "Synthetic worksheet with five explicit formula-result text types and one inline string. CC0 fixture data.",
+      "features": ["literal-entity-text", "raw-worksheet-text-recovery"],
+      "expectedValues": {
+        "Entity text!A1": "& < > ' \"",
+        "Entity text!B1": "東京🙂 A ",
+        "Entity text!C1": "Al?&+d9d-hMtmrk0}X%H7\u0000h_&}*C(",
+        "Entity text!D1": "ordinary & text",
+        "Entity text!E1": ">",
+        "Entity text!A2": "inline &amp;"
+      },
+      "expectedRecoveredValues": {
+        "Entity text!A1": "&amp; &lt; &gt; &apos; &quot;",
+        "Entity text!B1": "東京🙂 &#65; &#x1F642;",
+        "Entity text!C1": "Al?&+d9d-hMtmrk0}X%H7&#F;h_&}*C(",
+        "Entity text!E1": "&gt;"
+      },
+      "expectedLoss": "Default margins are omitted. Four double-decoded cells recover their literal entity spellings from raw worksheet parts.",
+      "expectedImportIssues": [
+        {
+          "code": "XLSX_ENTITY_TEXT_RECOVERED",
+          "action": "preserved",
+          "count": 4,
+          "address": "A1"
+        },
+        {
+          "code": "UNSUPPORTED_METADATA",
+          "action": "dropped",
+          "count": 1,
+          "feature": "!margins"
+        }
+      ],
+      "expectedLossTotals": {
+        "approximated": 0,
+        "dropped": 1,
+        "blocked": 0
+      },
+      "strictImport": "rejects",
+      "independentProcedure": "Read the first two rows in openpyxl and compare literal values to the raw worksheet XML and the adapter recovery report.",
+      "evidence": "../../../benchmarks/xlsx-literal-entities-openpyxl-2026-12-03.json",
+      "evidenceFilesPath": ["sha256"],
+      "limitations": "The fixture covers verified simple text cells. Mismatched parsed values and unresolved worksheet parts take the conservative path."
     }
   ]
 }

@@ -161,20 +161,21 @@ test('imports a real XLSX in a Worker and exports a downloadable XLSX', async ({
     mimeType: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
     buffer: bytes,
   });
-  await page.getByRole('button', { name: 'Import converted workbook' }).click();
   await expect(page.getByRole('tab', { name: 'Imported', exact: true })).toBeVisible();
   await expect(page.locator('#save-state')).toContainText('Imported locally');
-  if (await page.getByRole('dialog').isVisible())
-    await page.getByRole('button', { name: 'Close dialog', exact: true }).click();
+  const report = page.getByRole('dialog', { name: 'Compatibility report' });
+  await expect(report).toBeVisible();
+  await expect(report.getByRole('button', { name: 'Import converted workbook' })).toHaveCount(0);
+  await report.getByRole('button', { name: 'Close dialog', exact: true }).click();
   expect(
     await page.evaluate(
       async () => await window.opensheet.getWorkbook().getSheets()[0].range('B2').getValues(),
     ),
   ).toEqual([[7]]);
-  await page.getByRole('button', { name: 'Export XLSX', exact: false }).click();
   const download = page.waitForEvent('download');
-  await page.getByRole('button', { name: 'Download converted XLSX', exact: true }).click();
+  await page.getByRole('button', { name: 'Export XLSX', exact: false }).click();
   expect((await download).suggestedFilename()).toBe('sample.xlsx');
+  await expect(report).toBeHidden();
 });
 test('rejects a renamed ZIP with forged expansion size without replacing the workbook', async ({
   page,
