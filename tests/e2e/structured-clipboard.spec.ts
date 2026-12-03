@@ -265,3 +265,129 @@ test('rejects unknown structured fields atomically and preserves legacy omitted 
     link: [[{ target: 'https://example.com/' }]],
   });
 });
+
+test('rich cut preserves formulas, formats and annotations until clipboard acceptance', async ({
+  page,
+}) => {
+  await page.goto('/');
+  await expect(page.locator('#scene-select')).toBeEnabled();
+  const revision = await page.evaluate(async () => {
+    const app = window.opensheet;
+    const book = app.getWorkbook();
+    const [sheet] = book.getSheets();
+    await sheet.range('A1:D2').clear({ all: true });
+    await sheet.range('A1').setValues([[7]]);
+    await sheet.range('B1').setFormulas([['A1*2']]);
+    await sheet.range('A1').setStyle({ strike: true, numberFormat: '0.00' });
+    await sheet.range('A1').setNote('Source note');
+    await sheet.range('A1').setLink({ target: 'https://example.test/source' });
+    app.selection.set({ ...sheet.range('A1:B1').bounds, sheetId: sheet.id });
+    Object.defineProperty(navigator, 'clipboard', {
+      configurable: true,
+      value: {
+        write: async ([item]: ClipboardItem[]) => {
+          const data = {
+            text: await (await item.getType('text/plain')).text(),
+            html: await (await item.getType('text/html')).text(),
+          };
+          Object.assign(window, { capturedCut: data });
+          await new Promise<void>((resolve) =>
+            window.addEventListener('accept-cut', () => resolve(), { once: true }),
+          );
+        },
+      },
+    });
+    return book.revision;
+  });
+  const grid = page.getByRole('grid', { exact: true });
+  await grid.dispatchEvent('cut');
+  await page.waitForFunction(() => 'capturedCut' in window);
+  expect(await readForPoll(page, 'A1:B1')).toEqual([[7, 14]]);
+  expect(await page.evaluate(() => window.opensheet.getWorkbook().revision)).toBe(revision);
+  await page.evaluate(() => window.dispatchEvent(new Event('accept-cut')));
+  await expect.poll(() => readForPoll(page, 'A1:B1')).toEqual([[null, null]]);
+
+  const captured = await page.evaluate(() => {
+    const app = window.opensheet;
+    const [sheet] = app.getWorkbook().getSheets();
+    app.selection.set({ ...sheet.range('C2').bounds, sheetId: sheet.id });
+    return (window as Window & { capturedCut?: { text: string; html: string } }).capturedCut!;
+  });
+  expect(captured.text).toBe('7.00\t14');
+  expect(captured.html).toContain('data-opensheet-clipboard="1"');
+  await grid.evaluate((element, data) => {
+    const clipboardData = new DataTransfer();
+    clipboardData.setData('text/plain', data.text);
+    clipboardData.setData('text/html', data.html);
+    const event = new Event('paste', { bubbles: true, cancelable: true });
+    Object.defineProperty(event, 'clipboardData', { value: clipboardData });
+    element.dispatchEvent(event);
+  }, captured);
+  await expect.poll(() => readForPoll(page, 'C2:D2')).toEqual([[7, 14]]);
+
+  const stored = await page.evaluate(async () => {
+    const app = window.opensheet;
+    let book = app.getWorkbook();
+    await book.undo();
+    const undoPaste = await book.getSheets()[0].range('C2:D2').getValues();
+    await book.undo();
+    const undoCut = await book.getSheets()[0].range('A1:B1').getValues();
+    await book.redo();
+    await book.redo();
+    await app.open(book.id);
+    book = app.getWorkbook();
+    const [sheet] = book.getSheets();
+    const destination = sheet.range('C2:D2');
+    return {
+      undoPaste,
+      undoCut,
+      cleared: await sheet.range('A1:B1').getValues(),
+      formula: await destination.getFormulas(),
+      display: await destination.getDisplayValues(),
+      style: await sheet.getConditionalStyles('C2'),
+      notes: await destination.getNotes(),
+      links: await destination.getLinks(),
+    };
+  });
+  expect(stored).toEqual({
+    undoPaste: [[null, null]],
+    undoCut: [[7, 14]],
+    cleared: [[null, null]],
+    formula: [[null, '(C2*2)']],
+    display: [['7.00', '14']],
+    style: [{ strike: true, numberFormat: '0.00' }],
+    notes: [['Source note', null]],
+    links: [[{ target: 'https://example.test/source' }, null]],
+  });
+});
+
+test('rich cut falls back to complete text when its HTML exceeds the clipboard limit', async ({
+  page,
+}) => {
+  await page.goto('/');
+  await expect(page.locator('#scene-select')).toBeEnabled();
+  await page.evaluate(async () => {
+    const app = window.opensheet;
+    const [sheet] = app.getWorkbook().getSheets();
+    const range = sheet.range('A1:A23');
+    await range.setValues(Array.from({ length: 23 }, () => ['x'.repeat(32000)]));
+    app.selection.set({ ...range.bounds, sheetId: sheet.id });
+    Object.defineProperty(navigator, 'clipboard', {
+      configurable: true,
+      value: {
+        write: async ([item]: ClipboardItem[]) => {
+          const text = await (await item.getType('text/plain')).text();
+          const html = await (await item.getType('text/html')).text();
+          document.body.dataset.cutLength = String(text.length);
+          document.body.dataset.cutHtmlLength = String(html.length);
+        },
+      },
+    });
+  });
+  await page.getByRole('grid', { exact: true }).dispatchEvent('cut');
+  await expect(page.locator('body')).toHaveAttribute('data-cut-length', String(23 * 32000 + 22));
+  await expect(page.locator('body')).toHaveAttribute('data-cut-html-length', '0');
+  await expect
+    .poll(() => readForPoll(page, 'A1:A23'))
+    .toEqual(Array.from({ length: 23 }, () => [null]));
+});

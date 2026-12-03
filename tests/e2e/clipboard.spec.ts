@@ -75,29 +75,55 @@ test('plain clipboard fallback keeps a trailing blank copied row', async ({ page
   ).toEqual([['old'], ['restore 2'], ['restore 3']]);
 });
 
-test('clipboard rejection preserves cut source and history', async ({ page }) => {
-  const revision = await page.evaluate(() => {
+for (const format of ['plain', 'rich'] as const) {
+  test(`clipboard rejection preserves ${format} cut source and history`, async ({ page }) => {
+    const revision = await page.evaluate((format) => {
+      const deny = async () => {
+        throw new Error('Clipboard permission denied');
+      };
+      Object.defineProperty(navigator, 'clipboard', {
+        configurable: true,
+        value: format === 'rich' ? { write: deny } : { writeText: deny },
+      });
+      return window.opensheet.getWorkbook().revision;
+    }, format);
+    await page.getByRole('grid', { exact: true }).dispatchEvent('cut');
+    await expect(page.locator('#notice')).toContainText('Clipboard permission denied');
+    expect(
+      await page.evaluate(async () => {
+        const book = window.opensheet.getWorkbook();
+        return {
+          revision: book.revision,
+          values: await book.getSheets()[0].range('A1:B1').getValues(),
+        };
+      }),
+    ).toEqual({ revision, values: [[42, 99]] });
+  });
+}
+
+test('cut keeps its text path for a complete merged range', async ({ page }) => {
+  await page.evaluate(async () => {
+    const app = window.opensheet;
+    const [sheet] = app.getWorkbook().getSheets();
+    const range = sheet.range('A1:B1');
+    await sheet.range('B1').setValues([[null]]);
+    await range.merge();
+    app.selection.set({ ...range.bounds, sheetId: sheet.id });
     Object.defineProperty(navigator, 'clipboard', {
       configurable: true,
       value: {
-        writeText: async () => {
-          throw new Error('Clipboard permission denied');
+        write: async () => {
+          throw new Error('Merged cut should write text');
+        },
+        writeText: async (text: string) => {
+          document.body.dataset.mergedCut = text;
         },
       },
     });
-    return window.opensheet.getWorkbook().revision;
   });
   await page.getByRole('grid', { exact: true }).dispatchEvent('cut');
-  await expect(page.locator('#notice')).toContainText('Clipboard permission denied');
-  expect(
-    await page.evaluate(async () => {
-      const book = window.opensheet.getWorkbook();
-      return {
-        revision: book.revision,
-        values: await book.getSheets()[0].range('A1:B1').getValues(),
-      };
-    }),
-  ).toEqual({ revision, values: [[42, 99]] });
+  await expect(page.locator('body')).toHaveAttribute('data-merged-cut', '42\t');
+  await expect.poll(() => readForPoll(page, 'A1:B1')).toEqual([[null, null]]);
 });
 
 test('pending cut keeps the captured source when selection moves and is undoable', async ({

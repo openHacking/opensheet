@@ -1,5 +1,9 @@
 # Verification
 
+## Structured grid cut (2026-12-03)
+
+The grid publishes the same bounded HTML and TSV for cut and copy. The cut handler waits for both data capture and write acceptance before clearing inputs at the captured revision. Chromium, Firefox and WebKit tests verify clipboard rejection, delayed acceptance, formula paste, formatting, notes, links, undo and redo of both actions, and reopen. Plain fallback tests cover a fully merged selection and an HTML payload above the limit. The existing cut tests cover newer workbook revisions, changed selections, read-only transitions and grid disposal. The tests substitute the browser clipboard writer and exercise the real workbook Worker. Native application exchange and retargeting references to moved cells remain open. [Browser tests](../tests/e2e/structured-clipboard.spec.ts), [clipboard regressions](../tests/e2e/clipboard.spec.ts).
+
 ## Worksheet tab order (2026-12-03)
 
 The tab menu moves a worksheet across its previous or next visible neighbour. The command changes the stored sheet order by ID. Hidden sheets keep their relative order. Chromium, Firefox and WebKit verify keyboard focus, hidden tabs, the active cell and cross-sheet references through moves, undo, redo and reopen. An open menu rejects an action after a separate move changes the workbook revision. Unit tests exercise staged add/remove/move ordering, invalid positions, redo after an unchanged move, native JSON and binary order, and the order in the exported XLSX. Excel tab navigation and native assistive technology remain unverified. [Browser tests](../tests/e2e/sheet-tab-keyboard.spec.ts), [core and export tests](../tests/sheet-order.test.ts).

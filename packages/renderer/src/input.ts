@@ -21,7 +21,7 @@ export interface InputActions {
   run(action: () => unknown): void;
   range(): Range;
   clearContents(): Promise<void>;
-  cut(write: (text: string) => Promise<void>): Promise<void>;
+  cut(): Promise<void>;
   fillDown(): Promise<void>;
   focusValidationControl(): boolean;
   readOnly(): boolean;
@@ -173,7 +173,7 @@ export class GridInput {
         e.preventDefault();
         actions.run(async () => {
           try {
-            await actions.cut((text) => navigator.clipboard.writeText(text));
+            await actions.cut();
           } catch (error) {
             if (!signal.aborted) throw error;
           }

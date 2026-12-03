@@ -1,6 +1,6 @@
 import { OpenSheetError, toInput, Workbook, type Rect, type Selection } from '@opensheetjs/core';
-import { copyText, cutText, pasteText, pasteHTML } from './clipboard.js';
-import { copyClipboard, writeClipboard } from './copy-clipboard.js';
+import { copyText, pasteText, pasteHTML } from './clipboard.js';
+import { copyClipboard, cutClipboard, writeClipboard } from './copy-clipboard.js';
 import { CellEditor } from './editor.js';
 import { FormulaAssist } from './formula-assist.js';
 import { formulaReferenceColor, FormulaReferencePreview } from './formula-references.js';
@@ -169,11 +169,11 @@ export class CanvasGrid {
       run: (fn) => this.run(fn),
       range: () => this.activeRange(),
       clearContents: () => this.clearContents(),
-      cut: (write) => {
+      cut: () => {
         const range = this.activeRange();
         return writeWithValidationReview(
           book,
-          () => cutText(book, range, write, () => !this.disposed && !this.options.readOnly),
+          () => cutClipboard(range, () => !this.disposed && !this.options.readOnly),
           this.validationReview(),
         );
       },

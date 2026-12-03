@@ -11,7 +11,7 @@ import {
   type Workbook,
 } from '@opensheetjs/core';
 import { parseClipboardHTML, type HtmlClipboardCell } from './html-clipboard.js';
-import { clipboardTextCellLength, encodeClipboardText } from './clipboard-text.js';
+import { CLIPBOARD_TEXT_LIMIT, clipboardTextUnits, encodeClipboardText } from './clipboard-text.js';
 import { clipboardBatches } from './clipboard-batches.js';
 import { writeWithValidationReview, type ValidationReviewOptions } from './validation-review.js';
 
@@ -222,15 +222,8 @@ export async function copyText(range: Range) {
         if (value && typeof value === 'object' && value.error === '#LIMIT!')
           throw new OpenSheetError('LIMIT_EXCEEDED', 'Cannot copy an incomplete calculation');
         const display = data.display[cellKey] ?? '';
-        const quoteEmpty =
-          bounds.endRow - bounds.startRow > 1 &&
-          row === bounds.endRow - 1 &&
-          bounds.endColumn - bounds.startColumn === 1 &&
-          display === '';
-        units +=
-          clipboardTextCellLength(display, quoteEmpty) +
-          (column > bounds.startColumn ? 1 : row > bounds.startRow ? 1 : 0);
-        if (units > 32 * 1024 * 1024)
+        units += clipboardTextUnits(display, bounds, row, column);
+        if (units > CLIPBOARD_TEXT_LIMIT)
           throw new OpenSheetError('LIMIT_EXCEEDED', 'Copied text is too large');
         rows[rows.length - 1].push(display);
       }
@@ -239,18 +232,26 @@ export async function copyText(range: Range) {
   return encodeClipboardText(rows);
 }
 
-/** Clear only the captured source after the clipboard accepts its contents. */
-export async function cutText(
+export function cutText(
   book: Workbook,
   range: Range,
   write: (text: string) => Promise<void>,
   canClear?: () => boolean,
 ) {
+  return clearAfterClipboard(book, range, async () => write(await copyText(range)), canClear);
+}
+
+/** Clear only the captured source after the clipboard accepts its contents. */
+export async function clearAfterClipboard(
+  book: Workbook,
+  range: Range,
+  write: () => Promise<void>,
+  canClear?: () => boolean,
+) {
   const baseRevision = book.revision;
   const bounds = { ...range.bounds };
   const sheetId = range.sheet.id;
-  const text = await copyText(range);
-  await write(text);
+  await write();
   if (canClear && !canClear()) throw new OpenSheetError('READ_ONLY', 'Editor is read only');
   await book.execute({
     protocolVersion: 1,
