@@ -316,7 +316,11 @@ export class AsyncCalculation {
       if (depth) depth.volatile = true;
       return (traversal.clock.instant ??= this.clock());
     };
-    const ref = async (r: Reference): Promise<CellValue> => {
+    const readReference = async (
+      target: string | undefined,
+      row: number,
+      column: number,
+    ): Promise<CellValue> => {
       if (++traversal.references >= 1024) {
         traversal.references = 0;
         await new Promise<void>((resolve) => setTimeout(resolve, 0));
@@ -324,11 +328,11 @@ export class AsyncCalculation {
       }
       work.signal?.throwIfAborted();
       if (--work.remaining < 0) return { error: '#LIMIT!' };
-      const target = r.sheet ? this.find(r.sheet) : sheet;
       return target
-        ? this.value(target, r.row, r.column, stack, shared, memo, depth, checkpoint, traversal)
+        ? this.value(target, row, column, stack, shared, memo, depth, checkpoint, traversal)
         : { error: '#REF!' };
     };
+    const targetSheet = (ref: Reference) => (ref.sheet ? this.find(ref.sheet) : sheet);
     const literal = (value: CellValue): AST => ({ kind: 'literal', value });
     const run = async (ast: AST): Promise<CellValue> => {
       if (--work.remaining < 0) return { error: '#LIMIT!' };
@@ -336,7 +340,7 @@ export class AsyncCalculation {
         return typeof ast.value === 'number' && !Number.isFinite(ast.value)
           ? { error: '#NUM!' }
           : ast.value;
-      if (ast.kind === 'ref') return ref(ast);
+      if (ast.kind === 'ref') return readReference(targetSheet(ast), ast.row, ast.column);
       if (ast.kind === 'name') return { error: ast.error ?? '#NAME?' };
       if (ast.kind === 'range') return { error: '#VALUE!' };
       if (ast.kind === 'unary')
@@ -419,20 +423,17 @@ export class AsyncCalculation {
               : new TextJoin();
         for (const arg of ast.name === 'TEXTJOIN' ? ast.args.slice(2) : ast.args) {
           if (arg.kind !== 'range') aggregate.add(await run(arg), arg.kind === 'ref');
-          else
-            for (
-              let r = Math.min(arg.start.row, arg.end.row);
-              r <= Math.max(arg.start.row, arg.end.row);
-              r++
-            )
-              for (
-                let c = Math.min(arg.start.column, arg.end.column);
-                c <= Math.max(arg.start.column, arg.end.column);
-                c++
-              ) {
+          else {
+            const target = targetSheet(arg.start);
+            const endRow = Math.max(arg.start.row, arg.end.row);
+            const startColumn = Math.min(arg.start.column, arg.end.column);
+            const endColumn = Math.max(arg.start.column, arg.end.column);
+            for (let r = Math.min(arg.start.row, arg.end.row); r <= endRow; r++)
+              for (let c = startColumn; c <= endColumn; c++) {
                 if (work.remaining <= 0) return { error: '#LIMIT!' };
-                aggregate.add(await ref({ ...arg.start, row: r, column: c }), true);
+                aggregate.add(await readReference(target, r, c), true);
               }
+          }
         }
         return aggregate.result();
       }

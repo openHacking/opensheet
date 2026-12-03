@@ -878,3 +878,17 @@ Post-edit read ranges in milliseconds. Each browser contributed nine `A1` sample
 | WebKit   |       7–13 |      7–12 |        3–7 |       20–25 |                               2–4 |
 
 The timed reads include Worker round trips and run serially in a fixed order. Verification runs outside the timed intervals. Raw reports include edit acknowledgments, reads of the unmodified fan-out and chains after `A32` changes, and the initial, repeated and history reads. These local headless runs leave Firefox phase attribution, actual Worker heap usage and reference-device performance open. [Chromium](../benchmarks/recalculation-wide-2026-12-03-chromium.json), [Firefox](../benchmarks/recalculation-wide-2026-12-03-firefox.json), [WebKit](../benchmarks/recalculation-wide-2026-12-03-webkit.json).
+
+# Aggregate range resolution (2026-12-03)
+
+A [paired Worker harness](../scripts/recalculation-range-resolution-paired.mjs) evaluates the same 1,024 overlapping formulas after changing the source cell shared by all 32 ranges. Three alternating pairs per browser use the real Engine and IndexedDB in new contexts. Only the calculator module differs between bundles. The baseline uses the module at `fa077e2`. The candidate resolves each aggregate range's sheet and bounds once and traverses every cell in row-major order with the existing budget and cancellation checks. Each context verifies all results for two initial reads and four edits.
+
+All timed post-edit reads made 63 backing source-cell calls, 1,024 formula-cell calls and zero IndexedDB record reads in either variant. Sheet lookups per read fell from 33,792 to 2,048, including dependency registration. This rules out record fetches from IndexedDB during the instrumented reads. It leaves the cost of formula evaluation, cached page access, cache management and Worker scheduling unresolved.
+
+| Browser  | Baseline median (range), ms | Candidate median (range), ms |
+| -------- | --------------------------: | ---------------------------: |
+| Chromium |            16.7 (13.9–19.4) |             14.2 (13.4–17.0) |
+| Firefox  |               142 (135–162) |              134.5 (130–176) |
+| WebKit   |                  20 (17–26) |                   20 (15–24) |
+
+The timings cover instrumented Worker execution, including any time spent yielding. The ranges overlap in all three browsers, and Firefox still shows substantially higher timings. Production latency, heap usage and other devices remain unmeasured for this change. [Chromium](../benchmarks/recalculation-range-resolution-2026-12-03-chromium.json), [Firefox](../benchmarks/recalculation-range-resolution-2026-12-03-firefox.json), [WebKit](../benchmarks/recalculation-range-resolution-2026-12-03-webkit.json).

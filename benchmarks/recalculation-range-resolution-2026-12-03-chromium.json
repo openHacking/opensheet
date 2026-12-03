@@ -1,0 +1,277 @@
+{
+  "startedAt": "2026-12-03T00:09:55.806Z",
+  "engine": "chromium",
+  "baseCommit": "fa077e25470aedbc4952be6a0ec5fe3657a12d35",
+  "source": {
+    "algorithm": "sha256-path-length-content-v1",
+    "files": 450,
+    "sha256": "5a56f7129a0d92c0b5b50c25953044219540f0da0dfb1c7ea85c350f07056f62"
+  },
+  "hardware": {
+    "cpu": "Apple M4",
+    "platform": "darwin",
+    "arch": "arm64",
+    "release": "25.5.0"
+  },
+  "scope": "Headless real Engine and IndexedDB in a Worker; three alternating fresh-context pairs and four invalidated reads per context. Only the calculator module varies. Internal counters add overhead. IndexedDB requests count Database.get calls for records during a read; timings are not production UI or CPU measurements.",
+  "bundles": {
+    "baseline": "a88955555593fc932b86fc2bf5697def384b6e0fdffcb42bb9b725d27467ffb5",
+    "current": "71d456c1c1516381801b13fde185a6697d9b47bc12fec7282ba48620fa4454bb"
+  },
+  "samples": [
+    {
+      "round": 1,
+      "version": "baseline",
+      "warm": {
+        "elapsedMs": 2.8999996185302734,
+        "recordRequests": 0,
+        "sourceCells": 0,
+        "outputCells": 0,
+        "sheetLookups": 0
+      },
+      "edits": [
+        {
+          "elapsedMs": 17.90000057220459,
+          "recordRequests": 0,
+          "sourceCells": 63,
+          "outputCells": 1024,
+          "sheetLookups": 33792
+        },
+        {
+          "elapsedMs": 16.59999942779541,
+          "recordRequests": 0,
+          "sourceCells": 63,
+          "outputCells": 1024,
+          "sheetLookups": 33792
+        },
+        {
+          "elapsedMs": 19.399999618530273,
+          "recordRequests": 0,
+          "sourceCells": 63,
+          "outputCells": 1024,
+          "sheetLookups": 33792
+        },
+        {
+          "elapsedMs": 14.5,
+          "recordRequests": 0,
+          "sourceCells": 63,
+          "outputCells": 1024,
+          "sheetLookups": 33792
+        }
+      ],
+      "verifiedOutputs": 6144
+    },
+    {
+      "round": 1,
+      "version": "current",
+      "warm": {
+        "elapsedMs": 0.9000005722045898,
+        "recordRequests": 0,
+        "sourceCells": 0,
+        "outputCells": 0,
+        "sheetLookups": 0
+      },
+      "edits": [
+        {
+          "elapsedMs": 15.700000762939453,
+          "recordRequests": 0,
+          "sourceCells": 63,
+          "outputCells": 1024,
+          "sheetLookups": 2048
+        },
+        {
+          "elapsedMs": 14,
+          "recordRequests": 0,
+          "sourceCells": 63,
+          "outputCells": 1024,
+          "sheetLookups": 2048
+        },
+        {
+          "elapsedMs": 13.399999618530273,
+          "recordRequests": 0,
+          "sourceCells": 63,
+          "outputCells": 1024,
+          "sheetLookups": 2048
+        },
+        {
+          "elapsedMs": 14.199999809265137,
+          "recordRequests": 0,
+          "sourceCells": 63,
+          "outputCells": 1024,
+          "sheetLookups": 2048
+        }
+      ],
+      "verifiedOutputs": 6144
+    },
+    {
+      "round": 2,
+      "version": "current",
+      "warm": {
+        "elapsedMs": 2.700000762939453,
+        "recordRequests": 0,
+        "sourceCells": 0,
+        "outputCells": 0,
+        "sheetLookups": 0
+      },
+      "edits": [
+        {
+          "elapsedMs": 17,
+          "recordRequests": 0,
+          "sourceCells": 63,
+          "outputCells": 1024,
+          "sheetLookups": 2048
+        },
+        {
+          "elapsedMs": 15,
+          "recordRequests": 0,
+          "sourceCells": 63,
+          "outputCells": 1024,
+          "sheetLookups": 2048
+        },
+        {
+          "elapsedMs": 14.59999942779541,
+          "recordRequests": 0,
+          "sourceCells": 63,
+          "outputCells": 1024,
+          "sheetLookups": 2048
+        },
+        {
+          "elapsedMs": 14.199999809265137,
+          "recordRequests": 0,
+          "sourceCells": 63,
+          "outputCells": 1024,
+          "sheetLookups": 2048
+        }
+      ],
+      "verifiedOutputs": 6144
+    },
+    {
+      "round": 2,
+      "version": "baseline",
+      "warm": {
+        "elapsedMs": 1.5,
+        "recordRequests": 0,
+        "sourceCells": 0,
+        "outputCells": 0,
+        "sheetLookups": 0
+      },
+      "edits": [
+        {
+          "elapsedMs": 17.199999809265137,
+          "recordRequests": 0,
+          "sourceCells": 63,
+          "outputCells": 1024,
+          "sheetLookups": 33792
+        },
+        {
+          "elapsedMs": 17,
+          "recordRequests": 0,
+          "sourceCells": 63,
+          "outputCells": 1024,
+          "sheetLookups": 33792
+        },
+        {
+          "elapsedMs": 15.100000381469727,
+          "recordRequests": 0,
+          "sourceCells": 63,
+          "outputCells": 1024,
+          "sheetLookups": 33792
+        },
+        {
+          "elapsedMs": 14.5,
+          "recordRequests": 0,
+          "sourceCells": 63,
+          "outputCells": 1024,
+          "sheetLookups": 33792
+        }
+      ],
+      "verifiedOutputs": 6144
+    },
+    {
+      "round": 3,
+      "version": "baseline",
+      "warm": {
+        "elapsedMs": 0.9000005722045898,
+        "recordRequests": 0,
+        "sourceCells": 0,
+        "outputCells": 0,
+        "sheetLookups": 0
+      },
+      "edits": [
+        {
+          "elapsedMs": 17.399999618530273,
+          "recordRequests": 0,
+          "sourceCells": 63,
+          "outputCells": 1024,
+          "sheetLookups": 33792
+        },
+        {
+          "elapsedMs": 16.800000190734863,
+          "recordRequests": 0,
+          "sourceCells": 63,
+          "outputCells": 1024,
+          "sheetLookups": 33792
+        },
+        {
+          "elapsedMs": 14.59999942779541,
+          "recordRequests": 0,
+          "sourceCells": 63,
+          "outputCells": 1024,
+          "sheetLookups": 33792
+        },
+        {
+          "elapsedMs": 13.899999618530273,
+          "recordRequests": 0,
+          "sourceCells": 63,
+          "outputCells": 1024,
+          "sheetLookups": 33792
+        }
+      ],
+      "verifiedOutputs": 6144
+    },
+    {
+      "round": 3,
+      "version": "current",
+      "warm": {
+        "elapsedMs": 1,
+        "recordRequests": 0,
+        "sourceCells": 0,
+        "outputCells": 0,
+        "sheetLookups": 0
+      },
+      "edits": [
+        {
+          "elapsedMs": 15.899999618530273,
+          "recordRequests": 0,
+          "sourceCells": 63,
+          "outputCells": 1024,
+          "sheetLookups": 2048
+        },
+        {
+          "elapsedMs": 13.800000190734863,
+          "recordRequests": 0,
+          "sourceCells": 63,
+          "outputCells": 1024,
+          "sheetLookups": 2048
+        },
+        {
+          "elapsedMs": 14.199999809265137,
+          "recordRequests": 0,
+          "sourceCells": 63,
+          "outputCells": 1024,
+          "sheetLookups": 2048
+        },
+        {
+          "elapsedMs": 14.199999809265137,
+          "recordRequests": 0,
+          "sourceCells": 63,
+          "outputCells": 1024,
+          "sheetLookups": 2048
+        }
+      ],
+      "verifiedOutputs": 6144
+    }
+  ],
+  "browser": "153.0.8010.12",
+  "completed": true
+}

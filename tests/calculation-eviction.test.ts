@@ -1,6 +1,24 @@
 import { expect, it, vi } from 'vitest';
 import { AsyncCalculation } from '../packages/core/src/async-calculation.js';
 
+it('resolves each aggregate range once while visiting all its cells', async () => {
+  const find = vi.fn((name: string) => (name === 'Source' ? 'source' : undefined));
+  const calculation = new AsyncCalculation(
+    async (sheet, row, column) => ({
+      rowId: row,
+      columnId: column,
+      input:
+        sheet === 'source'
+          ? { type: 'number', value: row * 2 + column + 1 }
+          : { type: 'formula', expression: 'SUM(Source!B32:A1,Source!A1)' },
+    }),
+    find,
+    0,
+  );
+  expect(await calculation.value('output', 0, 0)).toBe(2081);
+  expect(find.mock.calls).toEqual([['Source'], ['Source']]);
+});
+
 it('caches repeated cross-sheet ranges once and preserves distinct invalidation targets', async () => {
   const source = [2, 3, 7, 0];
   const other = [5, 6];
