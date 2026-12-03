@@ -8,6 +8,33 @@ import {
 import { copyText } from '../packages/renderer/src/clipboard.js';
 
 describe('number format support profile', () => {
+  it('uses the selected decimal section while preserving unsupported formats as approximations', () => {
+    const currency = '$#,##0.00;($#,##0.00);"—"';
+    for (const [value, format, text] of [
+      [1234.56, currency, '$1,234.56'],
+      [-1234.56, currency, '($1,234.56)'],
+      [-0.001, currency, '($0.00)'],
+      [-0, currency, '—'],
+      [0, '0.00;(0.0)', '0.00'],
+      [-1.25, '0.00;(0.0)', '(1.3)'],
+      [-0.125, '0.0%;(0.0%);0%', '(12.5%)'],
+      [-5, '0;0', '5'],
+      [-12.5, '$0.00;$-0.00', '$-12.50'],
+      [-12.5, '$0.00;-$0.00', '-$12.50'],
+      [0, '0;(0);"No; balance"', 'No; balance'],
+      [0, '0;(0);0.00', '0.00'],
+      [0, '0;(0);""', ''],
+      ['label', currency, 'label'],
+      [null, currency, ''],
+    ] as const) {
+      expect(isSupportedNumberFormat(format), format).toBe(true);
+      expect(formatValue(value, format), `${value} ${format}`).toBe(text);
+    }
+    for (const code of ['0;[Red](0)', '0;(0);0;@', '0;(0', '0;(0);"bad\\"', '0;(0);0\n', '0;(0);'])
+      expect(isSupportedNumberFormat(code), code).toBe(false);
+    expect(formatValue(-1234.56, '$#,##0.00;[Red]($#,##0.00)')).toBe('-$1,234.56');
+  });
+
   it('formats finite percentage values even when multiplying by 100 would overflow', async () => {
     const value = 1e308;
     for (const format of ['0%', '0.00%', '#,##0%', '$#,##0.00%']) {
@@ -295,12 +322,15 @@ it('preserves negative currency presentation through clipboard, undo and reopen'
   }
 });
 
-it('pins independent numeric display observations and rounded-zero differences', async () => {
+it.each([
+  ['numeric-format-2026-10-31.json', [true, true, false, true, true, true, true, true]],
+  ['numeric-format-sections-2026-12-03.json', Array<boolean>(12).fill(true)],
+] as const)('pins independent numeric display observations in %s', async (name, agreement) => {
   const { readFileSync } = await import('node:fs');
   const { createHash } = await import('node:crypto');
   const { parseDelimited } = await import('@opensheetjs/formats');
   const root = new URL('../benchmarks/', import.meta.url);
-  const report = JSON.parse(readFileSync(new URL('numeric-format-2026-10-31.json', root), 'utf8'));
+  const report = JSON.parse(readFileSync(new URL(name, root), 'utf8'));
   for (const artifact of Object.values(report.artifacts) as { file: string; sha256: string }[])
     expect(
       createHash('sha256')
@@ -327,15 +357,6 @@ it('pins independent numeric display observations and rounded-zero differences',
     expect(result.comparisons.map((item) => item.opensheet === item.reader)).toEqual(
       result.comparisons.map((item) => item.agrees),
     );
-    expect(result.comparisons.map((item) => item.agrees)).toEqual([
-      true,
-      true,
-      false,
-      true,
-      true,
-      true,
-      true,
-      true,
-    ]);
+    expect(result.comparisons.map((item) => item.agrees)).toEqual(agreement);
   }
 });

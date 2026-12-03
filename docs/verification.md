@@ -1,5 +1,11 @@
 # Verification
 
+## Sectional number formats (2026-12-03)
+
+Two- and three-section decimal formats choose separate displays for positive, negative and zero values. Negative sections can use parentheses, a minus sign or an unsigned magnitude. A quoted zero label may contain semicolons. Strict XLSX import and export preserve the numeric values and format codes for the tested subset. Unsupported sections still produce a compatibility warning. If the first section is a supported decimal pattern, the approximate display uses that pattern so a color name such as `[Red]` cannot turn a decimal into a date.
+
+LibreOfficeDev 26.8.0.0.alpha0 produced matching CSV output for all 24 observations across the 1900 and 1904 date systems. Chromium, Firefox and WebKit verify the imported currency format and the toolbar preset, including formula totals, clipboard text, undo and reopen. Excel and visual equivalence remain unverified. Reproduce the independent readback after `pnpm build` with `node scripts/numeric-format-reader.mjs --profile=sections --output=NEW.json`. [Reader results and hashes](../benchmarks/numeric-format-sections-2026-12-03.json), [browser tests](../tests/e2e/number-format-import.spec.ts).
+
 ## Sort level priority (2026-12-03)
 
 The Custom sort dialog moves the existing row and its configured sort key together. Keyboard focus follows the moved level, and moves beyond the first and last positions are disabled. No revision changes until Apply. Chromium, Firefox and WebKit verify the changed primary key, opposing sort directions, stable ties, header and selection preservation, undo, redo and reopen at a narrow viewport. A 1,000-column dialog checks that a move detaches and reinserts only one row and retains its existing controls. The cancellation test verifies that an in-flight sort disables the controls and that rollback restores the chosen priority. [Sort tests](../tests/e2e/sort.spec.ts), [wide-dialog tests](../tests/e2e/wide-dialog-append.spec.ts), [cancellation tests](../tests/e2e/sort-filter-dialog-lifecycle.spec.ts).

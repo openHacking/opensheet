@@ -20,6 +20,9 @@ import { parseDelimited } from '../packages/formats/dist/index.js';
 import { sourceFingerprint, localBuildFingerprint } from './benchmark-fingerprint.mjs';
 const output = process.argv.find((arg) => arg.startsWith('--output='))?.slice(9);
 if (!output) throw new Error('Supply a new --output path');
+const profile = process.argv.find((arg) => arg.startsWith('--profile='))?.slice(10) ?? 'basic';
+if (!['basic', 'sections'].includes(profile))
+  throw new Error(`Unknown numeric profile: ${profile}`);
 const reportPath = resolve(output),
   prefix = reportPath.replace(/\.json$/, '');
 const artifacts = Object.fromEntries(
@@ -32,7 +35,7 @@ if ([reportPath, ...Object.values(artifacts)].some(existsSync))
   throw new Error('Refusing to overwrite evidence');
 const work = mkdtempSync(join(tmpdir(), 'opensheet-numeric-'));
 const reader = execFileSync('soffice', ['--version'], { encoding: 'utf8', timeout: 30000 }).trim();
-const cases = [
+const basicCases = [
   { value: -1234.56, format: '$#,##0.00' },
   { value: 1234.56, format: '$#,##0.00' },
   { value: -0.001, format: '$0.00' },
@@ -42,6 +45,22 @@ const cases = [
   { value: -2.675, format: '0.00' },
   { value: 1234.5, format: '#,##0.00' },
 ];
+const currency = '$#,##0.00;($#,##0.00);"—"';
+const sectionalCases = [
+  { value: -1234.56, format: currency },
+  { value: 1234.56, format: currency },
+  { value: 0, format: currency },
+  { value: -0.001, format: currency },
+  { value: -1234.56, format: '0.00;(#,##0.0)' },
+  { value: 0, format: '0.00;(#,##0.0)' },
+  { value: -0.125, format: '0.0%;(0.0%);0%' },
+  { value: -5, format: '0;0' },
+  { value: -12.5, format: '$0.00;$-0.00' },
+  { value: -12.5, format: '$0.00;-$0.00' },
+  { value: 0, format: '0;(0);"No; balance"' },
+  { value: 0, format: '0;(0);0.00' },
+];
+const cases = profile === 'sections' ? sectionalCases : basicCases;
 try {
   const results = [];
   for (const system of ['1900', '1904']) {
@@ -98,6 +117,7 @@ try {
   }
   const report = {
     date: new Date().toISOString(),
+    profile,
     reader,
     provenance:
       'CC0 synthetic numeric-format cells exported through OpenSheet and SheetJS; display text independently produced by LibreOffice CSV conversion. Excel and visual layout not tested.',

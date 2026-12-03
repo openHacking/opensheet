@@ -7,6 +7,7 @@ function normalizeFormat(format: string) {
 const datePattern = '(?:yyyy-mm-dd|m{1,2}/d{1,2}/(?:yyyy|yy))';
 const dateOnly = new RegExp(`^${datePattern}$`, 'i');
 const dateAndTime = new RegExp(`^(${datePattern}[ T])?(h{1,2}):mm(?::(ss))?$`, 'i');
+const decimalPattern = /^\$?(?:0|#,##0)(?:\.0{1,12})?%?$/;
 const numberFormatters = new Map<number, Intl.NumberFormat>();
 
 function numberFormatter(decimals: number, grouping: boolean, percent = false): Intl.NumberFormat {
@@ -45,12 +46,40 @@ function calendarDate(day: number, format: string, system: '1900' | '1904'): str
   return `${mo}/${da}/${yr}`;
 }
 
+function decimalSections(format: string, first = format.indexOf(';')) {
+  if (first < 0 || /[\r\n]/.test(format)) return;
+  const second = format.indexOf(';', first + 1);
+  const positive = format.slice(0, first);
+  const negative = second < 0 ? format.slice(first + 1) : format.slice(first + 1, second);
+  const parentheses = negative.startsWith('(') && negative.endsWith(')');
+  const negativePattern = parentheses ? negative.slice(1, -1) : negative.replace(/^(\$?)-/, '$1');
+  const zero = second < 0 ? positive : format.slice(second + 1);
+  const zeroText = /^"([^"\\]*)"$/.exec(zero)?.[1];
+  if (!decimalPattern.test(positive) || !decimalPattern.test(negativePattern)) return;
+  if (zeroText === undefined && !decimalPattern.test(zero)) return;
+  return { positive, negative, negativePattern, parentheses, zero, zeroText };
+}
+
+function formatDecimal(value: number, format: string): string {
+  const decimals = Math.min(12, format.match(/\.([0#]+)/)?.[1].length ?? 0);
+  const percent = format.includes('%'),
+    scaled = percent ? value * 100 : value,
+    overflow = percent && !Number.isFinite(scaled);
+  let text = numberFormatter(decimals, format.includes(','), overflow).format(
+    overflow ? value : scaled,
+  );
+  if (percent && !overflow) text += '%';
+  if (format.includes('$')) text = text.startsWith('-') ? '-$' + text.slice(1) : '$' + text;
+  return text;
+}
+
 /** Conservative display profile; other codes are retained but may render approximately. */
 export function isSupportedNumberFormat(format: string): boolean {
   const code = normalizeFormat(format);
   return (
     /^general$/i.test(code) ||
-    /^\$?(?:0|#,##0)(?:\.0{1,12})?%?$/.test(code) ||
+    decimalPattern.test(code) ||
+    !!decimalSections(format) ||
     dateOnly.test(code) ||
     dateAndTime.test(code)
   );
@@ -65,6 +94,21 @@ export function formatValue(
   if (typeof value === 'object') return value.error;
   if (typeof value === 'boolean') return value ? 'TRUE' : 'FALSE';
   if (typeof value !== 'number' || !format || /^general$/i.test(format)) return String(value);
+  const separator = format.indexOf(';');
+  const sections = decimalSections(format, separator);
+  if (sections) {
+    if (value === 0) return sections.zeroText ?? formatDecimal(0, sections.zero);
+    if (value > 0) return formatDecimal(value, sections.positive);
+    const magnitude = formatDecimal(-value, sections.negativePattern);
+    if (sections.parentheses) return `(${magnitude})`;
+    if (sections.negative.startsWith('$-')) return '$-' + magnitude.slice(1);
+    if (sections.negative.startsWith('-')) return '-' + magnitude;
+    return magnitude;
+  }
+  if (separator >= 0) {
+    const first = format.slice(0, separator);
+    if (decimalPattern.test(first)) return formatDecimal(value, first);
+  }
   format = normalizeFormat(format);
   const dateTime = dateAndTime.exec(format);
   if (dateTime) {
@@ -91,14 +135,5 @@ export function formatValue(
     const date = new Date(origin + day * 86400000);
     return Number.isNaN(date.getTime()) ? String(value) : date.toISOString().slice(0, 10);
   }
-  const decimals = Math.min(12, format.match(/\.([0#]+)/)?.[1].length ?? 0);
-  const percent = format.includes('%'),
-    scaled = percent ? value * 100 : value,
-    overflow = percent && !Number.isFinite(scaled);
-  let text = numberFormatter(decimals, format.includes(','), overflow).format(
-    overflow ? value : scaled,
-  );
-  if (percent && !overflow) text += '%';
-  if (format.includes('$')) text = text.startsWith('-') ? '-$' + text.slice(1) : '$' + text;
-  return text;
+  return formatDecimal(value, format);
 }

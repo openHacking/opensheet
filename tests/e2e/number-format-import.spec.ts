@@ -1,5 +1,61 @@
 import { expect, test } from '@playwright/test';
+import { readFileSync } from 'node:fs';
 import * as XLSX from 'xlsx';
+
+test('imports and applies sectional currency formats without changing numeric inputs', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1600, height: 900 });
+  await page.goto('/#budget');
+  await expect(page.locator('#scene-title')).toHaveText('Budget Simulator');
+  await page.locator('#file').setInputFiles({
+    name: 'sectional-currency.xlsx',
+    mimeType: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+    buffer: readFileSync('benchmarks/numeric-format-sections-2026-12-03.1900.xlsx'),
+  });
+  await expect(page.getByRole('tab', { name: 'Numbers', exact: true })).toBeVisible();
+  const picker = page.getByRole('combobox', { name: 'Number format' });
+  await expect(picker).toHaveValue('$#,##0.00;($#,##0.00);"—"');
+  const baseline = await page.evaluate(async () => {
+    const app = window.opensheet;
+    const book = app.getWorkbook();
+    const [sheet] = book.getSheets();
+    await sheet.range('C1:C3').setValues([[-12.5], [25], [0]]);
+    await sheet.range('D1').setFormulas([['SUM(C1:C3)']]);
+    app.selection.set({ sheetId: sheet.id, ...sheet.range('C1:C3').bounds });
+    return { imported: await sheet.range('A1:A3').getDisplayValues(), revision: book.revision };
+  });
+  expect(baseline.imported).toEqual([['($1,234.56)'], ['$1,234.56'], ['—']]);
+  await picker.selectOption({ label: 'Currency (parentheses)' });
+  await expect
+    .poll(() => page.evaluate(() => window.opensheet.getWorkbook().revision))
+    .toBeGreaterThan(baseline.revision);
+  const result = await page.evaluate(async () => {
+    const app = window.opensheet;
+    const book = app.getWorkbook();
+    const [sheet] = book.getSheets();
+    const display = await sheet.range('C1:C3').getDisplayValues();
+    const sum = await sheet.range('D1').getValues();
+    const { text } = await app.getGrid()!.copyClipboard();
+    await book.undo();
+    const undone = await sheet.range('C1:C3').getDisplayValues();
+    await book.redo();
+    await app.open(book.id);
+    const [reopened] = app.getWorkbook().getSheets();
+    return {
+      display,
+      sum,
+      lines: text.split(/\r?\n/),
+      undone,
+      reopened: await reopened.range('C1:C3').getDisplayValues(),
+    };
+  });
+  expect(result.display).toEqual([['($12.50)'], ['$25.00'], ['—']]);
+  expect(result.lines).toEqual(['($12.50)', '$25.00', '—']);
+  expect(result.sum).toEqual([[12.5]]);
+  expect(result.undone).toEqual([['-12.5'], ['25'], ['0']]);
+  expect(result.reopened).toEqual(result.display);
+});
 
 test('warns about unsupported numeric display and retains the XLSX format code', async ({
   page,

@@ -26,6 +26,42 @@ import { buildSheetJS } from '../packages/adapter-sheetjs/src/export.js';
 import { evaluateFormula, parseFormula } from '@opensheetjs/formula';
 import { parseSpreadsheetFormula } from '../packages/formula/src/parser.js';
 
+it.each(['1900', '1904'])(
+  'preserves sectional formats through strict XLSX conversion in %s mode',
+  async (system) => {
+    const source = XLSX.read(
+      readFileSync(`benchmarks/numeric-format-sections-2026-12-03.${system}.xlsx`),
+      {
+        bookFiles: true,
+        cellNF: true,
+      },
+    );
+    const { file } = fromSheetJS(source, { unsupported: 'strict' });
+    expect(file.dateSystem ?? '1900').toBe(system);
+    const book = await new Workbook(file).ready();
+    try {
+      const [sheet] = book.getSheets();
+      expect(await sheet.range('A1:A3').getDisplayValues()).toEqual([
+        ['($1,234.56)'],
+        ['$1,234.56'],
+        ['—'],
+      ]);
+      expect(await sheet.range('A1:A3').getValues()).toEqual([[-1234.56], [1234.56], [0]]);
+      const exported = writeXlsx(await book.toNativeJSON(), XLSX, { unsupported: 'strict' });
+      const reopened = XLSX.read(exported.bytes, { bookFiles: true, cellNF: true });
+      expect(reopened.Workbook?.WBProps?.date1904 ?? false).toBe(system === '1904');
+      const saved = reopened.Sheets.Numbers;
+      for (let row = 1; row <= 12; row++) {
+        const ref = `A${row}`;
+        expect(saved[ref].z, ref).toBe(source.Sheets.Numbers[ref].z);
+        expect(saved[ref].v, ref).toBe(source.Sheets.Numbers[ref].v);
+      }
+    } finally {
+      await book.deleteStorage();
+    }
+  },
+);
+
 it('restores supported XLSX base styles and reports the remaining styles and protection', async () => {
   for (const [fixture, expectedCells] of [
     ['source.xlsx', 2],
