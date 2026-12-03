@@ -1826,4 +1826,10 @@ In the WebKit CI shard at `6b8f788`, the converted-import race test attempted a 
 
 After reopening, a successful compaction changes one record from a raw page to a compressed page. The test verifies the new ledger size against the stored record, the reported charge against the raw stores, and the unchanged head and scratch state. All 64 strings survive. Redo restores the second-column edit and undo clears it again.
 
-The same fixture checks that an empty writer and a read-only follower schedule zero compaction timers. The writer now snapshots only the IDs in the selected batch, bounding batch preparation by the requested record count. The injected abort covers the compressed record transaction. Browser crashes during compaction and process peak memory remain unmeasured.
+The same fixture checks that an empty writer and a read-only follower schedule zero compaction timers. The writer now snapshots only the IDs in the selected batch, bounding batch preparation by the requested record count.
+
+### Worker termination at compaction commit boundaries (2026-12-03)
+
+The compaction fixture also terminates the Worker at two points. Before commit, a read of the queued ledger entry confirms the transaction has processed both puts, and a request loop holds the transaction open until termination. The old raw records and ledger survive unchanged. After commit, the transaction's completion handler signals the client without letting the Worker acknowledge the rewrite or update its in-memory accounting. The compressed record and matching ledger survive termination and reopen.
+
+For both boundaries, the reopened workbook keeps the original revision, reads all 64 strings and passes redo and undo. The raw head and scratch stores remain unchanged, every stored record matches its ledger, and the reopened charge matches the stored bytes. After the pre-commit termination the reopened Worker also completes a new compaction. These cases cover Worker termination with controlled IndexedDB boundaries. Whole-browser crashes, power loss, and repeated or larger compactions remain open.
