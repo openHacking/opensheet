@@ -6,6 +6,8 @@ import {
   scalarSchema,
   styleSchema,
   cellSchema,
+  formatValue,
+  isSupportedNumberFormat,
   type CellRecord,
   type Scalar,
   type CellInput,
@@ -191,8 +193,8 @@ function styleOf(cell: HTMLElement): CellStyle {
   const decorations = (css.textDecorationLine || css.textDecoration).split(/\s+/);
   if (decorations.includes('underline')) style.underline = true;
   if (decorations.includes('line-through')) style.strike = true;
-  if (['left', 'center', 'right'].includes(css.textAlign))
-    style.align = css.textAlign as CellStyle['align'];
+  const align = css.textAlign || cell.getAttribute('align')?.toLowerCase();
+  if (align === 'left' || align === 'center' || align === 'right') style.align = align;
   if (['top', 'middle', 'bottom'].includes(css.verticalAlign))
     style.verticalAlign = css.verticalAlign as CellStyle['verticalAlign'];
   const foreground = color(css.color),
@@ -212,6 +214,40 @@ function styleOf(cell: HTMLElement): CellStyle {
   if (['normal', 'pre-wrap', 'pre-line'].includes(css.whiteSpace)) style.wrap = true;
   else if (css.whiteSpace === 'nowrap') style.wrap = false;
   return style;
+}
+
+function clipboardScalar(
+  cell: HTMLTableCellElement,
+  text: string,
+  style: CellStyle,
+): CellInput | undefined {
+  const encoded = cell.getAttribute('data-sheets-value');
+  if (encoded && encoded.length <= LIMITS.text * 6 + 64) {
+    try {
+      const value = JSON.parse(encoded);
+      if (hasOnlyKeys(value, ['1', '2']) && value['1'] === 2 && value['2'] === text)
+        return { type: 'string', value: text };
+    } catch {
+      // Malformed external metadata leaves the ordinary HTML text path available.
+    }
+  }
+  const raw = cell.getAttribute('sdval');
+  if (!raw || !/^[+-]?(?:\d+(?:\.\d*)?|\.\d+)(?:e[+-]?\d+)?$/i.test(raw)) return;
+  const code = /^\d{1,5};\d{1,5};([#0.,$%Ee+\-]{1,100})$/.exec(
+    cell.getAttribute('sdnum') ?? '',
+  )?.[1];
+  const value = Number(raw);
+  // A foreign date serial can have a different epoch. Only accept numeric
+  // formats that reproduce the visible text with the stored scalar.
+  if (
+    !code ||
+    !isSupportedNumberFormat(code) ||
+    !Number.isFinite(value) ||
+    formatValue(value, code) !== text
+  )
+    return;
+  style.numberFormat = code;
+  return { type: 'number', value };
 }
 
 /** Parse in an inert template; never attach clipboard DOM to the live document. */
@@ -314,7 +350,14 @@ export function parseClipboardHTML(
         };
       } else {
         const { text, link } = readExternalCell(cell);
-        row[column] = { input: parseInput(text), style: styleOf(cell), externalText: text, link };
+        const style = styleOf(cell);
+        const scalar = clipboardScalar(cell, text, style);
+        row[column] = {
+          input: scalar ?? parseInput(text),
+          style,
+          ...(scalar ? {} : { externalText: text }),
+          link,
+        };
       }
       if (merged) {
         merges.push({ startRow: rowIndex, endRow, startColumn: column, endColumn });

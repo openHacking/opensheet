@@ -1,4 +1,6 @@
 import { test, expect } from '@playwright/test';
+import { readFileSync } from 'node:fs';
+import { createHash } from 'node:crypto';
 import { readForPoll } from './read-for-poll.js';
 
 test.beforeEach(async ({ page }) => {
@@ -10,6 +12,92 @@ test.beforeEach(async ({ page }) => {
     await sheet.range('A1:C3').clear({ all: true });
     app.selection.set({ sheetId: sheet.id, startRow: 0, endRow: 1, startColumn: 0, endColumn: 1 });
   });
+});
+
+test('pastes the Calc clipboard flavors with exact types, formats and merges', async ({ page }) => {
+  const fixture = JSON.parse(readFileSync('benchmarks/calc-clipboard-2026-12-03.json', 'utf8'));
+  for (const part of [fixture.html, fixture.text])
+    expect(createHash('sha256').update(part.text).digest('hex')).toBe(part.sha256);
+  const revision = await page.evaluate(
+    ({ html, text }) => {
+      const book = window.opensheet.getWorkbook();
+      const before = book.revision;
+      const clipboard = new DataTransfer();
+      clipboard.setData('text/plain', text);
+      clipboard.setData('text/html', html);
+      const event = new Event('paste', { bubbles: true, cancelable: true });
+      Object.defineProperty(event, 'clipboardData', { value: clipboard });
+      window.opensheet.getGrid()!.element.dispatchEvent(event);
+      return before;
+    },
+    { html: fixture.html.text, text: fixture.text.text },
+  );
+  await expect
+    .poll(() => page.evaluate(() => window.opensheet.getWorkbook().revision))
+    .toBe(revision + 1);
+  const expected = [
+    ['Region & stock', null, 'Units'],
+    ['North', 'Desk', 5],
+    [null, 'Lamp', 8],
+    ['007', '=2+3', -0.125],
+    ["'literal", 'line one\nline two', 1220],
+  ];
+  const result = await page.evaluate(async () => {
+    const app = window.opensheet;
+    const book = app.getWorkbook();
+    const [sheet] = book.getSheets();
+    const initial = await sheet.range('A1:C5').getValues();
+    const formulas = await sheet.range('A4:B4').getFormulas();
+    const display = await sheet.range('C4:C5').getDisplayValues();
+    const align = book.getStyle((await book.getCell(sheet.id, 3, 2))?.styleId).align;
+    await book.undo();
+    const mergesAfterUndo = book.sheetData(sheet.id).merges;
+    await book.redo();
+    await app.open(book.id);
+    const reopened = app.getWorkbook();
+    const [reopenedSheet] = reopened.getSheets();
+    return {
+      initial,
+      formulas,
+      display,
+      align,
+      mergesAfterUndo,
+      reopened: await reopenedSheet.range('A1:C5').getValues(),
+      merges: reopened.sheetData(reopenedSheet.id).merges,
+    };
+  });
+  expect(result).toEqual({
+    initial: expected,
+    formulas: [[null, null]],
+    display: [['-12.5%'], ['1.2E+03']],
+    align: 'right',
+    mergesAfterUndo: [],
+    reopened: expected,
+    merges: [
+      { startRow: 0, endRow: 1, startColumn: 0, endColumn: 2 },
+      { startRow: 1, endRow: 3, startColumn: 0, endColumn: 1 },
+    ],
+  });
+});
+
+test('checks typed clipboard metadata against displayed text and supported formats', async ({
+  page,
+}) => {
+  await page.evaluate(() =>
+    window.opensheet
+      .getGrid()!
+      .pasteHTML(
+        '<table><tr>' +
+          '<td data-sheets-value=\'{ "1": 2, "2": "hidden" }\'>visible</td>' +
+          '<td sdval="0.8" sdnum="2052;1033;0.0%">-12.5%</td>' +
+          '<td sdval="60" sdnum="2052;1033;yyyy-mm-dd">1900-02-28</td>' +
+          '<td sdval="1e999" sdnum="2052;1033;0.0E+00">12</td>' +
+          '</tr></table>',
+      ),
+  );
+  await expect
+    .poll(() => readForPoll(page, 'A1:D1'))
+    .toEqual([['visible', '-12.5%', '1900-02-28', 12]]);
 });
 
 test('handles deep markup and exact text limits without counting a removed block newline', async ({

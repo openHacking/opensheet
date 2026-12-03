@@ -1,5 +1,13 @@
 # Verification
 
+## Paste from Calc's HTML clipboard flavor (2026-12-03)
+
+LibreOfficeDev 26.8.0.0.alpha0 created a synthetic five-row selection. Its spreadsheet controller exposed HTML and text through UNO's XTransferableSupplier. Two captures produced identical HTML bytes and text. The JSON retains both flavors, their hashes, and the reader version. Calc supplied a percent cell whose raw `sdval` was `-0.125` while its secondary numeric attribute said `0`. OpenSheet accepts the raw value and format when they reproduce the visible `-12.5%`. It applies the same rule to the scientific cell, which displays `1.2E+03` and retains the underlying 1220. [Captured data](../benchmarks/calc-clipboard-2026-12-03.json), [UNO API](https://api.libreoffice.org/docs/idl/ref/interfacecom_1_1sun_1_1star_1_1datatransfer_1_1XTransferableSupplier.html).
+
+Chromium, Firefox and WebKit replay the captured flavors through the grid paste event. Tests check both merges, text with leading zeros and an equals sign, line breaks, number display, alignment and stored values after undo, redo and reopen. Controls check mismatched metadata, a nonfinite number and a foreign date serial. Capture uses Calc's transferable directly and replay uses a browser DataTransfer event. Native OS clipboard transfer and Excel remain open. [Browser tests](../tests/e2e/html-clipboard.spec.ts).
+
+Run `java -cp /path/to/libreoffice-26.2.2.jar scripts/CalcClipboardFixture.java /path/to/soffice NEW_PREFIX` with JDK 17 or later to capture raw HTML and TSV from a fresh Calc profile. The UNO Java client is a verification dependency. [Capture script](../scripts/CalcClipboardFixture.java), [UNO Java client](https://central.sonatype.com/artifact/org.libreoffice/libreoffice/26.2.2).
+
 ## Copying and cutting merged grid ranges (2026-12-03)
 
 Structured copy and cut emit ordinary HTML spans and a version-2 payload for complete merged ranges. Clipboard text contains the formatted anchor followed by blank covered slots. OpenSheet restores supported formatting and annotations under the spans and relocates relative formulas. Values-only paste uses the captured results. The parser checks that each covered metadata entry belongs to a distinct covered slot. It also accepts existing version-1 copies. [Clipboard API](api.md#structured-clipboard-copies).
