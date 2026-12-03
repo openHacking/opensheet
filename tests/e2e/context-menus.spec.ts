@@ -142,6 +142,83 @@ test('keyboard and narrow-width menu entry, plus read-only protection', async ({
   await expect(item(page, 'Delete 1 column')).toBeDisabled();
 });
 
+test('selects whole rows and columns from the keyboard and opens their actions', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await ready(page);
+  const address = page.getByLabel('Cell address', { exact: true });
+  const revision = () => page.evaluate(() => window.opensheet.getWorkbook().revision);
+  const initial = await revision();
+  const selectRange = async () => {
+    await address.fill('B2:C3');
+    await address.press('Enter');
+  };
+  await selectRange();
+  await expect(grid(page)).toHaveAttribute('aria-keyshortcuts', 'Shift+Space Control+Space');
+  await grid(page).press('Shift+Space');
+  expect(await selection(page)).toMatchObject({
+    startRow: 1,
+    endRow: 3,
+    startColumn: 0,
+    endColumn: 12,
+  });
+  expect(await revision()).toBe(initial);
+  await grid(page).press('Shift+F10');
+  await expect(page.getByRole('menu', { name: 'Row actions' })).toBeVisible();
+  await expect(item(page, 'Insert 2 rows above')).toBeFocused();
+  await page.keyboard.press('Enter');
+  await expect.poll(revision).toBe(initial + 1);
+  await expect(grid(page)).toBeFocused();
+  await expect.poll(() => values(page, 'Orders', 'A4')).toEqual([['Notebook']]);
+  await grid(page).press('Control+z');
+  await expect.poll(() => values(page, 'Orders', 'A2')).toEqual([['Notebook']]);
+
+  await page.getByLabel('Read only', { exact: true }).check();
+  await selectRange();
+  const readOnlyRevision = await revision();
+  await grid(page).press('Control+Space');
+  expect(await selection(page)).toMatchObject({
+    startRow: 0,
+    endRow: 100,
+    startColumn: 1,
+    endColumn: 3,
+  });
+  await grid(page).press('Shift+F10');
+  await expect(page.getByRole('menu', { name: 'Column actions' })).toBeVisible();
+  await expect(item(page, 'Delete 2 columns')).toBeDisabled();
+  await page.keyboard.press('Escape');
+  await expect(grid(page)).toBeFocused();
+  expect(await revision()).toBe(readOnlyRevision);
+});
+
+test('whole-axis shortcuts leave active drafts and composition alone', async ({ page }) => {
+  await ready(page);
+  const address = page.getByLabel('Cell address', { exact: true });
+  await address.fill('B2');
+  await address.press('Enter');
+  await grid(page).focus();
+  const before = await selection(page);
+  const revision = await page.evaluate(() => window.opensheet.getWorkbook().revision);
+  await grid(page).dispatchEvent('keydown', { key: ' ', shiftKey: true, isComposing: true });
+  expect(await selection(page)).toEqual(before);
+  const editor = page.getByRole('textbox', { name: 'Edit cell' });
+  await expect(editor).toBeHidden();
+  await grid(page).press('F2');
+  await expect(editor).toBeFocused();
+  await editor.fill('draft');
+  await editor.press('End');
+  await editor.press('Shift+Space');
+  await expect(editor).toHaveValue('draft ');
+  await editor.press('Control+Space');
+  await expect(editor).toBeFocused();
+  await expect(editor).toHaveValue('draft ');
+  expect(await selection(page)).toEqual(before);
+  await editor.press('Escape');
+  await expect(grid(page)).toBeFocused();
+  expect(await page.evaluate(() => window.opensheet.getWorkbook().revision)).toBe(revision);
+});
+
 for (const [label, expectedValue, expectedFormula, expectedBold] of [
   ['Paste all', 100, '(B2*10)', true],
   ['Values only', 10, null, false],

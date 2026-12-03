@@ -10,6 +10,7 @@ export interface InputActions {
   selection(): Selection;
   select(selection: Selection): void;
   selectBetween(a: CellPosition, b: CellPosition): void;
+  selectAxis(axis: 'row' | 'column'): boolean;
   hit(event: MouseEvent): CellPosition | null;
   selectHeader(event: PointerEvent): boolean;
   move(rows: number, columns: number, extend?: boolean): void;
@@ -323,6 +324,11 @@ export class GridInput {
       return;
     }
     const mod = e.ctrlKey || e.metaKey;
+    if (e.key === ' ' && !e.altKey && !e.metaKey && e.ctrlKey !== e.shiftKey) {
+      if (e.target === e.currentTarget && this.actions.selectAxis(e.ctrlKey ? 'column' : 'row'))
+        e.preventDefault();
+      return;
+    }
     if (mod && !e.altKey && !e.shiftKey && e.key.toLowerCase() === 'd') {
       e.preventDefault();
       this.actions.run(() => {

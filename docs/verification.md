@@ -1,5 +1,11 @@
 # Verification
 
+## Whole-row and column keyboard selection (2026-12-03)
+
+With focus on the spreadsheet grid, Shift+Space selects the full width of the selected rows and Ctrl+Space selects the full height of the selected columns. The grid exposes both shortcuts in `aria-keyshortcuts`. Shift+F10 opens the corresponding header menu, and Escape returns focus to the grid. [Shortcut reference](https://support.microsoft.com/en-us/accessibility/excel/keyboard-shortcuts-in-excel).
+
+Chromium, Firefox and WebKit select multiple rows from a rectangular range, insert them from the keyboard menu and undo the edit. The same test selects columns in a 390-pixel-wide read-only view and verifies the exact bounds, disabled mutation controls and revision stability. The cell editor still accepts a space in its draft, and a composing key event leaves the selection intact. Native input method and screen-reader testing remain open. [Browser tests](../tests/e2e/context-menus.spec.ts).
+
 ## XLSX scientific and engineering formats (2026-12-03)
 
 LibreOfficeDev 26.8.0.0.alpha0 matches all 26 display observations across the two workbook date systems. Cases include positive and negative exponents, zero, an exponent wider than its minimum padding, lowercase markers, decimal ties, and mantissas that round into the next exponent. Strict XLSX conversion retains the original numeric values and format codes. Separate formatter tests cover finite binary64 extremes and keep literal escaped exponent signs outside the supported profile. [Reader results and hashes](../benchmarks/numeric-format-exponential-2026-12-03.json), [Microsoft format guidance](https://support.microsoft.com/en-us/excel/review-guidelines-for-customizing-a-number-format).

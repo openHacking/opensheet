@@ -57,7 +57,7 @@ export class CanvasGrid {
     focus: { row: number; column: number };
   };
   private zoom = 1;
-  private headerAnchor?: { kind: 'row' | 'column'; index: number };
+  private headerAnchor?: Exclude<GridTarget, { kind: 'cell' }>;
   private formulaReferences: Selection[] = [];
   constructor(
     private container: HTMLElement,
@@ -74,6 +74,7 @@ export class CanvasGrid {
     this.element.tabIndex = 0;
     this.element.setAttribute('role', 'grid');
     this.element.setAttribute('aria-label', 'Spreadsheet');
+    this.element.setAttribute('aria-keyshortcuts', 'Shift+Space Control+Space');
     this.scroller = document.createElement('div');
     this.scroller.className = 'os-scroll';
     this.scroller.id = `os-scroll-${crypto.randomUUID()}`;
@@ -149,6 +150,13 @@ export class CanvasGrid {
       selection: () => this.selection,
       select: (s) => this.setSelection(s),
       selectBetween: (a, b) => this.selectBetween(a, b),
+      selectAxis: (axis) => {
+        if (options.preserveContextFocus?.()) return false;
+        const { startRow, endRow, startColumn, endColumn } = this.selection;
+        if (axis === 'row') this.selectHeader(axis, endRow - 1, false, startRow);
+        else this.selectHeader(axis, endColumn - 1, false, startColumn);
+        return true;
+      },
       hit: (e) => this.hit(e),
       selectHeader: (event) => {
         if (options.preserveContextFocus?.()) return false;
@@ -412,9 +420,9 @@ export class CanvasGrid {
     this.setSelection({ sheetId: id, startRow: 0, startColumn: 0, endRow: 1, endColumn: 1 });
   }
   setSelection(selection: Selection) {
-    this.updateSelection(selection, false);
+    this.updateSelection(selection);
   }
-  private updateSelection(selection: Selection, header: boolean) {
+  private updateSelection(selection: Selection, header?: Exclude<GridTarget, { kind: 'cell' }>) {
     if (this.disposed) return;
     if (this.applyingDataJump) this.applyingDataJump = false;
     else this.cancelDataJump();
@@ -424,7 +432,7 @@ export class CanvasGrid {
       if (selection.sheetId !== this.sheetId) return;
     }
     this.book.getSheetById(this.sheetId)!.range(selection);
-    this.headerAnchor = undefined;
+    this.headerAnchor = header;
     this.selected = header ? { ...selection } : this.expandSelection(selection);
     this.selectionRevision++;
     this.cellEditor.selectionChanged(this.selected);
@@ -507,9 +515,8 @@ export class CanvasGrid {
         startColumn: kind === 'column' ? Math.min(anchor, index) : 0,
         endColumn: kind === 'column' ? Math.max(anchor, index) + 1 : sheet.columnCount,
       },
-      true,
+      { kind, index: anchor },
     );
-    this.headerAnchor = { kind, index: anchor };
     this.focus();
   }
   private prepareContextSelection(target: GridTarget) {
