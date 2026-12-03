@@ -3,7 +3,14 @@ export interface FunctionDefinition {
   readonly minArgs: number;
   readonly maxArgs: number;
   readonly signature: string;
-  readonly evaluation: 'scalar' | 'aggregate' | 'lazy' | 'text' | 'conditional' | 'lookup';
+  readonly evaluation:
+    | 'scalar'
+    | 'aggregate'
+    | 'lazy'
+    | 'text'
+    | 'conditional'
+    | 'lookup'
+    | 'calendar';
   readonly description: string;
 }
 
@@ -105,6 +112,22 @@ const definitionsInput: ReadonlyArray<
     'DAY(serial)',
     'scalar',
     'Day of month, including the 1900 compatibility leap day.',
+  ],
+  [
+    'WORKDAY',
+    2,
+    3,
+    'WORKDAY(start_date, days, [holidays])',
+    'calendar',
+    'Shift by whole working days, excluding Saturdays, Sundays and optional holidays.',
+  ],
+  [
+    'NETWORKDAYS',
+    2,
+    3,
+    'NETWORKDAYS(start_date, end_date, [holidays])',
+    'calendar',
+    'Count working days between two dates inclusive, with optional holidays.',
   ],
   [
     'DAYS',

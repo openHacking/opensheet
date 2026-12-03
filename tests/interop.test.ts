@@ -2235,6 +2235,39 @@ describe('SheetJS', () => {
       }
     },
   );
+  it.each([
+    ['1900', 'B11', 45299],
+    ['1904', 'B4', 3],
+  ] as const)(
+    'round-trips working calendar formulas in the %s date system',
+    async (system, count, day) => {
+      const input = XLSX.read(
+        readFileSync(
+          `benchmarks/formula-reader-working-calendar-2026-12-03-${system}.recalculated.xlsx`,
+        ),
+        { xlfn: true },
+      );
+      const source = input.Sheets.Semantics;
+      expect(source.B1.f).toMatch(/^WORKDAY\(/);
+      expect(source[count].f).toMatch(/^NETWORKDAYS\(/);
+      expect(input.Workbook?.WBProps?.date1904 ?? false).toBe(system === '1904');
+      const book = await new Workbook(fromSheetJS(input).file).ready();
+      try {
+        const [sheet] = book.getSheets();
+        await sheet.range('C1').setValues([['Invalidate imported caches']]);
+        expect(await sheet.range('B1').getValues()).toEqual([[day]]);
+        expect(await sheet.range(count).getValues()).toEqual([[3]]);
+        const exported = XLSX.read(writeXlsx(await book.toNativeJSON(), XLSX).bytes, {
+          xlfn: true,
+        });
+        expect(exported.Workbook?.WBProps?.date1904 ?? false).toBe(system === '1904');
+        for (const address of ['B1', count])
+          expect(exported.Sheets.Semantics[address].f).toBe(source[address].f);
+      } finally {
+        await book.deleteStorage();
+      }
+    },
+  );
   it('keeps LibreOffice boolean formulas valid after imported caches expire and reopen', async () => {
     const input = XLSX.read(
       readFileSync(

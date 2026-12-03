@@ -70,6 +70,47 @@ describe('independent formula contract corpus', () => {
     expect(evaluate('CLEAN(A1)', asciiControls + '中\u007f\u0085🙂')).toBe('中\u007f\u0085🙂');
   });
 
+  it('agrees with a day-by-day Gregorian calendar in both date systems', () => {
+    const holidays = [0, 0, 3, 6, 7, 15, 34];
+    const workday = (day: number) => {
+      const weekday = new Date(Date.UTC(2024, 0, 1 + day)).getUTCDay();
+      return weekday > 0 && weekday < 6 && !holidays.includes(day);
+    };
+    for (const [system, base] of [
+      ['1900', 45292],
+      ['1904', 43830],
+    ] as const) {
+      const evaluate = (expression: string) =>
+        evaluateFormula(parseFormula(expression), ({ row }) => base + holidays[row], 200, system);
+      for (let start = 0; start < 7; start++) {
+        for (let shift = -20; shift <= 20; shift++) {
+          let target = start;
+          let remaining = Math.abs(shift);
+          while (remaining > 0) {
+            target += Math.sign(shift);
+            if (workday(target)) remaining--;
+          }
+          expect(evaluate(`WORKDAY(${base + start},${shift},A1:A7)`)).toBe(base + target);
+
+          let count = 0;
+          const end = start + shift;
+          for (let day = Math.min(start, end); day <= Math.max(start, end); day++)
+            if (workday(day)) count++;
+          expect(evaluate(`NETWORKDAYS(${base + start},${base + end},A1:A7)`)).toBe(
+            shift < 0 && count ? -count : count,
+          );
+        }
+      }
+    }
+  });
+
+  it('charges holiday range reads to the formula budget even for zero offset', () => {
+    const read = vi.fn(() => null);
+    const ast = parseFormula('IFERROR(WORKDAY(45296,0,A1:A100),42)');
+    expect(evaluateFormula(ast, read, 10)).toEqual({ error: '#LIMIT!' });
+    expect(read.mock.calls.length).toBeLessThan(100);
+  });
+
   it('rejects a lone surrogate anywhere in UNICODE input', () => {
     const call = parseFormula('UNICODE(A1)');
     for (const value of ['\ud800', '\udc00', '🙂\ud800', 'A\udc00'])

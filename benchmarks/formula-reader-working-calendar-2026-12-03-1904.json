@@ -1,0 +1,78 @@
+{
+  "schemaVersion": 1,
+  "dateSystem": "1904",
+  "tags": [
+    "working-calendar"
+  ],
+  "date": "2026-12-03T06:42:55.894Z",
+  "reader": "LibreOfficeDev 26.8.0.0.alpha0 2c87e51eeaa2b413ff4ae097b2705eea1995d8e5",
+  "sourceCommit": "d1f0da78ce73aae7a5cc451d0b8a124147ff87ac",
+  "sourceDirty": true,
+  "provenance": "Synthetic public formula corpus; expected results hand-authored, cached actual results produced by LibreOffice conversion, decoded by SheetJS. No OpenSheet-generated expected values.",
+  "fixtureSha256": "2ad9923e049404b61aebae135707f64ce7e91ad73d84b833b99b59871cb72dfc",
+  "sourceWorkbook": "formula-reader-working-calendar-2026-12-03-1904.source.xlsx",
+  "sourceSha256": "67f6b4aac80775ab433ef19ca0f4389f7fb7113ac7bba45988aaba5557061b81",
+  "recalculatedWorkbook": "formula-reader-working-calendar-2026-12-03-1904.recalculated.xlsx",
+  "recalculatedSha256": "ad3bee181ad74c717d8aeceb90adc23d450a213ceba685dac089a674dcace8f2",
+  "conversionLog": "convert /var/folders/t4/5jpgr2kj5ygcf_9jq59b0ykm0000gn/T/opensheet-reader-GqJjMi/semantics.xlsx as a Calc document -> /private/var/folders/t4/5jpgr2kj5ygcf_9jq59b0ykm0000gn/T/opensheet-reader-GqJjMi/recalculated/semantics.xlsx using filter : Calc MS Excel 2007 XML",
+  "observations": [
+    {
+      "expression": "WORKDAY(0,1)",
+      "tag": "working-calendar",
+      "expected": 3,
+      "actual": 3,
+      "agrees": true,
+      "readerFormula": "WORKDAY(0,1)"
+    },
+    {
+      "expression": "WORKDAY(4,-2)",
+      "tag": "working-calendar",
+      "expected": 0,
+      "actual": 0,
+      "agrees": true,
+      "readerFormula": "WORKDAY(4,-2)"
+    },
+    {
+      "expression": "WORKDAY(0,-1)",
+      "tag": "working-calendar",
+      "expected": {
+        "error": "#NUM!"
+      },
+      "actual": -1,
+      "agrees": false,
+      "readerFormula": "WORKDAY(0,-1)"
+    },
+    {
+      "expression": "NETWORKDAYS(0,4)",
+      "tag": "working-calendar",
+      "expected": 3,
+      "actual": 3,
+      "agrees": true,
+      "readerFormula": "NETWORKDAYS(0,4)"
+    },
+    {
+      "expression": "NETWORKDAYS(4,0,3)",
+      "tag": "working-calendar",
+      "expected": -2,
+      "actual": -2,
+      "agrees": true,
+      "readerFormula": "NETWORKDAYS(4,0,3)"
+    },
+    {
+      "expression": "WORKDAY(DATE(2024,1,5),1,DATE(2024,1,8))",
+      "tag": "working-calendar",
+      "expected": 43838,
+      "actual": 43838,
+      "agrees": true,
+      "readerFormula": "WORKDAY(DATE(2024,1,5),1,DATE(2024,1,8))"
+    },
+    {
+      "expression": "NETWORKDAYS(DATE(2024,1,5),DATE(2024,1,9),DATE(2024,1,8))",
+      "tag": "working-calendar",
+      "expected": 2,
+      "actual": 2,
+      "agrees": true,
+      "readerFormula": "NETWORKDAYS(DATE(2024,1,5),DATE(2024,1,9),DATE(2024,1,8))"
+    }
+  ]
+}

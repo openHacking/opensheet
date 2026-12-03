@@ -6,6 +6,7 @@ import {
   functionDefinition,
   Aggregate,
   TextJoin,
+  calendar,
   conditional,
   lookup,
   conditionalPlan,
@@ -411,13 +412,20 @@ export class AsyncCalculation {
       if (!definition) return { error: '#NAME?' };
       if (ast.args.length < definition.minArgs || ast.args.length > definition.maxArgs)
         return { error: '#VALUE!' };
-      if (definition.evaluation === 'conditional' || definition.evaluation === 'lookup') {
+      if (
+        definition.evaluation === 'conditional' ||
+        definition.evaluation === 'lookup' ||
+        definition.evaluation === 'calendar'
+      ) {
         try {
-          const iterator = (definition.evaluation === 'lookup' ? lookup : conditional)(
-            ast.name,
-            ast.args,
-            (textWork ??= { remaining: 1_000_000 }),
-          );
+          const iterator =
+            definition.evaluation === 'calendar'
+              ? calendar(ast.name, ast.args, this.dateSystem())
+              : (definition.evaluation === 'lookup' ? lookup : conditional)(
+                  ast.name,
+                  ast.args,
+                  (textWork ??= { remaining: 1_000_000 }),
+                );
           let step = iterator.next();
           while (!step.done) {
             if (work.remaining <= 0) return { error: '#LIMIT!' };

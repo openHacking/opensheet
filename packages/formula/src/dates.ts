@@ -1,6 +1,7 @@
 import { number } from './coercion.js';
 import { fail } from './errors.js';
-import type { FormulaValue } from './types.js';
+import { area, cell } from './ranges.js';
+import type { AST, FormulaValue } from './types.js';
 
 export type DateSystem = '1900' | '1904';
 const DAY = 86400000;
@@ -71,12 +72,14 @@ function weekStart(mode: number): number {
   return fail('#NUM!');
 }
 
+// The 1900 system counts the fictional leap day in its weekday sequence.
+const weekdayOf = (day: number, system: DateSystem) => (day + (system === '1900' ? 6 : 5)) % 7;
+
 function evaluateWeek(name: string, values: FormulaValue[], system: DateSystem) {
   const day = Math.floor(serial(values[0], system));
   const mode = values.length === 1 ? 1 : Math.trunc(number(values[1]));
   if (name === 'WEEKDAY') {
-    // The 1900 system counts the fictional leap day in its weekday sequence.
-    const weekday = (day + (system === '1900' ? 6 : 5)) % 7;
+    const weekday = weekdayOf(day, system);
     if (mode === 3) return (weekday + 6) % 7;
     return 1 + ((weekday - weekStart(mode) + 7) % 7);
   }
@@ -91,6 +94,73 @@ function evaluateWeek(name: string, values: FormulaValue[], system: DateSystem) 
   const yearStart = new Date(Date.UTC(date.getUTCFullYear(), 0, 1));
   const offset = (yearStart.getUTCDay() - weekStart(mode) + 7) % 7;
   return 1 + Math.floor(((date.getTime() - yearStart.getTime()) / DAY + offset) / 7);
+}
+
+function lowerBound(sorted: readonly number[], target: number): number {
+  let first = 0;
+  let end = sorted.length;
+  while (first < end) {
+    const mid = Math.floor((first + end) / 2);
+    if (sorted[mid] < target) first = mid + 1;
+    else end = mid;
+  }
+  return first;
+}
+
+export function* calendar(
+  name: string,
+  args: AST[],
+  system: DateSystem,
+): Generator<AST, FormulaValue, FormulaValue> {
+  const start = Math.floor(serial(yield args[0], system));
+  const second = yield args[1];
+  const endOrOffset =
+    name === 'WORKDAY' ? Math.trunc(number(second)) : Math.floor(serial(second, system));
+  const isWeekday = (day: number) => {
+    const weekday = weekdayOf(day, system);
+    return weekday > 0 && weekday < 6;
+  };
+  const holidays = new Set<number>();
+  const addHoliday = (value: FormulaValue) => {
+    if (value === null || value === '') return;
+    const day = Math.floor(serial(value, system));
+    if (isWeekday(day)) holidays.add(day);
+  };
+  const input = args[2];
+  if (input?.kind === 'range') {
+    const range = area(input);
+    for (let row = 0; row < range.rows; row++)
+      for (let column = 0; column < range.columns; column++)
+        addHoliday(yield cell(range, row, column));
+  } else if (input) addHoliday(yield input);
+  const daysOff = [...holidays].sort((a, b) => a - b);
+  const count = (first: number, last: number) => {
+    const length = last - first + 1;
+    let workdays = Math.floor(length / 7) * 5;
+    for (let i = 0; i < length % 7; i++) if (isWeekday(first + i)) workdays++;
+    return workdays - (lowerBound(daysOff, last + 1) - lowerBound(daysOff, first));
+  };
+  if (name === 'NETWORKDAYS') {
+    const workdays = count(Math.min(start, endOrOffset), Math.max(start, endOrOffset));
+    return start <= endOrOffset || workdays === 0 ? workdays : -workdays;
+  }
+  if (endOrOffset === 0) return start;
+
+  // Search the supported serial domain. Counting whole weeks and indexed
+  // holidays avoids iterating over every date for a large offset.
+  const forward = endOrOffset > 0;
+  const through = (distance: number) =>
+    forward ? count(start + 1, start + distance) : count(start - distance, start - 1);
+  const needed = Math.abs(endOrOffset);
+  let low = 1;
+  let high = forward ? maximum(system) - start : start;
+  if (through(high) < needed) fail('#NUM!');
+  while (low < high) {
+    const mid = Math.floor((low + high) / 2);
+    if (through(mid) >= needed) high = mid;
+    else low = mid + 1;
+  }
+  return forward ? start + low : start - low;
 }
 
 function timeValue(value: FormulaValue) {

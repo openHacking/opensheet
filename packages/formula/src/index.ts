@@ -27,6 +27,7 @@ export { printFormula, printFormulaExplicit } from './printer.js';
 export { createFormulaOffsetter, offsetFormula, transformReferences } from './references.js';
 export type { AST, FormulaName, FormulaValue, Reference } from './types.js';
 
+export { calendar } from './dates.js';
 export type { DateSystem } from './dates.js';
 
 export { conditional, conditionalPlan } from './conditional.js';

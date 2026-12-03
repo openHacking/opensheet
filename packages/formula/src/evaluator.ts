@@ -6,7 +6,7 @@ import { functionDefinition } from './functions.js';
 import { Aggregate } from './aggregate.js';
 import { lookup } from './lookup.js';
 import { conditional } from './conditional.js';
-import { evaluateDate, type DateSystem } from './dates.js';
+import { calendar, evaluateDate, type DateSystem } from './dates.js';
 import {
   directedRound,
   modulo,
@@ -91,12 +91,19 @@ export function evaluateFormula(
     const definition = functionDefinition(n.name);
     if (!definition) return fail('#NAME?');
     if (n.args.length < definition.minArgs || n.args.length > definition.maxArgs) fail();
-    if (definition.evaluation === 'conditional' || definition.evaluation === 'lookup') {
-      const iterator = (definition.evaluation === 'lookup' ? lookup : conditional)(
-        n.name,
-        n.args,
-        (textWork ??= { remaining: 1_000_000 }),
-      );
+    if (
+      definition.evaluation === 'conditional' ||
+      definition.evaluation === 'lookup' ||
+      definition.evaluation === 'calendar'
+    ) {
+      const iterator =
+        definition.evaluation === 'calendar'
+          ? calendar(n.name, n.args, dateSystem)
+          : (definition.evaluation === 'lookup' ? lookup : conditional)(
+              n.name,
+              n.args,
+              (textWork ??= { remaining: 1_000_000 }),
+            );
       let step = iterator.next();
       while (!step.done) step = iterator.next(single(run(step.value)));
       return step.value;

@@ -420,6 +420,45 @@ for (const dateSystem of ['1900', '1904'] as const) {
     expect(result.reopened).toEqual(result.rejected);
   });
 
+  test(`working calendar follows holiday edits and reopen in ${dateSystem} mode`, async ({
+    page,
+  }) => {
+    await page.goto('/');
+    await expect(page.locator('#scene-select')).toBeEnabled();
+    const result = await page.evaluate(
+      async (fileJSON) => {
+        const app = window.opensheet;
+        await app.load(JSON.parse(fileJSON));
+        let book = app.getWorkbook();
+        let sheet = book.getSheets()[0];
+        await sheet.range('A1:B1').setFormulas([['DATE(2024,1,5)', 'DATE(2024,1,9)']]);
+        await sheet
+          .range('A2:C2')
+          .setFormulas([['DATE(2024,1,8)', 'DATE(2024,1,8)', 'DATE(2024,1,7)']]);
+        await sheet
+          .range('D1:E1')
+          .setFormulas([['WORKDAY(A1,1,A2:C2)', 'NETWORKDAYS(A1,B1,A2:C2)']]);
+        await sheet.range('D1').setStyle({ numberFormat: 'yyyy-mm-dd' });
+        const read = () => sheet.range('D1:E1').getDisplayValues();
+        const before = await read();
+        await sheet.range('B2').setFormulas([['DATE(2024,1,9)']]);
+        const changed = await read();
+        await book.undo();
+        const undone = await read();
+        await book.redo();
+        await app.open(book.id);
+        book = app.getWorkbook();
+        sheet = book.getSheets()[0];
+        return { before, changed, undone, reopened: await read() };
+      },
+      JSON.stringify({ ...createWorkbookFile(), dateSystem }),
+    );
+    expect(result.before).toEqual([['2024-01-09', '2']]);
+    expect(result.changed).toEqual([['2024-01-10', '1']]);
+    expect(result.undone).toEqual(result.before);
+    expect(result.reopened).toEqual(result.changed);
+  });
+
   test(`month formulas follow a changed input and reopen in ${dateSystem} mode`, async ({
     page,
   }) => {

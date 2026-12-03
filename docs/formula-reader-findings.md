@@ -25,6 +25,14 @@ The 290 formula-and-tag pairs shared with the earlier 260-case 1900 and 30-case 
 
 After `pnpm build`, run `node scripts/formula-reader.mjs --date-system=1900 --soffice=/path/to/soffice --output=NEW.json`. Repeat with `--date-system=1904` and a fresh path.
 
+## Working day calculations (2026-12-03)
+
+LibreOfficeDev 26.8.0.0.alpha0 agreed on 19 of 21 probes in the 1900 date system and six of seven in the 1904 system. The matches include forward and reverse offsets, duplicate and blank holidays, reference errors, inclusive counts and adjacent weekends. Calc returned serial −1 when moving before the lower bound and 2958468 when moving after the 1900 upper bound. OpenSheet returns `#NUM!` for those three cases. The reports pin the source and recalculated workbooks and keep every observed result. [1900 evidence](../benchmarks/formula-reader-working-calendar-2026-12-03-1900.json), [1904 evidence](../benchmarks/formula-reader-working-calendar-2026-12-03-1904.json).
+
+A day-by-day Gregorian model verifies both directions across seven start weekdays against the production arithmetic. Browser Worker tests edit a holiday through the dependency graph and verify recalculation, undo, redo and reopen in both date systems. The XLSX tests recalculate after expiring Calc caches and verify the workbook epoch and function names after byte export. Stable LibreOffice and Excel remain unverified for these cases. [Oracle tests](../tests/formula-corpus.test.ts), [browser tests](../tests/e2e/formula.spec.ts), [adapter tests](../tests/interop.test.ts).
+
+After `pnpm build`, run `node scripts/formula-reader.mjs --tag=working-calendar --date-system=1900 --output=NEW_1900.json`. Repeat with `--date-system=1904` and a fresh output path.
+
 ## Unicode character codes and exact text comparison (2026-12-03)
 
 LibreOfficeDev 26.8.0.0.alpha0 matched 18 of 23 hand-authored expectations. The matches include supplementary Unicode characters, case and space distinctions, decimal truncation and out-of-range errors. Calc compared the coerced logical value differently from the text `"TRUE"`. Its saved cells contained U+0000 for code zero and the corresponding `IFERROR` probe, an empty string for the first high surrogate and `?` for the last low surrogate. OpenSheet uses its shared logical-to-text coercion and returns the documented Excel errors for zero and surrogate code points. [Report and hashes](../benchmarks/formula-reader-character-codes-2026-12-03.json), [source workbook](../benchmarks/formula-reader-character-codes-2026-12-03.source.xlsx), [Calc save](../benchmarks/formula-reader-character-codes-2026-12-03.recalculated.xlsx), [Microsoft UNICHAR](https://support.microsoft.com/en-us/excel/functions/unichar-function).
