@@ -17,7 +17,8 @@ This candidate is not a stable release and has not been published to npm. Review
 
 - The Vue adapter now requires Vue 3.5.42 or later in the 3.x line; upgrade older Vue hosts before installing this candidate. Core now uses Zod 4.6.6.
 - This is a preview API and behavior can change before a stable release. Review the [API guide](docs/api.md), [storage version policy](docs/adr/0001-native-format-versions.md) and compatibility reports before upgrading.
-- Native schema 3 remains the supported file format; pre-0.1.1 persisted engine layouts and other native schema versions are unsupported. General migration and downgrade are not guaranteed. Retain and verify independent backups.
+- Native schema 3 remains the rule-free interchange format. The candidate reads and writes schema 4 for validation rules, schema 5 for conditional formatting and schema 6 for named ranges. Pre-0.1.1 persisted engine layouts remain unsupported. Retain a verified independent backup so the previous application can restore it if you roll back. [Upgrade and rollback policy](docs/adr/0001-native-format-versions.md).
+- `scanCells` cursors issued by 0.1.1 expire on upgrade. Start a new scan without the old cursor. [API changes since 0.1.1](docs/candidate-packaging.md#package-api-comparison-with-011-2026-12-03).
 - Strict cross-device performance, independent spreadsheet compatibility, native IME and assistive-technology gates remain open; local passing tests are not a v1 or industry-leading certification.
 
 ## 0.1.1 — 2026-10-08

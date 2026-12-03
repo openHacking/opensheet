@@ -32,6 +32,23 @@ After the search change, a fresh [pack-and-consumer rehearsal](../benchmarks/rel
 
 Because these candidate package versions are not published to the registry, installing only `opensheet.tgz` cannot be assumed to resolve its internal dependencies. The [local candidate host](../examples/local-candidate/README.md) shows a pnpm override for each required local archive. Its [updated isolated production-host test](../benchmarks/local-candidate-host-security-fix-2026-11-12.json) verifies archive hashes and lockfile paths, a frozen-lockfile reinstall, editor creation, automated keyboard editing, disposal and reopen in Chromium, Firefox and WebKit under a subpath. It also holds a target's readiness pending, deletes it and verifies that the current workbook stays attached. The example does not establish npm/Yarn, strict CSP, SSR or native-keyboard compatibility.
 
+## Package API comparison with 0.1.1 (2026-12-03)
+
+The comparator uses the npm tarballs of all ten `0.1.1` packages and the staged archives of the `0.2.0-dev.0` candidate from `53bac81`. The SHA-512 hashes of the previous archives match npm registry metadata. The comparison found no removed top-level export names or export paths. There are 119 additions and 43 changed declarations across package entrypoints, including re-exported names counted per entrypoint. Vue's minimum peer range moved from `^3.3.0` to `^3.5.42`. The same ten candidate archives passed the isolated installed-package runtime and TypeScript consumer checks. [Archive and API report](../benchmarks/api-surface-0.1.1-to-0.2.0-dev.0-2026-12-03.json), [consumer report](../benchmarks/opensheet-api-release-consumer-2026-12-03.json), [consumer lock](../benchmarks/opensheet-api-release-consumer-2026-12-03.consumer-lock.yaml), [npm package history](https://www.npmjs.com/package/@opensheetjs/core?activeTab=versions).
+
+The report includes changed exported declarations and visible class members, peer dependency ranges and declared asset paths. Large declarations use a length and hash. Changes are review signals, including differences in emitted declaration text that can be source-compatible. The comparator cannot establish assignability or behavior across all consumers, and it does not replace the installed-package or historical workbook tests.
+
+Before upgrading, keep a verified independent backup in a format the previous application can read. Upgrade the host Vue version before installing the matching adapter. Start fresh scans after upgrade if the application persisted `CellCursor` objects from 0.1.1. Use `toNativeJSON()` or streaming native export when workbooks contain rules or names and retain the original backup for rollback. [API guide](api.md), [native format boundaries](adr/0001-native-format-versions.md), [changelog](../CHANGELOG.md).
+
+Pack the candidate as above. Use `npm pack NAME@0.1.1 --ignore-scripts --pack-destination PREVIOUS_DIR` for each matching package, then name each archive with its folder name, such as `core.tgz`. Compare the SHA-512 digest with `npm view NAME@0.1.1 dist.integrity` before using it as the baseline. Generate the comparison, review the differences, then pass the reviewed report to subsequent runs.
+
+```sh
+node scripts/api-surface-diff.mjs PREVIOUS_DIR CANDIDATE_DIR NEW_REPORT.json
+node scripts/api-surface-diff.mjs PREVIOUS_DIR CANDIDATE_DIR NEW_CHECK.json --expect=REVIEWED_REPORT.json
+````
+
+A repeat against the reference report passed. Changing the type of `CellCursor.metadataId` in a temporary candidate archive failed the check and retained the new report. Reusing an output path failed and preserved the original report. Archive integrity remains a separate verification step for candidate distribution.
+
 ## Named-commit rehearsal (2026-12-02)
 
 `clean-build-acceptance.mjs` accepts `--commit=REF`. It resolves the full commit SHA and extracts the committed package build inputs into two fresh directories. The archive excludes working-tree edits and untracked files. Both extractions reject tracked `dist` or `node_modules` entries before installing dependencies. Leaving out `--commit` retains the working-tree copy mode for development probes.
