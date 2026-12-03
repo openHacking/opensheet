@@ -16,16 +16,20 @@ import { fileURLToPath } from 'node:url';
 import { BinaryReader, createWorkbookFile, encodeFileCells } from '../packages/core/dist/index.js';
 import { sourceFingerprint } from './benchmark-fingerprint.mjs';
 
-const output = process.argv[2];
-if (!output) throw new Error('Usage: node scripts/node-consumer-acceptance.mjs NEW_REPORT.json');
+const [output, mode, ...extra] = process.argv.slice(2);
+if (!output || (mode !== undefined && mode !== '--online') || extra.length)
+  throw new Error('Usage: node scripts/node-consumer-acceptance.mjs NEW_REPORT.json [--online]');
+const initialOnline = mode === '--online';
 const root = resolve('.');
+const { packageManager } = JSON.parse(readFileSync(join(root, 'package.json'), 'utf8'));
 const hash = (data) => createHash('sha256').update(data).digest('hex');
 const report = {
   startedAt: new Date().toISOString(),
   node: process.version,
   source: sourceFingerprint(),
   scope:
-    'Isolated temporary consumer installs locally packed formula and core tarballs using the offline pnpm store. It exercises pure JSON and OSB6 file utilities with browser globals absent.',
+    'Isolated temporary consumer installs locally packed formula and core tarballs, then reinstalls offline with the frozen consumer lock. It exercises pure JSON and OSB6 file utilities with browser globals absent.',
+  initialInstall: initialOnline ? 'online' : 'offline',
   packages: [],
 };
 writeFileSync(output, JSON.stringify(report, null, 2) + '\n', { flag: 'wx' });
@@ -57,6 +61,7 @@ try {
         name: 'node-reader-consumer',
         private: true,
         type: 'module',
+        packageManager,
         dependencies,
         pnpm: { overrides },
       },
@@ -64,11 +69,16 @@ try {
       2,
     ),
   );
-  execFileSync('pnpm', ['install', '--offline', '--ignore-scripts', '--strict-peer-dependencies'], {
-    cwd: consumer,
-    stdio: 'pipe',
-    timeout: 120000,
-  });
+  execFileSync(
+    'pnpm',
+    [
+      'install',
+      ...(initialOnline ? [] : ['--offline']),
+      '--ignore-scripts',
+      '--strict-peer-dependencies',
+    ],
+    { cwd: consumer, encoding: 'utf8', timeout: 120000 },
+  );
   const lock = readFileSync(join(consumer, 'pnpm-lock.yaml'));
   const lockPath = output.replace(/\.json$/, '') + '.consumer-lock.yaml';
   writeFileSync(lockPath, lock, { flag: 'wx' });
@@ -77,7 +87,7 @@ try {
   execFileSync(
     'pnpm',
     ['install', '--offline', '--ignore-scripts', '--strict-peer-dependencies', '--frozen-lockfile'],
-    { cwd: consumer, stdio: 'pipe', timeout: 120000 },
+    { cwd: consumer, encoding: 'utf8', timeout: 120000 },
   );
   assert.deepEqual(readFileSync(join(consumer, 'pnpm-lock.yaml')), lock);
   const example = join(consumer, 'node-file-reader.mjs');
@@ -279,6 +289,8 @@ try {
   console.log(JSON.stringify(report.results));
 } catch (error) {
   report.error = String(error);
+  if (error?.stdout) report.stdout = String(error.stdout);
+  if (error?.stderr) report.stderr = String(error.stderr);
   writeFileSync(output, JSON.stringify(report, null, 2) + '\n');
   throw error;
 } finally {

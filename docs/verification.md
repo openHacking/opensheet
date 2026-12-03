@@ -26,6 +26,12 @@ An independent openpyxl 3.1.5 readback of the exported qualified-name fixture ve
 
 The playground browser tests create equally named workbook and worksheet definitions, navigate across sheets, rename and delete a local definition, and undo the deletion. They also check read-only navigation, a stale dialog after a row insertion, disabled navigation for broken and hidden targets, and duplicate-name feedback at a narrow viewport. [Browser tests](../tests/e2e/named-range-dialog.spec.ts).
 
+## Named ranges in the address box (2026-12-03)
+
+Chromium, WebKit and Firefox verify case-insensitive workbook and local names, a quoted qualifier containing punctuation, a scoped target on another sheet, and navigation in read-only mode without a revision change. Broken local names preserve shadowing, and broken, hidden and unknown targets keep the selection and address draft available for correction.
+
+The browser tests hold a real Worker lookup result and release it after changing the draft, selection, revision or attachment, completing a newer address request, or pressing Escape. Stale results do not move the selection, and an injected late failure stays out of the current draft. Ordinary A1 navigation, whole-axis ranges and synthetic composition also pass. Native input and real assistive technology remain unverified. [Browser tests](../tests/e2e/address-navigation.spec.ts).
+
 ## Renaming and removing named ranges (2026-12-03)
 
 The tests exercise stable IDs, cross-sheet qualifiers, case-insensitive local shadowing, unchanged formula literals, and formula-only copy into a sheet with a different scope. They reject both directions of ambiguous rename, including a conflict found after staging an earlier page, and check the original formula, revision and redo branch. Removing a local definition produces `#REF!` instead of rebinding to the global definition. [Unit tests](../tests/named-range-file.test.ts).

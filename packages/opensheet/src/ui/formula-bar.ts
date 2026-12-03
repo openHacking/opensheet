@@ -45,6 +45,7 @@ export interface FormulaActions {
   book(): Workbook;
   execute(command: Command | CommandEnvelope, signal: AbortSignal): Promise<unknown>;
   selection(): Selection | null;
+  selectionState(): { owner: object; version: number } | undefined;
   select(selection: Selection): void;
   move(rows: number, columns: number, extend: boolean): void;
   references(selections: Selection[]): void;
@@ -63,6 +64,7 @@ export class FormulaBar {
   private errorButton = document.createElement('button');
   private errorDetails = document.createElement('div');
   private errorIdentity = '';
+  private addressGeneration = 0;
   private editTarget?: Selection;
   private editBook?: Workbook;
   private editIdentity?: { rowId: number; columnId: number; input?: CellInput | null };
@@ -260,6 +262,7 @@ export class FormulaBar {
       'compositionstart',
       () => {
         composingAddress = true;
+        this.addressGeneration++;
       },
       { signal: this.abort.signal },
     );
@@ -270,6 +273,9 @@ export class FormulaBar {
       },
       { signal: this.abort.signal },
     );
+    this.namebox.addEventListener('input', () => this.addressGeneration++, {
+      signal: this.abort.signal,
+    });
     this.namebox.addEventListener(
       'keydown',
       (e) => {
@@ -277,33 +283,15 @@ export class FormulaBar {
         if (e.key === 'Enter' && (e.altKey || e.ctrlKey || e.metaKey)) return;
         if (e.key === 'Escape') {
           e.preventDefault();
+          this.addressGeneration++;
           const selection = this.actions.selection();
           if (selection) this.namebox.value = rangeAddress(selection);
           this.actions.focus();
         } else if (e.key === 'Enter') {
           e.preventDefault();
           const input = this.namebox.value.trim();
-          this.actions.run(() => {
-            const book = this.actions.book();
-            const selection = this.actions.selection();
-            if (!selection) throw new OpenSheetError('INVALID_RANGE', 'No active selection');
-            const qualified = /^(?:'((?:[^']|'')+)'|([^'!]+))!(.+)$/.exec(input);
-            const sheetName = qualified
-              ? (qualified[1]?.replace(/''/g, "'") ?? qualified[2])
-              : undefined;
-            const sheet = sheetName
-              ? book.getSheetByName(sheetName)
-              : book.getSheetById(selection.sheetId);
-            if (!sheet) throw new OpenSheetError('INVALID_RANGE', 'Unknown worksheet');
-            const range = addressBoxRange(sheet, qualified ? qualified[3] : input);
-            this.actions.select({
-              ...range,
-              sheetId: sheet.id,
-            });
-            const selected = this.actions.selection();
-            if (selected) this.namebox.value = rangeAddress(selected);
-            this.actions.focus();
-          });
+          const generation = ++this.addressGeneration;
+          this.actions.run(() => this.navigateAddress(input, generation));
         }
       },
       { signal: this.abort.signal },
@@ -312,6 +300,7 @@ export class FormulaBar {
       'blur',
       () => {
         composingAddress = false;
+        this.addressGeneration++;
         const selection = this.actions.selection();
         if (selection) this.namebox.value = rangeAddress(selection);
       },
@@ -456,6 +445,56 @@ export class FormulaBar {
       }
       throw error;
     }
+  }
+  private async navigateAddress(input: string, generation: number) {
+    const editingAddress = () =>
+      !this.abort.signal.aborted && this.addressGeneration === generation;
+    if (!editingAddress()) return;
+    const book = this.actions.book();
+    const selection = this.actions.selection();
+    if (!selection) throw new OpenSheetError('INVALID_RANGE', 'No active selection');
+    const qualified = /^(?:'((?:[^']|'')+)'|([^'!]+))!(.+)$/.exec(input);
+    const sheetName = qualified ? (qualified[1]?.replace(/''/g, "'") ?? qualified[2]) : undefined;
+    const sheet = sheetName ? book.getSheetByName(sheetName) : book.getSheetById(selection.sheetId);
+    if (!sheet) throw new OpenSheetError('INVALID_RANGE', 'Unknown worksheet');
+    const reference = (qualified?.[3] ?? input).trim();
+    let destination: Selection;
+    // A1 addresses take precedence, including addresses outside this sheet's dimensions.
+    if (/^[a-z_][\w.]{0,254}$/i.test(reference) && !/^[a-z]+[1-9]\d*$/i.test(reference)) {
+      const context = this.actions.selectionState();
+      const revision = book.revision;
+      const isCurrent = () => {
+        if (!editingAddress() || book.revision !== revision) return false;
+        const current = this.actions.selectionState();
+        return current?.owner === context?.owner && current?.version === context?.version;
+      };
+      const names = await book.getNamedRanges().catch((error) => {
+        if (isCurrent()) throw error;
+        return [];
+      });
+      if (!isCurrent()) return;
+      const key = reference.toUpperCase();
+      const matches = names.filter((entry) => entry.name.toUpperCase() === key);
+      const name =
+        matches.find((entry) => entry.scopeSheetId === sheet.id) ??
+        (qualified ? undefined : matches.find((entry) => entry.scopeSheetId === null));
+      if (!name) throw new OpenSheetError('INVALID_RANGE', 'Unknown named range');
+      if (!name.target)
+        throw new OpenSheetError('INVALID_RANGE', 'Named range has a broken reference');
+      const target = book.getSheetById(name.target.sheetId);
+      if (!target || book.sheetData(target.id).hidden)
+        throw new OpenSheetError(
+          'INVALID_RANGE',
+          'Named range points to a hidden or missing worksheet',
+        );
+      destination = { ...target.range(name.target.range).bounds, sheetId: target.id };
+    } else {
+      destination = { ...addressBoxRange(sheet, reference), sheetId: sheet.id };
+    }
+    this.actions.select(destination);
+    const selected = this.actions.selection();
+    if (selected) this.namebox.value = rangeAddress(selected);
+    this.actions.focus();
   }
   private setEditingDirty(dirty: boolean) {
     this.editingDirty = dirty;

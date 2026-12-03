@@ -22,7 +22,7 @@ jobs:
       - run: git diff --exit-code -- schemas api-manifest.json docs/formula-functions.md apps/playground/public/third-party-licenses.txt
       - name: Verify Node utilities from installed archives
         id: node-consumer
-        run: node scripts/node-consumer-acceptance.mjs "$RUNNER_TEMP/opensheet-node-consumer.json"
+        run: node scripts/node-consumer-acceptance.mjs "$RUNNER_TEMP/opensheet-node-consumer.json" --online
       - uses: actions/upload-artifact@v4
         if: ${{ always() && steps.node-consumer.outcome != 'skipped' }}
         with:

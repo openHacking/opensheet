@@ -88,6 +88,8 @@ export class OpenSheet {
         execute: (command, signal) =>
           this.commands.executeWithValidationReview(command, { signal }),
         selection: () => this.selection.get(),
+        selectionState: () =>
+          this.grid ? { owner: this.grid, version: this.grid.selectionVersion } : undefined,
         select: (s) => this.selection.set(s),
         move: (rows, columns, extend) => this.grid?.moveSelection(rows, columns, extend),
         references: (selections) => this.grid?.setFormulaReferences(selections),

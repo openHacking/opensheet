@@ -1,4 +1,11 @@
 import { expect, test } from '@playwright/test';
+import { createWorkbookFile } from '@opensheetjs/core';
+
+declare global {
+  interface Window {
+    addressLookup: { pending: Promise<void>; release: () => void };
+  }
+}
 
 test('navigates qualified ranges and rejects invalid targets before switching sheets', async ({
   page,
@@ -133,4 +140,154 @@ test('the address box selects whole rows and columns within the target sheet', a
   });
   await expect(page.getByRole('grid', { name: 'Spreadsheet', exact: true })).toBeFocused();
   expect(await page.evaluate(() => window.opensheet.getWorkbook().revision)).toBe(before.revision);
+});
+
+test('navigates workbook and sheet names from the address box without a write', async ({
+  page,
+}) => {
+  const source = createWorkbookFile({
+    sheets: [{ name: 'Orders' }, { name: "O'Brien ! Q1" }, { name: 'Hidden' }],
+  });
+  source.sheets[2].hidden = true;
+  await page.goto('/');
+  await expect(page.locator('#scene-select')).toBeEnabled();
+  const state = await page.evaluate(async (file) => {
+    const app = window.opensheet;
+    await app.load(JSON.parse(file));
+    const book = app.getWorkbook();
+    const [orders, rates, hidden] = book.getSheets();
+    const bounds = (sheet: typeof orders, address: string) => ({
+      sheetId: sheet.id,
+      range: sheet.range(address).bounds,
+    });
+    await book.setNamedRanges([
+      { id: 'global', name: 'Units', scopeSheetId: null, target: bounds(rates, 'C3:D4') },
+      { id: 'local', name: 'Units', scopeSheetId: orders.id, target: bounds(orders, 'B2:B3') },
+      { id: 'rate', name: 'Rate', scopeSheetId: rates.id, target: bounds(orders, 'E5') },
+      { id: 'broken', name: 'Rate', scopeSheetId: orders.id, target: null },
+      { id: 'default-rate', name: 'Rate', scopeSheetId: null, target: bounds(orders, 'F6') },
+      { id: 'hidden', name: 'Archived', scopeSheetId: null, target: bounds(hidden, 'A1') },
+    ]);
+    const selection = (sheet: typeof orders, address: string) => ({
+      sheetId: sheet.id,
+      ...sheet.range(address).bounds,
+    });
+    return {
+      revision: book.revision,
+      local: selection(orders, 'B2:B3'),
+      workbook: selection(rates, 'C3:D4'),
+      scoped: selection(orders, 'E5'),
+    };
+  }, JSON.stringify(source));
+  const box = page.getByRole('textbox', { name: 'Cell address' });
+  const grid = page.getByRole('grid', { name: 'Spreadsheet', exact: true });
+  const selection = () => page.evaluate(() => window.opensheet.selection.get());
+  const navigate = async (input: string, address: string, expected: typeof state.local) => {
+    await box.fill(input);
+    await box.press('Enter');
+    await expect(box).toHaveValue(address);
+    await expect(grid).toBeFocused();
+    expect(await selection()).toEqual(expected);
+  };
+  await navigate('uNiTs', 'B2:B3', state.local);
+  for (const [input, error] of [
+    ['Rate', 'Named range has a broken reference'],
+    ['Archived', 'Named range points to a hidden or missing worksheet'],
+    ["'O''Brien ! Q1'!Units", 'Unknown named range'],
+  ]) {
+    await box.fill(input);
+    await box.press('Enter');
+    await expect(page.locator('.os-toast')).toHaveText(error);
+    await expect(box).toBeFocused();
+    await expect(box).toHaveValue(input);
+    expect(await selection()).toEqual(state.local);
+  }
+  await navigate("'O''BRIEN ! Q1'!rate", 'E5', state.scoped);
+  await page.evaluate(() => window.opensheet.setMode('read'));
+  await box.fill("'O''Brien ! Q1'!A1");
+  await box.press('Enter');
+  await expect(box).toHaveValue('A1');
+  await navigate('units', 'C3:D4', state.workbook);
+  await expect(page.getByRole('tab', { name: "O'Brien ! Q1" })).toHaveAttribute(
+    'aria-selected',
+    'true',
+  );
+  expect(await page.evaluate(() => window.opensheet.getWorkbook().revision)).toBe(state.revision);
+});
+
+test('stale lookups cannot navigate or report a failure over the current address draft', async ({
+  page,
+}) => {
+  await page.goto('/#budget');
+  await expect(page.locator('#scene-title')).toHaveText('Budget Simulator');
+  await page.evaluate(async () => {
+    const book = window.opensheet.getWorkbook();
+    const sheet = book.getSheets()[0];
+    await book.setNamedRanges([
+      {
+        id: 'units',
+        name: 'Units',
+        scopeSheetId: null,
+        target: { sheetId: sheet.id, range: sheet.range('C3').bounds },
+      },
+    ]);
+  });
+  const box = page.getByRole('textbox', { name: 'Cell address' });
+  const editor = page.locator('.opensheet');
+  for (const change of ['draft', 'selection', 'revision', 'reattach', 'newer address', 'escape']) {
+    const initial = await page.evaluate((change) => {
+      const app = window.opensheet;
+      const book = app.getWorkbook();
+      const sheet = book.getSheets()[0];
+      app.selection.set({ ...sheet.range('A1').bounds, sheetId: sheet.id });
+      const original = book.getNamedRanges.bind(book);
+      let started!: () => void;
+      let release!: () => void;
+      const pending = new Promise<void>((resolve) => (started = resolve));
+      const gate = new Promise<void>((resolve) => (release = resolve));
+      book.getNamedRanges = async () => {
+        book.getNamedRanges = original;
+        const names = await original();
+        started();
+        await gate;
+        if (change === 'draft') throw new Error('Stale lookup failure');
+        return names;
+      };
+      window.addressLookup = { pending, release };
+      return app.selection.get();
+    }, change);
+    await box.fill('Units');
+    await box.press('Enter');
+    await page.evaluate(() => window.addressLookup.pending);
+    if (change === 'draft') await box.fill('unfinished');
+    if (change === 'newer address') {
+      await box.fill('D4');
+      await box.press('Enter');
+      await expect(page.getByRole('grid', { name: 'Spreadsheet', exact: true })).toBeFocused();
+    }
+    if (change === 'escape') await box.press('Escape');
+    await page.evaluate(async (change) => {
+      const app = window.opensheet;
+      const book = app.getWorkbook();
+      const sheet = book.getSheets()[0];
+      if (change === 'selection')
+        app.selection.set({ ...sheet.range('B2').bounds, sheetId: sheet.id });
+      if (change === 'revision') await sheet.range('A2').setValues([[10]]);
+      if (change === 'reattach') await app.attachWorkbook(book);
+      window.addressLookup.release();
+    }, change);
+    await expect(editor).toHaveAttribute('aria-busy', 'false');
+    const selected = await page.evaluate(() => window.opensheet.selection.get());
+    if (change === 'selection') expect(selected?.startRow).toBe(1);
+    else if (change === 'newer address') expect(selected?.startRow).toBe(3);
+    else expect(selected).toEqual(initial);
+    if (change === 'draft') {
+      await expect(box).toHaveValue('unfinished');
+      await expect(box).toBeFocused();
+    }
+  }
+  await box.fill('Units');
+  await box.press('Enter');
+  await expect(box).toHaveValue('C3');
+  await expect(page.locator('.os-toast')).not.toContainText('Stale lookup failure');
 });
