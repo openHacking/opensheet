@@ -2327,14 +2327,15 @@ export class Engine {
       );
     const address = cursor?.address ?? this.exportIndex(revision, undefined, 1, sheetId)[0];
     if (!address) return { revision, cells: [] };
-    const page = await this.block(address),
-      source = Object.values(page.cells).sort(
+    const page = await this.block(address);
+    this.check();
+    const source = Object.values(page.cells).sort(
         (a, b) => a.rowId - b.rowId || a.columnId - b.columnId,
       ),
       start = cursor?.offset ?? 0;
     assert(start <= source.length, 'INVALID_ARGUMENT', 'Invalid cell cursor offset');
     const cells: import('./workbook.js').CellData[] = [];
-    const calculate = this.calculator.readSession();
+    const calculate = this.calculator.readSession(0, () => this.check());
     for (const cell of source.slice(start, start + limit)) {
       this.check();
       const row = this.axis(sh.rowOrder).get(cell.rowId)!,
@@ -2371,7 +2372,9 @@ export class Engine {
             : undefined,
         ),
       );
+      if (cells.length % 1024 === 0) await yieldToTask();
     }
+    this.check();
     const offset = start + cells.length,
       nextAddress =
         offset < source.length ? address : this.exportIndex(revision, address, 1, sheetId)[0];

@@ -1066,9 +1066,15 @@ export class Workbook {
   }
   async scanCells(
     sheetId: string,
-    options: { cursor?: CellCursor; limit?: number; fields?: CellField[] } = {},
+    options: {
+      cursor?: CellCursor;
+      limit?: number;
+      fields?: CellField[];
+      signal?: AbortSignal;
+    } = {},
   ) {
-    const fields = options.fields ?? ['input'];
+    const { signal, cursor, limit, fields = ['input'] } = options;
+    validateAbortSignal(signal, 'Invalid cell scan abort signal');
     assert(
       fields.every((field) =>
         ['input', 'value', 'display', 'style', 'numberFormat', 'note', 'link'].includes(field),
@@ -1078,7 +1084,9 @@ export class Workbook {
     );
     const result: { revision: number; cells: CellData[]; cursor?: CellCursor } = await this.rpc(
       'scanCells',
-      [sheetId, { ...options, fields }],
+      [sheetId, { cursor, limit, fields }],
+      [],
+      signal,
     );
     assert(result.revision === this.revision, 'REVISION_CONFLICT', 'Workbook changed during read');
     return result;

@@ -87,6 +87,7 @@ export function serveWorker(scope: {
           'search',
           'navigateData',
           'readCells',
+          'scanCells',
           'readConditionalStyles',
           'readViewportConditionalStyles',
           'exportNativeMetadata',

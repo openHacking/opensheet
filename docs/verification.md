@@ -368,6 +368,12 @@ XLSX import and export now issue a compatibility warning for detected `COUNT` ca
 
 Chromium, Firefox and WebKit show the warning before import and download. They verify the original workbook remains open before confirmation, the native results and revision survive reload, and downloaded formulas retain their text. A separate Calc save of the Chromium download counts the two referenced booleans in both reference formulas. [Browser tests](../tests/e2e/xlsx-count-interop.spec.ts).
 
+## Occupied-cell scan cancellation (2026-12-03)
+
+The earlier `scanCells` path had no signal handling. Passing a signal could fail at the Worker message boundary during structured cloning. The client now keeps the signal on the calling thread and sends cancellation by request ID. The Worker skips a cancelled queued scan. An active scan checks cancellation after reading its page and before returning a batch, including a task yield every 1,024 cells.
+
+Chromium, Firefox and WebKit hold a real IndexedDB record response, cancel the active scan or the scan waiting behind it, and verify the original revision, a later durable edit and successful reopen. Another case pauses a 1,024-cell cached scan at its final yield, observes zero record reads before the yield, aborts it and compares every cell in a fresh retry. An already aborted or invalid signal sends no scan request. [Browser tests](../tests/e2e/scan-cell-cancel.spec.ts).
+
 ## Occupied-cell scan cursor identity (2026-12-03)
 
 A Chromium regression reproduced `scanCells` resuming in a different IndexedDB database when the workbook ID, sheet ID, revision and page position matched. The two workbooks held distinct data. The storage Worker now checks the cursor against the durable metadata record as well as the sheet and revision. Cursors previously issued without that identity return `REVISION_CONFLICT` and the caller can restart the scan.
