@@ -43,6 +43,8 @@ Generated from the runtime function registry by `pnpm formula:docs` after buildi
 | COUNTIFS | `COUNTIFS(criteriaRange, criterion, ...)` | 2–254 | conditional | Count cells matching every criterion; shapes must agree. |
 | AVERAGEIF | `AVERAGEIF(range, criterion, [averageRange])` | 2–3 | conditional | Average matching numeric cells; no numeric matches returns DIV/0. |
 | AVERAGEIFS | `AVERAGEIFS(averageRange, criteriaRange, criterion, ...)` | 3–255 | conditional | Average numeric cells matching every criterion; shapes must agree. |
+| MINIFS | `MINIFS(minRange, criteriaRange, criterion, ...)` | 3–253 | conditional | Find the smallest numeric cell matching every criterion. Returns zero without numeric matches. |
+| MAXIFS | `MAXIFS(maxRange, criteriaRange, criterion, ...)` | 3–253 | conditional | Find the largest numeric cell matching every criterion. Returns zero without numeric matches. |
 | INDEX | `INDEX(range, row, [column])` | 2–3 | lookup | Return one cell; positive scalar indices only. |
 | MATCH | `MATCH(value, vector, [matchType])` | 2–3 | lookup | Exact/wildcard or ordered approximate match; default match type is 1. |
 | VLOOKUP | `VLOOKUP(value, table, column, [approximate])` | 3–4 | lookup | Exact/wildcard or ordered approximate match; approximate is the default. |

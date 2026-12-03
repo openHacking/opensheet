@@ -2313,6 +2313,25 @@ describe('SheetJS', () => {
       }
     },
   );
+  it('recalculates conditional extrema after a Calc save and preserves their XLSX names', async () => {
+    const input = XLSX.read(
+      readFileSync('benchmarks/formula-reader-conditional-extrema-2026-12-03.recalculated.xlsx'),
+      { xlfn: true },
+    );
+    const source = input.Sheets.Semantics;
+    expect(source.B1.f).toMatch(/^_xlfn\.MINIFS\(/);
+    expect(source.B2.f).toMatch(/^_xlfn\.MAXIFS\(/);
+    const book = await new Workbook(fromSheetJS(input).file).ready();
+    try {
+      const [sheet] = book.getSheets();
+      await sheet.range('H3').setValues([[19]]);
+      expect(await sheet.range('B1:B2').getValues()).toEqual([[19], [20]]);
+      const exported = XLSX.read(writeXlsx(await book.toNativeJSON(), XLSX).bytes, { xlfn: true });
+      for (const ref of ['B1', 'B2']) expect(exported.Sheets.Semantics[ref].f).toBe(source[ref].f);
+    } finally {
+      await book.deleteStorage();
+    }
+  });
   it('keeps LibreOffice boolean formulas valid after imported caches expire and reopen', async () => {
     const input = XLSX.read(
       readFileSync(

@@ -261,6 +261,22 @@ const definitionsInput: ReadonlyArray<
     'Average numeric cells matching every criterion; shapes must agree.',
   ],
   [
+    'MINIFS',
+    3,
+    253,
+    'MINIFS(minRange, criteriaRange, criterion, ...)',
+    'conditional',
+    'Find the smallest numeric cell matching every criterion. Returns zero without numeric matches.',
+  ],
+  [
+    'MAXIFS',
+    3,
+    253,
+    'MAXIFS(maxRange, criteriaRange, criterion, ...)',
+    'conditional',
+    'Find the largest numeric cell matching every criterion. Returns zero without numeric matches.',
+  ],
+  [
     'INDEX',
     2,
     3,

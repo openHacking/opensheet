@@ -25,6 +25,12 @@ The 290 formula-and-tag pairs shared with the earlier 260-case 1900 and 30-case 
 
 After `pnpm build`, run `node scripts/formula-reader.mjs --date-system=1900 --soffice=/path/to/soffice --output=NEW.json`. Repeat with `--date-system=1904` and a fresh path.
 
+## Conditional minimum and maximum (2026-12-03)
+
+LibreOfficeDev 26.8.0.0.alpha0 agreed on 16 of 17 `MINIFS` and `MAXIFS` cases. These include wildcard criteria, multiple conditions, offset ranges of the same shape, missing matches, shape errors and selected value-cell errors. The remaining case matches a logical `TRUE` in the result range. Calc returns 1, while OpenSheet skips logical values in result cells and returns 0. Excel execution remains unverified. [Report and hashes](../benchmarks/formula-reader-conditional-extrema-2026-12-03.json), [source workbook](../benchmarks/formula-reader-conditional-extrema-2026-12-03.source.xlsx), [Calc save](../benchmarks/formula-reader-conditional-extrema-2026-12-03.recalculated.xlsx).
+
+Chromium, Firefox and WebKit verify recalculation after changing both the criteria and value range on another sheet, plus undo, redo and reopen. The XLSX round trip checks that the Calc save recalculates after a dependency edit and that export retains the future-function names. Reproduce the independent run after `pnpm build` with `node scripts/formula-reader.mjs --tag=conditional-extrema --output=NEW.json`. [Browser test](../tests/e2e/formula.spec.ts), [XLSX test](../tests/interop.test.ts).
+
 ## Custom working calendars (2026-12-03)
 
 LibreOfficeDev 26.8.0.0.alpha0 agreed on 13 of 18 cases in the 1900 system and five of six in the 1904 system. It matched Friday–Saturday and custom text weekends, an omitted weekend before the holiday argument, inclusive counts, and an all-days-off count. The differences cover a negative fractional offset, three invalid numeric weekend codes, and two results outside OpenSheet's supported serial range. Excel runtime behavior remains unverified. [1900 results](../benchmarks/formula-reader-custom-working-calendar-2026-12-03-1900.json), [1904 results](../benchmarks/formula-reader-custom-working-calendar-2026-12-03-1904.json).

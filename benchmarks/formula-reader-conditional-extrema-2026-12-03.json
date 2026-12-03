@@ -1,0 +1,164 @@
+{
+  "schemaVersion": 1,
+  "dateSystem": "1900",
+  "tags": [
+    "conditional-extrema"
+  ],
+  "date": "2026-12-03T07:40:11.408Z",
+  "reader": "LibreOfficeDev 26.8.0.0.alpha0 2c87e51eeaa2b413ff4ae097b2705eea1995d8e5",
+  "sourceCommit": "7a5682b4bb6125e1616f60bc1f927e2d12bb64f2",
+  "sourceDirty": true,
+  "provenance": "Synthetic public formula corpus; expected results hand-authored, cached actual results produced by LibreOffice conversion, decoded by SheetJS. No OpenSheet-generated expected values.",
+  "fixtureSha256": "9cd2b4c678bc6916bb8b4607106e19bf10ec9661269451b175b7e064bfde8221",
+  "sourceWorkbook": "formula-reader-conditional-extrema-2026-12-03.source.xlsx",
+  "sourceSha256": "91a67ed3048f4cad8a8f97bd3a1133b5ad0e18aec6c60e104cd932b8542a2149",
+  "recalculatedWorkbook": "formula-reader-conditional-extrema-2026-12-03.recalculated.xlsx",
+  "recalculatedSha256": "8f824fe13d995e4ab6aff553a4fc3f3706a097a52024c5904547db83b8d4b967",
+  "conversionLog": "convert /var/folders/t4/5jpgr2kj5ygcf_9jq59b0ykm0000gn/T/opensheet-reader-rvrC6f/semantics.xlsx as a Calc document -> /private/var/folders/t4/5jpgr2kj5ygcf_9jq59b0ykm0000gn/T/opensheet-reader-rvrC6f/recalculated/semantics.xlsx using filter : Calc MS Excel 2007 XML",
+  "observations": [
+    {
+      "expression": "MINIFS(H1:H5,G1:G5,2)",
+      "tag": "conditional-extrema",
+      "expected": 20,
+      "actual": 20,
+      "agrees": true,
+      "readerFormula": "MINIFS(H1:H5,G1:G5,2)"
+    },
+    {
+      "expression": "MAXIFS(H1:H5,G1:G5,2)",
+      "tag": "conditional-extrema",
+      "expected": 21,
+      "actual": 21,
+      "agrees": true,
+      "readerFormula": "MAXIFS(H1:H5,G1:G5,2)"
+    },
+    {
+      "expression": "MINIFS(H1:H5,G1:G5,\">=2\",I1:I5,\"<4\")",
+      "tag": "conditional-extrema",
+      "expected": 21,
+      "actual": 21,
+      "agrees": true,
+      "readerFormula": "MINIFS(H1:H5,G1:G5,\">=2\",I1:I5,\"<4\")"
+    },
+    {
+      "expression": "MAXIFS(H1:H5,G1:G5,\">=2\",I1:I5,\"<4\")",
+      "tag": "conditional-extrema",
+      "expected": 80,
+      "actual": 80,
+      "agrees": true,
+      "readerFormula": "MAXIFS(H1:H5,G1:G5,\">=2\",I1:I5,\"<4\")"
+    },
+    {
+      "expression": "MINIFS(E1:E5,D1:D5,\"a?ph*\")",
+      "tag": "conditional-extrema",
+      "expected": 10,
+      "actual": 10,
+      "agrees": true,
+      "readerFormula": "MINIFS(E1:E5,D1:D5,\"a?ph*\")"
+    },
+    {
+      "expression": "MAXIFS(E1:E5,D1:D5,\"a?ph*\")",
+      "tag": "conditional-extrema",
+      "expected": 30,
+      "actual": 30,
+      "agrees": true,
+      "readerFormula": "MAXIFS(E1:E5,D1:D5,\"a?ph*\")"
+    },
+    {
+      "expression": "MINIFS(H2:H4,G1:G3,2)",
+      "tag": "conditional-extrema",
+      "expected": 21,
+      "actual": 21,
+      "agrees": true,
+      "readerFormula": "MINIFS(H2:H4,G1:G3,2)"
+    },
+    {
+      "expression": "MAXIFS(H1:H5,G1:G5,\"<0\")",
+      "tag": "conditional-extrema",
+      "expected": 0,
+      "actual": 0,
+      "agrees": true,
+      "readerFormula": "MAXIFS(H1:H5,G1:G5,\"<0\")"
+    },
+    {
+      "expression": "MINIFS(A1:A5,G1:G5,2)",
+      "tag": "conditional-extrema",
+      "expected": 2,
+      "actual": 2,
+      "agrees": true,
+      "readerFormula": "MINIFS(A1:A5,G1:G5,2)"
+    },
+    {
+      "expression": "MAXIFS(A1:A5,G1:G5,1)",
+      "tag": "conditional-extrema",
+      "expected": 0,
+      "actual": 1,
+      "agrees": false,
+      "readerFormula": "MAXIFS(A1:A5,G1:G5,1)"
+    },
+    {
+      "expression": "MINIFS(A1:A5,G1:G5,4)",
+      "tag": "conditional-extrema",
+      "expected": 0,
+      "actual": 0,
+      "agrees": true,
+      "readerFormula": "MINIFS(A1:A5,G1:G5,4)"
+    },
+    {
+      "expression": "MAXIFS(A1:A7,A1:A7,2)",
+      "tag": "conditional-extrema",
+      "expected": 2,
+      "actual": 2,
+      "agrees": true,
+      "readerFormula": "MAXIFS(A1:A7,A1:A7,2)"
+    },
+    {
+      "expression": "IFERROR(MINIFS(A6,A1,TRUE),42)",
+      "tag": "conditional-extrema",
+      "expected": 42,
+      "actual": 42,
+      "agrees": true,
+      "readerFormula": "IFERROR(MINIFS(A6,A1,TRUE()),42)"
+    },
+    {
+      "expression": "MAXIFS(A6,A1,FALSE)",
+      "tag": "conditional-extrema",
+      "expected": 0,
+      "actual": 0,
+      "agrees": true,
+      "readerFormula": "MAXIFS(A6,A1,FALSE())"
+    },
+    {
+      "expression": "MINIFS(H1:H4,G1:H2,2)",
+      "tag": "conditional-extrema",
+      "expected": {
+        "error": "#VALUE!"
+      },
+      "actual": {
+        "error": "#VALUE!"
+      },
+      "agrees": true,
+      "readerFormula": "MINIFS(H1:H4,G1:H2,2)"
+    },
+    {
+      "expression": "MAXIFS(H1:H5,G1:G4,2)",
+      "tag": "conditional-extrema",
+      "expected": {
+        "error": "#VALUE!"
+      },
+      "actual": {
+        "error": "#VALUE!"
+      },
+      "agrees": true,
+      "readerFormula": "MAXIFS(H1:H5,G1:G4,2)"
+    },
+    {
+      "expression": "MAXIFS(H1,G1,A4)",
+      "tag": "conditional-extrema",
+      "expected": 0,
+      "actual": 0,
+      "agrees": true,
+      "readerFormula": "MAXIFS(H1,G1,A4)"
+    }
+  ]
+}

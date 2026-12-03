@@ -40,8 +40,9 @@ export function* conditional(
   const plan = conditionalPlan(name, args);
   const predicates = [];
   for (const test of plan.tests) predicates.push(criterion(yield test, work));
-  let sum = 0,
-    count = 0;
+  const extremum = name === 'MINIFS' ? Math.min : name === 'MAXIFS' ? Math.max : undefined;
+  let aggregate: number | undefined;
+  let count = 0;
   const shape = plan.ranges[0];
   for (let row = 0; row < shape.rows; row++)
     for (let column = 0; column < shape.columns; column++) {
@@ -60,12 +61,12 @@ export function* conditional(
       }
       const value = checked(yield cell(plan.values!, row, column));
       if (typeof value === 'number') {
-        sum += value;
+        aggregate = extremum ? extremum(aggregate ?? value, value) : (aggregate ?? 0) + value;
         count++;
       }
     }
   if (plan.count) return count;
   if (plan.average && !count) return { error: '#DIV/0!' };
-  const result = plan.average ? sum / count : sum;
+  const result = plan.average ? (aggregate ?? 0) / count : (aggregate ?? 0);
   return Number.isFinite(result) ? result : { error: '#NUM!' };
 }

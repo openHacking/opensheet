@@ -18,6 +18,29 @@ import {
 } from './fixtures/formula-corpus.js';
 
 describe('independent formula contract corpus', () => {
+  it('computes conditional extrema without summing values or bypassing criteria limits', () => {
+    const values = [Number.MAX_VALUE, Number.MAX_VALUE / 2];
+    const read = vi.fn(({ column, row }) => (column === 0 ? values[row] : 'group'));
+    expect(evaluateFormula(parseFormula('MAXIFS(A1:A2,B1:B2,"group")'), read)).toBe(values[0]);
+    expect(evaluateFormula(parseFormula('MINIFS(A1:A2,B1:B2,"group")'), read)).toBe(values[1]);
+
+    read.mockClear();
+    expect(evaluateFormula(parseFormula('MINIFS(A1:A2,B1,C1)'), read)).toEqual({
+      error: '#VALUE!',
+    });
+    expect(read).not.toHaveBeenCalled();
+    expect(
+      evaluateFormula(parseFormula('IFERROR(MAXIFS(A1:A20,B1:B20,"group"),99)'), read, 10),
+    ).toEqual({
+      error: '#LIMIT!',
+    });
+    const maximum = Array.from({ length: 126 }, () => ',B1,"group"').join('');
+    expect(evaluateFormula(parseFormula(`MAXIFS(A1${maximum})`), read)).toBe(values[0]);
+    expect(evaluateFormula(parseFormula(`MAXIFS(A1${maximum},B1,"group")`), read)).toEqual({
+      error: '#VALUE!',
+    });
+  });
+
   it('shares the bounded text-search work across calls and skips unused branches', () => {
     const values = ['a'.repeat(1600) + 'z', 'a'.repeat(600) + 'z'];
     const evaluate = (expression: string) =>

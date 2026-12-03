@@ -7,6 +7,51 @@ import {
 } from '../fixtures/formula-corpus.js';
 import { createWorkbookFile } from '@opensheetjs/core';
 
+test('conditional extrema follow cross-sheet criteria and value edits through history and reopen', async ({
+  page,
+}) => {
+  await page.goto('/');
+  await expect(page.locator('#scene-select')).toBeEnabled();
+  const result = await page.evaluate(async () => {
+    const app = window.opensheet;
+    await app.ready();
+    const book = app.getWorkbook();
+    const [summary] = book.getSheets();
+    const orders = await book.addSheet('Extrema data');
+    await orders.range('A1:C5').setValues([
+      [-8, 'North', 4],
+      [-3, 'north', 8],
+      [-11, 'North', 2],
+      [9, 'South', 9],
+      ['text', 'North', 9],
+    ]);
+    const argumentsText = `'Extrema data'!A1:A5,'Extrema data'!B1:B5,"n*",'Extrema data'!C1:C5,">=4"`;
+    await summary
+      .range('A1:B1')
+      .setFormulas([[`MINIFS(${argumentsText})`, `MAXIFS(${argumentsText})`]]);
+    const read = () => summary.range('A1:B1').getValues();
+    const baseline = await read();
+    const warm = await read();
+    await book.transaction({}, async (tx) => {
+      const staged = tx.getSheetById(orders.id)!;
+      await staged.range('B4').setValues([['North']]);
+      await staged.range('A1').setValues([[-80]]);
+    });
+    const changed = await read();
+    await book.undo();
+    const undone = await read();
+    await book.redo();
+    await app.open(book.id);
+    const [restored] = app.getWorkbook().getSheets();
+    return { baseline, warm, changed, undone, reopened: await restored.range('A1:B1').getValues() };
+  });
+  expect(result.baseline).toEqual([[-8, -3]]);
+  expect(result.warm).toEqual(result.baseline);
+  expect(result.changed).toEqual([[-80, 9]]);
+  expect(result.undone).toEqual(result.baseline);
+  expect(result.reopened).toEqual(result.changed);
+});
+
 test('UTC clock formulas refresh without a workbook revision and bypass cached search matches', async ({
   page,
 }) => {
