@@ -952,3 +952,23 @@ Client repeat-read medians in milliseconds, shown as timer → message task.
 | WebKit   |     67 → 30 |     47 → 19 |     76 → 49 |                   77 → 61 |
 
 These are sequential, unpaired runs on one host. WebKit's metadata-heavy reopen range rose from 132–136 ms to 169–241 ms in the later run. The reopen observation needs independent replication and attribution. These samples do not establish 1m/10m scroll acceptance, peak memory or reference-device performance. The raw traces retain cold reads, repeat reads and reopen times for every sample. Timer build [Chromium](../benchmarks/production-read-workloads-2026-12-03-chromium.json), [Firefox](../benchmarks/production-read-workloads-2026-12-03-firefox.json), [WebKit](../benchmarks/production-read-workloads-2026-12-03-webkit.json). Message-task build [Chromium](../benchmarks/production-read-workloads-message-yield-2026-12-03-chromium.json), [Firefox](../benchmarks/production-read-workloads-message-yield-2026-12-03-firefox.json), [WebKit](../benchmarks/production-read-workloads-message-yield-2026-12-03-webkit.json).
+
+# Production capacity after range scheduling change (2026-12-03)
+
+The production build of `ea62e0c` was tested in headless Chromium 153 on an AC-powered Apple M4 with 16 GiB RAM. Each run verified the served HTML and ten assets before and after measurement. Tracked code matched the commit. The reports mark the source tree dirty because the workspace contained pre-existing untracked files and new measurement artifacts. Each completed round verified every generated value, exercised the dispersed edit and undo/redo protocol, and checked viewport values and display across the full scroll extents. The application budget was 256 MiB, with thresholds of 100 ms edit P95, 33 ms scroll P95 and 10 s reopen. The fixture generator accounts for the previous head and staging simultaneously.
+
+The [million-cell run](../benchmarks/capacity-ea62e0c-2026-12-03-1000000.json) passed all three rounds. The [ten-million-cell run](../benchmarks/capacity-ea62e0c-2026-12-03-10000000.json) stopped after a scroll-threshold failure in round two.
+
+| Cells | Round | Edit P95 | Scroll P95 |   Reopen | Scroll samples over 33 ms |
+| ----- | ----: | -------: | ---------: | -------: | ------------------------: |
+| 1m    |     1 |  32.7 ms |    20.1 ms | 134.4 ms |                   1 / 300 |
+| 1m    |     2 |  32.9 ms |    20.1 ms | 145.0 ms |                   1 / 300 |
+| 1m    |     3 |  33.7 ms |    20.3 ms | 152.9 ms |                   2 / 300 |
+| 10m   |     1 |  34.5 ms |    23.9 ms | 715.8 ms |                   4 / 300 |
+| 10m   |     2 |  34.5 ms |    60.6 ms | 817.1 ms |                  88 / 300 |
+
+In the failed round, 64 of the first 100 scroll samples exceeded 33 ms, versus one of the last 100. The same scroll sampling sequence was used in both rounds. The run establishes a concentrated slowdown in the second round. Its uninstrumented samples give no phase attribution.
+
+The [10m repeat with phase tracing](../benchmarks/capacity-ea62e0c-2026-12-03-10000000-traced.json) used the same served assets and passed all three rounds. Scroll P95 was 24.4, 24.8 and 26.9 ms, with 3, 6 and 12 samples over 33 ms. Across the 21 slow samples, mean viewport fetch was 40.0 ms, compared with 11.5 ms across the other 879. Mean frame wait was 6.5 ms in both groups. The slow group averaged 2.71 page misses per scroll versus 1.37 and a mean maximum Worker queue measurement of 16.1 ms versus 2.3 ms. Callbacks, fetch phases and background operations can overlap. The traced run neither reproduced the concentrated slowdown nor establishes the cause of the uninstrumented failure.
+
+Sampled aggregate browser RSS peaked at 806.6 MiB for 1m, 1,454.3 MiB for uninstrumented 10m and 1,549.5 MiB for traced 10m, across 57, 98 and 139 samples without reported collection errors. Aggregate RSS can count shared pages more than once, can miss short peaks, and cannot isolate Worker memory. These headless local measurements leave the reference-device and memory acceptance gates open.
