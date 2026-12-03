@@ -12,18 +12,27 @@ import { sourceFingerprint } from './benchmark-fingerprint.mjs';
 const output = process.argv[2];
 const args = process.argv.slice(3);
 const injectHeadAbort = args.includes('--head-abort');
+const namedCopy = args.includes('--named-copy');
+const packLocal = args.includes('--pack-local');
 const artifactOptions = args.filter((arg) => arg.startsWith('--artifacts='));
 if (
   artifactOptions.length > 1 ||
-  args.filter((arg) => arg === '--head-abort').length > 1 ||
-  args.some((arg) => arg !== '--head-abort' && !arg.startsWith('--artifacts='))
+  (packLocal && artifactOptions.length) ||
+  new Set(args).size !== args.length ||
+  args.some(
+    (arg) =>
+      !['--head-abort', '--named-copy', '--pack-local'].includes(arg) &&
+      !arg.startsWith('--artifacts='),
+  )
 )
   throw new Error('Unknown or duplicate option');
 const artifacts = resolve(
   artifactOptions[0]?.slice('--artifacts='.length) ?? 'artifacts/opensheet-0.2.0-dev.0',
 );
 if (!output)
-  throw new Error('Usage: node scripts/historical-upgrade-acceptance.mjs NEW_REPORT.json');
+  throw new Error(
+    'Usage: node scripts/historical-upgrade-acceptance.mjs NEW_REPORT.json [--named-copy] [--head-abort] [--pack-local | --artifacts=DIRECTORY]',
+  );
 const temp = mkdtempSync(join(tmpdir(), 'opensheet-upgrade-'));
 const hash = (bytes) => createHash('sha256').update(bytes).digest('hex');
 const report = {
@@ -32,9 +41,10 @@ const report = {
   node: process.version,
   results: [],
   injectHeadAbort,
-  artifactDirectory: artifacts,
+  namedCopy,
+  artifactDirectory: packLocal ? null : artifacts,
   scope:
-    'Published npm core 0.1.1 and locally packed 0.2.0-dev.0, separately installed and esbuild-bundled in one localhost origin. Optional head-transaction abort is injected into the served candidate Worker. Synthetic workbook, one sample per browser; not complete historical compatibility, physical crash testing, independent toolchain, physical devices or safe downgrade certification.',
+    'Published npm core 0.1.1 and candidate archives, separately installed and esbuild-bundled in one localhost origin. Optional head-transaction abort is injected into the served candidate Worker. One synthetic workbook per browser. Physical crash recovery and in-place downgrade are outside this run.',
 };
 const save = (flag = 'w') =>
   writeFileSync(output, JSON.stringify(report, null, 2) + '\n', { flag });
@@ -57,21 +67,30 @@ try {
     integrity: packed.integrity,
     sha256: hash(readFileSync(oldArchive)),
   };
-  for (const folder of ['core', 'formula'])
-    copyFileSync(join(artifacts, `${folder}.tgz`), join(archives, `${folder}.tgz`));
+  const candidateManifest = packLocal
+    ? null
+    : JSON.parse(readFileSync(join(artifacts, 'manifest.json'), 'utf8'));
+  for (const folder of ['core', 'formula']) {
+    const filename = `${folder}.tgz`;
+    const archive = join(archives, filename);
+    if (packLocal) {
+      execFileSync(process.execPath, ['scripts/pack-candidate.mjs', folder, archive], {
+        encoding: 'utf8',
+        timeout: 120_000,
+      });
+    } else {
+      copyFileSync(join(artifacts, filename), archive);
+      assert.equal(
+        hash(readFileSync(archive)),
+        candidateManifest.packages.find((item) => item.file === filename)?.sha256,
+        `${folder}: candidate archive mismatch`,
+      );
+    }
+  }
   report.candidate = {
     coreSha256: hash(readFileSync(join(archives, 'core.tgz'))),
     formulaSha256: hash(readFileSync(join(archives, 'formula.tgz'))),
   };
-  const candidateManifest = JSON.parse(readFileSync(join(artifacts, 'manifest.json'), 'utf8'));
-  for (const folder of ['core', 'formula']) {
-    const expected = candidateManifest.packages.find((item) => item.file === `${folder}.tgz`);
-    assert.equal(
-      hash(readFileSync(join(archives, `${folder}.tgz`))),
-      expected?.sha256,
-      `${folder}: candidate archive mismatch`,
-    );
-  }
   for (const version of ['old', 'new']) {
     const dir = join(temp, version);
     mkdirSync(dir);
@@ -165,7 +184,7 @@ IDBObjectStore.prototype.put = function(...args) {
       const page = await browser.newPage();
       await page.goto(url);
       const result = await page.evaluate(
-        async ({ injectHeadAbort }) => {
+        async ({ injectHeadAbort, namedCopy }) => {
           const old = await import('/old/main.js'),
             next = await import('/new/main.js');
           const database = 'upgrade-' + crypto.randomUUID();
@@ -220,7 +239,7 @@ IDBObjectStore.prototype.put = function(...args) {
           for await (const part of book.streamBinary()) parts.push(part);
           const historicalBinary = new Blob(parts);
           await book.close();
-          const snapshot = async () => {
+          const snapshot = async (workbookId) => {
             const db = await new Promise((resolveDb, reject) => {
               const r = indexedDB.open(database);
               r.onsuccess = () => resolveDb(r.result);
@@ -242,15 +261,37 @@ IDBObjectStore.prototype.put = function(...args) {
                   q.onsuccess = () => resolveValues(q.result);
                   q.onerror = () => reject(q.error);
                 });
-                out[name] = keys.map((key, i) => [
-                  key,
-                  values[i] instanceof Uint8Array ? Array.from(values[i]) : values[i],
-                ]);
+                out[name] = keys
+                  .map((key, i) => [
+                    key,
+                    values[i] instanceof Uint8Array ? Array.from(values[i]) : values[i],
+                  ])
+                  .filter(
+                    ([key]) =>
+                      !workbookId || key === workbookId || key.startsWith(workbookId + '/'),
+                  );
               }
               return JSON.stringify(out);
             } finally {
               db.close();
             }
+          };
+          const armHeadAbort = async (workbook) => {
+            const worker = workbook.worker;
+            let triggered = false;
+            worker.addEventListener('message', (event) => {
+              if (event.data.headFaultTriggered) triggered = true;
+            });
+            await new Promise((resolveArmed) => {
+              worker.addEventListener('message', function handler(event) {
+                if (event.data.headFaultArmed) {
+                  worker.removeEventListener('message', handler);
+                  resolveArmed();
+                }
+              });
+              worker.postMessage({ method: 'cancelRequest', args: [-1], armHeadAbort: true });
+            });
+            return () => triggered;
           };
           let json;
           try {
@@ -322,25 +363,176 @@ IDBObjectStore.prototype.put = function(...args) {
               target.dispose();
             }
           }
+          let namedMigration;
+          if (namedCopy) {
+            const original = await snapshot(id);
+            const source = await next.openWorkbook(id, { database });
+            let copy = await next.createWorkbook(
+              { sheets: [{ name: 'Destination', rows: 4, columns: 3 }] },
+              { database },
+            );
+            const copyId = copy.id;
+            const persistedEngineFormat = async () => {
+              const [[key, encoding]] = JSON.parse(await snapshot(copyId)).heads;
+              if (encoding[0] !== 0) throw Error('Unexpected head encoding');
+              const [recordKey, head] = JSON.parse(
+                new TextDecoder().decode(Uint8Array.from(encoding.slice(1))),
+              );
+              if (recordKey !== key) throw Error('Head key mismatch');
+              return head.engineFormatVersion;
+            };
+            try {
+              const audit = await source.verifyMigrationBackup(historicalBinary);
+              let interruptedImport;
+              if (injectHeadAbort) {
+                await copy
+                  .getSheets()[0]
+                  .range('A1')
+                  .setValues([['keep']]);
+                const beforeImport = await snapshot();
+                const revision = copy.revision;
+                const triggered = await armHeadAbort(copy);
+                let error;
+                try {
+                  await copy.importMigrationBackup(source, historicalBinary);
+                } catch (failure) {
+                  error = failure.code;
+                }
+                await copy.close();
+                const storesUnchanged = (await snapshot()) === beforeImport;
+                copy = await next.openWorkbook(copyId, { database });
+                interruptedImport = {
+                  triggered: triggered(),
+                  error,
+                  storesUnchanged,
+                  revisionUnchanged: copy.revision === revision,
+                  value: (await copy.getSheets()[0].range('A1').getValues())[0][0],
+                };
+              }
+              await copy.importMigrationBackup(source, historicalBinary);
+              const [data, rates] = copy.getSheets();
+              const restored = await data.range('A1:C1').getValues();
+              const display = await copy.display(data.id, 0, 1);
+              const metadataBeforeNaming = await metadata(copy);
+              const newHistory = !copy.canUndo && !copy.canRedo;
+              await copy.setNamedRanges([
+                {
+                  id: 'rate',
+                  name: 'UnitRate',
+                  scopeSheetId: null,
+                  target: { sheetId: rates.id, range: rates.range('A1').bounds },
+                },
+              ]);
+              await data.range('C1').setFormulas([['A1+B1+UnitRate']]);
+              const schema6 = await copy.toNativeJSON();
+              const jsonAudit = await next.verifyJSON(JSON.stringify(schema6));
+              const jsonReader = new next.FileReader(schema6);
+              let jsonValues;
+              try {
+                jsonValues = jsonReader.getSheetById(data.id).range('A1:C1').getValues();
+              } finally {
+                jsonReader.dispose();
+              }
+              const chunks = [];
+              for await (const chunk of copy.streamBinary()) chunks.push(chunk);
+              const binary = new Blob(chunks);
+              const binaryAudit = await next.verifyBinary(binary);
+              const undo = await copy.undo();
+              const undone = await data.range('A1:C1').getValues();
+              const undoName = await copy.undo();
+              const undoneNames = await copy.getNamedRanges();
+              const engineFormatAfterUndo = await persistedEngineFormat();
+              const redoName = await copy.redo();
+              const redo = await copy.redo();
+              const redone = await data.range('A1:C1').getValues();
+              const oldRejection = {};
+              for (const [format, inspect] of [
+                ['json', () => old.validateWorkbookFile(schema6)],
+                ['binary', () => old.BinaryReader.open(binary)],
+              ]) {
+                try {
+                  await inspect();
+                  oldRejection[format] = 'accepted';
+                } catch (error) {
+                  oldRejection[format] = { code: error.code, message: error.message };
+                }
+              }
+              namedMigration = {
+                distinctWorkbook: copyId !== id && copy.id === copyId,
+                audit,
+                interruptedImport,
+                restored,
+                display,
+                metadataBeforeNaming,
+                newHistory,
+                undo,
+                undone,
+                undoName,
+                undoneNames,
+                engineFormatAfterUndo,
+                redoName,
+                redo,
+                redone,
+                engineFormat: await persistedEngineFormat(),
+                schema: schema6.schemaVersion,
+                jsonAudit: {
+                  identityMatches: jsonAudit.workbookId === copyId,
+                  sheets: jsonAudit.sheets,
+                  pages: jsonAudit.pages,
+                  cells: jsonAudit.cells,
+                  values: jsonValues,
+                },
+                osb: await binary.slice(0, 4).text(),
+                binaryAudit: {
+                  identityMatches: binaryAudit.workbookId === copyId,
+                  sheets: binaryAudit.sheets,
+                  pages: binaryAudit.pages,
+                  cells: binaryAudit.cells,
+                },
+                oldRejection,
+              };
+            } finally {
+              await copy.close();
+              await source.close();
+            }
+            const reopenedCopy = await next.openWorkbook(copyId, { database });
+            try {
+              namedMigration.reopened = await reopenedCopy
+                .getSheets()[0]
+                .range('A1:C1')
+                .getValues();
+              const [name] = await reopenedCopy.getNamedRanges();
+              namedMigration.reopenedName = {
+                name: name.name,
+                scope: name.scopeSheetId,
+                target: reopenedCopy.sheetData(name.target.sheetId).name,
+                range: name.target.range,
+              };
+              namedMigration.sourceStoresUnchanged = (await snapshot(id)) === original;
+            } finally {
+              await reopenedCopy.deleteStorage();
+              reopenedCopy.dispose();
+            }
+            namedMigration.databaseRestored = (await snapshot()) === original;
+            const rollback = await old.openWorkbook(id, { database });
+            try {
+              namedMigration.rollback = {
+                values: await rollback.getSheets()[0].range('A1:C1').getValues(),
+                redo: await rollback.redo(),
+                redone: await rollback.getSheets()[0].range('A1:C1').getValues(),
+                undo: await rollback.undo(),
+                restored: await rollback.getSheets()[0].range('A1:C1').getValues(),
+              };
+            } finally {
+              await rollback.close();
+            }
+          }
           const before = await snapshot();
           let fault;
           if (injectHeadAbort) {
             const candidate = await next.openWorkbook(id, { database });
             const revision = candidate.revision;
-            const worker = candidate.worker;
-            let triggered = false;
-            worker.addEventListener('message', (event) => {
-              if (event.data.headFaultTriggered) triggered = true;
-            });
-            await new Promise((resolveArmed) => {
-              worker.addEventListener('message', function handler(event) {
-                if (event.data.headFaultArmed) {
-                  worker.removeEventListener('message', handler);
-                  resolveArmed();
-                }
-              });
-              worker.postMessage({ method: 'cancelRequest', args: [-1], armHeadAbort: true });
-            });
+            const triggered = await armHeadAbort(candidate);
             let error;
             try {
               await candidate
@@ -360,7 +552,13 @@ IDBObjectStore.prototype.put = function(...args) {
             } finally {
               await historical.close();
             }
-            fault = { triggered, error, revisionUnchanged, unchanged, historicalValues: values };
+            fault = {
+              triggered: triggered(),
+              error,
+              revisionUnchanged,
+              unchanged,
+              historicalValues: values,
+            };
           }
           let upgrade;
           try {
@@ -421,12 +619,13 @@ IDBObjectStore.prototype.put = function(...args) {
             schemaVersion: file.schemaVersion,
             json,
             imports,
+            namedMigration,
             fault,
             upgrade,
             oldReopen,
           };
         },
-        { injectHeadAbort },
+        { injectHeadAbort, namedCopy },
       );
       report.results.push({ engine, browser: browser.version(), ...result });
       save();
@@ -472,6 +671,72 @@ IDBObjectStore.prototype.put = function(...args) {
             metadata: expectedMetadata,
           },
           `${engine}: ${format} import and rollback`,
+        );
+      }
+      if (namedCopy) {
+        const migration = result.namedMigration;
+        assert.deepEqual(
+          migration,
+          {
+            distinctWorkbook: true,
+            audit: { revision: 15, undoEntries: 13, redoEntries: 1, pageChecks: 19 },
+            interruptedImport: injectHeadAbort
+              ? {
+                  triggered: true,
+                  error: 'AbortError',
+                  storesUnchanged: true,
+                  revisionUnchanged: true,
+                  value: 'keep',
+                }
+              : undefined,
+            restored: [[7, 5, 12]],
+            display: '5.00',
+            metadataBeforeNaming: expectedMetadata,
+            newHistory: true,
+            undo: true,
+            undone: [[7, 5, 12]],
+            undoName: true,
+            undoneNames: [],
+            engineFormatAfterUndo: 4,
+            redoName: true,
+            redo: true,
+            redone: [[7, 5, 15]],
+            engineFormat: 4,
+            schema: 6,
+            jsonAudit: {
+              identityMatches: true,
+              sheets: 2,
+              pages: 2,
+              cells: 30,
+              values: [[7, 5, 15]],
+            },
+            osb: 'OSB\u0006',
+            binaryAudit: { identityMatches: true, sheets: 2, pages: 2, cells: 30 },
+            oldRejection: {
+              json: {
+                code: 'INVALID_ARGUMENT',
+                message: 'Invalid workbook file (schemaVersion 3 required)',
+              },
+              binary: { code: 'INVALID_ARGUMENT', message: 'Unsupported binary format' },
+            },
+            reopened: [[7, 5, 15]],
+            reopenedName: {
+              name: 'UnitRate',
+              scope: null,
+              target: 'Rates',
+              range: { startRow: 0, endRow: 1, startColumn: 0, endColumn: 1 },
+            },
+            sourceStoresUnchanged: true,
+            databaseRestored: true,
+            rollback: {
+              values: [[7, 5, 12]],
+              redo: true,
+              redone: [[8, 5, 13]],
+              undo: true,
+              restored: [[7, 5, 12]],
+            },
+          },
+          `${engine}: verified named-range copy and source rollback`,
         );
       }
       assert.deepEqual(result.upgrade?.values, [[7, 5, 12]], `${engine}: upgrade values`);

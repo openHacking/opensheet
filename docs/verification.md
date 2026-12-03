@@ -1,5 +1,15 @@
 # Verification
 
+## Named-range migration from a published 0.1.1 workbook (2026-12-03)
+
+The published npm 0.1.1 core created a two-sheet workbook and OSB3 backup, with styled cells, formulas, a merge, freezes, axis settings and repeated Unicode and ASCII text. The freshly packed candidate audited revision 15 against that backup, including 13 undo entries, one redo entry and 19 page checks. It imported the backup into a separate workbook ID with an empty undo and redo history. [Archive hashes, consumer locks and browser results](../benchmarks/historical-named-copy-head-abort-2026-12-03.json).
+
+Chromium, Firefox and WebKit injected an IndexedDB transaction abort at the destination head write. All four stores matched the pre-attempt snapshot after failure, and the destination reopened with its original revision and sentinel value. Retry preserved the workbook fields and formatted values. A cross-sheet name changed the formula result from 12 to 15. The test undid and redid the formula and named definition, checked the engine version remained 4 when the definition was absent, verified the schema-6 JSON and the OSB6 backup's 30 cells, and reopened the result with the name and its target intact.
+
+The original workbook's stores were byte-for-byte unchanged while the named copy existed. The 0.1.1 readers rejected the copy's schema-6 JSON and OSB6 exports. After removing the test copy, the complete database matched the original snapshot. The released 0.1.1 package then read the original workbook and replayed its redo and undo. This verifies rollback through a retained source in one synthetic fixture per browser. Physical interruption, storage pressure and in-place downgrade remain outside this result.
+
+Reproduce after `pnpm build` with `node scripts/historical-upgrade-acceptance.mjs benchmarks/NEW-REPORT.json --named-copy --head-abort --pack-local`. The runner installs the published release and two freshly packed candidate archives in separate consumers. To test an existing candidate manifest instead, replace `--pack-local` with `--artifacts=DIRECTORY`.
+
 ## Calculated sort run boundaries (2026-12-03)
 
 A 256-row formula fixture exceeds 32 MiB in aggregate serialized working-set estimates. Every initial run fits the allowance, a preceding staged cross-sheet edit reverses the sort order, and the resulting keys, payloads, physical row identities, scratch cleanup and undo are checked. A separate two-sort transaction verifies stable ties against the intermediate stage and confirms that stale revision rejection leaves the result intact. [Core tests](../tests/formula-sort.test.ts).
