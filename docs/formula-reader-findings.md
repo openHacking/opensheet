@@ -10,7 +10,20 @@ Reproduce with a new result path:
 node scripts/formula-reader.mjs --output=benchmarks/formula-reader-new.json
 ```
 
-Requires `soffice` on PATH. The script uses a fresh temporary directory, invokes headless conversion with a two-minute timeout, preserves source/recalculated workbooks beside the JSON and refuses to overwrite evidence. The bundled local `soffice` launcher uses an isolated temporary user profile. No private workbook or remote data source is used.
+Use `soffice` on `PATH` or pass the executable with `--soffice=/path/to/soffice`. The script uses an isolated temporary Calc profile, invokes headless conversion with a two-minute timeout, preserves the source and recalculated workbooks beside the JSON and refuses to overwrite evidence. The corpus uses synthetic inputs.
+
+## Complete corpus in LibreOffice (2026-12-03)
+
+LibreOffice 26.8.2.2 recalculated the complete hand-authored corpus. The reports record exact comparisons and retain every disagreement. Each run also records six diagnostic coercion probes without expected answers. The published workbooks have the corresponding date-system flag, and a direct check of the OOXML cached values agreed with all reported numbers, booleans, strings and errors.
+
+| Date system | Cases | Exact agreements | Differences | Evidence |
+| --- | ---: | ---: | ---: | --- |
+| 1900 | 479 | 384 | 95 | [Report](../benchmarks/formula-reader-stable-2026-12-03-1900.json), [source](../benchmarks/formula-reader-stable-2026-12-03-1900.source.xlsx), [Calc save](../benchmarks/formula-reader-stable-2026-12-03-1900.recalculated.xlsx) |
+| 1904 | 64 | 57 | 7 | [Report](../benchmarks/formula-reader-stable-2026-12-03-1904.json), [source](../benchmarks/formula-reader-stable-2026-12-03-1904.source.xlsx), [Calc save](../benchmarks/formula-reader-stable-2026-12-03-1904.recalculated.xlsx) |
+
+The 290 formula-and-tag pairs shared with the earlier 260-case 1900 and 30-case 1904 alpha runs retain the same exact Calc results. The additional cases include `COUNT(A1:A7)` (Calc 3, OpenSheet 1), `MINUTE(59.5001/86400)` (Calc 0, OpenSheet 1) and `LEN(REPT("🙂",16384))` (Calc 16,384, OpenSheet `#VALUE!` at its UTF-16 text limit). The seven 1904 differences involve negative dates or serials beyond the supported upper bound. A second Calc run reproduced all observations and both source workbook hashes. The OpenSheet corpus passed both date systems before and after reopening in Chromium, Firefox and WebKit. Excel verification remains open. [1900 alpha report](../benchmarks/formula-reader-2026-11-12-nested-1900.json), [1904 alpha report](../benchmarks/formula-reader-2026-11-12-1904-boundaries.json), [browser tests](../tests/e2e/formula.spec.ts).
+
+After `pnpm build`, run `node scripts/formula-reader.mjs --date-system=1900 --soffice=/path/to/soffice --output=NEW.json`. Repeat with `--date-system=1904` and a fresh path.
 
 ## Observed differences
 

@@ -23,6 +23,7 @@ if (!outputArg)
   );
 const output = resolve(outputArg);
 if (existsSync(output)) throw new Error(`Evidence already exists: ${output}`);
+const soffice = process.argv.find((arg) => arg.startsWith('--soffice='))?.slice(10) ?? 'soffice';
 const fixtureSource = readFileSync('tests/fixtures/formula-corpus.ts', 'utf8');
 const { code } = await transform(fixtureSource, { loader: 'ts', format: 'esm' });
 const corpusModule = await import(
@@ -48,7 +49,7 @@ const probes = tags.length
 const work = mkdtempSync(join(tmpdir(), 'opensheet-reader-'));
 const digest = (bytes) => createHash('sha256').update(bytes).digest('hex');
 try {
-  const version = execFileSync('soffice', ['--version'], {
+  const version = execFileSync(soffice, ['--version'], {
     encoding: 'utf8',
     timeout: 30000,
   }).trim();
@@ -73,7 +74,7 @@ try {
   };
   writeFileSync(source, XLSX.write(workbook, { type: 'buffer', bookType: 'xlsx' }));
   const log = execFileSync(
-    'soffice',
+    soffice,
     [
       `-env:UserInstallation=${pathToFileURL(join(work, 'profile')).href}`,
       '--headless',
