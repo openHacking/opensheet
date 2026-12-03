@@ -1,5 +1,6 @@
 import { expect, it, vi } from 'vitest';
 import { AsyncCalculation } from '../packages/core/src/async-calculation.js';
+import { OpenSheetError } from '../packages/core/src/types.js';
 
 it('resolves each aggregate range once while visiting all its cells', async () => {
   const find = vi.fn((name: string) => (name === 'Source' ? 'source' : undefined));
@@ -88,6 +89,36 @@ it('reuses overlapping scalar reads only while a read session remains current', 
   ]);
   for (let row = 0; row < 128; row++) expect(await read('formula', row, 0)).toBe(64 + row);
   expect(sourceReads).toBe(64);
+});
+
+it('checks cancellation during an aggregate made entirely of scalar memo hits', async () => {
+  const expression = `SUM(${Array(33).fill('Source!A1:A32').join(',')})`;
+  let sourceReads = 0;
+  const calculation = new AsyncCalculation(
+    async (sheet, row, column) => {
+      if (sheet === 'source') {
+        sourceReads++;
+        return { rowId: row, columnId: column, input: { type: 'number', value: 1 } };
+      }
+      return { rowId: row, columnId: column, input: { type: 'formula', expression } };
+    },
+    (name) => (name === 'Source' ? 'source' : undefined),
+  );
+  let cancelled = true;
+  const checkpoint = vi.fn(() => {
+    if (cancelled) throw new OpenSheetError('ABORTED', 'Cancelled at reference yield');
+  });
+  const read = calculation.readSession(0, checkpoint);
+  for (let row = 0; row < 32; row++) expect(await read('source', row, 0)).toBe(1);
+
+  await expect(read('output', 0, 0)).rejects.toMatchObject({ code: 'ABORTED' });
+  expect(checkpoint).toHaveBeenCalledTimes(1);
+  expect(sourceReads).toBe(32);
+
+  cancelled = false;
+  expect(await read('output', 0, 0)).toBe(1056);
+  expect(checkpoint).toHaveBeenCalledTimes(2);
+  expect(sourceReads).toBe(32);
 });
 
 it.each([0, 4 * 1024 * 1024])(

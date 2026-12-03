@@ -114,13 +114,27 @@ export class AsyncCalculation {
     sheet: string,
     row: number,
     column: number,
+    stack?: Set<string>,
+    work?: EvaluationWork,
+    memo?: ScalarMemo,
+    parent?: EvaluationDepth,
+    checkpoint?: () => void,
+    traversal?: Traversal,
+  ): Promise<CellValue> {
+    return this.resolveValue(sheet, row, column, stack, work, memo, parent, checkpoint, traversal);
+  }
+  // A range can consume a cache hit without suspending between cells.
+  private resolveValue(
+    sheet: string,
+    row: number,
+    column: number,
     stack = new Set<string>(),
     work?: EvaluationWork,
     memo?: ScalarMemo,
     parent?: EvaluationDepth,
     checkpoint?: () => void,
     traversal: Traversal = { references: 0, clock: {} },
-  ): Promise<CellValue> {
+  ): CellValue | Promise<CellValue> {
     work?.signal?.throwIfAborted();
     if (work && --work.remaining < 0) return { error: '#LIMIT!' };
     const id = `${sheet}:${row}:${column}`;
@@ -140,16 +154,42 @@ export class AsyncCalculation {
       }
       return cached.value;
     }
-    const generation = this.cacheGeneration;
-    const scalarGeneration = this.scalarGeneration;
     if (memo) {
-      if (memo.generation !== scalarGeneration) {
+      if (memo.generation !== this.scalarGeneration) {
         memo.cache.clear();
-        memo.generation = scalarGeneration;
+        memo.generation = this.scalarGeneration;
       }
       const scalar = memo.cache.get(id);
       if (scalar !== undefined) return scalar;
     }
+    return this.readUncachedValue(
+      sheet,
+      row,
+      column,
+      id,
+      stack,
+      work,
+      memo,
+      parent,
+      checkpoint,
+      traversal,
+    );
+  }
+  private async readUncachedValue(
+    sheet: string,
+    row: number,
+    column: number,
+    id: string,
+    stack: Set<string>,
+    work: EvaluationWork | undefined,
+    memo: ScalarMemo | undefined,
+    parent: EvaluationDepth | undefined,
+    checkpoint: (() => void) | undefined,
+    traversal: Traversal,
+  ): Promise<CellValue> {
+    const generation = this.cacheGeneration;
+    const scalarGeneration = this.scalarGeneration;
+    const clock = traversal.clock;
     const cell = await this.read(sheet, row, column);
     work?.signal?.throwIfAborted();
     if (!cell || cell.input.type !== 'formula') {
@@ -316,21 +356,29 @@ export class AsyncCalculation {
       if (depth) depth.volatile = true;
       return (traversal.clock.instant ??= this.clock());
     };
-    const readReference = async (
+    const resolveReference = (
       target: string | undefined,
       row: number,
       column: number,
-    ): Promise<CellValue> => {
-      if (++traversal.references >= 1024) {
-        traversal.references = 0;
-        await new Promise<void>((resolve) => setTimeout(resolve, 0));
-        checkpoint?.();
-      }
+    ): CellValue | Promise<CellValue> => {
       work.signal?.throwIfAborted();
       if (--work.remaining < 0) return { error: '#LIMIT!' };
       return target
-        ? this.value(target, row, column, stack, shared, memo, depth, checkpoint, traversal)
+        ? this.resolveValue(target, row, column, stack, shared, memo, depth, checkpoint, traversal)
         : { error: '#REF!' };
+    };
+    const readReference = (
+      target: string | undefined,
+      row: number,
+      column: number,
+    ): CellValue | Promise<CellValue> => {
+      // Cached references still count toward the cooperative yield.
+      if (++traversal.references < 1024) return resolveReference(target, row, column);
+      traversal.references = 0;
+      return new Promise<void>((resolve) => setTimeout(resolve, 0)).then(() => {
+        checkpoint?.();
+        return resolveReference(target, row, column);
+      });
     };
     const targetSheet = (ref: Reference) => (ref.sheet ? this.find(ref.sheet) : sheet);
     const literal = (value: CellValue): AST => ({ kind: 'literal', value });
@@ -431,7 +479,8 @@ export class AsyncCalculation {
             for (let r = Math.min(arg.start.row, arg.end.row); r <= endRow; r++)
               for (let c = startColumn; c <= endColumn; c++) {
                 if (work.remaining <= 0) return { error: '#LIMIT!' };
-                aggregate.add(await readReference(target, r, c), true);
+                const value = readReference(target, r, c);
+                aggregate.add(value instanceof Promise ? await value : value, true);
               }
           }
         }

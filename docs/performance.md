@@ -892,3 +892,17 @@ All timed post-edit reads made 63 backing source-cell calls, 1,024 formula-cell 
 | WebKit   |                  20 (17–26) |                   20 (15–24) |
 
 The timings cover instrumented Worker execution, including any time spent yielding. The ranges overlap in all three browsers, and Firefox still shows substantially higher timings. Production latency, heap usage and other devices remain unmeasured for this change. [Chromium](../benchmarks/recalculation-range-resolution-2026-12-03-chromium.json), [Firefox](../benchmarks/recalculation-range-resolution-2026-12-03-firefox.json), [WebKit](../benchmarks/recalculation-range-resolution-2026-12-03-webkit.json).
+
+# Synchronous range cache hits (2026-12-03)
+
+The same [paired Worker harness](../scripts/recalculation-range-resolution-paired.mjs) compares `91ccd9a` with synchronous cache hits inside range evaluators. Each variant has three fresh contexts and 12 timed post-edit reads of 1,024 overlapping formulas per browser. All results are verified. Each timed read made 63 backing source-cell calls, 1,024 formula-cell calls, 2,048 sheet lookups and zero IndexedDB record requests in both variants.
+
+| Browser  | Baseline median (range), ms | Candidate median (range), ms |
+| -------- | --------------------------: | ---------------------------: |
+| Chromium |            15.6 (14.2–19.3) |              12.0 (9.6–14.6) |
+| Firefox  |             138.5 (126–149) |                   40 (37–52) |
+| WebKit   |                  17 (15–22) |                    13 (9–21) |
+
+Cache misses still await their reads, and cached references still consume work budget and count toward cooperative yields. A regression warms every input to a 1,056-reference aggregate, cancels it at the checkpoint and retries successfully. The paired timings cover instrumented Worker execution on one machine. Worker heap and other devices remain unmeasured. [Chromium](../benchmarks/recalculation-sync-cache-2026-12-03-chromium.json), [Firefox](../benchmarks/recalculation-sync-cache-2026-12-03-firefox.json), [WebKit](../benchmarks/recalculation-sync-cache-2026-12-03-webkit.json).
+
+A separate Firefox production-preview rerun matched all 11 served artifacts to the local build and verified 122,880 values across three rounds, including undo, redo and reopen. Its six overlap reads after editing `Source!A32` took 43–88 ms. The earlier production run saw 148–179 ms. These runs are unpaired and the builds differ in both aggregate range resolution and synchronous cache consumption. [Production rerun](../benchmarks/recalculation-sync-cache-wide-2026-12-03-firefox.json).

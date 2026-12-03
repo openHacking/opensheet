@@ -1,0 +1,721 @@
+{
+  "protocol": 2,
+  "startedAt": "2026-12-03T00:17:21.917Z",
+  "engine": "firefox",
+  "rows": 1024,
+  "chains": 8,
+  "chainDepth": 128,
+  "sourceFingerprint": {
+    "algorithm": "sha256-path-length-content-v1",
+    "files": 450,
+    "sha256": "174b10a0fefcd421d2ffdce93ff6dde6821adbb867753364ebfe5b4a9e053708"
+  },
+  "localBuildFingerprint": {
+    "algorithm": "sha256-path-length-content-v1",
+    "files": 12,
+    "sha256": "d1f46c3f10a3c12103d5a4eefdc85a7252fc627d13ee7eb4639e3da4eaa34f5c"
+  },
+  "node": "v22.19.0",
+  "hardware": {
+    "cpu": "Apple M4",
+    "logicalCores": 10,
+    "memoryBytes": 17179869184
+  },
+  "platform": {
+    "platform": "darwin",
+    "arch": "arm64",
+    "release": "25.5.0"
+  },
+  "powerMode": "unrecorded",
+  "url": "http://127.0.0.1:5189/#budget",
+  "scope": "Headless browser, served application; acknowledged edits and full output reads are separate. No Worker memory, internal phase attribution or cross-device acceptance.",
+  "servedArtifacts": [
+    {
+      "file": "index.html",
+      "sha256": "4620ff62719bfbe1e6cb33fe9e8e1c922c1215fb6026505d6097532b5b727710"
+    },
+    {
+      "file": "assets/backup-verifier.worker-C_fMBagI.js",
+      "sha256": "a3212ed88e8418424f5c75533ea530b7dadb88f8d10511388c956d33f88d01dc"
+    },
+    {
+      "file": "assets/engine.worker-C6WyIhIg.js",
+      "sha256": "c4fbc1d96e27485c539b1c3ef85eb9d1a45fcf0ddd89281e7264249e726b31e9"
+    },
+    {
+      "file": "assets/file.worker-D7wIPzsL.js",
+      "sha256": "1e55072cdbc593fff0ad2b467e12e9ca263dd239b4f13291b9dd2a5629c3ad48"
+    },
+    {
+      "file": "assets/icon.svg",
+      "sha256": "97b531f11fbbcbb9139eb2466a7d00a8c837fbb48652a2aca9feafa4efb62c8b"
+    },
+    {
+      "file": "assets/index-BUCCSnRw.js",
+      "sha256": "f8d76080fbbd2978ef1dcb9ca321566ec835814c73110166aa497ff0b4dbc564"
+    },
+    {
+      "file": "assets/index-DxYqEbw9.css",
+      "sha256": "9d7d0183b66786d82e18b803231931c994f1d2bd4122e54f593261b6724512e0"
+    },
+    {
+      "file": "assets/logo-dark.svg",
+      "sha256": "6f5d7e96d0f013b451d6a086a259c1c331c54f66d0589f2bcde4d975deab15b6"
+    },
+    {
+      "file": "assets/logo.svg",
+      "sha256": "4af3263647bce5596c22e7d3a8dc1a9c58defc9b68473fb2c209ae4360988b09"
+    },
+    {
+      "file": "assets/social-preview.png",
+      "sha256": "6388166dcd8d1b496d3217fd4b78371e5f8631120465d383a76d52e8abb61c06"
+    },
+    {
+      "file": "assets/xlsx-export.worker-ho8SK8fB.js",
+      "sha256": "b4a127f714e342334dd6078dc60679b0fbc350a2904be8aa1aeaab02929b5b6b"
+    }
+  ],
+  "rounds": [
+    {
+      "round": 1,
+      "firstRead": [
+        {
+          "name": "fanout",
+          "readMs": 44
+        },
+        {
+          "name": "chain",
+          "readMs": 34
+        },
+        {
+          "name": "overlap",
+          "readMs": 42
+        },
+        {
+          "name": "unaffected",
+          "readMs": 27
+        }
+      ],
+      "secondRead": [
+        {
+          "name": "fanout",
+          "readMs": 5
+        },
+        {
+          "name": "chain",
+          "readMs": 4
+        },
+        {
+          "name": "overlap",
+          "readMs": 5
+        },
+        {
+          "name": "unaffected",
+          "readMs": 4
+        }
+      ],
+      "samples": [
+        {
+          "sourceRow": 1,
+          "value": 2,
+          "editMs": 12,
+          "outputs": [
+            {
+              "name": "fanout",
+              "readMs": 31
+            },
+            {
+              "name": "chain",
+              "readMs": 29
+            },
+            {
+              "name": "overlap",
+              "readMs": 8
+            },
+            {
+              "name": "unaffected",
+              "readMs": 5
+            }
+          ]
+        },
+        {
+          "sourceRow": 32,
+          "value": 3,
+          "editMs": 5,
+          "outputs": [
+            {
+              "name": "fanout",
+              "readMs": 5
+            },
+            {
+              "name": "chain",
+              "readMs": 4
+            },
+            {
+              "name": "overlap",
+              "readMs": 43
+            },
+            {
+              "name": "unaffected",
+              "readMs": 4
+            }
+          ]
+        },
+        {
+          "sourceRow": 1,
+          "value": 4,
+          "editMs": 13,
+          "outputs": [
+            {
+              "name": "fanout",
+              "readMs": 36
+            },
+            {
+              "name": "chain",
+              "readMs": 28
+            },
+            {
+              "name": "overlap",
+              "readMs": 9
+            },
+            {
+              "name": "unaffected",
+              "readMs": 3
+            }
+          ]
+        },
+        {
+          "sourceRow": 32,
+          "value": 5,
+          "editMs": 6,
+          "outputs": [
+            {
+              "name": "fanout",
+              "readMs": 3
+            },
+            {
+              "name": "chain",
+              "readMs": 5
+            },
+            {
+              "name": "overlap",
+              "readMs": 44
+            },
+            {
+              "name": "unaffected",
+              "readMs": 4
+            }
+          ]
+        },
+        {
+          "sourceRow": 1,
+          "value": 6,
+          "editMs": 9,
+          "outputs": [
+            {
+              "name": "fanout",
+              "readMs": 31
+            },
+            {
+              "name": "chain",
+              "readMs": 32
+            },
+            {
+              "name": "overlap",
+              "readMs": 6
+            },
+            {
+              "name": "unaffected",
+              "readMs": 3
+            }
+          ]
+        }
+      ],
+      "afterUndo": [
+        {
+          "name": "fanout",
+          "readMs": 31
+        },
+        {
+          "name": "chain",
+          "readMs": 31
+        },
+        {
+          "name": "overlap",
+          "readMs": 6
+        },
+        {
+          "name": "unaffected",
+          "readMs": 3
+        }
+      ],
+      "afterRedo": [
+        {
+          "name": "fanout",
+          "readMs": 30
+        },
+        {
+          "name": "chain",
+          "readMs": 27
+        },
+        {
+          "name": "overlap",
+          "readMs": 9
+        },
+        {
+          "name": "unaffected",
+          "readMs": 3
+        }
+      ],
+      "afterReopen": [
+        {
+          "name": "fanout",
+          "readMs": 46
+        },
+        {
+          "name": "chain",
+          "readMs": 30
+        },
+        {
+          "name": "overlap",
+          "readMs": 56
+        },
+        {
+          "name": "unaffected",
+          "readMs": 28
+        }
+      ],
+      "verifiedOutputsPerSample": 4096,
+      "undoRedo": true,
+      "reopenedSamples": 4096
+    },
+    {
+      "round": 2,
+      "firstRead": [
+        {
+          "name": "fanout",
+          "readMs": 49
+        },
+        {
+          "name": "chain",
+          "readMs": 75
+        },
+        {
+          "name": "overlap",
+          "readMs": 1814
+        },
+        {
+          "name": "unaffected",
+          "readMs": 95
+        }
+      ],
+      "secondRead": [
+        {
+          "name": "fanout",
+          "readMs": 16
+        },
+        {
+          "name": "chain",
+          "readMs": 10
+        },
+        {
+          "name": "overlap",
+          "readMs": 22
+        },
+        {
+          "name": "unaffected",
+          "readMs": 12
+        }
+      ],
+      "samples": [
+        {
+          "sourceRow": 1,
+          "value": 2,
+          "editMs": 41,
+          "outputs": [
+            {
+              "name": "fanout",
+              "readMs": 86
+            },
+            {
+              "name": "chain",
+              "readMs": 68
+            },
+            {
+              "name": "overlap",
+              "readMs": 10
+            },
+            {
+              "name": "unaffected",
+              "readMs": 15
+            }
+          ]
+        },
+        {
+          "sourceRow": 32,
+          "value": 3,
+          "editMs": 11,
+          "outputs": [
+            {
+              "name": "fanout",
+              "readMs": 10
+            },
+            {
+              "name": "chain",
+              "readMs": 14
+            },
+            {
+              "name": "overlap",
+              "readMs": 68
+            },
+            {
+              "name": "unaffected",
+              "readMs": 9
+            }
+          ]
+        },
+        {
+          "sourceRow": 1,
+          "value": 4,
+          "editMs": 14,
+          "outputs": [
+            {
+              "name": "fanout",
+              "readMs": 56
+            },
+            {
+              "name": "chain",
+              "readMs": 55
+            },
+            {
+              "name": "overlap",
+              "readMs": 12
+            },
+            {
+              "name": "unaffected",
+              "readMs": 9
+            }
+          ]
+        },
+        {
+          "sourceRow": 32,
+          "value": 5,
+          "editMs": 12,
+          "outputs": [
+            {
+              "name": "fanout",
+              "readMs": 5
+            },
+            {
+              "name": "chain",
+              "readMs": 9
+            },
+            {
+              "name": "overlap",
+              "readMs": 57
+            },
+            {
+              "name": "unaffected",
+              "readMs": 11
+            }
+          ]
+        },
+        {
+          "sourceRow": 1,
+          "value": 6,
+          "editMs": 14,
+          "outputs": [
+            {
+              "name": "fanout",
+              "readMs": 64
+            },
+            {
+              "name": "chain",
+              "readMs": 49
+            },
+            {
+              "name": "overlap",
+              "readMs": 20
+            },
+            {
+              "name": "unaffected",
+              "readMs": 15
+            }
+          ]
+        }
+      ],
+      "afterUndo": [
+        {
+          "name": "fanout",
+          "readMs": 121
+        },
+        {
+          "name": "chain",
+          "readMs": 76
+        },
+        {
+          "name": "overlap",
+          "readMs": 11
+        },
+        {
+          "name": "unaffected",
+          "readMs": 7
+        }
+      ],
+      "afterRedo": [
+        {
+          "name": "fanout",
+          "readMs": 74
+        },
+        {
+          "name": "chain",
+          "readMs": 96
+        },
+        {
+          "name": "overlap",
+          "readMs": 15
+        },
+        {
+          "name": "unaffected",
+          "readMs": 12
+        }
+      ],
+      "afterReopen": [
+        {
+          "name": "fanout",
+          "readMs": 128
+        },
+        {
+          "name": "chain",
+          "readMs": 71
+        },
+        {
+          "name": "overlap",
+          "readMs": 144
+        },
+        {
+          "name": "unaffected",
+          "readMs": 75
+        }
+      ],
+      "verifiedOutputsPerSample": 4096,
+      "undoRedo": true,
+      "reopenedSamples": 4096
+    },
+    {
+      "round": 3,
+      "firstRead": [
+        {
+          "name": "fanout",
+          "readMs": 97
+        },
+        {
+          "name": "chain",
+          "readMs": 74
+        },
+        {
+          "name": "overlap",
+          "readMs": 85
+        },
+        {
+          "name": "unaffected",
+          "readMs": 66
+        }
+      ],
+      "secondRead": [
+        {
+          "name": "fanout",
+          "readMs": 7
+        },
+        {
+          "name": "chain",
+          "readMs": 10
+        },
+        {
+          "name": "overlap",
+          "readMs": 11
+        },
+        {
+          "name": "unaffected",
+          "readMs": 12
+        }
+      ],
+      "samples": [
+        {
+          "sourceRow": 1,
+          "value": 2,
+          "editMs": 26,
+          "outputs": [
+            {
+              "name": "fanout",
+              "readMs": 52
+            },
+            {
+              "name": "chain",
+              "readMs": 70
+            },
+            {
+              "name": "overlap",
+              "readMs": 14
+            },
+            {
+              "name": "unaffected",
+              "readMs": 4
+            }
+          ]
+        },
+        {
+          "sourceRow": 32,
+          "value": 3,
+          "editMs": 13,
+          "outputs": [
+            {
+              "name": "fanout",
+              "readMs": 9
+            },
+            {
+              "name": "chain",
+              "readMs": 8
+            },
+            {
+              "name": "overlap",
+              "readMs": 88
+            },
+            {
+              "name": "unaffected",
+              "readMs": 9
+            }
+          ]
+        },
+        {
+          "sourceRow": 1,
+          "value": 4,
+          "editMs": 23,
+          "outputs": [
+            {
+              "name": "fanout",
+              "readMs": 50
+            },
+            {
+              "name": "chain",
+              "readMs": 42
+            },
+            {
+              "name": "overlap",
+              "readMs": 6
+            },
+            {
+              "name": "unaffected",
+              "readMs": 4
+            }
+          ]
+        },
+        {
+          "sourceRow": 32,
+          "value": 5,
+          "editMs": 8,
+          "outputs": [
+            {
+              "name": "fanout",
+              "readMs": 6
+            },
+            {
+              "name": "chain",
+              "readMs": 8
+            },
+            {
+              "name": "overlap",
+              "readMs": 78
+            },
+            {
+              "name": "unaffected",
+              "readMs": 5
+            }
+          ]
+        },
+        {
+          "sourceRow": 1,
+          "value": 6,
+          "editMs": 14,
+          "outputs": [
+            {
+              "name": "fanout",
+              "readMs": 55
+            },
+            {
+              "name": "chain",
+              "readMs": 36
+            },
+            {
+              "name": "overlap",
+              "readMs": 5
+            },
+            {
+              "name": "unaffected",
+              "readMs": 7
+            }
+          ]
+        }
+      ],
+      "afterUndo": [
+        {
+          "name": "fanout",
+          "readMs": 36
+        },
+        {
+          "name": "chain",
+          "readMs": 37
+        },
+        {
+          "name": "overlap",
+          "readMs": 5
+        },
+        {
+          "name": "unaffected",
+          "readMs": 5
+        }
+      ],
+      "afterRedo": [
+        {
+          "name": "fanout",
+          "readMs": 45
+        },
+        {
+          "name": "chain",
+          "readMs": 37
+        },
+        {
+          "name": "overlap",
+          "readMs": 7
+        },
+        {
+          "name": "unaffected",
+          "readMs": 3
+        }
+      ],
+      "afterReopen": [
+        {
+          "name": "fanout",
+          "readMs": 69
+        },
+        {
+          "name": "chain",
+          "readMs": 41
+        },
+        {
+          "name": "overlap",
+          "readMs": 62
+        },
+        {
+          "name": "unaffected",
+          "readMs": 48
+        }
+      ],
+      "verifiedOutputsPerSample": 4096,
+      "undoRedo": true,
+      "reopenedSamples": 4096
+    }
+  ],
+  "browser": "155.0",
+  "completed": true
+}
