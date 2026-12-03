@@ -997,3 +997,21 @@ The [traced 10m production repeat](../benchmarks/capacity-c4a2506-2026-12-03-10m
 | Scroll samples over 33 ms   |             15 |                        6 |
 
 The new trace recorded 1,260 viewport fetch callbacks and 1,215 explicit range-read callbacks. Of the 392 that arrived during another read, 366 were viewport fetches and 26 were explicit range reads. The active read was a viewport fetch in all 392 cases. These sequential local runs show less observed read work. They leave the exact callers behind the explicit range reads, the earlier intermittent threshold failure and reference-device performance open.
+
+# Selection summary reads during scrolling (2026-12-03)
+
+The editor refreshes selection controls when a viewport page arrives. The status bar previously issued a range read on each refresh, including for a single cell whose status only displays `Ready`. A single-cell selection now shows that label immediately. Multi-cell selections of at most 10,000 cells reuse the pending or completed summary while the workbook, revision and selection bounds are unchanged. A result from an older request cannot replace the current selection's label.
+
+Chromium, Firefox and WebKit tests check that placing a two-cell selection reads once, scrolling adds no summary reads, editing a selected value recomputes the sum, and a single-cell selection issues no summary read. A delayed result test verifies the label after switching selections.
+
+The [10m production repeat](../benchmarks/capacity-c514cd1-2026-12-03-10m-selection-summary.json) passed all three traced rounds and verified the served assets. The engine Worker hash matched the [preceding trace](../benchmarks/capacity-c4a2506-2026-12-03-10m-viewport-pages.json). Each round verified all generated values, edit history and 28,036 viewport values and displays.
+
+| Across 900 scroll samples                  | Previous trace | Selection summary change |
+| ------------------------------------------ | -------------: | -----------------------: |
+| Explicit range-read callbacks              |          1,215 |                        0 |
+| Viewport fetch callbacks                   |          1,260 |                    1,260 |
+| Callbacks arriving during a viewport fetch |            392 |                      366 |
+| Stored-page cache misses                   |            939 |                      939 |
+| Scroll samples over 33 ms                  |              6 |                       12 |
+
+The repeat's scroll P95 was 20.6, 20.3 and 20.1 ms. The previous range was 20.1–20.5 ms. The P95 ranges overlap. The cause of the earlier intermittent threshold failure remains open.
