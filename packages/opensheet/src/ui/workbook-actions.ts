@@ -390,9 +390,10 @@ export class WorkbookActions {
     mode: PasteMode,
     keyboard: boolean,
   ) {
-    const { book, revision, selection, feedback, current } = ctx;
+    const { book, grid, revision, selection, feedback } = ctx;
+    const canSelect = grid.capturePasteSelection(revision);
     const select = (result: Selection) => {
-      if (current()) this.host.select(result);
+      if (canSelect() && this.host.grid() === grid) this.host.select(result);
     };
     const data = keyboard ? undefined : await readClipboard();
     ctx.check(true);

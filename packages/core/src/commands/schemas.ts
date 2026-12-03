@@ -12,6 +12,7 @@ import {
   inputSchema,
   linkSchema,
   LIMITS,
+  MAX_SHEET_MERGES,
   rectSchema,
   sheetSchema,
   styleSchema,
@@ -36,6 +37,7 @@ export const commandSchemas = {
       range: rectSchema,
       rows: z.number().int().positive().max(LIMITS.rows),
       columns: z.number().int().positive().max(LIMITS.columns),
+      merges: z.array(rectSchema.strict()).min(1).max(MAX_SHEET_MERGES).optional(),
       cells: z
         .array(
           z

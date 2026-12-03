@@ -320,7 +320,7 @@ test('disposing the grid during a pending cut leaves the workbook and host untou
   expect(result).toEqual({ revision, values: [[42, 99]], execute: null, error: null });
 });
 
-for (const format of ['text', 'html'] as const) {
+for (const format of ['text', 'html', 'merged HTML'] as const) {
   test(`late ${format} paste completion preserves a newer selection`, async ({ page }) => {
     await page.evaluate((format) => {
       const app = window.opensheet,
@@ -339,7 +339,10 @@ for (const format of ['text', 'html'] as const) {
         return result;
       };
       if (format === 'text') grid.pasteText('first\nsecond');
-      else grid.pasteHTML('<table><tr><td>first</td></tr><tr><td>second</td></tr></table>');
+      else {
+        const span = format === 'merged HTML' ? ' colspan="2"' : '';
+        grid.pasteHTML(`<table><tr><td${span}>first</td></tr><tr><td>second</td></tr></table>`);
+      }
     }, format);
     await expect(page.locator('body')).toHaveAttribute('data-paste-committed', 'true');
     const result = await page.evaluate(async () => {

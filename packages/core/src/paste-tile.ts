@@ -1,7 +1,7 @@
 import { createFormulaOffsetter, offsetFormula } from '@opensheetjs/formula';
-import { intersects } from './address.js';
+import { intersects, validateRect } from './address.js';
 import { checkBounds } from './model.js';
-import { assert, LIMITS, type Rect, type SheetSnapshot } from './types.js';
+import { assert, LIMITS, MAX_SHEET_MERGES, type Rect, type SheetSnapshot } from './types.js';
 import type { PasteCell } from './commands/helpers.js';
 
 export type PasteTileCell = Omit<PasteCell, 'row' | 'column'> & {
@@ -13,6 +13,7 @@ export type PasteTile = {
   rows: number;
   columns: number;
   cells: PasteTileCell[];
+  merges?: Rect[];
 };
 
 /** Called after command-schema validation and before any page is staged. */
@@ -37,6 +38,57 @@ export function validatePasteTile(sheet: SheetSnapshot, tile: PasteTile): number
   const total = units * ((height * width) / cells.length);
   assert(total <= 32 * 1024 * 1024, 'LIMIT_EXCEEDED', 'Expanded clipboard content is too large');
   return total;
+}
+
+/** Expand nonoverlapping source merges after the tile bounds and dimensions have been checked. */
+export function pasteTileMerges(sheet: SheetSnapshot, tile: PasteTile): Rect[] | undefined {
+  if (!tile.merges?.length) return;
+  const { range, rows, columns, cells, merges } = tile;
+  const rowCopies = (range.endRow - range.startRow) / rows;
+  const columnCopies = (range.endColumn - range.startColumn) / columns;
+  assert(
+    sheet.merges.length + rowCopies * columnCopies * merges.length <= MAX_SHEET_MERGES,
+    'LIMIT_EXCEEDED',
+    'Too many merged ranges',
+  );
+  const occupied = new Uint8Array(cells.length);
+  for (const merge of merges) {
+    validateRect(merge);
+    assert(
+      merge.endRow <= rows && merge.endColumn <= columns,
+      'INVALID_RANGE',
+      'Merge exceeds paste tile',
+    );
+    assert(
+      (merge.endRow - merge.startRow) * (merge.endColumn - merge.startColumn) > 1,
+      'INVALID_RANGE',
+      'A paste merge must cover more than one cell',
+    );
+    for (let row = merge.startRow; row < merge.endRow; row++) {
+      for (let column = merge.startColumn; column < merge.endColumn; column++) {
+        const index = row * columns + column;
+        assert(!occupied[index], 'INVALID_RANGE', 'Overlapping paste merges');
+        occupied[index] = 1;
+        assert(
+          (row === merge.startRow && column === merge.startColumn) ||
+            cells[index].input?.type === 'blank',
+          'INVALID_ARGUMENT',
+          'Covered paste cells must have blank inputs',
+        );
+      }
+    }
+  }
+  const result = [...sheet.merges];
+  for (let row = range.startRow; row < range.endRow; row += rows)
+    for (let column = range.startColumn; column < range.endColumn; column += columns)
+      for (const merge of merges)
+        result.push({
+          startRow: row + merge.startRow,
+          endRow: row + merge.endRow,
+          startColumn: column + merge.startColumn,
+          endColumn: column + merge.endColumn,
+        });
+  return result;
 }
 
 /** Bound the per-command cache by both source text and number of parsed formulas. */

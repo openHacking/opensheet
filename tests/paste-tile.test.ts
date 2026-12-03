@@ -120,3 +120,61 @@ it('preserves relocation results after the per-command formula cache is full', (
     expect(offset(formula, 2, -1)).toBe(offsetFormula(formula, 2, -1));
   }
 });
+
+it('rejects invalid or overlapping tile merges and hidden covered values before publishing', async () => {
+  const book = await createWorkbook({ sheets: [{ name: 'Sheet', rows: 12, columns: 4 }] });
+  try {
+    const sheet = book.getSheets()[0];
+    await sheet.range('A1').setValues([[7]]);
+    await sheet.setValidationRules([
+      {
+        id: 'cap',
+        range: sheet.range('A1').bounds,
+        rule: { kind: 'number', operator: 'lte', first: 10, allowBlank: true, policy: 'reject' },
+      },
+    ]);
+    const revision = book.revision;
+    const merge = { startRow: 0, endRow: 1, startColumn: 0, endColumn: 2 };
+    const blank = { input: { type: 'blank' as const } };
+    const anchor = { input: { type: 'number' as const, value: 9 } };
+    const tile: PasteTile = {
+      sheetId: sheet.id,
+      range: { ...merge, endRow: 2 },
+      rows: 1,
+      columns: 2,
+      cells: [anchor, blank],
+      merges: [merge],
+    };
+    for (const payload of [
+      { ...tile, merges: [merge, merge] },
+      { ...tile, merges: [{ ...merge, endColumn: 3 }] },
+      { ...tile, merges: [{ ...merge, endColumn: 1 }] },
+      { ...tile, cells: [anchor, anchor] },
+      { ...tile, cells: [anchor, { style: {} }] },
+    ]) {
+      await expect(book.execute({ type: 'core.cells.pasteTile', payload })).rejects.toThrow();
+      expect(book.revision).toBe(revision);
+      expect(book.sheetData(sheet.id).merges).toEqual([]);
+      expect(await sheet.range('A1:B2').getValues()).toEqual([
+        [7, null],
+        [null, null],
+      ]);
+    }
+    await expect(
+      book.execute({
+        type: 'core.cells.pasteTile',
+        payload: { ...tile, cells: [{ input: { type: 'number', value: 11 } }, blank] },
+      }),
+    ).rejects.toMatchObject({ code: 'VALIDATION_REJECTED' });
+    expect(book.revision).toBe(revision);
+    expect(book.sheetData(sheet.id).merges).toEqual([]);
+    expect(await sheet.range('A1').getValues()).toEqual([[7]]);
+    await book.execute({ type: 'core.cells.pasteTile', payload: tile });
+    expect(book.sheetData(sheet.id).merges).toEqual([merge, { ...merge, startRow: 1, endRow: 2 }]);
+    await book.undo();
+    expect(book.sheetData(sheet.id).merges).toEqual([]);
+    expect(await sheet.range('A1').getValues()).toEqual([[7]]);
+  } finally {
+    await book.deleteStorage();
+  }
+});

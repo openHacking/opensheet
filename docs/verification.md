@@ -1,5 +1,11 @@
 # Verification
 
+## Merged HTML clipboard tables (2026-12-03)
+
+All-content HTML paste maps table spans to native merged ranges. The parser places following cells in their original columns, handles a zero rowspan within a row group and checks the rectangular footprint before allocating covered slots. The Worker rejects overlapping ranges, values hidden under a merge, destination intersections and the worksheet merge limit before publication. Cell validation can reject the paste without publishing either the cells or the merges. [HTML table rules](https://html.spec.whatwg.org/multipage/tables.html), [command tests](../tests/paste-tile.test.ts).
+
+Chromium, Firefox and WebKit verify a table with horizontal and vertical merges, formatted and linked anchor cells, destination values under a span, repeat tiling, selective paste, a newer selection after commit, and undo, redo and reopen. Existing structured clipboard payloads retain their rectangular format. The fixtures supply HTML directly. Native clipboard capture from Excel and LibreOffice remains open. [HTML paste tests](../tests/e2e/html-clipboard.spec.ts), [clipboard lifecycle tests](../tests/e2e/clipboard.spec.ts).
+
 ## Whole-row and column keyboard selection (2026-12-03)
 
 With focus on the spreadsheet grid, Shift+Space selects the full width of the selected rows and Ctrl+Space selects the full height of the selected columns. The grid exposes both shortcuts in `aria-keyshortcuts`. Shift+F10 opens the corresponding header menu, and Escape returns focus to the grid. [Shortcut reference](https://support.microsoft.com/en-us/accessibility/excel/keyboard-shortcuts-in-excel).

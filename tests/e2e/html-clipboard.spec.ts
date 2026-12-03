@@ -314,11 +314,135 @@ test('round-trips standards-only HTML links in tiled paste and preserves links i
   ]);
 });
 
-test('rejects merged, nested and oversized HTML atomically and falls back for non-table HTML', async ({
+test('pastes rowspan and colspan with their values, style and link in a single undo step', async ({
+  page,
+}) => {
+  const html =
+    '<table><thead><tr><th colspan="2" style="font-weight: bold">Region</th><th>Units</th></tr></thead>' +
+    '<tbody><tr><td rowspan="0"><a href="https://example.com/north">North</a></td><td>Desk</td><td>5</td></tr>' +
+    '<tr><td>Lamp</td><td>8</td></tr></tbody></table>';
+  const originalRevision = await page.evaluate(async (table) => {
+    const app = window.opensheet;
+    const book = app.getWorkbook();
+    const [sheet] = book.getSheets();
+    await sheet.range('A1:B1').setValues([['old anchor', 'old covered']]);
+    const revision = book.revision;
+    app.getGrid()!.pasteHTML(table);
+    return revision;
+  }, html);
+  await expect
+    .poll(() => page.evaluate(() => window.opensheet.getWorkbook().revision))
+    .toBe(originalRevision + 1);
+  const result = await page.evaluate(async () => {
+    const app = window.opensheet;
+    const book = app.getWorkbook();
+    const [sheet] = book.getSheets();
+    const snapshot = async () => ({
+      values: await sheet.range('A1:C3').getValues(),
+      merges: book.sheetData(sheet.id).merges,
+      bold: book.getStyle((await book.getCell(sheet.id, 0, 0))?.styleId).bold,
+      link: await sheet.range('A2').getLinks(),
+    });
+    const beforeUndo = await snapshot();
+    const selected = app.selection.get();
+    await book.undo();
+    const undone = await snapshot();
+    await book.redo();
+    await app.open(book.id);
+    const reopened = app.getWorkbook();
+    const [restored] = reopened.getSheets();
+    return {
+      beforeUndo,
+      selected,
+      undone,
+      restored: {
+        values: await restored.range('A1:C3').getValues(),
+        merges: reopened.sheetData(restored.id).merges,
+        bold: reopened.getStyle((await reopened.getCell(restored.id, 0, 0))?.styleId).bold,
+        link: await restored.range('A2').getLinks(),
+      },
+    };
+  });
+  expect(result.selected).toMatchObject({ startRow: 0, endRow: 3, startColumn: 0, endColumn: 3 });
+  expect(result.beforeUndo).toEqual({
+    values: [
+      ['Region', null, 'Units'],
+      ['North', 'Desk', 5],
+      [null, 'Lamp', 8],
+    ],
+    merges: [
+      { startRow: 0, endRow: 1, startColumn: 0, endColumn: 2 },
+      { startRow: 1, endRow: 3, startColumn: 0, endColumn: 1 },
+    ],
+    bold: true,
+    link: [[{ target: 'https://example.com/north' }]],
+  });
+  expect(result.undone.values[0]).toEqual(['old anchor', 'old covered', null]);
+  expect(result.undone.merges).toEqual([]);
+  expect(result.restored).toEqual(result.beforeUndo);
+});
+
+test('tiles source spans and applies selective paste without creating merges', async ({ page }) => {
+  const result = await page.evaluate(async (url) => {
+    const { pasteClipboard }: typeof import('@opensheetjs/renderer') = await import(
+      /* @vite-ignore */ url
+    );
+    const book = window.opensheet.getWorkbook();
+    const [sheet] = book.getSheets();
+    const target = (range: string) => ({ sheetId: sheet.id, ...sheet.range(range).bounds });
+    const data = {
+      text: '',
+      html: '<table><tr><td colspan="2">Heading</td></tr><tr><td>5</td><td>6</td></tr></table>',
+    };
+    await pasteClipboard(book, target('A1:D4'), data);
+    const tiled = await sheet.range('A1:D4').getValues();
+    await pasteClipboard(book, target('A6:B7'), data, { mode: 'values' });
+    const selected = await sheet.range('A6:B7').getValues();
+    const revision = book.revision;
+    const overlap = await pasteClipboard(book, target('B1'), data).then(
+      () => 'applied',
+      (error) => error.code,
+    );
+    return {
+      tiled,
+      selected,
+      merges: book.sheetData(sheet.id).merges,
+      overlap,
+      sameRevision: book.revision === revision,
+      after: await sheet.range('A1:D4').getValues(),
+    };
+  }, `/@fs${process.cwd()}/packages/renderer/src/index.ts`);
+  expect(result.tiled).toEqual([
+    ['Heading', null, 'Heading', null],
+    [5, 6, 5, 6],
+    ['Heading', null, 'Heading', null],
+    [5, 6, 5, 6],
+  ]);
+  expect(result.selected).toEqual([
+    ['Heading', null],
+    [5, 6],
+  ]);
+  expect(result.merges).toEqual(
+    [0, 2].flatMap((row) =>
+      [0, 2].map((column) => ({
+        startRow: row,
+        endRow: row + 1,
+        startColumn: column,
+        endColumn: column + 2,
+      })),
+    ),
+  );
+  expect(result.overlap).toBe('INVALID_RANGE');
+  expect(result.sameRevision).toBe(true);
+  expect(result.after).toEqual(result.tiled);
+});
+
+test('rejects invalid spans, nested and oversized HTML atomically and falls back for non-table HTML', async ({
   page,
 }) => {
   for (const html of [
-    '<table><tr><td colspan="2">merged</td></tr></table>',
+    '<table><thead><tr><td rowspan="2">overrun</td></tr></thead><tbody><tr><td>body</td></tr></tbody></table>',
+    '<table><tr><td>first</td><td rowspan="2">occupied</td></tr><tr><td colspan="2">overlap</td></tr></table>',
     '<table><tr><td><table><tr><td>nested</td></tr></table></td></tr></table>',
     '<table><tr>' + '<td>x</td>'.repeat(1001) + '</tr></table>',
   ]) {

@@ -47,6 +47,7 @@ export class CanvasGrid {
   private fetchError?: unknown;
   private disposed = false;
   private selectionRevision = 0;
+  private selectionUpdates = 0;
   private dataJumpAbort?: AbortController;
   private dataJumpEpoch = 0;
   private dataJumpProcessing?: number;
@@ -435,6 +436,7 @@ export class CanvasGrid {
     this.headerAnchor = header;
     this.selected = header ? { ...selection } : this.expandSelection(selection);
     this.selectionRevision++;
+    this.selectionUpdates++;
     this.cellEditor.selectionChanged(this.selected);
     if (this.layoutState.dirty) this.layout();
     if (!header) this.revealCell(this.selected.startRow, this.selected.startColumn);
@@ -1175,14 +1177,23 @@ export class CanvasGrid {
   }
   pasteHTML(html: string, fallbackText = '') {
     if (this.disposed || this.options.readOnly) return;
-    const revision = this.selectionRevision;
+    const baseRevision = this.book.revision;
+    const canSelect = this.capturePasteSelection(baseRevision);
     this.run(async () => {
       const selection = await pasteHTML(this.book, this.selected, html, fallbackText, {
-        baseRevision: this.book.revision,
+        baseRevision,
         ...this.validationReview(),
       });
-      if (!this.disposed && this.selectionRevision === revision) this.setSelection(selection);
+      if (canSelect()) this.setSelection(selection);
     });
+  }
+  capturePasteSelection(baseRevision: number) {
+    const updates = this.selectionUpdates;
+    // The paste itself can expand the current selection around its new merges.
+    return () =>
+      !this.disposed &&
+      updates === this.selectionUpdates &&
+      this.book.revision === baseRevision + 1;
   }
   dispose() {
     if (this.disposed) return;

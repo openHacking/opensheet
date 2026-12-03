@@ -1,5 +1,11 @@
 import { numericSeries } from '../numeric-series.js';
-import { createTileOffsetter, tileCell, validatePasteTile, type PasteTile } from '../paste-tile.js';
+import {
+  createTileOffsetter,
+  pasteTileMerges,
+  tileCell,
+  validatePasteTile,
+  type PasteTile,
+} from '../paste-tile.js';
 import { calendarSeries } from '../calendar-series.js';
 import { FormulaCalculation } from '../calculation.js';
 import { selectiveCopyCell } from '../selective-copy.js';
@@ -93,6 +99,7 @@ export function cellsCommand(s: WorkbookSnapshot, command: Command, names = fals
     case 'core.cells.pasteTile': {
       const tile = p as PasteTile;
       let units = validatePasteTile(sh, tile);
+      const merges = pasteTileMerges(sh, tile);
       const charge = (extra: number) => {
         units += extra;
         assert(
@@ -112,6 +119,7 @@ export function cellsCommand(s: WorkbookSnapshot, command: Command, names = fals
         const item = tileCell(tile, row, column, () => {}, offset);
         applyPastedCell(s, cell(sh, row, column), item);
       });
+      if (merges) sh.merges = merges;
       break;
     }
     case 'core.cells.paste':

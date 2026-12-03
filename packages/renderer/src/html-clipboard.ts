@@ -10,6 +10,7 @@ import {
   type Scalar,
   type CellInput,
   type CellStyle,
+  type Rect,
 } from '@opensheetjs/core';
 
 export type HtmlClipboardCell = {
@@ -179,7 +180,9 @@ function styleOf(cell: HTMLElement): CellStyle {
 }
 
 /** Parse in an inert template; never attach clipboard DOM to the live document. */
-export function parseClipboardHTML(html: string): HtmlClipboardCell[][] | null {
+export function parseClipboardHTML(
+  html: string,
+): { rows: HtmlClipboardCell[][]; merges: Rect[] } | null {
   if (html.length > 2 * 1024 * 1024)
     throw new OpenSheetError('LIMIT_EXCEEDED', 'Paste is too large');
   const template = document.createElement('template');
@@ -209,13 +212,33 @@ export function parseClipboardHTML(html: string): HtmlClipboardCell[][] | null {
     );
   if (table.querySelector('table'))
     throw new OpenSheetError('UNSUPPORTED_FEATURE', 'Nested clipboard tables are not supported');
-  const rows: HtmlClipboardCell[][] = [];
+  const tableRows = table.rows;
+  if (tableRows.length > LIMITS.rows)
+    throw new OpenSheetError('LIMIT_EXCEEDED', 'Paste has too many rows');
+  const rows: HtmlClipboardCell[][] = Array.from({ length: tableRows.length }, () => []);
+  const merges: Rect[] = [];
+  const blank: HtmlClipboardCell = { input: { type: 'blank' }, style: {} };
   let width = 0;
-  for (const tr of table.rows) {
-    const row: HtmlClipboardCell[] = [];
+  let groupEnd = 0;
+  for (let rowIndex = 0; rowIndex < tableRows.length; rowIndex++) {
+    const tr = tableRows[rowIndex];
+    const row = rows[rowIndex];
+    if (rowIndex === groupEnd) {
+      groupEnd++;
+      while (groupEnd < tableRows.length && tableRows[groupEnd].parentElement === tr.parentElement)
+        groupEnd++;
+    }
+    let column = 0;
     for (const cell of tr.cells) {
-      if (cell.rowSpan !== 1 || cell.colSpan !== 1)
-        throw new OpenSheetError('UNSUPPORTED_FEATURE', 'Unmerge the source table before pasting');
+      while (row[column]) column++;
+      const endColumn = column + cell.colSpan;
+      const endRow = cell.rowSpan === 0 ? groupEnd : rowIndex + cell.rowSpan;
+      width = Math.max(width, endColumn);
+      if (width > LIMITS.columns || rows.length * width > LIMITS.rangeCells)
+        throw new OpenSheetError('LIMIT_EXCEEDED', 'Paste dimensions are too large');
+      const merged = endRow !== rowIndex + 1 || endColumn !== column + 1;
+      if (endRow > groupEnd || (source && (cell.rowSpan !== 1 || cell.colSpan !== 1)))
+        throw new OpenSheetError('INVALID_ARGUMENT', 'Invalid clipboard table span');
       if (source) {
         let payload: any;
         try {
@@ -237,39 +260,42 @@ export function parseClipboardHTML(html: string): HtmlClipboardCell[][] | null {
           !style.success ||
           !note.success ||
           !link.success ||
-          source.row + rows.length >= LIMITS.rows ||
-          source.column + row.length >= LIMITS.columns
+          source.row + rowIndex >= LIMITS.rows ||
+          source.column + column >= LIMITS.columns
         )
           throw new OpenSheetError('INVALID_ARGUMENT', 'Invalid structured clipboard cell');
-        row.push({
+        row[column] = {
           input: input.data,
           value: value.data,
           style: style.data,
           note: note.data,
           link: link.data,
-          source: { row: source.row + rows.length, column: source.column + row.length },
-        });
+          source: { row: source.row + rowIndex, column: source.column + column },
+        };
       } else {
         const { text, link } = readExternalCell(cell);
-        row.push({ input: parseInput(text), style: styleOf(cell), externalText: text, link });
+        row[column] = { input: parseInput(text), style: styleOf(cell), externalText: text, link };
       }
-      width = Math.max(width, row.length);
-      if (width > LIMITS.columns || (rows.length + 1) * width > LIMITS.rangeCells)
-        throw new OpenSheetError('LIMIT_EXCEEDED', 'Paste dimensions are too large');
+      if (merged) {
+        merges.push({ startRow: rowIndex, endRow, startColumn: column, endColumn });
+        for (let r = rowIndex; r < endRow; r++) {
+          for (let c = column; c < endColumn; c++) {
+            if (r === rowIndex && c === column) continue;
+            if (rows[r][c])
+              throw new OpenSheetError('INVALID_ARGUMENT', 'Overlapping clipboard table spans');
+            rows[r][c] = blank;
+          }
+        }
+      }
+      column = endColumn;
     }
-    if (rows.length + 1 > LIMITS.rows)
-      throw new OpenSheetError('LIMIT_EXCEEDED', 'Paste has too many rows');
-    // Ragged rows are padded below, including entirely empty rows. Bound the
-    // eventual rectangular allocation even when this row contains no cells.
-    if ((rows.length + 1) * width > LIMITS.rangeCells)
-      throw new OpenSheetError('LIMIT_EXCEEDED', 'Paste dimensions are too large');
-    rows.push(row);
   }
   if (!rows.length || !width)
     throw new OpenSheetError('INVALID_ARGUMENT', 'Clipboard table has no cells');
   if (source && rows.some((row) => row.length !== width))
     throw new OpenSheetError('INVALID_ARGUMENT', 'Structured clipboard must be rectangular');
-  return rows.map((row) =>
-    Array.from({ length: width }, (_, i) => row[i] ?? { input: { type: 'blank' }, style: {} }),
-  );
+  return {
+    rows: rows.map((row) => Array.from({ length: width }, (_, i) => row[i] ?? blank)),
+    merges,
+  };
 }

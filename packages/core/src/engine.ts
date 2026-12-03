@@ -6,7 +6,13 @@ import { validateNavigationArguments } from './navigation-validation.js';
 import { fillBounds, fillDirection, type FillDirection } from './fill-direction.js';
 import { numericSeries } from './numeric-series.js';
 import { calendarSeries } from './calendar-series.js';
-import { createTileOffsetter, tileCell, validatePasteTile, type PasteTile } from './paste-tile.js';
+import {
+  createTileOffsetter,
+  pasteTileMerges,
+  tileCell,
+  validatePasteTile,
+  type PasteTile,
+} from './paste-tile.js';
 import { compareSortKeys, sortColumns, sortKey } from './sort-values.js';
 import { AxisIndex } from './axis-index.js';
 import { overlay } from './copy-on-write.js';
@@ -3391,7 +3397,8 @@ export class Engine {
           !direction &&
           !(
             ['core.cells.paste', 'core.cells.pasteTile'].includes(command.type) &&
-            !changesStyles(command)
+            !changesStyles(command) &&
+            !(command.type === 'core.cells.pasteTile' && (command.payload as PasteTile).merges)
           ) &&
           ![
             'core.cells.set',
@@ -3645,6 +3652,7 @@ export class Engine {
     const sh = metadata.snapshot.sheets.find((sheet) => sheet.id === tile.sheetId);
     assert(sh, 'INVALID_ARGUMENT', 'Sheet no longer exists');
     let units = validatePasteTile(sh, tile);
+    const merges = pasteTileMerges(sh, tile);
     const charge = (extra: number) => {
       units += extra;
       assert(
@@ -3681,6 +3689,7 @@ export class Engine {
           }
         await this.storeBlock(address, cells, next, metadata);
       }
+    if (merges) sh.merges = merges;
   }
   private async copySpecial(command: Command, next: Head, metadata: Metadata) {
     const {

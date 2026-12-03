@@ -10,6 +10,7 @@ export const LIMITS = {
   rangeCells: 200000,
   text: 32768,
 };
+export const MAX_SHEET_MERGES = 10_000;
 const id = z
   .string()
   .min(1)
@@ -93,7 +94,7 @@ export const sheetSchema = z.object({
     z.string(),
     z.object({ size: z.number().min(0).max(2000).optional(), hidden: z.boolean().optional() }),
   ),
-  merges: z.array(rectSchema).max(10000),
+  merges: z.array(rectSchema).max(MAX_SHEET_MERGES),
   freeze: z.object({ rows: z.number().int().min(0), columns: z.number().int().min(0) }),
   filter: filterSchema,
   hidden: z.boolean(),

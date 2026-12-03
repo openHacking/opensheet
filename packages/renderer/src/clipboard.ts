@@ -110,13 +110,15 @@ export async function pasteHTML(
 ): Promise<Selection> {
   if (options.signal?.aborted) throw new OpenSheetError('ABORTED', 'Operation cancelled');
   const target = { ...selected };
-  const rows = parseClipboardHTML(html);
-  if (!rows) return pasteText(book, target, fallbackText, options);
+  const parsed = parseClipboardHTML(html);
+  if (!parsed) return pasteText(book, target, fallbackText, options);
+  const { rows, merges } = parsed;
+  const keepMerges = merges.length > 0 && (options.mode === undefined || options.mode === 'all');
   const dimensions = pasteDimensions(target, rows.length, rows[0].length);
   let units = 0;
   for (const row of rows) for (const cell of row) units += JSON.stringify(cell).length + 32;
   guardPasteExpansion(dimensions, rows.length, rows[0].length, units);
-  if (dimensions.rows !== rows.length || dimensions.columns !== rows[0].length) {
+  if (keepMerges || dimensions.rows !== rows.length || dimensions.columns !== rows[0].length) {
     const cells = rows.flatMap((row) =>
       row.map((cell) => {
         const input =
@@ -155,6 +157,7 @@ export async function pasteHTML(
           rows: rows.length,
           columns: rows[0].length,
           cells,
+          ...(keepMerges ? { merges } : {}),
         },
       },
       options,
