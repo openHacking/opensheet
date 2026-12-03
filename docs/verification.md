@@ -1,5 +1,19 @@
 # Verification
 
+## Deterministic agent task evidence (2026-12-03)
+
+Run `node scripts/agent-workflow-acceptance.mjs benchmarks/NEW-REPORT.json` from the workspace. It starts a fresh Vite server, runs the three agent test files serially in Chromium, Firefox and WebKit, and writes a report with source hashes, browser versions, test outcomes and nine task samples. It fails if a browser is missing evidence or the tests fail, skip or flake. [Raw report](../benchmarks/agent-workflow-acceptance-2026-12-03.json).
+
+| Task | Inspected cells | Occupied cells returned | Export positions | Changed cells | Additional apply attempts |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Two-cell edit | 9 | 0 | 0 | 2 | 1 |
+| Atomic batch | 12 | 0 | 0 | 2 | 2 |
+| Formula repair and safe CSV | 6 | 4 | 4 | 1 | 1 |
+
+All three engines agree on these counts for their individual samples. Each task commits one revision. A stale plan and the atomic batch's wrong second identity leave the revision unchanged. The formula task additionally rejects an oversized read and malformed command, verifies that its adjacent instruction-like text remains data, and checks that the CSV escapes the text. The companion tests cover declined and stale validation approval and failed verification after a successful commit.
+
+The counted reads are public SDK calls on a separate Worker workbook with no editor attached. Counts include returned cell positions and axis IDs, with physical storage reads outside the measurement. Each sample records elapsed wall time for awaited SDK phases. Fixture setup, competing edits, undo, redo and reopen are outside the timing. The report covers local deterministic tasks and invokes no model or provider.
+
 ## Rectangle-scoped occupied-cell scans (2026-12-03)
 
 Chromium, Firefox and WebKit page through a rectangle at one result per request. They verify stored zero, false and styled blank values, reject a cursor from a different scope, resume using the same cursor after reopen, and check that row and column insertion invalidates the old cursor. A fresh scan still finds the inserted cell when its physical row and column IDs lie beyond the visible rectangle. The range validation tests cover negative coordinates and sheet bounds. [Browser tests](../tests/e2e/scan-cell-range.spec.ts).

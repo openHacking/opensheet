@@ -2,65 +2,77 @@ import { resolve } from 'node:path';
 import { expect, test } from '@playwright/test';
 import { createWorkbookFile, type ValidationWarningDetails } from '@opensheetjs/core';
 
-test('reviews and commits a bounded multi-command batch atomically', async ({ page }) => {
+test('reviews and commits a bounded multi-command batch atomically', async ({ page }, info) => {
   await page.goto('/#budget');
   await expect(page.locator('#scene-title')).toHaveText('Budget Simulator');
   const result = await page.evaluate(
-    async ({ url, input }) => {
-      const { prepareAtomicBatch, applyAtomicBatch } = await import(/* @vite-ignore */ url);
-      const app = window.opensheet;
-      await app.load(JSON.parse(input));
-      let book = app.getWorkbook();
-      let sheet = book.getSheets()[0];
-      await sheet.range('A1:B1').setValues([[1, '=do not execute']]);
-      await sheet.range('A3:B3').setValues([[3, 'neighbor']]);
-      const edits = [
-        { sheetId: sheet.id, row: 0, column: 0, value: 10 },
-        { sheetId: sheet.id, row: 2, column: 0, value: 30 },
-      ] as const;
-      const stale = await prepareAtomicBatch(book, edits);
-      await sheet.range('C1').setValues([[99]]);
-      const staleError = await applyAtomicBatch(book, stale).then(
-        () => 'success',
-        (error: { code?: string }) => error.code,
+    async ({ url, metricsUrl }) => {
+      const { prepareAtomicBatch, applyAtomicBatch } = (await import(
+        /* @vite-ignore */ url
+      )) as typeof import('../../examples/agent-atomic-batch.js');
+      const { measureAgentTask, withAgentTaskWorkbook } = (await import(
+        /* @vite-ignore */ metricsUrl
+      )) as typeof import('./agent-task-metrics.js');
+      return withAgentTaskWorkbook(
+        { sheets: [{ name: 'Data', rows: 100, columns: 26 }] },
+        async (book, reopen) => {
+          const sheet = book.getSheets()[0];
+          await sheet.range('A1:B1').setValues([[1, '=do not execute']]);
+          await sheet.range('A3:B3').setValues([[3, 'neighbor']]);
+          const edits = [
+            { sheetId: sheet.id, row: 0, column: 0, value: 10 },
+            { sheetId: sheet.id, row: 2, column: 0, value: 30 },
+          ] as const;
+          const metrics = measureAgentTask(book);
+          const prepare = () => prepareAtomicBatch(book, edits);
+          const stale = await metrics.measure('prepare', prepare);
+          await sheet.range('C1').setValues([[99]]);
+          const staleError = await metrics
+            .measure('apply-stale', () => applyAtomicBatch(book, stale))
+            .then(
+              () => 'success',
+              (error: { code?: string }) => error.code,
+            );
+          const plan = await metrics.measure('reprepare', prepare);
+          const invalid = structuredClone(plan);
+          invalid.changes[1].cell.expected.rowId += 1;
+          const before = book.revision;
+          const failure = await metrics
+            .measure('apply-invalid-guard', () => applyAtomicBatch(book, invalid))
+            .then(
+              () => 'success',
+              (error: { code?: string }) => error.code,
+            );
+          const afterFailure = book.revision;
+          const afterFailureValues = await sheet.range('A1:B3').getValues();
+          const applied = await metrics.measure('apply-current', () =>
+            applyAtomicBatch(book, plan),
+          );
+          metrics.restore();
+          const after = await sheet.range('A1:C3').getValues();
+          await book.undo();
+          const undone = await sheet.range('A1:C3').getValues();
+          await book.redo();
+          const reopened = await (await reopen()).getSheets()[0].range('A1:C3').getValues();
+          return {
+            staleError,
+            failure,
+            before,
+            afterFailure,
+            afterFailureValues,
+            summary: plan.changes.map((item) => item.summary),
+            applied,
+            after,
+            undone,
+            reopened,
+            samples: metrics.samples,
+          };
+        },
       );
-      const plan = await prepareAtomicBatch(book, edits);
-      const invalid = structuredClone(plan);
-      invalid.changes[1].cell.expected.rowId += 1;
-      const before = book.revision;
-      const failure = await applyAtomicBatch(book, invalid).then(
-        () => 'success',
-        (error: { code?: string }) => error.code,
-      );
-      const afterFailure = book.revision;
-      const afterFailureValues = await sheet.range('A1:B3').getValues();
-      const applied = await applyAtomicBatch(book, plan);
-      const after = await sheet.range('A1:C3').getValues();
-      await book.undo();
-      const undone = await sheet.range('A1:C3').getValues();
-      await book.redo();
-      await app.open(book.id);
-      book = app.getWorkbook();
-      sheet = book.getSheets()[0];
-      const reopened = await sheet.range('A1:C3').getValues();
-      return {
-        staleError,
-        failure,
-        before,
-        afterFailure,
-        afterFailureValues,
-        summary: plan.changes.map((item: { summary: string }) => item.summary),
-        applied,
-        after,
-        undone,
-        reopened,
-      };
     },
     {
       url: `/@fs/${resolve('examples/agent-atomic-batch.ts')}`,
-      input: JSON.stringify(
-        createWorkbookFile({ sheets: [{ name: 'Data', rows: 100, columns: 26 }] }),
-      ),
+      metricsUrl: `/@fs/${resolve('tests/e2e/agent-task-metrics.ts')}`,
     },
   );
   expect(result.staleError).toBe('REVISION_CONFLICT');
@@ -86,6 +98,23 @@ test('reviews and commits a bounded multi-command batch atomically', async ({ pa
     [3, 'neighbor', null],
   ]);
   expect(result.reopened).toEqual(result.after);
+  expect(result.samples.reduce((sum, sample) => sum + sample.inspectedCells, 0)).toBe(12);
+  expect(
+    result.samples.every((sample) => sample.snapshotRequests === 0 && sample.rangeReads === 0),
+  ).toBe(true);
+  const previous = result.undone.flat();
+  const changedCells = result.reopened
+    .flat()
+    .filter((value, index) => value !== previous[index]).length;
+  await info.attach('agent-task-evidence', {
+    contentType: 'application/json',
+    body: JSON.stringify({
+      task: 'atomic-batch',
+      samples: result.samples,
+      changedCells,
+      checkedWitnesses: 2,
+    }),
+  });
 });
 
 test('reports an unverified committed batch without implying retry is safe', async ({ page }) => {
