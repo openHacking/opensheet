@@ -302,6 +302,14 @@ const definitionsInput: ReadonlyArray<
     'Exact/wildcard or ordered approximate match; approximate is the default.',
   ],
   [
+    'HLOOKUP',
+    3,
+    4,
+    'HLOOKUP(value, table, row, [approximate])',
+    'lookup',
+    'Search the first row for an exact, wildcard or ordered approximate match and return a cell below it.',
+  ],
+  [
     'XLOOKUP',
     3,
     6,
@@ -489,6 +497,7 @@ const definitionsInput: ReadonlyArray<
 
 export function acceptsOmittedArgument(name: string, index: number): boolean {
   if (name === 'TEXTBEFORE' || name === 'TEXTAFTER') return index >= 2 && index <= 5;
+  if (name === 'HLOOKUP') return index === 3;
   return (
     (name === 'XMATCH' || name === 'WORKDAY.INTL' || name === 'NETWORKDAYS.INTL') &&
     (index === 2 || index === 3)

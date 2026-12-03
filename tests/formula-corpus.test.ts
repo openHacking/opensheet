@@ -14,6 +14,7 @@ import {
   formulaCorpus,
   formulaInputs,
   formulaLookupInputs,
+  horizontalLookupInputs,
   orderedLookupInputs,
 } from './fixtures/formula-corpus.js';
 
@@ -38,6 +39,17 @@ describe('independent formula contract corpus', () => {
     const expression = parseFormula('XMATCH(65535,A1:A65536,0,2)');
     expect(evaluateFormula(expression, read, 64)).toBe(65535);
     expect(read.mock.calls.length).toBeLessThanOrEqual(18);
+  });
+
+  it('reads horizontal keys and only the requested result cell', () => {
+    const read = vi.fn(({ row, column }) => (row === 0 ? column + 1 : 23));
+    const expression = parseFormula('HLOOKUP(2,A1:E3,3,FALSE)');
+    expect(evaluateFormula(expression, read)).toBe(23);
+    expect(read.mock.calls.map(([{ row, column }]) => [row, column])).toEqual([
+      [0, 0],
+      [0, 1],
+      [2, 1],
+    ]);
   });
 
   it('computes conditional extrema without summing values or bypassing criteria limits', () => {
@@ -233,13 +245,12 @@ describe('independent formula contract corpus', () => {
     expect(evaluateFormula(parseFormula(expression), () => null)).toEqual(expected);
   });
   it.each(formulaCorpus)('%s [%s]', (expression, expected) => {
-    const value = evaluateFormula(parseFormula(expression), (ref) =>
-      ref.column === 0
-        ? (formulaInputs[ref.row] ?? null)
-        : ref.column >= 6
-          ? (orderedLookupInputs[ref.row]?.[ref.column - 6] ?? null)
-          : (formulaLookupInputs[ref.row]?.[ref.column - 3] ?? null),
-    );
+    const value = evaluateFormula(parseFormula(expression), ({ row, column }) => {
+      if (column === 0) return formulaInputs[row] ?? null;
+      if (column >= 9) return horizontalLookupInputs[row]?.[column - 9] ?? null;
+      if (column >= 6) return orderedLookupInputs[row]?.[column - 6] ?? null;
+      return formulaLookupInputs[row]?.[column - 3] ?? null;
+    });
     expect(value).toEqual(expected);
   });
 
@@ -255,6 +266,7 @@ describe('independent formula contract corpus', () => {
         await sheet.range('A1:A7').setValues([[true], ['7'], [2], [null], [''], [null], [false]]);
         await sheet.range('D1:E5').setValues(formulaLookupInputs);
         await sheet.range('G1:I5').setValues(orderedLookupInputs);
+        await sheet.range('J1:N4').setValues(horizontalLookupInputs);
         await sheet.range('A6').setFormulas([['1/0']]);
         await sheet
           .range(`B1:B${formulaCorpus.length}`)

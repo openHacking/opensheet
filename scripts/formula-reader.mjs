@@ -59,13 +59,17 @@ try {
   const sheet = XLSX.utils.aoa_to_sheet([[true], ['7'], [2], [null], [''], [null], [false]]);
   XLSX.utils.sheet_add_aoa(sheet, corpusModule.formulaLookupInputs, { origin: 'D1' });
   XLSX.utils.sheet_add_aoa(sheet, corpusModule.orderedLookupInputs, { origin: 'G1' });
+  if (formulaCorpus.some(([, , tag]) => tag === 'lookup-hlookup'))
+    XLSX.utils.sheet_add_aoa(sheet, corpusModule.horizontalLookupInputs, { origin: 'J1' });
   sheet.A6 = { t: 'n', f: '1/0' };
   const expressions = [...formulaCorpus.map(([expression]) => expression), ...probes];
   expressions.forEach((expression, i) => {
     sheet[`B${i + 1}`] = { t: 'n', f: toXlsxFormula(expression) };
     sheet[`C${i + 1}`] = { t: 's', v: expression };
   });
-  sheet['!ref'] = `A1:I${expressions.length}`;
+  const extent = XLSX.utils.decode_range(sheet['!ref']);
+  extent.e.r = Math.max(extent.e.r, expressions.length - 1);
+  sheet['!ref'] = XLSX.utils.encode_range(extent);
   const workbook = XLSX.utils.book_new();
   XLSX.utils.book_append_sheet(workbook, sheet, 'Semantics');
   workbook.Workbook = {

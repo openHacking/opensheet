@@ -25,6 +25,47 @@ import { mayDifferInPowerPrecedence } from '../packages/adapter-sheetjs/src/form
 import { buildSheetJS } from '../packages/adapter-sheetjs/src/export.js';
 import { evaluateFormula, parseFormula } from '@opensheetjs/formula';
 import { parseSpreadsheetFormula } from '../packages/formula/src/parser.js';
+import { formulaCorpus } from './fixtures/formula-corpus.js';
+
+it.each(['source', 'recalculated'])(
+  'recalculates and round-trips horizontal lookups in the %s XLSX workbook',
+  async (kind) => {
+    const prefix = 'benchmarks/formula-reader-hlookup-2026-12-03';
+    const evidence = JSON.parse(readFileSync(`${prefix}.json`, 'utf8'));
+    const bytes = readFileSync(`${prefix}.${kind}.xlsx`);
+    expect(createHash('sha256').update(bytes).digest('hex')).toBe(
+      kind === 'source' ? evidence.sourceSha256 : evidence.recalculatedSha256,
+    );
+    const cases = formulaCorpus.filter(([, , tag]) => tag === 'lookup-hlookup');
+    const source = XLSX.read(bytes);
+    const { file, report } = fromSheetJS(source);
+    expect(report.issues).toContainEqual(
+      expect.objectContaining({ code: 'XLSX_LOOKUP_IMPORT_INTEROP', count: cases.length }),
+    );
+    const book = await new Workbook(file).ready();
+    try {
+      const [sheet] = book.getSheets();
+      await sheet.range('C1').setValues([['Expire imported caches']]);
+      expect(await sheet.range(`B1:B${cases.length}`).getValues()).toEqual(
+        cases.map(([, expected]) => [expected]),
+      );
+      const exported = writeXlsx(await book.toNativeJSON(), XLSX);
+      expect(exported.report.issues).toContainEqual(
+        expect.objectContaining({ code: 'XLSX_LOOKUP_EXPORT_INTEROP', count: cases.length }),
+      );
+      const saved = XLSX.read(exported.bytes, { xlfn: true }).Sheets.Semantics;
+      for (let row = 1; row <= cases.length; row++) {
+        const ref = `B${row}`;
+        expect(saved[ref].f, ref).toMatch(/^HLOOKUP\(/);
+        expect(parseFormula(saved[ref].f), ref).toEqual(
+          parseFormula(source.Sheets.Semantics[ref].f),
+        );
+      }
+    } finally {
+      await book.deleteStorage();
+    }
+  },
+);
 
 it.each(['source', 'recalculated'])(
   'recalculates and round-trips text delimiters in the %s XLSX workbook',

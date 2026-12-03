@@ -21,7 +21,7 @@ Unreleased 0.2.0-dev.0 development candidate. The [generated function reference]
 
 ## Text and boolean function profile
 
-The registry now contains 81 functions, including zero-argument `TRUE()`/`FALSE()` and `LEFT`, `RIGHT`, `MID`, `LEN`, `TRIM`, `UPPER`, `LOWER`, `EXACT`, `UNICODE`, `UNICHAR`, `CLEAN`, `SUBSTITUTE`, `REPLACE`, `REPT`, `FIND`, `SEARCH`, `TEXTBEFORE`, `TEXTAFTER`, `CONCAT`, `TEXTJOIN`.
+The registry now contains 82 functions, including zero-argument `TRUE()`/`FALSE()` and `LEFT`, `RIGHT`, `MID`, `LEN`, `TRIM`, `UPPER`, `LOWER`, `EXACT`, `UNICODE`, `UNICHAR`, `CLEAN`, `SUBSTITUTE`, `REPLACE`, `REPT`, `FIND`, `SEARCH`, `TEXTBEFORE`, `TEXTAFTER`, `CONCAT`, `TEXTJOIN`.
 
 - Character positions and lengths count Unicode code points, not UTF-16 units or grapheme clusters. Supplementary emoji count once; combining marks and variation selectors count separately. Legacy Excel compatibility modes may differ.
 - Text-producing functions cap output at 32,767 UTF-16 code units and return `#VALUE!` above that limit. `LEN` can inspect longer input. Range joins stream without retaining an item array, including empty ranges; work budgets still apply.
@@ -92,17 +92,20 @@ This is the explicit supported coercion/error profile; per-reader differences re
 
 ## Lookup profile
 
-INDEX, MATCH, VLOOKUP, XLOOKUP and XMATCH share a streaming lookup runner in pure and Worker evaluation. The explicit supported modes are:
+INDEX, MATCH, VLOOKUP, HLOOKUP, XLOOKUP and XMATCH share a streaming lookup runner in pure and Worker evaluation.
 
 | Function | Supported                                                                                                                          | Explicitly unsupported                                              |
 | -------- | ---------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------- |
 | INDEX    | Scalar positive row/column indices; one-row two-argument form indexes columns; indices truncate toward zero                        | Zero-index array/reference results, multiple areas, computed arrays |
 | MATCH    | Match type 0 exact/wildcard; 1 or omitted ascending nearest; -1 descending nearest, in a row or column vector                      | Mixed-type or unsorted approximate vectors, matrix inputs           |
 | VLOOKUP  | FALSE/0 exact/wildcard; TRUE or omitted ascending nearest in the first column; scalar result column                                | Mixed-type or unsorted approximate keys                             |
+| HLOOKUP  | FALSE/0 exact/wildcard or TRUE/omitted ascending nearest in the first row. Returns one cell in the specified 1-based row.           | Mixed-type or unsorted approximate keys                             |
 | XLOOKUP  | Scalar vector result, exact/nearest/wildcard linear search and exact/nearest binary search on sorted keys; lazy not-found fallback | Binary wildcard search, matrix/array results, computed arrays       |
 | XMATCH   | 1-based position in a row or column, with the XLOOKUP match and search modes and exact forward search by default                    | Binary wildcard search, matrix inputs, computed arrays               |
 
-Unsupported modes return `#VALUE!` instead of silently changing their meaning. Out-of-range INDEX/VLOOKUP result coordinates return `#REF!`; no match returns `#N/A` unless XLOOKUP has a fallback. Return vectors must have the same shape as lookup vectors. Only the selected result cell is read. Ordered MATCH/VLOOKUP scans and verifies the entire key vector, returning the last duplicate candidate; unsorted or mixed-type keys return `#VALUE!`. XLOOKUP nearest-mode ties retain the first candidate in the selected direction and do not require sorted data. All scans remain subject to the formula work budget.
+Unsupported modes return `#VALUE!`. A result index past the end of an INDEX, VLOOKUP or HLOOKUP table returns `#REF!`. A miss returns `#N/A` unless XLOOKUP has a fallback. Return vectors must have the same shape as lookup vectors. Lookups read only the selected result cell. Ordered MATCH, VLOOKUP and HLOOKUP scans verify the entire key vector and return the last duplicate candidate. Unsorted or mixed-type keys return `#VALUE!`. XLOOKUP nearest-mode ties retain the first candidate in the selected direction and do not require sorted data. All scans remain subject to the formula work budget.
+
+HLOOKUP truncates its row index toward zero. With four arguments, an empty final slot acts as FALSE. With three arguments, HLOOKUP uses the default ascending search. [Microsoft HLOOKUP](https://support.microsoft.com/en-us/excel/functions/hlookup-function), [reader findings](formula-reader-findings.md#hlookup-horizontal-tables-2026-12-03).
 
 Matching is case-insensitive and type-sensitive: number 7 and text "7" remain distinct. Blanks compare as numeric zero; empty text remains text. Blank result cells return zero. Approximate comparisons use values of the same type and locale-independent lowercase UTF-16 text ordering. Encountered lookup-cell errors propagate; unvisited later cells and an unused fallback are not evaluated. Text comparisons and wildcard matching consume the per-expression budget shared with conditional aggregates; exhaustion returns `#LIMIT!`, including in binary lookup. Patterns are limited to 32,767 units. XLOOKUP exact mode treats wildcard characters literally. Reference-work budgets also apply.
 

@@ -3,6 +3,7 @@ import {
   formulaCorpus,
   date1904Corpus,
   formulaLookupInputs,
+  horizontalLookupInputs,
   orderedLookupInputs,
 } from '../fixtures/formula-corpus.js';
 import { createWorkbookFile } from '@opensheetjs/core';
@@ -77,6 +78,55 @@ test('XMATCH returns a position and drives INDEX through edits, undo and reopen'
   expect(result.initial).toEqual([[3, 10]]);
   expect(result.changed).toEqual([[4, 30]]);
   expect(result.undone).toEqual(result.initial);
+  expect(result.reopened).toEqual(result.changed);
+});
+
+test('HLOOKUP follows cross-sheet header and result edits through history and reopen', async ({
+  page,
+}) => {
+  await page.goto('/');
+  await expect(page.locator('#scene-select')).toBeEnabled();
+  const result = await page.evaluate(async () => {
+    const app = window.opensheet;
+    const book = app.getWorkbook();
+    const [summary] = book.getSheets();
+    const prices = await book.addSheet('Price bands');
+    await prices.range('A1:D2').setValues([
+      [10, 20, 20, 40],
+      [100, 200, 210, 400],
+    ]);
+    await summary
+      .range('A1:B1')
+      .setFormulas([
+        ["HLOOKUP(20,'Price bands'!A1:D2,2,FALSE)", "HLOOKUP(25,'Price bands'!A1:D2,2)"],
+      ]);
+    const read = () => summary.range('A1:B1').getValues();
+    const initial = await read();
+    await book.transaction({}, async (tx) => {
+      const table = tx.getSheetById(prices.id)!;
+      await table.range('B1').setValues([[15]]);
+      await table.range('C2').setValues([[215]]);
+    });
+    const changed = await read();
+    await book.undo();
+    const undone = await read();
+    await book.redo();
+    await prices.insertColumns(0);
+    const shifted = await read();
+    await app.open(book.id);
+    const [reopened] = app.getWorkbook().getSheets();
+    return {
+      initial,
+      changed,
+      undone,
+      shifted,
+      reopened: await reopened.range('A1:B1').getValues(),
+    };
+  });
+  expect(result.initial).toEqual([[200, 210]]);
+  expect(result.changed).toEqual([[215, 215]]);
+  expect(result.undone).toEqual(result.initial);
+  expect(result.shifted).toEqual(result.changed);
   expect(result.reopened).toEqual(result.changed);
 });
 
@@ -701,7 +751,7 @@ for (const dateSystem of ['1900', '1904'] as const) {
     await expect(page.locator('#scene-select')).toBeEnabled();
     const expressions = corpus.map(([expression]) => expression);
     const values = await page.evaluate(
-      async ({ expressions, fileJSON, lookupInputs, orderedInputs }) => {
+      async ({ expressions, fileJSON, lookupInputs, orderedInputs, horizontalInputs }) => {
         const app = window.opensheet;
         await app.ready();
         await app.load(JSON.parse(fileJSON));
@@ -710,6 +760,7 @@ for (const dateSystem of ['1900', '1904'] as const) {
         await sheet.range('A1:A7').setValues([[true], ['7'], [2], [null], [''], [null], [false]]);
         await sheet.range('D1:E5').setValues(lookupInputs);
         await sheet.range('G1:I5').setValues(orderedInputs);
+        await sheet.range('J1:N4').setValues(horizontalInputs);
         await sheet.range('A6').setFormulas([['1/0']]);
         await sheet
           .range(`B1:B${expressions.length}`)
@@ -727,6 +778,7 @@ for (const dateSystem of ['1900', '1904'] as const) {
         expressions,
         lookupInputs: formulaLookupInputs,
         orderedInputs: orderedLookupInputs,
+        horizontalInputs: horizontalLookupInputs,
         fileJSON: JSON.stringify({
           ...createWorkbookFile({
             sheets: [{ name: 'Semantics', rows: Math.max(100, corpus.length) }],

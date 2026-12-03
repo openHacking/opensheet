@@ -25,6 +25,12 @@ The 290 formula-and-tag pairs shared with the earlier 260-case 1900 and 30-case 
 
 After `pnpm build`, run `node scripts/formula-reader.mjs --date-system=1900 --soffice=/path/to/soffice --output=NEW.json`. Repeat with `--date-system=1904` and a fresh path.
 
+## HLOOKUP horizontal tables (2026-12-03)
+
+LibreOfficeDev 26.8.0.0.alpha0 agrees on 12 of 16 cases. Matching cases include exact and ascending duplicate selection, an empty final argument, escaped wildcards, a blank result and fractional row indices. In the other four cases, OpenSheet returns `#REF!` for a row beyond the table, rejects unsorted approximate keys, keeps numeric and text keys distinct and propagates a lookup-cell error. Calc yields `#VALUE!`, 100, 20 and `#N/A` respectively. Excel runtime behavior remains unverified. [Report and hashes](../benchmarks/formula-reader-hlookup-2026-12-03.json), [source workbook](../benchmarks/formula-reader-hlookup-2026-12-03.source.xlsx), [Calc save](../benchmarks/formula-reader-hlookup-2026-12-03.recalculated.xlsx).
+
+XLSX tests expire the cached values and verify results after recalculation, formula preservation through export and warnings on both paths. Chromium, Firefox and WebKit verify cross-sheet edits, undo, redo, range rewriting after a column insertion and reopen. Reproduce the independent run with `node scripts/formula-reader.mjs --tag=lookup-hlookup --output=NEW.json` after `pnpm build`. [XLSX tests](../tests/interop.test.ts), [browser tests](../tests/e2e/formula.spec.ts).
+
 ## Text delimiter extraction (2026-12-03)
 
 LibreOfficeDev 26.8.0.0.alpha0 agreed on 14 of 25 `TEXTBEFORE` and `TEXTAFTER` cases, including ordinary forward and reverse matches, case-insensitive matching, literal wildcard characters and a supplementary Unicode delimiter. The eleven differences involve boundary matching, empty text or delimiters, fallback coercion and evaluation, invalid instance or mode arguments, and repeated overlapping delimiters searched from the right. OpenSheet preserves the fallback type, evaluates it only on a miss and counts nonoverlapping occurrences in the selected direction. Excel execution remains unverified. [Report and hashes](../benchmarks/formula-reader-text-delimiters-2026-12-03.json), [source workbook](../benchmarks/formula-reader-text-delimiters-2026-12-03.source.xlsx), [Calc save](../benchmarks/formula-reader-text-delimiters-2026-12-03.recalculated.xlsx).

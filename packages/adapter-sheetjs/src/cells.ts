@@ -115,10 +115,10 @@ function isStandaloneFunction(expression: string, start: number): boolean {
   return !/[\p{L}\p{N}\p{M}_.\\]/u.test(String.fromCodePoint(code));
 }
 function lookupInteropRisk(expression: string): boolean {
-  if (!/(?:MATCH|VLOOKUP)\s*\(/i.test(expression)) return false;
+  if (!/(?:MATCH|[VH]LOOKUP)\s*\(/i.test(expression)) return false;
   for (const { name, start } of functionNames(expression)) {
     if (
-      (name === 'MATCH' || name === 'VLOOKUP' || name === 'XMATCH') &&
+      (name === 'MATCH' || name === 'VLOOKUP' || name === 'HLOOKUP' || name === 'XMATCH') &&
       isStandaloneFunction(expression, start)
     )
       return true;
@@ -126,7 +126,7 @@ function lookupInteropRisk(expression: string): boolean {
   return false;
 }
 const lookupInteropMessage =
-  'MATCH, VLOOKUP and XMATCH may handle lookup errors, blank cells, duplicate keys or wildcards differently across spreadsheet applications';
+  'MATCH, VLOOKUP, HLOOKUP and XMATCH may handle lookup errors, blank cells, duplicate keys or wildcards differently across spreadsheet applications';
 
 function textDelimiterInteropRisk(expression: string): boolean {
   if (!/TEXT(?:BEFORE|AFTER)\s*\(/i.test(expression)) return false;

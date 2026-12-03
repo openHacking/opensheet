@@ -17,6 +17,13 @@ export const orderedLookupInputs = [
   [4, 40, 2],
   [8, 80, 1],
 ];
+// J1:N4 contains two horizontal tables with numeric and text keys.
+export const horizontalLookupInputs = [
+  [1, 2, 2, 4, 8],
+  [10, 20, 21, 40, null],
+  ['alpha', 'beta', 'ALPHA', 'star*', 'starfish'],
+  [100, 200, 300, 400, 500],
+];
 export const formulaCorpus: ReadonlyArray<readonly [string, FormulaValue, string]> = [
   ['TEXTBEFORE("a::b::c","::")', 'a', 'text-delimiters'],
   ['TEXTAFTER("a::b::c","::",2)', 'c', 'text-delimiters'],
@@ -292,6 +299,22 @@ export const formulaCorpus: ReadonlyArray<readonly [string, FormulaValue, string
   ['MATCH(3,I1:I5,-1)', 2, 'lookup-ordered-descending'],
   ['VLOOKUP(3,G1:H5,2)', 21, 'lookup-ordered-ascending'],
   ['VLOOKUP(2,G1:H5,2,TRUE)', 21, 'lookup-ordered-duplicate'],
+  ['HLOOKUP(2,J1:N2,2,FALSE)', 20, 'lookup-hlookup'],
+  ['HLOOKUP(2,J1:N2,2,TRUE)', 21, 'lookup-hlookup'],
+  ['HLOOKUP(3,J1:N2,2)', 21, 'lookup-hlookup'],
+  ['HLOOKUP(3,J1:N2,2,)', { error: '#N/A' }, 'lookup-hlookup'],
+  ['HLOOKUP(0,J1:N2,2)', { error: '#N/A' }, 'lookup-hlookup'],
+  ['HLOOKUP(8,J1:N2,2,FALSE)', 0, 'lookup-hlookup'],
+  ['HLOOKUP(2,J1:N2,1,FALSE)', 2, 'lookup-hlookup'],
+  ['HLOOKUP(2,J1:N2,0,FALSE)', { error: '#VALUE!' }, 'lookup-hlookup'],
+  ['HLOOKUP(2,J1:N2,3,FALSE)', { error: '#REF!' }, 'lookup-hlookup'],
+  ['HLOOKUP("a*",J3:N4,2,FALSE)', 100, 'lookup-hlookup'],
+  ['HLOOKUP("star~*",J3:N4,2,FALSE)', 400, 'lookup-hlookup'],
+  ['HLOOKUP("ALPHA",J3:N4,2,0)', 100, 'lookup-hlookup'],
+  ['HLOOKUP("ALPHA",J3:N4,2,1)', { error: '#VALUE!' }, 'lookup-hlookup'],
+  ['HLOOKUP("2",J1:N2,2,0)', { error: '#N/A' }, 'lookup-hlookup'],
+  ['HLOOKUP(2,J1:N2,2.9,0)', 20, 'lookup-hlookup'],
+  ['HLOOKUP(TRUE,A6,1,FALSE)', { error: '#DIV/0!' }, 'lookup-hlookup'],
   ['XLOOKUP(4,G1:G5,H1:H5,"missing",0,2)', 40, 'lookup-binary-ascending'],
   ['XLOOKUP(4,I1:I5,G1:G5,"missing",0,-2)', 2, 'lookup-binary-descending'],
   ['XLOOKUP(5,G1:G5,H1:H5,"missing",-1,2)', 40, 'lookup-binary-smaller'],

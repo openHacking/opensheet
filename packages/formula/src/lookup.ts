@@ -47,21 +47,23 @@ export function* lookup(
   }
   const xlookup = name === 'XLOOKUP';
   const xmatch = name === 'XMATCH';
+  const horizontal = name === 'HLOOKUP';
+  const tableLookup = horizontal || name === 'VLOOKUP';
   const target = checked(yield args[0]);
   const range = area(args[1]);
   let resultRange: Area | undefined,
     length: number,
-    column = 0,
+    resultIndex = 0,
     mode = 0,
     direction = 1,
     ordered = false;
-  if (name === 'VLOOKUP') {
-    column = Math.trunc(number(yield args[2])) - 1;
-    if (column < 0) return fail();
-    if (column >= range.columns) return fail('#REF!');
+  if (tableLookup) {
+    resultIndex = Math.trunc(number(yield args[2])) - 1;
+    if (resultIndex < 0) return fail();
+    if (resultIndex >= (horizontal ? range.rows : range.columns)) return fail('#REF!');
     ordered = !args[3] || truth(yield args[3]);
     if (ordered) mode = -1;
-    length = range.rows;
+    length = horizontal ? range.columns : range.rows;
   } else {
     length = vectorLength(range);
     if (name === 'MATCH') {
@@ -124,7 +126,9 @@ export function* lookup(
   for (let step = 0; step < length; step++) {
     const index = direction === -1 ? length - step - 1 : step;
     const value = checked(
-      yield name === 'VLOOKUP' ? cell(range, index, 0) : vectorCell(range, index),
+      yield tableLookup
+        ? cell(range, horizontal ? 0 : index, horizontal ? index : 0)
+        : vectorCell(range, index),
     );
     if (ordered && hasPrevious) {
       const order = compare(previous, value, work);
@@ -160,6 +164,8 @@ export function* lookup(
   if (found < 0) return xlookup && args[3] ? yield args[3] : { error: '#N/A' };
   if (name === 'MATCH' || xmatch) return found + 1;
   return (
-    (yield name === 'VLOOKUP' ? cell(range, found, column) : vectorCell(resultRange!, found)) ?? 0
+    (yield tableLookup
+      ? cell(range, horizontal ? resultIndex : found, horizontal ? found : resultIndex)
+      : vectorCell(resultRange!, found)) ?? 0
   );
 }
