@@ -1,5 +1,9 @@
 # Verification
 
+## Worksheet visibility (2026-12-03)
+
+The worksheet tab menu hides a sheet or restores one by name. Hiding the active sheet opens the first visible sheet and restores keyboard focus. Unhiding restores the tab in its saved position. The Worker rejects hiding the last visible sheet, rolls back a failed batch and preserves redo for unchanged visibility. A hidden sheet is still available to formulas and the workbook API. Native JSON, binary backups and XLSX retain worksheet visibility. Browser tests check keyboard navigation, read-only controls, undo, redo and reopen. They also verify that an external visibility change recovers uncommitted text from either editor and keeps the stored value. [Browser tests](../tests/e2e/sheet-visibility.spec.ts), [core and export tests](../tests/sheet-order.test.ts).
+
 ## Sectional number formats (2026-12-03)
 
 Two- and three-section decimal formats choose separate displays for positive, negative and zero values. Negative sections can use parentheses, a minus sign or an unsigned magnitude. A quoted zero label may contain semicolons. Strict XLSX import and export preserve the numeric values and format codes for the tested subset. Unsupported sections still produce a compatibility warning. If the first section is a supported decimal pattern, the approximate display uses that pattern so a color name such as `[Red]` cannot turn a decimal into a date.

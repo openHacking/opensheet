@@ -67,7 +67,7 @@ import { AsyncCalculation } from './async-calculation.js';
 import { selectiveCopyCell } from './selective-copy.js';
 import { assertTextReplacementFits, replaceTextInputs } from './replace-text.js';
 import { reduceCommand, validateCommand } from './commands.js';
-import { moveSheetInOrder } from './commands/sheets.js';
+import { moveSheetInOrder, setSheetVisibility } from './commands/sheets.js';
 import {
   applyPastedCell,
   clearCellFormatting,
@@ -3381,6 +3381,11 @@ export class Engine {
           if (moveSheetInOrder(metadata.snapshot.sheetOrder, sheetId, index)) metadataDirty = true;
           continue;
         }
+        if (command.type === 'core.sheet.visibility') {
+          const { sheetId, hidden } = command.payload as { sheetId: string; hidden: boolean };
+          if (setSheetVisibility(metadata.snapshot, sheetId, hidden)) metadataDirty = true;
+          continue;
+        }
         const direction = fillDirection(command.type);
         metadataDirty ||=
           !direction &&
@@ -3510,7 +3515,8 @@ export class Engine {
             command.type === 'core.cells.replace' ||
             command.type === 'core.cells.clearFormats' ||
             ((command.type === 'core.workbook.renameNamedRange' ||
-              command.type === 'core.sheet.move') &&
+              command.type === 'core.sheet.move' ||
+              command.type === 'core.sheet.visibility') &&
               !metadataDirty) ||
             fillDirection(command.type),
         )
@@ -3521,7 +3527,10 @@ export class Engine {
       if (
         metadata.validation &&
         commands.some(
-          ({ type }) => type !== 'core.sheet.move' && type !== 'core.cells.clearFormats',
+          ({ type }) =>
+            type !== 'core.sheet.move' &&
+            type !== 'core.sheet.visibility' &&
+            type !== 'core.cells.clearFormats',
         )
       ) {
         const masks: WarningMasks = new Map();

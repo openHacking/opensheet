@@ -22,6 +22,18 @@ export function moveSheetInOrder(order: string[], sheetId: string, index: number
   return true;
 }
 
+export function setSheetVisibility(snapshot: WorkbookSnapshot, id: string, hidden: boolean) {
+  const sheet = sheetFor(snapshot, id);
+  if (sheet.hidden === hidden) return false;
+  assert(
+    !hidden || snapshot.sheets.some((candidate) => candidate.id !== id && !candidate.hidden),
+    'INVALID_ARGUMENT',
+    'Cannot hide the last visible sheet',
+  );
+  sheet.hidden = hidden;
+  return true;
+}
+
 export function sheetsCommand(s: WorkbookSnapshot, command: Command): void {
   const p = command.payload as any; // Validated before dispatch.
   if (command.type === 'core.sheet.add') {
@@ -62,6 +74,9 @@ export function sheetsCommand(s: WorkbookSnapshot, command: Command): void {
       break;
     case 'core.sheet.move':
       moveSheetInOrder(s.sheetOrder, sh.id, p.index);
+      break;
+    case 'core.sheet.visibility':
+      setSheetVisibility(s, sh.id, p.hidden);
       break;
     case 'core.sheet.rename':
       assert(

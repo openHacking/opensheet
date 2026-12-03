@@ -123,6 +123,12 @@ export class Sheet {
       payload: { sheetId: this.id, axis, index, ...props },
     });
   }
+  setHidden(hidden: boolean) {
+    return this.workbook.execute({
+      type: 'core.sheet.visibility',
+      payload: { sheetId: this.id, hidden },
+    });
+  }
   setFreeze(rows: number, columns = 0) {
     return this.workbook.execute({
       type: 'core.sheet.freeze',

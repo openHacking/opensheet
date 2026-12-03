@@ -149,6 +149,8 @@ The public `addSheet` helper creates an empty sheet. A validated `core.sheet.add
 
 `book.moveSheet(sheetId, index)` places a worksheet at a zero-based final position in `getSheets()`, counting hidden worksheets. The move keeps stable worksheet IDs and references. An unchanged position produces no commit and leaves redo available. Within a transaction, positions resolve against its staged order, including additions and removals. The equivalent command is `{ type: 'core.sheet.move', payload: { sheetId, index } }`. Use a command envelope with `baseRevision` when a later move depends on previously read positions.
 
+`sheet.setHidden(hidden)` changes worksheet visibility in one undoable command. The equivalent command is `{ type: 'core.sheet.visibility', payload: { sheetId, hidden } }`. The Worker checks that at least one sheet is visible at every step of a transaction. An unchanged visibility setting preserves the revision and redo history. Hidden sheets remain accessible through the workbook API and can still be referenced in formulas. Show the sheet before navigating to it in the editor. The tab menu can hide a sheet or restore one by name. If the active sheet is hidden, the editor opens the first visible sheet in workbook order.
+
 Subscriptions registered through the scoped workbook are removed when its transaction finishes, including on failure. Register on the parent workbook for notifications that must outlive the transaction.
 
 ```ts

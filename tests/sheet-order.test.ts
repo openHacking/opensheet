@@ -3,6 +3,63 @@ import * as XLSX from 'xlsx';
 import { writeXlsx } from '@opensheetjs/adapter-sheetjs';
 import { createWorkbook } from '@opensheetjs/core';
 
+it('keeps one sheet visible, skips unchanged hides and persists hidden sheets', async () => {
+  const book = await createWorkbook({ sheets: [{ name: 'Report' }, { name: 'Data' }] });
+  try {
+    const [report, data] = book.getSheets();
+    await data.range('A1').setValues([[8]]);
+    await report.range('A1').setFormulas([['Data!A1*2']]);
+    await data.setHidden(true);
+    expect(book.sheetData(data.id).hidden).toBe(true);
+    expect(await report.range('A1').getValues()).toEqual([[16]]);
+    const revision = book.revision;
+    await expect(report.setHidden(true)).rejects.toMatchObject({ code: 'INVALID_ARGUMENT' });
+    await expect(
+      book.transaction({}, async (tx) => {
+        await tx
+          .getSheetById(data.id)!
+          .range('A1')
+          .setValues([[99]]);
+        await tx.getSheetById(report.id)!.setHidden(true);
+      }),
+    ).rejects.toMatchObject({ code: 'INVALID_ARGUMENT' });
+    expect(book.revision).toBe(revision);
+    expect(await data.range('A1').getValues()).toEqual([[8]]);
+
+    await book.transaction({}, async (tx) => {
+      await tx.getSheetById(data.id)!.setHidden(false);
+      await tx.getSheetById(report.id)!.setHidden(true);
+    });
+    expect(book.sheetData(report.id).hidden).toBe(true);
+    await book.undo();
+    const undone = book.revision;
+    await expect(data.setHidden(true)).resolves.toBeUndefined();
+    expect(book.revision).toBe(undone);
+    expect(await book.redo()).toBe(true);
+    expect(book.sheetData(report.id).hidden).toBe(true);
+
+    const native = await book.toNativeJSON();
+    expect(native.sheets.map(({ id, hidden }) => [id, hidden])).toEqual([
+      [report.id, true],
+      [data.id, false],
+    ]);
+    const table = XLSX.read(writeXlsx(native, XLSX).bytes).Workbook!.Sheets;
+    expect(table?.map(({ Hidden }) => Hidden ?? 0)).toEqual([1, 0]);
+    const parts: BlobPart[] = [];
+    for await (const part of book.streamBinary()) parts.push(part as BlobPart);
+    const restored = await createWorkbook();
+    try {
+      await restored.importBinary(new Blob(parts));
+      expect(restored.sheetData(report.id).hidden).toBe(true);
+      expect(await restored.getSheetById(report.id)!.range('A1').getValues()).toEqual([[16]]);
+    } finally {
+      await restored.deleteStorage();
+    }
+  } finally {
+    await book.deleteStorage();
+  }
+});
+
 it('reorders staged sheets in command order and preserves redo after a no-op move', async () => {
   const book = await createWorkbook({ sheets: [{ name: 'A' }, { name: 'B' }, { name: 'C' }] });
   try {

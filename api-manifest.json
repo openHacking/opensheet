@@ -127,6 +127,7 @@
     "core.sheet.add",
     "core.sheet.remove",
     "core.sheet.move",
+    "core.sheet.visibility",
     "core.sheet.rename",
     "core.sheet.freeze",
     "core.sheet.filter",

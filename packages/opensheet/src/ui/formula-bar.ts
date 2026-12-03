@@ -743,6 +743,16 @@ export class FormulaBar {
   }
   update(book: Workbook, s: Selection | null) {
     if (this.editBook && this.editBook !== book) this.formula.blur();
+    if (this.editBook === book && this.editTarget && document.activeElement === this.formula) {
+      const target = book.getSheetById(this.editTarget.sheetId);
+      if (target && book.sheetData(target.id).hidden) {
+        if (this.editingDirty)
+          this.retainDraft(`${target.name}!${rangeAddress(this.editTarget)}`, this.formula.value);
+        this.interactingRecovery = false;
+        this.formula.blur();
+        this.actions.focus();
+      }
+    }
     if (
       this.editBook === book &&
       document.activeElement === this.formula &&

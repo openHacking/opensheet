@@ -299,8 +299,14 @@ export class CanvasGrid {
     );
     this.stop = book.onCommit((commit) => {
       this.keyboardSelection = undefined;
-      if (!book.getSheetById(this.sheetId))
+      const active = book.getSheetById(this.sheetId);
+      const hidden = active && book.sheetData(active.id).hidden;
+      if (!active || hidden) {
+        const restoreFocus = hidden && document.activeElement === this.cellEditor.element;
+        if (hidden) this.cellEditor.retainDraftBeforeHidingSheet();
         this.setSheet(book.getSheets().find((s) => !book.sheetData(s.id).hidden)!.id);
+        if (restoreFocus) this.focus();
+      }
       const sh = book.sheetData(this.sheetId);
       if (
         !commit.commands.length ||
@@ -393,9 +399,11 @@ export class CanvasGrid {
   }
   setSheet(id: string) {
     if (this.cellEditor.isComposing) return;
-    if (this.cellEditor.isEditing && !this.finishEditing()) return;
     const sheet = this.book.getSheetById(id);
     if (!sheet) throw new OpenSheetError('INVALID_ARGUMENT', 'Unknown sheet');
+    if (this.book.sheetData(id).hidden)
+      throw new OpenSheetError('INVALID_ARGUMENT', 'Show the hidden sheet before opening it');
+    if (this.cellEditor.isEditing && !this.finishEditing()) return;
     this.sheetId = id;
     this.selectionState.resetMerges();
     this.scroller.scrollTop = 0;

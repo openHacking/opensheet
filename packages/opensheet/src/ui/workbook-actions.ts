@@ -338,11 +338,11 @@ export class WorkbookActions {
     const ctx = this.context();
     const sheet = ctx?.book.getSheetById(id);
     if (!ctx || !sheet || this.host.preserveFocus()) return;
-    const visible = ctx.book
-      .getSheets()
-      .flatMap((sheet, index) =>
-        ctx.book.sheetData(sheet.id).hidden ? [] : [{ id: sheet.id, index }],
-      );
+    const sheets = ctx.book.getSheets();
+    const hidden = sheets.filter(({ id }) => ctx.book.sheetData(id).hidden);
+    const visible = sheets.flatMap((sheet, index) =>
+      ctx.book.sheetData(sheet.id).hidden ? [] : [{ id: sheet.id, index }],
+    );
     const position = visible.findIndex((sheet) => sheet.id === id);
     const move = (label: string, target: (typeof visible)[number] | undefined) =>
       ctx.item(label, () => ctx.book.moveSheet(id, target!.index), true, target === undefined);
@@ -358,6 +358,12 @@ export class WorkbookActions {
         }),
         move('Move sheet left', visible[position - 1]),
         move('Move sheet right', visible[position + 1]),
+        ctx.item('Hide sheet', () => sheet.setHidden(true), true, visible.length <= 1),
+        {
+          label: 'Show hidden sheet',
+          disabled: !hidden.length || !ctx.canWrite(),
+          items: hidden.map((item) => ctx.item(`Show ${item.name}`, () => item.setHidden(false))),
+        },
         ctx.item(
           'Delete sheet…',
           async () => {
