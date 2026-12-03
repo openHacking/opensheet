@@ -18,6 +18,24 @@ export const orderedLookupInputs = [
   [8, 80, 1],
 ];
 export const formulaCorpus: ReadonlyArray<readonly [string, FormulaValue, string]> = [
+  ['WORKDAY.INTL(DATE(2024,1,5),1,7)', 45298, 'custom-working-calendar'],
+  ['WORKDAY.INTL(DATE(2024,1,5),1,,DATE(2024,1,8))', 45300, 'custom-working-calendar'],
+  ['WORKDAY.INTL(DATE(2024,1,7),-1.9,17)', 45296, 'custom-working-calendar'],
+  ['WORKDAY.INTL(DATE(2024,1,5),1,"0000000")', 45297, 'custom-working-calendar'],
+  ['WORKDAY.INTL(DATE(2024,1,6)+0.5,0,7)', 45297, 'custom-working-calendar'],
+  ['WORKDAY.INTL(DATE(2024,1,5),1,"1111111")', { error: '#VALUE!' }, 'custom-working-calendar'],
+  ['WORKDAY.INTL(DATE(2024,1,5),1,0)', { error: '#NUM!' }, 'custom-working-calendar'],
+  ['WORKDAY.INTL(DATE(2024,1,5),1,7.5)', { error: '#NUM!' }, 'custom-working-calendar'],
+  ['WORKDAY.INTL(2958465,1,"0000000")', { error: '#NUM!' }, 'custom-working-calendar'],
+  ['NETWORKDAYS.INTL(DATE(2024,1,5),DATE(2024,1,9),7)', 3, 'custom-working-calendar'],
+  ['NETWORKDAYS.INTL(DATE(2024,1,9),DATE(2024,1,5),"0000110")', -3, 'custom-working-calendar'],
+  ['NETWORKDAYS.INTL(DATE(2024,1,5),DATE(2024,1,9),"1111111")', 0, 'custom-working-calendar'],
+  ['NETWORKDAYS.INTL(1,9,"0001200")', { error: '#VALUE!' }, 'custom-working-calendar'],
+  ['NETWORKDAYS.INTL(1,9,8)', { error: '#NUM!' }, 'custom-working-calendar'],
+  ['NETWORKDAYS.INTL(1,9,7,A6)', { error: '#DIV/0!' }, 'custom-working-calendar'],
+  ['NETWORKDAYS.INTL(1,9,7,G1:G5)', 3, 'custom-working-calendar'],
+  ['NETWORKDAYS.INTL(59,61,"0010000")', 2, 'custom-working-calendar'],
+  ['NETWORKDAYS.INTL(0,2958465,"0000000")', 2958466, 'custom-working-calendar'],
   ['WORKDAY(DATE(2024,1,5),1)', 45299, 'working-calendar'],
   ['WORKDAY(DATE(2024,1,5),1.9,DATE(2024,1,8))', 45300, 'working-calendar'],
   ['WORKDAY(DATE(2024,1,9),-1.9,DATE(2024,1,8))', 45296, 'working-calendar'],
@@ -544,6 +562,12 @@ export const formulaCorpus: ReadonlyArray<readonly [string, FormulaValue, string
 ];
 
 export const date1904Corpus: ReadonlyArray<readonly [string, FormulaValue, string]> = [
+  ['WORKDAY.INTL(0,1,7)', 2, 'custom-working-calendar'],
+  ['WORKDAY.INTL(DATE(2024,1,5),1,,DATE(2024,1,8))', 43838, 'custom-working-calendar'],
+  ['WORKDAY.INTL(0,-1,"0000000")', { error: '#NUM!' }, 'custom-working-calendar'],
+  ['NETWORKDAYS.INTL(0,4,7)', 3, 'custom-working-calendar'],
+  ['NETWORKDAYS.INTL(4,0,"0000110",3)', -2, 'custom-working-calendar'],
+  ['NETWORKDAYS.INTL(4,0,"1111111")', 0, 'custom-working-calendar'],
   ['WORKDAY(0,1)', 3, 'working-calendar'],
   ['WORKDAY(4,-2)', 0, 'working-calendar'],
   ['WORKDAY(0,-1)', { error: '#NUM!' }, 'working-calendar'],

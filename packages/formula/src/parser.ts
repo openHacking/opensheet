@@ -98,16 +98,24 @@ function parse(expression: string, spreadsheet: boolean, allowNames = false): AS
           : reference(target, sheet);
     } else if (peek() === '(') {
       next();
+      const name = t.toUpperCase().replace(/^_XLFN\.(?:_XLWS\.)?/, '');
+      const optionalCalendarArguments = name === 'WORKDAY.INTL' || name === 'NETWORKDAYS.INTL';
       const args: AST[] = [];
       if (peek() !== ')') {
         do {
-          args.push(expr(0));
+          if (
+            optionalCalendarArguments &&
+            (args.length === 2 || args.length === 3) &&
+            (peek() === ',' || peek() === ')')
+          )
+            args.push({ kind: 'literal', value: null });
+          else args.push(expr(0));
           if (peek() !== ',') break;
           next();
         } while (true);
       }
       if (next() !== ')') fail();
-      n = { kind: 'call', name: t.toUpperCase().replace(/^_XLFN\.(?:_XLWS\.)?/, ''), args };
+      n = { kind: 'call', name, args };
     } else if (allowNames && isFormulaName(t)) n = { kind: 'name', name: t };
     else if (/^\$?[A-Za-z]+\$?\d+$/.test(t)) n = reference(t);
     else if (/^(TRUE|FALSE)$/i.test(t)) n = { kind: 'literal', value: t.toUpperCase() === 'TRUE' };

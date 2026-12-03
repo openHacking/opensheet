@@ -130,6 +130,22 @@ const definitionsInput: ReadonlyArray<
     'Count working days between two dates inclusive, with optional holidays.',
   ],
   [
+    'WORKDAY.INTL',
+    2,
+    4,
+    'WORKDAY.INTL(start_date, days, [weekend], [holidays])',
+    'calendar',
+    'Shift by whole working days with a custom weekend and optional holidays.',
+  ],
+  [
+    'NETWORKDAYS.INTL',
+    2,
+    4,
+    'NETWORKDAYS.INTL(start_date, end_date, [weekend], [holidays])',
+    'calendar',
+    'Count working days inclusive with a custom weekend and optional holidays.',
+  ],
+  [
     'DAYS',
     2,
     2,

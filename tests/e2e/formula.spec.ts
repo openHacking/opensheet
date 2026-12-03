@@ -459,6 +459,56 @@ for (const dateSystem of ['1900', '1904'] as const) {
     expect(result.reopened).toEqual(result.changed);
   });
 
+  test(`custom weekend and holiday edits recalculate in ${dateSystem} mode`, async ({ page }) => {
+    await page.goto('/');
+    await expect(page.locator('#scene-select')).toBeEnabled();
+    const result = await page.evaluate(
+      async (fileJSON) => {
+        const app = window.opensheet;
+        await app.load(JSON.parse(fileJSON));
+        const book = app.getWorkbook();
+        const [sheet] = book.getSheets();
+        await sheet.range('A1:C1').setValues([['2024-01-05', '2024-01-09', 7]]);
+        await sheet.range('A2:B2').setValues([['2024-01-08', '2024-01-08']]);
+        await sheet
+          .range('D1:F1')
+          .setFormulas([
+            [
+              'WORKDAY.INTL(A1,1,C1,A2:B2)',
+              'NETWORKDAYS.INTL(A1,B1,C1,A2:B2)',
+              'WORKDAY.INTL(A1,1,,A2:B2)',
+            ],
+          ]);
+        await sheet.range('D1').setStyle({ numberFormat: 'yyyy-mm-dd' });
+        await sheet.range('F1').setStyle({ numberFormat: 'yyyy-mm-dd' });
+        const read = () => sheet.range('D1:F1').getDisplayValues();
+        const before = await read();
+        await sheet.range('C1').setValues([['0000001']]);
+        const custom = await read();
+        await sheet.range('B2').setValues([['2024-01-06']]);
+        const holiday = await read();
+        await book.undo();
+        const undone = await read();
+        await book.redo();
+        await app.open(book.id);
+        const [reopened] = app.getWorkbook().getSheets();
+        return {
+          before,
+          custom,
+          holiday,
+          undone,
+          reopened: await reopened.range('D1:F1').getDisplayValues(),
+        };
+      },
+      JSON.stringify({ ...createWorkbookFile(), dateSystem }),
+    );
+    expect(result.before).toEqual([['2024-01-07', '2', '2024-01-09']]);
+    expect(result.custom).toEqual([['2024-01-06', '3', '2024-01-09']]);
+    expect(result.holiday).toEqual([['2024-01-09', '2', '2024-01-09']]);
+    expect(result.undone).toEqual(result.custom);
+    expect(result.reopened).toEqual(result.holiday);
+  });
+
   test(`month formulas follow a changed input and reopen in ${dateSystem} mode`, async ({
     page,
   }) => {

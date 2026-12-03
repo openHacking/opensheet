@@ -25,6 +25,12 @@ The 290 formula-and-tag pairs shared with the earlier 260-case 1900 and 30-case 
 
 After `pnpm build`, run `node scripts/formula-reader.mjs --date-system=1900 --soffice=/path/to/soffice --output=NEW.json`. Repeat with `--date-system=1904` and a fresh path.
 
+## Custom working calendars (2026-12-03)
+
+LibreOfficeDev 26.8.0.0.alpha0 agreed on 13 of 18 cases in the 1900 system and five of six in the 1904 system. It matched Friday–Saturday and custom text weekends, an omitted weekend before the holiday argument, inclusive counts, and an all-days-off count. The differences cover a negative fractional offset, three invalid numeric weekend codes, and two results outside OpenSheet's supported serial range. Excel runtime behavior remains unverified. [1900 results](../benchmarks/formula-reader-custom-working-calendar-2026-12-03-1900.json), [1904 results](../benchmarks/formula-reader-custom-working-calendar-2026-12-03-1904.json).
+
+The XLSX test imports both independently recalculated files, expires their caches and verifies the new formulas at runtime and in the exported bytes. Browser tests exercise edits to both weekend and holiday cells in each date system, including undo, redo and reopen. Reproduce the independent runs after `pnpm build` with `node scripts/formula-reader.mjs --tag=custom-working-calendar --date-system=1900 --output=NEW_1900.json` and the corresponding 1904 command. [XLSX tests](../tests/interop.test.ts), [browser tests](../tests/e2e/formula.spec.ts).
+
 ## Working day calculations (2026-12-03)
 
 LibreOfficeDev 26.8.0.0.alpha0 agreed on 19 of 21 probes in the 1900 date system and six of seven in the 1904 system. The matches include forward and reverse offsets, duplicate and blank holidays, reference errors, inclusive counts and adjacent weekends. Calc returned serial −1 when moving before the lower bound and 2958468 when moving after the 1900 upper bound. OpenSheet returns `#NUM!` for those three cases. The reports pin the source and recalculated workbooks and keep every observed result. [1900 evidence](../benchmarks/formula-reader-working-calendar-2026-12-03-1900.json), [1904 evidence](../benchmarks/formula-reader-working-calendar-2026-12-03-1904.json).

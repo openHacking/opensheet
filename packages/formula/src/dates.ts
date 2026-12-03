@@ -107,6 +107,22 @@ function lowerBound(sorted: readonly number[], target: number): number {
   return first;
 }
 
+const defaultWeekend = '0000011';
+
+function weekendMask(value: FormulaValue): string {
+  if (value === null) return defaultWeekend;
+  if (typeof value === 'string') {
+    if (value.length !== 7 || /[^01]/.test(value)) return fail();
+    return value;
+  }
+  const code = number(value);
+  if (!Number.isInteger(code) || !((code >= 1 && code <= 7) || (code >= 11 && code <= 17)))
+    return fail('#NUM!');
+  const mask = code <= 7 ? defaultWeekend : '0000001';
+  const split = code <= 7 ? 8 - code : 18 - code;
+  return mask.slice(split) + mask.slice(0, split);
+}
+
 export function* calendar(
   name: string,
   args: AST[],
@@ -114,19 +130,20 @@ export function* calendar(
 ): Generator<AST, FormulaValue, FormulaValue> {
   const start = Math.floor(serial(yield args[0], system));
   const second = yield args[1];
-  const endOrOffset =
-    name === 'WORKDAY' ? Math.trunc(number(second)) : Math.floor(serial(second, system));
-  const isWeekday = (day: number) => {
-    const weekday = weekdayOf(day, system);
-    return weekday > 0 && weekday < 6;
-  };
+  const shift = name === 'WORKDAY' || name === 'WORKDAY.INTL';
+  const international = name.endsWith('.INTL');
+  const endOrOffset = shift ? Math.trunc(number(second)) : Math.floor(serial(second, system));
+  const weekend = international && args[2] ? weekendMask(yield args[2]) : defaultWeekend;
+  const workdaysPerWeek = weekend.replaceAll('1', '').length;
+  if (shift && workdaysPerWeek === 0) fail();
+  const isWorkday = (day: number) => weekend[(weekdayOf(day, system) + 6) % 7] === '0';
   const holidays = new Set<number>();
   const addHoliday = (value: FormulaValue) => {
     if (value === null || value === '') return;
     const day = Math.floor(serial(value, system));
-    if (isWeekday(day)) holidays.add(day);
+    if (isWorkday(day)) holidays.add(day);
   };
-  const input = args[2];
+  const input = args[international ? 3 : 2];
   if (input?.kind === 'range') {
     const range = area(input);
     for (let row = 0; row < range.rows; row++)
@@ -136,11 +153,11 @@ export function* calendar(
   const daysOff = [...holidays].sort((a, b) => a - b);
   const count = (first: number, last: number) => {
     const length = last - first + 1;
-    let workdays = Math.floor(length / 7) * 5;
-    for (let i = 0; i < length % 7; i++) if (isWeekday(first + i)) workdays++;
+    let workdays = Math.floor(length / 7) * workdaysPerWeek;
+    for (let i = 0; i < length % 7; i++) if (isWorkday(first + i)) workdays++;
     return workdays - (lowerBound(daysOff, last + 1) - lowerBound(daysOff, first));
   };
-  if (name === 'NETWORKDAYS') {
+  if (!shift) {
     const workdays = count(Math.min(start, endOrOffset), Math.max(start, endOrOffset));
     return start <= endOrOffset || workdays === 0 ? workdays : -workdays;
   }

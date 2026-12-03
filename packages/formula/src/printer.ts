@@ -35,7 +35,14 @@ function print(n: AST, explicitUnary: boolean): string {
         : `${n.op}(${print(n.value, explicitUnary)})`;
     case 'binary':
       return `(${print(n.left, explicitUnary)}${n.op}${print(n.right, explicitUnary)})`;
-    case 'call':
-      return `${n.name}(${n.args.map((arg) => print(arg, explicitUnary)).join(',')})`;
+    case 'call': {
+      const optionalCalendarArguments = n.name === 'WORKDAY.INTL' || n.name === 'NETWORKDAYS.INTL';
+      const args = n.args.map((arg, index) =>
+        optionalCalendarArguments && index >= 2 && arg.kind === 'literal' && arg.value === null
+          ? ''
+          : print(arg, explicitUnary),
+      );
+      return `${n.name}(${args.join(',')})`;
+    }
   }
 }

@@ -2268,6 +2268,40 @@ describe('SheetJS', () => {
       }
     },
   );
+  it.each([
+    ['1900', 'B10', 45298, 45300],
+    ['1904', 'B4', 2, 43838],
+  ] as const)(
+    'recalculates and round-trips custom weekends in the %s date system',
+    async (system, count, firstResult, omittedWeekendResult) => {
+      const input = XLSX.read(
+        readFileSync(
+          `benchmarks/formula-reader-custom-working-calendar-2026-12-03-${system}.recalculated.xlsx`,
+        ),
+        { xlfn: true },
+      );
+      expect(input.Workbook?.WBProps?.date1904 ?? false).toBe(system === '1904');
+      const book = await new Workbook(fromSheetJS(input).file).ready();
+      try {
+        const [sheet] = book.getSheets();
+        await sheet.range('C1').setValues([['Invalidate imported caches']]);
+        expect(await sheet.range('B1:B2').getValues()).toEqual([
+          [firstResult],
+          [omittedWeekendResult],
+        ]);
+        expect(await sheet.range(count).getValues()).toEqual([[3]]);
+        const exported = XLSX.read(writeXlsx(await book.toNativeJSON(), XLSX).bytes, {
+          xlfn: true,
+        });
+        expect(exported.Workbook?.WBProps?.date1904 ?? false).toBe(system === '1904');
+        expect(exported.Sheets.Semantics.B1.f).toMatch(/^WORKDAY\.INTL\(/);
+        expect(exported.Sheets.Semantics.B2.f).toMatch(/^WORKDAY\.INTL\(.*,,.*\)$/);
+        expect(exported.Sheets.Semantics[count].f).toMatch(/^NETWORKDAYS\.INTL\(/);
+      } finally {
+        await book.deleteStorage();
+      }
+    },
+  );
   it('keeps LibreOffice boolean formulas valid after imported caches expire and reopen', async () => {
     const input = XLSX.read(
       readFileSync(

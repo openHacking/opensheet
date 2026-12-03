@@ -1,0 +1,190 @@
+{
+  "schemaVersion": 1,
+  "dateSystem": "1900",
+  "tags": [
+    "custom-working-calendar"
+  ],
+  "date": "2026-12-03T07:22:50.090Z",
+  "reader": "LibreOfficeDev 26.8.0.0.alpha0 2c87e51eeaa2b413ff4ae097b2705eea1995d8e5",
+  "sourceCommit": "c8ae03727e6c62d0eb3b53705b15f4ec95be6809",
+  "sourceDirty": true,
+  "provenance": "Synthetic public formula corpus; expected results hand-authored, cached actual results produced by LibreOffice conversion, decoded by SheetJS. No OpenSheet-generated expected values.",
+  "fixtureSha256": "72e304313738b4b4648ea1b7bff69023f370bded96bae1cf76e817bdab6a0b69",
+  "sourceWorkbook": "formula-reader-custom-working-calendar-2026-12-03-1900.source.xlsx",
+  "sourceSha256": "7ef30066eb11555d2fc3f708233c20d8e3a37bccad5a5e3fc11ed5494810f1cd",
+  "recalculatedWorkbook": "formula-reader-custom-working-calendar-2026-12-03-1900.recalculated.xlsx",
+  "recalculatedSha256": "4fbbbcba5a1930800c41af7d0574651392870b1e3826a05a3f718c07c0cac0fc",
+  "conversionLog": "convert /var/folders/t4/5jpgr2kj5ygcf_9jq59b0ykm0000gn/T/opensheet-reader-VnRRL1/semantics.xlsx as a Calc document -> /private/var/folders/t4/5jpgr2kj5ygcf_9jq59b0ykm0000gn/T/opensheet-reader-VnRRL1/recalculated/semantics.xlsx using filter : Calc MS Excel 2007 XML",
+  "observations": [
+    {
+      "expression": "WORKDAY.INTL(DATE(2024,1,5),1,7)",
+      "tag": "custom-working-calendar",
+      "expected": 45298,
+      "actual": 45298,
+      "agrees": true,
+      "readerFormula": "WORKDAY.INTL(DATE(2024,1,5),1,7)"
+    },
+    {
+      "expression": "WORKDAY.INTL(DATE(2024,1,5),1,,DATE(2024,1,8))",
+      "tag": "custom-working-calendar",
+      "expected": 45300,
+      "actual": 45300,
+      "agrees": true,
+      "readerFormula": "WORKDAY.INTL(DATE(2024,1,5),1,,DATE(2024,1,8))"
+    },
+    {
+      "expression": "WORKDAY.INTL(DATE(2024,1,7),-1.9,17)",
+      "tag": "custom-working-calendar",
+      "expected": 45296,
+      "actual": 45295,
+      "agrees": false,
+      "readerFormula": "WORKDAY.INTL(DATE(2024,1,7),-1.9,17)"
+    },
+    {
+      "expression": "WORKDAY.INTL(DATE(2024,1,5),1,\"0000000\")",
+      "tag": "custom-working-calendar",
+      "expected": 45297,
+      "actual": 45297,
+      "agrees": true,
+      "readerFormula": "WORKDAY.INTL(DATE(2024,1,5),1,\"0000000\")"
+    },
+    {
+      "expression": "WORKDAY.INTL(DATE(2024,1,6)+0.5,0,7)",
+      "tag": "custom-working-calendar",
+      "expected": 45297,
+      "actual": 45297,
+      "agrees": true,
+      "readerFormula": "WORKDAY.INTL(DATE(2024,1,6)+0.5,0,7)"
+    },
+    {
+      "expression": "WORKDAY.INTL(DATE(2024,1,5),1,\"1111111\")",
+      "tag": "custom-working-calendar",
+      "expected": {
+        "error": "#VALUE!"
+      },
+      "actual": {
+        "error": "#VALUE!"
+      },
+      "agrees": true,
+      "readerFormula": "WORKDAY.INTL(DATE(2024,1,5),1,\"1111111\")"
+    },
+    {
+      "expression": "WORKDAY.INTL(DATE(2024,1,5),1,0)",
+      "tag": "custom-working-calendar",
+      "expected": {
+        "error": "#NUM!"
+      },
+      "actual": {
+        "error": "#VALUE!"
+      },
+      "agrees": false,
+      "readerFormula": "WORKDAY.INTL(DATE(2024,1,5),1,0)"
+    },
+    {
+      "expression": "WORKDAY.INTL(DATE(2024,1,5),1,7.5)",
+      "tag": "custom-working-calendar",
+      "expected": {
+        "error": "#NUM!"
+      },
+      "actual": {
+        "error": "#VALUE!"
+      },
+      "agrees": false,
+      "readerFormula": "WORKDAY.INTL(DATE(2024,1,5),1,7.5)"
+    },
+    {
+      "expression": "WORKDAY.INTL(2958465,1,\"0000000\")",
+      "tag": "custom-working-calendar",
+      "expected": {
+        "error": "#NUM!"
+      },
+      "actual": 2958466,
+      "agrees": false,
+      "readerFormula": "WORKDAY.INTL(2958465,1,\"0000000\")"
+    },
+    {
+      "expression": "NETWORKDAYS.INTL(DATE(2024,1,5),DATE(2024,1,9),7)",
+      "tag": "custom-working-calendar",
+      "expected": 3,
+      "actual": 3,
+      "agrees": true,
+      "readerFormula": "NETWORKDAYS.INTL(DATE(2024,1,5),DATE(2024,1,9),7)"
+    },
+    {
+      "expression": "NETWORKDAYS.INTL(DATE(2024,1,9),DATE(2024,1,5),\"0000110\")",
+      "tag": "custom-working-calendar",
+      "expected": -3,
+      "actual": -3,
+      "agrees": true,
+      "readerFormula": "NETWORKDAYS.INTL(DATE(2024,1,9),DATE(2024,1,5),\"0000110\")"
+    },
+    {
+      "expression": "NETWORKDAYS.INTL(DATE(2024,1,5),DATE(2024,1,9),\"1111111\")",
+      "tag": "custom-working-calendar",
+      "expected": 0,
+      "actual": 0,
+      "agrees": true,
+      "readerFormula": "NETWORKDAYS.INTL(DATE(2024,1,5),DATE(2024,1,9),\"1111111\")"
+    },
+    {
+      "expression": "NETWORKDAYS.INTL(1,9,\"0001200\")",
+      "tag": "custom-working-calendar",
+      "expected": {
+        "error": "#VALUE!"
+      },
+      "actual": {
+        "error": "#VALUE!"
+      },
+      "agrees": true,
+      "readerFormula": "NETWORKDAYS.INTL(1,9,\"0001200\")"
+    },
+    {
+      "expression": "NETWORKDAYS.INTL(1,9,8)",
+      "tag": "custom-working-calendar",
+      "expected": {
+        "error": "#NUM!"
+      },
+      "actual": {
+        "error": "#VALUE!"
+      },
+      "agrees": false,
+      "readerFormula": "NETWORKDAYS.INTL(1,9,8)"
+    },
+    {
+      "expression": "NETWORKDAYS.INTL(1,9,7,A6)",
+      "tag": "custom-working-calendar",
+      "expected": {
+        "error": "#DIV/0!"
+      },
+      "actual": {
+        "error": "#DIV/0!"
+      },
+      "agrees": true,
+      "readerFormula": "NETWORKDAYS.INTL(1,9,7,A6)"
+    },
+    {
+      "expression": "NETWORKDAYS.INTL(1,9,7,G1:G5)",
+      "tag": "custom-working-calendar",
+      "expected": 3,
+      "actual": 3,
+      "agrees": true,
+      "readerFormula": "NETWORKDAYS.INTL(1,9,7,G1:G5)"
+    },
+    {
+      "expression": "NETWORKDAYS.INTL(59,61,\"0010000\")",
+      "tag": "custom-working-calendar",
+      "expected": 2,
+      "actual": 2,
+      "agrees": true,
+      "readerFormula": "NETWORKDAYS.INTL(59,61,\"0010000\")"
+    },
+    {
+      "expression": "NETWORKDAYS.INTL(0,2958465,\"0000000\")",
+      "tag": "custom-working-calendar",
+      "expected": 2958466,
+      "actual": 2958466,
+      "agrees": true,
+      "readerFormula": "NETWORKDAYS.INTL(0,2958465,\"0000000\")"
+    }
+  ]
+}

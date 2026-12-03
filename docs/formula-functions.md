@@ -24,6 +24,8 @@ Generated from the runtime function registry by `pnpm formula:docs` after buildi
 | DAY | `DAY(serial)` | 1–1 | scalar | Day of month, including the 1900 compatibility leap day. |
 | WORKDAY | `WORKDAY(start_date, days, [holidays])` | 2–3 | calendar | Shift by whole working days, excluding Saturdays, Sundays and optional holidays. |
 | NETWORKDAYS | `NETWORKDAYS(start_date, end_date, [holidays])` | 2–3 | calendar | Count working days between two dates inclusive, with optional holidays. |
+| WORKDAY.INTL | `WORKDAY.INTL(start_date, days, [weekend], [holidays])` | 2–4 | calendar | Shift by whole working days with a custom weekend and optional holidays. |
+| NETWORKDAYS.INTL | `NETWORKDAYS.INTL(start_date, end_date, [weekend], [holidays])` | 2–4 | calendar | Count working days inclusive with a custom weekend and optional holidays. |
 | DAYS | `DAYS(end, start)` | 2–2 | scalar | Subtract date serials; ISO date text is supported, ambiguous locale text is not. |
 | EDATE | `EDATE(start_date, months)` | 2–2 | scalar | Shift by calendar months and clamp to the last day of shorter months. |
 | EOMONTH | `EOMONTH(start_date, months)` | 2–2 | scalar | Return the last day of the shifted calendar month. |

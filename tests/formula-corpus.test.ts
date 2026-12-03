@@ -111,6 +111,35 @@ describe('independent formula contract corpus', () => {
     expect(read.mock.calls.length).toBeLessThan(100);
   });
 
+  it('maps every weekend code to the Monday-first calendar', () => {
+    const codes = [1, 2, 3, 4, 5, 6, 7, 11, 12, 13, 14, 15, 16, 17];
+    const weekends = [
+      [5, 6],
+      [6, 0],
+      [0, 1],
+      [1, 2],
+      [2, 3],
+      [3, 4],
+      [4, 5],
+      [6],
+      [0],
+      [1],
+      [2],
+      [3],
+      [4],
+      [5],
+    ];
+    for (const [index, code] of codes.entries()) {
+      for (let weekday = 0; weekday < 7; weekday++) {
+        const day = 45292 + weekday;
+        const formula = parseFormula(`NETWORKDAYS.INTL(${day},${day},${code})`);
+        expect(evaluateFormula(formula, () => null)).toBe(
+          weekends[index].includes(weekday) ? 0 : 1,
+        );
+      }
+    }
+  });
+
   it('rejects a lone surrogate anywhere in UNICODE input', () => {
     const call = parseFormula('UNICODE(A1)');
     for (const value of ['\ud800', '\udc00', '🙂\ud800', 'A\udc00'])
