@@ -1,7 +1,7 @@
 import { checked, number, truth } from './coercion.js';
 import { wildcardTokens } from './criteria.js';
 import { fail, FormulaError } from './errors.js';
-import type { FormulaValue } from './types.js';
+import type { AST, FormulaValue } from './types.js';
 
 export const FORMULA_TEXT_LIMIT = 32767;
 export function formulaText(value: FormulaValue): string {
@@ -117,6 +117,78 @@ export function findText(
     if (tokens[0]?.kind === 'star') break;
   }
   return fail();
+}
+
+function delimiterEnd(
+  text: string[],
+  pattern: string[],
+  instance: number,
+  matchEnd: boolean,
+  work: { remaining: number },
+): number {
+  // Prefix links bound comparisons on repeated prefixes in either direction.
+  const prefix = new Uint32Array(pattern.length);
+  const next = (matched: number, point: string) => {
+    while (true) {
+      if (--work.remaining < 0) fail('#LIMIT!');
+      if (point === pattern[matched]) return matched + 1;
+      if (!matched) return 0;
+      matched = prefix[matched - 1];
+    }
+  };
+  for (let i = 1; i < pattern.length; i++) prefix[i] = next(prefix[i - 1], pattern[i]);
+  let matched = 0;
+  for (let i = 0; i < text.length; i++) {
+    matched = next(matched, text[i]);
+    if (matched !== pattern.length) continue;
+    if (--instance === 0) return i;
+    matched = 0;
+  }
+  return matchEnd && instance === 1 ? text.length : -1;
+}
+
+export function* extractText(
+  name: string,
+  args: AST[],
+  work: { remaining: number },
+): Generator<AST, FormulaValue, FormulaValue> {
+  const text = formulaText(yield args[0]);
+  const delimiter = formulaText(yield args[1]);
+  const occurrence = args[2] ? yield args[2] : null;
+  const instance = occurrence === null ? 1 : Math.trunc(number(occurrence));
+  const matchMode = args[3] ? number(yield args[3]) : 0;
+  const matchEnd = args[4] ? number(yield args[4]) : 0;
+  if (instance === 0 || ![0, 1].includes(matchMode) || ![0, 1].includes(matchEnd)) return fail();
+  work.remaining -= text.length + delimiter.length;
+  if (
+    text.length > FORMULA_TEXT_LIMIT ||
+    delimiter.length > FORMULA_TEXT_LIMIT ||
+    work.remaining < 0
+  )
+    return fail('#LIMIT!');
+  if (!text) return '';
+  const reverse = instance < 0;
+  const before = name === 'TEXTBEFORE';
+  if (!delimiter) return before === reverse ? text : '';
+
+  const fold = (point: string) => (matchMode ? point.toLowerCase() : point);
+  const points = Array.from(text, fold);
+  if (Math.abs(instance) > points.length) return fail();
+  const pattern = Array.from(delimiter, fold);
+  if (reverse) {
+    points.reverse();
+    pattern.reverse();
+  }
+  const end = delimiterEnd(points, pattern, Math.abs(instance), matchEnd === 1, work);
+  if (end === points.length) return before === reverse ? '' : text;
+  if (end >= 0) {
+    const index = reverse ? points.length - 1 - end : end - pattern.length + 1;
+    const start = advance(text, 0, index);
+    return before ? text.slice(0, start) : text.slice(advance(text, start, pattern.length));
+  }
+  if (!args[5]) return fail('#N/A');
+  const fallback = yield args[5];
+  return typeof fallback === 'string' ? bounded(fallback) : fallback;
 }
 
 export function evaluateText(name: string, values: FormulaValue[]): FormulaValue | undefined {

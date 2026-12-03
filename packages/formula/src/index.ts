@@ -15,7 +15,7 @@ export type { FormulaReferenceHint } from './reference-hints.js';
 export type { FormulaHelp } from './help.js';
 export type { FunctionDefinition } from './functions.js';
 export { Aggregate } from './aggregate.js';
-export { TextJoin } from './text.js';
+export { extractText, TextJoin } from './text.js';
 export {
   isFormulaName,
   parseFormula,

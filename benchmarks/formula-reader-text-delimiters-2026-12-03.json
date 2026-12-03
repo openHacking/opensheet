@@ -1,0 +1,246 @@
+{
+  "schemaVersion": 1,
+  "dateSystem": "1900",
+  "tags": [
+    "text-delimiters"
+  ],
+  "date": "2026-12-03T08:34:32.331Z",
+  "reader": "LibreOfficeDev 26.8.0.0.alpha0 2c87e51eeaa2b413ff4ae097b2705eea1995d8e5",
+  "sourceCommit": "243ba3aef377722d273aaf2a11663ff2199cdb02",
+  "sourceDirty": true,
+  "provenance": "Synthetic public formula corpus; expected results hand-authored, cached actual results produced by LibreOffice conversion, decoded by SheetJS. No OpenSheet-generated expected values.",
+  "fixtureSha256": "03e55e24f87f1ebfee854bd119c7e996a17608fa7f49fa378ada4865319f6bf3",
+  "sourceWorkbook": "formula-reader-text-delimiters-2026-12-03.source.xlsx",
+  "sourceSha256": "61dc6ae024cd1c958285cd5d180a6b7ddf7aa8fb3e634ea2cc2ab3f37e3c709b",
+  "recalculatedWorkbook": "formula-reader-text-delimiters-2026-12-03.recalculated.xlsx",
+  "recalculatedSha256": "f111e47f4bacc9f1f799ca7d7e617b3e56adf9967a9a96edbc29dc10be3e743f",
+  "conversionLog": "convert /var/folders/t4/5jpgr2kj5ygcf_9jq59b0ykm0000gn/T/opensheet-reader-w9ZBOn/semantics.xlsx as a Calc document -> /private/var/folders/t4/5jpgr2kj5ygcf_9jq59b0ykm0000gn/T/opensheet-reader-w9ZBOn/recalculated/semantics.xlsx using filter : Calc MS Excel 2007 XML",
+  "observations": [
+    {
+      "expression": "TEXTBEFORE(\"a::b::c\",\"::\")",
+      "tag": "text-delimiters",
+      "expected": "a",
+      "actual": "a",
+      "agrees": true,
+      "readerFormula": "TEXTBEFORE(\"a::b::c\",\"::\")"
+    },
+    {
+      "expression": "TEXTAFTER(\"a::b::c\",\"::\",2)",
+      "tag": "text-delimiters",
+      "expected": "c",
+      "actual": "c",
+      "agrees": true,
+      "readerFormula": "TEXTAFTER(\"a::b::c\",\"::\",2)"
+    },
+    {
+      "expression": "TEXTBEFORE(\"a::b::c\",\"::\",-1)",
+      "tag": "text-delimiters",
+      "expected": "a::b",
+      "actual": "a::b",
+      "agrees": true,
+      "readerFormula": "TEXTBEFORE(\"a::b::c\",\"::\",-1)"
+    },
+    {
+      "expression": "TEXTAFTER(\"a::b::c\",\"::\",-2)",
+      "tag": "text-delimiters",
+      "expected": "b::c",
+      "actual": "b::c",
+      "agrees": true,
+      "readerFormula": "TEXTAFTER(\"a::b::c\",\"::\",-2)"
+    },
+    {
+      "expression": "TEXTBEFORE(\"HeaderAAvalue\",\"aa\",,1)",
+      "tag": "text-delimiters",
+      "expected": "Header",
+      "actual": "Header",
+      "agrees": true,
+      "readerFormula": "TEXTBEFORE(\"HeaderAAvalue\",\"aa\",,1)"
+    },
+    {
+      "expression": "TEXTAFTER(\"HeaderAAvalue\",\"aa\")",
+      "tag": "text-delimiters",
+      "expected": {
+        "error": "#N/A"
+      },
+      "actual": {
+        "error": "#N/A"
+      },
+      "agrees": true,
+      "readerFormula": "TEXTAFTER(\"HeaderAAvalue\",\"aa\")"
+    },
+    {
+      "expression": "TEXTBEFORE(\"alpha\",\"/\",,,1)",
+      "tag": "text-delimiters",
+      "expected": "alpha",
+      "actual": "alpha",
+      "agrees": true,
+      "readerFormula": "TEXTBEFORE(\"alpha\",\"/\",,,1)"
+    },
+    {
+      "expression": "TEXTAFTER(\"alpha\",\"/\",-1,,1)",
+      "tag": "text-delimiters",
+      "expected": "alpha",
+      "actual": "alpha",
+      "agrees": true,
+      "readerFormula": "TEXTAFTER(\"alpha\",\"/\",-1,,1)"
+    },
+    {
+      "expression": "TEXTBEFORE(\"alpha\",\"/\",-1,,1)",
+      "tag": "text-delimiters",
+      "expected": "",
+      "actual": "alpha",
+      "agrees": false,
+      "readerFormula": "TEXTBEFORE(\"alpha\",\"/\",-1,,1)"
+    },
+    {
+      "expression": "TEXTAFTER(\"a/b\",\"/\",2,,1)",
+      "tag": "text-delimiters",
+      "expected": "",
+      "actual": "b",
+      "agrees": false,
+      "readerFormula": "TEXTAFTER(\"a/b\",\"/\",2,,1)"
+    },
+    {
+      "expression": "TEXTBEFORE(\"a/b\",\"/\",2,,1)",
+      "tag": "text-delimiters",
+      "expected": "a/b",
+      "actual": "a/b",
+      "agrees": true,
+      "readerFormula": "TEXTBEFORE(\"a/b\",\"/\",2,,1)"
+    },
+    {
+      "expression": "TEXTBEFORE(\"alpha\",\"\",-1)",
+      "tag": "text-delimiters",
+      "expected": "alpha",
+      "actual": {
+        "error": "#N/A"
+      },
+      "agrees": false,
+      "readerFormula": "TEXTBEFORE(\"alpha\",\"\",-1)"
+    },
+    {
+      "expression": "TEXTAFTER(\"alpha\",\"\",1)",
+      "tag": "text-delimiters",
+      "expected": "alpha",
+      "actual": {
+        "error": "#N/A"
+      },
+      "agrees": false,
+      "readerFormula": "TEXTAFTER(\"alpha\",\"\",1)"
+    },
+    {
+      "expression": "TEXTAFTER(\"\",\"/\")",
+      "tag": "text-delimiters",
+      "expected": "",
+      "actual": {
+        "error": "#VALUE!"
+      },
+      "agrees": false,
+      "readerFormula": "TEXTAFTER(\"\",\"/\")"
+    },
+    {
+      "expression": "TEXTBEFORE(\"abc\",\"z\",,,,42)",
+      "tag": "text-delimiters",
+      "expected": 42,
+      "actual": "42",
+      "agrees": false,
+      "readerFormula": "TEXTBEFORE(\"abc\",\"z\",,,,42)"
+    },
+    {
+      "expression": "TEXTAFTER(\"a/b\",\"/\",,,,1/0)",
+      "tag": "text-delimiters",
+      "expected": "b",
+      "actual": {
+        "error": "#DIV/0!"
+      },
+      "agrees": false,
+      "readerFormula": "TEXTAFTER(\"a/b\",\"/\",,,,1/0)"
+    },
+    {
+      "expression": "TEXTAFTER(\"a/b\",\"/\",0)",
+      "tag": "text-delimiters",
+      "expected": {
+        "error": "#VALUE!"
+      },
+      "actual": {
+        "error": "#N/A"
+      },
+      "agrees": false,
+      "readerFormula": "TEXTAFTER(\"a/b\",\"/\",0)"
+    },
+    {
+      "expression": "TEXTBEFORE(\"a/b\",\"/\",5)",
+      "tag": "text-delimiters",
+      "expected": {
+        "error": "#VALUE!"
+      },
+      "actual": {
+        "error": "#N/A"
+      },
+      "agrees": false,
+      "readerFormula": "TEXTBEFORE(\"a/b\",\"/\",5)"
+    },
+    {
+      "expression": "TEXTAFTER(\"a/b\",\"/\",1,2)",
+      "tag": "text-delimiters",
+      "expected": {
+        "error": "#VALUE!"
+      },
+      "actual": "b",
+      "agrees": false,
+      "readerFormula": "TEXTAFTER(\"a/b\",\"/\",1,2)"
+    },
+    {
+      "expression": "TEXTAFTER(\"north*east\",\"*\")",
+      "tag": "text-delimiters",
+      "expected": "east",
+      "actual": "east",
+      "agrees": true,
+      "readerFormula": "TEXTAFTER(\"north*east\",\"*\")"
+    },
+    {
+      "expression": "TEXTBEFORE(\"north-east\",\"*\")",
+      "tag": "text-delimiters",
+      "expected": {
+        "error": "#N/A"
+      },
+      "actual": {
+        "error": "#N/A"
+      },
+      "agrees": true,
+      "readerFormula": "TEXTBEFORE(\"north-east\",\"*\")"
+    },
+    {
+      "expression": "TEXTBEFORE(\"aaaaa\",\"aa\",-2)",
+      "tag": "text-delimiters",
+      "expected": "a",
+      "actual": "",
+      "agrees": false,
+      "readerFormula": "TEXTBEFORE(\"aaaaa\",\"aa\",-2)"
+    },
+    {
+      "expression": "TEXTAFTER(\"aaaaa\",\"aa\",2)",
+      "tag": "text-delimiters",
+      "expected": "a",
+      "actual": "a",
+      "agrees": true,
+      "readerFormula": "TEXTAFTER(\"aaaaa\",\"aa\",2)"
+    },
+    {
+      "expression": "TEXTBEFORE(\"左💡中💡右\",\"💡\",-1)",
+      "tag": "text-delimiters",
+      "expected": "左💡中",
+      "actual": "左💡中",
+      "agrees": true,
+      "readerFormula": "TEXTBEFORE(\"左💡中💡右\",\"💡\",-1)"
+    },
+    {
+      "expression": "TEXTAFTER(\"🙂?end\",\"?\",2,,,\"none\")",
+      "tag": "text-delimiters",
+      "expected": "none",
+      "actual": "none",
+      "agrees": true,
+      "readerFormula": "TEXTAFTER(\"🙂?end\",\"?\",2,,,\"none\")"
+    }
+  ]
+}

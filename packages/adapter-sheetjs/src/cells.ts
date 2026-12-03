@@ -128,6 +128,17 @@ function lookupInteropRisk(expression: string): boolean {
 const lookupInteropMessage =
   'MATCH, VLOOKUP and XMATCH may handle lookup errors, blank cells, duplicate keys or wildcards differently across spreadsheet applications';
 
+function textDelimiterInteropRisk(expression: string): boolean {
+  if (!/TEXT(?:BEFORE|AFTER)\s*\(/i.test(expression)) return false;
+  for (const { name, start } of functionNames(expression)) {
+    if ((name === 'TEXTBEFORE' || name === 'TEXTAFTER') && isStandaloneFunction(expression, start))
+      return true;
+  }
+  return false;
+}
+const textDelimiterInteropMessage =
+  'TEXTBEFORE and TEXTAFTER may handle empty delimiters, end matching or fallback values differently across spreadsheet applications';
+
 function countInteropRisk(expression: string): boolean {
   if (!/COUNT\s*\(/i.test(expression)) return false;
   for (const { name, start } of functionNames(expression)) {
@@ -344,6 +355,14 @@ export function importCell(
       'approximated',
       address(row, col),
     );
+  if (formula && textDelimiterInteropRisk(formula))
+    issue(
+      'XLSX_TEXT_DELIMITER_IMPORT_INTEROP',
+      'text-delimiter-semantics',
+      textDelimiterInteropMessage,
+      'approximated',
+      address(row, col),
+    );
   if (formula && countInteropRisk(formula))
     issue(
       'XLSX_COUNT_IMPORT_INTEROP',
@@ -456,6 +475,16 @@ export function exportCell(
         code: 'XLSX_LOOKUP_EXPORT_INTEROP',
         feature: 'lookup-semantics',
         message: lookupInteropMessage,
+        action: 'approximated',
+        severity: 'warning',
+        sheetId: id,
+        address: address(row, col),
+      });
+    if (textDelimiterInteropRisk(v.expression))
+      add(r, {
+        code: 'XLSX_TEXT_DELIMITER_EXPORT_INTEROP',
+        feature: 'text-delimiter-semantics',
+        message: textDelimiterInteropMessage,
         action: 'approximated',
         severity: 'warning',
         sheetId: id,

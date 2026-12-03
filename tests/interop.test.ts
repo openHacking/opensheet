@@ -27,6 +27,38 @@ import { evaluateFormula, parseFormula } from '@opensheetjs/formula';
 import { parseSpreadsheetFormula } from '../packages/formula/src/parser.js';
 
 it.each(['source', 'recalculated'])(
+  'recalculates and round-trips text delimiters in the %s XLSX workbook',
+  async (kind) => {
+    const input = XLSX.read(
+      readFileSync(`benchmarks/formula-reader-text-delimiters-2026-12-03.${kind}.xlsx`),
+      { xlfn: true },
+    );
+    const { file, report } = fromSheetJS(input);
+    expect(report.issues).toContainEqual(
+      expect.objectContaining({ code: 'XLSX_TEXT_DELIMITER_IMPORT_INTEROP', count: 25 }),
+    );
+    const book = await new Workbook(file).ready();
+    try {
+      const [sheet] = book.getSheets();
+      await sheet.range('C1').setValues([['Expire imported caches']]);
+      expect(await sheet.range('B1:B2').getValues()).toEqual([['a'], ['c']]);
+      expect(await sheet.range('B12:B13').getValues()).toEqual([['alpha'], ['alpha']]);
+      const exported = writeXlsx(await book.toNativeJSON(), XLSX);
+      expect(exported.report.issues).toContainEqual(
+        expect.objectContaining({ code: 'XLSX_TEXT_DELIMITER_EXPORT_INTEROP', count: 25 }),
+      );
+      const saved = XLSX.read(exported.bytes, { xlfn: true }).Sheets.Semantics;
+      expect(saved.B1.f).toMatch(/^_xlfn\.TEXTBEFORE\(/);
+      expect(saved.B2.f).toMatch(/^_xlfn\.TEXTAFTER\(/);
+      expect(saved.B5.f).toContain(',,');
+      expect(parseFormula(saved.B5.f)).toEqual(parseFormula(input.Sheets.Semantics.B5.f));
+    } finally {
+      await book.deleteStorage();
+    }
+  },
+);
+
+it.each(['source', 'recalculated'])(
   'round-trips XMATCH in the %s workbook with a lookup warning',
   async (kind) => {
     const input = XLSX.read(

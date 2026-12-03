@@ -18,6 +18,21 @@ import {
 } from './fixtures/formula-corpus.js';
 
 describe('independent formula contract corpus', () => {
+  it('bounds delimiter searches and shares the budget with other text functions', () => {
+    const values = ['a'.repeat(16384), 'a'.repeat(8192) + 'z'];
+    const read = ({ column }: { column: number }) => values[column];
+    const search = parseFormula('TEXTAFTER(A1,B1,1,0,0,"missing")');
+    expect(evaluateFormula(search, read, 100, '1900', { remaining: 100_000 })).toBe('missing');
+    const joined = parseFormula('TEXTAFTER(A1,B1,1,0,0,"missing")&FIND("z",A1)');
+    expect(evaluateFormula(joined, read, 100, '1900', { remaining: 70_000 })).toEqual({
+      error: '#LIMIT!',
+    });
+    const lazy = parseFormula('TEXTBEFORE("a:b",":",,,,A1)');
+    const fallback = vi.fn(() => ({ error: '#CYCLE!' }));
+    expect(evaluateFormula(lazy, fallback)).toBe('a');
+    expect(fallback).not.toHaveBeenCalled();
+  });
+
   it('finds a position in a large sorted range without scanning it', () => {
     const read = vi.fn(({ row }) => row + 1);
     const expression = parseFormula('XMATCH(65535,A1:A65536,0,2)');

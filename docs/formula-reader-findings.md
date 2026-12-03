@@ -25,6 +25,12 @@ The 290 formula-and-tag pairs shared with the earlier 260-case 1900 and 30-case 
 
 After `pnpm build`, run `node scripts/formula-reader.mjs --date-system=1900 --soffice=/path/to/soffice --output=NEW.json`. Repeat with `--date-system=1904` and a fresh path.
 
+## Text delimiter extraction (2026-12-03)
+
+LibreOfficeDev 26.8.0.0.alpha0 agreed on 14 of 25 `TEXTBEFORE` and `TEXTAFTER` cases, including ordinary forward and reverse matches, case-insensitive matching, literal wildcard characters and a supplementary Unicode delimiter. The eleven differences involve boundary matching, empty text or delimiters, fallback coercion and evaluation, invalid instance or mode arguments, and repeated overlapping delimiters searched from the right. OpenSheet preserves the fallback type, evaluates it only on a miss and counts nonoverlapping occurrences in the selected direction. Excel execution remains unverified. [Report and hashes](../benchmarks/formula-reader-text-delimiters-2026-12-03.json), [source workbook](../benchmarks/formula-reader-text-delimiters-2026-12-03.source.xlsx), [Calc save](../benchmarks/formula-reader-text-delimiters-2026-12-03.recalculated.xlsx).
+
+The XLSX tests expire imported caches and verify formula results, future-function prefixes, omitted arguments and compatibility warnings. Chromium, Firefox and WebKit verify edits, fallback errors, undo, redo and reopen. Reproduce the independent readback after `pnpm build` with `node scripts/formula-reader.mjs --tag=text-delimiters --output=NEW.json`. [XLSX tests](../tests/interop.test.ts), [browser tests](../tests/e2e/formula.spec.ts).
+
 ## XMATCH positions (2026-12-03)
 
 LibreOfficeDev 26.8.0.0.alpha0 agreed on 15 of 19 cases, including reverse exact search with an omitted match mode, wildcard matching, nearest positions and an `INDEX` composition. Its results differed for descending binary duplicates, a blank cell compared with zero, an error encountered during lookup and an explicitly empty trailing search argument. OpenSheet returns the first exact duplicate in binary search, compares blanks as zero, propagates encountered errors and uses the default search mode when that argument is omitted. Excel runtime behavior remains unverified. [Report and hashes](../benchmarks/formula-reader-xmatch-2026-12-03.json), [source workbook](../benchmarks/formula-reader-xmatch-2026-12-03.source.xlsx), [Calc save](../benchmarks/formula-reader-xmatch-2026-12-03.recalculated.xlsx).

@@ -7,6 +7,38 @@ import {
 } from '../fixtures/formula-corpus.js';
 import { createWorkbookFile } from '@opensheetjs/core';
 
+test('delimiter functions follow edited inputs and evaluate the fallback only on a miss', async ({
+  page,
+}) => {
+  await page.goto('/');
+  await expect(page.locator('#scene-select')).toBeEnabled();
+  const result = await page.evaluate(async (fileJSON) => {
+    const app = window.opensheet;
+    await app.load(JSON.parse(fileJSON));
+    const book = app.getWorkbook();
+    const [sheet] = book.getSheets();
+    await sheet.range('A1:B1').setValues([['左💡center💡right', '💡']]);
+    await sheet.range('C1').setFormulas([['1/0']]);
+    await sheet
+      .range('D1:E1')
+      .setFormulas([['TEXTBEFORE(A1,B1,-1,,,C1)', 'TEXTAFTER(A1,B1,-1,,,C1)']]);
+    const read = () => sheet.range('D1:E1').getValues();
+    const before = await read();
+    await sheet.range('B1').setValues([['/']]);
+    const missed = await read();
+    await book.undo();
+    const undone = await read();
+    await book.redo();
+    await app.open(book.id);
+    const [reopened] = app.getWorkbook().getSheets();
+    return { before, missed, undone, reopened: await reopened.range('D1:E1').getValues() };
+  }, JSON.stringify(createWorkbookFile()));
+  expect(result.before).toEqual([['左💡center', 'right']]);
+  expect(result.missed).toEqual([[{ error: '#DIV/0!' }, { error: '#DIV/0!' }]]);
+  expect(result.undone).toEqual(result.before);
+  expect(result.reopened).toEqual(result.missed);
+});
+
 test('XMATCH returns a position and drives INDEX through edits, undo and reopen', async ({
   page,
 }) => {

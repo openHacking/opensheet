@@ -15,7 +15,14 @@ import {
   roundMultiple,
   roundToParity,
 } from './numeric.js';
-import { evaluateText, findText, formulaText, FORMULA_TEXT_LIMIT, TextJoin } from './text.js';
+import {
+  evaluateText,
+  extractText,
+  findText,
+  formulaText,
+  FORMULA_TEXT_LIMIT,
+  TextJoin,
+} from './text.js';
 export { supportedFunctions } from './functions.js';
 
 export function evaluateFormula(
@@ -94,16 +101,17 @@ export function evaluateFormula(
     if (
       definition.evaluation === 'conditional' ||
       definition.evaluation === 'lookup' ||
+      definition.evaluation === 'delimiter' ||
       definition.evaluation === 'calendar'
     ) {
       const iterator =
         definition.evaluation === 'calendar'
           ? calendar(n.name, n.args, dateSystem)
-          : (definition.evaluation === 'lookup' ? lookup : conditional)(
-              n.name,
-              n.args,
-              (textWork ??= { remaining: 1_000_000 }),
-            );
+          : (definition.evaluation === 'lookup'
+              ? lookup
+              : definition.evaluation === 'delimiter'
+                ? extractText
+                : conditional)(n.name, n.args, (textWork ??= { remaining: 1_000_000 }));
       let step = iterator.next();
       while (!step.done) step = iterator.next(single(run(step.value)));
       return step.value;

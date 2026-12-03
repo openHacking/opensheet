@@ -6,6 +6,7 @@ import {
   functionDefinition,
   Aggregate,
   TextJoin,
+  extractText,
   calendar,
   conditional,
   lookup,
@@ -415,17 +416,18 @@ export class AsyncCalculation {
       if (
         definition.evaluation === 'conditional' ||
         definition.evaluation === 'lookup' ||
+        definition.evaluation === 'delimiter' ||
         definition.evaluation === 'calendar'
       ) {
         try {
           const iterator =
             definition.evaluation === 'calendar'
               ? calendar(ast.name, ast.args, this.dateSystem())
-              : (definition.evaluation === 'lookup' ? lookup : conditional)(
-                  ast.name,
-                  ast.args,
-                  (textWork ??= { remaining: 1_000_000 }),
-                );
+              : (definition.evaluation === 'lookup'
+                  ? lookup
+                  : definition.evaluation === 'delimiter'
+                    ? extractText
+                    : conditional)(ast.name, ast.args, (textWork ??= { remaining: 1_000_000 }));
           let step = iterator.next();
           while (!step.done) {
             if (work.remaining <= 0) return { error: '#LIMIT!' };

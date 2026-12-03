@@ -10,6 +10,7 @@ export interface FunctionDefinition {
     | 'text'
     | 'conditional'
     | 'lookup'
+    | 'delimiter'
     | 'calendar';
   readonly description: string;
 }
@@ -398,6 +399,22 @@ const definitionsInput: ReadonlyArray<
     'Find text case-insensitively using optional wildcards and return a 1-based Unicode position.',
   ],
   [
+    'TEXTBEFORE',
+    2,
+    6,
+    'TEXTBEFORE(text, delimiter, [instance_num], [match_mode], [match_end], [if_not_found])',
+    'delimiter',
+    'Return text before the selected literal delimiter. A negative instance searches from the end.',
+  ],
+  [
+    'TEXTAFTER',
+    2,
+    6,
+    'TEXTAFTER(text, delimiter, [instance_num], [match_mode], [match_end], [if_not_found])',
+    'delimiter',
+    'Return text after the selected literal delimiter. A negative instance searches from the end.',
+  ],
+  [
     'CONCAT',
     1,
     253,
@@ -471,6 +488,7 @@ const definitionsInput: ReadonlyArray<
 ];
 
 export function acceptsOmittedArgument(name: string, index: number): boolean {
+  if (name === 'TEXTBEFORE' || name === 'TEXTAFTER') return index >= 2 && index <= 5;
   return (
     (name === 'XMATCH' || name === 'WORKDAY.INTL' || name === 'NETWORKDAYS.INTL') &&
     (index === 2 || index === 3)

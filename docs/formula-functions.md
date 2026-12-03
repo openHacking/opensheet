@@ -68,6 +68,8 @@ Generated from the runtime function registry by `pnpm formula:docs` after buildi
 | REPT | `REPT(text, number_times)` | 2–2 | scalar | Repeat text a whole number of times within the text output limit. |
 | FIND | `FIND(find_text, within_text, [start_num])` | 2–3 | scalar | Find literal text with case sensitivity and return a 1-based Unicode position. |
 | SEARCH | `SEARCH(find_text, within_text, [start_num])` | 2–3 | scalar | Find text case-insensitively using optional wildcards and return a 1-based Unicode position. |
+| TEXTBEFORE | `TEXTBEFORE(text, delimiter, [instance_num], [match_mode], [match_end], [if_not_found])` | 2–6 | delimiter | Return text before the selected literal delimiter. A negative instance searches from the end. |
+| TEXTAFTER | `TEXTAFTER(text, delimiter, [instance_num], [match_mode], [match_end], [if_not_found])` | 2–6 | delimiter | Return text after the selected literal delimiter. A negative instance searches from the end. |
 | CONCAT | `CONCAT(text, ...)` | 1–253 | text | Concatenate scalars/ranges in row-major order; 32767 UTF-16 code-unit output limit. |
 | TEXTJOIN | `TEXTJOIN(delimiter, ignoreEmpty, text, ...)` | 3–254 | text | Join scalar/range text with a scalar delimiter; at most 252 text arguments. |
 | SUM | `SUM(value, ...)` | 1–255 | aggregate | Sum numeric values. |
