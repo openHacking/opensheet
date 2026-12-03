@@ -126,7 +126,13 @@ export type CellData = {
   note?: string;
   link?: CellRecord['link'];
 };
-export type CellCursor = { revision: number; sheetId: string; address: string; offset: number };
+export type CellCursor = {
+  revision: number;
+  metadataId: string;
+  sheetId: string;
+  address: string;
+  offset: number;
+};
 type CommandAxisState = { rows: number; columns: number; nextRowId: number; nextColumnId: number };
 export type PersistenceState = {
   state: 'saving' | 'saved' | 'failed' | 'read-only';

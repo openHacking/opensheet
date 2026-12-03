@@ -2298,8 +2298,9 @@ export class Engine {
   ) {
     const sh = this.metadata.snapshot.sheets.find((s) => s.id === sheetId);
     assert(sh, 'INVALID_ARGUMENT', 'Unknown sheet');
-    const revision = this.head.revision,
-      limit = options.limit ?? 1024,
+    // Durable metadata distinguishes stored workbooks even when their public IDs match.
+    const { revision, meta: metadataId } = this.head;
+    const limit = options.limit ?? 1024,
       fields = options.fields ?? ['input'];
     assert(
       Number.isInteger(limit) && limit > 0 && limit <= 2048,
@@ -2309,7 +2310,9 @@ export class Engine {
     const cursor = options.cursor;
     if (cursor)
       assert(
-        cursor.revision === revision && cursor.sheetId === sheetId,
+        cursor.revision === revision &&
+          cursor.metadataId === metadataId &&
+          cursor.sheetId === sheetId,
         'REVISION_CONFLICT',
         'Cell cursor expired',
       );
@@ -2379,6 +2382,7 @@ export class Engine {
         ? {
             cursor: {
               revision,
+              metadataId,
               sheetId,
               address: nextAddress,
               offset: nextAddress === address ? offset : 0,

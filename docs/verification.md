@@ -352,6 +352,12 @@ All 114 related browser cases and 1,175 unit tests passed. The independent reade
 
 To regenerate, run the [order workload browser test](../tests/e2e/order-workload.spec.ts) in Chromium and pass its `orders.xlsx` download to `python3 scripts/order-stable-roundtrip.py SOURCE.xlsx NEW_OUTPUT_DIRECTORY --soffice /path/to/soffice`. The script requires openpyxl and isolates the Calc profile. The retained artifacts can be rechecked the same way using the saved source workbook. [Reproduction script](../scripts/order-stable-roundtrip.py).
 
+## Occupied-cell scan cursor identity (2026-12-03)
+
+A Chromium regression reproduced `scanCells` resuming in a different IndexedDB database when the workbook ID, sheet ID, revision and page position matched. The two workbooks held distinct data. The storage Worker now checks the cursor against the durable metadata record as well as the sheet and revision. Cursors previously issued without that identity return `REVISION_CONFLICT` and the caller can restart the scan.
+
+Real Workers in Chromium, Firefox and WebKit verify cross-database and legacy cursor rejection and continuation after reopening the original revision. The tests check numeric page order across multiple row and column pages, a zero and a false value, and all cells in a full 2,048-cell page plus the first cell on the following page. A limit of 2,049 is rejected. Row insertion and undo invalidate their respective previous cursors, and fresh scans remain complete through redo. [Browser tests](../tests/e2e/scan-cell-cursor.spec.ts).
+
 ## Local file review round trip in LibreOffice (2026-12-03)
 
 The Chromium workflow imports the independently authored XLSX after compatibility review, changes `Data!B1` from 42 to 43 in the formula bar and downloads the edited XLSX. LibreOffice 26.8.2.2 saves a separate copy with a fresh headless profile. openpyxl 3.1.5 checks all 13 populated cells and their formats, the two sheet names, note, hyperlink, merge, hidden row and date epoch in both files. The Calc copy caches 51 for the sum and 86 for the cross-sheet calculation. It stores the literal boolean as `TRUE()` with numeric cache `1`, and caches `8` for `TYPE(C1)`. Its default row height changes from 15 to 12.8 points. The browser download's hash stays unchanged. [Files, hashes and independent observations](../benchmarks/local-file-review-reader-2026-12-03/report.json).
