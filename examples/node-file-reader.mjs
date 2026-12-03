@@ -1,5 +1,5 @@
 import { readFile } from 'node:fs/promises';
-import { FileReader, parseRange, validateWorkbookFile } from '@opensheetjs/core';
+import { FileReader, parseRange, verifyJSON } from '@opensheetjs/core';
 
 const [path, sheetName, address] = process.argv.slice(2);
 if (!path || !sheetName || !address || process.argv.length !== 5) {
@@ -9,7 +9,9 @@ if (!path || !sheetName || !address || process.argv.length !== 5) {
   const bounds = parseRange(address);
   const size = (bounds.endRow - bounds.startRow) * (bounds.endColumn - bounds.startColumn);
   if (size > 10000) throw new Error('Example reads at most 10,000 cells at a time');
-  const file = validateWorkbookFile(JSON.parse(await readFile(path, 'utf8')));
+  const text = await readFile(path, 'utf8');
+  await verifyJSON(text);
+  const file = JSON.parse(text);
   const sheet = file.sheets.find((item) => item.name.toLowerCase() === sheetName.toLowerCase());
   if (!sheet) throw new Error(`Unknown sheet: ${sheetName}`);
   const reader = new FileReader(file);

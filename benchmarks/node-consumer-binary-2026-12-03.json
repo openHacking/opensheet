@@ -1,0 +1,74 @@
+{
+  "startedAt": "2026-12-03T04:08:30.081Z",
+  "node": "v22.19.0",
+  "source": {
+    "algorithm": "sha256-path-length-content-v1",
+    "files": 458,
+    "sha256": "30ec5b37a63f766377f0aba811559030aca1db435f4b24b707b24fb2d158a3b5"
+  },
+  "scope": "Isolated temporary consumer installs locally packed formula and core tarballs using the offline pnpm store. It exercises pure JSON and OSB6 file utilities with browser globals absent.",
+  "packages": [
+    {
+      "name": "@opensheetjs/formula",
+      "version": "0.2.0-dev.0",
+      "sha256": "19e80c5c3a6004c61a697f3b5f9633d760b4c37ce7da60e1eb86b6fa8a7d9c9e"
+    },
+    {
+      "name": "@opensheetjs/core",
+      "version": "0.2.0-dev.0",
+      "sha256": "10f24f4a2a7c5016ffc2a38b4de1f46354153fa6985fefdaa47e0770cb66f69f"
+    }
+  ],
+  "lock": {
+    "file": "benchmarks/node-consumer-binary-2026-12-03.consumer-lock.yaml",
+    "sha256": "fc5a12b5fbfa5114bd6cd3b30aa309a432a8132262860afafa76703abb8dae28"
+  },
+  "exampleSha256": "5545c8b21f5670319d37a65ceda6a5b7a58b42fec10a501ca8babd1d0cd5334e",
+  "results": {
+    "example": "passed",
+    "schema6NamedFormula": "passed",
+    "invalidSheet": "rejected",
+    "oversizedRange": "rejected",
+    "batches": "passed",
+    "frozenReinstall": "passed",
+    "runtime": {
+      "globals": {
+        "document": "undefined",
+        "Worker": "undefined",
+        "indexedDB": "undefined"
+      },
+      "errorCode": "WORKER_UNAVAILABLE"
+    },
+    "binary": {
+      "exampleSha256": "e5f63565801b140be0395c536746049a1479d22de89222dca8bd014d4449a094",
+      "fixtureSha256": "f4e685bbcb126ab481bad16fd9127ba3ab7141a15d2841211890578de46f9d20",
+      "verified": {
+        "workbookId": "wb_node_consumer",
+        "sheets": 2,
+        "pages": 2,
+        "cells": 4
+      },
+      "pages": [
+        {
+          "index": 0,
+          "sheet": "Data",
+          "blockRow": 0,
+          "blockColumn": 0,
+          "decodedBytes": 336
+        },
+        {
+          "index": 1,
+          "sheet": "Notes",
+          "blockRow": 0,
+          "blockColumn": 0,
+          "decodedBytes": 14200
+        }
+      ],
+      "corruptUnrequestedPage": "first page readable",
+      "corruptRequestedPage": "rejected",
+      "corruptFullBackup": "rejected",
+      "unknownPage": "rejected",
+      "fractionalPageIndex": "rejected"
+    }
+  }
+}

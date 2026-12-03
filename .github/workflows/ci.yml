@@ -20,6 +20,16 @@ jobs:
       - run: pnpm install --frozen-lockfile
       - run: pnpm check
       - run: git diff --exit-code -- schemas api-manifest.json docs/formula-functions.md apps/playground/public/third-party-licenses.txt
+      - name: Verify Node utilities from installed archives
+        id: node-consumer
+        run: node scripts/node-consumer-acceptance.mjs "$RUNNER_TEMP/opensheet-node-consumer.json"
+      - uses: actions/upload-artifact@v4
+        if: ${{ always() && steps.node-consumer.outcome != 'skipped' }}
+        with:
+          name: node-consumer
+          path: |
+            ${{ runner.temp }}/opensheet-node-consumer.json
+            ${{ runner.temp }}/opensheet-node-consumer.consumer-lock.yaml
       - run: pnpm exec playwright install --with-deps chromium webkit firefox
       - run: pnpm test:frameworks
       - uses: actions/upload-artifact@v4

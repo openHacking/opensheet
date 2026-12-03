@@ -13,7 +13,7 @@ import {
 import { tmpdir } from 'node:os';
 import { isAbsolute, join, relative, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { createWorkbookFile, encodeFileCells } from '../packages/core/dist/index.js';
+import { BinaryReader, createWorkbookFile, encodeFileCells } from '../packages/core/dist/index.js';
 import { sourceFingerprint } from './benchmark-fingerprint.mjs';
 
 const output = process.argv[2];
@@ -25,7 +25,7 @@ const report = {
   node: process.version,
   source: sourceFingerprint(),
   scope:
-    'Isolated temporary consumer installs locally packed formula and core tarballs using the offline pnpm store. It exercises pure JSON reads; it is not a supported full Node workbook runtime.',
+    'Isolated temporary consumer installs locally packed formula and core tarballs using the offline pnpm store. It exercises pure JSON and OSB6 file utilities with browser globals absent.',
   packages: [],
 };
 writeFileSync(output, JSON.stringify(report, null, 2) + '\n', { flag: 'wx' });
@@ -38,7 +38,7 @@ try {
     const directory = join(root, 'packages', folder);
     const manifest = JSON.parse(readFileSync(join(directory, 'package.json'), 'utf8'));
     const archive = join(consumer, 'tarballs', `${folder}.tgz`);
-    execFileSync('rtk', ['proxy', 'pnpm', 'pack', '--out', archive], {
+    execFileSync('pnpm', ['pack', '--out', archive], {
       cwd: directory,
       stdio: 'pipe',
     });
@@ -64,19 +64,34 @@ try {
       2,
     ),
   );
-  execFileSync(
-    'rtk',
-    ['proxy', 'pnpm', 'install', '--offline', '--ignore-scripts', '--strict-peer-dependencies'],
-    { cwd: consumer, stdio: 'pipe', timeout: 120000 },
-  );
+  execFileSync('pnpm', ['install', '--offline', '--ignore-scripts', '--strict-peer-dependencies'], {
+    cwd: consumer,
+    stdio: 'pipe',
+    timeout: 120000,
+  });
   const lock = readFileSync(join(consumer, 'pnpm-lock.yaml'));
   const lockPath = output.replace(/\.json$/, '') + '.consumer-lock.yaml';
   writeFileSync(lockPath, lock, { flag: 'wx' });
   report.lock = { file: lockPath, sha256: hash(lock) };
+  rmSync(join(consumer, 'node_modules'), { recursive: true });
+  execFileSync(
+    'pnpm',
+    ['install', '--offline', '--ignore-scripts', '--strict-peer-dependencies', '--frozen-lockfile'],
+    { cwd: consumer, stdio: 'pipe', timeout: 120000 },
+  );
+  assert.deepEqual(readFileSync(join(consumer, 'pnpm-lock.yaml')), lock);
   const example = join(consumer, 'node-file-reader.mjs');
   copyFileSync(join(root, 'examples/node-file-reader.mjs'), example);
   report.exampleSha256 = hash(readFileSync(example));
-  const file = createWorkbookFile({ sheets: [{ name: 'Data', rows: 3, columns: 3 }] });
+  const file = createWorkbookFile({
+    sheets: [
+      { name: 'Data', rows: 3, columns: 3 },
+      { name: 'Notes', rows: 3, columns: 3 },
+    ],
+  });
+  file.workbookId = 'wb_node_consumer';
+  file.sheets[0].id = 'data';
+  file.sheets[1].id = 'notes';
   file.sheets[0].blocks = [
     {
       row: 0,
@@ -144,12 +159,121 @@ try {
   const resolvedPath = realpathSync(fileURLToPath(runtime.resolved));
   const fromConsumer = relative(realpathSync(consumer), resolvedPath);
   assert.ok(fromConsumer && !fromConsumer.startsWith('..') && !isAbsolute(fromConsumer));
+  const binaryExample = join(consumer, 'node-binary-backup.mjs');
+  copyFileSync(join(root, 'examples/node-binary-backup.mjs'), binaryExample);
+  const binary = join(consumer, 'backup.opensheet');
+  execFileSync(
+    process.execPath,
+    [
+      '--input-type=module',
+      '-e',
+      `
+      import { readFileSync, writeFileSync, createWriteStream } from 'node:fs';
+      import { pipeline } from 'node:stream/promises';
+      import { encodeFileCells, streamNamedRangeBinary } from '@opensheetjs/core';
+      const file = JSON.parse(readFileSync('book.json', 'utf8'));
+      file.sheets[0].blocks[0].data = encodeFileCells([
+        { rowId: 0, columnId: 0, input: { type: 'number', value: 2 } },
+        { rowId: 0, columnId: 1, input: { type: 'number', value: 3 } },
+        { rowId: 0, columnId: 2, input: { type: 'formula', expression: 'SUM(Amounts)*2' } },
+      ], new Map());
+      file.sheets[1].blocks = [{
+        row: 0,
+        column: 0,
+        data: encodeFileCells([
+          { rowId: 0, columnId: 0, input: { type: 'string', value: 'repeat '.repeat(2000) } }
+        ], new Map()),
+      }];
+      const native = {
+        ...file, schemaVersion: 6, namedRanges: [{
+          id: 'amounts', name: 'Amounts', scopeSheetId: null, target: {
+            sheetId: 'data', range: { startRow: 0, endRow: 1, startColumn: 0, endColumn: 2 },
+          },
+        }],
+        sheets: file.sheets.map(sheet => ({
+          ...sheet, validation: [], conditionalFormats: [],
+        })),
+      };
+      writeFileSync('book-v6.json', JSON.stringify(native));
+      await pipeline(streamNamedRangeBinary(native), createWriteStream('backup.opensheet'));
+      `,
+    ],
+    { cwd: consumer, timeout: 30_000 },
+  );
+  const namedRead = execFileSync(process.execPath, [example, 'book-v6.json', 'data', 'A1:C1'], {
+    cwd: consumer,
+    encoding: 'utf8',
+    timeout: 30_000,
+  });
+  assert.deepEqual(JSON.parse(namedRead), { sheet: 'Data', range: 'A1:C1', values: [[2, 3, 10]] });
+  const binaryBytes = readFileSync(binary);
+  const directory = await BinaryReader.open(binaryBytes);
+  const [first, second] = directory.directory;
+  assert.equal(directory.directory.length, 2);
+  assert.equal(binaryBytes.readUInt32LE(second.offset + 12), 1, 'second page uses gzip');
+  const corrupt = join(consumer, 'corrupt.opensheet');
+  const damagedBytes = Buffer.from(binaryBytes);
+  damagedBytes[second.offset + 28] ^= 1;
+  writeFileSync(corrupt, damagedBytes);
+  const runBinary = (...args) =>
+    spawnSync(process.execPath, [binaryExample, ...args], {
+      cwd: consumer,
+      encoding: 'utf8',
+      timeout: 30_000,
+    });
+  const readBinaryResult = (...args) => {
+    const result = runBinary(...args);
+    assert.equal(result.status, 0, result.stderr || String(result.error));
+    return JSON.parse(result.stdout);
+  };
+  const verified = readBinaryResult(binary);
+  assert.deepEqual(verified, { workbookId: file.workbookId, sheets: 2, pages: 2, cells: 4 });
+  const firstPage = readBinaryResult(binary, '0');
+  assert.deepEqual(firstPage, {
+    schemaVersion: 6,
+    pages: 2,
+    page: {
+      index: 0,
+      sheet: 'Data',
+      blockRow: 0,
+      blockColumn: 0,
+      decodedBytes: binaryBytes.readUInt32LE(first.offset + 20),
+    },
+  });
+  assert.deepEqual(readBinaryResult(corrupt, '0'), firstPage);
+  const secondPage = readBinaryResult(binary, '1');
+  assert.equal(secondPage.page.sheet, 'Notes');
+  assert.ok(secondPage.page.decodedBytes > 10000);
+  for (const [args, expected] of [
+    [[corrupt], /Page checksum differs/],
+    [[corrupt, '1'], /Invalid page frame/],
+    [[binary, '2'], /Unknown page/],
+    [[binary, '1.5'], /PAGE_INDEX must be a nonnegative integer/],
+  ]) {
+    const result = runBinary(...args);
+    assert.equal(result.status, 1, result.stderr);
+    assert.equal(result.stdout, '');
+    assert.match(result.stderr, expected);
+  }
   report.results = {
     example: 'passed',
+    schema6NamedFormula: 'passed',
     invalidSheet: 'rejected',
     oversizedRange: 'rejected',
     batches: 'passed',
+    frozenReinstall: 'passed',
     runtime: { globals: runtime.globals, errorCode: runtime.code },
+    binary: {
+      exampleSha256: hash(readFileSync(binaryExample)),
+      fixtureSha256: hash(binaryBytes),
+      verified,
+      pages: [firstPage.page, secondPage.page],
+      corruptUnrequestedPage: 'first page readable',
+      corruptRequestedPage: 'rejected',
+      corruptFullBackup: 'rejected',
+      unknownPage: 'rejected',
+      fractionalPageIndex: 'rejected',
+    },
   };
   writeFileSync(output, JSON.stringify(report, null, 2) + '\n');
   console.log(JSON.stringify(report.results));
