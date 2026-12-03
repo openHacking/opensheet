@@ -1,5 +1,9 @@
 # Verification
 
+## Worksheet tab order (2026-12-03)
+
+The tab menu moves a worksheet across its previous or next visible neighbour. The command changes the stored sheet order by ID. Hidden sheets keep their relative order. Chromium, Firefox and WebKit verify keyboard focus, hidden tabs, the active cell and cross-sheet references through moves, undo, redo and reopen. An open menu rejects an action after a separate move changes the workbook revision. Unit tests exercise staged add/remove/move ordering, invalid positions, redo after an unchanged move, native JSON and binary order, and the order in the exported XLSX. Excel tab navigation and native assistive technology remain unverified. [Browser tests](../tests/e2e/sheet-tab-keyboard.spec.ts), [core and export tests](../tests/sheet-order.test.ts).
+
 ## Ordinary HTML clipboard hyperlinks (2026-12-03)
 
 Chromium, Firefox and WebKit preserve an absolute HTTP/HTTPS or mailto link when a single anchor covers a cell's pasted text. The tests confirm that escaped title text and line breaks round-trip, and verify the prior link, note and value after undo and the pasted metadata after redo and reopen. Relative and unsupported URLs, partial or multiple anchors, empty anchor text and oversized titles leave the prior destination link in place.

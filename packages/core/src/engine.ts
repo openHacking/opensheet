@@ -67,6 +67,7 @@ import { AsyncCalculation } from './async-calculation.js';
 import { selectiveCopyCell } from './selective-copy.js';
 import { assertTextReplacementFits, replaceTextInputs } from './replace-text.js';
 import { reduceCommand, validateCommand } from './commands.js';
+import { moveSheetInOrder } from './commands/sheets.js';
 import {
   applyPastedCell,
   createCellFormulaTransformer,
@@ -3374,6 +3375,11 @@ export class Engine {
     try {
       for (const command of commands) {
         this.check();
+        if (command.type === 'core.sheet.move') {
+          const { sheetId, index } = command.payload as { sheetId: string; index: number };
+          if (moveSheetInOrder(metadata.snapshot.sheetOrder, sheetId, index)) metadataDirty = true;
+          continue;
+        }
         const direction = fillDirection(command.type);
         metadataDirty ||=
           !direction &&
@@ -3500,14 +3506,16 @@ export class Engine {
         commands.every(
           (command) =>
             command.type === 'core.cells.replace' ||
-            (command.type === 'core.workbook.renameNamedRange' && !metadataDirty) ||
+            ((command.type === 'core.workbook.renameNamedRange' ||
+              command.type === 'core.sheet.move') &&
+              !metadataDirty) ||
             fillDirection(command.type),
         )
       ) {
         if (envelope) this.seen.set(envelope.commandId, { signature });
         return { view: this.view() };
       }
-      if (metadata.validation) {
+      if (metadata.validation && commands.some(({ type }) => type !== 'core.sheet.move')) {
         const masks: WarningMasks = new Map();
         const review = await this.checkWorkbookValidation(
           next,

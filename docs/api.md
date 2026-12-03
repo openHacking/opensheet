@@ -142,6 +142,8 @@ Transactions use the scoped workbook passed to the callback. Cell reads inside t
 
 The public `addSheet` helper creates an empty sheet. A validated `core.sheet.add` command may also carry initial cells keyed by their physical row and column IDs; they are staged and committed with the sheet, including in transactions. Initial cells are limited by both the 32 MiB traversal estimate (512 bytes per cell) and a separate 32 MiB working estimate (four times the UTF-8 serialized cell sizes), in addition to storage and undo budgets. These estimates are not process-memory limits. Invalid identities, missing styles or exceeded budgets reject the operation; existing data is not partially published.
 
+`book.moveSheet(sheetId, index)` places a worksheet at a zero-based final position in `getSheets()`, counting hidden worksheets. The move keeps stable worksheet IDs and references. An unchanged position produces no commit and leaves redo available. Within a transaction, positions resolve against its staged order, including additions and removals. The equivalent command is `{ type: 'core.sheet.move', payload: { sheetId, index } }`. Use a command envelope with `baseRevision` when a later move depends on previously read positions.
+
 Subscriptions registered through the scoped workbook are removed when its transaction finishes, including on failure. Register on the parent workbook for notifications that must outlive the transaction.
 
 ```ts

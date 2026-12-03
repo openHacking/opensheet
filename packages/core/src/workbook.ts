@@ -13,6 +13,7 @@ import {
 import { decodeBlock, encodeNativeExportPage, type EncodedBlock } from './block-codec.js';
 import { writeBinary } from './binary-file.js';
 import { validateCommand } from './commands.js';
+import { moveSheetInOrder } from './commands/sheets.js';
 import { createSheet, createSnapshot, checkBounds } from './model.js';
 import { Sheet } from './sheet.js';
 import type { ValidationEntry } from './validation-model.js';
@@ -171,7 +172,7 @@ export class Workbook {
   private stagedSheets?: Map<string, SheetSnapshot>;
   private stagedAxes?: Map<string, CommandAxisState>;
   private stagedNames?: Map<string, string>;
-  private stagedRemoved?: Set<string>;
+  private stagedSheetOrder?: string[];
   private transactionRunning = false;
   private importRunning = false;
   private generateRunning = false;
@@ -810,17 +811,10 @@ export class Workbook {
     }
   }
   getSheets() {
-    const ids = this.metadata.sheetOrder;
-    if (!this.stagedSheets?.size && !this.stagedRemoved?.size)
-      return ids.map((id) => new Sheet(this, id));
-    const retained = ids.filter((id) => !this.stagedRemoved?.has(id));
-    const retainedIds = new Set(retained);
-    const staged = [...(this.stagedSheets?.keys() ?? [])].filter((id) => !retainedIds.has(id));
-    return [...retained, ...staged].map((id) => new Sheet(this, id));
+    return (this.stagedSheetOrder ?? this.metadata.sheetOrder).map((id) => new Sheet(this, id));
   }
   getSheetById(id: string) {
-    const committed = this.metadata.sheets.some((s) => s.id === id);
-    return this.stagedSheets?.has(id) || (committed && !this.stagedRemoved?.has(id))
+    return (this.stagedSheetOrder ?? this.metadata.sheetOrder).includes(id)
       ? new Sheet(this, id)
       : undefined;
   }
@@ -1261,13 +1255,16 @@ export class Workbook {
           const { sheet } = command.payload as { sheet: SheetSnapshot };
           this.stagedSheets?.set(sheet.id, freeze(sheet, true));
           this.stagedNames?.set(sheet.id, sheet.name);
+          if (!this.stagedSheetOrder!.includes(sheet.id)) this.stagedSheetOrder!.push(sheet.id);
         } else if (command.type === 'core.sheet.remove') {
           const { sheetId } = command.payload as { sheetId: string };
           this.stagedSheets?.delete(sheetId);
           this.stagedAxes?.delete(sheetId);
           this.stagedNames?.delete(sheetId);
-          if (this.metadata.sheets.some((sheet) => sheet.id === sheetId))
-            this.stagedRemoved?.add(sheetId);
+          this.stagedSheetOrder = this.stagedSheetOrder!.filter((id) => id !== sheetId);
+        } else if (command.type === 'core.sheet.move') {
+          const { sheetId, index } = command.payload as { sheetId: string; index: number };
+          moveSheetInOrder(this.stagedSheetOrder!, sheetId, index);
         } else if (command.type === 'core.sheet.rename') {
           const { sheetId, name } = command.payload as { sheetId: string; name: string };
           this.stagedNames?.set(sheetId, name);
@@ -1414,7 +1411,7 @@ export class Workbook {
     scoped.stagedSheets = new Map();
     scoped.stagedAxes = new Map();
     scoped.stagedNames = new Map();
-    scoped.stagedRemoved = new Set();
+    scoped.stagedSheetOrder = [...this.metadata.sheetOrder];
     scoped.poisoned = false;
     scoped.transactionRunning = false;
     const scopeStops = new Set<() => void>();
@@ -1508,11 +1505,10 @@ export class Workbook {
       scoped.stagedSheets?.clear();
       scoped.stagedAxes?.clear();
       scoped.stagedNames?.clear();
-      scoped.stagedRemoved?.clear();
       scoped.stagedSheets = undefined;
       scoped.stagedAxes = undefined;
       scoped.stagedNames = undefined;
-      scoped.stagedRemoved = undefined;
+      scoped.stagedSheetOrder = undefined;
       scoped.expired = true;
       for (const stop of scopeStops) stop();
       this.transactionRunning = false;
@@ -1565,6 +1561,9 @@ export class Workbook {
   }
   removeSheet(id: string) {
     return this.execute({ type: 'core.sheet.remove', payload: { sheetId: id } });
+  }
+  moveSheet(id: string, index: number) {
+    return this.execute({ type: 'core.sheet.move', payload: { sheetId: id, index } });
   }
   renameSheet(id: string, name: string) {
     return this.execute({ type: 'core.sheet.rename', payload: { sheetId: id, name } });

@@ -133,3 +133,81 @@ test('worksheet menu focus survives a commit, rename and deletion', async ({ pag
   await expect(menu).toBeHidden();
   await expect(budget).toBeFocused();
 });
+
+test('moves tabs across hidden sheets while preserving focus, formulas and history', async ({
+  page,
+}) => {
+  await page.goto('/#budget');
+  await expect(page.locator('#scene-title')).toHaveText('Budget Simulator');
+  const fixture = await page.evaluate(async (url) => {
+    const { createWorkbookFile } = await import(/* @vite-ignore */ url);
+    const app = window.opensheet;
+    const file = createWorkbookFile({
+      sheets: [{ name: 'Report' }, { name: 'Hidden' }, { name: 'Rates' }, { name: 'Notes' }],
+    });
+    file.sheets[1].hidden = true;
+    await app.loadJSON(file);
+    const [report, , rates] = app.getWorkbook().getSheets();
+    await rates.range('A1').setValues([[17]]);
+    await report.range('C3').setFormulas([['Rates!A1*2']]);
+    app.selection.set({ ...report.range('C3').bounds, sheetId: report.id });
+    return { id: app.getWorkbook().id, selected: app.selection.get() };
+  }, `/@fs${process.cwd()}/packages/core/src/index.ts`);
+  const tabs = page.getByRole('tablist', { name: 'Sheets' });
+  const labels = tabs.getByRole('tab');
+  const options = tabs.getByRole('button', { name: 'Options for Rates', exact: true });
+  const left = page.getByRole('menuitem', { name: 'Move sheet left' });
+  const right = page.getByRole('menuitem', { name: 'Move sheet right' });
+  await expect(labels).toHaveText(['Report', 'Rates', 'Notes']);
+  await options.click();
+  await page.keyboard.press('ArrowDown');
+  await expect(left).toBeFocused();
+  await page.keyboard.press('Enter');
+  await expect(labels).toHaveText(['Rates', 'Report', 'Notes']);
+  await expect(options).toBeFocused();
+  const state = () =>
+    page.evaluate(async () => {
+      const app = window.opensheet;
+      const book = app.getWorkbook();
+      const report = book.getSheetByName('Report')!;
+      return {
+        order: book.getSheets().map(({ name }) => name),
+        value: await report.range('C3').getValues(),
+        selected: app.selection.get(),
+      };
+    });
+  expect(await state()).toEqual({
+    order: ['Rates', 'Report', 'Hidden', 'Notes'],
+    value: [[34]],
+    selected: fixture.selected,
+  });
+
+  await options.press('Enter');
+  await expect(left).toBeDisabled();
+  await right.click();
+  await expect(labels).toHaveText(['Report', 'Rates', 'Notes']);
+  await page.evaluate(() => window.opensheet.getWorkbook().undo());
+  await expect(labels).toHaveText(['Rates', 'Report', 'Notes']);
+  await page.evaluate(() => window.opensheet.getWorkbook().redo());
+  await expect(labels).toHaveText(['Report', 'Rates', 'Notes']);
+  await page.evaluate(async (id) => {
+    const app = window.opensheet;
+    await app.open(id);
+  }, fixture.id);
+  await expect(labels).toHaveText(['Report', 'Rates', 'Notes']);
+  expect(await state()).toMatchObject({
+    order: ['Report', 'Rates', 'Hidden', 'Notes'],
+    value: [[34]],
+  });
+
+  await options.click();
+  await expect(right).toBeEnabled();
+  await page.evaluate(() => {
+    const book = window.opensheet.getWorkbook();
+    return book.moveSheet(book.getSheetByName('Notes')!.id, 0);
+  });
+  await expect(labels).toHaveText(['Notes', 'Report', 'Rates']);
+  await right.click();
+  await expect(page.locator('#notice')).toContainText('Selection or workbook changed');
+  expect((await state()).order).toEqual(['Notes', 'Report', 'Rates', 'Hidden']);
+});

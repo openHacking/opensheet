@@ -1,0 +1,72 @@
+import { expect, it } from 'vitest';
+import * as XLSX from 'xlsx';
+import { writeXlsx } from '@opensheetjs/adapter-sheetjs';
+import { createWorkbook } from '@opensheetjs/core';
+
+it('reorders staged sheets in command order and preserves redo after a no-op move', async () => {
+  const book = await createWorkbook({ sheets: [{ name: 'A' }, { name: 'B' }, { name: 'C' }] });
+  try {
+    const [a, b, c] = book.getSheets();
+    await book.transaction({}, async (tx) => {
+      await tx.removeSheet(b.id);
+      const d = await tx.addSheet('D');
+      await tx.moveSheet(d.id, 0);
+      expect(tx.getSheets().map(({ id }) => id)).toEqual([d.id, a.id, c.id]);
+      expect(tx.getSheetById(b.id)).toBeUndefined();
+      await tx.moveSheet(a.id, 2);
+      expect(tx.getSheets().map(({ id }) => id)).toEqual([d.id, c.id, a.id]);
+      expect(book.getSheets().map(({ id }) => id)).toEqual([a.id, b.id, c.id]);
+    });
+    expect(book.getSheets().map(({ name }) => name)).toEqual(['D', 'C', 'A']);
+    await book.undo();
+    expect(book.getSheets().map(({ name }) => name)).toEqual(['A', 'B', 'C']);
+    const revision = book.revision;
+    await expect(book.moveSheet(a.id, 3)).rejects.toMatchObject({ code: 'INVALID_RANGE' });
+    await expect(book.moveSheet('unknown', 0)).rejects.toMatchObject({ code: 'INVALID_ARGUMENT' });
+    await expect(book.moveSheet(a.id, 0)).resolves.toBeUndefined();
+    expect(book.revision).toBe(revision);
+    expect(await book.redo()).toBe(true);
+    expect(book.getSheets().map(({ name }) => name)).toEqual(['D', 'C', 'A']);
+    await expect(
+      book.transaction({}, async (tx) => {
+        await tx.moveSheet(a.id, 0);
+        await tx.moveSheet(c.id, 3);
+      }),
+    ).rejects.toMatchObject({ code: 'INVALID_RANGE' });
+    expect(book.getSheets().map(({ name }) => name)).toEqual(['D', 'C', 'A']);
+  } finally {
+    await book.deleteStorage();
+  }
+});
+
+it('preserves sheet order, identities and references in native backups and XLSX', async () => {
+  const book = await createWorkbook({ sheets: [{ name: 'Report' }, { name: 'Rates' }] });
+  try {
+    const [report, rates] = book.getSheets();
+    await rates.range('A1').setValues([[17]]);
+    await report.range('A1').setFormulas([['Rates!A1*2']]);
+    await book.moveSheet(rates.id, 0);
+
+    const native = await book.toNativeJSON();
+    expect(native.sheets.map(({ id }) => id)).toEqual([rates.id, report.id]);
+    expect(await report.range('A1').getValues()).toEqual([[34]]);
+    const bytes = writeXlsx(native, XLSX).bytes;
+    const file = XLSX.read(bytes);
+    expect(file.SheetNames).toEqual(['Rates', 'Report']);
+    expect(file.Sheets.Rates.A1.v).toBe(17);
+    expect(file.Sheets.Report.A1.f).toMatch(/^'?Rates'?!A1\*2$/);
+
+    const parts: BlobPart[] = [];
+    for await (const part of book.streamBinary()) parts.push(part as BlobPart);
+    const restored = await createWorkbook();
+    try {
+      await restored.importBinary(new Blob(parts));
+      expect(restored.getSheets().map(({ id }) => id)).toEqual([rates.id, report.id]);
+      expect(await restored.getSheetById(report.id)!.range('A1').getValues()).toEqual([[34]]);
+    } finally {
+      await restored.deleteStorage();
+    }
+  } finally {
+    await book.deleteStorage();
+  }
+});

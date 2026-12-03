@@ -216,6 +216,7 @@ export const commandSchemas = {
   }),
   'core.sheet.add': z.object({ sheet: sheetSchema }),
   'core.sheet.remove': z.object(base),
+  'core.sheet.move': z.object({ ...base, index: z.number().int().nonnegative() }).strict(),
   'core.sheet.rename': z.object({ ...base, name: sheetSchema.shape.name }),
   'core.sheet.freeze': z.object({
     ...base,

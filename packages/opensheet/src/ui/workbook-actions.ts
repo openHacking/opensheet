@@ -337,6 +337,14 @@ export class WorkbookActions {
     const ctx = this.context();
     const sheet = ctx?.book.getSheetById(id);
     if (!ctx || !sheet || this.host.preserveFocus()) return;
+    const visible = ctx.book
+      .getSheets()
+      .flatMap((sheet, index) =>
+        ctx.book.sheetData(sheet.id).hidden ? [] : [{ id: sheet.id, index }],
+      );
+    const position = visible.findIndex((sheet) => sheet.id === id);
+    const move = (label: string, target: (typeof visible)[number] | undefined) =>
+      ctx.item(label, () => ctx.book.moveSheet(id, target!.index), true, target === undefined);
     const rect = trigger.getBoundingClientRect();
     this.menu.open(
       'Sheet tab actions',
@@ -347,6 +355,8 @@ export class WorkbookActions {
           ctx.check(true);
           await ctx.reviewWrite(() => ctx.book.renameSheet(id, name));
         }),
+        move('Move sheet left', visible[position - 1]),
+        move('Move sheet right', visible[position + 1]),
         ctx.item(
           'Delete sheet…',
           async () => {
@@ -355,7 +365,7 @@ export class WorkbookActions {
             await ctx.reviewWrite(() => ctx.book.removeSheet(id));
           },
           true,
-          ctx.book.getSheets().filter((sheet) => !ctx.book.sheetData(sheet.id).hidden).length <= 1,
+          visible.length <= 1,
         ),
       ],
       { x: rect.left, y: rect.top },

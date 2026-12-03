@@ -12,6 +12,16 @@ import {
   type WorkbookSnapshot,
 } from '../types.js';
 import { offsetCellFormula, sheetFor, structuralReferences, transformAll } from './helpers.js';
+export function moveSheetInOrder(order: string[], sheetId: string, index: number): boolean {
+  const previous = order.indexOf(sheetId);
+  assert(previous >= 0, 'INVALID_ARGUMENT', 'Sheet no longer exists');
+  assert(index < order.length, 'INVALID_RANGE', 'Invalid sheet position');
+  if (index === previous) return false;
+  order.splice(previous, 1);
+  order.splice(index, 0, sheetId);
+  return true;
+}
+
 export function sheetsCommand(s: WorkbookSnapshot, command: Command): void {
   const p = command.payload as any; // Validated before dispatch.
   if (command.type === 'core.sheet.add') {
@@ -49,6 +59,9 @@ export function sheetsCommand(s: WorkbookSnapshot, command: Command): void {
       );
       s.sheets = s.sheets.filter((x) => x.id !== sh.id);
       s.sheetOrder = s.sheetOrder.filter((id) => id !== sh.id);
+      break;
+    case 'core.sheet.move':
+      moveSheetInOrder(s.sheetOrder, sh.id, p.index);
       break;
     case 'core.sheet.rename':
       assert(

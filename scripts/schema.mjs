@@ -99,6 +99,7 @@ writeFileSync(
         'execute',
         'confirmValidationWarning',
         'transaction',
+        'moveSheet',
         'importJSON',
         'importBinary',
         'toJSON',
