@@ -864,3 +864,17 @@ A paired local Node probe measured `AsyncCalculation.value` at commit `f6e3d7b` 
 | 64 KiB             |                     259 / 0 |                      259 / 0 |                        21,668 / 586 |
 
 A control with one copy of each range used 584 bytes in either version and made five cold and zero second-read requests at both nonzero budgets. The unit regression checks unaffected cells, overlapping ranges, opposite endpoint orders and identical coordinates on different sheets. The browser regression covers edits, undo, redo and reopen through the Worker with a 1 KiB calculation budget. Heap usage and browser latency for this workload remain unmeasured.
+
+# Wide recalculation graph (2026-12-03)
+
+Run `node scripts/recalculation-benchmark.mjs NEW_REPORT ENGINE http://127.0.0.1:5187/ 1024 --verify-build` against a local production preview. Protocol 2 verifies 4,096 outputs per state across 1,024 cross-sheet fan-out formulas, eight independent chains of depth 128, 1,024 formulas distributed over 32 overlapping cross-sheet ranges and 1,024 independent formulas. Editing `Source!A1` reaches every chain and fan-out formula plus 32 overlapping formulas. Editing `Source!A32` reaches all 1,024 overlapping formulas. Each browser ran three fresh contexts and verified 122,880 results across initial and repeat reads, five edits per context, undo, redo and reopen. The harness matched the served HTML and ten assets against the same local production build before and after each browser run.
+
+Post-edit read ranges in milliseconds. Each browser contributed nine `A1` samples and six `A32` samples.
+
+| Browser  | A1 fan-out | A1 chains | A1 overlap | A32 overlap | Independent formulas, either edit |
+| -------- | ---------: | --------: | ---------: | ----------: | --------------------------------: |
+| Chromium |    6.6–8.1 |   5.7–7.7 |    2.0–3.7 |   15.6–24.7 |                           1.6–3.2 |
+| Firefox  |      28–45 |     30–53 |       8–15 |     148–179 |                              2–13 |
+| WebKit   |       7–13 |      7–12 |        3–7 |       20–25 |                               2–4 |
+
+The timed reads include Worker round trips and run serially in a fixed order. Verification runs outside the timed intervals. Raw reports include edit acknowledgments, reads of the unmodified fan-out and chains after `A32` changes, and the initial, repeated and history reads. These local headless runs leave Firefox phase attribution, actual Worker heap usage and reference-device performance open. [Chromium](../benchmarks/recalculation-wide-2026-12-03-chromium.json), [Firefox](../benchmarks/recalculation-wide-2026-12-03-firefox.json), [WebKit](../benchmarks/recalculation-wide-2026-12-03-webkit.json).
