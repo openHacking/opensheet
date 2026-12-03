@@ -352,6 +352,14 @@ All 114 related browser cases and 1,175 unit tests passed. The independent reade
 
 To regenerate, run the [order workload browser test](../tests/e2e/order-workload.spec.ts) in Chromium and pass its `orders.xlsx` download to `python3 scripts/order-stable-roundtrip.py SOURCE.xlsx NEW_OUTPUT_DIRECTORY --soffice /path/to/soffice`. The script requires openpyxl and isolates the Calc profile. The retained artifacts can be rechecked the same way using the saved source workbook. [Reproduction script](../scripts/order-stable-roundtrip.py).
 
+## Local file review round trip in LibreOffice (2026-12-03)
+
+The Chromium workflow imports the independently authored XLSX after compatibility review, changes `Data!B1` from 42 to 43 in the formula bar and downloads the edited XLSX. LibreOffice 26.8.2.2 saves a separate copy with a fresh headless profile. openpyxl 3.1.5 checks all 13 populated cells and their formats, the two sheet names, note, hyperlink, merge, hidden row and date epoch in both files. The Calc copy caches 51 for the sum and 86 for the cross-sheet calculation. It stores the literal boolean as `TRUE()` with numeric cache `1`, and caches `8` for `TYPE(C1)`. Its default row height changes from 15 to 12.8 points. The browser download's hash stays unchanged. [Files, hashes and independent observations](../benchmarks/local-file-review-reader-2026-12-03/report.json).
+
+Chromium, Firefox and WebKit show the unsupported-function warning before replacing the workbook. After reimport and reload they verify the cell values, supported formulas, two sheets, note, link, merge and hidden row. OpenSheet evaluates `TRUE()` as a boolean and displays the imported `TYPE` cache as `8 †`. A new edit changes the supported results to 52 and 88 and expires the imported cache. Undo restores 51 and 86, and `TYPE` still displays `#NAME?`. Excel and visual row-height comparisons remain open. [Browser tests](../tests/e2e/local-file-review.spec.ts).
+
+Run `pnpm test:e2e tests/e2e/local-file-review.spec.ts --project=chromium --grep 'reviews a local XLSX'` to generate `reviewed.xlsx`. Pass it to `python3 scripts/local-file-review-roundtrip.py SOURCE.xlsx NEW_OUTPUT_DIRECTORY --soffice /path/to/soffice` with openpyxl installed. [Reproduction script](../scripts/local-file-review-roundtrip.py).
+
 ## Concurrent startup backup restores (2026-12-02)
 
 Chromium reproduced an attachment race in JSON restore, native restore, and Open retained backup. A second tab published a different backup while the first still awaited acknowledgement of its committed reference. The first tab then displayed its older backup even though reopening the scene selected the newer one.

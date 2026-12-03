@@ -1,0 +1,185 @@
+{
+  "readerVersion": "LibreOffice 26.8.2.2 9dea406ab7695df6325b11b0e19fdca8db4b7276",
+  "inspectorVersion": "openpyxl 3.1.5",
+  "artifacts": {
+    "reviewed.xlsx": {
+      "sha256": "d6b574d6f9024d28d215ad186873a1779fb81b3c6cdf0d47ee834bc3ca4bbef1",
+      "sheets": [
+        "Data",
+        "Other"
+      ],
+      "cells": {
+        "Data!A1": {
+          "value": "0001",
+          "type": "s",
+          "format": "General"
+        },
+        "Data!B1": {
+          "value": 43,
+          "type": "n",
+          "format": "General"
+        },
+        "Data!C1": {
+          "value": true,
+          "type": "b",
+          "format": "\"TRUE\";\"TRUE\";\"FALSE\""
+        },
+        "Data!D1": {
+          "value": "2024-01-02T00:00:00",
+          "type": "d",
+          "format": "yyyy\\-mm\\-dd"
+        },
+        "Data!E1": {
+          "value": 0.125,
+          "type": "n",
+          "format": "#.0%"
+        },
+        "Data!F1": {
+          "value": "=SUM(B1:B2)",
+          "type": "f",
+          "format": "General"
+        },
+        "Data!G1": {
+          "value": "=TYPE(C1)",
+          "type": "f",
+          "format": "General"
+        },
+        "Data!A2": {
+          "value": "你好\nsecond line",
+          "type": "s",
+          "format": "General"
+        },
+        "Data!B2": {
+          "value": 8,
+          "type": "n",
+          "format": "General"
+        },
+        "Data!C2": {
+          "value": "Source",
+          "type": "s",
+          "format": "General"
+        },
+        "Data!A3": {
+          "value": "Merged title",
+          "type": "s",
+          "format": "General"
+        },
+        "Data!A4": {
+          "value": "Hidden row",
+          "type": "s",
+          "format": "General"
+        },
+        "Other!A1": {
+          "value": "=Data!B1*2",
+          "type": "f",
+          "format": "General"
+        }
+      },
+      "formulaCaches": {
+        "Data!F1": null,
+        "Data!G1": null,
+        "Other!A1": null
+      },
+      "merges": [
+        "A3:B3"
+      ],
+      "note": "Public note",
+      "link": "https://example.com/source",
+      "hiddenRows": [
+        4
+      ],
+      "defaultRowHeight": 15.0,
+      "dateEpoch": "1899-12-30T00:00:00"
+    },
+    "calc-saved.xlsx": {
+      "sha256": "ec0e0f913e1f2f1a46e0b4cf6cb981e21779faf5f4b41254fa9082e7dc503d38",
+      "sheets": [
+        "Data",
+        "Other"
+      ],
+      "cells": {
+        "Data!A1": {
+          "value": "0001",
+          "type": "s",
+          "format": "General"
+        },
+        "Data!B1": {
+          "value": 43,
+          "type": "n",
+          "format": "General"
+        },
+        "Data!C1": {
+          "value": "=TRUE()",
+          "type": "f",
+          "format": "\"TRUE\";\"TRUE\";\"FALSE\""
+        },
+        "Data!D1": {
+          "value": "2024-01-02T00:00:00",
+          "type": "d",
+          "format": "yyyy\\-mm\\-dd"
+        },
+        "Data!E1": {
+          "value": 0.125,
+          "type": "n",
+          "format": "#.0%"
+        },
+        "Data!F1": {
+          "value": "=SUM(B1:B2)",
+          "type": "f",
+          "format": "General"
+        },
+        "Data!G1": {
+          "value": "=TYPE(C1)",
+          "type": "f",
+          "format": "General"
+        },
+        "Data!A2": {
+          "value": "你好\nsecond line",
+          "type": "s",
+          "format": "General"
+        },
+        "Data!B2": {
+          "value": 8,
+          "type": "n",
+          "format": "General"
+        },
+        "Data!C2": {
+          "value": "Source",
+          "type": "s",
+          "format": "General"
+        },
+        "Data!A3": {
+          "value": "Merged title",
+          "type": "s",
+          "format": "General"
+        },
+        "Data!A4": {
+          "value": "Hidden row",
+          "type": "s",
+          "format": "General"
+        },
+        "Other!A1": {
+          "value": "=Data!B1*2",
+          "type": "f",
+          "format": "General"
+        }
+      },
+      "formulaCaches": {
+        "Data!C1": 1,
+        "Data!F1": 51,
+        "Data!G1": 8,
+        "Other!A1": 86
+      },
+      "merges": [
+        "A3:B3"
+      ],
+      "note": "Public note",
+      "link": "https://example.com/source",
+      "hiddenRows": [
+        4
+      ],
+      "defaultRowHeight": 12.8,
+      "dateEpoch": "1899-12-30T00:00:00"
+    }
+  }
+}

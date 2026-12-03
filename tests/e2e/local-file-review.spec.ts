@@ -195,6 +195,88 @@ test('reviews a local XLSX before replacing the workbook and round-trips support
   ).toBe(sourceHash);
 });
 
+test('reviews and reopens the local XLSX saved by LibreOffice', async ({ page }) => {
+  const directory = new URL(
+    '../../benchmarks/local-file-review-reader-2026-12-03/',
+    import.meta.url,
+  );
+  const name = 'calc-saved.xlsx';
+  const [buffer, evidence] = await Promise.all([
+    readFile(new URL(name, directory)),
+    readFile(new URL('report.json', directory), 'utf8'),
+  ]);
+  expect(createHash('sha256').update(buffer).digest('hex')).toBe(
+    JSON.parse(evidence).artifacts[name].sha256,
+  );
+  await page.goto('/#budget');
+  await expect(page.locator('#scene-title')).toHaveText('Budget Simulator');
+  const before = await currentWorkbook(page);
+  await page.locator('#file').setInputFiles({ name, mimeType, buffer });
+  const report = page.getByRole('dialog', { name: 'Compatibility report' });
+  await expect(report.locator('li', { hasText: 'Data: G1:' })).toContainText(
+    'Formula uses a function that OpenSheet does not support',
+  );
+  expect(await currentWorkbook(page)).toEqual(before);
+  await report.getByRole('button', { name: 'Import converted workbook' }).click();
+  await expect(page.locator('#save-state')).toHaveText('Imported locally · Saved');
+
+  const inspectCalcSave = async () => ({
+    ...(await inspectFile(page)),
+    details: await page.evaluate(async () => {
+      const book = window.opensheet.getWorkbook();
+      const [sheet] = book.getSheets();
+      const { rows, rowOrder } = book.sheetData(sheet.id);
+      return {
+        booleanFormula: await sheet.range('C1').getFormulas(),
+        unsupportedDisplay: await sheet.range('G1').getDisplayValues(),
+        titles: await sheet.range('A3:A4').getValues(),
+        hiddenRow: rows[rowOrder[3]]?.hidden,
+      };
+    }),
+  });
+  const expected = {
+    names: ['Data', 'Other'],
+    values: [
+      ['0001', 43, true, 45293, 0.125, 51],
+      ['你好\nsecond line', 8, 'Source', null, null, null],
+    ],
+    crossSheet: [[86]],
+    formulas: [['SUM(B1:B2)', 'TYPE(C1)'], ['Data!B1*2']],
+    merges: [{ startRow: 2, endRow: 3, startColumn: 0, endColumn: 2 }],
+    note: [['Public note']],
+    link: 'https://example.com/source',
+    details: {
+      booleanFormula: [['TRUE()']],
+      unsupportedDisplay: [['8 †']],
+      titles: [['Merged title'], ['Hidden row']],
+      hiddenRow: true,
+    },
+  };
+  expect(await inspectCalcSave()).toEqual(expected);
+  const imported = await currentWorkbook(page);
+  await page.reload();
+  await expect(page.locator('#scene-title')).toHaveText('Budget Simulator');
+  expect(await currentWorkbook(page)).toEqual(imported);
+  expect(await inspectCalcSave()).toEqual(expected);
+
+  await page.evaluate(async () => {
+    const book = window.opensheet.getWorkbook();
+    await book
+      .getSheets()[0]
+      .range('B1')
+      .setValues([[44]]);
+  });
+  const edited = await inspectCalcSave();
+  expect(edited.values[0]).toEqual(['0001', 44, true, 45293, 0.125, 52]);
+  expect(edited.crossSheet).toEqual([[88]]);
+  expect(edited.details.unsupportedDisplay).toEqual([['#NAME?']]);
+  await page.evaluate(() => window.opensheet.getWorkbook().undo());
+  expect(await inspectCalcSave()).toEqual({
+    ...expected,
+    details: { ...expected.details, unsupportedDisplay: [['#NAME?']] },
+  });
+});
+
 test('cancels a pending XLSX read, ignores late results and can retry the same file', async ({
   page,
 }) => {
