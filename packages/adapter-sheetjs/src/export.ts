@@ -119,6 +119,7 @@ export function buildSheetJS(
   workbook: SheetJSWorkbook;
   report: CompatibilityReport;
   xlsxTextTooLong?: { sheetName: string; address: string };
+  needsSharedStrings: boolean;
 } {
   const prior = input.extensions?.['opensheet.importReport'] as CompatibilityReport | undefined;
   validatePriorReport(prior);
@@ -156,6 +157,7 @@ export function buildSheetJS(
   }
   const normalize = createPrecedenceNormalizer(input.schemaVersion === 6);
   let xlsxTextTooLong: { sheetName: string; address: string } | undefined;
+  let needsSharedStrings = false;
   for (const id of snapshot.sheetOrder) {
     const sh = snapshot.sheets.find((s) => s.id === id)!;
     let ws: Record<string, any> = {};
@@ -166,6 +168,12 @@ export function buildSheetJS(
     for (const c of reader.cells(id)) {
       const row = rows.get(c.rowId)!,
         col = cols.get(c.columnId)!;
+      if (
+        !needsSharedStrings &&
+        c.input.type === 'string' &&
+        /&(?:quot|apos|gt|lt|amp|#x?[\da-f]+);/i.test(c.input.value)
+      )
+        needsSharedStrings = true;
       if (
         !xlsxTextTooLong &&
         c.input.type === 'string' &&
@@ -326,5 +334,5 @@ export function buildSheetJS(
   }
   finish(r, options);
   reader.dispose();
-  return { workbook, report: r, xlsxTextTooLong };
+  return { workbook, report: r, xlsxTextTooLong, needsSharedStrings };
 }

@@ -1,5 +1,6 @@
 import * as XLSX from 'xlsx';
 import { validateZip } from './zip-guard.js';
+import { FOREIGN_FILE_LIMIT_MESSAGE, MAX_FOREIGN_FILE_BYTES } from './file-limits.js';
 import { fromSheetJSWithRules } from '@opensheetjs/adapter-sheetjs';
 import { workbookFileSchema } from '@opensheetjs/core';
 self.onmessage = async (
@@ -9,7 +10,7 @@ self.onmessage = async (
     const { buffer, name, profile } = event.data;
     const now = () => (profile === true ? performance.now() : 0);
     const started = now();
-    if (buffer.byteLength > 20 * 1024 * 1024) throw new Error('Files are limited to 20 MiB.');
+    if (buffer.byteLength > MAX_FOREIGN_FILE_BYTES) throw new Error(FOREIGN_FILE_LIMIT_MESSAGE);
     if (/\.json$/i.test(name)) {
       const file = workbookFileSchema.parse(JSON.parse(new TextDecoder().decode(buffer)));
       self.postMessage({ file, report: null });

@@ -8,9 +8,13 @@ import type { NativeWorkbookFile } from '@opensheetjs/core';
 import { createBindings } from './bindings.js';
 import { $ } from './dom.js';
 import type { Feedback } from './feedback.js';
+import {
+  FOREIGN_FILE_LIMIT_MESSAGE,
+  FOREIGN_FILE_LIMIT_MIB,
+  MAX_FOREIGN_FILE_BYTES,
+} from './file-limits.js';
 import type { PlaygroundState } from './state.js';
 import { refreshPersistence, storageCapacityMessage } from './persistence.js';
-const MAX_FOREIGN_FILE_BYTES = 20 * 1024 * 1024;
 export function createFileActions(
   app: OpenSheet,
   state: PlaygroundState,
@@ -222,7 +226,7 @@ export function createFileActions(
           };
           const warning =
             buffer.byteLength > MAX_FOREIGN_FILE_BYTES
-              ? 'This XLSX exceeds the 20 MiB import limit of this playground and cannot be reopened here.'
+              ? `This XLSX exceeds the ${FOREIGN_FILE_LIMIT_MIB} MiB import limit of this playground and cannot be reopened here.`
               : undefined;
           if (report.issues.length || warning)
             showReport(report, save, undefined, warning, file.sheets);
@@ -322,7 +326,7 @@ export function createFileActions(
     if (!file) return;
     cancelImport();
     if (!/\.(json|opensheet)$/i.test(file.name) && file.size > MAX_FOREIGN_FILE_BYTES) {
-      notice('Files must be smaller than 20 MiB');
+      notice(FOREIGN_FILE_LIMIT_MESSAGE);
       return;
     }
     if (/\.(json|opensheet)$/i.test(file.name)) {

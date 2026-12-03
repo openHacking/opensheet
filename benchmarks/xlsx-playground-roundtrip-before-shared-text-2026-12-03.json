@@ -1,0 +1,613 @@
+{
+  "startedAt": "2026-12-03T03:45:46.194Z",
+  "source": {
+    "algorithm": "sha256-path-length-content-v1",
+    "files": 457,
+    "sha256": "c9a8eddc8e482aaabf33a247e0aab61b102056ff34c56ae9b6f59ac6b694cf6b"
+  },
+  "build": {
+    "algorithm": "sha256-path-length-content-v1",
+    "files": 12,
+    "sha256": "700fe91357cd1429da8c8e90efa6fbec9492e6434391776a1ea32aba790879b5"
+  },
+  "url": "http://127.0.0.1:5197/#budget",
+  "limitBytes": 20971520,
+  "scope": "Production playground in fresh headless Chromium processes. RSS samples aggregate browser descendants and can count shared pages multiple times. The phase intervals include browser UI and sampling overhead. Worker heap and short process peaks are not isolated.",
+  "results": [
+    {
+      "cells": 700000,
+      "expected": "accept",
+      "browser": "153.0.8010.12",
+      "phases": [
+        {
+          "name": "export preview",
+          "elapsedMs": 5333.912125000001,
+          "startSample": 1,
+          "endSample": 7
+        },
+        {
+          "name": "download",
+          "elapsedMs": 401.63037500000064,
+          "startSample": 7,
+          "endSample": 8
+        },
+        {
+          "name": "import preview",
+          "elapsedMs": 6383.059875000001,
+          "startSample": 8,
+          "endSample": 16
+        },
+        {
+          "name": "publish imported workbook",
+          "elapsedMs": 3979.5277079999996,
+          "startSample": 16,
+          "endSample": 21
+        }
+      ],
+      "xlsx": {
+        "bytes": 18350772,
+        "sha256": "91adf54f19bdf2c12bffedf1a9590fad5b5bc0f4391c90a3bd7834f69b183b58"
+      },
+      "error": "AssertionError [ERR_ASSERTION]: Cell index 109057\n+ actual - expected\n\n+ 'Al?&+d9d-hMtmrk0}X%H7\\x00h_&}*C('\n- 'Al?&+d9d-hMtmrk0}X%H7&#F;h_&}*C('\n                        ^\n",
+      "processMemory": {
+        "intervalMs": 1000,
+        "rssSemantics": "Sum of browser process RSS; shared pages may be counted multiple times. Renderer processes may contain both page and Worker; separate attribution is unavailable.",
+        "samples": [
+          {
+            "elapsedMs": 69,
+            "roles": {
+              "browser": {
+                "count": 1,
+                "rssBytes": 101187584
+              },
+              "gpu": {
+                "count": 1,
+                "rssBytes": 63291392
+              },
+              "utility": {
+                "count": 1,
+                "rssBytes": 42401792
+              },
+              "renderer": {
+                "count": 1,
+                "rssBytes": 405241856
+              }
+            },
+            "totalRssBytes": 612122624
+          },
+          {
+            "elapsedMs": 1054,
+            "roles": {
+              "browser": {
+                "count": 1,
+                "rssBytes": 100024320
+              },
+              "gpu": {
+                "count": 1,
+                "rssBytes": 53886976
+              },
+              "utility": {
+                "count": 1,
+                "rssBytes": 39469056
+              },
+              "renderer": {
+                "count": 1,
+                "rssBytes": 414367744
+              }
+            },
+            "totalRssBytes": 607748096
+          },
+          {
+            "elapsedMs": 2035,
+            "roles": {
+              "browser": {
+                "count": 1,
+                "rssBytes": 95551488
+              },
+              "gpu": {
+                "count": 1,
+                "rssBytes": 51838976
+              },
+              "utility": {
+                "count": 1,
+                "rssBytes": 41205760
+              },
+              "renderer": {
+                "count": 1,
+                "rssBytes": 563544064
+              }
+            },
+            "totalRssBytes": 752140288
+          },
+          {
+            "elapsedMs": 3032,
+            "roles": {
+              "browser": {
+                "count": 1,
+                "rssBytes": 84033536
+              },
+              "gpu": {
+                "count": 1,
+                "rssBytes": 45760512
+              },
+              "utility": {
+                "count": 1,
+                "rssBytes": 41189376
+              },
+              "renderer": {
+                "count": 1,
+                "rssBytes": 520142848
+              }
+            },
+            "totalRssBytes": 691126272
+          },
+          {
+            "elapsedMs": 4060,
+            "roles": {
+              "browser": {
+                "count": 1,
+                "rssBytes": 83525632
+              },
+              "gpu": {
+                "count": 1,
+                "rssBytes": 45678592
+              },
+              "utility": {
+                "count": 1,
+                "rssBytes": 39419904
+              },
+              "renderer": {
+                "count": 1,
+                "rssBytes": 515686400
+              }
+            },
+            "totalRssBytes": 684310528
+          },
+          {
+            "elapsedMs": 5049,
+            "roles": {
+              "browser": {
+                "count": 1,
+                "rssBytes": 84213760
+              },
+              "gpu": {
+                "count": 1,
+                "rssBytes": 47136768
+              },
+              "utility": {
+                "count": 1,
+                "rssBytes": 38617088
+              },
+              "renderer": {
+                "count": 1,
+                "rssBytes": 442073088
+              }
+            },
+            "totalRssBytes": 612040704
+          },
+          {
+            "elapsedMs": 5526,
+            "roles": {
+              "browser": {
+                "count": 1,
+                "rssBytes": 84590592
+              },
+              "gpu": {
+                "count": 1,
+                "rssBytes": 60112896
+              },
+              "utility": {
+                "count": 1,
+                "rssBytes": 40124416
+              },
+              "renderer": {
+                "count": 1,
+                "rssBytes": 314261504
+              }
+            },
+            "totalRssBytes": 499089408
+          },
+          {
+            "elapsedMs": 5963,
+            "roles": {
+              "browser": {
+                "count": 1,
+                "rssBytes": 108347392
+              },
+              "gpu": {
+                "count": 1,
+                "rssBytes": 61931520
+              },
+              "utility": {
+                "count": 1,
+                "rssBytes": 40124416
+              },
+              "renderer": {
+                "count": 1,
+                "rssBytes": 325156864
+              }
+            },
+            "totalRssBytes": 535560192
+          },
+          {
+            "elapsedMs": 6152,
+            "roles": {
+              "browser": {
+                "count": 1,
+                "rssBytes": 101744640
+              },
+              "gpu": {
+                "count": 1,
+                "rssBytes": 61308928
+              },
+              "utility": {
+                "count": 1,
+                "rssBytes": 40124416
+              },
+              "renderer": {
+                "count": 1,
+                "rssBytes": 265879552
+              }
+            },
+            "totalRssBytes": 469057536
+          },
+          {
+            "elapsedMs": 7238,
+            "roles": {
+              "browser": {
+                "count": 1,
+                "rssBytes": 107397120
+              },
+              "gpu": {
+                "count": 1,
+                "rssBytes": 46563328
+              },
+              "utility": {
+                "count": 1,
+                "rssBytes": 39993344
+              },
+              "renderer": {
+                "count": 1,
+                "rssBytes": 728793088
+              }
+            },
+            "totalRssBytes": 922746880
+          },
+          {
+            "elapsedMs": 8147,
+            "roles": {
+              "browser": {
+                "count": 1,
+                "rssBytes": 114589696
+              },
+              "gpu": {
+                "count": 1,
+                "rssBytes": 49414144
+              },
+              "utility": {
+                "count": 1,
+                "rssBytes": 41926656
+              },
+              "renderer": {
+                "count": 1,
+                "rssBytes": 255246336
+              }
+            },
+            "totalRssBytes": 461176832
+          },
+          {
+            "elapsedMs": 9385,
+            "roles": {
+              "browser": {
+                "count": 1,
+                "rssBytes": 90062848
+              },
+              "gpu": {
+                "count": 1,
+                "rssBytes": 37257216
+              },
+              "utility": {
+                "count": 1,
+                "rssBytes": 37109760
+              },
+              "renderer": {
+                "count": 1,
+                "rssBytes": 335740928
+              }
+            },
+            "totalRssBytes": 500170752
+          },
+          {
+            "elapsedMs": 10140,
+            "roles": {
+              "browser": {
+                "count": 1,
+                "rssBytes": 75235328
+              },
+              "gpu": {
+                "count": 1,
+                "rssBytes": 37044224
+              },
+              "utility": {
+                "count": 1,
+                "rssBytes": 35569664
+              },
+              "renderer": {
+                "count": 1,
+                "rssBytes": 286064640
+              }
+            },
+            "totalRssBytes": 433913856
+          },
+          {
+            "elapsedMs": 11258,
+            "roles": {
+              "browser": {
+                "count": 1,
+                "rssBytes": 78102528
+              },
+              "gpu": {
+                "count": 1,
+                "rssBytes": 37027840
+              },
+              "utility": {
+                "count": 1,
+                "rssBytes": 35553280
+              },
+              "renderer": {
+                "count": 1,
+                "rssBytes": 351617024
+              }
+            },
+            "totalRssBytes": 502300672
+          },
+          {
+            "elapsedMs": 12234,
+            "roles": {
+              "browser": {
+                "count": 1,
+                "rssBytes": 74285056
+              },
+              "gpu": {
+                "count": 1,
+                "rssBytes": 38486016
+              },
+              "utility": {
+                "count": 1,
+                "rssBytes": 37715968
+              },
+              "renderer": {
+                "count": 1,
+                "rssBytes": 310362112
+              }
+            },
+            "totalRssBytes": 460849152
+          },
+          {
+            "elapsedMs": 12497,
+            "roles": {
+              "browser": {
+                "count": 1,
+                "rssBytes": 74792960
+              },
+              "gpu": {
+                "count": 1,
+                "rssBytes": 60243968
+              },
+              "utility": {
+                "count": 1,
+                "rssBytes": 37715968
+              },
+              "renderer": {
+                "count": 1,
+                "rssBytes": 364953600
+              }
+            },
+            "totalRssBytes": 537706496
+          },
+          {
+            "elapsedMs": 13169,
+            "roles": {
+              "browser": {
+                "count": 1,
+                "rssBytes": 97992704
+              },
+              "gpu": {
+                "count": 1,
+                "rssBytes": 49397760
+              },
+              "utility": {
+                "count": 1,
+                "rssBytes": 38764544
+              },
+              "renderer": {
+                "count": 1,
+                "rssBytes": 277217280
+              }
+            },
+            "totalRssBytes": 463372288
+          },
+          {
+            "elapsedMs": 14238,
+            "roles": {
+              "browser": {
+                "count": 1,
+                "rssBytes": 107692032
+              },
+              "gpu": {
+                "count": 1,
+                "rssBytes": 35799040
+              },
+              "utility": {
+                "count": 1,
+                "rssBytes": 34488320
+              },
+              "renderer": {
+                "count": 1,
+                "rssBytes": 370360320
+              }
+            },
+            "totalRssBytes": 548339712
+          },
+          {
+            "elapsedMs": 15174,
+            "roles": {
+              "browser": {
+                "count": 1,
+                "rssBytes": 108625920
+              },
+              "gpu": {
+                "count": 1,
+                "rssBytes": 35733504
+              },
+              "utility": {
+                "count": 1,
+                "rssBytes": 34340864
+              },
+              "renderer": {
+                "count": 1,
+                "rssBytes": 356302848
+              }
+            },
+            "totalRssBytes": 535003136
+          },
+          {
+            "elapsedMs": 16225,
+            "roles": {
+              "browser": {
+                "count": 1,
+                "rssBytes": 109314048
+              },
+              "gpu": {
+                "count": 1,
+                "rssBytes": 47104000
+              },
+              "utility": {
+                "count": 1,
+                "rssBytes": 35930112
+              },
+              "renderer": {
+                "count": 1,
+                "rssBytes": 487915520
+              }
+            },
+            "totalRssBytes": 680263680
+          },
+          {
+            "elapsedMs": 16557,
+            "roles": {
+              "browser": {
+                "count": 1,
+                "rssBytes": 109166592
+              },
+              "gpu": {
+                "count": 1,
+                "rssBytes": 46891008
+              },
+              "utility": {
+                "count": 1,
+                "rssBytes": 35930112
+              },
+              "renderer": {
+                "count": 1,
+                "rssBytes": 416153600
+              }
+            },
+            "totalRssBytes": 608141312
+          },
+          {
+            "elapsedMs": 17154,
+            "roles": {
+              "browser": {
+                "count": 1,
+                "rssBytes": 94814208
+              },
+              "gpu": {
+                "count": 1,
+                "rssBytes": 46137344
+              },
+              "utility": {
+                "count": 1,
+                "rssBytes": 36552704
+              },
+              "renderer": {
+                "count": 1,
+                "rssBytes": 493928448
+              }
+            },
+            "totalRssBytes": 671432704
+          },
+          {
+            "elapsedMs": 17639,
+            "roles": {
+              "browser": {
+                "count": 1,
+                "rssBytes": 79347712
+              },
+              "gpu": {
+                "count": 1,
+                "rssBytes": 44564480
+              },
+              "utility": {
+                "count": 1,
+                "rssBytes": 36519936
+              },
+              "renderer": {
+                "count": 1,
+                "rssBytes": 493404160
+              }
+            },
+            "totalRssBytes": 653836288
+          }
+        ],
+        "errors": []
+      }
+    }
+  ],
+  "artifacts": [
+    {
+      "file": "index.html",
+      "sha256": "2e97a93cd7f7c5ecceeefb81983eca837dad9c8e999eeab453140fdb88c4ba21"
+    },
+    {
+      "file": "assets/backup-verifier.worker-C_fMBagI.js",
+      "sha256": "a3212ed88e8418424f5c75533ea530b7dadb88f8d10511388c956d33f88d01dc"
+    },
+    {
+      "file": "assets/engine.worker-BPWVaQFb.js",
+      "sha256": "572ad57123c1bde320e015a083cd4f44a793abcdd8f6af8cdcc22228b4e5b126"
+    },
+    {
+      "file": "assets/file.worker-aOdijjbf.js",
+      "sha256": "43c2f9040f2abc0c0def0cb2b03451b60dcde137d73e0070a7823af169261850"
+    },
+    {
+      "file": "assets/icon.svg",
+      "sha256": "97b531f11fbbcbb9139eb2466a7d00a8c837fbb48652a2aca9feafa4efb62c8b"
+    },
+    {
+      "file": "assets/index-BMiZFgxE.js",
+      "sha256": "77c0bd2565d061dfd8622adc1f4d95c0f6051d7dae3ce64c9d6c3361192aa2ec"
+    },
+    {
+      "file": "assets/index-DxYqEbw9.css",
+      "sha256": "9d7d0183b66786d82e18b803231931c994f1d2bd4122e54f593261b6724512e0"
+    },
+    {
+      "file": "assets/logo-dark.svg",
+      "sha256": "6f5d7e96d0f013b451d6a086a259c1c331c54f66d0589f2bcde4d975deab15b6"
+    },
+    {
+      "file": "assets/logo.svg",
+      "sha256": "4af3263647bce5596c22e7d3a8dc1a9c58defc9b68473fb2c209ae4360988b09"
+    },
+    {
+      "file": "assets/social-preview.png",
+      "sha256": "6388166dcd8d1b496d3217fd4b78371e5f8631120465d383a76d52e8abb61c06"
+    },
+    {
+      "file": "assets/xlsx-export.worker-Cudkx9S9.js",
+      "sha256": "103be4ffdd1eda19faae96d8fc2052a22f8e4dc92a2899aa278cae40fe950de6"
+    }
+  ]
+}

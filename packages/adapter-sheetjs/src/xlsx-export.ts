@@ -27,7 +27,7 @@ interface Archive {
 export interface XlsxWriter {
   write(
     book: SheetJSWorkbook,
-    options: { type: 'array'; bookType: 'xlsx'; compression?: boolean },
+    options: { type: 'array'; bookType: 'xlsx'; compression?: boolean; bookSST?: boolean },
   ): unknown;
   CFB: {
     read(data: Uint8Array, options: { type: 'array' }): Archive;
@@ -240,7 +240,13 @@ export function writeXlsx(
   const sheetsWithConditionalXml = Array.from(conditionals.values()).filter(
     ({ plan }) => plan.mapped,
   ).length;
-  const original = bytes(writer.write(prepared.workbook, { type: 'array', bookType: 'xlsx' }));
+  // SheetJS 0.20.3 unescapes t="str" values twice, but shared strings once.
+  const writeOptions = {
+    type: 'array',
+    bookType: 'xlsx',
+    ...(prepared.needsSharedStrings ? { bookSST: true } : {}),
+  } as const;
+  const original = bytes(writer.write(prepared.workbook, writeOptions));
   const freezes = new Map<string, { rows: number; columns: number }>();
   for (const sheet of input.sheets) {
     const rows = sheet.rows.order.reduce((sum, [, count]) => sum + count, 0);
@@ -256,7 +262,7 @@ export function writeXlsx(
       : prepared.report;
     const report = complete(fallback, 'skipped');
     const compressed = bytes(
-      writer.write(prepared.workbook, { type: 'array', bookType: 'xlsx', compression: true }),
+      writer.write(prepared.workbook, { ...writeOptions, compression: true }),
     );
     return {
       bytes: compressed.byteLength < original.byteLength ? compressed : original,

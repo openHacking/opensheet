@@ -1052,3 +1052,18 @@ Chromium's optional `--worker-memory` flag samples the reopened workbook's engin
 Headless Chromium 153 on a 16 GiB Apple M4 completed 100 cycles with the same 25,000-row metadata and history fixture. The 10 live checkpoints each sampled a newly opened Worker and measured 3.35–3.36 MiB of used JavaScript heap after requested GC. Each post-disposal checkpoint found only the original playground engine Worker. All four tracked registration counts returned to zero across all 100 cycles, and the database was deleted at the end. Main-target JavaScript heap ranged from 5.55 to 5.58 MiB after requested GC from cycles 10 through 100. Aggregate process RSS peaked at 519.5 MiB across 95 samples and can count shared pages repeatedly. The checkpoint readings cover live Workers after GC. Transient Worker peaks, physical memory retained by the renderer after target removal, and reference-device memory remain unmeasured. [Raw measurements](../benchmarks/lifecycle-worker-heap-2026-12-03-chromium.json).
 
 Build with `pnpm build` and serve with `pnpm preview --port 5197 --strictPort`, then run `node scripts/lifecycle-benchmark.mjs --url=http://127.0.0.1:5197/ --fixture=history --metadata-rows=25000 --cycles=100 --engines=chromium --worker-memory --process-memory --output=NEW_REPORT`.
+
+# Playground XLSX round trip at the file-size boundary (2026-12-03)
+
+Headless Chromium 153 ran one mixed-value workbook per size against the production build. The harness downloaded each XLSX through the playground, submitted those same bytes through the file picker and verified every expected value. It checked the hash of the production HTML and 10 served assets before and after both runs. [Raw measurements and asset hashes](../benchmarks/xlsx-playground-roundtrip-2026-12-03.json).
+
+| Cells | Download size | Export review | Import review or rejection | Largest sampled aggregate RSS | Outcome |
+| ---: | ---: | ---: | ---: | ---: | --- |
+| 700,000 | 19,113,805 bytes | 5.96 s | 4.46 s | 1,304.1 MiB | A file Worker prepared the import. All values matched after confirmation and after reload. |
+| 1,000,000 | 27,316,615 bytes | 8.87 s | 1.84 s | 1,312.8 MiB | The 20 MiB limit rejected the file before a file Worker started. The workbook ID and revision remained unchanged, and all original values matched after reload. |
+
+The 700,000-cell import took another 1.86 s to publish after confirmation. Process RSS was sampled once per second in a fresh Chromium process per case. The sum can count shared pages multiple times, and a renderer can contain both the page and its Workers. The table records sampled values for these fixtures. Isolated Worker memory, transient peaks and other engines at these sizes remain unmeasured.
+
+Before the fix, the 700,000-cell fixture exported at 18,350,772 bytes. The import reached value verification, where the pinned reader turned the literal substring `&#F;` into a NUL character in the cell at zero-based index 109,057. The byte writer now uses a shared string table when it encounters such text, including when it retries with compression. [Failed run](../benchmarks/xlsx-playground-roundtrip-before-shared-text-2026-12-03.json).
+
+Build with `pnpm build`, serve with `pnpm preview --port 5197 --strictPort`, and run `node scripts/xlsx-playground-roundtrip.mjs http://127.0.0.1:5197/ NEW_REPORT.json`. The [browser boundary test](../tests/e2e/xlsx-file-limit.spec.ts) uses a valid one-cell XLSX padded to 20,971,520 bytes and again to 20,971,521 bytes.
