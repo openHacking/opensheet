@@ -127,6 +127,8 @@ await book.redo();
 
 `range.clearFormats({ signal })` clears direct styles and legacy per-cell number formats while preserving inputs, notes, links and conditional formatting rules. It uses the same range size and merge constraints as `setStyle`. If the range already has no direct formats, the command preserves the revision and undo history. The equivalent command is `core.cells.clearFormats` with `sheetId` and `range`.
 
+Use `range.setStyle({ border: true, borderColor: '#345678' })` for a thin solid outline in opaque RGB. `borderColor` applies when the effective style enables `border`. A border with no explicit color uses `#8ca098`.
+
 Range matrix and single-cell reads capture their bounds or position and row/column identities when invoked. If the Worker returns a different revision, the read rejects with `REVISION_CONFLICT`; a result already obtained for the captured revision can still resolve after a later edit. Callers that require the latest revision should compare or retry explicitly. Streamed reads capture their bounds, value option and abort signal when iteration starts and reject if the revision changes between batches.
 
 `getCell`, `value`, `display`, range reads and mutations are asynchronous. A single read batch is limited to 16,384 cells. Stream larger ranges:

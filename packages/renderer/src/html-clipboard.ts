@@ -163,6 +163,11 @@ function styleOf(cell: HTMLElement): CellStyle {
     background = color(css.backgroundColor);
   if (foreground) style.color = foreground;
   if (background) style.background = background;
+  const borderColor = color(css.borderColor);
+  if (css.borderWidth === '1px' && css.borderStyle === 'solid' && borderColor) {
+    style.border = true;
+    if (borderColor !== '#8ca098') style.borderColor = borderColor;
+  }
   const fontSize = /^(\d+(?:\.\d+)?)(px|pt)$/.exec(css.fontSize);
   if (fontSize) {
     const size = Number(fontSize[1]) * (fontSize[2] === 'pt' ? 4 / 3 : 1);

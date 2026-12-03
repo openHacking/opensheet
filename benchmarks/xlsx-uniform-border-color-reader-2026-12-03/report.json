@@ -1,0 +1,484 @@
+{
+  "date": "2026-12-03",
+  "openpyxl": "3.1.5",
+  "calc": "LibreOfficeDev 26.8.0.0.alpha0 2c87e51eeaa2b413ff4ae097b2705eea1995d8e5",
+  "procedure": "Import the cited source with bookFiles, cellNF and sheetStubs, then call writeXlsx. Save each export in Calc and check four edges, cell values and formats independently with openpyxl.",
+  "cases": {
+    "explicit": {
+      "../xlsx-uniform-border-reader-2026-12-03/source.xlsx": {
+        "sha256": "ef2b004f4e1451a7badd6df79b0002a8a7218b622a2bbf7b9aa44b12032aeb11",
+        "cells": {
+          "A1": {
+            "value": 10,
+            "numberFormat": "0.00",
+            "edges": {
+              "left": {
+                "line": "thin",
+                "color": {
+                  "rgb": "FF8CA098"
+                }
+              },
+              "right": {
+                "line": "thin",
+                "color": {
+                  "rgb": "FF8CA098"
+                }
+              },
+              "top": {
+                "line": "thin",
+                "color": {
+                  "rgb": "FF8CA098"
+                }
+              },
+              "bottom": {
+                "line": "thin",
+                "color": {
+                  "rgb": "FF8CA098"
+                }
+              }
+            }
+          },
+          "B1": {
+            "value": 20,
+            "numberFormat": "General",
+            "edges": {
+              "left": {
+                "line": "thin",
+                "color": {
+                  "rgb": "FF222222"
+                }
+              },
+              "right": {
+                "line": "thin",
+                "color": {
+                  "rgb": "FF222222"
+                }
+              },
+              "top": {
+                "line": "thin",
+                "color": {
+                  "rgb": "FF222222"
+                }
+              },
+              "bottom": {
+                "line": "thin",
+                "color": {
+                  "rgb": "FF222222"
+                }
+              }
+            }
+          },
+          "C1": {
+            "value": 30,
+            "numberFormat": "General",
+            "edges": {
+              "left": {
+                "line": "thin",
+                "color": null
+              },
+              "right": {
+                "line": "thin",
+                "color": null
+              },
+              "top": {
+                "line": "thin",
+                "color": null
+              },
+              "bottom": {
+                "line": "thin",
+                "color": null
+              }
+            }
+          },
+          "B2": {
+            "value": null,
+            "numberFormat": "General",
+            "edges": {
+              "left": {
+                "line": "thin",
+                "color": {
+                  "rgb": "FF8CA098"
+                }
+              },
+              "right": {
+                "line": "thin",
+                "color": {
+                  "rgb": "FF8CA098"
+                }
+              },
+              "top": {
+                "line": "thin",
+                "color": {
+                  "rgb": "FF8CA098"
+                }
+              },
+              "bottom": {
+                "line": "thin",
+                "color": {
+                  "rgb": "FF8CA098"
+                }
+              }
+            }
+          }
+        }
+      },
+      "explicit.xlsx": {
+        "sha256": "54ec5c322904089131614714ad4b44b151932c4a9cc95d1aaaae22cbdfc00984",
+        "cells": {
+          "A1": {
+            "value": 10,
+            "numberFormat": "0.00",
+            "edges": {
+              "left": {
+                "line": "thin",
+                "color": {
+                  "rgb": "FF8CA098"
+                }
+              },
+              "right": {
+                "line": "thin",
+                "color": {
+                  "rgb": "FF8CA098"
+                }
+              },
+              "top": {
+                "line": "thin",
+                "color": {
+                  "rgb": "FF8CA098"
+                }
+              },
+              "bottom": {
+                "line": "thin",
+                "color": {
+                  "rgb": "FF8CA098"
+                }
+              }
+            }
+          },
+          "B1": {
+            "value": 20,
+            "numberFormat": "General",
+            "edges": {
+              "left": {
+                "line": "thin",
+                "color": {
+                  "rgb": "FF222222"
+                }
+              },
+              "right": {
+                "line": "thin",
+                "color": {
+                  "rgb": "FF222222"
+                }
+              },
+              "top": {
+                "line": "thin",
+                "color": {
+                  "rgb": "FF222222"
+                }
+              },
+              "bottom": {
+                "line": "thin",
+                "color": {
+                  "rgb": "FF222222"
+                }
+              }
+            }
+          },
+          "C1": {
+            "value": 30,
+            "numberFormat": "General",
+            "edges": {
+              "left": {
+                "line": "thin",
+                "color": {
+                  "rgb": "FF8CA098"
+                }
+              },
+              "right": {
+                "line": "thin",
+                "color": {
+                  "rgb": "FF8CA098"
+                }
+              },
+              "top": {
+                "line": "thin",
+                "color": {
+                  "rgb": "FF8CA098"
+                }
+              },
+              "bottom": {
+                "line": "thin",
+                "color": {
+                  "rgb": "FF8CA098"
+                }
+              }
+            }
+          },
+          "B2": {
+            "value": null,
+            "numberFormat": "General",
+            "edges": {
+              "left": {
+                "line": "thin",
+                "color": {
+                  "rgb": "FF8CA098"
+                }
+              },
+              "right": {
+                "line": "thin",
+                "color": {
+                  "rgb": "FF8CA098"
+                }
+              },
+              "top": {
+                "line": "thin",
+                "color": {
+                  "rgb": "FF8CA098"
+                }
+              },
+              "bottom": {
+                "line": "thin",
+                "color": {
+                  "rgb": "FF8CA098"
+                }
+              }
+            }
+          }
+        }
+      },
+      "explicit-calc.xlsx": {
+        "sha256": "636640d921de44ced1cf2a68b98f993f5a39f9772be9bc24c0445851ec6b39d3",
+        "cells": {
+          "A1": {
+            "value": 10,
+            "numberFormat": "0.00",
+            "edges": {
+              "left": {
+                "line": "thin",
+                "color": {
+                  "rgb": "FF8CA098"
+                }
+              },
+              "right": {
+                "line": "thin",
+                "color": {
+                  "rgb": "FF8CA098"
+                }
+              },
+              "top": {
+                "line": "thin",
+                "color": {
+                  "rgb": "FF8CA098"
+                }
+              },
+              "bottom": {
+                "line": "thin",
+                "color": {
+                  "rgb": "FF8CA098"
+                }
+              }
+            }
+          },
+          "B1": {
+            "value": 20,
+            "numberFormat": "General",
+            "edges": {
+              "left": {
+                "line": "thin",
+                "color": {
+                  "rgb": "FF222222"
+                }
+              },
+              "right": {
+                "line": "thin",
+                "color": {
+                  "rgb": "FF222222"
+                }
+              },
+              "top": {
+                "line": "thin",
+                "color": {
+                  "rgb": "FF222222"
+                }
+              },
+              "bottom": {
+                "line": "thin",
+                "color": {
+                  "rgb": "FF222222"
+                }
+              }
+            }
+          },
+          "C1": {
+            "value": 30,
+            "numberFormat": "General",
+            "edges": {
+              "left": {
+                "line": "thin",
+                "color": {
+                  "rgb": "FF8CA098"
+                }
+              },
+              "right": {
+                "line": "thin",
+                "color": {
+                  "rgb": "FF8CA098"
+                }
+              },
+              "top": {
+                "line": "thin",
+                "color": {
+                  "rgb": "FF8CA098"
+                }
+              },
+              "bottom": {
+                "line": "thin",
+                "color": {
+                  "rgb": "FF8CA098"
+                }
+              }
+            }
+          },
+          "B2": {
+            "value": null,
+            "numberFormat": "General",
+            "edges": {
+              "left": {
+                "line": "thin",
+                "color": {
+                  "rgb": "FF8CA098"
+                }
+              },
+              "right": {
+                "line": "thin",
+                "color": {
+                  "rgb": "FF8CA098"
+                }
+              },
+              "top": {
+                "line": "thin",
+                "color": {
+                  "rgb": "FF8CA098"
+                }
+              },
+              "bottom": {
+                "line": "thin",
+                "color": {
+                  "rgb": "FF8CA098"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "indexed": {
+      "../xlsx-indexed-colors-reader-2026-12-03/implicit.xlsx": {
+        "sha256": "a93ddd044e9790832d9265c2b0640d0d0863ed6d275d1515343408d3a7d14e99",
+        "cells": {
+          "A2": {
+            "value": 4,
+            "numberFormat": "General",
+            "edges": {
+              "left": {
+                "line": "thin",
+                "color": {
+                  "indexed": 26
+                }
+              },
+              "right": {
+                "line": "thin",
+                "color": {
+                  "indexed": 26
+                }
+              },
+              "top": {
+                "line": "thin",
+                "color": {
+                  "indexed": 26
+                }
+              },
+              "bottom": {
+                "line": "thin",
+                "color": {
+                  "indexed": 26
+                }
+              }
+            }
+          }
+        }
+      },
+      "indexed.xlsx": {
+        "sha256": "732360e9870ce09ea57aa89e36d00caef7e4777f1aef04f678f20c69bb5926e3",
+        "cells": {
+          "A2": {
+            "value": 4,
+            "numberFormat": "General",
+            "edges": {
+              "left": {
+                "line": "thin",
+                "color": {
+                  "rgb": "FFFFFFCC"
+                }
+              },
+              "right": {
+                "line": "thin",
+                "color": {
+                  "rgb": "FFFFFFCC"
+                }
+              },
+              "top": {
+                "line": "thin",
+                "color": {
+                  "rgb": "FFFFFFCC"
+                }
+              },
+              "bottom": {
+                "line": "thin",
+                "color": {
+                  "rgb": "FFFFFFCC"
+                }
+              }
+            }
+          }
+        }
+      },
+      "indexed-calc.xlsx": {
+        "sha256": "2639fa9c68bed0e3bd64a9f349ccb6c0540e92705c9d7a8cb86780fc74461195",
+        "cells": {
+          "A2": {
+            "value": 4,
+            "numberFormat": "General",
+            "edges": {
+              "left": {
+                "line": "thin",
+                "color": {
+                  "rgb": "FFFFFFCC"
+                }
+              },
+              "right": {
+                "line": "thin",
+                "color": {
+                  "rgb": "FFFFFFCC"
+                }
+              },
+              "top": {
+                "line": "thin",
+                "color": {
+                  "rgb": "FFFFFFCC"
+                }
+              },
+              "bottom": {
+                "line": "thin",
+                "color": {
+                  "rgb": "FFFFFFCC"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}

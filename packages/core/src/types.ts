@@ -45,6 +45,11 @@ export const styleSchema = z.object({
   verticalAlign: z.enum(['top', 'middle', 'bottom']).optional(),
   wrap: z.boolean().optional(),
   border: z.boolean().optional(),
+  borderColor: z
+    .string()
+    .length(7)
+    .regex(/^#[\da-fA-F]{6}$/)
+    .optional(),
   numberFormat: z.string().max(200).optional(),
 });
 export const linkSchema = z

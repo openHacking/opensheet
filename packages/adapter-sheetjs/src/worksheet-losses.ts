@@ -1154,7 +1154,7 @@ function namedFormatFields(xf: CellFormat, base: CellFormat) {
   return { fields, partial };
 }
 
-function simpleBorder(xml: string, palette: StyleColors): 'exact' | 'approximate' | undefined {
+function simpleBorder(xml: string, palette: StyleColors) {
   const border = directXmlChildren(xml, 'border', 7);
   if (
     !border ||
@@ -1207,7 +1207,16 @@ function simpleBorder(xml: string, palette: StyleColors): 'exact' | 'approximate
   }
   if (colors.length !== XLSX_BORDER_EDGES.length || colors.some((color) => color !== colors[0]))
     return;
-  return !fixed && colors[0] === XLSX_DIRECT_BORDER_RGB ? 'exact' : 'approximate';
+  const [color] = colors;
+  const approximate = !color.startsWith('FF');
+  return {
+    rgb:
+      !approximate && color !== XLSX_DIRECT_BORDER_RGB
+        ? `#${color.slice(2).toLowerCase()}`
+        : undefined,
+    approximate,
+    fixed,
+  };
 }
 
 function baseFont(
@@ -1392,7 +1401,9 @@ function rawCellFormats(xml: string, colors: StyleColors): StyleFlags[] | undefi
             const profile = borderProfiles.get(index);
             if (profile) {
               style.border = true;
-              borderApproximation = profile === 'approximate';
+              if (profile.rgb) style.borderColor = profile.rgb;
+              borderApproximation = profile.approximate;
+              fixedColors ||= profile.fixed;
               return false;
             }
           }

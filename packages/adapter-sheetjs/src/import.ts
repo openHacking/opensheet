@@ -655,7 +655,7 @@ function convertSheetJS(
       add(r, {
         code: 'XLSX_BORDER_COLOR_APPROXIMATED',
         feature: 'style',
-        message: 'Uniform thin borders use the OpenSheet outline color',
+        message: 'Automatic or non-opaque thin borders use the OpenSheet outline color',
         action: 'approximated',
         severity: 'warning',
         sheetId: sh.id,

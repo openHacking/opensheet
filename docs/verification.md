@@ -1,5 +1,11 @@
 # Verification
 
+## XLSX uniform border colors (2026-12-03)
+
+Direct styles store the color of four equal thin opaque edges. Verified theme and palette colors keep their resolved RGB and report the lost linkage. Automatic and non-opaque edges use the default outline color and report the approximation. Mixed, diagonal and heavy borders remain outside the mapping. Three browsers check canvas pixels, native reopen, XLSX reimport and both structured and ordinary HTML clipboard paste. HTML export is also checked. [Adapter tests](../tests/interop.test.ts), [browser XLSX tests](../tests/e2e/xlsx-rule-loss.spec.ts), [clipboard tests](../tests/e2e/structured-clipboard.spec.ts).
+
+openpyxl 3.1.5 reads `#222222` on all four edges of the explicit fixture's B1 and `#ffffcc` on all four edges of the indexed fixture's A2, both in the OpenSheet exports and their LibreOfficeDev saves. The default outline, styled blank, cell values and sampled numeric format survive both saves. The report records the source and export hashes and the sampled edges. Excel rendering remains unverified. [Independent readback](../benchmarks/xlsx-uniform-border-color-reader-2026-12-03/report.json).
+
 ## Clear cell formats (2026-12-03)
 
 Core tests cover legacy number formats, display-based filter refresh, merge boundaries, unchanged clears and transaction order. Chromium, Firefox and WebKit exercise the keyboard context menu over a selection spanning storage pages. They check formula results, notes, links, conditional styling, removal of style-only cells, neighboring styles, selection, undo, redo and reopen. [Core tests](../tests/clear-formats.test.ts), [browser tests](../tests/e2e/context-menus.spec.ts).

@@ -20,6 +20,7 @@ const fields = [
   'fontSize',
   'background',
   'border',
+  'borderColor',
   'align',
   'verticalAlign',
   'wrap',
@@ -45,10 +46,14 @@ export function planBaseStyleExport() {
     let profile = profiles.get(style);
     if (!profile) {
       profile = {
-        supported: fields.some((key) =>
-          key === 'border' ? style.border === true : style[key] !== undefined,
-        ),
-        omitted: Object.keys(style).some((key) => !safeFields.has(key)),
+        supported:
+          style.border === true ||
+          fields.some(
+            (key) => key !== 'border' && key !== 'borderColor' && style[key] !== undefined,
+          ),
+        omitted:
+          (style.borderColor !== undefined && !style.border) ||
+          Object.keys(style).some((key) => !safeFields.has(key)),
       };
       profiles.set(style, profile);
     }
@@ -261,20 +266,24 @@ export function patchBaseStyles(
         ? ` vertical="${style.verticalAlign === 'middle' ? 'center' : style.verticalAlign}"`
         : '') +
       (style.wrap === undefined ? '' : ` wrapText="${style.wrap ? 1 : 0}"`);
-    if (style.border && !borders.size) {
+    let borderId = 0;
+    if (style.border) {
+      const color = style.borderColor ? rgb(style.borderColor) : XLSX_DIRECT_BORDER_RGB;
       const sides = XLSX_BORDER_EDGES.map(
-        (edge) => `<${edge} style="thin"><color rgb="${XLSX_DIRECT_BORDER_RGB}"/></${edge}>`,
+        (edge) => `<${edge} style="thin"><color rgb="${color}"/></${edge}>`,
       );
-      borders.set(`<border>${sides.join('')}<diagonal/></border>`, 1);
+      const record = `<border>${sides.join('')}<diagonal/></border>`;
+      borderId = borders.get(record) ?? borders.size + 1;
+      borders.set(record, borderId);
     }
     let entry = original.xml
       .replace('fontId="0"', `fontId="${fontId}"`)
       .replace('fillId="0"', `fillId="${fillId}"`)
-      .replace('borderId="0"', `borderId="${style.border ? 1 : 0}"`);
+      .replace('borderId="0"', `borderId="${borderId}"`);
     const apply =
       (fontId ? ' applyFont="1"' : '') +
       (fillId ? ' applyFill="1"' : '') +
-      (style.border ? ' applyBorder="1"' : '') +
+      (borderId ? ' applyBorder="1"' : '') +
       (alignment ? ` applyAlignment="1"><alignment${alignment}/></xf>` : '/>');
     entry = entry.slice(0, -2) + apply;
     const index = formats.get(entry) ?? table.formats.length + formats.size;

@@ -1107,7 +1107,9 @@ test('renders and round-trips supported XLSX outlines after compatibility review
       buffer: bytes,
     });
   await upload(buffer);
-  await expect(review).toContainText('Uniform thin borders use the OpenSheet outline color');
+  await expect(review).toContainText(
+    'Automatic or non-opaque thin borders use the OpenSheet outline color',
+  );
   await expect(review).toContainText('Some base cell style properties are not imported');
   await review.getByRole('button', { name: 'Import converted workbook' }).click();
   await expect(page.getByRole('tab', { name: 'Border profiles', exact: true })).toBeVisible();
@@ -1134,6 +1136,26 @@ test('renders and round-trips supported XLSX outlines after compatibility review
         ).slice(0, 3),
       );
   await expect.poll(outlinePixel).toEqual([140, 160, 152]);
+  const coloredOutline = () =>
+    page.locator('.os-canvas').evaluate((element) => {
+      const canvas = element as HTMLCanvasElement;
+      const ctx = canvas.getContext('2d')!;
+      const y = Math.round(30 * devicePixelRatio);
+      const height = Math.round(30 * devicePixelRatio);
+      const pixels = ctx.getImageData(0, y, canvas.width, height).data;
+      const colored = (x: number, row: number) => {
+        const offset = (row * canvas.width + x) * 4;
+        return pixels[offset] === 34 && pixels[offset + 1] === 34 && pixels[offset + 2] === 34;
+      };
+      const top = Array.from({ length: canvas.width }, (_, x) => x).filter((x) => colored(x, 0));
+      if (top.length < 20) return false;
+      const left = top[0],
+        right = top[top.length - 1];
+      const middle = Math.round(8 * devicePixelRatio);
+      const center = Math.floor((left + right) / 2);
+      return colored(left, middle) && colored(right, middle) && colored(center, height - 1);
+    });
+  await expect.poll(coloredOutline).toBe(true);
   await page.locator('#export-xlsx').click();
   await expect(review).toContainText('Supported base cell styles written to XLSX');
   const download = page.waitForEvent('download');
@@ -1146,17 +1168,20 @@ test('renders and round-trips supported XLSX outlines after compatibility review
   await expect(page.getByRole('tab', { name: 'Border profiles', exact: true })).toBeVisible();
   await moveSelection();
   await expect.poll(outlinePixel).toEqual([140, 160, 152]);
+  await expect.poll(coloredOutline).toBe(true);
   const restored = await page.evaluate(async () => {
     const book = window.opensheet.getWorkbook();
     const [sheet] = book.getSheets();
     return {
       borders: (await sheet.getConditionalStyles('A1:H1')).map((style) => style.border === true),
+      borderColor: (await sheet.getConditionalStyles('B1'))[0].borderColor,
       blank: (await sheet.getConditionalStyles('B2'))[0].border,
       numberFormat: (await book.getCell(sheet.id, 0, 0))?.numberFormat,
     };
   });
   expect(restored).toEqual({
     borders: [true, true, true, false, false, false, false, false],
+    borderColor: '#222222',
     blank: true,
     numberFormat: '0.00',
   });
@@ -1253,7 +1278,7 @@ test('keeps custom indexed colors in cell styles and conditional formatting afte
   await expect(review).toContainText(
     'Theme, indexed, and tinted conditional-format colors were stored as fixed RGB',
   );
-  await expect(review).toContainText('Uniform thin borders use the OpenSheet outline color');
+  await expect(review).not.toContainText('thin borders use the OpenSheet outline color');
   await review.getByRole('button', { name: 'Import converted workbook' }).click();
   const sheetTab = page.getByRole('tab', { name: 'Palette', exact: true });
   await expect(sheetTab).toBeVisible();

@@ -336,23 +336,22 @@ it('ignores unverified theme parts while still resolving direct RGB tints', () =
 });
 
 it.each([
-  ['custom', '#123456', '#8899aa', '#091a2b', 2],
-  ['implicit', '#9999ff', '#993366', '#0000cc', 1],
+  ['custom', '#123456', '#8899aa', '#091a2b', undefined, 2],
+  ['implicit', '#9999ff', '#993366', '#0000cc', '#ffffcc', 1],
 ] as const)(
   'maps the %s XLSX indexed palette into direct and conditional styles',
-  async (name, color, background, tinted, losses) => {
+  async (name, color, background, tinted, borderColor, losses) => {
     const bytes = readFileSync(`benchmarks/xlsx-indexed-colors-reader-2026-12-03/${name}.xlsx`);
     const input = XLSX.read(bytes, { bookFiles: true, cellStyles: false, cellNF: true });
     const { file, report } = fromSheetJSWithRules(input);
     expect(report.issues).toEqual(
       expect.arrayContaining([
-        expect.objectContaining({ code: 'XLSX_STYLE_COLORS_FIXED', feature: 'style', count: 2 }),
+        expect.objectContaining({ code: 'XLSX_STYLE_COLORS_FIXED', feature: 'style', count: 3 }),
         expect.objectContaining({
           code: 'XLSX_STYLE_COLORS_FIXED',
           feature: 'conditional-formatting',
           count: 1,
         }),
-        expect.objectContaining({ code: 'XLSX_BORDER_COLOR_APPROXIMATED', count: 1 }),
         expect.objectContaining({ code: 'STYLE_NOT_IMPORTED', address: 'A3', count: losses }),
       ]),
     );
@@ -371,7 +370,7 @@ it.each([
       const [sheet] = book.getSheets();
       expect(await sheet.getConditionalStyles('A1:A4')).toEqual([
         { bold: true, color, background },
-        { border: true },
+        { border: true, ...(borderColor ? { borderColor } : {}) },
         { italic: true },
         { color: tinted },
       ]);
@@ -383,6 +382,10 @@ it.each([
       const output = writeXlsx(file, XLSX);
       const reopened = fromSheetJSWithRules(XLSX.read(output.bytes, { bookFiles: true }));
       expect(reopened.file.styles).toContainEqual({ bold: true, color, background });
+      expect(reopened.file.styles).toContainEqual({
+        border: true,
+        ...(borderColor ? { borderColor } : {}),
+      });
       expect(reopened.report.issues.some(({ code }) => code === 'XLSX_STYLE_COLORS_FIXED')).toBe(
         false,
       );
@@ -1099,7 +1102,7 @@ it('round-trips uniform thin outlines and reports unrepresentable sides and colo
     );
     const { file, report } = fromSheetJSWithRules(input);
     expect(report.issues).toContainEqual(
-      expect.objectContaining({ code: 'XLSX_BORDER_COLOR_APPROXIMATED', count: 2 }),
+      expect.objectContaining({ code: 'XLSX_BORDER_COLOR_APPROXIMATED', count: 1 }),
     );
     if (name === 'source.xlsx') {
       expect(report.issues).toContainEqual(
@@ -1119,6 +1122,12 @@ it('round-trips uniform thin outlines and reports unrepresentable sides and colo
       expect(await sheet.getConditionalStyles('D1')).toContainEqual(
         expect.objectContaining({ bold: true }),
       );
+      expect(await sheet.getConditionalStyles('B1')).toEqual([
+        { bold: true, border: true, borderColor: '#222222' },
+      ]);
+      expect(
+        exportRange(await book.toJSON(), { sheetId: sheet.id, format: 'html' }).text,
+      ).toContain('border:1px solid #222222');
       expect((await book.getCell(sheet.id, 1, 1))?.input).toEqual({ type: 'blank' });
       expect((await sheet.getConditionalStyles('B2'))[0].border).toBe(true);
       const output = writeXlsx(await book.toNativeJSON(), XLSX);
@@ -1128,8 +1137,9 @@ it('round-trips uniform thin outlines and reports unrepresentable sides and colo
         cellNF: true,
       });
       const styles = new TextDecoder().decode(xlsx.files!['xl/styles.xml'].content);
-      expect(styles).toContain('<borders count="2">');
+      expect(styles).toContain('<borders count="3">');
       expect(styles.match(/rgb="FF8CA098"/g)).toHaveLength(4);
+      expect(styles.match(/rgb="FF222222"/g)).toHaveLength(4);
       expect(xlsx.Sheets['Border profiles'].A1.z).toBe('0.00');
       const reopened = fromSheetJSWithRules(xlsx);
       expect(
@@ -1141,6 +1151,7 @@ it('round-trips uniform thin outlines and reports unrepresentable sides and colo
         (await restored.getConditionalStyles('A1:H1')).map((style) => style.border === true),
       ).toEqual([true, true, true, false, false, false, false, name === 'calc-saved.xlsx']);
       expect((await restored.getConditionalStyles('B2'))[0].border).toBe(true);
+      expect((await restored.getConditionalStyles('B1'))[0].borderColor).toBe('#222222');
     } finally {
       await book.deleteStorage();
     }
@@ -1164,7 +1175,7 @@ it('omits an outline whose side contains malformed raw style data', () => {
     expect.objectContaining({ code: 'STYLE_NOT_IMPORTED', count: 7, address: 'A1' }),
   );
   expect(report.issues).toContainEqual(
-    expect.objectContaining({ code: 'XLSX_BORDER_COLOR_APPROXIMATED', count: 2 }),
+    expect.objectContaining({ code: 'XLSX_BORDER_COLOR_APPROXIMATED', count: 1 }),
   );
 });
 

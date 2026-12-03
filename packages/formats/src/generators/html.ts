@@ -35,7 +35,7 @@ export function renderHtml(prepared: PreparedRange): ExportResult {
                 style.align ? `text-align:${style.align}` : '',
                 style.verticalAlign ? `vertical-align:${style.verticalAlign}` : '',
                 style.fontSize ? `font-size:${style.fontSize}px` : '',
-                style.border ? 'border:1px solid #888' : '',
+                style.border ? `border:1px solid ${style.borderColor ?? '#8ca098'}` : '',
               ]
                 .filter(Boolean)
                 .join(';');

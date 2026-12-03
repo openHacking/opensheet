@@ -167,6 +167,51 @@ test('structured values paste keeps exact strings and captured calculated values
   ).toEqual([["'", "'=1+1", 2]]);
 });
 
+test('copies thin border colors in structured and ordinary clipboard HTML', async ({ page }) => {
+  await page.goto('/');
+  await expect(page.locator('#scene-select')).toBeEnabled();
+  const { html, ordinary } = await page.evaluate(async () => {
+    const app = window.opensheet;
+    const book = app.getWorkbook();
+    const [sheet] = book.getSheets();
+    await sheet.range('A1:A3').clear({ all: true });
+    await sheet.range('A1').setValues([['Outlined']]);
+    await sheet.range('A1').setStyle({ border: true, borderColor: '#345678' });
+    app.selection.set({ sheetId: sheet.id, ...sheet.range('A1').bounds });
+    const { html } = await app.getGrid()!.copyClipboard();
+    const ordinary = new DOMParser().parseFromString(html, 'text/html');
+    for (const element of ordinary.querySelectorAll('table,td'))
+      for (const attribute of [...element.attributes])
+        if (attribute.name.startsWith('data-')) element.removeAttribute(attribute.name);
+    return { html, ordinary: ordinary.body.innerHTML };
+  });
+  const revision = () => page.evaluate(() => window.opensheet.getWorkbook().revision);
+  for (const [ref, markup] of [
+    ['A2', html],
+    ['A3', ordinary],
+  ]) {
+    const before = await revision();
+    await page.evaluate(
+      ({ ref, markup }) => {
+        const app = window.opensheet;
+        const [sheet] = app.getWorkbook().getSheets();
+        app.selection.set({ sheetId: sheet.id, ...sheet.range(ref).bounds });
+        app.getGrid()!.pasteHTML(markup);
+      },
+      { ref, markup },
+    );
+    await expect.poll(revision).toBeGreaterThan(before);
+  }
+  expect(html).toContain('border:1px solid #345678');
+  const styles = await page.evaluate(() =>
+    window.opensheet.getWorkbook().getSheets()[0].getConditionalStyles('A2:A3'),
+  );
+  expect(styles).toEqual([
+    { border: true, borderColor: '#345678' },
+    { border: true, borderColor: '#345678' },
+  ]);
+});
+
 test('malformed structured payloads fail atomically', async ({ page }) => {
   await page.goto('/');
   await expect(page.locator('#scene-select')).toBeEnabled();

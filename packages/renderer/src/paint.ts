@@ -87,9 +87,11 @@ export function paintGrid(
           ctx.fillStyle = 'rgba(16,130,94,.06)';
           ctx.fillRect(pos.x, pos.y, cw, rh);
         }
-        ctx.strokeStyle = style.border ? '#8ca098' : '#e9eeeb';
+        ctx.strokeStyle = style.border ? (style.borderColor ?? '#8ca098') : '#e9eeeb';
         ctx.lineWidth = 1;
-        ctx.strokeRect(pos.x + 0.5, pos.y + 0.5, cw, rh);
+        if (style.border) {
+          ctx.strokeRect(pos.x + 0.5, pos.y + 0.5, Math.max(0, cw - 1), Math.max(0, rh - 1));
+        } else ctx.strokeRect(pos.x + 0.5, pos.y + 0.5, cw, rh);
         if (cell?.note !== undefined) {
           const marker = Math.min(7 * zoom, cw / 3, rh / 3);
           ctx.fillStyle = '#b45309';

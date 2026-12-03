@@ -22,6 +22,7 @@ function css(style: CellStyle) {
     'background-color': style.background,
     'text-align': style.align,
     'vertical-align': style.verticalAlign,
+    border: style.border ? `1px solid ${style.borderColor ?? '#8ca098'}` : undefined,
     'font-size': style.fontSize === undefined ? undefined : `${style.fontSize}px`,
     'white-space': style.wrap ? 'pre-wrap' : 'pre',
   })

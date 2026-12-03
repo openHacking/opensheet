@@ -951,6 +951,12 @@
           "border": {
             "type": "boolean"
           },
+          "borderColor": {
+            "type": "string",
+            "minLength": 7,
+            "maxLength": 7,
+            "pattern": "^#[\\da-fA-F]{6}$"
+          },
           "numberFormat": {
             "type": "string",
             "maxLength": 200

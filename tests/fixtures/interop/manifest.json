@@ -555,12 +555,12 @@
         "Border profiles!B1": 20,
         "Border profiles!D1": 40
       },
-      "expectedLoss": "Two outlines use the native color. Five other border forms are outside the profile.",
+      "expectedLoss": "One automatic outline uses the native color. Five other border forms are outside the profile.",
       "expectedImportIssues": [
         {
           "code": "XLSX_BORDER_COLOR_APPROXIMATED",
           "action": "approximated",
-          "count": 2
+          "count": 1
         },
         {
           "code": "STYLE_NOT_IMPORTED",
@@ -580,6 +580,7 @@
         },
         "Border profiles!B1": {
           "border": true,
+          "borderColor": "#222222",
           "bold": true
         },
         "Border profiles!D1": {
@@ -719,12 +720,12 @@
         "Palette!B1": 7,
         "Palette!A3": 3
       },
-      "expectedLoss": "Palette linkage becomes fixed RGB and outline color can change. System colors and entries outside the supported palette profile are reported as omitted.",
+      "expectedLoss": "Palette linkage becomes fixed RGB. System colors and entries outside the supported palette profile are reported as omitted.",
       "expectedImportIssues": [
         {
           "code": "XLSX_STYLE_COLORS_FIXED",
           "action": "approximated",
-          "count": 2,
+          "count": 3,
           "feature": "style"
         },
         {
@@ -792,12 +793,12 @@
         "Palette!B1": 7,
         "Palette!A3": 3
       },
-      "expectedLoss": "Palette linkage becomes fixed RGB and outline color can change. System colors and entries outside the supported palette profile are reported as omitted.",
+      "expectedLoss": "Palette linkage becomes fixed RGB. System colors and entries outside the supported palette profile are reported as omitted.",
       "expectedImportIssues": [
         {
           "code": "XLSX_STYLE_COLORS_FIXED",
           "action": "approximated",
-          "count": 2,
+          "count": 3,
           "feature": "style"
         },
         {
@@ -823,6 +824,10 @@
           "bold": true,
           "color": "#9999ff",
           "background": "#993366"
+        },
+        "Palette!A2": {
+          "border": true,
+          "borderColor": "#ffffcc"
         },
         "Palette!A3": {
           "italic": true
