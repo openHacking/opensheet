@@ -1819,3 +1819,11 @@ A separate real Worker test uses a 40,000-byte workbook budget. In Chromium, Fir
 ### Converted-import reset readiness (2026-12-02)
 
 In the WebKit CI shard at `6b8f788`, the converted-import race test attempted a full workbook read while Reset demo was closing the other tab’s old workbook. The test now waits until Reset demo is enabled again before reading the replacement. It still checks that the replacement differs from the original, that the older import loses the publication race, and that reload opens the winning workbook. Eight repeats in each of Chromium, Firefox and WebKit passed. [Failed CI run](https://github.com/openHacking/opensheet/actions/runs/46857713398) · [Browser regression](../tests/e2e/local-file-review.spec.ts).
+
+### Background compaction abort and reopen (2026-12-03)
+
+[Compaction fault coverage](../tests/e2e/compaction-fault.spec.ts) runs a real Worker and IndexedDB in Chromium, Firefox and WebKit. A held timer starts compaction of a compressible page in a workbook with both undo and redo available. The fault aborts the read/write transaction at the compressed record's successful put event, before transaction commit. The raw head, record, ledger and scratch stores match the saved state byte for byte. The in-memory revision, history availability and charged bytes match it too.
+
+After reopening, a successful compaction changes one record from a raw page to a compressed page. The test verifies the new ledger size against the stored record, the reported charge against the raw stores, and the unchanged head and scratch state. All 64 strings survive. Redo restores the second-column edit and undo clears it again.
+
+The same fixture checks that an empty writer and a read-only follower schedule zero compaction timers. The writer now snapshots only the IDs in the selected batch, bounding batch preparation by the requested record count. The injected abort covers the compressed record transaction. Browser crashes during compaction and process peak memory remain unmeasured.

@@ -1280,7 +1280,12 @@ export class Engine {
   }
   async compact(count = 8, timing?: CompactionTiming) {
     if (!this.writer) return;
-    for (const id of [...this.compressionQueue].slice(0, count)) {
+    const batch: string[] = [];
+    for (const id of this.compressionQueue) {
+      if (batch.length >= count) break;
+      batch.push(id);
+    }
+    for (const id of batch) {
       this.compressionQueue.delete(id);
       if (!this.references.has(id)) continue;
       const readStarted = timing ? performance.now() : 0;

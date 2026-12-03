@@ -21,6 +21,8 @@ export function serveWorker(scope: {
   let activeRequest: number | undefined;
   function scheduleCompact(delay: number) {
     clearTimeout(compactTimer);
+    compactTimer = undefined;
+    if (!engine?.isWriter || !engine.hasPendingCompaction) return;
     compactTimer = setTimeout(() => {
       compactTimer = undefined;
       if (compactQueued) return;

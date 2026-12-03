@@ -21,6 +21,12 @@ test('coalesces idle compression while requests are queued', async () => {
   });
   const book = await createWorkbook();
   try {
+    await book.storageStats();
+    expect(vi.getTimerCount()).toBe(0);
+    await book
+      .getSheets()[0]
+      .range('A1')
+      .setValues([['x'.repeat(1024)]]);
     await Promise.all(Array.from({ length: 40 }, () => book.storageStats()));
     expect(vi.getTimerCount()).toBe(1);
     await vi.advanceTimersByTimeAsync(1000);
