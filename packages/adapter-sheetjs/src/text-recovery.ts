@@ -3,11 +3,12 @@ import {
   directXmlChildren,
   hasAstralCharacterReference,
   xmlAttribute,
-  type AstralTextParts,
+  type XlsxTextParts,
 } from './worksheet-losses.js';
 import { hasXlsxEscapeText } from './cells.js';
+import { decodeSheetJsEntities, hasEncodedSheetJsEntityText } from './xlsx-text-entities.js';
 
-type Repair = { value: string; truncated: string };
+type Repair = { value: string; observed: string; kind: 'astral' | 'entities' };
 const main = 'http://schemas.openxmlformats.org/spreadsheetml/2006/main';
 const entity = /&(?:#(?:x[\da-fA-F]+|\d+)|amp|quot|apos|lt|gt);/g;
 
@@ -40,7 +41,29 @@ function repair(raw: string): Repair | undefined {
     // SheetJS 0.20.3 decodes numeric entities with fromCharCode.
     return String.fromCharCode(code) || reference;
   });
-  if (!invalid && value !== truncated) return { value, truncated };
+  if (!invalid && value !== truncated) return { value, observed: truncated, kind: 'astral' };
+}
+
+function encodedEntityRepair(raw: string): Repair | undefined {
+  if (raw.includes('<') || raw.replace(entity, '').includes('&')) return;
+  for (const [reference] of raw.matchAll(entity)) {
+    if (!reference.startsWith('&#')) continue;
+    const hex = reference.startsWith('&#x');
+    const code = Number.parseInt(reference.slice(hex ? 3 : 2, -1), hex ? 16 : 10);
+    if (
+      code > 0x10ffff ||
+      (code >= 0xd800 && code <= 0xdfff) ||
+      code === 0xfffe ||
+      code === 0xffff ||
+      (code < 0x20 && code !== 9 && code !== 10 && code !== 13)
+    )
+      return;
+  }
+  const decoded = xmlAttribute(raw);
+  const value = decoded.replace(/\r\n/g, '\n');
+  if (hasXlsxEscapeText(value) || value.length > LIMITS.text) return;
+  const observed = decodeSheetJsEntities(decoded).replace(/\r\n/g, '\n');
+  if (value !== observed) return { value, observed, kind: 'entities' };
 }
 
 function sharedRepairs(xml?: string) {
@@ -67,6 +90,7 @@ function sheetRepairs(xml: string, shared: Map<number, Repair>) {
   if (!rows || rows.fields.size) return;
   const repairs = new Map<string, Repair>();
   let incomplete = false;
+  let entityIncomplete = false;
   let previous = -1;
   for (const row of rows.children) {
     const cells = directXmlChildren(row.xml, 'row', LIMITS.columns);
@@ -87,6 +111,22 @@ function sheetRepairs(xml: string, shared: Map<number, Repair>) {
       if (key <= previous || position.row >= LIMITS.rows || position.column >= LIMITS.columns)
         return;
       previous = key;
+      if (fields.get('t') === 'str' && hasEncodedSheetJsEntityText(cell.body)) {
+        const content = directXmlChildren(cell.xml, 'c', 2);
+        const value = content?.children.find((child) => child.name === 'v');
+        const mayContainCache = !content || content.children.some((child) => child.name !== 'f');
+        if (value ? hasEncodedSheetJsEntityText(value.body) : mayContainCache) {
+          const restored =
+            content?.children.length === 1 && value?.fields?.size === 0
+              ? encodedEntityRepair(value.body)
+              : undefined;
+          if (restored) {
+            repairs.set(ref, restored);
+            continue;
+          }
+          entityIncomplete = true;
+        }
+      }
       if (hasAstralCharacterReference(cell.body)) {
         const content =
           fields.get('t') === 'inlineStr' ? directXmlChildren(cell.xml, 'c', 1) : undefined;
@@ -107,18 +147,25 @@ function sheetRepairs(xml: string, shared: Map<number, Repair>) {
       }
     }
   }
-  return { repairs, incomplete };
+  return { repairs, incomplete, entityIncomplete };
 }
 
 /** Repair only corroborated simple text cells in verified workbook parts. */
-export function astralTextRepairs(parts: AstralTextParts) {
+export function xlsxTextRepairs(parts: XlsxTextParts) {
   const shared = sharedRepairs(parts.shared);
   let incomplete = parts.incomplete || shared.incomplete;
+  let entityIncomplete = parts.entityIncomplete;
   const sheets = new Map<string, Map<string, Repair>>();
   for (const [name, xml] of parts.sheets) {
     const sheet = sheetRepairs(xml, shared.repairs);
-    if (sheet) sheets.set(name, sheet.repairs);
-    if (!sheet || sheet.incomplete) incomplete = true;
+    if (sheet) {
+      sheets.set(name, sheet.repairs);
+      incomplete ||= sheet.incomplete;
+      entityIncomplete ||= sheet.entityIncomplete;
+    } else {
+      incomplete ||= Boolean(parts.shared) || hasAstralCharacterReference(xml);
+      entityIncomplete ||= hasEncodedSheetJsEntityText(xml);
+    }
   }
-  return { sheets, incomplete };
+  return { sheets, incomplete, entityIncomplete };
 }

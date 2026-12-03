@@ -14,6 +14,7 @@ import { add } from './report.js';
 import type { CompatibilityReport, SheetJSWorkbook } from './types.js';
 import type { XlsxValidationSheet, XlsxValidationSource } from './validation-import.js';
 import { filterNumber, isXlsxFilterText, orderedFilterOperators } from './xlsx-filter-values.js';
+import { hasEncodedSheetJsEntityText } from './xlsx-text-entities.js';
 import {
   DEFAULT_INDEXED_COLORS,
   resolveStyleColor,
@@ -1559,10 +1560,11 @@ function auditWorksheetStyleTag(
   return true;
 }
 
-export type AstralTextParts = {
+export type XlsxTextParts = {
   sheets: Map<string, string>;
   shared?: string;
   incomplete: boolean;
+  entityIncomplete: boolean;
 };
 
 function importableFreeze(tag: string): Freeze | undefined {
@@ -1822,7 +1824,7 @@ export function reportWorksheetLosses(
   workbookSheets?: unknown,
   validationSources?: Map<string, XlsxValidationSheet>,
   conditionalSources?: ConditionalSources,
-  astralText?: AstralTextParts,
+  textParts?: XlsxTextParts,
   baseStyleAudits?: Map<string, BaseStyleAudit>,
   worksheetStructures?: Map<string, WorksheetStructure>,
 ): Map<string, Freeze> {
@@ -1977,7 +1979,7 @@ export function reportWorksheetLosses(
   let unboundStyles = 0;
   let textBudget = 16 * 1024 * 1024;
   const partBudget = 4 * 1024 * 1024;
-  if (astralText) {
+  if (textParts) {
     const path = workbookPartRelationship(
       parts.get('xl/_rels/workbook.xml.rels')?.content,
       'sharedStrings',
@@ -1985,7 +1987,7 @@ export function reportWorksheetLosses(
     const content = parts.get(path ?? 'xl/sharedstrings.xml')?.content;
     if (content instanceof Uint8Array) {
       if (content.byteLength > partBudget)
-        astralText.incomplete =
+        textParts.incomplete =
           content.byteLength > 200 * 1024 * 1024 || partHasAstralCharacterReference(content);
       else {
         const xml = decodeXml(content);
@@ -1999,9 +2001,9 @@ export function reportWorksheetLosses(
               'application/vnd.openxmlformats-officedocument.spreadsheetml.sharedStrings+xml',
             )
           ) {
-            astralText.shared = xml;
+            textParts.shared = xml;
             textBudget -= content.byteLength;
-          } else astralText.incomplete = true;
+          } else textParts.incomplete = true;
         }
       }
     }
@@ -2025,12 +2027,24 @@ export function reportWorksheetLosses(
       if (sheetName && worksheetStructures) worksheetStructures.set(sheetName, structure);
       else reportWorksheetStructure(report, structure);
     }
-    if (astralText && (astralText.shared || hasAstralCharacterReference(xml))) {
+    if (textParts) {
+      const astral = Boolean(textParts.shared) || hasAstralCharacterReference(xml);
+      const entities =
+        /<(?:[\w.-]+:)?c\b[^<>]*\st\s*=\s*(?:"str"|'str')/.test(xml) &&
+        hasEncodedSheetJsEntityText(xml);
       const sheet = mappings.get(name);
-      if (sheet && content.byteLength <= partBudget && content.byteLength <= textBudget) {
-        astralText.sheets.set(sheet, xml);
+      if (
+        (astral || entities) &&
+        sheet &&
+        content.byteLength <= partBudget &&
+        content.byteLength <= textBudget
+      ) {
+        textParts.sheets.set(sheet, xml);
         textBudget -= content.byteLength;
-      } else astralText.incomplete = true;
+      } else {
+        textParts.incomplete ||= astral;
+        textParts.entityIncomplete ||= entities;
+      }
     }
     // Unfrozen sheets can still carry an active tab or selection that the
     // native model does not preserve. Do not limit inspection to pane tags.

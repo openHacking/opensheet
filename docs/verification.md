@@ -1,5 +1,11 @@
 # Verification
 
+## Foreign XLSX literal entity text (2026-12-03)
+
+The fixture uses an openpyxl-authored package with five explicit `t="str"` cells and an inline string. Openpyxl 3.1.5 independently read the expected text. SheetJS double-decoded four cells, including named entity spellings, numeric references next to Unicode, and a literal `&#F;` that became a NUL. The adapter matches the parsed result to the verified raw cell before restoring the text, in both sparse and dense mode. The ordinary ampersand and inline string also match the independent values. [XLSX fixture](../benchmarks/xlsx-literal-entities-openpyxl-2026-12-03.xlsx), [readback and hash](../benchmarks/xlsx-literal-entities-openpyxl-2026-12-03.json).
+
+Tests exercise conflicting cell addresses, a caller override, an existing formula cache, and a worksheet beyond the per-part inspection budget. Each unverified case produces a compatibility warning, and strict conversion rejects the over-budget case. Chromium, Firefox and WebKit go through compatibility review and verify the saved values again after reloading. The repair needs raw worksheet parts and covers detected literal sequences in simple text cells. Other readers and encodings remain outside this fixture. [Adapter regressions](../tests/xlsx-shared-string-roundtrip.test.ts), [browser test](../tests/e2e/xlsx-literal-entity-recovery.spec.ts).
+
 ## Named references in formula drafts (2026-12-03)
 
 Chromium, Firefox and WebKit type the same mixed formula in both editors and verify that each underlined span reaches the corresponding selection in the grid's outline renderer. The worksheet-local name takes precedence over a global name. A quoted qualifier resolves its worksheet scope and can target the sheet being edited. A broken local definition shadows the global definition and leaves both the token and its target unmarked. Escape clears the preview, and the workbook revision, selection and draft text are checked. [Browser tests](../tests/e2e/formula-reference-colors.spec.ts).

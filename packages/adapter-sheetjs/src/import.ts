@@ -20,13 +20,13 @@ import {
   rawHyperlinkTargets,
   reportWorksheetLosses,
   reportWorksheetStructure,
-  type AstralTextParts,
+  type XlsxTextParts,
   type BaseStyleAudit,
   type ConditionalSources,
   type WorksheetStructure,
 } from './worksheet-losses.js';
 import { createPrecedenceNormalizer } from './formula.js';
-import { astralTextRepairs } from './astral-text.js';
+import { xlsxTextRepairs } from './text-recovery.js';
 import { definedNameIndex, referencesDefinedName } from './defined-name-scan.js';
 import { planDefinedNameImport, type XlsxName } from './defined-name-mapping.js';
 import { planValidationImport, type XlsxValidationSheet } from './validation-import.js';
@@ -203,7 +203,11 @@ function convertSheetJS(
   const conditionalSources: ConditionalSources | undefined = retainedConditional && {
     sheets: new Map(),
   };
-  const textParts: AstralTextParts = { sheets: new Map(), incomplete: false };
+  const textParts: XlsxTextParts = {
+    sheets: new Map(),
+    incomplete: false,
+    entityIncomplete: false,
+  };
   const baseStyles = new Map<string, BaseStyleAudit>();
   const worksheetStructures = new Map<string, WorksheetStructure>();
   const freezes = reportWorksheetLosses(
@@ -221,8 +225,13 @@ function convertSheetJS(
     conditionalSources?.styles?.map((xml) =>
       readDifferentialFormat(xml, conditionalSources.colors),
     ) ?? [];
-  const textRepairs = astralTextRepairs(textParts);
+  const textRepairs = xlsxTextRepairs(textParts);
   let textRecoveryIncomplete = textRepairs.incomplete;
+  let entityRecoveryIncomplete = textRepairs.entityIncomplete;
+  const unverifiedText = (kind: 'astral' | 'entities') => {
+    if (kind === 'astral') textRecoveryIncomplete = true;
+    else entityRecoveryIncomplete = true;
+  };
   let rawLinks: ReturnType<typeof rawHyperlinkTargets> | undefined;
   let rawLinksWithAscii: ReturnType<typeof rawHyperlinkTargets> | undefined;
   const styleIds = new Map<WorkbookFile['styles'][number], string>();
@@ -254,7 +263,7 @@ function convertSheetJS(
         cell.f === undefined &&
         cell.F === undefined &&
         cell.D === undefined &&
-        cell.v === proof.truncated
+        cell.v === proof.observed
       )
         return proof.value;
     };
@@ -503,20 +512,24 @@ function convertSheetJS(
       if (c === undefined || c === null) return;
       if (repairedTexts?.size) {
         const ref = address(row, col);
-        const recovered = recoveredText(c, ref);
-        if (recovered !== undefined) {
+        const proof = repairedTexts.get(ref);
+        const recovered = proof && recoveredText(c, ref);
+        if (proof && recovered !== undefined) {
           c = { ...c, v: recovered };
           add(r, {
-            code: 'XLSX_ASTRAL_TEXT_RECOVERED',
+            code:
+              proof.kind === 'astral' ? 'XLSX_ASTRAL_TEXT_RECOVERED' : 'XLSX_ENTITY_TEXT_RECOVERED',
             feature: 'text',
             action: 'preserved',
             severity: 'info',
             sheetId: sh.id,
             address: ref,
-            message: 'Supplementary Unicode text recovered from a verified XLSX cell',
+            message:
+              proof.kind === 'astral'
+                ? 'Supplementary Unicode text recovered from a verified XLSX cell'
+                : 'Literal entity text recovered from a verified XLSX cell',
           });
-        } else if (repairedTexts.has(ref) && c.v !== repairedTexts.get(ref)!.value)
-          textRecoveryIncomplete = true;
+        } else if (proof && c.v !== proof.value) unverifiedText(proof.kind);
         repairedTexts.delete(ref);
       }
       let trustedLinkTarget: string | undefined;
@@ -666,7 +679,7 @@ function convertSheetJS(
           count: baseStyle.cells,
         });
     }
-    if (repairedTexts?.size) textRecoveryIncomplete = true;
+    for (const pending of repairedTexts?.values() ?? []) unverifiedText(pending.kind);
     sh.blocks = [...blocks].map(([address, cells]) => {
       const [row, column] = address.split('/').map(Number);
       return { row, column, data: encodeFileCells(cells, styleIndices) };
@@ -819,6 +832,14 @@ function convertSheetJS(
       action: 'approximated',
       severity: 'warning',
       message: 'Some supplementary Unicode text could not be verified against the XLSX parts',
+    });
+  if (entityRecoveryIncomplete)
+    add(r, {
+      code: 'XLSX_ENTITY_TEXT_INSPECTION_INCOMPLETE',
+      feature: 'text',
+      action: 'approximated',
+      severity: 'warning',
+      message: 'Some literal entity text could not be verified against the XLSX parts',
     });
   if (input.vbaraw)
     add(r, {

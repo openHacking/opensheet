@@ -1,0 +1,30 @@
+{
+  "reader": "openpyxl 3.1.5",
+  "sha256": "9a90861060b02010ba4479d5151bbcb360ce3b4432add3ccd3d498c1e3b8c758",
+  "sheet": "Entity text",
+  "range": "A1:E2",
+  "rawStringValues": {
+    "A1": "&amp;amp; &amp;lt; &amp;gt; &amp;apos; &amp;quot;",
+    "B1": "東京🙂 &amp;#65; &#x26;#x1F642;",
+    "C1": "Al?&amp;+d9d-hMtmrk0}X%H7&amp;#F;h_&amp;}*C(",
+    "D1": "ordinary &amp; text",
+    "E1": "&#38;gt;"
+  },
+  "values": [
+    [
+      "&amp; &lt; &gt; &apos; &quot;",
+      "東京🙂 &#65; &#x1F642;",
+      "Al?&+d9d-hMtmrk0}X%H7&#F;h_&}*C(",
+      "ordinary & text",
+      "&gt;"
+    ],
+    [
+      "inline &amp;",
+      null,
+      null,
+      null,
+      null
+    ]
+  ],
+  "scope": "The worksheet retains five t=str values and one inlineStr. openpyxl verifies the decoded values directly from the XLSX package."
+}

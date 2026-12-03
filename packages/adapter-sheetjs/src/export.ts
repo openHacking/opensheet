@@ -23,6 +23,7 @@ import {
   type WorksheetFilterExport,
 } from './worksheet-filter-export.js';
 import type { AdapterOptions, CompatibilityReport, SheetJSWorkbook } from './types.js';
+import { hasSheetJsEntityText } from './xlsx-text-entities.js';
 export function toSheetJS(
   input: WorkbookFile,
   options: AdapterOptions = {},
@@ -168,11 +169,7 @@ export function buildSheetJS(
     for (const c of reader.cells(id)) {
       const row = rows.get(c.rowId)!,
         col = cols.get(c.columnId)!;
-      if (
-        !needsSharedStrings &&
-        c.input.type === 'string' &&
-        /&(?:quot|apos|gt|lt|amp|#x?[\da-f]+);/i.test(c.input.value)
-      )
+      if (!needsSharedStrings && c.input.type === 'string' && hasSheetJsEntityText(c.input.value))
         needsSharedStrings = true;
       if (
         !xlsxTextTooLong &&
