@@ -919,4 +919,18 @@ Run `node scripts/recalculation-worker-timing.mjs NEW_REPORT ENGINE URL` against
 | Firefox  |                            4 (3–7) |                          4 (2–5) |                            5 (4–7) |
 | WebKit   |                            1 (0–3) |                          0 (0–1) |                            2 (0–2) |
 
-Unit tests cover an uncached cross-sheet formula that makes four stored-page reads and visits one absent page during evaluation, in addition to the output page read for the scan. The browser traces use a warm page cache and include instrumentation overhead. Zero elapsed samples reflect coarse timer resolution. Cold-cache browser traces, production timing and reference-device coverage remain open for this diagnostic. [Chromium](../benchmarks/recalculation-phases-2026-12-03-chromium.json), [Firefox](../benchmarks/recalculation-phases-2026-12-03-firefox.json), [WebKit](../benchmarks/recalculation-phases-2026-12-03-webkit.json).
+Unit tests cover an uncached cross-sheet formula that makes four stored-page reads and visits one absent page during evaluation, in addition to the output page read for the scan. These browser traces use a warm page cache and include instrumentation overhead. Zero elapsed samples reflect coarse timer resolution. [Chromium](../benchmarks/recalculation-phases-2026-12-03-chromium.json), [Firefox](../benchmarks/recalculation-phases-2026-12-03-firefox.json), [WebKit](../benchmarks/recalculation-phases-2026-12-03-webkit.json).
+
+# Cold formula reads after Worker reopen (2026-12-03)
+
+Run `node scripts/recalculation-worker-timing.mjs NEW_REPORT ENGINE URL --cold-reopen` against the development server. Each browser ran three fresh contexts. In each context the harness persists one workbook, opens a fresh Worker separately for fan-out, chain and overlap reads, and repeats each read in the same Worker. Eight source pages each hold four values. The fan-out and chain roots use one value per page, and the overlap formulas reference all 32 values. The harness checks 1,024 results across the six reads per context.
+
+All nine first reads per browser recorded two output-page misses and eight formula-internal page misses. The repeat reads had zero misses and zero formula-internal page visits. Ranges below are milliseconds across the nine reads of each kind.
+
+| Browser  | Cold dependency IndexedDB | Cold dependency decode | Cold formula elapsed | Repeat formula elapsed |
+| -------- | ------------------------: | ---------------------: | -------------------: | ---------------------: |
+| Chromium |                   0.6–1.1 |                0.1–0.5 |              3.2–7.1 |                  0–0.3 |
+| Firefox  |                       0–3 |                    0–3 |                 8–19 |                    0–1 |
+| WebKit   |                       0–3 |                    0–3 |                 7–11 |                    0–1 |
+
+Dependency fetch and decode are included in formula elapsed time. The traces measure empty Worker caches after reopen, and IndexedDB requests can still hit browser or operating-system caches. A zero-duration sample can occur at coarse clock resolution even when the request count is nonzero. Production timing, physical disk reads, peak memory and reference-device performance remain outside this run. [Chromium](../benchmarks/recalculation-cold-reopen-2026-12-03-chromium.json), [Firefox](../benchmarks/recalculation-cold-reopen-2026-12-03-firefox.json), [WebKit](../benchmarks/recalculation-cold-reopen-2026-12-03-webkit.json).

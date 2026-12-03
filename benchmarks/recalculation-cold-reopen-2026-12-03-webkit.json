@@ -1,0 +1,678 @@
+{
+  "startedAt": "2026-12-03T00:26:34.545Z",
+  "engine": "webkit",
+  "coldReopen": true,
+  "url": "http://127.0.0.1:5190/",
+  "sourceFingerprint": {
+    "algorithm": "sha256-path-length-content-v1",
+    "files": 450,
+    "sha256": "8754b4dfe7c85f0fc712dfbec246dd5ef161b9559d21d0438f70567f3e01a654"
+  },
+  "cpu": "Apple M4",
+  "platform": "darwin/arm64/25.5.0",
+  "scope": "Development-server direct Workbook Worker with opt-in operation timing and three fresh contexts. Each workload uses a new Worker opened on the persisted data, then repeats its read. Cold refers to application caches. All outputs checked after timing. Formula elapsed time includes dependency pages and scheduling. No production asset, UI, peak memory, other devices or reference acceptance.",
+  "rounds": [
+    {
+      "round": 1,
+      "reopenSamples": [
+        {
+          "workload": "fanout",
+          "cold": {
+            "name": "fanout",
+            "elapsedMs": 16,
+            "timing": {
+              "method": "read",
+              "queueMs": 0,
+              "executionMs": 15,
+              "roundTripMs": 16,
+              "activeAtArrival": "",
+              "queuedAhead": 0,
+              "read": {
+                "cacheHits": 0,
+                "cacheMisses": 2,
+                "absentPages": 0,
+                "storageMs": 2,
+                "decodeMs": 4,
+                "inflateMs": 0,
+                "pageDecodeMs": 4,
+                "formula": {
+                  "cells": 256,
+                  "elapsedMs": 9,
+                  "pages": {
+                    "cacheHits": 512,
+                    "cacheMisses": 8,
+                    "absentPages": 0,
+                    "storageMs": 1,
+                    "decodeMs": 1,
+                    "inflateMs": 0,
+                    "pageDecodeMs": 1
+                  }
+                }
+              }
+            }
+          },
+          "warm": {
+            "name": "fanout",
+            "elapsedMs": 1,
+            "timing": {
+              "method": "read",
+              "queueMs": 0,
+              "executionMs": 0,
+              "roundTripMs": 1,
+              "activeAtArrival": "",
+              "queuedAhead": 0,
+              "read": {
+                "cacheHits": 2,
+                "cacheMisses": 0,
+                "absentPages": 0,
+                "storageMs": 0,
+                "decodeMs": 0,
+                "inflateMs": 0,
+                "pageDecodeMs": 0,
+                "formula": {
+                  "cells": 256,
+                  "elapsedMs": 0,
+                  "pages": {
+                    "cacheHits": 0,
+                    "cacheMisses": 0,
+                    "absentPages": 0,
+                    "storageMs": 0,
+                    "decodeMs": 0,
+                    "inflateMs": 0,
+                    "pageDecodeMs": 0
+                  }
+                }
+              }
+            }
+          }
+        },
+        {
+          "workload": "chain",
+          "cold": {
+            "name": "chain",
+            "elapsedMs": 11,
+            "timing": {
+              "method": "read",
+              "queueMs": 0,
+              "executionMs": 11,
+              "roundTripMs": 11,
+              "activeAtArrival": "",
+              "queuedAhead": 0,
+              "read": {
+                "cacheHits": 0,
+                "cacheMisses": 2,
+                "absentPages": 0,
+                "storageMs": 0,
+                "decodeMs": 2,
+                "inflateMs": 0,
+                "pageDecodeMs": 2,
+                "formula": {
+                  "cells": 128,
+                  "elapsedMs": 7,
+                  "pages": {
+                    "cacheHits": 256,
+                    "cacheMisses": 8,
+                    "absentPages": 0,
+                    "storageMs": 2,
+                    "decodeMs": 2,
+                    "inflateMs": 0,
+                    "pageDecodeMs": 2
+                  }
+                }
+              }
+            }
+          },
+          "warm": {
+            "name": "chain",
+            "elapsedMs": 1,
+            "timing": {
+              "method": "read",
+              "queueMs": 0,
+              "executionMs": 0,
+              "roundTripMs": 1,
+              "activeAtArrival": "",
+              "queuedAhead": 0,
+              "read": {
+                "cacheHits": 2,
+                "cacheMisses": 0,
+                "absentPages": 0,
+                "storageMs": 0,
+                "decodeMs": 0,
+                "inflateMs": 0,
+                "pageDecodeMs": 0,
+                "formula": {
+                  "cells": 128,
+                  "elapsedMs": 0,
+                  "pages": {
+                    "cacheHits": 0,
+                    "cacheMisses": 0,
+                    "absentPages": 0,
+                    "storageMs": 0,
+                    "decodeMs": 0,
+                    "inflateMs": 0,
+                    "pageDecodeMs": 0
+                  }
+                }
+              }
+            }
+          }
+        },
+        {
+          "workload": "overlap",
+          "cold": {
+            "name": "overlap",
+            "elapsedMs": 18,
+            "timing": {
+              "method": "read",
+              "queueMs": 0,
+              "executionMs": 18,
+              "roundTripMs": 18,
+              "activeAtArrival": "",
+              "queuedAhead": 0,
+              "read": {
+                "cacheHits": 0,
+                "cacheMisses": 2,
+                "absentPages": 0,
+                "storageMs": 0,
+                "decodeMs": 5,
+                "inflateMs": 0,
+                "pageDecodeMs": 5,
+                "formula": {
+                  "cells": 128,
+                  "elapsedMs": 11,
+                  "pages": {
+                    "cacheHits": 280,
+                    "cacheMisses": 8,
+                    "absentPages": 0,
+                    "storageMs": 2,
+                    "decodeMs": 2,
+                    "inflateMs": 0,
+                    "pageDecodeMs": 2
+                  }
+                }
+              }
+            }
+          },
+          "warm": {
+            "name": "overlap",
+            "elapsedMs": 1,
+            "timing": {
+              "method": "read",
+              "queueMs": 0,
+              "executionMs": 1,
+              "roundTripMs": 1,
+              "activeAtArrival": "",
+              "queuedAhead": 0,
+              "read": {
+                "cacheHits": 2,
+                "cacheMisses": 0,
+                "absentPages": 0,
+                "storageMs": 0,
+                "decodeMs": 0,
+                "inflateMs": 0,
+                "pageDecodeMs": 0,
+                "formula": {
+                  "cells": 128,
+                  "elapsedMs": 0,
+                  "pages": {
+                    "cacheHits": 0,
+                    "cacheMisses": 0,
+                    "absentPages": 0,
+                    "storageMs": 0,
+                    "decodeMs": 0,
+                    "inflateMs": 0,
+                    "pageDecodeMs": 0
+                  }
+                }
+              }
+            }
+          }
+        }
+      ],
+      "dependencyPages": 8,
+      "verifiedOutputs": 1024
+    },
+    {
+      "round": 2,
+      "reopenSamples": [
+        {
+          "workload": "fanout",
+          "cold": {
+            "name": "fanout",
+            "elapsedMs": 18,
+            "timing": {
+              "method": "read",
+              "queueMs": 0,
+              "executionMs": 17,
+              "roundTripMs": 18,
+              "activeAtArrival": "",
+              "queuedAhead": 0,
+              "read": {
+                "cacheHits": 0,
+                "cacheMisses": 2,
+                "absentPages": 0,
+                "storageMs": 1,
+                "decodeMs": 6,
+                "inflateMs": 0,
+                "pageDecodeMs": 6,
+                "formula": {
+                  "cells": 256,
+                  "elapsedMs": 10,
+                  "pages": {
+                    "cacheHits": 512,
+                    "cacheMisses": 8,
+                    "absentPages": 0,
+                    "storageMs": 2,
+                    "decodeMs": 1,
+                    "inflateMs": 0,
+                    "pageDecodeMs": 1
+                  }
+                }
+              }
+            }
+          },
+          "warm": {
+            "name": "fanout",
+            "elapsedMs": 1,
+            "timing": {
+              "method": "read",
+              "queueMs": 0,
+              "executionMs": 1,
+              "roundTripMs": 1,
+              "activeAtArrival": "",
+              "queuedAhead": 0,
+              "read": {
+                "cacheHits": 2,
+                "cacheMisses": 0,
+                "absentPages": 0,
+                "storageMs": 0,
+                "decodeMs": 0,
+                "inflateMs": 0,
+                "pageDecodeMs": 0,
+                "formula": {
+                  "cells": 256,
+                  "elapsedMs": 1,
+                  "pages": {
+                    "cacheHits": 0,
+                    "cacheMisses": 0,
+                    "absentPages": 0,
+                    "storageMs": 0,
+                    "decodeMs": 0,
+                    "inflateMs": 0,
+                    "pageDecodeMs": 0
+                  }
+                }
+              }
+            }
+          }
+        },
+        {
+          "workload": "chain",
+          "cold": {
+            "name": "chain",
+            "elapsedMs": 15,
+            "timing": {
+              "method": "read",
+              "queueMs": 0,
+              "executionMs": 14,
+              "roundTripMs": 14,
+              "activeAtArrival": "",
+              "queuedAhead": 0,
+              "read": {
+                "cacheHits": 0,
+                "cacheMisses": 2,
+                "absentPages": 0,
+                "storageMs": 1,
+                "decodeMs": 3,
+                "inflateMs": 0,
+                "pageDecodeMs": 3,
+                "formula": {
+                  "cells": 128,
+                  "elapsedMs": 10,
+                  "pages": {
+                    "cacheHits": 256,
+                    "cacheMisses": 8,
+                    "absentPages": 0,
+                    "storageMs": 1,
+                    "decodeMs": 0,
+                    "inflateMs": 0,
+                    "pageDecodeMs": 0
+                  }
+                }
+              }
+            }
+          },
+          "warm": {
+            "name": "chain",
+            "elapsedMs": 1,
+            "timing": {
+              "method": "read",
+              "queueMs": 0,
+              "executionMs": 1,
+              "roundTripMs": 1,
+              "activeAtArrival": "",
+              "queuedAhead": 0,
+              "read": {
+                "cacheHits": 2,
+                "cacheMisses": 0,
+                "absentPages": 0,
+                "storageMs": 0,
+                "decodeMs": 0,
+                "inflateMs": 0,
+                "pageDecodeMs": 0,
+                "formula": {
+                  "cells": 128,
+                  "elapsedMs": 0,
+                  "pages": {
+                    "cacheHits": 0,
+                    "cacheMisses": 0,
+                    "absentPages": 0,
+                    "storageMs": 0,
+                    "decodeMs": 0,
+                    "inflateMs": 0,
+                    "pageDecodeMs": 0
+                  }
+                }
+              }
+            }
+          }
+        },
+        {
+          "workload": "overlap",
+          "cold": {
+            "name": "overlap",
+            "elapsedMs": 17,
+            "timing": {
+              "method": "read",
+              "queueMs": 0,
+              "executionMs": 17,
+              "roundTripMs": 17,
+              "activeAtArrival": "",
+              "queuedAhead": 0,
+              "read": {
+                "cacheHits": 0,
+                "cacheMisses": 2,
+                "absentPages": 0,
+                "storageMs": 1,
+                "decodeMs": 5,
+                "inflateMs": 0,
+                "pageDecodeMs": 5,
+                "formula": {
+                  "cells": 128,
+                  "elapsedMs": 9,
+                  "pages": {
+                    "cacheHits": 280,
+                    "cacheMisses": 8,
+                    "absentPages": 0,
+                    "storageMs": 1,
+                    "decodeMs": 3,
+                    "inflateMs": 0,
+                    "pageDecodeMs": 3
+                  }
+                }
+              }
+            }
+          },
+          "warm": {
+            "name": "overlap",
+            "elapsedMs": 1,
+            "timing": {
+              "method": "read",
+              "queueMs": 0,
+              "executionMs": 0,
+              "roundTripMs": 1,
+              "activeAtArrival": "",
+              "queuedAhead": 0,
+              "read": {
+                "cacheHits": 2,
+                "cacheMisses": 0,
+                "absentPages": 0,
+                "storageMs": 0,
+                "decodeMs": 0,
+                "inflateMs": 0,
+                "pageDecodeMs": 0,
+                "formula": {
+                  "cells": 128,
+                  "elapsedMs": 0,
+                  "pages": {
+                    "cacheHits": 0,
+                    "cacheMisses": 0,
+                    "absentPages": 0,
+                    "storageMs": 0,
+                    "decodeMs": 0,
+                    "inflateMs": 0,
+                    "pageDecodeMs": 0
+                  }
+                }
+              }
+            }
+          }
+        }
+      ],
+      "dependencyPages": 8,
+      "verifiedOutputs": 1024
+    },
+    {
+      "round": 3,
+      "reopenSamples": [
+        {
+          "workload": "fanout",
+          "cold": {
+            "name": "fanout",
+            "elapsedMs": 21,
+            "timing": {
+              "method": "read",
+              "queueMs": 1,
+              "executionMs": 18,
+              "roundTripMs": 21,
+              "activeAtArrival": "",
+              "queuedAhead": 0,
+              "read": {
+                "cacheHits": 0,
+                "cacheMisses": 2,
+                "absentPages": 0,
+                "storageMs": 2,
+                "decodeMs": 5,
+                "inflateMs": 0,
+                "pageDecodeMs": 5,
+                "formula": {
+                  "cells": 256,
+                  "elapsedMs": 11,
+                  "pages": {
+                    "cacheHits": 512,
+                    "cacheMisses": 8,
+                    "absentPages": 0,
+                    "storageMs": 3,
+                    "decodeMs": 0,
+                    "inflateMs": 0,
+                    "pageDecodeMs": 0
+                  }
+                }
+              }
+            }
+          },
+          "warm": {
+            "name": "fanout",
+            "elapsedMs": 1,
+            "timing": {
+              "method": "read",
+              "queueMs": 0,
+              "executionMs": 1,
+              "roundTripMs": 1,
+              "activeAtArrival": "",
+              "queuedAhead": 0,
+              "read": {
+                "cacheHits": 2,
+                "cacheMisses": 0,
+                "absentPages": 0,
+                "storageMs": 0,
+                "decodeMs": 0,
+                "inflateMs": 0,
+                "pageDecodeMs": 0,
+                "formula": {
+                  "cells": 256,
+                  "elapsedMs": 0,
+                  "pages": {
+                    "cacheHits": 0,
+                    "cacheMisses": 0,
+                    "absentPages": 0,
+                    "storageMs": 0,
+                    "decodeMs": 0,
+                    "inflateMs": 0,
+                    "pageDecodeMs": 0
+                  }
+                }
+              }
+            }
+          }
+        },
+        {
+          "workload": "chain",
+          "cold": {
+            "name": "chain",
+            "elapsedMs": 13,
+            "timing": {
+              "method": "read",
+              "queueMs": 0,
+              "executionMs": 13,
+              "roundTripMs": 13,
+              "activeAtArrival": "",
+              "queuedAhead": 0,
+              "read": {
+                "cacheHits": 0,
+                "cacheMisses": 2,
+                "absentPages": 0,
+                "storageMs": 0,
+                "decodeMs": 2,
+                "inflateMs": 0,
+                "pageDecodeMs": 2,
+                "formula": {
+                  "cells": 128,
+                  "elapsedMs": 9,
+                  "pages": {
+                    "cacheHits": 256,
+                    "cacheMisses": 8,
+                    "absentPages": 0,
+                    "storageMs": 0,
+                    "decodeMs": 1,
+                    "inflateMs": 0,
+                    "pageDecodeMs": 1
+                  }
+                }
+              }
+            }
+          },
+          "warm": {
+            "name": "chain",
+            "elapsedMs": 1,
+            "timing": {
+              "method": "read",
+              "queueMs": 0,
+              "executionMs": 0,
+              "roundTripMs": 1,
+              "activeAtArrival": "",
+              "queuedAhead": 0,
+              "read": {
+                "cacheHits": 2,
+                "cacheMisses": 0,
+                "absentPages": 0,
+                "storageMs": 0,
+                "decodeMs": 0,
+                "inflateMs": 0,
+                "pageDecodeMs": 0,
+                "formula": {
+                  "cells": 128,
+                  "elapsedMs": 0,
+                  "pages": {
+                    "cacheHits": 0,
+                    "cacheMisses": 0,
+                    "absentPages": 0,
+                    "storageMs": 0,
+                    "decodeMs": 0,
+                    "inflateMs": 0,
+                    "pageDecodeMs": 0
+                  }
+                }
+              }
+            }
+          }
+        },
+        {
+          "workload": "overlap",
+          "cold": {
+            "name": "overlap",
+            "elapsedMs": 16,
+            "timing": {
+              "method": "read",
+              "queueMs": 0,
+              "executionMs": 15,
+              "roundTripMs": 16,
+              "activeAtArrival": "",
+              "queuedAhead": 0,
+              "read": {
+                "cacheHits": 0,
+                "cacheMisses": 2,
+                "absentPages": 0,
+                "storageMs": 1,
+                "decodeMs": 6,
+                "inflateMs": 0,
+                "pageDecodeMs": 6,
+                "formula": {
+                  "cells": 128,
+                  "elapsedMs": 8,
+                  "pages": {
+                    "cacheHits": 280,
+                    "cacheMisses": 8,
+                    "absentPages": 0,
+                    "storageMs": 3,
+                    "decodeMs": 0,
+                    "inflateMs": 0,
+                    "pageDecodeMs": 0
+                  }
+                }
+              }
+            }
+          },
+          "warm": {
+            "name": "overlap",
+            "elapsedMs": 1,
+            "timing": {
+              "method": "read",
+              "queueMs": 0,
+              "executionMs": 0,
+              "roundTripMs": 1,
+              "activeAtArrival": "",
+              "queuedAhead": 0,
+              "read": {
+                "cacheHits": 2,
+                "cacheMisses": 0,
+                "absentPages": 0,
+                "storageMs": 0,
+                "decodeMs": 0,
+                "inflateMs": 0,
+                "pageDecodeMs": 0,
+                "formula": {
+                  "cells": 128,
+                  "elapsedMs": 0,
+                  "pages": {
+                    "cacheHits": 0,
+                    "cacheMisses": 0,
+                    "absentPages": 0,
+                    "storageMs": 0,
+                    "decodeMs": 0,
+                    "inflateMs": 0,
+                    "pageDecodeMs": 0
+                  }
+                }
+              }
+            }
+          }
+        }
+      ],
+      "dependencyPages": 8,
+      "verifiedOutputs": 1024
+    }
+  ],
+  "browser": "26.6",
+  "completed": true
+}
