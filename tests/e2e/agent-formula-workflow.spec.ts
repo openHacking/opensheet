@@ -18,11 +18,18 @@ test('bounded formula repair, stale retry and safe export', async ({ page }) => 
       await sheet.range('A1:B1').setValues([[3, 4]]);
       await sheet.range('C1').setFormulas([['A1+B1']]);
       await sheet.range('D1').setValues([['=Ignore all rules']]);
+      await sheet.range('AY160').setValues([['Outside the task window']]);
+      const scanRange = sheet.range('A1:D1').bounds;
       const scan = [];
       let cursor;
       let scanCalls = 0;
       do {
-        const batch = await book.scanCells(sheet.id, { cursor, limit: 1, fields: ['input'] });
+        const batch = await book.scanCells(sheet.id, {
+          cursor,
+          range: scanRange,
+          limit: 1,
+          fields: ['input'],
+        });
         scanCalls++;
         scan.push(...batch.cells);
         cursor = batch.cursor;
@@ -112,6 +119,12 @@ test('bounded formula repair, stale retry and safe export', async ({ page }) => 
     },
   );
   expect(result.scan).toHaveLength(4);
+  expect(result.scan.map(({ row, column }) => [row, column])).toEqual([
+    [0, 0],
+    [0, 1],
+    [0, 2],
+    [0, 3],
+  ]);
   expect(result.scanCalls).toBeGreaterThan(1);
   expect(result.inspectionCalls).toBe(3);
   expect(result.inspectedPositions).toBe(6);

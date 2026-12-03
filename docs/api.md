@@ -219,16 +219,19 @@ Calculated-value table exports (CSV, TSV, HTML, Markdown and LaTeX) reject a `#L
 
 Use semantic APIs during analysis rather than making the agent interpret binary pages or requesting a full document for every edit. `getMetadata()` returns workbook ID, revision, date system and sheet dimensions/used ranges. `getAxes(sheetId, 'row' | 'column', start, count)` exposes a bounded stable-ID window (maximum 16,384). `readCells(sheetId, rectangle, { fields })` returns one entry for every position in the rectangle, in row-major order, with current numeric `row`/`column` positions and selected fields. An absent record and a recorded blank both appear as `{ type: 'blank' }` when requesting `input`; this read alone cannot distinguish them. Rectangles remain limited to 16,384 cells per read. An optional `signal` requests cancellation of that read without cancelling other queued work. Cancellation is cooperative: pending IndexedDB requests and formula calculations may delay completion, and an already completed read may still return. Formula evaluation yields after every 1,024 reference visits across a traversal, including nested referenced formulas. During range reads, it checks cancellation after those yields, including when references hit the read-local scalar cache. Synchronous expression work and pending storage operations can still delay the yield.
 
-`scanCells(sheetId, { cursor?, limit?, fields?, signal? })` enumerates occupied pages, at most 2,048 cells per call; a call may return fewer than the limit. Default fields are `['input']` and no calculation is performed unless `value` or `display` is selected. Supported fields: `input`, `value`, `display`, `style`, `numberFormat`, `note`, `link`. Pass the returned cursor unmodified. It resumes only on the same stored workbook, sheet and revision, including after closing and reopening that revision. After `REVISION_CONFLICT`, restart with no cursor. This also applies to cursors issued by older versions without a persisted workbook identity. Scanning follows physical stable-ID page order, not visual row order. Missing cursor means completion.
+`scanCells(sheetId, { range?, cursor?, limit?, fields?, signal? })` scans occupied cells, at most 2,048 per call. Supply a zero-based, end-exclusive `range` to limit the scan to a rectangle. The Worker skips data pages whose physical row or column bands cannot intersect that rectangle. In intersecting pages it checks each record's current visual coordinates before selecting fields or calculating. A call may return fewer results, including an empty batch with a continuation cursor. The absence of a cursor marks completion.
+
+Default fields are `['input']`. Select `value` or `display` to calculate. Other supported fields include `style`, `numberFormat`, `note` and `link`. Pass the returned cursor unmodified. A scoped cursor carries its range forward, and any explicit range on resume must match it. A cursor resumes only on the same stored workbook, sheet and revision, including after close and reopen. After `REVISION_CONFLICT`, restart with no cursor. This also applies to older cursors without a persisted workbook identity. Scans follow physical stable-ID page order and return visual coordinates.
 
 An optional `AbortSignal` cancels a queued call or an active scan. Cancellation rejects with `ABORTED` before returning a batch. If the revision still matches, retry using the cursor from the last completed batch and a fresh signal. Active cancellation can wait for the current storage read or calculation step to reach a checkpoint.
 
 ```ts
 const metadata = book.getMetadata();
 const sheetId = metadata.sheets[0].id;
+const range = { startRow: 0, endRow: 100, startColumn: 0, endColumn: 5 };
 let cursor;
 do {
-  const batch = await book.scanCells(sheetId, { cursor, limit: 512, fields: ['input', 'note'] });
+  const batch = await book.scanCells(sheetId, { range, cursor, limit: 512, fields: ['input', 'note'] });
   for (const cell of batch.cells) inspect(cell.row, cell.column, cell.input, cell.note);
   cursor = batch.cursor;
 } while (cursor);

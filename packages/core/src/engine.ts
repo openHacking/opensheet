@@ -1,6 +1,7 @@
 import { matchesFilter } from './filter.js';
 import { yieldToTask } from './task-yield.js';
 import { validateSearchArguments, validateSearchRange } from './search-validation.js';
+import { sameScanRange, scanPageBands, validateScanRange } from './scan-range.js';
 import { validateNavigationArguments } from './navigation-validation.js';
 import { fillBounds, fillDirection, type FillDirection } from './fill-direction.js';
 import { numericSeries } from './numeric-series.js';
@@ -307,6 +308,10 @@ export class Engine {
   }
   private indices = new WeakMap<object, { rows: AxisIndex; cols: AxisIndex }>();
   private exportAddresses: string[] | undefined;
+  private scanScope = new WeakMap<
+    Head,
+    { sheetId: string; range: Rect; rows: Set<number>; columns: Set<number> }
+  >();
   private searchResults = new WeakMap<
     Head,
     { sheetId: string; query: string; scope: string; positions: Uint32Array }
@@ -2288,12 +2293,43 @@ export class Engine {
     }
     return output;
   }
+  private scanRangePages(sheet: SheetSnapshot, range: Rect) {
+    const cached = this.scanScope.get(this.head);
+    if (cached?.sheetId === sheet.id && sameScanRange(cached.range, range)) return cached;
+    const scope = {
+      sheetId: sheet.id,
+      range,
+      rows: scanPageBands(sheet.rowOrder, range.startRow, range.endRow, BLOCK_ROWS),
+      columns: scanPageBands(sheet.columnOrder, range.startColumn, range.endColumn, BLOCK_COLUMNS),
+    };
+    this.scanScope.set(this.head, scope);
+    return scope;
+  }
+  private async nextScopedScanPage(
+    revision: number,
+    scope: ReturnType<Engine['scanRangePages']>,
+    after?: string,
+  ) {
+    const batch = 64;
+    for (;;) {
+      const candidates = this.exportIndex(revision, after, batch, scope.sheetId);
+      const match = candidates.find((address) => {
+        const [, row, column] = address.split('/');
+        return scope.rows.has(Number(row)) && scope.columns.has(Number(column));
+      });
+      if (match || candidates.length < batch) return match;
+      after = candidates[batch - 1];
+      await yieldToTask();
+      this.check();
+    }
+  }
   async scanCells(
     sheetId: string,
     options: {
       cursor?: import('./workbook.js').CellCursor;
       limit?: number;
       fields?: import('./workbook.js').CellField[];
+      range?: Rect;
     },
   ) {
     const sh = this.metadata.snapshot.sheets.find((s) => s.id === sheetId);
@@ -2320,12 +2356,37 @@ export class Engine {
       assert(
         Number.isInteger(cursor.offset) &&
           cursor.offset >= 0 &&
-          !!this.head.blocks[cursor.address] &&
-          cursor.address.startsWith(`${sheetId}/`),
+          typeof cursor.address === 'string' &&
+          cursor.address.startsWith(`${sheetId}/`) &&
+          !!this.head.blocks[cursor.address],
         'INVALID_ARGUMENT',
         'Invalid cell cursor',
       );
-    const address = cursor?.address ?? this.exportIndex(revision, undefined, 1, sheetId)[0];
+    const requested = validateScanRange(options.range);
+    const bound = validateScanRange(cursor?.range);
+    if (cursor && requested)
+      assert(
+        sameScanRange(requested, bound),
+        'REVISION_CONFLICT',
+        'Cell cursor is for a different range',
+      );
+    const range = cursor ? bound : requested;
+    if (range) checkBounds(sh, range);
+    const scope = range ? this.scanRangePages(sh, range) : undefined;
+    if (cursor && scope) {
+      const [, row, column] = cursor.address.split('/');
+      assert(
+        scope.rows.has(Number(row)) && scope.columns.has(Number(column)),
+        'INVALID_ARGUMENT',
+        'Cell cursor points outside the scan range',
+      );
+    }
+    const address =
+      cursor?.address ??
+      (scope
+        ? await this.nextScopedScanPage(revision, scope)
+        : this.exportIndex(revision, undefined, 1, sheetId)[0]);
+    this.check();
     if (!address) return { revision, cells: [] };
     const page = await this.block(address);
     this.check();
@@ -2336,10 +2397,20 @@ export class Engine {
     assert(start <= source.length, 'INVALID_ARGUMENT', 'Invalid cell cursor offset');
     const cells: import('./workbook.js').CellData[] = [];
     const calculate = this.calculator.readSession(0, () => this.check());
-    for (const cell of source.slice(start, start + limit)) {
+    let offset = start;
+    for (; offset < source.length && cells.length < limit; offset++) {
       this.check();
+      const cell = source[offset];
       const row = this.axis(sh.rowOrder).get(cell.rowId)!,
         column = this.axis(sh.columnOrder).get(cell.columnId)!;
+      if (
+        range &&
+        (row < range.startRow ||
+          row >= range.endRow ||
+          column < range.startColumn ||
+          column >= range.endColumn)
+      )
+        continue;
       const value =
         fields.includes('value') || fields.includes('display')
           ? await calculate(sheetId, row, column)
@@ -2375,9 +2446,13 @@ export class Engine {
       if (cells.length % 1024 === 0) await yieldToTask();
     }
     this.check();
-    const offset = start + cells.length,
-      nextAddress =
-        offset < source.length ? address : this.exportIndex(revision, address, 1, sheetId)[0];
+    const nextAddress =
+      offset < source.length
+        ? address
+        : scope
+          ? await this.nextScopedScanPage(revision, scope, address)
+          : this.exportIndex(revision, address, 1, sheetId)[0];
+    this.check();
     return {
       revision,
       cells,
@@ -2389,6 +2464,7 @@ export class Engine {
               sheetId,
               address: nextAddress,
               offset: nextAddress === address ? offset : 0,
+              ...(range ? { range } : {}),
             },
           }
         : {}),

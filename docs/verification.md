@@ -1,5 +1,11 @@
 # Verification
 
+## Rectangle-scoped occupied-cell scans (2026-12-03)
+
+Chromium, Firefox and WebKit page through a rectangle at one result per request. They verify stored zero, false and styled blank values, reject a cursor from a different scope, resume using the same cursor after reopen, and check that row and column insertion invalidates the old cursor. A fresh scan still finds the inserted cell when its physical row and column IDs lie beyond the visible rectangle. The range validation tests cover negative coordinates and sheet bounds. [Browser tests](../tests/e2e/scan-cell-range.spec.ts).
+
+In a separate zero-cache scan, 72 occupied pages precede the requested page, including two that intersect only one axis of the rectangle. A Worker probe pauses the first directory yield and aborts the request before any record read. The retry reads one record. A range with no intersecting page reads zero. The probe measures IndexedDB data record requests in this fixture, with directory traversal kept in memory. A formula repair fixture now scans only its task rectangle even with a distant occupied cell, then verifies stale-plan rejection, repair, safe CSV and reopen. [Formula repair scenario](../tests/e2e/agent-formula-workflow.spec.ts).
+
 ## Foreign XLSX literal entity text (2026-12-03)
 
 The fixture uses an openpyxl-authored package with five explicit `t="str"` cells and an inline string. Openpyxl 3.1.5 independently read the expected text. SheetJS double-decoded four cells, including named entity spellings, numeric references next to Unicode, and a literal `&#F;` that became a NUL. The adapter matches the parsed result to the verified raw cell before restoring the text, in both sparse and dense mode. The ordinary ampersand and inline string also match the independent values. [XLSX fixture](../benchmarks/xlsx-literal-entities-openpyxl-2026-12-03.xlsx), [readback and hash](../benchmarks/xlsx-literal-entities-openpyxl-2026-12-03.json).

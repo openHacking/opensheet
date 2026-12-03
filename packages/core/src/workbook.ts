@@ -1,5 +1,6 @@
 import { freeze } from 'immer';
 import { validateSearchArguments, validateSearchRange } from './search-validation.js';
+import { validateScanRange } from './scan-range.js';
 import { validateNavigationArguments } from './navigation-validation.js';
 import { fillDirection } from './fill-direction.js';
 import {
@@ -132,6 +133,7 @@ export type CellCursor = {
   sheetId: string;
   address: string;
   offset: number;
+  range?: Rect;
 };
 type CommandAxisState = { rows: number; columns: number; nextRowId: number; nextColumnId: number };
 export type PersistenceState = {
@@ -1071,10 +1073,12 @@ export class Workbook {
       limit?: number;
       fields?: CellField[];
       signal?: AbortSignal;
+      range?: Rect;
     } = {},
   ) {
     const { signal, cursor, limit, fields = ['input'] } = options;
     validateAbortSignal(signal, 'Invalid cell scan abort signal');
+    const range = validateScanRange(options.range);
     assert(
       fields.every((field) =>
         ['input', 'value', 'display', 'style', 'numberFormat', 'note', 'link'].includes(field),
@@ -1084,7 +1088,7 @@ export class Workbook {
     );
     const result: { revision: number; cells: CellData[]; cursor?: CellCursor } = await this.rpc(
       'scanCells',
-      [sheetId, { cursor, limit, fields }],
+      [sheetId, { cursor, limit, fields, range }],
       [],
       signal,
     );
