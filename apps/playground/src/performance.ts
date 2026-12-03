@@ -398,11 +398,15 @@ export function createPerformance(
                 decodeMs: reads.reduce((sum, r) => sum + (r.read?.decodeMs ?? 0), 0),
                 inflateMs: reads.reduce((sum, r) => sum + (r.read?.inflateMs ?? 0), 0),
                 pageDecodeMs: reads.reduce((sum, r) => sum + (r.read?.pageDecodeMs ?? 0), 0),
-                queueSamples: reads.map(({ queueMs, activeAtArrival, queuedAhead }) => ({
-                  queueMs,
-                  activeAtArrival,
-                  queuedAhead,
-                })),
+                queueSamples: reads.map(
+                  ({ queueMs, activeAtArrival, queuedAhead, activeReadAtArrival, readKind }) => ({
+                    queueMs,
+                    activeAtArrival,
+                    queuedAhead,
+                    activeReadAtArrival,
+                    readKind,
+                  }),
+                ),
               });
             if (phases) scrollPhaseTraces.push(phases);
           }

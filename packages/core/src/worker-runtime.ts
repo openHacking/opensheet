@@ -12,6 +12,7 @@ export function serveWorker(scope: {
   let operationTiming = false;
   let compactionTiming = false;
   let activeMethod = '';
+  let activeReadKind: 'range' | 'viewport' | undefined;
   let waitingTasks = 0;
   let compactTimer: ReturnType<typeof setTimeout> | undefined;
   let compactQueued = false;
@@ -104,12 +105,20 @@ export function serveWorker(scope: {
     requests.set(id, method);
     const queuedAt = operationTiming ? performance.now() : undefined;
     const activeAtArrival = queuedAt === undefined ? '' : activeMethod;
+    const activeReadAtArrival = queuedAt === undefined ? undefined : activeReadKind;
+    const readKind =
+      queuedAt !== undefined && method === 'read'
+        ? args[3] === 'viewport'
+          ? 'viewport'
+          : 'range'
+        : undefined;
     const queuedAhead = queuedAt === undefined ? 0 : waitingTasks;
     if (queuedAt !== undefined) waitingTasks++;
     queue = queue.then(async () => {
       if (queuedAt !== undefined) {
         waitingTasks--;
         activeMethod = method;
+        activeReadKind = readKind;
       }
       const startedAt = queuedAt === undefined ? undefined : performance.now();
       const readTiming: ReadTiming | undefined =
@@ -121,6 +130,8 @@ export function serveWorker(scope: {
               queueMs: startedAt - queuedAt,
               executionMs: performance.now() - startedAt,
               activeAtArrival,
+              ...(activeReadAtArrival ? { activeReadAtArrival } : {}),
+              ...(readKind ? { readKind } : {}),
               queuedAhead,
               ...(readTiming ? { read: readTiming } : {}),
             };
@@ -314,7 +325,10 @@ export function serveWorker(scope: {
         requests.delete(id);
         cancelledRequests.delete(id);
         activeRequest = undefined;
-        if (startedAt !== undefined) activeMethod = '';
+        if (startedAt !== undefined) {
+          activeMethod = '';
+          activeReadKind = undefined;
+        }
       }
     });
   };

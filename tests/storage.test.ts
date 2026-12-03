@@ -1145,6 +1145,9 @@ describe('paged storage contracts', () => {
       inflateMs: 0,
       pageDecodeMs: 0,
     });
+    expect(timings.at(-1)?.readKind).toBe('range');
+    await book.prefetch(sheet.id, sheet.range('A1').bounds);
+    expect(timings.at(-1)?.readKind).toBe('viewport');
   });
   it('continues progress delivery and commits when an option callback throws', async () => {
     const errorLog = vi.spyOn(console, 'error').mockImplementation(() => {});

@@ -1,4 +1,4 @@
-import { OpenSheetError, toInput, Workbook, type Selection } from '@opensheetjs/core';
+import { OpenSheetError, toInput, Workbook, type Rect, type Selection } from '@opensheetjs/core';
 import { copyText, cutText, pasteText, pasteHTML } from './clipboard.js';
 import { copyClipboard, writeClipboard } from './copy-clipboard.js';
 import { CellEditor } from './editor.js';
@@ -656,21 +656,21 @@ export class CanvasGrid {
       col = this.layoutState.index(this.layoutState.columnOffsets, this.scroller.scrollLeft);
     const range = {
       sheetId: sh.id,
-      startRow: Math.max(0, row - 8),
+      startRow: row,
       endRow: Math.min(
         sh.rowOrder.length,
         this.layoutState.index(
           this.layoutState.rowOffsets,
           this.scroller.scrollTop + this.scroller.clientHeight,
-        ) + 9,
+        ) + 1,
       ),
-      startColumn: Math.max(0, col - 2),
+      startColumn: col,
       endColumn: Math.min(
         sh.columnOrder.length,
         this.layoutState.index(
           this.layoutState.columnOffsets,
           this.scroller.scrollLeft + this.scroller.clientWidth,
-        ) + 3,
+        ) + 1,
       ),
     };
     const frozenRows = Math.min(
@@ -697,6 +697,36 @@ export class CanvasGrid {
         startColumn: 0,
         endColumn: frozenColumns,
       });
+    if (sh.merges.length) {
+      const axes = this.layoutState.visibleAxes(this.scroller, sh.freeze);
+      const anchors = new Set<Rect>();
+      for (const visibleRow of axes.rows)
+        for (const merge of this.selectionState.mergesAtRow(visibleRow, sh.id))
+          if (
+            axes.columns.some((column) => column >= merge.startColumn && column < merge.endColumn)
+          )
+            anchors.add(merge);
+      for (const anchor of anchors) {
+        const { startRow, startColumn } = anchor;
+        if (
+          ranges.some(
+            (r) =>
+              startRow >= r.startRow &&
+              startRow < r.endRow &&
+              startColumn >= r.startColumn &&
+              startColumn < r.endColumn,
+          )
+        )
+          continue;
+        ranges.push({
+          sheetId: sh.id,
+          startRow,
+          endRow: startRow + 1,
+          startColumn,
+          endColumn: startColumn + 1,
+        });
+      }
+    }
     return ranges;
   }
   private prepareViewport(): Promise<void> {

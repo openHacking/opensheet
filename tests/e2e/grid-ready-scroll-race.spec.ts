@@ -1,5 +1,40 @@
 import { expect, test } from '@playwright/test';
 
+test('viewport loading skips an offscreen page and fetches a visible merge anchor', async ({
+  page,
+}) => {
+  await page.goto('/#budget');
+  await expect(page.locator('#scene-title')).toHaveText('Budget Simulator');
+  const result = await page.evaluate(async () => {
+    const app = window.opensheet;
+    const book = app.getWorkbook();
+    const plain = await book.addSheet('Visible pages', { rows: 320, columns: 2 });
+    const merged = await book.addSheet('Distant merge anchor', { rows: 320, columns: 2 });
+    await plain.range('A65').setValues([['offscreen']]);
+    await plain.range('A129').setValues([['visible']]);
+    await merged.range('A65').setValues([['merged anchor']]);
+    await merged.range('A65:A150').merge();
+    const grid = app.getGrid()!;
+    const visit = async (sheetId: string) => {
+      grid.setSheet(sheetId);
+      grid.scroller.scrollTop = 0;
+      await grid.ready();
+      grid.scroller.scrollTop = 128 * 30;
+      await grid.ready();
+    };
+    await visit(plain.id);
+    const visible = book.peekDisplay(plain.id, 128, 0);
+    const offscreenLoaded = book.isLoaded(plain.id, 64, 0);
+    await visit(merged.id);
+    return {
+      visible,
+      offscreenLoaded,
+      anchor: book.peekDisplay(merged.id, 64, 0),
+    };
+  });
+  expect(result).toEqual({ visible: 'visible', offscreenLoaded: false, anchor: 'merged anchor' });
+});
+
 test('grid readiness follows a scroll arriving before the paint frame', async ({ page }) => {
   await page.goto('/#budget');
   await expect(page.locator('#scene-title')).toHaveText('Budget Simulator');

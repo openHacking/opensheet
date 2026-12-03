@@ -46,7 +46,12 @@ export interface Round {
     decodeMs: number;
     inflateMs: number;
     pageDecodeMs: number;
-    queueSamples?: Array<Pick<OperationTiming, 'queueMs' | 'activeAtArrival' | 'queuedAhead'>>;
+    queueSamples?: Array<
+      Pick<
+        OperationTiming,
+        'queueMs' | 'activeAtArrival' | 'queuedAhead' | 'activeReadAtArrival' | 'readKind'
+      >
+    >;
   }>;
   scrollPhaseTraces?: Array<{
     layoutMs: number;

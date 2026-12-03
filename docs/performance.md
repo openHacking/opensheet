@@ -980,3 +980,20 @@ With `trace-ops=1`, the capacity report now retains queue time, active task and 
 The [10m production-preview trace](../benchmarks/capacity-40c6ee3-2026-12-03-10m-queue-trace.json) passed three rounds at 24.2, 24.9 and 25.4 ms scroll P95. It verified all generated values and 28,036 viewport values and displays per round. The source was the tracked diagnostic changes on `40c6ee3`; the harness verified the served HTML and ten assets before and after the run.
 
 Across 900 measured scrolls, 2,296 read callbacks recorded an idle Worker at arrival and 862 recorded an active read. None recorded compaction. The 15 samples over 33 ms had 81 callbacks, 46 of which arrived during a read. Those 46 averaged 10.1 ms in the Worker queue, versus 3.7 ms for the 816 equivalent callbacks in the other scroll samples. Three compaction samples completed one record read each and zero rewrites. In this run the queue evidence points to overlapping reads; it does not identify which caller issued the active read or establish a cause for the earlier uninstrumented failure.
+
+# Viewport page coverage (2026-12-03)
+
+Viewport preparation now requests the rows and columns within the viewport bounds, plus frozen panes and the anchors of visible merges. Whole-page alignment still loads adjacent cells within each edge page. The fixed padding around the viewport previously pulled entire neighboring pages even when the viewport ended before a page boundary. A three-browser regression checks that a scroll across a page boundary skips the off-screen page on a plain sheet and loads the same page when it contains a visible merge's anchor.
+
+Worker traces distinguish page fetches for the viewport from explicit range reads. They record both the arriving read's kind and the active read's kind, when applicable. This allows queue analysis to distinguish viewport page fan-out from reads issued for other purposes.
+
+The [traced 10m production repeat](../benchmarks/capacity-c4a2506-2026-12-03-10m-viewport-pages.json) passed three rounds with scroll P95 of 20.2, 20.1 and 20.5 ms, against 24.2, 24.9 and 25.4 ms in the [previous traced run](../benchmarks/capacity-40c6ee3-2026-12-03-10m-queue-trace.json). Both used the same thresholds and checked every generated value, undo and redo, and 28,036 viewport values and displays per round. The served asset hashes and build fingerprints are recorded in each report.
+
+| Across 900 scroll samples   | Previous trace | Viewport coverage change |
+| --------------------------- | -------------: | -----------------------: |
+| Read callbacks              |          3,158 |                    2,475 |
+| Arrived during another read |            862 |                      392 |
+| Stored-page cache misses    |          1,263 |                      939 |
+| Scroll samples over 33 ms   |             15 |                        6 |
+
+The new trace recorded 1,260 viewport fetch callbacks and 1,215 explicit range-read callbacks. Of the 392 that arrived during another read, 366 were viewport fetches and 26 were explicit range reads. The active read was a viewport fetch in all 392 cases. These sequential local runs show less observed read work. They leave the exact callers behind the explicit range reads, the earlier intermittent threshold failure and reference-device performance open.

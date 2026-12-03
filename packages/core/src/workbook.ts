@@ -89,6 +89,8 @@ export interface OperationTiming {
   executionMs: number;
   roundTripMs: number;
   activeAtArrival: string;
+  activeReadAtArrival?: 'range' | 'viewport';
+  readKind?: 'range' | 'viewport';
   queuedAhead: number;
   read?: ReadTiming;
 }
@@ -362,6 +364,10 @@ export class Workbook {
           executionMs: message.timing.executionMs,
           roundTripMs: performance.now() - task.sentAt,
           activeAtArrival: message.timing.activeAtArrival,
+          ...(message.timing.activeReadAtArrival
+            ? { activeReadAtArrival: message.timing.activeReadAtArrival }
+            : {}),
+          ...(message.timing.readKind ? { readKind: message.timing.readKind } : {}),
           queuedAhead: message.timing.queuedAhead,
           ...(message.timing.read ? { read: message.timing.read } : {}),
         });
@@ -1003,6 +1009,7 @@ export class Workbook {
               endColumn: Math.min(col + BLOCK_COLUMNS, sh.columnOrder.length),
             },
             true,
+            'viewport',
           ])
             .then((data: RangeData) => {
               if (
