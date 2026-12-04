@@ -1,5 +1,11 @@
 # Verification
 
+## Fit row heights from the selection (2026-12-04)
+
+Row actions uses the grid's wrap algorithm with base column widths and direct formatting. A browser fixture checks two width-driven lines and a hard CRLF line break through canvas text positions. Other cases check large font sizing, cells outside the scope, hidden columns, merged cells, implicit default heights, read-only mode, and hidden row flags. Repeating a fit leaves the revision unchanged, and undo, redo and reopen retain the expected dimensions. openpyxl 3.1.5 confirmed 54-point and 40.5-point heights in the downloads from all three browsers, including the second row's hidden flag, the original 27.75-point height on row four, and wrapping on A1. [Browser tests](../tests/e2e/fit-row-heights.spec.ts).
+
+A delayed scan followed by a column resize is discarded before measurement. Long wrapped text and excessive resize ranges fail before any row changes. A 513-row selection with the same measured height succeeds as one contiguous range. Row measurement uses direct styles at 100% zoom. Conditional font changes, alternate zoom levels and Excel editing-grid appearance remain unverified.
+
 ## Fit column widths from the selection (2026-12-04)
 
 The Column actions menu measures stored displays from the captured selection, with the canvas grid's direct font and padding. It uses explicit line breaks for wrapped cells, skips merged cells, and preserves each column's visibility. Changes publish together and remain available after reopen. The browser regression uses an offscreen date formula, styled wrapped text, an empty column under a merge and a long out-of-selection cell. It also checks cancellation and changes to the workbook or selection during a held scan. [Browser tests](../tests/e2e/fit-column-widths.spec.ts).

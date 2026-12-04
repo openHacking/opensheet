@@ -13,7 +13,7 @@ import { showAxisSizeDialog } from './axis-size-dialog.js';
 import { readClipboard } from './clipboard-access.js';
 import { showCopyRangeDialog } from './copy-range-dialog.js';
 import { showFilterDialog } from './filter-dialog.js';
-import { showFitColumnWidthsDialog } from './fit-column-widths-dialog.js';
+import { showFitAxisSizesDialog } from './fit-axis-sizes-dialog.js';
 import { showNamedRangeDialog } from './named-range-dialog.js';
 import { showPasteDialog } from './paste-dialog.js';
 import { showSeriesDialog } from './series-dialog.js';
@@ -305,6 +305,9 @@ export class WorkbookActions {
         count === (row ? sheet.rowCount : sheet.columnCount),
       ),
       item(resize, () => showAxisSizeDialog(book, selection, kind, feedback)),
+      item(row ? 'Fit row heights…' : 'Fit column widths…', () =>
+        showFitAxisSizesDialog(book, selection, kind, feedback),
+      ),
       item(`Hide ${label}`, () => visibility(true)),
       item(`Show selected ${kind}s`, () => visibility(false)),
       item(
@@ -317,7 +320,6 @@ export class WorkbookActions {
     ];
     if (!row)
       actions.push(
-        item('Fit column widths…', () => showFitColumnWidthsDialog(book, selection, feedback)),
         item('Sort ascending by this column', () => this.sort(ctx, index, 'asc', true, false)),
         item('Sort descending by this column', () => this.sort(ctx, index, 'desc', true, false)),
         item('Filter this column…', () => showFilterDialog(book, sheet.id, index, feedback)),

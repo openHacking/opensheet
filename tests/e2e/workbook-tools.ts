@@ -21,6 +21,7 @@ const axisActions: Record<string, [string, RegExp | string]> = {
   'resize-row': ['Row actions', 'Set selected row height…'],
   'resize-column': ['Column actions', 'Set selected column width…'],
   'fit-columns': ['Column actions', 'Fit column widths…'],
+  'fit-rows': ['Row actions', 'Fit row heights…'],
 };
 
 export async function workbookTool(

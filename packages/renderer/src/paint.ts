@@ -5,7 +5,7 @@ import {
   type Selection,
   type Workbook,
 } from '@opensheetjs/core';
-import { CELL_TEXT_PADDING, cellFont } from './cell-text.js';
+import { CELL_LINE_HEIGHT, CELL_TEXT_PADDING, cellFont, wrapCellText } from './cell-text.js';
 import { gridCellKey } from './grid-conditional-styles.js';
 import { LEFT, TOP } from './geometry.js';
 import type { GridLayout } from './layout.js';
@@ -121,20 +121,15 @@ export function paintGrid(
               ? pos.x + cw / 2
               : pos.x + CELL_TEXT_PADDING;
         const text = book.peekDisplay(sheetId, r, c);
-        const lineHeight = fontSize * 1.35;
-        let lines: string[] | undefined;
-        if (style.wrap) {
-          lines = [];
-          let line = '';
-          for (const char of text.slice(0, 4096)) {
-            if (char === '\n' || ctx.measureText(line + char).width > cw - 2 * CELL_TEXT_PADDING) {
-              lines.push(line);
-              line = char === '\n' ? '' : char;
-            } else line += char;
-            if (lines.length > Math.ceil(rh / lineHeight)) break;
-          }
-          if (line) lines.push(line);
-        }
+        const lineHeight = fontSize * CELL_LINE_HEIGHT;
+        const lines = style.wrap
+          ? wrapCellText(
+              text,
+              cw,
+              Math.ceil(rh / lineHeight) + 1,
+              (line) => ctx.measureText(line).width,
+            )
+          : undefined;
         const lineCount = lines?.length ?? 1;
         const verticalAlign = style.verticalAlign ?? (style.wrap ? 'top' : 'middle');
         const inset = Math.min(rh / 2, lineHeight * 0.6);
