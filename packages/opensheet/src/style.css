@@ -267,6 +267,17 @@
   background: #fff7ed;
   border: 1px solid #c2410c;
 }
+.os-formula-error-references:not([hidden]) {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  margin-top: 8px;
+}
+.os-formula-error-references button {
+  color: inherit;
+  text-align: left;
+  overflow-wrap: anywhere;
+}
 .os-formula-input::placeholder {
   color: #a0aca4;
   font-size: 12px;

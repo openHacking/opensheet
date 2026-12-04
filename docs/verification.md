@@ -361,6 +361,12 @@ Signed zero survives sorting, ties, reopen, undo and redo in browser Workers. Ca
 
 One production-preview round per browser reran the 10,000-row cross-sheet fixture against verified served assets. All three checked 10,000 calculated keys and 40,000 output cells, including undo, redo and reopen. The sort transaction took 2.33 s in Chromium, 4.22 s in Firefox and 3.52 s in WebKit. These unpaired samples establish functional regression coverage. [Reproduction](performance.md#cross-sheet-formula-sort-2026-12-02).
 
+## Matching errors in formula references (2026-12-05)
+
+Chromium, Firefox and WebKit expand the formula error explanation and follow a matching error to another worksheet with the keyboard. The fixture includes a quoted worksheet range, a named cell that also appears as a direct reference, a different error inside the same range and an error on a hidden sheet. Results show the two matching navigable addresses once each. Arrow Down focuses a match, Escape returns to the disclosure, and following the address preserves the workbook revision and both formulas. The results identify direct references with the same error code. Exact causal tracing and manual assistive-technology acceptance remain open.
+
+A controlled delay verifies that moving selection cancels the active read and a late reply cannot add links. Another test skips a 129-cell range and still offers a match from a later single-cell reference. Temporarily bypassing the budget in Chromium exposed the error from the oversized range and failed the fixture. [Browser tests](../tests/e2e/formula-error-help.spec.ts).
+
 ## Named range completion (2026-12-05)
 
 Chromium, Firefox and WebKit accept a local name in the formula bar and a quoted worksheet's local name in the cell editor. Acceptance preserves the draft's surrounding formula and worksheet qualifier, and the workbook revision advances only on explicit submission. The fixture checks that a broken local name hides a valid global homonym, a complete name can be submitted when a longer name shares its prefix, and reopening preserves the computed values and original input cells. A controlled read delay checks that late names from an old revision cannot replace current suggestions and that quoted text offers no completion. A Chromium control with workbook scope given priority produces the wrong suggestion and fails. [Browser tests](../tests/e2e/formula-name-completion.spec.ts), [token tests](../tests/formula-help.test.ts).

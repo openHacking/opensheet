@@ -1,4 +1,5 @@
 import { expect, test } from '@playwright/test';
+import { createWorkbookFile } from '@opensheetjs/core';
 
 test('explains a selected formula error without changing the workbook or a draft', async ({
   page,
@@ -106,4 +107,138 @@ test('keeps error guidance inside a narrow editor and preserves focus moved else
   });
   await expect(button).toBeHidden();
   await expect(address).toBeFocused();
+});
+
+test('links to matching errors in ranges and named references without writing cells', async ({
+  page,
+}) => {
+  await page.goto('/#budget');
+  await expect(page.locator('#scene-title')).toHaveText('Budget Simulator');
+  const fixture = await page.evaluate(async () => {
+    const book = window.opensheet.getWorkbook();
+    const [origin] = book.getSheets();
+    const remote = await book.addSheet("O'Brien", { rows: 4, columns: 4 });
+    const hidden = await book.addSheet('Hidden', { rows: 2, columns: 2 });
+    await remote.range('A2:B2').setFormulas([['1/0', '"text"+1']]);
+    await origin.range('D3').setFormulas([['1/0']]);
+    await hidden.range('B1').setFormulas([['1/0']]);
+    await hidden.setHidden(true);
+    await book.setNamedRanges([
+      {
+        id: 'issue',
+        name: 'IssueCell',
+        scopeSheetId: null,
+        target: { sheetId: origin.id, range: origin.range('D3').bounds },
+      },
+    ]);
+    const formula = "SUM('O''Brien'!A2:B3,IssueCell,D3,Hidden!B1)";
+    await origin.range('A1').setFormulas([[formula]]);
+    return { revision: book.revision, remoteId: remote.id, originId: origin.id, formula };
+  });
+  const button = page.getByRole('button', { name: 'Explain formula error #DIV/0!' });
+  await button.focus();
+  await button.press('Enter');
+  const matches = page.getByRole('group', { name: 'References with matching errors' });
+  await expect(matches.getByRole('button')).toHaveText(["O'Brien!A2", 'D3']);
+  const target = matches.getByRole('button', { name: "Go to O'Brien!A2" });
+  await button.press('ArrowDown');
+  await expect(target).toBeFocused();
+  await target.press('Escape');
+  await expect(button).toBeFocused();
+  await expect(button).toHaveAttribute('aria-expanded', 'false');
+  await button.press('Enter');
+  await expect(target).toBeVisible();
+  await target.press('Enter');
+  await expect(page.getByRole('grid', { name: 'Spreadsheet' })).toBeFocused();
+  const result = await page.evaluate(async ({ originId, remoteId }) => {
+    const app = window.opensheet;
+    const book = app.getWorkbook();
+    return {
+      revision: book.revision,
+      selection: app.selection.get(),
+      formula: await book.getSheetById(originId)!.range('A1').getFormulas(),
+      referenced: await book.getSheetById(remoteId)!.range('A2').getFormulas(),
+    };
+  }, fixture);
+  expect(result).toEqual({
+    revision: fixture.revision,
+    selection: { sheetId: fixture.remoteId, startRow: 1, endRow: 2, startColumn: 0, endColumn: 1 },
+    formula: [[fixture.formula]],
+    referenced: [['1/0']],
+  });
+});
+
+test('selection change cancels delayed reference reads and prevents late links', async ({
+  page,
+}) => {
+  await page.goto('/#budget');
+  await expect(page.locator('#scene-title')).toHaveText('Budget Simulator');
+  const before = await page.evaluate(async () => {
+    const book = window.opensheet.getWorkbook();
+    const [sheet] = book.getSheets();
+    await sheet.range('A1:B1').setFormulas([['1/0', 'A1']]);
+    window.opensheet.selection.set({ ...sheet.range('B1').bounds, sheetId: sheet.id });
+    const read = book.readCells.bind(book);
+    book.readCells = async (...args) => {
+      const result = await read(...args);
+      if (
+        args[1].startColumn === 0 &&
+        args[1].startRow === 0 &&
+        args[2]?.fields?.includes('value')
+      ) {
+        const signal = args[2].signal;
+        document.body.dataset.errorScan = 'pending';
+        await new Promise<void>((resolve) =>
+          document.addEventListener('release-error-scan', () => resolve(), { once: true }),
+        );
+        document.body.dataset.errorScan = signal?.aborted ? 'aborted' : 'complete';
+      }
+      return result;
+    };
+    return book.revision;
+  });
+  await page.getByRole('button', { name: 'Explain formula error #DIV/0!' }).click();
+  await expect(page.locator('body')).toHaveAttribute('data-error-scan', 'pending');
+  await page.evaluate(() => {
+    const app = window.opensheet;
+    const [sheet] = app.getWorkbook().getSheets();
+    app.selection.set({ ...sheet.range('C1').bounds, sheetId: sheet.id });
+    document.dispatchEvent(new Event('release-error-scan'));
+  });
+  await expect(page.locator('body')).toHaveAttribute('data-error-scan', 'aborted');
+  await expect(page.getByRole('button', { name: 'Go to A1' })).toHaveCount(0);
+  await expect(page.locator('.os-formula-error-details')).toBeHidden();
+  expect(await page.evaluate(() => window.opensheet.getWorkbook().revision)).toBe(before);
+});
+
+test('error inspection skips oversized ranges and still checks later references', async ({
+  page,
+}) => {
+  await page.goto('/#budget');
+  await expect(page.locator('#scene-title')).toHaveText('Budget Simulator');
+  const result = await page.evaluate(
+    async (seed) => {
+      const app = window.opensheet;
+      await app.load(JSON.parse(seed));
+      const book = app.getWorkbook();
+      const [sheet] = book.getSheets();
+      await sheet.range('A2').setFormulas([['1/0']]);
+      await sheet.range('B1').setFormulas([['1/0']]);
+      await sheet.range('A1').setFormulas([['SUM(A2:A130,B1)']]);
+      const read = book.readCells.bind(book);
+      book.readCells = async (...args) => {
+        const { startColumn, startRow, endRow } = args[1];
+        document.body.dataset.errorRead = `${startColumn}/${startRow}/${endRow}`;
+        return read(...args);
+      };
+      return book.revision;
+    },
+    JSON.stringify(createWorkbookFile({ sheets: [{ name: 'Errors', rows: 130, columns: 2 }] })),
+  );
+  await page.getByRole('button', { name: 'Explain formula error #DIV/0!' }).click();
+  await expect(
+    page.getByRole('group', { name: 'References with matching errors' }).getByRole('button'),
+  ).toHaveText(['B1']);
+  await expect(page.locator('body')).toHaveAttribute('data-error-read', '1/0/1');
+  expect(await page.evaluate(() => window.opensheet.getWorkbook().revision)).toBe(result);
 });

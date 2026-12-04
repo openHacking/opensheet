@@ -4,7 +4,6 @@ import {
   OpenSheetError,
   LIMITS,
   parseInput,
-  formulaErrorExplanation,
   type CellInput,
   type Command,
   type CommandEnvelope,
@@ -18,7 +17,7 @@ import {
   canInsertFormulaReference,
   formulaReferenceColor,
 } from '@opensheetjs/renderer';
-let nextErrorId = 0;
+import { FormulaErrorHelp } from './formula-error-help.js';
 
 function addressBoxRange(sheet: Sheet, input: string) {
   const address = input.trim();
@@ -63,9 +62,7 @@ export class FormulaBar {
   private referenceResize?: ResizeObserver;
   private abort = new AbortController();
   private assist: FormulaAssist;
-  private errorButton = document.createElement('button');
-  private errorDetails = document.createElement('div');
-  private errorIdentity = '';
+  private errorHelp: FormulaErrorHelp;
   private addressGeneration = 0;
   private editTarget?: Selection;
   private editBook?: Workbook;
@@ -124,35 +121,7 @@ export class FormulaBar {
       },
       { signal: this.abort.signal },
     );
-    this.errorButton.type = 'button';
-    this.errorButton.className = 'os-formula-error-button';
-    this.errorButton.hidden = true;
-    this.errorButton.setAttribute('aria-expanded', 'false');
-    this.errorDetails.className = 'os-formula-error-details';
-    this.errorDetails.id = `os-formula-error-${++nextErrorId}`;
-    this.errorButton.setAttribute('aria-controls', this.errorDetails.id);
-    this.errorDetails.hidden = true;
-    this.errorDetails.setAttribute('role', 'status');
-    this.element.append(this.errorButton, this.errorDetails);
-    this.errorButton.addEventListener(
-      'click',
-      () => {
-        this.errorDetails.hidden = !this.errorDetails.hidden;
-        this.errorButton.setAttribute('aria-expanded', String(!this.errorDetails.hidden));
-      },
-      { signal: this.abort.signal },
-    );
-    this.errorButton.addEventListener(
-      'keydown',
-      (event) => {
-        if (event.key === 'Escape' && !this.errorDetails.hidden) {
-          event.preventDefault();
-          this.errorDetails.hidden = true;
-          this.errorButton.setAttribute('aria-expanded', 'false');
-        }
-      },
-      { signal: this.abort.signal },
-    );
+    this.errorHelp = new FormulaErrorHelp(this.element, this.actions, this.abort.signal);
     this.assist = new FormulaAssist(this.formula, this.abort.signal, 'bar', () => {
       if (this.editBook && this.editTarget)
         return { book: this.editBook, sheetId: this.editTarget.sheetId };
@@ -259,7 +228,7 @@ export class FormulaBar {
       () => {
         this.editGeneration++;
         this.setEditingDirty(this.formula.value !== this.baseline);
-        if (this.formula.value !== this.baseline) this.clearError();
+        if (this.formula.value !== this.baseline) this.errorHelp.clear();
         if (!this.composing) this.refreshReferences();
       },
       { signal: this.abort.signal },
@@ -767,31 +736,21 @@ export class FormulaBar {
       this.assist.refresh(true);
     }
     if (!s) {
-      this.clearError();
+      this.errorHelp.clear();
       return;
     }
     if (document.activeElement !== this.namebox) this.namebox.value = rangeAddress(s);
     const c = book.peekCell(s.sheetId, s.startRow, s.startColumn);
     const value = book.peekValue(s.sheetId, s.startRow, s.startColumn);
-    const code =
-      c?.input.type === 'formula' && value && typeof value === 'object' ? value.error : '';
-    const explanation = code ? formulaErrorExplanation(code) : undefined;
-    const identity = `${book.id}/${s.sheetId}/${s.startRow}/${s.startColumn}/${code}`;
     if (
-      !explanation ||
-      (document.activeElement === this.formula && this.formula.value !== this.baseline)
+      c?.input.type === 'formula' &&
+      value &&
+      typeof value === 'object' &&
+      !(document.activeElement === this.formula && this.formula.value !== this.baseline)
     ) {
-      this.clearError();
+      this.errorHelp.update(book, s, value.error, c.input.expression);
     } else {
-      if (this.errorIdentity !== identity) {
-        this.errorDetails.hidden = true;
-        this.errorButton.setAttribute('aria-expanded', 'false');
-      }
-      this.errorIdentity = identity;
-      this.errorButton.hidden = false;
-      this.errorButton.textContent = code;
-      this.errorButton.setAttribute('aria-label', `Explain formula error ${code}`);
-      this.errorDetails.textContent = `${code}: ${explanation} The error may originate in a referenced cell.`;
+      this.errorHelp.clear();
     }
     if (document.activeElement !== this.formula && !this.editingDirty)
       this.formula.value =
@@ -802,14 +761,6 @@ export class FormulaBar {
             : c && 'value' in c.input
               ? String(c.input.value)
               : '';
-  }
-  private clearError() {
-    const restoreFocus = document.activeElement === this.errorButton;
-    this.errorIdentity = '';
-    this.errorButton.hidden = true;
-    this.errorDetails.hidden = true;
-    this.errorButton.setAttribute('aria-expanded', 'false');
-    if (restoreFocus) this.actions.focus();
   }
   dispose() {
     try {
