@@ -58,6 +58,7 @@ export interface ToolbarActions {
   openMenu(kind: ToolbarMenu, trigger: HTMLElement): void;
   annotate(): void;
   editAppearance(): void;
+  editNumberFormat(): void;
   namedRanges(): Promise<void> | undefined;
   openSelectionMenu(kind: 'cell' | 'row' | 'column', trigger: HTMLElement): void;
 }
@@ -333,11 +334,12 @@ export class Toolbar {
       ['', 'Choose format'],
       ...numberFormats,
       ['custom', 'Custom format'],
+      ['edit-custom', 'Custom format…'],
     ]) {
       const o = document.createElement('option');
       o.value = value;
       o.textContent = label;
-      o.disabled = !numberFormats.has(value);
+      o.disabled = !numberFormats.has(value) && value !== 'edit-custom';
       fmt.append(o);
     }
     fmt.value = '';
@@ -346,7 +348,8 @@ export class Toolbar {
       () => {
         const format = fmt.value;
         fmt.value = this.confirmedFormat;
-        if (numberFormats.has(format)) this.runStable(() => style({ numberFormat: format }));
+        if (format === 'edit-custom') this.actions.editNumberFormat();
+        else if (numberFormats.has(format)) this.runStable(() => style({ numberFormat: format }));
       },
       {
         signal: this.abort.signal,

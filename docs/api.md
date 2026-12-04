@@ -137,6 +137,8 @@ await book.redo();
 
 `setValues` and `setFormulas` require a dense rectangular array matching the target dimensions; sparse rows or cells are rejected before submission. Use explicit `null` in `setValues` to clear a cell.
 
+In the editor, select **Custom format…** in the **Number format** menu to preview and apply a supported format code. The preview uses the selected cell's numeric value when available and a sample number for other selections. It follows the workbook's date system. Apply changes only the number format for the selection. Unsupported codes imported from existing files stay in place until replaced with a supported code.
+
 `range.clearFormats({ signal })` clears direct styles and legacy per-cell number formats while preserving inputs, notes, links and conditional formatting rules. Pass a nonempty `properties` array to clear only the named `CellStyle` properties. Including `numberFormat` also removes a legacy per-cell override. It uses the same range size and merge constraints as `setStyle`. If no requested property changes, the command preserves the revision and undo history. The equivalent command is `core.cells.clearFormats` with `sheetId`, `range` and optional `properties`.
 
 Use `range.setStyle({ border: true, borderColor: '#345678' })` for a thin solid outline in opaque RGB. `borderColor` applies when the effective style enables `border`. A border with no explicit color uses `#8ca098`. Use `range.clearFormats({ properties: ['border', 'borderColor'] })` to remove the outline and its color while keeping other formatting.

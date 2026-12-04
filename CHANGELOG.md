@@ -8,6 +8,7 @@ This candidate is not a stable release and has not been published to npm. Review
 
 - Expand spreadsheet workflows with multi-key filtering and sorting, fill and paste options, find/replace, annotations, and row, column and freeze controls.
 - Copy visible cells as formatted text from the editor's Cell actions menu, including in read-only mode.
+- Preview and apply supported custom number format codes from the editor's Number format menu.
 - Expand formula functions and documented coercion, error, date, lookup and reference behavior; retain explicit limits and documented differences from other spreadsheet applications.
 - Add native file verification, binary and JSON streaming, safer import boundaries, compatibility reporting and additional XLSX metadata handling.
 - Add worksheet validation with warning and rejection policies, plus conditional formatting in the grid. Native backups preserve both rule collections. Add bounded inspection and revision-aware mutation APIs.

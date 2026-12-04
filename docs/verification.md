@@ -1,5 +1,11 @@
 # Verification
 
+## Custom number format dialog (2026-12-05)
+
+The **Number format** menu opens a dialog for the selected cell or range. The preview uses the same formatter as the grid. Apply writes only the number-format property in one revision. A single-cell no-op preserves the prior revision, including for unsupported imported codes. Replacing a legacy XLSX format removes its old per-cell override so the new style controls the display.
+
+Chromium, Firefox and WebKit check single-cell and range previews, cancel, unsupported-code rejection, stale reads and submissions, preservation of numeric values and other styles, undo, reopen and strict XLSX reimport. Calc's CSV conversion independently displays `(1,234.56)`, `—` and `1000` from the Chromium export. Direct OOXML inspection confirms the two custom format codes and the three underlying numeric values. The reader is a LibreOffice development build. [Browser test](../tests/e2e/number-format-toolbar.spec.ts), [reader report](../benchmarks/custom-number-format-reader-2026-12-05.json), [exported XLSX](../benchmarks/custom-number-format-reader-2026-12-05.xlsx), [Calc CSV](../benchmarks/custom-number-format-reader-2026-12-05.csv).
+
 ## Browser process termination during structured paste (2026-12-05)
 
 The browser captures a two-by-two structured clipboard tile from a separate worksheet and pastes it 65 times into a 260-cell rectangle. The template carries a merge, a relative formula, a style, a note and a link. The destination spans three pages and feeds a separate worksheet's total. Chromium, Firefox and WebKit terminate a dedicated browser process group before the IndexedDB head commits, after commit with its Worker reply withheld, and after acknowledgement, then relaunch the same profile.

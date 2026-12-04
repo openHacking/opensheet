@@ -1,4 +1,7 @@
 import { expect, test, type Page } from '@playwright/test';
+import { fromSheetJSWithRules, writeXlsx } from '@opensheetjs/adapter-sheetjs';
+import { FileReader } from '@opensheetjs/core';
+import * as XLSX from 'xlsx';
 
 const picker = (page: Page) => page.getByRole('combobox', { name: 'Number format' });
 const select = (page: Page, ref: string) =>
@@ -107,4 +110,134 @@ test('ignores an old format response after selecting a different cell', async ({
   await expect(format).toHaveValue('0.0%');
   await select(page, 'A66');
   await expect(format).toHaveValue('$#,##0.00');
+});
+
+test('previews and applies a custom number format without changing values or other styles', async ({
+  page,
+}) => {
+  await page.evaluate(async () => {
+    const [sheet] = window.opensheet.getWorkbook().getSheets();
+    await sheet.range('A1:C1').setValues([[-1234.56, 0, 1000]]);
+  });
+  const read = () =>
+    page.evaluate(async () => {
+      const book = window.opensheet.getWorkbook();
+      const [sheet] = book.getSheets();
+      const { cells } = await book.readCells(sheet.id, sheet.range('A1:C1').bounds, {
+        fields: ['numberFormat', 'value', 'display', 'style'],
+      });
+      return { revision: book.revision, cells };
+    });
+  const open = async (address: string) => {
+    await select(page, address);
+    await picker(page).selectOption({ label: 'Custom format…' });
+    return page.getByRole('dialog', { name: `Custom number format — ${address}` });
+  };
+  const format = '#,##0.00;(#,##0.00);"—"';
+  const initial = await read();
+  const single = await open('A1');
+  await expect(single.getByLabel('Format code')).toHaveValue('0.00');
+  await expect(single.getByLabel('Format preview')).toHaveText('Preview: -1234.56');
+  await single.getByLabel('Format code').fill(format);
+  await expect(single.getByLabel('Format preview')).toHaveText('Preview: (1,234.56)');
+  await page.keyboard.press('Escape');
+  expect(await read()).toEqual(initial);
+
+  const multiple = await open('A1:B1');
+  const input = multiple.getByLabel('Format code');
+  await expect(input).toHaveValue('');
+  await input.fill('[Red]0.00');
+  await multiple.getByRole('button', { name: 'Apply' }).click();
+  await expect(multiple.getByRole('alert')).toContainText('Enter a supported number format');
+  expect(await read()).toEqual(initial);
+  await input.fill(format);
+  await expect(multiple.getByLabel('Format preview')).toHaveText('Preview: 1,234.56');
+  await input.press('Enter');
+  await expect(multiple).toBeHidden();
+  const updated = await read();
+  expect(updated).toEqual({
+    revision: initial.revision + 1,
+    cells: initial.cells.map((cell, index) =>
+      index === 2
+        ? cell
+        : {
+            ...cell,
+            display: index === 0 ? '(1,234.56)' : '—',
+            numberFormat: format,
+            style: { ...cell.style, numberFormat: format },
+          },
+    ),
+  });
+  await page.evaluate(() => window.opensheet.getWorkbook().undo());
+  expect((await read()).cells).toEqual(initial.cells);
+  const snapshot = await page.evaluate(async () => {
+    const app = window.opensheet;
+    const book = app.getWorkbook();
+    await book.redo();
+    await app.open(book.id);
+    return app.getWorkbook().toNativeJSON();
+  });
+  expect((await read()).cells).toEqual(updated.cells);
+  const { bytes } = writeXlsx(snapshot, XLSX, { unsupported: 'strict' });
+  const parsed = XLSX.read(bytes, { bookFiles: true, sheetStubs: true, cellNF: true });
+  const exported = parsed.Sheets.Formats;
+  expect([exported.A1.z, exported.B1.z, exported.C1.z]).toEqual([format, format, 'General']);
+  expect([exported.A1.v, exported.B1.v, exported.C1.v]).toEqual([-1234.56, 0, 1000]);
+  const { file } = fromSheetJSWithRules(parsed, { unsupported: 'strict' });
+  const reimported = new FileReader(file);
+  try {
+    const cells = reimported.getSheetById(file.sheets[0].id)!.range('A1:C1');
+    expect(cells.getDisplayValues()).toEqual([['(1,234.56)', '—', '1000']]);
+    expect(cells.getValues()).toEqual([[-1234.56, 0, 1000]]);
+  } finally {
+    reimported.dispose();
+  }
+
+  const reopened = await open('B1');
+  await expect(reopened.getByLabel('Format code')).toHaveValue(format);
+  const prior = await read();
+  await reopened.getByRole('button', { name: 'Apply' }).click();
+  await expect(reopened).toBeHidden();
+  expect(await read()).toEqual(prior);
+});
+
+test('a late custom-format read and a stale submission cannot edit a newer selection', async ({
+  page,
+}) => {
+  const original = await page.evaluate(() => {
+    const book = window.opensheet.getWorkbook();
+    const read = book.readCells.bind(book);
+    let release!: () => void;
+    const gate = new Promise<void>((resolve) => {
+      release = resolve;
+    });
+    Object.assign(window, { releaseFormatDialog: release });
+    book.readCells = async (...args) => {
+      const result = await read(...args);
+      if (args[2]?.fields?.includes('numberFormat') && args[2].fields.includes('value')) {
+        book.readCells = read;
+        document.body.dataset.formatDialogHeld = 'true';
+        await gate;
+      }
+      return result;
+    };
+    return book.revision;
+  });
+  await picker(page).selectOption({ label: 'Custom format…' });
+  const dialog = page.getByRole('dialog', { name: 'Custom number format — A1' });
+  await expect(page.locator('body')).toHaveAttribute('data-format-dialog-held', 'true');
+  await select(page, 'B1');
+  await page.evaluate(() =>
+    (window as unknown as { releaseFormatDialog(): void }).releaseFormatDialog(),
+  );
+  await expect(dialog.getByRole('alert')).toContainText('Workbook changed');
+  await expect(dialog.getByRole('button', { name: 'Apply' })).toBeDisabled();
+  await dialog.getByRole('button', { name: 'Close dialog' }).click();
+  await picker(page).selectOption({ label: 'Custom format…' });
+  const next = page.getByRole('dialog', { name: 'Custom number format — B1' });
+  await next.getByLabel('Format code').fill('0.000%');
+  await select(page, 'A1');
+  await next.getByRole('button', { name: 'Apply' }).click();
+  await expect(next.getByRole('alert')).toContainText('Workbook changed');
+  expect(await page.evaluate(() => window.opensheet.getWorkbook().revision)).toBe(original);
 });

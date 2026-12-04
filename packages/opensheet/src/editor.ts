@@ -79,6 +79,7 @@ export class OpenSheet {
           openMenu: (kind, trigger) => this.workbookActions.toolbar(kind, trigger),
           annotate: () => this.workbookActions.annotate(),
           editAppearance: () => this.workbookActions.editAppearance(),
+          editNumberFormat: () => this.workbookActions.editNumberFormat(),
           namedRanges: () => this.workbookActions.namedRanges(),
           openSelectionMenu: (kind, trigger) => this.workbookActions.selectionMenu(kind, trigger),
         },

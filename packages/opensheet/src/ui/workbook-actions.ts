@@ -16,6 +16,7 @@ import { showCopyRangeDialog } from './copy-range-dialog.js';
 import { showFilterDialog } from './filter-dialog.js';
 import { showFitAxisSizesDialog } from './fit-axis-sizes-dialog.js';
 import { showNamedRangeDialog } from './named-range-dialog.js';
+import { showNumberFormatDialog } from './number-format-dialog.js';
 import { showPasteDialog } from './paste-dialog.js';
 import { showSeriesDialog } from './series-dialog.js';
 import { showSortDialog } from './sort-dialog.js';
@@ -177,6 +178,16 @@ export class WorkbookActions {
     const ctx = this.context();
     if (!ctx || this.host.preserveFocus()) return;
     this.host.run(ctx.item('Cell appearance', () => this.appearance(ctx)).action!);
+  }
+
+  editNumberFormat() {
+    const ctx = this.context();
+    if (!ctx || this.host.preserveFocus()) return;
+    this.host.run(
+      ctx.item('Custom number format', () =>
+        showNumberFormatDialog(ctx.book, ctx.selection, ctx.feedback, () => ctx.check(true)),
+      ).action!,
+    );
   }
 
   namedRanges() {

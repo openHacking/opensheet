@@ -1,0 +1,35 @@
+{
+  "checkedAt": "2026-12-04T21:14:15.677500+00:00",
+  "scope": "Synthetic Chromium custom-format dialog export, independent Calc CSV conversion and direct source OOXML inspection.",
+  "reader": "LibreOfficeDev 26.8.0.0.alpha0 2c87e51eeaa2b413ff4ae097b2705eea1995d8e5",
+  "rows": [
+    {
+      "cell": "A1",
+      "value": -1234.56,
+      "numberFormat": "#,##0.00;(#,##0.00);\"—\"",
+      "calcDisplay": "(1,234.56)"
+    },
+    {
+      "cell": "B1",
+      "value": 0.0,
+      "numberFormat": "#,##0.00;(#,##0.00);\"—\"",
+      "calcDisplay": "—"
+    },
+    {
+      "cell": "C1",
+      "value": 1000.0,
+      "numberFormat": "General",
+      "calcDisplay": "1000"
+    }
+  ],
+  "files": {
+    "xlsx": {
+      "path": "custom-number-format-reader-2026-12-05.xlsx",
+      "sha256": "387c1d6b9284cf937ccee3e40150144dd70496c6097ef6270da40440e8c76cad"
+    },
+    "csv": {
+      "path": "custom-number-format-reader-2026-12-05.csv",
+      "sha256": "25c18bec805f31b8f8dc577060caa03e080c249b240f2724e35550d25fa54873"
+    }
+  }
+}

@@ -209,6 +209,37 @@ test('warns about unsupported numeric display and retains the XLSX format code',
     return { value: await sheet.range('A1').getValues(), format: cell?.numberFormat };
   });
   expect(detail).toEqual({ value: [[1234]], format: '0.##E+00' });
+
+  const revision = () => page.evaluate(() => window.opensheet.getWorkbook().revision);
+  const before = await revision();
+  const open = async () => {
+    await picker.selectOption({ label: 'Custom format…' });
+    return page.getByRole('dialog', { name: 'Custom number format — A1' });
+  };
+  const unchanged = await open();
+  await expect(unchanged.getByLabel('Format code')).toHaveValue(detail.format!);
+  await unchanged.getByRole('button', { name: 'Apply' }).click();
+  await expect(unchanged).toBeHidden();
+  expect(await revision()).toBe(before);
+
+  const edit = await open();
+  await edit.getByLabel('Format code').fill('0.000E+00');
+  await expect(edit.getByLabel('Format preview')).toHaveText('Preview: 1.234E+03');
+  await edit.getByRole('button', { name: 'Apply' }).click();
+  await expect(edit).toBeHidden();
+  expect(await revision()).toBe(before + 1);
+  expect(
+    await page.evaluate(async () => {
+      const book = window.opensheet.getWorkbook();
+      const [sheet] = book.getSheets();
+      const cell = await book.getCell(sheet.id, 0, 0);
+      return {
+        legacyFormat: cell?.numberFormat,
+        styleFormat: book.getStyle(cell?.styleId).numberFormat,
+        display: await sheet.range('A1').getDisplayValues(),
+      };
+    }),
+  ).toEqual({ styleFormat: '0.000E+00', display: [['1.234E+03']] });
 });
 
 test('imports common slash date-time formats without losing the displayed time', async ({
