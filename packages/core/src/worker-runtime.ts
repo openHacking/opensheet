@@ -216,6 +216,7 @@ export function serveWorker(scope: {
                 args[2],
                 true,
                 readTiming,
+                args[4],
               );
               break;
             case 'execute':

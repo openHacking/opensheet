@@ -1022,6 +1022,14 @@ The [10m production repeat](../benchmarks/capacity-c514cd1-2026-12-03-10m-select
 
 The repeat's scroll P95 was 20.6, 20.3 and 20.1 ms. The previous range was 20.1–20.5 ms. The P95 ranges overlap. The cause of the earlier intermittent threshold failure remains open.
 
+# Viewport prefetch queue (2026-12-05)
+
+Each `prefetch()` call submits at most eight outstanding 64 × 32 page requests, with overlapping in-flight pages shared between calls. Larger requests keep their original bounds and continue in batches. The Worker checks the requested revision before reading a page. After a revision change, stale pages cannot enter the viewport cache and the prefetch stops submitting more batches. The eight-page limit applies per call.
+
+The Chromium, Firefox and WebKit fixture holds a 13-page prefetch before the first reply. It observes eight submissions, verifies a second call over those eight pages shares them, performs an explicit read while they are held, and checks all 13 cached values after releasing them. A second run deletes rows while a batch is held. The Worker reports eight revision conflicts, no further pages are submitted, and the current viewport can be fetched. In a Chromium control, increasing the bound to 64 admitted all 13 requests. Independently bypassing the revision guard produced an out-of-bounds error after deletion. [Browser test](../tests/e2e/prefetch-queue.spec.ts).
+
+An untraced 1m mixed-cell run used the production preview on AC-powered Apple M4 / headless Chromium 153. Each of the three rounds verified all generated cells, checked undo and redo and compared 28,009 cached viewport values and displays. The harness checked the served HTML and ten assets against the local build. Edit P95 was 20.2, 20.6 and 25.1 ms. Scroll P95 was 20.2, 20.1 and 20.0 ms. Reopen took 115.1, 130.0 and 132.7 ms. A paired timing comparison, peak memory and reference-device performance remain open. [Raw samples](../benchmarks/capacity-2026-12-05-prefetch-queue-1m.json).
+
 # Untraced production capacity repeat (2026-12-03)
 
 The production build from tracked commit `1a82b6a` ran the 1m and 10m mixed fixtures sequentially in headless Chromium 153 on an AC-powered Apple M4 with 16 GiB RAM and macOS 26.5. Both runs verified the same served HTML and ten assets before and after measurement. Source fingerprints match across the two reports. Untracked workspace files account for the recorded dirty status. Worker operation tracing, CPU profiling and process sampling were disabled. The budget was 256 MiB and the limits stayed at 100 ms edit P95, 33 ms scroll P95 and 10 s reopen.

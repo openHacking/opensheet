@@ -2194,7 +2194,19 @@ export class Engine {
     }
     return { revision, row: vertical ? last : row, column: vertical ? column : last };
   }
-  async read(sheetId: string, range: Rect, values = true, render = true, timing?: ReadTiming) {
+  async read(
+    sheetId: string,
+    range: Rect,
+    values = true,
+    render = true,
+    timing?: ReadTiming,
+    expectedRevision?: number,
+  ) {
+    assert(
+      expectedRevision === undefined || expectedRevision === this.head.revision,
+      'REVISION_CONFLICT',
+      'Workbook changed before range read',
+    );
     const sh = this.metadata.snapshot.sheets.find((s) => s.id === sheetId);
     assert(sh, 'INVALID_ARGUMENT', 'Unknown sheet');
     checkBounds(sh, range);

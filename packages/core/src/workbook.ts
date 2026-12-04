@@ -161,7 +161,7 @@ export class Workbook {
   private nextId = 0;
   private disposed = false;
   private cache: ByteCache<RangeData>;
-  private loading = new Map<string, Promise<void>>();
+  private loading = new Map<string, Promise<boolean>>();
   private listeners = new Map<(commit: Commit) => void, () => void>();
   private progressListeners = new Set<(progress: Progress) => void>();
   private dataListeners = new Set<() => void>();
@@ -986,17 +986,18 @@ export class Workbook {
   }
   async prefetch(sheet: string, range: Rect) {
     const sh = this.sheetData(sheet);
-    checkBounds(sh, range);
+    const bounds = { ...range };
+    checkBounds(sh, bounds);
     const revision = this.revision;
-    const tasks: Promise<void>[] = [];
+    const tasks: Promise<boolean>[] = [];
     for (
-      let row = Math.floor(range.startRow / BLOCK_ROWS) * BLOCK_ROWS;
-      row < range.endRow;
+      let row = Math.floor(bounds.startRow / BLOCK_ROWS) * BLOCK_ROWS;
+      row < bounds.endRow;
       row += BLOCK_ROWS
     )
       for (
-        let col = Math.floor(range.startColumn / BLOCK_COLUMNS) * BLOCK_COLUMNS;
-        col < range.endColumn;
+        let col = Math.floor(bounds.startColumn / BLOCK_COLUMNS) * BLOCK_COLUMNS;
+        col < bounds.endColumn;
         col += BLOCK_COLUMNS
       ) {
         const a = blockAddress(sheet, row, col);
@@ -1013,6 +1014,7 @@ export class Workbook {
             },
             true,
             'viewport',
+            revision,
           ])
             .then((data: RangeData) => {
               if (
@@ -1025,7 +1027,14 @@ export class Workbook {
                 // cache boundary so callers cannot mutate cached workbook state.
                 this.cache.set(a, freeze(data, true));
                 for (const fn of this.dataListeners) notifyObserver(fn);
+                return true;
               }
+              return false;
+            })
+            .catch((error: unknown) => {
+              if (error instanceof OpenSheetError && error.code === 'REVISION_CONFLICT')
+                return false;
+              throw error;
             })
             .finally(() => {
               if (this.loading.get(a) === task) this.loading.delete(a);
@@ -1033,6 +1042,12 @@ export class Workbook {
           this.loading.set(a, task);
         }
         tasks.push(task);
+        if (tasks.length === 8) {
+          // Keep a large prefetch from filling the shared Worker queue with reads.
+          const loaded = await Promise.all(tasks);
+          if (loaded.includes(false) || this.disposed || revision !== this.revision) return;
+          tasks.length = 0;
+        }
       }
     await Promise.all(tasks);
   }
