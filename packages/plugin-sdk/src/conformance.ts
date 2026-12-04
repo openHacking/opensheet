@@ -2,12 +2,16 @@ import { PluginRegistry } from './registry.js';
 import type { Workbook } from '@opensheetjs/core';
 import type { Plugin, PluginHost } from './types.js';
 
+/** @experimental Diagnostic result fields may evolve with the conformance checks. */
 export interface PluginConformanceResult {
   checks: Array<{ name: string; passed: boolean; detail?: string }>;
   passed: boolean;
 }
 
-/** Exercise a plugin bundle against an isolated host. This runs plugin code and cleanup. */
+/**
+ * Exercise a plugin bundle against an isolated host. This runs plugin code and cleanup.
+ * @experimental Conformance checks and results may change as the plugin SDK evolves.
+ */
 export function checkPluginConformance(
   createPlugins: () => Plugin[],
   host: PluginHost,

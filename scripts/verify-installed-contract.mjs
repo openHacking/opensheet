@@ -3,11 +3,16 @@ import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { join } from 'node:path';
+import { fileURLToPath, pathToFileURL } from 'node:url';
 import * as core from '@opensheetjs/core';
 import { contractJSON, contractSchemas } from './contract-schemas.mjs';
+import { previewDeclarationInventory } from './preview-contract.mjs';
 
-const contractRoot = process.argv[2];
-assert.ok(contractRoot, 'Pass the directory containing the API manifest and schemas');
+const [contractRoot, typescript, packageNames] = process.argv.slice(2);
+assert.ok(
+  contractRoot && typescript && packageNames,
+  'Pass the contract directory, TypeScript path and package names',
+);
 const coreEntry = import.meta.resolve('@opensheetjs/core');
 const { z } = createRequire(coreEntry)('zod');
 const installedCore = JSON.parse(readFileSync(new URL('../package.json', coreEntry), 'utf8'));
@@ -66,6 +71,25 @@ for (const name of manifest.workbookMethods)
     `Missing installed Workbook.${name}`,
   );
 
+const { default: ts } = await import(pathToFileURL(typescript));
+const packageDirectories = JSON.parse(packageNames).map((name) =>
+  fileURLToPath(new URL('../', import.meta.resolve(name))),
+);
+const preview = previewDeclarationInventory(ts, packageDirectories);
+assert.deepEqual(manifest.preview, preview, 'API manifest preview declarations differ');
+const documented = new Set([
+  ...Object.entries(manifest.entrypoints).flatMap(([module, names]) =>
+    names.map((name) => `${module}:${name}`),
+  ),
+  ...manifest.workbookMethods.map((name) => `@opensheetjs/core:Workbook.${name}`),
+  ...manifest.sheetMethods.map((name) => `@opensheetjs/core:Sheet.${name}`),
+]);
+for (const { entrypoint, name } of preview)
+  assert.ok(
+    !documented.has(`${entrypoint}:${name}`),
+    `Preview declaration also listed in the API inventory: ${entrypoint}:${name}`,
+  );
+
 console.log(
   JSON.stringify({
     manifestSha256: hash(manifestBytes),
@@ -74,5 +98,6 @@ console.log(
     commandCount: manifest.commands.length,
     runtimeExports,
     workbookMethods: manifest.workbookMethods.length,
+    preview,
   }),
 );

@@ -1,8 +1,10 @@
 import { createRequire } from 'node:module';
-import { readFileSync, writeFileSync, mkdirSync } from 'node:fs';
+import { readFileSync, writeFileSync, mkdirSync, readdirSync } from 'node:fs';
+import ts from 'typescript';
 import * as core from '../packages/core/dist/index.js';
 import { contractJSON, contractSchemas } from './contract-schemas.mjs';
 import { documentedErrorCodes } from './error-contract.mjs';
+import { previewDeclarationInventory } from './preview-contract.mjs';
 const { z } = createRequire(new URL('../packages/core/package.json', import.meta.url))('zod');
 const schemas = contractSchemas(core, z);
 mkdirSync('schemas', { recursive: true });
@@ -85,8 +87,15 @@ writeFileSync(
     ],
     commands: Object.keys(core.commandSchemas),
     errors: documentedErrorCodes(),
+    preview: previewDeclarationInventory(
+      ts,
+      readdirSync('packages', { withFileTypes: true })
+        .filter((entry) => entry.isDirectory())
+        .map((entry) => `packages/${entry.name}`),
+    ),
     docs: [
       'docs/api.md',
+      'docs/api-compatibility.md',
       'docs/commands.md',
       'docs/errors.md',
       'docs/plugins.md',

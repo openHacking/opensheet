@@ -162,16 +162,29 @@ console.log(JSON.stringify({imported:names.length,values}));`;
     }),
   );
   assert.deepEqual(result, { imported: directories.length, values: [[7, 8]] });
-  for (const file of ['contract-schemas.mjs', 'verify-installed-contract.mjs'])
+  for (const file of [
+    'contract-schemas.mjs',
+    'preview-contract.mjs',
+    'verify-installed-contract.mjs',
+  ])
     writeFileSync(join(consumer, file), readFileSync(join(root, 'scripts', file)));
   const checkContract = (path) =>
     JSON.parse(
-      execFileSync(process.execPath, [join(consumer, 'verify-installed-contract.mjs'), path], {
-        cwd: consumer,
-        encoding: 'utf8',
-        stdio: 'pipe',
-        timeout: 30000,
-      }),
+      execFileSync(
+        process.execPath,
+        [
+          join(consumer, 'verify-installed-contract.mjs'),
+          path,
+          join(root, 'node_modules/typescript/lib/typescript.js'),
+          JSON.stringify(names),
+        ],
+        {
+          cwd: consumer,
+          encoding: 'utf8',
+          stdio: 'pipe',
+          timeout: 30000,
+        },
+      ),
     );
   report.contract = checkContract(root);
   const manifest = JSON.parse(readFileSync(join(root, 'api-manifest.json'), 'utf8'));
@@ -202,6 +215,14 @@ console.log(JSON.stringify({imported:names.length,values}));`;
     'claimed Workbook method missing from package',
     /Missing installed Workbook\.missingMethod/,
   );
+  writeProbe({
+    ...manifest,
+    preview: [
+      ...manifest.preview,
+      { entrypoint: '@opensheetjs/core', name: 'missingPreview', kind: 'export' },
+    ],
+  });
+  rejectContract('invented preview declaration', /API manifest preview declarations differ/);
   writeProbe(manifest);
   const commands = join(probe, 'schemas/commands.schema.json');
   const changed = JSON.parse(readFileSync(commands, 'utf8'));

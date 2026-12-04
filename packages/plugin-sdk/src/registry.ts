@@ -65,7 +65,10 @@ export class PluginRegistry {
   get<T = unknown>(id: string) {
     return this.installed.get(id)?.api as T | undefined;
   }
-  /** Return detached declarations in dependency installation order. */
+  /**
+   * Return detached declarations in dependency installation order.
+   * @experimental The restoration declaration contract is still under review.
+   */
   definitions(): Plugin[] {
     return [...this.installed.values()].map(({ definition }) => ({
       ...definition,

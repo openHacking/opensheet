@@ -163,8 +163,26 @@
     "WEB_LOCKS_UNAVAILABLE",
     "WORKBOOK_DELETED"
   ],
+  "preview": [
+    {
+      "entrypoint": "@opensheetjs/plugin-sdk",
+      "name": "PluginConformanceResult",
+      "kind": "type"
+    },
+    {
+      "entrypoint": "@opensheetjs/plugin-sdk",
+      "name": "PluginRegistry.definitions",
+      "kind": "member"
+    },
+    {
+      "entrypoint": "@opensheetjs/plugin-sdk",
+      "name": "checkPluginConformance",
+      "kind": "export"
+    }
+  ],
   "docs": [
     "docs/api.md",
+    "docs/api-compatibility.md",
     "docs/commands.md",
     "docs/errors.md",
     "docs/plugins.md",

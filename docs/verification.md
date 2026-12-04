@@ -1,5 +1,11 @@
 # Verification
 
+## Preview declarations in the candidate contract (2026-12-04)
+
+The manifest derives its `preview` list from emitted TypeScript declarations. The candidate lists `checkPluginConformance`, `PluginConformanceResult` and `PluginRegistry.definitions()` under `@opensheetjs/plugin-sdk`. The TypeScript fixture checks a marked function, interface and public class member, follows re-export aliases including a type-only alias, and excludes private and protected members. [Compatibility policy](api-compatibility.md#explicit-preview-declarations), [declaration test](../scripts/preview-contract.test.mjs).
+
+The release consumer unpacked and installed all ten candidate packages and found the same three preview declarations in the installed files. The gate rejected a preview entry missing from those declarations. The existing checks verified five generated schemas, the listed runtime exports and the installed TypeScript consumer. Chromium, Firefox and WebKit passed all nine selected plugin diagnostics and workbook replacement cases. The candidate remains a development preview, with the full beta freeze tracked in DX-01. [Release report](../benchmarks/release-pack-preview-contract-2026-12-04.json), [consumer lock](../benchmarks/release-pack-preview-contract-2026-12-04.consumer-lock.yaml).
+
 ## SDK error code contract (2026-12-04)
 
 The generated API manifest retains its existing 19 error names and adds seven codes already used by the SDK. The error reference describes recovery for each code and distinguishes package-owned codes from browser exceptions and host errors forwarded at runtime. The workspace check parses package TypeScript sources and compares literal codes used by imported OpenSheet error helpers against the documented inventory, with a separate entry for the forwarded browser quota error. In an isolated copy, an undocumented source code, a removed documentation row and a duplicate row each caused the check to fail. [Error reference](errors.md), [coverage check](../scripts/error-contract.test.mjs).
