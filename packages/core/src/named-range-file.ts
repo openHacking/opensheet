@@ -185,19 +185,36 @@ export async function stageNamedRangeDowngrade(
   return stageConditionalFile(legacy, stage, signal);
 }
 
-function requireLegacyFormula(expression: string) {
+function changesNamedParse(expression: string, compareErrors = false) {
   try {
     parseFormula(expression);
-    return;
-  } catch {
-    // A formula rejected in both grammars has no valid name references to lose.
+    return false;
+  } catch (legacyError) {
     try {
       parseNamedFormula(expression);
-    } catch {
-      return;
+      return true;
+    } catch (namedError) {
+      const message = (error: unknown) => (error instanceof Error ? error.message : '#VALUE!');
+      return compareErrors && message(legacyError) !== message(namedError);
     }
   }
-  assert(false, 'UNSUPPORTED_FEATURE', 'Named formulas cannot be represented in schema 5');
+}
+
+function requireLegacyFormula(expression: string) {
+  assert(
+    !changesNamedParse(expression),
+    'UNSUPPORTED_FEATURE',
+    'Named formulas cannot be represented in schema 5',
+  );
+}
+
+export function requireUnchangedFormulaOnNamedUpgrade(expression: string, location: () => string) {
+  if (!changesNamedParse(expression, true)) return;
+  assert(
+    false,
+    'UNSUPPORTED_FEATURE',
+    `The formula at ${location()} would change meaning with named ranges enabled. Update it in the source and save a new backup.`,
+  );
 }
 
 /** Decode a native JSON header for read-only access. */

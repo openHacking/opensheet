@@ -100,6 +100,7 @@ for (const fault of [
           const before = await targetStorage();
           const oldRevision = target.revision;
           const controller = new AbortController();
+          const upgradeToNamedRanges = fault !== 'none';
           const interrupted = fault.startsWith('terminate-');
           let faultReached: string | undefined;
           if (fault === 'quota' || interrupted) {
@@ -119,7 +120,10 @@ for (const fault of [
             if (fault === 'cancel') controller.abort();
           });
           const code = await target
-            .importMigrationBackup(source, backup, { signal: controller.signal })
+            .importMigrationBackup(source, backup, {
+              signal: controller.signal,
+              upgradeToNamedRanges,
+            })
             .then(
               () => 'committed',
               (error: { code: string }) => error.code,
@@ -143,6 +147,7 @@ for (const fault of [
             await target.importMigrationBackup(
               source,
               fault === 'source-edit' ? await save() : backup,
+              { upgradeToNamedRanges },
             );
           }
           const lastRevision = target.revision;
@@ -160,6 +165,8 @@ for (const fault of [
             sourceRevision,
             currentSourceRevision: source.revision,
             sourceCanRedo: source.canRedo,
+            sourceUsesNames: source.usesNamedFormulas(),
+            targetUsesNames: target.usesNamedFormulas(),
             targetCanUndo: target.canUndo,
             targetCanRedo: target.canRedo,
             lastRevision,
@@ -199,6 +206,8 @@ for (const fault of [
     expect(result.formula).toEqual([['SUM(A1:A6400)']]);
     expect(result.targetCanUndo).toBe(false);
     expect(result.targetCanRedo).toBe(false);
+    expect(result.sourceUsesNames).toBe(false);
+    expect(result.targetUsesNames).toBe(fault !== 'none');
     expect(result.sourceUnchanged).toBe(fault !== 'source-edit');
     expect(result.currentSourceRevision).toBe(
       result.sourceRevision + Number(fault === 'source-edit'),

@@ -13,15 +13,17 @@ const output = process.argv[2];
 const args = process.argv.slice(3);
 const injectHeadAbort = args.includes('--head-abort');
 const namedCopy = args.includes('--named-copy');
+const namedUpgrade = args.includes('--named-upgrade');
 const packLocal = args.includes('--pack-local');
 const artifactOptions = args.filter((arg) => arg.startsWith('--artifacts='));
 if (
   artifactOptions.length > 1 ||
   (packLocal && artifactOptions.length) ||
+  (namedUpgrade && !namedCopy) ||
   new Set(args).size !== args.length ||
   args.some(
     (arg) =>
-      !['--head-abort', '--named-copy', '--pack-local'].includes(arg) &&
+      !['--head-abort', '--named-copy', '--named-upgrade', '--pack-local'].includes(arg) &&
       !arg.startsWith('--artifacts='),
   )
 )
@@ -31,7 +33,7 @@ const artifacts = resolve(
 );
 if (!output)
   throw new Error(
-    'Usage: node scripts/historical-upgrade-acceptance.mjs NEW_REPORT.json [--named-copy] [--head-abort] [--pack-local | --artifacts=DIRECTORY]',
+    'Usage: node scripts/historical-upgrade-acceptance.mjs NEW_REPORT.json [--named-copy [--named-upgrade]] [--head-abort] [--pack-local | --artifacts=DIRECTORY]',
   );
 const temp = mkdtempSync(join(tmpdir(), 'opensheet-upgrade-'));
 const hash = (bytes) => createHash('sha256').update(bytes).digest('hex');
@@ -42,6 +44,7 @@ const report = {
   results: [],
   injectHeadAbort,
   namedCopy,
+  namedUpgrade,
   artifactDirectory: packLocal ? null : artifacts,
   scope:
     'Published npm core 0.1.1 and candidate archives, separately installed and esbuild-bundled in one localhost origin. Optional head-transaction abort is injected into the served candidate Worker. One synthetic workbook per browser. Physical crash recovery and in-place downgrade are outside this run.',
@@ -184,7 +187,7 @@ IDBObjectStore.prototype.put = function(...args) {
       const page = await browser.newPage();
       await page.goto(url);
       const result = await page.evaluate(
-        async ({ injectHeadAbort, namedCopy }) => {
+        async ({ injectHeadAbort, namedCopy, namedUpgrade }) => {
           const old = await import('/old/main.js'),
             next = await import('/new/main.js');
           const database = 'upgrade-' + crypto.randomUUID();
@@ -394,7 +397,9 @@ IDBObjectStore.prototype.put = function(...args) {
                 const triggered = await armHeadAbort(copy);
                 let error;
                 try {
-                  await copy.importMigrationBackup(source, historicalBinary);
+                  await copy.importMigrationBackup(source, historicalBinary, {
+                    upgradeToNamedRanges: namedUpgrade,
+                  });
                 } catch (failure) {
                   error = failure.code;
                 }
@@ -409,7 +414,11 @@ IDBObjectStore.prototype.put = function(...args) {
                   value: (await copy.getSheets()[0].range('A1').getValues())[0][0],
                 };
               }
-              await copy.importMigrationBackup(source, historicalBinary);
+              await copy.importMigrationBackup(source, historicalBinary, {
+                upgradeToNamedRanges: namedUpgrade,
+              });
+              const initialSchema = (await copy.toNativeJSON()).schemaVersion;
+              const initialEngineFormat = await persistedEngineFormat();
               const [data, rates] = copy.getSheets();
               const restored = await data.range('A1:C1').getValues();
               const display = await copy.display(data.id, 0, 1);
@@ -461,6 +470,8 @@ IDBObjectStore.prototype.put = function(...args) {
                 distinctWorkbook: copyId !== id && copy.id === copyId,
                 audit,
                 interruptedImport,
+                initialSchema,
+                initialEngineFormat,
                 restored,
                 display,
                 metadataBeforeNaming,
@@ -625,7 +636,7 @@ IDBObjectStore.prototype.put = function(...args) {
             oldReopen,
           };
         },
-        { injectHeadAbort, namedCopy },
+        { injectHeadAbort, namedCopy, namedUpgrade },
       );
       report.results.push({ engine, browser: browser.version(), ...result });
       save();
@@ -690,6 +701,8 @@ IDBObjectStore.prototype.put = function(...args) {
                 }
               : undefined,
             restored: [[7, 5, 12]],
+            initialSchema: namedUpgrade ? 6 : 3,
+            initialEngineFormat: namedUpgrade ? 4 : 1,
             display: '5.00',
             metadataBeforeNaming: expectedMetadata,
             newHistory: true,

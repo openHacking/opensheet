@@ -236,7 +236,7 @@ export function serveWorker(scope: {
               result = await engine.importBinary(args[0]);
               break;
             case 'importMigrationBackup':
-              result = await engine.importMigrationBackup(args[0], args[1], args[2]);
+              result = await engine.importMigrationBackup(args[0], args[1], args[2], args[3]);
               break;
             case 'importJSON':
               result = await engine.importJSON(args[0]);

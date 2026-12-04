@@ -1,5 +1,15 @@
 # Verification
 
+## Guarded upgrade to named ranges (2026-12-04)
+
+The guarded migration API can publish an OSB3–5 backup directly to engine version 4. The new workbook exports schema-6 JSON and OSB6 immediately, before any name is defined. OSB6 sources retain their existing names. The original workbook and its undo and redo history remain available for rollback. [API](api.md#native-json-and-binary-io), [format and rollout policy](adr/0001-native-format-versions.md).
+
+Chromium, Firefox and WebKit verify four source versions with formulas, rules, signed zero, direct number formatting and notes. A legacy formula whose result or parse error would change fails before page staging and identifies its cell. Guarded publication tests check a competing source edit, cancellation, quota failure and termination on either side of publication. [Upgrade tests](../tests/e2e/migration-named-upgrade.spec.ts), [publication tests](../tests/e2e/migration-publication.spec.ts).
+
+The installed 0.1.1 package produced the source and OSB3 backup in each browser. The candidate's first publication was aborted and all four stores matched their previous snapshot. Retry published schema 6 and engine format 4 before creating a name. The released package later reopened the retained source and verified undo and redo. The candidate also rejects unsupported JSON and binary versions with `UNSUPPORTED_VERSION` while retaining destination data and history. Physical interruption and in-place downgrade remain outside this evidence. [Browser results, package and Worker hashes, and lockfile references](../benchmarks/historical-guarded-named-upgrade-2026-12-04.json).
+
+Reproduce after `pnpm build` with `node scripts/historical-upgrade-acceptance.mjs benchmarks/NEW-REPORT.json --named-copy --named-upgrade --head-abort --pack-local`.
+
 ## Reopening a failed workbook session (2026-12-04)
 
 **Reopen workbook** in the playground's document bar opens the saved workbook in a new session. It uses the attached workbook ID and the active scene's database. The editor keeps its current session until the candidate opens. If a draft exists or starts during opening, recovery leaves the draft available and releases the unused candidate. Check unconfirmed edits against the reopened revision and use an independent backup if browser storage is lost. [Recovery guidance](runtime-capabilities.md#recovering-a-failed-workbook-session).

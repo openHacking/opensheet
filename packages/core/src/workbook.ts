@@ -1952,7 +1952,7 @@ export class Workbook {
   async importMigrationBackup(
     source: Workbook,
     backup: Blob,
-    options: { signal?: AbortSignal } = {},
+    options: { signal?: AbortSignal; upgradeToNamedRanges?: boolean } = {},
   ) {
     assert(
       source instanceof Workbook && source.id !== this.id && backup instanceof Blob,
@@ -1970,12 +1970,18 @@ export class Workbook {
       'Invalid migration options',
     );
     validateAbortSignal(options.signal, 'Invalid migration abort signal');
+    const { upgradeToNamedRanges, signal } = options;
+    assert(
+      upgradeToNamedRanges === undefined || typeof upgradeToNamedRanges === 'boolean',
+      'INVALID_ARGUMENT',
+      'Invalid named-range upgrade option',
+    );
     await Promise.all([source.ready(), this.ready()]);
     return this.importNative(
       'importMigrationBackup',
-      [source.id, source.revision, backup],
+      [source.id, source.revision, backup, upgradeToNamedRanges],
       [],
-      options.signal,
+      signal,
     );
   }
   private async importNative(

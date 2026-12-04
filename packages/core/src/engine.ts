@@ -27,7 +27,7 @@ import {
 import { compareSortKeys, sortColumns, sortKey } from './sort-values.js';
 import { AxisIndex } from './axis-index.js';
 import { overlay } from './copy-on-write.js';
-import { contains, intersects, validateRect } from './address.js';
+import { address as cellAddress, contains, intersects, validateRect } from './address.js';
 import { parseFormula, parseNamedFormula, type AST } from '@opensheetjs/formula';
 import { decodeBlock, encodeBlock, ColumnPage, type EncodedBlock } from './block-codec.js';
 import {
@@ -44,6 +44,7 @@ import { decodeNativeRuleMetadata, decodeValidationMetadata } from './validation
 import {
   decodeNamedRangeMetadata,
   namedRangeSheets,
+  requireUnchangedFormulaOnNamedUpgrade,
   validateNamedRangeFileGeometry,
   withNativeMetadata,
   type NativeWorkbookFile,
@@ -184,7 +185,9 @@ type Metadata = {
 };
 type ImportMetadata = { file: WorkbookFile; validation?: Metadata['validation'] };
 type BinaryImportSource = Blob | Uint8Array | ReadableStream<Uint8Array>;
-type ImportSource = { json: NativeWorkbookFile | JSONSource } | { binary: BinaryImportSource };
+type ImportSource =
+  | { json: NativeWorkbookFile | JSONSource }
+  | { binary: BinaryImportSource; upgradeToNamedRanges?: boolean };
 type StoredWorkbook =
   | WorkbookFile
   | (Omit<WorkbookFile, 'schemaVersion'> & { schemaVersion: 4 | 5 | 6 });
@@ -2678,15 +2681,35 @@ export class Engine {
       decodeValidationMetadata(file, false),
     );
   }
-  async importMigrationBackup(sourceId: string, sourceRevision: number, backup: Blob) {
+  async importMigrationBackup(
+    sourceId: string,
+    sourceRevision: number,
+    backup: Blob,
+    upgradeToNamedRanges = false,
+  ) {
     assert(this.writer, 'READ_ONLY', 'Workbook is open in another tab');
     assert(
       sourceId !== this.id && typeof sourceId === 'string' && backup instanceof Blob,
       'INVALID_ARGUMENT',
       'Migration requires a separate source workbook and a native backup',
     );
-    const { sourceHead } = await this.auditHistory(sourceId, sourceRevision, backup);
-    return this.importStaged({ binary: backup }, this.head.budget, undefined, sourceHead);
+    assert(
+      typeof upgradeToNamedRanges === 'boolean',
+      'INVALID_ARGUMENT',
+      'Invalid named-range upgrade option',
+    );
+    const { sourceHead } = await this.auditHistory(
+      sourceId,
+      sourceRevision,
+      backup,
+      upgradeToNamedRanges,
+    );
+    return this.importStaged(
+      { binary: backup, upgradeToNamedRanges },
+      this.head.budget,
+      undefined,
+      sourceHead,
+    );
   }
   /** Internal round trip for the experimental validation format. */
   async importVerifiedValidationUpgrade(
@@ -2791,7 +2814,7 @@ export class Engine {
             decodedSnapshot = item.snapshot;
             validation = item.validation;
             conditionalFormats = item.conditionalFormats;
-            namedRanges = item.namedRanges;
+            namedRanges = item.namedRanges ?? (source.upgradeToNamedRanges ? [] : undefined);
             nativeValidationSnapshot = item.metadata.schemaVersion !== 3;
           } else {
             await stage(item.bytes, `/${item.sheet}/${item.row}/${item.column}`);
@@ -4954,7 +4977,12 @@ export class Engine {
     return (await this.auditHistory(this.id, revision, backup)).verification;
   }
 
-  private async auditHistory(workbookId: string, revision: number, backup?: Blob) {
+  private async auditHistory(
+    workbookId: string,
+    revision: number,
+    backup?: Blob,
+    upgradeToNamedRanges = false,
+  ) {
     this.check();
     const stored = await this.db.get<Head>('heads', workbookId);
     this.check();
@@ -5010,7 +5038,7 @@ export class Engine {
           reader.exportNativeMetadata(revision);
         file.styles = ids.map((id) => reader.metadata.snapshot.styles[id]);
         const expected = withNativeMetadata(file, validation, conditionalFormats, namedRanges);
-        compare = await openMigrationBackup(
+        const comparePage = await openMigrationBackup(
           backup,
           expected,
           addresses.length,
@@ -5018,6 +5046,43 @@ export class Engine {
           reader.metadata.importRevision === revision,
           controller.signal,
         );
+        compare = comparePage;
+        if (upgradeToNamedRanges && !namedRanges) {
+          const checkpoint = verificationYield(controller.signal);
+          for (const rules of Object.values(validation ?? {}))
+            for (const { id, rule } of rules)
+              if (rule.kind === 'formula') {
+                await checkpoint();
+                requireUnchangedFormulaOnNamedUpgrade(
+                  rule.expression,
+                  () => `validation rule ${id}`,
+                );
+              }
+          for (const rules of Object.values(conditionalFormats ?? {}))
+            for (const { id, condition } of rules)
+              if (condition.kind === 'formula') {
+                await checkpoint();
+                requireUnchangedFormulaOnNamedUpgrade(
+                  condition.expression,
+                  () => `conditional format rule ${id}`,
+                );
+              }
+          compare = async (address: string, page: ColumnPage) => {
+            await comparePage(address, page);
+            for (const { input, rowId, columnId } of page.records())
+              if (input.type === 'formula') {
+                await checkpoint();
+                requireUnchangedFormulaOnNamedUpgrade(input.expression, () => {
+                  const sheet = reader.metadata.snapshot.sheets.find(({ id }) =>
+                    address.startsWith(`${id}/`),
+                  )!;
+                  const row = reader.axis(sheet.rowOrder).get(rowId)!;
+                  const column = reader.axis(sheet.columnOrder).get(columnId)!;
+                  return `${sheet.name}!${cellAddress(row, column)}`;
+                });
+              }
+          };
+        }
       }
       await audit.pages(reader.head.blocks, reader.metadata, addresses, compare);
       await reader.initializeReferences(audit);

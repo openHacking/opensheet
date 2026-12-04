@@ -1,0 +1,2771 @@
+{
+  "startedAt": "2026-12-04T05:56:21.928Z",
+  "source": {
+    "algorithm": "sha256-path-length-content-v1",
+    "files": 464,
+    "sha256": "18becdf7fcfc6ff983f527d1e31ca53516a322576ae403fa66ef74f80184d105"
+  },
+  "node": "v22.19.0",
+  "results": [
+    {
+      "engine": "chromium",
+      "browser": "153.0.8010.12",
+      "oldValues": [
+        [
+          7,
+          5,
+          12
+        ]
+      ],
+      "oldMetadata": {
+        "names": [
+          "Data",
+          "Rates"
+        ],
+        "rates": [
+          [
+            3,
+            10
+          ]
+        ],
+        "rateFormula": "Data!A1+3",
+        "mainFormula": "A1+B1",
+        "mergedValue": "merged",
+        "unicodeStrings": [
+          [
+            "重复文本🙂"
+          ],
+          [
+            "重复文本🙂"
+          ],
+          [
+            "重复文本🙂"
+          ],
+          [
+            "重复文本🙂"
+          ],
+          [
+            "重复文本🙂"
+          ],
+          [
+            "重复文本🙂"
+          ],
+          [
+            "重复文本🙂"
+          ],
+          [
+            "重复文本🙂"
+          ],
+          [
+            "重复文本🙂"
+          ],
+          [
+            "重复文本🙂"
+          ],
+          [
+            "重复文本🙂"
+          ],
+          [
+            "重复文本🙂"
+          ]
+        ],
+        "repeatedStrings": [
+          [
+            "repeat-text"
+          ],
+          [
+            "repeat-text"
+          ],
+          [
+            "repeat-text"
+          ],
+          [
+            "repeat-text"
+          ],
+          [
+            "repeat-text"
+          ],
+          [
+            "repeat-text"
+          ],
+          [
+            "repeat-text"
+          ],
+          [
+            "repeat-text"
+          ],
+          [
+            "repeat-text"
+          ],
+          [
+            "repeat-text"
+          ],
+          [
+            "repeat-text"
+          ],
+          [
+            "repeat-text"
+          ]
+        ],
+        "merges": [
+          {
+            "startRow": 1,
+            "startColumn": 1,
+            "endRow": 2,
+            "endColumn": 3
+          }
+        ],
+        "freeze": {
+          "rows": 1,
+          "columns": 1
+        },
+        "rowSize": 37,
+        "rowHidden": true,
+        "columnSize": 143
+      },
+      "schemaVersion": 3,
+      "json": {
+        "values": [
+          [
+            7,
+            5,
+            12
+          ]
+        ],
+        "display": [
+          [
+            "7",
+            "5.00",
+            "12"
+          ]
+        ]
+      },
+      "imports": {
+        "json": {
+          "rejected": {
+            "error": "UNSUPPORTED_VERSION",
+            "revisionUnchanged": true,
+            "value": "keep",
+            "reopenedRevisionUnchanged": true,
+            "reopenedValue": "keep",
+            "undo": true,
+            "redo": true,
+            "afterRedo": "keep"
+          },
+          "values": [
+            [
+              7,
+              5,
+              12
+            ]
+          ],
+          "display": "5.00",
+          "reopened": [
+            [
+              7,
+              5,
+              12
+            ]
+          ],
+          "metadata": {
+            "names": [
+              "Data",
+              "Rates"
+            ],
+            "rates": [
+              [
+                3,
+                10
+              ]
+            ],
+            "rateFormula": "Data!A1+3",
+            "mainFormula": "A1+B1",
+            "mergedValue": "merged",
+            "unicodeStrings": [
+              [
+                "重复文本🙂"
+              ],
+              [
+                "重复文本🙂"
+              ],
+              [
+                "重复文本🙂"
+              ],
+              [
+                "重复文本🙂"
+              ],
+              [
+                "重复文本🙂"
+              ],
+              [
+                "重复文本🙂"
+              ],
+              [
+                "重复文本🙂"
+              ],
+              [
+                "重复文本🙂"
+              ],
+              [
+                "重复文本🙂"
+              ],
+              [
+                "重复文本🙂"
+              ],
+              [
+                "重复文本🙂"
+              ],
+              [
+                "重复文本🙂"
+              ]
+            ],
+            "repeatedStrings": [
+              [
+                "repeat-text"
+              ],
+              [
+                "repeat-text"
+              ],
+              [
+                "repeat-text"
+              ],
+              [
+                "repeat-text"
+              ],
+              [
+                "repeat-text"
+              ],
+              [
+                "repeat-text"
+              ],
+              [
+                "repeat-text"
+              ],
+              [
+                "repeat-text"
+              ],
+              [
+                "repeat-text"
+              ],
+              [
+                "repeat-text"
+              ],
+              [
+                "repeat-text"
+              ],
+              [
+                "repeat-text"
+              ]
+            ],
+            "merges": [
+              {
+                "startRow": 1,
+                "startColumn": 1,
+                "endRow": 2,
+                "endColumn": 3
+              }
+            ],
+            "freeze": {
+              "rows": 1,
+              "columns": 1
+            },
+            "rowSize": 37,
+            "rowHidden": true,
+            "columnSize": 143
+          }
+        },
+        "binary": {
+          "rejected": {
+            "error": "UNSUPPORTED_VERSION",
+            "revisionUnchanged": true,
+            "value": "keep",
+            "reopenedRevisionUnchanged": true,
+            "reopenedValue": "keep",
+            "undo": true,
+            "redo": true,
+            "afterRedo": "keep"
+          },
+          "values": [
+            [
+              7,
+              5,
+              12
+            ]
+          ],
+          "display": "5.00",
+          "reopened": [
+            [
+              7,
+              5,
+              12
+            ]
+          ],
+          "metadata": {
+            "names": [
+              "Data",
+              "Rates"
+            ],
+            "rates": [
+              [
+                3,
+                10
+              ]
+            ],
+            "rateFormula": "Data!A1+3",
+            "mainFormula": "A1+B1",
+            "mergedValue": "merged",
+            "unicodeStrings": [
+              [
+                "重复文本🙂"
+              ],
+              [
+                "重复文本🙂"
+              ],
+              [
+                "重复文本🙂"
+              ],
+              [
+                "重复文本🙂"
+              ],
+              [
+                "重复文本🙂"
+              ],
+              [
+                "重复文本🙂"
+              ],
+              [
+                "重复文本🙂"
+              ],
+              [
+                "重复文本🙂"
+              ],
+              [
+                "重复文本🙂"
+              ],
+              [
+                "重复文本🙂"
+              ],
+              [
+                "重复文本🙂"
+              ],
+              [
+                "重复文本🙂"
+              ]
+            ],
+            "repeatedStrings": [
+              [
+                "repeat-text"
+              ],
+              [
+                "repeat-text"
+              ],
+              [
+                "repeat-text"
+              ],
+              [
+                "repeat-text"
+              ],
+              [
+                "repeat-text"
+              ],
+              [
+                "repeat-text"
+              ],
+              [
+                "repeat-text"
+              ],
+              [
+                "repeat-text"
+              ],
+              [
+                "repeat-text"
+              ],
+              [
+                "repeat-text"
+              ],
+              [
+                "repeat-text"
+              ],
+              [
+                "repeat-text"
+              ]
+            ],
+            "merges": [
+              {
+                "startRow": 1,
+                "startColumn": 1,
+                "endRow": 2,
+                "endColumn": 3
+              }
+            ],
+            "freeze": {
+              "rows": 1,
+              "columns": 1
+            },
+            "rowSize": 37,
+            "rowHidden": true,
+            "columnSize": 143
+          }
+        }
+      },
+      "namedMigration": {
+        "distinctWorkbook": true,
+        "audit": {
+          "revision": 15,
+          "undoEntries": 13,
+          "redoEntries": 1,
+          "pageChecks": 19
+        },
+        "interruptedImport": {
+          "triggered": true,
+          "error": "AbortError",
+          "storesUnchanged": true,
+          "revisionUnchanged": true,
+          "value": "keep"
+        },
+        "initialSchema": 6,
+        "initialEngineFormat": 4,
+        "restored": [
+          [
+            7,
+            5,
+            12
+          ]
+        ],
+        "display": "5.00",
+        "metadataBeforeNaming": {
+          "names": [
+            "Data",
+            "Rates"
+          ],
+          "rates": [
+            [
+              3,
+              10
+            ]
+          ],
+          "rateFormula": "Data!A1+3",
+          "mainFormula": "A1+B1",
+          "mergedValue": "merged",
+          "unicodeStrings": [
+            [
+              "重复文本🙂"
+            ],
+            [
+              "重复文本🙂"
+            ],
+            [
+              "重复文本🙂"
+            ],
+            [
+              "重复文本🙂"
+            ],
+            [
+              "重复文本🙂"
+            ],
+            [
+              "重复文本🙂"
+            ],
+            [
+              "重复文本🙂"
+            ],
+            [
+              "重复文本🙂"
+            ],
+            [
+              "重复文本🙂"
+            ],
+            [
+              "重复文本🙂"
+            ],
+            [
+              "重复文本🙂"
+            ],
+            [
+              "重复文本🙂"
+            ]
+          ],
+          "repeatedStrings": [
+            [
+              "repeat-text"
+            ],
+            [
+              "repeat-text"
+            ],
+            [
+              "repeat-text"
+            ],
+            [
+              "repeat-text"
+            ],
+            [
+              "repeat-text"
+            ],
+            [
+              "repeat-text"
+            ],
+            [
+              "repeat-text"
+            ],
+            [
+              "repeat-text"
+            ],
+            [
+              "repeat-text"
+            ],
+            [
+              "repeat-text"
+            ],
+            [
+              "repeat-text"
+            ],
+            [
+              "repeat-text"
+            ]
+          ],
+          "merges": [
+            {
+              "startRow": 1,
+              "startColumn": 1,
+              "endRow": 2,
+              "endColumn": 3
+            }
+          ],
+          "freeze": {
+            "rows": 1,
+            "columns": 1
+          },
+          "rowSize": 37,
+          "rowHidden": true,
+          "columnSize": 143
+        },
+        "newHistory": true,
+        "undo": true,
+        "undone": [
+          [
+            7,
+            5,
+            12
+          ]
+        ],
+        "undoName": true,
+        "undoneNames": [],
+        "engineFormatAfterUndo": 4,
+        "redoName": true,
+        "redo": true,
+        "redone": [
+          [
+            7,
+            5,
+            15
+          ]
+        ],
+        "engineFormat": 4,
+        "schema": 6,
+        "jsonAudit": {
+          "identityMatches": true,
+          "sheets": 2,
+          "pages": 2,
+          "cells": 30,
+          "values": [
+            [
+              7,
+              5,
+              15
+            ]
+          ]
+        },
+        "osb": "OSB\u0006",
+        "binaryAudit": {
+          "identityMatches": true,
+          "sheets": 2,
+          "pages": 2,
+          "cells": 30
+        },
+        "oldRejection": {
+          "json": {
+            "code": "INVALID_ARGUMENT",
+            "message": "Invalid workbook file (schemaVersion 3 required)"
+          },
+          "binary": {
+            "code": "INVALID_ARGUMENT",
+            "message": "Unsupported binary format"
+          }
+        },
+        "reopened": [
+          [
+            7,
+            5,
+            15
+          ]
+        ],
+        "reopenedName": {
+          "name": "UnitRate",
+          "scope": null,
+          "target": "Rates",
+          "range": {
+            "startRow": 0,
+            "startColumn": 0,
+            "endRow": 1,
+            "endColumn": 1
+          }
+        },
+        "sourceStoresUnchanged": true,
+        "databaseRestored": true,
+        "rollback": {
+          "values": [
+            [
+              7,
+              5,
+              12
+            ]
+          ],
+          "redo": true,
+          "redone": [
+            [
+              8,
+              5,
+              13
+            ]
+          ],
+          "undo": true,
+          "restored": [
+            [
+              7,
+              5,
+              12
+            ]
+          ]
+        }
+      },
+      "fault": {
+        "triggered": true,
+        "error": "AbortError",
+        "revisionUnchanged": true,
+        "unchanged": true,
+        "historicalValues": [
+          [
+            7,
+            5,
+            12
+          ]
+        ]
+      },
+      "upgrade": {
+        "values": [
+          [
+            7,
+            5,
+            12
+          ]
+        ],
+        "redo": true,
+        "redone": [
+          [
+            8,
+            5,
+            13
+          ]
+        ],
+        "redoneRates": [
+          [
+            3,
+            11
+          ]
+        ],
+        "undo": true,
+        "restored": [
+          [
+            7,
+            5,
+            12
+          ]
+        ],
+        "style": {
+          "bold": true,
+          "numberFormat": "0.00"
+        },
+        "display": "5.00",
+        "reopened": [
+          [
+            7,
+            5,
+            12
+          ]
+        ],
+        "metadata": {
+          "names": [
+            "Data",
+            "Rates"
+          ],
+          "rates": [
+            [
+              3,
+              10
+            ]
+          ],
+          "rateFormula": "Data!A1+3",
+          "mainFormula": "A1+B1",
+          "mergedValue": "merged",
+          "unicodeStrings": [
+            [
+              "重复文本🙂"
+            ],
+            [
+              "重复文本🙂"
+            ],
+            [
+              "重复文本🙂"
+            ],
+            [
+              "重复文本🙂"
+            ],
+            [
+              "重复文本🙂"
+            ],
+            [
+              "重复文本🙂"
+            ],
+            [
+              "重复文本🙂"
+            ],
+            [
+              "重复文本🙂"
+            ],
+            [
+              "重复文本🙂"
+            ],
+            [
+              "重复文本🙂"
+            ],
+            [
+              "重复文本🙂"
+            ],
+            [
+              "重复文本🙂"
+            ]
+          ],
+          "repeatedStrings": [
+            [
+              "repeat-text"
+            ],
+            [
+              "repeat-text"
+            ],
+            [
+              "repeat-text"
+            ],
+            [
+              "repeat-text"
+            ],
+            [
+              "repeat-text"
+            ],
+            [
+              "repeat-text"
+            ],
+            [
+              "repeat-text"
+            ],
+            [
+              "repeat-text"
+            ],
+            [
+              "repeat-text"
+            ],
+            [
+              "repeat-text"
+            ],
+            [
+              "repeat-text"
+            ],
+            [
+              "repeat-text"
+            ]
+          ],
+          "merges": [
+            {
+              "startRow": 1,
+              "startColumn": 1,
+              "endRow": 2,
+              "endColumn": 3
+            }
+          ],
+          "freeze": {
+            "rows": 1,
+            "columns": 1
+          },
+          "rowSize": 37,
+          "rowHidden": true,
+          "columnSize": 143
+        }
+      },
+      "oldReopen": {
+        "values": [
+          [
+            7,
+            5,
+            12
+          ]
+        ],
+        "metadata": {
+          "names": [
+            "Data",
+            "Rates"
+          ],
+          "rates": [
+            [
+              3,
+              10
+            ]
+          ],
+          "rateFormula": "Data!A1+3",
+          "mainFormula": "A1+B1",
+          "mergedValue": "merged",
+          "unicodeStrings": [
+            [
+              "重复文本🙂"
+            ],
+            [
+              "重复文本🙂"
+            ],
+            [
+              "重复文本🙂"
+            ],
+            [
+              "重复文本🙂"
+            ],
+            [
+              "重复文本🙂"
+            ],
+            [
+              "重复文本🙂"
+            ],
+            [
+              "重复文本🙂"
+            ],
+            [
+              "重复文本🙂"
+            ],
+            [
+              "重复文本🙂"
+            ],
+            [
+              "重复文本🙂"
+            ],
+            [
+              "重复文本🙂"
+            ],
+            [
+              "重复文本🙂"
+            ]
+          ],
+          "repeatedStrings": [
+            [
+              "repeat-text"
+            ],
+            [
+              "repeat-text"
+            ],
+            [
+              "repeat-text"
+            ],
+            [
+              "repeat-text"
+            ],
+            [
+              "repeat-text"
+            ],
+            [
+              "repeat-text"
+            ],
+            [
+              "repeat-text"
+            ],
+            [
+              "repeat-text"
+            ],
+            [
+              "repeat-text"
+            ],
+            [
+              "repeat-text"
+            ],
+            [
+              "repeat-text"
+            ],
+            [
+              "repeat-text"
+            ]
+          ],
+          "merges": [
+            {
+              "startRow": 1,
+              "startColumn": 1,
+              "endRow": 2,
+              "endColumn": 3
+            }
+          ],
+          "freeze": {
+            "rows": 1,
+            "columns": 1
+          },
+          "rowSize": 37,
+          "rowHidden": true,
+          "columnSize": 143
+        }
+      }
+    },
+    {
+      "engine": "firefox",
+      "browser": "155.0",
+      "oldValues": [
+        [
+          7,
+          5,
+          12
+        ]
+      ],
+      "oldMetadata": {
+        "names": [
+          "Data",
+          "Rates"
+        ],
+        "rates": [
+          [
+            3,
+            10
+          ]
+        ],
+        "rateFormula": "Data!A1+3",
+        "mainFormula": "A1+B1",
+        "mergedValue": "merged",
+        "unicodeStrings": [
+          [
+            "重复文本🙂"
+          ],
+          [
+            "重复文本🙂"
+          ],
+          [
+            "重复文本🙂"
+          ],
+          [
+            "重复文本🙂"
+          ],
+          [
+            "重复文本🙂"
+          ],
+          [
+            "重复文本🙂"
+          ],
+          [
+            "重复文本🙂"
+          ],
+          [
+            "重复文本🙂"
+          ],
+          [
+            "重复文本🙂"
+          ],
+          [
+            "重复文本🙂"
+          ],
+          [
+            "重复文本🙂"
+          ],
+          [
+            "重复文本🙂"
+          ]
+        ],
+        "repeatedStrings": [
+          [
+            "repeat-text"
+          ],
+          [
+            "repeat-text"
+          ],
+          [
+            "repeat-text"
+          ],
+          [
+            "repeat-text"
+          ],
+          [
+            "repeat-text"
+          ],
+          [
+            "repeat-text"
+          ],
+          [
+            "repeat-text"
+          ],
+          [
+            "repeat-text"
+          ],
+          [
+            "repeat-text"
+          ],
+          [
+            "repeat-text"
+          ],
+          [
+            "repeat-text"
+          ],
+          [
+            "repeat-text"
+          ]
+        ],
+        "merges": [
+          {
+            "startRow": 1,
+            "startColumn": 1,
+            "endRow": 2,
+            "endColumn": 3
+          }
+        ],
+        "freeze": {
+          "rows": 1,
+          "columns": 1
+        },
+        "rowSize": 37,
+        "rowHidden": true,
+        "columnSize": 143
+      },
+      "schemaVersion": 3,
+      "json": {
+        "values": [
+          [
+            7,
+            5,
+            12
+          ]
+        ],
+        "display": [
+          [
+            "7",
+            "5.00",
+            "12"
+          ]
+        ]
+      },
+      "imports": {
+        "json": {
+          "rejected": {
+            "error": "UNSUPPORTED_VERSION",
+            "revisionUnchanged": true,
+            "value": "keep",
+            "reopenedRevisionUnchanged": true,
+            "reopenedValue": "keep",
+            "undo": true,
+            "redo": true,
+            "afterRedo": "keep"
+          },
+          "values": [
+            [
+              7,
+              5,
+              12
+            ]
+          ],
+          "display": "5.00",
+          "reopened": [
+            [
+              7,
+              5,
+              12
+            ]
+          ],
+          "metadata": {
+            "names": [
+              "Data",
+              "Rates"
+            ],
+            "rates": [
+              [
+                3,
+                10
+              ]
+            ],
+            "rateFormula": "Data!A1+3",
+            "mainFormula": "A1+B1",
+            "mergedValue": "merged",
+            "unicodeStrings": [
+              [
+                "重复文本🙂"
+              ],
+              [
+                "重复文本🙂"
+              ],
+              [
+                "重复文本🙂"
+              ],
+              [
+                "重复文本🙂"
+              ],
+              [
+                "重复文本🙂"
+              ],
+              [
+                "重复文本🙂"
+              ],
+              [
+                "重复文本🙂"
+              ],
+              [
+                "重复文本🙂"
+              ],
+              [
+                "重复文本🙂"
+              ],
+              [
+                "重复文本🙂"
+              ],
+              [
+                "重复文本🙂"
+              ],
+              [
+                "重复文本🙂"
+              ]
+            ],
+            "repeatedStrings": [
+              [
+                "repeat-text"
+              ],
+              [
+                "repeat-text"
+              ],
+              [
+                "repeat-text"
+              ],
+              [
+                "repeat-text"
+              ],
+              [
+                "repeat-text"
+              ],
+              [
+                "repeat-text"
+              ],
+              [
+                "repeat-text"
+              ],
+              [
+                "repeat-text"
+              ],
+              [
+                "repeat-text"
+              ],
+              [
+                "repeat-text"
+              ],
+              [
+                "repeat-text"
+              ],
+              [
+                "repeat-text"
+              ]
+            ],
+            "merges": [
+              {
+                "startRow": 1,
+                "startColumn": 1,
+                "endRow": 2,
+                "endColumn": 3
+              }
+            ],
+            "freeze": {
+              "rows": 1,
+              "columns": 1
+            },
+            "rowSize": 37,
+            "rowHidden": true,
+            "columnSize": 143
+          }
+        },
+        "binary": {
+          "rejected": {
+            "error": "UNSUPPORTED_VERSION",
+            "revisionUnchanged": true,
+            "value": "keep",
+            "reopenedRevisionUnchanged": true,
+            "reopenedValue": "keep",
+            "undo": true,
+            "redo": true,
+            "afterRedo": "keep"
+          },
+          "values": [
+            [
+              7,
+              5,
+              12
+            ]
+          ],
+          "display": "5.00",
+          "reopened": [
+            [
+              7,
+              5,
+              12
+            ]
+          ],
+          "metadata": {
+            "names": [
+              "Data",
+              "Rates"
+            ],
+            "rates": [
+              [
+                3,
+                10
+              ]
+            ],
+            "rateFormula": "Data!A1+3",
+            "mainFormula": "A1+B1",
+            "mergedValue": "merged",
+            "unicodeStrings": [
+              [
+                "重复文本🙂"
+              ],
+              [
+                "重复文本🙂"
+              ],
+              [
+                "重复文本🙂"
+              ],
+              [
+                "重复文本🙂"
+              ],
+              [
+                "重复文本🙂"
+              ],
+              [
+                "重复文本🙂"
+              ],
+              [
+                "重复文本🙂"
+              ],
+              [
+                "重复文本🙂"
+              ],
+              [
+                "重复文本🙂"
+              ],
+              [
+                "重复文本🙂"
+              ],
+              [
+                "重复文本🙂"
+              ],
+              [
+                "重复文本🙂"
+              ]
+            ],
+            "repeatedStrings": [
+              [
+                "repeat-text"
+              ],
+              [
+                "repeat-text"
+              ],
+              [
+                "repeat-text"
+              ],
+              [
+                "repeat-text"
+              ],
+              [
+                "repeat-text"
+              ],
+              [
+                "repeat-text"
+              ],
+              [
+                "repeat-text"
+              ],
+              [
+                "repeat-text"
+              ],
+              [
+                "repeat-text"
+              ],
+              [
+                "repeat-text"
+              ],
+              [
+                "repeat-text"
+              ],
+              [
+                "repeat-text"
+              ]
+            ],
+            "merges": [
+              {
+                "startRow": 1,
+                "startColumn": 1,
+                "endRow": 2,
+                "endColumn": 3
+              }
+            ],
+            "freeze": {
+              "rows": 1,
+              "columns": 1
+            },
+            "rowSize": 37,
+            "rowHidden": true,
+            "columnSize": 143
+          }
+        }
+      },
+      "namedMigration": {
+        "distinctWorkbook": true,
+        "audit": {
+          "revision": 15,
+          "undoEntries": 13,
+          "redoEntries": 1,
+          "pageChecks": 19
+        },
+        "interruptedImport": {
+          "triggered": true,
+          "error": "AbortError",
+          "storesUnchanged": true,
+          "revisionUnchanged": true,
+          "value": "keep"
+        },
+        "initialSchema": 6,
+        "initialEngineFormat": 4,
+        "restored": [
+          [
+            7,
+            5,
+            12
+          ]
+        ],
+        "display": "5.00",
+        "metadataBeforeNaming": {
+          "names": [
+            "Data",
+            "Rates"
+          ],
+          "rates": [
+            [
+              3,
+              10
+            ]
+          ],
+          "rateFormula": "Data!A1+3",
+          "mainFormula": "A1+B1",
+          "mergedValue": "merged",
+          "unicodeStrings": [
+            [
+              "重复文本🙂"
+            ],
+            [
+              "重复文本🙂"
+            ],
+            [
+              "重复文本🙂"
+            ],
+            [
+              "重复文本🙂"
+            ],
+            [
+              "重复文本🙂"
+            ],
+            [
+              "重复文本🙂"
+            ],
+            [
+              "重复文本🙂"
+            ],
+            [
+              "重复文本🙂"
+            ],
+            [
+              "重复文本🙂"
+            ],
+            [
+              "重复文本🙂"
+            ],
+            [
+              "重复文本🙂"
+            ],
+            [
+              "重复文本🙂"
+            ]
+          ],
+          "repeatedStrings": [
+            [
+              "repeat-text"
+            ],
+            [
+              "repeat-text"
+            ],
+            [
+              "repeat-text"
+            ],
+            [
+              "repeat-text"
+            ],
+            [
+              "repeat-text"
+            ],
+            [
+              "repeat-text"
+            ],
+            [
+              "repeat-text"
+            ],
+            [
+              "repeat-text"
+            ],
+            [
+              "repeat-text"
+            ],
+            [
+              "repeat-text"
+            ],
+            [
+              "repeat-text"
+            ],
+            [
+              "repeat-text"
+            ]
+          ],
+          "merges": [
+            {
+              "startRow": 1,
+              "startColumn": 1,
+              "endRow": 2,
+              "endColumn": 3
+            }
+          ],
+          "freeze": {
+            "rows": 1,
+            "columns": 1
+          },
+          "rowSize": 37,
+          "rowHidden": true,
+          "columnSize": 143
+        },
+        "newHistory": true,
+        "undo": true,
+        "undone": [
+          [
+            7,
+            5,
+            12
+          ]
+        ],
+        "undoName": true,
+        "undoneNames": [],
+        "engineFormatAfterUndo": 4,
+        "redoName": true,
+        "redo": true,
+        "redone": [
+          [
+            7,
+            5,
+            15
+          ]
+        ],
+        "engineFormat": 4,
+        "schema": 6,
+        "jsonAudit": {
+          "identityMatches": true,
+          "sheets": 2,
+          "pages": 2,
+          "cells": 30,
+          "values": [
+            [
+              7,
+              5,
+              15
+            ]
+          ]
+        },
+        "osb": "OSB\u0006",
+        "binaryAudit": {
+          "identityMatches": true,
+          "sheets": 2,
+          "pages": 2,
+          "cells": 30
+        },
+        "oldRejection": {
+          "json": {
+            "code": "INVALID_ARGUMENT",
+            "message": "Invalid workbook file (schemaVersion 3 required)"
+          },
+          "binary": {
+            "code": "INVALID_ARGUMENT",
+            "message": "Unsupported binary format"
+          }
+        },
+        "reopened": [
+          [
+            7,
+            5,
+            15
+          ]
+        ],
+        "reopenedName": {
+          "name": "UnitRate",
+          "scope": null,
+          "target": "Rates",
+          "range": {
+            "startRow": 0,
+            "startColumn": 0,
+            "endRow": 1,
+            "endColumn": 1
+          }
+        },
+        "sourceStoresUnchanged": true,
+        "databaseRestored": true,
+        "rollback": {
+          "values": [
+            [
+              7,
+              5,
+              12
+            ]
+          ],
+          "redo": true,
+          "redone": [
+            [
+              8,
+              5,
+              13
+            ]
+          ],
+          "undo": true,
+          "restored": [
+            [
+              7,
+              5,
+              12
+            ]
+          ]
+        }
+      },
+      "fault": {
+        "triggered": true,
+        "error": "AbortError",
+        "revisionUnchanged": true,
+        "unchanged": true,
+        "historicalValues": [
+          [
+            7,
+            5,
+            12
+          ]
+        ]
+      },
+      "upgrade": {
+        "values": [
+          [
+            7,
+            5,
+            12
+          ]
+        ],
+        "redo": true,
+        "redone": [
+          [
+            8,
+            5,
+            13
+          ]
+        ],
+        "redoneRates": [
+          [
+            3,
+            11
+          ]
+        ],
+        "undo": true,
+        "restored": [
+          [
+            7,
+            5,
+            12
+          ]
+        ],
+        "style": {
+          "bold": true,
+          "numberFormat": "0.00"
+        },
+        "display": "5.00",
+        "reopened": [
+          [
+            7,
+            5,
+            12
+          ]
+        ],
+        "metadata": {
+          "names": [
+            "Data",
+            "Rates"
+          ],
+          "rates": [
+            [
+              3,
+              10
+            ]
+          ],
+          "rateFormula": "Data!A1+3",
+          "mainFormula": "A1+B1",
+          "mergedValue": "merged",
+          "unicodeStrings": [
+            [
+              "重复文本🙂"
+            ],
+            [
+              "重复文本🙂"
+            ],
+            [
+              "重复文本🙂"
+            ],
+            [
+              "重复文本🙂"
+            ],
+            [
+              "重复文本🙂"
+            ],
+            [
+              "重复文本🙂"
+            ],
+            [
+              "重复文本🙂"
+            ],
+            [
+              "重复文本🙂"
+            ],
+            [
+              "重复文本🙂"
+            ],
+            [
+              "重复文本🙂"
+            ],
+            [
+              "重复文本🙂"
+            ],
+            [
+              "重复文本🙂"
+            ]
+          ],
+          "repeatedStrings": [
+            [
+              "repeat-text"
+            ],
+            [
+              "repeat-text"
+            ],
+            [
+              "repeat-text"
+            ],
+            [
+              "repeat-text"
+            ],
+            [
+              "repeat-text"
+            ],
+            [
+              "repeat-text"
+            ],
+            [
+              "repeat-text"
+            ],
+            [
+              "repeat-text"
+            ],
+            [
+              "repeat-text"
+            ],
+            [
+              "repeat-text"
+            ],
+            [
+              "repeat-text"
+            ],
+            [
+              "repeat-text"
+            ]
+          ],
+          "merges": [
+            {
+              "startRow": 1,
+              "startColumn": 1,
+              "endRow": 2,
+              "endColumn": 3
+            }
+          ],
+          "freeze": {
+            "rows": 1,
+            "columns": 1
+          },
+          "rowSize": 37,
+          "rowHidden": true,
+          "columnSize": 143
+        }
+      },
+      "oldReopen": {
+        "values": [
+          [
+            7,
+            5,
+            12
+          ]
+        ],
+        "metadata": {
+          "names": [
+            "Data",
+            "Rates"
+          ],
+          "rates": [
+            [
+              3,
+              10
+            ]
+          ],
+          "rateFormula": "Data!A1+3",
+          "mainFormula": "A1+B1",
+          "mergedValue": "merged",
+          "unicodeStrings": [
+            [
+              "重复文本🙂"
+            ],
+            [
+              "重复文本🙂"
+            ],
+            [
+              "重复文本🙂"
+            ],
+            [
+              "重复文本🙂"
+            ],
+            [
+              "重复文本🙂"
+            ],
+            [
+              "重复文本🙂"
+            ],
+            [
+              "重复文本🙂"
+            ],
+            [
+              "重复文本🙂"
+            ],
+            [
+              "重复文本🙂"
+            ],
+            [
+              "重复文本🙂"
+            ],
+            [
+              "重复文本🙂"
+            ],
+            [
+              "重复文本🙂"
+            ]
+          ],
+          "repeatedStrings": [
+            [
+              "repeat-text"
+            ],
+            [
+              "repeat-text"
+            ],
+            [
+              "repeat-text"
+            ],
+            [
+              "repeat-text"
+            ],
+            [
+              "repeat-text"
+            ],
+            [
+              "repeat-text"
+            ],
+            [
+              "repeat-text"
+            ],
+            [
+              "repeat-text"
+            ],
+            [
+              "repeat-text"
+            ],
+            [
+              "repeat-text"
+            ],
+            [
+              "repeat-text"
+            ],
+            [
+              "repeat-text"
+            ]
+          ],
+          "merges": [
+            {
+              "startRow": 1,
+              "startColumn": 1,
+              "endRow": 2,
+              "endColumn": 3
+            }
+          ],
+          "freeze": {
+            "rows": 1,
+            "columns": 1
+          },
+          "rowSize": 37,
+          "rowHidden": true,
+          "columnSize": 143
+        }
+      }
+    },
+    {
+      "engine": "webkit",
+      "browser": "26.6",
+      "oldValues": [
+        [
+          7,
+          5,
+          12
+        ]
+      ],
+      "oldMetadata": {
+        "names": [
+          "Data",
+          "Rates"
+        ],
+        "rates": [
+          [
+            3,
+            10
+          ]
+        ],
+        "rateFormula": "Data!A1+3",
+        "mainFormula": "A1+B1",
+        "mergedValue": "merged",
+        "unicodeStrings": [
+          [
+            "重复文本🙂"
+          ],
+          [
+            "重复文本🙂"
+          ],
+          [
+            "重复文本🙂"
+          ],
+          [
+            "重复文本🙂"
+          ],
+          [
+            "重复文本🙂"
+          ],
+          [
+            "重复文本🙂"
+          ],
+          [
+            "重复文本🙂"
+          ],
+          [
+            "重复文本🙂"
+          ],
+          [
+            "重复文本🙂"
+          ],
+          [
+            "重复文本🙂"
+          ],
+          [
+            "重复文本🙂"
+          ],
+          [
+            "重复文本🙂"
+          ]
+        ],
+        "repeatedStrings": [
+          [
+            "repeat-text"
+          ],
+          [
+            "repeat-text"
+          ],
+          [
+            "repeat-text"
+          ],
+          [
+            "repeat-text"
+          ],
+          [
+            "repeat-text"
+          ],
+          [
+            "repeat-text"
+          ],
+          [
+            "repeat-text"
+          ],
+          [
+            "repeat-text"
+          ],
+          [
+            "repeat-text"
+          ],
+          [
+            "repeat-text"
+          ],
+          [
+            "repeat-text"
+          ],
+          [
+            "repeat-text"
+          ]
+        ],
+        "merges": [
+          {
+            "startRow": 1,
+            "startColumn": 1,
+            "endRow": 2,
+            "endColumn": 3
+          }
+        ],
+        "freeze": {
+          "rows": 1,
+          "columns": 1
+        },
+        "rowSize": 37,
+        "rowHidden": true,
+        "columnSize": 143
+      },
+      "schemaVersion": 3,
+      "json": {
+        "values": [
+          [
+            7,
+            5,
+            12
+          ]
+        ],
+        "display": [
+          [
+            "7",
+            "5.00",
+            "12"
+          ]
+        ]
+      },
+      "imports": {
+        "json": {
+          "rejected": {
+            "error": "UNSUPPORTED_VERSION",
+            "revisionUnchanged": true,
+            "value": "keep",
+            "reopenedRevisionUnchanged": true,
+            "reopenedValue": "keep",
+            "undo": true,
+            "redo": true,
+            "afterRedo": "keep"
+          },
+          "values": [
+            [
+              7,
+              5,
+              12
+            ]
+          ],
+          "display": "5.00",
+          "reopened": [
+            [
+              7,
+              5,
+              12
+            ]
+          ],
+          "metadata": {
+            "names": [
+              "Data",
+              "Rates"
+            ],
+            "rates": [
+              [
+                3,
+                10
+              ]
+            ],
+            "rateFormula": "Data!A1+3",
+            "mainFormula": "A1+B1",
+            "mergedValue": "merged",
+            "unicodeStrings": [
+              [
+                "重复文本🙂"
+              ],
+              [
+                "重复文本🙂"
+              ],
+              [
+                "重复文本🙂"
+              ],
+              [
+                "重复文本🙂"
+              ],
+              [
+                "重复文本🙂"
+              ],
+              [
+                "重复文本🙂"
+              ],
+              [
+                "重复文本🙂"
+              ],
+              [
+                "重复文本🙂"
+              ],
+              [
+                "重复文本🙂"
+              ],
+              [
+                "重复文本🙂"
+              ],
+              [
+                "重复文本🙂"
+              ],
+              [
+                "重复文本🙂"
+              ]
+            ],
+            "repeatedStrings": [
+              [
+                "repeat-text"
+              ],
+              [
+                "repeat-text"
+              ],
+              [
+                "repeat-text"
+              ],
+              [
+                "repeat-text"
+              ],
+              [
+                "repeat-text"
+              ],
+              [
+                "repeat-text"
+              ],
+              [
+                "repeat-text"
+              ],
+              [
+                "repeat-text"
+              ],
+              [
+                "repeat-text"
+              ],
+              [
+                "repeat-text"
+              ],
+              [
+                "repeat-text"
+              ],
+              [
+                "repeat-text"
+              ]
+            ],
+            "merges": [
+              {
+                "startRow": 1,
+                "startColumn": 1,
+                "endRow": 2,
+                "endColumn": 3
+              }
+            ],
+            "freeze": {
+              "rows": 1,
+              "columns": 1
+            },
+            "rowSize": 37,
+            "rowHidden": true,
+            "columnSize": 143
+          }
+        },
+        "binary": {
+          "rejected": {
+            "error": "UNSUPPORTED_VERSION",
+            "revisionUnchanged": true,
+            "value": "keep",
+            "reopenedRevisionUnchanged": true,
+            "reopenedValue": "keep",
+            "undo": true,
+            "redo": true,
+            "afterRedo": "keep"
+          },
+          "values": [
+            [
+              7,
+              5,
+              12
+            ]
+          ],
+          "display": "5.00",
+          "reopened": [
+            [
+              7,
+              5,
+              12
+            ]
+          ],
+          "metadata": {
+            "names": [
+              "Data",
+              "Rates"
+            ],
+            "rates": [
+              [
+                3,
+                10
+              ]
+            ],
+            "rateFormula": "Data!A1+3",
+            "mainFormula": "A1+B1",
+            "mergedValue": "merged",
+            "unicodeStrings": [
+              [
+                "重复文本🙂"
+              ],
+              [
+                "重复文本🙂"
+              ],
+              [
+                "重复文本🙂"
+              ],
+              [
+                "重复文本🙂"
+              ],
+              [
+                "重复文本🙂"
+              ],
+              [
+                "重复文本🙂"
+              ],
+              [
+                "重复文本🙂"
+              ],
+              [
+                "重复文本🙂"
+              ],
+              [
+                "重复文本🙂"
+              ],
+              [
+                "重复文本🙂"
+              ],
+              [
+                "重复文本🙂"
+              ],
+              [
+                "重复文本🙂"
+              ]
+            ],
+            "repeatedStrings": [
+              [
+                "repeat-text"
+              ],
+              [
+                "repeat-text"
+              ],
+              [
+                "repeat-text"
+              ],
+              [
+                "repeat-text"
+              ],
+              [
+                "repeat-text"
+              ],
+              [
+                "repeat-text"
+              ],
+              [
+                "repeat-text"
+              ],
+              [
+                "repeat-text"
+              ],
+              [
+                "repeat-text"
+              ],
+              [
+                "repeat-text"
+              ],
+              [
+                "repeat-text"
+              ],
+              [
+                "repeat-text"
+              ]
+            ],
+            "merges": [
+              {
+                "startRow": 1,
+                "startColumn": 1,
+                "endRow": 2,
+                "endColumn": 3
+              }
+            ],
+            "freeze": {
+              "rows": 1,
+              "columns": 1
+            },
+            "rowSize": 37,
+            "rowHidden": true,
+            "columnSize": 143
+          }
+        }
+      },
+      "namedMigration": {
+        "distinctWorkbook": true,
+        "audit": {
+          "revision": 15,
+          "undoEntries": 13,
+          "redoEntries": 1,
+          "pageChecks": 19
+        },
+        "interruptedImport": {
+          "triggered": true,
+          "error": "AbortError",
+          "storesUnchanged": true,
+          "revisionUnchanged": true,
+          "value": "keep"
+        },
+        "initialSchema": 6,
+        "initialEngineFormat": 4,
+        "restored": [
+          [
+            7,
+            5,
+            12
+          ]
+        ],
+        "display": "5.00",
+        "metadataBeforeNaming": {
+          "names": [
+            "Data",
+            "Rates"
+          ],
+          "rates": [
+            [
+              3,
+              10
+            ]
+          ],
+          "rateFormula": "Data!A1+3",
+          "mainFormula": "A1+B1",
+          "mergedValue": "merged",
+          "unicodeStrings": [
+            [
+              "重复文本🙂"
+            ],
+            [
+              "重复文本🙂"
+            ],
+            [
+              "重复文本🙂"
+            ],
+            [
+              "重复文本🙂"
+            ],
+            [
+              "重复文本🙂"
+            ],
+            [
+              "重复文本🙂"
+            ],
+            [
+              "重复文本🙂"
+            ],
+            [
+              "重复文本🙂"
+            ],
+            [
+              "重复文本🙂"
+            ],
+            [
+              "重复文本🙂"
+            ],
+            [
+              "重复文本🙂"
+            ],
+            [
+              "重复文本🙂"
+            ]
+          ],
+          "repeatedStrings": [
+            [
+              "repeat-text"
+            ],
+            [
+              "repeat-text"
+            ],
+            [
+              "repeat-text"
+            ],
+            [
+              "repeat-text"
+            ],
+            [
+              "repeat-text"
+            ],
+            [
+              "repeat-text"
+            ],
+            [
+              "repeat-text"
+            ],
+            [
+              "repeat-text"
+            ],
+            [
+              "repeat-text"
+            ],
+            [
+              "repeat-text"
+            ],
+            [
+              "repeat-text"
+            ],
+            [
+              "repeat-text"
+            ]
+          ],
+          "merges": [
+            {
+              "startRow": 1,
+              "startColumn": 1,
+              "endRow": 2,
+              "endColumn": 3
+            }
+          ],
+          "freeze": {
+            "rows": 1,
+            "columns": 1
+          },
+          "rowSize": 37,
+          "rowHidden": true,
+          "columnSize": 143
+        },
+        "newHistory": true,
+        "undo": true,
+        "undone": [
+          [
+            7,
+            5,
+            12
+          ]
+        ],
+        "undoName": true,
+        "undoneNames": [],
+        "engineFormatAfterUndo": 4,
+        "redoName": true,
+        "redo": true,
+        "redone": [
+          [
+            7,
+            5,
+            15
+          ]
+        ],
+        "engineFormat": 4,
+        "schema": 6,
+        "jsonAudit": {
+          "identityMatches": true,
+          "sheets": 2,
+          "pages": 2,
+          "cells": 30,
+          "values": [
+            [
+              7,
+              5,
+              15
+            ]
+          ]
+        },
+        "osb": "OSB\u0006",
+        "binaryAudit": {
+          "identityMatches": true,
+          "sheets": 2,
+          "pages": 2,
+          "cells": 30
+        },
+        "oldRejection": {
+          "json": {
+            "code": "INVALID_ARGUMENT",
+            "message": "Invalid workbook file (schemaVersion 3 required)"
+          },
+          "binary": {
+            "code": "INVALID_ARGUMENT",
+            "message": "Unsupported binary format"
+          }
+        },
+        "reopened": [
+          [
+            7,
+            5,
+            15
+          ]
+        ],
+        "reopenedName": {
+          "name": "UnitRate",
+          "scope": null,
+          "target": "Rates",
+          "range": {
+            "startRow": 0,
+            "startColumn": 0,
+            "endRow": 1,
+            "endColumn": 1
+          }
+        },
+        "sourceStoresUnchanged": true,
+        "databaseRestored": true,
+        "rollback": {
+          "values": [
+            [
+              7,
+              5,
+              12
+            ]
+          ],
+          "redo": true,
+          "redone": [
+            [
+              8,
+              5,
+              13
+            ]
+          ],
+          "undo": true,
+          "restored": [
+            [
+              7,
+              5,
+              12
+            ]
+          ]
+        }
+      },
+      "fault": {
+        "triggered": true,
+        "error": "AbortError",
+        "revisionUnchanged": true,
+        "unchanged": true,
+        "historicalValues": [
+          [
+            7,
+            5,
+            12
+          ]
+        ]
+      },
+      "upgrade": {
+        "values": [
+          [
+            7,
+            5,
+            12
+          ]
+        ],
+        "redo": true,
+        "redone": [
+          [
+            8,
+            5,
+            13
+          ]
+        ],
+        "redoneRates": [
+          [
+            3,
+            11
+          ]
+        ],
+        "undo": true,
+        "restored": [
+          [
+            7,
+            5,
+            12
+          ]
+        ],
+        "style": {
+          "bold": true,
+          "numberFormat": "0.00"
+        },
+        "display": "5.00",
+        "reopened": [
+          [
+            7,
+            5,
+            12
+          ]
+        ],
+        "metadata": {
+          "names": [
+            "Data",
+            "Rates"
+          ],
+          "rates": [
+            [
+              3,
+              10
+            ]
+          ],
+          "rateFormula": "Data!A1+3",
+          "mainFormula": "A1+B1",
+          "mergedValue": "merged",
+          "unicodeStrings": [
+            [
+              "重复文本🙂"
+            ],
+            [
+              "重复文本🙂"
+            ],
+            [
+              "重复文本🙂"
+            ],
+            [
+              "重复文本🙂"
+            ],
+            [
+              "重复文本🙂"
+            ],
+            [
+              "重复文本🙂"
+            ],
+            [
+              "重复文本🙂"
+            ],
+            [
+              "重复文本🙂"
+            ],
+            [
+              "重复文本🙂"
+            ],
+            [
+              "重复文本🙂"
+            ],
+            [
+              "重复文本🙂"
+            ],
+            [
+              "重复文本🙂"
+            ]
+          ],
+          "repeatedStrings": [
+            [
+              "repeat-text"
+            ],
+            [
+              "repeat-text"
+            ],
+            [
+              "repeat-text"
+            ],
+            [
+              "repeat-text"
+            ],
+            [
+              "repeat-text"
+            ],
+            [
+              "repeat-text"
+            ],
+            [
+              "repeat-text"
+            ],
+            [
+              "repeat-text"
+            ],
+            [
+              "repeat-text"
+            ],
+            [
+              "repeat-text"
+            ],
+            [
+              "repeat-text"
+            ],
+            [
+              "repeat-text"
+            ]
+          ],
+          "merges": [
+            {
+              "startRow": 1,
+              "startColumn": 1,
+              "endRow": 2,
+              "endColumn": 3
+            }
+          ],
+          "freeze": {
+            "rows": 1,
+            "columns": 1
+          },
+          "rowSize": 37,
+          "rowHidden": true,
+          "columnSize": 143
+        }
+      },
+      "oldReopen": {
+        "values": [
+          [
+            7,
+            5,
+            12
+          ]
+        ],
+        "metadata": {
+          "names": [
+            "Data",
+            "Rates"
+          ],
+          "rates": [
+            [
+              3,
+              10
+            ]
+          ],
+          "rateFormula": "Data!A1+3",
+          "mainFormula": "A1+B1",
+          "mergedValue": "merged",
+          "unicodeStrings": [
+            [
+              "重复文本🙂"
+            ],
+            [
+              "重复文本🙂"
+            ],
+            [
+              "重复文本🙂"
+            ],
+            [
+              "重复文本🙂"
+            ],
+            [
+              "重复文本🙂"
+            ],
+            [
+              "重复文本🙂"
+            ],
+            [
+              "重复文本🙂"
+            ],
+            [
+              "重复文本🙂"
+            ],
+            [
+              "重复文本🙂"
+            ],
+            [
+              "重复文本🙂"
+            ],
+            [
+              "重复文本🙂"
+            ],
+            [
+              "重复文本🙂"
+            ]
+          ],
+          "repeatedStrings": [
+            [
+              "repeat-text"
+            ],
+            [
+              "repeat-text"
+            ],
+            [
+              "repeat-text"
+            ],
+            [
+              "repeat-text"
+            ],
+            [
+              "repeat-text"
+            ],
+            [
+              "repeat-text"
+            ],
+            [
+              "repeat-text"
+            ],
+            [
+              "repeat-text"
+            ],
+            [
+              "repeat-text"
+            ],
+            [
+              "repeat-text"
+            ],
+            [
+              "repeat-text"
+            ],
+            [
+              "repeat-text"
+            ]
+          ],
+          "merges": [
+            {
+              "startRow": 1,
+              "startColumn": 1,
+              "endRow": 2,
+              "endColumn": 3
+            }
+          ],
+          "freeze": {
+            "rows": 1,
+            "columns": 1
+          },
+          "rowSize": 37,
+          "rowHidden": true,
+          "columnSize": 143
+        }
+      }
+    }
+  ],
+  "injectHeadAbort": true,
+  "namedCopy": true,
+  "namedUpgrade": true,
+  "artifactDirectory": null,
+  "scope": "Published npm core 0.1.1 and candidate archives, separately installed and esbuild-bundled in one localhost origin. Optional head-transaction abort is injected into the served candidate Worker. One synthetic workbook per browser. Physical crash recovery and in-place downgrade are outside this run.",
+  "historical": {
+    "name": "@opensheetjs/core",
+    "version": "0.1.1",
+    "integrity": "sha512-7Sin0Eh6nJMDyoLU7oEjifEIOXZHgZujuEvVheUChWCqbXPOMtJ3zIptiBehiJfUDNxsOuKBLuSJxcFmW4nyFw==",
+    "sha256": "335770053ca5be85497d7fa1373d7e2e0e195009a9aa9aeba2dfc5f070e8bf3a"
+  },
+  "candidate": {
+    "coreSha256": "773df3177022faa7b21902cf6dc63be2ba14aea3aca7fb4d8611b8260d3e7410",
+    "formulaSha256": "c726cefae372bc51e15390e2eeb04f6256f87a40912d43357c72f8df59b3a8c9"
+  },
+  "oldAssets": {
+    "main": "b669444653c0aadea2c2e32860be88607c936f4d015b780ba2877443be01210a",
+    "worker": "a58d3252f828c07dce2d56959013a78f1fff8968c5e8d142be1b7c0589720f25",
+    "lock": {
+      "path": "benchmarks/historical-guarded-named-upgrade-2026-12-04.old-consumer-lock.yaml",
+      "sha256": "ce785d9bb9726a7e272ec12536565455fc0ab9b7962c95687402258536164f54"
+    }
+  },
+  "newAssets": {
+    "main": "a8ea86340f23cb6e4e2f5b6df73041d3f954581fa10b1db57a0bc8de25afeb51",
+    "worker": "2b8d0673876965456d0922a41060c076508940693c7cb0bf49e4241c37aa00ff",
+    "lock": {
+      "path": "benchmarks/historical-guarded-named-upgrade-2026-12-04.new-consumer-lock.yaml",
+      "sha256": "7ea21f4b15603469b1be7bee471ae9e625884a84d4ce010d2e3e48744616556d"
+    },
+    "servedWorker": "49c399a0a00de8f82dea3ee3a8d352901c6b2848f377ad26f5da6fb35381544e"
+  },
+  "finishedAt": "2026-12-04T05:56:28.851Z"
+}

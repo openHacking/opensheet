@@ -1,6 +1,6 @@
 # ADR 0001: Separate native file and engine storage versions
 
-Status: accepted as a compatibility policy; migration implementation remains open. Date: 2026-10-30.
+Status: accepted on 2026-10-30. Guarded copy and explicit schema-6 upgrade verified on 2026-12-04.
 
 ## Problem
 
@@ -31,7 +31,7 @@ Before undo or redo publishes a new head, the engine validates the pages that op
 
 `Workbook.verifyHistory()` audits the saved revision and both history branches, including unchanged pages when historical sheet metadata changes. `Workbook.verifyMigrationBackup(blob)` verifies a separately saved native backup against the same saved revision within that audit. Both preflight methods require a stable head. The native backup holds the current revision, so rollback of historical data still requires retaining the source workbook. A migration must stage converted records, check the verified revision and publish atomically.
 
-`destination.importMigrationBackup(source, blob)` implements guarded publication for native binary backups in either supported version. The destination Worker verifies the source snapshot, including any rules, and history, then writes the destination head only if the source head still matches in that transaction. The two workbooks have distinct IDs in the same browser database. The successful import starts fresh history in the destination, and the original remains available with its undo and redo branches.
+`destination.importMigrationBackup(source, blob)` implements guarded publication for OSB3–6. The destination Worker verifies the source snapshot, including any rules, and history, then writes the destination head only if the source head still matches in that transaction. The two workbooks have distinct IDs in the same browser database. The successful import starts fresh history in the destination, and the original remains available with its undo and redo branches. The `upgradeToNamedRanges` option publishes the destination with engine format 4 and schema-6 metadata in the same transaction. The preflight rejects cell and rule expressions whose meaning would change when the name grammar is enabled.
 
 ## Rules for future changes
 
@@ -53,4 +53,4 @@ The internal schema-5 downgrade helper rejects lossy conversion to schema 4. Pub
 
 Named-range snapshots use schema 6 for mandatory scoped definitions alongside worksheet rules. OSB6 carries the same metadata and the existing OSP3 pages. Imports and name edits publish definitions and pages under engine format 4. The staged JSON downgrade rejects a file containing definitions. [Named-range file formats](../named-range-design.md#osb6-snapshots).
 
-For a rollback that retains history, take a native backup in the original release and keep the original IndexedDB workbook. In the candidate, open the original as the source and use `destination.importMigrationBackup(source, backup)` to publish the backup into a separate workbook. Enable newer features in the destination. If you roll back, reopen the retained source using its original release and workbook ID. The destination starts its own history. The 0.1.1 reader rejects the tested schema-6 JSON and OSB6 exports. In-place downgrade of its IndexedDB data after a newer feature is used remains unsupported. [Published-package verification and interruption test](../verification.md#named-range-migration-from-a-published-011-workbook-2026-12-03).
+For a rollback that retains history, take a native backup in the original release and keep the original IndexedDB workbook. In the candidate, open the original as the source and use `destination.importMigrationBackup(source, backup, { upgradeToNamedRanges: true })` to publish a schema-6 destination. If you roll back, reopen the retained source using its original release and workbook ID. The destination starts its own history. The 0.1.1 reader rejects the tested schema-6 JSON and OSB6 exports. Rollback of an IndexedDB workbook that uses newer features requires the retained original. [Published-package verification and interruption test](../verification.md#guarded-upgrade-to-named-ranges-2026-12-04).
