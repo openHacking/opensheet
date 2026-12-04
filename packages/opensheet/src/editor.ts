@@ -21,6 +21,7 @@ import { StatusBar } from './ui/status.js';
 import { SheetTabs } from './ui/tabs.js';
 import { Toast } from './ui/toast.js';
 import { Toolbar } from './ui/toolbar.js';
+import { validationErrorMessage } from './ui/validation-dialog.js';
 import { WorkbookActions } from './ui/workbook-actions.js';
 export class OpenSheet {
   readonly element: HTMLDivElement;
@@ -523,7 +524,7 @@ export class OpenSheet {
   private error(e: unknown) {
     // Pending actions may settle after disposal; their host and toast no longer exist.
     if (this.disposed) return;
-    this.notify(e instanceof Error ? e.message : String(e));
+    this.notify(validationErrorMessage(e, this.book));
     try {
       const result: unknown = this.options.onError?.(e);
       if (result && typeof (result as PromiseLike<unknown>).then === 'function')

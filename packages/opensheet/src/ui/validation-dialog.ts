@@ -21,6 +21,28 @@ import {
   type WorkbookDialogFeedback,
 } from './workbook-dialog.js';
 
+export function validationErrorMessage(error: unknown, book?: Workbook): string {
+  const message = error instanceof Error ? error.message : String(error);
+  if (!book || !(error instanceof OpenSheetError) || error.code !== 'VALIDATION_REJECTED')
+    return message;
+  const report = error.details as
+    | { sheetId: string; details: Array<{ row: number; column: number; policy: string }> }
+    | undefined;
+  if (typeof report?.sheetId !== 'string' || !Array.isArray(report.details)) return message;
+  const invalid = report.details.find(
+    (entry) =>
+      entry?.policy === 'reject' &&
+      Number.isSafeInteger(entry.row) &&
+      Number.isSafeInteger(entry.column) &&
+      entry.row >= 0 &&
+      entry.column >= 0,
+  );
+  const sheet = book.getSheetById(report.sheetId);
+  return sheet && invalid
+    ? `${sheet.name}!${address(invalid.row, invalid.column)} fails data validation.`
+    : message;
+}
+
 export async function showValidationDialog(
   book: Workbook,
   selection: Selection,
@@ -67,22 +89,6 @@ export async function showValidationDialog(
   let pending = false;
   const current = () => isTargetCurrent() && book.revision === baseRevision && !book.isReadOnly;
   const stale = 'Workbook changed. Open Data validation again.';
-  const saveError = (error: unknown) => {
-    if (!(error instanceof Error)) return String(error);
-    if (!(error instanceof OpenSheetError) || error.code !== 'VALIDATION_REJECTED')
-      return error.message;
-    const report = error.details as
-      | {
-          sheetId: string;
-          details: Array<{ row: number; column: number; policy: string }>;
-        }
-      | undefined;
-    const invalid = report?.details?.find(({ policy }) => policy === 'reject');
-    const name = report && book.getSheetById(report.sheetId)?.name;
-    return name && invalid
-      ? `${name}!${address(invalid.row, invalid.column)} fails data validation.`
-      : error.message;
-  };
   const loadRule = () => {
     const selected = rules.find(({ id }) => id === rule.value);
     range.value = rangeAddress(selected?.range ?? selection);
@@ -165,7 +171,7 @@ export async function showValidationDialog(
         ? stale
         : error instanceof OpenSheetError && error.code === 'ABORTED'
           ? 'Save cancelled.'
-          : saveError(error);
+          : validationErrorMessage(error, book);
     } finally {
       pending = false;
       operation.finish(retry);

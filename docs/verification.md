@@ -835,6 +835,12 @@ Regenerate the source by running `pnpm test:e2e tests/e2e/budget-stable-roundtri
 
 All 24 related workload cases passed across Chromium, Firefox and WebKit. A fresh independent run using the retained browser download passed the same 24 formula-result checks across the two Calc saves.
 
+## Order workbook through the editor controls (2026-12-05)
+
+Chromium, Firefox and WebKit start from an empty Orders/Summary workbook and enter the baseline through the grid paste handler and formula bar. A quantity rule rejects -1 with a toast naming `Orders!B2`. The test checks that the failed write leaves the revision and total at 152, retains the rejected draft and lets the user dismiss it. A valid change updates the summary to 164.5. Undo and redo restore both totals.
+
+The editor applies and clears a Boolean filter, sorts the literal IDs, formats prices to two decimals and merges the heading. JSON and binary backups are downloaded through the UI. Each restore replaces an intervening change that increased the total to 189.5. Checks immediately after restore and after reload compare sheet IDs, typed inputs, formulas, calculated results, price display, merge and validation metadata. The Node backup verifiers also check both downloaded formats from each browser, finding 22 cells across two sheets and two pages in each file. The test uses a synthetic paste event. System clipboard, native IME and assistive technology are separate verification tasks. [Browser test](../tests/e2e/order-workload.spec.ts), [workload profile](workload-profile.md).
+
 ## Order workbook edit in the Calc interface (2026-12-02)
 
 On macOS 26.5 (25F71), LibreOffice Calc 26.8.2.2 (`9dea406ab7695df6325b11b0e19fdca8db4b7276`) opened a copy of the retained browser export in a dedicated profile. At 100% in the English (USA) interface, the Orders sheet showed IDs `0003`, `0002`, `0001`, prices `100.00`, `7.25`, `12.50` and the `Orders` heading spanning G1:H1. The Summary tab showed 164.5.
