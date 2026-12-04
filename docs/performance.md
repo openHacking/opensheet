@@ -1,5 +1,13 @@
 # Performance Lab protocol
 
+## Projected range reads (2026-12-05)
+
+`readCells` now selects the requested fields during the common range traversal. Previously it built separate raw-cell, calculated-value and display-text maps, then walked the rectangle again to create the projected array. Full-range reads retain their existing result maps and share page reuse, calculation and cancellation with the projected path.
+
+The paired harness bundles the baseline engine from `7e10b0f` and the working-tree engine against the same surrounding source. In each browser, three alternating fresh-context pairs read 8,192 mixed numeric and text cells with `input`, `value` and `display`. Both engines verify the complete output before and after timing. Baseline reads populate 24,576 intermediate map entries per call. Projected reads now populate zero. Median Worker times across the three pairs were 3.7–4.0 ms versus 2.7 ms in Chromium, 5–6 ms versus 2–3 ms in Firefox and 5 ms versus 3 ms in WebKit. These timings exclude request transport, assertions and setup. The counts do not establish process peak memory, and these local samples do not measure production UI latency. [Chromium](../benchmarks/projected-read-2026-12-05-chromium.json), [Firefox](../benchmarks/projected-read-2026-12-05-firefox.json), [WebKit](../benchmarks/projected-read-2026-12-05-webkit.json), [harness](../scripts/projected-read-browser-paired.mjs).
+
+A separate local Chromium production check passed all three strict million-cell rounds. Scroll P95 was 20.0–20.1 ms, with 28,009 viewport checks in each round. The harness verified served assets, all generated cells and undo and redo. This was an unpaired regression check on an Apple M4 on AC power. [Raw capacity report](../benchmarks/capacity-2026-12-05-projected-read-1m.json).
+
 ## Scoped replacement directory (2026-12-05)
 
 Replace and its preview share Find's direct lookup for ranges touching up to 64 physical page addresses. The preview uses the published head, and each replacement inside a transaction recomputes candidate addresses from its staged rows and pages. Wider previews check cancellation every 256 directory candidates, including those skipped by the scope or sheet filter. Building the fallback key list still takes synchronous time.

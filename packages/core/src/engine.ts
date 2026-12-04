@@ -153,6 +153,15 @@ function changesStyles(command: Command): boolean {
 }
 export type Block = { cells: Record<string, CellRecord>; dependencies: Record<string, unknown> };
 type StagedReadPage = { address?: string; page?: ColumnPage };
+type RangeCellVisitor = (
+  row: number,
+  column: number,
+  rowId: number,
+  columnId: number,
+  cell: CellRecord | undefined,
+  value: CellValue | undefined,
+  text: string | undefined,
+) => void;
 const CONDITIONAL_READ_PAGE_BUDGET = 1024 * 1024;
 const RANGE_READ_PAGE_BUDGET = 512 * 1024;
 const SEARCH_YIELD_TEXT_UNITS = 1024 * 1024;
@@ -2186,11 +2195,12 @@ export class Engine {
     }
     return { revision, row: vertical ? last : row, column: vertical ? column : last };
   }
-  async read(
+  private async visitRangeCells(
     sheetId: string,
     range: Rect,
-    values = true,
-    render = true,
+    values: boolean,
+    render: boolean,
+    visit: RangeCellVisitor,
     timing?: ReadTiming,
     expectedRevision?: number,
   ) {
@@ -2207,9 +2217,6 @@ export class Engine {
       'LIMIT_EXCEEDED',
       'Read ranges in batches of at most 16384 cells',
     );
-    const cells: Record<string, CellRecord> = {},
-      calculated: Record<string, CellValue> = {},
-      display: Record<string, string> = {};
     const recentPages =
       range.endRow - range.startRow > 1 && range.endColumn - range.startColumn > 1
         ? new ByteCache<ColumnPage>(RANGE_READ_PAGE_BUDGET)
@@ -2228,7 +2235,6 @@ export class Engine {
         }
         const rowId = sh.rowOrder[row],
           columnId = sh.columnOrder[column],
-          k = key(rowId, columnId),
           address = blockAddress(sheetId, rowId, columnId);
         if (address !== loadedAddress) {
           loadedPage = recentPages?.get(address);
@@ -2240,15 +2246,9 @@ export class Engine {
           loadedAddress = address;
         }
         const cell = loadedPage!.cell((rowId % 64) * 32 + (columnId % 32));
-        if (cell) {
-          cells[k] = cell;
-          if (this.head.revision !== this.metadata.importRevision && cell.cached) {
-            cells[k] = { ...cell };
-            delete cells[k].cached;
-          }
-        }
+        let value: CellValue | undefined;
+        let text: string | undefined;
         if (values) {
-          let v: CellValue;
           if (cell?.input.type === 'formula') {
             if (!calculate) {
               if (timing)
@@ -2264,17 +2264,16 @@ export class Engine {
               );
             }
             const started = formula ? performance.now() : 0;
-            v = await calculate(sheetId, row, column);
+            value = await calculate(sheetId, row, column);
             if (formula) {
               formula.cells++;
               formula.elapsedMs += performance.now() - started;
             }
-          } else v = cell ? scalarValue(cell.input) : null;
-          calculated[k] = v;
+          } else value = cell ? scalarValue(cell.input) : null;
           if (render)
-            display[k] =
-              v &&
-              typeof v === 'object' &&
+            text =
+              value &&
+              typeof value === 'object' &&
               cell?.cached &&
               this.head.revision === this.metadata.importRevision
                 ? formatValue(
@@ -2283,27 +2282,61 @@ export class Engine {
                     this.metadata.snapshot.dateSystem,
                   ) + ' †'
                 : formatValue(
-                    v,
+                    value,
                     cell?.numberFormat ??
                       this.metadata.snapshot.styles[cell?.styleId ?? '']?.numberFormat,
                     this.metadata.snapshot.dateSystem,
                   );
         }
+        visit(row, column, rowId, columnId, cell, value, text);
       }
     this.check();
+  }
+  async read(
+    sheetId: string,
+    range: Rect,
+    values = true,
+    render = true,
+    timing?: ReadTiming,
+    expectedRevision?: number,
+  ) {
+    const cells: Record<string, CellRecord> = {},
+      calculated: Record<string, CellValue> = {},
+      display: Record<string, string> = {};
+    const atImportRevision = this.head.revision === this.metadata.importRevision;
+    await this.visitRangeCells(
+      sheetId,
+      range,
+      values,
+      render,
+      (_row, _column, rowId, columnId, cell, value, text) => {
+        const k = key(rowId, columnId);
+        if (cell) {
+          if (!atImportRevision && cell.cached) {
+            cells[k] = { ...cell };
+            delete cells[k].cached;
+          } else cells[k] = cell;
+        }
+        if (value !== undefined) calculated[k] = value;
+        if (text !== undefined) display[k] = text;
+      },
+      timing,
+      expectedRevision,
+    );
     return { sheetId, range, cells, calculated, display, revision: this.head.revision };
   }
   async readCells(sheetId: string, range: Rect, fields: import('./workbook.js').CellField[]) {
-    const values = fields.includes('value') || fields.includes('display');
-    const data = await this.read(sheetId, range, values, fields.includes('display'));
-    const sh = this.metadata.snapshot.sheets.find((s) => s.id === sheetId)!;
+    const render = fields.includes('display');
     const cells: import('./workbook.js').CellData[] = [];
-    for (let row = range.startRow; row < range.endRow; row++)
-      for (let column = range.startColumn; column < range.endColumn; column++) {
-        const k = key(sh.rowOrder[row], sh.columnOrder[column]),
-          cell = data.cells[k];
-        cells.push(this.selectCell(row, column, cell, fields, data.calculated[k], data.display[k]));
-      }
+    await this.visitRangeCells(
+      sheetId,
+      range,
+      render || fields.includes('value'),
+      render,
+      (row, column, _rowId, _columnId, cell, value, text) => {
+        cells.push(this.selectCell(row, column, cell, fields, value, text));
+      },
+    );
     return { revision: this.head.revision, sheetId, range, cells };
   }
   private selectCell(

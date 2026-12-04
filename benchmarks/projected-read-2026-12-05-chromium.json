@@ -1,0 +1,97 @@
+{
+  "baselineCommit": "7e10b0f2ca28584d7d302ca50b555f758002a317",
+  "source": {
+    "algorithm": "sha256-path-length-content-v1",
+    "files": 489,
+    "sha256": "da8f52474390f55a0bc65f9d0feaf324016c9e961f93e9bc7783213217143971"
+  },
+  "browserName": "chromium",
+  "cpu": "Apple M4",
+  "platform": "darwin/arm64/25.5.0",
+  "bundles": {
+    "baseline": "6219011fb02284fa2a90f10042ca2da73a59da7a2d004914c1988ebc5d7c7c55",
+    "current": "9247ef0234477f14f6760892bba0cdc2c8c2b3550f5a46262e52f821e98f3e96"
+  },
+  "samples": [
+    {
+      "pair": 0,
+      "variant": "baseline",
+      "intermediateEntries": 24576,
+      "verifiedCells": 16384,
+      "elapsedMs": [
+        4.300000190734863,
+        3.6999998092651367,
+        3.6000003814697266,
+        3.90000057220459,
+        3.1999998092651367
+      ]
+    },
+    {
+      "pair": 0,
+      "variant": "current",
+      "intermediateEntries": 0,
+      "verifiedCells": 16384,
+      "elapsedMs": [
+        3.1999998092651367,
+        2.8000001907348633,
+        2.40000057220459,
+        2.6999998092651367,
+        2.3999996185302734
+      ]
+    },
+    {
+      "pair": 1,
+      "variant": "current",
+      "intermediateEntries": 0,
+      "verifiedCells": 16384,
+      "elapsedMs": [
+        3.3999996185302734,
+        2.6999998092651367,
+        2.5,
+        3,
+        2.3000001907348633
+      ]
+    },
+    {
+      "pair": 1,
+      "variant": "baseline",
+      "intermediateEntries": 24576,
+      "verifiedCells": 16384,
+      "elapsedMs": [
+        4.100000381469727,
+        3.6999998092651367,
+        3.8000001907348633,
+        4.100000381469727,
+        3
+      ]
+    },
+    {
+      "pair": 2,
+      "variant": "baseline",
+      "intermediateEntries": 24576,
+      "verifiedCells": 16384,
+      "elapsedMs": [
+        4.09999942779541,
+        3.5,
+        4,
+        4,
+        3.40000057220459
+      ]
+    },
+    {
+      "pair": 2,
+      "variant": "current",
+      "intermediateEntries": 0,
+      "verifiedCells": 16384,
+      "elapsedMs": [
+        3.1999998092651367,
+        2.8000001907348633,
+        2.3999996185302734,
+        2.6999998092651367,
+        2.1999998092651367
+      ]
+    }
+  ],
+  "scope": "Three alternating fresh-context pairs. Each Worker opens IndexedDB and reads 8,192 mixed numeric and text cells with input, value and display fields. The untimed probe counts entries in the intermediate full-range maps. Five timed Worker reads exclude transport, assertions and fixture creation. This does not measure process memory or production UI latency.",
+  "browser": "153.0.8010.12"
+}
