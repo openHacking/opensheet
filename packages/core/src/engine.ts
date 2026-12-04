@@ -1,7 +1,12 @@
 import { matchesFilter } from './filter.js';
 import { yieldToTask } from './task-yield.js';
 import { validateSearchArguments, validateSearchRange } from './search-validation.js';
-import { sameScanRange, scanPageBands, validateScanRange } from './scan-range.js';
+import {
+  sameScanRange,
+  scanPageBands,
+  smallScanDirectory,
+  validateScanRange,
+} from './scan-range.js';
 import { SCAN_TEXT_LIMIT, scanCellTextUnits } from './scan-output.js';
 import { validateNavigationArguments } from './navigation-validation.js';
 import {
@@ -324,7 +329,7 @@ export class Engine {
   private exportAddresses: string[] | undefined;
   private scanScope = new WeakMap<
     Head,
-    { sheetId: string; range: Rect; rows: Set<number>; columns: Set<number> }
+    { sheetId: string; range: Rect; rows: Set<number>; columns: Set<number>; addresses?: string[] }
   >();
   private searchResults = new WeakMap<
     Head,
@@ -2310,11 +2315,19 @@ export class Engine {
   private scanRangePages(sheet: SheetSnapshot, range: Rect) {
     const cached = this.scanScope.get(this.head);
     if (cached?.sheetId === sheet.id && sameScanRange(cached.range, range)) return cached;
+    const rows = scanPageBands(sheet.rowOrder, range.startRow, range.endRow, BLOCK_ROWS);
+    const columns = scanPageBands(
+      sheet.columnOrder,
+      range.startColumn,
+      range.endColumn,
+      BLOCK_COLUMNS,
+    );
     const scope = {
       sheetId: sheet.id,
       range,
-      rows: scanPageBands(sheet.rowOrder, range.startRow, range.endRow, BLOCK_ROWS),
-      columns: scanPageBands(sheet.columnOrder, range.startColumn, range.endColumn, BLOCK_COLUMNS),
+      rows,
+      columns,
+      addresses: smallScanDirectory(sheet.id, rows, columns, this.head.blocks),
     };
     this.scanScope.set(this.head, scope);
     return scope;
@@ -2324,6 +2337,7 @@ export class Engine {
     scope: ReturnType<Engine['scanRangePages']>,
     after?: string,
   ) {
+    if (scope.addresses) return scope.addresses[after ? scope.addresses.indexOf(after) + 1 : 0];
     const batch = 64;
     for (;;) {
       const candidates = this.exportIndex(revision, after, batch, scope.sheetId);

@@ -32,3 +32,22 @@ export function scanPageBands(axis: number[], start: number, end: number, bandSi
     bands.add(Math.floor(axis[position] / bandSize));
   return bands;
 }
+
+/** Small scopes can probe the directory directly, in the same order as a full scan. */
+export function smallScanDirectory(
+  sheetId: string,
+  rows: Set<number>,
+  columns: Set<number>,
+  blocks: Readonly<Record<string, unknown>>,
+): string[] | undefined {
+  if (rows.size * columns.size > 64) return;
+  const addresses: string[] = [];
+  const orderedRows = [...rows].sort((a, b) => a - b);
+  const orderedColumns = [...columns].sort((a, b) => a - b);
+  for (const row of orderedRows)
+    for (const column of orderedColumns) {
+      const address = `${sheetId}/${row}/${column}`;
+      if (Object.hasOwn(blocks, address)) addresses.push(address);
+    }
+  return addresses;
+}

@@ -129,7 +129,7 @@ test('retains a scan rectangle across pages and reopen and maps inserted identit
   ]);
 });
 
-test('cancels a directory scan before reading pages and retries with only the required page', async ({
+test('a cold small scan skips the directory sort and a wider scan remains cancellable', async ({
   page,
 }) => {
   await page.route('**/engine.worker.js*', async (route) => {
@@ -138,8 +138,16 @@ test('cancels a directory scan before reading pages and retries with only the re
       response,
       body:
         (await response.text()) +
-        `
+        String.raw`
 let scopedReadCount = 0;
+let scopedDirectorySort = 0;
+const originalSort = Array.prototype.sort;
+Array.prototype.sort = function (...args) {
+  if (this.length > 64 && typeof this[0] === 'string' && /\/\d+\/\d+$/.test(this[0])) {
+    scopedDirectorySort += this.length;
+  }
+  return originalSort.apply(this, args);
+};
 let holdScopedDirectory = false, releaseScopedDirectory;
 const NativeScanChannel = MessageChannel;
 self.MessageChannel = class extends NativeScanChannel {
@@ -163,9 +171,11 @@ addEventListener('message', ({data}) => {
   if (data.armScopedDirectory) holdScopedDirectory = true;
   if (data.resetScopedReadCount) {
     scopedReadCount = 0;
+    scopedDirectorySort = 0;
     postMessage({scopedReadCount: 0});
   }
   if (data.getScopedReadCount) postMessage({scopedReadCount});
+  if (data.getScopedDirectorySort) postMessage({scopedDirectorySort});
   if (data.method === 'cancelRequest' && data.args[0] > 0 && releaseScopedDirectory) {
     releaseScopedDirectory();
     releaseScopedDirectory = undefined;
@@ -178,7 +188,7 @@ addEventListener('message', ({data}) => {
   const result = await page.evaluate(async (coreUrl) => {
     const { createWorkbook } = await import(/* @vite-ignore */ coreUrl);
     const book = await createWorkbook(
-      { sheets: [{ name: 'Data', rows: 705, columns: 330 }] },
+      { sheets: [{ name: 'Data', rows: 4800, columns: 330 }] },
       {
         database: 'scan-range-page-count',
         cacheBytes: 0,
@@ -186,7 +196,7 @@ addEventListener('message', ({data}) => {
     );
     try {
       const [sheet] = book.getSheets();
-      // 72 distinct blocks before the target, including two that intersect only one axis.
+      // 73 distinct blocks before the target, including three that intersect only one axis.
       await book.execute({
         type: 'core.cells.set',
         payload: {
@@ -198,6 +208,7 @@ addEventListener('message', ({data}) => {
               input: { type: 'number', value: index },
             })),
             { row: 0, column: 320, input: { type: 'number', value: -1 } },
+            { row: 128, column: 320, input: { type: 'number', value: -3 } },
             { row: 640, column: 0, input: { type: 'number', value: -2 } },
             { row: 640, column: 320, input: { type: 'number', value: 42 } },
           ],
@@ -218,15 +229,28 @@ addEventListener('message', ({data}) => {
           }
           worker.addEventListener('message', receive);
         });
-      const reads = (key: string) => {
-        const pending = report('scopedReadCount');
+      const probe = (key: string, result = 'scopedReadCount') => {
+        const pending = report(result);
         worker.postMessage({ [key]: true });
         return pending;
       };
+      const directorySorted = () => probe('getScopedDirectorySort', 'scopedDirectorySort');
+      await probe('resetScopedReadCount');
+      // Both ranges can return only the target. Their areas cover 64 and 65 physical pages.
+      const range = { startRow: 640, endRow: 4800, startColumn: 320, endColumn: 322 };
+      const small = await book.scanCells(sheet.id, { range: { ...range, endRow: 4736 } });
+      const smallReads = await probe('getScopedReadCount');
+      const smallSorted = await directorySorted();
+      await probe('resetScopedReadCount');
+      const absent = await book.scanCells(sheet.id, {
+        range: { ...range, startRow: 580, endRow: 582 },
+      });
+      const missingReads = await probe('getScopedReadCount');
+      const missingSorted = await directorySorted();
+
       const armed = report('scopedReadCount');
       worker.postMessage({ armScopedDirectory: true, resetScopedReadCount: true });
       await armed;
-      const range = { startRow: 640, endRow: 642, startColumn: 320, endColumn: 322 };
       const held = report('scopedDirectoryHeld');
       const controller = new AbortController();
       const interrupted = book.scanCells(sheet.id, { range, signal: controller.signal }).then(
@@ -237,18 +261,31 @@ addEventListener('message', ({data}) => {
       controller.abort();
       const cancelled = await interrupted;
       const scanned = await book.scanCells(sheet.id, { range });
-      const loaded = await reads('getScopedReadCount');
-      await reads('resetScopedReadCount');
-      const absent = await book.scanCells(sheet.id, {
-        range: { ...range, startRow: 580, endRow: 582 },
+      const loaded = await probe('getScopedReadCount');
+      const wideSorted = await directorySorted();
+      const orderedRows = [];
+      let ordered = await book.scanCells(sheet.id, {
+        range: { ...range, startRow: 0, endRow: 642 },
       });
+      for (let batch = 0; batch < 3; batch++) {
+        orderedRows.push(...ordered.cells.map((cell: { row: number }) => cell.row));
+        if (!ordered.cursor) break;
+        if (batch === 2) throw new Error('Unexpected continuation');
+        ordered = await book.scanCells(sheet.id, { cursor: ordered.cursor });
+      }
       return {
+        small,
+        smallReads,
+        smallSorted,
         cancelled,
         readsAtYield,
         scanned,
         absent,
         loaded,
-        missingReads: await reads('getScopedReadCount'),
+        wideSorted,
+        orderedRows,
+        missingReads,
+        missingSorted,
       };
     } finally {
       await book.deleteStorage();
@@ -260,7 +297,13 @@ addEventListener('message', ({data}) => {
     { row: 640, column: 320, input: { type: 'number', value: 42 } },
   ]);
   expect(result.scanned.cursor).toBeUndefined();
+  expect(result.small).toEqual(result.scanned);
+  expect(result.smallReads).toBe(1);
+  expect(result.smallSorted).toBe(0);
   expect(result.loaded).toBe(1);
+  expect(result.wideSorted).toBe(74);
+  expect(result.orderedRows).toEqual([0, 128, 640]);
   expect(result.absent).toEqual({ revision: result.scanned.revision, cells: [] });
   expect(result.missingReads).toBe(0);
+  expect(result.missingSorted).toBe(0);
 });
