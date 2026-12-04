@@ -5159,7 +5159,16 @@ export class Engine {
         await this.verifyHistoricalPage(address, pointer, metadata);
     }
     await this.filters(next, metadata);
-    await this.publish(next, metadata, next.meta === this.head.meta ? h.ranges : undefined);
+    this.allocations = [];
+    this.allocated.clear();
+    try {
+      await this.publish(next, metadata, next.meta === this.head.meta ? h.ranges : undefined);
+    } catch (error) {
+      // Reclaim staged directories after a failed head write. A poisoned engine
+      // may already have committed the head, so cleanup defers to reopen.
+      await this.cleanup(this.allocations);
+      throw error;
+    }
     return {
       view: this.view(),
       commit: {

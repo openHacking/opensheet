@@ -1,5 +1,6 @@
 import { expect } from '@playwright/test';
 import { test } from './browser-crash-fixture.js';
+import { headCrashWorker, holdHeadPublication } from './head-crash-worker.js';
 
 const core = `/@fs${process.cwd()}/packages/core/src`;
 const storageModule = `/@fs${process.cwd()}/tests/e2e/compaction-storage.ts`;
@@ -10,59 +11,17 @@ for (const phase of ['before-commit', 'before-ack', 'after-ack'] as const) {
   }) => {
     test.setTimeout(45_000);
     const page = (await crashableBrowser.launch()).pages()[0];
-    await page.route('**/edit-crash.worker.js', (route) =>
-      route.fulfill({
-        contentType: 'text/javascript',
-        body: `
-import { serveWorker } from ${JSON.stringify(`${core}/worker-runtime.ts`)};
-let phase, editRequest;
-const scope = {
-  onmessage: null,
-  postMessage(message) {
-    if (phase !== 'before-ack' || message.id !== editRequest || message.error)
-      self.postMessage(message);
-  },
-};
-serveWorker(scope);
-self.onmessage = (event) => {
-  if (event.data.editCrashPhase) phase = event.data.editCrashPhase;
-  else {
-    if (phase && event.data.method === 'execute' && editRequest === undefined)
-      editRequest = event.data.id;
-    scope.onmessage(event);
-  }
-};
-const put = IDBObjectStore.prototype.put;
-IDBObjectStore.prototype.put = function (value, key) {
-  const request = put.call(this, value, key);
-  if (editRequest === undefined || this.name !== 'heads') return request;
-  if (phase === 'before-commit') {
-    const tx = this.transaction;
-    request.addEventListener('success', () => {
-      const keepAlive = () => { tx.objectStore('heads').get(key).onsuccess = keepAlive; };
-      keepAlive();
-      self.postMessage({ editCrashBoundary: phase });
-    }, { once: true });
-  } else if (phase === 'before-ack') {
-    this.transaction.addEventListener('complete', () => {
-      self.postMessage({ editCrashBoundary: phase });
-    }, { once: true });
-  }
-  return request;
-};
-`,
-      }),
-    );
+    await holdHeadPublication(page, core, 'execute');
     await page.goto('/');
     const checkpoint = await page.evaluate(
-      async ({ core, storageModule, phase }) => {
+      async ({ core, storageModule, phase, workerPath }) => {
         const { BLOCK_ROWS, Workbook, createWorkbookFile }: typeof import('@opensheetjs/core') =
           await import(/* @vite-ignore */ `${core}/index.ts`);
         const { readCompactionStorage }: typeof import('./compaction-storage.js') = await import(
           /* @vite-ignore */ storageModule
         );
         const database = 'edit-browser-crash-' + crypto.randomUUID();
-        const worker = new Worker('/edit-crash.worker.js', { type: 'module' });
+        const worker = new Worker(workerPath, { type: 'module' });
         const last = 2 * BLOCK_ROWS + 1;
         const file = createWorkbookFile({
           sheets: [
@@ -93,10 +52,10 @@ IDBObjectStore.prototype.put = function (value, key) {
         } else {
           const boundary = new Promise<string>((resolve) => {
             worker.addEventListener('message', ({ data }) => {
-              if (data.editCrashBoundary) resolve(data.editCrashBoundary);
+              if (data.headCrashBoundary) resolve(data.headCrashBoundary);
             });
           });
-          worker.postMessage({ editCrashPhase: phase });
+          worker.postMessage({ headCrashPhase: phase, workbookId: book.id });
           const early = target.setValues(matrix([44, 55, 66])).then(() => 'acknowledged');
           if ((await Promise.race([early, boundary])) !== phase)
             throw new Error('Edit acknowledged before the designated crash boundary');
@@ -112,7 +71,7 @@ IDBObjectStore.prototype.put = function (value, key) {
           observed: book.revision,
         };
       },
-      { core, storageModule, phase },
+      { core, storageModule, phase, workerPath: headCrashWorker },
     );
     expect(checkpoint.observed).toBe(checkpoint.priorRevision + Number(phase === 'after-ack'));
     await crashableBrowser.crash();
