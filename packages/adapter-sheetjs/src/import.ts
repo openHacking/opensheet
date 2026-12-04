@@ -829,6 +829,7 @@ function convertSheetJS(
       }
       const decimals =
         plan.preserved -
+        plan.wholeRules -
         plan.dates -
         plan.inlineLists -
         plan.rangeLists -
@@ -843,6 +844,17 @@ function convertSheetJS(
           sheetId: sh.id,
           message: 'Numeric validation rules imported from XLSX decimal rules',
           count: decimals,
+        });
+      if (plan.wholeRules)
+        add(r, {
+          code: 'XLSX_WHOLE_VALIDATION_IMPORTED',
+          feature: 'data-validation',
+          action: 'approximated',
+          severity: 'warning',
+          sheetId: sh.id,
+          message:
+            'Whole-number validation imported as a formula. Other editors may treat value types differently.',
+          count: plan.wholeRules,
         });
       if (plan.dates)
         add(r, {

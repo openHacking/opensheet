@@ -17,6 +17,7 @@ import {
 import { isXlsxDateBound } from './date-serial.js';
 import { canWriteRangeChoice, inlineListFormula, type ListValue } from './validation-list.js';
 import { validationFormula } from './validation-formula.js';
+import { wholeValidationBounds } from './validation-whole.js';
 import { hasSheetJsEntityText } from './xlsx-text-entities.js';
 
 const optionsSheetName = 'OpenSheet Lists';
@@ -170,6 +171,7 @@ export function planValidationExport(
   let rangeLists = 0;
   let textLengths = 0;
   let formulas = 0;
+  let wholeRules = 0;
   for (const entry of entries) {
     const { rule, range } = entry;
     // Excel applies a single validation per cell. Retaining only one of several
@@ -192,6 +194,15 @@ export function planValidationExport(
       continue;
     }
     if (rule.kind === 'formula') {
+      const whole = wholeValidationBounds(rule.expression, start);
+      if (whole) {
+        const formula2 = whole.second === undefined ? '' : `<formula2>${whole.second}</formula2>`;
+        rules.push(
+          `<dataValidation type="whole" operator="${decimalOperators[whole.operator]}" ${attributes}><formula1>${whole.first}</formula1>${formula2}</dataValidation>`,
+        );
+        wholeRules++;
+        continue;
+      }
       const formula = validationFormula(rule.expression, range);
       const dependency = formula?.dependency?.range;
       if (!formula || (dependency && (dependency.endRow > rows || dependency.endColumn > columns)))
@@ -226,6 +237,7 @@ export function planValidationExport(
     rangeLists,
     textLengths,
     formulas,
+    wholeRules,
     xml: rules.length
       ? `<dataValidations count="${rules.length}">${rules.join('')}</dataValidations>`
       : '',
@@ -238,7 +250,8 @@ export function reportValidationExport(
   plan: ReturnType<typeof planValidationExport>,
   status: 'preflight' | 'patched' | 'skipped',
 ) {
-  const decimals = plan.mapped - plan.dates - plan.lists - plan.textLengths - plan.formulas;
+  const decimals =
+    plan.mapped - plan.dates - plan.lists - plan.textLengths - plan.formulas - plan.wholeRules;
   if (status === 'patched' && decimals)
     add(report, {
       code: 'XLSX_DECIMAL_VALIDATION_EXPORTED',
@@ -248,6 +261,17 @@ export function reportValidationExport(
       severity: 'info',
       sheetId,
       count: decimals,
+    });
+  if (status !== 'skipped' && plan.wholeRules)
+    add(report, {
+      code: 'XLSX_WHOLE_VALIDATION_EXPORTED',
+      feature: 'data-validation',
+      message:
+        'Whole-number validation uses XLSX whole rules. Other editors may treat value types differently.',
+      action: 'approximated',
+      severity: 'warning',
+      sheetId,
+      count: plan.wholeRules,
     });
   if (status === 'patched' && plan.dates)
     add(report, {

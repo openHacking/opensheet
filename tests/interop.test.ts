@@ -5209,6 +5209,113 @@ it.each(['source', 'calc-saved'])(
   },
 );
 
+it.each(['source', 'calc-saved'])(
+  'round-trips whole-number validation from %s',
+  async (fixture) => {
+    const parsed = XLSX.read(
+      readFileSync(`benchmarks/xlsx-whole-validation-2026-12-05/${fixture}.xlsx`),
+      { bookFiles: true, cellFormula: true },
+    );
+    const { file, report } = fromSheetJSWithRules(parsed);
+    if (file.schemaVersion !== 4) throw new Error('Expected integer validation');
+    expect(file.sheets[0].validation).toHaveLength(9);
+    expect(report.issues.filter(({ feature }) => feature === 'data-validation')).toEqual([
+      expect.objectContaining({ code: 'XLSX_WHOLE_VALIDATION_IMPORTED', count: 8 }),
+      expect.objectContaining({ code: 'DATA_VALIDATION_UNSUPPORTED', count: 5 }),
+    ]);
+    expect(() => fromSheetJSWithRules(parsed, { unsupported: 'strict' })).toThrow(
+      'Strict compatibility check failed',
+    );
+    const book = await createWorkbook();
+    try {
+      await book.importJSON(file);
+      const [sheet] = book.getSheets();
+      for (const value of [true, '2', -2.5, 4.5, 10, null]) {
+        await expect(sheet.range('A2').setValues([[value]])).rejects.toMatchObject({
+          code: 'VALIDATION_REJECTED',
+        });
+      }
+      expect(await sheet.range('A2').getValues()).toEqual([[-2]]);
+      await sheet.range('A2').setValues([[9]]);
+      await expect(sheet.range('J13').setValues([[1.25]])).rejects.toMatchObject({
+        code: 'VALIDATION_REJECTED',
+      });
+      await sheet.range('J13').setValues([[-2]]);
+      await expect(sheet.range('C3').setValues([[3.5]])).rejects.toMatchObject({
+        code: 'VALIDATION_WARNING',
+      });
+      expect(await sheet.range('C3').getValues()).toEqual([[2.5]]);
+      await sheet.range('C3').setValues([[null]]);
+      const current = await book.toNativeJSON();
+      expect(() => writeXlsx(current, XLSX, { unsupported: 'strict' })).toThrow(
+        'Strict compatibility check failed',
+      );
+      if (current.schemaVersion !== 4) throw new Error('Expected current integer validation');
+      const unrelated = structuredClone(current);
+      const offTarget = unrelated.sheets[0].validation[0].rule;
+      if (offTarget.kind !== 'formula') throw new Error('Expected integer predicate');
+      offTarget.expression = offTarget.expression.replace('INT(A2)', 'INT(A3)');
+      expect(writeXlsx(unrelated, XLSX).report.issues).toContainEqual(
+        expect.objectContaining({ code: 'XLSX_VALIDATION_NOT_EXPORTED', count: 1 }),
+      );
+      const exportWorkbook = async () => {
+        const output = writeXlsx(await book.toNativeJSON(), XLSX);
+        expect(output.report.issues).toContainEqual(
+          expect.objectContaining({ code: 'XLSX_WHOLE_VALIDATION_EXPORTED', count: 9 }),
+        );
+        const parsed: SheetJSWorkbook = XLSX.read(output.bytes, {
+          bookFiles: true,
+          cellFormula: true,
+        });
+        const xml = new TextDecoder().decode(parsed.files!['xl/worksheets/sheet1.xml'].content);
+        expect(xml.match(/<dataValidation type="whole"/g)).toHaveLength(9);
+        const restored = fromSheetJSWithRules(parsed).file;
+        if (restored.schemaVersion !== 4) throw new Error('Expected exported integer validation');
+        return restored.sheets[0].validation;
+      };
+      expect((await exportWorkbook()).map(({ rule, range }) => ({ rule, range }))).toEqual(
+        file.sheets[0].validation.map(({ rule, range }) => ({ rule, range })),
+      );
+      await sheet.insertRows(0);
+      const shifted = await exportWorkbook();
+      expect(shifted[0].rule).toMatchObject({
+        kind: 'formula',
+        expression: 'AND(ISNUMBER(A3),NOT(ISLOGICAL(A3)),A3=INT(A3),AND(A3>=-2,A3<=9))',
+      });
+      expect(shifted[1].range).toMatchObject({ startRow: 12, startColumn: 9 });
+    } finally {
+      await book.deleteStorage();
+    }
+  },
+);
+
+it('reserves formula work for all areas of an imported whole-number rule', () => {
+  const plan = planValidationImport(
+    {
+      rules: [
+        {
+          fields: new Map(
+            Object.entries({
+              type: 'whole',
+              operator: 'greaterThan',
+              sqref: 'A2:A20000 J12:J13',
+              allowBlank: '1',
+              showErrorMessage: '1',
+            }),
+          ),
+          body: '<formula1>0</formula1>',
+        },
+      ],
+      formulaCells: [],
+      formulaRanges: [],
+    },
+    '1900',
+    () => undefined,
+    [],
+  );
+  expect(plan.finish().entries).toEqual([]);
+});
+
 it('round-trips custom validation with relative, mixed and absolute references', async () => {
   for (const fixture of ['source.xlsx', 'calc-saved.xlsx']) {
     const path = `benchmarks/xlsx-custom-validation-reader-2026-12-03/${fixture}`;

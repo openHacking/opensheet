@@ -1101,6 +1101,84 @@ for (const fixture of ['source.xlsx', 'calc-saved.xlsx']) {
   });
 }
 
+for (const fixture of ['source.xlsx', 'calc-saved.xlsx']) {
+  test(`round-trips whole-number validation from ${fixture}`, async ({ page }) => {
+    const buffer = readFileSync(
+      new URL(`../../benchmarks/xlsx-whole-validation-2026-12-05/${fixture}`, import.meta.url),
+    );
+    await page.goto('/#budget');
+    await expect(page.locator('#scene-select')).toBeEnabled();
+    const review = page.getByRole('dialog', { name: 'Compatibility report' });
+    await page
+      .locator('#file')
+      .setInputFiles({ name: fixture, mimeType: 'application/octet-stream', buffer });
+    await expect(review).toContainText('Whole-number validation imported as a formula');
+    await expect(review).toContainText('Some data validation rules are not imported');
+    await review.getByRole('button', { name: 'Import converted workbook' }).click();
+    await expect(page.getByRole('tab', { name: 'Quantities', exact: true })).toBeVisible();
+    const edits = await page.evaluate(async () => {
+      const [sheet] = window.opensheet.getWorkbook().getSheets();
+      const write = (cell: string, value: number | string | boolean) =>
+        sheet
+          .range(cell)
+          .setValues([[value]])
+          .then(
+            () => 'accepted',
+            (error: { code: string }) => error.code,
+          );
+      return [
+        await write('A2', '2'),
+        await write('A2', 2.5),
+        await write('J12', true),
+        await write('J12', -2),
+        await write('C4', 3.5),
+        await write('C4', 3),
+      ];
+    });
+    expect(edits).toEqual([
+      'VALIDATION_REJECTED',
+      'VALIDATION_REJECTED',
+      'VALIDATION_REJECTED',
+      'accepted',
+      'VALIDATION_WARNING',
+      'accepted',
+    ]);
+    expect(await readForPoll(page, 'A2')).toEqual([[-2]]);
+    await page.locator('#export-xlsx').click();
+    await expect(review).toContainText('Whole-number validation uses XLSX whole rules');
+    const download = page.waitForEvent('download');
+    await review.getByRole('button', { name: 'Download converted XLSX' }).click();
+    const saved = await download;
+    const prior = await page.evaluate(() => window.opensheet.getWorkbook().id);
+    await page.locator('#file').setInputFiles({
+      name: 'whole-validation-roundtrip.xlsx',
+      mimeType: 'application/octet-stream',
+      buffer: readFileSync((await saved.path())!),
+    });
+    await expect(review).toContainText('Whole-number validation imported as a formula');
+    await review.getByRole('button', { name: 'Import converted workbook' }).click();
+    await page.waitForFunction((id) => window.opensheet.getWorkbook().id !== id, prior);
+    await page.reload();
+    await expect(page.getByRole('tab', { name: 'Quantities', exact: true })).toBeVisible();
+    expect(await readForPoll(page, 'C3:C4')).toEqual([[2.5], [3]]);
+    expect(await readForPoll(page, 'J12')).toEqual([[-2]]);
+    const restored = await page.evaluate(async () => {
+      const [sheet] = window.opensheet.getWorkbook().getSheets();
+      const rules = await sheet.getValidationRules();
+      return { count: rules.length, split: rules[1].rule };
+    });
+    expect(restored).toEqual({
+      count: 9,
+      split: {
+        kind: 'formula',
+        expression: 'AND(ISNUMBER(J12),NOT(ISLOGICAL(J12)),J12=INT(J12),AND(J12>=-2,J12<=9))',
+        allowBlank: false,
+        policy: 'reject',
+      },
+    });
+  });
+}
+
 test('round-trips Calc custom validation through both XLSX workers', async ({ page }) => {
   const buffer = readFileSync(
     new URL(

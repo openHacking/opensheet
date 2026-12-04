@@ -1,4 +1,5 @@
 import {
+  address,
   intersects,
   LIMITS,
   matchesValidationRule,
@@ -23,6 +24,7 @@ import {
   type ListValue,
 } from './validation-list.js';
 import { constantBooleanCall, validationFormula } from './validation-formula.js';
+import { isXlsxWholeBound, wholeValidationFormula } from './validation-whole.js';
 import { xmlAttribute } from './worksheet-losses.js';
 import { parseXlsxTargets, xlsxFormulaTarget } from './xlsx-targets.js';
 
@@ -37,6 +39,7 @@ type ComparableRule = Extract<ValidationEntry['rule'], { kind: 'number' | 'date'
 type FormulaRule = Extract<ValidationEntry['rule'], { kind: 'formula' }>;
 type MappedRule = {
   rule: ComparableRule | ListRule | FormulaRule;
+  whole?: boolean;
   listSource?: 'inline' | 'range';
   predicate?: NonNullable<ReturnType<typeof validationFormula>>;
 };
@@ -112,7 +115,7 @@ function parseRule(
   const blank = fields.get('allowBlank');
   if (
     !operator ||
-    !['decimal', 'date', 'list', 'textLength', 'custom'].includes(type ?? '') ||
+    !['decimal', 'whole', 'date', 'list', 'textLength', 'custom'].includes(type ?? '') ||
     (type === 'date' && dateSystem === undefined) ||
     !trueSetting(fields.get('showErrorMessage')) ||
     (!falseSetting(blank) && !trueSetting(blank)) ||
@@ -157,18 +160,19 @@ function parseRule(
   const first = bound(formulas[1]);
   const needSecond = operator === 'between' || operator === 'notBetween';
   const second = needSecond && formulas[2] !== undefined ? bound(formulas[2]) : undefined;
+  const fits =
+    type === 'textLength' ? isXlsxTextLengthBound : type === 'whole' ? isXlsxWholeBound : undefined;
   // Calc writes a zero placeholder for the unused operand of one-sided rules.
   if (
     first === undefined ||
-    (type === 'textLength' &&
-      (!isXlsxTextLengthBound(first) ||
-        (second !== undefined && !isXlsxTextLengthBound(second)))) ||
+    (fits && (!fits(first) || (second !== undefined && !fits(second)))) ||
     (needSecond
       ? second === undefined || first > second
       : formulas[2] !== undefined && formulas[2].trim() !== '0')
   )
     return;
   return {
+    ...(type === 'whole' ? { whole: true } : {}),
     rule: {
       kind: type === 'date' || type === 'textLength' ? type : 'number',
       operator,
@@ -247,7 +251,7 @@ export function planValidationImport(
       const { rule } = mapped;
       const dependency = mapped.predicate?.dependency?.range;
       if (
-        mapped.predicate &&
+        (mapped.predicate || mapped.whole) &&
         merges.some(
           (merge) =>
             ranges.some((range) => intersects(merge, range)) ||
@@ -263,15 +267,25 @@ export function planValidationImport(
       const cells = byCell.size + area;
       const count = rangeCount + ranges.length;
       const weight =
-        rule.kind === 'formula'
-          ? (area + ranges.length) * rule.expression.length
-          : ranges.length *
-            (rule.kind === 'list'
-              ? rule.values.reduce(
-                  (sum: number, value) => sum + (typeof value === 'string' ? value.length + 1 : 1),
-                  0,
-                )
-              : 1);
+        mapped.whole && rule.kind === 'number'
+          ? ranges.reduce((total, range) => {
+              const length = wholeValidationFormula(
+                address(range.startRow, range.startColumn),
+                rule,
+              ).length;
+              const cells = (range.endRow - range.startRow) * (range.endColumn - range.startColumn);
+              return total + (cells + 1) * length;
+            }, 0)
+          : rule.kind === 'formula'
+            ? (area + ranges.length) * rule.expression.length
+            : ranges.length *
+              (rule.kind === 'list'
+                ? rule.values.reduce(
+                    (sum: number, value) =>
+                      sum + (typeof value === 'string' ? value.length + 1 : 1),
+                    0,
+                  )
+                : 1);
       // Native restore checks every target including blank cells, against every
       // entry. Reserve both that work and the range-intersection work.
       if (cells > 65536 || count * (cells + count) + ruleWork + weight > 1_000_000) continue;
@@ -369,11 +383,16 @@ export function planValidationImport(
         candidate.choices && value !== null && value !== ''
           ? typeof value !== 'object' && candidate.choices.has(value)
           : matchesValidationRule(candidate.rule, value);
-      if (!matched) candidate.incompatible = true;
+      if (
+        !matched ||
+        (candidate.whole && value !== null && value !== '' && !Number.isInteger(value))
+      )
+        candidate.incompatible = true;
     },
     finish() {
       const entries: ValidationEntry[] = [];
       let preserved = 0;
+      let wholeRules = 0;
       let dates = 0;
       let textLengths = 0;
       let formulas = 0;
@@ -386,6 +405,7 @@ export function planValidationImport(
       for (const {
         ranges,
         rule,
+        whole,
         area,
         nonblank,
         incompatible,
@@ -430,6 +450,7 @@ export function planValidationImport(
         cells += area;
         work += candidateWork;
         preserved++;
+        if (whole) wholeRules++;
         if (rule.kind === 'date') dates++;
         if (rule.kind === 'textLength') textLengths++;
         if (listSource === 'inline') inlineLists++;
@@ -437,13 +458,30 @@ export function planValidationImport(
         for (const range of ranges) {
           rows = Math.max(rows, range.endRow);
           columns = Math.max(columns, range.endColumn);
-          const type = rule.kind === 'number' ? 'decimal' : rule.kind;
-          entries.push({ id: `xlsx-${type}-${entries.length + 1}`, range, rule: { ...rule } });
+          if (whole && rule.kind === 'number') {
+            entries.push({
+              id: `xlsx-whole-${entries.length + 1}`,
+              range,
+              rule: {
+                kind: 'formula',
+                expression: wholeValidationFormula(
+                  address(range.startRow, range.startColumn),
+                  rule,
+                ),
+                allowBlank: rule.allowBlank,
+                policy: rule.policy,
+              },
+            });
+          } else {
+            const type = rule.kind === 'number' ? 'decimal' : rule.kind;
+            entries.push({ id: `xlsx-${type}-${entries.length + 1}`, range, rule: { ...rule } });
+          }
         }
       }
       return {
         entries,
         preserved,
+        wholeRules,
         dates,
         textLengths,
         formulas,
