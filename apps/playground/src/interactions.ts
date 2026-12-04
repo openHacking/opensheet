@@ -56,6 +56,7 @@ export function createInteractions(
     | undefined;
   const findInput = $<HTMLInputElement>('find');
   let composingSearch = false;
+  const matching = { caseSensitive: false, wholeCell: false };
   const scopeButton = $<HTMLButtonElement>('find-scope');
   const searchRegion = findInput.parentElement!;
   const pendingMessage = 'Searching… Press Escape to cancel.';
@@ -169,7 +170,7 @@ export function createInteractions(
         selection.sheetId,
         query,
         continuation ? state.foundIndex : -1,
-        { signal: controller.signal, direction, range: searchScope?.range },
+        { signal: controller.signal, direction, range: searchScope?.range, ...matching },
       );
       if (!current()) return;
       if (!result.match) {
@@ -213,6 +214,20 @@ export function createInteractions(
   };
   bindings.on($('find-next'), 'click', () => startFromButton('next'));
   bindings.on($('find-previous'), 'click', () => startFromButton('previous'));
+  for (const [id, option] of [
+    ['find-match-case', 'caseSensitive'],
+    ['find-whole-cell', 'wholeCell'],
+  ] as const) {
+    const button = $<HTMLButtonElement>(id);
+    bindings.on(button, 'click', () => {
+      matching[option] = !matching[option];
+      button.setAttribute('aria-pressed', String(matching[option]));
+      if (!activeSearch) searchEpoch++;
+      cancelStaleSearch();
+      clearSearchResult();
+      state.foundIndex = -1;
+    });
+  }
   bindings.on(scopeButton, 'click', () => {
     if (searchScope) setSearchScope();
     else {

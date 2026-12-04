@@ -337,7 +337,14 @@ export class Engine {
   >();
   private searchResults = new WeakMap<
     Head,
-    { sheetId: string; query: string; scope: string; positions: Uint32Array }
+    {
+      sheetId: string;
+      query: string;
+      scope: string;
+      caseSensitive: boolean;
+      wholeCell: boolean;
+      positions: Uint32Array;
+    }
   >();
   private compressionQueue = new Set<string>();
   private directoryEntries = new Map<string, Record<string, Pointer>>();
@@ -5185,9 +5192,11 @@ export class Engine {
     cooperative = false,
     direction: 'next' | 'previous' = 'next',
     rangeInput?: Rect,
+    caseSensitive = false,
+    wholeCell = false,
   ) {
     this.check();
-    validateSearchArguments(sheetId, query, after, direction);
+    validateSearchArguments(sheetId, query, after, direction, caseSensitive, wholeCell);
     assert(
       typeof cooperative === 'boolean',
       'INVALID_ARGUMENT',
@@ -5200,7 +5209,7 @@ export class Engine {
     const scope = range
       ? `${range.startRow}:${range.endRow}:${range.startColumn}:${range.endColumn}`
       : '';
-    const q = query.toLowerCase();
+    const q = caseSensitive ? query : query.toLowerCase();
     const reverse = direction === 'previous';
     const precedes = (a: number, b: number) => (reverse ? a > b : a < b);
     const width = sh.columnOrder.length;
@@ -5214,7 +5223,13 @@ export class Engine {
     const head = this.head;
     const metadata = this.metadata;
     const cached = this.searchResults.get(head);
-    if (cached?.sheetId === sheetId && cached.query === q && cached.scope === scope) {
+    if (
+      cached?.sheetId === sheetId &&
+      cached.query === q &&
+      cached.scope === scope &&
+      cached.caseSensitive === caseSensitive &&
+      cached.wholeCell === wholeCell
+    ) {
       const { positions } = cached;
       let low = 0,
         high = positions.length;
@@ -5327,7 +5342,8 @@ export class Engine {
               this.check();
             }
           }
-          if (!display.toLowerCase().includes(q)) continue;
+          const text = caseSensitive ? display : display.toLowerCase();
+          if (wholeCell ? text !== q : !text.includes(q)) continue;
           count++;
           const position = row * width + column;
           if (positions) {
@@ -5346,6 +5362,8 @@ export class Engine {
         sheetId,
         query: q,
         scope,
+        caseSensitive,
+        wholeCell,
         positions: Uint32Array.from(positions).sort(),
       });
     return toResult(next ?? wrap, count);

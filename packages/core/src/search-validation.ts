@@ -17,6 +17,8 @@ export function validateSearchArguments(
   query: unknown,
   after: unknown,
   direction: unknown,
+  caseSensitive?: unknown,
+  wholeCell?: unknown,
 ) {
   assert(typeof sheet === 'string' && sheet.length > 0, 'INVALID_ARGUMENT', 'Invalid search sheet');
   assert(typeof query === 'string', 'INVALID_ARGUMENT', 'Search query must be text');
@@ -30,5 +32,11 @@ export function validateSearchArguments(
     direction === undefined || direction === 'next' || direction === 'previous',
     'INVALID_ARGUMENT',
     'Invalid search direction',
+  );
+  assert(
+    (caseSensitive === undefined || typeof caseSensitive === 'boolean') &&
+      (wholeCell === undefined || typeof wholeCell === 'boolean'),
+    'INVALID_ARGUMENT',
+    'Invalid search matching options',
   );
 }

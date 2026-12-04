@@ -41,6 +41,8 @@ test('invalid search arguments fail predictably without affecting data or later 
           range: { startRow: 0, endRow: 1, startColumn: 0, endColumn: 1000 },
         }),
       ),
+      await code(() => book.search(sheet.id, 'needle', -1, { caseSensitive: 'true' as any })),
+      await code(() => book.search(sheet.id, 'needle', -1, { wholeCell: null as any })),
     ];
     const localRequests = requests;
     const unknownSheet = await code(() => book.search('missing-sheet', 'needle'));
@@ -84,6 +86,8 @@ test('invalid search arguments fail predictably without affecting data or later 
     'INVALID_ARGUMENT',
     'INVALID_RANGE',
     'INVALID_RANGE',
+    'INVALID_ARGUMENT',
+    'INVALID_ARGUMENT',
   ]);
   expect(result.localRequests).toBe(0);
   expect(result.unknownSheet).toBe('INVALID_ARGUMENT');
@@ -115,6 +119,8 @@ test('Worker independently rejects malformed search requests', async ({ page }) 
         for(const args of [[sheet.id,42,-1,false,'next'],[sheet.id,'x'.repeat(65537),-1,false,'next'],[sheet.id,'x',NaN,false,'next'],[sheet.id,'x',-1,'yes','next'],[sheet.id,'x',-1,false,'other'],['missing','x',-1,false,'next']]) invalid.push(await code(args));
         invalid.push(await code([sheet.id,'x',-1,false,'next',null]));
         invalid.push(await code([sheet.id,'x',-1,false,'next',{startRow:0,endRow:3,startColumn:0,endColumn:1}]));
+        invalid.push(await code([sheet.id,'x',-1,false,'next',undefined,'true']));
+        invalid.push(await code([sheet.id,'x',-1,false,'next',undefined,false,null]));
         const found=await engine.search(sheet.id,'x');
         const after=engine.view().revision;
         await engine.clear(); engine.close();
@@ -153,6 +159,8 @@ test('Worker independently rejects malformed search requests', async ({ page }) 
     'INVALID_ARGUMENT',
     'INVALID_RANGE',
     'INVALID_RANGE',
+    'INVALID_ARGUMENT',
+    'INVALID_ARGUMENT',
   ]);
   expect(result.found).toEqual({ count: 0, match: undefined });
   expect(result.after).toBe(result.revision);

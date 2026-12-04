@@ -1,5 +1,11 @@
 # Verification
 
+## Find matching options (2026-12-05)
+
+Find can match case, the entire displayed value, or both. Matching runs in the Worker, and changing either option cancels the active search and resets the result cursor. The captured selection continues to bound the search.
+
+Chromium, Firefox and WebKit exercise all four matching combinations with the same query and range, including a matching formula result and an identical value outside the capture. They check forward and reverse navigation, wrapping, the default after both toggles are turned off, a 390 px viewport and the unchanged workbook revision. A held Worker response verifies that a mode change aborts the old request and prevents a stale selection update. Argument tests cover invalid flag types both before Worker dispatch and at the Worker boundary. All 78 search cases and 48 replacement dialog cases passed. Native assistive technology and locale-specific matching remain open. [Matching tests](../tests/e2e/search-matching.spec.ts), [argument tests](../tests/e2e/search-arguments.spec.ts), [replacement dialog tests](../tests/e2e/replace-dialog.spec.ts).
+
 ## Browser process termination during in-place native import (2026-12-05)
 
 JSON and OSB6 backups replace an existing workbook through its native import methods. The separate source workbook uses the 1904 date system and holds values across three pages, a workbook-scoped name, a cross-sheet formula, row visibility, a note and a number format. Chromium, Firefox and WebKit terminate a dedicated process group after one scratch write commits, before the workbook head commits, after commit with the reply withheld, and after acknowledgement. Each browser reopens the same profile and workbook ID.

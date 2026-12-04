@@ -247,7 +247,16 @@ export function serveWorker(scope: {
               result = await engine.replace(args[0], args[1]);
               break;
             case 'search':
-              result = await engine.search(args[0], args[1], args[2], args[3], args[4], args[5]);
+              result = await engine.search(
+                args[0],
+                args[1],
+                args[2],
+                args[3],
+                args[4],
+                args[5],
+                args[6],
+                args[7],
+              );
               break;
             case 'previewReplaceText':
               result = await engine.previewReplaceText(args[0], args[1]);

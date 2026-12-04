@@ -1681,7 +1681,13 @@ export class Workbook {
     sheet: string,
     query: string,
     after = -1,
-    options: { signal?: AbortSignal; direction?: 'next' | 'previous'; range?: Rect } = {},
+    options: {
+      signal?: AbortSignal;
+      direction?: 'next' | 'previous';
+      range?: Rect;
+      caseSensitive?: boolean;
+      wholeCell?: boolean;
+    } = {},
   ) {
     assert(
       options && typeof options === 'object' && !Array.isArray(options),
@@ -1690,8 +1696,8 @@ export class Workbook {
     );
     const signal = options.signal;
     validateAbortSignal(signal, 'Invalid search abort signal');
-    const direction = options.direction;
-    validateSearchArguments(sheet, query, after, direction);
+    const { direction, caseSensitive, wholeCell } = options;
+    validateSearchArguments(sheet, query, after, direction, caseSensitive, wholeCell);
     const range = validateSearchRange(options.range);
     if (range) {
       const target = this.getSheetById(sheet);
@@ -1700,7 +1706,7 @@ export class Workbook {
     }
     return this.rpc(
       'search',
-      [sheet, query, after, !!signal, direction, range],
+      [sheet, query, after, !!signal, direction, range, caseSensitive, wholeCell],
       [],
       signal,
     ) as Promise<{ match?: { row: number; column: number }; count: number }>;
