@@ -9,6 +9,7 @@ import {
 } from '@opensheetjs/renderer';
 import { ActionMenu, type MenuItem } from './action-menu.js';
 import { showAnnotationDialog } from './annotation-dialog.js';
+import { showAppearanceDialog } from './appearance-dialog.js';
 import { showAxisSizeDialog } from './axis-size-dialog.js';
 import { readClipboard } from './clipboard-access.js';
 import { showCopyRangeDialog } from './copy-range-dialog.js';
@@ -168,6 +169,16 @@ export class WorkbookActions {
     this.host.run(ctx.item('Note & link', () => this.annotation(ctx), false).action!);
   }
 
+  private appearance(ctx: NonNullable<ReturnType<WorkbookActions['context']>>) {
+    return showAppearanceDialog(ctx.book, ctx.selection, ctx.feedback, () => ctx.check(true));
+  }
+
+  editAppearance() {
+    const ctx = this.context();
+    if (!ctx || this.host.preserveFocus()) return;
+    this.host.run(ctx.item('Cell appearance', () => this.appearance(ctx)).action!);
+  }
+
   namedRanges() {
     const ctx = this.context();
     if (!ctx || this.host.preserveFocus()) return;
@@ -258,6 +269,7 @@ export class WorkbookActions {
         ),
         item('Clear contents', () => grid.clearContents()),
         item('Clear formats', () => sheet.range(selection).clearFormats()),
+        item('Cell appearance…', () => this.appearance(ctx)),
         item('Fill series…', () => showSeriesDialog(book, selection, feedback)),
         item('Data validation…', () => showValidationDialog(book, selection, feedback)),
         item('Note & link…', () => this.annotation(ctx, target), false),

@@ -678,7 +678,8 @@
   gap: 8px;
 }
 .os-workbook-dialog .os-named-range-form [hidden],
-.os-named-range-form p:empty {
+.os-named-range-form p:empty,
+.os-appearance-form p:empty {
   display: none;
 }
 .os-named-range-controls output {

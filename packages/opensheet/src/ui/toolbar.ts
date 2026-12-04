@@ -18,6 +18,7 @@ import {
   Tag,
   Italic,
   Merge,
+  Palette,
   PanelTop,
   Redo2,
   Split,
@@ -56,6 +57,7 @@ export interface ToolbarActions {
   fill: CanvasGrid['fill'];
   openMenu(kind: ToolbarMenu, trigger: HTMLElement): void;
   annotate(): void;
+  editAppearance(): void;
   namedRanges(): Promise<void> | undefined;
   openSelectionMenu(kind: 'cell' | 'row' | 'column', trigger: HTMLElement): void;
 }
@@ -357,6 +359,18 @@ export class Toolbar {
       this.button('', () => toggle('underline'), 'Underline', Underline),
       this.button('', () => toggle('strike'), 'Strikethrough', Strikethrough),
     );
+    const appearance = this.button(
+      '',
+      () => this.actions.editAppearance(),
+      'Cell appearance',
+      Palette,
+      false,
+    );
+    appearance.dataset.menuLabel = 'true';
+    appearance.setAttribute('aria-haspopup', 'dialog');
+    appearance.disabled = true;
+    this.dataTools.push(appearance);
+    group(appearance);
     const color = document.createElement('input');
     color.type = 'color';
     color.value = '#e1efe7';
