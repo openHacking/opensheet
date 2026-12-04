@@ -1,5 +1,11 @@
 # Verification
 
+## Browser process termination during validation-warning approval (2026-12-05)
+
+A real Worker stages an atomic four-write batch that proposes three warning-triggering values on separate data pages and changes a summary input on a second worksheet. The warning reports all three positions. The pending warning leaves the stored head, records, byte ledger and scratch store identical to the previous revision. Chromium, Firefox and WebKit terminate the dedicated browser process group while the warning is pending, before the confirmed head commits, after commit with the reply withheld, and after acknowledgement.
+
+Each restart reopens the same profile and rejects the old approval. Before publication, the raw stores, data, cross-sheet summary and both history branches match the previous revision. A retry requires a fresh approval and publishes the full batch. After publication, all values and the summary are present, the prior redo branch is cleared, and one undo and redo restore and replay the entire batch. The acknowledged case also checks byte-for-byte equality with the pre-crash stores. The validation rule survives, the workbook is writable, and charged bytes match the stored records. These tests exercise macOS browser process termination. Windows and physical power loss remain open. [Browser test](../tests/e2e/validation-warning-browser-crash.spec.ts).
+
 ## Plugin error observers and cleanup (2026-12-05)
 
 A custom registry host rejects each error notification while a plugin fails during setup, rejects a toolbar action and fails during removal. Chromium, Firefox and WebKit previously observed seven unhandled observer rejections each. All three now receive the original failures with the host receiver intact and report no unhandled rejections. Rollback and removal release the toolbar action, a retained action cannot run again, and the same plugin ID can be reinstalled. A unit test retains revoked contexts and verifies the actual cleanup arrays are empty after batch rollback and explicit removal, including when a cleanup throws. The test checks callback references without measuring garbage collection or process memory. [Browser test](../tests/e2e/plugin-lifecycle.spec.ts), [registry tests](../tests/plugins.test.ts).

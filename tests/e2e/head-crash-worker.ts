@@ -5,7 +5,13 @@ export const headCrashWorker = '/head-crash.worker.js';
 export async function holdHeadPublication(
   page: Page,
   core: string,
-  method: 'execute' | 'history' | 'clear' | 'importJSON' | 'importBinary',
+  method:
+    | 'execute'
+    | 'history'
+    | 'clear'
+    | 'importJSON'
+    | 'importBinary'
+    | 'confirmValidationWarning',
 ) {
   const scratchKind = method === 'importJSON' || method === 'importBinary' ? 'import' : 'sort';
   await page.route(`**${headCrashWorker}`, (route) =>
