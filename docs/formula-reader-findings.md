@@ -294,3 +294,16 @@ Run with the adapter built and the desired `soffice` on `PATH`.
 node scripts/formula-reader.mjs --tag=text-search \
   --output=benchmarks/NEW_FIND_SEARCH.json
 ```
+
+## Logical values in text joins (2026-12-04)
+
+LibreOffice 26.8.2.2 agreed with five of twelve hand-authored `CONCAT` and `TEXTJOIN` cases. In the seven differences, Calc joined logical values as `1` and `0`, while OpenSheet joined them as `TRUE` and `FALSE`. The difference appeared with literals, referenced cells and ranges, comparison results and a logical delimiter. With ordinary text and numeric controls, empty text and the tested referenced error, the two engines agreed. [Report and hashes](../benchmarks/formula-reader-text-join-2026-12-04.json), [source XLSX](../benchmarks/formula-reader-text-join-2026-12-04.source.xlsx), [Calc save](../benchmarks/formula-reader-text-join-2026-12-04.recalculated.xlsx).
+
+XLSX conversion preserves both functions and reports possible logical-text conversion when a text operand or delimiter can be logical. This includes dynamic expressions whose type cannot be resolved from the formula alone. The `TEXTJOIN` ignore-empty argument controls selection and contributes no text. Microsoft documents the argument roles and size limit. The observed logical conversions come from the Calc run. [Microsoft CONCAT](https://support.microsoft.com/en-us/excel/functions/concat-function), [Microsoft TEXTJOIN](https://support.microsoft.com/en-gb/excel/functions/textjoin-function).
+
+Reproduce after building the adapter with a fresh report path.
+
+```sh
+node scripts/formula-reader.mjs --tag=text-join-reader --soffice=/path/to/soffice \
+  --output=benchmarks/NEW_TEXT_JOIN.json
+```

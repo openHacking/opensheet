@@ -15,6 +15,7 @@ import {
 import {
   createWorkbook,
   FileReader,
+  OpenSheetError,
   Workbook,
   type ConditionalRule,
   type ValidationEntry,
@@ -26,6 +27,73 @@ import { buildSheetJS } from '../packages/adapter-sheetjs/src/export.js';
 import { evaluateFormula, parseFormula } from '@opensheetjs/formula';
 import { parseSpreadsheetFormula } from '../packages/formula/src/parser.js';
 import { formulaCorpus } from './fixtures/formula-corpus.js';
+
+it.each(['source', 'recalculated'])(
+  'reports possible logical-text changes when round-tripping the %s XLSX workbook',
+  async (kind) => {
+    const prefix = 'benchmarks/formula-reader-text-join-2026-12-04';
+    const evidence = JSON.parse(readFileSync(`${prefix}.json`, 'utf8'));
+    const bytes = readFileSync(`${prefix}.${kind}.xlsx`);
+    expect(createHash('sha256').update(bytes).digest('hex')).toBe(
+      kind === 'source' ? evidence.sourceSha256 : evidence.recalculatedSha256,
+    );
+    const parsed = XLSX.read(bytes, { xlfn: true });
+    const { file, report } = fromSheetJS(parsed);
+    expect(report.issues).toContainEqual(
+      expect.objectContaining({
+        code: 'XLSX_TEXT_JOIN_IMPORT_INTEROP',
+        count: 8,
+        address: 'B1',
+      }),
+    );
+    expect(() => fromSheetJS(parsed, { unsupported: 'strict' })).toThrow(OpenSheetError);
+    const expected = formulaCorpus
+      .filter(([, , tag]) => tag === 'text-join-reader')
+      .map(([, value]) => [value]);
+    const book = await new Workbook(file).ready();
+    try {
+      const [sheet] = book.getSheets();
+      await sheet.range('C1').setValues([['Expire cached values']]);
+      expect(await sheet.range(`B1:B${expected.length}`).getValues()).toEqual(expected);
+      const snapshot = await book.toNativeJSON();
+      const exported = writeXlsx(snapshot, XLSX);
+      expect(exported.report.issues).toContainEqual(
+        expect.objectContaining({
+          code: 'XLSX_TEXT_JOIN_EXPORT_INTEROP',
+          count: 8,
+          address: 'B1',
+        }),
+      );
+      expect(() => writeXlsx(snapshot, XLSX, { unsupported: 'strict' })).toThrow(OpenSheetError);
+      const saved = XLSX.read(exported.bytes, { xlfn: true }).Sheets.Semantics;
+      for (let row = 1; row <= expected.length; row++) {
+        const ref = `B${row}`;
+        expect(saved[ref].f, ref).toMatch(/^_xlfn\.(CONCAT|TEXTJOIN)\(/);
+        expect(parseFormula(saved[ref].f), ref).toEqual(
+          parseFormula(parsed.Sheets.Semantics[ref].f),
+        );
+      }
+    } finally {
+      await book.deleteStorage();
+    }
+  },
+);
+
+it('omits the logical-text issue for joins that cannot stringify a logical argument', () => {
+  const source = XLSX.utils.book_new();
+  const sheet = XLSX.utils.aoa_to_sheet([[null, null, null, null]]);
+  sheet['!ref'] = 'A1:D1';
+  sheet.A1 = { t: 'n', f: '_xlfn.CONCAT("TRUE",-2,1+2)' };
+  sheet.B1 = { t: 'n', f: '_xlfn.TEXTJOIN("|",A2,"FALSE","",0)' };
+  sheet.C1 = { t: 'n', f: 'IF(TRUE,"TEXTJOIN(A1)","CONCAT(A2)")' };
+  sheet.D1 = { t: 'n', f: '_xlfn.CONCAT("a","b")' };
+  XLSX.utils.book_append_sheet(source, sheet, 'Controls');
+  const imported = fromSheetJS(source, { unsupported: 'strict' });
+  expect(imported.report.summary.approximated).toBe(0);
+  expect(writeXlsx(imported.file, XLSX).report.issues.map(({ code }) => code)).toEqual([
+    'RECALC_REQUIRED',
+  ]);
+});
 
 it.each(['source', 'recalculated'])(
   'recalculates and round-trips horizontal lookups in the %s XLSX workbook',

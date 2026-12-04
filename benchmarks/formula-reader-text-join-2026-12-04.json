@@ -1,0 +1,120 @@
+{
+  "schemaVersion": 1,
+  "dateSystem": "1900",
+  "tags": [
+    "text-join-reader"
+  ],
+  "date": "2026-12-04T14:39:25.648Z",
+  "reader": "LibreOffice 26.8.2.2 9dea406ab7695df6325b11b0e19fdca8db4b7276",
+  "sourceCommit": "3948b42e29cefac8a5bb1ed82c6d3688ec74137b",
+  "sourceDirty": true,
+  "provenance": "Synthetic public formula corpus; expected results hand-authored, cached actual results produced by LibreOffice conversion, decoded by SheetJS. No OpenSheet-generated expected values.",
+  "fixtureSha256": "35bc4940997a63a366545fa57fb6d3eecc545610eda1f320db9acfbf5714d861",
+  "sourceWorkbook": "formula-reader-text-join-2026-12-04.source.xlsx",
+  "sourceSha256": "cea58451506e68c6fbd374056e19aa424a9f2e6e3e241d28736e69dbb0f8a383",
+  "recalculatedWorkbook": "formula-reader-text-join-2026-12-04.recalculated.xlsx",
+  "recalculatedSha256": "fc762963f512c5210bd8b289d8bc24c8f5402ce3452482986902464750e9b21e",
+  "conversionLog": "convert /var/folders/t4/5jpgr2kj5ygcf_9jq59b0ykm0000gn/T/opensheet-reader-6wxzn3/semantics.xlsx as a Calc document -> /private/var/folders/t4/5jpgr2kj5ygcf_9jq59b0ykm0000gn/T/opensheet-reader-6wxzn3/recalculated/semantics.xlsx using filter : Calc MS Excel 2007 XML",
+  "observations": [
+    {
+      "expression": "CONCAT(\"x\",TRUE,FALSE,0)",
+      "tag": "text-join-reader",
+      "expected": "xTRUEFALSE0",
+      "actual": "x100",
+      "agrees": false,
+      "readerFormula": "CONCAT(\"x\",TRUE(),FALSE(),0)"
+    },
+    {
+      "expression": "CONCAT(A1,A7)",
+      "tag": "text-join-reader",
+      "expected": "TRUEFALSE",
+      "actual": "10",
+      "agrees": false,
+      "readerFormula": "CONCAT(A1,A7)"
+    },
+    {
+      "expression": "CONCAT(\"TRUE\",\"FALSE\",0)",
+      "tag": "text-join-reader",
+      "expected": "TRUEFALSE0",
+      "actual": "TRUEFALSE0",
+      "agrees": true,
+      "readerFormula": "CONCAT(\"TRUE\",\"FALSE\",0)"
+    },
+    {
+      "expression": "CONCAT(\"🙂\",\"\",0)",
+      "tag": "text-join-reader",
+      "expected": "🙂0",
+      "actual": "🙂0",
+      "agrees": true,
+      "readerFormula": "CONCAT(\"🙂\",\"\",0)"
+    },
+    {
+      "expression": "TEXTJOIN(\"|\",TRUE,TRUE(),FALSE(),0,\"\")",
+      "tag": "text-join-reader",
+      "expected": "TRUE|FALSE|0",
+      "actual": "1|0|0",
+      "agrees": false,
+      "readerFormula": "TEXTJOIN(\"|\",TRUE(),TRUE(),FALSE(),0,\"\")"
+    },
+    {
+      "expression": "TEXTJOIN(\"|\",FALSE,A1:A5)",
+      "tag": "text-join-reader",
+      "expected": "TRUE|7|2||",
+      "actual": "1|7|2||",
+      "agrees": false,
+      "readerFormula": "TEXTJOIN(\"|\",FALSE(),A1:A5)"
+    },
+    {
+      "expression": "TEXTJOIN(\"|\",TRUE,A1:A5)",
+      "tag": "text-join-reader",
+      "expected": "TRUE|7|2",
+      "actual": "1|7|2",
+      "agrees": false,
+      "readerFormula": "TEXTJOIN(\"|\",TRUE(),A1:A5)"
+    },
+    {
+      "expression": "TEXTJOIN(\"|\",TRUE,\"0\",\"FALSE\",\"\")",
+      "tag": "text-join-reader",
+      "expected": "0|FALSE",
+      "actual": "0|FALSE",
+      "agrees": true,
+      "readerFormula": "TEXTJOIN(\"|\",TRUE(),\"0\",\"FALSE\",\"\")"
+    },
+    {
+      "expression": "TEXTJOIN(TRUE,FALSE,\"a\",\"b\")",
+      "tag": "text-join-reader",
+      "expected": "aTRUEb",
+      "actual": "a1b",
+      "agrees": false,
+      "readerFormula": "TEXTJOIN(TRUE(),FALSE(),\"a\",\"b\")"
+    },
+    {
+      "expression": "TEXTJOIN(\"|\",FALSE,\"a\",\"\",\"b\")",
+      "tag": "text-join-reader",
+      "expected": "a||b",
+      "actual": "a||b",
+      "agrees": true,
+      "readerFormula": "TEXTJOIN(\"|\",FALSE(),\"a\",\"\",\"b\")"
+    },
+    {
+      "expression": "CONCAT(1=1,1<>1)",
+      "tag": "text-join-reader",
+      "expected": "TRUEFALSE",
+      "actual": "10",
+      "agrees": false,
+      "readerFormula": "CONCAT(1=1,1<>1)"
+    },
+    {
+      "expression": "CONCAT(A6)",
+      "tag": "text-join-reader",
+      "expected": {
+        "error": "#DIV/0!"
+      },
+      "actual": {
+        "error": "#DIV/0!"
+      },
+      "agrees": true,
+      "readerFormula": "CONCAT(A6)"
+    }
+  ]
+}

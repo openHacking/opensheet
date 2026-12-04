@@ -139,6 +139,49 @@ function textDelimiterInteropRisk(expression: string): boolean {
 const textDelimiterInteropMessage =
   'TEXTBEFORE and TEXTAFTER may handle empty delimiters, end matching or fallback values differently across spreadsheet applications';
 
+function mayYieldLogicalText(node: AST): boolean {
+  if (node.kind === 'literal') return typeof node.value === 'boolean';
+  if (node.kind === 'binary') return ['=', '<>', '<', '>', '<=', '>='].includes(node.op);
+  return node.kind !== 'unary';
+}
+
+function textJoinInteropRisk(expression: string): boolean {
+  if (!/(?:CONCAT|TEXTJOIN)\s*\(/i.test(expression)) return false;
+  const joins = (name: string) => name === 'CONCAT' || name === 'TEXTJOIN';
+  if (
+    ![...functionNames(expression)].some(
+      ({ name, start }) => joins(name) && isStandaloneFunction(expression, start),
+    )
+  )
+    return false;
+  let root: AST;
+  try {
+    root = parseNamedFormula(expression);
+  } catch {
+    return true;
+  }
+  const pending = [root];
+  while (pending.length) {
+    const node = pending.pop()!;
+    if (node.kind === 'call') {
+      if (
+        joins(node.name) &&
+        node.args.some(
+          (arg, index) =>
+            // TEXTJOIN's ignore-empty argument controls selection and contributes no text.
+            (node.name === 'CONCAT' || index !== 1) && mayYieldLogicalText(arg),
+        )
+      )
+        return true;
+      pending.push(...node.args);
+    } else if (node.kind === 'binary') pending.push(node.left, node.right);
+    else if (node.kind === 'unary') pending.push(node.value);
+  }
+  return false;
+}
+const textJoinInteropMessage =
+  'CONCAT and TEXTJOIN may convert logical values differently across spreadsheet applications';
+
 function countInteropRisk(expression: string): boolean {
   if (!/COUNT\s*\(/i.test(expression)) return false;
   for (const { name, start } of functionNames(expression)) {
@@ -363,6 +406,14 @@ export function importCell(
       'approximated',
       address(row, col),
     );
+  if (formula && textJoinInteropRisk(formula))
+    issue(
+      'XLSX_TEXT_JOIN_IMPORT_INTEROP',
+      'text-join-semantics',
+      textJoinInteropMessage,
+      'approximated',
+      address(row, col),
+    );
   if (formula && countInteropRisk(formula))
     issue(
       'XLSX_COUNT_IMPORT_INTEROP',
@@ -485,6 +536,16 @@ export function exportCell(
         code: 'XLSX_TEXT_DELIMITER_EXPORT_INTEROP',
         feature: 'text-delimiter-semantics',
         message: textDelimiterInteropMessage,
+        action: 'approximated',
+        severity: 'warning',
+        sheetId: id,
+        address: address(row, col),
+      });
+    if (textJoinInteropRisk(v.expression))
+      add(r, {
+        code: 'XLSX_TEXT_JOIN_EXPORT_INTEROP',
+        feature: 'text-join-semantics',
+        message: textJoinInteropMessage,
         action: 'approximated',
         severity: 'warning',
         sheetId: id,
