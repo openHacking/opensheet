@@ -1,5 +1,13 @@
 # Verification
 
+## Browser process termination during named-range renames (2026-12-05)
+
+Chromium, Firefox and WebKit terminate a test-owned browser process group with `SIGKILL`, then relaunch the same profile. The operation renames a workbook-level definition referenced by formulas on three pages, a hard validation rule and a conditional format. A summary formula also uses a worksheet-scoped definition that shadows the original workbook name.
+
+Before head commit, the old head remains visible and IndexedDB contains at least three staged records. Reopen reclaims those records, restores the exact old head, ledger and scratch state, and retains an unrelated redo entry. After commit with the reply withheld, reopen finds the new name, formula expressions and rule metadata together. After acknowledgement, the stored state on reopen matches the pre-crash snapshot byte for byte.
+
+Each case verifies all cells in the formula column, the summary formula and result, both scoped definitions, validation rejection, the applied conditional style, charged bytes and the undo and redo of the rename. These runs exercise forced browser process termination on a local profile. Physical power loss and large-workbook recovery remain open. [Browser test](../tests/e2e/named-range-browser-crash.spec.ts).
+
 ## Browser process termination during sort (2026-12-04)
 
 The fixture sorts five data pages, with equal keys spanning two scratch runs, relative row formulas, a cross-sheet reference and direct cell formatting. Chromium, Firefox and WebKit terminate a dedicated browser process group after a scratch run commits, before the workbook head commits, after the head commit with its reply withheld, and after acknowledgement.
