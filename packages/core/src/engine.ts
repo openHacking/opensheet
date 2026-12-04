@@ -156,7 +156,7 @@ type StagedReadPage = { address?: string; page?: ColumnPage };
 const CONDITIONAL_READ_PAGE_BUDGET = 1024 * 1024;
 const RANGE_READ_PAGE_BUDGET = 512 * 1024;
 const SEARCH_YIELD_TEXT_UNITS = 1024 * 1024;
-const SEARCH_YIELD_DIRECTORY_ENTRIES = 256;
+const DIRECTORY_YIELD_ENTRIES = 256;
 export type Pointer = {
   id: string;
   bytes: number;
@@ -2329,8 +2329,8 @@ export class Engine {
     }
     return output;
   }
-  private scanRangePages(sheet: SheetSnapshot, range: Rect) {
-    const cached = this.scanScope.get(this.head);
+  private scanRangePages(sheet: SheetSnapshot, range: Rect, head = this.head) {
+    const cached = head === this.head ? this.scanScope.get(head) : undefined;
     if (cached?.sheetId === sheet.id && sameScanRange(cached.range, range)) return cached;
     const rows = scanPageBands(sheet.rowOrder, range.startRow, range.endRow, BLOCK_ROWS);
     const columns = scanPageBands(
@@ -2344,10 +2344,18 @@ export class Engine {
       range,
       rows,
       columns,
-      addresses: smallScanDirectory(sheet.id, rows, columns, this.head.blocks),
+      addresses: smallScanDirectory(sheet.id, rows, columns, head.blocks),
     };
-    this.scanScope.set(this.head, scope);
+    // Staged axes and page pointers can change between commands at the same head.
+    if (head === this.head) this.scanScope.set(head, scope);
     return scope;
+  }
+  private smallRangePages(sheet: SheetSnapshot, range: Rect, head: Head) {
+    // Contiguous identities need at least this many bands, even before edits fragment them.
+    const minimumRows = Math.ceil((range.endRow - range.startRow) / BLOCK_ROWS);
+    const minimumColumns = Math.ceil((range.endColumn - range.startColumn) / BLOCK_COLUMNS);
+    if (minimumRows * minimumColumns <= SMALL_SCAN_DIRECTORY_LIMIT)
+      return this.scanRangePages(sheet, range, head);
   }
   private async nextScopedScanPage(
     revision: number,
@@ -4186,20 +4194,27 @@ export class Engine {
     const range = command.payload.range as Rect | undefined;
     if (range) checkBounds(sheet, range);
     if (query === replacement) return;
+    const direct = range && this.smallRangePages(sheet, range, head)?.addresses;
     const rows =
       range && this.blockAxisScope(sheet.rowOrder, range.startRow, range.endRow, BLOCK_ROWS);
     const columns =
       range &&
       this.blockAxisScope(sheet.columnOrder, range.startColumn, range.endColumn, BLOCK_COLUMNS);
     let checkpoint = performance.now();
-    for (const a of Object.keys(head.blocks))
+    let visitedAddresses = 0;
+    for (const a of direct ?? Object.keys(head.blocks)) {
+      if (cooperative && !direct && ++visitedAddresses % DIRECTORY_YIELD_ENTRIES === 0) {
+        await yieldToTask();
+        this.check();
+        checkpoint = performance.now();
+      }
       if (a.startsWith(`${id}/`)) {
         if (cooperative && performance.now() - checkpoint >= 8) {
           await yieldToTask();
           checkpoint = performance.now();
         }
         this.check();
-        if (rows || columns) {
+        if (!direct && (rows || columns)) {
           const [, rowPage, columnPage] = a.split('/');
           if (
             (rows && !rows.pages.has(Number(rowPage))) ||
@@ -4219,6 +4234,7 @@ export class Engine {
         });
         if (matches.length) yield { address: a, existing, matches };
       }
+    }
   }
   async previewReplaceText(payload: Command['payload'], revision: number) {
     this.check();
@@ -5286,15 +5302,7 @@ export class Engine {
       count = 0;
     const rows = this.axis(sh.rowOrder),
       cols = this.axis(sh.columnOrder);
-    // Even contiguous identities need this many bands. Skip building both band sets
-    // when a direct probe cannot fit, including entire columns of a tall worksheet.
-    const smallScope =
-      range &&
-      Math.ceil((range.endRow - range.startRow) / BLOCK_ROWS) *
-        Math.ceil((range.endColumn - range.startColumn) / BLOCK_COLUMNS) <=
-        SMALL_SCAN_DIRECTORY_LIMIT
-        ? this.scanRangePages(sh, range)
-        : undefined;
+    const smallScope = range && this.smallRangePages(sh, range, head);
     const direct = smallScope?.addresses;
     const rowScope =
       smallScope?.rows ??
@@ -5308,7 +5316,7 @@ export class Engine {
       visitedAddresses = 0,
       textUnits = 0;
     for (const a of direct ?? Object.keys(head.blocks)) {
-      if (cooperative && !direct && ++visitedAddresses % SEARCH_YIELD_DIRECTORY_ENTRIES === 0) {
+      if (cooperative && !direct && ++visitedAddresses % DIRECTORY_YIELD_ENTRIES === 0) {
         await yieldToTask();
         this.check();
       }

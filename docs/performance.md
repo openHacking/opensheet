@@ -1,5 +1,11 @@
 # Performance Lab protocol
 
+## Scoped replacement directory (2026-12-05)
+
+Replace and its preview share Find's direct lookup for ranges touching up to 64 physical page addresses. The preview uses the published head, and each replacement inside a transaction recomputes candidate addresses from its staged rows and pages. Wider previews check cancellation every 256 directory candidates, including those skipped by the scope or sheet filter. Building the fallback key list still takes synchronous time.
+
+Chromium, Firefox and WebKit preview two matching inputs with the Worker cache disabled. The small range reads one stored page and enumerates zero directory entries. The wider range visits the 321-entry directory and cancels before its first data-page read. Retrying returns the same count and revision. A transaction then replaces values twice around a row insertion. The second replacement finds a newly allocated page, and values just outside the staged rectangle keep their prior text. Undo, redo and reopen recover the expected cells. These are Worker operation counts and persistence checks. Wall-clock latency and peak memory remain unmeasured. [Instrumented browser test](../tests/e2e/search-scoped-pages.spec.ts).
+
 ## Scoped Find directory (2026-12-05)
 
 Find with a captured range now reuses the bounded page lookup from `scanCells`. A rectangle touching at most 64 physical page addresses probes those addresses directly. Larger scopes and whole-sheet Find use the workbook directory. A signaled directory traversal yields every 256 candidate addresses, including addresses skipped by the range or sheet filter. Materializing the fallback key list still takes synchronous time.
