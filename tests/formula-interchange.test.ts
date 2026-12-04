@@ -30,6 +30,12 @@ it('preserves supported quoted references and declines unsafe rewrites', () => {
   expect(normalizeFormulaPrecedence('UNKNOWN(1)^-2', 'spreadsheet')).toBeUndefined();
   expect(normalizeFormulaPrecedence('1e309^2^2', 'spreadsheet')).toBeUndefined();
   expect(normalizeFormulaPrecedence('A1^', 'spreadsheet')).toBeUndefined();
+  for (const profile of ['native', 'spreadsheet'] as const) {
+    expect(normalizeFormulaPrecedence('IFS(TRUE,2^3^2,FALSE)', profile)).toBeUndefined();
+    expect(normalizeFormulaPrecedence('SUMIFS(A1:A2,B1:B2,1,C1:C2)^2^3', profile)).toBeUndefined();
+    expect(normalizeFormulaPrecedence('IFS(TRUE,2^3^2,FALSE,0)', profile)).toBeDefined();
+    expect(normalizeFormulaPrecedence('ROUND(2^3^2)', profile)).toBeUndefined();
+  }
 });
 
 it('keeps conversion profiles distinct after the bounded memo fills', () => {

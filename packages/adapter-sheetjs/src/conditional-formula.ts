@@ -119,8 +119,7 @@ export function conditionalFormula(
       case 'call': {
         const { name, args } = node;
         const definition = functionDefinition(name);
-        if (!definition || args.length < definition.minArgs || args.length > definition.maxArgs)
-          return;
+        if (!definition) return;
         if (definition.evaluation === 'predicate') {
           if (args[0].kind !== 'ref') return;
         } else if (!logic.has(name) && !numeric.has(name) && !choices.has(name)) return;

@@ -2,6 +2,8 @@ import { describe, expect, it, vi } from 'vitest';
 import { createWorkbook, openWorkbook, type Workbook } from '@opensheetjs/core';
 import {
   evaluateFormula,
+  acceptsFunctionArity,
+  functionDefinition,
   parseFormula,
   functionDefinitions,
   supportedFunctions,
@@ -19,6 +21,35 @@ import {
 } from './fixtures/formula-corpus.js';
 
 describe('independent formula contract corpus', () => {
+  it.each([
+    ['IFS(A1,1,A2)', 'IFS', 2, 254],
+    ['COUNTIFS(A1:A2,1,A3:A4)', 'COUNTIFS', 2, 254],
+    ['SUMIFS(A1:A2,B1:B2,1,C1:C2)', 'SUMIFS', 3, 255],
+    ['AVERAGEIFS(A1:A2,B1:B2,1,C1:C2)', 'AVERAGEIFS', 3, 255],
+    ['MINIFS(A1:A2,B1:B2,1,C1:C2)', 'MINIFS', 3, 253],
+    ['MAXIFS(A1:A2,B1:B2,1,C1:C2)', 'MAXIFS', 3, 253],
+  ] as const)(
+    'rejects an incomplete %s pair before reading its arguments',
+    async (expression, name, min, max) => {
+      const definition = functionDefinition(name)!;
+      expect(definition).toMatchObject({ minArgs: min, maxArgs: max, argumentStep: 2 });
+      for (const count of [min, min + 2, max - 2, max])
+        expect(acceptsFunctionArity(definition, count)).toBe(true);
+      for (const count of [min - 1, min + 0.5, min + 1, max - 1, max + 1])
+        expect(acceptsFunctionArity(definition, count)).toBe(false);
+      const read = vi.fn(() => 1);
+      expect(evaluateFormula(parseFormula(expression), read)).toEqual({ error: '#VALUE!' });
+      expect(read).not.toHaveBeenCalled();
+      const readAsync = vi.fn(async (_sheet: string, row: number, column: number) => ({
+        rowId: row,
+        columnId: column,
+        input: { type: 'formula' as const, expression },
+      }));
+      const calculation = new AsyncCalculation(readAsync, () => undefined);
+      expect(await calculation.value('sheet', 0, 4)).toEqual({ error: '#VALUE!' });
+      expect(readAsync.mock.calls).toEqual([['sheet', 0, 4]]);
+    },
+  );
   it('keeps predicate arity, arrays and internal calculation failures distinct', async () => {
     const read = vi.fn(() => 1);
     for (const expression of ['ISERROR()', 'ISNA(A1,A2)', 'ISNUMBER(A1:A2)'])

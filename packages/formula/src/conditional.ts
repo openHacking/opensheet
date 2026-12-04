@@ -1,10 +1,14 @@
 import { checked } from './coercion.js';
 import { criterion } from './criteria.js';
 import { fail } from './errors.js';
+import { acceptsFunctionArity, functionDefinition } from './functions.js';
 import { area, cell, type Area } from './ranges.js';
 import type { AST, FormulaValue } from './types.js';
 
 export function conditionalPlan(name: string, args: AST[]) {
+  const definition = functionDefinition(name);
+  if (definition?.evaluation === 'conditional' && !acceptsFunctionArity(definition, args.length))
+    fail();
   const count = name.startsWith('COUNT');
   const multiple = name.endsWith('IFS');
   const ranges: Area[] = [],
@@ -20,7 +24,6 @@ export function conditionalPlan(name: string, args: AST[]) {
     }
   } else {
     const offset = count ? 0 : 1;
-    if ((args.length - offset) % 2) fail();
     if (!count) values = area(args[0]);
     for (let i = offset; i < args.length; i += 2) {
       ranges.push(area(args[i]));

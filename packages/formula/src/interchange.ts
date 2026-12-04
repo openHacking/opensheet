@@ -1,4 +1,4 @@
-import { functionDefinition } from './functions.js';
+import { acceptsFunctionArity, functionDefinition } from './functions.js';
 import { parseFormula, parseNamedFormula, parseSpreadsheetFormula } from './parser.js';
 import { printFormulaExplicit } from './printer.js';
 import type { AST } from './types.js';
@@ -23,7 +23,8 @@ export function normalizeFormulaPrecedence(
       if (node.kind === 'literal' && typeof node.value === 'object' && node.value !== null)
         return undefined;
       if (node.kind === 'call') {
-        if (!functionDefinition(node.name)) return undefined;
+        const definition = functionDefinition(node.name);
+        if (!definition || !acceptsFunctionArity(definition, node.args.length)) return undefined;
         nodes.push(...node.args);
       } else if (node.kind === 'unary') nodes.push(node.value);
       else if (node.kind === 'binary') nodes.push(node.left, node.right);

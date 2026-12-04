@@ -57,12 +57,12 @@
     "@opensheetjs/adapter-sheetjs": {
       "file": "adapter-sheetjs.tgz",
       "version": "0.2.0-dev.0",
-      "integrity": "sha512-GKLNCGX0YDSuj+kI8Qq3uyHtpv5xe384+5VTbF2ypYh2ZoUpq0mXaV3T03HHhXb5Nke/QRbi9byq1EbXbMpUcg=="
+      "integrity": "sha512-PUNUDEayoB0NlWrTwWJS2ssdoRsw6LbabuZWa4zeehy1GlJUqOGFRn7+TFcAPoxgivrH5D25xJMYdpZfvEpP9w=="
     },
     "@opensheetjs/core": {
       "file": "core.tgz",
       "version": "0.2.0-dev.0",
-      "integrity": "sha512-rMa3lLf0NyCgej0CeYf012eHBAMgC3QZErEXNDrtymP9B2XMINWCu5YSwPQ7qXSnCmy/b1EW1xVhWogf0T7dLg=="
+      "integrity": "sha512-GBfoMypi/onKZjHHGDdyWSzNvQdqrtLfcrsuQFrCNnX1jB20NDbDECibjTIxWDSNhdh9iJhNG+E+A+EI2Uh2bg=="
     },
     "@opensheetjs/formats": {
       "file": "formats.tgz",
@@ -72,7 +72,7 @@
     "@opensheetjs/formula": {
       "file": "formula.tgz",
       "version": "0.2.0-dev.0",
-      "integrity": "sha512-vkF7pj1erNq9Pd02xD8WqOk0nV/Tck0E/k/WSm/eWUcbdR1u4+0zqY7B2UmjVxthNL+kHU/wDSl3sGlQcCNTkw=="
+      "integrity": "sha512-he7X2D8+lsAa4VVp52YzL0z9djig3Y1iLLn3gJYf6M2PurUxoT60SGtGJbvgm+/MDF9BLIXeu4mcZZY5NZo7zQ=="
     },
     "@opensheetjs/plugin-sdk": {
       "file": "plugin-sdk.tgz",
@@ -87,7 +87,7 @@
     "@opensheetjs/renderer": {
       "file": "renderer.tgz",
       "version": "0.2.0-dev.0",
-      "integrity": "sha512-T9rUBZ/Xvhi+Q5MiKgFjJ4rIQSL/kOz2ksHblAGl404KoNoF98eXFC802lvoYxRjcI0L1Frs4etIEYkHMw1p2Q=="
+      "integrity": "sha512-bhV1CSEg+XHZXTqERVAsiUWduDDJOIAVrqBR9O9vT9O834ajI2YhPoliJzFPKJ2I4VbI27rWzpK/Ytur0TQFkQ=="
     },
     "@opensheetjs/testing": {
       "file": "testing.tgz",
@@ -102,7 +102,7 @@
     "opensheet": {
       "file": "opensheet.tgz",
       "version": "0.2.0-dev.0",
-      "integrity": "sha512-FW18EHHmoVxFHGzHXM0kUtDGqtr78FY5Az7ex+XulWz1M7W8FO3V53Rlkg9oNCCFvXwUx4WvnEJ4+r8cXgH6jg=="
+      "integrity": "sha512-z9etuuXjZAiFlbbeb1FNiI/pfLK0r1vDy2JWRlRCgR7Dt2x1FzedfyFjygWuM0/Qq8OjgpTwAafzFOpbJcvcQA=="
     }
   },
   "changes": [
@@ -1402,7 +1402,7 @@
               "after": {
                 "value": false,
                 "declarations": [
-                  "export interface FunctionDefinition {\n    readonly name: string;\n    readonly minArgs: number;\n    readonly maxArgs: number;\n    readonly signature: string;\n    readonly evaluation: 'scalar' | 'predicate' | 'aggregate' | 'lazy' | 'text' | 'conditional' | 'lookup' | 'delimiter' | 'calendar';\n    readonly description: string;\n}"
+                  "export interface FunctionDefinition {\n    readonly name: string;\n    readonly minArgs: number;\n    readonly maxArgs: number;\n    readonly argumentStep?: 2;\n    readonly signature: string;\n    readonly evaluation: 'scalar' | 'predicate' | 'aggregate' | 'lazy' | 'text' | 'conditional' | 'lookup' | 'delimiter' | 'calendar';\n    readonly description: string;\n}"
                 ]
               }
             },
@@ -1420,6 +1420,16 @@
                       "result(): FormulaValue;"
                     ]
                   }
+                ]
+              }
+            },
+            {
+              "name": "acceptsFunctionArity",
+              "kind": "added",
+              "after": {
+                "value": true,
+                "declarations": [
+                  "export declare function acceptsFunctionArity(definition: FunctionDefinition, count: number): boolean;"
                 ]
               }
             },

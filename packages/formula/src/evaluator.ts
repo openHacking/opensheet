@@ -2,7 +2,7 @@ import { fail, FormulaError } from './errors.js';
 import type { AST, FormulaValue, Reference } from './types.js';
 
 import { checked, number, truth } from './coercion.js';
-import { functionDefinition } from './functions.js';
+import { acceptsFunctionArity, functionDefinition } from './functions.js';
 import { Aggregate } from './aggregate.js';
 import { lookup } from './lookup.js';
 import { conditional } from './conditional.js';
@@ -122,7 +122,7 @@ export function evaluateFormula(
     }
     const definition = functionDefinition(n.name);
     if (!definition) return fail('#NAME?');
-    if (n.args.length < definition.minArgs || n.args.length > definition.maxArgs) fail();
+    if (!acceptsFunctionArity(definition, n.args.length)) fail();
     if (
       definition.evaluation === 'conditional' ||
       definition.evaluation === 'lookup' ||
@@ -148,7 +148,6 @@ export function evaluateFormula(
       );
     }
     if (n.name === 'IFS') {
-      if (n.args.length % 2) fail();
       for (let i = 0; i < n.args.length; i += 2)
         if (truth(single(run(n.args[i])))) return single(run(n.args[i + 1]));
       return fail('#N/A');

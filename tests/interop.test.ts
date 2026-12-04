@@ -2211,6 +2211,29 @@ describe('SheetJS', () => {
         expect(evaluateFormula(parseFormula(cell.expression), () => null)).toBe(expected);
     }
   });
+  it('reports formula precedence risk when a known function has an incomplete pair', () => {
+    const expression = 'IFS(TRUE,2^3^2,FALSE)';
+    const input = {
+      SheetNames: ['Data'],
+      Sheets: { Data: { A1: { t: 'n', f: expression }, '!ref': 'A1' } },
+    };
+    const imported = fromSheetJS(input);
+    expect(imported.report.issues).toContainEqual(
+      expect.objectContaining({ code: 'IMPORT_FORMULA_POWER_PRECEDENCE', address: 'A1' }),
+    );
+    expect(decodeWorkbookFile(imported.file).sheets[0].cells['0:0'].input).toEqual({
+      type: 'formula',
+      expression,
+    });
+    expect(() => fromSheetJS(input, { unsupported: 'strict' })).toThrow(
+      'Strict compatibility check failed',
+    );
+    const exported = toSheetJS(imported.file);
+    expect(exported.workbook.Sheets.Data.A1.f).toBe(`_xlfn.${expression}`);
+    expect(exported.report.issues).toContainEqual(
+      expect.objectContaining({ code: 'EXPORT_FORMULA_POWER_PRECEDENCE', address: 'A1' }),
+    );
+  });
   it('preserves unary-plus precedence in an independently authored workbook', () => {
     const input = XLSX.read(readFileSync('benchmarks/plus-precedence-2026-11-11-source.xlsx'), {
       type: 'buffer',

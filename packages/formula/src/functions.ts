@@ -2,6 +2,8 @@ export interface FunctionDefinition {
   readonly name: string;
   readonly minArgs: number;
   readonly maxArgs: number;
+  /** Number of arguments added together above the minimum. Defaults to one. */
+  readonly argumentStep?: 2;
   readonly signature: string;
   readonly evaluation:
     | 'scalar'
@@ -540,8 +542,16 @@ const definitionsInput: ReadonlyArray<
 ];
 
 export const functionDefinitions: readonly FunctionDefinition[] = Object.freeze(
-  definitionsInput.map(([name, minArgs, maxArgs, signature, evaluation, description]) =>
-    Object.freeze({ name, minArgs, maxArgs, signature, evaluation, description }),
+  definitionsInput.map(([name, minArgs, maxArgs, signature, evaluation, description, options]) =>
+    Object.freeze({
+      name,
+      minArgs,
+      maxArgs,
+      signature,
+      evaluation,
+      description,
+      ...(options?.repeatPair && { argumentStep: 2 as const }),
+    }),
   ),
 );
 const definitions = new Map(functionDefinitions.map((definition) => [definition.name, definition]));
@@ -564,13 +574,23 @@ export function functionDefinition(name: string): FunctionDefinition | undefined
   return definitions.get(name);
 }
 
+export function acceptsFunctionArity(definition: FunctionDefinition, count: number): boolean {
+  const { minArgs, maxArgs, argumentStep } = definition;
+  return (
+    Number.isInteger(count) &&
+    count >= minArgs &&
+    count <= maxArgs &&
+    (argumentStep === undefined || (count - minArgs) % argumentStep === 0)
+  );
+}
+
 export function signatureParameter(definition: FunctionDefinition, argument: number) {
   if (argument >= definition.maxArgs) return undefined;
   const offset = definition.signature.indexOf('(') + 1;
   const spans = [...definition.signature.slice(offset, -1).matchAll(/[^,\s][^,]*/g)];
   if (spans.at(-1)?.[0] === '...') {
     spans.pop();
-    const repeat = functionOptions.get(definition.name)?.repeatPair ? 2 : 1;
+    const repeat = definition.argumentStep ?? 1;
     if (argument >= spans.length)
       argument = spans.length - repeat + ((argument - spans.length) % repeat);
   }

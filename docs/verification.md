@@ -399,6 +399,12 @@ Signed zero survives sorting, ties, reopen, undo and redo in browser Workers. Ca
 
 One production-preview round per browser reran the 10,000-row cross-sheet fixture against verified served assets. All three checked 10,000 calculated keys and 40,000 output cells, including undo, redo and reopen. The sort transaction took 2.33 s in Chromium, 4.22 s in Firefox and 3.52 s in WebKit. These unpaired samples establish functional regression coverage. [Reproduction](performance.md#cross-sheet-formula-sort-2026-12-02).
 
+## Shared formula arity (2026-12-05)
+
+The function registry defines argument count limits and the two-argument step used by `IFS`, `COUNTIFS`, `SUMIFS`, `AVERAGEIFS`, `MINIFS` and `MAXIFS`. The pure evaluator and Worker reject incomplete pairs before reading arguments. The formula editors and generated reference use the same metadata for repeated pairs. Unit tests cover the counts just inside and outside each bound and confirm that invalid calls perform no argument reads.
+
+The XLSX precedence normalizer retains the original expression when a call has invalid arity. Tests verify the compatibility warning and strict import rejection for an incomplete `IFS` with exponentiation, and successful normalization after completing the pair. Chromium, Firefox and WebKit verify formula evaluation and reopen, both editors' argument hints, and existing XLSX formula-rule round trips. [Formula corpus](../tests/formula-corpus.test.ts), [precedence tests](../tests/formula-interchange.test.ts), [XLSX tests](../tests/interop.test.ts).
+
 ## Active formula arguments (2026-12-05)
 
 `formulaHelp` identifies the active parameter in the shared signature, including optional slots, single repeating parameters and alternating pairs. Unit tests cover nested calls, quoted commas, zero-argument calls and the supported arity limit. Chromium, Firefox and WebKit exercise both editors, including horizontal movement across empty XLOOKUP slots, vertical movement in a multiline SUMIFS draft and cancelling edits without a workbook revision. The status region carries the active parameter’s name and number. Native screen-reader output and IME input remain to be verified. [Unit cases](../tests/formula-help.test.ts), [formula bar](../tests/e2e/formula-help.spec.ts), [cell editor](../tests/e2e/cell-formula-help.spec.ts).

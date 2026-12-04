@@ -2,7 +2,7 @@ export { columnIndex, columnName } from './address.js';
 export { FormulaError } from './errors.js';
 export { formulaErrorExplanation } from './error-help.js';
 export { evaluateFormula, supportedFunctions } from './evaluator.js';
-export { functionDefinitions, functionDefinition } from './functions.js';
+export { acceptsFunctionArity, functionDefinitions, functionDefinition } from './functions.js';
 export { formulaHelp } from './help.js';
 export {
   formulaReferenceHints,

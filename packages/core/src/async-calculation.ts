@@ -3,6 +3,7 @@ import {
   parseFormula,
   parseNamedFormula,
   transformReferences,
+  acceptsFunctionArity,
   functionDefinition,
   Aggregate,
   TextJoin,
@@ -411,8 +412,7 @@ export class AsyncCalculation {
       }
       const definition = functionDefinition(ast.name);
       if (!definition) return { error: '#NAME?' };
-      if (ast.args.length < definition.minArgs || ast.args.length > definition.maxArgs)
-        return { error: '#VALUE!' };
+      if (!acceptsFunctionArity(definition, ast.args.length)) return { error: '#VALUE!' };
       if (
         definition.evaluation === 'conditional' ||
         definition.evaluation === 'lookup' ||
@@ -453,7 +453,6 @@ export class AsyncCalculation {
           : run(ast.args[test ? 1 : 2] ?? literal(false));
       }
       if (ast.name === 'IFS') {
-        if (ast.args.length % 2) return { error: '#VALUE!' };
         for (let i = 0; i < ast.args.length; i += 2) {
           const test = evaluateFormula(
             {

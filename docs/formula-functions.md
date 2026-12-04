@@ -15,7 +15,7 @@ Generated from the runtime function registry by `pnpm formula:docs` after buildi
 | INT | `INT(number)` | 1–1 | scalar | Floor to the nearest integer, including negative numbers. |
 | MOD | `MOD(number, divisor)` | 2–2 | scalar | Remainder with divisor sign; zero divisor returns DIV/0. |
 | IFNA | `IFNA(value, fallback)` | 2–2 | lazy | Evaluate fallback only for the NA error. |
-| IFS | `IFS(test, value, ...)` | 2–254 | lazy | Evaluate pairs in order and return the first matching scalar value; no match returns NA. |
+| IFS | `IFS(test, value, ...)` | 2–254 (additional pairs) | lazy | Evaluate pairs in order and return the first matching scalar value; no match returns NA. |
 | DATE | `DATE(year, month, day)` | 3–3 | scalar | Construct a serial in the workbook date system, normalizing month/day overflow. |
 | YEAR | `YEAR(serial)` | 1–1 | scalar | Gregorian year in the workbook date system. |
 | TODAY | `TODAY()` | 0–0 | scalar | Current UTC date as a workbook date serial. |
@@ -38,13 +38,13 @@ Generated from the runtime function registry by `pnpm formula:docs` after buildi
 | MINUTE | `MINUTE(serial)` | 1–1 | scalar | Minute of the time rounded to the nearest second. |
 | SECOND | `SECOND(serial)` | 1–1 | scalar | Second of the time rounded to the nearest second. |
 | SUMIF | `SUMIF(range, criterion, [sumRange])` | 2–3 | conditional | Sum matching numeric cells; optional value range extends from its top-left. |
-| SUMIFS | `SUMIFS(sumRange, criteriaRange, criterion, ...)` | 3–255 | conditional | Sum numeric cells matching every criterion; shapes must agree. |
+| SUMIFS | `SUMIFS(sumRange, criteriaRange, criterion, ...)` | 3–255 (additional pairs) | conditional | Sum numeric cells matching every criterion; shapes must agree. |
 | COUNTIF | `COUNTIF(range, criterion)` | 2–2 | conditional | Count matching cells with case-insensitive criteria and escaped wildcards. |
-| COUNTIFS | `COUNTIFS(criteriaRange, criterion, ...)` | 2–254 | conditional | Count cells matching every criterion; shapes must agree. |
+| COUNTIFS | `COUNTIFS(criteriaRange, criterion, ...)` | 2–254 (additional pairs) | conditional | Count cells matching every criterion; shapes must agree. |
 | AVERAGEIF | `AVERAGEIF(range, criterion, [averageRange])` | 2–3 | conditional | Average matching numeric cells; no numeric matches returns DIV/0. |
-| AVERAGEIFS | `AVERAGEIFS(averageRange, criteriaRange, criterion, ...)` | 3–255 | conditional | Average numeric cells matching every criterion; shapes must agree. |
-| MINIFS | `MINIFS(minRange, criteriaRange, criterion, ...)` | 3–253 | conditional | Find the smallest numeric cell matching every criterion. Returns zero without numeric matches. |
-| MAXIFS | `MAXIFS(maxRange, criteriaRange, criterion, ...)` | 3–253 | conditional | Find the largest numeric cell matching every criterion. Returns zero without numeric matches. |
+| AVERAGEIFS | `AVERAGEIFS(averageRange, criteriaRange, criterion, ...)` | 3–255 (additional pairs) | conditional | Average numeric cells matching every criterion; shapes must agree. |
+| MINIFS | `MINIFS(minRange, criteriaRange, criterion, ...)` | 3–253 (additional pairs) | conditional | Find the smallest numeric cell matching every criterion. Returns zero without numeric matches. |
+| MAXIFS | `MAXIFS(maxRange, criteriaRange, criterion, ...)` | 3–253 (additional pairs) | conditional | Find the largest numeric cell matching every criterion. Returns zero without numeric matches. |
 | INDEX | `INDEX(range, row, [column])` | 2–3 | lookup | Return one cell; positive scalar indices only. |
 | MATCH | `MATCH(value, vector, [matchType])` | 2–3 | lookup | Exact/wildcard or ordered approximate match; default match type is 1. |
 | VLOOKUP | `VLOOKUP(value, table, column, [approximate])` | 3–4 | lookup | Exact/wildcard or ordered approximate match; approximate is the default. |

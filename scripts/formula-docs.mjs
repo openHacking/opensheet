@@ -2,8 +2,8 @@ import { writeFileSync } from 'node:fs';
 import { functionDefinitions } from '../packages/formula/dist/index.js';
 
 const rows = functionDefinitions.map(
-  ({ name, signature, minArgs, maxArgs, evaluation, description }) =>
-    `| ${name} | \`${signature}\` | ${minArgs}–${maxArgs} | ${evaluation} | ${description} |`,
+  ({ name, signature, minArgs, maxArgs, argumentStep, evaluation, description }) =>
+    `| ${name} | \`${signature}\` | ${minArgs}–${maxArgs}${argumentStep ? ' (additional pairs)' : ''} | ${evaluation} | ${description} |`,
 );
 writeFileSync(
   'docs/formula-functions.md',
