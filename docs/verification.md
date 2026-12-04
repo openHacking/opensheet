@@ -1,5 +1,11 @@
 # Verification
 
+## Installed framework cleanup before attachment (2026-12-04)
+
+The installed React and Vue fixtures hold `Workbook.ready()` after the real Worker has persisted a candidate and before the editor attaches it. They exercise both an empty workbook and a loaded initial file. Before unmount, each candidate has a head, records and size entries. After releasing the held operation, the fixture checks that the candidate has no head, records, size entries or scratch keys and that no Worker, grid or host callback remains. The previously attached workbook can still reopen with its saved value and writer access.
+
+The check verified 42 candidates across 18 cases in Chromium, Firefox and WebKit, covering development, production and hydration. React development verifies both Strict Mode initialization attempts. In a negative control, the fixture disposed the Worker without deleting storage. It failed with both candidates' heads, records and size entries still present. The pause controls when the real readiness result reaches the editor, covering cleanup after persistence and before attachment. [Fixture](../examples/framework-host/main.js), [installed consumer command](candidate-packaging.md#browser-consumer-matrix-2026-12-04).
+
 ## Preview declarations in the candidate contract (2026-12-04)
 
 The manifest derives its `preview` list from emitted TypeScript declarations. The candidate lists `checkPluginConformance`, `PluginConformanceResult` and `PluginRegistry.definitions()` under `@opensheetjs/plugin-sdk`. The TypeScript fixture checks a marked function, interface and public class member, follows re-export aliases including a type-only alias, and excludes private and protected members. [Compatibility policy](api-compatibility.md#explicit-preview-declarations), [declaration test](../scripts/preview-contract.test.mjs).

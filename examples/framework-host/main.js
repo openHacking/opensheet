@@ -3,7 +3,7 @@ import { createRoot, hydrateRoot } from 'react-dom/client';
 import { createApp, createSSRApp, h, shallowReactive, nextTick } from 'vue';
 import { OpenSheetView as ReactView } from '@opensheetjs/react';
 import { OpenSheetView as VueView } from '@opensheetjs/vue';
-import { OpenSheet, createWorkbookFile, encodeFileCells, openWorkbook } from 'opensheet';
+import { OpenSheet, Workbook, createWorkbookFile, encodeFileCells, openWorkbook } from 'opensheet';
 import 'opensheet/style.css';
 
 const framework = new URLSearchParams(location.search).get('framework') ?? 'react';
@@ -15,6 +15,7 @@ const state = {
   pending: 0,
   initializing: 0,
   pendingDiscards: 0,
+  persistedCandidates: [],
   workerUrls: [],
 };
 state.hydrationErrors = [];
@@ -47,6 +48,22 @@ window.Worker = class extends NativeWorker {
   }
 };
 let root, props, gate, release;
+let attachmentGate, releaseAttachment;
+const workbookReady = Workbook.prototype.ready;
+Workbook.prototype.ready = async function () {
+  const wait = attachmentGate;
+  const book = await workbookReady.call(this);
+  if (wait) {
+    state.persistedCandidates.push(book.id);
+    await wait;
+  }
+  return book;
+};
+const readRequest = (request) =>
+  new Promise((resolve, reject) => {
+    request.onsuccess = () => resolve(request.result);
+    request.onerror = () => reject(request.error);
+  });
 const frames = () =>
   new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)));
 for (const method of ['createWorkbook', 'load']) {
@@ -110,7 +127,11 @@ window.hostFixture = {
     state.app = null;
     props = {
       ...callbacks(options.version),
-      initialFile: options.invalid ? { schemaVersion: 999 } : file(options.value ?? 1),
+      initialFile: options.invalid
+        ? { schemaVersion: 999 }
+        : options.empty
+          ? undefined
+          : file(options.value ?? 1),
       readOnly: !!options.readOnly,
     };
     if (options.observerFailure) {
@@ -294,6 +315,32 @@ window.hostFixture = {
     releaseDiscard?.();
     discardGate = undefined;
     releaseDiscard = undefined;
+  },
+  holdAttachment() {
+    state.persistedCandidates = [];
+    attachmentGate = new Promise((resolve) => {
+      releaseAttachment = resolve;
+    });
+  },
+  releaseAttachment() {
+    attachmentGate = undefined;
+    releaseAttachment();
+    releaseAttachment = undefined;
+  },
+  async workbookStorage(id) {
+    const db = await readRequest(indexedDB.open('opensheet'));
+    try {
+      const stores = ['records', 'sizes', 'scratch'];
+      const tx = db.transaction(['heads', ...stores]);
+      const range = IDBKeyRange.bound(`${id}/`, `${id}/\uffff`);
+      const [head, records, sizes, scratch] = await Promise.all([
+        readRequest(tx.objectStore('heads').getKey(id)),
+        ...stores.map((name) => readRequest(tx.objectStore(name).count(range))),
+      ]);
+      return { head: head === id, records, sizes, scratch };
+    } finally {
+      db.close();
+    }
   },
   installLateAction() {
     state.app.use({

@@ -319,6 +319,56 @@ try {
             result.checks.push(
               'current callbacks, controlled replacement, unmount and writer lock release',
             );
+            result.abandonedStorage = {};
+            for (const path of ['create', 'load']) {
+              await invoke('holdAttachment');
+              await invoke('mount', { empty: path === 'create', value: 63 });
+              const attempts = strictReplay ? 2 : 1;
+              await page.waitForFunction(
+                (count) => window.hostFixture.state.persistedCandidates.length >= count,
+                attempts,
+              );
+              const candidates = await page.evaluate(
+                () => window.hostFixture.state.persistedCandidates,
+              );
+              assert.equal(candidates.length, attempts);
+              assert.equal(new Set(candidates).size, attempts);
+              assert.ok(!candidates.includes(id));
+              const before = await Promise.all(
+                candidates.map((candidate) => invoke('workbookStorage', candidate)),
+              );
+              assert.ok(
+                before.every(({ head, records, sizes }) => head && records > 0 && sizes > 0),
+              );
+              assert.equal((await snapshot()).ready, 0);
+              await invoke('unmount');
+              await invoke('releaseAttachment');
+              await waitForInitialization();
+              const after = await Promise.all(
+                candidates.map((candidate) => invoke('workbookStorage', candidate)),
+              );
+              result.abandonedStorage[path] = { before, after };
+              assert.deepEqual(
+                after,
+                candidates.map(() => ({ head: false, records: 0, sizes: 0, scratch: 0 })),
+                `${path}: abandoned initialization retained workbook data`,
+              );
+              const { ready, changes, errors, workers, grids } = await snapshot();
+              assert.deepEqual(
+                { ready, changes, errors, workers, grids },
+                {
+                  ready: 0,
+                  changes: [],
+                  errors: [],
+                  workers: 0,
+                  grids: 0,
+                },
+              );
+            }
+            assert.deepEqual(await invoke('reopen', id), { readOnly: false, value: [[4]] });
+            result.checks.push(
+              'abandoned create and load remove persisted data and retain the previous workbook',
+            );
             if (strictReplay) await invoke('holdDiscard');
             await invoke('hold');
             await invoke('mount');
