@@ -65,3 +65,164 @@ test('imports and reopens maximum merge metadata and rejects overlaps without re
     value: [[42]],
   });
 });
+
+test('rejects merge count overflow without publishing staged values or losing redo', async ({
+  page,
+}) => {
+  await page.goto('/');
+  await expect(page.locator('#scene-select')).toBeEnabled();
+  const result = await page.evaluate(async (root) => {
+    const core: typeof import('@opensheetjs/core') = await import(
+      /* @vite-ignore */ root + '/packages/core/src/index.ts'
+    );
+    const { readWorkbookStorage }: typeof import('./compaction-storage') = await import(
+      /* @vite-ignore */ root + '/tests/e2e/compaction-storage.ts'
+    );
+    const database = 'merge-count-limit';
+    const file = core.createWorkbookFile({
+      sheets: [{ name: 'Data', rows: 10001, columns: 3 }],
+    });
+    const merge = (row: number) => ({
+      startRow: row - 1,
+      endRow: row,
+      startColumn: 0,
+      endColumn: 2,
+    });
+    const original = Array.from({ length: 9999 }, (_, index) => merge(index + 1));
+    file.sheets[0].merges = original;
+    let book = await core.createWorkbook({}, { database });
+    const id = book.id;
+    const sheet = () => book.getSheets()[0];
+    const snapshot = async () => {
+      const merges = (await book.toJSON()).sheets[0].merges;
+      return {
+        count: merges.length,
+        prefixMatches: original.every((expected, index) => {
+          const actual = merges[index];
+          return (
+            actual?.startRow === expected.startRow &&
+            actual.endRow === expected.endRow &&
+            actual.startColumn === expected.startColumn &&
+            actual.endColumn === expected.endColumn
+          );
+        }),
+        tail: merges.slice(9999),
+        values: await sheet().range('B10000:B10001').getValues(),
+        marker: await sheet().range('C1').getValues(),
+      };
+    };
+    const stored = async () => {
+      const raw = await readWorkbookStorage(database, id);
+      const { bytes } = await book.storageStats();
+      if (bytes !== raw.charged || raw.scratch.length)
+        throw new Error('Invalid storage accounting');
+      return JSON.stringify({ raw, revision: book.revision });
+    };
+    const code = (promise: Promise<unknown>) =>
+      promise.then(
+        () => 'accepted',
+        (error: { code?: string }) => error.code ?? String(error),
+      );
+    try {
+      await book.importJSON(file);
+      await sheet()
+        .range('B10000:B10001')
+        .setValues([[12], [13]]);
+      await sheet()
+        .range('C1')
+        .setValues([[7]]);
+      await sheet().range('A10000:B10000').merge({ discardCoveredValues: true });
+      await sheet()
+        .range('C1')
+        .setValues([[8]]);
+      const initialUndo = await book.undo();
+      const atLimit = await snapshot();
+      const before = await stored();
+      const transactionOverflow = await code(
+        book.transaction({}, async (tx) => {
+          const staged = tx.getSheetById(sheet().id)!;
+          await staged.range('C1').setValues([[99]]);
+          await staged.range('A10001:B10001').merge({ discardCoveredValues: true });
+        }),
+      );
+      const unchangedAfterTransaction = (await stored()) === before;
+      if (!unchangedAfterTransaction) {
+        await book.close();
+        const reopen = await code(
+          core.openWorkbook(id, { database }).then((reopened) => {
+            book = reopened;
+          }),
+        );
+        return { transactionOverflow, unchangedAfterTransaction, reopen };
+      }
+      const directOverflow = await code(
+        sheet().range('A10001:B10001').merge({ discardCoveredValues: true }),
+      );
+      const unchangedAfterDirect = (await stored()) === before;
+      await book.close();
+      book = await core.openWorkbook(id, { database });
+      const unchangedAfterReopen = (await stored()) === before;
+      const reopened = await snapshot();
+      const redo = await book.redo();
+      const redone = await snapshot();
+      await book.transaction({}, async (tx) => {
+        const staged = tx.getSheetById(sheet().id)!;
+        await staged.range('A10000:B10000').unmerge();
+        await staged.range('A10001:B10001').merge({ discardCoveredValues: true });
+      });
+      const undo = await book.undo();
+      const restored = await snapshot();
+      const redoReplacement = await book.redo();
+      await book.close();
+      book = await core.openWorkbook(id, { database });
+      const replaced = await snapshot();
+      return {
+        initialUndo,
+        atLimit,
+        transactionOverflow,
+        unchangedAfterTransaction,
+        directOverflow,
+        unchangedAfterDirect,
+        unchangedAfterReopen,
+        reopened,
+        redo,
+        redone,
+        undo,
+        restored,
+        redoReplacement,
+        replaced,
+      };
+    } finally {
+      await book.close();
+      await core.Workbook.deleteStorage(id, { database });
+    }
+  }, `/@fs${process.cwd()}`);
+  const atLimit = {
+    count: 10000,
+    prefixMatches: true,
+    tail: [{ startRow: 9999, endRow: 10000, startColumn: 0, endColumn: 2 }],
+    values: [[null], [13]],
+    marker: [[7]],
+  };
+  const redone = { ...atLimit, marker: [[8]] };
+  expect(result).toEqual({
+    initialUndo: true,
+    atLimit,
+    transactionOverflow: 'LIMIT_EXCEEDED',
+    unchangedAfterTransaction: true,
+    directOverflow: 'LIMIT_EXCEEDED',
+    unchangedAfterDirect: true,
+    unchangedAfterReopen: true,
+    reopened: atLimit,
+    redo: true,
+    redone,
+    undo: true,
+    restored: redone,
+    redoReplacement: true,
+    replaced: {
+      ...redone,
+      tail: [{ startRow: 10000, endRow: 10001, startColumn: 0, endColumn: 2 }],
+      values: [[null], [null]],
+    },
+  });
+});

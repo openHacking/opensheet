@@ -17,6 +17,7 @@ import { checkBounds } from '../model.js';
 import {
   assert,
   LIMITS,
+  MAX_SHEET_MERGES,
   key,
   type CellRecord,
   type Command,
@@ -370,6 +371,7 @@ export function cellsCommand(s: WorkbookSnapshot, command: Command, names = fals
         'INVALID_RANGE',
         'Overlapping merged cells',
       );
+      assert(sh.merges.length < MAX_SHEET_MERGES, 'LIMIT_EXCEEDED', 'Too many merged ranges');
       const covered: CellRecord[] = [];
       iterate(sh, p.range, (r, c) => {
         if (r === p.range.startRow && c === p.range.startColumn) return;

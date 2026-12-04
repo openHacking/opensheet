@@ -1,5 +1,11 @@
 # Verification
 
+## Worksheet merge count limit (2026-12-05)
+
+At 10,000 merges, a Chromium baseline persisted a transaction that added a 10,001st merge. The command appeared to fail with `INVALID_ARGUMENT`, but the raw stores had already changed and reopening rejected the workbook. The merge reducer now checks the worksheet's current staged count before clearing any covered cells or adding a merge. This uses the same per-sheet limit as native import and tiled paste.
+
+Chromium, Firefox and WebKit accept the 10,000th merge and reject a 10,001st merge both directly and after a staged write. The stored head, records, byte ledger and scratch store match the original state through reopen, and the existing redo step still applies. Unmerging one range and merging another in the same transaction succeeds at the limit. Undo, redo and reopen preserve every merge and the checked cell values. [Browser tests](../tests/e2e/merge-validation.spec.ts).
+
 ## Optional decimal places in number formats (2026-12-05)
 
 The custom-format editor, Worker and XLSX adapter recognize up to twelve fractional placeholders in decimal sections. Required zeros can precede optional `#` digits. Unit tests distinguish fixed and optional precision in the formatter cache, check percentage and grouping behavior, and preserve the previous approximation for unsupported exponential patterns. Chromium, Firefox and WebKit verify preview, undo, redo, native reopen and strict XLSX round-trip for grouped decimals with units. The numeric inputs and their sum retain their precision.
