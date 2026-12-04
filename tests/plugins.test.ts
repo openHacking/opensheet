@@ -663,6 +663,63 @@ describe('plugins', () => {
     expect(registry.has('example.rollback')).toBe(false);
     await book.close();
   });
+
+  it('drains cleanup stacks even when a revoked context is retained', async () => {
+    const { registry, error, book } = await host();
+    const cleanups = vi.fn();
+    const contexts: PluginContext[] = [];
+    const dependency = definePlugin({
+      id: 'example.retained-cleanup',
+      version: '0.1.0',
+      apiVersion: '^0.1.0',
+      capabilities: [],
+      setup(ctx) {
+        contexts.push(ctx);
+        ctx.addCleanup(cleanups);
+        ctx.addCleanup(() => {
+          throw new Error('cleanup failed');
+        });
+      },
+    });
+    // Inspect the actual array closed over by the retained context, without relying on GC timing.
+    const stack = () =>
+      (
+        registry as unknown as { installed: Map<string, { cleanups: Array<() => void> }> }
+      ).installed.get(dependency.id)!.cleanups;
+    let rolledBackStack: Array<() => void> | undefined;
+    const failing = definePlugin({
+      id: 'example.retained-cleanup-failing',
+      version: '0.1.0',
+      apiVersion: '^0.1.0',
+      requires: [dependency.id],
+      capabilities: [],
+      setup() {
+        rolledBackStack = stack();
+        throw new Error('setup failed');
+      },
+    });
+    try {
+      expect(() => registry.use([failing, dependency])).toThrow('setup failed');
+      expect(rolledBackStack).toEqual([]);
+      registry.use([dependency]);
+      const removedStack = stack();
+      expect(removedStack).toHaveLength(2);
+      registry.remove(dependency.id);
+      expect(removedStack).toEqual([]);
+      expect(cleanups).toHaveBeenCalledTimes(2);
+      expect(error.mock.calls.map(([failure]) => (failure as Error).message)).toEqual([
+        'setup failed',
+        'cleanup failed',
+        'cleanup failed',
+      ]);
+      for (const context of contexts)
+        expect(() => context.addCleanup(cleanups)).toThrow('no longer active');
+    } finally {
+      registry.dispose();
+      await book.close();
+    }
+  });
+
   it('installs dependencies in order and cleans resources in reverse', async () => {
     const { registry, removed } = await host(),
       order: string[] = [];

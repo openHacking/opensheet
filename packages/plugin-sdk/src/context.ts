@@ -1,6 +1,15 @@
 import { OpenSheetError } from '@opensheetjs/core';
 import type { Commit, Workbook } from '@opensheetjs/core';
 import type { Capability, Plugin, PluginContext, PluginHost } from './types.js';
+
+export function reportPluginError(host: PluginHost, error: unknown) {
+  try {
+    void Promise.resolve(host.onError(error)).catch(() => {});
+  } catch {
+    // An error observer cannot interrupt cleanup or create another unhandled error.
+  }
+}
+
 export function createPluginContext(
   plugin: Plugin,
   host: PluginHost,
@@ -13,13 +22,6 @@ export function createPluginContext(
   const assertActive = () => {
     if (!active.value)
       throw new OpenSheetError('PLUGIN_CONFLICT', `Plugin ${id} is no longer active`);
-  };
-  const report = (error: unknown) => {
-    try {
-      host.onError(error);
-    } catch {
-      // Error observers must not turn rejected actions into unhandled rejections.
-    }
   };
   const require = (cap: Capability) => {
     assertActive();
@@ -71,9 +73,11 @@ export function createPluginContext(
               run() {
                 if (!active.value) return;
                 try {
-                  Promise.resolve(action.run()).catch(report);
+                  void Promise.resolve(action.run()).catch((error) =>
+                    reportPluginError(host, error),
+                  );
                 } catch (e) {
-                  report(e);
+                  reportPluginError(host, e);
                 }
               },
             }),

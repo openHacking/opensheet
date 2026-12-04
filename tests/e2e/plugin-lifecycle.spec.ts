@@ -1,6 +1,113 @@
 import { expect, test } from '@playwright/test';
 import type { Plugin } from '@opensheetjs/plugin-sdk';
 
+test('rejecting error observers preserve plugin rollback, toolbar actions and removal', async ({
+  page,
+}) => {
+  await page.goto('/');
+  await expect(page.locator('#scene-select')).toBeEnabled();
+  const result = await page.evaluate(async (url) => {
+    const { PluginRegistry }: typeof import('@opensheetjs/plugin-sdk') = await import(
+      /* @vite-ignore */ url
+    );
+    const book = window.opensheet.getWorkbook();
+    const actions = new Map<string, () => void | Promise<void>>();
+    const reported: string[] = [];
+    const unhandled: string[] = [];
+    const cleaned: string[] = [];
+    const listener = (event: PromiseRejectionEvent) => {
+      unhandled.push(String(event.reason));
+      event.preventDefault();
+    };
+    window.addEventListener('unhandledrejection', listener);
+    const host: import('@opensheetjs/plugin-sdk').PluginHost = {
+      getWorkbook: () => book,
+      getSelection: () => null,
+      addToolbar(action) {
+        actions.set(action.id, action.run);
+        return () => void actions.delete(action.id);
+      },
+      notify() {},
+      async onError(error) {
+        reported.push(this === host ? (error as Error).message : 'incorrect receiver');
+        throw new Error('observer rejected');
+      },
+    };
+    const registry = new PluginRegistry(host);
+    const register = (failSetup: boolean): Plugin => ({
+      id: 'example.error-observer',
+      version: '0.1.0',
+      apiVersion: '^0.1.0',
+      capabilities: ['ui.toolbar'],
+      setup(ctx) {
+        ctx.ui.toolbar.add({
+          id: 'action',
+          label: 'Action',
+          async run() {
+            throw new Error('action rejected');
+          },
+        });
+        ctx.addCleanup(() => {
+          cleaned.push(failSetup ? 'rollback' : 'removed');
+        });
+        ctx.addCleanup(() => {
+          throw new Error(failSetup ? 'rollback cleanup threw' : 'removal cleanup threw');
+        });
+        if (failSetup) throw new Error('setup threw');
+        return {
+          async dispose() {
+            throw new Error('disposer rejected');
+          },
+        };
+      },
+    });
+    try {
+      let setupError = '';
+      const broken = register(true);
+      try {
+        registry.use([broken]);
+      } catch (error) {
+        setupError = (error as Error).message;
+      }
+      const rolledBack = !registry.has(broken.id) && !actions.has('action');
+      const valid = register(false);
+      registry.use([valid]);
+      const run = actions.get('action')!;
+      await run();
+      registry.remove(valid.id);
+      await run();
+      const removed = !registry.has(valid.id) && !actions.has('action');
+      registry.use([valid]);
+      const reinstalled = registry.has(valid.id) && actions.has('action');
+      registry.dispose();
+      await new Promise<void>((resolve) =>
+        requestAnimationFrame(() => requestAnimationFrame(() => resolve())),
+      );
+      return { setupError, rolledBack, removed, reinstalled, cleaned, reported, unhandled };
+    } finally {
+      window.removeEventListener('unhandledrejection', listener);
+      registry.dispose();
+    }
+  }, `/@fs${process.cwd()}/packages/plugin-sdk/src/index.ts`);
+  expect(result).toEqual({
+    setupError: 'setup threw',
+    rolledBack: true,
+    removed: true,
+    reinstalled: true,
+    cleaned: ['rollback', 'removed', 'removed'],
+    reported: [
+      'rollback cleanup threw',
+      'setup threw',
+      'action rejected',
+      'removal cleanup threw',
+      'disposer rejected',
+      'removal cleanup threw',
+      'disposer rejected',
+    ],
+    unhandled: [],
+  });
+});
+
 test('plugins own separate commit subscriptions when they share a callback', async ({ page }) => {
   await page.goto('/');
   await expect(page.locator('#scene-select')).toBeEnabled();

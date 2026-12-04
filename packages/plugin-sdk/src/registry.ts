@@ -1,5 +1,5 @@
 import { OpenSheetError } from '@opensheetjs/core';
-import { createPluginContext } from './context.js';
+import { createPluginContext, reportPluginError } from './context.js';
 import { orderPlugins } from './dependencies.js';
 import type { Plugin, PluginHost } from './types.js';
 
@@ -43,21 +43,17 @@ export class PluginRegistry {
       this.mutating = false;
     }
   }
-  private report(error: unknown) {
-    try {
-      this.host.onError(error);
-    } catch {
-      // An error observer must not interrupt cleanup or mask the original error.
-    }
-  }
   private cleanup(fn: () => void) {
     try {
       const result = (fn as () => unknown)();
       if (result && typeof (result as PromiseLike<unknown>).then === 'function')
-        void Promise.resolve(result).catch((error) => this.report(error));
+        void Promise.resolve(result).catch((error) => reportPluginError(this.host, error));
     } catch (error) {
-      this.report(error);
+      reportPluginError(this.host, error);
     }
+  }
+  private release(cleanups: Array<() => void>) {
+    while (cleanups.length) this.cleanup(cleanups.pop()!);
   }
   has(id: string) {
     return this.installed.has(id);
@@ -114,7 +110,7 @@ export class PluginRegistry {
       if (pending && typeof pending.then === 'function') {
         void Promise.resolve(pending).then(
           (late) => this.cleanup(() => late?.dispose?.()),
-          (error) => this.report(error),
+          (error) => reportPluginError(host, error),
         );
         throw new OpenSheetError('PLUGIN_CONFLICT', 'Plugin setup must be synchronous');
       }
@@ -123,8 +119,8 @@ export class PluginRegistry {
       this.installed.set(id, { definition, requires, api: result?.api, cleanups, active });
     } catch (e) {
       active.value = false;
-      for (const fn of cleanups.reverse()) this.cleanup(fn);
-      this.report(e);
+      this.release(cleanups);
+      reportPluginError(host, e);
       throw e;
     }
   }
@@ -141,7 +137,7 @@ export class PluginRegistry {
     if (!item) return;
     this.installed.delete(id);
     item.active.value = false;
-    for (const fn of item.cleanups.reverse()) this.cleanup(fn);
+    this.release(item.cleanups);
   }
   dispose() {
     return this.transaction(() => {

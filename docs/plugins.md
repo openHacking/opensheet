@@ -45,6 +45,8 @@ app.use(sumPlugin);
 
 Toolbar and commit registrations belong to the plugin and are cleaned in reverse order. Use `ctx.addCleanup` or returned `dispose` for custom resources. Commit callbacks cannot synchronously mutate the workbook; start a later transaction from a user action or guarded microtask. `app.plugins.get<T>(id)` retrieves plugin APIs. Removal is rejected while dependents exist. Loading a workbook reinstalls active plugins against the new instance.
 
+The registry releases registered cleanup callbacks after rollback or removal. It reports setup, cleanup and toolbar action failures to the host's error callback. A thrown error or rejected promise from that callback cannot interrupt cleanup or replace the original setup failure. Removal completes synchronously, and a cleanup that returns a promise may settle later.
+
 A pending `ctx.workbook.readRange()` or `ctx.workbook.toJSON()` rejects with `PLUGIN_CONFLICT` if its installation is revoked before the result is returned. The underlying workbook operation can still finish. Use `ctx.addCleanup` to stop plugin-owned effects that follow an asynchronous action.
 
 Each installation owns its commit listeners, including when two plugins use the same callback. Registering the same callback again in one installation for the same workbook keeps one subscription. A listener added during delivery starts with the next commit. Removing a plugin before its turn skips that delivery. A revoked listener stops invoking plugin code even if host unsubscribe fails.
