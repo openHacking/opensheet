@@ -267,6 +267,12 @@ Chromium, Firefox and WebKit use a sparse fixture one row and one column below t
 
 A Chromium control run temporarily bypassed the staged insertion limit. The command appeared to succeed inside the callback and the Worker rejected the transaction later. The fixture failed at the expected staged rejection, independently of the Worker's guard.
 
+## Keyboard fill from neighboring data (2026-12-05)
+
+The cell menu offers **Fill down using adjacent data**, reachable with Shift+F10 and the arrow keys. It uses the same guide scan as the fill handle even when the handle is outside the viewport. The menu returns focus to the grid so Escape can cancel the scan. The menu disables the command in read-only mode, at the last row and when the selection spans all columns.
+
+Chromium, Firefox and WebKit verify that an offscreen selection repeats its mixed-reference formula, value and blank into the adjacent data's rows. The fill commits once, undo restores the overwritten value, and redo works after reopen. A delayed guide read verifies Escape cancels without a write and the same selection can immediately retry. [Browser tests](../tests/e2e/fill-handle.spec.ts), [API](api.md#selective-copy-and-atomic-paste).
+
 ## Double-click fill from neighboring data (2026-12-05)
 
 Chromium, Firefox and WebKit use the grid handle to fill a two-row pattern down the left guide across two reads and several storage pages. The fixture includes a hidden row, a longer right guide, mixed formula references and an existing destination. The first blank stops the fill. Undo restores the overwritten value, and redo after reopen restores every filled cell. A separate fixture chooses the right guide, treats zero, false and an empty-string formula as occupied, and stops at a styled blank. When neither guide has data, the revision stays unchanged. [Browser tests](../tests/e2e/fill-handle.spec.ts).

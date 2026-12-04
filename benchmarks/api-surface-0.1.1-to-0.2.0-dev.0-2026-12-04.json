@@ -57,52 +57,52 @@
     "@opensheetjs/adapter-sheetjs": {
       "file": "adapter-sheetjs.tgz",
       "version": "0.2.0-dev.0",
-      "integrity": "sha512-5TGBmgmu3TGPgOe+52Y+Hvf5jtoIdb2DVgViZFh2OwLWaN6Bt0cPYnU3CVkjB1h1k96OpTsnvlHkOWL9OUC+2Q=="
+      "integrity": "sha512-rJRbUszwKiJKZJGLPNUe6CEIgC3qj+/CgsUFrQSYdX/6rGLxhh/UNkCWrYAvTZaIfJzt4bnNBqzR9cq/46dauw=="
     },
     "@opensheetjs/core": {
       "file": "core.tgz",
       "version": "0.2.0-dev.0",
-      "integrity": "sha512-bLfsNz4GTWWYt9pJ5puCi7IRvWo0Td9+2gIjZCHE0Fqt94uYMdKgzs3jsCzebMS9nUuTi6vH834NjQfkI/GBvg=="
+      "integrity": "sha512-uDND2hieEa0hnNQ0v65wpokXQ7ypVEmRtZgkuW3XjYp1Kb8FqriiBWpbxBqr9U0XW/VZ7dIhRNSYXut7oIw6Cw=="
     },
     "@opensheetjs/formats": {
       "file": "formats.tgz",
       "version": "0.2.0-dev.0",
-      "integrity": "sha512-abkaaZ6kk+lGggPeVHVVpQBzwiz9FhvvOfOFolwH91XPBaiRAYIAuVy9cu05z6fRcXB9eQbTCEWLGbUKU5MGPQ=="
+      "integrity": "sha512-r2qCQvAtKQSi+dyaBczQGRy+gPKnjHYqH5jmtw/DPqns2i7YH5+L5ZVDn3vFEG04E24tMQdw3mFnqWVvBY/MLA=="
     },
     "@opensheetjs/formula": {
       "file": "formula.tgz",
       "version": "0.2.0-dev.0",
-      "integrity": "sha512-he7X2D8+lsAa4VVp52YzL0z9djig3Y1iLLn3gJYf6M2PurUxoT60SGtGJbvgm+/MDF9BLIXeu4mcZZY5NZo7zQ=="
+      "integrity": "sha512-aMsz+LNI8d8ExFpWOCXgav1OQDjOObCfc9tn+TuH6HruMYYSvesXc1wtTPFh0XdbBy6FAGlm97qWS6wVMRmVtA=="
     },
     "@opensheetjs/plugin-sdk": {
       "file": "plugin-sdk.tgz",
       "version": "0.2.0-dev.0",
-      "integrity": "sha512-sY4lWLFUzpRN/Za1FFQcRUGak1RZVZmFBzYzfeMyQES/sTOCInFTvo6srfU8KwCT45yhP23FpBCMgFZrHD1QNg=="
+      "integrity": "sha512-7ZGfbugwPJgIhTEi/ZuXJQuhgl7rfmFlEyouAfXYSqzfcIN7RNOm8hs1Ljp2OylIaqXG63LfRqAoJG13zvFdig=="
     },
     "@opensheetjs/react": {
       "file": "react.tgz",
       "version": "0.2.0-dev.0",
-      "integrity": "sha512-70LBpmeSzJbnOktdndk259PLcbajy1Zj6T6SGA2Fd2vMcJ0ROQziyVRACJKhue9LRTfprRoqdlDzJAQ+Xx23yA=="
+      "integrity": "sha512-iIavxMxQV1IUDuC0XQJkpREQERcONU9gXI3FyQNJdJ9P8IQpuH3CdSZBqdO2ke87erQ8CSWfB7fRsccYp5ApXw=="
     },
     "@opensheetjs/renderer": {
       "file": "renderer.tgz",
       "version": "0.2.0-dev.0",
-      "integrity": "sha512-r5YvyEmxmZizxdgAPy6dTyrzNPXP1YirqE8kmvtJNBHzel8rrC+gPcCjtkHorKE0edQn2PqT14fvIg9ljTJyWQ=="
+      "integrity": "sha512-uGGKtX9yumsg/xbe63TcFahpueocu6CKkkjZAKqj4RVCD/vAJaXBflCFxCEz3zFtYQ96fLl1tz4lyz2iLAv9dA=="
     },
     "@opensheetjs/testing": {
       "file": "testing.tgz",
       "version": "0.2.0-dev.0",
-      "integrity": "sha512-1OiL1B9qia3HyOYJjjrADO5LDBqm62arN/OtIYsuTNStWQZgQXro6oV5DxhG1n7xGySvaz3JhTZ54XwJcHtTyg=="
+      "integrity": "sha512-Z1lg0kjOQPj3NpsHXn/8O1p4iZnvczmpjo9jVlvxEX3vQFURn3T1QulluJZDbkRLJefLw+qMx3BVyDVCV9OnDw=="
     },
     "@opensheetjs/vue": {
       "file": "vue.tgz",
       "version": "0.2.0-dev.0",
-      "integrity": "sha512-RuGBdCvdj/vqNHNKpbE24hFpV44XhOjeBVcqsuRI8RkRJN9cYOE/1K8QlO9Z3DPvnl6Jw1BZf2+megqPVLdY0A=="
+      "integrity": "sha512-+6yGjTOE5eE1BJU1k0x1S0BrTDW+Nvu+Oy4gUV7fPlC5wTdk9WJkSmC6gQAD0vMcrNsnGVN92cC2LpfEsghsuA=="
     },
     "opensheet": {
       "file": "opensheet.tgz",
       "version": "0.2.0-dev.0",
-      "integrity": "sha512-l5msgY8hr+ZQf+dy4AgvPeo1BYsDnM4J7DQSBDGa3id+6+f5R4fJpA1hZdTaqDziwpq5VYPt+W0SmZewcqNKPg=="
+      "integrity": "sha512-rzr9bZj17KIOW29mnArFNXr8LYOuWRNv1BGsheA2P74oondKvvtLz/wZdB7m74wAehBz+a01ord0QNn3FFBIXg=="
     }
   },
   "changes": [
@@ -1830,6 +1830,7 @@
                       "focus(): void;",
                       "get selectionAxis(): \"column\" | \"row\" | undefined;",
                       "contextPoint(target: GridTarget): {\n    x: number;\n    y: number;\n};",
+                      "fillDownFromNeighbor(): Promise<void>;",
                       "ready(timing?: {\n    layoutMs?: number;\n    previousFetchMs?: number;\n    viewportFetchMs?: number;\n    frameWaitMs?: number;\n    drawMs?: number;\n}): Promise<void>;",
                       "startEditing(text?: string): void;",
                       "finishEditing(): boolean;",

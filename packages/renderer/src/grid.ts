@@ -182,13 +182,10 @@ export class CanvasGrid {
       this.scroller,
       {
         start: () => {
-          if (!this.canDragFill() || !this.fillCorner()) return;
+          const source = this.captureFillSource();
+          if (!source || !this.fillCorner()) return;
           this.focus();
-          return {
-            selection: this.selection,
-            revision: this.book.revision,
-            selectionVersion: this.selectionRevision,
-          };
+          return source;
         },
         hit: (point) => this.fillHit(point),
         draw: () => this.schedule(),
@@ -733,6 +730,7 @@ export class CanvasGrid {
   }
   private canDragFill() {
     return (
+      !this.disposed &&
       !this.options.readOnly &&
       !this.book.isReadOnly &&
       !this.book.persistenceState.pending &&
@@ -742,6 +740,19 @@ export class CanvasGrid {
       !this.headerAnchor &&
       !this.options.preserveContextFocus?.()
     );
+  }
+  private captureFillSource(): FillSource | undefined {
+    if (!this.canDragFill()) return;
+    return {
+      selection: this.selection,
+      revision: this.book.revision,
+      selectionVersion: this.selectionRevision,
+    };
+  }
+  /** Repeat the current selection down to the end of the adjacent run of inputs. */
+  async fillDownFromNeighbor(): Promise<void> {
+    const source = this.captureFillSource();
+    if (source) await this.fillHandle.startFromNeighbor(source);
   }
   private fillCorner() {
     if (this.layoutState.dirty) this.layout();
@@ -834,7 +845,6 @@ export class CanvasGrid {
   }
   private isCurrentFillSource(source: FillSource) {
     return (
-      !this.disposed &&
       this.canDragFill() &&
       source.selectionVersion === this.selectionRevision &&
       source.revision === this.book.revision

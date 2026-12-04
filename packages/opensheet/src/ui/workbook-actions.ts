@@ -274,6 +274,13 @@ export class WorkbookActions {
         ),
         item('Cell appearance…', () => this.appearance(ctx)),
         item('Fill series…', () => showSeriesDialog(book, selection, feedback)),
+        item(
+          'Fill down using adjacent data',
+          () => grid.fillDownFromNeighbor(),
+          true,
+          selection.endRow >= sheet.rowCount ||
+            (selection.startColumn === 0 && selection.endColumn === sheet.columnCount),
+        ),
         item('Data validation…', () => showValidationDialog(book, selection, feedback)),
         item('Note & link…', () => this.annotation(ctx, target), false),
       ];

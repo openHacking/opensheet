@@ -45,6 +45,107 @@ async function moveToCell(page: Page, row: number, column: number) {
   await page.mouse.move(x + 8, y + 8);
 }
 
+async function useNeighborFillMenu(page: Page) {
+  const grid = page.getByRole('grid');
+  await grid.focus();
+  await page.keyboard.press('Shift+F10');
+  const menu = page.getByRole('menu', { name: 'Cell actions' });
+  await expect(menu).toBeVisible();
+  await page.keyboard.press('End');
+  await page.keyboard.press('ArrowUp');
+  await page.keyboard.press('ArrowUp');
+  await expect(menu.getByRole('menuitem', { name: 'Fill down using adjacent data' })).toBeFocused();
+  await page.keyboard.press('Enter');
+  await expect(menu).toBeHidden();
+  await expect(grid).toBeFocused();
+}
+
+test('the keyboard menu fills a selection whose handle is offscreen', async ({ page }) => {
+  await page.evaluate(async () => {
+    const [sheet] = window.opensheet.getWorkbook().getSheets();
+    await sheet.range('D1').setValues([[100]]);
+    await sheet.range('B2').setFormulas([['A2+$D$1']]);
+    await sheet.range('B3').setValues([[9]]);
+    await sheet.range('A86:A88').setValues([[86], [87], [88]]);
+    await sheet.range('B88').setValues([[5]]);
+  });
+  await select(page, 'B2:B85');
+  await page.evaluate(() => window.opensheet.getGrid()!.ready());
+  await expect(handle(page)).toBeHidden();
+  const before = await revision(page);
+  await useNeighborFillMenu(page);
+  await expect.poll(() => revision(page)).toBe(before + 1);
+  expect(await values(page, 'B86:B89')).toEqual([[186], [9], [null], [null]]);
+  const result = await page.evaluate(async () => {
+    const app = window.opensheet;
+    const book = app.getWorkbook();
+    const selection = app.selection.get();
+    await book.undo();
+    const undone = await book.getSheets()[0].range('B86:B89').getValues();
+    await app.open(book.id);
+    const redo = await app.getWorkbook().redo();
+    return { selection, undone, redo };
+  });
+  expect(result.selection).toMatchObject({ startRow: 1, endRow: 88, startColumn: 1, endColumn: 2 });
+  expect(result.undone).toEqual([[null], [null], [5], [null]]);
+  expect(result.redo).toBe(true);
+  expect(await values(page, 'B86:B89')).toEqual([[186], [9], [null], [null]]);
+});
+
+test('the keyboard menu cancels a pending guide read and retries from the same selection', async ({
+  page,
+}) => {
+  await page.evaluate(async () => {
+    const book = window.opensheet.getWorkbook();
+    const [sheet] = book.getSheets();
+    await sheet.range('A3:A4').setValues([[1], [2]]);
+    await sheet.range('B2').setValues([[7]]);
+    const read = book.readCells.bind(book);
+    book.readCells = async (...args) => {
+      const signal = args[2]?.signal;
+      if (signal && args[1].startColumn === 0 && args[1].startRow === 2) {
+        book.readCells = read;
+        document.body.dataset.fillRead = 'pending';
+        await new Promise<void>((resolve) =>
+          signal.addEventListener('abort', () => resolve(), { once: true }),
+        );
+        document.body.dataset.fillRead = 'aborted';
+      }
+      return read(...args);
+    };
+  });
+  await select(page, 'B2');
+  const before = await revision(page);
+  await useNeighborFillMenu(page);
+  await expect(page.locator('body')).toHaveAttribute('data-fill-read', 'pending');
+  await page.keyboard.press('Escape');
+  await expect(page.locator('body')).toHaveAttribute('data-fill-read', 'aborted');
+  expect(await revision(page)).toBe(before);
+  expect(await values(page, 'B3:B4')).toEqual([[null], [null]]);
+  await useNeighborFillMenu(page);
+  await expect.poll(() => revision(page)).toBe(before + 1);
+  expect(await values(page, 'B3:B4')).toEqual([[7], [7]]);
+});
+
+test('neighbor fill is disabled for selections without a destination and in read-only mode', async ({
+  page,
+}) => {
+  const menu = page.getByRole('menu', { name: 'Cell actions' });
+  const action = menu.getByRole('menuitem', { name: 'Fill down using adjacent data' });
+  const expectDisabled = async (address: string) => {
+    await select(page, address);
+    await page.getByRole('grid').focus();
+    await page.keyboard.press('Shift+F10');
+    await expect(action).toBeDisabled();
+    await page.keyboard.press('Escape');
+    await expect(menu).toBeHidden();
+  };
+  await expectDisabled('A2:P2');
+  await expectDisabled('B140');
+  await page.getByLabel('Read only').check();
+  await expectDisabled('B2');
+});
+
 test('double-click repeats a pattern down the left guide across read batches', async ({ page }) => {
   await page.evaluate(async () => {
     const [sheet] = window.opensheet.getWorkbook().getSheets();

@@ -108,13 +108,7 @@ export class FillHandle {
         event.stopPropagation();
         if (event.button !== 0 || event.ctrlKey) return;
         const source = this.actions.start();
-        if (!source) return;
-        this.cancel();
-        const controller = new AbortController();
-        this.scanning = controller;
-        void this.actions.fillFromNeighbor(source, controller.signal).finally(() => {
-          if (this.scanning === controller) this.scanning = undefined;
-        });
+        if (source) void this.startFromNeighbor(source);
       },
       { signal },
     );
@@ -134,6 +128,16 @@ export class FillHandle {
 
   get preview() {
     return this.drag?.target?.selection;
+  }
+  async startFromNeighbor(source: FillSource) {
+    this.cancel();
+    const controller = new AbortController();
+    this.scanning = controller;
+    try {
+      await this.actions.fillFromNeighbor(source, controller.signal);
+    } finally {
+      if (this.scanning === controller) this.scanning = undefined;
+    }
   }
   place(corner?: { x: number; y: number }) {
     if (this.drag) return;
