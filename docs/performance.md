@@ -1,5 +1,13 @@
 # Performance Lab protocol
 
+## Wide range page reuse (2026-12-05)
+
+Row-major range reads used to hold only the active decoded page. Two physical column blocks therefore alternated on every row. A temporary LRU now retains decoded pages up to a 512 KiB estimated budget within each multi-row, multi-column read. Oversized pages stay on the active-page path without evicting smaller retained pages. Single-row and single-column reads continue to use the active page alone.
+
+In Chromium, Firefox and WebKit, the same IndexedDB fixture reopens with the Worker page cache disabled and checks all 8,192 values twice. Before the change each read recorded 192 misses and 64 absent-page lookups. After the change each recorded three misses and one absent-page lookup. A later write inserts strings that make one page exceed the temporary budget. Its three-row read reloads that large page three times, loads the neighboring page once and returns every revised value. These are Worker page-load counters. The temporary budget excludes result objects, the active page and formula scratch. [Browser regression](../tests/e2e/wide-range-page-reuse.spec.ts).
+
+The local production build passed all three strict million-cell rounds in headless Chromium 153 on an Apple M4 on AC power. Edit P95 was 22.6–24.6 ms, scroll P95 was 20.1–20.2 ms, and restore took 115.7–133.3 ms. The harness verified the served assets, the fixture values, undo and redo, and the viewport checks. This is an unpaired capacity regression run built from the working tree on `e650cb6`. It leaves peak memory and reference devices open. [Raw capacity report](../benchmarks/capacity-2026-12-05-wide-range-1m.json).
+
 ## Small-rectangle scan directory (2026-12-04)
 
 `scanCells` can find pages for a small rectangle by probing at most 64 physical page addresses on its sheet. It orders the matching addresses by numeric row then column band and uses the same cursor format as the directory-based path. A scope above that threshold uses the sorted workbook directory and checks for cancellation between candidate batches.

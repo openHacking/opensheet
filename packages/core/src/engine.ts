@@ -153,6 +153,7 @@ function changesStyles(command: Command): boolean {
 export type Block = { cells: Record<string, CellRecord>; dependencies: Record<string, unknown> };
 type StagedReadPage = { address?: string; page?: ColumnPage };
 const CONDITIONAL_READ_PAGE_BUDGET = 1024 * 1024;
+const RANGE_READ_PAGE_BUDGET = 512 * 1024;
 const SEARCH_YIELD_TEXT_UNITS = 1024 * 1024;
 export type Pointer = {
   id: string;
@@ -2207,6 +2208,10 @@ export class Engine {
     const cells: Record<string, CellRecord> = {},
       calculated: Record<string, CellValue> = {},
       display: Record<string, string> = {};
+    const recentPages =
+      range.endRow - range.startRow > 1 && range.endColumn - range.startColumn > 1
+        ? new ByteCache<ColumnPage>(RANGE_READ_PAGE_BUDGET)
+        : undefined;
     let loadedAddress: string | undefined;
     let loadedPage: ColumnPage | undefined;
     let calculate: ReturnType<AsyncCalculation['readSession']> | undefined;
@@ -2224,7 +2229,12 @@ export class Engine {
           k = key(rowId, columnId),
           address = blockAddress(sheetId, rowId, columnId);
         if (address !== loadedAddress) {
-          loadedPage = await this.block(address, this.head, timing);
+          loadedPage = recentPages?.get(address);
+          if (!loadedPage) {
+            loadedPage = await this.block(address, this.head, timing);
+            if (loadedPage.bytes <= RANGE_READ_PAGE_BUDGET)
+              recentPages?.set(address, loadedPage, loadedPage.bytes);
+          }
           loadedAddress = address;
         }
         const cell = loadedPage!.cell((rowId % 64) * 32 + (columnId % 32));
