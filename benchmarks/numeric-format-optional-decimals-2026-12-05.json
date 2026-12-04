@@ -1,0 +1,216 @@
+{
+  "date": "2026-12-04T22:36:33.870Z",
+  "profile": "optional-decimals",
+  "reader": "LibreOfficeDev 26.8.0.0.alpha0 2c87e51eeaa2b413ff4ae097b2705eea1995d8e5",
+  "provenance": "CC0 synthetic numeric-format cells exported through OpenSheet and SheetJS; display text independently produced by LibreOffice CSV conversion. Excel and visual layout not tested.",
+  "source": {
+    "algorithm": "sha256-path-length-content-v1",
+    "files": 489,
+    "sha256": "37ee7dd5a88a5c0244649fe4ba502fc10b2cd2ec8091a2290a4aad493e7632cf"
+  },
+  "build": {
+    "algorithm": "sha256-path-length-content-v1",
+    "files": 12,
+    "sha256": "f31bf7ff5a1b532e30978e072015ee60a4b1314a412ee203a51067d7e51cffca"
+  },
+  "results": [
+    {
+      "system": "1900",
+      "comparisons": [
+        {
+          "value": 1,
+          "format": "0.##",
+          "opensheet": "1",
+          "reader": "1",
+          "agrees": true
+        },
+        {
+          "value": 0,
+          "format": "0.##",
+          "opensheet": "0",
+          "reader": "0",
+          "agrees": true
+        },
+        {
+          "value": 1.2,
+          "format": "0.##",
+          "opensheet": "1.2",
+          "reader": "1.2",
+          "agrees": true
+        },
+        {
+          "value": 1.236,
+          "format": "0.##",
+          "opensheet": "1.24",
+          "reader": "1.24",
+          "agrees": true
+        },
+        {
+          "value": 1.999,
+          "format": "0.##",
+          "opensheet": "2",
+          "reader": "2",
+          "agrees": true
+        },
+        {
+          "value": -0.004,
+          "format": "0.##",
+          "opensheet": "-0",
+          "reader": "0",
+          "agrees": false
+        },
+        {
+          "value": 1,
+          "format": "$0.00##",
+          "opensheet": "$1.00",
+          "reader": "$1.00",
+          "agrees": true
+        },
+        {
+          "value": 1234.567,
+          "format": "\"Mass; \"#,##0.0##\" kg\"",
+          "opensheet": "Mass; 1,234.567 kg",
+          "reader": "Mass; 1,234.567 kg",
+          "agrees": true
+        },
+        {
+          "value": -1234.5,
+          "format": "0.0##;(#,##0.##\" kg\");\"—\"",
+          "opensheet": "(1,234.5 kg)",
+          "reader": "(1,234.5 kg)",
+          "agrees": true
+        },
+        {
+          "value": 0,
+          "format": "0.0##;(#,##0.##\" kg\");\"—\"",
+          "opensheet": "—",
+          "reader": "—",
+          "agrees": true
+        },
+        {
+          "value": 0.12,
+          "format": "0.##%",
+          "opensheet": "12%",
+          "reader": "12%",
+          "agrees": true
+        },
+        {
+          "value": 0.12125,
+          "format": "0.0##%",
+          "opensheet": "12.125%",
+          "reader": "12.125%",
+          "agrees": true
+        }
+      ],
+      "log": "convert /var/folders/t4/5jpgr2kj5ygcf_9jq59b0ykm0000gn/T/opensheet-numeric-6szKO6/1900/source.xlsx as a Calc document -> /private/var/folders/t4/5jpgr2kj5ygcf_9jq59b0ykm0000gn/T/opensheet-numeric-6szKO6/1900/source.csv using filter : Text - txt - csv (StarCalc):44,34,76,1"
+    },
+    {
+      "system": "1904",
+      "comparisons": [
+        {
+          "value": 1,
+          "format": "0.##",
+          "opensheet": "1",
+          "reader": "1",
+          "agrees": true
+        },
+        {
+          "value": 0,
+          "format": "0.##",
+          "opensheet": "0",
+          "reader": "0",
+          "agrees": true
+        },
+        {
+          "value": 1.2,
+          "format": "0.##",
+          "opensheet": "1.2",
+          "reader": "1.2",
+          "agrees": true
+        },
+        {
+          "value": 1.236,
+          "format": "0.##",
+          "opensheet": "1.24",
+          "reader": "1.24",
+          "agrees": true
+        },
+        {
+          "value": 1.999,
+          "format": "0.##",
+          "opensheet": "2",
+          "reader": "2",
+          "agrees": true
+        },
+        {
+          "value": -0.004,
+          "format": "0.##",
+          "opensheet": "-0",
+          "reader": "0",
+          "agrees": false
+        },
+        {
+          "value": 1,
+          "format": "$0.00##",
+          "opensheet": "$1.00",
+          "reader": "$1.00",
+          "agrees": true
+        },
+        {
+          "value": 1234.567,
+          "format": "\"Mass; \"#,##0.0##\" kg\"",
+          "opensheet": "Mass; 1,234.567 kg",
+          "reader": "Mass; 1,234.567 kg",
+          "agrees": true
+        },
+        {
+          "value": -1234.5,
+          "format": "0.0##;(#,##0.##\" kg\");\"—\"",
+          "opensheet": "(1,234.5 kg)",
+          "reader": "(1,234.5 kg)",
+          "agrees": true
+        },
+        {
+          "value": 0,
+          "format": "0.0##;(#,##0.##\" kg\");\"—\"",
+          "opensheet": "—",
+          "reader": "—",
+          "agrees": true
+        },
+        {
+          "value": 0.12,
+          "format": "0.##%",
+          "opensheet": "12%",
+          "reader": "12%",
+          "agrees": true
+        },
+        {
+          "value": 0.12125,
+          "format": "0.0##%",
+          "opensheet": "12.125%",
+          "reader": "12.125%",
+          "agrees": true
+        }
+      ],
+      "log": "convert /var/folders/t4/5jpgr2kj5ygcf_9jq59b0ykm0000gn/T/opensheet-numeric-6szKO6/1904/source.xlsx as a Calc document -> /private/var/folders/t4/5jpgr2kj5ygcf_9jq59b0ykm0000gn/T/opensheet-numeric-6szKO6/1904/source.csv using filter : Text - txt - csv (StarCalc):44,34,76,1"
+    }
+  ],
+  "artifacts": {
+    "1900xlsx": {
+      "file": "numeric-format-optional-decimals-2026-12-05.1900.xlsx",
+      "sha256": "3ab2e658fd4153f412786693a6fc49a7d233d79a9fda2dbc3434b5e1cec342f4"
+    },
+    "1900csv": {
+      "file": "numeric-format-optional-decimals-2026-12-05.1900.csv",
+      "sha256": "a99349dbd7a39df93103ac638baadeeff56b380cb2350195232a7b387058fda8"
+    },
+    "1904xlsx": {
+      "file": "numeric-format-optional-decimals-2026-12-05.1904.xlsx",
+      "sha256": "98961760d7e09cf388cf8c97411d7387616b3160db8d59e9ee6a9946c9956cf6"
+    },
+    "1904csv": {
+      "file": "numeric-format-optional-decimals-2026-12-05.1904.csv",
+      "sha256": "a99349dbd7a39df93103ac638baadeeff56b380cb2350195232a7b387058fda8"
+    }
+  }
+}

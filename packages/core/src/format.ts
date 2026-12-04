@@ -9,7 +9,7 @@ const dateOnly = new RegExp(`^${datePattern}$`, 'i');
 const dateAndTime = new RegExp(`^(${datePattern}[ T])?(h{1,2}):mm(?::(ss))?$`, 'i');
 const elapsedTime =
   /^(?:\[(h{1,2})\]:mm(?::(ss))?|\[(m{1,2})\]:ss|\[(s{1,2})\](?:\.(0{1,3}))?)(?:;@)?$/i;
-const decimalTokens = String.raw`\$?(?:0|#,##0)(?:\.0{1,12})?%?`;
+const decimalTokens = String.raw`\$?(?:0|#,##0)(?:\.(?=[0#]{1,12}(?![0#]))0*#*)?%?`;
 const decimalPattern = new RegExp(`^${decimalTokens}$`);
 const quotedLiteral = String.raw`"([^"\\\r\n]*)"`;
 const affixedDecimal = new RegExp(`^(?:${quotedLiteral})?(${decimalTokens})(?:${quotedLiteral})?$`);
@@ -22,15 +22,17 @@ function numberFormatter(
   grouping: boolean,
   percent = false,
   notation: 'standard' | 'scientific' | 'engineering' = 'standard',
+  minimumDecimals = decimals,
 ): Intl.NumberFormat {
   const mode = notation === 'scientific' ? 4 : notation === 'engineering' ? 8 : 0;
-  const key = decimals * 12 + mode + Number(grouping) * 2 + Number(percent);
+  const key =
+    (decimals * 13 + minimumDecimals) * 12 + mode + Number(grouping) * 2 + Number(percent);
   let formatter = numberFormatters.get(key);
   if (!formatter) {
     formatter = new Intl.NumberFormat('en-US', {
       style: percent ? 'percent' : 'decimal',
       notation,
-      minimumFractionDigits: decimals,
+      minimumFractionDigits: minimumDecimals,
       maximumFractionDigits: decimals,
       useGrouping: grouping,
     });
@@ -121,13 +123,21 @@ function decimalSections(format: string, first = format.indexOf(';')) {
 }
 
 function formatDecimal(value: number, format: string): string {
-  const decimals = Math.min(12, format.match(/\.([0#]+)/)?.[1].length ?? 0);
+  const fraction = format.match(/\.([0#]{1,12})/)?.[1] ?? '';
+  const minimumDecimals =
+    fraction.includes('#') && decimalPattern.test(format)
+      ? fraction.lastIndexOf('0') + 1
+      : fraction.length;
   const percent = format.includes('%'),
     scaled = percent ? value * 100 : value,
     overflow = percent && !Number.isFinite(scaled);
-  let text = numberFormatter(decimals, format.includes(','), overflow).format(
-    overflow ? value : scaled,
-  );
+  let text = numberFormatter(
+    fraction.length,
+    format.includes(','),
+    overflow,
+    'standard',
+    minimumDecimals,
+  ).format(overflow ? value : scaled);
   if (percent && !overflow) text += '%';
   if (format.includes('$')) text = text.startsWith('-') ? '-$' + text.slice(1) : '$' + text;
   return text;

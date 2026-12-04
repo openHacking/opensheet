@@ -8,6 +8,32 @@ import {
 import { copyText } from '../packages/renderer/src/clipboard.js';
 
 describe('number format support profile', () => {
+  it('keeps mandatory decimal digits and suppresses trailing optional zeros', () => {
+    for (const [value, code, display] of [
+      [1, '0.##', '1'],
+      [-0.004, '0.##', '-0'],
+      [0, '0.##', '0'],
+      [1.2, '0.##', '1.2'],
+      [1.999, '0.##', '2'],
+      [1.236, '0.##', '1.24'],
+      [1, '0.00', '1.00'],
+      [1, '$0.00##', '$1.00'],
+      [1, '0.0000', '1.0000'],
+      [0.12, '0.##%', '12%'],
+      [0.12125, '0.0##%', '12.125%'],
+      [1234.56, '"Mass; "#,##0.00##" kg"', 'Mass; 1,234.56 kg'],
+      [-1234.5, '0.##;(#,##0.##" kg");"—"', '(1,234.5 kg)'],
+      [0, '0.##;(#,##0.##" kg");"—"', '—'],
+      [0.000000000001, '0.############', '0.000000000001'],
+    ] as const) {
+      expect(isSupportedNumberFormat(code), code).toBe(true);
+      expect(formatValue(value, code), `${value} ${code}`).toBe(display);
+    }
+    for (const code of ['0.#0', '0.#############', '0.000000000000#', '0.0#E+00', '0.'])
+      expect(isSupportedNumberFormat(code), code).toBe(false);
+    expect(formatValue(1234, '0.##E+00')).toBe('1234.00');
+  });
+
   it('treats quoted decimal affixes as literal text in every numeric section', () => {
     const weight = '"Mass; "#,##0.00" kg";("Mass; "#,##0.00" kg");"No; mass"';
     for (const [value, code, display] of [
@@ -110,7 +136,7 @@ describe('number format support profile', () => {
       'm/d/yy h:mm',
     ])
       expect(isSupportedNumberFormat(code), code).toBe(true);
-    for (const code of ['0.##', '0;[Red]-0', 'd-mmm-yy', '0.##E+00', 'yyyy-mm-dd hh:mm AM/PM'])
+    for (const code of ['0;[Red]-0', 'd-mmm-yy', '0.##E+00', 'yyyy-mm-dd hh:mm AM/PM'])
       expect(isSupportedNumberFormat(code), code).toBe(false);
   });
 

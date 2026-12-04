@@ -1,5 +1,11 @@
 # Verification
 
+## Optional decimal places in number formats (2026-12-05)
+
+The custom-format editor, Worker and XLSX adapter recognize up to twelve fractional placeholders in decimal sections. Required zeros can precede optional `#` digits. Unit tests distinguish fixed and optional precision in the formatter cache, check percentage and grouping behavior, and preserve the previous approximation for unsupported exponential patterns. Chromium, Firefox and WebKit verify preview, undo, redo, native reopen and strict XLSX round-trip for grouped decimals with units. The numeric inputs and their sum retain their precision.
+
+LibreOfficeDev 26.8.0.0.alpha0 matches 22 of 24 displays across both date systems. In each system, `-0.004` with `0.##` displays as `-0` in OpenSheet and `0` in Calc. Direct OOXML readback verifies each numeric value, format code and workbook date system. The comparison covers Calc CSV display in one locale. Excel display remains unverified. Reproduce after `pnpm build` with `node scripts/numeric-format-reader.mjs --profile=optional-decimals --output=NEW.json`. [Browser test](../tests/e2e/number-format-toolbar.spec.ts), [reader report and hashes](../benchmarks/numeric-format-optional-decimals-2026-12-05.json).
+
 ## Quoted literals in decimal formats (2026-12-05)
 
 The decimal formatter accepts a quoted prefix and suffix in each numeric section. Literal punctuation, including semicolons, percent signs and currency symbols, stays separate from numeric formatting. Unit tests cover grouping, percentages, sign placement, signed and parenthesized negative sections, zero labels, and malformed quotes. Chromium, Firefox and WebKit verify the editor preview, undo and redo, native reopen, a sum over formatted numeric cells, and strict XLSX round-trip of the numeric and format data.

@@ -201,7 +201,7 @@ test('previews and applies a custom number format without changing values or oth
   expect(await read()).toEqual(prior);
 });
 
-test('quoted units survive custom format preview, native reopen and strict XLSX', async ({
+test('quoted units and optional decimals survive preview, native reopen and strict XLSX', async ({
   page,
 }) => {
   const values = [[-1234.56, 0, 1000]];
@@ -213,7 +213,7 @@ test('quoted units survive custom format preview, native reopen and strict XLSX'
   await select(page, 'A1:C1');
   await picker(page).selectOption({ label: 'Custom format…' });
   const dialog = page.getByRole('dialog', { name: 'Custom number format — A1:C1' });
-  const format = '"Mass; "#,##0.00" kg";("Mass; "#,##0.00" kg");"—"';
+  const format = '"Mass; "#,##0.0##" kg";("Mass; "#,##0.0##" kg");"—"';
   await dialog.getByLabel('Format code').fill(format);
   await expect(dialog.getByLabel('Format preview')).toHaveText('Preview: Mass; 1,234.56 kg');
   await dialog.getByRole('button', { name: 'Apply' }).click();
@@ -238,7 +238,7 @@ test('quoted units survive custom format preview, native reopen and strict XLSX'
       snapshot: await book.toNativeJSON(),
     };
   });
-  const display = [['(Mass; 1,234.56 kg)', '—', 'Mass; 1,000.00 kg']];
+  const display = [['(Mass; 1,234.56 kg)', '—', 'Mass; 1,000.0 kg']];
   expect(observed.undo).toEqual([['-1234.56', '0.0%', '1000']]);
   expect(observed.display).toEqual(display);
   expect(observed.values).toEqual(values);
