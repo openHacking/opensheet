@@ -112,6 +112,12 @@ The history fixture combines a column insertion and edits across three data page
 
 A separate injected IndexedDB quota failure at the head write originally left 1,511 additional bytes charged in each Chromium case. Undo and redo now reclaim newly allocated directory records when publication fails. Reclamation uses the existing poison guard when publication is uncertain and the committed state must be recovered on reopen. The fault tests verify the original head, records, ledger, scratch and charged bytes while the first session is still open, then retry the same operation and reopen the acknowledged result in all three browsers. [Fault injection](../tests/e2e/head-crash-worker.ts).
 
+## Drag row and column header edges (2026-12-05)
+
+The grid shows a resize guide while dragging the bottom of a row header or the right edge of a column header. It converts pointer movement at the current zoom into worksheet pixels and commits an individual size on release. The size is bounded to 20–2,000 pixels. Returning to the starting position leaves the revision unchanged. Escape, a committed workbook edit or switching to read-only mode dismisses the guide.
+
+Chromium, Firefox and WebKit drag frozen headers at 125% zoom on a scrolled sheet with hidden neighbors. The tests check the guide before publication, exact stored dimensions, a no-op drag, cancellation, preserved selection and visibility, undo, redo and reopen. Double-click still fits the same edges. These tests use automated pointer input. [Browser tests](../tests/e2e/fit-header.spec.ts).
+
 ## Fit from row and column header edges (2026-12-05)
 
 Double-click the bottom of a row header or the right edge of a column header to fit that axis to its cells. The grid uses the existing selection-fit measurement and work limits. The same menu actions remain available from the keyboard for a selected rectangle.

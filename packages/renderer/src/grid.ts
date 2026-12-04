@@ -16,6 +16,7 @@ import { formulaReferenceColor, FormulaReferencePreview } from './formula-refere
 import { LEFT, TOP, type CellPosition } from './geometry.js';
 import { GridInput } from './input.js';
 import { GridConditionalStyles } from './grid-conditional-styles.js';
+import { HeaderResize, type AxisHeader } from './header-resize.js';
 import { GridLayout } from './layout.js';
 import { paintGrid } from './paint.js';
 import { GridSelection } from './selection.js';
@@ -74,6 +75,7 @@ export class CanvasGrid {
   private zoom = 1;
   private headerAnchor?: Exclude<GridTarget, { kind: 'cell' }>;
   private headerFit?: AbortController;
+  private headerResize: HeaderResize;
   private formulaReferences: Selection[] = [];
   constructor(
     private container: HTMLElement,
@@ -120,7 +122,7 @@ export class CanvasGrid {
         this.schedule();
       },
       (dirty) => {
-        if (dirty) this.cancelHeaderFit();
+        if (dirty) this.cancelHeaderOperation();
         this.options.onDraft?.(dirty);
       },
     );
@@ -164,38 +166,16 @@ export class CanvasGrid {
     this.element.setAttribute('aria-readonly', String(!!this.options.readOnly));
     container.append(this.element);
     const signal = this.abort.signal;
-    this.element.addEventListener(
-      'pointerdown',
-      (event) => {
-        if (!this.headerFitTarget(event)) return;
-        event.preventDefault();
-        event.stopImmediatePropagation();
+    this.headerResize = new HeaderResize(
+      this.element,
+      {
+        target: (event) => this.headerResizeTarget(event),
+        start: (target) => this.startHeaderResize(target),
+        fit: (target) => void this.run(() => this.fitHeader(target)),
+        resize: (target, size) => void this.run(() => this.applyHeaderSize(target, size)),
       },
-      { capture: true, signal },
+      signal,
     );
-    this.element.addEventListener(
-      'dblclick',
-      (event) => {
-        const target = this.headerFitTarget(event);
-        if (!target) return;
-        event.preventDefault();
-        event.stopImmediatePropagation();
-        void this.run(() => this.fitHeader(target));
-      },
-      { capture: true, signal },
-    );
-    this.element.addEventListener(
-      'pointermove',
-      (event) => {
-        const target = this.headerFitTarget(event);
-        const title = target
-          ? `Double-click to fit ${target.kind === 'row' ? 'row height' : 'column width'}`
-          : '';
-        if (this.element.title !== title) this.element.title = title;
-      },
-      { signal },
-    );
-    this.element.addEventListener('pointerleave', () => (this.element.title = ''), { signal });
     this.scrollbars = new GridScrollbars(this.element, this.scroller, signal);
     this.fillHandle = new FillHandle(
       this.element,
@@ -221,6 +201,7 @@ export class CanvasGrid {
     this.scroller.addEventListener(
       'scroll',
       () => {
+        this.headerResize.cancel();
         if (this.cellEditor.isEditing) this.positionEditor();
         this.schedule();
       },
@@ -386,7 +367,7 @@ export class CanvasGrid {
       { signal },
     );
     this.stop = book.onCommit((commit) => {
-      this.cancelHeaderFit();
+      this.cancelHeaderOperation();
       this.fillHandle.cancel();
       this.keyboardSelection = undefined;
       const active = book.getSheetById(this.sheetId);
@@ -474,7 +455,7 @@ export class CanvasGrid {
   setReadOnly(value: boolean) {
     this.options.readOnly = value;
     if (value) {
-      this.cancelHeaderFit();
+      this.cancelHeaderOperation();
       this.fillHandle.cancel();
       this.cancelEditing();
     }
@@ -484,6 +465,7 @@ export class CanvasGrid {
   setZoom(value: number) {
     if (!Number.isFinite(value))
       throw new OpenSheetError('INVALID_ARGUMENT', 'Zoom must be finite');
+    this.headerResize.cancel();
     this.zoom = Math.max(0.5, Math.min(2, value));
     this.layoutState.dirty = true;
     if (this.cellEditor.isEditing) this.positionEditor();
@@ -511,7 +493,7 @@ export class CanvasGrid {
   }
   private updateSelection(selection: Selection, header?: Exclude<GridTarget, { kind: 'cell' }>) {
     if (this.disposed) return;
-    this.cancelHeaderFit();
+    this.cancelHeaderOperation();
     this.fillHandle.cancel();
     this.fillHandle.place();
     if (this.applyingDataJump) this.applyingDataJump = false;
@@ -650,7 +632,7 @@ export class CanvasGrid {
       this.scroller,
     );
   }
-  private canFitHeader() {
+  private canResizeHeader() {
     return (
       !this.disposed &&
       !this.options.readOnly &&
@@ -662,7 +644,7 @@ export class CanvasGrid {
       !this.options.preserveContextFocus?.()
     );
   }
-  private headerFitTarget(event: MouseEvent) {
+  private headerResizeTarget(event: MouseEvent) {
     if (
       !(event.target instanceof Node) ||
       (!this.scroller.contains(event.target) && event.target !== this.canvas) ||
@@ -671,7 +653,7 @@ export class CanvasGrid {
       event.ctrlKey ||
       event.metaKey ||
       event.shiftKey ||
-      !this.canFitHeader()
+      !this.canResizeHeader()
     )
       return;
     if (this.layoutState.dirty) this.layout();
@@ -686,7 +668,40 @@ export class CanvasGrid {
     this.headerFit?.abort();
     this.headerFit = undefined;
   }
-  private async fitHeader({ kind, index }: Exclude<GridTarget, { kind: 'cell' }>) {
+  private cancelHeaderOperation() {
+    this.cancelHeaderFit();
+    this.headerResize?.cancel();
+  }
+  private headerSize({ kind, index }: AxisHeader) {
+    const { rows, rowOrder, columns, columnOrder } = this.book.sheetData(this.sheetId);
+    return kind === 'row'
+      ? (rows[rowOrder[index]]?.size ?? 30)
+      : (columns[columnOrder[index]]?.size ?? 128);
+  }
+  private startHeaderResize(target: AxisHeader) {
+    this.cancelHeaderFit();
+    const { kind, index } = target;
+    const row = kind === 'row';
+    const point = this.position(row ? index : 0, row ? 0 : index);
+    const size = this.headerSize(target);
+    const zoom = this.zoom;
+    const revision = this.book.revision;
+    return {
+      size,
+      edge: (row ? point.y : point.x) + size * zoom,
+      zoom,
+      isCurrent: () => this.book.revision === revision && this.canResizeHeader(),
+    };
+  }
+  private async applyHeaderSize(target: AxisHeader, size: number) {
+    if (this.headerSize(target) === size) return;
+    const sheet = this.book.getSheetById(this.sheetId)!;
+    await (target.kind === 'row'
+      ? sheet.setRowsHeight(target.index, 1, size)
+      : sheet.setColumnsWidth(target.index, 1, size));
+  }
+  private async fitHeader(target: AxisHeader) {
+    const { kind, index } = target;
     this.cancelHeaderFit();
     const controller = new AbortController();
     this.headerFit = controller;
@@ -702,7 +717,7 @@ export class CanvasGrid {
       endColumn: row ? sheet.columnCount : index + 1,
     };
     const isCurrent = () =>
-      this.headerFit === controller && this.book.revision === revision && this.canFitHeader();
+      this.headerFit === controller && this.book.revision === revision && this.canResizeHeader();
     let size: number | undefined;
     try {
       const measure = row ? measureRowHeights : measureColumnWidths;
@@ -714,13 +729,7 @@ export class CanvasGrid {
     } finally {
       if (this.headerFit === controller) this.headerFit = undefined;
     }
-    if (size === undefined) return;
-    const data = this.book.sheetData(sheet.id);
-    const previous = row
-      ? (data.rows[data.rowOrder[index]]?.size ?? 30)
-      : (data.columns[data.columnOrder[index]]?.size ?? 128);
-    if (previous !== size)
-      await (row ? sheet.setRowsHeight(index, 1, size) : sheet.setColumnsWidth(index, 1, size));
+    if (size !== undefined) await this.applyHeaderSize(target, size);
   }
   private canDragFill() {
     return (
@@ -1499,7 +1508,7 @@ export class CanvasGrid {
   dispose() {
     if (this.disposed) return;
     this.disposed = true;
-    this.cancelHeaderFit();
+    this.cancelHeaderOperation();
     this.cancelDataJump();
     this.cellEditor.dispose();
     this.abort.abort();

@@ -344,6 +344,26 @@
   top: 0;
   pointer-events: none;
 }
+.os-grid[data-resize-axis='row'] {
+  cursor: row-resize;
+}
+.os-grid[data-resize-axis='column'] {
+  cursor: col-resize;
+}
+.os-axis-resize-guide {
+  position: absolute;
+  z-index: 1;
+  pointer-events: none;
+  background: #168462;
+}
+.os-axis-resize-guide[data-axis='row'] {
+  inset: var(--os-resize-edge) 12px auto 0;
+  height: 2px;
+}
+.os-axis-resize-guide[data-axis='column'] {
+  inset: 0 auto 12px var(--os-resize-edge);
+  width: 2px;
+}
 .os-fill-handle {
   position: absolute;
   z-index: 2;

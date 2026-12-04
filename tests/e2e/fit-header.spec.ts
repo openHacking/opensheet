@@ -140,3 +140,93 @@ test('cancels a pending header fit after changing selection and skips read-only 
   expect(await read(page)).toMatchObject({ revision: before.revision, width: before.width });
   await expect(page.locator('body')).toHaveAttribute('data-header-fit', 'cancelled');
 });
+
+test('dragging header edges previews and commits one zoom-correct resize per axis', async ({
+  page,
+}) => {
+  const before = await read(page);
+  const grid = page.getByRole('grid');
+  const guide = page.locator('.os-axis-resize-guide');
+  const column = await edge(page, 'column');
+  await page.mouse.move(column.x, column.y);
+  await expect(grid).toHaveCSS('cursor', 'col-resize');
+  await page.mouse.down();
+  await page.mouse.move(column.x + 40, column.y, { steps: 4 });
+  await expect(guide).toBeVisible();
+  await expect(guide).toHaveAttribute('data-axis', 'column');
+  expect(await read(page)).toEqual(before);
+  await page.mouse.move(column.x, column.y);
+  await page.mouse.up();
+  await expect(guide).toBeHidden();
+  expect(await read(page)).toEqual(before);
+  await page.mouse.down();
+  await page.mouse.move(column.x + 40, column.y, { steps: 4 });
+  await page.mouse.up();
+  await expect(guide).toBeHidden();
+  await expect.poll(async () => (await read(page)).revision).toBe(before.revision + 1);
+  expect(await read(page)).toMatchObject({ width: 122, height: before.height });
+
+  const row = await edge(page, 'row');
+  await page.mouse.move(row.x, row.y);
+  await expect(grid).toHaveCSS('cursor', 'row-resize');
+  await page.mouse.down();
+  await page.mouse.move(row.x, row.y - 30, { steps: 3 });
+  await expect(guide).toHaveAttribute('data-axis', 'row');
+  await page.mouse.up();
+  await expect(guide).toBeHidden();
+  await expect.poll(async () => (await read(page)).revision).toBe(before.revision + 2);
+  expect(await read(page)).toMatchObject({
+    width: 122,
+    height: 20,
+    selection: before.selection,
+    hidden: [true, true],
+  });
+  await page.evaluate(async () => {
+    const app = window.opensheet;
+    const book = app.getWorkbook();
+    await book.undo();
+    await book.undo();
+  });
+  expect(await read(page)).toMatchObject({ width: before.width, height: before.height });
+  await page.evaluate(async () => {
+    const app = window.opensheet;
+    const book = app.getWorkbook();
+    await book.redo();
+    await book.redo();
+    await app.open(book.id);
+  });
+  expect(await read(page)).toMatchObject({ width: 122, height: 20, hidden: [true, true] });
+});
+
+for (const interruption of ['Escape', 'edit', 'read-only'] as const) {
+  test(`header resize cancels on ${interruption} without committing its preview`, async ({
+    page,
+  }) => {
+    const before = await read(page);
+    const guide = page.locator('.os-axis-resize-guide');
+    const column = await edge(page, 'column');
+    await page.mouse.move(column.x, column.y);
+    await page.mouse.down();
+    await page.mouse.move(column.x + 40, column.y);
+    await expect(guide).toBeVisible();
+    if (interruption === 'Escape') await page.keyboard.press('Escape');
+    else if (interruption === 'read-only')
+      await page.evaluate(() => window.opensheet.setMode('read'));
+    else
+      await page.evaluate(() =>
+        window.opensheet
+          .getWorkbook()
+          .getSheets()[0]
+          .range('A1')
+          .setValues([[21]]),
+      );
+    await expect(guide).toBeHidden();
+    await page.mouse.up();
+    expect(await read(page)).toMatchObject({
+      revision: before.revision + Number(interruption === 'edit'),
+      width: before.width,
+      height: before.height,
+      selection: before.selection,
+    });
+  });
+}
