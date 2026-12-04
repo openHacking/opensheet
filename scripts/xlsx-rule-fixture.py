@@ -9,6 +9,7 @@ from zipfile import ZIP_DEFLATED, ZipFile, ZipInfo
 
 from openpyxl import Workbook, load_workbook
 from openpyxl.formatting.rule import CellIsRule, FormulaRule
+from openpyxl.styles import Font
 from openpyxl.worksheet.datavalidation import DataValidation
 
 
@@ -59,13 +60,40 @@ def decimal_fixture(book):
     return "xlsx-decimal-validation.openpyxl.xlsx"
 
 
+def predicate_fixture(book):
+    sheet = book.active
+    sheet.title = "Typed rules"
+    sheet.append([5, "10", "review", "text", "unverified dependency", "=A1"])
+    sheet.append([7, "7", "later", None, "range argument", 11])
+    sheet["E3"] = 1
+    for target, formula, style in (
+        ("A1:A2", "ISNUMBER(A1)", "stop"),
+        ("C1:C2", "ISTEXT($D$1)", "warning"),
+        ("E1", "ISNUMBER(F1)", "stop"),
+        ("E2", "ISNUMBER(F2:F3)", "stop"),
+        ("E3", "ISTEXT(E3)", "stop"),
+    ):
+        rule = DataValidation(type="custom", formula1=formula, showErrorMessage=True, errorStyle=style)
+        sheet.add_data_validation(rule)
+        rule.add(target)
+    for target, formula in (
+        ("B1:B2", "AND(ISNUMBER($A1),ISTEXT(B1))"),
+        ("E2", "ISNUMBER(F2+1)"),
+    ):
+        sheet.conditional_formatting.add(target, FormulaRule(formula=[formula], font=Font(b=True)))
+    return "xlsx-predicate-rules.openpyxl.xlsx"
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--decimal", action="store_true", help="Generate the decimal validation import fixture")
+    profiles = parser.add_mutually_exclusive_group()
+    profiles.add_argument("--decimal", action="store_true", help="Generate the decimal validation import fixture")
+    profiles.add_argument("--predicates", action="store_true", help="Generate the scalar predicate rules fixture")
     args = parser.parse_args()
     book = Workbook()
     book.properties.created = datetime(2026, 11, 10, tzinfo=timezone.utc)
-    filename = (decimal_fixture if args.decimal else loss_fixture)(book)
+    fixture = predicate_fixture if args.predicates else decimal_fixture if args.decimal else loss_fixture
+    filename = fixture(book)
     raw = BytesIO()
     book.save(raw)
     output = Path(__file__).resolve().parents[1] / "benchmarks" / filename
@@ -78,7 +106,18 @@ def main():
 
     with output.open("rb") as stream:
         restored = load_workbook(stream)
-        if args.decimal:
+        if args.predicates:
+            sheet = restored["Typed rules"]
+            assert [sheet[cell].data_type for cell in ("A1", "B1", "F1")] == ["n", "s", "f"]
+            assert [(str(rule.sqref), rule.formula1, rule.errorStyle) for rule in sheet.data_validations.dataValidation] == [
+                ("A1:A2", "ISNUMBER(A1)", "stop"), ("C1:C2", "ISTEXT($D$1)", "warning"),
+                ("E1", "ISNUMBER(F1)", "stop"), ("E2", "ISNUMBER(F2:F3)", "stop"), ("E3", "ISTEXT(E3)", "stop"),
+            ]
+            assert [sheet.conditional_formatting[target][0].formula[0] for target in ("B1:B2", "E2")] == [
+                "AND(ISNUMBER($A1),ISTEXT(B1))", "ISNUMBER(F2+1)",
+            ]
+            assert sheet.conditional_formatting["B1:B2"][0].dxf.font.b is True
+        elif args.decimal:
             data, other = restored.worksheets
             assert [data.cell(1, column).value for column in range(1, 7)] == [5, -2, 42, "=A1+1", 9, 20]
             assert other["A1"].value == "keep"

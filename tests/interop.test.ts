@@ -3888,6 +3888,9 @@ it('omits unbounded formula conditions and includes the last shifted dependency 
     'A99999&gt;0',
     'B2&gt;<n>0</n>',
     'INDIRECT("B2")&gt;0',
+    'ISNUMBER(A99999)',
+    'ISNUMBER(Other!A1)',
+    'ISNUMBER(A1:A2)',
   ]) {
     const { report } = read(expression);
     expect(report.issues, expression).toContainEqual(
@@ -3981,8 +3984,15 @@ it('discloses ambiguous, unsupported and unverified XLSX conditional rules', () 
     0,
     2,
   );
-  check(
+  const separateGuard = fromSheetJSWithRules(
     edit(worksheet, (xml) => xml.replace('IF(ISNUMBER(A2),AND(A2', 'IF(ISNUMBER(B2),AND(A2')),
+  );
+  expect(
+    separateGuard.file.schemaVersion === 5 &&
+      separateGuard.file.sheets[0].conditionalFormats[0].condition,
+  ).toMatchObject({ kind: 'formula', expression: expect.stringContaining('IF(ISNUMBER(B2),') });
+  check(
+    edit(worksheet, (xml) => xml.replace('IF(ISNUMBER(A2),AND(A2', 'IF(ISNUMBER(B2+1),AND(A2')),
     1,
     1,
   );
@@ -4423,6 +4433,64 @@ it('round-trips text-length rules with explicit character and type compatibility
   }
 });
 
+it.each([
+  ['openpyxl', '550606db08edfbdb7eec8d501a53d4cfd80ad22f1b920dbfb611863f823fbb5b'],
+  ['calc', 'd139e8c88e91aa9fda2ce8efd30540b074b4f26c7354f355cde5d2833e764cf1'],
+])(
+  'round-trips same-sheet scalar predicates in %s validation and conditional formatting',
+  async (reader, sha) => {
+    const bytes = readFileSync(`benchmarks/xlsx-predicate-rules.${reader}.xlsx`);
+    expect(createHash('sha256').update(bytes).digest('hex')).toBe(sha);
+    const source = XLSX.read(bytes, { bookFiles: true, cellFormula: true });
+    const imported = fromSheetJSWithRules(source);
+    expect(imported.report.issues).toEqual(
+      expect.arrayContaining([
+        expect.objectContaining({ code: 'XLSX_CUSTOM_VALIDATION_IMPORTED', count: 2 }),
+        expect.objectContaining({ code: 'DATA_VALIDATION_UNSUPPORTED', count: 3 }),
+        expect.objectContaining({ code: 'XLSX_FORMULA_CONDITIONAL_IMPORTED', count: 1 }),
+        expect.objectContaining({ code: 'CONDITIONAL_FORMATTING_UNSUPPORTED', count: 1 }),
+      ]),
+    );
+    expect(() => fromSheetJSWithRules(source, { unsupported: 'strict' })).toThrow(
+      'Strict compatibility check failed',
+    );
+    const book = await createWorkbook();
+    try {
+      await book.importJSON(imported.file);
+      const [sheet] = book.getSheets();
+      const validation = await sheet.getValidationRules();
+      const conditions = await sheet.getConditionalFormats();
+      expect(validation.map(({ rule }) => rule.kind === 'formula' && rule.expression)).toEqual([
+        'ISNUMBER(A1)',
+        'ISTEXT($D$1)',
+      ]);
+      expect(conditions.map(({ condition }) => condition)).toEqual([
+        { kind: 'formula', expression: 'AND(ISNUMBER($A1),ISTEXT(B1))' },
+      ]);
+      expect(await sheet.getConditionalStyles('B1:B2')).toEqual([{ bold: true }, { bold: true }]);
+      await expect(sheet.range('A2').setValues([['7']])).rejects.toMatchObject({
+        code: 'VALIDATION_REJECTED',
+      });
+      await sheet.range('B2').setValues([[7]]);
+      expect(await sheet.getConditionalStyles('B1:B2')).toEqual([{ bold: true }, {}]);
+      const exported = writeXlsx(await book.toNativeJSON(), XLSX);
+      const workbook: SheetJSWorkbook = XLSX.read(exported.bytes, { bookFiles: true });
+      const xml = new TextDecoder().decode(workbook.files!['xl/worksheets/sheet1.xml'].content);
+      expect(xml).toContain('<formula1>ISNUMBER(A1)</formula1>');
+      expect(xml).toContain('<formula1>ISTEXT($D$1)</formula1>');
+      expect(xml).toContain('<formula>AND(ISNUMBER($A1),ISTEXT(B1))</formula>');
+      const { file } = fromSheetJSWithRules(workbook);
+      if (file.schemaVersion !== 5) throw new Error('Expected validation and conditional rules');
+      expect(file.sheets[0].validation).toEqual(validation);
+      const withoutIds = (entries: typeof conditions) =>
+        entries.map(({ id: _id, ...rule }) => rule);
+      expect(withoutIds(file.sheets[0].conditionalFormats)).toEqual(withoutIds(conditions));
+    } finally {
+      await book.deleteStorage();
+    }
+  },
+);
+
 it('round-trips custom validation with relative, mixed and absolute references', async () => {
   for (const fixture of ['source.xlsx', 'calc-saved.xlsx']) {
     const path = `benchmarks/xlsx-custom-validation-reader-2026-12-03/${fixture}`;
@@ -4514,6 +4582,9 @@ it('drops custom validation whose dependency cannot be verified before native re
     ['$F2&lt;10', '$F2&lt;10<unexpected/>'],
     ['$F2&lt;10', '$F2&lt;0.123456789012345', 'B2:B4', 'B2:B64000'], // evaluation budget
     ['$F2&lt;10', '$G2&lt;10'], // raw formula omitted by the caller
+    ['$F2&lt;10', 'ISNUMBER($F99999)'],
+    ['$F2&lt;10', 'ISNUMBER($G2)'],
+    ['$F2&lt;10', 'ISNUMBER($F$2:$F$4)'],
     ['$F2&lt;10', '$F2&lt;10', 'B2:B4', 'B2:B4 D8'], // ambiguous anchor
   ];
   for (const [before, after, oldTarget = '', newTarget = ''] of cases) {

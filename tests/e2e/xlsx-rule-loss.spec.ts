@@ -889,6 +889,84 @@ test('round-trips Calc numeric and text conditional formatting through both XLSX
   expect(reopened).toEqual({ count: 8, styles: [{}, {}, bold, bold], value: [['now 😀']] });
 });
 
+for (const reader of ['openpyxl', 'calc']) {
+  test(`round-trips ${reader} scalar predicate rules through both XLSX workers`, async ({
+    page,
+  }, testInfo) => {
+    const buffer = readFileSync(
+      new URL(`../../benchmarks/xlsx-predicate-rules.${reader}.xlsx`, import.meta.url),
+    );
+    await page.goto('/#budget');
+    await expect(page.locator('#scene-select')).toBeEnabled();
+    const review = page.getByRole('dialog', { name: 'Compatibility report' });
+    await page
+      .locator('#file')
+      .setInputFiles({ name: 'typed-rules.xlsx', mimeType: 'application/octet-stream', buffer });
+    await expect(review).toContainText('Custom validation imported');
+    await expect(review).toContainText('Formula conditional formatting imported');
+    await review.getByRole('button', { name: 'Import converted workbook' }).click();
+    await expect(page.getByRole('tab', { name: 'Typed rules', exact: true })).toBeVisible();
+    const history = await page.evaluate(async () => {
+      const book = window.opensheet.getWorkbook();
+      const [sheet] = book.getSheets();
+      const styles = () => sheet.getConditionalStyles('B1:B2');
+      const initial = await styles();
+      const invalid = await sheet
+        .range('A2')
+        .setValues([['7']])
+        .then(
+          () => 'accepted',
+          (error: { code: string }) => error.code,
+        );
+      await sheet.range('B2').setValues([[7]]);
+      const changed = await styles();
+      await book.undo();
+      const undone = await styles();
+      await book.redo();
+      return { initial, invalid, changed, undone };
+    });
+    expect(history).toEqual({
+      initial: [{ bold: true }, { bold: true }],
+      invalid: 'VALIDATION_REJECTED',
+      changed: [{ bold: true }, {}],
+      undone: [{ bold: true }, { bold: true }],
+    });
+
+    await page.locator('#export-xlsx').click();
+    await expect(review).toContainText('Formula conditional formatting written to XLSX');
+    const download = page.waitForEvent('download');
+    await review.getByRole('button', { name: 'Download converted XLSX' }).click();
+    const path = testInfo.outputPath('typed-rules-roundtrip.xlsx');
+    await (await download).saveAs(path);
+    const prior = await page.evaluate(() => window.opensheet.getWorkbook().id);
+    await page.locator('#file').setInputFiles(path);
+    await expect(review).toContainText('Custom validation imported');
+    await expect(review).toContainText('Formula conditional formatting imported');
+    await review.getByRole('button', { name: 'Import converted workbook' }).click();
+    await page.waitForFunction((id) => window.opensheet.getWorkbook().id !== id, prior);
+    await page.reload();
+    await expect(page.getByRole('tab', { name: 'Typed rules', exact: true })).toBeVisible();
+    const restored = await page.evaluate(async () => {
+      const [sheet] = window.opensheet.getWorkbook().getSheets();
+      return {
+        styles: await sheet.getConditionalStyles('B1:B2'),
+        values: await sheet.range('A1:B2').getValues(),
+        rules: (await sheet.getValidationRules()).map(
+          ({ rule }) => rule.kind === 'formula' && rule.expression,
+        ),
+      };
+    });
+    expect(restored).toEqual({
+      styles: [{ bold: true }, {}],
+      values: [
+        [5, '10'],
+        [7, 7],
+      ],
+      rules: ['ISNUMBER(A1)', 'ISTEXT($D$1)'],
+    });
+  });
+}
+
 test('round-trips formula conditional formatting after an edit to a relative dependency', async ({
   page,
 }) => {

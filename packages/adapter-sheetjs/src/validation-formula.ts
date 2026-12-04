@@ -1,4 +1,5 @@
 import { LIMITS, parseAddress, type CellValue, type Rect } from '@opensheetjs/core';
+import { evaluateFormula, functionDefinition } from '@opensheetjs/formula';
 import { parseXlsxDecimalLiteral } from './validation-decimal.js';
 
 type Comparison = '=' | '<>' | '<' | '<=' | '>' | '>=';
@@ -26,26 +27,39 @@ export function validationFormula(source: string, target: Rect): Predicate | und
     /^(\$?[A-Z]{1,3}\$?[1-9]\d{0,6})\s*(<>|<=|>=|=|<|>)\s*([+-]?(?:\d+(?:\.\d*)?|\.\d+)(?:E[+-]?\d+)?)$/i.exec(
       expression,
     );
-  if (!comparison) return;
-  const [, cell, token, literal] = comparison;
-  const right = parseXlsxDecimalLiteral(literal);
-  if (right === undefined) return;
+  const predicate = /^([A-Z]+)\s*\(\s*(\$?[A-Z]{1,3}\$?[1-9]\d{0,6})\s*\)$/i.exec(expression);
+  const name = predicate?.[1].toUpperCase();
+  const supported = name && functionDefinition(name)?.evaluation === 'predicate';
+  const cell = (supported ? predicate?.[2] : comparison?.[1])?.toUpperCase();
+  if (!cell) return;
   const start = parseAddress(cell);
   const fixedColumn = cell.startsWith('$');
   const fixedRow = /\$\d/.test(cell);
   const endRow = start.row + (fixedRow ? 1 : target.endRow - target.startRow);
   const endColumn = start.column + (fixedColumn ? 1 : target.endColumn - target.startColumn);
   if (endRow > LIMITS.rows || endColumn > LIMITS.columns) return;
-  const operator = token as Comparison;
+  const dependency: NonNullable<Predicate['dependency']> = {
+    range: { startRow: start.row, startColumn: start.column, endRow, endColumn },
+    position: (row, column) => ({
+      row: start.row + (fixedRow ? 0 : row - target.startRow),
+      column: start.column + (fixedColumn ? 0 : column - target.startColumn),
+    }),
+  };
+  if (supported)
+    return {
+      expression: `${name}(${cell})`,
+      dependency,
+      matches: (value) =>
+        evaluateFormula({ kind: 'call', name, args: [{ kind: 'literal', value }] }, () => null) ===
+        true,
+    };
+  if (!comparison) return;
+  const operator = comparison[2] as Comparison;
+  const right = parseXlsxDecimalLiteral(comparison[3]);
+  if (right === undefined) return;
   return {
-    expression: `${cell.toUpperCase()}${operator}${right}`,
-    dependency: {
-      range: { startRow: start.row, startColumn: start.column, endRow, endColumn },
-      position: (row, column) => ({
-        row: start.row + (fixedRow ? 0 : row - target.startRow),
-        column: start.column + (fixedColumn ? 0 : column - target.startColumn),
-      }),
-    },
+    expression: `${cell}${operator}${right}`,
+    dependency,
     matches(value) {
       if (value !== null && typeof value === 'object') return false;
       // Native comparisons treat blank references as zero and order text and

@@ -27,7 +27,8 @@ function resultKind(node: AST): 'boolean' | 'number' | undefined {
     if (arithmetic.has(node.op)) return 'number';
   }
   if (node.kind === 'call') {
-    if (logic.has(node.name)) return 'boolean';
+    if (logic.has(node.name) || functionDefinition(node.name)?.evaluation === 'predicate')
+      return 'boolean';
     if (numeric.has(node.name)) return 'number';
     if (choices.has(node.name)) {
       const fallback = node.args.at(-1)!;
@@ -117,10 +118,12 @@ export function conditionalFormula(
         break;
       case 'call': {
         const { name, args } = node;
-        if (!logic.has(name) && !numeric.has(name) && !choices.has(name)) return;
         const definition = functionDefinition(name);
         if (!definition || args.length < definition.minArgs || args.length > definition.maxArgs)
           return;
+        if (definition.evaluation === 'predicate') {
+          if (args[0].kind !== 'ref') return;
+        } else if (!logic.has(name) && !numeric.has(name) && !choices.has(name)) return;
         if (name === 'IF' && args.length !== 3) return;
         if (name === 'COUNTIF' && args[0].kind !== 'range' && args[0].kind !== 'ref') return;
         for (const [index, argument] of args.entries())
