@@ -3,9 +3,10 @@ import { checkPluginConformance, type Plugin, type PluginHost } from '@opensheet
 import { createWorkbook } from '@opensheetjs/core';
 import { selectionSum } from '../examples/plugin.js';
 import { activityCounter } from '../examples/plugin-activity.js';
+import { selectionCsv } from '../examples/plugin-selection-csv.js';
 
 describe('plugin conformance helper', () => {
-  it('checks both public-entry-point example plugins on a disposable workbook', async () => {
+  it('checks the public-entry-point example plugins on a disposable workbook', async () => {
     const workbook = await createWorkbook();
     const actions = new Set<string>();
     const host: PluginHost = {
@@ -21,7 +22,10 @@ describe('plugin conformance helper', () => {
       notify() {},
       onError() {},
     };
-    const report = checkPluginConformance(() => [selectionSum, activityCounter], host);
+    const report = checkPluginConformance(
+      () => [selectionSum, activityCounter, selectionCsv],
+      host,
+    );
     expect(report).toMatchObject({ passed: true });
     expect(actions.size).toBe(0);
     await workbook.close();

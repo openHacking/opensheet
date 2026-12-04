@@ -4,7 +4,7 @@ Part of [OpenSheet](https://github.com/openHacking/opensheet), an embeddable Typ
 
 Version 0.1.1 is a development preview published to npm; this workspace is the unreleased 0.2.0-dev.0 candidate. This package provides ESM and TypeScript declarations. The main browser entry is `opensheet`; scoped packages use `@opensheetjs/*`.
 
-Plugin contexts are valid only while their installation is active. Removing a plugin or rolling back a failed setup revokes its context and removes registered resources; retained toolbar actions no longer run. Operations already started by a plugin are not automatically cancelled. Capabilities describe access through the plugin context and do not sandbox arbitrary JavaScript.
+Plugin contexts are valid while their installation is active. Removing a plugin or rolling back a failed setup revokes its context and removes registered resources. A pending `readRange` or `toJSON` call rejects with `PLUGIN_CONFLICT` if the installation is revoked before its result is returned. The underlying read can still finish. Capabilities describe access through the plugin context; plugins share host JavaScript permissions.
 
 Registry installation, removal and disposal are synchronous transactions. A setup or cleanup callback cannot start another registry mutation; schedule it after the current operation returns. Dependency and capability declarations are copied when installation starts.
 

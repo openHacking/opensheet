@@ -1,5 +1,11 @@
 # Verification
 
+## Selection CSV plugin and revoked reads (2026-12-05)
+
+The example uses the public plugin SDK for a read-only selection and the public formats package to encode its calculated values. The conformance helper verifies that the example's toolbar registration is removed and restored with the rest of the example bundle. A unit test holds independent range and snapshot reads through removal, checks both `PLUGIN_CONFLICT` rejections, then succeeds with a newly installed context.
+
+Chromium, Firefox and WebKit download the CSV from the toolbar and check its bytes, including a comma, a quote, a negative number, a calculated value and a formula-like text field. They exercise the selection limit and the byte limit with multibyte text, check the download URL is revoked and compare revisions before and after export. Three delayed-result cases exercise an edit, plugin removal and reopening the same workbook. None of those stale reads creates a CSV URL. These tests use the repository's example and editor. Independent plugin adoption remains open. [Example](../examples/plugin-selection-csv.ts), [browser tests](../tests/e2e/example-plugins.spec.ts), [SDK lifecycle tests](../tests/plugins.test.ts).
+
 ## Custom number format dialog (2026-12-05)
 
 The **Number format** menu opens a dialog for the selected cell or range. The preview uses the same formatter as the grid. Apply writes only the number-format property in one revision. A single-cell no-op preserves the prior revision, including for unsupported imported codes. Replacing a legacy XLSX format removes its old per-cell override so the new style controls the display.

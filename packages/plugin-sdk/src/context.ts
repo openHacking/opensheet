@@ -40,13 +40,21 @@ export function createPluginContext(
       },
       toJSON() {
         require('workbook.read');
-        return host.getWorkbook().toJSON();
+        return host
+          .getWorkbook()
+          .toJSON()
+          .then((file) => {
+            assertActive();
+            return file;
+          });
       },
       async readRange(s) {
         require('workbook.read');
         const sheet = host.getWorkbook().getSheetById(s.sheetId);
         if (!sheet) throw new OpenSheetError('INVALID_RANGE', 'Unknown sheet');
-        return { values: await sheet.range(s).getValues() };
+        const values = await sheet.range(s).getValues();
+        assertActive();
+        return { values };
       },
       execute(command) {
         require('workbook.write');

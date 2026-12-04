@@ -574,6 +574,62 @@ describe('plugins', () => {
     await book.close();
   });
 
+  it('rejects pending reads and snapshots from an installation that was removed', async () => {
+    const { registry, book } = await host();
+    const [sheet] = book.getSheets();
+    await sheet.range('A1').setValues([[42]]);
+    const selection = { ...sheet.range('A1').bounds, sheetId: sheet.id };
+    const originalRange = book.readRange.bind(book);
+    const originalSnapshot = book.toJSON.bind(book);
+    const range = await originalRange(sheet.id, selection);
+    const snapshot = await originalSnapshot();
+    let complete!: () => void;
+    const gate = new Promise<void>((resolve) => {
+      complete = resolve;
+    });
+    const delayedRange = vi.spyOn(book, 'readRange').mockImplementation(async () => {
+      await gate;
+      return range;
+    });
+    const delayedSnapshot = vi.spyOn(book, 'toJSON').mockImplementation(async () => {
+      await gate;
+      return snapshot;
+    });
+    let context!: PluginContext;
+    const plugin = definePlugin({
+      id: 'example.pending-read',
+      version: '0.1.0',
+      apiVersion: '^0.1.0',
+      capabilities: ['workbook.read'],
+      setup(ctx) {
+        context = ctx;
+      },
+    });
+    try {
+      registry.use([plugin]);
+      const rangeResult = expect(context.workbook.readRange(selection)).rejects.toMatchObject({
+        code: 'PLUGIN_CONFLICT',
+      });
+      const snapshotResult = expect(context.workbook.toJSON()).rejects.toMatchObject({
+        code: 'PLUGIN_CONFLICT',
+      });
+      expect(delayedRange).toHaveBeenCalledTimes(1);
+      expect(delayedSnapshot).toHaveBeenCalledTimes(1);
+      registry.remove(plugin.id);
+      complete();
+      await Promise.all([rangeResult, snapshotResult]);
+      registry.use([plugin]);
+      expect(await context.workbook.readRange(selection)).toEqual({ values: [[42]] });
+      expect(await context.workbook.toJSON()).toEqual(snapshot);
+    } finally {
+      complete();
+      delayedRange.mockRestore();
+      delayedSnapshot.mockRestore();
+      registry.dispose();
+      await book.close();
+    }
+  });
+
   it('runs all rollback cleanups and preserves the setup error when the error observer throws', async () => {
     const book = await createWorkbook();
     const cleaned = vi.fn();
