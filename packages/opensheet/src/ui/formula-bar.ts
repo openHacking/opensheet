@@ -153,7 +153,10 @@ export class FormulaBar {
       },
       { signal: this.abort.signal },
     );
-    this.assist = new FormulaAssist(this.formula, this.abort.signal);
+    this.assist = new FormulaAssist(this.formula, this.abort.signal, 'bar', () => {
+      if (this.editBook && this.editTarget)
+        return { book: this.editBook, sheetId: this.editTarget.sheetId };
+    });
     this.element.append(this.assist.element);
     this.formula.addEventListener(
       'focus',
@@ -207,6 +210,7 @@ export class FormulaBar {
           }
         }
         this.refreshReferences();
+        this.assist.refresh();
       },
       { signal: this.abort.signal },
     );
@@ -758,8 +762,10 @@ export class FormulaBar {
       document.activeElement === this.formula &&
       !this.composing &&
       this.referenceRevision !== book.revision
-    )
+    ) {
       this.refreshReferences();
+      this.assist.refresh(true);
+    }
     if (!s) {
       this.clearError();
       return;

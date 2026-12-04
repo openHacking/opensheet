@@ -13,7 +13,7 @@ type NameIndex = Map<string, Map<string | null, NamedRange>>;
 type CachedNames = { revision: number; names?: NameIndex; pending: Promise<NameIndex | undefined> };
 const nameIndexes = new WeakMap<Workbook, CachedNames>();
 
-function namesAtRevision(book: Workbook) {
+export function namesAtRevision(book: Workbook) {
   const revision = book.revision;
   const existing = nameIndexes.get(book);
   if (existing?.revision === revision) return existing;
@@ -22,7 +22,7 @@ function namesAtRevision(book: Workbook) {
     pending: book.getNamedRanges().then(
       (names) => {
         const scopes: NameIndex = new Map();
-        for (const definition of names) {
+        for (const definition of names.sort((a, b) => a.name.localeCompare(b.name))) {
           const key = definition.name.toUpperCase();
           const scope = scopes.get(key) ?? new Map<string | null, NamedRange>();
           scope.set(definition.scopeSheetId, definition);

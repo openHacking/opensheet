@@ -1,12 +1,22 @@
-import { formulaHelp, type FormulaHelp } from '@opensheetjs/core';
-import { cycleFormulaReference } from './formula-references.js';
+import { formulaHelp, formulaNameSpanAt, type NamedRange, type Workbook } from '@opensheetjs/core';
+import { cycleFormulaReference, namesAtRevision } from './formula-references.js';
 let nextId = 0;
+
+type NameContext = { book: Workbook; sheetId: string };
+type Choice = {
+  start: number;
+  end: number;
+  text: string;
+  label: string;
+  namesFor?: NameContext & { revision: number };
+};
 
 export class FormulaAssist {
   readonly element = document.createElement('div');
   private list = document.createElement('div');
   private hint = document.createElement('div');
-  private help: FormulaHelp = {};
+  private choices: Choice[] = [];
+  private nameRequest?: ReturnType<typeof namesAtRevision>;
   private selected = 0;
   private composing = false;
   private picking = false;
@@ -14,12 +24,13 @@ export class FormulaAssist {
     private input: HTMLInputElement | HTMLTextAreaElement,
     signal: AbortSignal,
     private mode: 'bar' | 'cell' = 'bar',
+    private nameContext?: () => NameContext | undefined,
   ) {
     const id = `os-formula-help-${++nextId}`;
     this.element.className = 'os-formula-assist';
     this.list.id = id;
     this.list.setAttribute('role', 'listbox');
-    this.list.setAttribute('aria-label', 'Formula functions');
+    this.list.setAttribute('aria-label', 'Formula suggestions');
     this.hint.id = `${id}-hint`;
     this.hint.setAttribute('role', 'status');
     this.hint.setAttribute('aria-live', 'polite');
@@ -97,13 +108,11 @@ export class FormulaAssist {
           }
           return;
         }
-        const functions = this.help.completion?.functions;
-        if (!functions?.length) return;
+        const count = this.choices.length;
+        if (!count) return;
         if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
           e.preventDefault();
-          this.selected =
-            (this.selected + (e.key === 'ArrowDown' ? 1 : -1) + functions.length) %
-            functions.length;
+          this.selected = (this.selected + (e.key === 'ArrowDown' ? 1 : -1) + count) % count;
           this.renderOptions();
         } else if (e.key === 'Enter' || e.key === 'Tab') {
           e.preventDefault();
@@ -118,17 +127,18 @@ export class FormulaAssist {
     this.list.addEventListener(
       'mousedown',
       (event) => {
-        const option = (event.target as Element).closest<HTMLElement>('[data-function-index]');
+        const option = (event.target as Element).closest<HTMLElement>('[data-formula-choice]');
         if (!option) return;
         event.preventDefault();
-        this.selected = Number(option.dataset.functionIndex);
+        this.selected = Number(option.dataset.formulaChoice);
         this.accept();
       },
       { signal },
     );
   }
   hide() {
-    this.help = {};
+    this.choices = [];
+    this.nameRequest = undefined;
     this.list.replaceChildren();
     this.hint.textContent = '';
     this.element.hidden = true;
@@ -143,48 +153,120 @@ export class FormulaAssist {
     this.hint.textContent = text;
     this.element.hidden = false;
   }
-  private refresh() {
+  refresh(keepChoice = false) {
     if (this.picking) return;
     if (this.composing || this.input.readOnly || document.activeElement !== this.input) {
       this.hide();
       return;
     }
-    this.help = formulaHelp(this.input.value, this.input.selectionStart ?? this.input.value.length);
-    this.selected = 0;
+    const chosen = keepChoice ? this.choices[this.selected]?.label : undefined;
+    const source = this.input.value;
+    const cursor = this.input.selectionStart ?? source.length;
+    const { completion, call } = formulaHelp(source, cursor);
+    this.choices = completion
+      ? completion.functions.map(({ name, signature }) => ({
+          start: completion.start,
+          end: completion.end,
+          text: name,
+          label: signature,
+        }))
+      : [];
+    this.addNameChoices(source, cursor);
+    this.selected = Math.max(
+      0,
+      this.choices.findIndex(({ label }) => label === chosen),
+    );
     this.renderOptions();
-    const call = this.help.call;
     this.hint.textContent = call
       ? `${call.definition.signature} — Argument ${call.argument + 1}. ${call.definition.description}`
       : '';
-    this.element.hidden = !this.help.completion && !call;
+    this.element.hidden = !this.choices.length && !call;
+  }
+  private addNameChoices(source: string, cursor: number) {
+    const context = this.nameContext?.();
+    const span = context?.book.usesNamedFormulas() && formulaNameSpanAt(source, cursor);
+    if (!context || !span) return;
+    const { book, sheetId } = context;
+    const scope = span.sheet === undefined ? sheetId : book.getSheetByName(span.sheet)?.id;
+    if (!scope) return;
+    const entry = namesAtRevision(book);
+    if (!entry.names) {
+      if (this.nameRequest === entry) return;
+      this.nameRequest = entry;
+      void entry.pending.then((names) => {
+        if (this.nameRequest !== entry) return;
+        this.nameRequest = undefined;
+        if (names && this.nameContext?.()?.book === book && book.revision === entry.revision)
+          this.refresh(true);
+      });
+      return;
+    }
+    const prefix = span.prefix.toUpperCase();
+    const inScope = (scopes: ReadonlyMap<string | null, NamedRange> | undefined) =>
+      scopes?.get(scope) ?? (span.sheet === undefined ? scopes?.get(null) : undefined);
+    if (prefix === span.name.toUpperCase() && inScope(entry.names.get(prefix))?.target) {
+      this.choices = [];
+      return;
+    }
+    let added = 0;
+    for (const [key, scopes] of entry.names) {
+      if (!key.startsWith(prefix) || key === span.name.toUpperCase()) continue;
+      const range = inScope(scopes);
+      if (!range?.target) continue;
+      this.choices.push({
+        start: span.start,
+        end: span.end,
+        text: range.name,
+        label: range.name,
+        namesFor: { ...context, revision: entry.revision },
+      });
+      if (++added === 8) break;
+    }
   }
   private renderOptions() {
     this.list.replaceChildren();
-    const functions = this.help.completion?.functions ?? [];
-    functions.forEach((definition, index) => {
+    this.choices.forEach(({ label }, index) => {
       const option = document.createElement('div');
       option.id = `${this.list.id}-${index}`;
-      option.dataset.functionIndex = String(index);
+      option.dataset.formulaChoice = String(index);
       option.setAttribute('role', 'option');
       option.setAttribute('aria-selected', String(index === this.selected));
-      option.textContent = definition.signature;
+      option.textContent = label;
       this.list.append(option);
       if (index === this.selected) this.input.setAttribute('aria-activedescendant', option.id);
     });
-    if (this.mode === 'bar') this.input.setAttribute('aria-expanded', String(functions.length > 0));
-    if (!functions.length) this.input.removeAttribute('aria-activedescendant');
+    if (this.mode === 'bar')
+      this.input.setAttribute('aria-expanded', String(this.choices.length > 0));
+    if (!this.choices.length) this.input.removeAttribute('aria-activedescendant');
   }
   private accept() {
-    const completion = this.help.completion;
-    const definition = completion?.functions[this.selected];
-    if (!completion || !definition) return;
-    const suffix = this.input.value.slice(completion.end);
-    const text = definition.name + (suffix.startsWith('(') ? '' : '(');
-    this.input.setRangeText(text, completion.start, completion.end, 'end');
-    if (suffix.startsWith('(')) {
+    const choice = this.choices[this.selected];
+    if (!choice) return;
+    const { start, end, text, namesFor } = choice;
+    if (namesFor) {
+      const current = this.nameContext?.();
+      if (
+        current?.book !== namesFor.book ||
+        current.sheetId !== namesFor.sheetId ||
+        current.book.revision !== namesFor.revision
+      ) {
+        this.refresh();
+        return;
+      }
+    }
+    const isFunction = !namesFor;
+    const hasParen = this.input.value[end] === '(';
+    this.input.setRangeText(text + (isFunction && !hasParen ? '(' : ''), start, end, 'end');
+    if (isFunction && hasParen) {
       const cursor = (this.input.selectionStart ?? 0) + 1;
       this.input.setSelectionRange(cursor, cursor);
     }
     this.input.dispatchEvent(new Event('input', { bubbles: true }));
+    if (!isFunction) {
+      // Accepting a name must leave the next Enter available to commit the formula.
+      this.choices = [];
+      this.renderOptions();
+      this.element.hidden = !this.hint.textContent;
+    }
   }
 }

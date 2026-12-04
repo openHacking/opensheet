@@ -126,7 +126,15 @@ export class CanvasGrid {
       (target, value) => this.chooseValidationValue(target, value),
       (error) => this.options.onError?.(error),
     );
-    this.formulaAssist = new FormulaAssist(this.cellEditor.element, this.abort.signal, 'cell');
+    this.formulaAssist = new FormulaAssist(
+      this.cellEditor.element,
+      this.abort.signal,
+      'cell',
+      () => ({
+        book: this.book,
+        sheetId: this.sheetId,
+      }),
+    );
     this.cellReferenceMirror.className = 'os-cell-reference-mirror';
     this.cellReferenceMirror.setAttribute('aria-hidden', 'true');
     this.cellReferenceMirror.hidden = true;
@@ -399,6 +407,7 @@ export class CanvasGrid {
       if (this.cellEditor.isEditing) {
         this.positionEditor();
         refreshCellReferences();
+        this.formulaAssist.refresh(true);
       }
       this.schedule();
     });

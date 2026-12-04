@@ -62,7 +62,7 @@
     "@opensheetjs/core": {
       "file": "core.tgz",
       "version": "0.2.0-dev.0",
-      "integrity": "sha512-r88HFg7SHV8Hv4hvYr9fis8Aek9hyMjIqsyjrpHANLyzrC7lOBlVX8TPagaaTswmWfTfyWiy5cVm7gR7OsZCfA=="
+      "integrity": "sha512-DGGxUjYibxZopvgm0NPcNuXZOVJ8ahUjpd9MF50DhZt5Gr6wDuMQo73RUFimolsy4kH6uwcUcwGfK7aU6XP73w=="
     },
     "@opensheetjs/formats": {
       "file": "formats.tgz",
@@ -72,7 +72,7 @@
     "@opensheetjs/formula": {
       "file": "formula.tgz",
       "version": "0.2.0-dev.0",
-      "integrity": "sha512-sRq0I7UTuMsLxjKCEeRHApPQBtwnIs+v9kkr8ahF1XyZIgK1rQAUsWJOWgkTHfG6GACKDq5oHWva071TyqpubQ=="
+      "integrity": "sha512-yLzbSR/J7bcPibhO8r17TzL7rrPaTVqRWs2GsehtuahvVxt4MG0ggNnfkcyvpoumW2zswGZBnDgwhySnGUxyTw=="
     },
     "@opensheetjs/plugin-sdk": {
       "file": "plugin-sdk.tgz",
@@ -87,7 +87,7 @@
     "@opensheetjs/renderer": {
       "file": "renderer.tgz",
       "version": "0.2.0-dev.0",
-      "integrity": "sha512-f2sYqvzRq4cgi7tVd8r1Osurel9M10dga1BOeoKQUjjpYYdXXjYOXbXM2yoLaf2x3zQHrAs+ZEyVhqSFqVOcfQ=="
+      "integrity": "sha512-Yp3+N4+1B091/bR7GUuLNYPPZSAC0CGdFjKPig1DgC9cwimZCmbdvIjmRNF8yYBnahMMejbHOUuphj/CKirYwQ=="
     },
     "@opensheetjs/testing": {
       "file": "testing.tgz",
@@ -102,7 +102,7 @@
     "opensheet": {
       "file": "opensheet.tgz",
       "version": "0.2.0-dev.0",
-      "integrity": "sha512-kqkGmDB06cJP+wR7z77SPzQH/HC2vWQTyA8d/yIZj2f02u/AYHpn+yvSXPEeB5Vvt5ZOyYwBEXUCOqKsoWGPVw=="
+      "integrity": "sha512-4wAGPZB+GdoI4Y5JvV7HbatPY8JdlzeUZplrA8DhVHcaLK3wMYHNXxgAyVC1+HezsHu33RnZ/8pHSPaUx8nzzg=="
     }
   },
   "changes": [
@@ -1010,6 +1010,16 @@
               }
             },
             {
+              "name": "formulaNameSpanAt",
+              "kind": "added",
+              "after": {
+                "value": true,
+                "declarations": [
+                  "export declare function formulaNameSpanAt(source: string, cursor: number): {\n    start: number;\n    prefix: string;\n    end: number;\n    sheet?: string;\n    name: string;\n} | undefined;"
+                ]
+              }
+            },
+            {
               "name": "formulaReferenceHints",
               "kind": "added",
               "after": {
@@ -1510,6 +1520,16 @@
               }
             },
             {
+              "name": "formulaNameSpanAt",
+              "kind": "added",
+              "after": {
+                "value": true,
+                "declarations": [
+                  "export declare function formulaNameSpanAt(source: string, cursor: number): {\n    start: number;\n    prefix: string;\n    end: number;\n    sheet?: string;\n    name: string;\n} | undefined;"
+                ]
+              }
+            },
+            {
               "name": "formulaReferenceHints",
               "kind": "added",
               "after": {
@@ -1831,10 +1851,11 @@
                     "header": "export declare class FormulaAssist {\n}",
                     "members": [
                       "readonly element: HTMLDivElement;",
-                      "constructor(input: HTMLInputElement | HTMLTextAreaElement, signal: AbortSignal, mode?: 'bar' | 'cell');",
+                      "constructor(input: HTMLInputElement | HTMLTextAreaElement, signal: AbortSignal, mode?: 'bar' | 'cell', nameContext?: (() => NameContext | undefined) | undefined);",
                       "hide(): void;",
                       "setPicking(picking: boolean): void;",
-                      "announceReference(text: string): void;"
+                      "announceReference(text: string): void;",
+                      "refresh(keepChoice?: boolean): void;"
                     ]
                   }
                 ]
@@ -2944,6 +2965,16 @@
                 "value": true,
                 "declarations": [
                   "export declare function formulaHelp(source: string, cursor?: number): FormulaHelp;"
+                ]
+              }
+            },
+            {
+              "name": "formulaNameSpanAt",
+              "kind": "added",
+              "after": {
+                "value": true,
+                "declarations": [
+                  "export declare function formulaNameSpanAt(source: string, cursor: number): {\n    start: number;\n    prefix: string;\n    end: number;\n    sheet?: string;\n    name: string;\n} | undefined;"
                 ]
               }
             },

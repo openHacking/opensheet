@@ -1,5 +1,27 @@
 import { describe, expect, it } from 'vitest';
-import { formulaHelp, functionDefinitions } from '@opensheetjs/formula';
+import { formulaHelp, formulaNameSpanAt, functionDefinitions } from '@opensheetjs/formula';
+
+it('finds a name completion token without changing its worksheet qualifier or suffix', () => {
+  const source = `=SUM('O''Brien'!TargetDraft)+A1`;
+  const start = source.indexOf('TargetDraft');
+  expect(formulaNameSpanAt(source, start + 3)).toEqual({
+    sheet: "O'Brien",
+    start,
+    end: start + 11,
+    name: 'TargetDraft',
+    prefix: 'Tar',
+  });
+  expect(formulaNameSpanAt('=R', 2)?.prefix).toBe('R');
+  const long = '=' + 'A1+'.repeat(70) + 'Target';
+  expect(formulaNameSpanAt(long, long.length)?.prefix).toBe('Target');
+  for (const [text, cursor] of [
+    ['="Target"', 4],
+    ['=A12', 3],
+    ['=Target(1)', 4],
+    ['=A1 Target', 8],
+  ] as const)
+    expect(formulaNameSpanAt(text, cursor)).toBeUndefined();
+});
 
 describe('incomplete formula help', () => {
   it('completes a token at the cursor using the evaluator registry', () => {

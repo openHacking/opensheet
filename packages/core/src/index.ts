@@ -8,6 +8,7 @@ export {
   formulaReferenceSpans,
   formulaDraftReferenceSpans,
   formulaReferenceSpanAt,
+  formulaNameSpanAt,
 } from '@opensheetjs/formula';
 export type { FormulaDraftReferenceSpan, FormulaReferenceHint } from '@opensheetjs/formula';
 export type { FormulaHelp } from '@opensheetjs/formula';

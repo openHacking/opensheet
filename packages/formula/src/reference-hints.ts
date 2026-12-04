@@ -17,6 +17,7 @@ export type FormulaDraftReferenceSpan =
 function* referenceSpans(
   source: string,
   includeNames = false,
+  partialNames = false,
 ): Generator<FormulaDraftReferenceSpan> {
   if (!source.startsWith('=') || source.length > 32767) return;
   const word = /[A-Za-z0-9_.$]/;
@@ -95,7 +96,10 @@ function* referenceSpans(
     i = first.end;
     if (source[after] === '(') continue;
     if (!a) {
-      if (includeNames && isFormulaName(first.text))
+      if (
+        includeNames &&
+        (isFormulaName(first.text) || (partialNames && /^[RC]$/i.test(first.text)))
+      )
         yield { start, end: i, ...(sheet === undefined ? {} : { sheet }), name: first.text };
       continue;
     }
@@ -154,6 +158,20 @@ export function formulaReferenceSpanAt(source: string, start: number, end: numbe
   for (const span of referenceSpans(source)) {
     if (span.start > start) break;
     if (!('name' in span) && start >= span.start && end <= span.end) return span;
+  }
+  return undefined;
+}
+
+/** Find the name token to complete at the caret, including any worksheet qualifier. */
+export function formulaNameSpanAt(source: string, cursor: number) {
+  if (!Number.isInteger(cursor) || cursor < 1 || cursor > source.length) return undefined;
+  for (const span of referenceSpans(source, true, true)) {
+    if (span.start >= cursor) break;
+    if (!('name' in span) || cursor > span.end) continue;
+    const start = span.end - span.name.length;
+    if (cursor <= start || !/[=,+\-*/^&<>(:]$/.test(source.slice(0, span.start).trimEnd()))
+      return undefined;
+    return { ...span, start, prefix: source.slice(start, cursor) };
   }
   return undefined;
 }

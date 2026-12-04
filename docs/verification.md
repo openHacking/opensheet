@@ -361,6 +361,10 @@ Signed zero survives sorting, ties, reopen, undo and redo in browser Workers. Ca
 
 One production-preview round per browser reran the 10,000-row cross-sheet fixture against verified served assets. All three checked 10,000 calculated keys and 40,000 output cells, including undo, redo and reopen. The sort transaction took 2.33 s in Chromium, 4.22 s in Firefox and 3.52 s in WebKit. These unpaired samples establish functional regression coverage. [Reproduction](performance.md#cross-sheet-formula-sort-2026-12-02).
 
+## Named range completion (2026-12-05)
+
+Chromium, Firefox and WebKit accept a local name in the formula bar and a quoted worksheet's local name in the cell editor. Acceptance preserves the draft's surrounding formula and worksheet qualifier, and the workbook revision advances only on explicit submission. The fixture checks that a broken local name hides a valid global homonym, a complete name can be submitted when a longer name shares its prefix, and reopening preserves the computed values and original input cells. A controlled read delay checks that late names from an old revision cannot replace current suggestions and that quoted text offers no completion. A Chromium control with workbook scope given priority produces the wrong suggestion and fails. [Browser tests](../tests/e2e/formula-name-completion.spec.ts), [token tests](../tests/formula-help.test.ts).
+
 ## Named ranges in worksheet rules (2026-12-03)
 
 A two-sheet fixture enforces a named limit across multiple validation rows and applies conditional formatting to the matching row. It verifies relative offsets, rejected cross-sheet changes, definition and worksheet renames, target shifts after insertion, and JSON and OSB6 export and restore. A failed removal leaves existing hard validation intact. Removing the rule first allows the definition to be deleted, and undo restores the formatting behavior. Downgrade tests reject schema-6 formula syntax before writing any page, even with an empty collection. [Native tests](../tests/named-range-file.test.ts).

@@ -9,6 +9,7 @@ export {
   formulaReferenceSpans,
   formulaDraftReferenceSpans,
   formulaReferenceSpanAt,
+  formulaNameSpanAt,
 } from './reference-hints.js';
 export type { FormulaDraftReferenceSpan } from './reference-hints.js';
 export type { FormulaReferenceHint } from './reference-hints.js';
