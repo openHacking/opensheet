@@ -6,8 +6,11 @@ import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 import { sourceFingerprint, localBuildFingerprint } from './benchmark-fingerprint.mjs';
 
-const output = process.argv[2];
-if (!output) throw new Error('Usage: node scripts/release-pack-acceptance.mjs NEW_REPORT.json');
+const [output, apiReview, ...extra] = process.argv.slice(2);
+if (!output || (apiReview && !apiReview.startsWith('--api-review=')) || extra.length)
+  throw new Error(
+    'Usage: node scripts/release-pack-acceptance.mjs NEW_REPORT.json [--api-review=REVIEWED_REPORT.json]',
+  );
 const root = process.cwd(),
   consumer = mkdtempSync(join(tmpdir(), 'opensheet-release-pack-'));
 const hash = (bytes) => createHash('sha256').update(bytes).digest('hex');
@@ -31,6 +34,7 @@ try {
     .map((d) => d.name)
     .sort();
   mkdirSync(join(consumer, 'tarballs'));
+  mkdirSync(join(consumer, 'pack-probes'));
   const dependencies = { react: '19.2.0', '@types/react': '19.2.2', vue: '3.5.42' },
     overrides = {};
   for (const folder of directories) {
@@ -38,8 +42,8 @@ try {
     const original = JSON.parse(readFileSync(join(packageDir, 'package.json'), 'utf8'));
     assert.equal(original.version, version, folder);
     const archive = join(consumer, 'tarballs', `${folder}.tgz`),
-      repeat = join(consumer, 'tarballs', `${folder}-repeat.tgz`),
-      direct = join(consumer, 'tarballs', `${folder}-direct.tgz`);
+      repeat = join(consumer, 'pack-probes', `${folder}-repeat.tgz`),
+      direct = join(consumer, 'pack-probes', `${folder}-direct.tgz`);
     execFileSync('pnpm', ['pack', '--out', direct], {
       cwd: packageDir,
       stdio: 'pipe',
@@ -270,6 +274,20 @@ void [reader,toSheetJS(file),exportRange,createOpenSheet,ReactView,VueView,Canva
   );
   report.consumer = { ...result, types: 'passed' };
   report.contract.sheetMethods = manifest.sheetMethods.length;
+  save();
+  if (apiReview) {
+    const review = apiReview.slice('--api-review='.length);
+    const path = output.replace(/\.json$/, '') + '.api.json';
+    report.api = { review, path, matched: false };
+    save();
+    execFileSync(
+      process.execPath,
+      [join(root, 'scripts/verify-reviewed-api.mjs'), review, join(consumer, 'tarballs'), path],
+      { stdio: 'inherit' },
+    );
+    report.api.matched = true;
+    report.api.sha256 = hash(readFileSync(path));
+  }
   report.finishedAt = new Date().toISOString();
   save();
   console.log('Isolated consumer: passed');

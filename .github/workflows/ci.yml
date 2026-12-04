@@ -30,9 +30,11 @@ jobs:
           path: |
             ${{ runner.temp }}/opensheet-node-consumer.json
             ${{ runner.temp }}/opensheet-node-consumer.consumer-lock.yaml
-      - name: Verify generated contracts from installed archives
+      - name: Verify installed contracts and reviewed API changes
         id: release-consumer
-        run: node scripts/release-pack-acceptance.mjs "$RUNNER_TEMP/opensheet-release-consumer.json"
+        run: >-
+          node scripts/release-pack-acceptance.mjs "$RUNNER_TEMP/opensheet-release-consumer.json"
+          --api-review=benchmarks/api-surface-0.1.1-to-0.2.0-dev.0-2026-12-04.json
       - uses: actions/upload-artifact@v4
         if: ${{ always() && steps.release-consumer.outcome != 'skipped' }}
         with:
@@ -40,6 +42,7 @@ jobs:
           path: |
             ${{ runner.temp }}/opensheet-release-consumer.json
             ${{ runner.temp }}/opensheet-release-consumer.consumer-lock.yaml
+            ${{ runner.temp }}/opensheet-release-consumer.api.json
       - run: pnpm exec playwright install --with-deps chromium webkit firefox
       - run: pnpm test:frameworks
       - uses: actions/upload-artifact@v4

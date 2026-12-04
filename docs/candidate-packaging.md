@@ -49,6 +49,29 @@ node scripts/api-surface-diff.mjs PREVIOUS_DIR CANDIDATE_DIR NEW_CHECK.json --ex
 
 A repeat against the reference report passed. Changing the type of `CellCursor.metadataId` in a temporary candidate archive failed the check and retained the new report. Reusing an output path failed and preserved the original report. Archive integrity remains a separate verification step for candidate distribution.
 
+## Reviewed API gate (2026-12-04)
+
+The workspace CI job now compares the candidate archives from the installed-package rehearsal with the reviewed `0.1.1` baseline. The verifier fetches the ten exact published versions from npm with scripts disabled and checks each downloaded archive's SHA-512 against the reviewed report before reading declarations. CI retains the generated API comparison alongside the release consumer report and lockfile. [CI workflow](../.github/workflows/ci.yml).
+
+The updated comparison records 130 added exported names and 43 changed declarations across package entrypoints, including re-exports. It found no removed top-level names or changed export paths. Updates since the previous review include range-scoped cell scans, worksheet tab order and visibility, the guarded schema-6 migration option, range format clearing, direct styles, formula reference spans and fit-to-content measurement helpers. Vue retains the reviewed minimum peer range increase. The gate compares these declaration and peer changes. Source assignability, runtime behavior and historical workbook semantics have separate checks. [Reviewed report](../benchmarks/api-surface-0.1.1-to-0.2.0-dev.0-2026-12-04.json).
+
+The local release rehearsal produced the same comparison bytes as the reviewed report. A changed fitted-width declaration in a temporary candidate archive failed and left its observed diff available. A wrong published digest failed before declaration comparison. Reusing the reviewed report's output path failed and preserved its bytes. [Release consumer report](../benchmarks/release-pack-reviewed-api-2026-12-04.json), [consumer lock](../benchmarks/release-pack-reviewed-api-2026-12-04.consumer-lock.yaml).
+
+Run the same gate after building from the repository root.
+
+```sh
+node scripts/release-pack-acceptance.mjs benchmarks/NEW_RELEASE.json \
+  --api-review=benchmarks/api-surface-0.1.1-to-0.2.0-dev.0-2026-12-04.json
+```
+
+To review intentional changes, pack the new candidate into a fresh archive directory. Record the comparison to a new file using the existing report's published digest pins.
+
+```sh
+node scripts/verify-reviewed-api.mjs REVIEWED_REPORT.json CANDIDATE_DIR NEW_REVIEW.json --record
+```
+
+Review the differences and update the migration notes before changing the CI reference. Keep verification mode enabled when applying the gate.
+
 ## Installed contract gate (2026-12-04)
 
 The release rehearsal installs all ten archives in a temporary Node consumer. It regenerates the four workbook schemas and command schema from the installed `@opensheetjs/core` and its resolved Zod dependency, then compares each file byte-for-byte with the repository's generated copy. It checks the installed version, manifest schema inventory, JSON schema versions, 36 command names, 31 listed runtime exports and 19 listed `Workbook` methods. The installed TypeScript consumer checks the five listed sheet methods. The manifest now includes the schema-6 named-ranges document. [Release report](../benchmarks/release-pack-installed-contract-2026-12-04.json), [consumer lock](../benchmarks/release-pack-installed-contract-2026-12-04.consumer-lock.yaml).
