@@ -22,14 +22,14 @@ import {
   type ListRule,
   type ListValue,
 } from './validation-list.js';
-import { validationFormula } from './validation-formula.js';
+import { constantBooleanCall, validationFormula } from './validation-formula.js';
 import { xmlAttribute } from './worksheet-losses.js';
 import { parseXlsxTargets, xlsxFormulaTarget } from './xlsx-targets.js';
 
 export type XlsxValidationSource = { fields: Map<string, string>; body?: string };
 export type XlsxValidationSheet = {
   rules: XlsxValidationSource[];
-  formulaCells: string[];
+  formulaCells: { address: string; constant?: boolean }[];
   formulaRanges: string[];
   dateSystem?: WorkbookFile['dateSystem'];
 };
@@ -162,7 +162,7 @@ function parseRule(
 export function planValidationImport(
   { rules: sources, formulaCells, formulaRanges, dateSystem: rawDateSystem }: XlsxValidationSheet,
   dateSystem: WorkbookFile['dateSystem'],
-  readChoice: (row: number, column: number) => ListValue | undefined,
+  readChoice: (row: number, column: number, constant?: boolean) => ListValue | undefined,
   merges: readonly Rect[],
 ) {
   const candidates: Candidate[] = [];
@@ -172,7 +172,18 @@ export function planValidationImport(
   const key = (row: number, column: number) => row * LIMITS.columns + column;
   const formulaInputs = new Map<number, CellValue>();
   const unverifiable = { error: '#LIMIT!' };
-  let formulaPositions: Set<number> | undefined;
+  let formulaPositions: Map<number, boolean | undefined> | undefined;
+  const formulasByPosition = () => {
+    if (formulaPositions) return formulaPositions;
+    formulaPositions = new Map();
+    for (const { address, constant } of formulaCells) {
+      const { row, column } = parseAddress(address);
+      if (row >= LIMITS.rows || column >= LIMITS.columns) continue;
+      const position = key(row, column);
+      formulaPositions.set(position, formulaPositions.has(position) ? undefined : constant);
+    }
+    return formulaPositions;
+  };
   let listReads = 0;
   const readListRange = (formula: string) => {
     const range = listSourceRange(formula);
@@ -181,18 +192,15 @@ export function planValidationImport(
       formulaAreas.some((areas) => !areas || areas.some((area) => intersects(range, area)))
     )
       return;
-    formulaPositions ??= new Set(
-      formulaCells
-        .map((ref) => parseAddress(ref))
-        .filter(({ column }) => column < LIMITS.columns)
-        .map(({ row, column }) => key(row, column)),
-    );
+    const positions = formulasByPosition();
     const values: ListValue[] = [];
     let text = 0;
     for (let row = range.startRow; row < range.endRow; row++)
       for (let column = range.startColumn; column < range.endColumn; column++) {
-        if (++listReads > 65536 || formulaPositions.has(key(row, column))) return;
-        const value = readChoice(row, column);
+        const position = key(row, column);
+        const constant = positions.get(position);
+        if (++listReads > 65536 || (constant === undefined && positions.has(position))) return;
+        const value = readChoice(row, column, constant);
         if (value === undefined || value === '') return;
         if (typeof value === 'string' && (text += value.length) > 32768) return;
         values.push(value);
@@ -279,12 +287,20 @@ export function planValidationImport(
   }
   // Consult raw formula locations even if the SheetJS caller omitted cell stubs
   // or formula parsing. A range formula can also cover cells with no <f> tag.
-  for (const address of byCell.size ? formulaCells : []) {
-    const { row, column } = parseAddress(address);
-    const candidate = column < LIMITS.columns && byCell.get(row * LIMITS.columns + column);
-    if (candidate) candidate.incompatible = true;
-    const index = key(row, column);
-    if (column < LIMITS.columns && formulaInputs.has(index)) formulaInputs.set(index, unverifiable);
+  const listTargets = new Map<number, boolean>();
+  for (const [position, constant] of byCell.size ? formulasByPosition() : []) {
+    const candidate = byCell.get(position);
+    if (candidate) {
+      if (
+        candidate.rule.kind === 'list' &&
+        constant !== undefined &&
+        readChoice(Math.floor(position / LIMITS.columns), position % LIMITS.columns, constant) ===
+          constant
+      )
+        listTargets.set(position, constant);
+      else candidate.incompatible = true;
+    }
+    if (formulaInputs.has(position)) formulaInputs.set(position, unverifiable);
   }
   for (const ranges of formulaAreas) {
     for (const candidate of candidates) {
@@ -311,11 +327,17 @@ export function planValidationImport(
       if (!candidate || candidate.incompatible) return;
       // Hard violations would abort native restore. A formula's foreign cache
       // cannot prove that OpenSheet's recalculated value will fit the rule.
-      if (unverified) {
+      const listConstant = listTargets.get(index);
+      if (
+        unverified &&
+        (input.type !== 'formula' ||
+          listConstant === undefined ||
+          constantBooleanCall(input.expression) !== listConstant)
+      ) {
         candidate.incompatible = true;
         return;
       }
-      const value = scalarValue(input);
+      const value = input.type === 'formula' ? listConstant! : scalarValue(input);
       if (value !== null && value !== '') candidate.nonblank++;
       if (
         (candidate.choices || candidate.rule.kind === 'textLength') &&

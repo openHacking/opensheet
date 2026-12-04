@@ -13,6 +13,7 @@ import {
 import { add } from './report.js';
 import type { CompatibilityReport, SheetJSWorkbook } from './types.js';
 import type { XlsxValidationSheet, XlsxValidationSource } from './validation-import.js';
+import { constantBooleanCall } from './validation-formula.js';
 import { filterNumber, isXlsxFilterText, orderedFilterOperators } from './xlsx-filter-values.js';
 import { hasEncodedSheetJsEntityText } from './xlsx-text-entities.js';
 import {
@@ -210,9 +211,11 @@ function worksheetValidationSources(xml: string, count: number): XlsxValidationS
   const stack: string[] = [];
   const location = { start: 0, end: 0 };
   const rules: XlsxValidationSource[] = [];
-  const formulaCells: string[] = [];
+  const formulaCells: XlsxValidationSheet['formulaCells'] = [];
   const formulaRanges: string[] = [];
   let cellTag = '';
+  let sheetDataNamespace = false;
+  let rowNamespace = false;
   let groups = 0;
   let rootSeen = false;
   let ruleStart = 0;
@@ -251,6 +254,9 @@ function worksheetValidationSources(xml: string, count: number): XlsxValidationS
       rules.push({ fields });
       ruleStart = location.end;
     }
+    if (stack.length === 1 && name === 'sheetData') sheetDataNamespace = /\sxmlns\s*=/.test(tag);
+    if (stack.length === 2 && stack[1] === 'sheetData' && name === 'row')
+      rowNamespace = /\sxmlns\s*=/.test(tag);
     if (stack.length === 3 && stack[1] === 'sheetData' && stack[2] === 'row' && name === 'c')
       cellTag = tag;
     if (name === 'f' || name.endsWith(':f')) {
@@ -263,7 +269,8 @@ function worksheetValidationSources(xml: string, count: number): XlsxValidationS
         stack[3] !== 'c'
       )
         return;
-      const cell = attributes(cellTag)?.get('r');
+      const cellFields = attributes(cellTag);
+      const cell = cellFields?.get('r');
       const formula = attributes(tag);
       if (
         !cell ||
@@ -272,7 +279,21 @@ function worksheetValidationSources(xml: string, count: number): XlsxValidationS
         formulaCells.length >= 65536
       )
         return;
-      formulaCells.push(cell);
+      // Calc saves Boolean literals as scalar TRUE()/FALSE() calls with aca="false".
+      const scalar =
+        cellFields?.get('t') === 'b' &&
+        !sheetDataNamespace &&
+        !rowNamespace &&
+        !cellFields.has('xmlns') &&
+        (formula.size === 0 || (formula.size === 1 && formula.get('aca') === 'false'));
+      const body =
+        scalar && !selfClosed
+          ? /^([^<>]{1,32})<\/f\s*>/.exec(xml.slice(location.end, location.end + 40))?.[1]
+          : undefined;
+      formulaCells.push({
+        address: cell,
+        constant: body === undefined ? undefined : constantBooleanCall(body),
+      });
       const ref = formula.get('ref');
       if (ref !== undefined) {
         if (formulaRanges.length >= 1024 || /\s/.test(ref)) return;

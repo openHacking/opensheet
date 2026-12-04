@@ -30,6 +30,7 @@ import { inspectXlsxText } from './text-recovery.js';
 import { definedNameIndex, referencesDefinedName } from './defined-name-scan.js';
 import { planDefinedNameImport, type XlsxName } from './defined-name-mapping.js';
 import { planValidationImport, type XlsxValidationSheet } from './validation-import.js';
+import { constantBooleanCall } from './validation-formula.js';
 import { planConditionalImport, readDifferentialFormat } from './conditional-import.js';
 import type { AdapterOptions, CompatibilityReport, Issue, SheetJSWorkbook } from './types.js';
 const hyperlinkRelationship =
@@ -475,14 +476,22 @@ function convertSheetJS(
       planValidationImport(
         validation,
         snapshot.dateSystem,
-        (row, column) => {
+        (row, column, constant) => {
           const ref = address(row, column);
           const cell = hasDense
             ? dense?.[row]?.[column]
             : Object.hasOwn(ws, ref)
               ? ws[ref]
               : undefined;
-          if (!cell || cell.f !== undefined || cell.F !== undefined || cell.D !== undefined) return;
+          if (!cell || cell.F !== undefined || cell.D !== undefined) return;
+          if (constant !== undefined)
+            return cell.t === 'b' &&
+              cell.v === constant &&
+              (cell.f === undefined ||
+                (typeof cell.f === 'string' && constantBooleanCall(cell.f) === constant))
+              ? constant
+              : undefined;
+          if (cell.f !== undefined) return;
           if (cell.t === 's' && typeof cell.v === 'string')
             return recoveredText(cell, ref) ?? cell.v;
           if (cell.t === 'n' && typeof cell.v === 'number' && Number.isFinite(cell.v))

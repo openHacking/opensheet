@@ -13,6 +13,11 @@ type Predicate = {
   matches: (value: CellValue) => boolean;
 };
 
+export function constantBooleanCall(expression: string): boolean | undefined {
+  const name = /^\s*(TRUE|FALSE)\s*\(\s*\)\s*$/i.exec(expression)?.[1];
+  return name === undefined ? undefined : name.toUpperCase() === 'TRUE';
+}
+
 /** A bounded subset with Boolean results and at most one same-sheet scalar dependency. */
 export function validationFormula(
   source: string,

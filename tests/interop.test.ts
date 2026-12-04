@@ -4587,81 +4587,75 @@ it.each([
   },
 );
 
-it('retains inline list choices and snapshots only verified typed literal ranges', async () => {
-  for (const fileName of ['source.xlsx', 'calc-saved.xlsx']) {
-    const source = fileName === 'source.xlsx';
-    const parsed = XLSX.read(
-      readFileSync(`benchmarks/xlsx-list-validation-reader-2026-12-03/${fileName}`),
-      {
-        bookFiles: true,
-        // A cached formula value must still fail literal-source verification.
-        cellFormula: false,
-      },
-    );
-    const { file, report } = fromSheetJSWithRules(parsed);
-    if (file.schemaVersion !== 4) throw new Error('Expected list metadata');
-    expect(file.sheets[0].rows.nextId).toBe(101);
-    expect(file.sheets[0].validation.map(({ rule }) => rule)).toEqual([
-      {
-        kind: 'list',
-        values: ['Open', 'R&D', 'He said "Go"', 'Grün'],
-        allowBlank: false,
-        policy: 'reject',
-      },
-      ...(source
-        ? [
-            {
-              kind: 'list',
-              values: ['007', 7, true, 'Closed'],
-              allowBlank: false,
-              policy: 'reject',
-            },
-          ]
-        : []),
-      { kind: 'list', values: ['Approve', 'Review'], allowBlank: true, policy: 'warn' },
-    ]);
-    expect(report.issues.filter(({ feature }) => feature === 'data-validation')).toEqual([
-      expect.objectContaining({
-        code: 'XLSX_INLINE_LIST_VALIDATION_IMPORTED',
-        action: 'approximated',
-        count: 2,
-      }),
-      ...(source
-        ? [
-            expect.objectContaining({
-              code: 'XLSX_RANGE_LIST_VALIDATION_IMPORTED',
-              action: 'approximated',
-              count: 1,
-            }),
-          ]
-        : []),
-      expect.objectContaining({
-        code: 'DATA_VALIDATION_UNSUPPORTED',
-        action: 'dropped',
-        count: source ? 1 : 2,
-      }),
-    ]);
-    expect(() => fromSheetJSWithRules(parsed, { unsupported: 'strict' })).toThrow(
-      expect.objectContaining({
-        code: 'UNSUPPORTED_FEATURE',
-        details: expect.objectContaining({
-          issues: expect.arrayContaining([
-            expect.objectContaining({ code: 'XLSX_INLINE_LIST_VALIDATION_IMPORTED' }),
-          ]),
+it.each([true, false])(
+  'snapshots verified typed lists with cellFormula %s',
+  async (cellFormula) => {
+    for (const fileName of ['source.xlsx', 'calc-saved.xlsx']) {
+      const parsed = XLSX.read(
+        readFileSync(`benchmarks/xlsx-list-validation-reader-2026-12-03/${fileName}`),
+        {
+          bookFiles: true,
+          cellFormula,
+        },
+      );
+      const { file, report } = fromSheetJSWithRules(parsed);
+      if (file.schemaVersion !== 4) throw new Error('Expected list metadata');
+      expect(file.sheets[0].rows.nextId).toBe(101);
+      expect(file.sheets[0].validation.map(({ rule }) => rule)).toEqual([
+        {
+          kind: 'list',
+          values: ['Open', 'R&D', 'He said "Go"', 'Grün'],
+          allowBlank: false,
+          policy: 'reject',
+        },
+        {
+          kind: 'list',
+          values: ['007', 7, true, 'Closed'],
+          allowBlank: false,
+          policy: 'reject',
+        },
+        { kind: 'list', values: ['Approve', 'Review'], allowBlank: true, policy: 'warn' },
+      ]);
+      expect(report.issues.filter(({ feature }) => feature === 'data-validation')).toEqual([
+        expect.objectContaining({
+          code: 'XLSX_INLINE_LIST_VALIDATION_IMPORTED',
+          action: 'approximated',
+          count: 2,
         }),
-      }),
-    );
-    const book = await createWorkbook();
-    try {
-      await book.importJSON(file);
-      const [sheet] = book.getSheets();
-      await expect(sheet.range('A2').setValues([['open']])).rejects.toMatchObject({
-        code: 'VALIDATION_REJECTED',
-      });
-      await expect(sheet.range('C101').setValues([['Unknown']])).rejects.toMatchObject({
-        code: 'VALIDATION_WARNING',
-      });
-      if (source) {
+        expect.objectContaining({
+          code: 'XLSX_RANGE_LIST_VALIDATION_IMPORTED',
+          action: 'approximated',
+          count: 1,
+        }),
+        expect.objectContaining({
+          code: 'DATA_VALIDATION_UNSUPPORTED',
+          action: 'dropped',
+          count: 1,
+        }),
+      ]);
+      expect(() => fromSheetJSWithRules(parsed, { unsupported: 'strict' })).toThrow(
+        expect.objectContaining({
+          code: 'UNSUPPORTED_FEATURE',
+          details: expect.objectContaining({
+            issues: expect.arrayContaining([
+              expect.objectContaining({ code: 'XLSX_INLINE_LIST_VALIDATION_IMPORTED' }),
+            ]),
+          }),
+        }),
+      );
+      const book = await createWorkbook();
+      try {
+        await book.importJSON(file);
+        const [sheet] = book.getSheets();
+        await expect(sheet.range('A2').setValues([['open']])).rejects.toMatchObject({
+          code: 'VALIDATION_REJECTED',
+        });
+        await expect(sheet.range('C101').setValues([['Unknown']])).rejects.toMatchObject({
+          code: 'VALIDATION_WARNING',
+        });
+        expect(await sheet.range('B4').getFormulas()).toEqual([
+          [cellFormula && fileName === 'calc-saved.xlsx' ? 'TRUE()' : null],
+        ]);
         await expect(sheet.range('B2').setValues([['7']])).rejects.toMatchObject({
           code: 'VALIDATION_REJECTED',
         });
@@ -4670,11 +4664,61 @@ it('retains inline list choices and snapshots only verified typed literal ranges
         expect((await sheet.getValidationRules())[1].rule).toMatchObject({
           values: ['007', 7, true, 'Closed'],
         });
+      } finally {
+        await book.deleteStorage();
       }
-    } finally {
-      await book.deleteStorage();
+    }
+  },
+);
+
+it('omits list rules when raw Boolean formulas and parsed values disagree', () => {
+  const fixture = readFileSync('benchmarks/xlsx-list-validation-reader-2026-12-03/calc-saved.xlsx');
+  for (const address of ['F4', 'B4']) {
+    const read = (): SheetJSWorkbook => XLSX.read(fixture, { bookFiles: true, cellFormula: true });
+    const disagree = read();
+    disagree.Sheets.Choices[address].v = false;
+    const rewritten = read();
+    rewritten.Sheets.Choices[address].f = '1=1';
+    const shared = read();
+    const worksheet = shared.files!['xl/worksheets/sheet1.xml'];
+    const raw = new TextDecoder().decode(worksheet.content);
+    const cell = new RegExp(`(<c r="${address}"[^>]*>)<f aca="false">TRUE\\(\\)</f>`);
+    expect(raw).toMatch(cell);
+    worksheet.content = new TextEncoder().encode(
+      raw.replace(cell, '$1<f t="shared" si="0">TRUE()</f>'),
+    );
+    for (const candidate of [disagree, rewritten, shared]) {
+      const { file, report } = fromSheetJSWithRules(candidate);
+      expect(file.schemaVersion === 4 && file.sheets[0].validation).toHaveLength(2);
+      expect(report.issues).toContainEqual(
+        expect.objectContaining({ code: 'DATA_VALIDATION_UNSUPPORTED', count: 2 }),
+      );
     }
   }
+});
+
+it('distinguishes a verified FALSE() from an unverified list value', () => {
+  const source: SheetJSWorkbook = XLSX.read(
+    readFileSync('benchmarks/xlsx-list-validation-reader-2026-12-03/calc-saved.xlsx'),
+    { bookFiles: true, cellFormula: true },
+  );
+  const worksheet = source.files!['xl/worksheets/sheet1.xml'];
+  const raw = new TextDecoder().decode(worksheet.content);
+  const boolean = /(<c r="[BF]4"[^>]*>)<f aca="false">TRUE\(\)<\/f><v>1<\/v>/g;
+  expect([...raw.matchAll(boolean)]).toHaveLength(2);
+  worksheet.content = new TextEncoder().encode(
+    raw.replace(boolean, '$1<f aca="false">FALSE()</f><v>0</v>'),
+  );
+  for (const ref of ['F4', 'B4']) {
+    const cell = source.Sheets.Choices[ref];
+    cell.f = 'FALSE()';
+    cell.v = false;
+  }
+  const { file } = fromSheetJSWithRules(source);
+  expect(file.schemaVersion === 4 && file.sheets[0].validation[1].rule).toMatchObject({
+    kind: 'list',
+    values: ['007', 7, false, 'Closed'],
+  });
 });
 
 it('writes only representable inline text lists and reports membership differences', async () => {
