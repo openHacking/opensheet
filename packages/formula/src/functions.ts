@@ -24,7 +24,7 @@ const definitionsInput: ReadonlyArray<
     signature: string,
     evaluation: FunctionDefinition['evaluation'],
     description: string,
-    allowEmptyOptionalArguments?: true,
+    options?: { allowEmptyOptionalArguments?: true; repeatPair?: true },
   ]
 > = [
   [
@@ -101,6 +101,7 @@ const definitionsInput: ReadonlyArray<
     'IFS(test, value, ...)',
     'lazy',
     'Evaluate pairs in order and return the first matching scalar value; no match returns NA.',
+    { repeatPair: true },
   ],
   [
     'DATE',
@@ -145,7 +146,7 @@ const definitionsInput: ReadonlyArray<
     'WORKDAY.INTL(start_date, days, [weekend], [holidays])',
     'calendar',
     'Shift by whole working days with a custom weekend and optional holidays.',
-    true,
+    { allowEmptyOptionalArguments: true },
   ],
   [
     'NETWORKDAYS.INTL',
@@ -154,7 +155,7 @@ const definitionsInput: ReadonlyArray<
     'NETWORKDAYS.INTL(start_date, end_date, [weekend], [holidays])',
     'calendar',
     'Count working days inclusive with a custom weekend and optional holidays.',
-    true,
+    { allowEmptyOptionalArguments: true },
   ],
   [
     'DAYS',
@@ -238,6 +239,7 @@ const definitionsInput: ReadonlyArray<
     'SUMIFS(sumRange, criteriaRange, criterion, ...)',
     'conditional',
     'Sum numeric cells matching every criterion; shapes must agree.',
+    { repeatPair: true },
   ],
   [
     'COUNTIF',
@@ -254,6 +256,7 @@ const definitionsInput: ReadonlyArray<
     'COUNTIFS(criteriaRange, criterion, ...)',
     'conditional',
     'Count cells matching every criterion; shapes must agree.',
+    { repeatPair: true },
   ],
   [
     'AVERAGEIF',
@@ -270,6 +273,7 @@ const definitionsInput: ReadonlyArray<
     'AVERAGEIFS(averageRange, criteriaRange, criterion, ...)',
     'conditional',
     'Average numeric cells matching every criterion; shapes must agree.',
+    { repeatPair: true },
   ],
   [
     'MINIFS',
@@ -278,6 +282,7 @@ const definitionsInput: ReadonlyArray<
     'MINIFS(minRange, criteriaRange, criterion, ...)',
     'conditional',
     'Find the smallest numeric cell matching every criterion. Returns zero without numeric matches.',
+    { repeatPair: true },
   ],
   [
     'MAXIFS',
@@ -286,6 +291,7 @@ const definitionsInput: ReadonlyArray<
     'MAXIFS(maxRange, criteriaRange, criterion, ...)',
     'conditional',
     'Find the largest numeric cell matching every criterion. Returns zero without numeric matches.',
+    { repeatPair: true },
   ],
   [
     'INDEX',
@@ -318,7 +324,7 @@ const definitionsInput: ReadonlyArray<
     'HLOOKUP(value, table, row, [approximate])',
     'lookup',
     'Search the first row for an exact, wildcard or ordered approximate match and return a cell below it.',
-    true,
+    { allowEmptyOptionalArguments: true },
   ],
   [
     'XLOOKUP',
@@ -327,7 +333,7 @@ const definitionsInput: ReadonlyArray<
     'XLOOKUP(value, vector, results, [missing], [matchMode], [searchMode])',
     'lookup',
     'Search for a scalar result by exact, nearest or wildcard match. Empty optional arguments default to #N/A on a miss, exact matching and forward search.',
-    true,
+    { allowEmptyOptionalArguments: true },
   ],
   [
     'XMATCH',
@@ -336,7 +342,7 @@ const definitionsInput: ReadonlyArray<
     'XMATCH(value, vector, [matchMode], [searchMode])',
     'lookup',
     'Return the matching 1-based position with exact, nearest, wildcard or sorted binary lookup.',
-    true,
+    { allowEmptyOptionalArguments: true },
   ],
   ['TRUE', 0, 0, 'TRUE()', 'scalar', 'Return the logical value true.'],
   ['FALSE', 0, 0, 'FALSE()', 'scalar', 'Return the logical value false.'],
@@ -426,7 +432,7 @@ const definitionsInput: ReadonlyArray<
     'TEXTBEFORE(text, delimiter, [instance_num], [match_mode], [match_end], [if_not_found])',
     'delimiter',
     'Return text before the selected literal delimiter. A negative instance searches from the end.',
-    true,
+    { allowEmptyOptionalArguments: true },
   ],
   [
     'TEXTAFTER',
@@ -435,7 +441,7 @@ const definitionsInput: ReadonlyArray<
     'TEXTAFTER(text, delimiter, [instance_num], [match_mode], [match_end], [if_not_found])',
     'delimiter',
     'Return text after the selected literal delimiter. A negative instance searches from the end.',
-    true,
+    { allowEmptyOptionalArguments: true },
   ],
   [
     'CONCAT',
@@ -516,14 +522,14 @@ export const functionDefinitions: readonly FunctionDefinition[] = Object.freeze(
   ),
 );
 const definitions = new Map(functionDefinitions.map((definition) => [definition.name, definition]));
-const allowEmptyOptionalArguments = new Set(
-  definitionsInput.filter((entry) => entry[6]).map(([name]) => name),
+const functionOptions = new Map(
+  definitionsInput.map(([name, , , , , , options]) => [name, options]),
 );
 export function acceptsOmittedArgument(name: string, index: number): boolean {
   const definition = definitions.get(name);
   return (
     !!definition &&
-    allowEmptyOptionalArguments.has(name) &&
+    functionOptions.get(name)?.allowEmptyOptionalArguments === true &&
     index >= definition.minArgs &&
     index < definition.maxArgs
   );
@@ -533,4 +539,20 @@ export const supportedFunctions: readonly string[] = Object.freeze(
 );
 export function functionDefinition(name: string): FunctionDefinition | undefined {
   return definitions.get(name);
+}
+
+export function signatureParameter(definition: FunctionDefinition, argument: number) {
+  if (argument >= definition.maxArgs) return undefined;
+  const offset = definition.signature.indexOf('(') + 1;
+  const spans = [...definition.signature.slice(offset, -1).matchAll(/[^,\s][^,]*/g)];
+  if (spans.at(-1)?.[0] === '...') {
+    spans.pop();
+    const repeat = functionOptions.get(definition.name)?.repeatPair ? 2 : 1;
+    if (argument >= spans.length)
+      argument = spans.length - repeat + ((argument - spans.length) % repeat);
+  }
+  const span = spans[argument];
+  if (!span) return undefined;
+  const start = offset + span.index;
+  return { start, end: start + span[0].trimEnd().length };
 }

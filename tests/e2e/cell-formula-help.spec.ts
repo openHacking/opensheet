@@ -230,6 +230,23 @@ test('mouse completion, IME and multiline input do not accidentally commit', asy
   expect(await page.evaluate(() => window.opensheet.getWorkbook().revision)).toBe(before);
 });
 
+test('multiline drafts highlight repeated arguments as the caret moves', async ({ page }) => {
+  const input = page.getByRole('textbox', { name: 'Edit cell', exact: true });
+  const hint = page.locator('.os-grid .os-formula-assist [role="status"]');
+  const before = await page.evaluate(() => window.opensheet.getWorkbook().revision);
+  const draft = '=SUMIFS(\nA1,B1,1,\nC1,';
+  await input.fill(draft);
+  await expect(hint.locator('strong')).toHaveText('criterion');
+  await expect(hint).toContainText('Argument 5, criterion.');
+  await input.press('ArrowUp');
+  await expect(hint.locator('strong')).toHaveText('criteriaRange');
+  await input.press('ArrowDown');
+  await expect(hint.locator('strong')).toHaveText('criterion');
+  await expect(input).toHaveValue(draft);
+  await input.press('Escape');
+  expect(await page.evaluate(() => window.opensheet.getWorkbook().revision)).toBe(before);
+});
+
 test('in-cell formula references highlight the grid and clear on cancel', async ({ page }) => {
   const input = page.getByRole('textbox', { name: 'Edit cell', exact: true });
   const count = () =>

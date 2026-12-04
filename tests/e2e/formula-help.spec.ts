@@ -26,6 +26,7 @@ test('formula completion and argument hints never commit before explicit submiss
   await expect(page.locator('.os-formula-bar .os-formula-assist [role="status"]')).toContainText(
     'Argument 1',
   );
+  await expect(page.locator('.os-formula-bar .os-formula-assist strong')).toHaveText('text');
   expect(await page.evaluate(() => window.opensheet.getWorkbook().revision)).toBe(before);
   await input.pressSequentially('"aba","a","x",2)');
   await input.press('Enter');
@@ -37,6 +38,24 @@ test('formula completion and argument hints never commit before explicit submiss
     return window.opensheet.getWorkbook().getSheetById(selection.sheetId)!.range('A1').getValues();
   });
   expect(value).toEqual([['abx']]);
+});
+
+test('argument hints follow the draft cursor and respect the function arity', async ({ page }) => {
+  const input = page.getByRole('combobox', { name: 'Formula bar', exact: true });
+  const hint = page.locator('.os-formula-bar .os-formula-assist [role="status"]');
+  const before = await page.evaluate(() => window.opensheet.getWorkbook().revision);
+  await input.fill('=XLOOKUP(2,A1:A3,B1:B3,,,');
+  await expect(hint.locator('strong')).toHaveText('[searchMode]');
+  await input.press('ArrowLeft');
+  await expect(hint.locator('strong')).toHaveText('[matchMode]');
+  await input.fill('=ROUND(1,2,');
+  await expect(hint).toContainText('Supports up to 2 arguments.');
+  await expect(hint.locator('strong')).toHaveCount(0);
+  await input.fill('=TODAY(');
+  await expect(hint).toContainText('TODAY()');
+  await expect(hint.locator('strong')).toHaveCount(0);
+  await input.press('Escape');
+  expect(await page.evaluate(() => window.opensheet.getWorkbook().revision)).toBe(before);
 });
 
 test('keyboard selection, quoted text, IME and escape preserve draft semantics', async ({

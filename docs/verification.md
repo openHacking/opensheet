@@ -361,6 +361,10 @@ Signed zero survives sorting, ties, reopen, undo and redo in browser Workers. Ca
 
 One production-preview round per browser reran the 10,000-row cross-sheet fixture against verified served assets. All three checked 10,000 calculated keys and 40,000 output cells, including undo, redo and reopen. The sort transaction took 2.33 s in Chromium, 4.22 s in Firefox and 3.52 s in WebKit. These unpaired samples establish functional regression coverage. [Reproduction](performance.md#cross-sheet-formula-sort-2026-12-02).
 
+## Active formula arguments (2026-12-05)
+
+`formulaHelp` identifies the active parameter in the shared signature, including optional slots, single repeating parameters and alternating pairs. Unit tests cover nested calls, quoted commas, zero-argument calls and the supported arity limit. Chromium, Firefox and WebKit exercise both editors, including horizontal movement across empty XLOOKUP slots, vertical movement in a multiline SUMIFS draft and cancelling edits without a workbook revision. The status region carries the active parameter’s name and number. Native screen-reader output and IME input remain to be verified. [Unit cases](../tests/formula-help.test.ts), [formula bar](../tests/e2e/formula-help.spec.ts), [cell editor](../tests/e2e/cell-formula-help.spec.ts).
+
 ## Matching errors in formula references (2026-12-05)
 
 Chromium, Firefox and WebKit expand the formula error explanation and follow a matching error to another worksheet with the keyboard. The fixture includes a quoted worksheet range, a named cell that also appears as a direct reference, a different error inside the same range and an error on a hidden sheet. Results show the two matching navigable addresses once each. Arrow Down focuses a match, Escape returns to the disclosure, and following the address preserves the workbook revision and both formulas. The results identify direct references with the same error code. Exact causal tracing and manual assistive-technology acceptance remain open.

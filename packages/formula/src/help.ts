@@ -1,8 +1,18 @@
-import { functionDefinition, functionDefinitions, type FunctionDefinition } from './functions.js';
+import {
+  functionDefinition,
+  functionDefinitions,
+  signatureParameter,
+  type FunctionDefinition,
+} from './functions.js';
 
 export interface FormulaHelp {
   completion?: { start: number; end: number; functions: readonly FunctionDefinition[] };
-  call?: { definition: FunctionDefinition; argument: number };
+  call?: {
+    definition: FunctionDefinition;
+    argument: number;
+    /** UTF-16 offsets in the definition's signature. */
+    parameter?: { start: number; end: number };
+  };
 }
 
 /** Bounded, non-evaluating help for incomplete formulas; offsets are UTF-16 input positions. */
@@ -44,8 +54,11 @@ export function formulaHelp(source: string, cursor = source.length): FormulaHelp
   }
   const result: FormulaHelp = {};
   const current = [...stack].reverse().find((entry) => entry.definition);
-  if (current?.definition)
+  if (current?.definition) {
     result.call = { definition: current.definition, argument: current.argument };
+    const parameter = signatureParameter(current.definition, current.argument);
+    if (parameter) result.call.parameter = parameter;
+  }
   if (quote) return result;
   let start = cursor,
     end = cursor;

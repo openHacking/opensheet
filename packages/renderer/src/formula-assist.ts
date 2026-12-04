@@ -1,4 +1,10 @@
-import { formulaHelp, formulaNameSpanAt, type NamedRange, type Workbook } from '@opensheetjs/core';
+import {
+  formulaHelp,
+  formulaNameSpanAt,
+  type FormulaHelp,
+  type NamedRange,
+  type Workbook,
+} from '@opensheetjs/core';
 import { cycleFormulaReference, namesAtRevision } from './formula-references.js';
 let nextId = 0;
 
@@ -53,7 +59,11 @@ export class FormulaAssist {
     input.addEventListener(
       'keyup',
       (e) => {
-        if (['ArrowLeft', 'ArrowRight', 'Home', 'End'].includes((e as KeyboardEvent).key))
+        const key = (e as KeyboardEvent).key;
+        if (
+          ['ArrowLeft', 'ArrowRight', 'Home', 'End'].includes(key) ||
+          (!this.choices.length && ['ArrowUp', 'ArrowDown'].includes(key))
+        )
           this.refresh();
       },
       { signal },
@@ -177,10 +187,39 @@ export class FormulaAssist {
       this.choices.findIndex(({ label }) => label === chosen),
     );
     this.renderOptions();
-    this.hint.textContent = call
-      ? `${call.definition.signature} — Argument ${call.argument + 1}. ${call.definition.description}`
-      : '';
+    this.renderHint(call);
     this.element.hidden = !this.choices.length && !call;
+  }
+  private renderHint(call: FormulaHelp['call']) {
+    if (!call) {
+      this.hint.textContent = '';
+      return;
+    }
+    const { signature, description, maxArgs } = call.definition;
+    const detail =
+      maxArgs > 0 && call.argument >= maxArgs
+        ? ` Supports up to ${maxArgs} arguments. ${description}`
+        : ` ${description}`;
+    const { parameter } = call;
+    if (!parameter) {
+      if (this.hint.textContent !== signature + detail) this.hint.textContent = signature + detail;
+      return;
+    }
+    const name = signature.slice(parameter.start, parameter.end);
+    const announcement = ` Argument ${call.argument + 1}, ${name.replace(/^\[|\]$/g, '')}.`;
+    if (this.hint.textContent === signature + announcement + detail) return;
+    const active = document.createElement('strong');
+    active.textContent = name;
+    const spoken = document.createElement('span');
+    spoken.className = 'os-sr-only';
+    spoken.textContent = announcement;
+    this.hint.replaceChildren(
+      signature.slice(0, parameter.start),
+      active,
+      signature.slice(parameter.end),
+      spoken,
+      detail,
+    );
   }
   private addNameChoices(source: string, cursor: number) {
     const context = this.nameContext?.();

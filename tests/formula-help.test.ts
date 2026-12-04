@@ -50,6 +50,22 @@ describe('incomplete formula help', () => {
     expect(formulaHelp("=SUM('Sheet, one'!A1,").call?.argument).toBe(1);
     expect(formulaHelp('=SUM((1+2),').call?.argument).toBe(1);
   });
+  it.each([
+    ['=XLOOKUP(2,A1:A3,B1:B3,,,', '[searchMode]'],
+    ['=SUM(1,2,3,', 'value'],
+    ['=IFS(FALSE,1,', 'test'],
+    ['=SUMIFS(A1,B1,"a,b",', 'criteriaRange'],
+    ['=SUMIFS(A1,B1,"a,b",C1,', 'criterion'],
+    ['=IF(TRUE,ROUND(1,', 'digits'],
+    ['=TODAY(', undefined],
+    ['=ROUND(1,2,', undefined],
+    ['=COUNTIFS(' + 'A1,1,'.repeat(127), undefined],
+  ])('identifies the supported signature parameter at %s', (source, expected) => {
+    const call = formulaHelp(source).call!;
+    const { signature } = call.definition;
+    const { parameter } = call;
+    expect(parameter && signature.slice(parameter.start, parameter.end)).toBe(expected);
+  });
   it('does not suggest functions inside text or qualified sheet references', () => {
     for (const input of ['SUM', '=CONCAT("SU', "='SU", '=Sheet!SU', '=42SU'])
       expect(formulaHelp(input).completion).toBeUndefined();

@@ -72,7 +72,7 @@
     "@opensheetjs/formula": {
       "file": "formula.tgz",
       "version": "0.2.0-dev.0",
-      "integrity": "sha512-yLzbSR/J7bcPibhO8r17TzL7rrPaTVqRWs2GsehtuahvVxt4MG0ggNnfkcyvpoumW2zswGZBnDgwhySnGUxyTw=="
+      "integrity": "sha512-S9Su0wIStkHQnw80+wfFsW5SE/maKkbgEkOllG+P/vLHXncB2kClXINZN/3i3QVYe/DLoa9Nc7dPX0GhKw8RaQ=="
     },
     "@opensheetjs/plugin-sdk": {
       "file": "plugin-sdk.tgz",
@@ -87,7 +87,7 @@
     "@opensheetjs/renderer": {
       "file": "renderer.tgz",
       "version": "0.2.0-dev.0",
-      "integrity": "sha512-Yp3+N4+1B091/bR7GUuLNYPPZSAC0CGdFjKPig1DgC9cwimZCmbdvIjmRNF8yYBnahMMejbHOUuphj/CKirYwQ=="
+      "integrity": "sha512-T9rUBZ/Xvhi+Q5MiKgFjJ4rIQSL/kOz2ksHblAGl404KoNoF98eXFC802lvoYxRjcI0L1Frs4etIEYkHMw1p2Q=="
     },
     "@opensheetjs/testing": {
       "file": "testing.tgz",
@@ -102,7 +102,7 @@
     "opensheet": {
       "file": "opensheet.tgz",
       "version": "0.2.0-dev.0",
-      "integrity": "sha512-4wAGPZB+GdoI4Y5JvV7HbatPY8JdlzeUZplrA8DhVHcaLK3wMYHNXxgAyVC1+HezsHu33RnZ/8pHSPaUx8nzzg=="
+      "integrity": "sha512-FW18EHHmoVxFHGzHXM0kUtDGqtr78FY5Az7ex+XulWz1M7W8FO3V53Rlkg9oNCCFvXwUx4WvnEJ4+r8cXgH6jg=="
     }
   },
   "changes": [
@@ -380,7 +380,7 @@
               "after": {
                 "value": false,
                 "declarations": [
-                  "export interface FormulaHelp {\n    completion?: {\n        start: number;\n        end: number;\n        functions: readonly FunctionDefinition[];\n    };\n    call?: {\n        definition: FunctionDefinition;\n        argument: number;\n    };\n}"
+                  "export interface FormulaHelp {\n    completion?: {\n        start: number;\n        end: number;\n        functions: readonly FunctionDefinition[];\n    };\n    call?: {\n        definition: FunctionDefinition;\n        argument: number;\n        parameter?: {\n            start: number;\n            end: number;\n        };\n    };\n}"
                 ]
               }
             },
@@ -1372,7 +1372,7 @@
               "after": {
                 "value": false,
                 "declarations": [
-                  "export interface FormulaHelp {\n    completion?: {\n        start: number;\n        end: number;\n        functions: readonly FunctionDefinition[];\n    };\n    call?: {\n        definition: FunctionDefinition;\n        argument: number;\n    };\n}"
+                  "export interface FormulaHelp {\n    completion?: {\n        start: number;\n        end: number;\n        functions: readonly FunctionDefinition[];\n    };\n    call?: {\n        definition: FunctionDefinition;\n        argument: number;\n        parameter?: {\n            start: number;\n            end: number;\n        };\n    };\n}"
                 ]
               }
             },
@@ -2260,7 +2260,7 @@
               "after": {
                 "value": false,
                 "declarations": [
-                  "export interface FormulaHelp {\n    completion?: {\n        start: number;\n        end: number;\n        functions: readonly FunctionDefinition[];\n    };\n    call?: {\n        definition: FunctionDefinition;\n        argument: number;\n    };\n}"
+                  "export interface FormulaHelp {\n    completion?: {\n        start: number;\n        end: number;\n        functions: readonly FunctionDefinition[];\n    };\n    call?: {\n        definition: FunctionDefinition;\n        argument: number;\n        parameter?: {\n            start: number;\n            end: number;\n        };\n    };\n}"
                 ]
               }
             },
