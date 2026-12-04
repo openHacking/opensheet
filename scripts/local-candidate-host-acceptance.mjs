@@ -8,36 +8,42 @@ import { chromium, firefox, webkit } from '@playwright/test';
 import { preview } from 'vite';
 import { sourceFingerprint } from './benchmark-fingerprint.mjs';
 
-const output = process.argv[2];
-const artifacts = resolve(process.argv[3] ?? 'artifacts/opensheet-0.2.0-dev.0');
-const exampleDirectory = resolve(process.argv[4] ?? 'examples/local-candidate');
-if (!output)
+const [output, ...options] = process.argv.slice(2);
+const strictCsp = options.includes('--strict-csp');
+const paths = options.filter((option) => option !== '--strict-csp');
+const artifacts = resolve(paths[0] ?? 'artifacts/opensheet-0.2.0-dev.0');
+const exampleDirectory = resolve(paths[1] ?? 'examples/local-candidate');
+if (
+  !output ||
+  paths.length > 2 ||
+  options.length - paths.length > 1 ||
+  paths.some((path) => path.startsWith('--'))
+)
   throw new Error(
-    'Usage: node scripts/local-candidate-host-acceptance.mjs NEW_REPORT.json [ARTIFACT_DIRECTORY] [EXAMPLE_DIRECTORY]',
+    'Usage: node scripts/local-candidate-host-acceptance.mjs NEW_REPORT.json [ARTIFACT_DIRECTORY] [EXAMPLE_DIRECTORY] [--strict-csp]',
   );
-const root = process.cwd(),
-  temp = mkdtempSync(join(tmpdir(), 'opensheet-local-host-'));
 const hash = (bytes) => createHash('sha256').update(bytes).digest('hex');
 const report = {
   startedAt: new Date().toISOString(),
   source: sourceFingerprint(),
   artifactDirectory: artifacts,
   exampleDirectory,
+  strictCsp,
   results: [],
   scope:
-    'Actual local candidate archives, isolated pnpm/Vite host under a subpath, three headless browsers. No registry publication of OpenSheet, strict CSP, SSR, native keyboard, memory or physical-device acceptance.',
+    'Actual local candidate archives, isolated pnpm/Vite host under a subpath, three headless browsers. Optional strict CSP checks document violations and Worker response headers. No registry publication of OpenSheet, SSR, native keyboard, memory or physical-device acceptance.',
 };
 const save = (flag = 'w') =>
   writeFileSync(output, JSON.stringify(report, null, 2) + '\n', { flag });
+save('wx');
+const temp = mkdtempSync(join(tmpdir(), 'opensheet-local-host-'));
 let server;
 try {
-  save('wx');
   cpSync(exampleDirectory, temp, { recursive: true });
+  const exampleFiles = ['package.json', 'index.html', 'main.js', 'vite.config.js'];
+  if (strictCsp) exampleFiles.push('csp-zod.js');
   report.example = Object.fromEntries(
-    ['package.json', 'index.html', 'main.js', 'vite.config.js'].map((file) => [
-      file,
-      hash(readFileSync(join(temp, file))),
-    ]),
+    exampleFiles.map((file) => [file, hash(readFileSync(join(temp, file)))]),
   );
   mkdirSync(join(temp, 'archives'));
   const manifest = JSON.parse(readFileSync(join(artifacts, 'manifest.json'), 'utf8'));
@@ -102,13 +108,45 @@ try {
     try {
       const page = await browser.newPage(),
         errors = [],
-        workerUrls = [];
+        workerUrls = [],
+        workerResponses = [],
+        violations = [];
+      if (strictCsp) {
+        await page.exposeFunction('recordCspViolation', (violation) => violations.push(violation));
+        await page.addInitScript(() => {
+          document.addEventListener('securitypolicyviolation', (event) => {
+            void window.recordCspViolation({
+              blocked: event.blockedURI,
+              directive: event.effectiveDirective,
+            });
+          });
+        });
+        page.on('response', (response) => {
+          const path = new URL(response.url()).pathname;
+          if (path.includes('engine.worker'))
+            workerResponses.push({
+              path,
+              status: response.status(),
+              policy: response.headers()['content-security-policy'],
+            });
+        });
+      }
       page.on('pageerror', (error) => errors.push(String(error)));
       page.on('request', (request) => {
         if (request.url().includes('engine.worker'))
           workerUrls.push(new URL(request.url()).pathname);
       });
-      await page.goto(url);
+      const response = await page.goto(url);
+      const policy = response?.headers()['content-security-policy'];
+      if (strictCsp) {
+        const directives = policy?.split(';').map((part) => part.trim()) ?? [];
+        for (const name of ['default-src', 'script-src', 'worker-src', 'style-src'])
+          assert.ok(
+            directives.includes(`${name} '${name === 'default-src' ? 'none' : 'self'}'`),
+            `${engine}: missing strict document CSP directive ${name}`,
+          );
+        assert.doesNotMatch(policy, /unsafe-(?:inline|eval)/);
+      }
       await page.waitForFunction(
         () => window.candidateExample || document.body.dataset.error,
         null,
@@ -126,10 +164,12 @@ try {
           startColumn: 0,
           endColumn: 1,
         });
+        const stylesheets = [...document.querySelectorAll('link[rel=stylesheet]')];
         return {
           values: await sheet.range('A1:C1').getValues(),
           height: element.getBoundingClientRect().height,
-          stylesheets: document.querySelectorAll('link[rel=stylesheet]').length,
+          stylesheets: stylesheets.length,
+          stylesheetPaths: stylesheets.map((link) => new URL(link.href).pathname),
         };
       });
       const grid = page.getByRole('grid', { exact: true });
@@ -616,12 +656,14 @@ try {
         edited,
         workerUrls,
         errors,
+        ...(strictCsp ? { csp: { policy, workerResponses, violations } } : {}),
       };
       report.results.push(result);
       save();
       assert.deepEqual(initial.values, [[7, 5, 12]]);
       assert.equal(initial.height, 500);
       assert.equal(initial.stylesheets, 1);
+      assert.ok(initial.stylesheetPaths[0].startsWith('/embedded/sheets/assets/'));
       const expectedReload = {
         id: originalId,
         values: [
@@ -662,6 +704,22 @@ try {
         workerUrls.filter((path) => path.startsWith('/embedded/sheets/assets/')).length >= 2,
       );
       assert.deepEqual(errors, []);
+      if (strictCsp) {
+        assert.deepEqual(violations, [], `${engine}: unexpected document CSP violations`);
+        assert.ok(workerResponses.length >= 2, `${engine}: missing Worker responses`);
+        const verifiedWorkerPaths = new Set();
+        for (const worker of workerResponses) {
+          assert.ok(worker.path.startsWith('/embedded/sheets/assets/'));
+          assert.ok([200, 304].includes(worker.status));
+          if (worker.status === 200 || worker.policy !== undefined)
+            assert.equal(worker.policy, policy, `${engine}: Worker CSP header differs`);
+          if (worker.status === 200) verifiedWorkerPaths.add(worker.path);
+          assert.ok(
+            verifiedWorkerPaths.has(worker.path),
+            `${engine}: no verified Worker response for ${worker.path}`,
+          );
+        }
+      }
       console.log(`${engine}: passed`);
     } finally {
       await browser.close();

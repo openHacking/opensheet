@@ -1,5 +1,13 @@
 # Verification
 
+## Installed Vite deployment and recovery (2026-12-04)
+
+The plain Vite host installs five release archives and verifies a frozen reinstall before building under `/embedded/sheets/`. Chromium, Firefox and WebKit each load one stylesheet and the engine Worker from the asset subpath, edit with the keyboard, reload a saved workbook, download and restore a native JSON backup, and recover from a missing saved ID. The fixture also checks that a draft or a revision change prevents a stale backup download.
+
+The preview serves the strict CSP on the document and engine Worker. The browser check observes one successful Worker response with the same policy before accepting a cached response for that asset. It records no document CSP violations through the workflow. Separate negative controls omit the Worker directive and remove the Zod jitless alias, causing the header and document-violation checks to fail respectively.
+
+The release matrix also covers React and Vue server rendering without browser globals, production hydration in three engines, and esbuild's measured core, editor and adapter outputs. The esbuild runtime verifies strict CSP and lazy XLSX requests with both adapter and SheetJS outside the initial graph. Worker violation telemetry comes from the instrumented esbuild fixture. These checks cover the documented host recipes, the selected policy and production subpath. [Consumer matrix](candidate-packaging.md#browser-consumer-matrix-2026-12-04), [SSR recipe](../examples/framework-host/README.md#deployment-and-server-rendering), [bundle breakdown](bundle-breakdown.md#release-gate).
+
 ## Installed framework global resource cleanup (2026-12-04)
 
 The installed React and Vue fixtures track long-lived listeners on `document` and `window` by target, event type, callback and capture flag. The tracker covers explicit removal and signal abort. It also tracks resize observations on the toolbar, formula input and grid. React Strict Mode replay and workbook replacement each settle to one active set of listeners and resize observations.

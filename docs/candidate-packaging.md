@@ -103,6 +103,7 @@ The workspace CI job installs the staged candidate archives through these consum
 | Node and TypeScript | Import all ten packages, exercise representative APIs and verify installed contracts. |
 | Historical core | Restore and upgrade a workbook from 0.1.1 and reopen the retained source in the old reader. |
 | React and Vue with Vite | Development, production and hydration for each framework in Chromium, Firefox and WebKit. |
+| Plain Vite | Production build under a subpath with strict CSP, keyboard edits, reload, native JSON backup and restore, and recovery from a missing workbook ID in all three browsers. |
 | esbuild | Editor with CSS and a real Worker, strict CSP with a negative control, and the headless example with an explicit Worker URL in all three browsers. |
 | esbuild lazy XLSX | Both the adapter and SheetJS remain outside the initial graph. The three browsers check request timing, strict CSP and two XLSX round trips. |
 

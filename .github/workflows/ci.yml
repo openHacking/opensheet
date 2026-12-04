@@ -53,6 +53,8 @@ jobs:
             ${{ runner.temp }}/opensheet-release-consumer.framework.consumer-lock.yaml
             ${{ runner.temp }}/opensheet-release-consumer.esbuild.json
             ${{ runner.temp }}/opensheet-release-consumer.esbuild.consumer-lock.yaml
+            ${{ runner.temp }}/opensheet-release-consumer.vite.json
+            ${{ runner.temp }}/opensheet-release-consumer.vite.consumer-lock.yaml
             ${{ runner.temp }}/opensheet-release-consumer.lazy-xlsx.json
             ${{ runner.temp }}/opensheet-release-consumer.lazy-xlsx.consumer-lock.yaml
   browser:

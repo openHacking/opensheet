@@ -359,6 +359,12 @@ void [reader,toSheetJS(file),exportRange,createOpenSheet,ReactView,VueView,Canva
       ],
       ['esbuild', 'esbuild-consumer-acceptance.mjs', (path) => [path, archives], []],
       [
+        'vite',
+        'local-candidate-host-acceptance.mjs',
+        (path) => [path, archives, '--strict-csp'],
+        [],
+      ],
+      [
         'lazy-xlsx',
         'bundle-breakdown.mjs',
         (path) => [path, '--csp', `--artifacts=${archives}`],
@@ -376,14 +382,28 @@ void [reader,toSheetJS(file),exportRange,createOpenSheet,ReactView,VueView,Canva
       const detail = JSON.parse(bytes);
       assert.ok(detail.finishedAt && !detail.error, `${kind}: consumer did not finish`);
       const folders = ['formula', 'core', 'renderer', 'plugin-sdk', 'opensheet', ...extraPackages];
-      assert.deepEqual(
-        detail.packages,
-        folders.map((folder) => {
-          const { name, version, sha256 } = packages.find(({ file }) => file === `${folder}.tgz`);
-          return { name, version, sha256 };
-        }),
-        `${kind}: consumer archive inventory differs`,
-      );
+      const expectedPackages = folders.map((folder) => {
+        const { name, version, sha256 } = packages.find(({ file }) => file === `${folder}.tgz`);
+        return { name, version, sha256 };
+      });
+      if (kind === 'vite') {
+        assert.equal(detail.strictCsp, true);
+        assert.equal(detail.lock.frozenReinstall, 'passed');
+        assert.deepEqual(
+          detail.archives.sort((a, b) => a.name.localeCompare(b.name)),
+          packages
+            .filter(({ file }) => folders.includes(file.replace(/\.tgz$/, '')))
+            .map(({ file, sha256 }) => ({ name: file, sha256 }))
+            .sort((a, b) => a.name.localeCompare(b.name)),
+          'vite: consumer archive inventory differs',
+        );
+      } else {
+        assert.deepEqual(
+          detail.packages,
+          expectedPackages,
+          `${kind}: consumer archive inventory differs`,
+        );
+      }
       if (kind === 'framework') {
         assert.ok(detail.results.every(({ status }) => status === 'passed'));
         assert.deepEqual(
@@ -398,13 +418,13 @@ void [reader,toSheetJS(file),exportRange,createOpenSheet,ReactView,VueView,Canva
             ),
           ),
         );
-      } else if (kind === 'esbuild') {
-        assert.deepEqual(detail.results.map(({ engine }) => engine).sort(), browsers);
-      } else {
+      } else if (kind === 'lazy-xlsx') {
         assert.equal(detail.strictCsp, true);
         assert.equal(detail.lazyIsolation.status, 'passed');
         assert.equal(detail.lock.frozenReinstall, 'passed');
         assert.deepEqual(detail.runtime.results.map(({ engine }) => engine).sort(), browsers);
+      } else {
+        assert.deepEqual(detail.results.map(({ engine }) => engine).sort(), browsers);
       }
       report.browserConsumers[kind] = { path, passed: true, sha256: hash(bytes) };
     }
