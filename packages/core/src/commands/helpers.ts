@@ -147,7 +147,7 @@ export function iterate(sh: SheetSnapshot, r: Rect, fn: (r: number, c: number) =
 }
 export function transformAll(
   s: WorkbookSnapshot,
-  fn: Parameters<typeof transformReferences>[1],
+  fn: StructuralReferenceTransform,
   sourceSheet?: string,
   rangeTransform?: StructuralRangeTransform,
   skip?: (sheet: SheetSnapshot, cell: CellRecord) => boolean,
@@ -170,6 +170,7 @@ export function transformAll(
 }
 
 type Reference = Extract<ReturnType<typeof parseFormula>, { kind: 'ref' }>;
+type StructuralReferenceTransform = (ref: Reference, localSheet?: string) => Reference | null;
 type StructuralRangeTransform = (
   start: Reference,
   end: Reference,
@@ -177,7 +178,7 @@ type StructuralRangeTransform = (
 ) => [Reference, Reference] | null;
 
 export function createCellFormulaTransformer(
-  fn: Parameters<typeof transformReferences>[1],
+  fn: StructuralReferenceTransform,
   rangeTransform?: StructuralRangeTransform,
   names = false,
   transformName?: Parameters<typeof transformReferences>[3],
@@ -201,7 +202,7 @@ export function createCellFormulaTransformer(
             rewritten = printFormula(
               transformReferences(
                 ast,
-                (r) => fn({ ...r, sheet: r.sheet ?? localSheet }),
+                (r) => fn(r, localSheet),
                 rangeTransform ? (start, end) => rangeTransform(start, end, localSheet) : undefined,
                 transformName,
               ),
@@ -247,23 +248,11 @@ export function structuralRangeReferences(
     const startSheet = (start.sheet ?? localSheet)?.toLowerCase();
     const endSheet = (end.sheet ?? localSheet)?.toLowerCase();
     if (startSheet !== source || endSheet !== source) {
-      const a = transform({ ...start, sheet: start.sheet ?? localSheet });
-      const b = transform({ ...end, sheet: end.sheet ?? localSheet });
+      const a = transform(start, localSheet);
+      const b = transform(end, localSheet);
       return a && b ? [a, b] : null;
     }
-    const range = transformDeletedFormulaRange(
-      start,
-      end,
-      coordinate,
-      payload.index,
-      payload.count,
-    );
-    return (
-      range && [
-        { ...range[0], sheet: range[0].sheet ?? localSheet },
-        { ...range[1], sheet: range[1].sheet ?? localSheet },
-      ]
-    );
+    return transformDeletedFormulaRange(start, end, coordinate, payload.index, payload.count);
   };
 }
 
@@ -271,11 +260,12 @@ export function structuralRangeReferences(
 export function structuralReferences(
   command: Command,
   sheetName: string,
-): Parameters<typeof transformReferences>[1] {
+): StructuralReferenceTransform {
   const name = sheetName.toLowerCase();
   const payload = command.payload as any;
-  return (ref) => {
-    if (ref.sheet?.toLowerCase() !== name) return ref;
+  return (ref, localSheet) => {
+    // Use the owner to resolve local references while retaining how they were written.
+    if ((ref.sheet ?? localSheet)?.toLowerCase() !== name) return ref;
     if (command.type === 'core.sheet.remove') return null;
     if (command.type === 'core.sheet.rename') return { ...ref, sheet: payload.name };
     const coordinate = payload.axis === 'row' ? 'row' : 'column';

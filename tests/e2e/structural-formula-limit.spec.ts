@@ -192,7 +192,7 @@ IDBObjectStore.prototype.put = function(...args) {
   });
   expect(result.reopened).toEqual({ rows: 130, first: [['A9']], last: [[result.expression]] });
   expect(result.redone).toEqual([[result.expression]]);
-  expect(result.retry).toEqual({ rows: 131, formula: [["'S'!A10"]] });
+  expect(result.retry).toEqual({ rows: 131, formula: [['A10']] });
   expect(result.undoRows).toBe(130);
   expect(result.redoRows).toBe(131);
 });

@@ -1,5 +1,11 @@
 # Verification
 
+## Local cell references after structural edits (2026-12-05)
+
+The Chromium baseline added a source sheet qualifier to local references after row insertion and deletion. Copies then calculated 10 and 8 using the original sheet's data. The shared cell-formula rewrite now uses the owning sheet to resolve a local reference while preserving the reference's original worksheet binding.
+
+Chromium, Firefox and WebKit verify the shifted scalar, partially deleted range, mixed absolute references and explicit source sheet reference. Copying all cell content to the same coordinates and copying only the formula one row down produces 55 and 535 on the destination. Undo, redo and reopen preserve the verified results. A generated column-edit model checks implicit and explicit qualifiers after every operation. Previously saved explicit qualifiers retain their meaning. [Browser tests](../tests/e2e/structural-range-rewrite.spec.ts), [generated model](../tests/e2e/generated-column-formulas.spec.ts).
+
 ## Conditional format budget during structural edits (2026-12-05)
 
 The Chromium baseline accepted 250 conditional formatting rules with exactly 1,000,000 UTF-16 units in their formulas, then returned `LIMIT_EXCEEDED` on row insertion and a same-length worksheet rename. Structural edits had counted each conditional rule again under the validation metadata budget. Both rule types now share range and formula rewriting while applying their own limits before and after the rewrite.

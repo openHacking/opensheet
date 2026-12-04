@@ -38,9 +38,11 @@ it('preserves surviving members of every small forward and reversed range', () =
                 expect(result?.map((item) => item[axis])).toEqual(
                   reverse ? [expected.at(-1), expected[0]] : [expected[0], expected.at(-1)],
                 );
-                expect(result?.every((item) => item.absoluteRow && !item.absoluteColumn)).toBe(
-                  true,
-                );
+                expect(
+                  result?.every(
+                    (item) => item.absoluteRow && !item.absoluteColumn && item.sheet === undefined,
+                  ),
+                ).toBe(true);
               }
             }
           }

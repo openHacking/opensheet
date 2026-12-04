@@ -100,8 +100,7 @@ test('generated column changes preserve formula references, filters and merges',
             (formula) =>
               JSON.stringify(formula?.match(/\$?[A-Z]+\$?1/g)) !== JSON.stringify(expectedRefs),
           ) ||
-          formulas[0]?.replace(/[()]/g, '').replace(/(?:'Data'|Data)!/g, '') !==
-            expectedRefs.join('+') ||
+          formulas[0]?.replace(/[()]/g, '') !== expectedRefs.join('+') ||
           formulas[1]?.replace(/[()]/g, '').replace(/(?:'Data'|Data)!/g, '') !==
             expectedRefs.join('+') ||
           (formulas[1]?.match(/(?:'Data'|Data)!/g)?.length ?? 0) !== 3 ||
