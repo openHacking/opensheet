@@ -1,4 +1,115 @@
 import { expect, test } from '@playwright/test';
+import type { Plugin } from '@opensheetjs/plugin-sdk';
+
+test('plugins own separate commit subscriptions when they share a callback', async ({ page }) => {
+  await page.goto('/');
+  await expect(page.locator('#scene-select')).toBeEnabled();
+  const result = await page.evaluate(async () => {
+    const app = window.opensheet;
+    let received = 0;
+    const shared = () => {
+      received++;
+    };
+    const definitions = ['example.first-listener', 'example.second-listener'].map(
+      (id): Plugin => ({
+        id,
+        version: '0.1.0',
+        apiVersion: '^0.1.0',
+        capabilities: ['events'],
+        setup(ctx) {
+          ctx.onCommit(shared);
+        },
+      }),
+    );
+    const book = app.getWorkbook();
+    app.use(definitions);
+    const removeHostListener = book.onCommit(shared);
+    const write = async (value: number) => {
+      await app
+        .getWorkbook()
+        .getSheets()[0]
+        .range('A1')
+        .setValues([[value]]);
+      return received;
+    };
+    const both = await write(101);
+    app.plugins.remove(definitions[0].id);
+    const remaining = await write(102);
+    removeHostListener();
+    const restored: number[] = [];
+    for (const value of [103, 104, 105]) {
+      await app.open(book.id);
+      restored.push(await write(value));
+    }
+    app.plugins.remove(definitions[1].id);
+    const removed = await write(106);
+    return {
+      both,
+      remaining,
+      restored,
+      removed,
+      saved: await app.getWorkbook().getSheets()[0].range('A1').getValues(),
+    };
+  });
+  expect(result).toEqual({
+    both: 3,
+    remaining: 5,
+    restored: [6, 7, 8],
+    removed: 8,
+    saved: [[106]],
+  });
+});
+
+test('a plugin installed from a commit listener receives only later commits', async ({ page }) => {
+  await page.goto('/');
+  await expect(page.locator('#scene-select')).toBeEnabled();
+  const result = await page.evaluate(async () => {
+    const app = window.opensheet;
+    const book = app.getWorkbook();
+    const calls: string[] = [];
+    const successor: Plugin = {
+      id: 'example.successor',
+      version: '0.1.0',
+      apiVersion: '^0.1.0',
+      capabilities: ['events'],
+      setup(ctx) {
+        ctx.onCommit(({ revision }) => calls.push(`new:${revision}`));
+      },
+    };
+    const waiting: Plugin = {
+      id: 'example.waiting',
+      version: '0.1.0',
+      apiVersion: '^0.1.0',
+      capabilities: ['events'],
+      setup(ctx) {
+        ctx.onCommit(({ revision }) => calls.push(`waiting:${revision}`));
+      },
+    };
+    const original: Plugin = {
+      id: 'example.original',
+      version: '0.1.0',
+      apiVersion: '^0.1.0',
+      capabilities: ['events'],
+      setup(ctx) {
+        ctx.onCommit(({ revision }) => {
+          calls.push(`old:${revision}`);
+          app.plugins.remove(original.id);
+          app.plugins.remove(waiting.id);
+          app.use(successor);
+        });
+      },
+    };
+    app.use([original, waiting]);
+    const revision = book.revision;
+    const cell = book.getSheets()[0].range('A1');
+    await cell.setValues([[101]]);
+    await cell.setValues([[102]]);
+    app.plugins.remove(successor.id);
+    await cell.setValues([[103]]);
+    return { revision, calls };
+  });
+  expect(result.calls).toEqual([`old:${result.revision + 1}`, `new:${result.revision + 2}`]);
+});
 
 test('removal keeps the original returned disposer and receiver', async ({ page }) => {
   await page.goto('/');

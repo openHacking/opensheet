@@ -1,5 +1,11 @@
 # Verification
 
+## Plugin commit subscription lifecycle (2026-12-04)
+
+Chromium, Firefox and WebKit exercise two plugins and a direct workbook subscriber using the same callback. All three receive the first commit. Removing one plugin preserves both remaining subscriptions. Three successive workbook replacements restore one subscription per installation, and a final removal ends delivery while the workbook remains writable. A separate case installs a new plugin and removes a waiting listener during commit delivery. The new listener first runs on the following commit, and the removed listener receives no further callbacks. [Browser tests](../tests/e2e/plugin-lifecycle.spec.ts).
+
+An injected host unsubscribe failure confirms that repeated registration within one installation still uses one subscription, that cleanup reports the original failure, and that the revoked callback remains inactive. A separate test removes and re-registers the same direct workbook callback during delivery. It checks that the replacement starts on the next revision and that the old unsubscribe function leaves it registered. Plugin-owned resources and independent host adoption remain outside these results. [Plugin test](../tests/plugins.test.ts), [direct workbook test](../tests/core.test.ts).
+
 ## Installed headless workbook and Node file utilities (2026-12-04)
 
 The esbuild fixture installs packed packages into a temporary consumer and compiles the exact `headless.ts` example. Chromium, Firefox and WebKit each start two module Workers from `/embedded/headless/workers/revenue-engine.js`, once for creation and once for reopening. Revision 1 and the formula total of 300 are present after a writable reopen. The headless page has zero editor grids or stylesheets, and its subpath serves the engine only at the injected URL. The page and Worker use the fixture's strict CSP and Zod jitless shim. The same runs also verify the existing editor workflow and its CSP controls. [Browser report](../benchmarks/esbuild-headless-consumer-2026-12-04.json), [consumer lock](../benchmarks/esbuild-headless-consumer-2026-12-04.consumer-lock.yaml).

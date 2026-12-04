@@ -161,7 +161,7 @@ export class Workbook {
   private disposed = false;
   private cache: ByteCache<RangeData>;
   private loading = new Map<string, Promise<void>>();
-  private listeners = new Set<(commit: Commit) => void>();
+  private listeners = new Map<(commit: Commit) => void, () => void>();
   private progressListeners = new Set<(progress: Progress) => void>();
   private dataListeners = new Set<() => void>();
   private disposeListeners = new Set<() => void>();
@@ -1152,10 +1152,13 @@ export class Workbook {
     };
   }
   onCommit(fn: (commit: Commit) => void) {
-    this.listeners.add(fn);
-    return () => {
-      this.listeners.delete(fn);
+    const existing = this.listeners.get(fn);
+    if (existing) return existing;
+    const remove = () => {
+      if (this.listeners.get(fn) === remove) this.listeners.delete(fn);
     };
+    this.listeners.set(fn, remove);
+    return remove;
   }
   onData(fn: () => void) {
     this.dataListeners.add(fn);
@@ -1175,7 +1178,9 @@ export class Workbook {
     };
   }
   private emit(commit: Commit) {
-    for (const fn of this.listeners) {
+    // A listener added during notification starts with the next commit.
+    for (const [fn, remove] of [...this.listeners]) {
+      if (this.listeners.get(fn) !== remove) continue;
       try {
         notifyObserver(fn, structuredClone(commit));
       } catch (error) {

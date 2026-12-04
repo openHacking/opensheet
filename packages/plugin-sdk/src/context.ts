@@ -1,4 +1,5 @@
 import { OpenSheetError } from '@opensheetjs/core';
+import type { Commit, Workbook } from '@opensheetjs/core';
 import type { Capability, Plugin, PluginContext, PluginHost } from './types.js';
 export function createPluginContext(
   plugin: Plugin,
@@ -8,6 +9,7 @@ export function createPluginContext(
 ): PluginContext {
   const id = plugin.id;
   const capabilities = new Set(plugin.capabilities);
+  const commitListeners = new WeakMap<Workbook, WeakSet<(commit: Commit) => void>>();
   const assertActive = () => {
     if (!active.value)
       throw new OpenSheetError('PLUGIN_CONFLICT', `Plugin ${id} is no longer active`);
@@ -77,7 +79,19 @@ export function createPluginContext(
     },
     onCommit(fn) {
       require('events');
-      cleanups.push(host.getWorkbook().onCommit(fn));
+      const workbook = host.getWorkbook();
+      let listeners = commitListeners.get(workbook);
+      if (!listeners) {
+        listeners = new WeakSet();
+        commitListeners.set(workbook, listeners);
+      }
+      if (listeners.has(fn)) return;
+      cleanups.push(
+        workbook.onCommit((commit) => {
+          if (active.value) return fn(commit);
+        }),
+      );
+      listeners.add(fn);
     },
     addCleanup(fn) {
       assertActive();

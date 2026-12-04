@@ -168,6 +168,8 @@ book.onCommit(({ revision, changedRanges, source }) => {
 });
 ```
 
+`onCommit` returns an unsubscribe function for that registration. Subscribing the same callback twice to the same workbook shares its current registration. A subscription created during delivery starts with the next commit, and unsubscribing before a callback's turn skips its delivery. An earlier unsubscribe function leaves a later registration of the same callback active.
+
 Concurrent writes through the parent workbook are rejected while a transaction collects commands. Nested transactions are rejected, as are `close()` and `deleteStorage()` through either the parent or its active transaction scope. `cancel()` aborts active staging or cancels an unsubmitted transaction. Failed staging never changes the committed revision. Undo/redo persists across reopen, with at most 100 steps and a 32 MiB delta budget. Commands exceeding the working-set or undo budget fail atomically; bulk generation/import replaces committed contents and clears individual-cell history; import retains the local workbook ID.
 
 Transactions require pending writes to finish before they start. Bulk generation is exclusive: it cannot start inside a transaction or while a write is pending, and edits, imports, history operations and deletion return `BUSY` until it completes.

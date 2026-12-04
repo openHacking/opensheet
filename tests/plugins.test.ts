@@ -21,6 +21,47 @@ async function host() {
   return { registry: new PluginRegistry(h), removed, error, book };
 }
 describe('plugins', () => {
+  it('revokes a commit callback even when the host cannot unregister it', async () => {
+    const { registry, book, error } = await host();
+    const subscribe = book.onCommit.bind(book);
+    const registrations: (() => void)[] = [];
+    book.onCommit = (callback) => {
+      registrations.push(subscribe(callback));
+      return () => {
+        throw new Error('unsubscribe failed');
+      };
+    };
+    const observe = vi.fn();
+    const plugin = definePlugin({
+      id: 'example.listener-cleanup',
+      version: '0.1.0',
+      apiVersion: '^0.1.0',
+      capabilities: ['events'],
+      setup(ctx) {
+        ctx.onCommit(observe);
+        ctx.onCommit(observe);
+      },
+    });
+    try {
+      registry.use([plugin]);
+      const cell = book.getSheets()[0].range('A1');
+      await cell.setValues([[101]]);
+      expect(observe).toHaveBeenCalledTimes(1);
+      registry.remove(plugin.id);
+      await cell.setValues([[102]]);
+      expect(observe).toHaveBeenCalledTimes(1);
+      expect(registrations).toHaveLength(1);
+      expect(error).toHaveBeenCalledExactlyOnceWith(
+        expect.objectContaining({ message: 'unsubscribe failed' }),
+      );
+      expect(await cell.getValues()).toEqual([[102]]);
+    } finally {
+      for (const unregister of registrations) unregister();
+      registry.dispose();
+      await book.close();
+    }
+  });
+
   it('retains the disposer and its receiver even if the returned object changes', async () => {
     const { registry, book } = await host();
     const calls: string[] = [];

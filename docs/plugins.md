@@ -45,6 +45,8 @@ app.use(sumPlugin);
 
 Toolbar and commit registrations belong to the plugin and are cleaned in reverse order. Use `ctx.addCleanup` or returned `dispose` for custom resources. Commit callbacks cannot synchronously mutate the workbook; start a later transaction from a user action or guarded microtask. `app.plugins.get<T>(id)` retrieves plugin APIs. Removal is rejected while dependents exist. Loading a workbook reinstalls active plugins against the new instance.
 
+Each installation owns its commit listeners, including when two plugins use the same callback. Registering the same callback again in one installation for the same workbook keeps one subscription. A listener added during delivery starts with the next commit. Removing a plugin before its turn skips that delivery. A revoked listener stops invoking plugin code even if host unsubscribe fails.
+
 Capabilities are not a sandbox. Plugins share host JavaScript permissions and must be trusted. Custom editors, formula functions, shortcut registries, storage providers and untrusted-plugin isolation are not supported extension points in 0.1.
 
 Start with headless tests for pure operations. Route writes through `ctx.workbook.execute` and check absent selections and error values. The [selection-sum action](../examples/plugin.ts) reads a bounded selection; the [activity counter](../examples/plugin-activity.ts) registers a commit listener and a toolbar action. Both use the public SDK entry point, declare API compatibility with `^0.1.0`, and are covered by the repository's Apache-2.0 license. The counter is per installation: replacing a workbook reinstalls the plugin and resets the count. Neither example is an independent adoption claim.

@@ -67,6 +67,27 @@ describe('workbook contracts', () => {
     ).rejects.toThrow();
     expect(await b.toJSON()).toEqual(before);
   });
+  it('starts a re-registered observer on the next commit and ignores its stale unsubscribe', async () => {
+    const book = await createWorkbook();
+    const observe = vi.fn();
+    try {
+      const removeReplacer = book.onCommit(() => {
+        removeReplacer();
+        removeOriginal();
+        book.onCommit(observe);
+      });
+      const removeOriginal = book.onCommit(observe);
+      book.onCommit(observe);
+      const cell = book.getSheets()[0].range('A1');
+      await cell.setValues([[1]]);
+      expect(observe).not.toHaveBeenCalled();
+      removeOriginal();
+      await cell.setValues([[2]]);
+      expect(observe).toHaveBeenCalledExactlyOnceWith(expect.objectContaining({ revision: 2 }));
+    } finally {
+      await book.close();
+    }
+  });
   it('poisons a transaction even when the caller catches an invalid command', async () => {
     const b = await createWorkbook(),
       s = b.getSheets()[0];
