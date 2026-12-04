@@ -55,6 +55,10 @@ affects other consumers of the same Zod instance and disables its dynamic
 compilation optimization. Prior benchmarks without this recipe do not establish
 its performance. See [Zod's CSP guidance](https://zod.dev/compile).
 
+The development config explicitly prebundles `zod/v4` through `optimizeDeps.include`.
+The hosted cold start without that entry discovered the dependency after the
+browser had requested optimized modules, and Vite returned a 504. [Vite dependency optimization](https://vite.dev/config/dep-optimization-options#optimizedeps-include).
+
 Without the shim, the Chromium fixture worked but recorded an `eval` CSP
 violation during Zod's capability probe. That failure is retained. The runner
 asserts zero document `securitypolicyviolation` events with the shim, checks the

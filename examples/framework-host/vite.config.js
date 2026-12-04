@@ -17,6 +17,8 @@ export default defineConfig({
     },
   },
   optimizeDeps: {
+    // The CSP alias reaches this subpath through excluded workspace packages.
+    include: ['zod/v4'],
     exclude: [
       'opensheet',
       '@opensheetjs/core',
