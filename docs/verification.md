@@ -106,6 +106,14 @@ The esbuild fixture installs packed packages into a temporary consumer and compi
 
 The Node 22 consumer was rerun without `document`, `Worker` or `indexedDB`. It passed the frozen reinstall, native JSON formula and batch reads, schema-6 named formulas, OSB6 gzip page inspection and complete backup verification. It rejected corrupt requested pages and backups, and editable initialization reported `WORKER_UNAVAILABLE`. The supported editable example remains a browser-runtime example. [Node reproduction and prior Node 22 and 24 reports](node-usage.md#verify-installed-packages).
 
+## History retention limits (2026-12-05)
+
+Chromium, Firefox and WebKit publish 100 edits to one cell. Injected quota failure on the 101st head write preserves the cell, revision and every raw store. Retry retains the newest 100 entries and reclaims the oldest. After reopening, the test checks the value at every one of 100 undo and 100 redo steps, with another reopen in the middle of undo and at the oldest retained revision.
+
+A large text page puts cumulative history over 32 MiB before reaching 100 entries. The test measures costs from the persisted history, verifies that the remaining suffix fits and that adding the last removed entry would exceed the limit, and checks reclamation of the expired records and ledger keys. It verifies every retained undo value, the text payload, reopen and redo.
+
+A separate transaction reaches the per-entry limit with 44 updated pages. Rejection preserves the stored head, record and ledger keys, every page's values, and an independent redo entry through reopen. A 43-page retry succeeds and can be undone. These cases cover history retention and injected quota failure. Physical failure and peak memory remain open. [Browser tests](../tests/e2e/history-retention.spec.ts).
+
 ## History publication crash and quota recovery (2026-12-04)
 
 The history fixture combines a column insertion and edits across three data pages in one transaction. It adds a later redo entry and tracks both column identities and a formula on another sheet. Chromium, Firefox and WebKit terminate the browser process group before the head transaction commits, after commit with its Worker reply withheld, and after acknowledgement. Relaunching on the same profile verifies every cell, the cross-sheet formula, the exact history entry that moved between stacks, complete redo replay, undo, and record and ledger byte accounting. Before commit, the new directory records are staged on disk. Reopen reclaims them while keeping the original head byte-for-byte. These cases use POSIX process termination, and physical power loss remains outside this verification. [Browser tests](../tests/e2e/history-browser-crash.spec.ts).
