@@ -1,0 +1,128 @@
+{
+  "checkedAt": "2026-12-04T16:39:35.388Z",
+  "registry": "https://registry.npmjs.org/",
+  "keys": "https://registry.npmjs.org/-/npm/v1/keys",
+  "baseline": "benchmarks/registry-archive-verification-2026-12-05.json",
+  "packages": [
+    {
+      "name": "@opensheetjs/adapter-sheetjs",
+      "version": "0.1.1",
+      "integrity": "sha512-+iTEoEYzqft6mT2WCPF/s98JxG8lzkCk6D8/onTeaQeA2vEMnI7me/GQB+B4hk0IPqnkWwub+V7V2pQFWg7OTw==",
+      "registryArchiveSha256": "0bf1aabc1b711b3e90d6f10784e87e1c444a6f5364e1c747530d2d8bc7744c9a",
+      "registrySignature": {
+        "status": "verified",
+        "keyIds": [
+          "SHA256:DhQ8wR5APBvFHLF/+Tc+AYvPOdTpcIDqOhxsBHRwC7U"
+        ]
+      }
+    },
+    {
+      "name": "@opensheetjs/core",
+      "version": "0.1.1",
+      "integrity": "sha512-7Sin0Eh6nJMDyoLU7oEjifEIOXZHgZujuEvVheUChWCqbXPOMtJ3zIptiBehiJfUDNxsOuKBLuSJxcFmW4nyFw==",
+      "registryArchiveSha256": "335770053ca5be85497d7fa1373d7e2e0e195009a9aa9aeba2dfc5f070e8bf3a",
+      "registrySignature": {
+        "status": "verified",
+        "keyIds": [
+          "SHA256:DhQ8wR5APBvFHLF/+Tc+AYvPOdTpcIDqOhxsBHRwC7U"
+        ]
+      }
+    },
+    {
+      "name": "@opensheetjs/formats",
+      "version": "0.1.1",
+      "integrity": "sha512-LP/8jdJkk8TDlNrKWd77EIeiFBB1KVwne41s53XMCFNPG7bTZSOvB9RExBXrgx/PXB1GQS/uXKrhz9ZvR1nbsQ==",
+      "registryArchiveSha256": "1ea49a12cbd31530da71db19c2458601c0e075aeaf72c6f56565e5fde5f8134d",
+      "registrySignature": {
+        "status": "verified",
+        "keyIds": [
+          "SHA256:DhQ8wR5APBvFHLF/+Tc+AYvPOdTpcIDqOhxsBHRwC7U"
+        ]
+      }
+    },
+    {
+      "name": "@opensheetjs/formula",
+      "version": "0.1.1",
+      "integrity": "sha512-qVAxfDb4WZZrZqONEKlkRYu5C94Am6gsFY+rV2MLad//jhRvJfycqk2vuNIX5de0D0EJOouXKuMqqKDgwysC2Q==",
+      "registryArchiveSha256": "a8b2b36c7a64444f981958d1033fd204bad1b5242bb7e3262e115400e233fb87",
+      "registrySignature": {
+        "status": "verified",
+        "keyIds": [
+          "SHA256:DhQ8wR5APBvFHLF/+Tc+AYvPOdTpcIDqOhxsBHRwC7U"
+        ]
+      }
+    },
+    {
+      "name": "@opensheetjs/plugin-sdk",
+      "version": "0.1.1",
+      "integrity": "sha512-e21yx2IRADg7ZaWBHJaMXmN+OUzIM1dj6par75BlPAHTFdrjPc7T5nq2L8crsIZCnWnlFvRJsQnYNzf8TKTntQ==",
+      "registryArchiveSha256": "975aed732c6fd8b4ade76eef8b6f1a660018bbac7982a0b2a6d0d641b064c6fa",
+      "registrySignature": {
+        "status": "verified",
+        "keyIds": [
+          "SHA256:DhQ8wR5APBvFHLF/+Tc+AYvPOdTpcIDqOhxsBHRwC7U"
+        ]
+      }
+    },
+    {
+      "name": "@opensheetjs/react",
+      "version": "0.1.1",
+      "integrity": "sha512-LtpiisdyGm6LPPjowLuH8gCwTS7lZyi+q5AZS+J6th6SzncZZhoKDG9q4zqoY79RVAWbnQJumdB8jPBfMnkenA==",
+      "registryArchiveSha256": "4f7ae0de4b28eb0fb07a03bf960a9e3c860d24b66ea32c6a3fe0bb33ad5e1bcb",
+      "registrySignature": {
+        "status": "verified",
+        "keyIds": [
+          "SHA256:DhQ8wR5APBvFHLF/+Tc+AYvPOdTpcIDqOhxsBHRwC7U"
+        ]
+      }
+    },
+    {
+      "name": "@opensheetjs/renderer",
+      "version": "0.1.1",
+      "integrity": "sha512-i9zJo4mtwaGixMViAdGvqRZh4Zj1OJRm7xaPVTZlo6Pjjk/DdZGZisD+3JwgUqGTZaeqa0I5EX5r8zUiaD5+sA==",
+      "registryArchiveSha256": "4f2a552100a0a89cd2cda8b213358aac894519fe5d52454afbc98d27b619c137",
+      "registrySignature": {
+        "status": "verified",
+        "keyIds": [
+          "SHA256:DhQ8wR5APBvFHLF/+Tc+AYvPOdTpcIDqOhxsBHRwC7U"
+        ]
+      }
+    },
+    {
+      "name": "@opensheetjs/testing",
+      "version": "0.1.1",
+      "integrity": "sha512-CjQHkceeRF+kE+u+IY1Kr6PkfkB1aBA/mqgBwmKlAMm00QJ1OfWhZtzshYvs/BjLEz40XsjKju4cLNSdKtSoLQ==",
+      "registryArchiveSha256": "cd08a3d96ee26546c8fa6cfa64061746b74a2d62866be983ce53c4bbd93cfcc8",
+      "registrySignature": {
+        "status": "verified",
+        "keyIds": [
+          "SHA256:DhQ8wR5APBvFHLF/+Tc+AYvPOdTpcIDqOhxsBHRwC7U"
+        ]
+      }
+    },
+    {
+      "name": "@opensheetjs/vue",
+      "version": "0.1.1",
+      "integrity": "sha512-JgW2jbapa8/QtqUM13a0foWonwrtrz9ZTIv2GUduXMHL8+++Pub+5mwJsXprvPgtf7IqxbnKC1eBZHb7f3iVAA==",
+      "registryArchiveSha256": "408e4b65f8b776d0ea037a628922603be2a675ce89bb0e3acb6f1e202aba1175",
+      "registrySignature": {
+        "status": "verified",
+        "keyIds": [
+          "SHA256:DhQ8wR5APBvFHLF/+Tc+AYvPOdTpcIDqOhxsBHRwC7U"
+        ]
+      }
+    },
+    {
+      "name": "opensheet",
+      "version": "0.1.1",
+      "integrity": "sha512-X7SsL6oMHo76Y+eIS8xsZZjckyRNF1TUptr4QtEmpN8jKKjbEAT+25hh2SzoZE9zp0S82FtXnX1WSD4mScC5JA==",
+      "registryArchiveSha256": "20d8b88ebe69601b2c1ef4aa917943efb82a08ecd9237ecc8ef2b913ebe305c9",
+      "registrySignature": {
+        "status": "verified",
+        "keyIds": [
+          "SHA256:DhQ8wR5APBvFHLF/+Tc+AYvPOdTpcIDqOhxsBHRwC7U"
+        ]
+      }
+    }
+  ]
+}

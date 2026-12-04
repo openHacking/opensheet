@@ -3,10 +3,16 @@ import { createHash } from 'node:crypto';
 
 export const registry = 'https://registry.npmjs.org/';
 
-export async function observeCandidateVersion(expected, fetchRegistry = fetch) {
+export function registryRequest(url, fetchRegistry = fetch) {
+  return fetchRegistry(url, { signal: AbortSignal.timeout(30_000), redirect: 'error' });
+}
+
+export async function observeCandidateVersion(
+  expected,
+  { fetchRegistry = fetch, verifySignature } = {},
+) {
   const { name, version, integrity, sha256, bytes } = expected;
-  const request = (url) =>
-    fetchRegistry(url, { signal: AbortSignal.timeout(30_000), redirect: 'error' });
+  const request = (url) => registryRequest(url, fetchRegistry);
   const response = await request(
     new URL(`${encodeURIComponent(name)}/${encodeURIComponent(version)}`, registry),
   );
@@ -46,9 +52,12 @@ export async function observeCandidateVersion(expected, fetchRegistry = fetch) {
   }
   const registryArchiveSha256 = hash.digest('hex');
   const matches = received === bytes && registryArchiveSha256 === sha256;
-  return observation(
+  const result = observation(
     matches ? 'present-matching' : 'present-conflicting',
     registryIntegrity,
     registryArchiveSha256,
   );
+  if (matches && verifySignature)
+    result.registrySignature = await verifySignature(expected, registered.dist.signatures);
+  return result;
 }

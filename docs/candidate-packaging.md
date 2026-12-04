@@ -176,7 +176,7 @@ npm 11.6.0 accepted all ten archives from `dbcfdac` and reported the expected SH
 
 ### Recovering from an interrupted or failed release
 
-1. Stop approvals and tag changes. Preserve the approved manifest, candidate bytes, stage IDs, workflow logs and pre-release tag values. Re-run the rehearsal and query pending stages with an authenticated account. A timeout does not establish whether a write succeeded.
+1. Stop approvals and tag changes. Preserve the approved manifest, candidate bytes, stage IDs, workflow logs and pre-release tag values. Re-run the rehearsal with `--verify-registry-signatures` and query pending stages with an authenticated account. A timeout does not establish whether a write succeeded.
 2. For an absent public version, inspect its pending stage. Resume the matching stage after verifying its bytes, or stage the original archive if the version is absent and there is no pending stage. Reject a mismatched pending stage after confirming ownership and recording its ID.
 3. For a matching public version, verify the downloaded bytes and provenance and record the step as complete. Continue with outstanding dependencies before their dependents. A public version with conflicting or unverified integrity stops the release. Preserve the evidence and use a new version for corrected archives because a published name and version cannot be reused. [npm unpublish policy](https://docs.npmjs.com/policies/unpublish/).
 4. If a broken prerelease reached `next`, an authorized maintainer restores the prior tag value or removes the new tag if it had no prior value. Check the remote tags immediately before and after to avoid overwriting a concurrent release. A tag change leaves exact-version installs possible, so deprecate affected versions when needed and report the replacement version in the release notes. Verify that an isolated consumer can install the restored tags. [npm dist-tags](https://docs.npmjs.com/adding-dist-tags-to-packages/) · [npm deprecation](https://docs.npmjs.com/policies/unpublish/).
@@ -190,3 +190,19 @@ The read-only rehearsal marks a published version `present-matching` once the re
 All ten public 0.1.1 archives matched the reviewed SHA-512 baseline and their independently downloaded SHA-256 values. The full dry run of candidate `dbcfdac` checked all ten local archives and found their `0.2.0-dev.0` versions publicly absent. A simulated response with an approved `dist.integrity` and a one-byte change to the core archive produced `present-conflicting` and exit code 1. [Published archive comparison](../benchmarks/registry-archive-verification-2026-12-05.json) · [Candidate rehearsal](../benchmarks/publication-rehearsal-registry-bytes-2026-12-05.json).
 
 This rehearses the byte check for recovering a partial release. Signature and provenance checks still have their own approval criteria, and staged versions still require authenticated verification. [npm provenance verification](https://docs.npmjs.com/viewing-package-provenance/).
+
+### Public registry signature verification (2026-12-05)
+
+Append `--verify-registry-signatures` to the rehearsal command to verify published versions that pass the archive byte check. For each matching version, the script verifies a P-256 ECDSA signature over the exact package name, version and SHA-512 integrity using a currently valid key from npm's public HTTPS key endpoint. It records the verified key IDs and exits unsuccessfully if any matching package has no verifiable signature. Publicly absent versions have no signature result. Build provenance and the signing workflow require separate verification. [npm signature protocol](https://docs.npmjs.com/cli/v11/commands/npm-audit/#audit-signatures).
+
+All ten reviewed `0.1.1` archives passed the byte and signature checks. A simulated core package with the approved bytes and a signature over a different message caused exit code 1 with `signatureFailure: true`. A separate exact-version installation checked `0.1.1` with npm 11.6.0. The installed tree contained 37 verified registry signatures and 21 verified attestations across its dependencies. Build provenance for individual OpenSheet archives remains to be verified. [Per-package signature evidence](../benchmarks/registry-signature-verification-2026-12-05.json).
+
+Reproduce the npm audit using the frozen public consumer lock.
+
+```sh
+audit_dir=$(mktemp -d)
+cp benchmarks/registry-signature-consumer-2026-12-05.package-lock.json "$audit_dir/package-lock.json"
+jq '.packages[""] + {private: true}' "$audit_dir/package-lock.json" > "$audit_dir/package.json"
+npm --prefix "$audit_dir" ci --ignore-scripts --no-audit --no-fund --registry=https://registry.npmjs.org/
+npm --prefix "$audit_dir" audit signatures --registry=https://registry.npmjs.org/
+```
