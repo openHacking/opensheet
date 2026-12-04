@@ -3,6 +3,7 @@ import { execFileSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
 import { readFileSync, writeFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
+import { observeCandidateVersion, registry } from './candidate-registry.mjs';
 
 const [directory, output, ...extra] = process.argv.slice(2);
 if (!directory || !output || extra.length)
@@ -10,7 +11,6 @@ if (!directory || !output || extra.length)
     'Usage: node scripts/rehearse-candidate-publication.mjs CANDIDATE_DIRECTORY NEW_REPORT.json',
   );
 
-const registry = 'https://registry.npmjs.org/';
 const tag = 'next';
 const repository = 'git+https://github.com/openHacking/opensheet.git';
 const sha256 = (bytes) => createHash('sha256').update(bytes).digest('hex');
@@ -94,7 +94,8 @@ for (const name of [...packages.keys()].sort()) schedule(name);
 
 const npm = execFileSync('npm', ['--version'], { encoding: 'utf8' }).trim();
 const observations = await Promise.all(
-  [...plan.values()].map(async ({ path, name, version, file, sha256, integrity, dependencies }) => {
+  [...plan.values()].map(async (entry) => {
+    const { path, name, version, file, sha256, integrity, dependencies } = entry;
     const dryRun = JSON.parse(
       execFileSync(
         'npm',
@@ -115,20 +116,6 @@ const observations = await Promise.all(
     assert.equal(dryRun.name, name);
     assert.equal(dryRun.version, version);
     assert.equal(dryRun.integrity, integrity);
-    const url = new URL(`${encodeURIComponent(name)}/${encodeURIComponent(version)}`, registry);
-    const response = await fetch(url, { signal: AbortSignal.timeout(30_000), redirect: 'error' });
-    assert.ok(response.ok || response.status === 404, `${name}: registry HTTP ${response.status}`);
-    const registered = response.ok ? await response.json() : null;
-    if (registered) {
-      assert.equal(registered.name, name);
-      assert.equal(registered.version, version);
-    }
-    const registryIntegrity = registered?.dist?.integrity ?? null;
-    const registryStatus = registered
-      ? registryIntegrity === integrity
-        ? 'present-matching'
-        : 'present-conflicting'
-      : 'absent';
     return {
       name,
       version,
@@ -136,8 +123,7 @@ const observations = await Promise.all(
       sha256,
       integrity,
       dependencies,
-      registryStatus,
-      registryIntegrity,
+      ...(await observeCandidateVersion(entry)),
     };
   }),
 );
