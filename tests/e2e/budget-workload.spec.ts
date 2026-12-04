@@ -1,10 +1,195 @@
 import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
-import { expect, test } from '@playwright/test';
+import { expect, test, type Page } from '@playwright/test';
+import { toolbarTool } from './workbook-tools.js';
 
 const fixture = readFileSync(
   new URL('../../apps/playground/src/budget-fixture.ts', import.meta.url),
 );
+
+function readNamedBudget(page: Page) {
+  return page.evaluate(async () => {
+    const [budget, notes] = window.opensheet.getWorkbook().getSheets();
+    try {
+      return {
+        quantity: await budget.range('D2').getValues(),
+        line: await budget.range('F2').getValues(),
+        total: await budget.range('F11').getValues(),
+        notes: await notes.range('D2:G2').getValues(),
+      };
+    } catch (error) {
+      if ((error as { code?: string }).code === 'REVISION_CONFLICT') return 'retry';
+      throw error;
+    }
+  });
+}
+
+const originalNamedBudget = {
+  quantity: [[1]],
+  line: [[2400]],
+  total: [[13097]],
+  notes: [[2400, 2401, 1, { error: '#DIV/0!' }]],
+};
+const editedNamedBudget = {
+  quantity: [[3]],
+  line: [[7200]],
+  total: [[17897]],
+  notes: [[7200, 2403, 3, 0.5]],
+};
+
+test('the budget controls connect mixed references and a workbook name across history and reload', async ({
+  page,
+}, info) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto('/#budget');
+  await expect(page.locator('#scene-title')).toHaveText('Budget Simulator');
+  await expect(page.locator('#scene-select')).toBeEnabled();
+  const total = page.locator('.metric strong').first();
+  await expect(total).toHaveText('$13,097');
+  const grid = page.getByRole('grid', { name: 'Spreadsheet' });
+  const address = page.getByRole('textbox', { name: 'Cell address' });
+  const bar = page.getByRole('combobox', { name: 'Formula bar', exact: true });
+  const notes = page.getByRole('tab', { name: 'Notes', exact: true });
+  const budget = page.getByRole('tab', { name: 'Launch budget', exact: true });
+  const go = async (target: string) => {
+    await address.fill(target);
+    await address.press('Enter');
+    await expect(grid).toBeFocused();
+  };
+  const enter = async (expression: string) => {
+    await bar.fill(expression);
+    await bar.press('Enter');
+    await expect(grid).toBeFocused();
+  };
+  const names = page.getByRole('dialog', { name: 'Named ranges', exact: true });
+  const name = names.getByRole('textbox', { name: 'Name', exact: true });
+  const openNames = async () => {
+    await (await toolbarTool(page, 'Named ranges')).click();
+    await expect(names.getByRole('combobox', { name: 'Named range', exact: true })).toBeVisible();
+  };
+  const model = () => readNamedBudget(page);
+  await go('D2');
+  await openNames();
+  await expect(names.getByLabel('Target range')).toHaveText('Launch budget!D2');
+  await name.fill('BudgetQuantity');
+  await names.getByRole('button', { name: 'Create name' }).click();
+  await expect(names).toBeHidden();
+
+  await notes.click();
+  await go('D2');
+  await enter("='Launch budget'!$D2*'Launch budget'!E$2");
+  await go('E2');
+  await enter("='Launch budget'!$D$2+'Launch budget'!E$2");
+  await go('F2');
+  const suggestions = page.getByRole('listbox', { name: 'Formula suggestions' });
+  await bar.fill('=BudgetQuant');
+  await expect(suggestions.getByRole('option', { name: 'BudgetQuantity' })).toBeVisible();
+  await bar.press('Enter');
+  await expect(bar).toHaveValue('=BudgetQuantity');
+  await bar.press('Enter');
+  await expect(grid).toBeFocused();
+  await go('G2');
+  await enter('=1/(BudgetQuantity-1)');
+  const initial = originalNamedBudget;
+  await expect.poll(model).toEqual(initial);
+  const explanation = page.getByRole('button', { name: 'Explain formula error #DIV/0!' });
+  await explanation.press('Enter');
+  await expect(explanation).toHaveAttribute('aria-expanded', 'true');
+  await explanation.press('Escape');
+
+  await go('BudgetQuantity');
+  await expect(budget).toHaveAttribute('aria-selected', 'true');
+  await expect(address).toHaveValue('D2');
+  await enter('3');
+  const changed = editedNamedBudget;
+  await expect.poll(model).toEqual(changed);
+  await expect(total).toHaveText('$17,897');
+  await (await toolbarTool(page, 'Undo')).click();
+  await expect.poll(model).toEqual(initial);
+  await expect(total).toHaveText('$13,097');
+  await (await toolbarTool(page, 'Redo')).click();
+  await expect.poll(model).toEqual(changed);
+  await expect(total).toHaveText('$17,897');
+
+  await openNames();
+  await names
+    .getByRole('combobox', { name: 'Named range', exact: true })
+    .selectOption({ label: 'BudgetQuantity · Workbook' });
+  await name.fill('LaunchQuantity');
+  await names.getByRole('button', { name: 'Rename', exact: true }).click();
+  await expect(names).toBeHidden();
+  await expect(page.locator('#save-state')).toHaveText('Saved locally');
+  await page.reload();
+  await expect(page.locator('#scene-title')).toHaveText('Budget Simulator');
+  await expect(total).toHaveText('$17,897');
+  await notes.click();
+  await go('F2');
+  await expect(bar).toHaveValue('=LaunchQuantity');
+  await expect.poll(model).toEqual(changed);
+  await go('LaunchQuantity');
+  await expect(budget).toHaveAttribute('aria-selected', 'true');
+  await expect(address).toHaveValue('D2');
+
+  const review = page.getByRole('dialog', { name: 'Compatibility report' });
+  await page.locator('#export-xlsx').click();
+  await expect(review).toContainText('Formula result requires recalculation');
+  await expect(review).toContainText('Named ranges exported');
+  const downloading = page.waitForEvent('download');
+  await review.getByRole('button', { name: 'Download converted XLSX' }).click();
+  const path = info.outputPath('budget-named.xlsx');
+  await (await downloading).saveAs(path);
+  await page.locator('#file').setInputFiles(path);
+  await expect(review).toContainText('Named ranges imported');
+  await review.getByRole('button', { name: 'Import converted workbook' }).click();
+  await expect(page.locator('#save-state')).toHaveText('Imported locally · Saved');
+  await expect.poll(model).toEqual(changed);
+  await notes.click();
+  await go('F2');
+  await expect(bar).toHaveValue('=LaunchQuantity');
+  await go('LaunchQuantity');
+  await expect(budget).toHaveAttribute('aria-selected', 'true');
+  await expect(address).toHaveValue('D2');
+});
+
+for (const [name, initial, next] of [
+  ['calc-initial.xlsx', editedNamedBudget, originalNamedBudget],
+  ['calc-edited.xlsx', originalNamedBudget, editedNamedBudget],
+] as const) {
+  test(`the budget reopens a Calc save with the workbook name from ${name}`, async ({ page }) => {
+    const directory = new URL('../../benchmarks/budget-named-reader-2026-12-05/', import.meta.url);
+    const evidence = JSON.parse(readFileSync(new URL('report.json', directory), 'utf8'));
+    const buffer = readFileSync(new URL(name, directory));
+    expect(createHash('sha256').update(buffer).digest('hex')).toBe(evidence.artifacts[name].sha256);
+    await page.goto('/#budget');
+    await expect(page.locator('#scene-title')).toHaveText('Budget Simulator');
+    await expect(page.locator('#scene-select')).toBeEnabled();
+    await page
+      .locator('#file')
+      .setInputFiles({ name, mimeType: 'application/octet-stream', buffer });
+    const review = page.getByRole('dialog', { name: 'Compatibility report' });
+    await expect(review).toContainText('Named ranges imported');
+    await review.getByRole('button', { name: 'Import converted workbook' }).click();
+    await expect(page.locator('#save-state')).toHaveText('Imported locally · Saved');
+    await expect.poll(() => readNamedBudget(page)).toEqual(initial);
+
+    const address = page.getByRole('textbox', { name: 'Cell address' });
+    const formula = page.getByRole('combobox', { name: 'Formula bar' });
+    await page.getByRole('tab', { name: 'Notes', exact: true }).click();
+    await address.fill('LaunchQuantity');
+    await address.press('Enter');
+    await expect(page.getByRole('tab', { name: 'Launch budget', exact: true })).toHaveAttribute(
+      'aria-selected',
+      'true',
+    );
+    await expect(address).toHaveValue('D2');
+    await formula.fill(String(next.quantity[0][0]));
+    await formula.press('Enter');
+    await expect.poll(() => readNamedBudget(page)).toEqual(next);
+    await page.reload();
+    await expect(page.locator('#scene-title')).toHaveText('Budget Simulator');
+    await expect.poll(() => readNamedBudget(page)).toEqual(next);
+  });
+}
 
 test('budget workload recalculates cross-sheet mixed references through history and cold reopen', async ({
   page,

@@ -835,6 +835,12 @@ Regenerate the source by running `pnpm test:e2e tests/e2e/budget-stable-roundtri
 
 All 24 related workload cases passed across Chromium, Firefox and WebKit. A fresh independent run using the retained browser download passed the same 24 formula-result checks across the two Calc saves.
 
+## Budget workbook with a named quantity (2026-12-05)
+
+The Budget Simulator test uses the address box, formula bar and named-range dialog to create and complete a workbook name that points at the quantity. Notes combines two mixed-reference formulas, a direct named reference and a division that depends on the name. At quantity 1, Notes displays `#DIV/0!` and offers a keyboard-accessible explanation. At quantity 3, the line calculates 7,200, the total 17,897 and the division 0.5. Undo and redo restore both states. Renaming the name to `LaunchQuantity` updates its formulas, and both the renamed formula and address lookup survive reload and XLSX reimport.
+
+LibreOfficeDev 26.8.0.0.alpha0 recalculated a browser download at quantity 3 and an independently edited copy at quantity 1. Openpyxl 3.1.5 verifies all 14 cached results in each save, the workbook name target `'Launch budget'!$D$2`, both mixed references and the frozen pane. Three browsers import each saved file, navigate by name, change the quantity to the other value and verify recalculation after reload. Reproduce the independent readback with `python3 scripts/budget-stable-roundtrip.py budget-named.xlsx NEW_DIRECTORY --named`. [Report and artifact hashes](../benchmarks/budget-named-reader-2026-12-05/report.json), [browser tests](../tests/e2e/budget-workload.spec.ts).
+
 ## Order workbook through the editor controls (2026-12-05)
 
 Chromium, Firefox and WebKit start from an empty Orders/Summary workbook and enter the baseline through the grid paste handler and formula bar. A quantity rule rejects -1 with a toast naming `Orders!B2`. The test checks that the failed write leaves the revision and total at 152, retains the rejected draft and lets the user dismiss it. A valid change updates the summary to 164.5. Undo and redo restore both totals.
