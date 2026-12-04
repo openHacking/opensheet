@@ -10,7 +10,7 @@ import { calendarSeries } from '../calendar-series.js';
 import { FormulaCalculation } from '../calculation.js';
 import { selectiveCopyCell } from '../selective-copy.js';
 import { replaceTextInputs } from '../replace-text.js';
-import { fillBounds, fillDirection } from '../fill-direction.js';
+import { fillBounds, fillDirection, fillSourceIndex } from '../fill-direction.js';
 import { validateCommand } from './schemas.js';
 import { intersects } from '../address.js';
 import { checkBounds } from '../model.js';
@@ -196,7 +196,7 @@ export function cellsCommand(s: WorkbookSnapshot, command: Command, names = fals
       const range = p.range as Rect;
       checkBounds(sh, range);
       const { horizontal, source, target } = direction
-        ? fillBounds(range, direction)
+        ? fillBounds(range, direction, p.sourceSize)
         : { horizontal: false, source: range, target: p.target as Rect };
       if (!direction) checkBounds(destination, target);
       assert(
@@ -214,6 +214,14 @@ export function cellsCommand(s: WorkbookSnapshot, command: Command, names = fals
       );
       if (target.startRow === target.endRow || target.startColumn === target.endColumn) break;
       const vertical = !!direction && !horizontal;
+      const sourceRow = (row: number) =>
+        vertical
+          ? fillSourceIndex(source.startRow, source.endRow, row)
+          : source.startRow + row - target.startRow;
+      const sourceColumn = (column: number) =>
+        horizontal
+          ? fillSourceIndex(source.startColumn, source.endColumn, column)
+          : source.startColumn + column - target.startColumn;
       const original = new Map<string, CellRecord>();
       let hasFormula = false;
       iterate(sh, source, (r, c) => {
@@ -225,15 +233,15 @@ export function cellsCommand(s: WorkbookSnapshot, command: Command, names = fals
       });
       if (hasFormula)
         iterate(destination, target, (r, c) => {
-          const sr = vertical ? source.startRow : source.startRow + r - target.startRow;
-          const sc = horizontal ? source.startColumn : source.startColumn + c - target.startColumn;
+          const sr = sourceRow(r);
+          const sc = sourceColumn(c);
           const stored = original.get(`${sr}:${sc}`);
           if (stored?.input.type === 'formula')
             offsetCellFormula(stored.input.expression, r - sr, c - sc, names);
         });
       iterate(destination, target, (r, c) => {
-        const sr = vertical ? source.startRow : source.startRow + r - target.startRow;
-        const sc = horizontal ? source.startColumn : source.startColumn + c - target.startColumn;
+        const sr = sourceRow(r);
+        const sc = sourceColumn(c);
         const stored = original.get(`${sr}:${sc}`);
         const k = key(destination.rowOrder[r], destination.columnOrder[c]);
         if (!stored) {

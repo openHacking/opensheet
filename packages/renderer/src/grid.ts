@@ -3,6 +3,7 @@ import { copyText, pasteText, pasteHTML } from './clipboard.js';
 import { copyClipboard, cutClipboard, writeClipboard } from './copy-clipboard.js';
 import { CellEditor } from './editor.js';
 import { FormulaAssist } from './formula-assist.js';
+import { FillHandle, type FillSource } from './fill-handle.js';
 import { formulaReferenceColor, FormulaReferencePreview } from './formula-references.js';
 import { LEFT, TOP, type CellPosition } from './geometry.js';
 import { GridInput } from './input.js';
@@ -12,7 +13,11 @@ import { paintGrid } from './paint.js';
 import { GridSelection } from './selection.js';
 import { GridScrollbars } from './scrollbars.js';
 import type { GridOptions, GridTarget } from './types.js';
-import { writeWithValidationReview, type ValidationReviewOptions } from './validation-review.js';
+import {
+  executeWithValidationReview,
+  writeWithValidationReview,
+  type ValidationReviewOptions,
+} from './validation-review.js';
 import { ValidationCellControl, type ValidationCellTarget } from './validation-cell-control.js';
 export class CanvasGrid {
   readonly element: HTMLDivElement;
@@ -26,6 +31,7 @@ export class CanvasGrid {
   private cellReferencePreview = new FormulaReferencePreview();
   private formulaAssist: FormulaAssist;
   private input: GridInput;
+  private fillHandle: FillHandle;
   private ariaCell: HTMLDivElement;
   private sheetId: string;
   private selectionState: GridSelection;
@@ -139,6 +145,26 @@ export class CanvasGrid {
     container.append(this.element);
     const signal = this.abort.signal;
     this.scrollbars = new GridScrollbars(this.element, this.scroller, signal);
+    this.fillHandle = new FillHandle(
+      this.element,
+      this.scroller,
+      {
+        start: () => {
+          if (!this.canDragFill() || !this.fillCorner()) return;
+          this.focus();
+          return {
+            selection: this.selection,
+            revision: this.book.revision,
+            selectionVersion: this.selectionRevision,
+          };
+        },
+        hit: (point) => this.fillHit(point),
+        draw: () => this.schedule(),
+        fill: (source, target) =>
+          this.run(() => this.dragFill(source, target.selection, target.direction)),
+      },
+      signal,
+    );
     this.scroller.addEventListener(
       'scroll',
       () => {
@@ -307,6 +333,7 @@ export class CanvasGrid {
       { signal },
     );
     this.stop = book.onCommit((commit) => {
+      this.fillHandle.cancel();
       this.keyboardSelection = undefined;
       const active = book.getSheetById(this.sheetId);
       const hidden = active && book.sheetData(active.id).hidden;
@@ -391,7 +418,10 @@ export class CanvasGrid {
   }
   setReadOnly(value: boolean) {
     this.options.readOnly = value;
-    if (value) this.cancelEditing();
+    if (value) {
+      this.fillHandle.cancel();
+      this.cancelEditing();
+    }
     this.element.setAttribute('aria-readonly', String(value));
     this.schedule();
   }
@@ -425,6 +455,8 @@ export class CanvasGrid {
   }
   private updateSelection(selection: Selection, header?: Exclude<GridTarget, { kind: 'cell' }>) {
     if (this.disposed) return;
+    this.fillHandle.cancel();
+    this.fillHandle.place();
     if (this.applyingDataJump) this.applyingDataJump = false;
     else this.cancelDataJump();
     this.keyboardSelection = undefined;
@@ -563,6 +595,111 @@ export class CanvasGrid {
       this.scroller,
     );
   }
+  private canDragFill() {
+    return (
+      !this.options.readOnly &&
+      !this.book.isReadOnly &&
+      !this.book.persistenceState.pending &&
+      !this.cellEditor.isEditing &&
+      !this.cellEditor.isPending &&
+      !this.cellEditor.isComposing &&
+      !this.headerAnchor &&
+      !this.options.preserveContextFocus?.()
+    );
+  }
+  private fillCorner() {
+    if (this.layoutState.dirty) this.layout();
+    const selection = this.selected;
+    const row = selection.endRow - 1;
+    const column = selection.endColumn - 1;
+    const { freeze, merges } = this.book.sheetData(this.sheetId);
+    const point = this.position(row, column);
+    const { columnOffsets, rowOffsets } = this.layoutState;
+    const x = point.x + columnOffsets[column + 1] - columnOffsets[column];
+    const y = point.y + rowOffsets[row + 1] - rowOffsets[row];
+    const left = column >= freeze.columns ? LEFT + columnOffsets[freeze.columns] : LEFT;
+    const top = row >= freeze.rows ? TOP + rowOffsets[freeze.rows] : TOP;
+    if (
+      x < left + 10 ||
+      y < top + 10 ||
+      x > this.scroller.clientWidth ||
+      y > this.scroller.clientHeight ||
+      columnOffsets[column] === columnOffsets[column + 1] ||
+      rowOffsets[row] === rowOffsets[row + 1] ||
+      merges.some(
+        (merge) =>
+          merge.startRow < selection.endRow &&
+          merge.endRow > selection.startRow &&
+          merge.startColumn < selection.endColumn &&
+          merge.endColumn > selection.startColumn,
+      )
+    )
+      return;
+    return { x, y };
+  }
+  private fillHit(point: Pick<MouseEvent, 'clientX' | 'clientY'>) {
+    if (this.layoutState.dirty) this.layout();
+    const { columnOffsets, rowOffsets } = this.layoutState;
+    const lastRow = rowOffsets.length - 2;
+    const lastColumn = columnOffsets.length - 2;
+    const last = this.position(lastRow, lastColumn);
+    const right = Math.min(
+      this.scroller.clientWidth,
+      last.x + columnOffsets[lastColumn + 1] - columnOffsets[lastColumn],
+    );
+    const bottom = Math.min(
+      this.scroller.clientHeight,
+      last.y + rowOffsets[lastRow + 1] - rowOffsets[lastRow],
+    );
+    if (right <= LEFT || bottom <= TOP) return null;
+    const { left, top } = this.element.getBoundingClientRect();
+    return this.layoutState.hit(
+      {
+        clientX: Math.max(left + LEFT, Math.min(point.clientX, left + right - 0.5)),
+        clientY: Math.max(top + TOP, Math.min(point.clientY, top + bottom - 0.5)),
+      },
+      this.element,
+      this.book.sheetData(this.sheetId).freeze,
+      this.scroller,
+    );
+  }
+  private async dragFill(
+    source: FillSource,
+    selection: Selection,
+    direction: 'Down' | 'Up' | 'Left' | 'Right',
+  ) {
+    if (
+      !this.canDragFill() ||
+      source.selectionVersion !== this.selectionRevision ||
+      source.revision !== this.book.revision
+    )
+      return;
+    const horizontal = direction === 'Left' || direction === 'Right';
+    const { startColumn, endColumn, startRow, endRow } = source.selection;
+    const { sheetId, ...range } = selection;
+    const commit = await executeWithValidationReview(
+      this.book,
+      {
+        protocolVersion: 1,
+        workbookId: this.book.id,
+        commandId: crypto.randomUUID(),
+        baseRevision: source.revision,
+        type: `core.cells.fill${direction}`,
+        payload: {
+          sheetId,
+          range,
+          sourceSize: horizontal ? endColumn - startColumn : endRow - startRow,
+        },
+      },
+      this.validationReview(),
+    );
+    if (
+      !this.disposed &&
+      this.selectionRevision === source.selectionVersion &&
+      this.book.revision === (commit?.revision ?? source.revision)
+    )
+      this.setSelection(selection);
+  }
   private schedule() {
     if (this.raf || this.disposed) return;
     this.raf = requestAnimationFrame(() => {
@@ -589,7 +726,9 @@ export class CanvasGrid {
       this.scroller,
       this.formulaReferences,
       conditional && { axes: conditional.axes, styles: conditional.request.styles },
+      this.fillHandle.preview,
     );
+    this.fillHandle.place(this.canDragFill() ? this.fillCorner() : undefined);
     this.updateValidationControl();
   }
   private prepareConditionalViewport() {

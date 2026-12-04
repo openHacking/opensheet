@@ -2045,6 +2045,11 @@
                 "endColumn"
               ],
               "additionalProperties": false
+            },
+            "sourceSize": {
+              "type": "integer",
+              "exclusiveMinimum": 0,
+              "maximum": 100000
             }
           },
           "required": [
@@ -2104,6 +2109,11 @@
                 "endColumn"
               ],
               "additionalProperties": false
+            },
+            "sourceSize": {
+              "type": "integer",
+              "exclusiveMinimum": 0,
+              "maximum": 100000
             }
           },
           "required": [
@@ -2163,6 +2173,11 @@
                 "endColumn"
               ],
               "additionalProperties": false
+            },
+            "sourceSize": {
+              "type": "integer",
+              "exclusiveMinimum": 0,
+              "maximum": 100000
             }
           },
           "required": [
@@ -2222,6 +2237,11 @@
                 "endColumn"
               ],
               "additionalProperties": false
+            },
+            "sourceSize": {
+              "type": "integer",
+              "exclusiveMinimum": 0,
+              "maximum": 100000
             }
           },
           "required": [

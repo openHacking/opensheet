@@ -1,5 +1,11 @@
 # Verification
 
+## Drag fill from the grid (2026-12-04)
+
+The fill handle repeats the entire selected rectangle along one axis. The preview scrolls at the edge of the viewport, and the Worker commits when the pointer is released. Directional fill commands reuse their existing paged writes, formula offsetting and validation. A revision or selection change during the preview cancels the gesture. Read-only views hide the handle. [Fill API](api.md#selective-copy-and-atomic-paste), [fill handle conventions](https://support.microsoft.com/en-us/excel/display-or-hide-the-fill-handle).
+
+Chromium, Firefox and WebKit exercise all four directions, mixed references, styles and notes, Escape, a newer revision and merge rejection. The scrolling case fills past row 64 with frozen panes and checks every resulting cell. The Worker case repeats a source across two storage pages in reverse, including blanks and an invalid source size. History and reopen checks verify the completed fill. Sequence inference and native touch-device acceptance remain open. [Browser tests](../tests/e2e/fill-handle.spec.ts).
+
 ## Calc readback of OpenSheet clipboard HTML (2026-12-03)
 
 OpenSheet copies the five-row Calc fixture through the browser grid. LibreOfficeDev 26.8.0.0.alpha0 inserts the generated HTML through UNO using the HTML Format flavor and UTF-8 byte offsets. Both runs preserve the two merges. The control removes only the numeric and text attributes. Calc then reads `007` as the number 7, executes the literal `=2+3` as a formula, and reads the scientific cell as 1200. With the attributes present, Calc retains the two strings and the raw value 1220. Percent and scientific formats retain their original precision. [HTML and Calc observations](../benchmarks/calc-clipboard-readback-2026-12-03.json), [HTML Format specification](https://learn.microsoft.com/en-us/windows/win32/dataxchg/html-clipboard-format).

@@ -333,6 +333,27 @@
   top: 0;
   pointer-events: none;
 }
+.os-fill-handle {
+  position: absolute;
+  z-index: 2;
+  width: 10px;
+  height: 10px;
+  cursor: crosshair;
+  touch-action: none;
+}
+.os-fill-handle::after {
+  content: '';
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  width: 6px;
+  height: 6px;
+  background: #168462;
+  border: 1px solid white;
+}
+.os-fill-handle[data-dragging='true'] {
+  opacity: 0;
+}
 .os-cell-editor {
   position: absolute;
   z-index: 3;

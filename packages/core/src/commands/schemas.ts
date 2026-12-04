@@ -19,6 +19,11 @@ import {
   type Command,
 } from '../types.js';
 const base = { sheetId: z.string() };
+const fill = z.object({
+  ...base,
+  range: rectSchema,
+  sourceSize: z.number().int().positive().max(LIMITS.rows).optional(),
+});
 const annotation = {
   ...base,
   range: rectSchema,
@@ -169,10 +174,10 @@ export const commandSchemas = {
       calendar: z.enum(['month', 'year']).optional(),
     })
     .strict(),
-  'core.cells.fillDown': z.object({ ...base, range: rectSchema }),
-  'core.cells.fillRight': z.object({ ...base, range: rectSchema }),
-  'core.cells.fillUp': z.object({ ...base, range: rectSchema }),
-  'core.cells.fillLeft': z.object({ ...base, range: rectSchema }),
+  'core.cells.fillDown': fill,
+  'core.cells.fillRight': fill,
+  'core.cells.fillUp': fill,
+  'core.cells.fillLeft': fill,
   'core.axis.insert': z.object({
     ...base,
     axis: z.enum(['row', 'column']),

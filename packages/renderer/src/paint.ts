@@ -26,6 +26,7 @@ export function paintGrid(
     axes: ReturnType<GridLayout['visibleAxes']>;
     styles?: ReadonlyMap<number, CellStyle>;
   },
+  fillPreview?: Selection,
 ) {
   const position = (row: number, column: number) =>
     layout.position(row, column, book.sheetData(sheetId).freeze, scroll);
@@ -165,25 +166,29 @@ export function paintGrid(
     drawCell(r, c);
   }
   const s = selected;
-  for (const [scrollX, scrollY, x1, y1, x2, y2] of [
-    [0, 0, LEFT, TOP, freezeX, freezeY],
-    [1, 0, freezeX, TOP, w, freezeY],
-    [0, 1, LEFT, freezeY, freezeX, h],
-    [1, 1, freezeX, freezeY, w, h],
-  ]) {
-    if (x2 <= x1 || y2 <= y1) continue;
-    const x = LEFT + layout.columnOffsets[s.startColumn] - (scrollX ? scroll.scrollLeft : 0),
-      y = TOP + layout.rowOffsets[s.startRow] - (scrollY ? scroll.scrollTop : 0),
-      endX = LEFT + layout.columnOffsets[s.endColumn] - (scrollX ? scroll.scrollLeft : 0),
-      endY = TOP + layout.rowOffsets[s.endRow] - (scrollY ? scroll.scrollTop : 0);
-    ctx.save();
-    ctx.beginPath();
-    ctx.rect(x1, y1, x2 - x1, y2 - y1);
-    ctx.clip();
-    ctx.strokeStyle = '#168462';
-    ctx.lineWidth = 2;
-    ctx.strokeRect(x + 1, y + 1, endX - x - 2, endY - y - 2);
-    ctx.restore();
+  for (const outline of fillPreview ? [s, fillPreview] : [s]) {
+    for (const [scrollX, scrollY, x1, y1, x2, y2] of [
+      [0, 0, LEFT, TOP, freezeX, freezeY],
+      [1, 0, freezeX, TOP, w, freezeY],
+      [0, 1, LEFT, freezeY, freezeX, h],
+      [1, 1, freezeX, freezeY, w, h],
+    ]) {
+      if (x2 <= x1 || y2 <= y1) continue;
+      const x =
+          LEFT + layout.columnOffsets[outline.startColumn] - (scrollX ? scroll.scrollLeft : 0),
+        y = TOP + layout.rowOffsets[outline.startRow] - (scrollY ? scroll.scrollTop : 0),
+        endX = LEFT + layout.columnOffsets[outline.endColumn] - (scrollX ? scroll.scrollLeft : 0),
+        endY = TOP + layout.rowOffsets[outline.endRow] - (scrollY ? scroll.scrollTop : 0);
+      ctx.save();
+      ctx.beginPath();
+      ctx.rect(x1, y1, x2 - x1, y2 - y1);
+      ctx.clip();
+      ctx.strokeStyle = '#168462';
+      ctx.lineWidth = 2;
+      if (outline === fillPreview) ctx.setLineDash([4, 3]);
+      ctx.strokeRect(x + 1, y + 1, endX - x - 2, endY - y - 2);
+      ctx.restore();
+    }
   }
   for (let index = 0; index < references.length; index++) {
     const ref = references[index]!;

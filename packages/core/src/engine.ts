@@ -3,7 +3,12 @@ import { yieldToTask } from './task-yield.js';
 import { validateSearchArguments, validateSearchRange } from './search-validation.js';
 import { sameScanRange, scanPageBands, validateScanRange } from './scan-range.js';
 import { validateNavigationArguments } from './navigation-validation.js';
-import { fillBounds, fillDirection, type FillDirection } from './fill-direction.js';
+import {
+  fillBounds,
+  fillDirection,
+  fillSourceIndex,
+  type FillDirection,
+} from './fill-direction.js';
 import { numericSeries } from './numeric-series.js';
 import { calendarSeries } from './calendar-series.js';
 import {
@@ -3971,7 +3976,11 @@ export class Engine {
     }
   }
   private async fill(command: Command, direction: FillDirection, next: Head, metadata: Metadata) {
-    const { sheetId, range } = command.payload as { sheetId: string; range: Rect };
+    const { sheetId, range, sourceSize } = command.payload as {
+      sheetId: string;
+      range: Rect;
+      sourceSize?: number;
+    };
     const sh = metadata.snapshot.sheets.find((sheet) => sheet.id === sheetId);
     assert(sh, 'INVALID_ARGUMENT', 'Sheet no longer exists');
     checkBounds(sh, range);
@@ -3980,8 +3989,11 @@ export class Engine {
       'INVALID_RANGE',
       'Unmerge before copying or filling',
     );
-    const { horizontal, source, target } = fillBounds(range, direction);
-    const sourceId = horizontal ? sh.columnOrder[source.startColumn] : sh.rowOrder[source.startRow];
+    const { horizontal, source, target } = fillBounds(range, direction, sourceSize);
+    const order = horizontal ? sh.columnOrder : sh.rowOrder;
+    const [start, end] = horizontal
+      ? [source.startColumn, source.endColumn]
+      : [source.startRow, source.endRow];
     const rowGroups = groupAxis(sh.rowOrder, target.startRow, target.endRow, BLOCK_ROWS);
     const columnGroups = groupAxis(
       sh.columnOrder,
@@ -3992,30 +4004,47 @@ export class Engine {
     const sourceGroups = horizontal ? rowGroups : columnGroups;
     const targetGroups = horizontal ? columnGroups : rowGroups;
     if (!targetGroups.size) return;
-    // Each stripe reads a separate source page. Destination changes never overwrite its source line.
+    // Each stripe keeps at most one source page. The source rectangle is disjoint from writes.
     let checkpoint = performance.now();
     for (const sourceAxis of sourceGroups.values()) {
       this.check();
       const first = sourceAxis[0].id;
-      const sourceAddress = blockAddress(
-        sheetId,
-        horizontal ? first : sourceId,
-        horizontal ? sourceId : first,
-      );
-      const sourceCells = (await this.block(sourceAddress, next)).cells;
+      let sourceAddress: string | undefined;
+      let previousSourceId: number | undefined;
+      let sourceCells: Block['cells'] = {};
       for (const targetAxis of targetGroups.values()) {
         if (performance.now() - checkpoint >= 8) {
           await yieldToTask();
           checkpoint = performance.now();
         }
         this.check();
-        const rows = horizontal ? sourceAxis : targetAxis;
-        const columns = horizontal ? targetAxis : sourceAxis;
-        const address = blockAddress(sheetId, rows[0].id, columns[0].id);
+        const axisStart = targetAxis[0].id;
+        const address = blockAddress(
+          sheetId,
+          horizontal ? first : axisStart,
+          horizontal ? axisStart : first,
+        );
         const cells = (await this.block(address, next)).cells;
         let changed = false;
-        for (const row of rows)
-          for (const column of columns) {
+        for (const positionOnAxis of targetAxis) {
+          const origin = fillSourceIndex(start, end, positionOnAxis.index);
+          const sourceId = order[origin];
+          if (sourceId !== previousSourceId) {
+            previousSourceId = sourceId;
+            const addressOfOrigin = blockAddress(
+              sheetId,
+              horizontal ? first : sourceId,
+              horizontal ? sourceId : first,
+            );
+            if (addressOfOrigin !== sourceAddress) {
+              this.check();
+              sourceCells = (await this.block(addressOfOrigin, next)).cells;
+              sourceAddress = addressOfOrigin;
+            }
+          }
+          for (const stripePosition of sourceAxis) {
+            const row = horizontal ? stripePosition : positionOnAxis;
+            const column = horizontal ? positionOnAxis : stripePosition;
             const position = key(row.id, column.id);
             const original =
               sourceCells[horizontal ? key(row.id, sourceId) : key(sourceId, column.id)];
@@ -4033,8 +4062,8 @@ export class Engine {
                     type: 'formula' as const,
                     expression: offsetCellFormula(
                       original.input.expression,
-                      horizontal ? 0 : row.index - source.startRow,
-                      horizontal ? column.index - source.startColumn : 0,
+                      horizontal ? 0 : row.index - origin,
+                      horizontal ? column.index - origin : 0,
                       !!metadata.namedRanges,
                     ),
                   }
@@ -4055,6 +4084,7 @@ export class Engine {
             cells[position] = value;
             changed = true;
           }
+        }
         if (changed) await this.storeBlock(address, cells, next, metadata);
       }
     }

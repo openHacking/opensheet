@@ -111,7 +111,7 @@ export class GridLayout {
     return valid(first) ? first : valid(fallback) ? fallback : index;
   }
   hit(
-    e: MouseEvent,
+    e: Pick<MouseEvent, 'clientX' | 'clientY'>,
     element: HTMLElement,
     freeze: { rows: number; columns: number },
     scroll: { scrollLeft: number; scrollTop: number; clientWidth: number; clientHeight: number },
@@ -120,7 +120,7 @@ export class GridLayout {
     return target?.kind === 'cell' ? { row: target.row, column: target.column } : null;
   }
   target(
-    e: MouseEvent,
+    e: Pick<MouseEvent, 'clientX' | 'clientY'>,
     element: HTMLElement,
     freeze: { rows: number; columns: number },
     scroll: { scrollLeft: number; scrollTop: number; clientWidth: number; clientHeight: number },
