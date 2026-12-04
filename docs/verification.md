@@ -1,5 +1,13 @@
 # Verification
 
+## Installed workbook command contract (2026-12-04)
+
+The esbuild release consumer compiles the headless example and command fixture against the installed package declarations. It then runs the fixture with the bundled core Worker in Chromium, Firefox and WebKit. A queued and an acknowledged retry return the same commit, while a changed payload with a reused ID and a fresh ID against a stale revision return their documented error codes.
+
+The fixture cancels a staged transaction and sends a separate batch with an out-of-range write. The saved values and revision survive both rejections. A valid two-command batch publishes once and still reads the committed values through the scope before publication. The scope and closed workbook reject later reads. A writable reopen preserves the formula result and both history entries, and undo and redo restore the expected values. [Command reference](commands.md#publication-undo-and-errors), [installed consumer matrix](candidate-packaging.md#browser-consumer-matrix-2026-12-04).
+
+In isolated negative controls, version 2 of the command envelope failed compilation against the installed declarations, and a fixture that omitted the abort failed the browser check.
+
 ## Installed Vite deployment and recovery (2026-12-04)
 
 The plain Vite host installs five release archives and verifies a frozen reinstall before building under `/embedded/sheets/`. Chromium, Firefox and WebKit each load one stylesheet and the engine Worker from the asset subpath, edit with the keyboard, reload a saved workbook, download and restore a native JSON backup, and recover from a missing saved ID. The fixture also checks that a draft or a revision change prevents a stale backup download.

@@ -425,6 +425,7 @@ void [reader,toSheetJS(file),exportRange,createOpenSheet,ReactView,VueView,Canva
         assert.deepEqual(detail.runtime.results.map(({ engine }) => engine).sort(), browsers);
       } else {
         assert.deepEqual(detail.results.map(({ engine }) => engine).sort(), browsers);
+        if (kind === 'esbuild') assert.equal(detail.headlessTypes, 'passed');
       }
       report.browserConsumers[kind] = { path, passed: true, sha256: hash(bytes) };
     }

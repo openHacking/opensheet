@@ -122,13 +122,37 @@ try {
   const worker = join(consumer, 'out', 'engine.worker.js');
   const headlessExample = join(consumer, 'headless.ts');
   copyFileSync(join(root, 'examples', 'headless.ts'), headlessExample);
+  const contractFixture = join(consumer, 'installed-workbook-contract.ts');
+  copyFileSync(join(root, 'tests', 'fixtures', 'installed-workbook-contract.ts'), contractFixture);
+  execFileSync(
+    process.execPath,
+    [
+      join(root, 'node_modules', 'typescript', 'bin', 'tsc'),
+      '--noEmit',
+      '--strict',
+      '--skipLibCheck',
+      '--target',
+      'ES2022',
+      '--module',
+      'ESNext',
+      '--moduleResolution',
+      'Bundler',
+      'headless.ts',
+      'installed-workbook-contract.ts',
+    ],
+    { cwd: consumer, encoding: 'utf8', stdio: 'pipe', timeout: 120000 },
+  );
+  report.headlessTypes = 'passed';
   const headlessEntry = join(consumer, 'headless-entry.js');
   writeFileSync(
     headlessEntry,
     `import { runHeadlessExample } from './headless.ts';
+import { runInstalledWorkbookContract } from './installed-workbook-contract.ts';
 try {
   const workerUrl = new URL('./workers/revenue-engine.js', import.meta.url);
-  document.body.dataset.result = JSON.stringify(await runHeadlessExample(workerUrl));
+  const example = await runHeadlessExample(workerUrl);
+  const contract = await runInstalledWorkbookContract(workerUrl);
+  document.body.dataset.result = JSON.stringify({ ...example, contract });
 } catch (error) { document.body.dataset.error = String(error && (error.stack || error)); }
 `,
   );
@@ -184,6 +208,7 @@ self.onmessage = () => { try { new Function('return 1')(); self.postMessage({blo
     cssSha256: hash(readFileSync(join(consumer, 'out', 'main.css'))),
     inputs: Object.keys(built.metafile.inputs).length,
     headlessExampleSha256: hash(readFileSync(headlessExample)),
+    installedContractSha256: hash(readFileSync(contractFixture)),
     headlessBundleSha256: hash(readFileSync(headlessBundle)),
   };
   const csp =
@@ -378,7 +403,7 @@ self.onmessage = () => { try { new Function('return 1')(); self.postMessage({blo
       assert.equal(headless.error, null);
       assert.equal(headless.editorPresent, false);
       assert.equal(headless.stylesheets, 0);
-      assert.deepEqual(headlessWorkerUrls, [headlessWorkerPath, headlessWorkerPath]);
+      assert.deepEqual(headlessWorkerUrls, Array(4).fill(headlessWorkerPath));
       const headlessRequests = requests.slice(startHeadless);
       assert.ok(headlessRequests.includes(headlessWorkerPath));
       assert.ok(!headlessRequests.includes(`${headlessPath}engine.worker.js`));
@@ -389,6 +414,32 @@ self.onmessage = () => { try { new Function('return 1')(); self.postMessage({blo
       assert.equal(headless.result.total, 300);
       assert.equal(headless.result.reopenedTotal, 300);
       assert.equal(headless.result.writable, true);
+      const contract = headless.result.contract;
+      const firstRevision = contract.baseRevision + 1;
+      const batchRevision = firstRevision + 1;
+      assert.deepEqual(contract.retries, [firstRevision, firstRevision, firstRevision]);
+      assert.deepEqual(contract.publications, [firstRevision, batchRevision]);
+      assert.deepEqual(contract.errors, {
+        reusedId: 'INVALID_ARGUMENT',
+        stale: 'REVISION_CONFLICT',
+        cancelled: 'ABORTED',
+        invalid: 'INVALID_RANGE',
+        expired: 'DISPOSED',
+      });
+      assert.deepEqual(contract.afterRejections, { revision: firstRevision, values: [[7, null]] });
+      assert.deepEqual(contract.beforePublication, [[7, null]]);
+      assert.deepEqual(contract.values, [[9, 18]]);
+      assert.deepEqual(contract.history, { revision: batchRevision, undo: 2, redo: 0 });
+      assert.equal(contract.closed, 'DISPOSED');
+      assert.deepEqual(contract.reopened, {
+        revision: batchRevision,
+        writable: true,
+        values: [[9, 18]],
+        canUndo: true,
+        undone: [[7, null]],
+        canRedo: true,
+        redone: [[9, 18]],
+      });
       await headlessPage.close();
       report.results.push({
         engine,
@@ -422,6 +473,7 @@ self.onmessage = () => { try { new Function('return 1')(); self.postMessage({blo
   save();
 } catch (error) {
   report.error = String(error);
+  if (error.stdout) report.commandOutput = String(error.stdout).slice(-4000);
   if (error.stderr) report.commandError = String(error.stderr).slice(-4000);
   save();
   throw error;

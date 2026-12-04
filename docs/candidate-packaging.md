@@ -104,7 +104,7 @@ The workspace CI job installs the staged candidate archives through these consum
 | Historical core | Restore and upgrade a workbook from 0.1.1 and reopen the retained source in the old reader. |
 | React and Vue with Vite | Development, production and hydration for each framework in Chromium, Firefox and WebKit. |
 | Plain Vite | Production build under a subpath with strict CSP, keyboard edits, reload, native JSON backup and restore, and recovery from a missing workbook ID in all three browsers. |
-| esbuild | Editor with CSS and a real Worker, strict CSP with a negative control, and the headless example with an explicit Worker URL in all three browsers. |
+| esbuild | Editor with CSS and strict CSP, the headless example with an explicit Worker URL, and the installed workbook command contract in all three browsers. |
 | esbuild lazy XLSX | Both the adapter and SheetJS remain outside the initial graph. The three browsers check request timing, strict CSP and two XLSX round trips. |
 
 Each browser fixture installs into a separate consumer and checks its input archive SHA-256 digests before installation. The release report records the fixture report digests after checking the archive inventories and the complete result matrix. CI retains the reports and lockfiles in the `release-consumer` artifact. The separate Node utility acceptance job step exercises native reads and frozen reinstall. [CI workflow](../.github/workflows/ci.yml), [Node utility scenarios](node-usage.md#verify-installed-packages).
