@@ -84,15 +84,31 @@ def predicate_fixture(book):
     return "xlsx-predicate-rules.openpyxl.xlsx"
 
 
+def logical_fixture(book):
+    sheet = book.active
+    sheet.title = "Logic rules"
+    sheet.append([7, "text", "parity", "#N/A", "fallback"])
+    sheet.append([7, 8, "parity", -1, "fallback"])
+    for target, formula in (
+        ("C1:C2", "_xlfn.XOR(ISNUMBER($A1),ISNUMBER($B1))"),
+        ("E1:E2", "_xlfn.IFNA($D1>0,TRUE())"),
+        ("F1", "_xlfn.IFNA(A1,TRUE())"),
+    ):
+        sheet.conditional_formatting.add(target, FormulaRule(formula=[formula], font=Font(b=True)))
+    return "xlsx-logical-rules.openpyxl.xlsx"
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     profiles = parser.add_mutually_exclusive_group()
     profiles.add_argument("--decimal", action="store_true", help="Generate the decimal validation import fixture")
     profiles.add_argument("--predicates", action="store_true", help="Generate the scalar predicate rules fixture")
+    profiles.add_argument("--logical", action="store_true", help="Generate the XOR and IFNA rules fixture")
     args = parser.parse_args()
     book = Workbook()
     book.properties.created = datetime(2026, 11, 10, tzinfo=timezone.utc)
-    fixture = predicate_fixture if args.predicates else decimal_fixture if args.decimal else loss_fixture
+    fixture = (logical_fixture if args.logical else predicate_fixture if args.predicates
+               else decimal_fixture if args.decimal else loss_fixture)
     filename = fixture(book)
     raw = BytesIO()
     book.save(raw)
@@ -106,7 +122,16 @@ def main():
 
     with output.open("rb") as stream:
         restored = load_workbook(stream)
-        if args.predicates:
+        if args.logical:
+            sheet = restored["Logic rules"]
+            assert [sheet[cell].data_type for cell in ("A1", "B1", "D1", "D2")] == ["n", "s", "e", "n"]
+            assert [sheet.conditional_formatting[target][0].formula[0] for target in ("C1:C2", "E1:E2", "F1")] == [
+                "_xlfn.XOR(ISNUMBER($A1),ISNUMBER($B1))",
+                "_xlfn.IFNA($D1>0,TRUE())",
+                "_xlfn.IFNA(A1,TRUE())",
+            ]
+            assert all(sheet.conditional_formatting[target][0].dxf.font.b for target in ("C1:C2", "E1:E2", "F1"))
+        elif args.predicates:
             sheet = restored["Typed rules"]
             assert [sheet[cell].data_type for cell in ("A1", "B1", "F1")] == ["n", "s", "f"]
             assert [(str(rule.sqref), rule.formula1, rule.errorStyle) for rule in sheet.data_validations.dataValidation] == [

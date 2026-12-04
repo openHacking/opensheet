@@ -11,10 +11,10 @@ import { parseXlsxDecimalLiteral } from './validation-decimal.js';
 import type { XlsxFormulaTarget } from './xlsx-targets.js';
 
 const comparisons = new Set(['=', '<>', '<', '<=', '>', '>=']);
-const logic = new Set(['TRUE', 'FALSE', 'AND', 'OR', 'NOT']);
+const logic = new Set(['TRUE', 'FALSE', 'AND', 'OR', 'XOR', 'NOT']);
 const aggregates = new Set(['SUM', 'AVERAGE', 'MIN', 'MAX', 'COUNT', 'COUNTA', 'COUNTIF']);
 const numeric = new Set(['ABS', 'INT', 'ROUND', 'MOD', 'LEN', ...aggregates]);
-const choices = new Set(['IF', 'IFERROR']);
+const choices = new Set(['IF', 'IFERROR', 'IFNA']);
 const arithmetic = new Set(['+', '-', '*', '/', '^']);
 
 function resultKind(node: AST): 'boolean' | 'number' | undefined {

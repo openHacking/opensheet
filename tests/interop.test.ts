@@ -4762,6 +4762,53 @@ it.each([
   },
 );
 
+it.each([
+  ['openpyxl', '2ef9c250d267e4137863da9b56299e0f2587b1ef475558d4b631757092afc833'],
+  ['calc', '6370f659767d3acb244dbf89cca0fdec3f4c33136515eb02ac74de8f08563774'],
+])('round-trips XOR and IFNA conditional rules from %s', async (reader, hash) => {
+  const bytes = readFileSync(`benchmarks/xlsx-logical-rules.${reader}.xlsx`);
+  expect(createHash('sha256').update(bytes).digest('hex')).toBe(hash);
+  const source: SheetJSWorkbook = XLSX.read(bytes, { bookFiles: true });
+  const { file, report } = fromSheetJSWithRules(source);
+  expect(report.issues).toEqual(
+    expect.arrayContaining([
+      expect.objectContaining({ code: 'XLSX_FORMULA_CONDITIONAL_IMPORTED', count: 2 }),
+      expect.objectContaining({ code: 'CONDITIONAL_FORMATTING_UNSUPPORTED', count: 1 }),
+    ]),
+  );
+  expect(() => fromSheetJSWithRules(source, { unsupported: 'strict' })).toThrow(
+    'Strict compatibility check failed',
+  );
+  const book = await createWorkbook();
+  try {
+    await book.importJSON(file);
+    const [sheet] = book.getSheets();
+    const conditions = await sheet.getConditionalFormats();
+    expect(conditions.map(({ condition }) => condition)).toEqual([
+      { kind: 'formula', expression: 'XOR(ISNUMBER($A1),ISNUMBER($B1))' },
+      { kind: 'formula', expression: 'IFNA(($D1>0),TRUE())' },
+    ]);
+    expect(await sheet.getConditionalStyles('C1:C2')).toEqual([{ bold: true }, {}]);
+    expect(await sheet.getConditionalStyles('E1:E2')).toEqual([{ bold: true }, {}]);
+    await sheet.range('B1:B2').setValues([[9], ['text']]);
+    await sheet.range('D1:D2').setValues([[-3], [3]]);
+    expect(await sheet.getConditionalStyles('C1:C2')).toEqual([{}, { bold: true }]);
+    expect(await sheet.getConditionalStyles('E1:E2')).toEqual([{}, { bold: true }]);
+    const exported = writeXlsx(await book.toNativeJSON(), XLSX);
+    const workbook: SheetJSWorkbook = XLSX.read(exported.bytes, { bookFiles: true });
+    const xml = new TextDecoder().decode(workbook.files!['xl/worksheets/sheet1.xml'].content);
+    expect(xml).toContain('<formula>_xlfn.XOR(ISNUMBER($A1),ISNUMBER($B1))</formula>');
+    expect(xml).toContain('<formula>_xlfn.IFNA(($D1&gt;0),TRUE())</formula>');
+    const restored = fromSheetJSWithRules(workbook).file;
+    if (restored.schemaVersion !== 5) throw new Error('Expected conditional formatting');
+    expect(restored.sheets[0].conditionalFormats.map(({ condition }) => condition)).toEqual(
+      conditions.map(({ condition }) => condition),
+    );
+  } finally {
+    await book.deleteStorage();
+  }
+});
+
 it('round-trips custom validation with relative, mixed and absolute references', async () => {
   for (const fixture of ['source.xlsx', 'calc-saved.xlsx']) {
     const path = `benchmarks/xlsx-custom-validation-reader-2026-12-03/${fixture}`;

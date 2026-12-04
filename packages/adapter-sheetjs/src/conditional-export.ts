@@ -10,6 +10,7 @@ import type { CompatibilityReport } from './types.js';
 import { isXlsxDecimalBound } from './validation-decimal.js';
 import { textConditionalFormula } from './conditional-text.js';
 import { conditionalFormula } from './conditional-formula.js';
+import { toXlsxFormula } from './formula.js';
 
 const comparisons = { eq: '=', neq: '<>', lt: '<', lte: '<=', gt: '>', gte: '>=' } as const;
 
@@ -88,7 +89,7 @@ export function planConditionalExport(
             ? formulaRule.expression
             : undefined;
     if (!expression) continue;
-    const formula = expression
+    const formula = toXlsxFormula(expression)
       .replaceAll('&', '&amp;')
       .replaceAll('<', '&lt;')
       .replaceAll('>', '&gt;');

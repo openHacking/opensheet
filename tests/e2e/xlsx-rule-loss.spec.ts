@@ -1135,6 +1135,75 @@ for (const reader of ['openpyxl', 'calc']) {
   });
 }
 
+for (const reader of ['openpyxl', 'calc']) {
+  test(`round-trips ${reader} XOR and IFNA formatting through both XLSX workers`, async ({
+    page,
+  }, testInfo) => {
+    const fixture = readFileSync(
+      new URL(`../../benchmarks/xlsx-logical-rules.${reader}.xlsx`, import.meta.url),
+    );
+    await page.goto('/#budget');
+    await expect(page.locator('#scene-select')).toBeEnabled();
+    const review = page.getByRole('dialog', { name: 'Compatibility report' });
+    await page
+      .locator('#file')
+      .setInputFiles({ name: 'logic.xlsx', mimeType: 'application/octet-stream', buffer: fixture });
+    await expect(review).toContainText('Formula conditional formatting imported');
+    await expect(review).toContainText('Some conditional formatting rules were omitted');
+    await review.getByRole('button', { name: 'Import converted workbook' }).click();
+    await expect(page.getByRole('tab', { name: 'Logic rules', exact: true })).toBeVisible();
+    const history = await page.evaluate(async () => {
+      const book = window.opensheet.getWorkbook();
+      const [sheet] = book.getSheets();
+      const styles = async () => [
+        await sheet.getConditionalStyles('C1:C2'),
+        await sheet.getConditionalStyles('E1:E2'),
+      ];
+      const initial = await styles();
+      await sheet.range('B1:D2').setValues([
+        [9, 'parity', -3],
+        ['text', 'parity', 3],
+      ]);
+      const edited = await styles();
+      await book.undo();
+      const undone = await styles();
+      await book.redo();
+      return { initial, edited, undone };
+    });
+    const initial = [
+      [{ bold: true }, {}],
+      [{ bold: true }, {}],
+    ];
+    const edited = [
+      [{}, { bold: true }],
+      [{}, { bold: true }],
+    ];
+    expect(history).toEqual({ initial, edited, undone: initial });
+    await page.locator('#export-xlsx').click();
+    await expect(review).toContainText('Formula conditional formatting written to XLSX');
+    const download = page.waitForEvent('download');
+    await review.getByRole('button', { name: 'Download converted XLSX' }).click();
+    const path = testInfo.outputPath('logical-rules-roundtrip.xlsx');
+    await (await download).saveAs(path);
+    const prior = await page.evaluate(() => window.opensheet.getWorkbook().id);
+    await page.locator('#file').setInputFiles(path);
+    await expect(review).toContainText('Formula conditional formatting imported');
+    await review.getByRole('button', { name: 'Import converted workbook' }).click();
+    await page.waitForFunction((id) => window.opensheet.getWorkbook().id !== id, prior);
+    await page.reload();
+    await expect(page.getByRole('tab', { name: 'Logic rules', exact: true })).toBeVisible();
+    expect(
+      await page.evaluate(async () => {
+        const [sheet] = window.opensheet.getWorkbook().getSheets();
+        return [
+          await sheet.getConditionalStyles('C1:C2'),
+          await sheet.getConditionalStyles('E1:E2'),
+        ];
+      }),
+    ).toEqual(edited);
+  });
+}
+
 test('round-trips formula conditional formatting after an edit to a relative dependency', async ({
   page,
 }) => {
