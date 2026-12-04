@@ -10,16 +10,21 @@ const [output, ...options] = process.argv.slice(2);
 const reviewOptions = options.filter((option) => option.startsWith('--api-review='));
 const review = reviewOptions[0]?.slice('--api-review='.length);
 const historicalUpgrade = options.includes('--historical-upgrade');
+const browserConsumers = options.includes('--browser-consumers');
 if (
   !output ||
   reviewOptions.length > 1 ||
   (reviewOptions.length && !review) ||
   (historicalUpgrade && !review) ||
   new Set(options).size !== options.length ||
-  options.some((option) => option !== '--historical-upgrade' && !reviewOptions.includes(option))
+  options.some(
+    (option) =>
+      !['--historical-upgrade', '--browser-consumers'].includes(option) &&
+      !reviewOptions.includes(option),
+  )
 )
   throw new Error(
-    'Usage: node scripts/release-pack-acceptance.mjs NEW_REPORT.json [--api-review=REVIEWED_REPORT.json [--historical-upgrade]]',
+    'Usage: node scripts/release-pack-acceptance.mjs NEW_REPORT.json [--api-review=REVIEWED_REPORT.json [--historical-upgrade]] [--browser-consumers]',
   );
 const root = process.cwd();
 const hash = (bytes) => createHash('sha256').update(bytes).digest('hex');
@@ -38,12 +43,13 @@ const save = (flag = 'w') =>
   writeFileSync(output, JSON.stringify(report, null, 2) + '\n', { flag });
 save('wx');
 const consumer = mkdtempSync(join(tmpdir(), 'opensheet-release-pack-'));
+const archives = join(consumer, 'tarballs');
 try {
   const directories = readdirSync(join(root, 'packages'), { withFileTypes: true })
     .filter((d) => d.isDirectory())
     .map((d) => d.name)
     .sort();
-  mkdirSync(join(consumer, 'tarballs'));
+  mkdirSync(archives);
   mkdirSync(join(consumer, 'pack-probes'));
   const dependencies = { react: '19.2.0', '@types/react': '19.2.2', vue: '3.5.42' },
     overrides = {};
@@ -51,7 +57,7 @@ try {
     const packageDir = join(root, 'packages', folder);
     const original = JSON.parse(readFileSync(join(packageDir, 'package.json'), 'utf8'));
     assert.equal(original.version, version, folder);
-    const archive = join(consumer, 'tarballs', `${folder}.tgz`),
+    const archive = join(archives, `${folder}.tgz`),
       repeat = join(consumer, 'pack-probes', `${folder}-repeat.tgz`),
       direct = join(consumer, 'pack-probes', `${folder}-direct.tgz`);
     execFileSync('pnpm', ['pack', '--out', direct], {
@@ -119,6 +125,7 @@ try {
     const item = {
       name: manifest.name,
       version: manifest.version,
+      file: `${folder}.tgz`,
       sha256: hash(first),
       repeatSha256: hash(second),
       identical: first.equals(second),
@@ -291,19 +298,21 @@ void [reader,toSheetJS(file),exportRange,createOpenSheet,ReactView,VueView,Canva
     save();
     execFileSync(
       process.execPath,
-      [join(root, 'scripts/verify-reviewed-api.mjs'), review, join(consumer, 'tarballs'), path],
+      [join(root, 'scripts/verify-reviewed-api.mjs'), review, archives, path],
       { stdio: 'inherit' },
     );
     report.api.matched = true;
     report.api.sha256 = hash(readFileSync(path));
   }
-  if (historicalUpgrade) {
-    const archives = join(consumer, 'tarballs');
-    const packages = ['core', 'formula'].map((name) => ({
-      file: `${name}.tgz`,
-      sha256: report.packages.find((item) => item.name === `@opensheetjs/${name}`).sha256,
-    }));
+  const packages = report.packages.map(({ name, version, file, sha256 }) => ({
+    name,
+    version,
+    file,
+    sha256,
+  }));
+  if (historicalUpgrade || browserConsumers)
     writeFileSync(join(archives, 'manifest.json'), JSON.stringify({ packages }), { flag: 'wx' });
+  if (historicalUpgrade) {
     const path = output.replace(/\.json$/, '') + '.historical.json';
     report.historicalUpgrade = { path, passed: false };
     save();
@@ -331,9 +340,58 @@ void [reader,toSheetJS(file),exportRange,createOpenSheet,ReactView,VueView,Canva
       'firefox',
       'webkit',
     ]);
-    for (const { file, sha256 } of packages)
-      assert.equal(historical.candidate[`${file.replace('.tgz', '')}Sha256`], sha256);
+    for (const folder of ['core', 'formula'])
+      assert.equal(
+        historical.candidate[`${folder}Sha256`],
+        packages.find(({ file }) => file === `${folder}.tgz`).sha256,
+      );
     report.historicalUpgrade = { path, passed: true, sha256: hash(bytes) };
+  }
+  if (browserConsumers) {
+    report.browserConsumers = {};
+    const browsers = ['chromium', 'firefox', 'webkit'];
+    for (const kind of ['framework', 'esbuild']) {
+      const path = output.replace(/\.json$/, '') + `.${kind}.json`;
+      report.browserConsumers[kind] = { path, passed: false };
+      save();
+      const framework = kind === 'framework';
+      const script = framework ? 'framework-acceptance.mjs' : 'esbuild-consumer-acceptance.mjs';
+      const args = framework ? [`--output=${path}`, `--artifacts=${archives}`] : [path, archives];
+      execFileSync(process.execPath, [join(root, 'scripts', script), ...args], {
+        stdio: 'inherit',
+      });
+      const bytes = readFileSync(path);
+      const detail = JSON.parse(bytes);
+      assert.ok(detail.finishedAt && !detail.error, `${kind}: consumer did not finish`);
+      const folders = ['formula', 'core', 'renderer', 'plugin-sdk', 'opensheet'];
+      if (framework) folders.push('react', 'vue');
+      assert.deepEqual(
+        detail.packages,
+        folders.map((folder) => {
+          const { name, version, sha256 } = packages.find(({ file }) => file === `${folder}.tgz`);
+          return { name, version, sha256 };
+        }),
+        `${kind}: consumer archive inventory differs`,
+      );
+      if (framework) {
+        assert.ok(detail.results.every(({ status }) => status === 'passed'));
+        assert.deepEqual(
+          detail.results
+            .map(({ engine, framework, mode }) => `${engine}/${framework}/${mode}`)
+            .sort(),
+          browsers.flatMap((engine) =>
+            ['react', 'vue'].flatMap((framework) =>
+              ['development', 'hydration', 'production'].map(
+                (mode) => `${engine}/${framework}/${mode}`,
+              ),
+            ),
+          ),
+        );
+      } else {
+        assert.deepEqual(detail.results.map(({ engine }) => engine).sort(), browsers);
+      }
+      report.browserConsumers[kind] = { path, passed: true, sha256: hash(bytes) };
+    }
   }
   report.finishedAt = new Date().toISOString();
   save();

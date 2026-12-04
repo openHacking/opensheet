@@ -94,6 +94,21 @@ node scripts/release-pack-acceptance.mjs benchmarks/NEW_RELEASE.json \
   --historical-upgrade
 ```
 
+## Browser consumer matrix (2026-12-04)
+
+The workspace CI job installs the staged candidate archives through these consumer paths.
+
+| Consumer | Scenarios |
+| --- | --- |
+| Node and TypeScript | Import all ten packages, exercise representative APIs and verify installed contracts. |
+| Historical core | Restore and upgrade a workbook from 0.1.1 and reopen the retained source in the old reader. |
+| React and Vue with Vite | Development, production and hydration for each framework in Chromium, Firefox and WebKit. |
+| esbuild | Editor with CSS and a real Worker, strict CSP with a negative control, and the headless example with an explicit Worker URL in all three browsers. |
+
+The framework and esbuild fixtures each install into a separate consumer and check their input archive SHA-256 digests before installation. The release report records both fixture report digests after checking the archive inventories and the complete result matrix. CI retains the reports and lockfiles in the `release-consumer` artifact. The separate Node utility acceptance job step exercises native reads and frozen reinstall. [CI workflow](../.github/workflows/ci.yml), [Node utility scenarios](node-usage.md#verify-installed-packages).
+
+Reproduce by adding `--browser-consumers` to the historical workbook gate command above. For the release notes and upgrade steps, use the [release documentation templates](api-compatibility.md#release-documentation-templates).
+
 ## Named-commit rehearsal (2026-12-02)
 
 `clean-build-acceptance.mjs` accepts `--commit=REF`. It resolves the full commit SHA and extracts the committed package build inputs into two fresh directories. The archive excludes working-tree edits and untracked files. Both extractions reject tracked `dist` or `node_modules` entries before installing dependencies. Leaving out `--commit` retains the working-tree copy mode for development probes.

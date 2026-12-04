@@ -9,7 +9,7 @@ This candidate is not a stable release and has not been published to npm. Review
 - Expand spreadsheet workflows with multi-key filtering and sorting, fill and paste options, find/replace, annotations, and row, column and freeze controls.
 - Expand formula functions and documented coercion, error, date, lookup and reference behavior; retain explicit limits and documented differences from other spreadsheet applications.
 - Add native file verification, binary and JSON streaming, safer import boundaries, compatibility reporting and additional XLSX metadata handling.
-- Add internal validation and conditional-formatting prototypes; they are not persisted, enforced or available as end-user features. Add bounded inspection and revision-aware mutation APIs.
+- Add worksheet validation with warning and rejection policies, plus conditional formatting in the grid. Native backups preserve both rule collections. Add bounded inspection and revision-aware mutation APIs.
 - Improve Worker recovery, transaction fault handling, cancellation, browser support and keyboard navigation; add installed-package React, Vue, Vite and esbuild integration fixtures.
 - Add row-batched snapshot reads and Node JSON reading examples. Batch size bounds the returned matrix, not the complete source file, formula cache or process memory.
 
@@ -19,6 +19,7 @@ This candidate is not a stable release and has not been published to npm. Review
 - This is a preview API and behavior can change before a stable release. Review the [API guide](docs/api.md), [storage version policy](docs/adr/0001-native-format-versions.md) and compatibility reports before upgrading.
 - Native schema 3 remains the rule-free interchange format. The candidate reads and writes schema 4 for validation rules, schema 5 for conditional formatting and schema 6 for named ranges. Pre-0.1.1 persisted engine layouts remain unsupported. Retain a verified independent backup so the previous application can restore it if you roll back. [Upgrade and rollback policy](docs/adr/0001-native-format-versions.md).
 - `scanCells` cursors issued by 0.1.1 expire on upgrade. Start a new scan without the old cursor. [API changes since 0.1.1](docs/candidate-packaging.md#package-api-comparison-with-011-2026-12-03).
+- To upgrade an existing workbook to schema 6 while preserving rollback, publish a guarded copy and retain the original workbook and its history. [Worked migration from 0.1.1](docs/api-compatibility.md#worked-migration-from-011).
 - Strict cross-device performance, independent spreadsheet compatibility, native IME and assistive-technology gates remain open; local passing tests are not a v1 or industry-leading certification.
 
 ## 0.1.1 — 2026-10-08

@@ -418,6 +418,13 @@ self.onmessage = () => { try { new Function('return 1')(); self.postMessage({blo
       await browser.close();
     }
   }
+  report.finishedAt = new Date().toISOString();
+  save();
+} catch (error) {
+  report.error = String(error);
+  if (error.stderr) report.commandError = String(error.stderr).slice(-4000);
+  save();
+  throw error;
 } finally {
   if (server) await new Promise((resolveClose) => server.close(resolveClose));
   rmSync(consumer, { recursive: true, force: true });

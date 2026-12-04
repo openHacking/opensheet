@@ -31,12 +31,13 @@ jobs:
             ${{ runner.temp }}/opensheet-node-consumer.json
             ${{ runner.temp }}/opensheet-node-consumer.consumer-lock.yaml
       - run: pnpm exec playwright install --with-deps chromium webkit firefox
-      - name: Verify installed contracts, reviewed API changes and historical upgrades
+      - name: Verify installed packages, historical upgrades and browser consumers
         id: release-consumer
         run: >-
           node scripts/release-pack-acceptance.mjs "$RUNNER_TEMP/opensheet-release-consumer.json"
           --api-review=benchmarks/api-surface-0.1.1-to-0.2.0-dev.0-2026-12-04.json
           --historical-upgrade
+          --browser-consumers
       - uses: actions/upload-artifact@v4
         if: ${{ always() && steps.release-consumer.outcome != 'skipped' }}
         with:
@@ -48,12 +49,10 @@ jobs:
             ${{ runner.temp }}/opensheet-release-consumer.historical.json
             ${{ runner.temp }}/opensheet-release-consumer.historical.old-consumer-lock.yaml
             ${{ runner.temp }}/opensheet-release-consumer.historical.new-consumer-lock.yaml
-      - run: pnpm test:frameworks
-      - uses: actions/upload-artifact@v4
-        if: failure()
-        with:
-          name: framework-failures
-          path: test-results/
+            ${{ runner.temp }}/opensheet-release-consumer.framework.json
+            ${{ runner.temp }}/opensheet-release-consumer.framework.consumer-lock.yaml
+            ${{ runner.temp }}/opensheet-release-consumer.esbuild.json
+            ${{ runner.temp }}/opensheet-release-consumer.esbuild.consumer-lock.yaml
   browser:
     runs-on: ubuntu-latest
     timeout-minutes: 45
