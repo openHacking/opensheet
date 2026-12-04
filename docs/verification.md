@@ -1,5 +1,13 @@
 # Verification
 
+## Browser process termination during column deletion (2026-12-05)
+
+The fixture deletes two columns from a workbook with data on two pages, a filter on both a removed and a surviving column, a merge to the right of the deletion, and four cross-sheet formulas. Chromium, Firefox and WebKit terminate a dedicated browser process group before the IndexedDB head commits, after commit with the Worker reply withheld, and after acknowledgement. Each browser relaunches on its original profile.
+
+Before commit, at least three staged records survive the crash. Reopen reclaims them and restores the exact prior head, record bytes, size ledger and scratch state. An existing redo entry remains usable, and the deletion succeeds on retry. Both committed phases restore the same five original column IDs with the next ID unchanged, the two trimmed data rows, the remapped filter and merge, and all four formula expressions and values. Undo and redo restore those complete states. The acknowledged snapshot also matches the recovered stores byte for byte.
+
+All nine column-deletion crash cases passed, and the run with the related column and named-range tests passed all 24 cases. A control replaced the acknowledged deletion with an unrelated cell write that advanced the revision by the same amount. The recovered column-state check rejected it. The cases cover browser process termination on macOS with the operating system running. Physical power loss and Windows recovery remain outside the run. [Crash tests](../tests/e2e/column-delete-browser-crash.spec.ts), [transaction and index fault tests](../tests/e2e/filter-merge-column-fault.spec.ts).
+
 ## Browser process termination during named-range renames (2026-12-05)
 
 Chromium, Firefox and WebKit terminate a test-owned browser process group with `SIGKILL`, then relaunch the same profile. The operation renames a workbook-level definition referenced by formulas on three pages, a hard validation rule and a conditional format. A summary formula also uses a worksheet-scoped definition that shadows the original workbook name.
