@@ -1,0 +1,221 @@
+{
+  "reader": "LibreOffice 26.8.2.2 9dea406ab7695df6325b11b0e19fdca8db4b7276",
+  "sourceWriter": "openpyxl 3.1.5",
+  "artifacts": {
+    "source.xlsx": {
+      "sha256": "bf83bf2c4ddf6632199c9bfa9d966aecdc58ce224c64bf956a88bec723a61365",
+      "definitions": [
+        {
+          "name": "OrderChoices",
+          "localSheetId": null,
+          "reference": "'Lookup''s Data'!$A$1:$A$3"
+        },
+        {
+          "name": "SingleChoice",
+          "localSheetId": null,
+          "reference": "'Lookup''s Data'!$C$1"
+        },
+        {
+          "name": "DynamicChoices",
+          "localSheetId": null,
+          "reference": "OFFSET('Lookup''s Data'!$A$1,0,0,3,1)"
+        },
+        {
+          "name": "RelativeChoices",
+          "localSheetId": null,
+          "reference": "'Lookup''s Data'!A1:A3"
+        },
+        {
+          "name": "GridChoices",
+          "localSheetId": null,
+          "reference": "'Lookup''s Data'!$A$1:$B$2"
+        },
+        {
+          "name": "NoFallback",
+          "localSheetId": null,
+          "reference": "'Lookup''s Data'!$A$1:$A$3"
+        },
+        {
+          "name": "OrderChoices",
+          "localSheetId": "1",
+          "reference": "'Lookup''s Data'!$B$1:$B$2"
+        },
+        {
+          "name": "NoFallback",
+          "localSheetId": "1",
+          "reference": "OFFSET('Lookup''s Data'!$A$1,0,0,3,1)"
+        }
+      ],
+      "validation": {
+        "Orders": [
+          {
+            "range": "A2:A4",
+            "source": "=orderchoices",
+            "alert": "stop"
+          },
+          {
+            "range": "B2",
+            "source": "SingleChoice",
+            "alert": "warning"
+          },
+          {
+            "range": "C2",
+            "source": "DynamicChoices",
+            "alert": "stop"
+          },
+          {
+            "range": "D2",
+            "source": "RelativeChoices",
+            "alert": "stop"
+          },
+          {
+            "range": "E2",
+            "source": "GridChoices",
+            "alert": "stop"
+          },
+          {
+            "range": "F2",
+            "source": "NoFallback",
+            "alert": "stop"
+          }
+        ],
+        "Returns": [
+          {
+            "range": "A2:A4",
+            "source": "OrderChoices",
+            "alert": "stop"
+          },
+          {
+            "range": "B2",
+            "source": "NoFallback",
+            "alert": "stop"
+          }
+        ]
+      },
+      "lookupSheet": "Lookup's Data",
+      "lookupVisibility": "hidden",
+      "cachedOptions": {
+        "A1:A3": [
+          "007",
+          7,
+          true
+        ],
+        "B1:B2": [
+          "Return",
+          "Exchange"
+        ],
+        "C1": [
+          "Only"
+        ]
+      }
+    },
+    "calc-saved.xlsx": {
+      "sha256": "762ecb1d2e4819c5650945e1b63640b47835e175dd992bd597fee96561a7dedc",
+      "definitions": [
+        {
+          "name": "DynamicChoices",
+          "localSheetId": null,
+          "reference": "OFFSET('Lookup''s Data'!$A$1,0,0,3,1)"
+        },
+        {
+          "name": "GridChoices",
+          "localSheetId": null,
+          "reference": "'Lookup''s Data'!$A$1:$B$2"
+        },
+        {
+          "name": "NoFallback",
+          "localSheetId": null,
+          "reference": "'Lookup''s Data'!$A$1:$A$3"
+        },
+        {
+          "name": "OrderChoices",
+          "localSheetId": null,
+          "reference": "'Lookup''s Data'!$A$1:$A$3"
+        },
+        {
+          "name": "RelativeChoices",
+          "localSheetId": null,
+          "reference": "'Lookup''s Data'!A1:A3"
+        },
+        {
+          "name": "SingleChoice",
+          "localSheetId": null,
+          "reference": "'Lookup''s Data'!$C$1"
+        },
+        {
+          "name": "NoFallback",
+          "localSheetId": "1",
+          "reference": "OFFSET('Lookup''s Data'!$A$1,0,0,3,1)"
+        },
+        {
+          "name": "OrderChoices",
+          "localSheetId": "1",
+          "reference": "'Lookup''s Data'!$B$1:$B$2"
+        }
+      ],
+      "validation": {
+        "Orders": [
+          {
+            "range": "A2:A4",
+            "source": "OrderChoices",
+            "alert": "stop"
+          },
+          {
+            "range": "B2",
+            "source": "SingleChoice",
+            "alert": "warning"
+          },
+          {
+            "range": "C2",
+            "source": "DynamicChoices",
+            "alert": "stop"
+          },
+          {
+            "range": "D2",
+            "source": "RelativeChoices",
+            "alert": "stop"
+          },
+          {
+            "range": "E2",
+            "source": "GridChoices",
+            "alert": "stop"
+          },
+          {
+            "range": "F2",
+            "source": "NoFallback",
+            "alert": "stop"
+          }
+        ],
+        "Returns": [
+          {
+            "range": "A2:A4",
+            "source": "Returns!OrderChoices",
+            "alert": "stop"
+          },
+          {
+            "range": "B2",
+            "source": "Returns!NoFallback",
+            "alert": "stop"
+          }
+        ]
+      },
+      "lookupSheet": "Lookup's Data",
+      "lookupVisibility": "hidden",
+      "cachedOptions": {
+        "A1:A3": [
+          "007",
+          7,
+          true
+        ],
+        "B1:B2": [
+          "Return",
+          "Exchange"
+        ],
+        "C1": [
+          "Only"
+        ]
+      }
+    }
+  },
+  "scope": "One stable Calc save. Excel execution and live links to source data in OpenSheet were not exercised."
+}

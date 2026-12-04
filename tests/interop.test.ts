@@ -4683,6 +4683,98 @@ it.each([true, false])(
   },
 );
 
+it.each(['source', 'calc-saved'])(
+  'imports scoped named validation lists from %s',
+  async (fixture) => {
+    const parsed: SheetJSWorkbook = XLSX.read(
+      readFileSync(`benchmarks/xlsx-named-list-validation-2026-12-05/${fixture}.xlsx`),
+      { bookFiles: true, cellFormula: true },
+    );
+    const expected = [
+      [
+        { kind: 'list', values: ['007', 7, true], allowBlank: false, policy: 'reject' },
+        { kind: 'list', values: ['Only'], allowBlank: true, policy: 'warn' },
+        { kind: 'list', values: ['007', 7, true], allowBlank: false, policy: 'reject' },
+      ],
+      [{ kind: 'list', values: ['Return', 'Exchange'], allowBlank: false, policy: 'reject' }],
+      [],
+    ];
+    for (const convert of [fromSheetJSWithRules, fromSheetJSWithValidation]) {
+      const { file, report } = convert(parsed);
+      if (file.schemaVersion === 3) throw new Error('Expected list validation');
+      expect(file.sheets.map(({ validation }) => validation.map(({ rule }) => rule))).toEqual(
+        expected,
+      );
+      expect(report.issues.filter(({ code }) => code === 'DATA_VALIDATION_UNSUPPORTED')).toEqual([
+        expect.objectContaining({ count: 3 }),
+        expect.objectContaining({ count: 1 }),
+      ]);
+      expect(() => convert(parsed, { unsupported: 'strict' })).toThrow(
+        expect.objectContaining({ code: 'UNSUPPORTED_FEATURE' }),
+      );
+    }
+    const { file } = fromSheetJSWithRules(parsed);
+    const book = await createWorkbook();
+    try {
+      await book.importJSON(file);
+      const [orders, returns, source] = book.getSheets();
+      await expect(returns.range('A2').setValues([[7]])).rejects.toMatchObject({
+        code: 'VALIDATION_REJECTED',
+      });
+      await orders.range('A2').setValues([[7]]);
+      await source.range('A2').setValues([[8]]);
+      expect((await orders.getValidationRules())[0].rule).toEqual(expected[0][0]);
+      const readback = fromSheetJSWithRules(
+        XLSX.read(writeXlsx(await book.toNativeJSON(), XLSX).bytes, {
+          bookFiles: true,
+          cellFormula: true,
+        }),
+      ).file;
+      if (readback.schemaVersion === 3) throw new Error('Expected reimported list validation');
+      expect(
+        readback.sheets.slice(0, 2).map(({ validation }) => validation.map(({ rule }) => rule)),
+      ).toEqual(expected.slice(0, 2));
+    } finally {
+      await book.deleteStorage();
+    }
+  },
+);
+
+it('requires corroborated name scope and keeps ambiguous local list names from falling back', () => {
+  const bytes = readFileSync('benchmarks/xlsx-named-list-validation-2026-12-05/source.xlsx');
+  const read = () => {
+    const workbook = XLSX.read(bytes, { bookFiles: true });
+    return { workbook: workbook as SheetJSWorkbook, properties: workbook.Workbook! };
+  };
+  const altered = read();
+  altered.properties.Names!.find(({ Name }) => Name === 'SingleChoice')!.Ref =
+    "'Lookup''s Data'!$B$1";
+  const missingLocal = read();
+  missingLocal.properties.Names = missingLocal.properties.Names!.filter(
+    ({ Sheet }) => Sheet == null,
+  );
+  for (const { workbook: parsed } of [altered, missingLocal]) {
+    const { report } = fromSheetJSWithRules(parsed);
+    expect(report.issues.some(({ code }) => code === 'XLSX_RANGE_LIST_VALIDATION_IMPORTED')).toBe(
+      false,
+    );
+  }
+  const duplicate = read();
+  const part = duplicate.workbook.files!['xl/workbook.xml'];
+  const raw = new TextDecoder().decode(part.content);
+  const local = raw.match(
+    /<definedName name="OrderChoices" localSheetId="1">[^<]+<\/definedName>/,
+  )![0];
+  part.content = new TextEncoder().encode(raw.replace(local, local + local));
+  const names = duplicate.properties.Names!;
+  const index = names.findIndex(({ Name, Sheet }) => Name === 'OrderChoices' && Sheet === 1);
+  names.splice(index, 0, { ...names[index] });
+  const { file } = fromSheetJSWithRules(duplicate.workbook);
+  if (file.schemaVersion === 3) throw new Error('Expected unaffected global lists');
+  expect(file.sheets[0].validation).toHaveLength(3);
+  expect(file.sheets[1].validation).toEqual([]);
+});
+
 it('omits list rules when raw Boolean formulas and parsed values disagree', () => {
   const fixture = readFileSync('benchmarks/xlsx-list-validation-reader-2026-12-03/calc-saved.xlsx');
   for (const address of ['F4', 'B4']) {

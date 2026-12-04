@@ -17,6 +17,7 @@ import {
 import { importCell } from './cells.js';
 import { add, finish, report } from './report.js';
 import {
+  rawWorkbookListNames,
   rawHyperlinkTargets,
   reportWorksheetLosses,
   reportWorksheetStructure,
@@ -29,7 +30,7 @@ import {
 import { createPrecedenceNormalizer } from './formula.js';
 import { inspectXlsxText } from './text-recovery.js';
 import { definedNameIndex, referencesDefinedName } from './defined-name-scan.js';
-import { planDefinedNameImport, type XlsxName } from './defined-name-mapping.js';
+import { planDefinedNameImport, verifiedListNames, type XlsxName } from './defined-name-mapping.js';
 import {
   planValidationImport,
   verifiedListSource,
@@ -255,6 +256,7 @@ function convertSheetJS(
       readDifferentialFormat(xml, conditionalSources.colors),
     ) ?? [];
   const textInspection = inspectXlsxText(textParts);
+  let lookupListName: ReturnType<typeof verifiedListNames> | null = null;
   const listSheets = new Map<string, ReturnType<typeof verifiedListSource> | undefined>();
   let listSheetBytes = 16 * 1024 * 1024;
   const resolveListSheet = (requested: string) => {
@@ -549,6 +551,17 @@ function convertSheetJS(
         },
         sh.merges,
         resolveListSheet,
+        (formula) => {
+          if (!definedNames?.length) return;
+          if (lookupListName === null) {
+            const raw = rawWorkbookListNames(
+              input.files?.['xl/workbook.xml']?.content,
+              input.SheetNames.length,
+            );
+            lookupListName = raw && verifiedListNames(definedNames, raw, input.SheetNames);
+          }
+          return lookupListName?.(formula, index);
+        },
       );
     const blocks = new Map<string, CellRecord[]>();
     const issue = (

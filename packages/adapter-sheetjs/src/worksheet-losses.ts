@@ -455,6 +455,44 @@ function relationshipTarget(target: string): string | undefined {
 }
 
 const mainNamespace = 'http://schemas.openxmlformats.org/spreadsheetml/2006/main';
+
+export function rawWorkbookListNames(content: unknown, sheetCount: number) {
+  if (!(content instanceof Uint8Array) || content.byteLength > 4 * 1024 * 1024) return;
+  const workbook = directXmlChildren(
+    decodeXml(content),
+    'workbook',
+    1,
+    (name) => name === 'definedNames',
+    1_000_000,
+  );
+  if (workbook?.fields.get('xmlns') !== mainNamespace || !workbook.children.length) return;
+  const names = directXmlChildren(workbook.children[0].xml, 'definedNames', 8192);
+  if (!names || names.fields.has('xmlns')) return;
+  const result: Array<{ name: string; scope: number | null; ref: string; callable: boolean }> = [];
+  for (const { name, fields, body } of names.children) {
+    const label = fields?.get('name');
+    const local = fields?.get('localSheetId');
+    if (
+      name !== 'definedName' ||
+      !fields ||
+      !label ||
+      fields.has('xmlns') ||
+      body.includes('<') ||
+      (local !== undefined && (!/^\d+$/.test(local) || Number(local) >= sheetCount))
+    )
+      return;
+    result.push({
+      name: label,
+      scope: local === undefined ? null : Number(local),
+      ref: xmlAttribute(body),
+      callable: ['function', 'vbProcedure', 'xlm'].some((key) => {
+        const value = fields.get(key);
+        return value !== undefined && value !== '0' && value !== 'false';
+      }),
+    });
+  }
+  return result;
+}
 const relationshipNamespace = 'http://schemas.openxmlformats.org/officeDocument/2006/relationships';
 const packageRelationshipNamespace = 'http://schemas.openxmlformats.org/package/2006/relationships';
 

@@ -7,6 +7,8 @@ import {
   transformReferences,
 } from '@opensheetjs/formula';
 import { referencesDefinedName } from './defined-name-scan.js';
+import { listSourceRange } from './validation-list.js';
+import type { rawWorkbookListNames } from './worksheet-losses.js';
 
 export type XlsxName = {
   Name: string;
@@ -20,6 +22,58 @@ type Entry = { name: string; scope: number | null; target: IndexedTarget | null;
 const MAX_NAMES = 8192;
 const MAX_NAME_TEXT = 1_000_000;
 const reserved = /^_xl(?:nm|fn|ws)\./i;
+
+export function verifiedListNames(
+  parsed: readonly XlsxName[],
+  raw: NonNullable<ReturnType<typeof rawWorkbookListNames>>,
+  sheetNames: readonly string[],
+) {
+  const expression = (ref: string) => ref.trim().replace(/^=/, '');
+  const sheets = new Map(sheetNames.map((name, i) => [name.toUpperCase(), i]));
+  if (
+    sheets.size !== sheetNames.length ||
+    raw.length !== parsed.length ||
+    raw.some(({ name, scope, ref }, i) => {
+      const item = parsed[i];
+      return (
+        item.Name !== name ||
+        (item.Sheet ?? null) !== scope ||
+        typeof item.Ref !== 'string' ||
+        expression(item.Ref) !== expression(ref)
+      );
+    })
+  )
+    return;
+  const definitions = new Map<string, ReturnType<typeof listSourceRange>>();
+  const key = (scope: number | null, name: string) => `${scope ?? 'global'}:${name.toUpperCase()}`;
+  for (const { name, scope, ref, callable } of raw) {
+    const id = key(scope, name);
+    const target =
+      !definitions.has(id) && !callable && isFormulaName(name) && !reserved.test(name)
+        ? listSourceRange(expression(ref))
+        : undefined;
+    definitions.set(id, target?.sheet ? target : undefined);
+  }
+  return (formula: string, sheetIndex: number) => {
+    if (formula.length > 512) return;
+    try {
+      const name = parseNamedFormula(formula);
+      if (name.kind !== 'name') return;
+      const qualifier = name.sheet?.toUpperCase();
+      if (qualifier !== undefined) {
+        if (/[\[\]:]/.test(qualifier)) return;
+        const scope = sheets.get(qualifier);
+        return scope === undefined ? undefined : definitions.get(key(scope, name.name));
+      }
+      const local = key(sheetIndex, name.name);
+      return definitions.has(local)
+        ? definitions.get(local)
+        : definitions.get(key(null, name.name));
+    } catch {
+      return;
+    }
+  };
+}
 
 function readTarget(
   input: unknown,

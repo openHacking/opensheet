@@ -893,6 +893,53 @@ for (const fixture of ['source.xlsx', 'calc-saved.xlsx']) {
 }
 
 for (const fixture of ['source.xlsx', 'calc-saved.xlsx']) {
+  test(`restores scoped named list validation from ${fixture}`, async ({ page }) => {
+    const buffer = readFileSync(
+      new URL(`../../benchmarks/xlsx-named-list-validation-2026-12-05/${fixture}`, import.meta.url),
+    );
+    await page.goto('/#budget');
+    await expect(page.locator('#scene-select')).toBeEnabled();
+    await page
+      .locator('#file')
+      .setInputFiles({ name: fixture, mimeType: 'application/octet-stream', buffer });
+    const review = page.getByRole('dialog', { name: 'Compatibility report' });
+    await expect(review).toContainText('Source edits will not update the options');
+    await expect(review).toContainText('Some data validation rules are not imported');
+    await review.getByRole('button', { name: 'Import converted workbook' }).click();
+    await expect(page.getByRole('tab', { name: 'Orders', exact: true })).toBeVisible();
+    const orders = ['007', '7', 'TRUE'];
+    const returns = ['Return', 'Exchange'];
+    const selectA2 = async () => {
+      await page.evaluate(() => {
+        const app = window.opensheet;
+        const selected = app.selection.get();
+        const sheet = app
+          .getWorkbook()
+          .getSheets()
+          .find(({ id }) => id === selected?.sheetId)!;
+        app.selection.set({ sheetId: sheet.id, ...sheet.range('A2').bounds });
+      });
+      return page.getByRole('combobox', { name: 'Choose a value for A2' });
+    };
+    const ordersDropdown = await selectA2();
+    await expect(ordersDropdown.getByRole('option')).toHaveText(['Choose value', ...orders]);
+    await ordersDropdown.selectOption({ label: '7' });
+    await expect.poll(() => readForPoll(page, 'A2')).toEqual([[7]]);
+    await page.getByRole('tab', { name: 'Returns', exact: true }).click();
+    const returnsDropdown = await selectA2();
+    await expect(returnsDropdown.getByRole('option')).toHaveText(['Choose value', ...returns]);
+    await returnsDropdown.selectOption({ label: 'Exchange' });
+    await expect.poll(() => readForPoll(page, 'A2', 1)).toEqual([['Exchange']]);
+    await page.reload();
+    await expect(page.getByRole('tab', { name: 'Orders', exact: true })).toBeVisible();
+    await page.getByRole('tab', { name: 'Returns', exact: true }).click();
+    const reopened = await selectA2();
+    await expect(reopened.getByRole('option')).toHaveText(['Choose value', ...returns]);
+    await expect.poll(() => readForPoll(page, 'A2', 1)).toEqual([['Exchange']]);
+  });
+}
+
+for (const fixture of ['source.xlsx', 'calc-saved.xlsx']) {
   test(`round-trips text-length validation from ${fixture}`, async ({ page }) => {
     const buffer = readFileSync(
       new URL(

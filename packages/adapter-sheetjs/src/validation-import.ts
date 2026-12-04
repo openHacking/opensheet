@@ -187,6 +187,7 @@ export function planValidationImport(
   readChoice: ReadChoice,
   merges: readonly Rect[],
   resolveSheet?: (name: string) => ReturnType<typeof verifiedListSource> | undefined,
+  resolveName?: (formula: string) => ReturnType<typeof listSourceRange>,
 ) {
   const { rules: sources, dateSystem: rawDateSystem } = source;
   const candidates: Candidate[] = [];
@@ -197,7 +198,7 @@ export function planValidationImport(
   const unverifiable = { error: '#LIMIT!' };
   let listReads = 0;
   const readListRange = (formula: string) => {
-    const target = listSourceRange(formula);
+    const target = listSourceRange(formula) ?? resolveName?.(formula);
     if (!target) return;
     const { sheet, range } = target;
     const source = sheet === undefined ? local : resolveSheet?.(sheet);
