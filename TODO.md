@@ -822,6 +822,7 @@ All unchecked items are **planned**, not implemented or verified by this documen
 ## H. Integration, API and plugins
 
 - [ ] **DX-01 — Review and freeze the beta contract.** P1 / M3 / L / API maintainer / deps: M2 required functionality, COR-02.
+  - [x] Document every registered workbook command (2026-12-04). The reference covers command-specific validation and shared publication, errors and history rules. The API manifest links to the reference, and the workspace check requires exactly one documented row for each registered command. [Verification](docs/verification.md#workbook-command-reference-coverage-2026-12-04).
   - [x] Preserve signed zero in command-ID retry checks (2026-12-04). The host and Worker return the prior result for an identical envelope and reject a reused ID whose numeric input changed from `-0` to `0`. Three-browser coverage includes queued requests, acknowledged edits, and approved validation warnings. [Verification](docs/verification.md#signed-zero-in-command-retry-identity-2026-12-04).
   - Deliver: API/command/schema/error version policy; promises, cancellation, revisions, limits and disposal semantics; generated API diffs.
   - Accept: consumer fixtures reject accidental breaking changes; experimental surfaces are separate; every command documents validation, atomicity, history and errors.

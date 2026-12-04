@@ -1,5 +1,11 @@
 # Verification
 
+## Workbook command reference coverage (2026-12-04)
+
+The command reference covers all 36 schemas registered by the candidate. It includes runtime checks beyond payload shapes, such as staged cell preconditions, merge boundaries, the last visible sheet and named-range scope. It also describes shared publication, cancellation and history behavior and calls out no-op cases. The generated API manifest links to it. [Command reference](commands.md).
+
+The workspace regression compares the command rows against the source registry. Removed and duplicate rows both fail the comparison. The review checked partial and complete merge intersections, transaction commands that queue before final publication, and the difference between an absent copy source and an explicitly blank styled cell. Behavioral fixtures continue to exercise the Worker separately. [Coverage check](../tests/version-consistency.test.ts).
+
 ## Signed zero in command retry identity (2026-12-04)
 
 An envelope that writes `-0` keeps that value after reopen. Previously, reusing its command ID with `0` returned the earlier success because standard JSON serialization gave both numbers the same signature. The workbook host and Worker now use the same signature encoding. They return the original revision for an identical retry and reject the changed input with `INVALID_ARGUMENT`. Chromium, Firefox and WebKit cover acknowledged and queued commands and a command that required confirmation of a validation warning. All three paths commit once, retain the sign on reopen and undo in one step. [Browser tests](../tests/e2e/command-retry-isolation.spec.ts).

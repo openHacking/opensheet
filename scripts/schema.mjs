@@ -106,6 +106,7 @@ writeFileSync(
     ],
     docs: [
       'docs/api.md',
+      'docs/commands.md',
       'docs/plugins.md',
       'docs/implementation-status.md',
       'docs/storage-format.md',
