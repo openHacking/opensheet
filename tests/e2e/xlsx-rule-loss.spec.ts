@@ -588,6 +588,7 @@ test('publishes retained decimal validation after XLSX review and restores it on
   });
   const dialog = page.getByRole('dialog', { name: 'Compatibility report' });
   await expect(dialog).toContainText('Numeric validation rules imported from XLSX decimal rules');
+  await expect(dialog).toContainText('Custom input prompts and error messages were omitted');
   await expect(dialog).toContainText('Some data validation rules are not imported');
   expect(await page.evaluate(() => window.opensheet.getWorkbook().id)).toBe(original);
   await dialog.getByRole('button', { name: 'Import converted workbook' }).click();
@@ -605,6 +606,7 @@ test('publishes retained decimal validation after XLSX review and restores it on
     return {
       reject: await outcome('A102', -1),
       warning: await outcome('B1', -3),
+      prompted: await outcome('E1', -3),
       unsupported: await outcome('C1', 1),
       cells: await data.range('A1:F1').getValues(),
       unrelated: await other.range('A1').getValues(),
@@ -613,6 +615,7 @@ test('publishes retained decimal validation after XLSX review and restores it on
   expect(retained).toEqual({
     reject: 'VALIDATION_REJECTED',
     warning: 'VALIDATION_WARNING',
+    prompted: 'VALIDATION_REJECTED',
     unsupported: 'published',
     cells: [[5, -2, 1, 6, 9, 20]],
     unrelated: [['keep']],
@@ -626,8 +629,104 @@ test('publishes retained decimal validation after XLSX review and restores it on
       values: await data.range('A1:C1').getValues(),
     };
   });
-  expect(reopened).toEqual({ policies: ['reject', 'reject', 'warn'], values: [[5, -2, 1]] });
+  expect(reopened).toEqual({
+    policies: ['reject', 'reject', 'warn', 'reject'],
+    values: [[5, -2, 1]],
+  });
 });
+
+for (const fixture of ['source.xlsx', 'calc-saved.xlsx']) {
+  test(`retains rules with validation presentation from ${fixture}`, async ({ page }) => {
+    const buffer = readFileSync(
+      new URL(
+        `../../benchmarks/xlsx-validation-presentation-2026-12-05/${fixture}`,
+        import.meta.url,
+      ),
+    );
+    await page.goto('/#budget');
+    await expect(page.locator('#scene-select')).toBeEnabled();
+    const compatibility = page.getByRole('dialog', { name: 'Compatibility report' });
+    await page
+      .locator('#file')
+      .setInputFiles({ name: fixture, mimeType: 'application/octet-stream', buffer });
+    await expect(compatibility).toContainText(
+      'Custom input prompts and error messages were omitted',
+    );
+    await expect(compatibility).toContainText(
+      'List rules with hidden dropdowns use the OpenSheet choice control',
+    );
+    await expect(compatibility).toContainText(
+      'Information alerts use the OpenSheet validation warning review',
+    );
+    await expect(compatibility).not.toContainText('Positive numbers only.');
+    await compatibility.getByRole('button', { name: 'Import converted workbook' }).click();
+    await expect(page.getByRole('tab', { name: 'Order entry', exact: true })).toBeVisible();
+    const select = async (cell: string) => {
+      const address = page.getByRole('textbox', { name: 'Cell address' });
+      await address.fill(cell);
+      await address.press('Enter');
+      await expect(address).toHaveValue(cell);
+    };
+    await select('C2');
+    const choice = page.getByRole('combobox', { name: 'Choose a value for C2' });
+    await expect(choice.getByRole('option')).toHaveText(['Choose value', 'Open', 'Closed']);
+    await choice.selectOption({ label: 'Closed' });
+    await expect.poll(() => readForPoll(page, 'C2')).toEqual([['Closed']]);
+
+    await select('D6');
+    const formula = page.getByRole('combobox', { name: 'Formula bar' });
+    const warning = page.getByRole('dialog', { name: 'Review validation warnings' });
+    await formula.fill('-4');
+    await formula.press('Enter');
+    await expect(warning).toContainText('Order entry!D6');
+    expect(await readForPoll(page, 'D6')).toEqual([[4]]);
+    await warning.getByRole('button', { name: 'Cancel', exact: true }).click();
+    expect(await readForPoll(page, 'D6')).toEqual([[4]]);
+    await page.getByRole('button', { name: 'Dismiss draft from Order entry!D6' }).click();
+    await formula.fill('-5');
+    await formula.press('Enter');
+    await warning.getByRole('button', { name: 'Save anyway' }).click();
+    await expect.poll(() => readForPoll(page, 'D6')).toEqual([[-5]]);
+
+    await page.locator('#export-xlsx').click();
+    await expect(compatibility).toContainText(
+      'Numeric validation rules written as XLSX decimal rules',
+    );
+    const save = page.waitForEvent('download');
+    await compatibility.getByRole('button', { name: 'Download converted XLSX' }).click();
+    const download = await save;
+    const prior = await page.evaluate(() => window.opensheet.getWorkbook().id);
+    await page.locator('#file').setInputFiles({
+      name: 'presentation-roundtrip.xlsx',
+      mimeType: 'application/octet-stream',
+      buffer: readFileSync((await download.path())!),
+    });
+    await expect(compatibility).toContainText('Numeric validation rules imported');
+    await expect(compatibility).not.toContainText(
+      'Custom input prompts and error messages were omitted',
+    );
+    await compatibility.getByRole('button', { name: 'Import converted workbook' }).click();
+    await page.waitForFunction((id) => window.opensheet.getWorkbook().id !== id, prior);
+    await page.reload();
+    await expect(page.getByRole('tab', { name: 'Order entry', exact: true })).toBeVisible();
+    expect(await readForPoll(page, 'D6')).toEqual([[-5]]);
+    expect(await readForPoll(page, 'C2')).toEqual([['Closed']]);
+    expect(
+      await page.evaluate(async () => {
+        const [sheet] = window.opensheet.getWorkbook().getSheets();
+        return (await sheet.getValidationRules()).map(({ rule }) => rule.policy);
+      }),
+    ).toEqual([
+      'reject',
+      'warn',
+      'reject',
+      'warn',
+      'warn',
+      ...(fixture === 'calc-saved.xlsx' ? ['reject'] : []),
+      'reject',
+    ]);
+  });
+}
 
 for (const [filename, stopIfTrue] of [
   ['source.xlsx', true],

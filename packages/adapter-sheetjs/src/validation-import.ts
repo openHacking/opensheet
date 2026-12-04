@@ -56,6 +56,11 @@ type Candidate = MappedRule & {
   ruleWork: number;
   choices?: Set<ListValue>;
   incompatible: boolean;
+  presentation: {
+    customMessages: boolean;
+    hiddenDropdown: boolean;
+    informationAlert: boolean;
+  };
 };
 
 const ruleFields = new Set([
@@ -67,6 +72,10 @@ const ruleFields = new Set([
   'sqref',
   'showInputMessage',
   'showDropDown',
+  'promptTitle',
+  'prompt',
+  'errorTitle',
+  'error',
   'imeMode',
 ]);
 const falseSetting = (value: string | undefined) =>
@@ -118,15 +127,17 @@ function parseRule(
   );
   const errorStyle = fields.get('errorStyle') ?? 'stop';
   const blank = fields.get('allowBlank');
+  const inputMessage = fields.get('showInputMessage');
+  const dropdown = fields.get('showDropDown');
   if (
     !operator ||
     !['decimal', 'whole', 'date', 'time', 'list', 'textLength', 'custom'].includes(type ?? '') ||
     (type === 'date' && dateSystem === undefined) ||
     !trueSetting(fields.get('showErrorMessage')) ||
     (!falseSetting(blank) && !trueSetting(blank)) ||
-    !['stop', 'warning'].includes(errorStyle) ||
-    !falseSetting(fields.get('showInputMessage')) ||
-    !falseSetting(fields.get('showDropDown')) ||
+    !['stop', 'warning', 'information'].includes(errorStyle) ||
+    (!falseSetting(inputMessage) && !trueSetting(inputMessage)) ||
+    (!falseSetting(dropdown) && !(type === 'list' && trueSetting(dropdown))) ||
     (fields.has('imeMode') && fields.get('imeMode') !== 'noControl') ||
     [...fields.keys()].some((field) => !ruleFields.has(field))
   )
@@ -307,6 +318,15 @@ export function planValidationImport(
         nonblank: 0,
         choices: rule.kind === 'list' ? new Set(rule.values) : undefined,
         incompatible: false,
+        presentation: {
+          customMessages:
+            trueSetting(source.fields.get('showInputMessage')) ||
+            ['promptTitle', 'prompt', 'errorTitle', 'error'].some(
+              (key) => !!source.fields.get(key),
+            ),
+          hiddenDropdown: rule.kind === 'list' && trueSetting(source.fields.get('showDropDown')),
+          informationAlert: source.fields.get('errorStyle') === 'information',
+        },
       };
       candidates.push(candidate);
       rangeCount = count;
@@ -412,6 +432,7 @@ export function planValidationImport(
       let formulas = 0;
       let inlineLists = 0;
       let rangeLists = 0;
+      const presentation = { customMessages: 0, hiddenDropdown: 0, informationAlert: 0 };
       let rows = 0;
       let columns = 0;
       let cells = 0;
@@ -427,6 +448,7 @@ export function planValidationImport(
         textWork,
         listSource,
         predicate,
+        presentation: sourcePresentation,
       } of candidates) {
         if (incompatible || (rule.policy === 'reject' && !rule.allowBlank && area !== nonblank))
           continue;
@@ -464,6 +486,9 @@ export function planValidationImport(
         cells += area;
         work += candidateWork;
         preserved++;
+        if (sourcePresentation.customMessages) presentation.customMessages++;
+        if (sourcePresentation.hiddenDropdown) presentation.hiddenDropdown++;
+        if (sourcePresentation.informationAlert) presentation.informationAlert++;
         if (numericDomain === 'whole') wholeRules++;
         if (numericDomain === 'time') timeRules++;
         if (rule.kind === 'date') dates++;
@@ -504,6 +529,7 @@ export function planValidationImport(
         formulas,
         inlineLists,
         rangeLists,
+        presentation,
         rows,
         columns,
       };

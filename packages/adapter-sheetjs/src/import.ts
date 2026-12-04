@@ -922,6 +922,36 @@ function convertSheetJS(
             'List options copied from worksheet cells. Source edits will not update the options.',
           count: plan.rangeLists,
         });
+      if (plan.presentation.customMessages)
+        add(r, {
+          code: 'XLSX_VALIDATION_MESSAGES_DROPPED',
+          feature: 'data-validation',
+          action: 'dropped',
+          severity: 'warning',
+          sheetId: sh.id,
+          message: 'Custom input prompts and error messages were omitted from retained rules',
+          count: plan.presentation.customMessages,
+        });
+      if (plan.presentation.hiddenDropdown)
+        add(r, {
+          code: 'XLSX_VALIDATION_DROPDOWN_SHOWN',
+          feature: 'data-validation',
+          action: 'approximated',
+          severity: 'warning',
+          sheetId: sh.id,
+          message: 'List rules with hidden dropdowns use the OpenSheet choice control',
+          count: plan.presentation.hiddenDropdown,
+        });
+      if (plan.presentation.informationAlert)
+        add(r, {
+          code: 'XLSX_VALIDATION_INFORMATION_AS_WARNING',
+          feature: 'data-validation',
+          action: 'approximated',
+          severity: 'warning',
+          sheetId: sh.id,
+          message: 'Information alerts use the OpenSheet validation warning review',
+          count: plan.presentation.informationAlert,
+        });
       if (plan.preserved < validation.rules.length)
         add(r, {
           code: 'DATA_VALIDATION_UNSUPPORTED',

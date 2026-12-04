@@ -5569,6 +5569,96 @@ it('rejects unrepresentable text-length bounds and omits costly rules without di
   }
 });
 
+it.each(['source', 'calc-saved'])(
+  'preserves validation behavior with presentation losses from %s',
+  async (fixture) => {
+    const parsed: SheetJSWorkbook = XLSX.read(
+      readFileSync(`benchmarks/xlsx-validation-presentation-2026-12-05/${fixture}.xlsx`),
+      { bookFiles: true, cellFormula: true },
+    );
+    const { file, report } = fromSheetJSWithRules(parsed);
+    if (file.schemaVersion !== 4) throw new Error('Expected validation');
+    const expectedEntries = fixture === 'source' ? 6 : 7;
+    expect(file.sheets[0].validation).toHaveLength(expectedEntries);
+    expect(report.issues.filter(({ feature }) => feature === 'data-validation')).toEqual(
+      expect.arrayContaining([
+        expect.objectContaining({ code: 'XLSX_VALIDATION_MESSAGES_DROPPED', count: 3 }),
+        expect.objectContaining({ code: 'XLSX_VALIDATION_DROPDOWN_SHOWN', count: 1 }),
+        expect.objectContaining({ code: 'XLSX_VALIDATION_INFORMATION_AS_WARNING', count: 1 }),
+        expect.objectContaining({
+          code: 'DATA_VALIDATION_UNSUPPORTED',
+          count: fixture === 'source' ? 3 : 2,
+        }),
+      ]),
+    );
+    expect(JSON.stringify(report)).not.toContain('Positive numbers only.');
+    expect(() => fromSheetJSWithRules(parsed, { unsupported: 'strict' })).toThrow(
+      expect.objectContaining({
+        details: expect.objectContaining({
+          issues: expect.arrayContaining([
+            expect.objectContaining({ code: 'XLSX_VALIDATION_MESSAGES_DROPPED' }),
+          ]),
+        }),
+      }),
+    );
+    const book = await createWorkbook();
+    try {
+      await book.importJSON(file);
+      const [sheet] = book.getSheets();
+      expect(await sheet.range('D2:F2').getValues()).toEqual([[-2, -2, -2]]);
+      await expect(sheet.range('A2').setValues([[0]])).rejects.toMatchObject({
+        code: 'VALIDATION_REJECTED',
+      });
+      await expect(sheet.range('B2').setValues([[2.25]])).rejects.toMatchObject({
+        code: 'VALIDATION_WARNING',
+      });
+      await expect(sheet.range('C2').setValues([['Unknown']])).rejects.toMatchObject({
+        code: 'VALIDATION_REJECTED',
+      });
+      for (const cell of ['D3', 'D6']) {
+        await expect(sheet.range(cell).setValues([[-4]])).rejects.toMatchObject({
+          code: 'VALIDATION_WARNING',
+        });
+      }
+      await sheet.range('E2:F2').setValues([[-5, -5]]);
+      const output = writeXlsx(await book.toNativeJSON(), XLSX);
+      const workbook: SheetJSWorkbook = XLSX.read(output.bytes, {
+        bookFiles: true,
+        cellFormula: true,
+      });
+      const xml = new TextDecoder().decode(workbook.files!['xl/worksheets/sheet1.xml'].content);
+      expect(xml).toContain('errorStyle="warning" sqref="D5:D6"');
+      expect(xml).not.toMatch(/errorTitle|promptTitle|showDropDown|sqref="E2"|sqref="F2"/);
+      const restored = fromSheetJSWithRules(workbook).file;
+      if (restored.schemaVersion !== 4) throw new Error('Expected reimported validation');
+      expect(restored.sheets[0].validation.map(({ rule, range }) => ({ rule, range }))).toEqual(
+        file.sheets[0].validation.map(({ rule, range }) => ({ rule, range })),
+      );
+    } finally {
+      await book.deleteStorage();
+    }
+  },
+);
+
+it('validates presentation flags before retaining an XLSX rule', () => {
+  const raw = readFileSync('benchmarks/xlsx-validation-presentation-2026-12-05/source.xlsx');
+  const parsed: SheetJSWorkbook = XLSX.read(raw, { bookFiles: true });
+  const part = parsed.files!['xl/worksheets/sheet1.xml'];
+  part.content = new TextEncoder().encode(
+    new TextDecoder()
+      .decode(part.content)
+      .replace('showInputMessage="1"', 'showInputMessage="yes"'),
+  );
+  const { file, report } = fromSheetJSWithRules(parsed);
+  expect(file.schemaVersion === 4 && file.sheets[0].validation).toHaveLength(5);
+  expect(report.issues).toContainEqual(
+    expect.objectContaining({ code: 'DATA_VALIDATION_UNSUPPORTED', count: 4 }),
+  );
+  expect(report.issues).toContainEqual(
+    expect.objectContaining({ code: 'XLSX_VALIDATION_MESSAGES_DROPPED', count: 2 }),
+  );
+});
+
 it('imports independently authored decimal rules and discloses every incompatible rule', async () => {
   const bytes = readFileSync('benchmarks/xlsx-decimal-validation.openpyxl.xlsx');
   expect(createHash('sha256').update(bytes).digest('hex')).toBe(
@@ -5580,8 +5670,9 @@ it('imports independently authored decimal rules and discloses every incompatibl
     ({ feature }) => feature === 'data-validation',
   );
   expect(validationIssues.map(({ code, count }) => [code, count])).toEqual([
-    ['XLSX_DECIMAL_VALIDATION_IMPORTED', 2],
-    ['DATA_VALIDATION_UNSUPPORTED', 5],
+    ['XLSX_DECIMAL_VALIDATION_IMPORTED', 3],
+    ['XLSX_VALIDATION_MESSAGES_DROPPED', 1],
+    ['DATA_VALIDATION_UNSUPPORTED', 4],
     ['DATA_VALIDATION_UNSUPPORTED', 2],
   ]);
   expect(() => fromSheetJSWithValidation(parsed, { unsupported: 'strict' })).toThrow(
@@ -5614,6 +5705,9 @@ it('imports independently authored decimal rules and discloses every incompatibl
     });
     await expect(data.range('B1').setValues([[-3]])).rejects.toMatchObject({
       code: 'VALIDATION_WARNING',
+    });
+    await expect(data.range('E1').setValues([[-3]])).rejects.toMatchObject({
+      code: 'VALIDATION_REJECTED',
     });
     await data.range('C1').setValues([[1]]);
     expect(await data.range('B1:C1').getValues()).toEqual([[-2, 1]]);
