@@ -8,6 +8,27 @@ import {
 import { copyText } from '../packages/renderer/src/clipboard.js';
 
 describe('number format support profile', () => {
+  it('treats quoted decimal affixes as literal text in every numeric section', () => {
+    const weight = '"Mass; "#,##0.00" kg";("Mass; "#,##0.00" kg");"No; mass"';
+    for (const [value, code, display] of [
+      [1234.5, weight, 'Mass; 1,234.50 kg'],
+      [-1234.5, weight, '(Mass; 1,234.50 kg)'],
+      [0, weight, 'No; mass'],
+      [1.25, '0.00" days"', '1.25 days'],
+      [-5, '"Lot "0.00" kg"', '-Lot 5.00 kg'],
+      [0.125, '"Rate "0.0%" of goal"', 'Rate 12.5% of goal'],
+      [5, '"0% $"0.0" %"', '0% $5.0 %'],
+      [-5, '$0.00" USD";$-0.00" USD"', '$-5.00 USD'],
+      [0, '"Lot "0;("Lot "0)', 'Lot 0'],
+      ['text', weight, 'text'],
+    ] as const) {
+      expect(isSupportedNumberFormat(code), code).toBe(true);
+      expect(formatValue(value, code)).toBe(display);
+    }
+    for (const code of ['0" kg', '0"x"0', '"x"@', '0"\\x"', '0" kg";[Red]0', '0"line\ntext"'])
+      expect(isSupportedNumberFormat(code), code).toBe(false);
+  });
+
   it('uses the selected decimal section while preserving unsupported formats as approximations', () => {
     const currency = '$#,##0.00;($#,##0.00);"—"';
     for (const [value, format, text] of [

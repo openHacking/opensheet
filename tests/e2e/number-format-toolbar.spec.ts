@@ -201,6 +201,62 @@ test('previews and applies a custom number format without changing values or oth
   expect(await read()).toEqual(prior);
 });
 
+test('quoted units survive custom format preview, native reopen and strict XLSX', async ({
+  page,
+}) => {
+  const values = [[-1234.56, 0, 1000]];
+  await page.evaluate(async (values) => {
+    const [sheet] = window.opensheet.getWorkbook().getSheets();
+    await sheet.range('A1:C1').setValues(values);
+    await sheet.range('D1').setFormulas([['SUM(A1:C1)']]);
+  }, values);
+  await select(page, 'A1:C1');
+  await picker(page).selectOption({ label: 'Custom format…' });
+  const dialog = page.getByRole('dialog', { name: 'Custom number format — A1:C1' });
+  const format = '"Mass; "#,##0.00" kg";("Mass; "#,##0.00" kg");"—"';
+  await dialog.getByLabel('Format code').fill(format);
+  await expect(dialog.getByLabel('Format preview')).toHaveText('Preview: Mass; 1,234.56 kg');
+  await dialog.getByRole('button', { name: 'Apply' }).click();
+  await expect(dialog).toBeHidden();
+  const observed = await page.evaluate(async () => {
+    const app = window.opensheet;
+    const id = app.getWorkbook().id;
+    await app.getWorkbook().undo();
+    const undo = await app.getWorkbook().getSheets()[0].range('A1:C1').getDisplayValues();
+    await app.getWorkbook().redo();
+    await app.open(id);
+    const book = app.getWorkbook();
+    const [sheet] = book.getSheets();
+    const total = (await sheet.range('D1').getValues())[0][0];
+    // Strict XLSX rejects the recalculation warning for formulas. Export the format fixture alone.
+    await sheet.range('D1').setValues([[null]]);
+    return {
+      undo,
+      display: await sheet.range('A1:C1').getDisplayValues(),
+      values: await sheet.range('A1:C1').getValues(),
+      total,
+      snapshot: await book.toNativeJSON(),
+    };
+  });
+  const display = [['(Mass; 1,234.56 kg)', '—', 'Mass; 1,000.00 kg']];
+  expect(observed.undo).toEqual([['-1234.56', '0.0%', '1000']]);
+  expect(observed.display).toEqual(display);
+  expect(observed.values).toEqual(values);
+  expect(observed.total).toBeCloseTo(-234.56);
+
+  const { bytes } = writeXlsx(observed.snapshot, XLSX, { unsupported: 'strict' });
+  const parsed = XLSX.read(bytes, { bookFiles: true, sheetStubs: true, cellNF: true });
+  const { file } = fromSheetJSWithRules(parsed, { unsupported: 'strict' });
+  const reimported = new FileReader(file);
+  try {
+    const sheet = reimported.getSheetById(file.sheets[0].id)!;
+    expect(sheet.range('A1:C1').getDisplayValues()).toEqual(display);
+    expect(sheet.range('A1:C1').getValues()).toEqual(values);
+  } finally {
+    reimported.dispose();
+  }
+});
+
 test('a late custom-format read and a stale submission cannot edit a newer selection', async ({
   page,
 }) => {

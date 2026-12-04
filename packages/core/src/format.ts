@@ -9,7 +9,11 @@ const dateOnly = new RegExp(`^${datePattern}$`, 'i');
 const dateAndTime = new RegExp(`^(${datePattern}[ T])?(h{1,2}):mm(?::(ss))?$`, 'i');
 const elapsedTime =
   /^(?:\[(h{1,2})\]:mm(?::(ss))?|\[(m{1,2})\]:ss|\[(s{1,2})\](?:\.(0{1,3}))?)(?:;@)?$/i;
-const decimalPattern = /^\$?(?:0|#,##0)(?:\.0{1,12})?%?$/;
+const decimalTokens = String.raw`\$?(?:0|#,##0)(?:\.0{1,12})?%?`;
+const decimalPattern = new RegExp(`^${decimalTokens}$`);
+const quotedLiteral = String.raw`"([^"\\\r\n]*)"`;
+const affixedDecimal = new RegExp(`^(?:${quotedLiteral})?(${decimalTokens})(?:${quotedLiteral})?$`);
+const quotedZero = new RegExp(`^${quotedLiteral}$`);
 const exponentialPattern = /^(##)?0(?:\.(0{1,12}))?([Ee])([+-])(0{1,3})$/;
 const numberFormatters = new Map<number, Intl.NumberFormat>();
 
@@ -72,18 +76,48 @@ function calendarDate(day: number, format: string, system: '1900' | '1904'): str
   return `${mo}/${da}/${yr}`;
 }
 
+function decimalSection(format: string) {
+  const match = affixedDecimal.exec(format);
+  if (match) return { prefix: match[1] ?? '', pattern: match[2], suffix: match[3] ?? '' };
+}
+
 function decimalSections(format: string, first = format.indexOf(';')) {
-  if (first < 0 || /[\r\n]/.test(format)) return;
-  const second = format.indexOf(';', first + 1);
-  const positive = format.slice(0, first);
-  const negative = second < 0 ? format.slice(first + 1) : format.slice(first + 1, second);
+  if (first < 0 && !format.includes('"')) return;
+  if (/[\r\n]/.test(format)) return;
+  const parts: string[] = [];
+  let start = 0;
+  let quoted = false;
+  for (let index = 0; index < format.length; index++) {
+    if (format[index] === '"') quoted = !quoted;
+    else if (format[index] === ';' && !quoted) {
+      parts.push(format.slice(start, index));
+      if (parts.length === 3) return;
+      start = index + 1;
+    }
+  }
+  if (quoted) return;
+  parts.push(format.slice(start));
+  const [positive, negative, zero] = parts;
+  const positiveSection = decimalSection(positive);
+  if (!positiveSection) return;
+  if (negative === undefined) return { positive: positiveSection };
   const parentheses = negative.startsWith('(') && negative.endsWith(')');
-  const negativePattern = parentheses ? negative.slice(1, -1) : negative.replace(/^(\$?)-/, '$1');
-  const zero = second < 0 ? positive : format.slice(second + 1);
-  const zeroText = /^"([^"\\]*)"$/.exec(zero)?.[1];
-  if (!decimalPattern.test(positive) || !decimalPattern.test(negativePattern)) return;
-  if (zeroText === undefined && !decimalPattern.test(zero)) return;
-  return { positive, negative, negativePattern, parentheses, zero, zeroText };
+  const negativeSection = decimalSection(
+    parentheses ? negative.slice(1, -1) : negative.replace(/^(\$?)-/, '$1'),
+  );
+  if (!negativeSection) return;
+  const zeroSection = zero === undefined ? positiveSection : decimalSection(zero);
+  const zeroText = zero === undefined ? undefined : quotedZero.exec(zero)?.[1];
+  if (!zeroSection && zeroText === undefined) return;
+  return {
+    positive: positiveSection,
+    negative: negativeSection,
+    parentheses,
+    minus: negative.startsWith('-'),
+    dollarMinus: negative.startsWith('$-'),
+    zero: zeroSection,
+    zeroText,
+  };
 }
 
 function formatDecimal(value: number, format: string): string {
@@ -97,6 +131,13 @@ function formatDecimal(value: number, format: string): string {
   if (percent && !overflow) text += '%';
   if (format.includes('$')) text = text.startsWith('-') ? '-$' + text.slice(1) : '$' + text;
   return text;
+}
+
+function formatDecimalSection(
+  value: number,
+  section: NonNullable<ReturnType<typeof decimalSection>>,
+) {
+  return section.prefix + formatDecimal(value, section.pattern) + section.suffix;
 }
 
 function formatElapsedTime(value: number, match: RegExpExecArray): string {
@@ -153,12 +194,16 @@ export function formatValue(
   const separator = format.indexOf(';');
   const sections = decimalSections(format, separator);
   if (sections) {
-    if (value === 0) return sections.zeroText ?? formatDecimal(0, sections.zero);
-    if (value > 0) return formatDecimal(value, sections.positive);
-    const magnitude = formatDecimal(-value, sections.negativePattern);
+    if (!sections.negative) {
+      const sign = value < 0 || Object.is(value, -0) ? '-' : '';
+      return sign + formatDecimalSection(Math.abs(value), sections.positive);
+    }
+    if (value === 0) return sections.zeroText ?? formatDecimalSection(0, sections.zero!);
+    if (value > 0) return formatDecimalSection(value, sections.positive);
+    const magnitude = formatDecimalSection(-value, sections.negative);
     if (sections.parentheses) return `(${magnitude})`;
-    if (sections.negative.startsWith('$-')) return '$-' + magnitude.slice(1);
-    if (sections.negative.startsWith('-')) return '-' + magnitude;
+    if (sections.dollarMinus) return '$-' + magnitude.slice(1);
+    if (sections.minus) return '-' + magnitude;
     return magnitude;
   }
   if (separator >= 0) {

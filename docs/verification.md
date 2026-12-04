@@ -1,5 +1,11 @@
 # Verification
 
+## Quoted literals in decimal formats (2026-12-05)
+
+The decimal formatter accepts a quoted prefix and suffix in each numeric section. Literal punctuation, including semicolons, percent signs and currency symbols, stays separate from numeric formatting. Unit tests cover grouping, percentages, sign placement, signed and parenthesized negative sections, zero labels, and malformed quotes. Chromium, Firefox and WebKit verify the editor preview, undo and redo, native reopen, a sum over formatted numeric cells, and strict XLSX round-trip of the numeric and format data.
+
+LibreOfficeDev 26.8.0.0.alpha0 produced the same display strings in all 18 comparisons across the 1900 and 1904 date systems. Direct OOXML readback verifies both date-system flags and each stored numeric value and format code. The comparison uses Calc CSV display in one locale. Excel runtime and native visual layout remain open. Reproduce after `pnpm build` with `node scripts/numeric-format-reader.mjs --profile=affixes --output=NEW.json`. [Browser test](../tests/e2e/number-format-toolbar.spec.ts), [reader report and hashes](../benchmarks/numeric-format-affixes-2026-12-05.json).
+
 ## Browser process termination during validation-warning approval (2026-12-05)
 
 A real Worker stages an atomic four-write batch that proposes three warning-triggering values on separate data pages and changes a summary input on a second worksheet. The warning reports all three positions. The pending warning leaves the stored head, records, byte ledger and scratch store identical to the previous revision. Chromium, Firefox and WebKit terminate the dedicated browser process group while the warning is pending, before the confirmed head commits, after commit with the reply withheld, and after acknowledgement.

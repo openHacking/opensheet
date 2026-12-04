@@ -1,0 +1,174 @@
+{
+  "date": "2026-12-04T22:14:20.456Z",
+  "profile": "affixes",
+  "reader": "LibreOfficeDev 26.8.0.0.alpha0 2c87e51eeaa2b413ff4ae097b2705eea1995d8e5",
+  "provenance": "CC0 synthetic numeric-format cells exported through OpenSheet and SheetJS; display text independently produced by LibreOffice CSV conversion. Excel and visual layout not tested.",
+  "source": {
+    "algorithm": "sha256-path-length-content-v1",
+    "files": 488,
+    "sha256": "5f550ba240f58a3869b97bec80d01d798d4bf54c28ef9d19f880d093215bb2ad"
+  },
+  "build": {
+    "algorithm": "sha256-path-length-content-v1",
+    "files": 12,
+    "sha256": "97cb5fc85780faac7718e7807efe0c7f8ce8893e93a404d497f61a4cded7775b"
+  },
+  "results": [
+    {
+      "system": "1900",
+      "comparisons": [
+        {
+          "value": 1234.5,
+          "format": "\"Mass; \"#,##0.00\" kg\";(\"Mass; \"#,##0.00\" kg\");\"No; mass\"",
+          "opensheet": "Mass; 1,234.50 kg",
+          "reader": "Mass; 1,234.50 kg",
+          "agrees": true
+        },
+        {
+          "value": -1234.5,
+          "format": "\"Mass; \"#,##0.00\" kg\";(\"Mass; \"#,##0.00\" kg\");\"No; mass\"",
+          "opensheet": "(Mass; 1,234.50 kg)",
+          "reader": "(Mass; 1,234.50 kg)",
+          "agrees": true
+        },
+        {
+          "value": 0,
+          "format": "\"Mass; \"#,##0.00\" kg\";(\"Mass; \"#,##0.00\" kg\");\"No; mass\"",
+          "opensheet": "No; mass",
+          "reader": "No; mass",
+          "agrees": true
+        },
+        {
+          "value": 1.25,
+          "format": "0.00\" days\"",
+          "opensheet": "1.25 days",
+          "reader": "1.25 days",
+          "agrees": true
+        },
+        {
+          "value": -5,
+          "format": "\"Lot \"0.00\" kg\"",
+          "opensheet": "-Lot 5.00 kg",
+          "reader": "-Lot 5.00 kg",
+          "agrees": true
+        },
+        {
+          "value": 0.125,
+          "format": "\"Rate \"0.0%\" of goal\"",
+          "opensheet": "Rate 12.5% of goal",
+          "reader": "Rate 12.5% of goal",
+          "agrees": true
+        },
+        {
+          "value": 5,
+          "format": "\"0% $\"0.0\" %\"",
+          "opensheet": "0% $5.0 %",
+          "reader": "0% $5.0 %",
+          "agrees": true
+        },
+        {
+          "value": -5,
+          "format": "$0.00\" USD\";$-0.00\" USD\"",
+          "opensheet": "$-5.00 USD",
+          "reader": "$-5.00 USD",
+          "agrees": true
+        },
+        {
+          "value": 0,
+          "format": "\"Lot \"0;(\"Lot \"0)",
+          "opensheet": "Lot 0",
+          "reader": "Lot 0",
+          "agrees": true
+        }
+      ],
+      "log": "convert /var/folders/t4/5jpgr2kj5ygcf_9jq59b0ykm0000gn/T/opensheet-numeric-HlvsPO/1900/source.xlsx as a Calc document -> /private/var/folders/t4/5jpgr2kj5ygcf_9jq59b0ykm0000gn/T/opensheet-numeric-HlvsPO/1900/source.csv using filter : Text - txt - csv (StarCalc):44,34,76,1"
+    },
+    {
+      "system": "1904",
+      "comparisons": [
+        {
+          "value": 1234.5,
+          "format": "\"Mass; \"#,##0.00\" kg\";(\"Mass; \"#,##0.00\" kg\");\"No; mass\"",
+          "opensheet": "Mass; 1,234.50 kg",
+          "reader": "Mass; 1,234.50 kg",
+          "agrees": true
+        },
+        {
+          "value": -1234.5,
+          "format": "\"Mass; \"#,##0.00\" kg\";(\"Mass; \"#,##0.00\" kg\");\"No; mass\"",
+          "opensheet": "(Mass; 1,234.50 kg)",
+          "reader": "(Mass; 1,234.50 kg)",
+          "agrees": true
+        },
+        {
+          "value": 0,
+          "format": "\"Mass; \"#,##0.00\" kg\";(\"Mass; \"#,##0.00\" kg\");\"No; mass\"",
+          "opensheet": "No; mass",
+          "reader": "No; mass",
+          "agrees": true
+        },
+        {
+          "value": 1.25,
+          "format": "0.00\" days\"",
+          "opensheet": "1.25 days",
+          "reader": "1.25 days",
+          "agrees": true
+        },
+        {
+          "value": -5,
+          "format": "\"Lot \"0.00\" kg\"",
+          "opensheet": "-Lot 5.00 kg",
+          "reader": "-Lot 5.00 kg",
+          "agrees": true
+        },
+        {
+          "value": 0.125,
+          "format": "\"Rate \"0.0%\" of goal\"",
+          "opensheet": "Rate 12.5% of goal",
+          "reader": "Rate 12.5% of goal",
+          "agrees": true
+        },
+        {
+          "value": 5,
+          "format": "\"0% $\"0.0\" %\"",
+          "opensheet": "0% $5.0 %",
+          "reader": "0% $5.0 %",
+          "agrees": true
+        },
+        {
+          "value": -5,
+          "format": "$0.00\" USD\";$-0.00\" USD\"",
+          "opensheet": "$-5.00 USD",
+          "reader": "$-5.00 USD",
+          "agrees": true
+        },
+        {
+          "value": 0,
+          "format": "\"Lot \"0;(\"Lot \"0)",
+          "opensheet": "Lot 0",
+          "reader": "Lot 0",
+          "agrees": true
+        }
+      ],
+      "log": "convert /var/folders/t4/5jpgr2kj5ygcf_9jq59b0ykm0000gn/T/opensheet-numeric-HlvsPO/1904/source.xlsx as a Calc document -> /private/var/folders/t4/5jpgr2kj5ygcf_9jq59b0ykm0000gn/T/opensheet-numeric-HlvsPO/1904/source.csv using filter : Text - txt - csv (StarCalc):44,34,76,1"
+    }
+  ],
+  "artifacts": {
+    "1900xlsx": {
+      "file": "numeric-format-affixes-2026-12-05.1900.xlsx",
+      "sha256": "f1ffb895cacacd17cb28379e8429e88580dc38135c0e335a3663f05ced75a3e0"
+    },
+    "1900csv": {
+      "file": "numeric-format-affixes-2026-12-05.1900.csv",
+      "sha256": "c9e2aaa16cd17b2b5e3333e7e3dc61c10260955be2d1a70d0c5a4a8818bc94be"
+    },
+    "1904xlsx": {
+      "file": "numeric-format-affixes-2026-12-05.1904.xlsx",
+      "sha256": "00e0fc697279285a00c15857fdbad5f90755a6ef6e7770ebd78c3c1843acc972"
+    },
+    "1904csv": {
+      "file": "numeric-format-affixes-2026-12-05.1904.csv",
+      "sha256": "c9e2aaa16cd17b2b5e3333e7e3dc61c10260955be2d1a70d0c5a4a8818bc94be"
+    }
+  }
+}

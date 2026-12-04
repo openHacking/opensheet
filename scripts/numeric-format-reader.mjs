@@ -73,10 +73,23 @@ const exponentialCases = [
   { value: 999.96, format: '##0.0E+0' },
   { value: 1200, format: '0.00e+00' },
 ];
+const weight = '"Mass; "#,##0.00" kg";("Mass; "#,##0.00" kg");"No; mass"';
+const affixCases = [
+  { value: 1234.5, format: weight },
+  { value: -1234.5, format: weight },
+  { value: 0, format: weight },
+  { value: 1.25, format: '0.00" days"' },
+  { value: -5, format: '"Lot "0.00" kg"' },
+  { value: 0.125, format: '"Rate "0.0%" of goal"' },
+  { value: 5, format: '"0% $"0.0" %"' },
+  { value: -5, format: '$0.00" USD";$-0.00" USD"' },
+  { value: 0, format: '"Lot "0;("Lot "0)' },
+];
 const profiles = new Map([
   ['basic', basicCases],
   ['sections', sectionalCases],
   ['exponential', exponentialCases],
+  ['affixes', affixCases],
 ]);
 const cases = profiles.get(profile);
 if (!cases) throw new Error(`Unknown numeric profile: ${profile}`);
