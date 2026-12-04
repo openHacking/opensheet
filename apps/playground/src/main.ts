@@ -87,6 +87,24 @@ const stopPersistence = app.on('workbook:persistence', (value) => {
 const stopSelection = app.on('selection:changed', refresh);
 const bindings = createBindings();
 bindings.on($('save-dismiss'), 'click', () => app.getWorkbook().acknowledgePersistenceFailure());
+bindings.on($('reopen-workbook'), 'click', async () => {
+  const button = $<HTMLButtonElement>('reopen-workbook');
+  button.disabled = true;
+  try {
+    const open = state.currentScene === 'performance' ? performanceLab.openSaved : undefined;
+    if (!(await routing.reopenCurrentWorkbook(open))) return;
+    feedback.notice('Workbook reopened from local storage');
+    if (
+      !$('spreadsheet-page').hidden &&
+      (document.activeElement === button || document.activeElement === document.body)
+    )
+      app.getGrid()?.element.focus();
+  } catch (error) {
+    feedback.notice(error instanceof Error ? error.message : String(error));
+  } finally {
+    button.disabled = false;
+  }
+});
 bindings.on($('take-write-lock'), 'click', async () => {
   const button = $<HTMLButtonElement>('take-write-lock');
   button.disabled = true;

@@ -57,7 +57,7 @@ IDBObjectStore.prototype.get = function(...args) {
   expect(before.stages).toContain('read');
   expect(before.code).toBe('WORKER_FAILED');
   expect(before.state).toBe('failed');
-  await expect(page.locator('#save-state')).toContainText('Reopen workbook');
+  await expect(page.getByRole('button', { name: 'Reopen workbook' })).toBeVisible();
   const after = await page.evaluate(async (id) => {
     await window.opensheet.open(id);
     const book = window.opensheet.getWorkbook();

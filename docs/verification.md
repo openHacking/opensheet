@@ -1,5 +1,17 @@
 # Verification
 
+## Reopening a failed workbook session (2026-12-04)
+
+**Reopen workbook** in the playground's document bar opens the saved workbook in a new session. It uses the attached workbook ID and the active scene's database. The editor keeps its current session until the candidate opens. If a draft exists or starts during opening, recovery leaves the draft available and releases the unused candidate. Check unconfirmed edits against the reopened revision and use an independent backup if browser storage is lost. [Recovery guidance](runtime-capabilities.md#recovering-a-failed-workbook-session).
+
+Chromium, Firefox and WebKit intercept a real post-commit acknowledgement in the Budget Simulator and Performance Lab, then report a Worker failure while the editor still shows the earlier revision. An injected first reopen failure leaves the original session in place. In the Budget Simulator a separate delayed open admits a new draft and then rejects the replacement. A retry restores the committed value, Undo and Redo, keyboard focus and writer access. The failed-draft fixture also confirms that the control preserves active and retained drafts until they are dismissed. [Reopen regression](../tests/e2e/reopen-workbook.spec.ts), [retained drafts](../tests/e2e/failed-draft-recovery.spec.ts).
+
+## Local storage recovery acceptance (2026-12-04)
+
+- The save indicator waits for every durable acknowledgement. Completion observers see the adopted revision, and fatal failures expose a reopen action with draft protection. Cross-tab tests check writer contention, permission handover, recovery failure and stale scene references. [Save states](../tests/e2e/persistence-state.spec.ts), [completion](../tests/e2e/persistence-completion-adoption.spec.ts), [writer locks](../tests/e2e/lock-handover.spec.ts), [scene references](../tests/e2e/scene-reference-races.spec.ts).
+- Startup and import tests check actionable messages for denied storage, browser quota and the OpenSheet storage budget. Backup tests cover native and JSON restore, cancellation, retry and a declined download with the original workbook retained. [Startup and backup recovery](../tests/e2e/startup-recovery.spec.ts), [file review](../tests/e2e/local-file-review.spec.ts), [download cancellation](../tests/e2e/persistence-state.spec.ts).
+- The runtime guide documents origin eviction and private windows, with independent backups as the recovery path for lost site data. The two local headless suites passed 117 and 180 cases across Chromium, Firefox and WebKit. Durability under physical interruption remains part of the fault matrix. [Runtime guidance](runtime-capabilities.md).
+
 ## Cancellation during filter evaluation (2026-12-04)
 
 The Worker yields while evaluating typed conditions and legacy display-text matches. The counters follow the comparisons attempted and the text examined, so many conditions on one row and a few very long strings both have a checkpoint. Formula and storage work can affect when the Worker reaches it. [Filter API](api.md#typed-multi-column-filters).

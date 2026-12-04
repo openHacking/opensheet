@@ -52,7 +52,8 @@ test('lost acknowledgement reopens the committed revision and rejects a stale re
   expect(await page.evaluate(() => window.opensheet.getWorkbook().revision)).toBe(before.revision);
   expect(await page.evaluate(() => (window as any).commitEvents)).toBe(0);
   expect(await page.evaluate(() => (window as any).lostResult)).toBe('WORKER_TIMEOUT');
-  await expect(page.locator('#save-state')).toHaveText('Save unconfirmed · Reopen workbook');
+  await expect(page.locator('#save-state')).toHaveText('Save unconfirmed');
+  await expect(page.getByRole('button', { name: 'Reopen workbook' })).toBeVisible();
   const restored = await page.evaluate(async (id) => {
     await window.opensheet.open(id);
     const book = window.opensheet.getWorkbook();

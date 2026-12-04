@@ -2,6 +2,10 @@ import type { OpenSheet, PersistenceState } from 'opensheet';
 import { $ } from './dom.js';
 import type { PlaygroundState } from './state.js';
 
+export function requiresWorkbookReopen(state: PersistenceState) {
+  return state.state === 'failed' && !state.acknowledgeable;
+}
+
 export function storageCapacityMessage(error: unknown, operation: 'import' | 'restore') {
   const code = (error as { code?: unknown } | null)?.code;
   if (code === 'STORAGE_BUDGET')
@@ -23,12 +27,10 @@ export function showPersistence(
   const reason =
     state.error?.code === 'STORAGE_BUDGET' || state.error?.code === 'QuotaExceededError'
       ? ' · Storage full'
-      : state.error?.code === 'WORKER_FAILED' || state.error?.code === 'WORKER_TIMEOUT'
-        ? ' · Reopen workbook'
-        : '';
+      : '';
   label.textContent =
     state.error?.code === 'SYNC_UNAVAILABLE'
-      ? 'Sync unavailable · Reopen workbook'
+      ? 'Sync unavailable'
       : state.state === 'saving'
         ? 'Saving…'
         : state.state === 'failed'
@@ -42,6 +44,7 @@ export function showPersistence(
                 : 'Saved locally';
   label.title = state.error?.message ?? '';
   $<HTMLButtonElement>('save-dismiss').hidden = !state.acknowledgeable;
+  $<HTMLButtonElement>('reopen-workbook').hidden = !requiresWorkbookReopen(state);
   $<HTMLButtonElement>('take-write-lock').hidden = !canRequestWriteLock;
 }
 

@@ -2,6 +2,7 @@ import {
   Workbook,
   createWorkbookFile,
   fixtureValue,
+  openWorkbook,
   type CompactionTiming,
   type OpenSheet,
   type OperationTiming,
@@ -678,6 +679,7 @@ export function createPerformance(
   }
   return {
     start,
+    openSaved: (id: string) => openWorkbook(id, options()),
     reset: async () => {
       resetting = true;
       update();

@@ -19,7 +19,7 @@ import { sample } from './budget.js';
 import { $ } from './dom.js';
 import { createScene, scenes, type SceneId } from './scenes.js';
 import { importedWorkbookName, type PlaygroundState } from './state.js';
-import { refreshPersistence } from './persistence.js';
+import { refreshPersistence, requiresWorkbookReopen } from './persistence.js';
 import {
   compareSceneReference,
   CorruptSceneReferenceError,
@@ -501,6 +501,40 @@ export function createRouting(
     { signal: bindings.signal },
   );
   return {
+    reopenCurrentWorkbook: async (open: (id: string) => Promise<Workbook> = openWorkbook) => {
+      const previous = app.getWorkbook();
+      if (!requiresWorkbookReopen(previous.persistenceState)) return false;
+      const checkDraft = () => {
+        if (app.hasDraft)
+          throw new Error('Copy any draft text you need, then dismiss the draft before reopening.');
+      };
+      checkDraft();
+      if (routeBusy || performanceBusy() || previous.persistenceState.pending)
+        throw new Error('Wait for the current workbook operation to finish.');
+      const revision = previous.revision;
+      setRouteBusy(true);
+      try {
+        const candidate = await open(previous.id);
+        try {
+          checkDraft();
+          checkCurrentWorkbook(previous, revision, 'Workbook changed while reopening; try again.');
+          await app.attachWorkbook(candidate);
+          state.dirty ||= state.currentScene !== 'performance' && candidate.revision !== revision;
+        } catch (error) {
+          let attached = false;
+          try {
+            attached = currentWorkbook() === candidate;
+          } catch {
+            // The editor may have closed while the candidate opened.
+          }
+          if (!attached) await closeCandidate(candidate);
+          throw error;
+        }
+      } finally {
+        setRouteBusy(false);
+      }
+      return true;
+    },
     importConvertedWorkbook: async (
       file: NativeWorkbookFile,
       name: string,

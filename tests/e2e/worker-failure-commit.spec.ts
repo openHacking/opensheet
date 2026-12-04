@@ -191,7 +191,7 @@ IDBObjectStore.prototype.put = function(...args) {
       committedResponse: true,
       revision: initial.revision,
     });
-    await expect(page.locator('#save-state')).toContainText('Reopen workbook');
+    await expect(page.getByRole('button', { name: 'Reopen workbook' })).toBeVisible();
     await expect
       .poll(() => reader.evaluate(() => window.opensheet.getWorkbook().tryAcquireWriteLock()), {
         timeout: 10000,

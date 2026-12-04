@@ -20,7 +20,7 @@ for (const failure of ['error', 'messageerror'] as const) {
         worker.onerror?.call(worker, new ErrorEvent('error', { message: 'Injected worker fault' }));
       else worker.onmessageerror?.call(worker, new MessageEvent('messageerror'));
     }, failure);
-    await expect(page.locator('#save-state')).toContainText('Reopen workbook');
+    await expect(page.getByRole('button', { name: 'Reopen workbook' })).toBeVisible();
     await expect
       .poll(() => reader.evaluate(() => window.opensheet.getWorkbook().tryAcquireWriteLock()), {
         timeout: 10000,

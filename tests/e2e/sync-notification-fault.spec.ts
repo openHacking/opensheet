@@ -75,7 +75,8 @@ test('notification failure leaves another committed but unacknowledged write unc
   });
   expect(result.revision).toBe(initial.revision + 1);
   expect(result.state.state).toBe('failed');
-  await expect(page.locator('#save-state')).toHaveText('Sync unavailable · Reopen workbook');
+  await expect(page.locator('#save-state')).toHaveText('Sync unavailable');
+  await expect(page.getByRole('button', { name: 'Reopen workbook' })).toBeVisible();
   await expect
     .poll(() => reader.evaluate(() => window.opensheet.getWorkbook().tryAcquireWriteLock()), {
       timeout: 10000,
@@ -176,7 +177,8 @@ for (const operation of ['edit', 'undo', 'redo', 'generate', 'json', 'binary'] a
       code: 'SYNC_UNAVAILABLE',
       nextCode: 'SYNC_UNAVAILABLE',
     });
-    await expect(page.locator('#save-state')).toHaveText('Sync unavailable · Reopen workbook');
+    await expect(page.locator('#save-state')).toHaveText('Sync unavailable');
+    await expect(page.getByRole('button', { name: 'Reopen workbook' })).toBeVisible();
     await expect
       .poll(() => reader.evaluate(() => window.opensheet.getWorkbook().tryAcquireWriteLock()), {
         timeout: 10000,

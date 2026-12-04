@@ -508,7 +508,8 @@ test('read-only state and unrecoverable worker failures are explicit', async ({ 
     const worker = (window.opensheet.getWorkbook() as any).worker as Worker;
     worker.onerror!(new ErrorEvent('error', { message: 'worker interrupted' }));
   });
-  await expect(page.locator('#save-state')).toHaveText('Save unconfirmed · Reopen workbook');
+  await expect(page.locator('#save-state')).toHaveText('Save unconfirmed');
+  await expect(page.getByRole('button', { name: 'Reopen workbook' })).toBeVisible();
   await expect(page.getByRole('button', { name: 'Dismiss', exact: true })).toBeHidden();
 });
 
@@ -536,7 +537,8 @@ test('a fatal Worker failure preserves the current cell draft when commit is att
     const worker = (window.opensheet.getWorkbook() as any).worker as Worker;
     worker.onerror?.call(worker, new ErrorEvent('error', { message: 'Worker interrupted' }));
   });
-  await expect(page.locator('#save-state')).toHaveText('Save unconfirmed · Reopen workbook');
+  await expect(page.locator('#save-state')).toHaveText('Save unconfirmed');
+  await expect(page.getByRole('button', { name: 'Reopen workbook' })).toBeVisible();
   await editor.press('Enter');
   await expect(editor).toBeVisible();
   await expect(editor).toHaveValue('unsaved draft');

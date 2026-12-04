@@ -50,11 +50,23 @@ test('a late failed cell write retains its draft without replacing a newer draft
   await expect(recovery.getByLabel(/Unconfirmed draft from .*A1/)).toHaveValue('first draft');
   await expect(active).toHaveValue('newer draft');
   expect(await page.evaluate(() => window.opensheet.hasDraft)).toBe(true);
+  const reopen = page.getByRole('button', { name: 'Reopen workbook' });
+  await reopen.click();
+  await expect(page.locator('#notice')).toContainText('dismiss the draft before reopening');
+  await expect(recovery.getByLabel(/Unconfirmed draft from .*A1/)).toHaveValue('first draft');
+  await expect(active).toHaveValue('newer draft');
   await recovery.getByRole('button', { name: /Dismiss draft from .*A1/ }).click();
   await expect(recovery).toBeHidden();
   expect(await page.evaluate(() => window.opensheet.hasDraft)).toBe(true);
   await active.press('Escape');
   expect(await page.evaluate(() => window.opensheet.hasDraft)).toBe(false);
+  await reopen.click();
+  await expect(reopen).toBeHidden();
+  expect(
+    await page.evaluate(() =>
+      window.opensheet.getWorkbook().getSheets()[0].range('A1').getValues(),
+    ),
+  ).toEqual([['first draft']]);
 });
 
 test('bounds pending cell drafts and retains the next draft when the limit is reached', async ({
