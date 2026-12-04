@@ -121,6 +121,8 @@ test('keyboard and narrow-width menu entry, plus read-only protection', async ({
   await grid(page).press('Shift+F10');
   await expect(item(page, 'Copy')).toBeFocused();
   await page.keyboard.press('ArrowDown');
+  await expect(item(page, 'Copy visible text')).toBeFocused();
+  await page.keyboard.press('ArrowDown');
   await page.keyboard.press('ArrowDown');
   await expect(item(page, 'Paste special')).toBeFocused();
   await page.keyboard.press('ArrowRight');

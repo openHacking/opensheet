@@ -177,26 +177,45 @@ export function cutClipboard(range: Range, canClear: () => boolean) {
 
 export async function writeClipboard(
   range: Range,
-  { allowPlainFallback = false }: { allowPlainFallback?: boolean } = {},
+  {
+    allowPlainFallback = false,
+    visibleTextOnly = false,
+    signal,
+  }: { allowPlainFallback?: boolean; visibleTextOnly?: boolean; signal?: AbortSignal } = {},
 ) {
   const clipboard = navigator.clipboard;
   if (!clipboard) throw new Error('Clipboard is unavailable.');
   if (typeof ClipboardItem === 'undefined' || !clipboard.write) {
-    await clipboard.writeText(await copyText(range));
+    const text = await copyText(range, { visibleOnly: visibleTextOnly, signal });
+    signal?.throwIfAborted();
+    await clipboard.writeText(text);
     return;
   }
   const controller = new AbortController();
-  const data = captureClipboard(range, controller.signal, allowPlainFallback);
-  const text = data.then(({ text }) => new Blob([text], { type: 'text/plain' }));
-  const html = data.then(({ html }) => new Blob([html], { type: 'text/html' }));
+  signal?.throwIfAborted();
+  const abort = () => controller.abort(signal?.reason);
+  signal?.addEventListener('abort', abort, { once: true });
+  const data = visibleTextOnly
+    ? copyText(range, { visibleOnly: true, signal: controller.signal }).then((text) => ({
+        text,
+        html: '',
+      }))
+    : captureClipboard(range, controller.signal, allowPlainFallback);
+  const types: Record<string, Promise<Blob>> = {
+    'text/plain': data.then(({ text }) => new Blob([text], { type: 'text/plain' })),
+  };
+  if (!visibleTextOnly)
+    types['text/html'] = data.then(({ html }) => new Blob([html], { type: 'text/html' }));
   // Observe both producers immediately, including after a rejected clipboard write.
   // A failed permission request must not wait for a stalled workbook read.
-  const results = Promise.allSettled([text, html]);
+  const results = Promise.allSettled(Object.values(types));
   try {
-    await clipboard.write([new ClipboardItem({ 'text/plain': text, 'text/html': html })]);
+    await clipboard.write([new ClipboardItem(types)]);
+    for (const result of await results) if (result.status === 'rejected') throw result.reason;
   } catch (error) {
     controller.abort();
     throw error;
+  } finally {
+    signal?.removeEventListener('abort', abort);
   }
-  for (const result of await results) if (result.status === 'rejected') throw result.reason;
 }

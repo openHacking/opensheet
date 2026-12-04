@@ -57,11 +57,13 @@ The updated comparison records 130 added exported names and 43 changed declarati
 
 The local release rehearsal produced the same comparison bytes as the reviewed report. A changed fitted-width declaration in a temporary candidate archive failed and left its observed diff available. A wrong published digest failed before declaration comparison. Reusing the reviewed report's output path failed and preserved its bytes. [Release consumer report](../benchmarks/release-pack-reviewed-api-2026-12-04.json), [consumer lock](../benchmarks/release-pack-reviewed-api-2026-12-04.consumer-lock.yaml).
 
+On 2026-12-05 the reviewed declaration for `CanvasGrid.copyToClipboard` gained an optional `visibleTextOnly` flag. Existing calls keep the full selection and rich HTML when available. The comparator found the same published baseline archives and no other declaration changes from the December 4 review. [Current reviewed report](../benchmarks/api-surface-0.1.1-to-0.2.0-dev.0-2026-12-05-visible-copy.json), [clipboard API](api.md#text-clipboard-safety).
+
 Run the same gate after building from the repository root.
 
 ```sh
 node scripts/release-pack-acceptance.mjs benchmarks/NEW_RELEASE.json \
-  --api-review=benchmarks/api-surface-0.1.1-to-0.2.0-dev.0-2026-12-04.json
+  --api-review=benchmarks/api-surface-0.1.1-to-0.2.0-dev.0-2026-12-05-visible-copy.json
 ```
 
 To review intentional changes, pack the new candidate into a fresh archive directory. Record the comparison to a new file using the existing report's published digest pins.
@@ -90,7 +92,7 @@ From the repository root, build the workspace and install the Playwright browser
 pnpm build
 pnpm exec playwright install chromium firefox webkit
 node scripts/release-pack-acceptance.mjs benchmarks/NEW_RELEASE.json \
-  --api-review=benchmarks/api-surface-0.1.1-to-0.2.0-dev.0-2026-12-04.json \
+  --api-review=benchmarks/api-surface-0.1.1-to-0.2.0-dev.0-2026-12-05-visible-copy.json \
   --historical-upgrade
 ```
 
@@ -140,7 +142,7 @@ Use `--release-evidence` to carry the named build report, installed consumer rep
 pnpm build
 node scripts/clean-build-acceptance.mjs benchmarks/NEW_CLEAN.json --commit=REF
 node scripts/release-pack-acceptance.mjs benchmarks/NEW_CONSUMER.json \
-  --api-review=benchmarks/api-surface-0.1.1-to-0.2.0-dev.0-2026-12-04.json \
+  --api-review=benchmarks/api-surface-0.1.1-to-0.2.0-dev.0-2026-12-05-visible-copy.json \
   --historical-upgrade --browser-consumers
 node scripts/create-candidate-artifacts.mjs artifacts/NEW_CANDIDATE \
   benchmarks/NEW_CLEAN.json benchmarks/NEW_CONSUMER.json --release-evidence

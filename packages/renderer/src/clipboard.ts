@@ -206,29 +206,75 @@ export async function pasteHTML(
     endColumn: target.startColumn + dimensions.columns,
   };
 }
-export async function copyText(range: Range) {
+export async function copyText(
+  range: Range,
+  { visibleOnly = false, signal }: { visibleOnly?: boolean; signal?: AbortSignal } = {},
+) {
   const { workbook, id } = range.sheet;
   const bounds = { ...range.bounds };
   const revision = workbook.revision;
   const sheet = workbook.sheetData(id);
-  const rows: string[][] = [];
+  const batches = clipboardBatches(workbook, id, bounds);
+  const filtered = visibleOnly ? new Set(workbook.filteredRows(id)) : undefined;
+  const positions = (start: number, end: number, visible: (index: number) => boolean) => {
+    let count = 0;
+    const indices = Array.from({ length: end - start }, (_, offset) =>
+      visible(start + offset) ? count++ : -1,
+    );
+    return { indices, count };
+  };
+  const rowPositions = positions(
+    bounds.startRow,
+    bounds.endRow,
+    (row) => !filtered || (!sheet.rows[sheet.rowOrder[row]]?.hidden && !filtered.has(row)),
+  );
+  const columnPositions = positions(
+    bounds.startColumn,
+    bounds.endColumn,
+    (column) => !visibleOnly || !sheet.columns[sheet.columnOrder[column]]?.hidden,
+  );
+  if (!rowPositions.count || !columnPositions.count)
+    throw new OpenSheetError('INVALID_RANGE', 'Selection has no visible cells to copy');
+  const rows: string[][] = Array.from({ length: rowPositions.count }, () => []);
+  const target = {
+    startRow: 0,
+    endRow: rowPositions.count,
+    startColumn: 0,
+    endColumn: columnPositions.count,
+  };
   let units = 0;
-  for (const batch of clipboardBatches(workbook, id, bounds)) {
-    const data = await workbook.readRange(id, batch);
+  for (const batch of batches) {
+    const visibleRows = rowPositions.indices.slice(
+      batch.startRow - bounds.startRow,
+      batch.endRow - bounds.startRow,
+    );
+    const visibleColumns = columnPositions.indices.slice(
+      batch.startColumn - bounds.startColumn,
+      batch.endColumn - bounds.startColumn,
+    );
+    if (
+      visibleOnly &&
+      (!visibleRows.some((row) => row >= 0) || !visibleColumns.some((column) => column >= 0))
+    )
+      continue;
+    const data = await workbook.readRange(id, batch, true, { signal });
     if (data.revision !== revision || workbook.revision !== revision)
       throw new OpenSheetError('REVISION_CONFLICT', 'Workbook changed during copy');
     for (let row = batch.startRow; row < batch.endRow; row++) {
-      if (batch.startColumn === bounds.startColumn) rows.push([]);
+      const outputRow = visibleRows[row - batch.startRow];
+      if (outputRow < 0) continue;
       for (let column = batch.startColumn; column < batch.endColumn; column++) {
+        const outputColumn = visibleColumns[column - batch.startColumn];
+        if (outputColumn < 0) continue;
         const cellKey = key(sheet.rowOrder[row], sheet.columnOrder[column]);
         const value = data.calculated[cellKey];
         if (value && typeof value === 'object' && value.error === '#LIMIT!')
           throw new OpenSheetError('LIMIT_EXCEEDED', 'Cannot copy an incomplete calculation');
         const display = data.display[cellKey] ?? '';
-        units += clipboardTextUnits(display, bounds, row, column);
+        units += clipboardTextUnits(display, target, outputRow, outputColumn);
         if (units > CLIPBOARD_TEXT_LIMIT)
           throw new OpenSheetError('LIMIT_EXCEEDED', 'Copied text is too large');
-        rows[rows.length - 1].push(display);
+        rows[outputRow].push(display);
       }
     }
   }

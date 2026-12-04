@@ -247,6 +247,7 @@ export class WorkbookActions {
         item(label, () => this.paste(ctx, mode, keyboard));
       items = [
         item('Copy', () => grid.copyToClipboard(), false),
+        item('Copy visible text', () => grid.copyToClipboard({ visibleTextOnly: true }), false),
         paste('Paste', 'all'),
         {
           label: 'Paste special',

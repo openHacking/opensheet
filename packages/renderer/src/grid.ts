@@ -1456,8 +1456,8 @@ export class CanvasGrid {
   copyText() {
     return copyText(this.activeRange());
   }
-  copyToClipboard() {
-    return writeClipboard(this.activeRange());
+  copyToClipboard({ visibleTextOnly = false }: { visibleTextOnly?: boolean } = {}) {
+    return writeClipboard(this.activeRange(), { visibleTextOnly, signal: this.abort.signal });
   }
   copyClipboard() {
     return copyClipboard(this.activeRange());

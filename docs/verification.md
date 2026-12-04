@@ -1,5 +1,11 @@
 # Verification
 
+## Copy visible text from filtered selections (2026-12-05)
+
+The read-only Cell actions menu offers **Copy visible text**. It takes the formatted display at each selected intersection of a visible row and column, then compacts the result into TSV. Filtered rows and manually hidden rows and columns are omitted. Copy still carries the whole rectangle and the rich HTML payload when the browser supports it.
+
+Chromium, Firefox and WebKit exercise the keyboard menu, percentage and calculated displays, quoted tabs and an empty projection. A 300-column fixture hides columns on both sides of a read-batch boundary and checks every surviving field. A held read followed by a workbook edit rejects before the plain clipboard receives text. Retrying copies the new value and keeps the trailing blank row. All 126 related browser cases passed with clipboard stubs. Native transfer to other desktop applications remains open. [Clipboard cases](../tests/e2e/clipboard.spec.ts), [batch checks](../tests/e2e/clipboard-copy-batches.spec.ts).
+
 ## Browser process termination during column deletion (2026-12-05)
 
 The fixture deletes two columns from a workbook with data on two pages, a filter on both a removed and a surviving column, a merge to the right of the deletion, and four cross-sheet formulas. Chromium, Firefox and WebKit terminate a dedicated browser process group before the IndexedDB head commits, after commit with the Worker reply withheld, and after acknowledgement. Each browser relaunches on its original profile.

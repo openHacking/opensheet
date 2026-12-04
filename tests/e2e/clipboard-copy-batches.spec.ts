@@ -37,6 +37,9 @@ test('copies wide ranges in bounded batches and rejects a mid-copy edit', async 
         };
         const plain = await copyText(source);
         const structured = await copyClipboard(source);
+        await sheet.setRowHidden(1, true);
+        await sheet.setColumnsHidden(255, 2, true);
+        const visible = await copyText(source, { visibleOnly: true });
         let reads = 0,
           writes = 0;
         book.readRange = async (...args: any[]) => {
@@ -60,6 +63,7 @@ test('copies wide ranges in bounded batches and rejects a mid-copy edit', async 
             rows,
             plain,
             structured: structured.text,
+            visible,
             counts,
             code,
             writes,
@@ -82,6 +86,11 @@ test('copies wide ranges in bounded batches and rejects a mid-copy edit', async 
   const expected = result.rows.map((row: string[]) => row.join('\t')).join('\n');
   expect(result.plain).toBe(expected);
   expect(result.structured).toBe(expected);
+  expect(result.visible).toBe(
+    [result.rows[0], result.rows[2]]
+      .map((row: string[]) => row.filter((_, index) => index !== 255 && index !== 256).join('\t'))
+      .join('\n'),
+  );
   expect(result.counts.length).toBeGreaterThan(3);
   expect(Math.max(...result.counts)).toBeLessThanOrEqual(256);
   expect(result.code).toBe('REVISION_CONFLICT');
