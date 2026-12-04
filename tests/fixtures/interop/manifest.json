@@ -1862,6 +1862,50 @@
       "evidence": "../../../benchmarks/xlsx-literal-entities-openpyxl-2026-12-03.json",
       "evidenceFilesPath": ["sha256"],
       "limitations": "The fixture covers verified simple text cells. Mismatched parsed values and unresolved worksheet parts take the conservative path."
+    },
+    {
+      "id": "xlsx-external-workbook-part",
+      "source": "../../../benchmarks/xlsx-external-links-reader-2026-12-04/source.xlsx",
+      "sha256": "40ccbefcc632f6bd78549a1fe5b206b2c9b0f1cadd339718a24bae0abbda00b9",
+      "provenance": "Synthetic openpyxl 3.1.5 workbook with one external workbook relationship and no formulas. CC0 fixture data.",
+      "features": ["external-workbook-part", "ordinary-hyperlink", "literal-values"],
+      "expectedValues": {
+        "Inventory!A1": "Item",
+        "Inventory!B1": "Units",
+        "Inventory!A2": "Desk",
+        "Inventory!B2": 42
+      },
+      "expectedLoss": "The external workbook part is dropped. Local values and the ordinary cell hyperlink persist.",
+      "expectedImportIssues": [
+        { "code": "XLSX_EXTERNAL_LINK_PARTS_DROPPED", "action": "dropped", "count": 1 }
+      ],
+      "expectedLossTotals": { "approximated": 0, "dropped": 1, "blocked": 0 },
+      "independentProcedure": "Read both archives with openpyxl 3.1.5 and keep_links=True. Inspect the external workbook target and sheet name, local cell hyperlink and local values. The reproduction script records both hashes.",
+      "evidence": "../../../benchmarks/xlsx-external-links-reader-2026-12-04/report.json",
+      "evidenceFilesPath": ["files"],
+      "limitations": "The scan counts present package parts and can include orphaned parts. It does not retrieve external data or audit missing parts and undeclared custom paths.",
+      "strictImport": "rejects"
+    },
+    {
+      "id": "xlsx-external-workbook-control",
+      "source": "../../../benchmarks/xlsx-external-links-reader-2026-12-04/control.xlsx",
+      "sha256": "07add7c5b8b853e038e3a0c16b5444c95bbb1429ff362dc75143b5a33bd58ba3",
+      "provenance": "Synthetic openpyxl 3.1.5 control with the same cells and ordinary hyperlink and no external workbook part. CC0 fixture data.",
+      "features": ["ordinary-hyperlink", "literal-values"],
+      "expectedValues": {
+        "Inventory!A1": "Item",
+        "Inventory!B1": "Units",
+        "Inventory!A2": "Desk",
+        "Inventory!B2": 42
+      },
+      "expectedLoss": "The local values and hyperlink import with zero reported losses.",
+      "expectedImportIssues": [],
+      "expectedLossTotals": { "approximated": 0, "dropped": 0, "blocked": 0 },
+      "independentProcedure": "Read the control with openpyxl 3.1.5 and keep_links=True. Compare its empty external workbook list and unchanged cells and hyperlink with the source in the same report.",
+      "evidence": "../../../benchmarks/xlsx-external-links-reader-2026-12-04/report.json",
+      "evidenceFilesPath": ["files"],
+      "limitations": "Strict acceptance describes the fields inspected on this path. Files from other producers can carry additional parts.",
+      "strictImport": "accepts"
     }
   ]
 }

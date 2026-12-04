@@ -1,0 +1,62 @@
+{
+  "reader": "openpyxl 3.1.5",
+  "fixtureLicense": "CC0-1.0",
+  "scope": "Synthetic workbook link and hyperlink inspection, without external data retrieval or calculation.",
+  "files": {
+    "source.xlsx": {
+      "sha256": "40ccbefcc632f6bd78549a1fe5b206b2c9b0f1cadd339718a24bae0abbda00b9",
+      "values": [
+        [
+          "Item",
+          "Units"
+        ],
+        [
+          "Desk",
+          42
+        ]
+      ],
+      "formulas": [],
+      "hyperlink": "https://example.invalid/guide",
+      "externalWorkbooks": [
+        {
+          "target": "https://example.invalid/inventory.xlsx",
+          "sheets": [
+            "Supplier"
+          ]
+        }
+      ]
+    },
+    "control.xlsx": {
+      "sha256": "07add7c5b8b853e038e3a0c16b5444c95bbb1429ff362dc75143b5a33bd58ba3",
+      "values": [
+        [
+          "Item",
+          "Units"
+        ],
+        [
+          "Desk",
+          42
+        ]
+      ],
+      "formulas": [],
+      "hyperlink": "https://example.invalid/guide",
+      "externalWorkbooks": []
+    },
+    "converted.xlsx": {
+      "sha256": "49ed1a91ae66fa0a7b022dec9b548fee44b4f84a8f3e175c655da0378321c33b",
+      "values": [
+        [
+          "Item",
+          "Units"
+        ],
+        [
+          "Desk",
+          42
+        ]
+      ],
+      "formulas": [],
+      "hyperlink": "https://example.invalid/guide",
+      "externalWorkbooks": []
+    }
+  }
+}

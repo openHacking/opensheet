@@ -524,6 +524,8 @@ it('covers the required baseline interoperability feature families', () => {
     'structured-table-parts',
     'worksheet-filter-criteria',
     'worksheet-sort-settings',
+    'external-workbook-part',
+    'ordinary-hyperlink',
     'cell-strikethrough',
     'conditional-strikethrough',
     'inline-rich-text',

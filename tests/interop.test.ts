@@ -629,6 +629,49 @@ it('keeps indexed palette positions and declines to guess entries in ambiguous t
   expect(unbound.report.issues.some(({ code }) => code === 'XLSX_STYLE_COLORS_FIXED')).toBe(false);
 });
 
+it('counts each present XLSX external link part once, independently of its path', () => {
+  const type = 'application/vnd.openxmlformats-officedocument.spreadsheetml.externalLink+xml';
+  const manifest = `<Types>
+    <Default Extension="link" ContentType="${type}"/>
+    <Override PartName="/xl/externalLinks/externalLink1.xml" ContentType="${type}"/>
+    <Override PartName="/custom/old%20link.xml" ContentType="${type}"/>
+    <Override PartName="/custom/missing.xml" ContentType="${type}"/>
+    <Override PartName="/custom/control.link" ContentType="application/xml"/>
+  </Types>`;
+  const part = { content: new Uint8Array([1]) };
+  const input = {
+    SheetNames: ['Inventory'],
+    Sheets: { Inventory: { A1: { t: 'n', v: 42 } } },
+    files: {
+      '[Content_Types].xml': { content: new TextEncoder().encode(manifest) },
+      'xl/externalLinks/externalLink1.xml': part,
+      'xl/externalLinks/_rels/externalLink1.xml.rels': part,
+      'custom/old link.xml': part,
+      'custom/default.link': part,
+      'custom/control.link': part,
+    },
+  };
+  const loss = { code: 'XLSX_EXTERNAL_LINK_PARTS_DROPPED', action: 'dropped', count: 3 };
+  const { report } = fromSheetJS(input);
+  expect(report.summary.dropped).toBe(3);
+  expect(report.issues.filter(({ code }) => code === loss.code)).toEqual([
+    expect.objectContaining(loss),
+  ]);
+  expect(() => fromSheetJS(input, { unsupported: 'strict' })).toThrow(
+    expect.objectContaining({
+      code: 'UNSUPPORTED_FEATURE',
+      details: expect.objectContaining({
+        issues: expect.arrayContaining([expect.objectContaining(loss)]),
+      }),
+    }),
+  );
+  const { report: parsedOnly } = fromSheetJS(
+    { ...input, files: undefined },
+    { unsupported: 'strict' },
+  );
+  expect(parsedOnly.summary.dropped).toBe(0);
+});
+
 it.each(['source.xlsx', 'source-calc.xlsx'])(
   'flattens verified named styles and direct overrides in %s',
   async (name) => {

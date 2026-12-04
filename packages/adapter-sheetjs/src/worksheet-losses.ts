@@ -1889,13 +1889,17 @@ export function reportWorksheetLosses(
       const flags =
         (type === 'application/vnd.openxmlformats-officedocument.drawingml.chart+xml' ? 1 : 0) |
         (/^(?:image|audio|video)\//.test(type) ? 2 : 0) |
-        (type === 'application/vnd.openxmlformats-officedocument.spreadsheetml.table+xml' ? 4 : 0);
+        (type === 'application/vnd.openxmlformats-officedocument.spreadsheetml.table+xml' ? 4 : 0) |
+        (type === 'application/vnd.openxmlformats-officedocument.spreadsheetml.externallink+xml'
+          ? 8
+          : 0);
       for (const key of keys) map.set(key, (map.get(key) ?? 0) | flags);
     }
   // Parts can be orphaned; these counts describe package parts, not visible objects.
   let charts = 0;
   let media = 0;
   let tables = 0;
+  let externalLinks = 0;
   for (const [name, part] of parts) {
     if (!(part?.content instanceof Uint8Array)) continue;
     const extension = /\.([^./]+)$/.exec(name)?.[1];
@@ -1903,6 +1907,7 @@ export function reportWorksheetLosses(
     if (/^xl\/charts\/chart[0-9]+\.xml$/.test(name) || flags & 1) charts++;
     if (/^xl\/media\/[^/]+$/.test(name) || flags & 2) media++;
     if (/^xl\/tables\/table[0-9]+\.xml$/.test(name) || flags & 4) tables++;
+    if (/^xl\/externallinks\/externallink[0-9]+\.xml$/.test(name) || flags & 8) externalLinks++;
   }
   if (charts)
     add(report, {
@@ -1930,6 +1935,15 @@ export function reportWorksheetLosses(
       action: 'dropped',
       severity: 'warning',
       count: tables,
+    });
+  if (externalLinks)
+    add(report, {
+      code: 'XLSX_EXTERNAL_LINK_PARTS_DROPPED',
+      feature: 'external-link-parts',
+      message: 'External workbook and data link parts are not imported',
+      action: 'dropped',
+      severity: 'warning',
+      count: externalLinks,
     });
   let inspectedBytes = 0;
   let ambiguousParts = 0;

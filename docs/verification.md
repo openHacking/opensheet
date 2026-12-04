@@ -1,5 +1,16 @@
 # Verification
 
+## XLSX external workbook link parts (2026-12-04)
+
+The XLSX import report counts present external link parts with conventional paths or the external link content type. The count can include orphaned parts. The fixture has one external workbook part and four local values, with an ordinary cell hyperlink and no formulas. Its control has the same cells and hyperlink and zero external workbook parts. openpyxl 3.1.5 verifies both packages independently. The indexed tests check source hashes and exact report totals. Strict import rejects the source and accepts the control. [Independent readback](../benchmarks/xlsx-external-links-reader-2026-12-04/report.json), [corpus](../tests/fixtures/interop/README.md#external-workbook-links), [Open XML SDK part metadata](https://github.com/dotnet/Open-XML-SDK/blob/main/test/DocumentFormat.OpenXml.Packaging.Tests/data/PartConstraintData.json).
+
+Unit tests cover deduplication when a part matches both its path and content type, escaped custom paths, precedence of overrides, missing parts and relationship files. Chromium, Firefox and WebKit show the loss before import and keep the original revision when the review is cancelled. After import and reopen, values and the ordinary hyperlink remain and the retained warning appears before XLSX download. All three downloaded workbooks have the same SHA-256. Independent openpyxl readback of the retained download finds the same cells and hyperlink as the control and an empty external workbook list. The test observes no requests to the synthetic target. Parsed-only callers can report the fields their parser exposes. [Unit tests](../tests/interop.test.ts), [browser tests](../tests/e2e/xlsx-external-link-parts.spec.ts).
+
+## XLSX compatibility contract acceptance (2026-12-04)
+
+- The 38-entry synthetic corpus covers scalar types, dates, formulas, formats, merges, dimensions, multiple sheets and unsupported features. The corpus checks source and retained-artifact hashes, provenance, independent-reader procedures, expected values and stated losses. The local openpyxl profile readback verified 103 scalars, 11 number formats and 14 text-style observations across 25 XLSX fixtures. [Manifest](../tests/fixtures/interop/manifest.json), [fixture checks](../tests/independent-interop.test.ts).
+- The matrix distinguishes exact mappings, approximations, omissions, blockers and uninspected fields across both directions. Report tests cover address and count aggregation, the 200-group detail cap with blocked-group priority, retained loss totals, and strict rejection even when a lost detail is outside that cap. Browser tests verify review before replacement and download, with retained warnings after reopening. [Matrix](xlsx-compatibility.md), [aggregation tests](../tests/compatibility-report.test.ts), [review tests](../tests/e2e/compatibility-report-integrity.spec.ts).
+
 ## Guarded upgrade to named ranges (2026-12-04)
 
 The guarded migration API can publish an OSB3–5 backup directly to engine version 4. The new workbook exports schema-6 JSON and OSB6 immediately, before any name is defined. OSB6 sources retain their existing names. The original workbook and its undo and redo history remain available for rollback. [API](api.md#native-json-and-binary-io), [format and rollout policy](adr/0001-native-format-versions.md).
