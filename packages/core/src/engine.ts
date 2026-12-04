@@ -64,7 +64,7 @@ import {
   type ValidationWarningCandidate,
   type ValidationWarningHooks,
 } from './validation-batch.js';
-import { validationCandidates } from './validation-candidates.js';
+import { validationCandidates, type ValidationCoverage } from './validation-candidates.js';
 import {
   rewriteValidationSheetReferences,
   transformValidationEntries,
@@ -1796,6 +1796,7 @@ export class Engine {
     signal?: AbortSignal,
     warning?: ValidationWarningHooks,
     instant?: number,
+    coverage?: ValidationCoverage,
   ) {
     this.check();
     signal?.throwIfAborted();
@@ -1814,6 +1815,7 @@ export class Engine {
         names: !!metadata.namedRanges,
       },
       warning,
+      coverage,
     );
     this.check();
     signal?.throwIfAborted();
@@ -1911,7 +1913,7 @@ export class Engine {
       mark(index) {
         let mask = masks.get(sheetId);
         if (!mask) {
-          mask = new Uint8Array(Math.ceil((selected.rules.length * selected.positions.length) / 8));
+          mask = new Uint8Array(Math.ceil(selected.coverage.pairCount / 8));
           masks.set(sheetId, mask);
         }
         mask[index >> 3] |= 1 << (index & 7);
@@ -1926,6 +1928,7 @@ export class Engine {
       signal,
       warning,
       review?.instant,
+      selected.coverage,
     );
   }
   private async checkWorkbookValidation(

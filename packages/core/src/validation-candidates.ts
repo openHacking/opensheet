@@ -7,19 +7,28 @@ const MAX_RANGES = 65536;
 const MAX_CANDIDATES = 65536;
 const MAX_WORK = 1_000_000;
 
+export type ValidationCoverage = {
+  readonly ruleIndexes: readonly (readonly number[])[];
+  readonly pairCount: number;
+};
+
 function* candidateRectangles(rules: readonly ValidationEntry[], ranges?: readonly Rect[]) {
-  if (!ranges) {
-    for (const { range } of rules) yield range;
-    return;
-  }
-  for (const range of ranges)
-    for (const { range: rule } of rules)
+  for (const [ruleIndex, { range: rule }] of rules.entries()) {
+    if (!ranges) {
+      yield { range: rule, ruleIndex };
+      continue;
+    }
+    for (const range of ranges)
       yield {
-        startRow: Math.max(range.startRow, rule.startRow),
-        endRow: Math.min(range.endRow, rule.endRow),
-        startColumn: Math.max(range.startColumn, rule.startColumn),
-        endColumn: Math.min(range.endColumn, rule.endColumn),
+        range: {
+          startRow: Math.max(range.startRow, rule.startRow),
+          endRow: Math.min(range.endRow, rule.endRow),
+          startColumn: Math.max(range.startColumn, rule.startColumn),
+          endColumn: Math.min(range.endColumn, rule.endColumn),
+        },
+        ruleIndex,
       };
+  }
 }
 
 /** Collect direct intersections, or all covered cells for a full worksheet review. */
@@ -45,30 +54,44 @@ export async function validationCandidates(
   let work = rules.length * (ranges?.length ?? 1);
   assert(work <= MAX_WORK, 'LIMIT_EXCEEDED', 'Validation candidate work exceeded');
   const checkpoint = verificationYield(signal);
-  const positions = new Map<number, { row: number; column: number }>();
+  const positions = new Map<number, { row: number; column: number; ruleIndexes: number[] }>();
   let scanned = 0;
-  for (const { startRow, endRow, startColumn, endColumn } of candidateRectangles(rules, ranges)) {
+  let pairCount = 0;
+  for (const { range, ruleIndex } of candidateRectangles(rules, ranges)) {
     if (++scanned % 1024 === 0) await checkpoint();
+    const { startRow, endRow, startColumn, endColumn } = range;
     if (startColumn >= endColumn) continue;
     for (let row = startRow; row < endRow; row++) {
       for (let column = startColumn; column < endColumn; column++) {
         assert(++work <= MAX_WORK, 'LIMIT_EXCEEDED', 'Validation candidate work exceeded');
         if (++scanned % 1024 === 0) await checkpoint();
         const key = row * columns + column;
-        if (!positions.has(key)) {
+        let cell = positions.get(key);
+        if (!cell) {
           assert(
             positions.size < MAX_CANDIDATES,
             'LIMIT_EXCEEDED',
             'Too many validation candidates',
           );
-          positions.set(key, { row, column });
+          cell = { row, column, ruleIndexes: [] };
+          positions.set(key, cell);
         }
+        // All intersections for one rule are consecutive, including overlapping ranges.
+        if (cell.ruleIndexes.at(-1) === ruleIndex) continue;
+        cell.ruleIndexes.push(ruleIndex);
+        pairCount++;
       }
     }
   }
   signal?.throwIfAborted();
+  const ordered = [...positions.values()].sort((a, b) => a.row - b.row || a.column - b.column);
+  const coverage: ValidationCoverage = {
+    ruleIndexes: ordered.map((cell) => cell.ruleIndexes),
+    pairCount,
+  };
   return {
     rules,
-    positions: [...positions.values()].sort((a, b) => a.row - b.row || a.column - b.column),
+    positions: ordered.map(({ row, column }) => ({ row, column })),
+    coverage,
   };
 }

@@ -1,6 +1,7 @@
 import { assert, LIMITS, type CellValue } from './types.js';
 import { matchesValidationRule } from './validation-rule.js';
 import { validateValidationEntries, type ValidationEntry } from './validation-model.js';
+import type { ValidationCoverage } from './validation-candidates.js';
 import { abortable, verificationYield } from './verification-yield.js';
 
 // Provisional internal bounds; not part of the public workbook contract.
@@ -34,6 +35,7 @@ function* checkPositions(
   cells: readonly Position[],
   dimensions: Dimensions = { rows: LIMITS.rows, columns: LIMITS.columns },
   warning?: ValidationWarningHooks,
+  coverage?: ValidationCoverage,
 ): Generator<
   number | FormulaRequest | { warning: ValidationWarningCandidate } | typeof CHECKPOINT,
   Report,
@@ -45,10 +47,12 @@ function* checkPositions(
     'Validation batch exceeds limits',
   );
   assert(
-    rules.length * cells.length <= MAX_WORK,
-    'LIMIT_EXCEEDED',
-    'Validation work budget exceeded',
+    !coverage || coverage.ruleIndexes.length === cells.length,
+    'INVALID_ARGUMENT',
+    'Validation coverage must match the cell positions',
   );
+  let work = coverage?.pairCount ?? rules.length * cells.length;
+  assert(work <= MAX_WORK, 'LIMIT_EXCEEDED', 'Validation work budget exceeded');
   const checkedRules = validateValidationEntries(
     rules,
     dimensions.rows,
@@ -57,7 +61,6 @@ function* checkPositions(
   );
   const lists: Array<ReadonlySet<string | number | boolean> | undefined> = [];
   const bounds = { startRow: Infinity, endRow: 0, startColumn: Infinity, endColumn: 0 };
-  let work = rules.length * cells.length;
   for (const entry of checkedRules) {
     bounds.startRow = Math.min(bounds.startRow, entry.range.startRow);
     bounds.endRow = Math.max(bounds.endRow, entry.range.endRow);
@@ -93,12 +96,15 @@ function* checkPositions(
     warnings = 0;
   const details: Violation[] = [];
   let scanned = 0;
+  let pairIndex = 0;
+  const allRuleIndexes = checkedRules.map((_rule, index) => index);
   for (const [cellIndex, cell] of cells.entries()) {
     if (
-      cell.row < bounds.startRow ||
-      cell.row >= bounds.endRow ||
-      cell.column < bounds.startColumn ||
-      cell.column >= bounds.endColumn
+      !coverage &&
+      (cell.row < bounds.startRow ||
+        cell.row >= bounds.endRow ||
+        cell.column < bounds.startColumn ||
+        cell.column >= bounds.endColumn)
     ) {
       const previous = Math.floor(scanned / CHECKPOINT_INTERVAL);
       scanned += checkedRules.length;
@@ -106,16 +112,21 @@ function* checkPositions(
       continue;
     }
     let value: CellValue | undefined;
-    for (const [index, entry] of checkedRules.entries()) {
+    const ruleIndexes = coverage ? coverage.ruleIndexes[cellIndex] : allRuleIndexes;
+    for (const index of ruleIndexes) {
+      const entry = checkedRules[index];
       const { id, range, rule } = entry;
       if (++scanned % CHECKPOINT_INTERVAL === 0) yield CHECKPOINT;
       if (
-        cell.row < range.startRow ||
-        cell.row >= range.endRow ||
-        cell.column < range.startColumn ||
-        cell.column >= range.endColumn
+        !coverage &&
+        (cell.row < range.startRow ||
+          cell.row >= range.endRow ||
+          cell.column < range.startColumn ||
+          cell.column >= range.endColumn)
       )
         continue;
+      // Number every covered pair in cell and rule order, even when its value will pass.
+      const warningIndex = pairIndex++;
       if (value === undefined) value = yield cellIndex;
       assert(
         !(value && typeof value === 'object' && value.error === '#LIMIT!'),
@@ -161,7 +172,7 @@ function* checkPositions(
         if (warning?.isExisting && (yield { warning: { position: cell, entry, value } }) === true)
           continue;
         warnings++;
-        warning?.mark(cellIndex * checkedRules.length + index);
+        warning?.mark(warningIndex);
       }
       if (details.length < MAX_DETAILS)
         details.push({ row: cell.row, column: cell.column, ruleId: id, policy: rule.policy });
@@ -188,7 +199,7 @@ export function checkValidationBatch(rules: readonly Rule[], cells: readonly Cel
   return step.value;
 }
 
-/** Read covered cells from a caller-owned, stable staged revision. Never publishes a write. */
+/** Read a stable staged revision using optional coverage from the caller-owned candidate plan. */
 export async function checkStagedValidation(
   rules: readonly Rule[],
   positions: readonly Position[],
@@ -197,13 +208,14 @@ export async function checkStagedValidation(
   evaluateFormula?: (request: FormulaRequest) => Promise<CellValue>,
   dimensions?: Dimensions,
   warning?: ValidationWarningHooks,
+  coverage?: ValidationCoverage,
 ): Promise<Report> {
   const checkpoint = verificationYield(signal);
   signal?.throwIfAborted();
   assert(positions.length <= MAX_CELLS, 'LIMIT_EXCEEDED', 'Validation batch exceeds limits');
   const snapshot = positions.map(({ row, column }) => ({ row, column }));
   const limits = dimensions ? { ...dimensions } : undefined;
-  const checks = checkPositions(rules, snapshot, limits, warning);
+  const checks = checkPositions(rules, snapshot, limits, warning, coverage);
   let step = checks.next();
   while (!step.done) {
     await checkpoint();

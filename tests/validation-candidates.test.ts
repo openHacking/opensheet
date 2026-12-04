@@ -30,7 +30,7 @@ it('collects the deduplicated intersection of edited ranges and rules', async ()
     }));
     const ranges = Array.from({ length: 1 + random(5) }, rect);
     const expected = [];
-    const covered = [];
+    const covered: Array<{ row: number; column: number }> = [];
     for (let row = 0; row < 8; row++)
       for (let column = 0; column < 7; column++) {
         const contains = (r: ReturnType<typeof rect>) =>
@@ -44,6 +44,21 @@ it('collects the deduplicated intersection of edited ranges and rules', async ()
     expect(actual.positions).toEqual(expected);
     const full = await validationCandidates(rules, undefined, { rows: 8, columns: 7 });
     expect(full.positions).toEqual(covered);
+    const coveringRules = (positions: typeof covered) => {
+      const ruleIndexes = positions.map(({ row, column }) =>
+        rules.flatMap(({ range }, index) =>
+          row >= range.startRow &&
+          row < range.endRow &&
+          column >= range.startColumn &&
+          column < range.endColumn
+            ? [index]
+            : [],
+        ),
+      );
+      return { ruleIndexes, pairCount: ruleIndexes.flat().length };
+    };
+    expect(actual.coverage).toEqual(coveringRules(expected));
+    expect(full.coverage).toEqual(coveringRules(covered));
   }
 });
 

@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import type { ConditionalRule, ValidationEntry } from '@opensheetjs/core';
+import type { ConditionalRule, ValidationEntry, ValidationWarningDetails } from '@opensheetjs/core';
 
 test('worksheet rule overflow rolls back staged edits without losing history', async ({ page }) => {
   await page.goto('/');
@@ -216,5 +216,115 @@ test('worksheet rule overflow rolls back staged edits without losing history', a
       details: { details: [{ row: 1023, column: 0, ruleId: 'v-1023', policy: 'reject' }] },
     },
     final: { ...accepted, marker: [[7]] },
+  });
+});
+
+test('disjoint worksheet rules at the count limit can validate and approve edits', async ({
+  page,
+}) => {
+  await page.goto('/');
+  await expect(page.locator('#scene-select')).toBeEnabled();
+  const result = await page.evaluate(async (coreUrl) => {
+    const core: typeof import('@opensheetjs/core') = await import(/* @vite-ignore */ coreUrl);
+    const database = 'disjoint-validation-rules';
+    let book = await core.createWorkbook(
+      { sheets: [{ name: 'Data', rows: 1024, columns: 1 }] },
+      { database },
+    );
+    const id = book.id;
+    const data = () => book.getSheets()[0];
+    const rules = Array.from(
+      { length: 1024 },
+      (_, index) =>
+        ({
+          id: `minimum-${index + 1}`,
+          range: data().range(`A${index + 1}`).bounds,
+          rule: { kind: 'number', operator: 'gte', first: 0, policy: 'warn', allowBlank: true },
+        }) satisfies ValidationEntry,
+    );
+    const values = Array.from({ length: rules.length }, (_, index) => [index + 1]);
+    const range = () => data().range('A1:A1024');
+    try {
+      await data().setValidationRules(rules.slice().reverse());
+      await range().setValues(values);
+      const before = book.revision;
+      const dense = await data()
+        .setValidationRules(
+          rules.map((rule) => ({
+            ...rule,
+            range: range().bounds,
+          })),
+        )
+        .then(
+          () => {
+            throw new Error('Expected the overlapping rules to exceed the work budget');
+          },
+          (error: { code: string; message: string }) => ({
+            code: error.code,
+            message: error.message,
+          }),
+        );
+      const densePreserved = book.revision === before;
+      const changed = values.map(([value], index) => [
+        index === 0 || index === 1023 ? -value : value,
+      ]);
+      const warning = await range()
+        .setValues(changed)
+        .then(
+          () => {
+            throw new Error('Expected a validation warning');
+          },
+          (error: { code?: string; details: ValidationWarningDetails }) => {
+            if (error.code !== 'VALIDATION_WARNING') throw error;
+            return error.details;
+          },
+        );
+      const rejectedRevision = book.revision;
+      const unchanged = JSON.stringify(await range().getValues()) === JSON.stringify(values);
+      await book.confirmValidationWarning(warning.approval!);
+      const committedRevision = book.revision;
+      const committed = JSON.stringify(await range().getValues()) === JSON.stringify(changed);
+      const undone = await book.undo();
+      const restored = JSON.stringify(await range().getValues()) === JSON.stringify(values);
+      await book.close();
+      book = await core.openWorkbook(id, { database });
+      const redone = await book.redo();
+      return {
+        before,
+        dense,
+        densePreserved,
+        rejectedRevision,
+        committedRevision,
+        unchanged,
+        committed,
+        undone,
+        restored,
+        redone,
+        recovered: JSON.stringify(await range().getValues()) === JSON.stringify(changed),
+        rules: (await data().getValidationRules()).length,
+        warnings: warning.warnings,
+        details: warning.details.map(({ row, column, ruleId }) => ({ row, column, ruleId })),
+      };
+    } finally {
+      await book.deleteStorage();
+    }
+  }, `/@fs${process.cwd()}/packages/core/src/index.ts`);
+  expect(result).toMatchObject({
+    dense: { code: 'LIMIT_EXCEEDED', message: 'Validation candidate work exceeded' },
+    densePreserved: true,
+    rejectedRevision: result.before,
+    committedRevision: result.before + 1,
+    unchanged: true,
+    committed: true,
+    undone: true,
+    restored: true,
+    redone: true,
+    recovered: true,
+    rules: 1024,
+    warnings: 2,
+    details: [
+      { row: 0, column: 0, ruleId: 'minimum-1' },
+      { row: 1023, column: 0, ruleId: 'minimum-1024' },
+    ],
   });
 });
