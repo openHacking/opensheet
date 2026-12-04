@@ -2,7 +2,11 @@ import type { Page } from '@playwright/test';
 
 export const headCrashWorker = '/head-crash.worker.js';
 
-export async function holdHeadPublication(page: Page, core: string, method: 'execute' | 'history') {
+export async function holdHeadPublication(
+  page: Page,
+  core: string,
+  method: 'execute' | 'history' | 'clear',
+) {
   await page.route(`**${headCrashWorker}`, (route) =>
     route.fulfill({
       contentType: 'text/javascript',
@@ -27,29 +31,44 @@ self.onmessage = (event) => {
     scope.onmessage(event);
   }
 };
-const put = IDBObjectStore.prototype.put;
-IDBObjectStore.prototype.put = function (value, recordKey) {
-  const target = requestId !== undefined && this.name === 'heads' && key === recordKey;
-  if (target && phase === 'head-quota') {
-    phase = undefined;
-    throw new DOMException('Injected quota at history head write', 'QuotaExceededError');
-  }
-  const request = put.call(this, value, recordKey);
-  if (!target) return request;
+function observeCommit(request, tx) {
   if (phase === 'before-commit') {
-    const tx = this.transaction;
     request.addEventListener('success', () => {
       const keepAlive = () => { tx.objectStore('heads').get(key).onsuccess = keepAlive; };
       keepAlive();
       self.postMessage({ headCrashBoundary: phase });
     }, { once: true });
   } else if (phase === 'before-ack') {
-    this.transaction.addEventListener('complete', () => {
+    tx.addEventListener('complete', () => {
       self.postMessage({ headCrashBoundary: phase });
     }, { once: true });
   }
-  return request;
-};
+}
+if (${JSON.stringify(method === 'clear')}) {
+  let deletion;
+  const remove = IDBObjectStore.prototype.delete;
+  IDBObjectStore.prototype.delete = function (recordKey) {
+    const request = remove.call(this, recordKey);
+    if (requestId !== undefined && this.name === 'heads' && key === recordKey)
+      deletion = this.transaction;
+    // Scratch is the final deletion in the same transaction as the head.
+    if (this.name === 'scratch' && this.transaction === deletion)
+      observeCommit(request, deletion);
+    return request;
+  };
+} else {
+  const put = IDBObjectStore.prototype.put;
+  IDBObjectStore.prototype.put = function (value, recordKey) {
+    const target = requestId !== undefined && this.name === 'heads' && key === recordKey;
+    if (target && phase === 'head-quota') {
+      phase = undefined;
+      throw new DOMException('Injected quota at history head write', 'QuotaExceededError');
+    }
+    const request = put.call(this, value, recordKey);
+    if (target) observeCommit(request, this.transaction);
+    return request;
+  };
+}
 `,
     }),
   );

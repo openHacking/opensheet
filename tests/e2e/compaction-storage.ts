@@ -4,7 +4,7 @@ const readRequest = <T>(request: IDBRequest<T>) =>
     request.onerror = () => reject(request.error);
   });
 
-export async function readCompactionStorage(database: string, id: string) {
+export async function readWorkbookStorage(database: string, id: string) {
   const db = await readRequest(indexedDB.open(database));
   try {
     const tx = db.transaction(['heads', 'records', 'sizes', 'scratch']);
@@ -18,7 +18,7 @@ export async function readCompactionStorage(database: string, id: string) {
       return keys.map((key, i) => [String(key), [...values[i]]] as const);
     };
     const [head, records, sizes, scratch] = await Promise.all([
-      readRequest<Uint8Array>(tx.objectStore('heads').get(id)),
+      readRequest<Uint8Array | undefined>(tx.objectStore('heads').get(id)),
       entries('records'),
       entries('sizes'),
       entries('scratch'),
@@ -32,9 +32,15 @@ export async function readCompactionStorage(database: string, id: string) {
     }
     if (records.length !== sizes.length) throw new Error('Extra ledger entry');
     const charged =
-      head.length + [...records, ...sizes].reduce((n, [, bytes]) => n + bytes.length, 0);
-    return { head: [...head], records, sizes, scratch, charged };
+      (head?.length ?? 0) + [...records, ...sizes].reduce((n, [, bytes]) => n + bytes.length, 0);
+    return { head: head ? [...head] : null, records, sizes, scratch, charged };
   } finally {
     db.close();
   }
+}
+
+export async function readCompactionStorage(database: string, id: string) {
+  const { head, ...storage } = await readWorkbookStorage(database, id);
+  if (!head) throw new Error('Missing workbook head');
+  return { head, ...storage };
 }

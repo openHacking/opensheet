@@ -1,5 +1,13 @@
 # Verification
 
+## Browser process termination during workbook deletion (2026-12-04)
+
+Chromium, Firefox and WebKit terminate a dedicated browser process group before the deletion transaction commits, after commit with the Worker reply withheld, and after acknowledgement. The first pause occurs after the final delete succeeds inside the still-active IndexedDB transaction. The browser relaunches on the same profile and inspects the head, page records, size ledger and scratch keys before opening either workbook.
+
+Before commit, the target's raw stores match byte-for-byte. Reopen reclaims its seeded scratch entry, preserves the cross-page values and cross-sheet formula, and allows undo, redo, replay of the existing redo branch, and a successful deletion retry. After commit, the target has no remaining records and its ID fails to reopen. The sibling's four stores match byte-for-byte in every phase before it reopens and accepts a new write.
+
+All nine deletion cases and the 54 related Worker fault and process-crash cases passed. An injected deletion that skipped the scratch store failed the acknowledged-deletion check. The tests use POSIX process termination with a retained profile and cover browser process loss. [Crash cases](../tests/e2e/delete-browser-crash.spec.ts), [Worker cases](../tests/e2e/delete-storage-fault.spec.ts).
+
 ## Cancelling a native import with an unsettled read (2026-12-04)
 
 A hosted WebKit test stopped at **Cancelling…** during native JSON import. The failure snapshot did not identify the exact stalled call. A targeted fault test reproduced the same UI state in both formats by keeping the read result pending even after the source received cancellation.
