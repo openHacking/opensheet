@@ -57,12 +57,12 @@
     "@opensheetjs/adapter-sheetjs": {
       "file": "adapter-sheetjs.tgz",
       "version": "0.2.0-dev.0",
-      "integrity": "sha512-pg2YJvBn1RjiIqb/ypWrYEOsDeOXnZn28G4jph/hw49iRcljYnq1JJv6A7ONmkQeSBOewLkqIB9ZbCxDc/N5Hg=="
+      "integrity": "sha512-VZDCtuRqAzKslXXX2USbrugOJ8oz1OJSd2kudvxIeSdCXXwcXblB4+DOSBUHHMxSJAz0iyXf1TgSEbcWT+PGSw=="
     },
     "@opensheetjs/core": {
       "file": "core.tgz",
       "version": "0.2.0-dev.0",
-      "integrity": "sha512-LDjWuzRm1rOhZbhCCEdsW94JXpGjYIjux5hV90SmkW7UQj2QoZKhjmyAmAvzMiB9eKZYEXjVTqxjHcwoM+TIpw=="
+      "integrity": "sha512-r88HFg7SHV8Hv4hvYr9fis8Aek9hyMjIqsyjrpHANLyzrC7lOBlVX8TPagaaTswmWfTfyWiy5cVm7gR7OsZCfA=="
     },
     "@opensheetjs/formats": {
       "file": "formats.tgz",
@@ -839,7 +839,7 @@
                       "value(sheet: string, row: number, column: number): Promise<string | number | boolean | {\n    error: string;\n} | null>;",
                       "display(sheet: string, row: number, column: number): Promise<string>;",
                       "prefetch(sheet: string, range: Rect): Promise<void>;",
-                      "readRange(sheet: string, range: Rect, values?: boolean): Promise<RangeData>;",
+                      "readRange(sheet: string, range: Rect, values?: boolean, { signal }?: {\n    signal?: AbortSignal;\n}): Promise<RangeData>;",
                       "readCells(sheetId: string, range: Rect, options?: {\n    fields?: CellField[];\n    signal?: AbortSignal;\n}): Promise<{\n    revision: number;\n    sheetId: string;\n    range: Rect;\n    cells: CellData[];\n}>;",
                       "scanCells(sheetId: string, options?: {\n    cursor?: CellCursor;\n    limit?: number;\n    fields?: CellField[];\n    signal?: AbortSignal;\n    range?: Rect;\n}): Promise<{\n    revision: number;\n    cells: CellData[];\n    cursor?: CellCursor;\n}>;",
                       "streamRange(sheet: string, range: Rect, options?: {\n    signal?: AbortSignal;\n    values?: boolean;\n}): AsyncGenerator<RangeData, void, unknown>;",
@@ -2777,7 +2777,7 @@
                       "value(sheet: string, row: number, column: number): Promise<string | number | boolean | {\n    error: string;\n} | null>;",
                       "display(sheet: string, row: number, column: number): Promise<string>;",
                       "prefetch(sheet: string, range: Rect): Promise<void>;",
-                      "readRange(sheet: string, range: Rect, values?: boolean): Promise<RangeData>;",
+                      "readRange(sheet: string, range: Rect, values?: boolean, { signal }?: {\n    signal?: AbortSignal;\n}): Promise<RangeData>;",
                       "readCells(sheetId: string, range: Rect, options?: {\n    fields?: CellField[];\n    signal?: AbortSignal;\n}): Promise<{\n    revision: number;\n    sheetId: string;\n    range: Rect;\n    cells: CellData[];\n}>;",
                       "scanCells(sheetId: string, options?: {\n    cursor?: CellCursor;\n    limit?: number;\n    fields?: CellField[];\n    signal?: AbortSignal;\n    range?: Rect;\n}): Promise<{\n    revision: number;\n    cells: CellData[];\n    cursor?: CellCursor;\n}>;",
                       "streamRange(sheet: string, range: Rect, options?: {\n    signal?: AbortSignal;\n    values?: boolean;\n}): AsyncGenerator<RangeData, void, unknown>;",

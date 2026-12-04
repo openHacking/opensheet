@@ -2,8 +2,15 @@ import { expect, test } from '@playwright/test';
 
 const coreUrl = `/@fs${process.cwd()}/packages/core/src/index.ts`;
 
-for (const phase of ['active', 'queued'] as const) {
-  test(`cancels the ${phase} scan without affecting a later durable edit`, async ({ page }) => {
+for (const [operation, phase] of [
+  ['scan', 'active'],
+  ['scan', 'queued'],
+  ['stream read', 'active'],
+  ['stream read', 'queued'],
+] as const) {
+  test(`cancels the ${phase} ${operation} without affecting a later durable edit`, async ({
+    page,
+  }) => {
     await page.route('**/engine.worker.js*', async (route) => {
       const response = await route.fetch();
       await route.fulfill({
@@ -41,7 +48,7 @@ IDBObjectStore.prototype.get = function(...args) {
     await page.goto('/');
     await expect(page.locator('#scene-select')).toBeEnabled();
     const result = await page.evaluate(
-      async ({ coreUrl, phase }) => {
+      async ({ coreUrl, operation, phase }) => {
         const { createWorkbook, openWorkbook } = await import(/* @vite-ignore */ coreUrl);
         const storage = { cacheBytes: 0 };
         let book = await createWorkbook(
@@ -53,10 +60,10 @@ IDBObjectStore.prototype.get = function(...args) {
           await sheet.range('A1:B1').setValues([[7, false]]);
           const revision = book.revision;
           const worker = book.worker as Worker;
-          const observe = (field: string) =>
+          const observe = (matches: (data: MessageEvent['data']) => boolean) =>
             new Promise<boolean>((resolve) => {
               function receive({ data }: MessageEvent) {
-                if (data[field]) finish(true);
+                if (matches(data)) finish(true);
               }
               const timer = setTimeout(() => finish(false), 10_000);
               function finish(observed: boolean) {
@@ -66,31 +73,44 @@ IDBObjectStore.prototype.get = function(...args) {
               }
               worker.addEventListener('message', receive);
             });
-          const scan = (signal?: AbortSignal) =>
-            book.scanCells(sheet.id, { fields: ['value'], limit: 1, signal }).then(
-              (result: { cells: Array<{ value: unknown }> }) => result.cells[0].value,
-              (error: { code?: string }) => error.code,
-            );
-          const armed = observe('scanReadArmed');
+          const read = async (signal?: AbortSignal) => {
+            try {
+              if (operation === 'scan') {
+                const result = await book.scanCells(sheet.id, {
+                  fields: ['value'],
+                  limit: 1,
+                  signal,
+                });
+                return result.cells[0].value;
+              }
+              for await (const batch of sheet.range('A1:B1').stream({ signal }))
+                return batch.calculated['0:0'];
+            } catch (error) {
+              if (error instanceof DOMException && error.name === 'AbortError') return error.name;
+              return (error as { code?: string }).code;
+            }
+          };
+          const armed = observe((data) => data.scanReadArmed);
           worker.postMessage({ method: 'cancelRequest', args: [-1], armScanRead: true });
           if (!(await armed)) throw new Error('Record read was not armed');
-          const stalled = observe('scanReadStalled');
+          const stalled = observe((data) => data.scanReadStalled);
           const active = new AbortController();
-          const first = scan(active.signal);
-          if (!(await stalled)) throw new Error('First scan did not read the stored page');
-          const cancelObserved = observe('scanCancelObserved');
+          const first = read(active.signal);
+          if (!(await stalled)) throw new Error('First request did not read the stored page');
+          const cancelObserved = observe((data) => data.scanCancelObserved);
+          const workerRejected = observe((data) => data.error?.code === 'ABORTED');
           let second;
           if (phase === 'active') active.abort();
           else {
             const queued = new AbortController();
-            second = scan(queued.signal);
+            second = read(queued.signal);
             queued.abort();
           }
           const sawCancel = await cancelObserved;
           worker.postMessage({ method: 'cancelRequest', args: [-1], releaseScanRead: true });
           const firstResult = await first;
           const secondResult = second ? await second : null;
-          const afterScanRevision = book.revision;
+          const afterReadRevision = book.revision;
           await sheet.range('A1').setValues([[9]]);
           const id = book.id;
           await book.close();
@@ -98,27 +118,29 @@ IDBObjectStore.prototype.get = function(...args) {
           [sheet] = book.getSheets();
           return {
             sawCancel,
+            workerRejected: await workerRejected,
             firstResult,
             secondResult,
-            unchanged: afterScanRevision === revision,
+            unchanged: afterReadRevision === revision,
             revisionAdvance: book.revision - revision,
             reopened: await sheet.range('A1:B1').getValues(),
-            scanAfterReopen: await scan(),
+            readAfterReopen: await read(),
           };
         } finally {
           await book.deleteStorage();
         }
       },
-      { coreUrl, phase },
+      { coreUrl, operation, phase },
     );
     expect(result).toEqual({
       sawCancel: true,
-      firstResult: phase === 'active' ? 'ABORTED' : 7,
-      secondResult: phase === 'queued' ? 'ABORTED' : null,
+      workerRejected: true,
+      firstResult: phase === 'active' ? (operation === 'scan' ? 'ABORTED' : 'AbortError') : 7,
+      secondResult: phase === 'queued' ? (operation === 'scan' ? 'ABORTED' : 'AbortError') : null,
       unchanged: true,
       revisionAdvance: 1,
       reopened: [[9, false]],
-      scanAfterReopen: 9,
+      readAfterReopen: 9,
     });
   });
 }

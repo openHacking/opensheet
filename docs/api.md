@@ -145,7 +145,7 @@ for await (const batch of sheet.getUsedRange().stream({ signal: controller.signa
 }
 ```
 
-Streaming reads reject with `REVISION_CONFLICT` if the workbook changes during the stream. `values: false` skips calculation. Renderer-only `peekCell`, `peekValue`, `peekDisplay` and `isLoaded` consult cached data; unloaded values return `#LOADING` and are never treated as blank. Cached cell and error objects returned by peeks are immutable. `prefetch` loads complete 64 × 32 blocks; `onData` schedules repainting.
+Streaming reads reject with `REVISION_CONFLICT` if the workbook changes during the stream. Aborting the signal rejects the pending iteration with the signal's reason (`AbortError` by default), discards any undelivered batch and leaves previously delivered batches usable. Cancellation is cooperative and a pending storage read can delay it. For a single batch, `book.readRange(sheetId, bounds, values, { signal })` accepts the same cancellation signal. `values: false` skips calculation. Renderer-only `peekCell`, `peekValue`, `peekDisplay` and `isLoaded` consult cached data; unloaded values return `#LOADING` and are never treated as blank. Cached cell and error objects returned by peeks are immutable. `prefetch` loads complete 64 × 32 blocks; `onData` schedules repainting.
 
 ## Atomic transactions and events
 

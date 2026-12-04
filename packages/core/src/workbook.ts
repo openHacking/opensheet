@@ -1036,11 +1036,24 @@ export class Workbook {
       }
     await Promise.all(tasks);
   }
-  async readRange(sheet: string, range: Rect, values = true): Promise<RangeData> {
+  async readRange(
+    sheet: string,
+    range: Rect,
+    values = true,
+    { signal }: { signal?: AbortSignal } = {},
+  ): Promise<RangeData> {
+    validateAbortSignal(signal, 'Invalid range read abort signal');
     checkBounds(this.sheetData(sheet), range);
-    const data: RangeData = await this.rpc('read', [sheet, range, values]);
-    assert(data.revision === this.revision, 'REVISION_CONFLICT', 'Workbook changed during read');
-    return data;
+    signal?.throwIfAborted();
+    try {
+      const data: RangeData = await this.rpc('read', [sheet, range, values], [], signal);
+      signal?.throwIfAborted();
+      assert(data.revision === this.revision, 'REVISION_CONFLICT', 'Workbook changed during read');
+      return data;
+    } catch (error) {
+      if (requestedCancellation(error, signal)) signal?.throwIfAborted();
+      throw error;
+    }
   }
   async readCells(
     sheetId: string,
@@ -1098,6 +1111,7 @@ export class Workbook {
     const bounds = { ...range };
     const signal = options.signal;
     const values = options.values ?? true;
+    validateAbortSignal(signal, 'Invalid range read abort signal');
     checkBounds(this.sheetData(sheet), bounds);
     const revision = this.revision;
     const width = bounds.endColumn - bounds.startColumn,
@@ -1113,7 +1127,9 @@ export class Workbook {
         sheet,
         { ...bounds, startRow: row, endRow: Math.min(row + rows, bounds.endRow) },
         values,
+        { signal },
       );
+      signal?.throwIfAborted();
       assert(
         data.revision === revision && this.revision === revision,
         'REVISION_CONFLICT',

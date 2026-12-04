@@ -82,6 +82,48 @@ test('streamed reads retain their initial range and value option across batches'
   });
 });
 
+test('streamed reads discard a batch if aborted after the Worker returns it', async ({ page }) => {
+  await page.goto('/#budget');
+  await expect(page.locator('#scene-title')).toHaveText('Budget Simulator');
+  const result = await page.evaluate(async () => {
+    const book = window.opensheet.getWorkbook();
+    const [sheet] = book.getSheets();
+    const range = sheet.range('A1');
+    await range.setValues([[42]]);
+    const controller = new AbortController();
+    const reason = new Error('consumer stopped');
+    const read = book.readRange.bind(book);
+    let finishedReads = 0;
+    book.readRange = async (...args) => {
+      const data = await read(...args);
+      finishedReads++;
+      controller.abort(reason);
+      return data;
+    };
+    const outcome = (signal: AbortSignal) =>
+      range
+        .stream({ signal })
+        .next()
+        .then(
+          () => 'yielded',
+          (error: { code?: string }) => (error === reason ? 'original reason' : error.code),
+        );
+    const lateAbort = await outcome(controller.signal);
+    const preAborted = await outcome(controller.signal);
+    const invalid = await outcome({} as AbortSignal);
+    book.readRange = read;
+    const retry = await range.getValues();
+    return { lateAbort, preAborted, invalid, finishedReads, retry };
+  });
+  expect(result).toEqual({
+    lateAbort: 'original reason',
+    preAborted: 'original reason',
+    invalid: 'INVALID_ARGUMENT',
+    finishedReads: 1,
+    retry: [[42]],
+  });
+});
+
 test('copy special retains its original source when range bounds are edited during the read', async ({
   page,
 }) => {
