@@ -10,7 +10,7 @@ test('cancelling paged fill after staged writes preserves and recovers all cells
 }) => {
   test.setTimeout(90_000);
   await page.route('**/engine.worker.js*', async (route) => {
-    const response = await route.fetch();
+    const response = await route.fetch({ maxRetries: 2 });
     await route.fulfill({
       response,
       body:
@@ -135,7 +135,7 @@ for (const fault of ['page', 'head'] as const) {
   test(`paged fill survives Worker termination after durable ${fault}`, async ({ page }) => {
     test.setTimeout(90_000);
     await page.route('**/engine.worker.js*', async (route) => {
-      const response = await route.fetch();
+      const response = await route.fetch({ maxRetries: 2 });
       await route.fulfill({
         response,
         body:

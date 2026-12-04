@@ -179,6 +179,16 @@ The Worker caps requested text returned by `scanCells` at 1,048,576 UTF-16 code 
 
 Chromium, Firefox and WebKit scan a native fixture with 33 maximum-length strings containing surrogate pairs, an out-of-range long cell in the same physical page and a numeric cell in the next page. The input-only scan returns exactly 32 strings before reaching the cap. The rich scan checks the full records, including notes, links and formats, across budget splits and after reopening. A controlled Worker test cancels a cached long-text scan at its text-size checkpoint, then retries with the same cursor and compares the complete batch and revision. [Budget test](../tests/e2e/scan-cell-budget.spec.ts), [cancellation test](../tests/e2e/scan-cell-cancel.spec.ts).
 
+## Named-range and formula rewrite limits (2026-12-05)
+
+Chromium, Firefox and WebKit install 8,192 names whose combined name text totals 1,000,000 characters, then rename a referenced definition without expanding the collection. Adding name 8,193 while keeping the same total text fails command validation with `INVALID_ARGUMENT`. Growing the existing name by one character fails with `LIMIT_EXCEEDED` after at least two IndexedDB page records have been staged. The rejected operations preserve the head, page records, size ledger and scratch store. Reopening verifies every definition and the formula, then redo restores the successful rename.
+
+A second fixture renames references on two pages and checks a rewritten formula at exactly 32,768 characters. Growing the name by one more character stages the earlier page's rewrite and fails on the later page. The old storage bytes, revision, both formula expressions and their results survive, and undo and redo work after reopen. [Browser tests](../tests/e2e/named-range-limit.spec.ts).
+
+## Paged fill Worker request retries (2026-12-05)
+
+In the remote Chromium test for termination after the durable fill head, the test harness lost the socket while fetching the Worker script. The intercepted request now permits two retries for a connection reset, matching the existing paste interruption fixture. The transaction and recovery assertions still run once per test. [Remote failure](https://github.com/openHacking/opensheet/actions/runs/47385539446), [fill tests](../tests/e2e/fill-down-fault.spec.ts).
+
 ## Worksheet count limit (2026-12-05)
 
 Chromium, Firefox and WebKit start with 19 sheets, add the twentieth, then undo. A transaction edits an existing sheet, adds a populated sheet spanning two pages and attempts to add sheet 21. It observes at least three IndexedDB record writes commit before the Worker rejects with `LIMIT_EXCEEDED`. The revision, stored head, records, byte ledger and scratch store match the pre-transaction snapshot both immediately and after reopen. Reported storage bytes agree with the stored data. The rejected transaction leaves the twentieth-sheet redo intact. At 20 sheets, a direct addition also fails, while removing a sheet and adding a replacement with the same name succeeds in one undoable transaction. References to the removed sheet remain broken on redo after reopening. [Browser test](../tests/e2e/workbook-sheet-limit.spec.ts).
