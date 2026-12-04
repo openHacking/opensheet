@@ -1,5 +1,11 @@
 # Verification
 
+## Browser process termination during date-series fill (2026-12-05)
+
+The editor fills two columns of a 1904 workbook with monthly dates anchored on January 31, 2024. The fixture spans three data pages. At the first format-page commit, direct storage reads decode three staged value pages and one staged formatted replacement while the head still points to the prior revision. The remaining checks terminate the browser before head commit, after head commit with the reply withheld, and after the editor acknowledges the fill.
+
+Chromium, Firefox and WebKit reopen the same persistent profile after each termination. Early termination restores the prior values, styles, formula and both history branches, and reclaims unpublished records. A retry fills the full range. Both published cases recover all serials and formatted dates, including leap-day clamping, and retain the note, bold formatting and neighboring cell. The cross-sheet sum agrees with a separately computed UTC date sequence. The ledger reconciles against stored bytes, and undo and redo replay the expected states. These runs cover a monthly fill and macOS browser process termination. Physical power loss and Windows remain open. [Browser tests](../tests/e2e/fill-series-browser-crash.spec.ts).
+
 ## Find matching options (2026-12-05)
 
 Find can match case, the entire displayed value, or both. Matching runs in the Worker, and changing either option cancels the active search and resets the result cursor. The captured selection continues to bound the search.

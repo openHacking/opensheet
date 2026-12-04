@@ -13,7 +13,7 @@ export async function holdHeadPublication(
       contentType: 'text/javascript',
       body: `
 import { serveWorker } from ${JSON.stringify(`${core}/worker-runtime.ts`)};
-let phase, key, requestId;
+let phase, key, requestId, recordLimit, pageWrites = 0;
 const scope = {
   onmessage: null,
   postMessage(message) {
@@ -26,6 +26,7 @@ self.onmessage = (event) => {
   if (event.data.headCrashPhase) {
     phase = event.data.headCrashPhase;
     key = event.data.workbookId;
+    recordLimit = event.data.recordLimit;
   } else {
     if (phase && event.data.method === ${JSON.stringify(method)} && requestId === undefined)
       requestId = event.data.id;
@@ -67,6 +68,12 @@ if (${JSON.stringify(method === 'clear')}) {
       throw new DOMException('Injected quota at history head write', 'QuotaExceededError');
     }
     const request = put.call(this, value, recordKey);
+    if (phase === 'page-committed' && requestId !== undefined && this.name === 'records' &&
+        value[0] === 1 && typeof recordKey === 'string' && recordKey.startsWith(key + '/') &&
+        ++pageWrites === recordLimit) {
+      // Keep the engine suspended just after IndexedDB commits the page and its ledger entry.
+      this.transaction.oncomplete = () => self.postMessage({ headCrashBoundary: phase });
+    }
     if (phase === 'scratch-committed' && requestId !== undefined && !scratchBoundaryQueued &&
         this.name === 'scratch' && typeof recordKey === 'string' && recordKey.startsWith(key + ${JSON.stringify(`/${scratchKind}/`)})) {
       scratchBoundaryQueued = true;
