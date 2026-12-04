@@ -20,6 +20,7 @@ import {
   rawHyperlinkTargets,
   reportWorksheetLosses,
   reportWorksheetStructure,
+  worksheetListSource,
   type XlsxTextParts,
   type BaseStyleAudit,
   type ConditionalSources,
@@ -29,12 +30,36 @@ import { createPrecedenceNormalizer } from './formula.js';
 import { inspectXlsxText } from './text-recovery.js';
 import { definedNameIndex, referencesDefinedName } from './defined-name-scan.js';
 import { planDefinedNameImport, type XlsxName } from './defined-name-mapping.js';
-import { planValidationImport, type XlsxValidationSheet } from './validation-import.js';
+import {
+  planValidationImport,
+  verifiedListSource,
+  type XlsxValidationSheet,
+} from './validation-import.js';
 import { constantBooleanCall } from './validation-formula.js';
 import { planConditionalImport, readDifferentialFormat } from './conditional-import.js';
 import type { AdapterOptions, CompatibilityReport, Issue, SheetJSWorkbook } from './types.js';
 const hyperlinkRelationship =
   'http://schemas.openxmlformats.org/officeDocument/2006/relationships/hyperlink';
+function listChoice(cell: any, constant?: boolean, restoredText?: string) {
+  if (!cell || cell.F !== undefined || cell.D !== undefined) return;
+  if (constant !== undefined) {
+    if (
+      cell.f !== undefined &&
+      (typeof cell.f !== 'string' || constantBooleanCall(cell.f) !== constant)
+    )
+      return;
+    if (
+      (cell.t === 'b' && cell.v === constant) ||
+      (typeof cell.f === 'string' && cell.v === undefined)
+    )
+      return constant;
+    return;
+  }
+  if (cell.f !== undefined) return;
+  if (cell.t === 's' && typeof cell.v === 'string') return restoredText ?? cell.v;
+  if (cell.t === 'n' && typeof cell.v === 'number' && Number.isFinite(cell.v)) return cell.v;
+  if (cell.t === 'b' && typeof cell.v === 'boolean') return cell.v;
+}
 function corroboratedLinkTarget(
   link: any,
   ref: string,
@@ -212,6 +237,7 @@ function convertSheetJS(
   };
   const baseStyles = new Map<string, BaseStyleAudit>();
   const worksheetStructures = new Map<string, WorksheetStructure>();
+  const validationParts = retained && new Map<string, Uint8Array>();
   const freezes = reportWorksheetLosses(
     input.files,
     r,
@@ -222,12 +248,48 @@ function convertSheetJS(
     textParts,
     baseStyles,
     worksheetStructures,
+    validationParts,
   );
   const differentialFormats =
     conditionalSources?.styles?.map((xml) =>
       readDifferentialFormat(xml, conditionalSources.colors),
     ) ?? [];
   const textInspection = inspectXlsxText(textParts);
+  const listSheets = new Map<string, ReturnType<typeof verifiedListSource> | undefined>();
+  let listSheetBytes = 16 * 1024 * 1024;
+  const resolveListSheet = (requested: string) => {
+    const matches = input.SheetNames.filter(
+      (name) => typeof name === 'string' && name.toUpperCase() === requested.toUpperCase(),
+    );
+    if (matches.length !== 1) return;
+    const [name] = matches;
+    if (listSheets.has(name)) return listSheets.get(name);
+    listSheets.set(name, undefined);
+    const content = validationParts?.get(name);
+    const ws = Object.hasOwn(input.Sheets, name) ? input.Sheets[name] : undefined;
+    if (
+      !content ||
+      !ws ||
+      textInspection.sheets.has(name) ||
+      content.byteLength > Math.min(listSheetBytes, 4 * 1024 * 1024)
+    )
+      return;
+    listSheetBytes -= content.byteLength;
+    const source = sources?.get(name) ?? worksheetListSource(content);
+    if (!source) return;
+    const dense = Array.isArray(ws) ? ws : ws['!data'];
+    const resolved = verifiedListSource(source, (row, column, constant) => {
+      const ref = address(row, column);
+      const cell = Array.isArray(dense)
+        ? dense[row]?.[column]
+        : Object.hasOwn(ws, ref)
+          ? ws[ref]
+          : undefined;
+      return listChoice(cell, constant);
+    });
+    listSheets.set(name, resolved);
+    return resolved;
+  };
   let textRecoveryIncomplete = textInspection.incomplete;
   let entityRecoveryIncomplete = textInspection.entityIncomplete;
   let richTextIncomplete = textInspection.richTextIncomplete;
@@ -483,22 +545,10 @@ function convertSheetJS(
             : Object.hasOwn(ws, ref)
               ? ws[ref]
               : undefined;
-          if (!cell || cell.F !== undefined || cell.D !== undefined) return;
-          if (constant !== undefined)
-            return cell.t === 'b' &&
-              cell.v === constant &&
-              (cell.f === undefined ||
-                (typeof cell.f === 'string' && constantBooleanCall(cell.f) === constant))
-              ? constant
-              : undefined;
-          if (cell.f !== undefined) return;
-          if (cell.t === 's' && typeof cell.v === 'string')
-            return recoveredText(cell, ref) ?? cell.v;
-          if (cell.t === 'n' && typeof cell.v === 'number' && Number.isFinite(cell.v))
-            return cell.v;
-          if (cell.t === 'b' && typeof cell.v === 'boolean') return cell.v;
+          return listChoice(cell, constant, cell && recoveredText(cell, ref));
         },
         sh.merges,
+        resolveListSheet,
       );
     const blocks = new Map<string, CellRecord[]>();
     const issue = (

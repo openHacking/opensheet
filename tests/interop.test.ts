@@ -4656,6 +4656,18 @@ it.each([true, false])(
         expect(await sheet.range('B4').getFormulas()).toEqual([
           [cellFormula && fileName === 'calc-saved.xlsx' ? 'TRUE()' : null],
         ]);
+        if (cellFormula && fileName === 'calc-saved.xlsx') {
+          const exported = writeXlsx(file, XLSX);
+          const readback = XLSX.read(exported.bytes, { bookFiles: true, cellFormula: true });
+          expect(readback.Sheets.Choices.B4).toMatchObject({ f: 'TRUE()', v: undefined });
+          const restored = fromSheetJSWithRules(readback).file;
+          expect(
+            restored.schemaVersion === 4 && restored.sheets[0].validation[1].rule,
+          ).toMatchObject({
+            kind: 'list',
+            values: ['007', 7, true, 'Closed'],
+          });
+        }
         await expect(sheet.range('B2').setValues([['7']])).rejects.toMatchObject({
           code: 'VALIDATION_REJECTED',
         });
@@ -4721,10 +4733,12 @@ it('distinguishes a verified FALSE() from an unverified list value', () => {
   });
 });
 
-it('writes only representable inline text lists and reports membership differences', async () => {
-  const book = await createWorkbook();
+it('writes inline and typed range lists and reports membership differences', async () => {
+  const book = await createWorkbook({ sheets: [{ name: 'Data' }, { name: 'OpenSheet Lists' }] });
   try {
-    const [sheet] = book.getSheets();
+    const [sheet, original] = book.getSheets();
+    await original.range('A1').setValues([['User data']]);
+    await sheet.range('B2').setFormulas([["'OpenSheet Lists 2'!A1"]]);
     const lists = [
       ['R&D', 'He said "Go"', 'Grün', '✅'],
       ['&'.repeat(255)],
@@ -4750,22 +4764,43 @@ it('writes only representable inline text lists and reports membership differenc
         action: 'approximated',
       }),
       expect.objectContaining({
+        code: 'XLSX_RANGE_LIST_VALIDATION_EXPORTED',
+        count: 4,
+        action: 'approximated',
+      }),
+      expect.objectContaining({
         code: 'XLSX_VALIDATION_NOT_EXPORTED',
-        count: 5,
+        count: 1,
         action: 'dropped',
       }),
     ]);
     const xlsx: SheetJSWorkbook = XLSX.read(output.bytes, { bookFiles: true });
+    expect(xlsx.SheetNames).toEqual(['Data', 'OpenSheet Lists', 'OpenSheet Lists 3']);
+    expect(xlsx.Sheets['OpenSheet Lists'].A1.v).toBe('User data');
+    expect(xlsx.Workbook.Sheets.at(-1)?.Hidden).toBe(1);
     const xml = new TextDecoder().decode(xlsx.files!['xl/worksheets/sheet1.xml'].content);
-    expect(xml).toContain('<dataValidations count="2">');
+    expect(xml).toContain('<dataValidations count="6">');
     expect(xml).toContain('<formula1>"R&amp;D,He said ""Go"",Grün,✅"</formula1>');
+    expect(xml).toContain("<formula1>'OpenSheet Lists 3'!$D$1:$D$2</formula1>");
     const { file: restored } = fromSheetJSWithRules(xlsx);
     expect(
       restored.schemaVersion === 4 && restored.sheets[0].validation.map(({ rule }) => rule),
     ).toEqual(
       lists
-        .slice(0, 2)
+        .filter((_, index) => index !== 4)
         .map((values) => ({ kind: 'list', values, allowBlank: true, policy: 'warn' })),
+    );
+    const second = XLSX.read(writeXlsx(restored, XLSX).bytes, { bookFiles: true });
+    expect(second.SheetNames).toEqual(xlsx.SheetNames);
+    const compressedWriter = {
+      ...XLSX,
+      write: (workbook: XLSX.WorkBook, options: XLSX.WritingOptions) =>
+        XLSX.write(workbook, { ...options, compression: true }),
+    };
+    const fallback = writeXlsx(file, compressedWriter);
+    expect(XLSX.read(fallback.bytes).SheetNames).toEqual(['Data', 'OpenSheet Lists']);
+    expect(fallback.report.issues).toContainEqual(
+      expect.objectContaining({ code: 'XLSX_VALIDATION_REPACK_SKIPPED', count: 6 }),
     );
     const spy = vi.fn(XLSX.write);
     expect(() => writeXlsx(file, { ...XLSX, write: spy }, { unsupported: 'strict' })).toThrow(

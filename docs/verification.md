@@ -1,10 +1,16 @@
 # Verification
 
+## XLSX typed list export (2026-12-05)
+
+The export fixture starts with the retained Calc save from the list validation study. Read it with SheetJS using `bookFiles: true`, `cellFormula: true` and `sheetStubs: true`, then pass the result through `fromSheetJSWithRules()` and `writeXlsx()`. LibreOffice 26.8.2.2 saved the exported file as XLSX. openpyxl verified all three validation ranges, the hidden worksheet and its four values. The mixed rule still points to `'OpenSheet Lists'!$A$1:$A$4`, with options `"007"`, `7`, `true` and `"Closed"`. Calc wrote the Boolean as `TRUE()` with a Boolean cache. OpenSheet restored all three rules from both files. The saved file also provides independent evidence of the range reference. Desktop Excel and Calc dropdown interaction remain unverified. [Workbooks, observations and SHA-256 digests](../benchmarks/xlsx-typed-list-export-2026-12-05.json).
+
+Chromium, Firefox and WebKit verify the compatibility dialog, download and reimport. Adapter tests cover two helper-name conflicts, reuse of existing literal ranges, strict conversion, and a ZIP fallback that omits both the rules and their helper worksheet. An uncached Boolean formula can supply a choice only when the original worksheet XML proves it is a scalar constant call and the parsed formula agrees. The helper uses at most 1,000 distinct lists, 65,536 options and 1,000,000 units of option text. Workbooks at the 20-sheet limit can reuse an existing matching hidden range. Conversion reports any list it cannot write. [Adapter tests](../tests/interop.test.ts), [browser readback](../tests/e2e/xlsx-rule-loss.spec.ts), [browser export](../tests/e2e/xlsx-export-worker.spec.ts).
+
 ## XLSX list validation with constant Boolean formulas (2026-12-05)
 
 The retained Calc save contains scalar `TRUE()` formulas in B4 and F4, where the openpyxl source has Boolean literals. The mixed list for B2:B5 now imports from both files as the same four options, including a Boolean. The adapter checks the original worksheet XML, formula metadata and parsed Boolean before accepting a constant call. When formula parsing is enabled, the cells retain their formulas. A dynamic formula in G2 still causes its dependent list to be omitted. Changed cached values, mismatched parsed formulas and shared formulas also cause omission. [Independent workbooks and hashes](../benchmarks/xlsx-list-validation-reader-2026-12-03/report.json), [adapter tests](../tests/interop.test.ts).
 
-Chromium, Firefox and WebKit verify the restored choices, the original Boolean target and numeric selection. The compatibility report still explains that editing the source range leaves the imported list unchanged. XLSX export retains the existing mixed-option limitation and reports the omitted rule. [Browser tests](../tests/e2e/xlsx-rule-loss.spec.ts).
+Chromium, Firefox and WebKit verify the restored choices, the original Boolean target and numeric selection. The compatibility report explains that editing the source range leaves the imported list unchanged. [Browser tests](../tests/e2e/xlsx-rule-loss.spec.ts).
 
 ## Numeric conditional formatting and Boolean cells (2026-12-05)
 

@@ -867,9 +867,7 @@ for (const fixture of ['source.xlsx', 'calc-saved.xlsx']) {
     await expect.poll(() => readForPoll(page, 'B2')).toEqual([[7]]);
     await page.locator('#export-xlsx').click();
     await expect(review).toContainText('Text options written as XLSX drop-down lists');
-    await expect(review).toContainText(
-      'non-overlapping worksheet validation rules with Excel-compatible values',
-    );
+    await expect(review).toContainText('Typed options use a hidden worksheet');
     const download = page.waitForEvent('download');
     await review.getByRole('button', { name: 'Download converted XLSX' }).click();
     const saved = await download;
@@ -890,7 +888,7 @@ for (const fixture of ['source.xlsx', 'calc-saved.xlsx']) {
         ({ rule }) => rule.kind === 'list' && rule.values,
       );
     });
-    expect(loaded).toEqual([inline, ['Approve', 'Review']]);
+    expect(loaded).toEqual([inline, ['007', 7, true, 'Closed'], ['Approve', 'Review']]);
   });
 }
 

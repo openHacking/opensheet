@@ -1,0 +1,116 @@
+{
+  "input": {
+    "path": "benchmarks/xlsx-list-validation-reader-2026-12-03/calc-saved.xlsx",
+    "sha256": "457a119fc8a0973587c15457ae9e982679b7e37b0cca0a3ce5a754c8fa3b1130"
+  },
+  "reader": "LibreOffice 26.8.2.2 9dea406ab7695df6325b11b0e19fdca8db4b7276",
+  "inspection": "openpyxl 3.1.5",
+  "artifacts": {
+    "source": {
+      "path": "benchmarks/xlsx-typed-list-export-2026-12-05.source.xlsx",
+      "sha256": "217ad4d17b61614b70ada61efb07113b2a68c8d10019fa1e6874422a161c899d",
+      "helperState": "hidden",
+      "options": [
+        {
+          "storedType": "s",
+          "storedValue": "007",
+          "valueType": "s",
+          "value": "007"
+        },
+        {
+          "storedType": "n",
+          "storedValue": 7,
+          "valueType": "n",
+          "value": 7
+        },
+        {
+          "storedType": "b",
+          "storedValue": true,
+          "valueType": "b",
+          "value": true
+        },
+        {
+          "storedType": "s",
+          "storedValue": "Closed",
+          "valueType": "s",
+          "value": "Closed"
+        }
+      ],
+      "rules": {
+        "A2:A4": {
+          "type": "list",
+          "style": "stop",
+          "formula": "\"Open,R&D,He said \"\"Go\"\",Gr\u00fcn\"",
+          "allowBlank": false
+        },
+        "B2:B5": {
+          "type": "list",
+          "style": "stop",
+          "formula": "'OpenSheet Lists'!$A$1:$A$4",
+          "allowBlank": false
+        },
+        "C2:C101": {
+          "type": "list",
+          "style": "warning",
+          "formula": "\"Approve,Review\"",
+          "allowBlank": true
+        }
+      }
+    },
+    "calc-saved": {
+      "path": "benchmarks/xlsx-typed-list-export-2026-12-05.calc-saved.xlsx",
+      "sha256": "5661f0cd42a5ef17d7e800563260b2810a695487b2da1738a6c05d26a1ab9a0b",
+      "helperState": "hidden",
+      "options": [
+        {
+          "storedType": "s",
+          "storedValue": "007",
+          "valueType": "s",
+          "value": "007"
+        },
+        {
+          "storedType": "n",
+          "storedValue": 7,
+          "valueType": "n",
+          "value": 7
+        },
+        {
+          "storedType": "f",
+          "storedValue": "=TRUE()",
+          "valueType": "b",
+          "value": true
+        },
+        {
+          "storedType": "s",
+          "storedValue": "Closed",
+          "valueType": "s",
+          "value": "Closed"
+        }
+      ],
+      "rules": {
+        "A2:A4": {
+          "type": "list",
+          "style": "stop",
+          "formula": "\"Open,R&D,He said \"\"Go\"\",Gr\u00fcn\"",
+          "allowBlank": false
+        },
+        "B2:B5": {
+          "type": "list",
+          "style": "stop",
+          "formula": "'OpenSheet Lists'!$A$1:$A$4",
+          "allowBlank": false
+        },
+        "C2:C101": {
+          "type": "list",
+          "style": "warning",
+          "formula": "\"Approve,Review\"",
+          "allowBlank": true
+        }
+      }
+    }
+  },
+  "limits": [
+    "One headless Calc save and OpenSheet reimport of each file.",
+    "Excel runtime and Calc dropdown interaction were not exercised."
+  ]
+}

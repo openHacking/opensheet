@@ -8,7 +8,11 @@ import {
 import { buildSheetJS, canWriteFreeze } from './export.js';
 import { add, finish } from './report.js';
 import { unsupportedXlsxSheetName, XLSX_SHEET_NAME_MESSAGE } from './sheet-name.js';
-import { planValidationExport, reportValidationExport } from './validation-export.js';
+import {
+  planListRanges,
+  planValidationExport,
+  reportValidationExport,
+} from './validation-export.js';
 import { planConditionalExport, reportConditionalExport } from './conditional-export.js';
 import { generatedStylesPath, generatedWorksheetPaths } from './worksheet-losses.js';
 import {
@@ -153,9 +157,9 @@ export function writeXlsx(
     string,
     { id: string; plan: ReturnType<typeof planConditionalExport> }
   >();
-  const prepareRules = () => {
+  const prepareRules = (listRange?: ReturnType<typeof planListRanges>['add']) => {
     for (const sheet of nativeSheets) {
-      const plan = planValidationExport(sheet, source.dateSystem);
+      const plan = planValidationExport(sheet, source.dateSystem, listRange);
       if (plan.total) validations.set(sheet.name, { id: sheet.id, plan });
     }
     if (source.schemaVersion === 5 || source.schemaVersion === 6)
@@ -197,7 +201,7 @@ export function writeXlsx(
     // Preserve the complete compatibility report without retaining a second,
     // fully materialized copy of all cells in a SheetJS worksheet.
     const rejected = buildSheetJS(input, relaxed, true, true);
-    prepareRules();
+    prepareRules(planListRanges(rejected.workbook).add);
     throw new OpenSheetError(
       'UNSUPPORTED_FEATURE',
       XLSX_SHEET_NAME_MESSAGE,
@@ -205,7 +209,8 @@ export function writeXlsx(
     );
   }
   const prepared = buildSheetJS(input, relaxed, true, false, true, baseStyles.capture, filters);
-  prepareRules();
+  const listRanges = planListRanges(prepared.workbook);
+  prepareRules(listRanges.add);
   if (prepared.xlsxTextTooLong)
     throw new OpenSheetError(
       'UNSUPPORTED_FEATURE',
@@ -246,7 +251,13 @@ export function writeXlsx(
     bookType: 'xlsx',
     ...(prepared.needsSharedStrings ? { bookSST: true } : {}),
   } as const;
-  const original = bytes(writer.write(prepared.workbook, writeOptions));
+  const attachedLists = listRanges.attach();
+  const original = bytes(
+    writer.write(prepared.workbook, {
+      ...writeOptions,
+      ...(listRanges.needsSharedStrings ? { bookSST: true } : {}),
+    }),
+  );
   const freezes = new Map<string, { rows: number; columns: number }>();
   for (const sheet of input.sheets) {
     const rows = sheet.rows.order.reduce((sum, [, count]) => sum + count, 0);
@@ -261,11 +272,12 @@ export function writeXlsx(
       ? buildSheetJS(input, relaxed, false, true, false, () => false, filters).report
       : prepared.report;
     const report = complete(fallback, 'skipped');
+    if (attachedLists) listRanges.detach();
     const compressed = bytes(
       writer.write(prepared.workbook, { ...writeOptions, compression: true }),
     );
     return {
-      bytes: compressed.byteLength < original.byteLength ? compressed : original,
+      bytes: attachedLists || compressed.byteLength < original.byteLength ? compressed : original,
       report,
     };
   }
@@ -277,9 +289,10 @@ export function writeXlsx(
     !baseStyles.hasTargets()
   )
     return { bytes: original, report: complete(prepared.report, 'skipped') };
-  if (!isStoredZip(original))
+  if (!isStoredZip(original)) {
+    if (attachedLists) listRanges.detach();
     return {
-      bytes: original,
+      bytes: attachedLists ? bytes(writer.write(prepared.workbook, writeOptions)) : original,
       report: complete(
         freezes.size
           ? buildSheetJS(input, relaxed, false, true, false, () => false, filters).report
@@ -287,6 +300,7 @@ export function writeXlsx(
         'skipped',
       ),
     };
+  }
   const archive = writer.CFB.read(original, { type: 'array' });
   if (
     !archive ||

@@ -1,5 +1,10 @@
 import { parseAddress, LIMITS, type Rect, type ValidationEntry } from '@opensheetjs/core';
-import { hasXlsxEscapeText } from './cells.js';
+import {
+  hasXlsxControlText,
+  hasXlsxEscapeText,
+  hasXlsxUnpairedSurrogate,
+  XLSX_CELL_TEXT_LIMIT,
+} from './cells.js';
 
 export type ListRule = Extract<ValidationEntry['rule'], { kind: 'list' }>;
 export type ListValue = ListRule['values'][number];
@@ -29,11 +34,17 @@ export function parseInlineList(formula: string) {
   if (choices.every(inlineChoice)) return choices;
 }
 
-export function listSourceRange(formula: string): Rect | undefined {
-  const ref = /^=?(\$[A-Z]{1,3}\$[1-9]\d{0,6})(?::(\$[A-Z]{1,3}\$[1-9]\d{0,6}))?$/i.exec(formula);
+/** Verify a fixed vector, optionally qualified with an internal worksheet name. */
+export function listSourceRange(formula: string): { sheet?: string; range: Rect } | undefined {
+  const ref =
+    /^=?(?:(?:'((?:[^']|'')+)'|([\w.]+))!)?(\$[A-Z]{1,3}\$[1-9]\d{0,6})(?::(\$[A-Z]{1,3}\$[1-9]\d{0,6}))?$/i.exec(
+      formula,
+    );
   if (!ref) return;
-  const first = parseAddress(ref[1]);
-  const last = parseAddress(ref[2] ?? ref[1]);
+  const sheet = ref[1]?.replaceAll("''", "'") ?? ref[2];
+  if (sheet && (sheet.length > 31 || /[\[\]:]/.test(sheet))) return;
+  const first = parseAddress(ref[3]);
+  const last = parseAddress(ref[4] ?? ref[3]);
   if (
     last.row < first.row ||
     last.column < first.column ||
@@ -44,9 +55,22 @@ export function listSourceRange(formula: string): Rect | undefined {
   )
     return;
   return {
-    startRow: first.row,
-    endRow: last.row + 1,
-    startColumn: first.column,
-    endColumn: last.column + 1,
+    sheet,
+    range: {
+      startRow: first.row,
+      endRow: last.row + 1,
+      startColumn: first.column,
+      endColumn: last.column + 1,
+    },
   };
+}
+
+export function canWriteRangeChoice(value: ListValue) {
+  return typeof value === 'string'
+    ? value.length > 0 &&
+        value.length <= XLSX_CELL_TEXT_LIMIT &&
+        !hasXlsxControlText(value) &&
+        !hasXlsxEscapeText(value) &&
+        !hasXlsxUnpairedSurrogate(value)
+    : typeof value === 'boolean' || Number.isFinite(value);
 }

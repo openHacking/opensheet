@@ -1,24 +1,145 @@
 import {
   address,
   intersects,
+  LIMITS,
   OpenSheetError,
+  parseRange,
   validationWorkbookFileSchema,
 } from '@opensheetjs/core';
 import type { ValidationWorkbookFile, WorkbookFile } from '@opensheetjs/core';
 import { add } from './report.js';
-import type { CompatibilityReport } from './types.js';
+import type { CompatibilityReport, SheetJSWorkbook } from './types.js';
 import {
   decimalOperators,
   isXlsxDecimalBound,
   isXlsxTextLengthBound,
 } from './validation-decimal.js';
 import { isXlsxDateBound } from './date-serial.js';
-import { inlineListFormula } from './validation-list.js';
+import { canWriteRangeChoice, inlineListFormula, type ListValue } from './validation-list.js';
 import { validationFormula } from './validation-formula.js';
+import { hasSheetJsEntityText } from './xlsx-text-entities.js';
+
+const optionsSheetName = 'OpenSheet Lists';
+const optionRange = (sheet: string, column: number, count: number) => {
+  const letter = address(0, column).slice(0, -1);
+  return `'${sheet}'!$${letter}$1:$${letter}$${count}`;
+};
+
+function indexListSheets(workbook: SheetJSWorkbook, existing: Map<string, string>) {
+  const tabs = workbook.Workbook.Sheets;
+  const used = new Set(workbook.SheetNames.map((name) => name.toUpperCase()));
+  // Avoid binding explicit references to a previously missing worksheet.
+  for (const ws of Object.values(workbook.Sheets)) {
+    for (const key in ws) {
+      const formula = ws[key]?.f;
+      if (typeof formula !== 'string') continue;
+      for (const [name] of formula.matchAll(/OpenSheet Lists(?: \d+)?/gi))
+        used.add(name.toUpperCase());
+    }
+  }
+  let sheet = optionsSheetName;
+  for (let suffix = 2; used.has(sheet.toUpperCase()); suffix++)
+    sheet = `${optionsSheetName} ${suffix}`;
+  let inspected = 0;
+  for (const [index, name] of workbook.SheetNames.entries()) {
+    if (tabs[index]?.Hidden !== 1 || !/^OpenSheet Lists(?: \d+)?$/i.test(name)) continue;
+    const ws = workbook.Sheets[name];
+    const range = parseRange(ws['!ref']);
+    if (range.endRow > 1000 || (inspected += range.endRow * range.endColumn) > 100000) break;
+    for (let column = 0; column < range.endColumn; column++) {
+      const values: ListValue[] = [];
+      for (let row = 0; row < range.endRow; row++) {
+        const cell = ws[address(row, column)];
+        if (!cell) break;
+        if (
+          cell.f !== undefined ||
+          !(
+            (cell.t === 's' && typeof cell.v === 'string') ||
+            (cell.t === 'n' && typeof cell.v === 'number') ||
+            (cell.t === 'b' && typeof cell.v === 'boolean')
+          ) ||
+          !canWriteRangeChoice(cell.v)
+        )
+          break;
+        values.push(cell.v);
+      }
+      if (values.length)
+        existing.set(JSON.stringify(values), optionRange(name, column, values.length));
+    }
+  }
+  return sheet;
+}
+
+/** Keep generated data off user worksheets, and reuse identical previously exported vectors. */
+export function planListRanges(workbook: SheetJSWorkbook) {
+  const existing = new Map<string, string>();
+  const tabs = workbook.Workbook.Sheets;
+  let sheet: string | undefined;
+  const vectors: ListValue[][] = [];
+  let cells = 0;
+  let text = 0;
+  let sharedStrings = false;
+  return {
+    add(values: ListValue[]) {
+      if (!values.every(canWriteRangeChoice)) return;
+      sheet ??= indexListSheets(workbook, existing);
+      const key = JSON.stringify(values);
+      const previous = existing.get(key);
+      if (previous !== undefined) return previous;
+      const units = values.reduce<number>(
+        (n, value) => n + (typeof value === 'string' ? value.length : 0),
+        0,
+      );
+      if (
+        workbook.SheetNames.length >= LIMITS.sheets ||
+        vectors.length >= LIMITS.columns ||
+        cells + values.length > 65536 ||
+        text + units > 1_000_000
+      )
+        return;
+      const ref = optionRange(sheet, vectors.length, values.length);
+      vectors.push(values);
+      existing.set(key, ref);
+      cells += values.length;
+      text += units;
+      sharedStrings ||= values.some(
+        (value) => typeof value === 'string' && hasSheetJsEntityText(value),
+      );
+      return ref;
+    },
+    get needsSharedStrings() {
+      return sharedStrings;
+    },
+    attach() {
+      if (!sheet || !vectors.length) return false;
+      const rows = Math.max(...vectors.map((values) => values.length));
+      const ws: Record<string, unknown> = { '!ref': `A1:${address(rows - 1, vectors.length - 1)}` };
+      vectors.forEach((values, column) => {
+        values.forEach((value, row) => {
+          ws[address(row, column)] = {
+            t: typeof value === 'string' ? 's' : typeof value === 'boolean' ? 'b' : 'n',
+            v: value,
+          };
+        });
+      });
+      workbook.SheetNames.push(sheet);
+      workbook.Sheets[sheet] = ws;
+      tabs.push({ name: sheet, Hidden: 1 });
+      return true;
+    },
+    detach() {
+      if (!sheet) return;
+      workbook.SheetNames.pop();
+      delete workbook.Sheets[sheet];
+      tabs.pop();
+    },
+  };
+}
 
 export function planValidationExport(
   sheet: ValidationWorkbookFile['sheets'][number],
   dateSystem: WorkbookFile['dateSystem'],
+  listRange?: (values: ListValue[]) => string | undefined,
 ) {
   const parsed = validationWorkbookFileSchema.shape.sheets.element.shape.validation.safeParse(
     sheet.validation,
@@ -46,6 +167,7 @@ export function planValidationExport(
   const rules: string[] = [];
   let dates = 0;
   let lists = 0;
+  let rangeLists = 0;
   let textLengths = 0;
   let formulas = 0;
   for (const entry of entries) {
@@ -59,9 +181,11 @@ export function planValidationExport(
     const style = rule.policy === 'reject' ? 'stop' : 'warning';
     const attributes = `allowBlank="${rule.allowBlank ? 1 : 0}" showErrorMessage="1" errorStyle="${style}" sqref="${sqref}"`;
     if (rule.kind === 'list') {
-      const formula = inlineListFormula(rule.values);
+      const inline = inlineListFormula(rule.values);
+      const formula = inline ?? listRange?.(rule.values);
       if (!formula) continue;
       lists++;
+      if (!inline) rangeLists++;
       rules.push(
         `<dataValidation type="list" ${attributes}><formula1>${formula}</formula1></dataValidation>`,
       );
@@ -99,6 +223,7 @@ export function planValidationExport(
     mapped: rules.length,
     dates,
     lists,
+    rangeLists,
     textLengths,
     formulas,
     xml: rules.length
@@ -134,7 +259,7 @@ export function reportValidationExport(
       sheetId,
       count: plan.dates,
     });
-  if (status !== 'skipped' && plan.lists)
+  if (status !== 'skipped' && plan.lists > plan.rangeLists)
     add(report, {
       code: 'XLSX_LIST_VALIDATION_EXPORTED',
       feature: 'data-validation',
@@ -145,7 +270,18 @@ export function reportValidationExport(
       action: 'approximated',
       severity: 'warning',
       sheetId,
-      count: plan.lists,
+      count: plan.lists - plan.rangeLists,
+    });
+  if (status !== 'skipped' && plan.rangeLists)
+    add(report, {
+      code: 'XLSX_RANGE_LIST_VALIDATION_EXPORTED',
+      feature: 'data-validation',
+      message:
+        'Typed options use a hidden worksheet. Other editors may match case or value types differently.',
+      action: 'approximated',
+      severity: 'warning',
+      sheetId,
+      count: plan.rangeLists,
     });
   if (status !== 'skipped' && plan.textLengths)
     add(report, {

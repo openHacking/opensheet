@@ -279,20 +279,20 @@ function worksheetValidationSources(xml: string, count: number): XlsxValidationS
         formulaCells.length >= 65536
       )
         return;
-      // Calc saves Boolean literals as scalar TRUE()/FALSE() calls with aca="false".
+      // Calc saves Boolean literals as scalar calls. Our writer may leave those calls uncached.
       const scalar =
-        cellFields?.get('t') === 'b' &&
         !sheetDataNamespace &&
         !rowNamespace &&
-        !cellFields.has('xmlns') &&
+        !cellFields?.has('xmlns') &&
         (formula.size === 0 || (formula.size === 1 && formula.get('aca') === 'false'));
       const body =
         scalar && !selfClosed
-          ? /^([^<>]{1,32})<\/f\s*>/.exec(xml.slice(location.end, location.end + 40))?.[1]
+          ? /^([^<>]{1,32})<\/f\s*>(\s*<\/c\s*>)?/.exec(xml.slice(location.end, location.end + 64))
           : undefined;
+      const verified = body && (cellFields?.get('t') === 'b' || body[2] !== undefined);
       formulaCells.push({
         address: cell,
-        constant: body === undefined ? undefined : constantBooleanCall(body),
+        constant: verified ? constantBooleanCall(body[1]) : undefined,
       });
       const ref = formula.get('ref');
       if (ref !== undefined) {
@@ -305,7 +305,7 @@ function worksheetValidationSources(xml: string, count: number): XlsxValidationS
       stack.push(name);
     }
   }
-  return rootSeen && stack.length === 0 && groups === 1 && rules.length === count
+  return rootSeen && stack.length === 0 && (groups === 1 || count === 0) && rules.length === count
     ? { rules, formulaCells, formulaRanges }
     : undefined;
 }
@@ -1865,6 +1865,7 @@ export function reportWorksheetLosses(
   textParts?: XlsxTextParts,
   baseStyleAudits?: Map<string, BaseStyleAudit>,
   worksheetStructures?: Map<string, WorksheetStructure>,
+  validationParts?: Map<string, Uint8Array>,
 ): Map<string, Freeze> {
   const freezes = new Map<string, Freeze>();
   if (!files) return freezes;
@@ -2074,6 +2075,7 @@ export function reportWorksheetLosses(
       throw new OpenSheetError('LIMIT_EXCEEDED', 'Worksheet XML exceeds inspection budget');
     const xml = decodeXml(content);
     const sheetName = mappings.get(name);
+    if (validationParts && sheetName) validationParts.set(sheetName, content);
     const structure = inspectWorksheetStructure(xml);
     if (structure) {
       if (sheetName && worksheetStructures) worksheetStructures.set(sheetName, structure);
@@ -2388,4 +2390,12 @@ export function reportWorksheetLosses(
       count: selectedTabs,
     });
   return freezes;
+}
+
+/** Inspect a bound list source without evaluating formulas or trusting cached results. */
+export function worksheetListSource(content: Uint8Array): XlsxValidationSheet | undefined {
+  const xml = decodeXml(content);
+  let count = 0;
+  for (const tag of elementTags(xml)) if (/^<dataValidation(?=[\s/>])/.test(tag)) count++;
+  return worksheetValidationSources(xml, count);
 }

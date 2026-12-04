@@ -53,7 +53,7 @@ test('downloads supported validation after reviewing XLSX rule losses', async ({
   await page.evaluate(async () => {
     const [sheet] = window.opensheet.getWorkbook().getSheets();
     await sheet.range('A1').setValues([[42]]);
-    await sheet.range('B1').setValues([['Open, pending']]);
+    await sheet.range('B1:C1').setValues([['Open, pending', null]]);
     await sheet.setValidationRules([
       {
         id: 'quantity',
@@ -65,6 +65,11 @@ test('downloads supported validation after reviewing XLSX rule losses', async ({
         range: sheet.range('B1').bounds,
         rule: { kind: 'list', values: ['Open, pending'], allowBlank: true, policy: 'warn' },
       },
+      {
+        id: 'empty-option',
+        range: sheet.range('C1').bounds,
+        rule: { kind: 'list', values: [''], allowBlank: true, policy: 'warn' },
+      },
     ]);
   });
   await page.locator('#export-xlsx').click();
@@ -74,6 +79,7 @@ test('downloads supported validation after reviewing XLSX rule losses', async ({
   await page.evaluate(() => (window as any).releaseExport());
   const dialog = page.getByRole('dialog', { name: 'Compatibility report' });
   await expect(dialog).toContainText('Numeric validation rules written as XLSX decimal rules');
+  await expect(dialog).toContainText('Typed options use a hidden worksheet');
   await expect(dialog).toContainText(
     'XLSX export requires supported, non-overlapping worksheet validation rules',
   );
@@ -85,11 +91,13 @@ test('downloads supported validation after reviewing XLSX rule losses', async ({
     bookFiles: true,
   });
   const xml = new TextDecoder().decode(parsed.files!['xl/worksheets/sheet1.xml'].content);
-  expect(xml).toContain('<dataValidations count="1">');
+  expect(xml).toContain('<dataValidations count="2">');
   expect(xml).toContain(
     'operator="greaterThan" allowBlank="0" showErrorMessage="1" errorStyle="stop" sqref="A1"><formula1>0</formula1>',
   );
-  expect(xml).not.toContain('sqref="B1"');
+  expect(xml).toContain('sqref="B1"');
+  expect(xml).not.toContain('sqref="C1"');
+  expect(parsed.Sheets['OpenSheet Lists'].A1.v).toBe('Open, pending');
   expect(parsed.Sheets[parsed.SheetNames[0]].A1.v).toBe(42);
 });
 
