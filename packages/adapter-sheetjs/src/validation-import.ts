@@ -24,7 +24,12 @@ import {
   type ListValue,
 } from './validation-list.js';
 import { constantBooleanCall, validationFormula } from './validation-formula.js';
-import { isXlsxWholeBound, wholeValidationFormula } from './validation-whole.js';
+import {
+  isXlsxWholeBound,
+  numericValidationFormula,
+  parseXlsxTimeBound,
+  type NumericValidationDomain,
+} from './validation-numeric-formula.js';
 import { xmlAttribute } from './worksheet-losses.js';
 import { parseXlsxTargets, xlsxFormulaTarget } from './xlsx-targets.js';
 
@@ -39,7 +44,7 @@ type ComparableRule = Extract<ValidationEntry['rule'], { kind: 'number' | 'date'
 type FormulaRule = Extract<ValidationEntry['rule'], { kind: 'formula' }>;
 type MappedRule = {
   rule: ComparableRule | ListRule | FormulaRule;
-  whole?: boolean;
+  numericDomain?: NumericValidationDomain;
   listSource?: 'inline' | 'range';
   predicate?: NonNullable<ReturnType<typeof validationFormula>>;
 };
@@ -115,7 +120,7 @@ function parseRule(
   const blank = fields.get('allowBlank');
   if (
     !operator ||
-    !['decimal', 'whole', 'date', 'list', 'textLength', 'custom'].includes(type ?? '') ||
+    !['decimal', 'whole', 'date', 'time', 'list', 'textLength', 'custom'].includes(type ?? '') ||
     (type === 'date' && dateSystem === undefined) ||
     !trueSetting(fields.get('showErrorMessage')) ||
     (!falseSetting(blank) && !trueSetting(blank)) ||
@@ -156,7 +161,9 @@ function parseRule(
   const bound =
     type === 'date' && dateSystem !== undefined
       ? (value: string) => parseXlsxDateBound(value, dateSystem)
-      : parseXlsxDecimalLiteral;
+      : type === 'time'
+        ? parseXlsxTimeBound
+        : parseXlsxDecimalLiteral;
   const first = bound(formulas[1]);
   const needSecond = operator === 'between' || operator === 'notBetween';
   const second = needSecond && formulas[2] !== undefined ? bound(formulas[2]) : undefined;
@@ -172,7 +179,7 @@ function parseRule(
   )
     return;
   return {
-    ...(type === 'whole' ? { whole: true } : {}),
+    ...(type === 'whole' || type === 'time' ? { numericDomain: type } : {}),
     rule: {
       kind: type === 'date' || type === 'textLength' ? type : 'number',
       operator,
@@ -251,7 +258,7 @@ export function planValidationImport(
       const { rule } = mapped;
       const dependency = mapped.predicate?.dependency?.range;
       if (
-        (mapped.predicate || mapped.whole) &&
+        (mapped.predicate || mapped.numericDomain) &&
         merges.some(
           (merge) =>
             ranges.some((range) => intersects(merge, range)) ||
@@ -266,10 +273,12 @@ export function planValidationImport(
       );
       const cells = byCell.size + area;
       const count = rangeCount + ranges.length;
+      const domain = mapped.numericDomain;
       const weight =
-        mapped.whole && rule.kind === 'number'
+        domain && rule.kind === 'number'
           ? ranges.reduce((total, range) => {
-              const length = wholeValidationFormula(
+              const length = numericValidationFormula(
+                domain,
                 address(range.startRow, range.startColumn),
                 rule,
               ).length;
@@ -383,16 +392,21 @@ export function planValidationImport(
         candidate.choices && value !== null && value !== ''
           ? typeof value !== 'object' && candidate.choices.has(value)
           : matchesValidationRule(candidate.rule, value);
-      if (
-        !matched ||
-        (candidate.whole && value !== null && value !== '' && !Number.isInteger(value))
-      )
-        candidate.incompatible = true;
+      const fitsDomain =
+        !candidate.numericDomain ||
+        value === null ||
+        value === '' ||
+        (typeof value === 'number' &&
+          (candidate.numericDomain === 'whole'
+            ? Number.isInteger(value)
+            : value >= 0 && value < 1));
+      if (!matched || !fitsDomain) candidate.incompatible = true;
     },
     finish() {
       const entries: ValidationEntry[] = [];
       let preserved = 0;
       let wholeRules = 0;
+      let timeRules = 0;
       let dates = 0;
       let textLengths = 0;
       let formulas = 0;
@@ -405,7 +419,7 @@ export function planValidationImport(
       for (const {
         ranges,
         rule,
-        whole,
+        numericDomain,
         area,
         nonblank,
         incompatible,
@@ -450,7 +464,8 @@ export function planValidationImport(
         cells += area;
         work += candidateWork;
         preserved++;
-        if (whole) wholeRules++;
+        if (numericDomain === 'whole') wholeRules++;
+        if (numericDomain === 'time') timeRules++;
         if (rule.kind === 'date') dates++;
         if (rule.kind === 'textLength') textLengths++;
         if (listSource === 'inline') inlineLists++;
@@ -458,13 +473,14 @@ export function planValidationImport(
         for (const range of ranges) {
           rows = Math.max(rows, range.endRow);
           columns = Math.max(columns, range.endColumn);
-          if (whole && rule.kind === 'number') {
+          if (numericDomain && rule.kind === 'number') {
             entries.push({
-              id: `xlsx-whole-${entries.length + 1}`,
+              id: `xlsx-${numericDomain}-${entries.length + 1}`,
               range,
               rule: {
                 kind: 'formula',
-                expression: wholeValidationFormula(
+                expression: numericValidationFormula(
+                  numericDomain,
                   address(range.startRow, range.startColumn),
                   rule,
                 ),
@@ -482,6 +498,7 @@ export function planValidationImport(
         entries,
         preserved,
         wholeRules,
+        timeRules,
         dates,
         textLengths,
         formulas,

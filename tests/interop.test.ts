@@ -5289,6 +5289,78 @@ it.each(['source', 'calc-saved'])(
   },
 );
 
+it.each(['source', 'calc-saved'])('round-trips time validation from %s', async (fixture) => {
+  const parsed = XLSX.read(
+    readFileSync(`benchmarks/xlsx-time-validation-2026-12-05/${fixture}.xlsx`),
+    { bookFiles: true, cellFormula: true },
+  );
+  const { file, report } = fromSheetJSWithRules(parsed);
+  if (file.schemaVersion !== 4) throw new Error('Expected time validation');
+  expect(file.dateSystem).toBe('1904');
+  expect(file.sheets[0].validation).toHaveLength(9);
+  expect(file.sheets[0].validation[0].rule).toEqual({
+    kind: 'formula',
+    expression:
+      'AND(ISNUMBER(A2),NOT(ISLOGICAL(A2)),A2>=0,A2<1,AND(A2>=TIME(8,0,0),A2<=TIME(17,0,0)))',
+    allowBlank: false,
+    policy: 'reject',
+  });
+  expect(report.issues.filter(({ feature }) => feature === 'data-validation')).toEqual([
+    expect.objectContaining({ code: 'XLSX_TIME_VALIDATION_IMPORTED', count: 8 }),
+    expect.objectContaining({ code: 'DATA_VALIDATION_UNSUPPORTED', count: 6 }),
+  ]);
+  expect(() => fromSheetJSWithRules(parsed, { unsupported: 'strict' })).toThrow(
+    'Strict compatibility check failed',
+  );
+  const book = await createWorkbook();
+  try {
+    await book.importJSON(file);
+    const [sheet] = book.getSheets();
+    for (const value of ['12:00', true, 8 / 24 - 1e-15, 17 / 24 + 1e-15]) {
+      await expect(sheet.range('A2').setValues([[value]])).rejects.toMatchObject({
+        code: 'VALIDATION_REJECTED',
+      });
+    }
+    await sheet.range('A2').setValues([[8 / 24]]);
+    await sheet.range('J13').setValues([[17 / 24]]);
+    for (const [cell, value] of [
+      ['F2', -0.125],
+      ['H2', 1],
+      ['H2', 1.25],
+    ] as const)
+      await expect(sheet.range(cell).setValues([[value]])).rejects.toMatchObject({
+        code: 'VALIDATION_REJECTED',
+      });
+    expect(await sheet.range('C3').getValues()).toEqual([[1.25]]);
+    await expect(sheet.range('C3').setValues([[0.75]])).rejects.toMatchObject({
+      code: 'VALIDATION_WARNING',
+    });
+    await sheet.range('C4').setValues([[0.5]]);
+    const snapshot = await book.toNativeJSON();
+    expect(() => writeXlsx(snapshot, XLSX, { unsupported: 'strict' })).toThrow(
+      'Strict compatibility check failed',
+    );
+    const exported = writeXlsx(snapshot, XLSX);
+    expect(exported.report.issues).toContainEqual(
+      expect.objectContaining({ code: 'XLSX_TIME_VALIDATION_EXPORTED', count: 9 }),
+    );
+    const readback: SheetJSWorkbook = XLSX.read(exported.bytes, {
+      bookFiles: true,
+      cellFormula: true,
+    });
+    const xml = new TextDecoder().decode(readback.files!['xl/worksheets/sheet1.xml'].content);
+    expect(xml.match(/<dataValidation type="time"/g)).toHaveLength(9);
+    expect(xml).toContain('<formula1>TIME(8,0,0)</formula1><formula2>TIME(17,0,0)</formula2>');
+    const restored = fromSheetJSWithRules(readback).file;
+    if (restored.schemaVersion !== 4) throw new Error('Expected exported time validation');
+    expect(restored.sheets[0].validation.map(({ rule, range }) => ({ rule, range }))).toEqual(
+      file.sheets[0].validation.map(({ rule, range }) => ({ rule, range })),
+    );
+  } finally {
+    await book.deleteStorage();
+  }
+});
+
 it('reserves formula work for all areas of an imported whole-number rule', () => {
   const plan = planValidationImport(
     {

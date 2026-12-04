@@ -1,0 +1,408 @@
+{
+  "writer": "openpyxl 3.1.5",
+  "reader": "LibreOffice 26.8.2.2 9dea406ab7695df6325b11b0e19fdca8db4b7276",
+  "baseline": {
+    "commit": "2356b2c",
+    "timeRulesOmittedInEachInput": 14
+  },
+  "openSheetImport": {
+    "restoredSourceRules": 8,
+    "nativeEntries": 9,
+    "droppedSourceRules": 6
+  },
+  "artifacts": {
+    "source.xlsx": {
+      "sha256": "6448373d887e8d3e533ad1820214bbed601d8a7f76cc4f2db13dbc0db9762d91",
+      "epoch": 1904,
+      "rules": [
+        {
+          "range": "A2:A4 J12:J13",
+          "operator": "between",
+          "first": "TIME(8,0,0)",
+          "second": "TIME(17,0,0)",
+          "allowBlank": false,
+          "alert": "stop"
+        },
+        {
+          "range": "C2:C4",
+          "operator": "lessThanOrEqual",
+          "first": "0.5",
+          "second": null,
+          "allowBlank": true,
+          "alert": "warning"
+        },
+        {
+          "range": "D2",
+          "operator": "equal",
+          "first": "TIME(6,0,0)",
+          "second": null,
+          "allowBlank": false,
+          "alert": "stop"
+        },
+        {
+          "range": "E2",
+          "operator": "notEqual",
+          "first": "0.5",
+          "second": null,
+          "allowBlank": false,
+          "alert": "stop"
+        },
+        {
+          "range": "F2",
+          "operator": "lessThan",
+          "first": "0.25",
+          "second": null,
+          "allowBlank": false,
+          "alert": "stop"
+        },
+        {
+          "range": "G2",
+          "operator": "greaterThanOrEqual",
+          "first": "0.25",
+          "second": null,
+          "allowBlank": false,
+          "alert": "stop"
+        },
+        {
+          "range": "H2",
+          "operator": "greaterThan",
+          "first": "0.5",
+          "second": null,
+          "allowBlank": false,
+          "alert": "stop"
+        },
+        {
+          "range": "I2",
+          "operator": "notBetween",
+          "first": "0.25",
+          "second": "0.5",
+          "allowBlank": false,
+          "alert": "stop"
+        },
+        {
+          "range": "M2",
+          "operator": "greaterThan",
+          "first": "0.5",
+          "second": null,
+          "allowBlank": false,
+          "alert": "stop"
+        },
+        {
+          "range": "N2",
+          "operator": "lessThan",
+          "first": "1.25",
+          "second": null,
+          "allowBlank": false,
+          "alert": "stop"
+        },
+        {
+          "range": "O2",
+          "operator": "greaterThan",
+          "first": "0",
+          "second": null,
+          "allowBlank": false,
+          "alert": "stop"
+        },
+        {
+          "range": "P2",
+          "operator": "lessThan",
+          "first": "$A$3",
+          "second": null,
+          "allowBlank": true,
+          "alert": "stop"
+        },
+        {
+          "range": "Q2:R2",
+          "operator": "lessThan",
+          "first": "0.75",
+          "second": null,
+          "allowBlank": true,
+          "alert": "stop"
+        },
+        {
+          "range": "S2",
+          "operator": "greaterThanOrEqual",
+          "first": "-0.25",
+          "second": null,
+          "allowBlank": false,
+          "alert": "stop"
+        }
+      ]
+    },
+    "calc-saved.xlsx": {
+      "sha256": "79a453b32361721c29ab9c7c47aca0e1cdac5221bd38281aa9697047d10fa94f",
+      "epoch": 1904,
+      "rules": [
+        {
+          "range": "A2:A4 J12:J13",
+          "operator": "between",
+          "first": "TIME(8,0,0)",
+          "second": "TIME(17,0,0)",
+          "allowBlank": false,
+          "alert": "stop"
+        },
+        {
+          "range": "C2:C4",
+          "operator": "lessThanOrEqual",
+          "first": "0.5",
+          "second": "0",
+          "allowBlank": true,
+          "alert": "warning"
+        },
+        {
+          "range": "D2",
+          "operator": "equal",
+          "first": "TIME(6,0,0)",
+          "second": "0",
+          "allowBlank": false,
+          "alert": "stop"
+        },
+        {
+          "range": "E2",
+          "operator": "notEqual",
+          "first": "0.5",
+          "second": "0",
+          "allowBlank": false,
+          "alert": "stop"
+        },
+        {
+          "range": "F2",
+          "operator": "lessThan",
+          "first": "0.25",
+          "second": "0",
+          "allowBlank": false,
+          "alert": "stop"
+        },
+        {
+          "range": "G2",
+          "operator": "greaterThanOrEqual",
+          "first": "0.25",
+          "second": "0",
+          "allowBlank": false,
+          "alert": "stop"
+        },
+        {
+          "range": "H2",
+          "operator": "greaterThan",
+          "first": "0.5",
+          "second": "0",
+          "allowBlank": false,
+          "alert": "stop"
+        },
+        {
+          "range": "I2",
+          "operator": "notBetween",
+          "first": "0.25",
+          "second": "0.5",
+          "allowBlank": false,
+          "alert": "stop"
+        },
+        {
+          "range": "M2",
+          "operator": "greaterThan",
+          "first": "0.5",
+          "second": "0",
+          "allowBlank": false,
+          "alert": "stop"
+        },
+        {
+          "range": "N2",
+          "operator": "lessThan",
+          "first": "1.25",
+          "second": "0",
+          "allowBlank": false,
+          "alert": "stop"
+        },
+        {
+          "range": "O2",
+          "operator": "greaterThan",
+          "first": "0",
+          "second": "0",
+          "allowBlank": false,
+          "alert": "stop"
+        },
+        {
+          "range": "P2",
+          "operator": "lessThan",
+          "first": "$A$3",
+          "second": "0",
+          "allowBlank": true,
+          "alert": "stop"
+        },
+        {
+          "range": "Q2:R2",
+          "operator": "lessThan",
+          "first": "0.75",
+          "second": "0",
+          "allowBlank": true,
+          "alert": "stop"
+        },
+        {
+          "range": "S2",
+          "operator": "greaterThanOrEqual",
+          "first": "-0.25",
+          "second": "0",
+          "allowBlank": false,
+          "alert": "stop"
+        }
+      ]
+    },
+    "opensheet-export.xlsx": {
+      "sha256": "630340aecbc491912715e3312f5379323513be814458a24918fc4c056c3bc211",
+      "epoch": 1904,
+      "rules": [
+        {
+          "range": "A2:A4",
+          "operator": "between",
+          "first": "TIME(8,0,0)",
+          "second": "TIME(17,0,0)",
+          "allowBlank": false,
+          "alert": "stop"
+        },
+        {
+          "range": "J12:J13",
+          "operator": "between",
+          "first": "TIME(8,0,0)",
+          "second": "TIME(17,0,0)",
+          "allowBlank": false,
+          "alert": "stop"
+        },
+        {
+          "range": "C2:C4",
+          "operator": "lessThanOrEqual",
+          "first": "0.5",
+          "second": null,
+          "allowBlank": true,
+          "alert": "warning"
+        },
+        {
+          "range": "D2",
+          "operator": "equal",
+          "first": "0.25",
+          "second": null,
+          "allowBlank": false,
+          "alert": "stop"
+        },
+        {
+          "range": "E2",
+          "operator": "notEqual",
+          "first": "0.5",
+          "second": null,
+          "allowBlank": false,
+          "alert": "stop"
+        },
+        {
+          "range": "F2",
+          "operator": "lessThan",
+          "first": "0.25",
+          "second": null,
+          "allowBlank": false,
+          "alert": "stop"
+        },
+        {
+          "range": "G2",
+          "operator": "greaterThanOrEqual",
+          "first": "0.25",
+          "second": null,
+          "allowBlank": false,
+          "alert": "stop"
+        },
+        {
+          "range": "H2",
+          "operator": "greaterThan",
+          "first": "0.5",
+          "second": null,
+          "allowBlank": false,
+          "alert": "stop"
+        },
+        {
+          "range": "I2",
+          "operator": "notBetween",
+          "first": "0.25",
+          "second": "0.5",
+          "allowBlank": false,
+          "alert": "stop"
+        }
+      ]
+    },
+    "opensheet-calc-saved.xlsx": {
+      "sha256": "246c0c6c78a7e0a4df6741557c9eb1feda237718f8dbc78ab7bf65a94a384e8f",
+      "epoch": 1904,
+      "rules": [
+        {
+          "range": "A2:A4",
+          "operator": "between",
+          "first": "TIME(8,0,0)",
+          "second": "TIME(17,0,0)",
+          "allowBlank": false,
+          "alert": "stop"
+        },
+        {
+          "range": "J12:J13",
+          "operator": "between",
+          "first": "TIME(8,0,0)",
+          "second": "TIME(17,0,0)",
+          "allowBlank": false,
+          "alert": "stop"
+        },
+        {
+          "range": "C2:C4",
+          "operator": "lessThanOrEqual",
+          "first": "0.5",
+          "second": "0",
+          "allowBlank": true,
+          "alert": "warning"
+        },
+        {
+          "range": "D2",
+          "operator": "equal",
+          "first": "0.25",
+          "second": "0",
+          "allowBlank": false,
+          "alert": "stop"
+        },
+        {
+          "range": "E2",
+          "operator": "notEqual",
+          "first": "0.5",
+          "second": "0",
+          "allowBlank": false,
+          "alert": "stop"
+        },
+        {
+          "range": "F2",
+          "operator": "lessThan",
+          "first": "0.25",
+          "second": "0",
+          "allowBlank": false,
+          "alert": "stop"
+        },
+        {
+          "range": "G2",
+          "operator": "greaterThanOrEqual",
+          "first": "0.25",
+          "second": "0",
+          "allowBlank": false,
+          "alert": "stop"
+        },
+        {
+          "range": "H2",
+          "operator": "greaterThan",
+          "first": "0.5",
+          "second": "0",
+          "allowBlank": false,
+          "alert": "stop"
+        },
+        {
+          "range": "I2",
+          "operator": "notBetween",
+          "first": "0.25",
+          "second": "0.5",
+          "allowBlank": false,
+          "alert": "stop"
+        }
+      ]
+    }
+  },
+  "reproduction": "Read source.xlsx using SheetJS with bookFiles and cellFormula enabled, convert via fromSheetJSWithRules, write via writeXlsx, and save the export with Calc headless XLSX conversion."
+}

@@ -830,6 +830,7 @@ function convertSheetJS(
       const decimals =
         plan.preserved -
         plan.wholeRules -
+        plan.timeRules -
         plan.dates -
         plan.inlineLists -
         plan.rangeLists -
@@ -855,6 +856,17 @@ function convertSheetJS(
           message:
             'Whole-number validation imported as a formula. Other editors may treat value types differently.',
           count: plan.wholeRules,
+        });
+      if (plan.timeRules)
+        add(r, {
+          code: 'XLSX_TIME_VALIDATION_IMPORTED',
+          feature: 'data-validation',
+          action: 'approximated',
+          severity: 'warning',
+          sheetId: sh.id,
+          message:
+            'Time validation imported as a formula for numeric times within one day. Other editors may accept elapsed times.',
+          count: plan.timeRules,
         });
       if (plan.dates)
         add(r, {

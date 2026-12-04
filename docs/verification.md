@@ -1,5 +1,11 @@
 # Verification
 
+## XLSX time-of-day validation (2026-12-05)
+
+The openpyxl workbook and its LibreOffice 26.8.2.2 save both use the 1904 date system and contain 14 time rules. The previous adapter omitted all 14. The current adapter restores eight rules as nine native entries. The disjoint rule preserves exact `TIME(8,0,0)` and `TIME(17,0,0)` bounds in both rectangles. The importer reports dynamic bounds, bounds outside the daily interval, formula cells, merges and an existing elapsed-time value that violates a stop rule. A warning still allows the existing elapsed-time value to be kept. A separate Calc save of the OpenSheet export preserves the date system and all nine time rules, including their effective bounds, ranges, blank flags and alert levels. [Workbook observations and hashes](../benchmarks/xlsx-time-validation-2026-12-05/report.json).
+
+OpenSheet checks numeric values in `[0,1)`. The Calc implementation compares raw numeric values for time validation, so a one-sided rule can allow elapsed times. The compatibility report flags that difference and strict conversion rejects it. Chromium, Firefox and WebKit verify inclusive endpoints, nearby violations, text and Boolean rejection, warning behavior, download, reimport and reopen. Desktop Excel input behavior remains unverified. [Calc 26.8.2.2 implementation](https://github.com/LibreOffice/core/blob/libreoffice-26.8.2.2/sc/source/core/data/validat.cxx#L603-L614), [Microsoft time validation guidance](https://support.microsoft.com/en-us/excel/get-started/apply-data-validation-to-cells), [browser tests](../tests/e2e/xlsx-rule-loss.spec.ts).
+
 ## XLSX whole-number validation (2026-12-05)
 
 An openpyxl workbook and a LibreOffice 26.8.2.2 save each contain 13 whole-number rules. The previous adapter omitted all 13. The current importer retains eight rules as nine native formula entries, splitting a disjoint range into two predicates with their own relative origins. Existing fractions and numeric text that violate stop rules, a fractional bound, a formula cell and a merged target each lead to a reported omission. An existing warning value of `2.5` survives. [Workbook observations and hashes](../benchmarks/xlsx-whole-validation-2026-12-05/report.json), [Excel whole-number validation](https://support.microsoft.com/en-gb/excel/get-started/apply-data-validation-to-cells).

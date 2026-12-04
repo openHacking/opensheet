@@ -17,7 +17,10 @@ import {
 import { isXlsxDateBound } from './date-serial.js';
 import { canWriteRangeChoice, inlineListFormula, type ListValue } from './validation-list.js';
 import { validationFormula } from './validation-formula.js';
-import { wholeValidationBounds } from './validation-whole.js';
+import {
+  numericValidationBounds,
+  numericValidationOperands,
+} from './validation-numeric-formula.js';
 import { hasSheetJsEntityText } from './xlsx-text-entities.js';
 
 const optionsSheetName = 'OpenSheet Lists';
@@ -172,6 +175,7 @@ export function planValidationExport(
   let textLengths = 0;
   let formulas = 0;
   let wholeRules = 0;
+  let timeRules = 0;
   for (const entry of entries) {
     const { rule, range } = entry;
     // Excel applies a single validation per cell. Retaining only one of several
@@ -194,13 +198,16 @@ export function planValidationExport(
       continue;
     }
     if (rule.kind === 'formula') {
-      const whole = wholeValidationBounds(rule.expression, start);
-      if (whole) {
-        const formula2 = whole.second === undefined ? '' : `<formula2>${whole.second}</formula2>`;
+      const numeric = numericValidationBounds(rule.expression, start);
+      if (numeric) {
+        const { domain, bounds } = numeric;
+        const { first, second } = numericValidationOperands(domain, bounds);
+        const formula2 = second === undefined ? '' : `<formula2>${second}</formula2>`;
         rules.push(
-          `<dataValidation type="whole" operator="${decimalOperators[whole.operator]}" ${attributes}><formula1>${whole.first}</formula1>${formula2}</dataValidation>`,
+          `<dataValidation type="${domain}" operator="${decimalOperators[bounds.operator]}" ${attributes}><formula1>${first}</formula1>${formula2}</dataValidation>`,
         );
-        wholeRules++;
+        if (domain === 'whole') wholeRules++;
+        else timeRules++;
         continue;
       }
       const formula = validationFormula(rule.expression, range);
@@ -238,6 +245,7 @@ export function planValidationExport(
     textLengths,
     formulas,
     wholeRules,
+    timeRules,
     xml: rules.length
       ? `<dataValidations count="${rules.length}">${rules.join('')}</dataValidations>`
       : '',
@@ -251,7 +259,13 @@ export function reportValidationExport(
   status: 'preflight' | 'patched' | 'skipped',
 ) {
   const decimals =
-    plan.mapped - plan.dates - plan.lists - plan.textLengths - plan.formulas - plan.wholeRules;
+    plan.mapped -
+    plan.dates -
+    plan.lists -
+    plan.textLengths -
+    plan.formulas -
+    plan.wholeRules -
+    plan.timeRules;
   if (status === 'patched' && decimals)
     add(report, {
       code: 'XLSX_DECIMAL_VALIDATION_EXPORTED',
@@ -272,6 +286,16 @@ export function reportValidationExport(
       severity: 'warning',
       sheetId,
       count: plan.wholeRules,
+    });
+  if (status !== 'skipped' && plan.timeRules)
+    add(report, {
+      code: 'XLSX_TIME_VALIDATION_EXPORTED',
+      feature: 'data-validation',
+      message: 'Time validation uses XLSX time rules. Other editors may accept elapsed times.',
+      action: 'approximated',
+      severity: 'warning',
+      sheetId,
+      count: plan.timeRules,
     });
   if (status === 'patched' && plan.dates)
     add(report, {

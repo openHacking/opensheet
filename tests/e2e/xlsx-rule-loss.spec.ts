@@ -1179,6 +1179,85 @@ for (const fixture of ['source.xlsx', 'calc-saved.xlsx']) {
   });
 }
 
+for (const fixture of ['source.xlsx', 'calc-saved.xlsx']) {
+  test(`round-trips time validation from ${fixture}`, async ({ page }) => {
+    const buffer = readFileSync(
+      new URL(`../../benchmarks/xlsx-time-validation-2026-12-05/${fixture}`, import.meta.url),
+    );
+    await page.goto('/#budget');
+    await expect(page.locator('#scene-select')).toBeEnabled();
+    const review = page.getByRole('dialog', { name: 'Compatibility report' });
+    await page
+      .locator('#file')
+      .setInputFiles({ name: fixture, mimeType: 'application/octet-stream', buffer });
+    await expect(review).toContainText('Time validation imported as a formula');
+    await expect(review).toContainText('Some data validation rules are not imported');
+    await review.getByRole('button', { name: 'Import converted workbook' }).click();
+    await expect(page.getByRole('tab', { name: 'Schedule', exact: true })).toBeVisible();
+    const edits = await page.evaluate(async () => {
+      const [sheet] = window.opensheet.getWorkbook().getSheets();
+      const write = (cell: string, value: number | string | boolean) =>
+        sheet
+          .range(cell)
+          .setValues([[value]])
+          .then(
+            () => 'accepted',
+            (error: { code: string }) => error.code,
+          );
+      return [
+        await write('A2', '12:00'),
+        await write('A2', true),
+        await write('A2', 8 / 24 - 1e-15),
+        await write('A2', 8 / 24),
+        await write('J13', 17 / 24),
+        await write('H2', 1.25),
+        await write('C4', 0.75),
+        await write('C4', 0.5),
+      ];
+    });
+    expect(edits).toEqual([
+      'VALIDATION_REJECTED',
+      'VALIDATION_REJECTED',
+      'VALIDATION_REJECTED',
+      'accepted',
+      'accepted',
+      'VALIDATION_REJECTED',
+      'VALIDATION_WARNING',
+      'accepted',
+    ]);
+    await page.locator('#export-xlsx').click();
+    await expect(review).toContainText('Time validation uses XLSX time rules');
+    const download = page.waitForEvent('download');
+    await review.getByRole('button', { name: 'Download converted XLSX' }).click();
+    const saved = await download;
+    const prior = await page.evaluate(() => window.opensheet.getWorkbook().id);
+    await page.locator('#file').setInputFiles({
+      name: 'time-validation-roundtrip.xlsx',
+      mimeType: 'application/octet-stream',
+      buffer: readFileSync((await saved.path())!),
+    });
+    await expect(review).toContainText('Time validation imported as a formula');
+    await review.getByRole('button', { name: 'Import converted workbook' }).click();
+    await page.waitForFunction((id) => window.opensheet.getWorkbook().id !== id, prior);
+    await page.reload();
+    await expect(page.getByRole('tab', { name: 'Schedule', exact: true })).toBeVisible();
+    expect(await readForPoll(page, 'A2')).toEqual([[8 / 24]]);
+    expect(await readForPoll(page, 'J13')).toEqual([[17 / 24]]);
+    expect(await readForPoll(page, 'C3:C4')).toEqual([[1.25], [0.5]]);
+    const rules = await page.evaluate(async () => {
+      const [sheet] = window.opensheet.getWorkbook().getSheets();
+      return sheet.getValidationRules();
+    });
+    expect(rules).toHaveLength(9);
+    expect(rules[1].rule).toMatchObject({
+      expression:
+        'AND(ISNUMBER(J12),NOT(ISLOGICAL(J12)),J12>=0,J12<1,AND(J12>=TIME(8,0,0),J12<=TIME(17,0,0)))',
+      allowBlank: false,
+      policy: 'reject',
+    });
+  });
+}
+
 test('round-trips Calc custom validation through both XLSX workers', async ({ page }) => {
   const buffer = readFileSync(
     new URL(
