@@ -21,6 +21,31 @@ import {
 } from './fixtures/formula-corpus.js';
 
 describe('independent formula contract corpus', () => {
+  it('charges repeated numeric text scans to one budget in both evaluators', async () => {
+    const text = '0'.repeat(32767);
+    const formula = (count: number) =>
+      `IFERROR(SUM(${Array(count).fill('NUMBERVALUE(A1)').join(',')}),99)`;
+    const expressions = [formula(30), formula(31)];
+    const expected = [0, { error: '#LIMIT!' }];
+    expect(
+      expressions.map((expression) => evaluateFormula(parseFormula(expression), () => text)),
+    ).toEqual(expected);
+    const calculation = new AsyncCalculation(
+      async (_sheet, row, column) => ({
+        rowId: row,
+        columnId: column,
+        input:
+          column === 0
+            ? { type: 'string', value: text }
+            : { type: 'formula', expression: expressions[column - 1] },
+      }),
+      () => undefined,
+    );
+    expect(
+      await Promise.all([1, 2].map((column) => calculation.value('sheet', 0, column))),
+    ).toEqual(expected);
+  });
+
   it.each([
     ['IFS(A1,1,A2)', 'IFS', 2, 254],
     ['COUNTIFS(A1:A2,1,A3:A4)', 'COUNTIFS', 2, 254],

@@ -21,6 +21,7 @@ import {
   findText,
   formulaText,
   FORMULA_TEXT_LIMIT,
+  parseNumberText,
   TextJoin,
 } from './text.js';
 export { supportedFunctions } from './functions.js';
@@ -227,6 +228,8 @@ export function evaluateFormula(
     const vals = n.args.map((arg) => checked(single(run(arg))));
     if (n.name === 'FIND' || n.name === 'SEARCH')
       return findText(vals, n.name === 'SEARCH', (textWork ??= { remaining: 1_000_000 }));
+    if (n.name === 'NUMBERVALUE')
+      return parseNumberText(vals, (textWork ??= { remaining: 1_000_000 }));
     const date = evaluateDate(n.name, vals, dateSystem, readClock);
     if (date !== undefined) return date;
     const text = evaluateText(n.name, vals);

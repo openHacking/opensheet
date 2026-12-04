@@ -496,8 +496,8 @@ export class AsyncCalculation {
           return value;
         args.push(literal(value));
       }
-      const searchWork =
-        ast.name === 'FIND' || ast.name === 'SEARCH'
+      const scalarTextWork =
+        ast.name === 'FIND' || ast.name === 'SEARCH' || ast.name === 'NUMBERVALUE'
           ? (textWork ??= { remaining: 1_000_000 })
           : undefined;
       return evaluateFormula(
@@ -505,7 +505,7 @@ export class AsyncCalculation {
         () => null,
         undefined,
         this.dateSystem(),
-        searchWork,
+        scalarTextWork,
         readClock,
       );
     };

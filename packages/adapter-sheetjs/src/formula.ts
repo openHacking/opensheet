@@ -39,7 +39,7 @@ function omitTrailingLookupOptions(expression: string): string {
 /** OOXML requires the future-function prefix for these supported modern functions. */
 export function toXlsxFormula(expression: string): string {
   return omitTrailingLookupOptions(expression).replace(
-    /"(?:[^"]|"")*"|'(?:[^']|'')*'|(?<![\w.])(?:_xlfn\.)?(CONCAT|TEXTJOIN|TEXTBEFORE|TEXTAFTER|IFNA|IFS|DAYS|XLOOKUP|XMATCH|CEILING\.MATH|FLOOR\.MATH|ISOWEEKNUM|UNICHAR|UNICODE|MINIFS|MAXIFS|XOR)(?=\s*\()/gi,
+    /"(?:[^"]|"")*"|'(?:[^']|'')*'|(?<![\w.])(?:_xlfn\.)?(CONCAT|TEXTJOIN|TEXTBEFORE|TEXTAFTER|IFNA|IFS|DAYS|XLOOKUP|XMATCH|CEILING\.MATH|FLOOR\.MATH|ISOWEEKNUM|UNICHAR|UNICODE|MINIFS|MAXIFS|XOR|NUMBERVALUE)(?=\s*\()/gi,
     (token, name: string | undefined) => (name ? `_xlfn.${name.toUpperCase()}` : token),
   );
 }

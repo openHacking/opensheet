@@ -14,6 +14,46 @@ export function formulaText(value: FormulaValue): string {
         : 'FALSE'
       : String(value);
 }
+
+export function parseNumberText(values: FormulaValue[], work: { remaining: number }): number {
+  const [input, decimalInput = null, groupInput = null] = values;
+  const decimalText = decimalInput === null ? '.' : formulaText(decimalInput);
+  const groupText = groupInput === null ? ',' : formulaText(groupInput);
+  for (const text of [decimalText, groupText]) {
+    work.remaining -= text.length;
+    if (text.length > FORMULA_TEXT_LIMIT || work.remaining < 0) fail('#LIMIT!');
+  }
+  const firstCharacter = (text: string) => String.fromCodePoint(text.codePointAt(0) ?? 0);
+  const decimal = firstCharacter(decimalText);
+  const group = firstCharacter(groupText);
+  if (!decimalText || decimal === group || /[0-9eE+%\-\s]/.test(decimal)) fail();
+  if (groupText && /[0-9eE+%\-]/.test(group)) fail();
+  if (typeof input === 'number') return input;
+
+  const raw = formulaText(input);
+  work.remaining -= raw.length;
+  if (raw.length > FORMULA_TEXT_LIMIT || work.remaining < 0) fail('#LIMIT!');
+  const text = raw.replaceAll(' ', '');
+  if (!text) return 0;
+  const percentageStart = text.search(/%/);
+  const numberText = percentageStart < 0 ? text : text.slice(0, percentageStart);
+  const percent = percentageStart < 0 ? '' : text.slice(percentageStart);
+  if (/[^%]/.test(percent)) fail();
+
+  const [mantissa, exponent = '0', extraExponent] = numberText.split(/[eE]/);
+  const [whole, fraction, extraDecimal] = mantissa.split(decimal);
+  if (extraExponent !== undefined || extraDecimal !== undefined || !/^[+-]?\d+$/.test(exponent))
+    fail();
+  const integer = groupText ? whole.replaceAll(group, '') : whole;
+  if (!/^[+-]?\d*$/.test(integer) || (fraction !== undefined && !/^\d*$/.test(fraction))) fail();
+  if (!/\d/.test(integer) && !fraction) fail();
+  // Apply percent scaling before conversion so a large intermediate does not overflow.
+  const power = Math.max(-100_000, Math.min(100_000, Number(exponent))) - 2 * percent.length;
+  const result = Number(`${integer}.${fraction ?? ''}e${power}`);
+  if (!Number.isFinite(result)) fail('#NUM!');
+  return result || 0;
+}
+
 const bounded = (value: string) => (value.length <= FORMULA_TEXT_LIMIT ? value : fail());
 function length(value: string) {
   let count = 0;

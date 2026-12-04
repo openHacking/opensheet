@@ -69,6 +69,7 @@ Generated from the runtime function registry by `pnpm formula:docs` after buildi
 | UPPER | `UPPER(text)` | 1–1 | scalar | Locale-independent Unicode uppercase. |
 | LOWER | `LOWER(text)` | 1–1 | scalar | Locale-independent Unicode lowercase. |
 | EXACT | `EXACT(text1, text2)` | 2–2 | scalar | Compare text with case and spacing preserved. |
+| NUMBERVALUE | `NUMBERVALUE(text, [decimal_separator], [group_separator])` | 1–3 | scalar | Convert numeric text with explicit separators. Defaults to a decimal point and comma grouping. |
 | UNICODE | `UNICODE(text)` | 1–1 | scalar | Return the code point of the first character. |
 | UNICHAR | `UNICHAR(number)` | 1–1 | scalar | Return the Unicode character for a code point. |
 | CLEAN | `CLEAN(text)` | 1–1 | scalar | Remove ASCII control characters U+0000 to U+001F. |

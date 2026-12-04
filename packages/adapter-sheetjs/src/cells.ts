@@ -139,6 +139,15 @@ function textDelimiterInteropRisk(expression: string): boolean {
 const textDelimiterInteropMessage =
   'TEXTBEFORE and TEXTAFTER may handle empty delimiters, end matching or fallback values differently across spreadsheet applications';
 
+function numberValueInteropRisk(expression: string): boolean {
+  if (!/NUMBERVALUE\s*\(/i.test(expression)) return false;
+  for (const { name, start } of functionNames(expression))
+    if (name === 'NUMBERVALUE' && isStandaloneFunction(expression, start)) return true;
+  return false;
+}
+const numberValueInteropMessage =
+  'NUMBERVALUE defaults to a decimal point and comma grouping in OpenSheet. Other spreadsheet applications can use locale defaults and accept different numeric text.';
+
 function mayYieldLogicalText(node: AST): boolean {
   if (node.kind === 'literal') return typeof node.value === 'boolean';
   if (node.kind === 'binary') return ['=', '<>', '<', '>', '<=', '>='].includes(node.op);
@@ -414,6 +423,14 @@ export function importCell(
       'approximated',
       address(row, col),
     );
+  if (formula && numberValueInteropRisk(formula))
+    issue(
+      'XLSX_NUMBERVALUE_IMPORT_INTEROP',
+      'numeric-text-semantics',
+      numberValueInteropMessage,
+      'approximated',
+      address(row, col),
+    );
   if (formula && countInteropRisk(formula))
     issue(
       'XLSX_COUNT_IMPORT_INTEROP',
@@ -546,6 +563,16 @@ export function exportCell(
         code: 'XLSX_TEXT_JOIN_EXPORT_INTEROP',
         feature: 'text-join-semantics',
         message: textJoinInteropMessage,
+        action: 'approximated',
+        severity: 'warning',
+        sheetId: id,
+        address: address(row, col),
+      });
+    if (numberValueInteropRisk(v.expression))
+      add(r, {
+        code: 'XLSX_NUMBERVALUE_EXPORT_INTEROP',
+        feature: 'numeric-text-semantics',
+        message: numberValueInteropMessage,
         action: 'approximated',
         severity: 'warning',
         sheetId: id,

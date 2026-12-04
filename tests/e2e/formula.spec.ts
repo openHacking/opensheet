@@ -8,6 +8,36 @@ import {
 } from '../fixtures/formula-corpus.js';
 import { createWorkbookFile } from '@opensheetjs/core';
 
+test('NUMBERVALUE recalculates currency and percentage text through history and reopen', async ({
+  page,
+}) => {
+  await page.goto('/');
+  await expect(page.locator('#scene-select')).toBeEnabled();
+  const result = await page.evaluate(async (fileJSON) => {
+    const app = window.opensheet;
+    await app.load(JSON.parse(fileJSON));
+    const book = app.getWorkbook();
+    const [sheet] = book.getSheets();
+    await sheet.range('A1:A2').setValues([['2.500,27'], ['3.5%']]);
+    await sheet
+      .range('B1:B3')
+      .setFormulas([['NUMBERVALUE(A1,",",".")'], ['NUMBERVALUE(A2)'], ['IFERROR(B1*B2,0)']]);
+    const read = () => sheet.range('B1:B3').getValues();
+    const initial = await read();
+    await sheet.range('A1').setValues([['2,50.27']]);
+    const changed = await read();
+    await book.undo();
+    const undone = await read();
+    await book.redo();
+    await app.open(book.id);
+    const reopened = await app.getWorkbook().getSheets()[0].range('B1:B3').getValues();
+    return { initial, changed, undone, reopened };
+  }, JSON.stringify(createWorkbookFile()));
+  const original = [[2500.27], [0.035], [2500.27 * 0.035]];
+  const changed = [[{ error: '#VALUE!' }], [0.035], [0]];
+  expect(result).toEqual({ initial: original, changed, undone: original, reopened: changed });
+});
+
 test('XOR recalculates mixed ranges through edits, undo, redo and reopen', async ({ page }) => {
   await page.goto('/');
   await expect(page.locator('#scene-select')).toBeEnabled();

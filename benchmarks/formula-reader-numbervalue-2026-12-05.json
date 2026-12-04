@@ -1,0 +1,286 @@
+{
+  "schemaVersion": 1,
+  "dateSystem": "1900",
+  "tags": [
+    "numeric-text"
+  ],
+  "date": "2026-12-04T20:59:05.164Z",
+  "reader": "LibreOfficeDev 26.8.0.0.alpha0 2c87e51eeaa2b413ff4ae097b2705eea1995d8e5",
+  "sourceCommit": "81f52c177c5268bd98cf29bce67fac17a4177e1b",
+  "sourceDirty": true,
+  "provenance": "Synthetic public formula corpus; expected results hand-authored, cached actual results produced by LibreOffice conversion, decoded by SheetJS. No OpenSheet-generated expected values.",
+  "fixtureSha256": "3c5e8d46838259dce0ee5402b65f19bf62c75c4b9169d83b78f090457b348a95",
+  "sourceWorkbook": "formula-reader-numbervalue-2026-12-05.source.xlsx",
+  "sourceSha256": "670a858c277ff9a9c48779a117e6e7b4a67922edee04224edca740bfb6fe3ac4",
+  "recalculatedWorkbook": "formula-reader-numbervalue-2026-12-05.recalculated.xlsx",
+  "recalculatedSha256": "a5ac4a66fd6a7c06f95bf0538e8cd57fbc6575ef95610b1bca2d8c7c6d9a07b8",
+  "conversionLog": "convert /var/folders/t4/5jpgr2kj5ygcf_9jq59b0ykm0000gn/T/opensheet-reader-oQES38/semantics.xlsx as a Calc document -> /private/var/folders/t4/5jpgr2kj5ygcf_9jq59b0ykm0000gn/T/opensheet-reader-oQES38/recalculated/semantics.xlsx using filter : Calc MS Excel 2007 XML",
+  "observations": [
+    {
+      "expression": "NUMBERVALUE(\"2.500,27\",\",\",\".\")",
+      "tag": "numeric-text",
+      "expected": 2500.27,
+      "actual": 2500.27,
+      "agrees": true,
+      "readerFormula": "NUMBERVALUE(\"2.500,27\",\",\",\".\")"
+    },
+    {
+      "expression": "NUMBERVALUE(2500.27,\",\",\".\")",
+      "tag": "numeric-text",
+      "expected": 2500.27,
+      "actual": 2500.27,
+      "agrees": true,
+      "readerFormula": "NUMBERVALUE(2500.27,\",\",\".\")"
+    },
+    {
+      "expression": "NUMBERVALUE(\" -1,234.5 \")",
+      "tag": "numeric-text",
+      "expected": -1234.5,
+      "actual": {
+        "error": "#VALUE!"
+      },
+      "agrees": false,
+      "readerFormula": "NUMBERVALUE(\" -1,234.5 \")"
+    },
+    {
+      "expression": "NUMBERVALUE(\" 3 000 \")",
+      "tag": "numeric-text",
+      "expected": 3000,
+      "actual": 3000,
+      "agrees": true,
+      "readerFormula": "NUMBERVALUE(\" 3 000 \")"
+    },
+    {
+      "expression": "NUMBERVALUE(\"3.5%\")",
+      "tag": "numeric-text",
+      "expected": 0.035,
+      "actual": {
+        "error": "#VALUE!"
+      },
+      "agrees": false,
+      "readerFormula": "NUMBERVALUE(\"3.5%\")"
+    },
+    {
+      "expression": "NUMBERVALUE(\"3.5%\",\".\",\",\")",
+      "tag": "numeric-text",
+      "expected": 0.035,
+      "actual": 0.035,
+      "agrees": true,
+      "readerFormula": "NUMBERVALUE(\"3.5%\",\".\",\",\")"
+    },
+    {
+      "expression": "NUMBERVALUE(\"9%%\")",
+      "tag": "numeric-text",
+      "expected": 0.0009,
+      "actual": 0.0009,
+      "agrees": true,
+      "readerFormula": "NUMBERVALUE(\"9%%\")"
+    },
+    {
+      "expression": "NUMBERVALUE(\"+1,2E+3\",\",\",\".\")",
+      "tag": "numeric-text",
+      "expected": 1200,
+      "actual": 1200,
+      "agrees": true,
+      "readerFormula": "NUMBERVALUE(\"+1,2E+3\",\",\",\".\")"
+    },
+    {
+      "expression": "NUMBERVALUE(\".125\")",
+      "tag": "numeric-text",
+      "expected": 0.125,
+      "actual": {
+        "error": "#VALUE!"
+      },
+      "agrees": false,
+      "readerFormula": "NUMBERVALUE(\".125\")"
+    },
+    {
+      "expression": "NUMBERVALUE(\"1.2e309%%\")",
+      "tag": "numeric-text",
+      "expected": 1.2e+305,
+      "actual": {
+        "error": "#VALUE!"
+      },
+      "agrees": false,
+      "readerFormula": "NUMBERVALUE(\"1.2e309%%\")"
+    },
+    {
+      "expression": "NUMBERVALUE(\"1e309\")",
+      "tag": "numeric-text",
+      "expected": {
+        "error": "#NUM!"
+      },
+      "actual": {
+        "error": "#VALUE!"
+      },
+      "agrees": false,
+      "readerFormula": "NUMBERVALUE(\"1e309\")"
+    },
+    {
+      "expression": "NUMBERVALUE(\"0x10\")",
+      "tag": "numeric-text",
+      "expected": {
+        "error": "#VALUE!"
+      },
+      "actual": {
+        "error": "#VALUE!"
+      },
+      "agrees": true,
+      "readerFormula": "NUMBERVALUE(\"0x10\")"
+    },
+    {
+      "expression": "NUMBERVALUE(\"2.500,27\",\",extra\",\".extra\")",
+      "tag": "numeric-text",
+      "expected": 2500.27,
+      "actual": {
+        "error": "#VALUE!"
+      },
+      "agrees": false,
+      "readerFormula": "NUMBERVALUE(\"2.500,27\",\",extra\",\".extra\")"
+    },
+    {
+      "expression": "NUMBERVALUE(\"1 234,5\",\",\",\" \")",
+      "tag": "numeric-text",
+      "expected": 1234.5,
+      "actual": 1234.5,
+      "agrees": true,
+      "readerFormula": "NUMBERVALUE(\"1 234,5\",\",\",\" \")"
+    },
+    {
+      "expression": "NUMBERVALUE(\"1🙂234,5\",\",\",\"🙂\")",
+      "tag": "numeric-text",
+      "expected": 1234.5,
+      "actual": 1234.5,
+      "agrees": true,
+      "readerFormula": "NUMBERVALUE(\"1🙂234,5\",\",\",\"🙂\")"
+    },
+    {
+      "expression": "NUMBERVALUE(\"1_05.5\",,\"_\")",
+      "tag": "numeric-text",
+      "expected": 105.5,
+      "actual": {
+        "error": "#VALUE!"
+      },
+      "agrees": false,
+      "readerFormula": "NUMBERVALUE(\"1_05.5\",,\"_\")"
+    },
+    {
+      "expression": "NUMBERVALUE(\"12.5\",\".\",\"\")",
+      "tag": "numeric-text",
+      "expected": 12.5,
+      "actual": 12.5,
+      "agrees": true,
+      "readerFormula": "NUMBERVALUE(\"12.5\",\".\",\"\")"
+    },
+    {
+      "expression": "NUMBERVALUE(\"1.2.3\")",
+      "tag": "numeric-text",
+      "expected": {
+        "error": "#VALUE!"
+      },
+      "actual": {
+        "error": "#VALUE!"
+      },
+      "agrees": true,
+      "readerFormula": "NUMBERVALUE(\"1.2.3\")"
+    },
+    {
+      "expression": "NUMBERVALUE(\"1.2,3\")",
+      "tag": "numeric-text",
+      "expected": {
+        "error": "#VALUE!"
+      },
+      "actual": {
+        "error": "#VALUE!"
+      },
+      "agrees": true,
+      "readerFormula": "NUMBERVALUE(\"1.2,3\")"
+    },
+    {
+      "expression": "NUMBERVALUE(\"1e2,3\")",
+      "tag": "numeric-text",
+      "expected": {
+        "error": "#VALUE!"
+      },
+      "actual": {
+        "error": "#VALUE!"
+      },
+      "agrees": true,
+      "readerFormula": "NUMBERVALUE(\"1e2,3\")"
+    },
+    {
+      "expression": "NUMBERVALUE(\"1%2\")",
+      "tag": "numeric-text",
+      "expected": {
+        "error": "#VALUE!"
+      },
+      "actual": {
+        "error": "#VALUE!"
+      },
+      "agrees": true,
+      "readerFormula": "NUMBERVALUE(\"1%2\")"
+    },
+    {
+      "expression": "NUMBERVALUE(\"1,2\",\",\",\",\")",
+      "tag": "numeric-text",
+      "expected": {
+        "error": "#VALUE!"
+      },
+      "actual": {
+        "error": "#VALUE!"
+      },
+      "agrees": true,
+      "readerFormula": "NUMBERVALUE(\"1,2\",\",\",\",\")"
+    },
+    {
+      "expression": "NUMBERVALUE(\"\")",
+      "tag": "numeric-text",
+      "expected": 0,
+      "actual": {
+        "error": "#VALUE!"
+      },
+      "agrees": false,
+      "readerFormula": "NUMBERVALUE(\"\")"
+    },
+    {
+      "expression": "NUMBERVALUE(A2)",
+      "tag": "numeric-text",
+      "expected": 7,
+      "actual": 7,
+      "agrees": true,
+      "readerFormula": "NUMBERVALUE(A2)"
+    },
+    {
+      "expression": "NUMBERVALUE(A4)",
+      "tag": "numeric-text",
+      "expected": 0,
+      "actual": {
+        "error": "#VALUE!"
+      },
+      "agrees": false,
+      "readerFormula": "NUMBERVALUE(A4)"
+    },
+    {
+      "expression": "NUMBERVALUE(TRUE)",
+      "tag": "numeric-text",
+      "expected": {
+        "error": "#VALUE!"
+      },
+      "actual": true,
+      "agrees": false,
+      "readerFormula": "NUMBERVALUE(TRUE())"
+    },
+    {
+      "expression": "NUMBERVALUE(A6)",
+      "tag": "numeric-text",
+      "expected": {
+        "error": "#DIV/0!"
+      },
+      "actual": {
+        "error": "#DIV/0!"
+      },
+      "agrees": true,
+      "readerFormula": "NUMBERVALUE(A6)"
+    }
+  ]
+}

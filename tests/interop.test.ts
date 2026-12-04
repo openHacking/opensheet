@@ -2554,6 +2554,63 @@ describe('SheetJS', () => {
     }
   });
 
+  it('round-trips NUMBERVALUE and reports differing numeric text rules in XLSX', async () => {
+    const source = XLSX.utils.book_new();
+    const sheet = XLSX.utils.aoa_to_sheet([['2.500,27'], ['3.5%']]);
+    sheet.B1 = { t: 'n', f: '_xlfn.NUMBERVALUE(A1,",",".")', v: 2500.27 };
+    sheet.B2 = { t: 'n', f: 'NUMBERVALUE(A2, , )', v: 0.035 };
+    sheet.B3 = { t: 's', f: '"NUMBERVALUE("', v: 'NUMBERVALUE(' };
+    sheet['!ref'] = 'A1:B3';
+    XLSX.utils.book_append_sheet(source, sheet, 'Numbers');
+    expect(() => fromSheetJS(source, { unsupported: 'strict' })).toThrow(
+      'Strict compatibility check failed',
+    );
+    const imported = fromSheetJS(source);
+    expect(imported.report.issues).toContainEqual(
+      expect.objectContaining({ code: 'XLSX_NUMBERVALUE_IMPORT_INTEROP', count: 2, address: 'B1' }),
+    );
+    const book = await new Workbook(imported.file).ready();
+    try {
+      const [numbers] = book.getSheets();
+      await numbers.range('A2').setValues([['9%%']]);
+      expect(await numbers.range('B1:B3').getValues()).toEqual([
+        [2500.27],
+        [0.0009],
+        ['NUMBERVALUE('],
+      ]);
+      const snapshot = await book.toNativeJSON();
+      const { bytes, report } = writeXlsx(snapshot, XLSX);
+      expect(report.issues).toContainEqual(
+        expect.objectContaining({
+          code: 'XLSX_NUMBERVALUE_EXPORT_INTEROP',
+          count: 2,
+          address: 'B1',
+        }),
+      );
+      expect(() => writeXlsx(snapshot, XLSX, { unsupported: 'strict' })).toThrow(
+        'Strict compatibility check failed',
+      );
+      const exported = XLSX.read(bytes, { bookFiles: true, xlfn: true });
+      expect(exported.Sheets.Numbers.B1.f).toBe(sheet.B1.f);
+      expect(exported.Sheets.Numbers.B2.f).toMatch(/^_xlfn\.NUMBERVALUE\(/);
+      expect(exported.Sheets.Numbers.B3.f).toBe(sheet.B3.f);
+      const reopened = await new Workbook(fromSheetJS(exported).file).ready();
+      try {
+        const [reimported] = reopened.getSheets();
+        await reimported.range('A1').setValues([['3.000,5']]);
+        expect(await reimported.range('B1:B3').getValues()).toEqual([
+          [3000.5],
+          [0.0009],
+          ['NUMBERVALUE('],
+        ]);
+      } finally {
+        await reopened.deleteStorage();
+      }
+    } finally {
+      await book.deleteStorage();
+    }
+  });
+
   it('preserves XOR in XLSX round trips with the future-function prefix', async () => {
     const source = XLSX.utils.book_new();
     const sheet = XLSX.utils.aoa_to_sheet([[1], [0], ['ignored']]);
