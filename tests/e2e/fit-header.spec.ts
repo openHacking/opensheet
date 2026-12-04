@@ -198,7 +198,7 @@ test('dragging header edges previews and commits one zoom-correct resize per axi
   expect(await read(page)).toMatchObject({ width: 122, height: 20, hidden: [true, true] });
 });
 
-for (const interruption of ['Escape', 'edit', 'read-only'] as const) {
+for (const interruption of ['Escape', 'edit', 'read-only', 'window blur', 'reopen'] as const) {
   test(`header resize cancels on ${interruption} without committing its preview`, async ({
     page,
   }) => {
@@ -212,6 +212,13 @@ for (const interruption of ['Escape', 'edit', 'read-only'] as const) {
     if (interruption === 'Escape') await page.keyboard.press('Escape');
     else if (interruption === 'read-only')
       await page.evaluate(() => window.opensheet.setMode('read'));
+    else if (interruption === 'window blur')
+      await page.evaluate(() => window.dispatchEvent(new Event('blur')));
+    else if (interruption === 'reopen')
+      await page.evaluate(() => {
+        const app = window.opensheet;
+        return app.open(app.getWorkbook().id);
+      });
     else
       await page.evaluate(() =>
         window.opensheet
@@ -226,7 +233,7 @@ for (const interruption of ['Escape', 'edit', 'read-only'] as const) {
       revision: before.revision + Number(interruption === 'edit'),
       width: before.width,
       height: before.height,
-      selection: before.selection,
     });
+    if (interruption !== 'reopen') expect((await read(page)).selection).toEqual(before.selection);
   });
 }

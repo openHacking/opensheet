@@ -122,9 +122,11 @@ A separate injected IndexedDB quota failure at the head write originally left 1,
 
 ## Drag row and column header edges (2026-12-05)
 
-The grid shows a resize guide while dragging the bottom of a row header or the right edge of a column header. It converts pointer movement at the current zoom into worksheet pixels and commits an individual size on release. The size is bounded to 20–2,000 pixels. Returning to the starting position leaves the revision unchanged. Escape, a committed workbook edit or switching to read-only mode dismisses the guide.
+The grid shows a resize guide while dragging the bottom of a row header or the right edge of a column header. It converts pointer movement at the current zoom into worksheet pixels and commits an individual size on release. The size is bounded to 20–2,000 pixels. Returning to the starting position leaves the revision unchanged. Escape, a committed workbook edit, switching to read-only mode, window blur and reopening the workbook dismiss the guide.
 
 Chromium, Firefox and WebKit drag frozen headers at 125% zoom on a scrolled sheet with hidden neighbors. The tests check the guide before publication, exact stored dimensions, a no-op drag, cancellation, preserved selection and visibility, undo, redo and reopen. Double-click still fits the same edges. These tests use automated pointer input. [Browser tests](../tests/e2e/fit-header.spec.ts).
+
+The installed React consumer caught global resize listeners registered from mount to unmount. Dragging now registers them at pointer-down and releases them on completion or cancellation, including when the grid is disposed. [CI framework gate](https://github.com/openHacking/opensheet/actions/runs/47402507259/job/145284361815).
 
 ## Fit from row and column header edges (2026-12-05)
 

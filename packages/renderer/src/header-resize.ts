@@ -16,6 +16,7 @@ export class HeaderResize {
     pointer: number;
     origin: number;
     source: ResizeSource;
+    listeners: AbortController;
     size?: number;
   };
 
@@ -40,38 +41,17 @@ export class HeaderResize {
         if (!target || this.drag) return;
         event.preventDefault();
         event.stopImmediatePropagation();
-        this.drag = {
-          target,
-          pointer: event.pointerId,
-          origin: this.coordinate(target, event),
-          source: actions.start(target),
-        };
+        this.start(target, event);
       },
       { capture: true, signal },
     );
-    window.addEventListener('pointermove', (event) => this.move(event), { signal });
-    window.addEventListener(
-      'pointerup',
+    container.addEventListener(
+      'lostpointercapture',
       (event) => {
-        const drag = this.drag;
-        if (!drag || drag.pointer !== event.pointerId) return;
-        this.move(event);
-        if (this.drag !== drag) return;
-        this.cancel();
-        if (drag.size !== undefined && drag.size !== drag.source.size)
-          actions.resize(drag.target, drag.size);
+        if (event.pointerId === this.drag?.pointer) this.cancel();
       },
       { signal },
     );
-    for (const type of ['pointercancel', 'lostpointercapture'] as const)
-      container.addEventListener(
-        type,
-        (event) => {
-          if (event.pointerId === this.drag?.pointer) this.cancel();
-        },
-        { signal },
-      );
-    window.addEventListener('blur', () => this.cancel(), { signal });
     container.addEventListener(
       'keydown',
       (event) => {
@@ -110,11 +90,46 @@ export class HeaderResize {
     signal.addEventListener('abort', () => this.cancel(), { once: true });
   }
 
+  private start(target: AxisHeader, event: PointerEvent) {
+    const listeners = new AbortController();
+    this.drag = {
+      target,
+      pointer: event.pointerId,
+      origin: this.coordinate(target, event),
+      source: this.actions.start(target),
+      listeners,
+    };
+    const { signal } = listeners;
+    window.addEventListener('pointermove', (event) => this.move(event), { signal });
+    window.addEventListener(
+      'pointerup',
+      (event) => {
+        const drag = this.drag;
+        if (!drag || drag.pointer !== event.pointerId) return;
+        this.move(event);
+        if (this.drag !== drag) return;
+        this.cancel();
+        if (drag.size !== undefined && drag.size !== drag.source.size)
+          this.actions.resize(drag.target, drag.size);
+      },
+      { signal },
+    );
+    window.addEventListener(
+      'pointercancel',
+      (event) => {
+        if (event.pointerId === this.drag?.pointer) this.cancel();
+      },
+      { signal },
+    );
+    window.addEventListener('blur', () => this.cancel(), { signal });
+  }
+
   cancel() {
     const drag = this.drag;
     this.drag = undefined;
     this.describeTarget();
     if (!drag) return;
+    drag.listeners.abort();
     this.guide.hidden = true;
     if (this.container.hasPointerCapture(drag.pointer))
       this.container.releasePointerCapture(drag.pointer);
