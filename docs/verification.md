@@ -1,5 +1,11 @@
 # Verification
 
+## SDK error code contract (2026-12-04)
+
+The generated API manifest retains its existing 19 error names and adds seven codes already used by the SDK. The error reference describes recovery for each code and distinguishes package-owned codes from browser exceptions and host errors forwarded at runtime. The workspace check parses package TypeScript sources and compares literal codes used by imported OpenSheet error helpers against the documented inventory, with a separate entry for the forwarded browser quota error. In an isolated copy, an undocumented source code, a removed documentation row and a duplicate row each caused the check to fail. [Error reference](errors.md), [coverage check](../scripts/error-contract.test.mjs).
+
+A cancelled editor load followed by failed candidate deletion now has a regression for `STORAGE_CLEANUP_FAILED`. In Chromium, Firefox and WebKit it unwraps the candidate ID, original abort reason and cleanup error by identity. The previous workbook stays attached at its saved revision, accepts a new edit, and the candidate can be reopened as a writer for cleanup. The related browser run covers 153 tests, including revision notification failure, denied coordination facilities, backup mismatch, unsupported versions and cross-tab deletion. [Editor lifecycle tests](../tests/e2e/lifecycle.spec.ts).
+
 ## Workbook command reference coverage (2026-12-04)
 
 The command reference covers all 36 schemas registered by the candidate. It includes runtime checks beyond payload shapes, such as staged cell preconditions, merge boundaries, the last visible sheet and named-range scope. It also describes shared publication, cancellation and history behavior and calls out no-op cases. The generated API manifest links to it. [Command reference](commands.md).

@@ -8,7 +8,7 @@ The `0.2.0-dev.0` candidate accepts the commands below through `Workbook.execute
 
 Send an envelope with `baseRevision` when a write depends on an earlier read. Batch commands in a transaction without individual envelopes. Range coordinates and positional indexes are zero-based. Range ends are exclusive. Commands are evaluated against the state staged by earlier commands in the transaction. Cell reads through the scoped API still describe the committed revision. [Transactions and events](api.md#atomic-transactions-and-events).
 
-Use `OpenSheetError.code` to handle OpenSheet errors. Read the message for diagnostic detail. These errors apply across command families. The tables show additional checks specific to each command.
+Use `OpenSheetError.code` to handle OpenSheet errors. Read the message for diagnostic detail. These errors apply across command families. The tables show additional checks specific to each command. See the [SDK error code reference](errors.md) for recovery beyond command execution.
 
 | Code | When to expect it |
 | --- | --- |

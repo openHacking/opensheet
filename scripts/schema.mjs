@@ -2,6 +2,7 @@ import { createRequire } from 'node:module';
 import { readFileSync, writeFileSync, mkdirSync } from 'node:fs';
 import * as core from '../packages/core/dist/index.js';
 import { contractJSON, contractSchemas } from './contract-schemas.mjs';
+import { documentedErrorCodes } from './error-contract.mjs';
 const { z } = createRequire(new URL('../packages/core/package.json', import.meta.url))('zod');
 const schemas = contractSchemas(core, z);
 mkdirSync('schemas', { recursive: true });
@@ -83,30 +84,11 @@ writeFileSync(
       'getConditionalStyles',
     ],
     commands: Object.keys(core.commandSchemas),
-    errors: [
-      'INVALID_ARGUMENT',
-      'INVALID_RANGE',
-      'READ_ONLY',
-      'LIMIT_EXCEEDED',
-      'UNSUPPORTED_FEATURE',
-      'REVISION_CONFLICT',
-      'VALIDATION_REJECTED',
-      'VALIDATION_WARNING',
-      'PLUGIN_CONFLICT',
-      'DISPOSED',
-      'ABORTED',
-      'BUSY',
-      'STORAGE_BUDGET',
-      'STORAGE_UNAVAILABLE',
-      'CORRUPT_STORAGE',
-      'WORKER_UNAVAILABLE',
-      'WORKER_FAILED',
-      'WORKER_TIMEOUT',
-      'QuotaExceededError',
-    ],
+    errors: documentedErrorCodes(),
     docs: [
       'docs/api.md',
       'docs/commands.md',
+      'docs/errors.md',
       'docs/plugins.md',
       'docs/implementation-status.md',
       'docs/storage-format.md',

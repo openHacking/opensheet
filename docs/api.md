@@ -288,7 +288,7 @@ Search queries are strings of at most 65,536 UTF-16 units. The position is `-1` 
 
 Plugin range/file reads and commands return promises; toolbar actions may be async. Plugins expose `getMetadata`, `readRange` and `toJSON`; full file reads are explicit. React `onChange` and Vue `change` now receive a commit rather than a full snapshot. React accepts `onError`; Vue emits `error`. See [plugin guide](plugins.md).
 
-Errors include `ABORTED`, `BUSY`, `READ_ONLY`, `STORAGE_BUDGET`, `QuotaExceededError`, `REVISION_CONFLICT`, `CORRUPT_STORAGE`, `WORKER_FAILED`, `WORKER_TIMEOUT`, input/range/operation limits and disposal. Worker timeouts stop the worker; reopen the last committed workbook to recover.
+Use the [SDK error code reference](errors.md) to distinguish validation, cancellation, storage and startup failures and choose a recovery path.
 
 ## Formula metadata
 

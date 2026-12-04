@@ -1,5 +1,90 @@
 import { expect, test } from '@playwright/test';
 import type { OpenSheet } from 'opensheet';
+import type { Workbook } from '@opensheetjs/core';
+
+test('failed cleanup of a cancelled load reports its candidate and both causes', async ({
+  page,
+}) => {
+  await page.goto('/#budget');
+  await expect(page.locator('#scene-title')).toHaveText('Budget Simulator');
+  const result = await page.evaluate(async (url) => {
+    const { createWorkbookFile, openWorkbook, OpenSheetError }: typeof import('@opensheetjs/core') =
+      await import(/* @vite-ignore */ url);
+    const app = window.opensheet;
+    const before = app.getWorkbook();
+    const cell = before.getSheets()[0].range('A1');
+    await cell.setValues([[71]]);
+    const revision = before.revision;
+    const prototype: Workbook = Object.getPrototypeOf(before);
+    const ready = prototype.ready;
+    const remove = prototype.deleteStorage;
+    const controller = new AbortController();
+    const cancelled = new Error('Cancel after preparing the workbook');
+    const cleanup = new Error('Candidate deletion failed');
+    let candidateId: string | undefined;
+    prototype.ready = function () {
+      return ready.call(this).then((book) => {
+        if (book !== before) {
+          candidateId = book.id;
+          controller.abort(cancelled);
+        }
+        return book;
+      });
+    };
+    prototype.deleteStorage = async function () {
+      if (this.id === candidateId) throw cleanup;
+      return remove.call(this);
+    };
+    let failure;
+    try {
+      await app.load(createWorkbookFile({ sheets: [{ name: 'Candidate' }] }), {
+        signal: controller.signal,
+      });
+      throw new Error('The candidate unexpectedly attached');
+    } catch (error) {
+      if (!(error instanceof OpenSheetError)) throw error;
+      const details = error.details as {
+        workbookId: string;
+        reason: unknown;
+        cleanupError: unknown;
+      };
+      failure = {
+        code: error.code,
+        idMatches: details.workbookId === candidateId,
+        originalReason: details.reason === cancelled,
+        cleanupReason: details.cleanupError === cleanup,
+      };
+    } finally {
+      prototype.ready = ready;
+      prototype.deleteStorage = remove;
+    }
+    if (!candidateId) throw new Error('Missing failed candidate');
+    const stillAttached = app.getWorkbook() === before;
+    const retained = { revision: before.revision, value: await cell.getValues() };
+    await cell.setValues([[72]]);
+    const candidate = await openWorkbook(candidateId);
+    const candidateWritable = !candidate.isReadOnly;
+    await candidate.deleteStorage();
+    return {
+      failure,
+      stillAttached,
+      revision,
+      retained,
+      edited: await cell.getValues(),
+      candidateWritable,
+    };
+  }, `/@fs${process.cwd()}/packages/core/src/index.ts`);
+  expect(result.failure).toEqual({
+    code: 'STORAGE_CLEANUP_FAILED',
+    idMatches: true,
+    originalReason: true,
+    cleanupReason: true,
+  });
+  expect(result.stillAttached).toBe(true);
+  expect(result.retained).toEqual({ revision: result.revision, value: [[71]] });
+  expect(result.edited).toEqual([[72]]);
+  expect(result.candidateWritable).toBe(true);
+});
 
 test('transaction scopes cannot close or delete the parent workbook', async ({ page }) => {
   await page.goto('/#budget');

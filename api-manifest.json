@@ -154,11 +154,19 @@
     "WORKER_UNAVAILABLE",
     "WORKER_FAILED",
     "WORKER_TIMEOUT",
-    "QuotaExceededError"
+    "QuotaExceededError",
+    "BACKUP_MISMATCH",
+    "BROADCAST_CHANNEL_UNAVAILABLE",
+    "STORAGE_CLEANUP_FAILED",
+    "SYNC_UNAVAILABLE",
+    "UNSUPPORTED_VERSION",
+    "WEB_LOCKS_UNAVAILABLE",
+    "WORKBOOK_DELETED"
   ],
   "docs": [
     "docs/api.md",
     "docs/commands.md",
+    "docs/errors.md",
     "docs/plugins.md",
     "docs/implementation-status.md",
     "docs/storage-format.md"
