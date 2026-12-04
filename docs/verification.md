@@ -197,6 +197,12 @@ Chromium, Firefox and WebKit use a sparse fixture one row and one column below t
 
 A Chromium control run temporarily bypassed the staged insertion limit. The command appeared to succeed inside the callback and the Worker rejected the transaction later. The fixture failed at the expected staged rejection, independently of the Worker's guard.
 
+## Double-click fill from neighboring data (2026-12-05)
+
+Chromium, Firefox and WebKit use the grid handle to fill a two-row pattern down the left guide across two reads and several storage pages. The fixture includes a hidden row, a longer right guide, mixed formula references and an existing destination. The first blank stops the fill. Undo restores the overwritten value, and redo after reopen restores every filled cell. A separate fixture chooses the right guide, treats zero, false and an empty-string formula as occupied, and stops at a styled blank. When neither guide has data, the revision stays unchanged. [Browser tests](../tests/e2e/fill-handle.spec.ts).
+
+Controlled delays verify cancellation of a guide read on Escape, selection change, workbook edit and a new drag. A Chromium control run bypasses the blank check and fails because the fill overwrites the first cell beyond the guide. Physical pointer-device and external spreadsheet comparison remain open.
+
 ## Drag fill from the grid (2026-12-04)
 
 The fill handle repeats the entire selected rectangle along one axis. The preview scrolls at the edge of the viewport, and the Worker commits when the pointer is released. Directional fill commands reuse their existing paged writes, formula offsetting and validation. A revision or selection change during the preview cancels the gesture. Read-only views hide the handle. [Fill API](api.md#selective-copy-and-atomic-paste), [fill handle conventions](https://support.microsoft.com/en-us/excel/display-or-hide-the-fill-handle).

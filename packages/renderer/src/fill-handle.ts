@@ -37,6 +37,7 @@ export class FillHandle {
     target?: FillTarget;
   };
   private frame = 0;
+  private scanning?: AbortController;
 
   constructor(
     container: HTMLElement,
@@ -46,6 +47,7 @@ export class FillHandle {
       hit(point: Point): CellPosition | null;
       draw(): void;
       fill(source: FillSource, target: FillTarget): void;
+      fillFromNeighbor(source: FillSource, signal: AbortSignal): Promise<void>;
     },
     signal: AbortSignal,
   ) {
@@ -62,6 +64,7 @@ export class FillHandle {
         const source = this.actions.start();
         if (!source) return;
         event.preventDefault();
+        this.cancel();
         this.drag = { pointer: event.pointerId, source, origin: event, point: event };
         handle.setPointerCapture(event.pointerId);
         handle.dataset.dragging = 'true';
@@ -92,12 +95,33 @@ export class FillHandle {
       { signal },
     );
     for (const name of ['pointercancel', 'lostpointercapture'] as const)
-      handle.addEventListener(name, () => this.cancel(), { signal });
-    handle.addEventListener('dblclick', (event) => event.stopPropagation(), { signal });
+      handle.addEventListener(
+        name,
+        (event) => {
+          if (event.pointerId === this.drag?.pointer) this.cancel();
+        },
+        { signal },
+      );
+    handle.addEventListener(
+      'dblclick',
+      (event) => {
+        event.stopPropagation();
+        if (event.button !== 0 || event.ctrlKey) return;
+        const source = this.actions.start();
+        if (!source) return;
+        this.cancel();
+        const controller = new AbortController();
+        this.scanning = controller;
+        void this.actions.fillFromNeighbor(source, controller.signal).finally(() => {
+          if (this.scanning === controller) this.scanning = undefined;
+        });
+      },
+      { signal },
+    );
     container.addEventListener(
       'keydown',
       (event) => {
-        if (event.key !== 'Escape' || !this.drag) return;
+        if (event.key !== 'Escape' || (!this.drag && !this.scanning)) return;
         event.preventDefault();
         this.cancel();
       },
@@ -120,6 +144,8 @@ export class FillHandle {
     }
   }
   cancel() {
+    this.scanning?.abort();
+    this.scanning = undefined;
     const drag = this.drag;
     if (!drag) return;
     this.drag = undefined;

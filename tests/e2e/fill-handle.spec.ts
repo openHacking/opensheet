@@ -45,6 +45,130 @@ async function moveToCell(page: Page, row: number, column: number) {
   await page.mouse.move(x + 8, y + 8);
 }
 
+test('double-click repeats a pattern down the left guide across read batches', async ({ page }) => {
+  await page.evaluate(async () => {
+    const [sheet] = window.opensheet.getWorkbook().getSheets();
+    await sheet.range('A2:A132').setValues(Array.from({ length: 131 }, (_, i) => [i + 2]));
+    await sheet.range('C4:C136').fillSeries({ start: 4, step: 1 });
+    await sheet.range('D1').setValues([[100]]);
+    await sheet.range('B2').setFormulas([['A2+$D$1']]);
+    await sheet.range('B3').setValues([[90]]);
+    await sheet.range('B132:B133').setValues([[8], [9]]);
+    await sheet.setRowHidden(64, true);
+  });
+  const before = await revision(page);
+  await select(page, 'B2:B3');
+  await handle(page).dblclick();
+  await expect.poll(() => revision(page)).toBe(before + 1);
+  const expected = Array.from({ length: 129 }, (_, i) => [i % 2 === 0 ? i + 104 : 90]);
+  expect(await values(page, 'B4:B132')).toEqual(expected);
+  expect(await values(page, 'B133')).toEqual([[9]]);
+  const result = await page.evaluate(async () => {
+    const app = window.opensheet;
+    const book = app.getWorkbook();
+    const [sheet] = book.getSheets();
+    const selection = app.selection.get();
+    const formula = await sheet.range('B130').getFormulas();
+    await book.undo();
+    const undone = await sheet.range('B132:B133').getValues();
+    await app.open(book.id);
+    const redo = await app.getWorkbook().redo();
+    return { selection, formula, undone, redo };
+  });
+  expect(result.selection).toMatchObject({
+    startRow: 1,
+    endRow: 132,
+    startColumn: 1,
+    endColumn: 2,
+  });
+  expect(result.formula).toEqual([['(A130+$D$1)']]);
+  expect(result.undone).toEqual([[8], [9]]);
+  expect(result.redo).toBe(true);
+  expect(await values(page, 'B4:B132')).toEqual(expected);
+});
+
+test('double-click uses the right guide and stops at a styled blank', async ({ page }) => {
+  await page.evaluate(async () => {
+    const [sheet] = window.opensheet.getWorkbook().getSheets();
+    await sheet.range('B2').setValues([[7]]);
+    await sheet.range('C3:C4').setValues([[0], [false]]);
+    await sheet.range('C5').setFormulas([['""']]);
+    await sheet.range('C6').setStyle({ bold: true });
+    await sheet.range('C7').setValues([[1]]);
+  });
+  const before = await revision(page);
+  await select(page, 'B2');
+  await handle(page).dblclick();
+  await expect.poll(() => revision(page)).toBe(before + 1);
+  expect(await values(page, 'B2:B7')).toEqual([[7], [7], [7], [7], [null], [null]]);
+
+  await page.evaluate(() => {
+    const book = window.opensheet.getWorkbook();
+    const read = book.readCells.bind(book);
+    book.readCells = async (...args) => {
+      const result = await read(...args);
+      if (args[1].startColumn === 5 && args[1].startRow === 2) {
+        document.body.dataset.guideChecked = 'true';
+        book.readCells = read;
+      }
+      return result;
+    };
+  });
+  await select(page, 'E2');
+  await handle(page).dblclick();
+  await expect(page.locator('body')).toHaveAttribute('data-guide-checked', 'true');
+  expect(await values(page, 'E3')).toEqual([[null]]);
+  expect(await revision(page)).toBe(before + 1);
+});
+
+for (const cancel of ['Escape', 'selection change', 'workbook edit', 'new drag'] as const) {
+  test(`double-click fill cancels a pending guide read on ${cancel}`, async ({ page }) => {
+    await page.evaluate(async () => {
+      const book = window.opensheet.getWorkbook();
+      const [sheet] = book.getSheets();
+      await sheet.range('A3:A5').setValues([[1], [2], [3]]);
+      await sheet.range('B2').setValues([[7]]);
+      const read = book.readCells.bind(book);
+      book.readCells = async (...args) => {
+        const signal = args[2]?.signal;
+        if (signal && args[1].startColumn === 0 && args[1].startRow === 2) {
+          document.body.dataset.fillRead = 'pending';
+          await new Promise<void>((resolve) =>
+            signal.addEventListener('abort', () => resolve(), { once: true }),
+          );
+          document.body.dataset.fillRead = 'aborted';
+        }
+        return read(...args);
+      };
+    });
+    const before = await revision(page);
+    await select(page, 'B2');
+    await handle(page).dblclick();
+    await expect(page.locator('body')).toHaveAttribute('data-fill-read', 'pending');
+    if (cancel === 'Escape') await page.keyboard.press('Escape');
+    else if (cancel === 'selection change') await select(page, 'E2');
+    else if (cancel === 'workbook edit')
+      await page.evaluate(() =>
+        window.opensheet
+          .getWorkbook()
+          .getSheets()[0]
+          .range('D1')
+          .setValues([[9]]),
+      );
+    else {
+      const { x, y, width, height } = (await handle(page).boundingBox())!;
+      await page.mouse.move(x + width / 2, y + height / 2);
+      await page.mouse.down();
+      await expect(handle(page)).toHaveAttribute('data-dragging', 'true');
+      await expect(page.locator('body')).toHaveAttribute('data-fill-read', 'aborted');
+      await page.mouse.up();
+    }
+    await expect(page.locator('body')).toHaveAttribute('data-fill-read', 'aborted');
+    expect(await revision(page)).toBe(before + (cancel === 'workbook edit' ? 1 : 0));
+    expect(await values(page, 'B2:B5')).toEqual([[7], [null], [null], [null]]);
+  });
+}
+
 test('drag repeats multiple rows with formulas, metadata and one history entry', async ({
   page,
 }) => {

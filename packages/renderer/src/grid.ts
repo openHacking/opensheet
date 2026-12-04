@@ -1,4 +1,11 @@
-import { OpenSheetError, toInput, Workbook, type Rect, type Selection } from '@opensheetjs/core';
+import {
+  LIMITS,
+  OpenSheetError,
+  toInput,
+  Workbook,
+  type Rect,
+  type Selection,
+} from '@opensheetjs/core';
 import { copyText, pasteText, pasteHTML } from './clipboard.js';
 import { copyClipboard, cutClipboard, writeClipboard } from './copy-clipboard.js';
 import { CellEditor } from './editor.js';
@@ -162,6 +169,7 @@ export class CanvasGrid {
         draw: () => this.schedule(),
         fill: (source, target) =>
           this.run(() => this.dragFill(source, target.selection, target.direction)),
+        fillFromNeighbor: (source, signal) => this.run(() => this.fillFromNeighbor(source, signal)),
       },
       signal,
     );
@@ -496,11 +504,9 @@ export class CanvasGrid {
   focus() {
     this.element.focus();
   }
-  private run(fn: () => unknown) {
+  private async run(fn: () => unknown) {
     try {
-      Promise.resolve(fn()).catch((e) => {
-        if (!this.disposed) this.options.onError?.(e);
-      });
+      await fn();
     } catch (e) {
       if (!this.disposed) this.options.onError?.(e);
     }
@@ -667,13 +673,9 @@ export class CanvasGrid {
     source: FillSource,
     selection: Selection,
     direction: 'Down' | 'Up' | 'Left' | 'Right',
+    signal?: AbortSignal,
   ) {
-    if (
-      !this.canDragFill() ||
-      source.selectionVersion !== this.selectionRevision ||
-      source.revision !== this.book.revision
-    )
-      return;
+    if (signal?.aborted || !this.isCurrentFillSource(source)) return;
     const horizontal = direction === 'Left' || direction === 'Right';
     const { startColumn, endColumn, startRow, endRow } = source.selection;
     const { sheetId, ...range } = selection;
@@ -691,7 +693,7 @@ export class CanvasGrid {
           sourceSize: horizontal ? endColumn - startColumn : endRow - startRow,
         },
       },
-      this.validationReview(),
+      { ...this.validationReview(), signal: signal ?? this.abort.signal },
     );
     if (
       !this.disposed &&
@@ -699,6 +701,45 @@ export class CanvasGrid {
       this.book.revision === (commit?.revision ?? source.revision)
     )
       this.setSelection(selection);
+  }
+  private isCurrentFillSource(source: FillSource) {
+    return (
+      !this.disposed &&
+      this.canDragFill() &&
+      source.selectionVersion === this.selectionRevision &&
+      source.revision === this.book.revision
+    );
+  }
+  private async fillFromNeighbor(source: FillSource, signal: AbortSignal) {
+    const { sheetId, startRow, endRow, startColumn, endColumn } = source.selection;
+    const sheet = this.book.getSheetById(sheetId)!;
+    // Look one row beyond the command limit so an oversized fill is rejected in full.
+    const maxRows = Math.floor(LIMITS.rangeCells / (endColumn - startColumn));
+    const end = Math.min(sheet.rowCount, Math.max(endRow, startRow + maxRows) + 1);
+    try {
+      for (const column of [startColumn - 1, endColumn]) {
+        if (column < 0 || column >= sheet.columnCount) continue;
+        let row = endRow;
+        while (row < end) {
+          if (signal.aborted || !this.isCurrentFillSource(source)) return;
+          const endBatch = Math.min(row + 128, end);
+          const { cells } = await this.book.readCells(
+            sheetId,
+            { startRow: row, endRow: endBatch, startColumn: column, endColumn: column + 1 },
+            { fields: ['input'], signal },
+          );
+          const blank = cells.findIndex((cell) => cell.input?.type === 'blank');
+          row = blank < 0 ? endBatch : row + blank;
+          if (blank >= 0) break;
+        }
+        if (row > endRow) {
+          await this.dragFill(source, { ...source.selection, endRow: row }, 'Down', signal);
+          return;
+        }
+      }
+    } catch (error) {
+      if (!signal.aborted) throw error;
+    }
   }
   private schedule() {
     if (this.raf || this.disposed) return;
