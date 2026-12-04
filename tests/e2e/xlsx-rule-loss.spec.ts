@@ -3,6 +3,66 @@ import { readFileSync } from 'node:fs';
 import * as XLSX from 'xlsx';
 import { readForPoll } from './read-for-poll.js';
 
+test('keeps mixed XLSX references when every area shares the relative axis', async ({ page }) => {
+  await page.goto('/#budget');
+  await expect(page.locator('#scene-title')).toHaveText('Budget Simulator');
+  const fixture = readFileSync(
+    new URL('../../benchmarks/xlsx-common-axis-formulas-openpyxl-2026-12-05.xlsx', import.meta.url),
+  );
+  await page.locator('#file').setInputFiles({
+    name: 'common-anchors.xlsx',
+    mimeType: 'application/octet-stream',
+    buffer: fixture,
+  });
+  const dialog = page.getByRole('dialog', { name: 'Compatibility report' });
+  await dialog.getByRole('button', { name: 'Import converted workbook' }).click();
+  await expect(page.getByRole('tab', { name: 'Common anchors', exact: true })).toBeVisible();
+  const result = await page.evaluate(async () => {
+    const app = window.opensheet;
+    const book = app.getWorkbook();
+    const sheet = () => app.getWorkbook().getSheets()[0];
+    const styles = () =>
+      Promise.all(['B3', 'D4', 'G2', 'H5', 'D8'].map((cell) => sheet().getConditionalStyles(cell)));
+    const initial = await styles();
+    await sheet()
+      .range('A4')
+      .setValues([[11]]);
+    await sheet()
+      .range('H1')
+      .setValues([[11]]);
+    const changed = await styles();
+    const revision = book.revision;
+    const failures = [];
+    for (const cell of ['A4', 'H1']) {
+      failures.push(
+        await sheet()
+          .range(cell)
+          .setValues([[-1]])
+          .then(
+            () => 'accepted',
+            (error: { code: string }) => error.code,
+          ),
+      );
+    }
+    const preserved = book.revision === revision;
+    const ruleCounts = [
+      (await sheet().getConditionalFormats()).length,
+      (await sheet().getValidationRules()).length,
+    ];
+    await app.open(book.id);
+    return { initial, changed, failures, preserved, ruleCounts, reopened: await styles() };
+  });
+  const changed = [[{}], [{ background: '#578138' }], [{}], [{ background: '#147ecc' }], [{}]];
+  expect(result).toEqual({
+    initial: [[{}], [{}], [{}], [{}], [{}]],
+    changed,
+    failures: ['VALIDATION_REJECTED', 'VALIDATION_REJECTED'],
+    preserved: true,
+    ruleCounts: [4, 4],
+    reopened: changed,
+  });
+});
+
 test('keeps fixed formula rules across multiple XLSX areas', async ({ page }) => {
   await page.goto('/#budget');
   await expect(page.locator('#scene-title')).toHaveText('Budget Simulator');

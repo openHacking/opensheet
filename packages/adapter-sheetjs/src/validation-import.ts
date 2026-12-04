@@ -24,7 +24,7 @@ import {
 } from './validation-list.js';
 import { validationFormula } from './validation-formula.js';
 import { xmlAttribute } from './worksheet-losses.js';
-import { parseXlsxTargets } from './xlsx-targets.js';
+import { parseXlsxTargets, xlsxFormulaTarget } from './xlsx-targets.js';
 
 export type XlsxValidationSource = { fields: Map<string, string>; body?: string };
 export type XlsxValidationSheet = {
@@ -108,7 +108,7 @@ function parseRule(
   const allowBlank = trueSetting(blank);
   if (type === 'custom') {
     if (operator !== 'between' || (formulas[2] !== undefined && formulas[2].trim() !== '0')) return;
-    const predicate = validationFormula(xmlAttribute(formulas[1]), targets[0], targets.length > 1);
+    const predicate = validationFormula(xmlAttribute(formulas[1]), xlsxFormulaTarget(targets));
     if (predicate)
       return {
         rule: { kind: 'formula', expression: predicate.expression, allowBlank, policy },

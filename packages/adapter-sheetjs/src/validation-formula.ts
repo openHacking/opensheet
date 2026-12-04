@@ -1,6 +1,7 @@
 import { LIMITS, parseAddress, type CellValue, type Rect } from '@opensheetjs/core';
 import { evaluateFormula, functionDefinition } from '@opensheetjs/formula';
 import { parseXlsxDecimalLiteral } from './validation-decimal.js';
+import type { XlsxFormulaTarget } from './xlsx-targets.js';
 
 type Comparison = '=' | '<>' | '<' | '<=' | '>' | '>=';
 type Predicate = {
@@ -15,8 +16,7 @@ type Predicate = {
 /** A bounded subset with Boolean results and at most one same-sheet scalar dependency. */
 export function validationFormula(
   source: string,
-  target: Rect,
-  requireFixedReferences = false,
+  target: XlsxFormulaTarget,
 ): Predicate | undefined {
   // Excel's Validation.Add API limits Formula1 to 255 characters.
   if (source.length > 256) return;
@@ -39,7 +39,11 @@ export function validationFormula(
   const start = parseAddress(cell);
   const fixedColumn = cell.startsWith('$');
   const fixedRow = /\$\d/.test(cell);
-  if (requireFixedReferences && (!fixedColumn || !fixedRow)) return;
+  if (
+    (!fixedRow && target.sharedStartRow === false) ||
+    (!fixedColumn && target.sharedStartColumn === false)
+  )
+    return;
   const endRow = start.row + (fixedRow ? 1 : target.endRow - target.startRow);
   const endColumn = start.column + (fixedColumn ? 1 : target.endColumn - target.startColumn);
   if (endRow > LIMITS.rows || endColumn > LIMITS.columns) return;

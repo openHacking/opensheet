@@ -3,7 +3,7 @@ import { decimalOperators, parseXlsxDecimalLiteral } from './validation-decimal.
 import { directXmlChildren, xmlAttribute } from './worksheet-losses.js';
 import { conditionalFormula } from './conditional-formula.js';
 import { resolveStyleColor, type StyleColors } from './xlsx-style-colors.js';
-import { parseXlsxTargets } from './xlsx-targets.js';
+import { parseXlsxTargets, xlsxFormulaTarget } from './xlsx-targets.js';
 import {
   guardedTextConditional,
   literalTextConditional,
@@ -241,7 +241,7 @@ export function planConditionalImport(
               : literalTextConditional(type, fields, formulas[0], origin);
       const formula =
         type === 'expression' && !condition
-          ? conditionalFormula(xmlAttribute(formulas[0]), 'spreadsheet', range, multiArea)
+          ? conditionalFormula(xmlAttribute(formulas[0]), 'spreadsheet', xlsxFormulaTarget(ranges))
           : undefined;
       const mapped =
         condition ?? (formula && { kind: 'formula' as const, expression: formula.expression });

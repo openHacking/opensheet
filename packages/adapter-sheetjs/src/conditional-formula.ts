@@ -1,4 +1,4 @@
-import { LIMITS, type Rect } from '@opensheetjs/core';
+import { LIMITS } from '@opensheetjs/core';
 import {
   functionDefinition,
   normalizeFormulaPrecedence,
@@ -8,6 +8,7 @@ import {
 } from '@opensheetjs/formula';
 import { hasXlsxEscapeText } from './cells.js';
 import { parseXlsxDecimalLiteral } from './validation-decimal.js';
+import type { XlsxFormulaTarget } from './xlsx-targets.js';
 
 const comparisons = new Set(['=', '<>', '<', '<=', '>', '>=']);
 const logic = new Set(['TRUE', 'FALSE', 'AND', 'OR', 'NOT']);
@@ -42,8 +43,7 @@ function resultKind(node: AST): 'boolean' | 'number' | undefined {
 export function conditionalFormula(
   expression: string,
   source: 'native' | 'spreadsheet',
-  target: Rect,
-  requireFixedReferences = false,
+  target: XlsxFormulaTarget,
 ) {
   if (
     expression.length > 4096 ||
@@ -70,7 +70,8 @@ export function conditionalFormula(
   const checkRef = (ref: Reference) => {
     if (
       ref.sheet !== undefined ||
-      (requireFixedReferences && (!ref.absoluteRow || !ref.absoluteColumn))
+      (!ref.absoluteRow && target.sharedStartRow === false) ||
+      (!ref.absoluteColumn && target.sharedStartColumn === false)
     )
       return false;
     rows = Math.max(

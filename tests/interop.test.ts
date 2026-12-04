@@ -3713,6 +3713,81 @@ it.each([
   expect(restored.sheets[0].validation.map(withoutId)).toEqual(sheet.validation.map(withoutId));
 });
 
+it.each([
+  ['openpyxl', '068bf28946b80d5a2e4ad823f2dda26f0941bfefd122bf9efefbe4ce7fe51c30'],
+  ['calc-saved', '8d8b6eb429de04860a3b7fbb1dc67d67dbd78b193b415ffd0533b97bd1d8efc5'],
+])('round-trips XLSX formulas sharing their relative axis from %s', (source, sha256) => {
+  const bytes = readFileSync(`benchmarks/xlsx-common-axis-formulas-${source}-2026-12-05.xlsx`);
+  expect(createHash('sha256').update(bytes).digest('hex')).toBe(sha256);
+  const options = { bookFiles: true, sheetStubs: true, cellFormula: true };
+  const { file, report } = fromSheetJSWithRules(XLSX.read(bytes, options));
+  expect(report.issues).toEqual(
+    expect.arrayContaining([
+      expect.objectContaining({ code: 'XLSX_FORMULA_CONDITIONAL_IMPORTED', count: 2 }),
+      expect.objectContaining({ code: 'CONDITIONAL_FORMATTING_UNSUPPORTED', count: 1 }),
+      expect.objectContaining({ code: 'XLSX_CUSTOM_VALIDATION_IMPORTED', count: 2 }),
+      expect.objectContaining({ code: 'DATA_VALIDATION_UNSUPPORTED', count: 1 }),
+    ]),
+  );
+  if (file.schemaVersion !== 5) throw new Error('Expected validation and conditional rules');
+  const [sheet] = file.sheets;
+  const expected = ['$A2>=10', '$A2>=10', 'F$1>=10', 'F$1>=10'];
+  expect(sheet.conditionalFormats.map(({ condition }) => condition)).toEqual(
+    expected.map((expression) => ({ kind: 'formula', expression: `(${expression})` })),
+  );
+  expect(sheet.validation.map(({ rule }) => rule)).toEqual(
+    ['$A2>0', '$A2>0', 'F$1>0', 'F$1>0'].map((expression) => ({
+      kind: 'formula',
+      policy: 'reject',
+      allowBlank: true,
+      expression,
+    })),
+  );
+  const { bytes: exported } = writeXlsx(file, XLSX);
+  const { file: restored } = fromSheetJSWithRules(XLSX.read(exported, options));
+  if (restored.schemaVersion !== 5) throw new Error('Expected restored rules');
+  const withoutId = <T extends { id: string }>({ id: _id, ...rule }: T) => rule;
+  expect(restored.sheets[0].conditionalFormats.map(withoutId)).toEqual(
+    sheet.conditionalFormats.map(withoutId),
+  );
+  expect(restored.sheets[0].validation.map(withoutId)).toEqual(sheet.validation.map(withoutId));
+});
+
+it('omits common-axis formulas when the longer area would read beyond sheet limits', () => {
+  const conditional = (targets: string) =>
+    `<conditionalFormatting sqref="${targets}"><cfRule type="expression" priority="1" dxfId="0"><formula>$A100000&gt;0</formula></cfRule></conditionalFormatting>`;
+  const validation = (targets: string) =>
+    planValidationImport(
+      {
+        rules: [
+          {
+            fields: new Map(
+              Object.entries({
+                type: 'custom',
+                sqref: targets,
+                allowBlank: '1',
+                showErrorMessage: '1',
+              }),
+            ),
+            body: '<formula1>$A100000&gt;0</formula1>',
+          },
+        ],
+        formulaCells: [],
+        formulaRanges: [],
+      },
+      '1900',
+      () => undefined,
+      [],
+    ).finish();
+  const styles = [{ style: { bold: true }, fixedColors: false }];
+  expect(planConditionalImport([conditional('B2 D2')], styles).dependencyRows).toBe(100000);
+  expect(validation('B2 D2').rows).toBe(100000);
+  for (const targets of ['B2 D2:D3', 'D2:D3 B2']) {
+    expect(planConditionalImport([conditional(targets)], styles).rules).toEqual([]);
+    expect(validation(targets).entries).toEqual([]);
+  }
+});
+
 it('drops the whole custom validation rule if a later area cannot be imported', () => {
   const source = {
     fields: new Map(
