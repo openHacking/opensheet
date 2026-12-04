@@ -97,7 +97,8 @@ test('removes annotations together and restores them with undo', async ({ page }
   });
   await workbookTool(page, 'annotation');
   await expect(page.getByLabel('Cell note', { exact: true })).toHaveValue('old');
-  await page.getByRole('button', { name: 'Remove note and link' }).click();
+  await page.getByLabel('Link URL', { exact: true }).fill('javascript:alert(1)');
+  await page.getByRole('button', { name: 'Remove note and link' }).press('Enter');
   await expect(page.getByRole('dialog')).not.toBeVisible();
   const result = await page.evaluate(async () => {
     const book = window.opensheet.getWorkbook(),
@@ -228,4 +229,71 @@ test('editing a note preserves an untouched empty link description and supports 
   expect(
     await page.evaluate(() => window.opensheet.getWorkbook().getSheets()[0].range('A1').getLinks()),
   ).toEqual([[{ target }]]);
+});
+
+test('preserves stored annotation line endings through saves, history and reopen', async ({
+  page,
+}) => {
+  const originalNote = 'first\r\nsecond\rthird';
+  const originalLink = { target: 'https://example.com/source', tooltip: 'A\r\nB' };
+  const read = () =>
+    page.evaluate(async () => {
+      const book = window.opensheet.getWorkbook();
+      const range = book.getSheets()[0].range('A1');
+      return {
+        revision: book.revision,
+        notes: await range.getNotes(),
+        links: await range.getLinks(),
+      };
+    });
+  await page.evaluate(
+    async ({ originalNote, originalLink }) => {
+      const book = window.opensheet.getWorkbook();
+      const range = book.getSheets()[0].range('A1');
+      await range.setNote(originalNote);
+      await range.setLink(originalLink);
+      await range.setNote('next');
+      await book.undo();
+    },
+    { originalNote, originalLink },
+  );
+  const prior = await read();
+  const save = page.getByRole('button', { name: 'Save note and link' });
+  const note = page.getByLabel('Cell note', { exact: true });
+  const url = page.getByLabel('Link URL', { exact: true });
+  await workbookTool(page, 'annotation');
+  await expect(note).toHaveValue('first\nsecond\nthird');
+  expect(await page.getByRole('link', { name: 'Open link' }).getAttribute('title')).toBe(
+    originalLink.tooltip,
+  );
+  await save.press('Enter');
+  await expect(page.getByRole('dialog')).not.toBeVisible();
+  expect(await read()).toEqual(prior);
+  expect(await page.evaluate(() => window.opensheet.getWorkbook().redo())).toBe(true);
+  expect((await read()).notes).toEqual([['next']]);
+  await page.evaluate(() => window.opensheet.getWorkbook().undo());
+
+  const nextLink = { ...originalLink, target: 'https://example.com/next' };
+  await workbookTool(page, 'annotation');
+  await expect(url).toBeEditable();
+  await url.fill(nextLink.target);
+  await save.press('Enter');
+  await expect(page.getByRole('dialog')).not.toBeVisible();
+  expect(await read()).toMatchObject({ notes: [[originalNote]], links: [[nextLink]] });
+
+  await workbookTool(page, 'annotation');
+  await expect(note).toBeEditable();
+  await note.fill('updated note');
+  await save.press('Enter');
+  await expect(page.getByRole('dialog')).not.toBeVisible();
+  expect(await read()).toMatchObject({ notes: [['updated note']], links: [[nextLink]] });
+  await page.evaluate(async () => {
+    const app = window.opensheet;
+    const book = app.getWorkbook();
+    await book.undo();
+    await app.open(book.id);
+  });
+  expect(await read()).toMatchObject({ notes: [[originalNote]], links: [[nextLink]] });
+  await page.evaluate(() => window.opensheet.getWorkbook().redo());
+  expect(await read()).toMatchObject({ notes: [['updated note']], links: [[nextLink]] });
 });

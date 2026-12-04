@@ -2,6 +2,7 @@ import {
   address,
   isSafeLinkTarget,
   OpenSheetError,
+  type CellData,
   type Selection,
   type Workbook,
 } from '@opensheetjs/core';
@@ -17,8 +18,6 @@ export async function showAnnotationDialog(
   const baseRevision = book.revision;
   const form = document.createElement('form');
   form.className = 'sort-form annotation-form';
-  const info = document.createElement('p');
-  info.textContent = `Applies to ${address(startRow, startColumn)}, the first cell of the selection. Cell values are preserved.`;
   const note = document.createElement('textarea');
   note.rows = 6;
   note.maxLength = 32768;
@@ -31,10 +30,12 @@ export async function showAnnotationDialog(
   url.type = 'url';
   url.maxLength = 4096;
   url.placeholder = 'https://example.com or mailto:name@example.com';
+  let originalLink: CellData['link'];
   const tooltip = document.createElement('input');
   tooltip.maxLength = 1000;
-  let originalTooltip: string | undefined;
   let tooltipEdited = false;
+  const linkDescription = () =>
+    tooltipEdited ? tooltip.value || undefined : originalLink?.tooltip;
   function label(text: string, control: HTMLElement) {
     const label = document.createElement('label');
     label.textContent = text;
@@ -56,7 +57,8 @@ export async function showAnnotationDialog(
   save.textContent = 'Save note and link';
   const remove = document.createElement('button');
   remove.tabIndex = 0;
-  remove.type = 'button';
+  remove.type = 'submit';
+  remove.formNoValidate = true;
   remove.textContent = 'Remove note and link';
   const controls = [note, url, tooltip, save, remove];
   controls.forEach((control) => {
@@ -70,26 +72,35 @@ export async function showAnnotationDialog(
     link.hidden = !valid;
     if (valid) link.href = url.value;
     else link.removeAttribute('href');
-    link.title = tooltip.value;
+    link.title = linkDescription() ?? '';
   }
   url.oninput = updateLink;
   tooltip.oninput = () => {
     tooltipEdited = true;
     updateLink();
   };
-  remove.onclick = () => {
-    if (!currentWorkbookDialog(form, status, isCurrent)) return;
-    note.value = '';
-    noteEdited = true;
-    url.value = '';
-    tooltip.value = '';
-    tooltipEdited = true;
-    updateLink();
-    form.requestSubmit();
-  };
   form.onsubmit = async (event) => {
     event.preventDefault();
-    if (!currentWorkbookDialog(form, status, isTargetCurrent)) return;
+    if (save.disabled || !currentWorkbookDialog(form, status, isTargetCurrent)) return;
+    if (book.revision !== baseRevision) {
+      status.textContent = 'Workbook changed. Close this dialog and select the cell again.';
+      return;
+    }
+    const removing = event.submitter === remove;
+    const editedNote = noteEdited ? note.value || null : (originalNote ?? null);
+    const nextNote = removing ? null : editedNote;
+    const description = linkDescription();
+    const nextLink =
+      !removing && url.value
+        ? { target: url.value, ...(description === undefined ? {} : { tooltip: description }) }
+        : null;
+    const noteChanged = nextNote !== (originalNote ?? null);
+    const linkChanged =
+      nextLink?.target !== originalLink?.target || nextLink?.tooltip !== originalLink?.tooltip;
+    if (!noteChanged && !linkChanged) {
+      form.closest('dialog')?.close();
+      return;
+    }
     controls.forEach((control) => {
       control.disabled = true;
     });
@@ -104,15 +115,8 @@ export async function showAnnotationDialog(
         payload: {
           sheetId,
           range,
-          note: note.value || (!noteEdited && originalNote === '' ? '' : null),
-          link: url.value
-            ? {
-                target: url.value,
-                ...(tooltip.value || (!tooltipEdited && originalTooltip === '')
-                  ? { tooltip: tooltip.value }
-                  : {}),
-              }
-            : null,
+          ...(noteChanged ? { note: nextNote } : {}),
+          ...(linkChanged ? { link: nextLink } : {}),
         },
       });
       if (!currentWorkbookDialog(form, status, isCurrent)) return;
@@ -136,7 +140,6 @@ export async function showAnnotationDialog(
     }
   };
   form.append(
-    info,
     label('Cell note', note),
     label('Link URL', url),
     label('Link description', tooltip),
@@ -148,16 +151,16 @@ export async function showAnnotationDialog(
   modal(`Note and link — ${address(startRow, startColumn)}`, form);
   try {
     const data = await book.readCells(sheetId, range, { fields: ['note', 'link'] });
-    if (!currentWorkbookDialog(form, status, isCurrent)) return;
+    if (!currentWorkbookDialog(form, status, isTargetCurrent)) return;
     if (data.revision !== baseRevision) {
       status.textContent = 'Workbook changed. Close this dialog and select the cell again.';
       return;
     }
     originalNote = data.cells[0].note;
     note.value = originalNote ?? '';
-    url.value = data.cells[0].link?.target ?? '';
-    originalTooltip = data.cells[0].link?.tooltip;
-    tooltip.value = originalTooltip ?? '';
+    originalLink = data.cells[0].link;
+    url.value = originalLink?.target ?? '';
+    tooltip.value = originalLink?.tooltip ?? '';
     updateLink();
     status.textContent = book.isReadOnly
       ? 'Read only. You can view the note and open the link.'
@@ -167,7 +170,7 @@ export async function showAnnotationDialog(
     save.disabled = remove.disabled = book.isReadOnly;
     note.focus();
   } catch (reason) {
-    if (!currentWorkbookDialog(form, status, isCurrent)) return;
+    if (!currentWorkbookDialog(form, status, isTargetCurrent)) return;
     status.textContent = reason instanceof Error ? reason.message : String(reason);
   }
 }

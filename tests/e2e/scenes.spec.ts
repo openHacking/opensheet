@@ -261,6 +261,7 @@ test('switching a modified workbook requires an explicit discard', async ({ page
   await expect(page.locator('#scene-title')).toHaveText('Sales Dashboard');
 });
 test('desktop workbench fits the viewport and resizes both panes', async ({ page }) => {
+  const scenePicker = page.getByRole('combobox', { name: 'Choose demo' });
   for (const viewport of [
     { width: 1280, height: 800 },
     { width: 1440, height: 900 },
@@ -268,11 +269,9 @@ test('desktop workbench fits the viewport and resizes both panes', async ({ page
     await page.setViewportSize(viewport);
     for (const scene of ['budget', 'sales', 'planner', 'code']) {
       await page.goto(`/#${scene}`);
-      await page.waitForFunction(
-        () =>
-          !!window.opensheet?.selection.get() &&
-          !!document.querySelector('#scene-title')?.textContent,
-      );
+      // Hash navigation can leave the previous sheet visible while the next scene loads.
+      await expect(scenePicker).toHaveValue(scene);
+      await expect(scenePicker).toBeEnabled();
       await expect(page.locator('#spreadsheet .os-grid')).toBeVisible();
       await expect(page.locator('.side-panel')).toBeVisible();
       const dimensions = await page.evaluate(() => ({

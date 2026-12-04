@@ -120,6 +120,16 @@ The history fixture combines a column insertion and edits across three data page
 
 A separate injected IndexedDB quota failure at the head write originally left 1,511 additional bytes charged in each Chromium case. Undo and redo now reclaim newly allocated directory records when publication fails. Reclamation uses the existing poison guard when publication is uncertain and the committed state must be recovered on reopen. The fault tests verify the original head, records, ledger, scratch and charged bytes while the first session is still open, then retry the same operation and reopen the acknowledged result in all three browsers. [Fault injection](../tests/e2e/head-crash-worker.ts).
 
+## Desktop workbench resize regression (2026-12-05)
+
+A Chromium CI shard failed after dragging the separator. The keyboard arrow left the spreadsheet pane at the dragged width. The same failure reproduced locally in one of eight runs. Hash navigation keeps the old sheet visible while the next demo loads, and a completed switch focuses the new grid. The test now waits for the requested demo to be active and its picker enabled before checking the viewport and driving pointer and keyboard resizing. Chromium, Firefox and WebKit each passed 12 consecutive runs after the change. [Browser test](../tests/e2e/scenes.spec.ts).
+
+## Preserve untouched cell annotations (2026-12-05)
+
+The note and link dialog compares the proposed values with the stored annotation and submits only changed metadata. Changing the URL keeps the untouched description, including empty strings and line endings. An unchanged save closes the dialog without writing a revision or consuming redo. The removal button submits the deletion of stored metadata even when the unsaved URL fails validation. A late read cannot populate the form after selection changes or workbook replacement.
+
+Chromium, Firefox and WebKit verify exact CRLF and CR preservation, no-op save and redo, keyboard removal with an invalid URL draft, stale reads, and values after undo, reopen and redo. The keyboard regressions also exercise read-only link viewing and synthetic composition. [Annotation tests](../tests/e2e/annotations.spec.ts), [dialog races](../tests/e2e/dialog-workbook-replacement.spec.ts), [keyboard tests](../tests/e2e/dialog-keyboard.spec.ts).
+
 ## Edit and remove cell borders (2026-12-05)
 
 Enter an opaque RGB border color in **Cell appearance** to apply a thin outline to each selected cell. **Remove borders** in the cell menu clears the outline and its color as a single edit while preserving all other styles. `Range.clearFormats` accepts a subset of style properties, and the command schema rejects an empty list. A no-op clear preserves redo. [API](api.md#reads-and-writes).

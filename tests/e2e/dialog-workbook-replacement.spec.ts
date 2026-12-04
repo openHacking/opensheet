@@ -106,8 +106,12 @@ for (const [action, button] of [
     });
 }
 
-for (const action of ['fill-series', 'annotation'] as const) {
-  test(`${action} ignores an initial read after workbook replacement`, async ({ page }) => {
+for (const [action, change] of [
+  ['fill-series', 'workbook replacement'],
+  ['annotation', 'workbook replacement'],
+  ['annotation', 'selection change'],
+] as const) {
+  test(`${action} ignores an initial read after ${change}`, async ({ page }) => {
     await page.goto('/#budget');
     await expect(page.locator('#scene-title')).toHaveText('Budget Simulator');
     await page.evaluate(() => {
@@ -127,11 +131,15 @@ for (const action of ['fill-series', 'annotation'] as const) {
     });
     await workbookTool(page, action);
     await page.evaluate(() => (window as any).replacementReadGate.readDone);
-    await page.evaluate(async () => {
+    await page.evaluate(async (change) => {
       const app = window.opensheet;
-      await app.open(app.getWorkbook().id);
+      if (change === 'workbook replacement') await app.open(app.getWorkbook().id);
+      else {
+        const sheetId = app.getWorkbook().getSheets()[0].id;
+        app.selection.set({ sheetId, startRow: 4, endRow: 5, startColumn: 2, endColumn: 3 });
+      }
       (window as any).replacementReadGate.release();
-    });
+    }, change);
     await expect(page.getByRole('alert')).toHaveText(
       'Workbook changed. Check the previous operation before trying again.',
     );
