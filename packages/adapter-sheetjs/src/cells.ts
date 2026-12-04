@@ -157,6 +157,16 @@ function days360InteropRisk(expression: string): boolean {
 const days360InteropMessage =
   'DAYS360 uses OpenFormula month-end rules and the workbook date system. Other readers can differ on February, reversed dates or invalid inputs.';
 
+function dateValueInteropRisk(expression: string): boolean {
+  if (!/DATEVALUE\s*\(/i.test(expression)) return false;
+  for (const { name, start } of functionNames(expression)) {
+    if (name === 'DATEVALUE' && isStandaloneFunction(expression, start)) return true;
+  }
+  return false;
+}
+const dateValueInteropMessage =
+  'DATEVALUE uses ISO date text in OpenSheet. Other readers can accept locale-dependent dates or interpret date-system boundaries differently.';
+
 function mayYieldLogicalText(node: AST): boolean {
   if (node.kind === 'literal') return typeof node.value === 'boolean';
   if (node.kind === 'binary') return ['=', '<>', '<', '>', '<=', '>='].includes(node.op);
@@ -448,6 +458,14 @@ export function importCell(
       'approximated',
       address(row, col),
     );
+  if (formula && dateValueInteropRisk(formula))
+    issue(
+      'XLSX_DATEVALUE_IMPORT_INTEROP',
+      'date-text-semantics',
+      dateValueInteropMessage,
+      'approximated',
+      address(row, col),
+    );
   if (formula && countInteropRisk(formula))
     issue(
       'XLSX_COUNT_IMPORT_INTEROP',
@@ -600,6 +618,16 @@ export function exportCell(
         code: 'XLSX_DAYS360_EXPORT_INTEROP',
         feature: 'day-count-semantics',
         message: days360InteropMessage,
+        action: 'approximated',
+        severity: 'warning',
+        sheetId: id,
+        address: address(row, col),
+      });
+    if (dateValueInteropRisk(v.expression))
+      add(r, {
+        code: 'XLSX_DATEVALUE_EXPORT_INTEROP',
+        feature: 'date-text-semantics',
+        message: dateValueInteropMessage,
         action: 'approximated',
         severity: 'warning',
         sheetId: id,

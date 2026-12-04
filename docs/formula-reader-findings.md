@@ -12,6 +12,12 @@ node scripts/formula-reader.mjs --output=benchmarks/formula-reader-new.json
 
 Use `soffice` on `PATH` or pass the executable with `--soffice=/path/to/soffice`. The script uses an isolated temporary Calc profile, invokes headless conversion with a two-minute timeout, preserves the source and recalculated workbooks beside the JSON and refuses to overwrite evidence. The corpus uses synthetic inputs.
 
+## ISO date-text conversion (2026-12-05)
+
+LibreOfficeDev 26.8.0.0.alpha0 agrees with 14 of 19 `DATEVALUE` cases in the 1900 date system and 16 of 19 in the 1904 system. It agrees on ordinary ISO dates, the upper boundary, invalid leap days in modern years, and error propagation. In both systems it rejects the combined time-and-whitespace probe and accepts `24:00` as the next day. In 1900 mode it returns 2 for `1900-01-01` and 1 for `1899-12-31`, and rejects the compatibility day `1900-02-29`. In 1904 mode it returns −1 for `1903-12-31`. Direct OOXML checks verified the workbook date-system flags, source formulas and all 38 recalculated results. [1900 report](../benchmarks/formula-reader-date-value-1900-2026-12-05.json), [1904 report](../benchmarks/formula-reader-date-value-1904-2026-12-05.json).
+
+After `pnpm build`, run `node scripts/formula-reader.mjs --tag=date-value --output=NEW.json`. Add `--date-system=1904` for the second profile. Three browsers verify changing date text, preserving the display format, undo, redo and reopen. XLSX tests verify the unprefixed formula, the date-system flag, locale compatibility reporting and recalculation after editing the reimported sheet. Excel execution remains open. [Browser tests](../tests/e2e/formula.spec.ts), [XLSX tests](../tests/interop.test.ts).
+
 ## 360-day date counts (2026-12-05)
 
 LibreOffice 26.8.2.2 agreed with 21 of 25 `DAYS360` cases in the 1900 date system and 21 of 23 in the 1904 system. The readers agree on ordinary month-end changes, differences between the two methods, date-time truncation and the asymmetric U.S. count for reversed arguments. Calc calculates negative serials and dates beyond year 9999 in the four boundary differences. In 1900 mode it also returns 3 for `DAYS360(60,61,TRUE)` and 0 for `DAYS360(0,1)`, versus OpenSheet's 2 and 1. Direct OOXML inspection verified the two date-system flags, unprefixed formulas and all 48 cached results. [1900 report](../benchmarks/formula-reader-days360-1900-2026-12-05.json), [1904 report](../benchmarks/formula-reader-days360-1904-2026-12-05.json).

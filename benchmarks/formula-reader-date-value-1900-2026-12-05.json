@@ -1,0 +1,220 @@
+{
+  "schemaVersion": 1,
+  "dateSystem": "1900",
+  "tags": [
+    "date-value"
+  ],
+  "date": "2026-12-04T22:24:01.975Z",
+  "reader": "LibreOfficeDev 26.8.0.0.alpha0 2c87e51eeaa2b413ff4ae097b2705eea1995d8e5",
+  "sourceCommit": "47f64fca3dfbfcb05697ea11b73961f08e7ba1f3",
+  "sourceDirty": true,
+  "provenance": "Synthetic public formula corpus; expected results hand-authored, cached actual results produced by LibreOffice conversion, decoded by SheetJS. No OpenSheet-generated expected values.",
+  "fixtureSha256": "9393e7db2a219a621e0fb92d69291c8769e41757c93a2348cf5f38eff7ada0aa",
+  "sourceWorkbook": "formula-reader-date-value-1900-2026-12-05.source.xlsx",
+  "sourceSha256": "df7545db4195e0e3d9e8aa8df19cb4016565d48d6e1b464b97c23c22fc399309",
+  "recalculatedWorkbook": "formula-reader-date-value-1900-2026-12-05.recalculated.xlsx",
+  "recalculatedSha256": "d5756083e280397d08b1c7bf9c6252e1fe78c6b2750b2d987ef000ea07f56256",
+  "conversionLog": "convert /var/folders/t4/5jpgr2kj5ygcf_9jq59b0ykm0000gn/T/opensheet-reader-oUXWZY/semantics.xlsx as a Calc document -> /private/var/folders/t4/5jpgr2kj5ygcf_9jq59b0ykm0000gn/T/opensheet-reader-oUXWZY/recalculated/semantics.xlsx using filter : Calc MS Excel 2007 XML",
+  "observations": [
+    {
+      "expression": "DAY(DATEVALUE(\"2024-02-29\"))",
+      "tag": "date-value",
+      "expected": 29,
+      "actual": 29,
+      "agrees": true,
+      "readerFormula": "DAY(DATEVALUE(\"2024-02-29\"))"
+    },
+    {
+      "expression": "DATEVALUE(\" 2024-03-01T23:59:59.999 \")-DATEVALUE(\"2024-02-29 12:30\")",
+      "tag": "date-value",
+      "expected": 1,
+      "actual": {
+        "error": "#VALUE!"
+      },
+      "agrees": false,
+      "readerFormula": "DATEVALUE(\" 2024-03-01T23:59:59.999 \")-DATEVALUE(\"2024-02-29 12:30\")"
+    },
+    {
+      "expression": "DATEVALUE(\"2023-02-29\")",
+      "tag": "date-value",
+      "expected": {
+        "error": "#VALUE!"
+      },
+      "actual": {
+        "error": "#VALUE!"
+      },
+      "agrees": true,
+      "readerFormula": "DATEVALUE(\"2023-02-29\")"
+    },
+    {
+      "expression": "DATEVALUE(\"2100-02-29\")",
+      "tag": "date-value",
+      "expected": {
+        "error": "#VALUE!"
+      },
+      "actual": {
+        "error": "#VALUE!"
+      },
+      "agrees": true,
+      "readerFormula": "DATEVALUE(\"2100-02-29\")"
+    },
+    {
+      "expression": "DATEVALUE(\"2024-02-29 24:00\")",
+      "tag": "date-value",
+      "expected": {
+        "error": "#VALUE!"
+      },
+      "actual": 45352,
+      "agrees": false,
+      "readerFormula": "DATEVALUE(\"2024-02-29 24:00\")"
+    },
+    {
+      "expression": "DATEVALUE(\"2024-02-29T03:00:00+02:00\")",
+      "tag": "date-value",
+      "expected": {
+        "error": "#VALUE!"
+      },
+      "actual": {
+        "error": "#VALUE!"
+      },
+      "agrees": true,
+      "readerFormula": "DATEVALUE(\"2024-02-29T03:00:00+02:00\")"
+    },
+    {
+      "expression": "DATEVALUE(\"02/03/2024\")",
+      "tag": "date-value",
+      "expected": {
+        "error": "#VALUE!"
+      },
+      "actual": {
+        "error": "#VALUE!"
+      },
+      "agrees": true,
+      "readerFormula": "DATEVALUE(\"02/03/2024\")"
+    },
+    {
+      "expression": "ISERROR(DATEVALUE(\"July 5\"))",
+      "tag": "date-value",
+      "expected": true,
+      "actual": true,
+      "agrees": true,
+      "readerFormula": "ISERROR(DATEVALUE(\"July 5\"))"
+    },
+    {
+      "expression": "DATEVALUE(\"2024-02-29junk\")",
+      "tag": "date-value",
+      "expected": {
+        "error": "#VALUE!"
+      },
+      "actual": {
+        "error": "#VALUE!"
+      },
+      "agrees": true,
+      "readerFormula": "DATEVALUE(\"2024-02-29junk\")"
+    },
+    {
+      "expression": "DATEVALUE(\"45351\")",
+      "tag": "date-value",
+      "expected": {
+        "error": "#VALUE!"
+      },
+      "actual": {
+        "error": "#VALUE!"
+      },
+      "agrees": true,
+      "readerFormula": "DATEVALUE(\"45351\")"
+    },
+    {
+      "expression": "DATEVALUE(45351)",
+      "tag": "date-value",
+      "expected": {
+        "error": "#VALUE!"
+      },
+      "actual": {
+        "error": "#VALUE!"
+      },
+      "agrees": true,
+      "readerFormula": "DATEVALUE(45351)"
+    },
+    {
+      "expression": "DATEVALUE(A4)",
+      "tag": "date-value",
+      "expected": {
+        "error": "#VALUE!"
+      },
+      "actual": {
+        "error": "#VALUE!"
+      },
+      "agrees": true,
+      "readerFormula": "DATEVALUE(A4)"
+    },
+    {
+      "expression": "DATEVALUE(TRUE)",
+      "tag": "date-value",
+      "expected": {
+        "error": "#VALUE!"
+      },
+      "actual": {
+        "error": "#VALUE!"
+      },
+      "agrees": true,
+      "readerFormula": "DATEVALUE(TRUE())"
+    },
+    {
+      "expression": "DATEVALUE(1/0)",
+      "tag": "date-value",
+      "expected": {
+        "error": "#DIV/0!"
+      },
+      "actual": {
+        "error": "#DIV/0!"
+      },
+      "agrees": true,
+      "readerFormula": "DATEVALUE(1/0)"
+    },
+    {
+      "expression": "DATEVALUE(\"1900-01-01\")",
+      "tag": "date-value",
+      "expected": 1,
+      "actual": 2,
+      "agrees": false,
+      "readerFormula": "DATEVALUE(\"1900-01-01\")"
+    },
+    {
+      "expression": "DATEVALUE(\"1900-02-29\")",
+      "tag": "date-value",
+      "expected": 60,
+      "actual": {
+        "error": "#VALUE!"
+      },
+      "agrees": false,
+      "readerFormula": "DATEVALUE(\"1900-02-29\")"
+    },
+    {
+      "expression": "DATEVALUE(\"2024-02-29\")",
+      "tag": "date-value",
+      "expected": 45351,
+      "actual": 45351,
+      "agrees": true,
+      "readerFormula": "DATEVALUE(\"2024-02-29\")"
+    },
+    {
+      "expression": "DATEVALUE(\"9999-12-31\")",
+      "tag": "date-value",
+      "expected": 2958465,
+      "actual": 2958465,
+      "agrees": true,
+      "readerFormula": "DATEVALUE(\"9999-12-31\")"
+    },
+    {
+      "expression": "DATEVALUE(\"1899-12-31\")",
+      "tag": "date-value",
+      "expected": {
+        "error": "#VALUE!"
+      },
+      "actual": 1,
+      "agrees": false,
+      "readerFormula": "DATEVALUE(\"1899-12-31\")"
+    }
+  ]
+}

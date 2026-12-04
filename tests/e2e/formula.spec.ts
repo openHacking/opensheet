@@ -901,6 +901,51 @@ for (const dateSystem of ['1900', '1904'] as const) {
     });
   });
 
+  test(`DATEVALUE recalculates ISO text through undo and reopen (${dateSystem})`, async ({
+    page,
+  }) => {
+    await page.goto('/');
+    await expect(page.locator('#scene-select')).toBeEnabled();
+    const result = await page.evaluate(
+      async (fileJSON) => {
+        const app = window.opensheet;
+        await app.load(JSON.parse(fileJSON));
+        const book = app.getWorkbook();
+        const [sheet] = book.getSheets();
+        await sheet.range('A1').setValues([['2024-02-29T23:59:59.999']]);
+        await sheet.range('B1').setFormulas([['DATEVALUE(A1)']]);
+        await sheet.range('B1').setStyle({ numberFormat: 'yyyy-mm-dd' });
+        const read = () => sheet.range('B1').getValues();
+        const before = await read();
+        await sheet.range('A1').setValues([['02/03/2024']]);
+        const ambiguous = await read();
+        await book.undo();
+        const undone = await read();
+        await sheet.range('A1').setValues([['2024-03-01 00:05']]);
+        await book.undo();
+        await book.redo();
+        await app.open(book.id);
+        const reopened = app.getWorkbook().getSheets()[0].range('B1');
+        return {
+          before,
+          ambiguous,
+          undone,
+          reopened: await reopened.getValues(),
+          display: await reopened.getDisplayValues(),
+        };
+      },
+      JSON.stringify({ ...createWorkbookFile(), dateSystem }),
+    );
+    const leapDay = dateSystem === '1900' ? 45351 : 43889;
+    expect(result).toEqual({
+      before: [[leapDay]],
+      ambiguous: [[{ error: '#VALUE!' }]],
+      undone: [[leapDay]],
+      reopened: [[leapDay + 1]],
+      display: [['2024-03-01']],
+    });
+  });
+
   const corpus = dateSystem === '1900' ? formulaCorpus : date1904Corpus;
   test(`formula semantics survive real Worker storage and reopen (${dateSystem})`, async ({
     page,

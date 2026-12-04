@@ -2602,6 +2602,56 @@ describe('SheetJS', () => {
     },
   );
 
+  it.each(['1900', '1904'] as const)(
+    'round-trips DATEVALUE and reports locale-dependent date parsing (%s)',
+    async (dateSystem) => {
+      const source = XLSX.utils.book_new();
+      source.Workbook = { WBProps: { date1904: dateSystem === '1904' } };
+      const sheet = XLSX.utils.aoa_to_sheet([['2024-02-29'], ['02/03/2024']]);
+      sheet.B1 = { t: 'n', f: 'DATEVALUE(A1)', v: 0 };
+      sheet.B2 = { t: 'n', f: 'IFERROR(DATEVALUE(A2),-1)', v: 0 };
+      sheet.B3 = { t: 's', f: '"DATEVALUE("', v: 'DATEVALUE(' };
+      sheet['!ref'] = 'A1:B3';
+      XLSX.utils.book_append_sheet(source, sheet, 'Dates');
+      const { file, report } = fromSheetJS(source);
+      expect(file.dateSystem).toBe(dateSystem);
+      expect(report.issues).toContainEqual(
+        expect.objectContaining({ code: 'XLSX_DATEVALUE_IMPORT_INTEROP', count: 2, address: 'B1' }),
+      );
+      expect(() => fromSheetJS(source, { unsupported: 'strict' })).toThrow(OpenSheetError);
+      const book = await new Workbook(file).ready();
+      try {
+        const snapshot = await book.toNativeJSON();
+        const { bytes, report } = writeXlsx(snapshot, XLSX);
+        expect(report.issues).toContainEqual(
+          expect.objectContaining({
+            code: 'XLSX_DATEVALUE_EXPORT_INTEROP',
+            count: 2,
+            address: 'B1',
+          }),
+        );
+        const exported = XLSX.read(bytes, { xlfn: true });
+        expect(!!exported.Workbook?.WBProps?.date1904).toBe(dateSystem === '1904');
+        for (const cell of ['B1', 'B2', 'B3'])
+          expect(exported.Sheets.Dates[cell].f).toBe(sheet[cell].f);
+        const reopened = await new Workbook(fromSheetJS(exported).file).ready();
+        try {
+          const [dates] = reopened.getSheets();
+          await dates.range('A1').setValues([['2024-03-01 12:00']]);
+          expect(await dates.range('B1:B3').getValues()).toEqual([
+            [dateSystem === '1904' ? 43890 : 45352],
+            [-1],
+            ['DATEVALUE('],
+          ]);
+        } finally {
+          await reopened.deleteStorage();
+        }
+      } finally {
+        await book.deleteStorage();
+      }
+    },
+  );
+
   it('round-trips NUMBERVALUE and reports differing numeric text rules in XLSX', async () => {
     const source = XLSX.utils.book_new();
     const sheet = XLSX.utils.aoa_to_sheet([['2.500,27'], ['3.5%']]);

@@ -28,21 +28,22 @@ function parts(serial: number, system: DateSystem): [number, number, number] {
   const date = utcDay(day, system);
   return [date.getUTCFullYear(), date.getUTCMonth() + 1, date.getUTCDate()];
 }
+function isoDate(value: string, system: DateSystem): number {
+  const [year, month, day] = value.split('-').map(Number);
+  if (system === '1900' && value === '1900-02-29') return 60;
+  const date = new Date(0);
+  date.setUTCFullYear(year, month - 1, day);
+  if (
+    date.getUTCFullYear() !== year ||
+    date.getUTCMonth() + 1 !== month ||
+    date.getUTCDate() !== day
+  )
+    fail();
+  return fromUTC(date.getTime(), system);
+}
 function serial(value: FormulaValue, system: DateSystem): number {
-  if (typeof value === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(value)) {
-    const [year, month, day] = value.split('-').map(Number);
-    if (system === '1900' && value === '1900-02-29') return 60;
-    const date = new Date(0);
-    date.setUTCFullYear(year, month - 1, day);
-    date.setUTCHours(0, 0, 0, 0);
-    if (
-      date.getUTCFullYear() !== year ||
-      date.getUTCMonth() + 1 !== month ||
-      date.getUTCDate() !== day
-    )
-      fail();
-    return valid(fromUTC(date.getTime(), system), system);
-  }
+  if (typeof value === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(value))
+    return valid(isoDate(value, system), system);
   return valid(number(value), system);
 }
 
@@ -207,6 +208,18 @@ function timeValue(value: FormulaValue) {
   );
 }
 
+function dateValue(value: FormulaValue, system: DateSystem) {
+  if (typeof value !== 'string') return fail();
+  const match = /^(\d{4}-\d{2}-\d{2})(?:[T ](\d{2}:\d{2}(?::\d{2}(?:\.\d{1,3})?)?))?$/.exec(
+    value.trim(),
+  );
+  if (!match) return fail();
+  if (match[2]) timeValue(match[2]);
+  const day = isoDate(match[1], system);
+  if (day < (system === '1900' ? 1 : 0) || day > maximum(system)) return fail();
+  return day;
+}
+
 export function evaluateDate(
   name: string,
   values: FormulaValue[],
@@ -229,6 +242,7 @@ export function evaluateDate(
     first.setUTCHours(0, 0, 0, 0);
     return valid(fromUTC(first.getTime(), system) + day - 1, system);
   }
+  if (name === 'DATEVALUE') return dateValue(values[0], system);
   if (name === 'DAYS') return serial(values[0], system) - serial(values[1], system);
   if (name === 'DAYS360') return days360(values, system);
   if (name === 'EDATE' || name === 'EOMONTH') return shiftMonth(values, system, name === 'EOMONTH');

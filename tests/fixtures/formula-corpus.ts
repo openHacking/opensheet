@@ -24,6 +24,22 @@ export const horizontalLookupInputs = [
   ['alpha', 'beta', 'ALPHA', 'star*', 'starfish'],
   [100, 200, 300, 400, 500],
 ];
+const dateValueCases = [
+  ['DAY(DATEVALUE("2024-02-29"))', 29, 'date-value'],
+  ['DATEVALUE(" 2024-03-01T23:59:59.999 ")-DATEVALUE("2024-02-29 12:30")', 1, 'date-value'],
+  ['DATEVALUE("2023-02-29")', { error: '#VALUE!' }, 'date-value'],
+  ['DATEVALUE("2100-02-29")', { error: '#VALUE!' }, 'date-value'],
+  ['DATEVALUE("2024-02-29 24:00")', { error: '#VALUE!' }, 'date-value'],
+  ['DATEVALUE("2024-02-29T03:00:00+02:00")', { error: '#VALUE!' }, 'date-value'],
+  ['DATEVALUE("02/03/2024")', { error: '#VALUE!' }, 'date-value'],
+  ['ISERROR(DATEVALUE("July 5"))', true, 'date-value'],
+  ['DATEVALUE("2024-02-29junk")', { error: '#VALUE!' }, 'date-value'],
+  ['DATEVALUE("45351")', { error: '#VALUE!' }, 'date-value'],
+  ['DATEVALUE(45351)', { error: '#VALUE!' }, 'date-value'],
+  ['DATEVALUE(A4)', { error: '#VALUE!' }, 'date-value'],
+  ['DATEVALUE(TRUE)', { error: '#VALUE!' }, 'date-value'],
+  ['DATEVALUE(1/0)', { error: '#DIV/0!' }, 'date-value'],
+] as const;
 const days360Cases = [
   ['DAYS360(DATE(2011,1,30),DATE(2011,2,1))', 1, 'date-days360'],
   ['DAYS360("2011-01-01","2011-12-31")', 360, 'date-days360'],
@@ -45,6 +61,12 @@ const days360Cases = [
   ['DAYS360(-1,0)', { error: '#NUM!' }, 'date-days360'],
 ] as const;
 export const formulaCorpus: ReadonlyArray<readonly [string, FormulaValue, string]> = [
+  ...dateValueCases,
+  ['DATEVALUE("1900-01-01")', 1, 'date-value'],
+  ['DATEVALUE("1900-02-29")', 60, 'date-value'],
+  ['DATEVALUE("2024-02-29")', 45351, 'date-value'],
+  ['DATEVALUE("9999-12-31")', 2958465, 'date-value'],
+  ['DATEVALUE("1899-12-31")', { error: '#VALUE!' }, 'date-value'],
   ...days360Cases,
   ['DAYS360("2024-01-29","2024-01-31",A4)', 2, 'date-days360'],
   ['DAYS360(59,60)', 1, 'date-days360'],
@@ -767,6 +789,12 @@ export const formulaCorpus: ReadonlyArray<readonly [string, FormulaValue, string
 ];
 
 export const date1904Corpus: ReadonlyArray<readonly [string, FormulaValue, string]> = [
+  ...dateValueCases,
+  ['DATEVALUE("1904-01-01")', 0, 'date-value'],
+  ['DATEVALUE("1900-02-29")', { error: '#VALUE!' }, 'date-value'],
+  ['DATEVALUE("2024-02-29")', 43889, 'date-value'],
+  ['DATEVALUE("9999-12-31")', 2957003, 'date-value'],
+  ['DATEVALUE("1903-12-31")', { error: '#VALUE!' }, 'date-value'],
   ...days360Cases,
   ['DAYS360(0,1)', 1, 'date-days360'],
   ['DAYS360(59,60)', 1, 'date-days360'],
