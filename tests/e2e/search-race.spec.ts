@@ -496,6 +496,9 @@ test('find ignores stale results and resets its cursor on sheet or selection cha
     (window as any).searchPending[5].resolve({ count: 1, match: { row: 3, column: 2 } }),
   );
   expect(await page.evaluate(() => window.opensheet.selection.get())).toEqual(selection);
+  await expect(page.locator('#find')).toBeFocused();
+  await page.keyboard.press('Escape');
+  await expect(page.getByRole('grid', { exact: true })).toBeFocused();
 });
 
 test('find cancels a pending result when the same workbook is reattached', async ({ page }) => {

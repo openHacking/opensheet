@@ -15,7 +15,7 @@ export const featureGuide = `
     <summary>Sort, filter, find and replace</summary>
     <p>Select ${sample('Orders', 'A2:G7')} and choose <b>Sort → Custom sort</b> on the toolbar. Sort by column B (Region), then column C (Units).</p>
     <p>Select ${sample('Orders', 'F1:F7')} and choose <b>Filter → Create filter</b>. Keep one header row, choose Equals and enter “Shipped”. Use Clear filter to show all orders again.</p>
-    <p>Search for “Notebook” in Find. Use the arrows to move between matches, or click Replace literal text next to Find.</p>
+    <p>Press Ctrl/⌘+F from the grid and search for “Notebook”. Enter moves to the next match, Shift+Enter moves to the previous one, and Escape returns to the grid. Use Replace literal text next to Find to change matching text.</p>
   </details>
   <details>
     <summary>Copy, paste and fill</summary>

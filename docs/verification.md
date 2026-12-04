@@ -1,5 +1,9 @@
 # Verification
 
+## Keyboard Find and focus return (2026-12-05)
+
+Ctrl/Command+F from the focused playground grid moves focus to Find and selects the query. Escape cancels an active search or returns focus to the current grid selection when idle. Chromium, Firefox and WebKit check a 390 px read-only layout, query selection, forward and reverse navigation, focus return, and the unchanged workbook revision. Tests also cover modified keys, composition, in-cell and formula drafts, and an aborted search whose late reply leaves the grid selection unchanged. Native browser shortcuts, real input methods and assistive technology remain open. [Keyboard tests](../tests/e2e/find-keyboard.spec.ts), [search race tests](../tests/e2e/search-race.spec.ts).
+
 ## Browser process termination during date-series fill (2026-12-05)
 
 The editor fills two columns of a 1904 workbook with monthly dates anchored on January 31, 2024. The fixture spans three data pages. At the first format-page commit, direct storage reads decode three staged value pages and one staged formatted replacement while the head still points to the prior revision. The remaining checks terminate the browser before head commit, after head commit with the reply withheld, and after the editor acknowledges the fill.

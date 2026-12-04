@@ -23,6 +23,19 @@ function sameSelection(current: Selection | null, expected: Selection) {
   );
 }
 
+function isFindShortcut(event: KeyboardEvent) {
+  return (
+    !event.defaultPrevented &&
+    !event.isComposing &&
+    event.keyCode !== 229 &&
+    !event.altKey &&
+    !event.getModifierState('AltGraph') &&
+    !event.shiftKey &&
+    event.ctrlKey !== event.metaKey &&
+    event.key.toLowerCase() === 'f'
+  );
+}
+
 export function createInteractions(
   app: OpenSheet,
   state: PlaygroundState,
@@ -212,6 +225,14 @@ export function createInteractions(
     findInput.focus({ preventScroll: true });
     void find(direction);
   };
+  const focusFind = (event: KeyboardEvent) => {
+    event.preventDefault();
+    findInput.focus();
+    findInput.select();
+  };
+  bindings.on($('spreadsheet'), 'keydown', (event) => {
+    if (event.target === app.getGrid()?.element && isFindShortcut(event)) focusFind(event);
+  });
   bindings.on($('find-next'), 'click', () => startFromButton('next'));
   bindings.on($('find-previous'), 'click', () => startFromButton('previous'));
   for (const [id, option] of [
@@ -251,10 +272,21 @@ export function createInteractions(
   });
   bindings.on(findInput, 'keydown', (e) => {
     if (e.defaultPrevented || composingSearch || e.isComposing || e.keyCode === 229) return;
-    if (e.key === 'Escape' && activeSearch) {
-      e.preventDefault();
-      cancelStaleSearch();
-      notice('Search cancelled');
+    if (isFindShortcut(e)) {
+      focusFind(e);
+      return;
+    }
+    if (e.altKey || e.ctrlKey || e.metaKey || e.getModifierState('AltGraph')) return;
+    if (e.key === 'Escape' && !e.shiftKey) {
+      const grid = app.getGrid();
+      if (activeSearch) {
+        e.preventDefault();
+        cancelStaleSearch();
+        notice('Search cancelled');
+      } else if (grid) {
+        e.preventDefault();
+        grid.focus();
+      }
       return;
     }
     if (e.key !== 'Enter') return;
@@ -351,7 +383,7 @@ export function createInteractions(
   bindings.on($('help'), 'click', () =>
     textModal(
       'Keyboard shortcuts',
-      'Enter / F2     Edit selected cell\nTab / Shift+Tab     Next / previous cell\nArrow keys     Move selection\nShift + arrows     Extend selection\nShift+F10 / Menu     Open context menu\nCtrl/Cmd + C / V     Copy / paste\nCtrl/Cmd + Z     Undo\nCtrl/Cmd + Shift + Z     Redo\nDelete / Backspace     Clear values\nEscape     Cancel editing\n\nPaste values starting with = as formulas. Use an apostrophe to enter literal formula text.\n\n† after a value indicates an imported formula cache that has not been recalculated.',
+      'Enter / F2     Edit selected cell\nTab / Shift+Tab     Next / previous cell\nArrow keys     Move selection\nShift + arrows     Extend selection\nShift+F10 / Menu     Open context menu\nCtrl/Cmd + F     Find in sheet\nCtrl/Cmd + C / V     Copy / paste\nCtrl/Cmd + Z     Undo\nCtrl/Cmd + Shift + Z     Redo\nDelete / Backspace     Clear values\nEscape     Cancel editing\n\nPaste values starting with = as formulas. Use an apostrophe to enter literal formula text.\n\n† after a value indicates an imported formula cache that has not been recalculated.',
     ),
   );
   return {
