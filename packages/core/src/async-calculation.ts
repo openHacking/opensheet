@@ -94,24 +94,9 @@ export class AsyncCalculation {
   invalidate(ranges: Selection[]) {
     this.cacheGeneration++;
     this.scalarGeneration++;
-    const queue = [...ranges],
-      seen = new Set<string>();
-    while (queue.length) {
-      const range = queue.pop()!;
-      for (const id of this.dependencies.query(range.sheetId, range)) {
-        if (seen.has(id)) continue;
-        seen.add(id);
-        this.cache.delete(id);
-        const [sheetId, row, column] = id.split(':');
-        queue.push({
-          sheetId,
-          startRow: +row,
-          endRow: +row + 1,
-          startColumn: +column,
-          endColumn: +column + 1,
-        });
-      }
-    }
+    // Deleting a cached result already propagates through removeCached.
+    for (const range of ranges)
+      for (const id of this.dependencies.query(range.sheetId, range)) this.cache.delete(id);
   }
   async value(
     sheet: string,

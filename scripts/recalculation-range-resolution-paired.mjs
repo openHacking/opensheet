@@ -36,7 +36,7 @@ const report = {
     release: release(),
   },
   scope:
-    'Headless real Engine and IndexedDB in a Worker; three alternating fresh-context pairs and four invalidated reads per context. Only the calculator module varies. Internal counters add overhead. IndexedDB requests count Database.get calls for records during a read; timings are not production UI or CPU measurements.',
+    'Headless real Engine and IndexedDB in a Worker; three alternating fresh-context pairs and four invalidated reads per context. Only the calculator module varies. Edit invalidation timings cover the calculator invalidation call, excluding durable publication. Internal counters add overhead. IndexedDB requests count Database.get calls for records during a read; timings are not production UI or CPU measurements.',
   bundles: {},
   samples: [],
 };
@@ -89,6 +89,20 @@ async function measure(Engine, Database, createSnapshot) {
       if (counters) counters.sheetLookups++;
       return find(name);
     };
+    const invalidations = [];
+    let dependencyQueries = 0;
+    const query = engine.calculator.dependencies.query.bind(engine.calculator.dependencies);
+    engine.calculator.dependencies.query = (...args) => {
+      dependencyQueries++;
+      return query(...args);
+    };
+    const invalidate = engine.calculator.invalidate.bind(engine.calculator);
+    engine.calculator.invalidate = (ranges) => {
+      dependencyQueries = 0;
+      const start = performance.now();
+      invalidate(ranges);
+      invalidations.push({ elapsedMs: performance.now() - start, dependencyQueries });
+    };
     const rectangle = { startRow: 0, endRow: rows, startColumn: 0, endColumn: 1 };
     const read = async (value) => {
       counters = { recordRequests: 0, sourceCells: 0, outputCells: 0, sheetLookups: 0 };
@@ -117,7 +131,9 @@ async function measure(Engine, Database, createSnapshot) {
       ]);
       edits.push(await read(value));
     }
-    return { warm, edits, verifiedOutputs: rows * 6 };
+    if (invalidations.length !== edits.length)
+      throw new Error('Expected one calculator invalidation per edit');
+    return { warm, edits, invalidations, verifiedOutputs: rows * 6 };
   } finally {
     engine.close();
   }

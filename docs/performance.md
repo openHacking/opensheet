@@ -913,6 +913,20 @@ Cache misses still await their reads, and cached references still consume work b
 
 A separate Firefox production-preview rerun matched all 11 served artifacts to the local build and verified 122,880 values across three rounds, including undo, redo and reopen. Its six overlap reads after editing `Source!A32` took 43–88 ms. The earlier production run saw 148–179 ms. These runs are unpaired and the builds differ in both aggregate range resolution and synchronous cache consumption. [Production rerun](../benchmarks/recalculation-sync-cache-wide-2026-12-03-firefox.json).
 
+# Formula cache invalidation (2026-12-05)
+
+The Worker now removes cached formulas affected by an edit through the same downstream traversal used for cache eviction. The edit path previously queried the dependency index again for formulas whose dependents had already been removed. In an overlapping cross-sheet fixture, a single source edit invalidates 1,024 warmed formulas. Every measured edit used 2,049 dependency queries at baseline `534c048` and 1,025 with the change. Post-edit reads in both variants made 63 source-cell calls, 1,024 formula-cell calls, 2,048 sheet lookups and zero IndexedDB record requests.
+
+| Browser  | Baseline invalidation, median (range), ms | Candidate invalidation, median (range), ms |
+| -------- | ----------------------------------------: | -----------------------------------------: |
+| Chromium |                           1.5 (1.4–2.3) |                             1.4 (1.2–2.0) |
+| Firefox  |                                 2 (1–3) |                                   2 (1–3) |
+| WebKit   |                                 2 (1–3) |                                   1 (1–2) |
+
+Each browser ran three alternating baseline/candidate pairs using real Workers and IndexedDB. The harness checked 36,864 formula results per browser across two initial reads and four edits per context. Timings measure calculator invalidation only and overlap for each browser. Durable commit latency, renderer updates and device-level performance remain unmeasured. Reproduce with `node scripts/recalculation-range-resolution-paired.mjs NEW.json BROWSER 534c048 URL`. The URL supplies a local page origin for the intercepted Worker script. [Chromium](../benchmarks/recalculation-invalidation-2026-12-05-chromium.json), [Firefox](../benchmarks/recalculation-invalidation-2026-12-05-firefox.json), [WebKit](../benchmarks/recalculation-invalidation-2026-12-05-webkit.json).
+
+The unit regression queries a cross-sheet diamond with overlapping edits and verifies each invalidated formula is visited once. An independent formula stays cached without another read. [Cache regression](../tests/calculation-eviction.test.ts).
+
 # Formula and dependency page read phases (2026-12-03)
 
 The opt-in `onOperationTiming` callback now reports a formula cell count, inclusive elapsed time, and page activity within the formula work. The requested range scan keeps its existing top-level page counters. Formula storage and decode time are nested within the formula elapsed time, which also includes parsing, evaluation and time spent yielding. The measurements cannot isolate formula CPU time.

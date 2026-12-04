@@ -1,5 +1,6 @@
 import { expect, it, vi } from 'vitest';
 import { AsyncCalculation } from '../packages/core/src/async-calculation.js';
+import { ReferenceIndex } from '../packages/core/src/reference-index.js';
 import { OpenSheetError } from '../packages/core/src/types.js';
 
 it('resolves each aggregate range once while visiting all its cells', async () => {
@@ -18,6 +19,51 @@ it('resolves each aggregate range once while visiting all its cells', async () =
   );
   expect(await calculation.value('output', 0, 0)).toBe(2081);
   expect(find.mock.calls).toEqual([['Source'], ['Source']]);
+});
+
+it('queries each invalidated formula once in an overlapping cross-sheet dependency graph', async () => {
+  const source = [2, 3, 11];
+  const expressions = new Map([
+    ['left:0', 'Source!A1+Source!A2'],
+    ['right:0', 'Source!A1*2'],
+    ['result:0', 'Left!A1+Right!A1'],
+    ['result:1', 'Source!A3'],
+  ]);
+  const read = vi.fn(async (sheet: string, row: number, column: number) => ({
+    rowId: row,
+    columnId: column,
+    input:
+      sheet === 'source'
+        ? ({ type: 'number', value: source[row] } as const)
+        : ({ type: 'formula', expression: expressions.get(`${sheet}:${column}`)! } as const),
+  }));
+  const calculation = new AsyncCalculation(read, (name) => name.toLowerCase());
+  const output = () => calculation.value('result', 0, 0);
+  const unaffected = () => calculation.value('result', 0, 1);
+  expect(await output()).toBe(9);
+  expect(await unaffected()).toBe(11);
+  const query = vi.spyOn(ReferenceIndex.prototype, 'query');
+  try {
+    source[0] = 5;
+    source[1] = 8;
+    calculation.invalidate([
+      { sheetId: 'source', startRow: 0, endRow: 2, startColumn: 0, endColumn: 1 },
+      { sheetId: 'source', startRow: 0, endRow: 1, startColumn: 0, endColumn: 1 },
+    ]);
+    expect(query.mock.calls.map(([sheetId]) => sheetId).sort()).toEqual([
+      'left',
+      'result',
+      'right',
+      'source',
+      'source',
+    ]);
+  } finally {
+    query.mockRestore();
+  }
+  read.mockClear();
+  expect(await unaffected()).toBe(11);
+  expect(read).not.toHaveBeenCalled();
+  expect(await output()).toBe(23);
 });
 
 it('caches repeated cross-sheet ranges once and preserves distinct invalidation targets', async () => {
