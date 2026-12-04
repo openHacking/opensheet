@@ -1,5 +1,13 @@
 # Verification
 
+## Browser process termination during structured paste (2026-12-05)
+
+The browser captures a two-by-two structured clipboard tile from a separate worksheet and pastes it 65 times into a 260-cell rectangle. The template carries a merge, a relative formula, a style, a note and a link. The destination spans three pages and feeds a separate worksheet's total. Chromium, Firefox and WebKit terminate a dedicated browser process group before the IndexedDB head commits, after commit with its Worker reply withheld, and after acknowledgement, then relaunch the same profile.
+
+Before commit, the old head is retained and staged records remain visible. Recovery reclaims them, preserves the exact prior stores and the existing redo branch, and allows a successful retry. After commit, every value, formula, merge and copied attribute matches the expected tiled result. All phases check the ledger, charged bytes, original clipboard source and undo and redo. The acknowledged snapshot matches the reopened stores byte for byte.
+
+All 42 browser cases passed, including the nine crash cases. An acknowledged values-only paste advanced the revision and preserved the calculated values. The recovery check detected the missing formulas and merges. These runs cover browser process termination on macOS. Physical power loss and Windows recovery remain open. [Crash cases](../tests/e2e/paste-browser-crash.spec.ts), [paste cancellation and rollback cases](../tests/e2e/paste-tiling-fault.spec.ts).
+
 ## Copy visible text from filtered selections (2026-12-05)
 
 The read-only Cell actions menu offers **Copy visible text**. It takes the formatted display at each selected intersection of a visible row and column, then compacts the result into TSV. Filtered rows and manually hidden rows and columns are omitted. Copy still carries the whole rectangle and the rich HTML payload when the browser supports it.
