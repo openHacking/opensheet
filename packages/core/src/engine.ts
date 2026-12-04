@@ -85,6 +85,7 @@ import { AsyncCalculation } from './async-calculation.js';
 import { selectiveCopyCell } from './selective-copy.js';
 import { assertTextReplacementFits, replaceTextInputs } from './replace-text.js';
 import { reduceCommand, validateCommand } from './commands.js';
+import { commandEnvelopeSignature } from './commands/envelope-signature.js';
 import { moveSheetInOrder, setSheetVisibility } from './commands/sheets.js';
 import {
   applyPastedCell,
@@ -3370,7 +3371,7 @@ export class Engine {
         'INVALID_ARGUMENT',
         'Invalid command envelope',
       );
-      signature = approved?.signature ?? JSON.stringify(envelope);
+      signature = approved?.signature ?? commandEnvelopeSignature(envelope);
       const old = this.seen.get(envelope.commandId);
       if (old) {
         assert(old.signature === signature, 'INVALID_ARGUMENT', 'Command id reused');

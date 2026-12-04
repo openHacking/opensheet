@@ -13,6 +13,7 @@ import {
 import { decodeBlock, encodeNativeExportPage, type EncodedBlock } from './block-codec.js';
 import { writeBinary } from './binary-file.js';
 import { validateCommand } from './commands.js';
+import { commandEnvelopeSignature } from './commands/envelope-signature.js';
 import { moveSheetInOrder } from './commands/sheets.js';
 import { createSheet, createSnapshot, checkBounds } from './model.js';
 import { Sheet } from './sheet.js';
@@ -1338,7 +1339,7 @@ export class Workbook {
         'INVALID_ARGUMENT',
         'Invalid command envelope',
       );
-      signature = JSON.stringify(input);
+      signature = commandEnvelopeSignature(input);
       const seen = this.seen.get(input.commandId);
       if (seen) {
         assert(seen.signature === signature, 'INVALID_ARGUMENT', 'Command id reused');

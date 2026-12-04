@@ -1,5 +1,11 @@
 # Verification
 
+## Signed zero in command retry identity (2026-12-04)
+
+An envelope that writes `-0` keeps that value after reopen. Previously, reusing its command ID with `0` returned the earlier success because standard JSON serialization gave both numbers the same signature. The workbook host and Worker now use the same signature encoding. They return the original revision for an identical retry and reject the changed input with `INVALID_ARGUMENT`. Chromium, Firefox and WebKit cover acknowledged and queued commands and a command that required confirmation of a validation warning. All three paths commit once, retain the sign on reopen and undo in one step. [Browser tests](../tests/e2e/command-retry-isolation.spec.ts).
+
+A focused unit test compares signatures after structured cloning. Signed zero stays distinct from positive zero, and non-finite numbers, `null` and strings resembling the internal markers have separate signatures. The command-ID cache remains instance-local and bounded. [Signature test](../tests/command-envelope-signature.test.ts).
+
 ## Reviewed agent plan session binding (2026-12-04)
 
 The two-cell edit, atomic batch and formula repair examples bind reviewed plans to the `Workbook` instance that prepared them. The fixture opens two workbooks in different IndexedDB databases with matching IDs, revisions, axes and inspected inputs. It distinguishes them by a cell outside the task window. Before the fix, all three Chromium cases wrote to the other workbook. Chromium, Firefox and WebKit now reject each foreign application before its revision, values or charged bytes change. Reopening the correct database also requires a fresh plan. A structured copy of a plan remains usable in its original session. [Session tests](../tests/e2e/agent-plan-session.spec.ts).
