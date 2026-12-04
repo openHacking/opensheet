@@ -1,0 +1,303 @@
+{
+  "reader": "LibreOffice 26.8.2.2 9dea406ab7695df6325b11b0e19fdca8db4b7276",
+  "sourceCommitBeforeFix": "7ba510105fc60d346930e4d37887b90fda509012",
+  "method": "Print the two adapter exports and the Calc save in isolated Calc profiles. Verify each rendered value span by row and read its text, RGB color and bold flag. The PDF files are temporary verification outputs.",
+  "artifacts": {
+    "baseline": {
+      "file": "xlsx-numeric-guard-2026-12-05.baseline.xlsx",
+      "sha256": "a86d75d190f8574bfabfd5f0b6b1b6dce156abd7b406dc1d06f531339d3d4099"
+    },
+    "candidate": {
+      "file": "xlsx-numeric-guard-2026-12-05.candidate.xlsx",
+      "sha256": "734becaf8d4d92060c70fcc9539134bc3f8cc8a2d5ab4a53e6ae834449ef8c9b"
+    },
+    "saved": {
+      "file": "xlsx-numeric-guard-2026-12-05.saved.xlsx",
+      "sha256": "f442660463a46b8fa601027c092d9a836af6ee868c3f6cccd41bc86f6907e4ae"
+    }
+  },
+  "observations": {
+    "baseline": {
+      "range": "B1:B10",
+      "formula": "IF(ISNUMBER(B1),B1>=0,FALSE())",
+      "display": [
+        {
+          "row": "Number",
+          "text": "7",
+          "color": "#ff0000",
+          "bold": true
+        },
+        {
+          "row": "Zero",
+          "text": "0",
+          "color": "#ff0000",
+          "bold": true
+        },
+        {
+          "row": "Negative",
+          "text": "-1",
+          "color": "#000000",
+          "bold": false
+        },
+        {
+          "row": "BooleanTrue",
+          "text": "TRUE",
+          "color": "#ff0000",
+          "bold": true
+        },
+        {
+          "row": "BooleanFalse",
+          "text": "FALSE",
+          "color": "#ff0000",
+          "bold": true
+        },
+        {
+          "row": "NumericText",
+          "text": "7",
+          "color": "#000000",
+          "bold": false
+        },
+        {
+          "row": "Blank",
+          "text": "",
+          "color": null,
+          "bold": false
+        },
+        {
+          "row": "Error",
+          "text": "#DIV/0!",
+          "color": "#000000",
+          "bold": false
+        },
+        {
+          "row": "FormulaBoolean",
+          "text": "TRUE",
+          "color": "#ff0000",
+          "bold": true
+        },
+        {
+          "row": "FormulaNumber",
+          "text": "1",
+          "color": "#ff0000",
+          "bold": true
+        }
+      ]
+    },
+    "candidate": {
+      "range": "B1:B10",
+      "formula": "IF(AND(ISNUMBER(B1),NOT(ISLOGICAL(B1))),B1>=0,FALSE())",
+      "display": [
+        {
+          "row": "Number",
+          "text": "7",
+          "color": "#ff0000",
+          "bold": true
+        },
+        {
+          "row": "Zero",
+          "text": "0",
+          "color": "#ff0000",
+          "bold": true
+        },
+        {
+          "row": "Negative",
+          "text": "-1",
+          "color": "#000000",
+          "bold": false
+        },
+        {
+          "row": "BooleanTrue",
+          "text": "TRUE",
+          "color": "#000000",
+          "bold": false
+        },
+        {
+          "row": "BooleanFalse",
+          "text": "FALSE",
+          "color": "#000000",
+          "bold": false
+        },
+        {
+          "row": "NumericText",
+          "text": "7",
+          "color": "#000000",
+          "bold": false
+        },
+        {
+          "row": "Blank",
+          "text": "",
+          "color": null,
+          "bold": false
+        },
+        {
+          "row": "Error",
+          "text": "#DIV/0!",
+          "color": "#000000",
+          "bold": false
+        },
+        {
+          "row": "FormulaBoolean",
+          "text": "TRUE",
+          "color": "#000000",
+          "bold": false
+        },
+        {
+          "row": "FormulaNumber",
+          "text": "1",
+          "color": "#ff0000",
+          "bold": true
+        }
+      ]
+    },
+    "saved": {
+      "range": "B1:B10",
+      "formula": "IF(AND(ISNUMBER(B1),NOT(ISLOGICAL(B1))),B1>=0,FALSE())",
+      "display": [
+        {
+          "row": "Number",
+          "text": "7",
+          "color": "#ff0000",
+          "bold": true
+        },
+        {
+          "row": "Zero",
+          "text": "0",
+          "color": "#ff0000",
+          "bold": true
+        },
+        {
+          "row": "Negative",
+          "text": "-1",
+          "color": "#000000",
+          "bold": false
+        },
+        {
+          "row": "BooleanTrue",
+          "text": "TRUE",
+          "color": "#000000",
+          "bold": false
+        },
+        {
+          "row": "BooleanFalse",
+          "text": "FALSE",
+          "color": "#000000",
+          "bold": false
+        },
+        {
+          "row": "NumericText",
+          "text": "7",
+          "color": "#000000",
+          "bold": false
+        },
+        {
+          "row": "Blank",
+          "text": "",
+          "color": null,
+          "bold": false
+        },
+        {
+          "row": "Error",
+          "text": "#DIV/0!",
+          "color": "#000000",
+          "bold": false
+        },
+        {
+          "row": "FormulaBoolean",
+          "text": "TRUE",
+          "color": "#000000",
+          "bold": false
+        },
+        {
+          "row": "FormulaNumber",
+          "text": "1",
+          "color": "#ff0000",
+          "bold": true
+        }
+      ]
+    }
+  },
+  "inputs": [
+    {
+      "value": 7,
+      "type": "n"
+    },
+    {
+      "value": 0,
+      "type": "n"
+    },
+    {
+      "value": -1,
+      "type": "n"
+    },
+    {
+      "value": true,
+      "type": "b"
+    },
+    {
+      "value": false,
+      "type": "b"
+    },
+    {
+      "value": "7",
+      "type": "s"
+    },
+    {
+      "value": null,
+      "type": "n"
+    },
+    {
+      "value": "#DIV/0!",
+      "type": "e"
+    },
+    {
+      "value": "=1=1",
+      "type": "f"
+    },
+    {
+      "value": "=1+0",
+      "type": "f"
+    }
+  ],
+  "inputsAfterCalcSave": [
+    {
+      "value": 7,
+      "type": "n"
+    },
+    {
+      "value": 0,
+      "type": "n"
+    },
+    {
+      "value": -1,
+      "type": "n"
+    },
+    {
+      "value": "=TRUE()",
+      "type": "f"
+    },
+    {
+      "value": "=FALSE()",
+      "type": "f"
+    },
+    {
+      "value": "7",
+      "type": "s"
+    },
+    {
+      "value": null,
+      "type": "n"
+    },
+    {
+      "value": "=#DIV/0!",
+      "type": "f"
+    },
+    {
+      "value": "=1=1",
+      "type": "f"
+    },
+    {
+      "value": "=1+0",
+      "type": "f"
+    }
+  ]
+}

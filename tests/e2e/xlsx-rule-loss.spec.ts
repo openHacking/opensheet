@@ -1,7 +1,65 @@
 import { expect, test } from '@playwright/test';
 import { readFileSync } from 'node:fs';
 import * as XLSX from 'xlsx';
+import { fromSheetJSWithRules } from '@opensheetjs/adapter-sheetjs';
 import { readForPoll } from './read-for-poll.js';
+
+test('numeric conditional XLSX rules keep booleans unstyled through history', async ({ page }) => {
+  const workbook = XLSX.read(
+    readFileSync(
+      new URL('../../benchmarks/xlsx-numeric-guard-2026-12-05.candidate.xlsx', import.meta.url),
+    ),
+    { bookFiles: true, sheetStubs: true },
+  );
+  const { file } = fromSheetJSWithRules(workbook);
+  expect(file.schemaVersion === 5 && file.sheets[0].conditionalFormats[0].condition).toEqual({
+    kind: 'number',
+    operator: 'gte',
+    first: 0,
+  });
+  await page.goto('/');
+  await expect(page.locator('#scene-select')).toBeEnabled();
+  const result = await page.evaluate(async (snapshot) => {
+    const app = window.opensheet;
+    await app.loadJSON(snapshot);
+    const book = app.getWorkbook();
+    const [sheet] = book.getSheets();
+    const styles = async () =>
+      (await sheet.getConditionalStyles('B1:B10')).map((s) => s.color ?? null);
+    const initial = await styles();
+    const values = await sheet.range('B1:B10').getValues();
+    await sheet.range('B4').setValues([[8]]);
+    const changed = await styles();
+    const undo = await book.undo();
+    const undone = await styles();
+    const redo = await book.redo();
+    await app.open(book.id);
+    const [reopened] = app.getWorkbook().getSheets();
+    return {
+      initial,
+      values,
+      changed,
+      undo,
+      undone,
+      redo,
+      reopened: (await reopened.getConditionalStyles('B1:B10')).map((s) => s.color ?? null),
+      changedValue: await reopened.range('B4').getValues(),
+    };
+  }, JSON.stringify(file));
+  const red = '#ff0000';
+  const initial = [red, red, null, null, null, null, null, null, null, red];
+  const changed = initial.map((color, index) => (index === 3 ? red : color));
+  expect(result).toEqual({
+    initial,
+    values: [[7], [0], [-1], [true], [false], ['7'], [null], [{ error: '#DIV/0!' }], [true], [1]],
+    changed,
+    undo: true,
+    undone: initial,
+    redo: true,
+    reopened: changed,
+    changedValue: [[8]],
+  });
+});
 
 test('keeps mixed XLSX references when every area shares the relative axis', async ({ page }) => {
   await page.goto('/#budget');

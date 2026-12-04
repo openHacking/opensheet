@@ -1,5 +1,11 @@
 # Verification
 
+## Numeric conditional formatting and Boolean cells (2026-12-05)
+
+LibreOffice 26.8.2.2 applied the exported nonnegative numeric rule to literal `TRUE`, literal `FALSE` and a Boolean formula with the old `ISNUMBER` guard. The new guard also requires `NOT(ISLOGICAL(cell))`. Calc now colors and bolds only the number, zero and numeric formula result in the ten-row fixture. Printed text stays identical, and Calc's saved copy produces the same styles when reopened and printed. During its save, Calc represents two Boolean constants and an error as formulas and preserves their cached values. [Microsoft IS functions](https://support.microsoft.com/en-us/excel/functions/is-functions), [LibreOffice information functions](https://help.libreoffice.org/latest/en-GB/text/scalc/01/04060104.html).
+
+Direct OOXML inspection verifies the relative guard and rule range in all three workbooks. Chromium, Firefox and WebKit verify typed import, edit, undo, redo and reopen. The importer still recognizes legacy guards, and a Boolean check on a different address stays a formula rule. Excel runtime behavior remains unverified. To repeat the visual comparison, print each retained workbook with `soffice --headless --convert-to pdf --outdir NEW_DIRECTORY WORKBOOK.xlsx` and compare the column B value colors and font weights. [Report and SHA-256 digests](../benchmarks/xlsx-numeric-guard-2026-12-05.json), [browser test](../tests/e2e/xlsx-rule-loss.spec.ts).
+
 ## Local cell references after structural edits (2026-12-05)
 
 The Chromium baseline added a source sheet qualifier to local references after row insertion and deletion. Copies then calculated 10 and 8 using the original sheet's data. The shared cell-formula rewrite now uses the owning sheet to resolve a local reference while preserving the reference's original worksheet binding.

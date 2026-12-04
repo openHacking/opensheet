@@ -24,7 +24,9 @@ type NumberCondition = Extract<ConditionalRule['condition'], { kind: 'number' }>
 function guardedNumber(formula: string, cell: string): NumberCondition | undefined {
   if (formula.length > 512) return;
   const source = xmlAttribute(formula).trim().toUpperCase();
-  const match = new RegExp(`^IF\\(ISNUMBER\\(${cell}\\),(.+),FALSE\\(\\)\\)$`).exec(source);
+  const numeric = `ISNUMBER\\(${cell}\\)`;
+  const guarded = `AND\\(${numeric},NOT\\(ISLOGICAL\\(${cell}\\)\\)\\)`;
+  const match = new RegExp(`^IF\\((?:${numeric}|${guarded}),(.+),FALSE\\(\\)\\)$`).exec(source);
   if (!match) return;
   const test = match[1];
   const comparison = new RegExp(`^${cell}(<>|<=|>=|=|<|>)(${numberToken})$`).exec(test);

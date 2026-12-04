@@ -143,7 +143,7 @@ test('downloads numeric and text conditional formatting and discloses unsupporte
   });
   const xml = (path: string) => new TextDecoder().decode(parsed.files![path].content);
   expect(xml('xl/worksheets/sheet1.xml')).toContain(
-    '<conditionalFormatting sqref="A1:A2"><cfRule type="expression" dxfId="0" priority="1" stopIfTrue="1"><formula>IF(ISNUMBER(A1),A1&gt;0,FALSE())</formula></cfRule></conditionalFormatting>',
+    '<conditionalFormatting sqref="A1:A2"><cfRule type="expression" dxfId="0" priority="1" stopIfTrue="1"><formula>IF(AND(ISNUMBER(A1),NOT(ISLOGICAL(A1))),A1&gt;0,FALSE())</formula></cfRule></conditionalFormatting>',
   );
   expect(xml('xl/worksheets/sheet1.xml')).toContain(
     '<formula>IF(ISTEXT(A2),EXACT(A2,"Open"),FALSE())</formula>',

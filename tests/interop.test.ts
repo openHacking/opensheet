@@ -3744,10 +3744,10 @@ it('writes scoped numeric conditional rules and styles alongside validation with
     const xml = (path: string) => new TextDecoder().decode(parsed.files![path].content);
     const worksheet = xml('xl/worksheets/sheet1.xml');
     expect(worksheet).toContain(
-      '<conditionalFormatting sqref="B2:C4"><cfRule type="expression" dxfId="0" priority="1" stopIfTrue="1"><formula>IF(ISNUMBER(B2),AND(B2&gt;=0,B2&lt;=8.25),FALSE())</formula>',
+      '<conditionalFormatting sqref="B2:C4"><cfRule type="expression" dxfId="0" priority="1" stopIfTrue="1"><formula>IF(AND(ISNUMBER(B2),NOT(ISLOGICAL(B2))),AND(B2&gt;=0,B2&lt;=8.25),FALSE())</formula>',
     );
     expect(worksheet).toContain(
-      '<conditionalFormatting sqref="B3"><cfRule type="expression" dxfId="1" priority="2"><formula>IF(ISNUMBER(B3),B3&lt;&gt;2,FALSE())</formula>',
+      '<conditionalFormatting sqref="B3"><cfRule type="expression" dxfId="1" priority="2"><formula>IF(AND(ISNUMBER(B3),NOT(ISLOGICAL(B3))),B3&lt;&gt;2,FALSE())</formula>',
     );
     expect(worksheet.indexOf('</conditionalFormatting>')).toBeLessThan(
       worksheet.indexOf('<dataValidations'),
@@ -4417,6 +4417,15 @@ it('discloses ambiguous, unsupported and unverified XLSX conditional rules', () 
     separateGuard.file.schemaVersion === 5 &&
       separateGuard.file.sheets[0].conditionalFormats[0].condition,
   ).toMatchObject({ kind: 'formula', expression: expect.stringContaining('IF(ISNUMBER(B2),') });
+  const separateLogicalGuard = fromSheetJSWithRules(
+    edit(worksheet, (xml) =>
+      xml.replace('IF(ISNUMBER(A2),AND(A2', 'IF(AND(ISNUMBER(A2),NOT(ISLOGICAL(B2))),AND(A2'),
+    ),
+  );
+  expect(
+    separateLogicalGuard.file.schemaVersion === 5 &&
+      separateLogicalGuard.file.sheets[0].conditionalFormats[0].condition,
+  ).toMatchObject({ kind: 'formula', expression: expect.stringContaining('NOT(ISLOGICAL(B2))') });
   check(
     edit(worksheet, (xml) => xml.replace('IF(ISNUMBER(A2),AND(A2', 'IF(ISNUMBER(B2+1),AND(A2')),
     1,

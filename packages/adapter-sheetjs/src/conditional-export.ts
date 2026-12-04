@@ -24,9 +24,8 @@ function numericFormula(
   if (operator === 'between') test = `AND(${cell}>=${first},${cell}<=${second})`;
   else if (operator === 'notBetween') test = `OR(${cell}<${first},${cell}>${second})`;
   else test = `${cell}${comparisons[operator]}${first}`;
-  // Spreadsheet comparisons can coerce blank and nonnumeric cells. Native numeric
-  // rules match only numbers, so keep the type check inside the relative expression.
-  return `IF(ISNUMBER(${cell}),${test},FALSE())`;
+  // Calc can report a logical cell as both ISNUMBER and ISLOGICAL.
+  return `IF(AND(ISNUMBER(${cell}),NOT(ISLOGICAL(${cell}))),${test},FALSE())`;
 }
 
 function differentialFormat(style: ConditionalRule['style']) {
