@@ -20,7 +20,7 @@ const report = {
   node: process.version,
   packages: [],
   scope:
-    'Two staged pnpm packs of each built workspace package, compared to direct pnpm pack, plus an isolated consumer installed with prefer-offline. Byte reproducibility is observed on this host, not independently built or signed provenance. No publication, browser lifecycle, cross-version migration or registry installation of OpenSheet.',
+    'Two staged pnpm packs of each built workspace package, compared to direct pnpm pack, plus an isolated consumer installed with prefer-offline. The consumer checks the generated schemas and manifest against installed packages. Byte reproducibility applies to this host and build.',
 };
 const save = (flag = 'w') =>
   writeFileSync(output, JSON.stringify(report, null, 2) + '\n', { flag });
@@ -162,8 +162,58 @@ console.log(JSON.stringify({imported:names.length,values}));`;
     }),
   );
   assert.deepEqual(result, { imported: directories.length, values: [[7, 8]] });
+  for (const file of ['contract-schemas.mjs', 'verify-installed-contract.mjs'])
+    writeFileSync(join(consumer, file), readFileSync(join(root, 'scripts', file)));
+  const checkContract = (path) =>
+    JSON.parse(
+      execFileSync(process.execPath, [join(consumer, 'verify-installed-contract.mjs'), path], {
+        cwd: consumer,
+        encoding: 'utf8',
+        stdio: 'pipe',
+        timeout: 30000,
+      }),
+    );
+  report.contract = checkContract(root);
+  const manifest = JSON.parse(readFileSync(join(root, 'api-manifest.json'), 'utf8'));
+  const probe = join(consumer, 'contract-probes');
+  mkdirSync(join(probe, 'schemas'), { recursive: true });
+  const probeManifest = join(probe, 'api-manifest.json');
+  const writeProbe = (value) => writeFileSync(probeManifest, JSON.stringify(value));
+  const rejectContract = (name, expected) => {
+    assert.throws(
+      () => checkContract(probe),
+      (error) => {
+        assert.equal(error.status, 1);
+        assert.match(error.stderr, expected);
+        return true;
+      },
+    );
+    (report.contract.negativeControls ??= []).push(name);
+  };
+  for (const file of manifest.schemas)
+    writeFileSync(join(probe, file), readFileSync(join(root, file)));
+  writeProbe({
+    ...manifest,
+    schemas: manifest.schemas.filter((file) => !file.includes('named-ranges')),
+  });
+  rejectContract('omitted named-ranges schema', /API manifest schema inventory differs/);
+  writeProbe({ ...manifest, workbookMethods: [...manifest.workbookMethods, 'missingMethod'] });
+  rejectContract(
+    'claimed Workbook method missing from package',
+    /Missing installed Workbook\.missingMethod/,
+  );
+  writeProbe(manifest);
+  const commands = join(probe, 'schemas/commands.schema.json');
+  const changed = JSON.parse(readFileSync(commands, 'utf8'));
+  changed.oneOf[0].additionalProperties = true;
+  writeFileSync(commands, JSON.stringify(changed, null, 2) + '\n');
+  rejectContract(
+    'changed command schema',
+    /schemas\/commands\.schema\.json differs from installed core/,
+  );
+  save();
   const types = `
-import {createWorkbookFile, FileReader, type WorkbookFile} from '@opensheetjs/core';
+import {createWorkbookFile, FileReader, type Workbook, type WorkbookFile} from '@opensheetjs/core';
 import {parseFormula, evaluateFormula} from '@opensheetjs/formula';
 import {toSheetJS} from '@opensheetjs/adapter-sheetjs';
 import {exportRange} from '@opensheetjs/formats';
@@ -175,7 +225,10 @@ import {definePlugin} from '@opensheetjs/plugin-sdk';
 import {normalizedSnapshot} from '@opensheetjs/testing';
 const file: WorkbookFile = createWorkbookFile();
 const reader = new FileReader(file);
-void [reader,toSheetJS(file),exportRange,createOpenSheet,ReactView,VueView,CanvasGrid,definePlugin,normalizedSnapshot(file),evaluateFormula(parseFormula('1+1'),()=>null)];
+type Sheet = ReturnType<Workbook['getSheets']>[number];
+type SheetMethod = { [K in keyof Sheet]-?: Sheet[K] extends (...args: never[]) => unknown ? K : never }[keyof Sheet];
+const sheetMethods: SheetMethod[] = ${JSON.stringify(manifest.sheetMethods)};
+void [reader,toSheetJS(file),exportRange,createOpenSheet,ReactView,VueView,CanvasGrid,definePlugin,normalizedSnapshot(file),evaluateFormula(parseFormula('1+1'),()=>null),sheetMethods];
 `;
   writeFileSync(join(consumer, 'consumer.mts'), types);
   execFileSync(
@@ -195,6 +248,7 @@ void [reader,toSheetJS(file),exportRange,createOpenSheet,ReactView,VueView,Canva
     { cwd: consumer, encoding: 'utf8', stdio: 'pipe', timeout: 120000 },
   );
   report.consumer = { ...result, types: 'passed' };
+  report.contract.sheetMethods = manifest.sheetMethods.length;
   report.finishedAt = new Date().toISOString();
   save();
   console.log('Isolated consumer: passed');

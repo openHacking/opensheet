@@ -166,6 +166,7 @@
     "schemas/workbook.schema.json",
     "schemas/workbook-validation.schema.json",
     "schemas/workbook-conditional.schema.json",
+    "schemas/workbook-named-ranges.schema.json",
     "schemas/commands.schema.json"
   ]
 }

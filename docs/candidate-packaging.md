@@ -49,6 +49,12 @@ node scripts/api-surface-diff.mjs PREVIOUS_DIR CANDIDATE_DIR NEW_CHECK.json --ex
 
 A repeat against the reference report passed. Changing the type of `CellCursor.metadataId` in a temporary candidate archive failed the check and retained the new report. Reusing an output path failed and preserved the original report. Archive integrity remains a separate verification step for candidate distribution.
 
+## Installed contract gate (2026-12-04)
+
+The release rehearsal installs all ten archives in a temporary Node consumer. It regenerates the four workbook schemas and command schema from the installed `@opensheetjs/core` and its resolved Zod dependency, then compares each file byte-for-byte with the repository's generated copy. It checks the installed version, manifest schema inventory, JSON schema versions, 36 command names, 31 listed runtime exports and 19 listed `Workbook` methods. The installed TypeScript consumer checks the five listed sheet methods. The manifest now includes the schema-6 named-ranges document. [Release report](../benchmarks/release-pack-installed-contract-2026-12-04.json), [consumer lock](../benchmarks/release-pack-installed-contract-2026-12-04.consumer-lock.yaml).
+
+The rehearsal also runs three negative controls against temporary contract copies. It rejects an omitted named-ranges schema, a declared method missing from the package and an altered command schema. CI runs the same rehearsal after the workspace build and retains the report and consumer lock. The gate covers the listed runtime names and generated JSON schemas. Review declaration changes and native binary upgrade behavior with the package API comparison and historical upgrade evidence. [CI workflow](../.github/workflows/ci.yml), [historical upgrade evidence](../benchmarks/historical-named-copy-head-abort-2026-12-03.json).
+
 ## Named-commit rehearsal (2026-12-02)
 
 `clean-build-acceptance.mjs` accepts `--commit=REF`. It resolves the full commit SHA and extracts the committed package build inputs into two fresh directories. The archive excludes working-tree edits and untracked files. Both extractions reject tracked `dist` or `node_modules` entries before installing dependencies. Leaving out `--commit` retains the working-tree copy mode for development probes.
