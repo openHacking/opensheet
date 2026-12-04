@@ -1,0 +1,915 @@
+{
+  "startedAt": "2026-12-04T07:00:58.014Z",
+  "source": {
+    "algorithm": "sha256-path-length-content-v1",
+    "files": 465,
+    "sha256": "74d9eb5dc9a3bec773f7fa5d5305601edb6eb4def5ba373a6ae1aff0e0b4a602"
+  },
+  "node": "v22.19.0",
+  "writer": "writeXlsx",
+  "scope": "Two synthetic openpyxl workbooks, OpenSheet export, and isolated LibreOffice headless recalculation with openpyxl inspection. Excel, native visual review and the full date compatibility profile are outside this run.",
+  "systems": [
+    {
+      "system": "1900",
+      "command": "convert /Volumes/github/private/opensheet/benchmarks/date-system-openpyxl-2026-11-22/dates-1900.xlsx as a Calc document -> /Volumes/github/private/opensheet/benchmarks/date-system-reader-stable-2026-12-04/reader/dates-1900.xlsx using filter : Calc Office Open XML\nconvert /Volumes/github/private/opensheet/benchmarks/date-system-reader-stable-2026-12-04/opensheet-1900.xlsx as a Calc document -> /Volumes/github/private/opensheet/benchmarks/date-system-reader-stable-2026-12-04/reader/opensheet-1900.xlsx using filter : Calc Office Open XML\n",
+      "inputSha256": "89934c9456486c61e6c26baf6217a5f92567d1db0147e65b0209dbccd2e1b5ed",
+      "files": [
+        {
+          "path": "benchmarks/date-system-openpyxl-2026-11-22/dates-1900.xlsx",
+          "sha256": "89934c9456486c61e6c26baf6217a5f92567d1db0147e65b0209dbccd2e1b5ed"
+        },
+        {
+          "path": "benchmarks/date-system-reader-stable-2026-12-04/opensheet-1900.xlsx",
+          "sha256": "a526feb486af89cadf53d33fa5492d9d535385fdb6a5370c9715be8095863815"
+        },
+        {
+          "path": "benchmarks/date-system-reader-stable-2026-12-04/reader/dates-1900.xlsx",
+          "sha256": "fdd5a0f59d3ed55d0d2586ec2313d58399764b6597b9469e4524108f0a576176"
+        },
+        {
+          "path": "benchmarks/date-system-reader-stable-2026-12-04/reader/opensheet-1900.xlsx",
+          "sha256": "27546ee9ea8c338e861dcd6ce36d4a839bf2113848e46affd5ab04fb2e45c332"
+        }
+      ],
+      "independent": {
+        "reader": "openpyxl 3.1.5",
+        "files": [
+          {
+            "system": "1900",
+            "dates": [
+              "1904-01-02T00:00:00",
+              "2024-02-29T12:30:00",
+              "2100-03-01T00:00:00"
+            ],
+            "formats": [
+              "yyyy-mm-dd",
+              "yyyy-mm-dd hh:mm",
+              "yyyy-mm-dd"
+            ],
+            "formula": "=A2-A1",
+            "cached": null,
+            "rawSerials": [
+              "1463",
+              "45351.52083333334",
+              "73110"
+            ],
+            "rawFormulaCache": null
+          },
+          {
+            "system": "1900",
+            "dates": [
+              "1904-01-02T00:00:00",
+              "2024-02-29T12:30:00",
+              "2100-03-01T00:00:00"
+            ],
+            "formats": [
+              "yyyy-mm-dd",
+              "yyyy-mm-dd hh:mm",
+              "yyyy-mm-dd"
+            ],
+            "formula": "=A2-A1",
+            "cached": null,
+            "rawSerials": [
+              "1463",
+              "45351.52083333334",
+              "73110"
+            ],
+            "rawFormulaCache": null
+          },
+          {
+            "system": "1900",
+            "dates": [
+              "1904-01-02T00:00:00",
+              "2024-02-29T12:30:00",
+              "2100-03-01T00:00:00"
+            ],
+            "formats": [
+              "yyyy\\-mm\\-dd",
+              "yyyy\\-mm\\-dd\\ hh:mm",
+              "yyyy\\-mm\\-dd"
+            ],
+            "formula": "=A2-A1",
+            "cached": 43888.5208333333,
+            "rawSerials": [
+              "1463",
+              "45351.5208333333",
+              "73110"
+            ],
+            "rawFormulaCache": "43888.5208333333"
+          },
+          {
+            "system": "1900",
+            "dates": [
+              "1904-01-02T00:00:00",
+              "2024-02-29T12:30:00",
+              "2100-03-01T00:00:00"
+            ],
+            "formats": [
+              "yyyy\\-mm\\-dd",
+              "yyyy\\-mm\\-dd\\ hh:mm",
+              "yyyy\\-mm\\-dd"
+            ],
+            "formula": "=A2-A1",
+            "cached": 43888.5208333333,
+            "rawSerials": [
+              "1463",
+              "45351.5208333333",
+              "73110"
+            ],
+            "rawFormulaCache": "43888.5208333333"
+          }
+        ]
+      },
+      "openSheet": [
+        {
+          "system": "1900",
+          "values": [
+            [
+              1463
+            ],
+            [
+              45351.52083333334
+            ],
+            [
+              73110
+            ]
+          ],
+          "display": [
+            [
+              "1904-01-02"
+            ],
+            [
+              "2024-02-29 12:30"
+            ],
+            [
+              "2100-03-01"
+            ]
+          ],
+          "formula": {
+            "type": "formula",
+            "expression": "A2-A1"
+          },
+          "calculated": 43888.52083333334,
+          "report": {
+            "adapterVersion": "0.2.0-dev.0",
+            "sourceFormat": "SheetJS",
+            "summary": {
+              "exact": 5,
+              "approximated": 0,
+              "dropped": 1,
+              "blocked": 0
+            },
+            "issues": [
+              {
+                "code": "UNSUPPORTED_METADATA",
+                "feature": "!margins",
+                "message": "Worksheet metadata !margins is not preserved",
+                "action": "dropped",
+                "severity": "warning",
+                "sheetId": "sheet_0b8d5ee5e78f45c8acc6d67f6a104adc",
+                "count": 1
+              },
+              {
+                "code": "DATA_INTERCHANGE",
+                "feature": "xlsx-container",
+                "message": "Data conversion only: embedded images, charts, macros, and unknown file parts are not preserved",
+                "action": "preserved",
+                "severity": "info",
+                "count": 1
+              }
+            ],
+            "omittedIssueOccurrences": 0
+          }
+        },
+        {
+          "system": "1900",
+          "values": [
+            [
+              1463
+            ],
+            [
+              45351.52083333334
+            ],
+            [
+              73110
+            ]
+          ],
+          "display": [
+            [
+              "1904-01-02"
+            ],
+            [
+              "2024-02-29 12:30"
+            ],
+            [
+              "2100-03-01"
+            ]
+          ],
+          "formula": {
+            "type": "formula",
+            "expression": "A2-A1"
+          },
+          "calculated": 43888.52083333334,
+          "report": {
+            "adapterVersion": "0.2.0-dev.0",
+            "sourceFormat": "SheetJS",
+            "summary": {
+              "exact": 5,
+              "approximated": 0,
+              "dropped": 0,
+              "blocked": 0
+            },
+            "issues": [
+              {
+                "code": "DATA_INTERCHANGE",
+                "feature": "xlsx-container",
+                "message": "Data conversion only: embedded images, charts, macros, and unknown file parts are not preserved",
+                "action": "preserved",
+                "severity": "info",
+                "count": 1
+              }
+            ],
+            "omittedIssueOccurrences": 0
+          }
+        },
+        {
+          "system": "1900",
+          "values": [
+            [
+              1463
+            ],
+            [
+              45351.5208333333
+            ],
+            [
+              73110
+            ]
+          ],
+          "display": [
+            [
+              "1904-01-02"
+            ],
+            [
+              "2024-02-29 12:30"
+            ],
+            [
+              "2100-03-01"
+            ]
+          ],
+          "formula": {
+            "type": "formula",
+            "expression": "A2-A1"
+          },
+          "calculated": 43888.5208333333,
+          "report": {
+            "adapterVersion": "0.2.0-dev.0",
+            "sourceFormat": "SheetJS",
+            "summary": {
+              "exact": 5,
+              "approximated": 0,
+              "dropped": 3,
+              "blocked": 0
+            },
+            "issues": [
+              {
+                "code": "WORKSHEET_SELECTION_DROPPED",
+                "feature": "worksheet-selection",
+                "action": "dropped",
+                "severity": "warning",
+                "message": "Worksheet selection and active cell are not imported",
+                "count": 1
+              },
+              {
+                "code": "WORKSHEET_ACTIVE_TAB_DROPPED",
+                "feature": "worksheet-view",
+                "action": "dropped",
+                "severity": "warning",
+                "message": "Worksheet tab selection is not imported",
+                "count": 1
+              },
+              {
+                "code": "UNSUPPORTED_METADATA",
+                "feature": "!margins",
+                "message": "Worksheet metadata !margins is not preserved",
+                "action": "dropped",
+                "severity": "warning",
+                "sheetId": "sheet_e21804c8c97e4835886681b28b7e6c20",
+                "count": 1
+              },
+              {
+                "code": "DATA_INTERCHANGE",
+                "feature": "xlsx-container",
+                "message": "Data conversion only: embedded images, charts, macros, and unknown file parts are not preserved",
+                "action": "preserved",
+                "severity": "info",
+                "count": 1
+              }
+            ],
+            "omittedIssueOccurrences": 0
+          }
+        },
+        {
+          "system": "1900",
+          "values": [
+            [
+              1463
+            ],
+            [
+              45351.5208333333
+            ],
+            [
+              73110
+            ]
+          ],
+          "display": [
+            [
+              "1904-01-02"
+            ],
+            [
+              "2024-02-29 12:30"
+            ],
+            [
+              "2100-03-01"
+            ]
+          ],
+          "formula": {
+            "type": "formula",
+            "expression": "A2-A1"
+          },
+          "calculated": 43888.5208333333,
+          "report": {
+            "adapterVersion": "0.2.0-dev.0",
+            "sourceFormat": "SheetJS",
+            "summary": {
+              "exact": 5,
+              "approximated": 0,
+              "dropped": 3,
+              "blocked": 0
+            },
+            "issues": [
+              {
+                "code": "WORKSHEET_SELECTION_DROPPED",
+                "feature": "worksheet-selection",
+                "action": "dropped",
+                "severity": "warning",
+                "message": "Worksheet selection and active cell are not imported",
+                "count": 1
+              },
+              {
+                "code": "WORKSHEET_ACTIVE_TAB_DROPPED",
+                "feature": "worksheet-view",
+                "action": "dropped",
+                "severity": "warning",
+                "message": "Worksheet tab selection is not imported",
+                "count": 1
+              },
+              {
+                "code": "UNSUPPORTED_METADATA",
+                "feature": "!margins",
+                "message": "Worksheet metadata !margins is not preserved",
+                "action": "dropped",
+                "severity": "warning",
+                "sheetId": "sheet_8d0f553324eb436e91fbff2c79b4a318",
+                "count": 1
+              },
+              {
+                "code": "DATA_INTERCHANGE",
+                "feature": "xlsx-container",
+                "message": "Data conversion only: embedded images, charts, macros, and unknown file parts are not preserved",
+                "action": "preserved",
+                "severity": "info",
+                "count": 1
+              }
+            ],
+            "omittedIssueOccurrences": 0
+          }
+        }
+      ],
+      "changes": {
+        "sourceToOpenSheet": {
+          "serialSteps": [
+            0,
+            0,
+            0
+          ],
+          "formatsChanged": [
+            false,
+            false,
+            false
+          ]
+        },
+        "sourceToCalc": {
+          "serialSteps": [
+            0,
+            -6,
+            0
+          ],
+          "formatsChanged": [
+            true,
+            true,
+            true
+          ]
+        },
+        "openSheetToCalc": {
+          "serialSteps": [
+            0,
+            -6,
+            0
+          ],
+          "formatsChanged": [
+            true,
+            true,
+            true
+          ]
+        }
+      },
+      "exportReport": {
+        "adapterVersion": "0.2.0-dev.0",
+        "sourceFormat": "SheetJS",
+        "summary": {
+          "exact": 4,
+          "approximated": 1,
+          "dropped": 1,
+          "blocked": 0
+        },
+        "issues": [
+          {
+            "code": "RECALC_REQUIRED",
+            "feature": "formula",
+            "message": "Formula result requires recalculation in the target application",
+            "action": "approximated",
+            "severity": "warning",
+            "sheetId": "sheet_8387c0cbba7f49dc96a999470be5b17b",
+            "address": "B1",
+            "count": 1
+          },
+          {
+            "code": "UNSUPPORTED_METADATA",
+            "feature": "!margins",
+            "message": "Worksheet metadata !margins is not preserved",
+            "action": "dropped",
+            "severity": "warning",
+            "sheetId": "sheet_8387c0cbba7f49dc96a999470be5b17b",
+            "count": 1
+          }
+        ],
+        "omittedIssueOccurrences": 0
+      }
+    },
+    {
+      "system": "1904",
+      "command": "convert /Volumes/github/private/opensheet/benchmarks/date-system-openpyxl-2026-11-22/dates-1904.xlsx as a Calc document -> /Volumes/github/private/opensheet/benchmarks/date-system-reader-stable-2026-12-04/reader/dates-1904.xlsx using filter : Calc Office Open XML\nconvert /Volumes/github/private/opensheet/benchmarks/date-system-reader-stable-2026-12-04/opensheet-1904.xlsx as a Calc document -> /Volumes/github/private/opensheet/benchmarks/date-system-reader-stable-2026-12-04/reader/opensheet-1904.xlsx using filter : Calc Office Open XML\n",
+      "inputSha256": "6c759c252c9464da154e360afb419a54edb9ce6d8fac71bf283c39c2538a639e",
+      "files": [
+        {
+          "path": "benchmarks/date-system-openpyxl-2026-11-22/dates-1904.xlsx",
+          "sha256": "6c759c252c9464da154e360afb419a54edb9ce6d8fac71bf283c39c2538a639e"
+        },
+        {
+          "path": "benchmarks/date-system-reader-stable-2026-12-04/opensheet-1904.xlsx",
+          "sha256": "0f9aa3e54811b49efeaaddba5674739e82d7d0fb8fc2b402e0ba2abe25adeffe"
+        },
+        {
+          "path": "benchmarks/date-system-reader-stable-2026-12-04/reader/dates-1904.xlsx",
+          "sha256": "afe96938ecc33e83a4999f1f6d0a21b6342448ecb2fb2d3559115382e3702fe7"
+        },
+        {
+          "path": "benchmarks/date-system-reader-stable-2026-12-04/reader/opensheet-1904.xlsx",
+          "sha256": "24d060d5eb77895917b98978dec8e6891fdca07604c251624d52736e6fd8655c"
+        }
+      ],
+      "independent": {
+        "reader": "openpyxl 3.1.5",
+        "files": [
+          {
+            "system": "1904",
+            "dates": [
+              "1904-01-02T00:00:00",
+              "2024-02-29T12:30:00",
+              "2100-03-01T00:00:00"
+            ],
+            "formats": [
+              "yyyy-mm-dd",
+              "yyyy-mm-dd hh:mm",
+              "yyyy-mm-dd"
+            ],
+            "formula": "=A2-A1",
+            "cached": null,
+            "rawSerials": [
+              "1",
+              "43889.52083333334",
+              "71648"
+            ],
+            "rawFormulaCache": null
+          },
+          {
+            "system": "1904",
+            "dates": [
+              "1904-01-02T00:00:00",
+              "2024-02-29T12:30:00",
+              "2100-03-01T00:00:00"
+            ],
+            "formats": [
+              "yyyy-mm-dd",
+              "yyyy-mm-dd hh:mm",
+              "yyyy-mm-dd"
+            ],
+            "formula": "=A2-A1",
+            "cached": null,
+            "rawSerials": [
+              "1",
+              "43889.52083333334",
+              "71648"
+            ],
+            "rawFormulaCache": null
+          },
+          {
+            "system": "1904",
+            "dates": [
+              "1904-01-02T00:00:00",
+              "2024-02-29T12:30:00",
+              "2100-03-01T00:00:00"
+            ],
+            "formats": [
+              "yyyy\\-mm\\-dd",
+              "yyyy\\-mm\\-dd\\ hh:mm",
+              "yyyy\\-mm\\-dd"
+            ],
+            "formula": "=A2-A1",
+            "cached": 43888.5208333333,
+            "rawSerials": [
+              "1",
+              "43889.5208333333",
+              "71648"
+            ],
+            "rawFormulaCache": "43888.5208333333"
+          },
+          {
+            "system": "1904",
+            "dates": [
+              "1904-01-02T00:00:00",
+              "2024-02-29T12:30:00",
+              "2100-03-01T00:00:00"
+            ],
+            "formats": [
+              "yyyy\\-mm\\-dd",
+              "yyyy\\-mm\\-dd\\ hh:mm",
+              "yyyy\\-mm\\-dd"
+            ],
+            "formula": "=A2-A1",
+            "cached": 43888.5208333333,
+            "rawSerials": [
+              "1",
+              "43889.5208333333",
+              "71648"
+            ],
+            "rawFormulaCache": "43888.5208333333"
+          }
+        ]
+      },
+      "openSheet": [
+        {
+          "system": "1904",
+          "values": [
+            [
+              1
+            ],
+            [
+              43889.52083333334
+            ],
+            [
+              71648
+            ]
+          ],
+          "display": [
+            [
+              "1904-01-02"
+            ],
+            [
+              "2024-02-29 12:30"
+            ],
+            [
+              "2100-03-01"
+            ]
+          ],
+          "formula": {
+            "type": "formula",
+            "expression": "A2-A1"
+          },
+          "calculated": 43888.52083333334,
+          "report": {
+            "adapterVersion": "0.2.0-dev.0",
+            "sourceFormat": "SheetJS",
+            "summary": {
+              "exact": 5,
+              "approximated": 0,
+              "dropped": 1,
+              "blocked": 0
+            },
+            "issues": [
+              {
+                "code": "UNSUPPORTED_METADATA",
+                "feature": "!margins",
+                "message": "Worksheet metadata !margins is not preserved",
+                "action": "dropped",
+                "severity": "warning",
+                "sheetId": "sheet_3d2055e5abcc44569dc8851049c248b8",
+                "count": 1
+              },
+              {
+                "code": "DATA_INTERCHANGE",
+                "feature": "xlsx-container",
+                "message": "Data conversion only: embedded images, charts, macros, and unknown file parts are not preserved",
+                "action": "preserved",
+                "severity": "info",
+                "count": 1
+              }
+            ],
+            "omittedIssueOccurrences": 0
+          }
+        },
+        {
+          "system": "1904",
+          "values": [
+            [
+              1
+            ],
+            [
+              43889.52083333334
+            ],
+            [
+              71648
+            ]
+          ],
+          "display": [
+            [
+              "1904-01-02"
+            ],
+            [
+              "2024-02-29 12:30"
+            ],
+            [
+              "2100-03-01"
+            ]
+          ],
+          "formula": {
+            "type": "formula",
+            "expression": "A2-A1"
+          },
+          "calculated": 43888.52083333334,
+          "report": {
+            "adapterVersion": "0.2.0-dev.0",
+            "sourceFormat": "SheetJS",
+            "summary": {
+              "exact": 5,
+              "approximated": 0,
+              "dropped": 0,
+              "blocked": 0
+            },
+            "issues": [
+              {
+                "code": "DATA_INTERCHANGE",
+                "feature": "xlsx-container",
+                "message": "Data conversion only: embedded images, charts, macros, and unknown file parts are not preserved",
+                "action": "preserved",
+                "severity": "info",
+                "count": 1
+              }
+            ],
+            "omittedIssueOccurrences": 0
+          }
+        },
+        {
+          "system": "1904",
+          "values": [
+            [
+              1
+            ],
+            [
+              43889.5208333333
+            ],
+            [
+              71648
+            ]
+          ],
+          "display": [
+            [
+              "1904-01-02"
+            ],
+            [
+              "2024-02-29 12:30"
+            ],
+            [
+              "2100-03-01"
+            ]
+          ],
+          "formula": {
+            "type": "formula",
+            "expression": "A2-A1"
+          },
+          "calculated": 43888.5208333333,
+          "report": {
+            "adapterVersion": "0.2.0-dev.0",
+            "sourceFormat": "SheetJS",
+            "summary": {
+              "exact": 5,
+              "approximated": 0,
+              "dropped": 3,
+              "blocked": 0
+            },
+            "issues": [
+              {
+                "code": "WORKSHEET_SELECTION_DROPPED",
+                "feature": "worksheet-selection",
+                "action": "dropped",
+                "severity": "warning",
+                "message": "Worksheet selection and active cell are not imported",
+                "count": 1
+              },
+              {
+                "code": "WORKSHEET_ACTIVE_TAB_DROPPED",
+                "feature": "worksheet-view",
+                "action": "dropped",
+                "severity": "warning",
+                "message": "Worksheet tab selection is not imported",
+                "count": 1
+              },
+              {
+                "code": "UNSUPPORTED_METADATA",
+                "feature": "!margins",
+                "message": "Worksheet metadata !margins is not preserved",
+                "action": "dropped",
+                "severity": "warning",
+                "sheetId": "sheet_6cab3feb7d8348c9ba1749357b3340b4",
+                "count": 1
+              },
+              {
+                "code": "DATA_INTERCHANGE",
+                "feature": "xlsx-container",
+                "message": "Data conversion only: embedded images, charts, macros, and unknown file parts are not preserved",
+                "action": "preserved",
+                "severity": "info",
+                "count": 1
+              }
+            ],
+            "omittedIssueOccurrences": 0
+          }
+        },
+        {
+          "system": "1904",
+          "values": [
+            [
+              1
+            ],
+            [
+              43889.5208333333
+            ],
+            [
+              71648
+            ]
+          ],
+          "display": [
+            [
+              "1904-01-02"
+            ],
+            [
+              "2024-02-29 12:30"
+            ],
+            [
+              "2100-03-01"
+            ]
+          ],
+          "formula": {
+            "type": "formula",
+            "expression": "A2-A1"
+          },
+          "calculated": 43888.5208333333,
+          "report": {
+            "adapterVersion": "0.2.0-dev.0",
+            "sourceFormat": "SheetJS",
+            "summary": {
+              "exact": 5,
+              "approximated": 0,
+              "dropped": 3,
+              "blocked": 0
+            },
+            "issues": [
+              {
+                "code": "WORKSHEET_SELECTION_DROPPED",
+                "feature": "worksheet-selection",
+                "action": "dropped",
+                "severity": "warning",
+                "message": "Worksheet selection and active cell are not imported",
+                "count": 1
+              },
+              {
+                "code": "WORKSHEET_ACTIVE_TAB_DROPPED",
+                "feature": "worksheet-view",
+                "action": "dropped",
+                "severity": "warning",
+                "message": "Worksheet tab selection is not imported",
+                "count": 1
+              },
+              {
+                "code": "UNSUPPORTED_METADATA",
+                "feature": "!margins",
+                "message": "Worksheet metadata !margins is not preserved",
+                "action": "dropped",
+                "severity": "warning",
+                "sheetId": "sheet_f04d9a6b34b24939b85aa998966e089f",
+                "count": 1
+              },
+              {
+                "code": "DATA_INTERCHANGE",
+                "feature": "xlsx-container",
+                "message": "Data conversion only: embedded images, charts, macros, and unknown file parts are not preserved",
+                "action": "preserved",
+                "severity": "info",
+                "count": 1
+              }
+            ],
+            "omittedIssueOccurrences": 0
+          }
+        }
+      ],
+      "changes": {
+        "sourceToOpenSheet": {
+          "serialSteps": [
+            0,
+            0,
+            0
+          ],
+          "formatsChanged": [
+            false,
+            false,
+            false
+          ]
+        },
+        "sourceToCalc": {
+          "serialSteps": [
+            0,
+            -6,
+            0
+          ],
+          "formatsChanged": [
+            true,
+            true,
+            true
+          ]
+        },
+        "openSheetToCalc": {
+          "serialSteps": [
+            0,
+            -6,
+            0
+          ],
+          "formatsChanged": [
+            true,
+            true,
+            true
+          ]
+        }
+      },
+      "exportReport": {
+        "adapterVersion": "0.2.0-dev.0",
+        "sourceFormat": "SheetJS",
+        "summary": {
+          "exact": 4,
+          "approximated": 1,
+          "dropped": 1,
+          "blocked": 0
+        },
+        "issues": [
+          {
+            "code": "RECALC_REQUIRED",
+            "feature": "formula",
+            "message": "Formula result requires recalculation in the target application",
+            "action": "approximated",
+            "severity": "warning",
+            "sheetId": "sheet_202f322223804cdeb71c229c5a43750e",
+            "address": "B1",
+            "count": 1
+          },
+          {
+            "code": "UNSUPPORTED_METADATA",
+            "feature": "!margins",
+            "message": "Worksheet metadata !margins is not preserved",
+            "action": "dropped",
+            "severity": "warning",
+            "sheetId": "sheet_202f322223804cdeb71c229c5a43750e",
+            "count": 1
+          }
+        ],
+        "omittedIssueOccurrences": 0
+      }
+    }
+  ],
+  "build": {
+    "core": "8d636122c76faf223789ccae906de6e0805a6c4089f9b9b278b2a0985edcd7f7",
+    "formula": "fea7f6643152379cc64c3b8a4143545770358d54b25686a21d483c4e7f7ac1b7",
+    "adapter-sheetjs": "badc09fc50020ac106ad5737fe79744fc6b54a3f71b708083af887ff8a285b16"
+  },
+  "inspectorSha256": "60eea22d4b71d557e967e7d93e74e89ce7dddfbada84822e542126a1e112f329",
+  "readerVersion": "LibreOffice 26.8.2.2 9dea406ab7695df6325b11b0e19fdca8db4b7276",
+  "finishedAt": "2026-12-04T07:01:01.152Z"
+}

@@ -1,0 +1,62 @@
+{
+  "reader": "LibreOffice 26.8.2.2 9dea406ab7695df6325b11b0e19fdca8db4b7276",
+  "system": "macOS 26.5 arm64",
+  "independentReader": "openpyxl 3.1.5",
+  "render": {
+    "filter": "calc_pdf_Export",
+    "SinglePageSheets": true,
+    "page": 1,
+    "dpi": 130
+  },
+  "control": "Only xl/worksheets/sheet1.xml changes. A width of 18 is specified for column D.",
+  "scope": "Printed Data sheet in one local Calc version. Native editing-grid appearance and Excel are outside this review.",
+  "observations": [
+    {
+      "input": "benchmarks/local-file-review-reader-2026-12-03/reviewed.xlsx",
+      "png": "benchmarks/local-file-review-visual-2026-12-04/reviewed.png",
+      "storedDate": "2024-01-02T00:00:00",
+      "dateFormat": "yyyy\\-mm\\-dd",
+      "decimal": 0.125,
+      "printedPercent": "12.5%",
+      "printedDate": "###",
+      "printedTitle": "Merged title",
+      "mergedRanges": [
+        "A3:B3"
+      ]
+    },
+    {
+      "input": "benchmarks/local-file-review-reader-2026-12-03/calc-saved.xlsx",
+      "png": "benchmarks/local-file-review-visual-2026-12-04/calc-saved.png",
+      "storedDate": "2024-01-02T00:00:00",
+      "dateFormat": "yyyy\\-mm\\-dd",
+      "decimal": 0.125,
+      "printedPercent": "12.5%",
+      "printedDate": "###",
+      "printedTitle": "Merged title",
+      "mergedRanges": [
+        "A3:B3"
+      ]
+    },
+    {
+      "input": "benchmarks/local-file-review-visual-2026-12-04/wide-date.xlsx",
+      "png": "benchmarks/local-file-review-visual-2026-12-04/wide-date.png",
+      "storedDate": "2024-01-02T00:00:00",
+      "dateFormat": "yyyy\\-mm\\-dd",
+      "decimal": 0.125,
+      "printedPercent": "12.5%",
+      "printedDate": "2024-01-02",
+      "printedTitle": "Merged title",
+      "mergedRanges": [
+        "A3:B3"
+      ]
+    }
+  ],
+  "sha256": {
+    "benchmarks/local-file-review-reader-2026-12-03/reviewed.xlsx": "d6b574d6f9024d28d215ad186873a1779fb81b3c6cdf0d47ee834bc3ca4bbef1",
+    "benchmarks/local-file-review-visual-2026-12-04/reviewed.png": "df5dd7595fe29a14bef356ba5b82c1d873a389da48598e273cf716d668cb80a6",
+    "benchmarks/local-file-review-reader-2026-12-03/calc-saved.xlsx": "ec0e0f913e1f2f1a46e0b4cf6cb981e21779faf5f4b41254fa9082e7dc503d38",
+    "benchmarks/local-file-review-visual-2026-12-04/calc-saved.png": "5afb990a5b403753a88411c62ba751282a2dfa10b61051adf29f8591fbb144bd",
+    "benchmarks/local-file-review-visual-2026-12-04/wide-date.xlsx": "3fe23ed71a74027da687af76d570c814acedfa74f1c5a517fb38a48860ed9703",
+    "benchmarks/local-file-review-visual-2026-12-04/wide-date.png": "fc25b1459ac55a5b834743394f4b6bbb643a2263c7ca365acac49f96405e5c0a"
+  }
+}

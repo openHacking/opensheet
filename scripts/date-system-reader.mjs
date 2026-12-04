@@ -5,24 +5,39 @@ import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'nod
 import { tmpdir } from 'node:os';
 import { join, relative, resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
+import { parseArgs } from 'node:util';
 import * as XLSX from 'xlsx';
-import { fromSheetJS, toSheetJS } from '../packages/adapter-sheetjs/dist/index.js';
+import { fromSheetJS, toSheetJS, writeXlsx } from '../packages/adapter-sheetjs/dist/index.js';
 import { FileReader } from '../packages/core/dist/index.js';
 import { sourceFingerprint } from './benchmark-fingerprint.mjs';
 
-const [output, directory] = process.argv.slice(2);
-if (!output?.endsWith('.json') || !directory || process.argv.length !== 4)
-  throw Error('Usage: node scripts/date-system-reader.mjs NEW_REPORT.json NEW_ARTIFACT_DIRECTORY');
+const { positionals, values } = parseArgs({
+  allowPositionals: true,
+  options: { soffice: { type: 'string', default: 'soffice' }, 'byte-writer': { type: 'boolean' } },
+});
+const [output, directory] = positionals;
+if (!output?.endsWith('.json') || !directory || positionals.length !== 2)
+  throw Error(
+    'Usage: node scripts/date-system-reader.mjs NEW_REPORT.json NEW_ARTIFACT_DIRECTORY [--soffice=PATH] [--byte-writer]',
+  );
 const root = process.cwd(),
   artifacts = resolve(directory),
   temp = mkdtempSync(join(tmpdir(), 'opensheet-date-reader-'));
 const hash = (data) => createHash('sha256').update(data).digest('hex');
+function dateSerialBits(text) {
+  const value = Number(text);
+  assert(Number.isFinite(value) && value > 0, 'Expected a positive finite date serial');
+  const bits = new DataView(new ArrayBuffer(8));
+  bits.setFloat64(0, value);
+  return bits.getBigUint64(0);
+}
 const report = {
   startedAt: new Date().toISOString(),
   source: sourceFingerprint(),
   node: process.version,
+  writer: values['byte-writer'] ? 'writeXlsx' : 'toSheetJS',
   scope:
-    'Two synthetic openpyxl workbooks; OpenSheet adapter export; independent LibreOfficeDev headless save/recalculation and openpyxl inspection. No Excel, stable LibreOffice, visual review or full date compatibility.',
+    'Two synthetic openpyxl workbooks, OpenSheet export, and isolated LibreOffice headless recalculation with openpyxl inspection. Excel, native visual review and the full date compatibility profile are outside this run.',
   systems: [],
 };
 const save = () => writeFileSync(output, JSON.stringify(report, null, 2) + '\n');
@@ -38,7 +53,7 @@ try {
     ]),
   );
   report.inspectorSha256 = hash(readFileSync(join(root, 'scripts/xlsx-date-system-inspect.py')));
-  report.readerVersion = execFileSync('soffice', ['--version'], {
+  report.readerVersion = execFileSync(values.soffice, ['--version'], {
     encoding: 'utf8',
     timeout: 30000,
   }).trim();
@@ -81,13 +96,17 @@ try {
     const sourceBytes = readFileSync(source);
     assert.equal(hash(sourceBytes), evidence.sha256);
     const imported = fromSheetJS(parse(sourceBytes));
-    const exported = toSheetJS(imported.file);
+    const exported = values['byte-writer']
+      ? writeXlsx(imported.file, XLSX)
+      : toSheetJS(imported.file);
     const native = join(artifacts, `opensheet-${system}.xlsx`);
-    writeFileSync(native, XLSX.write(exported.workbook, { type: 'buffer', bookType: 'xlsx' }), {
-      flag: 'wx',
-    });
+    const nativeBytes =
+      'bytes' in exported
+        ? exported.bytes
+        : XLSX.write(exported.workbook, { type: 'buffer', bookType: 'xlsx' });
+    writeFileSync(native, nativeBytes, { flag: 'wx' });
     const command = execFileSync(
-      'soffice',
+      values.soffice,
       [
         '--headless',
         `-env:UserInstallation=${profile}`,
@@ -105,6 +124,12 @@ try {
     const paths = [source, native, control, roundtrip];
     const independent = inspect(paths);
     const openSheet = paths.map((path) => observe(readFileSync(path)));
+    const changes = (before, after) => ({
+      serialSteps: after.rawSerials.map((value, index) =>
+        Number(dateSerialBits(value) - dateSerialBits(before.rawSerials[index])),
+      ),
+      formatsChanged: after.formats.map((format, index) => format !== before.formats[index]),
+    });
     assert.equal(independent.files[0].cached, null, 'Source formula unexpectedly had a cache');
     assert.equal(
       independent.files[1].cached,
@@ -140,6 +165,11 @@ try {
       })),
       independent,
       openSheet,
+      changes: {
+        sourceToOpenSheet: changes(independent.files[0], independent.files[1]),
+        sourceToCalc: changes(independent.files[0], independent.files[2]),
+        openSheetToCalc: changes(independent.files[1], independent.files[3]),
+      },
       exportReport: exported.report,
     });
     save();

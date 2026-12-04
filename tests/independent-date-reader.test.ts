@@ -2,17 +2,25 @@ import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import { expect, it } from 'vitest';
 
-it('pins independent 1900 and 1904 date round trips and recalculated formula caches', () => {
-  const report = JSON.parse(
-    readFileSync('benchmarks/date-system-reader-verified-2026-11-22.json', 'utf8'),
-  );
+it.each([
+  ['LibreOfficeDev 26.8', 'date-system-reader-verified-2026-11-22.json'],
+  ['LibreOffice 26.8.2.2', 'date-system-reader-stable-2026-12-04.json'],
+])('pins 1900 and 1904 round trips and recalculated caches in %s', (reader, filename) => {
+  const report = JSON.parse(readFileSync(`benchmarks/${filename}`, 'utf8'));
   expect(report.error).toBeUndefined();
-  expect(report.readerVersion).toContain('LibreOfficeDev 26.8');
+  expect(report.readerVersion).toContain(reader);
+  if (reader.startsWith('LibreOffice ')) expect(report.writer).toBe('writeXlsx');
   expect(report.systems.map((system: { system: string }) => system.system)).toEqual([
     '1900',
     '1904',
   ]);
   for (const system of report.systems) {
+    if (report.writer === 'writeXlsx')
+      expect(system.changes).toEqual({
+        sourceToOpenSheet: { serialSteps: [0, 0, 0], formatsChanged: [false, false, false] },
+        sourceToCalc: { serialSteps: [0, -6, 0], formatsChanged: [true, true, true] },
+        openSheetToCalc: { serialSteps: [0, -6, 0], formatsChanged: [true, true, true] },
+      });
     expect(system.files).toHaveLength(4);
     for (const file of system.files)
       expect(createHash('sha256').update(readFileSync(file.path)).digest('hex')).toBe(file.sha256);
