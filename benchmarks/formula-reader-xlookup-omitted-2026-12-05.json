@@ -1,0 +1,98 @@
+{
+  "schemaVersion": 1,
+  "dateSystem": "1900",
+  "tags": [
+    "lookup-omitted-options"
+  ],
+  "date": "2026-12-04T17:56:16.655Z",
+  "reader": "LibreOfficeDev 26.8.0.0.alpha0 2c87e51eeaa2b413ff4ae097b2705eea1995d8e5",
+  "sourceCommit": "fa6decd75c9bf7d7fe9e9a96bb7dfbc863c93e5b",
+  "sourceDirty": true,
+  "provenance": "Synthetic public formula corpus; expected results hand-authored, cached actual results produced by LibreOffice conversion, decoded by SheetJS. No OpenSheet-generated expected values.",
+  "fixtureSha256": "9a717f79c62d8e3d9d4fbe9d7df737962f6c74c1df0100683781f2502b6819df",
+  "sourceWorkbook": "formula-reader-xlookup-omitted-2026-12-05.source.xlsx",
+  "sourceSha256": "f1ea101f8ab777ba199d9ce53e308cca6ebdbac5815f8f96a733a8118f05e855",
+  "recalculatedWorkbook": "formula-reader-xlookup-omitted-2026-12-05.recalculated.xlsx",
+  "recalculatedSha256": "e15255a5f351b9318040f3cfbdf857eb8cc22c7a2af6ba105e27dbd9747127c4",
+  "conversionLog": "convert /var/folders/t4/5jpgr2kj5ygcf_9jq59b0ykm0000gn/T/opensheet-reader-J5eToE/semantics.xlsx as a Calc document -> /private/var/folders/t4/5jpgr2kj5ygcf_9jq59b0ykm0000gn/T/opensheet-reader-J5eToE/recalculated/semantics.xlsx using filter : Calc MS Excel 2007 XML",
+  "observations": [
+    {
+      "expression": "XLOOKUP(2,G1:G5,H1:H5,,,-1)",
+      "tag": "lookup-omitted-options",
+      "expected": 21,
+      "actual": 21,
+      "agrees": true,
+      "readerFormula": "XLOOKUP(2,G1:G5,H1:H5,,,-1)"
+    },
+    {
+      "expression": "XLOOKUP(2,G1:G5,H1:H5,,,)",
+      "tag": "lookup-omitted-options",
+      "expected": 20,
+      "actual": {
+        "error": "#VALUE!"
+      },
+      "agrees": false,
+      "readerFormula": "XLOOKUP(2,G1:G5,H1:H5,,,)"
+    },
+    {
+      "expression": "XLOOKUP(3,G1:G5,H1:H5,,1)",
+      "tag": "lookup-omitted-options",
+      "expected": 40,
+      "actual": 40,
+      "agrees": true,
+      "readerFormula": "XLOOKUP(3,G1:G5,H1:H5,,1)"
+    },
+    {
+      "expression": "XLOOKUP(3,G1:G5,H1:H5,,0,-1)",
+      "tag": "lookup-omitted-options",
+      "expected": {
+        "error": "#N/A"
+      },
+      "actual": {
+        "error": "#N/A"
+      },
+      "agrees": true,
+      "readerFormula": "XLOOKUP(3,G1:G5,H1:H5,,0,-1)"
+    },
+    {
+      "expression": "XLOOKUP(3,G1:G5,H1:H5,,,2)",
+      "tag": "lookup-omitted-options",
+      "expected": {
+        "error": "#N/A"
+      },
+      "actual": {
+        "error": "#N/A"
+      },
+      "agrees": true,
+      "readerFormula": "XLOOKUP(3,G1:G5,H1:H5,,,2)"
+    },
+    {
+      "expression": "XLOOKUP(3,G1:G5,H1:H5,\"\",,2)",
+      "tag": "lookup-omitted-options",
+      "expected": "",
+      "actual": "",
+      "agrees": true,
+      "readerFormula": "XLOOKUP(3,G1:G5,H1:H5,\"\",,2)"
+    },
+    {
+      "expression": "XLOOKUP(2,G1:G5,H1:H5,1/0,,-1)",
+      "tag": "lookup-omitted-options",
+      "expected": 21,
+      "actual": 21,
+      "agrees": true,
+      "readerFormula": "XLOOKUP(2,G1:G5,H1:H5,1/0,,-1)"
+    },
+    {
+      "expression": "XLOOKUP(2,G1:G5,H1:H5,,,0)",
+      "tag": "lookup-omitted-options",
+      "expected": {
+        "error": "#VALUE!"
+      },
+      "actual": {
+        "error": "#VALUE!"
+      },
+      "agrees": true,
+      "readerFormula": "XLOOKUP(2,G1:G5,H1:H5,,,0)"
+    }
+  ]
+}

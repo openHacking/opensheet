@@ -1,8 +1,10 @@
+import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import { expect, it } from 'vitest';
 import * as XLSX from 'xlsx';
-import { fromSheetJS, toSheetJS } from '@opensheetjs/adapter-sheetjs';
+import { fromSheetJS, toSheetJS, toXlsxFormula } from '@opensheetjs/adapter-sheetjs';
 import { Workbook } from '@opensheetjs/core';
+import { formulaCorpus } from './fixtures/formula-corpus.js';
 
 it('reports independently observed lookup interoperability risks on import and export', () => {
   const bytes = readFileSync(
@@ -88,5 +90,53 @@ it('preserves empty XLOOKUP arguments through XLSX and recalculation', async () 
     expect(await lookup.range('C1').getValues()).toEqual([[22]]);
   } finally {
     await book.deleteStorage();
+  }
+});
+
+it.each([
+  ['XLOOKUP(2,A1:A3,B1:B3,,,)', '_xlfn.XLOOKUP(2,A1:A3,B1:B3)'],
+  ['XLOOKUP(2,A1:A3,B1:B3,,0, )', '_xlfn.XLOOKUP(2,A1:A3,B1:B3,,0)'],
+  ['XLOOKUP(2,A1:A3,B1:B3,"",,)', '_xlfn.XLOOKUP(2,A1:A3,B1:B3,"")'],
+  ['XLOOKUP(2,A1:A3,B1:B3,,,-1)', '_xlfn.XLOOKUP(2,A1:A3,B1:B3,,,-1)'],
+  [
+    `IF(TRUE,XLOOKUP(XLOOKUP(1,A1:A3,B1:B3,,,),A1:A3,'X,)'!B1:B3,,,),"XLOOKUP(,,)")`,
+    `IF(TRUE,_xlfn.XLOOKUP(_xlfn.XLOOKUP(1,A1:A3,B1:B3),A1:A3,'X,)'!B1:B3),"XLOOKUP(,,)")`,
+  ],
+  ['XLOOKUP(2,A1:A3,,,,)', '_xlfn.XLOOKUP(2,A1:A3,,,,)'],
+  ['XLOOKUP(2,A1:A3,B1:B3,0,0,0,)', '_xlfn.XLOOKUP(2,A1:A3,B1:B3,0,0,0,)'],
+  ['XLOOKUP(2,{1,2},{3,4},)', '_xlfn.XLOOKUP(2,{1,2},{3,4},)'],
+])('exports lookup arguments in %s', (expression, expected) => {
+  expect(toXlsxFormula(expression)).toBe(expected);
+  expect(toXlsxFormula(expected)).toBe(expected);
+});
+
+it('pins the reader results before and after canonicalizing XLOOKUP export', () => {
+  const cases = formulaCorpus.filter(([, , tag]) => tag === 'lookup-omitted-options');
+  const load = (name: string) => readFileSync(new URL(`../benchmarks/${name}`, import.meta.url));
+  const read = (name: string, sha: string) => {
+    const bytes = load(name);
+    expect(createHash('sha256').update(bytes).digest('hex')).toBe(sha);
+    return XLSX.read(bytes, { xlfn: true, sheetStubs: true }).Sheets.Semantics;
+  };
+  for (const kind of ['omitted', 'export']) {
+    const report = JSON.parse(load(`formula-reader-xlookup-${kind}-2026-12-05.json`).toString());
+    const original = read(report.sourceWorkbook, report.sourceSha256);
+    const recalculated = read(report.recalculatedWorkbook, report.recalculatedSha256);
+    expect(report.observations).toHaveLength(cases.length);
+    for (const [index, [expression, expected]] of cases.entries()) {
+      const address = `B${index + 1}`;
+      const sourceFormula = kind === 'export' ? toXlsxFormula(expression) : `_xlfn.${expression}`;
+      const actual = kind === 'omitted' && index === 1 ? { error: '#VALUE!' } : expected;
+      const cell = recalculated[address];
+      expect(original[address].f).toBe(sourceFormula);
+      expect(original[address].v).toBeUndefined();
+      expect(cell.t === 'e' ? { error: cell.w } : cell.v).toEqual(actual);
+      expect(report.observations[index]).toMatchObject({
+        expression,
+        expected,
+        actual,
+        agrees: kind === 'export' || index !== 1,
+      });
+    }
   }
 });

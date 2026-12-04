@@ -103,3 +103,59 @@ test('reviews a Calc XLOOKUP and preserves the formula after recalculation', asy
   const output = XLSX.read(readFileSync(path), { xlfn: true }).Sheets.Lookup;
   expect(output.A1.f).toBe('_xlfn.XLOOKUP(2,I1:I5,H1:H5,"missing",0,-2)');
 });
+
+test('exports trailing XLOOKUP omissions in their portable form', async ({ page }, testInfo) => {
+  const buffer = readFileSync(
+    new URL(
+      '../../benchmarks/formula-reader-xlookup-omitted-2026-12-05.source.xlsx',
+      import.meta.url,
+    ),
+  );
+  await page.goto('/#budget');
+  await expect(page.locator('#scene-select')).toBeEnabled();
+  const dialog = page.getByRole('dialog', { name: 'Compatibility report' });
+  await page
+    .locator('#file')
+    .setInputFiles({ name: 'xlookup-omitted.xlsx', mimeType: 'application/octet-stream', buffer });
+  await expect(dialog).toContainText(warning);
+  await dialog.getByRole('button', { name: 'Import converted workbook' }).click();
+  await expect(page.getByRole('tab', { name: 'Semantics', exact: true })).toBeVisible();
+  const result = await page.evaluate(async () => {
+    const app = window.opensheet;
+    const book = app.getWorkbook();
+    const [sheet] = book.getSheets();
+    const read = () => sheet.range('B1:B2').getValues();
+    const initial = await read();
+    await sheet.range('H2').setValues([[75]]);
+    const changed = await read();
+    await book.undo();
+    const undone = await read();
+    await book.redo();
+    await app.open(book.id);
+    const [reopened] = app.getWorkbook().getSheets();
+    return {
+      initial,
+      changed,
+      undone,
+      restored: await reopened.range('B1:B2').getValues(),
+      native: await reopened.range('B1:B2').getFormulas(),
+    };
+  });
+  expect(result).toMatchObject({
+    initial: [[21], [20]],
+    changed: [[21], [75]],
+    undone: [[21], [20]],
+    restored: [[21], [75]],
+  });
+  expect(result.native[0][0]).toMatch(/XLOOKUP\(2,G1:G5,H1:H5,,,-1\)$/);
+  expect(result.native[1][0]).toMatch(/XLOOKUP\(2,G1:G5,H1:H5,,,\)$/);
+  await page.locator('#export-xlsx').click();
+  await expect(dialog).toContainText(warning);
+  const download = page.waitForEvent('download');
+  await dialog.getByRole('button', { name: 'Download converted XLSX' }).click();
+  const path = testInfo.outputPath('xlookup-omitted.xlsx');
+  await (await download).saveAs(path);
+  const output = XLSX.read(readFileSync(path), { xlfn: true }).Sheets.Semantics;
+  expect(output.B1.f).toBe('_xlfn.XLOOKUP(2,G1:G5,H1:H5,,,-1)');
+  expect(output.B2.f).toBe('_xlfn.XLOOKUP(2,G1:G5,H1:H5)');
+});
