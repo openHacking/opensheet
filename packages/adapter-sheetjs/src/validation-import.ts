@@ -24,6 +24,7 @@ import {
 } from './validation-list.js';
 import { validationFormula } from './validation-formula.js';
 import { xmlAttribute } from './worksheet-losses.js';
+import { parseXlsxTargets } from './xlsx-targets.js';
 
 export type XlsxValidationSource = { fields: Map<string, string>; body?: string };
 export type XlsxValidationSheet = {
@@ -49,32 +50,6 @@ type Candidate = MappedRule & {
   incompatible: boolean;
 };
 
-function parseTargets(sqref: string | undefined): Rect[] | undefined {
-  const refs = sqref?.trim().split(/[\t\r\n ]+/);
-  if (!refs?.length || refs.length > 1024) return;
-  const ranges: Rect[] = [];
-  for (const ref of refs) {
-    const pair = /^(\$?[A-Z]{1,3}\$?[1-9]\d{0,6})(?::(\$?[A-Z]{1,3}\$?[1-9]\d{0,6}))?$/i.exec(ref);
-    if (!pair) return;
-    const start = parseAddress(pair[1]);
-    const end = parseAddress(pair[2] ?? pair[1]);
-    if (
-      start.row > end.row ||
-      start.column > end.column ||
-      end.row >= 1048576 ||
-      end.column >= 16384
-    )
-      return;
-    ranges.push({
-      startRow: start.row,
-      endRow: end.row + 1,
-      startColumn: start.column,
-      endColumn: end.column + 1,
-    });
-  }
-  return ranges;
-}
-
 const ruleFields = new Set([
   'type',
   'operator',
@@ -94,7 +69,7 @@ function validationTargets(sources: XlsxValidationSource[]): Rect[][] | undefine
   const targets: Rect[][] = [];
   let count = 0;
   for (const { fields } of sources) {
-    const ranges = parseTargets(fields.get('sqref'));
+    const ranges = parseXlsxTargets(fields.get('sqref'));
     if (!ranges || (count += ranges.length) > 1024) return;
     targets.push(ranges);
   }
@@ -199,7 +174,7 @@ export function planValidationImport(
   const candidates: Candidate[] = [];
   const byCell = new Map<number, Candidate>();
   const targets = validationTargets(sources);
-  const formulaAreas = formulaRanges.map((ref) => parseTargets(ref));
+  const formulaAreas = formulaRanges.map((ref) => parseXlsxTargets(ref));
   const key = (row: number, column: number) => row * LIMITS.columns + column;
   const formulaInputs = new Map<number, CellValue>();
   const unverifiable = { error: '#LIMIT!' };

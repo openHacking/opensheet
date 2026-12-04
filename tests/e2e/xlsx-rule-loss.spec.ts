@@ -1,6 +1,60 @@
 import { expect, test } from '@playwright/test';
+import { readFileSync } from 'node:fs';
 import * as XLSX from 'xlsx';
 import { readForPoll } from './read-for-poll.js';
+
+test('imports numeric conditional formatting across separate XLSX areas', async ({ page }) => {
+  await page.goto('/#budget');
+  await expect(page.locator('#scene-title')).toHaveText('Budget Simulator');
+  const fixture = readFileSync(
+    new URL(
+      '../../benchmarks/xlsx-multi-area-conditional-openpyxl-2026-12-05.xlsx',
+      import.meta.url,
+    ),
+  );
+  await page.locator('#file').setInputFiles({
+    name: 'multi-area-conditional.xlsx',
+    mimeType: 'application/octet-stream',
+    buffer: fixture,
+  });
+  const dialog = page.getByRole('dialog', { name: 'Compatibility report' });
+  await expect(dialog).toContainText('Some conditional formatting rules were omitted');
+  await expect(dialog).toContainText('Cell comparisons imported as numeric rules');
+  await dialog.getByRole('button', { name: 'Import converted workbook' }).click();
+  await expect(page.getByRole('tab', { name: 'Areas', exact: true })).toBeVisible();
+  const result = await page.evaluate(async () => {
+    const app = window.opensheet;
+    const id = app.getWorkbook().id;
+    const inspect = async () => {
+      const [sheet] = app.getWorkbook().getSheets();
+      const rules = await sheet.getConditionalFormats();
+      return {
+        ids: rules.map(({ id }) => id),
+        stops: rules.map(({ stopIfTrue }) => stopIfTrue),
+        styles: await sheet.getConditionalStyles('A1:C3'),
+      };
+    };
+    const imported = await inspect();
+    await app.open(id);
+    return { imported, reopened: await inspect() };
+  });
+  const expected = {
+    ids: ['xlsx-1-1', 'xlsx-1-2', 'xlsx-2'],
+    stops: [true, true, false],
+    styles: [
+      { background: '#d01020' },
+      { bold: true },
+      { background: '#d01020' },
+      { bold: true },
+      { bold: true },
+      { bold: true },
+      { bold: true },
+      { bold: true },
+      { bold: true },
+    ],
+  };
+  expect(result).toEqual({ imported: expected, reopened: expected });
+});
 
 test('imports delimited text with empty fields after enabling worksheet stubs', async ({
   page,
@@ -120,7 +174,6 @@ test('warns about differing exponent precedence before importing XLSX', async ({
     ),
   ).toEqual([[64], [4]]);
 });
-import { readFileSync } from 'node:fs';
 import { fromSheetJS } from '../../packages/adapter-sheetjs/src/index.js';
 
 test('rejects unterminated worksheet markup without replacing the workbook', async ({ page }) => {

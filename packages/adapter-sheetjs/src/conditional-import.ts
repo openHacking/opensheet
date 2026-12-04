@@ -1,8 +1,9 @@
-import { LIMITS, parseAddress, type ConditionalRule } from '@opensheetjs/core';
+import { LIMITS, address, type ConditionalRule, type Rect } from '@opensheetjs/core';
 import { decimalOperators, parseXlsxDecimalLiteral } from './validation-decimal.js';
 import { directXmlChildren, xmlAttribute } from './worksheet-losses.js';
 import { conditionalFormula } from './conditional-formula.js';
 import { resolveStyleColor, type StyleColors } from './xlsx-style-colors.js';
+import { parseXlsxTargets } from './xlsx-targets.js';
 import {
   guardedTextConditional,
   literalTextConditional,
@@ -166,7 +167,8 @@ export function planConditionalImport(
   const priorities = new Set<number>();
   const retained: {
     priority: number;
-    rule: ConditionalRule;
+    ranges: Rect[];
+    rule: Omit<ConditionalRule, 'id' | 'range'>;
     cellIs: boolean;
     fixedColors: boolean;
     formula?: NonNullable<ReturnType<typeof conditionalFormula>>;
@@ -184,28 +186,11 @@ export function planConditionalImport(
       ambiguous = true;
       continue;
     }
-    const sqref = group.fields.get('sqref')?.trim().toUpperCase() ?? '';
-    const a1 = '[A-Z]{1,3}[1-9]\\d{0,6}';
-    const [origin, endpoint = origin] = sqref.split(':');
-    const start =
-      group.fields.size === 1 && new RegExp(`^${a1}(?::${a1})?$`).test(sqref)
-        ? parseAddress(origin)
-        : undefined;
-    const end = start && parseAddress(endpoint);
-    const range =
-      start &&
-      end &&
-      end.row >= start.row &&
-      end.column >= start.column &&
-      end.row < LIMITS.rows &&
-      end.column < LIMITS.columns
-        ? {
-            startRow: start.row,
-            endRow: end.row + 1,
-            startColumn: start.column,
-            endColumn: end.column + 1,
-          }
-        : undefined;
+    const ranges =
+      group.fields.size === 1 ? parseXlsxTargets(group.fields.get('sqref')) : undefined;
+    const outsideSheetLimits = ranges?.some(
+      (range) => range.endRow > LIMITS.rows || range.endColumn > LIMITS.columns,
+    );
     for (const child of group.children) {
       const { fields } = child;
       const type = fields?.get('type');
@@ -216,8 +201,10 @@ export function planConditionalImport(
         !priority ||
         child.name !== 'cfRule' ||
         !fields ||
-        !range ||
+        !ranges ||
+        outsideSheetLimits ||
         !isRuleType(type) ||
+        (ranges.length !== 1 && type !== 'cellIs') ||
         !ruleAttributes(fields, type)
       )
         continue;
@@ -238,6 +225,8 @@ export function planConditionalImport(
       )
         continue;
       const formulas = definition.children.map(({ body }) => body);
+      const range = ranges[0];
+      const origin = address(range.startRow, range.startColumn);
       const condition =
         type === 'cellIs'
           ? cellIs(fields.get('operator'), formulas)
@@ -256,9 +245,8 @@ export function planConditionalImport(
       if (mapped)
         retained.push({
           priority,
+          ranges,
           rule: {
-            id: `xlsx-${priority}`,
-            range,
             condition: mapped,
             style: { ...format.style },
             stopIfTrue,
@@ -270,11 +258,12 @@ export function planConditionalImport(
     }
   }
   let text = 0;
+  let entries = 0;
   const selected = ambiguous
     ? []
     : retained
         .sort((a, b) => a.priority - b.priority)
-        .filter(({ rule: { condition } }) => {
+        .filter(({ ranges, rule: { condition } }) => {
           const length =
             condition.kind === 'formula'
               ? condition.expression.length
@@ -282,16 +271,27 @@ export function planConditionalImport(
                 ? condition.value.length
                 : 0;
           // Native workbook restore bounds the combined text of worksheet rules.
-          if (text + length > 1_000_000) return false;
+          // Retain every area of a source rule or report the entire source rule as omitted.
+          if (entries + ranges.length > 1024 || text + length > 1_000_000) return false;
+          entries += ranges.length;
           text += length;
           return true;
         });
-  const rules = selected.map(({ rule }) => rule);
+  const rules: ConditionalRule[] = selected.flatMap(({ ranges, priority, rule }) =>
+    ranges.map((range, index) => ({
+      ...rule,
+      id: ranges.length === 1 ? `xlsx-${priority}` : `xlsx-${priority}-${index + 1}`,
+      range: { ...range },
+      condition: { ...rule.condition },
+      style: { ...rule.style },
+    })),
+  );
   const cellIsRules = selected.filter((entry) => entry.cellIs).length;
   const textRules = rules.filter(({ condition }) => condition.kind === 'text').length;
   const formulas = selected.flatMap(({ formula }) => (formula ? [formula] : []));
   return {
     total,
+    mappedRules: selected.length,
     rules,
     cellIsRules,
     textRules,

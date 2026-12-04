@@ -24,6 +24,7 @@ import { exportRange, parseDelimited, stringifyDelimited } from '@opensheetjs/fo
 import { FormulaCalculation } from '../packages/core/src/calculation.js';
 import { mayDifferInPowerPrecedence } from '../packages/adapter-sheetjs/src/formula.js';
 import { buildSheetJS } from '../packages/adapter-sheetjs/src/export.js';
+import { planConditionalImport } from '../packages/adapter-sheetjs/src/conditional-import.js';
 import { evaluateFormula, parseFormula } from '@opensheetjs/formula';
 import { parseSpreadsheetFormula } from '../packages/formula/src/parser.js';
 import { formulaCorpus } from './fixtures/formula-corpus.js';
@@ -3634,6 +3635,56 @@ it('writes scoped numeric conditional rules and styles alongside validation with
   } finally {
     book.dispose();
   }
+});
+
+it.each([
+  ['openpyxl', '5d91c991c6117f7fbf0527ffa64e25ba523e383284736c9c31e95174cbe0a9a3', true],
+  ['calc-saved', 'a311c173fb27ba26c598eed8cc62d9e3d97769a08b8f24f5fb83453dee644246', false],
+])(
+  'reports XLSX multi-area comparisons once per source rule and round-trips %s rectangles',
+  (source, sha256, stopIfTrue) => {
+    const bytes = readFileSync(`benchmarks/xlsx-multi-area-conditional-${source}-2026-12-05.xlsx`);
+    expect(createHash('sha256').update(bytes).digest('hex')).toBe(sha256);
+    const options = { bookFiles: true, sheetStubs: true, cellFormula: true };
+    const parsed = XLSX.read(bytes, options);
+    const { file, report } = fromSheetJSWithRules(parsed);
+    expect(report.issues.filter(({ feature }) => feature === 'conditional-formatting')).toEqual([
+      expect.objectContaining({ code: 'XLSX_CELL_IS_CONDITIONAL_IMPORTED', count: 2 }),
+      expect.objectContaining({ code: 'CONDITIONAL_FORMATTING_UNSUPPORTED', count: 1 }),
+    ]);
+    expect(() => fromSheetJSWithRules(parsed, { unsupported: 'strict' })).toThrow(
+      'Strict compatibility check failed',
+    );
+    if (file.schemaVersion !== 5) throw new Error('Expected imported rules');
+    expect(file.sheets[0].conditionalFormats.map(({ stopIfTrue }) => stopIfTrue)).toEqual([
+      stopIfTrue,
+      stopIfTrue,
+      false,
+    ]);
+    const exportResult = writeXlsx(file, XLSX);
+    const { file: restored } = fromSheetJSWithRules(XLSX.read(exportResult.bytes, options));
+    const withoutIds = (rules: ConditionalRule[]) => rules.map(({ id: _id, ...rule }) => rule);
+    expect(
+      restored.schemaVersion === 5 && withoutIds(restored.sheets[0].conditionalFormats),
+    ).toEqual(withoutIds(file.sheets[0].conditionalFormats));
+  },
+);
+
+it('retains every area of a conditional rule or omits the entire rule at the native limit', () => {
+  const source = (targets: string, priority: number) =>
+    `<conditionalFormatting sqref="${targets}"><cfRule type="cellIs" dxfId="0" priority="${priority}" operator="greaterThan"><formula>5</formula></cfRule></conditionalFormatting>`;
+  const styles = [{ style: { bold: true }, fixedColors: false }];
+  const first = source('B1', 1);
+  const areas = Array.from({ length: 1024 }, (_, index) => `A${index + 1}`);
+  const exact = planConditionalImport([source(areas.slice(1).join(' '), 2), first], styles);
+  expect(exact.rules).toHaveLength(1024);
+  expect(exact.rules.at(-1)?.id).toBe('xlsx-2-1023');
+  expect(exact.mappedRules).toBe(2);
+  for (const targets of [areas.join(' '), 'A1 XFD1048576', 'A1 B3:A2']) {
+    const overflow = planConditionalImport([source(targets, 2), first], styles);
+    expect(overflow).toMatchObject({ total: 2, mappedRules: 1, rules: [{ id: 'xlsx-1' }] });
+  }
+  expect(planConditionalImport([source('C1 C3', 1), first], styles).rules).toEqual([]);
 });
 
 it('imports guarded numeric rules in priority order from the export and an independent Calc save', async () => {

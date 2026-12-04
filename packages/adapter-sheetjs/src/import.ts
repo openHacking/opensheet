@@ -393,9 +393,9 @@ function convertSheetJS(
         });
     }
     if (conditionalPlan) {
-      const { rules, total, cellIsRules, textRules, formulaRules, fixedColorRules } =
+      const { rules, total, mappedRules, cellIsRules, textRules, formulaRules, fixedColorRules } =
         conditionalPlan;
-      const guardedNumbers = rules.length - cellIsRules - textRules - formulaRules;
+      const guardedNumbers = mappedRules - cellIsRules - textRules - formulaRules;
       if (rules.length) retainedConditional!.set(sh.id, rules);
       if (guardedNumbers)
         add(r, {
@@ -450,17 +450,17 @@ function convertSheetJS(
           message: 'Theme, indexed, and tinted conditional-format colors were stored as fixed RGB',
           count: fixedColorRules,
         });
-      if (rules.length < total)
+      if (mappedRules < total)
         add(r, {
           code: 'CONDITIONAL_FORMATTING_UNSUPPORTED',
           feature: 'conditional-formatting',
           action: 'dropped',
           severity: 'warning',
           sheetId: sh.id,
-          message: rules.length
+          message: mappedRules
             ? 'Some conditional formatting rules were omitted. Overlapping styles may change.'
             : 'Conditional formatting is not imported',
-          count: total - rules.length,
+          count: total - mappedRules,
         });
     }
     sh.merges = merges.map((m: any) => ({
