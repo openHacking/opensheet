@@ -350,21 +350,32 @@ void [reader,toSheetJS(file),exportRange,createOpenSheet,ReactView,VueView,Canva
   if (browserConsumers) {
     report.browserConsumers = {};
     const browsers = ['chromium', 'firefox', 'webkit'];
-    for (const kind of ['framework', 'esbuild']) {
+    const suites = [
+      [
+        'framework',
+        'framework-acceptance.mjs',
+        (path) => [`--output=${path}`, `--artifacts=${archives}`],
+        ['react', 'vue'],
+      ],
+      ['esbuild', 'esbuild-consumer-acceptance.mjs', (path) => [path, archives], []],
+      [
+        'lazy-xlsx',
+        'bundle-breakdown.mjs',
+        (path) => [path, '--csp', `--artifacts=${archives}`],
+        ['adapter-sheetjs'],
+      ],
+    ];
+    for (const [kind, script, args, extraPackages] of suites) {
       const path = output.replace(/\.json$/, '') + `.${kind}.json`;
       report.browserConsumers[kind] = { path, passed: false };
       save();
-      const framework = kind === 'framework';
-      const script = framework ? 'framework-acceptance.mjs' : 'esbuild-consumer-acceptance.mjs';
-      const args = framework ? [`--output=${path}`, `--artifacts=${archives}`] : [path, archives];
-      execFileSync(process.execPath, [join(root, 'scripts', script), ...args], {
+      execFileSync(process.execPath, [join(root, 'scripts', script), ...args(path)], {
         stdio: 'inherit',
       });
       const bytes = readFileSync(path);
       const detail = JSON.parse(bytes);
       assert.ok(detail.finishedAt && !detail.error, `${kind}: consumer did not finish`);
-      const folders = ['formula', 'core', 'renderer', 'plugin-sdk', 'opensheet'];
-      if (framework) folders.push('react', 'vue');
+      const folders = ['formula', 'core', 'renderer', 'plugin-sdk', 'opensheet', ...extraPackages];
       assert.deepEqual(
         detail.packages,
         folders.map((folder) => {
@@ -373,7 +384,7 @@ void [reader,toSheetJS(file),exportRange,createOpenSheet,ReactView,VueView,Canva
         }),
         `${kind}: consumer archive inventory differs`,
       );
-      if (framework) {
+      if (kind === 'framework') {
         assert.ok(detail.results.every(({ status }) => status === 'passed'));
         assert.deepEqual(
           detail.results
@@ -387,8 +398,13 @@ void [reader,toSheetJS(file),exportRange,createOpenSheet,ReactView,VueView,Canva
             ),
           ),
         );
-      } else {
+      } else if (kind === 'esbuild') {
         assert.deepEqual(detail.results.map(({ engine }) => engine).sort(), browsers);
+      } else {
+        assert.equal(detail.strictCsp, true);
+        assert.equal(detail.lazyIsolation.status, 'passed');
+        assert.equal(detail.lock.frozenReinstall, 'passed');
+        assert.deepEqual(detail.runtime.results.map(({ engine }) => engine).sort(), browsers);
       }
       report.browserConsumers[kind] = { path, passed: true, sha256: hash(bytes) };
     }

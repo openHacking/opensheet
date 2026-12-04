@@ -41,3 +41,17 @@ A separate [`--csp` run](../benchmarks/bundle-breakdown-csp-verified-2026-11-22.
 A subsequent [instrumented Worker run](../benchmarks/bundle-breakdown-worker-observed-2026-11-22.json) forwards `securitypolicyviolation` events from the actual engine Worker to the harness. No engine events were observed during the tested workflow. A separate [negative-control run](../benchmarks/bundle-breakdown-worker-probe-2026-11-22.json) deliberately attempts dynamic code in that Worker: Chromium and Firefox reported the blocked operation, while WebKit reported no Worker events in the one-second observation window. All three still blocked the operation and completed the workflow. The injected listener changes the Worker bytes; the negative-control build also injects the blocked operation, and neither is the uninstrumented production Worker. The separate [non-CSP run](../benchmarks/bundle-breakdown-worker-nocsp-2026-11-22.json) checks that the ordinary path still works. Absence of Worker events, especially in WebKit, does not prove absence of violations.
 
 These measurements do not establish SSR, other bundlers, execution latency, memory, external network behavior or native devices. CSP observations are limited to this policy, the exercised workflows and observed telemetry.
+
+## Release gate
+
+The release consumer runs the strict-CSP breakdown against the same six archives used by its installed-package checks. The fixture verifies their SHA-256 digests before installation and requires the frozen consumer reinstall to retain the SheetJS integrity pinned in the workspace lock. The gate checks that both the adapter and SheetJS are outside the initial static graph. Chromium, Firefox and WebKit verify that the optional outputs are first requested after activation and fetched once across two XLSX round trips. Each round trip verifies the calculated values and a writable reopen. The release artifact retains the output sizes and hashes, browser results and consumer lock.
+
+The strict-CSP run uses the Zod jitless shim and an instrumented engine Worker. The external page and Worker probes exercise blocked dynamic code. Worker telemetry describes events observed in this run.
+
+The fixture rejected a candidate archive with a mismatched digest before dependency installation. A separate build that imported the adapter eagerly failed the static graph check before opening a browser.
+
+Run the [release consumer matrix](candidate-packaging.md#browser-consumer-matrix-2026-12-04), or point the individual fixture at a staged candidate directory with its manifest.
+
+```sh
+node scripts/bundle-breakdown.mjs benchmarks/NEW_REPORT.json --csp --artifacts=CANDIDATE_DIR
+```

@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
-import { mkdtempSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { copyFileSync, mkdtempSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 import { gzipSync } from 'node:zlib';
@@ -9,24 +9,32 @@ import { build, version as esbuildVersion } from 'esbuild';
 import { sourceFingerprint } from './benchmark-fingerprint.mjs';
 import { runLazyRuntime, workerTelemetry } from './bundle-runtime.mjs';
 
-const output = process.argv[2];
-const engineCspProbe = process.argv[3] === '--csp-probe';
-const strictCsp = process.argv[3] === '--csp' || engineCspProbe;
+const [output, ...options] = process.argv.slice(2);
+const cspOptions = options.filter((option) => ['--csp', '--csp-probe'].includes(option));
+const archiveOptions = options.filter((option) => option.startsWith('--artifacts='));
+const directory = archiveOptions[0]?.slice('--artifacts='.length);
+const engineCspProbe = cspOptions.includes('--csp-probe');
+const strictCsp = cspOptions.length > 0;
 if (
   !output ||
   !output.endsWith('.json') ||
-  (process.argv[3] && !strictCsp) ||
-  process.argv.length > 4
+  cspOptions.length > 1 ||
+  archiveOptions.length > 1 ||
+  (archiveOptions.length && !directory) ||
+  options.length !== cspOptions.length + archiveOptions.length
 )
-  throw new Error('Usage: node scripts/bundle-breakdown.mjs NEW_REPORT.json [--csp|--csp-probe]');
-const root = process.cwd(),
-  temp = mkdtempSync(join(tmpdir(), 'opensheet-bundles-'));
+  throw new Error(
+    'Usage: node scripts/bundle-breakdown.mjs NEW_REPORT.json [--csp|--csp-probe] [--artifacts=DIRECTORY]',
+  );
+const root = process.cwd();
+const artifactDirectory = directory ? resolve(directory) : null;
 const hash = (data) => createHash('sha256').update(data).digest('hex');
 const report = {
   startedAt: new Date().toISOString(),
   source: sourceFingerprint(),
   node: process.version,
   esbuild: esbuildVersion,
+  artifactDirectory,
   scope:
     'Isolated pnpm-installed current workspace archives, esbuild browser minification and gzip; separate Worker, synthetic selected entry points and optional XLSX dynamic import. Localhost runtime checks use these lazy outputs; not a Vite, real-network transfer, runtime-memory, execution-time or complete consumer bundle measurement.',
   packages: [],
@@ -34,7 +42,11 @@ const report = {
 };
 const save = () => writeFileSync(output, JSON.stringify(report, null, 2) + '\n');
 writeFileSync(output, JSON.stringify(report, null, 2) + '\n', { flag: 'wx' });
+const temp = mkdtempSync(join(tmpdir(), 'opensheet-bundles-'));
 try {
+  const artifactManifest = artifactDirectory
+    ? JSON.parse(readFileSync(join(artifactDirectory, 'manifest.json'), 'utf8'))
+    : null;
   mkdirSync(join(temp, 'archives'));
   const dependencies = { xlsx: 'https://cdn.sheetjs.com/xlsx-0.20.3/xlsx-0.20.3.tgz' },
     overrides = {};
@@ -53,12 +65,21 @@ try {
     const dir = join(root, 'packages', name),
       manifest = JSON.parse(readFileSync(join(dir, 'package.json'), 'utf8'));
     const file = join(temp, 'archives', `${name}.tgz`);
-    execFileSync('pnpm', ['pack', '--out', file], { cwd: dir, stdio: 'pipe', timeout: 120000 });
+    if (artifactManifest) copyFileSync(join(artifactDirectory, `${name}.tgz`), file);
+    else
+      execFileSync('pnpm', ['pack', '--out', file], { cwd: dir, stdio: 'pipe', timeout: 120000 });
+    const sha256 = hash(readFileSync(file));
+    if (artifactManifest)
+      assert.equal(
+        sha256,
+        artifactManifest.packages.find((item) => item.name === manifest.name)?.sha256,
+        `${name}: candidate archive mismatch`,
+      );
     dependencies[manifest.name] = overrides[manifest.name] = `file:./archives/${name}.tgz`;
     report.packages.push({
       name: manifest.name,
       version: manifest.version,
-      sha256: hash(readFileSync(file)),
+      sha256,
     });
   }
   writeFileSync(
@@ -78,11 +99,10 @@ try {
   );
   assert.ok(pinned, 'Workspace SheetJS integrity is missing');
   const consumerLock = readFileSync(join(temp, 'pnpm-lock.yaml'), 'utf8');
-  const original = `resolution: {tarball: ${url}}`;
-  assert.equal(consumerLock.split(original).length, 2, 'Unexpected SheetJS lockfile shape');
-  const lock = Buffer.from(
-    consumerLock.replace(original, `resolution: {integrity: ${pinned[1]}, tarball: ${url}}`),
-  );
+  const unpinned = `resolution: {tarball: ${url}}`;
+  const reviewed = `resolution: {integrity: ${pinned[1]}, tarball: ${url}}`;
+  const lock = Buffer.from(consumerLock.replace(unpinned, reviewed));
+  assert.equal(lock.toString().split(reviewed).length, 2, 'Missing reviewed SheetJS integrity');
   writeFileSync(join(temp, 'pnpm-lock.yaml'), lock);
   report.xlsxIntegrity = { source: 'pnpm-lock.yaml', integrity: pinned[1] };
   for (const name of ['formula', 'core', 'renderer', 'plugin-sdk', 'opensheet', 'adapter-sheetjs'])
@@ -227,16 +247,23 @@ try {
       if (outputs[file].cssBundle) visit(outputs[file].cssBundle);
     };
   visit(entry);
-  const xlsxOutputs = Object.keys(report.scenarios.lazy).filter(
-    (file) => report.scenarios.lazy[file].contributions.xlsx > 0,
-  );
-  assert.ok(xlsxOutputs.length, 'Optional XLSX code was not included in any output');
+  const outputsFor = (name) =>
+    Object.keys(report.scenarios.lazy).filter(
+      (file) => report.scenarios.lazy[file].contributions[name] > 0,
+    );
+  const xlsxOutputs = outputsFor('xlsx');
+  const adapterOutputs = outputsFor('@opensheetjs/adapter-sheetjs');
   assert.ok(
-    xlsxOutputs.every((file) => !initial.has(file)),
-    'XLSX code was included in the initial load',
+    xlsxOutputs.length && adapterOutputs.length,
+    'Optional XLSX or adapter output is missing',
   );
-  report.lazyIsolation = { initial: [...initial], xlsxOutputs, status: 'passed' };
-  report.runtime = await runLazyRuntime(temp, report.scenarios.lazy, xlsxOutputs, {
+  const optional = [...new Set([...xlsxOutputs, ...adapterOutputs])];
+  assert.ok(
+    optional.every((file) => !initial.has(file)),
+    'XLSX or adapter code entered the initial load',
+  );
+  report.lazyIsolation = { initial: [...initial], xlsxOutputs, adapterOutputs, status: 'passed' };
+  report.runtime = await runLazyRuntime(temp, report.scenarios.lazy, optional, {
     strictCsp,
     engineCspProbe,
   });
