@@ -4,11 +4,23 @@ import { createHash } from 'node:crypto';
 import { mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import { sourceFingerprint, localBuildFingerprint } from './benchmark-fingerprint.mjs';
+import {
+  readVerifiedEvidence,
+  readReleaseEvidence,
+  verifyArchiveEvidence,
+} from './candidate-release-evidence.mjs';
 
-const [destinationArg, cleanReportArg, consumerReportArg] = process.argv.slice(2);
-if (!destinationArg || !cleanReportArg || !consumerReportArg)
+const [destinationArg, cleanReportArg, consumerReportArg, mode, ...extra] = process.argv.slice(2);
+const releaseEvidence = mode === '--release-evidence';
+if (
+  !destinationArg ||
+  !cleanReportArg ||
+  !consumerReportArg ||
+  extra.length ||
+  (mode !== undefined && !releaseEvidence)
+)
   throw new Error(
-    'Usage: node scripts/create-candidate-artifacts.mjs NEW_DIRECTORY CLEAN_REPORT CONSUMER_REPORT',
+    'Usage: node scripts/create-candidate-artifacts.mjs NEW_DIRECTORY CLEAN_REPORT CONSUMER_REPORT [--release-evidence]',
   );
 const destination = resolve(destinationArg);
 const root = process.cwd();
@@ -30,6 +42,22 @@ assert.equal(clean.runs?.length, 2, 'Expected two build runs');
 assert.equal(consumer.packages?.length, directories.length, 'Consumer package count differs');
 for (const run of clean.runs)
   assert.equal(run.packages?.length, directories.length, 'Build package count differs');
+const reports = new Map();
+if (releaseEvidence) {
+  assert.ok(
+    clean.commit && clean.finishedAt && !clean.error,
+    'A finished named clean build is required',
+  );
+  reports.set('clean.json', cleanBytes);
+  reports.set('consumer.json', consumerBytes);
+  readReleaseEvidence(consumer, (file, report) => {
+    const path = report?.path ?? report?.file;
+    assert.ok(path, `${file}: missing consumer evidence path`);
+    const bytes = readVerifiedEvidence(path, report.sha256);
+    reports.set(file, bytes);
+    return bytes;
+  });
+}
 const sha256 = (data) => createHash('sha256').update(data).digest('hex');
 const manifest = {
   version,
@@ -38,19 +66,30 @@ const manifest = {
   build: localBuildFingerprint(),
   evidence: {
     clean: {
-      path: cleanReportArg,
+      path: releaseEvidence ? 'evidence/clean.json' : cleanReportArg,
       sha256: sha256(cleanBytes),
       ...(clean.commit ? { commit: clean.commit } : {}),
     },
-    consumer: { path: consumerReportArg, sha256: sha256(consumerBytes) },
+    consumer: {
+      path: releaseEvidence ? 'evidence/consumer.json' : consumerReportArg,
+      sha256: sha256(consumerBytes),
+    },
+    ...(releaseEvidence ? { bundled: true } : {}),
   },
-  scope:
-    'Unpublished development archives verified against same-host independent-directory builds and installed-consumer results; no signing, registry publication, cross-platform or release approval.',
+  scope: releaseEvidence
+    ? 'Unpublished development archives tied to a named commit and bundled same-host build, installed contract, reviewed API, historical upgrade and browser consumer evidence.'
+    : 'Unpublished development archives verified against same-host independent-directory builds and installed-consumer results; no signing, registry publication, cross-platform or release approval.',
   packages: [],
 };
 // mkdir without recursive is intentional: a failure never removes user-owned content.
 mkdirSync(destination);
 try {
+  if (releaseEvidence) {
+    const evidenceDir = join(destination, 'evidence');
+    mkdirSync(evidenceDir);
+    for (const [file, bytes] of reports)
+      writeFileSync(join(evidenceDir, file), bytes, { flag: 'wx' });
+  }
   for (const folder of directories) {
     const packageManifest = JSON.parse(
       readFileSync(join('packages', folder, 'package.json'), 'utf8'),
@@ -66,22 +105,15 @@ try {
     });
     const bytes = readFileSync(output),
       hash = sha256(bytes);
-    const inspected = consumer.packages.find((item) => item.name === packageManifest.name);
-    assert.ok(inspected?.identical, `${folder}: consumer archive was not reproducible`);
-    assert.equal(hash, inspected.sha256, `${folder}: consumer-verified archive differs`);
-    for (const run of clean.runs)
-      assert.equal(
-        hash,
-        run.packages.find((item) => item.name === folder)?.sha256,
-        `${folder}: independent build differs`,
-      );
-    manifest.packages.push({
+    const entry = {
       name: packageManifest.name,
       version,
       file,
       bytes: bytes.length,
       sha256: hash,
-    });
+    };
+    verifyArchiveEvidence(clean, consumer, entry);
+    manifest.packages.push(entry);
     console.log(`${packageManifest.name}: verified`);
   }
   writeFileSync(join(destination, 'manifest.json'), JSON.stringify(manifest, null, 2) + '\n', {

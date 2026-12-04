@@ -7,6 +7,11 @@ import { parseArgs } from 'node:util';
 import { observeCandidateVersion, registry } from './candidate-registry.mjs';
 import { createRegistrySignatureVerifier } from './candidate-registry-signatures.mjs';
 import {
+  readVerifiedEvidence,
+  readReleaseEvidence,
+  verifyArchiveEvidence,
+} from './candidate-release-evidence.mjs';
+import {
   canRecordTagBaseline,
   findTagChanges,
   observeCandidateTags,
@@ -50,6 +55,24 @@ const commit = manifest.evidence?.clean?.commit ?? '';
 const identity = { commit, manifestSha256: sha256(manifestBytes), registry, tag };
 assert.match(commit, /^[0-9a-f]{40}$/, 'A full named build commit is required');
 assert.match(manifest.version, /^\d+\.\d+\.\d+-[0-9A-Za-z.-]+$/, 'Expected a prerelease candidate');
+if (manifest.evidence.bundled === true) {
+  const evidenceDir = join(directory, 'evidence');
+  const clean = JSON.parse(
+    readVerifiedEvidence(join(evidenceDir, 'clean.json'), manifest.evidence.clean.sha256),
+  );
+  assert.equal(clean.commit, commit, 'Bundled clean build targets a different commit');
+  assert.equal(clean.identical, true, 'Independent-directory build did not pass');
+  assert.equal(clean.runs?.length, 2, 'Expected two build runs');
+  const consumer = JSON.parse(
+    readVerifiedEvidence(join(evidenceDir, 'consumer.json'), manifest.evidence.consumer.sha256),
+  );
+  assert.equal(consumer.version, manifest.version, 'Consumer report version differs');
+  assert.equal(consumer.consumer?.types, 'passed', 'Consumer type check did not pass');
+  readReleaseEvidence(consumer, (file, report) =>
+    readVerifiedEvidence(join(evidenceDir, file), report?.sha256),
+  );
+  for (const entry of manifest.packages) verifyArchiveEvidence(clean, consumer, entry);
+}
 
 const folders = execFileSync('git', ['ls-tree', '-d', '--name-only', `${commit}:packages`], {
   encoding: 'utf8',

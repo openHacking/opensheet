@@ -1,0 +1,73 @@
+{
+  "commit": "685d4dba7eab564c2fdb42a5f575abbb4047659e",
+  "version": "0.2.0-dev.0",
+  "checkedAt": "2026-12-04T20:47:28.500Z",
+  "build": {
+    "platform": "darwin",
+    "arch": "arm64",
+    "node": "v22.19.0",
+    "pnpm": "10.22.0",
+    "matchingCleanRuns": 2,
+    "source": {
+      "files": 240,
+      "sha256": "6500ccedffbc50b3c84a5f8df3157a2473a2bf12718d059dda4390a5502b5285"
+    }
+  },
+  "gates": {
+    "installedPackages": 10,
+    "generatedSchemas": 5,
+    "reviewedApi": true,
+    "historicalBrowserCases": 3,
+    "frameworkCases": 18,
+    "esbuildCases": 3,
+    "viteCases": 3,
+    "lazyXlsxCases": 3
+  },
+  "manifestSha256": "63014be6abc01ad79db88379c119514ea2c488a910625c0ebecd2f7e640e86f2",
+  "evidenceSha256": {
+    "api.json": "a7a10fdce03fc92e481360f50318e00bffc3595baca26f2710fff1cb39688540",
+    "clean.json": "bdf11723d4434dc5efade352282b8595335c4e9784f509b8623525ff5ca0b101",
+    "consumer-lock.yaml": "010b483043da3ef34f01d00c5e92faea1254cc0b63f3d4f82757970c64901ed0",
+    "consumer.json": "052195c228520c4e3d30c05960758f1a8c6864d7b18faaf74add545cb8d62e9d",
+    "esbuild.consumer-lock.yaml": "cb12026db27a56954075791bef02a1810fb7171e99658d93e223debbea5e5096",
+    "esbuild.json": "ec29f01dae0e4254f3c9e3e17460fc776be4530f74ff093949ca7e689cd46e95",
+    "framework.consumer-lock.yaml": "d861adcdabd168a9e6c8be32b8d054a657e6c04d1c5ed318f9ff1d61be678f63",
+    "framework.json": "7866e9480a78ba71add34666e7d655e759df7842abfb6eae81aeb3dc0aa61538",
+    "historical.json": "a34e849ef027115498118d167e4333651770d99dfc95ff22a4ea3f8c419e0bce",
+    "historical.new-consumer-lock.yaml": "52ef21b8ca37e4adabb810797d648d9a3fe26e540b53deea9dd8d9d2f75eb388",
+    "historical.old-consumer-lock.yaml": "873f2e417e59b1be2e55b8f1ed403b94075948190de62c439ec6f84d4b9a83c0",
+    "lazy-xlsx.consumer-lock.yaml": "2c9abc1e8e77a46489317166f6ce0db31b3b8716a1bac9d95e384186773635dc",
+    "lazy-xlsx.json": "5014daeb7108425c326cd35d952a08c3afd86f1553bb062bbd8216b650f4f481",
+    "vite.consumer-lock.yaml": "8730eac7fa8b7aad0246031017ea3dfab081e37d945565dfb461ee18423cd7b0",
+    "vite.json": "1adeafc76ca812f8bf5eeb1b25f9d52aaf32625fd4167bfcde2e239b2c649cfc"
+  },
+  "packageSha256": {
+    "@opensheetjs/formula": "71cf42afdd39f4cb9d25f95f80263b9deb0ebd80a110edc2eb267cde47a5939b",
+    "@opensheetjs/core": "4159eb0f6aa2764bf7827966edbae78fe7e0577827ed7cae9cd5f3493c168af3",
+    "@opensheetjs/adapter-sheetjs": "cf2d07480e27d7a70430a31ba3bb6b46d0574fc3ad7d7d110b347fecf99d8cd7",
+    "@opensheetjs/formats": "2694f1689ffdaa17a3a96ced2b67d6adc98d9af953786edcae825e8c636c8200",
+    "@opensheetjs/plugin-sdk": "16c54e166e1568afa5759f05777359a795b62b8392feb9729725a738cc25b2a0",
+    "@opensheetjs/renderer": "05e8aeb7bb5f7736ad6f201c9a207d61d6f31c51740bb13c4c54fc978f6b79db",
+    "opensheet": "4590fa2596b3a8ae36ce80cc56ffd941f8899deca9b7ff1f5f5bf3e678a87654",
+    "@opensheetjs/react": "3b319e6605fe7673a9e03fbfd20219ad89753f1553f6af82429e771a02909668",
+    "@opensheetjs/testing": "d77608bfc1a61dcbaf9bcc1d9ded3404314f6799855f58bf2921ea0d30e5b380",
+    "@opensheetjs/vue": "22b4a292879d9a7f0a5cfc88b24b140646c7da2e741cbe7b0077980b46b8e1d2"
+  },
+  "rehearsal": {
+    "sha256": "6efb76a7ff9273a2fd9da3e5ad350fc1691939f92d6f5bc594901b22d558445a",
+    "relocatedBundle": "passed",
+    "npm": "11.6.0",
+    "dryRunArchives": 10,
+    "registryAbsent": 10,
+    "tagBaselineConflicts": 0,
+    "published": false
+  },
+  "rejected": [
+    "unnamed build",
+    "missing browser evidence",
+    "changed consumer lockfile",
+    "changed bundled browser report",
+    "different archive in second build"
+  ],
+  "scope": "Same-host verification of an unpublished development candidate."
+}

@@ -132,6 +132,26 @@ node scripts/local-candidate-host-acceptance.mjs benchmarks/NEW_HOST.json artifa
 
 The two macOS builds share the same host, toolchain and pnpm store. The archive manifest and checksums are retained as evidence, and the ignored `.tgz` files can be recreated with the commands above.
 
+## Bundled release evidence (2026-12-05)
+
+Use `--release-evidence` to carry the named build report, installed consumer report, reviewed API comparison, historical upgrade and rollback report, and four browser consumer reports with the candidate archives. Creation checks the gate results and checksums, includes the consumer lockfiles, and compares every archive against both clean builds and the installed consumer. The publication rehearsal rechecks the bundled reports, lockfiles and archive hashes from the candidate directory. The evidence can travel with that directory. Keep the repository checkout available for the named Git commit check.
+
+```sh
+pnpm build
+node scripts/clean-build-acceptance.mjs benchmarks/NEW_CLEAN.json --commit=REF
+node scripts/release-pack-acceptance.mjs benchmarks/NEW_CONSUMER.json \
+  --api-review=benchmarks/api-surface-0.1.1-to-0.2.0-dev.0-2026-12-04.json \
+  --historical-upgrade --browser-consumers
+node scripts/create-candidate-artifacts.mjs artifacts/NEW_CANDIDATE \
+  benchmarks/NEW_CLEAN.json benchmarks/NEW_CONSUMER.json --release-evidence
+node scripts/rehearse-candidate-publication.mjs artifacts/NEW_CANDIDATE \
+  benchmarks/NEW_REHEARSAL.json --record-tags
+```
+
+On `685d4db`, the two macOS arm64 builds matched all ten installed archives. The relocated candidate retained 15 evidence files and passed all ten offline npm dry-runs and the read-only registry tag baseline check. Creation rejected an unnamed build, an omitted browser gate and an altered consumer lockfile. The rehearsal rejected an altered browser report and a second build that disagreed on an archive hash even after updating the manifest's report digest. [Evidence and archive hashes](../benchmarks/release-evidence-685d4db-2026-12-05.json).
+
+The hashes bind the reports to the rehearsed archives. Signing, cross-platform comparison of this commit and release approval are separate release steps.
+
 ## Linux x64 comparison (2026-12-02)
 
 On commit `5170056`, all ten archive hashes differed between macOS arm64 and Alpine Linux x64 under Docker emulation on the same Mac. Both environments built from the same 199 input files with Node 22.19.0 and pnpm 10.22.0. Comparing the actual archives to their recorded hashes located one differing byte per archive at offset 9. Each decompressed tar matched byte for byte. [Original comparison](../benchmarks/candidate-cross-platform-5170056-2026-12-02.json) · [Byte comparison](../benchmarks/candidate-gzip-diff-5170056-2026-12-02.json) · [Linux environment](../benchmarks/clean-build-5170056-linux-image-2026-12-02.json).
