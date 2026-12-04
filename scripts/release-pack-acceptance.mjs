@@ -6,13 +6,22 @@ import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 import { sourceFingerprint, localBuildFingerprint } from './benchmark-fingerprint.mjs';
 
-const [output, apiReview, ...extra] = process.argv.slice(2);
-if (!output || (apiReview && !apiReview.startsWith('--api-review=')) || extra.length)
+const [output, ...options] = process.argv.slice(2);
+const reviewOptions = options.filter((option) => option.startsWith('--api-review='));
+const review = reviewOptions[0]?.slice('--api-review='.length);
+const historicalUpgrade = options.includes('--historical-upgrade');
+if (
+  !output ||
+  reviewOptions.length > 1 ||
+  (reviewOptions.length && !review) ||
+  (historicalUpgrade && !review) ||
+  new Set(options).size !== options.length ||
+  options.some((option) => option !== '--historical-upgrade' && !reviewOptions.includes(option))
+)
   throw new Error(
-    'Usage: node scripts/release-pack-acceptance.mjs NEW_REPORT.json [--api-review=REVIEWED_REPORT.json]',
+    'Usage: node scripts/release-pack-acceptance.mjs NEW_REPORT.json [--api-review=REVIEWED_REPORT.json [--historical-upgrade]]',
   );
-const root = process.cwd(),
-  consumer = mkdtempSync(join(tmpdir(), 'opensheet-release-pack-'));
+const root = process.cwd();
 const hash = (bytes) => createHash('sha256').update(bytes).digest('hex');
 const version = JSON.parse(readFileSync('package.json', 'utf8')).version;
 const report = {
@@ -28,6 +37,7 @@ const report = {
 const save = (flag = 'w') =>
   writeFileSync(output, JSON.stringify(report, null, 2) + '\n', { flag });
 save('wx');
+const consumer = mkdtempSync(join(tmpdir(), 'opensheet-release-pack-'));
 try {
   const directories = readdirSync(join(root, 'packages'), { withFileTypes: true })
     .filter((d) => d.isDirectory())
@@ -275,8 +285,7 @@ void [reader,toSheetJS(file),exportRange,createOpenSheet,ReactView,VueView,Canva
   report.consumer = { ...result, types: 'passed' };
   report.contract.sheetMethods = manifest.sheetMethods.length;
   save();
-  if (apiReview) {
-    const review = apiReview.slice('--api-review='.length);
+  if (review) {
     const path = output.replace(/\.json$/, '') + '.api.json';
     report.api = { review, path, matched: false };
     save();
@@ -287,6 +296,44 @@ void [reader,toSheetJS(file),exportRange,createOpenSheet,ReactView,VueView,Canva
     );
     report.api.matched = true;
     report.api.sha256 = hash(readFileSync(path));
+  }
+  if (historicalUpgrade) {
+    const archives = join(consumer, 'tarballs');
+    const packages = ['core', 'formula'].map((name) => ({
+      file: `${name}.tgz`,
+      sha256: report.packages.find((item) => item.name === `@opensheetjs/${name}`).sha256,
+    }));
+    writeFileSync(join(archives, 'manifest.json'), JSON.stringify({ packages }), { flag: 'wx' });
+    const path = output.replace(/\.json$/, '') + '.historical.json';
+    report.historicalUpgrade = { path, passed: false };
+    save();
+    execFileSync(
+      process.execPath,
+      [
+        join(root, 'scripts/historical-upgrade-acceptance.mjs'),
+        path,
+        `--artifacts=${archives}`,
+        `--api-review=${review}`,
+        '--named-copy',
+        '--named-upgrade',
+        '--head-abort',
+      ],
+      { stdio: 'inherit', timeout: 600_000 },
+    );
+    const bytes = readFileSync(path);
+    const historical = JSON.parse(bytes);
+    assert.ok(
+      historical.finishedAt && !historical.error,
+      'Historical workbook checks did not finish',
+    );
+    assert.deepEqual(historical.results.map(({ engine }) => engine).sort(), [
+      'chromium',
+      'firefox',
+      'webkit',
+    ]);
+    for (const { file, sha256 } of packages)
+      assert.equal(historical.candidate[`${file.replace('.tgz', '')}Sha256`], sha256);
+    report.historicalUpgrade = { path, passed: true, sha256: hash(bytes) };
   }
   report.finishedAt = new Date().toISOString();
   save();

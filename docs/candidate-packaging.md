@@ -78,6 +78,22 @@ The release rehearsal installs all ten archives in a temporary Node consumer. It
 
 The rehearsal also runs three negative controls against temporary contract copies. It rejects an omitted named-ranges schema, a declared method missing from the package and an altered command schema. CI runs the same rehearsal after the workspace build and retains the report and consumer lock. The gate covers the listed runtime names and generated JSON schemas. Review declaration changes and native binary upgrade behavior with the package API comparison and historical upgrade evidence. [CI workflow](../.github/workflows/ci.yml), [historical upgrade evidence](../benchmarks/historical-named-copy-head-abort-2026-12-03.json).
 
+## Historical workbook gate (2026-12-04)
+
+The workspace CI job runs the historical workbook rehearsal against the same candidate core and formula archives that passed the installed consumer. The old consumer installs the published `0.1.1` core and formula archives after verifying both SHA-512 digests against the reviewed API report. The release report binds the historical report by SHA-256, and the `release-consumer` artifact contains the browser results and both historical consumer lockfiles. [CI workflow](../.github/workflows/ci.yml).
+
+Chromium, Firefox and WebKit exercise one historical workbook per engine. The checks cover values, cross-sheet formulas, formatting and history on upgrade, guarded copy to schema 6, transactional aborts, rejection of schema-6 JSON and OSB6 by the old reader, and rollback by reopening the retained source with undo and redo. Physical crashes and in-place downgrades remain outside this gate. [Fixture and assertions](../scripts/historical-upgrade-acceptance.mjs).
+
+From the repository root, build the workspace and install the Playwright browsers before running the gate with a fresh report path.
+
+```sh
+pnpm build
+pnpm exec playwright install chromium firefox webkit
+node scripts/release-pack-acceptance.mjs benchmarks/NEW_RELEASE.json \
+  --api-review=benchmarks/api-surface-0.1.1-to-0.2.0-dev.0-2026-12-04.json \
+  --historical-upgrade
+```
+
 ## Named-commit rehearsal (2026-12-02)
 
 `clean-build-acceptance.mjs` accepts `--commit=REF`. It resolves the full commit SHA and extracts the committed package build inputs into two fresh directories. The archive excludes working-tree edits and untracked files. Both extractions reject tracked `dist` or `node_modules` entries before installing dependencies. Leaving out `--commit` retains the working-tree copy mode for development probes.

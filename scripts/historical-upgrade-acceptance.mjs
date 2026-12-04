@@ -5,9 +5,11 @@ import { createServer } from 'node:http';
 import { copyFileSync, mkdtempSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { build } from 'esbuild';
 import { chromium, firefox, webkit } from '@playwright/test';
 import { sourceFingerprint } from './benchmark-fingerprint.mjs';
+import { fetchReviewedArchives } from './reviewed-archives.mjs';
 
 const output = process.argv[2];
 const args = process.argv.slice(3);
@@ -16,7 +18,10 @@ const namedCopy = args.includes('--named-copy');
 const namedUpgrade = args.includes('--named-upgrade');
 const packLocal = args.includes('--pack-local');
 const artifactOptions = args.filter((arg) => arg.startsWith('--artifacts='));
+const reviewOptions = args.filter((arg) => arg.startsWith('--api-review='));
 if (
+  reviewOptions.length > 1 ||
+  reviewOptions.includes('--api-review=') ||
   artifactOptions.length > 1 ||
   (packLocal && artifactOptions.length) ||
   (namedUpgrade && !namedCopy) ||
@@ -24,18 +29,23 @@ if (
   args.some(
     (arg) =>
       !['--head-abort', '--named-copy', '--named-upgrade', '--pack-local'].includes(arg) &&
-      !arg.startsWith('--artifacts='),
+      !arg.startsWith('--artifacts=') &&
+      !arg.startsWith('--api-review='),
   )
 )
   throw new Error('Unknown or duplicate option');
 const artifacts = resolve(
   artifactOptions[0]?.slice('--artifacts='.length) ?? 'artifacts/opensheet-0.2.0-dev.0',
 );
+const review =
+  reviewOptions[0]?.slice('--api-review='.length) ??
+  fileURLToPath(
+    new URL('../benchmarks/api-surface-0.1.1-to-0.2.0-dev.0-2026-12-04.json', import.meta.url),
+  );
 if (!output)
   throw new Error(
-    'Usage: node scripts/historical-upgrade-acceptance.mjs NEW_REPORT.json [--named-copy [--named-upgrade]] [--head-abort] [--pack-local | --artifacts=DIRECTORY]',
+    'Usage: node scripts/historical-upgrade-acceptance.mjs NEW_REPORT.json [--named-copy [--named-upgrade]] [--head-abort] [--pack-local | --artifacts=DIRECTORY] [--api-review=REVIEWED_REPORT.json]',
   );
-const temp = mkdtempSync(join(tmpdir(), 'opensheet-upgrade-'));
 const hash = (bytes) => createHash('sha256').update(bytes).digest('hex');
 const report = {
   startedAt: new Date().toISOString(),
@@ -51,25 +61,22 @@ const report = {
 };
 const save = (flag = 'w') =>
   writeFileSync(output, JSON.stringify(report, null, 2) + '\n', { flag });
+save('wx');
+const temp = mkdtempSync(join(tmpdir(), 'opensheet-upgrade-'));
 let server;
 try {
-  save('wx');
   const archives = join(temp, 'archives');
   mkdirSync(archives);
-  const packed = JSON.parse(
-    execFileSync(
-      'npm',
-      ['pack', '@opensheetjs/core@0.1.1', '--pack-destination', archives, '--json'],
-      { cwd: temp, encoding: 'utf8', timeout: 120000 },
-    ),
-  )[0];
-  const oldArchive = join(archives, packed.filename);
-  report.historical = {
-    name: packed.name,
-    version: packed.version,
-    integrity: packed.integrity,
-    sha256: hash(readFileSync(oldArchive)),
-  };
+  const historical = join(temp, 'historical');
+  const packageNames = ['@opensheetjs/core', '@opensheetjs/formula'];
+  const pinned = fetchReviewedArchives(review, historical, packageNames);
+  const historicalPackages = packageNames.map((name) => {
+    const { file, version, integrity } = pinned[name];
+    assert.equal(version, '0.1.1', `${name}: the workbook fixture requires 0.1.1`);
+    return { name, version, integrity, sha256: hash(readFileSync(join(historical, file))) };
+  });
+  const [core, formula] = historicalPackages;
+  report.historical = { ...core, formula, review };
   const candidateManifest = packLocal
     ? null
     : JSON.parse(readFileSync(join(artifacts, 'manifest.json'), 'utf8'));
@@ -97,26 +104,22 @@ try {
   for (const version of ['old', 'new']) {
     const dir = join(temp, version);
     mkdirSync(dir);
-    const dependencies =
-      version === 'old'
-        ? {
-            '@opensheetjs/core': `file:../archives/${packed.filename}`,
-            '@opensheetjs/formula': '0.1.1',
-          }
-        : {
-            '@opensheetjs/core': 'file:../archives/core.tgz',
-            '@opensheetjs/formula': 'file:../archives/formula.tgz',
-          };
-    const overrides =
-      version === 'old'
-        ? {}
-        : {
-            '@opensheetjs/core': 'file:../archives/core.tgz',
-            '@opensheetjs/formula': 'file:../archives/formula.tgz',
-          };
+    const dependencies = Object.fromEntries(
+      packageNames.map((name) => [
+        name,
+        version === 'old'
+          ? `file:../historical/${pinned[name].file}`
+          : `file:../archives/${name.split('/')[1]}.tgz`,
+      ]),
+    );
     writeFileSync(
       join(dir, 'package.json'),
-      JSON.stringify({ private: true, type: 'module', dependencies, pnpm: { overrides } }),
+      JSON.stringify({
+        private: true,
+        type: 'module',
+        dependencies,
+        pnpm: { overrides: dependencies },
+      }),
     );
     execFileSync(
       'pnpm',
