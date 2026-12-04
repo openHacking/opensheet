@@ -4,6 +4,7 @@ import { validateSearchArguments, validateSearchRange } from './search-validatio
 import {
   sameScanRange,
   scanPageBands,
+  SMALL_SCAN_DIRECTORY_LIMIT,
   smallScanDirectory,
   validateScanRange,
 } from './scan-range.js';
@@ -155,6 +156,7 @@ type StagedReadPage = { address?: string; page?: ColumnPage };
 const CONDITIONAL_READ_PAGE_BUDGET = 1024 * 1024;
 const RANGE_READ_PAGE_BUDGET = 512 * 1024;
 const SEARCH_YIELD_TEXT_UNITS = 1024 * 1024;
+const SEARCH_YIELD_DIRECTORY_ENTRIES = 256;
 export type Pointer = {
   id: string;
   bytes: number;
@@ -5284,20 +5286,38 @@ export class Engine {
       count = 0;
     const rows = this.axis(sh.rowOrder),
       cols = this.axis(sh.columnOrder);
-    const rowScope =
-      range && this.blockAxisScope(sh.rowOrder, range.startRow, range.endRow, BLOCK_ROWS);
-    const columnScope =
+    // Even contiguous identities need this many bands. Skip building both band sets
+    // when a direct probe cannot fit, including entire columns of a tall worksheet.
+    const smallScope =
       range &&
-      this.blockAxisScope(sh.columnOrder, range.startColumn, range.endColumn, BLOCK_COLUMNS);
+      Math.ceil((range.endRow - range.startRow) / BLOCK_ROWS) *
+        Math.ceil((range.endColumn - range.startColumn) / BLOCK_COLUMNS) <=
+        SMALL_SCAN_DIRECTORY_LIMIT
+        ? this.scanRangePages(sh, range)
+        : undefined;
+    const direct = smallScope?.addresses;
+    const rowScope =
+      smallScope?.rows ??
+      (range && this.blockAxisScope(sh.rowOrder, range.startRow, range.endRow, BLOCK_ROWS)?.pages);
+    const columnScope =
+      smallScope?.columns ??
+      (range &&
+        this.blockAxisScope(sh.columnOrder, range.startColumn, range.endColumn, BLOCK_COLUMNS)
+          ?.pages);
     let visited = 0,
+      visitedAddresses = 0,
       textUnits = 0;
-    for (const [a] of Object.entries(this.head.blocks))
+    for (const a of direct ?? Object.keys(head.blocks)) {
+      if (cooperative && !direct && ++visitedAddresses % SEARCH_YIELD_DIRECTORY_ENTRIES === 0) {
+        await yieldToTask();
+        this.check();
+      }
       if (a.startsWith(`${sheetId}/`)) {
-        if (rowScope || columnScope) {
+        if (!direct && (rowScope || columnScope)) {
           const [, rowPage, columnPage] = a.split('/');
           if (
-            (rowScope && !rowScope.pages.has(Number(rowPage))) ||
-            (columnScope && !columnScope.pages.has(Number(columnPage)))
+            (rowScope && !rowScope.has(Number(rowPage))) ||
+            (columnScope && !columnScope.has(Number(columnPage)))
           )
             continue;
         }
@@ -5365,6 +5385,7 @@ export class Engine {
             next = position;
         }
       }
+    }
     this.check();
     // Row-major positions fit uint32 under the workbook dimension limits.
     if (positions && this.head === head && !calculate.usedClock())

@@ -1,5 +1,11 @@
 # Performance Lab protocol
 
+## Scoped Find directory (2026-12-05)
+
+Find with a captured range now reuses the bounded page lookup from `scanCells`. A rectangle touching at most 64 physical page addresses probes those addresses directly. Larger scopes and whole-sheet Find use the workbook directory. A signaled directory traversal yields every 256 candidate addresses, including addresses skipped by the range or sheet filter. Materializing the fallback key list still takes synchronous time.
+
+With the Worker page cache disabled, Chromium, Firefox and WebKit searched a range that touches 64 addresses in a workbook with 321 stored data pages. Each search previously enumerated 321 directory entries and read one data page. The same search now enumerates zero directory entries and still reads one page. An empty small scope reads no pages. A 65-address scope exercises the fallback and aborts at the first checkpoint before any data page is read. Reverse retry returns the last match in the selected rectangle and excludes an identical value just outside it. Inserting a row puts a distant physical band inside the original visual rectangle. Find uses the fallback and returns the shifted match, then returns to direct lookup after undo. These observations count Worker operations. Wall-clock improvement and peak memory are unmeasured. [Instrumented browser test](../tests/e2e/search-scoped-pages.spec.ts).
+
 ## Wide range page reuse (2026-12-05)
 
 Row-major range reads used to hold only the active decoded page. Two physical column blocks therefore alternated on every row. A temporary LRU now retains decoded pages up to a 512 KiB estimated budget within each multi-row, multi-column read. Oversized pages stay on the active-page path without evicting smaller retained pages. Single-row and single-column reads continue to use the active page alone.

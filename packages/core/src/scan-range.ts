@@ -2,6 +2,7 @@ import { validateRect } from './address.js';
 import { assert, rectSchema, type Rect } from './types.js';
 
 const scanRangeSchema = rectSchema.strict();
+export const SMALL_SCAN_DIRECTORY_LIMIT = 64;
 
 export function validateScanRange(range: unknown) {
   if (range === undefined) return;
@@ -40,7 +41,7 @@ export function smallScanDirectory(
   columns: Set<number>,
   blocks: Readonly<Record<string, unknown>>,
 ): string[] | undefined {
-  if (rows.size * columns.size > 64) return;
+  if (rows.size * columns.size > SMALL_SCAN_DIRECTORY_LIMIT) return;
   const addresses: string[] = [];
   const orderedRows = [...rows].sort((a, b) => a - b);
   const orderedColumns = [...columns].sort((a, b) => a - b);
