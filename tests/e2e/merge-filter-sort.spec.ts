@@ -30,17 +30,24 @@ test('merge rejects sorting atomically while filtering and history survive reope
         const actual = await sheet.range('A1:B4').getValues();
         const values = expected.map((row) => row[0]);
         const hidden = book.filteredRows(sheet.id);
+        const sheetData = book.sheetData(sheet.id);
+        const manuallyHidden = sheetData.rowOrder.flatMap((id, row) =>
+          sheetData.rows[id]?.hidden ? [row] : [],
+        );
         const expectedHidden = values.flatMap((value, index) =>
           value === null || value <= fixture.threshold ? [index] : [],
         );
         return (
           JSON.stringify(actual) === JSON.stringify(expected) &&
           JSON.stringify(hidden) === JSON.stringify(expectedHidden) &&
-          JSON.stringify(book.sheetData(sheet.id).merges) ===
+          manuallyHidden.length === 1 &&
+          manuallyHidden[0] === 1 &&
+          JSON.stringify(sheetData.merges) ===
             JSON.stringify(merged ? [{ startRow: 0, startColumn: 0, endRow: 1, endColumn: 2 }] : [])
         );
       };
       await sheet.range('A1:B4').setValues(rows);
+      await sheet.setRowHidden(1, true);
       await sheet.setFilter({
         mode: 'all',
         headerRows: 0,
@@ -88,4 +95,27 @@ test('merge rejects sorting atomically while filtering and history survive reope
     return null;
   }, file);
   expect(result).toBeNull();
+});
+
+test('a filter reads the selected column cell within a merge', async ({ page }) => {
+  await page.goto('/');
+  await expect(page.locator('#scene-select')).toBeEnabled();
+  const result = await page.evaluate(async () => {
+    const app = window.opensheet;
+    const book = app.getWorkbook();
+    const sheet = await book.addSheet('Merged filter', { rows: 3, columns: 2 });
+    await sheet.range('A1:B3').setValues([
+      ['north', null],
+      ['south', 'north'],
+      ['west', null],
+    ]);
+    await sheet.range('A1:B1').merge();
+    await sheet.setFilter({
+      mode: 'all',
+      headerRows: 0,
+      criteria: [{ column: 1, operator: 'eq', value: 'north' }],
+    });
+    return { hidden: book.filteredRows(sheet.id), merged: await sheet.range('A1:B1').getValues() };
+  });
+  expect(result).toEqual({ hidden: [0, 2], merged: [['north', null]] });
 });

@@ -3037,6 +3037,16 @@ export class Engine {
       nameBinder(metadata),
     );
     const calculate = calculator.readSession();
+    let comparisons = 0;
+    let textUnits = 0;
+    function filterCheckpoint(value: CellValue) {
+      comparisons++;
+      if (typeof value === 'string') textUnits += value.length;
+      if (comparisons < 1024 && textUnits < 256 * 1024) return false;
+      comparisons = 0;
+      textUnits = 0;
+      return true;
+    }
     for (const sh of metadata.snapshot.sheets)
       if (sh.filter) {
         const hidden: number[] = [];
@@ -3067,13 +3077,16 @@ export class Engine {
                 'LIMIT_EXCEEDED',
                 'Filter calculation exceeded its work budget',
               );
-              matches = formatValue(
+              const display = formatValue(
                 value,
                 c?.numberFormat ?? metadata.snapshot.styles[c?.styleId ?? '']?.numberFormat,
                 metadata.snapshot.dateSystem,
-              )
-                .toLowerCase()
-                .includes(query!);
+              );
+              if (filterCheckpoint(display)) {
+                await yieldToTask();
+                this.check();
+              }
+              matches = display.toLowerCase().includes(query!);
             } else {
               matches = filter.mode === 'all';
               const values = new Map<number, CellValue>();
@@ -3087,7 +3100,12 @@ export class Engine {
                   );
                   values.set(criterion.column, value);
                 }
-                const match = matchesFilter(values.get(criterion.column)!, criterion, foldedQuery);
+                const value = values.get(criterion.column)!;
+                if (filterCheckpoint(value)) {
+                  await yieldToTask();
+                  this.check();
+                }
+                const match = matchesFilter(value, criterion, foldedQuery);
                 if (filter.mode === 'all' ? !match : match) {
                   matches = match;
                   break;

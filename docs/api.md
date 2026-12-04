@@ -295,6 +295,8 @@ await sheet.sort('A2:D600', 0, 'asc');
 
 Column indexes are zero-based absolute sheet positions inside the selected range. Keys are evaluated in priority order; equal rows retain source order. Supply 1–64 distinct columns. Formula keys use the same pinned pre-sort stage as scalar keys. Headers are excluded by choosing a range below them; the editor’s Custom sort dialog provides an explicit header checkbox. Commands accept either `{ sheetId, range, keys }` or the legacy `{ sheetId, range, column, direction }`, never both. See the formula sort design for mixed-type ordering and resource limits.
 
+Sorting includes manually hidden and filter-hidden rows inside the selected rectangle. Values move between the existing row IDs, manual row properties stay attached to those IDs, and active filters recalculate against the resulting cells. A rectangle intersecting any merged cell is rejected before sorting.
+
 ### Typed multi-column filters
 
 ```ts
@@ -315,9 +317,13 @@ Use 1–64 conditions on absolute zero-based columns. Repeated columns allow bou
 
 The legacy `{ column, query }` filter remains a case-insensitive search of formatted display text with one header row. The playground's Custom filter dialog accepts an A1-style range such as `A3:C20`. A blank range uses the whole sheet. Applying uses the dialog's opening revision.
 
+Conditions read the cell at the specified row and column. Within a merge, the anchor supplies its value only when the condition addresses the anchor. A row hidden manually remains hidden when the filter is cleared.
+
 Insertions before a scoped range move it, and insertions within it expand it. An insertion at the first data row adds data rows. Deletions shrink the range, reduce the header count when they remove header rows, and remove conditions whose columns were deleted. The filter clears when its data rows or conditions are exhausted. Visibility is recalculated after edits, sort, undo/redo and reopen. Native JSON and binary backups preserve the range and criteria. The XLSX byte writer supports a bounded profile of text and numeric filters and writes their current visibility as hidden-row flags. [XLSX filter mapping](04-sheetjs-and-formats.md).
 
 **Custom sort** and **Custom filter** offer cancellation during sorting, applying criteria or clearing filters. When cancellation occurs before publication, the dialog keeps its settings and returns focus to the action for retry. If the change has already committed, the dialog reports success.
+
+Filter evaluation checks for cancellation after yielding at 1,024 candidate comparisons or 262,144 UTF-16 code units of examined text, whichever comes first. Typed filters count evaluated conditions, including multiple conditions on the same cell. Legacy filters count formatted display text. Pending storage reads and formula evaluation can delay the next filter checkpoint. A cancellation before publication also rolls back other edits in the same transaction.
 
 `workbook.onProgress(listener)` subscribes to Worker progress and returns an unsubscribe function. Sorting reports `sort-runs`, `sort-merge` and `sort-output` with completed/total rows and `elapsedMs` for each finished phase. These phases describe staging work, not a committed revision; the command promise is still the durable completion signal. Import progress also reports `import-source-stage` (source handling and scratch staging wall time) and `import-scratch-write` (time awaiting scratch writes within that stage); neither is a durability acknowledgement. Dispose clears subscribers. Observer errors are isolated from command execution.
 

@@ -1,6 +1,6 @@
 # Revision-bound formula sorting design
 
-CALC-06 has functional, fault and resource-accounting coverage. DATA-03 and PERF-03 track broader worksheet and process-level acceptance.
+CALC-06 has functional, fault and resource-accounting coverage. [DATA-03 acceptance](verification.md#filter-and-sort-acceptance-2026-12-04) covers the worksheet workflows. PERF-03 tracks process-level acceptance.
 
 ## Problem and invariant
 

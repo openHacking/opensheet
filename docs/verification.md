@@ -1,5 +1,17 @@
 # Verification
 
+## Cancellation during filter evaluation (2026-12-04)
+
+The Worker yields while evaluating typed conditions and legacy display-text matches. The counters follow the comparisons attempted and the text examined, so many conditions on one row and a few very long strings both have a checkpoint. Formula and storage work can affect when the Worker reaches it. [Filter API](api.md#typed-multi-column-filters).
+
+Chromium, Firefox and WebKit exercise 64 typed conditions on 20 rows and a legacy filter on 12 rows of mostly maximum-length strings. The probe holds a checkpoint after the transaction writes a staged cell page and before it writes the workbook head. After cancellation it checks the original revision, filter, visible rows, cell value, charged bytes and redo availability in the open workbook and after reopening. A retry commits the filter and edit together. Undo restores both and redo survives reopening. [Browser tests](../tests/e2e/filter-cancel-scan.spec.ts).
+
+## Filter and sort acceptance (2026-12-04)
+
+- Typed, rectangular filters use multiple columns and preserve manual hiding through filter changes and Clear all filters. Within a merge, a condition reads the specified cell position. A sort intersecting the merge fails before publication. The same fixture checks that sorts include hidden rows, keep manual visibility at the same row IDs and recompute filtered visibility from the new cell contents. [Filter tests](../tests/e2e/filter.spec.ts), [merge and visibility tests](../tests/e2e/merge-filter-sort.spec.ts).
+- The Custom sort dialog preserves selection and headers. Mixed-type and multi-key fixtures verify deterministic order, payloads and stable ties through undo and reopen. Formula-sort fixtures additionally verify reference movement and stable row identities. [Sort dialog tests](../tests/e2e/sort.spec.ts), [mixed-type tests](../tests/e2e/generated-mixed-sort.spec.ts), [multi-key tests](../tests/e2e/generated-multikey-filter-merge.spec.ts), [formula sort evidence](formula-sort-design.md#acceptance-evidence).
+- A 10,000-row formula sort checks all cells, row identities, filter visibility and history across all three browser engines. Separate publication tests verify staged output, cancellation, quota cleanup and a smaller retry. Local timings cover this workload. Device-wide latency and peak memory remain under performance acceptance. [10,000-row measurements](performance.md#cross-sheet-formula-sort-2026-12-02), [publication tests](../tests/e2e/sort-publication.spec.ts).
+
 ## Occupied-cell scan text budget (2026-12-04)
 
 The Worker caps requested text returned by `scanCells` at 1,048,576 UTF-16 code units per call. The next cursor starts with the first complete record that would exceed the cap. The existing 2,048-cell limit and one-page scan behavior still apply. The cap covers returned text, including repetition across input, value and display. It measures text length and does not measure serialized bytes, decoded page memory or calculation cost. [API](api.md#agent-reads-and-commands).
