@@ -865,6 +865,42 @@ for (const dateSystem of ['1900', '1904'] as const) {
     expect(result.reopened).toEqual(result.changed);
   });
 
+  test(`DAYS360 recalculates month-end dates through history and reopen (${dateSystem})`, async ({
+    page,
+  }) => {
+    await page.goto('/');
+    await expect(page.locator('#scene-select')).toBeEnabled();
+    const result = await page.evaluate(
+      async (fileJSON) => {
+        const app = window.opensheet;
+        await app.load(JSON.parse(fileJSON));
+        const book = app.getWorkbook();
+        const [sheet] = book.getSheets();
+        await sheet.range('A1:B1').setFormulas([['DATE(2024,2,29)', 'DATE(2024,3,31)']]);
+        await sheet
+          .range('C1:E1')
+          .setFormulas([['DAYS360(A1,B1)', 'DAYS360(A1,B1,TRUE)', 'DAYS360(B1,A1)']]);
+        const read = () => sheet.range('C1:E1').getValues();
+        const before = await read();
+        await sheet.range('A1').setFormulas([['DATE(2024,2,28)']]);
+        const changed = await read();
+        await book.undo();
+        const undone = await read();
+        await book.redo();
+        await app.open(book.id);
+        const reopened = await app.getWorkbook().getSheets()[0].range('C1:E1').getValues();
+        return { before, changed, undone, reopened };
+      },
+      JSON.stringify({ ...createWorkbookFile(), dateSystem }),
+    );
+    expect(result).toEqual({
+      before: [[30, 31, -31]],
+      changed: [[33, 32, -32]],
+      undone: [[30, 31, -31]],
+      reopened: [[33, 32, -32]],
+    });
+  });
+
   const corpus = dateSystem === '1900' ? formulaCorpus : date1904Corpus;
   test(`formula semantics survive real Worker storage and reopen (${dateSystem})`, async ({
     page,

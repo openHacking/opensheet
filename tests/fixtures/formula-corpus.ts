@@ -24,7 +24,35 @@ export const horizontalLookupInputs = [
   ['alpha', 'beta', 'ALPHA', 'star*', 'starfish'],
   [100, 200, 300, 400, 500],
 ];
+const days360Cases = [
+  ['DAYS360(DATE(2011,1,30),DATE(2011,2,1))', 1, 'date-days360'],
+  ['DAYS360("2011-01-01","2011-12-31")', 360, 'date-days360'],
+  ['DAYS360("2023-01-10","2023-04-30")', 110, 'date-days360'],
+  ['DAYS360("2023-02-28","2023-03-28")', 28, 'date-days360'],
+  ['DAYS360("2023-02-28","2023-02-28")', -2, 'date-days360'],
+  ['DAYS360("2023-02-28","2023-02-28",TRUE)', 0, 'date-days360'],
+  ['DAYS360("2023-03-31","2023-02-28")', -32, 'date-days360'],
+  ['DAYS360("2024-02-29","2024-03-31",FALSE)', 30, 'date-days360'],
+  ['DAYS360("2024-02-29","2024-03-31",TRUE)', 31, 'date-days360'],
+  ['DAYS360("2024-03-31","2024-02-29",TRUE)', -31, 'date-days360'],
+  ['DAYS360("2024-02-28","2024-03-31")', 33, 'date-days360'],
+  ['DAYS360("2024-01-29","2024-01-31",)', 2, 'date-days360'],
+  ['DAYS360("2024-01-29","2024-01-31",TRUE)', 1, 'date-days360'],
+  ['DAYS360(DATE(2024,1,29)+0.9,DATE(2024,1,31)+0.1)', 2, 'date-days360'],
+  ['DAYS360("2024-01-29","2024-01-31","maybe")', { error: '#VALUE!' }, 'date-days360'],
+  ['DAYS360(1/0,42)', { error: '#DIV/0!' }, 'date-days360'],
+  ['DAYS360("2023-02-29",42)', { error: '#VALUE!' }, 'date-days360'],
+  ['DAYS360(-1,0)', { error: '#NUM!' }, 'date-days360'],
+] as const;
 export const formulaCorpus: ReadonlyArray<readonly [string, FormulaValue, string]> = [
+  ...days360Cases,
+  ['DAYS360("2024-01-29","2024-01-31",A4)', 2, 'date-days360'],
+  ['DAYS360(59,60)', 1, 'date-days360'],
+  ['DAYS360(60,61)', 1, 'date-days360'],
+  ['DAYS360(60,61,TRUE)', 2, 'date-days360'],
+  ['DAYS360(0,1)', 1, 'date-days360'],
+  ['DAYS360(2958464,2958465)', 0, 'date-days360'],
+  ['DAYS360(2958465,2958466)', { error: '#NUM!' }, 'date-days360'],
   ['NUMBERVALUE("2.500,27",",",".")', 2500.27, 'numeric-text'],
   ['NUMBERVALUE(2500.27,",",".")', 2500.27, 'numeric-text'],
   ['NUMBERVALUE(" -1,234.5 ")', -1234.5, 'numeric-text'],
@@ -739,6 +767,12 @@ export const formulaCorpus: ReadonlyArray<readonly [string, FormulaValue, string
 ];
 
 export const date1904Corpus: ReadonlyArray<readonly [string, FormulaValue, string]> = [
+  ...days360Cases,
+  ['DAYS360(0,1)', 1, 'date-days360'],
+  ['DAYS360(59,60)', 1, 'date-days360'],
+  ['DAYS360(59,60,TRUE)', 2, 'date-days360'],
+  ['DAYS360(2957002,2957003)', 0, 'date-days360'],
+  ['DAYS360(2957003,2957004)', { error: '#NUM!' }, 'date-days360'],
   ['WORKDAY.INTL(0,1,7)', 2, 'custom-working-calendar'],
   ['WORKDAY.INTL(DATE(2024,1,5),1,,DATE(2024,1,8))', 43838, 'custom-working-calendar'],
   ['WORKDAY.INTL(0,-1,"0000000")', { error: '#NUM!' }, 'custom-working-calendar'],

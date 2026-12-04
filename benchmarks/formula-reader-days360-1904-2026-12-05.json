@@ -1,0 +1,220 @@
+{
+  "schemaVersion": 1,
+  "dateSystem": "1904",
+  "tags": [
+    "date-days360"
+  ],
+  "date": "2026-12-04T21:20:50.552Z",
+  "reader": "LibreOffice 26.8.2.2 9dea406ab7695df6325b11b0e19fdca8db4b7276",
+  "sourceCommit": "812759b3d447887808362308ff87f247eaaee9d0",
+  "sourceDirty": true,
+  "provenance": "Synthetic public formula corpus; expected results hand-authored, cached actual results produced by LibreOffice conversion, decoded by SheetJS. No OpenSheet-generated expected values.",
+  "fixtureSha256": "64ccbee499f11f903a879f6e0f6fd52148fc9640bc2b3ca38aa11a622e35dcba",
+  "sourceWorkbook": "formula-reader-days360-1904-2026-12-05.source.xlsx",
+  "sourceSha256": "a3b3dc287bf4cbd131f94b8da7b14da5e2525396af14f57c5e5d71011ebdb534",
+  "recalculatedWorkbook": "formula-reader-days360-1904-2026-12-05.recalculated.xlsx",
+  "recalculatedSha256": "cfa60efe06bad76fd5ed051746693170144e85c26ea3d4d1d76ea62b3ba167a0",
+  "conversionLog": "convert /var/folders/t4/5jpgr2kj5ygcf_9jq59b0ykm0000gn/T/opensheet-reader-oICPL6/semantics.xlsx as a Calc document -> /private/var/folders/t4/5jpgr2kj5ygcf_9jq59b0ykm0000gn/T/opensheet-reader-oICPL6/recalculated/semantics.xlsx using filter : Calc MS Excel 2007 XML",
+  "observations": [
+    {
+      "expression": "DAYS360(DATE(2011,1,30),DATE(2011,2,1))",
+      "tag": "date-days360",
+      "expected": 1,
+      "actual": 1,
+      "agrees": true,
+      "readerFormula": "DAYS360(DATE(2011,1,30),DATE(2011,2,1))"
+    },
+    {
+      "expression": "DAYS360(\"2011-01-01\",\"2011-12-31\")",
+      "tag": "date-days360",
+      "expected": 360,
+      "actual": 360,
+      "agrees": true,
+      "readerFormula": "DAYS360(\"2011-01-01\",\"2011-12-31\")"
+    },
+    {
+      "expression": "DAYS360(\"2023-01-10\",\"2023-04-30\")",
+      "tag": "date-days360",
+      "expected": 110,
+      "actual": 110,
+      "agrees": true,
+      "readerFormula": "DAYS360(\"2023-01-10\",\"2023-04-30\")"
+    },
+    {
+      "expression": "DAYS360(\"2023-02-28\",\"2023-03-28\")",
+      "tag": "date-days360",
+      "expected": 28,
+      "actual": 28,
+      "agrees": true,
+      "readerFormula": "DAYS360(\"2023-02-28\",\"2023-03-28\")"
+    },
+    {
+      "expression": "DAYS360(\"2023-02-28\",\"2023-02-28\")",
+      "tag": "date-days360",
+      "expected": -2,
+      "actual": -2,
+      "agrees": true,
+      "readerFormula": "DAYS360(\"2023-02-28\",\"2023-02-28\")"
+    },
+    {
+      "expression": "DAYS360(\"2023-02-28\",\"2023-02-28\",TRUE)",
+      "tag": "date-days360",
+      "expected": 0,
+      "actual": 0,
+      "agrees": true,
+      "readerFormula": "DAYS360(\"2023-02-28\",\"2023-02-28\",TRUE())"
+    },
+    {
+      "expression": "DAYS360(\"2023-03-31\",\"2023-02-28\")",
+      "tag": "date-days360",
+      "expected": -32,
+      "actual": -32,
+      "agrees": true,
+      "readerFormula": "DAYS360(\"2023-03-31\",\"2023-02-28\")"
+    },
+    {
+      "expression": "DAYS360(\"2024-02-29\",\"2024-03-31\",FALSE)",
+      "tag": "date-days360",
+      "expected": 30,
+      "actual": 30,
+      "agrees": true,
+      "readerFormula": "DAYS360(\"2024-02-29\",\"2024-03-31\",FALSE())"
+    },
+    {
+      "expression": "DAYS360(\"2024-02-29\",\"2024-03-31\",TRUE)",
+      "tag": "date-days360",
+      "expected": 31,
+      "actual": 31,
+      "agrees": true,
+      "readerFormula": "DAYS360(\"2024-02-29\",\"2024-03-31\",TRUE())"
+    },
+    {
+      "expression": "DAYS360(\"2024-03-31\",\"2024-02-29\",TRUE)",
+      "tag": "date-days360",
+      "expected": -31,
+      "actual": -31,
+      "agrees": true,
+      "readerFormula": "DAYS360(\"2024-03-31\",\"2024-02-29\",TRUE())"
+    },
+    {
+      "expression": "DAYS360(\"2024-02-28\",\"2024-03-31\")",
+      "tag": "date-days360",
+      "expected": 33,
+      "actual": 33,
+      "agrees": true,
+      "readerFormula": "DAYS360(\"2024-02-28\",\"2024-03-31\")"
+    },
+    {
+      "expression": "DAYS360(\"2024-01-29\",\"2024-01-31\",)",
+      "tag": "date-days360",
+      "expected": 2,
+      "actual": 2,
+      "agrees": true,
+      "readerFormula": "DAYS360(\"2024-01-29\",\"2024-01-31\",)"
+    },
+    {
+      "expression": "DAYS360(\"2024-01-29\",\"2024-01-31\",TRUE)",
+      "tag": "date-days360",
+      "expected": 1,
+      "actual": 1,
+      "agrees": true,
+      "readerFormula": "DAYS360(\"2024-01-29\",\"2024-01-31\",TRUE())"
+    },
+    {
+      "expression": "DAYS360(DATE(2024,1,29)+0.9,DATE(2024,1,31)+0.1)",
+      "tag": "date-days360",
+      "expected": 2,
+      "actual": 2,
+      "agrees": true,
+      "readerFormula": "DAYS360(DATE(2024,1,29)+0.9,DATE(2024,1,31)+0.1)"
+    },
+    {
+      "expression": "DAYS360(\"2024-01-29\",\"2024-01-31\",\"maybe\")",
+      "tag": "date-days360",
+      "expected": {
+        "error": "#VALUE!"
+      },
+      "actual": {
+        "error": "#VALUE!"
+      },
+      "agrees": true,
+      "readerFormula": "DAYS360(\"2024-01-29\",\"2024-01-31\",\"maybe\")"
+    },
+    {
+      "expression": "DAYS360(1/0,42)",
+      "tag": "date-days360",
+      "expected": {
+        "error": "#DIV/0!"
+      },
+      "actual": {
+        "error": "#DIV/0!"
+      },
+      "agrees": true,
+      "readerFormula": "DAYS360(1/0,42)"
+    },
+    {
+      "expression": "DAYS360(\"2023-02-29\",42)",
+      "tag": "date-days360",
+      "expected": {
+        "error": "#VALUE!"
+      },
+      "actual": {
+        "error": "#VALUE!"
+      },
+      "agrees": true,
+      "readerFormula": "DAYS360(\"2023-02-29\",42)"
+    },
+    {
+      "expression": "DAYS360(-1,0)",
+      "tag": "date-days360",
+      "expected": {
+        "error": "#NUM!"
+      },
+      "actual": 1,
+      "agrees": false,
+      "readerFormula": "DAYS360(-1,0)"
+    },
+    {
+      "expression": "DAYS360(0,1)",
+      "tag": "date-days360",
+      "expected": 1,
+      "actual": 1,
+      "agrees": true,
+      "readerFormula": "DAYS360(0,1)"
+    },
+    {
+      "expression": "DAYS360(59,60)",
+      "tag": "date-days360",
+      "expected": 1,
+      "actual": 1,
+      "agrees": true,
+      "readerFormula": "DAYS360(59,60)"
+    },
+    {
+      "expression": "DAYS360(59,60,TRUE)",
+      "tag": "date-days360",
+      "expected": 2,
+      "actual": 2,
+      "agrees": true,
+      "readerFormula": "DAYS360(59,60,TRUE())"
+    },
+    {
+      "expression": "DAYS360(2957002,2957003)",
+      "tag": "date-days360",
+      "expected": 0,
+      "actual": 0,
+      "agrees": true,
+      "readerFormula": "DAYS360(2957002,2957003)"
+    },
+    {
+      "expression": "DAYS360(2957003,2957004)",
+      "tag": "date-days360",
+      "expected": {
+        "error": "#NUM!"
+      },
+      "actual": 1,
+      "agrees": false,
+      "readerFormula": "DAYS360(2957003,2957004)"
+    }
+  ]
+}

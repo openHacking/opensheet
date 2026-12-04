@@ -148,6 +148,15 @@ function numberValueInteropRisk(expression: string): boolean {
 const numberValueInteropMessage =
   'NUMBERVALUE defaults to a decimal point and comma grouping in OpenSheet. Other spreadsheet applications can use locale defaults and accept different numeric text.';
 
+function days360InteropRisk(expression: string): boolean {
+  if (!/DAYS360\s*\(/i.test(expression)) return false;
+  for (const { name, start } of functionNames(expression))
+    if (name === 'DAYS360' && isStandaloneFunction(expression, start)) return true;
+  return false;
+}
+const days360InteropMessage =
+  'DAYS360 uses OpenFormula month-end rules and the workbook date system. Other readers can differ on February, reversed dates or invalid inputs.';
+
 function mayYieldLogicalText(node: AST): boolean {
   if (node.kind === 'literal') return typeof node.value === 'boolean';
   if (node.kind === 'binary') return ['=', '<>', '<', '>', '<=', '>='].includes(node.op);
@@ -431,6 +440,14 @@ export function importCell(
       'approximated',
       address(row, col),
     );
+  if (formula && days360InteropRisk(formula))
+    issue(
+      'XLSX_DAYS360_IMPORT_INTEROP',
+      'day-count-semantics',
+      days360InteropMessage,
+      'approximated',
+      address(row, col),
+    );
   if (formula && countInteropRisk(formula))
     issue(
       'XLSX_COUNT_IMPORT_INTEROP',
@@ -573,6 +590,16 @@ export function exportCell(
         code: 'XLSX_NUMBERVALUE_EXPORT_INTEROP',
         feature: 'numeric-text-semantics',
         message: numberValueInteropMessage,
+        action: 'approximated',
+        severity: 'warning',
+        sheetId: id,
+        address: address(row, col),
+      });
+    if (days360InteropRisk(v.expression))
+      add(r, {
+        code: 'XLSX_DAYS360_EXPORT_INTEROP',
+        feature: 'day-count-semantics',
+        message: days360InteropMessage,
         action: 'approximated',
         severity: 'warning',
         sheetId: id,

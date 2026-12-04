@@ -2554,6 +2554,54 @@ describe('SheetJS', () => {
     }
   });
 
+  it.each(['1900', '1904'] as const)(
+    'retains DAYS360 and the %s date system in XLSX',
+    async (dateSystem) => {
+      const source = XLSX.utils.book_new();
+      source.Workbook = { WBProps: { date1904: dateSystem === '1904' } };
+      const sheet = XLSX.utils.aoa_to_sheet([[0], [1]]);
+      sheet.B1 = { t: 'n', f: 'DAYS360(A1,A2)', v: 1 };
+      sheet.B2 = { t: 'n', f: 'DAYS360(A1,A2,TRUE)', v: 1 };
+      sheet.B3 = { t: 's', f: '"DAYS360("', v: 'DAYS360(' };
+      sheet['!ref'] = 'A1:B3';
+      XLSX.utils.book_append_sheet(source, sheet, 'Periods');
+      const { file, report } = fromSheetJS(source);
+      expect(file.dateSystem).toBe(dateSystem);
+      expect(report.issues).toContainEqual(
+        expect.objectContaining({ code: 'XLSX_DAYS360_IMPORT_INTEROP', count: 2, address: 'B1' }),
+      );
+      expect(() => fromSheetJS(source, { unsupported: 'strict' })).toThrow(OpenSheetError);
+      const book = await new Workbook(file).ready();
+      try {
+        const [periods] = book.getSheets();
+        await periods
+          .range('A1:A2')
+          .setValues([[dateSystem === '1904' ? 59 : 60], [dateSystem === '1904' ? 60 : 61]]);
+        expect(await periods.range('B1:B3').getValues()).toEqual([[1], [2], ['DAYS360(']]);
+        const snapshot = await book.toNativeJSON();
+        const { bytes, report } = writeXlsx(snapshot, XLSX);
+        expect(report.issues).toContainEqual(
+          expect.objectContaining({ code: 'XLSX_DAYS360_EXPORT_INTEROP', count: 2, address: 'B1' }),
+        );
+        expect(() => writeXlsx(snapshot, XLSX, { unsupported: 'strict' })).toThrow(OpenSheetError);
+        const exported = XLSX.read(bytes, { xlfn: true });
+        expect(!!exported.Workbook?.WBProps?.date1904).toBe(dateSystem === '1904');
+        for (const cell of ['B1', 'B2', 'B3'])
+          expect(exported.Sheets.Periods[cell].f).toBe(sheet[cell].f);
+        const reopened = await new Workbook(fromSheetJS(exported).file).ready();
+        try {
+          const [reimported] = reopened.getSheets();
+          await reimported.range('A1:A2').setValues([[0], [2]]);
+          expect(await reimported.range('B1:B3').getValues()).toEqual([[2], [2], ['DAYS360(']]);
+        } finally {
+          await reopened.deleteStorage();
+        }
+      } finally {
+        await book.deleteStorage();
+      }
+    },
+  );
+
   it('round-trips NUMBERVALUE and reports differing numeric text rules in XLSX', async () => {
     const source = XLSX.utils.book_new();
     const sheet = XLSX.utils.aoa_to_sheet([['2.500,27'], ['3.5%']]);

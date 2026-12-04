@@ -188,7 +188,9 @@ describe('workbook date system', () => {
   });
 
   it('preserves 1904 semantics across Worker, export reader, edit/undo and reopen', async () => {
-    const file = createWorkbookFile();
+    const file = createWorkbookFile({
+      sheets: [{ name: 'Semantics', rows: date1904Corpus.length, columns: 3 }],
+    });
     file.dateSystem = '1904';
     let book = await new Workbook(file).ready();
     try {

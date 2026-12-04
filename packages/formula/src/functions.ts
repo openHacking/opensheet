@@ -169,6 +169,15 @@ const definitionsInput: ReadonlyArray<
     'Subtract date serials; ISO date text is supported, ambiguous locale text is not.',
   ],
   [
+    'DAYS360',
+    2,
+    3,
+    'DAYS360(start_date, end_date, [method])',
+    'scalar',
+    'Count days on a 360-day calendar. FALSE uses the US method; TRUE uses the European method.',
+    { allowEmptyOptionalArguments: true },
+  ],
+  [
     'EDATE',
     2,
     2,
