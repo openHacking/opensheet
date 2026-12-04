@@ -8,6 +8,8 @@ const vectorLength = (range: Area) =>
   range.rows === 1 ? range.columns : range.columns === 1 ? range.rows : fail();
 const vectorCell = (range: Area, index: number) =>
   cell(range, range.rows === 1 ? 0 : index, range.rows === 1 ? index : 0);
+const optionalArgument = (arg: AST | undefined) =>
+  arg?.kind === 'literal' && arg.value === null ? undefined : arg;
 function compare(
   a: FormulaValue,
   b: FormulaValue,
@@ -46,6 +48,7 @@ export function* lookup(
     return (yield cell(range, row - 1, column - 1)) ?? 0;
   }
   const xlookup = name === 'XLOOKUP';
+  const fallback = xlookup ? optionalArgument(args[3]) : undefined;
   const xmatch = name === 'XMATCH';
   const horizontal = name === 'HLOOKUP';
   const tableLookup = horizontal || name === 'VLOOKUP';
@@ -76,11 +79,10 @@ export function* lookup(
         resultRange = area(args[2]);
         if (resultRange.rows !== range.rows || resultRange.columns !== range.columns) return fail();
       }
-      const matchMode = args[xlookup ? 4 : 2],
-        searchMode = args[xlookup ? 5 : 3];
+      const matchMode = optionalArgument(args[xlookup ? 4 : 2]),
+        searchMode = optionalArgument(args[xlookup ? 5 : 3]);
       if (matchMode) mode = number(yield matchMode);
-      if (searchMode && !(xmatch && searchMode.kind === 'literal' && searchMode.value === null))
-        direction = number(yield searchMode);
+      if (searchMode) direction = number(yield searchMode);
       if (
         ![0, -1, 1, 2].includes(mode) ||
         ![1, -1, 2, -2].includes(direction) ||
@@ -111,7 +113,7 @@ export function* lookup(
       const candidate = (mode === -1) === ascending ? low - 1 : low;
       if (candidate >= 0 && candidate < length) found = candidate;
     }
-    if (found < 0) return xlookup && args[3] ? yield args[3] : { error: '#N/A' };
+    if (found < 0) return fallback ? yield fallback : { error: '#N/A' };
     if (xmatch) return found + 1;
     return (yield vectorCell(resultRange!, found)) ?? 0;
   }
@@ -161,7 +163,7 @@ export function* lookup(
       }
     }
   }
-  if (found < 0) return xlookup && args[3] ? yield args[3] : { error: '#N/A' };
+  if (found < 0) return fallback ? yield fallback : { error: '#N/A' };
   if (name === 'MATCH' || xmatch) return found + 1;
   return (
     (yield tableLookup

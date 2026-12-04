@@ -2,6 +2,7 @@ import { readFileSync } from 'node:fs';
 import { expect, it } from 'vitest';
 import * as XLSX from 'xlsx';
 import { fromSheetJS, toSheetJS } from '@opensheetjs/adapter-sheetjs';
+import { Workbook } from '@opensheetjs/core';
 
 it('reports independently observed lookup interoperability risks on import and export', () => {
   const bytes = readFileSync(
@@ -66,4 +67,26 @@ it('recognizes function calls rather than similar names or quoted text', () => {
   expect(toSheetJS(imported.file).report.issues).toContainEqual(
     expect.objectContaining({ code: 'XLSX_LOOKUP_EXPORT_INTEROP', count: 5, address: 'A1' }),
   );
+});
+
+it('preserves empty XLOOKUP arguments through XLSX and recalculation', async () => {
+  const formula = '_xlfn.XLOOKUP(2,A1:A3,B1:B3,,,-1)';
+  const sheet = XLSX.utils.aoa_to_sheet([
+    [1, 10, 99],
+    [2, 20],
+    [2, 21],
+  ]);
+  sheet.C1 = { t: 'n', f: formula, v: 99 };
+  const imported = fromSheetJS(XLSX.utils.book_new(sheet, 'Lookup'));
+  const bytes = XLSX.write(toSheetJS(imported.file).workbook, { type: 'buffer', bookType: 'xlsx' });
+  const saved = XLSX.read(bytes, { type: 'buffer', xlfn: true });
+  expect(saved.Sheets.Lookup.C1.f).toBe(formula);
+  const book = await new Workbook(fromSheetJS(saved).file).ready();
+  try {
+    const [lookup] = book.getSheets();
+    await lookup.range('B3').setValues([[22]]);
+    expect(await lookup.range('C1').getValues()).toEqual([[22]]);
+  } finally {
+    await book.deleteStorage();
+  }
 });

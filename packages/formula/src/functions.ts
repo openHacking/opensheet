@@ -17,7 +17,15 @@ export interface FunctionDefinition {
 
 /** Shared runtime/help contract. Coercion details and exclusions live in docs/formulas.md. */
 const definitionsInput: ReadonlyArray<
-  readonly [string, number, number, string, FunctionDefinition['evaluation'], string]
+  readonly [
+    name: string,
+    minArgs: number,
+    maxArgs: number,
+    signature: string,
+    evaluation: FunctionDefinition['evaluation'],
+    description: string,
+    allowEmptyOptionalArguments?: true,
+  ]
 > = [
   [
     'ROUNDUP',
@@ -137,6 +145,7 @@ const definitionsInput: ReadonlyArray<
     'WORKDAY.INTL(start_date, days, [weekend], [holidays])',
     'calendar',
     'Shift by whole working days with a custom weekend and optional holidays.',
+    true,
   ],
   [
     'NETWORKDAYS.INTL',
@@ -145,6 +154,7 @@ const definitionsInput: ReadonlyArray<
     'NETWORKDAYS.INTL(start_date, end_date, [weekend], [holidays])',
     'calendar',
     'Count working days inclusive with a custom weekend and optional holidays.',
+    true,
   ],
   [
     'DAYS',
@@ -308,6 +318,7 @@ const definitionsInput: ReadonlyArray<
     'HLOOKUP(value, table, row, [approximate])',
     'lookup',
     'Search the first row for an exact, wildcard or ordered approximate match and return a cell below it.',
+    true,
   ],
   [
     'XLOOKUP',
@@ -315,7 +326,8 @@ const definitionsInput: ReadonlyArray<
     6,
     'XLOOKUP(value, vector, results, [missing], [matchMode], [searchMode])',
     'lookup',
-    'Scalar result; exact/nearest/wildcard matching and linear or sorted binary search.',
+    'Search for a scalar result by exact, nearest or wildcard match. Empty optional arguments default to #N/A on a miss, exact matching and forward search.',
+    true,
   ],
   [
     'XMATCH',
@@ -324,6 +336,7 @@ const definitionsInput: ReadonlyArray<
     'XMATCH(value, vector, [matchMode], [searchMode])',
     'lookup',
     'Return the matching 1-based position with exact, nearest, wildcard or sorted binary lookup.',
+    true,
   ],
   ['TRUE', 0, 0, 'TRUE()', 'scalar', 'Return the logical value true.'],
   ['FALSE', 0, 0, 'FALSE()', 'scalar', 'Return the logical value false.'],
@@ -413,6 +426,7 @@ const definitionsInput: ReadonlyArray<
     'TEXTBEFORE(text, delimiter, [instance_num], [match_mode], [match_end], [if_not_found])',
     'delimiter',
     'Return text before the selected literal delimiter. A negative instance searches from the end.',
+    true,
   ],
   [
     'TEXTAFTER',
@@ -421,6 +435,7 @@ const definitionsInput: ReadonlyArray<
     'TEXTAFTER(text, delimiter, [instance_num], [match_mode], [match_end], [if_not_found])',
     'delimiter',
     'Return text after the selected literal delimiter. A negative instance searches from the end.',
+    true,
   ],
   [
     'CONCAT',
@@ -495,20 +510,24 @@ const definitionsInput: ReadonlyArray<
   ['ABS', 1, 1, 'ABS(number)', 'scalar', 'Absolute numeric value.'],
 ];
 
-export function acceptsOmittedArgument(name: string, index: number): boolean {
-  if (name === 'TEXTBEFORE' || name === 'TEXTAFTER') return index >= 2 && index <= 5;
-  if (name === 'HLOOKUP') return index === 3;
-  return (
-    (name === 'XMATCH' || name === 'WORKDAY.INTL' || name === 'NETWORKDAYS.INTL') &&
-    (index === 2 || index === 3)
-  );
-}
 export const functionDefinitions: readonly FunctionDefinition[] = Object.freeze(
   definitionsInput.map(([name, minArgs, maxArgs, signature, evaluation, description]) =>
     Object.freeze({ name, minArgs, maxArgs, signature, evaluation, description }),
   ),
 );
 const definitions = new Map(functionDefinitions.map((definition) => [definition.name, definition]));
+const allowEmptyOptionalArguments = new Set(
+  definitionsInput.filter((entry) => entry[6]).map(([name]) => name),
+);
+export function acceptsOmittedArgument(name: string, index: number): boolean {
+  const definition = definitions.get(name);
+  return (
+    !!definition &&
+    allowEmptyOptionalArguments.has(name) &&
+    index >= definition.minArgs &&
+    index < definition.maxArgs
+  );
+}
 export const supportedFunctions: readonly string[] = Object.freeze(
   functionDefinitions.map(({ name }) => name),
 );

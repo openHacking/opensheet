@@ -1,5 +1,10 @@
 import { describe, expect, it, vi } from 'vitest';
-import { evaluateFormula, parseFormula } from '@opensheetjs/formula';
+import {
+  evaluateFormula,
+  parseFormula,
+  printFormula,
+  printFormulaExplicit,
+} from '@opensheetjs/formula';
 import { createWorkbook, openWorkbook } from '@opensheetjs/core';
 import { Workbook } from '@opensheetjs/core';
 import { fromSheetJS } from '@opensheetjs/adapter-sheetjs';
@@ -8,6 +13,14 @@ import * as XLSX from 'xlsx';
 import { AsyncCalculation } from '../packages/core/src/async-calculation.js';
 
 describe('lookup bounds and dependencies', () => {
+  it('preserves omitted lookup options through formula rewrites', () => {
+    for (const expression of ['XLOOKUP(2,A1:A3,B1:B3,,,-1)', 'XLOOKUP(2,A1:A3,B1:B3,,,)']) {
+      const parsed = parseFormula(expression);
+      expect(parseFormula(printFormula(parsed))).toEqual(parsed);
+      expect(parseFormula(printFormulaExplicit(parsed))).toEqual(parsed);
+    }
+    expect(() => parseFormula('XLOOKUP(2,A1:A3,,,-1)')).toThrow();
+  });
   it('bounds repeated long text normalization for literal, wildcard and binary lookups', async () => {
     const text = 'x'.repeat(32_767);
     for (const expression of [
