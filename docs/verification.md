@@ -1,5 +1,11 @@
 # Verification
 
+## Installed headless workbook and Node file utilities (2026-12-04)
+
+The esbuild fixture installs packed packages into a temporary consumer and compiles the exact `headless.ts` example. Chromium, Firefox and WebKit each start two module Workers from `/embedded/headless/workers/revenue-engine.js`, once for creation and once for reopening. Revision 1 and the formula total of 300 are present after a writable reopen. The headless page has zero editor grids or stylesheets, and its subpath serves the engine only at the injected URL. The page and Worker use the fixture's strict CSP and Zod jitless shim. The same runs also verify the existing editor workflow and its CSP controls. [Browser report](../benchmarks/esbuild-headless-consumer-2026-12-04.json), [consumer lock](../benchmarks/esbuild-headless-consumer-2026-12-04.consumer-lock.yaml).
+
+The Node 22 consumer was rerun without `document`, `Worker` or `indexedDB`. It passed the frozen reinstall, native JSON formula and batch reads, schema-6 named formulas, OSB6 gzip page inspection and complete backup verification. It rejected corrupt requested pages and backups, and editable initialization reported `WORKER_UNAVAILABLE`. The supported editable example remains a browser-runtime example. [Node reproduction and prior Node 22 and 24 reports](node-usage.md#verify-installed-packages).
+
 ## History publication crash and quota recovery (2026-12-04)
 
 The history fixture combines a column insertion and edits across three data pages in one transaction. It adds a later redo entry and tracks both column identities and a formula on another sheet. Chromium, Firefox and WebKit terminate the browser process group before the head transaction commits, after commit with its Worker reply withheld, and after acknowledgement. Relaunching on the same profile verifies every cell, the cross-sheet formula, the exact history entry that moved between stacks, complete redo replay, undo, and record and ledger byte accounting. Before commit, the new directory records are staged on disk. Reopen reclaims them while keeping the original head byte-for-byte. These cases use POSIX process termination, and physical power loss remains outside this verification. [Browser tests](../tests/e2e/history-browser-crash.spec.ts).

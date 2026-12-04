@@ -1,0 +1,290 @@
+{
+  "source": {
+    "algorithm": "sha256-path-length-content-v1",
+    "files": 468,
+    "sha256": "03b3fa03db62a7e8148c04001cd21a01347fd51af5fbe1f4449e57f179a3e1ba"
+  },
+  "artifactDirectory": null,
+  "startedAt": "2026-12-04T08:44:01.285Z",
+  "esbuild": "0.25.12",
+  "scope": "Packed editor and dependencies; separate esbuild browser, CSS and Worker bundles, strict CSP with Zod jitless shim, localhost subpaths and real IndexedDB/Web Locks. Also runs the headless example using an explicit Worker URL. No SSR framework, other bundlers or physical devices.",
+  "packages": [
+    {
+      "name": "@opensheetjs/formula",
+      "version": "0.2.0-dev.0",
+      "sha256": "9c082a1596bada25344e8ae767b5aa94518738cc35b277e290d3ec8d7c37e839"
+    },
+    {
+      "name": "@opensheetjs/core",
+      "version": "0.2.0-dev.0",
+      "sha256": "25d65c5fd399062376abb526cbbe84eec6709ee872b4bf13e74f0bd5454233a5"
+    },
+    {
+      "name": "@opensheetjs/renderer",
+      "version": "0.2.0-dev.0",
+      "sha256": "a916709e1a31389027648fef016b22791fb6f0e1cb2c1f7f5a681c1bcef2d410"
+    },
+    {
+      "name": "@opensheetjs/plugin-sdk",
+      "version": "0.2.0-dev.0",
+      "sha256": "0d5611cadc69684dfb9d86b7596f4758252c4596a5308df7853335d4fa6a31ce"
+    },
+    {
+      "name": "opensheet",
+      "version": "0.2.0-dev.0",
+      "sha256": "2cddbe145f09138b723069462519be5a89b75e94d33e50f0ec1c094b5d443c63"
+    }
+  ],
+  "results": [
+    {
+      "engine": "chromium",
+      "before": [
+        [
+          6,
+          7
+        ],
+        [
+          13,
+          null
+        ]
+      ],
+      "after": [
+        [
+          6,
+          7
+        ],
+        [
+          13,
+          null
+        ]
+      ],
+      "ui": {
+        "grid": true,
+        "display": "flex",
+        "height": 500,
+        "stylesheets": 1,
+        "edited": 42,
+        "removed": true,
+        "reopenedEdit": 42
+      },
+      "workerRequests": 2,
+      "pageErrors": [],
+      "cspEvents": [],
+      "negativeControl": {
+        "documentBlocked": true,
+        "workerBlocked": {
+          "blocked": true,
+          "violation": true
+        },
+        "events": [
+          {
+            "source": "document",
+            "directive": "script-src",
+            "blocked": "eval"
+          },
+          {
+            "source": "worker",
+            "directive": "script-src",
+            "blocked": "eval"
+          }
+        ]
+      },
+      "headless": {
+        "result": {
+          "id": "wb_5ac02315f3fc467d8f17d9a568f77e94",
+          "database": "opensheet-headless-example",
+          "revision": 1,
+          "total": 300,
+          "reopenedRevision": 1,
+          "reopenedTotal": 300,
+          "writable": true
+        },
+        "error": null,
+        "editorPresent": false,
+        "stylesheets": 0,
+        "requests": [
+          "/embedded/headless/",
+          "/embedded/headless/headless.js",
+          "/embedded/headless/workers/revenue-engine.js",
+          "/embedded/headless/workers/revenue-engine.js"
+        ],
+        "workerUrls": [
+          "/embedded/headless/workers/revenue-engine.js",
+          "/embedded/headless/workers/revenue-engine.js"
+        ],
+        "pageErrors": []
+      }
+    },
+    {
+      "engine": "firefox",
+      "before": [
+        [
+          6,
+          7
+        ],
+        [
+          13,
+          null
+        ]
+      ],
+      "after": [
+        [
+          6,
+          7
+        ],
+        [
+          13,
+          null
+        ]
+      ],
+      "ui": {
+        "grid": true,
+        "display": "flex",
+        "height": 500,
+        "stylesheets": 1,
+        "edited": 42,
+        "removed": true,
+        "reopenedEdit": 42
+      },
+      "workerRequests": 2,
+      "pageErrors": [],
+      "cspEvents": [],
+      "negativeControl": {
+        "documentBlocked": true,
+        "workerBlocked": {
+          "blocked": true,
+          "violation": true
+        },
+        "events": [
+          {
+            "source": "document",
+            "directive": "script-src",
+            "blocked": "eval"
+          },
+          {
+            "source": "worker",
+            "directive": "script-src",
+            "blocked": "eval"
+          }
+        ]
+      },
+      "headless": {
+        "result": {
+          "id": "wb_8930a820bbc94318af91e53339e100b3",
+          "database": "opensheet-headless-example",
+          "revision": 1,
+          "total": 300,
+          "reopenedRevision": 1,
+          "reopenedTotal": 300,
+          "writable": true
+        },
+        "error": null,
+        "editorPresent": false,
+        "stylesheets": 0,
+        "requests": [
+          "/embedded/headless/",
+          "/embedded/headless/headless.js",
+          "/favicon.ico",
+          "/embedded/headless/workers/revenue-engine.js",
+          "/embedded/headless/workers/revenue-engine.js"
+        ],
+        "workerUrls": [
+          "/embedded/headless/workers/revenue-engine.js",
+          "/embedded/headless/workers/revenue-engine.js"
+        ],
+        "pageErrors": []
+      }
+    },
+    {
+      "engine": "webkit",
+      "before": [
+        [
+          6,
+          7
+        ],
+        [
+          13,
+          null
+        ]
+      ],
+      "after": [
+        [
+          6,
+          7
+        ],
+        [
+          13,
+          null
+        ]
+      ],
+      "ui": {
+        "grid": true,
+        "display": "flex",
+        "height": 500,
+        "stylesheets": 1,
+        "edited": 42,
+        "removed": true,
+        "reopenedEdit": 42
+      },
+      "workerRequests": 2,
+      "pageErrors": [],
+      "cspEvents": [],
+      "negativeControl": {
+        "documentBlocked": true,
+        "workerBlocked": {
+          "blocked": true,
+          "violation": false
+        },
+        "events": [
+          {
+            "source": "document",
+            "directive": "script-src",
+            "blocked": "eval"
+          }
+        ]
+      },
+      "headless": {
+        "result": {
+          "id": "wb_555fe3b7005f49b189e57341a64f10ae",
+          "database": "opensheet-headless-example",
+          "revision": 1,
+          "total": 300,
+          "reopenedRevision": 1,
+          "reopenedTotal": 300,
+          "writable": true
+        },
+        "error": null,
+        "editorPresent": false,
+        "stylesheets": 0,
+        "requests": [
+          "/embedded/headless/",
+          "/embedded/headless/headless.js",
+          "/embedded/headless/workers/revenue-engine.js",
+          "/embedded/headless/workers/revenue-engine.js"
+        ],
+        "workerUrls": [
+          "/embedded/headless/workers/revenue-engine.js",
+          "/embedded/headless/workers/revenue-engine.js"
+        ],
+        "pageErrors": []
+      }
+    }
+  ],
+  "lock": {
+    "path": "benchmarks/esbuild-headless-consumer-2026-12-04.consumer-lock.yaml",
+    "sha256": "3cdb9e6b72de605b8637060ebbc9b79838aaac65e182f206523690566b7338dc"
+  },
+  "assets": {
+    "bundleBytes": 1325975,
+    "bundleSha256": "436d69d197d0807ae2b12076c0c44e352be85206851281ad92c726181afd9f73",
+    "workerBytes": 1260750,
+    "workerSha256": "27e4b5cefd5a654aa00cece37810bfe04a0ee2790cc7be62c86aab33bda3265b",
+    "cssBytes": 13646,
+    "cssSha256": "c18be7071b6a0bf886feab028d371b06f53351f8db4563278c5b75eef9471df3",
+    "inputs": 1980,
+    "headlessExampleSha256": "b087950479be841a81548a84bc274845d05b0caf65faa07c0d922596638fe625",
+    "headlessBundleSha256": "72dd68e6bd8482508e2e44f80af2720d387d1b7c77a017f847f9ba07540705bc"
+  },
+  "csp": "default-src 'none'; script-src 'self'; worker-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'self'; font-src 'self'; base-uri 'none'; object-src 'none'",
+  "shimSha256": "7693d472308248bf6811f06e7f4820cf66fcb869da790d0ab1c74790605b1eb6"
+}

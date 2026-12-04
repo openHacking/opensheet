@@ -23,7 +23,7 @@ const report = {
   startedAt: new Date().toISOString(),
   esbuild: (await import('esbuild')).version,
   scope:
-    'Packed editor and dependencies; separate esbuild browser, CSS and Worker bundles, strict CSP with Zod jitless shim, localhost subpath and real IndexedDB/Web Locks. No SSR framework, other bundlers or physical devices.',
+    'Packed editor and dependencies; separate esbuild browser, CSS and Worker bundles, strict CSP with Zod jitless shim, localhost subpaths and real IndexedDB/Web Locks. Also runs the headless example using an explicit Worker URL. No SSR framework, other bundlers or physical devices.',
   packages: [],
   results: [],
 };
@@ -120,6 +120,28 @@ try {
     plugins: [zodShim],
   });
   const worker = join(consumer, 'out', 'engine.worker.js');
+  const headlessExample = join(consumer, 'headless.ts');
+  copyFileSync(join(root, 'examples', 'headless.ts'), headlessExample);
+  const headlessEntry = join(consumer, 'headless-entry.js');
+  writeFileSync(
+    headlessEntry,
+    `import { runHeadlessExample } from './headless.ts';
+try {
+  const workerUrl = new URL('./workers/revenue-engine.js', import.meta.url);
+  document.body.dataset.result = JSON.stringify(await runHeadlessExample(workerUrl));
+} catch (error) { document.body.dataset.error = String(error && (error.stack || error)); }
+`,
+  );
+  const headlessBundle = join(consumer, 'out', 'headless.js');
+  await build({
+    entryPoints: [headlessEntry],
+    bundle: true,
+    format: 'esm',
+    platform: 'browser',
+    target: 'es2022',
+    outfile: headlessBundle,
+    plugins: [zodShim],
+  });
   await build({
     entryPoints: [
       join(consumer, 'node_modules', '@opensheetjs', 'core', 'dist', 'engine.worker.js'),
@@ -137,6 +159,10 @@ try {
   writeFileSync(
     join(consumer, 'out', 'index.html'),
     '<!doctype html><html><head><link rel="stylesheet" href="./main.css"></head><body><main id="root" class="os-framework-host"></main><script type="module" src="./main.js"></script></body></html>',
+  );
+  writeFileSync(
+    join(consumer, 'out', 'headless.html'),
+    '<!doctype html><html><head><title>Headless workbook example</title></head><body><script type="module" src="./headless.js"></script></body></html>',
   );
   writeFileSync(
     join(consumer, 'out', 'probe.worker.js'),
@@ -157,28 +183,30 @@ self.onmessage = () => { try { new Function('return 1')(); self.postMessage({blo
     cssBytes: readFileSync(join(consumer, 'out', 'main.css')).length,
     cssSha256: hash(readFileSync(join(consumer, 'out', 'main.css'))),
     inputs: Object.keys(built.metafile.inputs).length,
+    headlessExampleSha256: hash(readFileSync(headlessExample)),
+    headlessBundleSha256: hash(readFileSync(headlessBundle)),
   };
   const csp =
     "default-src 'none'; script-src 'self'; worker-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'self'; font-src 'self'; base-uri 'none'; object-src 'none'";
   report.csp = csp;
   report.shimSha256 = hash(readFileSync(shim));
+  const headlessPath = '/embedded/headless/';
+  const headlessWorkerPath = `${headlessPath}workers/revenue-engine.js`;
+  const files = new Map([
+    ['/embedded/sheets/', 'index.html'],
+    ['/embedded/sheets/main.js', 'main.js'],
+    ['/embedded/sheets/main.css', 'main.css'],
+    ['/embedded/sheets/engine.worker.js', 'engine.worker.js'],
+    ['/embedded/sheets/probe.worker.js', 'probe.worker.js'],
+    ['/embedded/sheets/probe.js', 'probe.js'],
+    [headlessPath, 'headless.html'],
+    [`${headlessPath}headless.js`, 'headless.js'],
+    [headlessWorkerPath, 'engine.worker.js'],
+  ]);
   const requests = [];
   server = createServer((req, res) => {
     requests.push(req.url);
-    const file =
-      req.url === '/embedded/sheets/'
-        ? 'index.html'
-        : req.url === '/embedded/sheets/main.js'
-          ? 'main.js'
-          : req.url === '/embedded/sheets/main.css'
-            ? 'main.css'
-            : req.url === '/embedded/sheets/engine.worker.js'
-              ? 'engine.worker.js'
-              : req.url === '/embedded/sheets/probe.worker.js'
-                ? 'probe.worker.js'
-                : req.url === '/embedded/sheets/probe.js'
-                  ? 'probe.js'
-                  : undefined;
+    const file = files.get(req.url);
     if (!file) {
       res.writeHead(404);
       res.end();
@@ -326,6 +354,42 @@ self.onmessage = () => { try { new Function('return 1')(); self.postMessage({blo
       const probeEvents = await page.evaluate(() => window.cspEvents);
       if (!probe.documentBlocked || !probe.workerBlocked.blocked)
         throw new Error(`${engine}: CSP negative control failed: ${JSON.stringify(probe)}`);
+      const headlessPage = await browser.newPage();
+      const headlessErrors = [];
+      const headlessWorkerUrls = [];
+      headlessPage.on('pageerror', (error) => headlessErrors.push(String(error)));
+      headlessPage.on('worker', (worker) =>
+        headlessWorkerUrls.push(new URL(worker.url()).pathname),
+      );
+      const startHeadless = requests.length;
+      await headlessPage.goto(new URL(headlessPath, url).href);
+      await headlessPage.waitForFunction(
+        () => document.body.dataset.result || document.body.dataset.error,
+        null,
+        { timeout: 30000 },
+      );
+      const headless = await headlessPage.evaluate(() => ({
+        result: document.body.dataset.result && JSON.parse(document.body.dataset.result),
+        error: document.body.dataset.error ?? null,
+        editorPresent: !!document.querySelector('.opensheet, [role=grid]'),
+        stylesheets: document.styleSheets.length,
+      }));
+      assert.deepEqual(headlessErrors, []);
+      assert.equal(headless.error, null);
+      assert.equal(headless.editorPresent, false);
+      assert.equal(headless.stylesheets, 0);
+      assert.deepEqual(headlessWorkerUrls, [headlessWorkerPath, headlessWorkerPath]);
+      const headlessRequests = requests.slice(startHeadless);
+      assert.ok(headlessRequests.includes(headlessWorkerPath));
+      assert.ok(!headlessRequests.includes(`${headlessPath}engine.worker.js`));
+      assert.equal(headless.result.database, 'opensheet-headless-example');
+      assert.ok(headless.result.id);
+      assert.equal(headless.result.revision, 1);
+      assert.equal(headless.result.reopenedRevision, headless.result.revision);
+      assert.equal(headless.result.total, 300);
+      assert.equal(headless.result.reopenedTotal, 300);
+      assert.equal(headless.result.writable, true);
+      await headlessPage.close();
       report.results.push({
         engine,
         before: outcome.result.before,
@@ -335,6 +399,12 @@ self.onmessage = () => { try { new Function('return 1')(); self.postMessage({blo
         pageErrors: errors,
         cspEvents: outcome.cspEvents,
         negativeControl: { ...probe, events: probeEvents },
+        headless: {
+          ...headless,
+          requests: headlessRequests,
+          workerUrls: headlessWorkerUrls,
+          pageErrors: headlessErrors,
+        },
       });
       save();
       console.log(`${engine}: passed`);
