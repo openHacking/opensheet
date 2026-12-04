@@ -1,5 +1,6 @@
 import { assert, OpenSheetError, type WorkbookSnapshot } from './types.js';
 import { yieldToTask } from './task-yield.js';
+import { abortable } from './verification-yield.js';
 import { decodeFileMetadata } from './file-codec.js';
 import { decodeNativeRuleMetadata } from './validation-file-migration.js';
 import { decodeNamedRangeMetadata, type ReadableWorkbookFile } from './named-range-file.js';
@@ -70,16 +71,12 @@ export async function unpackPage(
   const result = new Uint8Array(decodedLength);
   let offset = 0;
   let finished = false;
-  const abort = () => {
-    void reader.cancel().catch(() => {});
-  };
-  signal?.addEventListener('abort', abort, { once: true });
   try {
     while (true) {
       signal?.throwIfAborted();
       let chunk: ReadableStreamReadResult<Uint8Array>;
       try {
-        chunk = await reader.read();
+        chunk = await abortable(reader.read(), signal);
       } catch {
         signal?.throwIfAborted();
         throw new OpenSheetError('CORRUPT_STORAGE', 'Invalid compressed page');
@@ -100,7 +97,6 @@ export async function unpackPage(
     }
     assert(offset === decodedLength, 'INVALID_ARGUMENT', 'Decoded length differs');
   } finally {
-    signal?.removeEventListener('abort', abort);
     // The stream and reader are private to this function. WebKit can hang in
     // releaseLock() even after decompression has finished; there is no caller
     // that needs the lock returned. Only cancel an unfinished stream.
@@ -255,33 +251,35 @@ export async function* writeBinary(
 }
 class StreamReader {
   private reader: ReadableStreamDefaultReader<Uint8Array>;
+  private readonly callerOwned: boolean;
+  private finished = false;
   private chunk: Uint8Array = new Uint8Array(0);
   private at = 0;
   private chunksSinceCheck = 0;
   private lastYield = performance.now();
   offset = 0;
-  private abort = () => {
-    void this.reader.cancel().catch(() => {});
-  };
   constructor(
     source: Blob | Uint8Array | ReadableStream<Uint8Array>,
     private signal?: AbortSignal,
   ) {
     signal?.throwIfAborted();
-    this.reader = (
+    const stream =
       source instanceof Blob
         ? source.stream()
         : source instanceof Uint8Array
           ? new Blob([source as BlobPart]).stream()
-          : source
-    ).getReader();
-    signal?.addEventListener('abort', this.abort, { once: true });
+          : source;
+    this.callerOwned = stream === source;
+    this.reader = stream.getReader();
   }
   private async nextChunk(): Promise<Uint8Array | undefined> {
     while (true) {
-      const item = await this.reader.read();
+      const item = await abortable(this.reader.read(), this.signal);
       this.signal?.throwIfAborted();
-      if (item.done) return undefined;
+      if (item.done) {
+        this.finished = true;
+        return undefined;
+      }
       assert(
         ArrayBuffer.isView(item.value) &&
           Object.prototype.toString.call(item.value) === '[object Uint8Array]',
@@ -330,12 +328,10 @@ class StreamReader {
     this.signal?.throwIfAborted();
     assert(done, 'INVALID_ARGUMENT', 'Trailing binary data');
   }
-  async close() {
-    this.signal?.removeEventListener('abort', this.abort);
-    // The source can leave cancellation pending indefinitely. Release our lock
-    // after requesting cancellation without delaying the parser result.
-    void this.reader.cancel().catch(() => {});
-    this.reader.releaseLock();
+  close() {
+    if (!this.finished) void this.reader.cancel().catch(() => {});
+    // Only caller-owned streams need their lock returned.
+    if (this.callerOwned) this.reader.releaseLock();
   }
 }
 export async function* readBinary(
@@ -428,7 +424,7 @@ export async function* readBinary(
       };
     }
   } finally {
-    await reader.close();
+    reader.close();
   }
 }
 /** Independent page access for browser and Node Blob/byte readers. */

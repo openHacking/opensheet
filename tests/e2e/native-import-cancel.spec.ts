@@ -44,6 +44,7 @@ function storedWorkbook(page: Page, id: string) {
 for (const format of ['json', 'binary'] as const) {
   for (const boundary of [
     'reading',
+    'unsettled read',
     'publishing',
     'committed',
     'scratch quota',
@@ -56,7 +57,7 @@ for (const format of ['json', 'binary'] as const) {
       : `native ${format} cancellation resolves according to the ${boundary} import`;
     test(title, async ({ page }) => {
       const stalledType = 'application/x-opensheet-stalled-import';
-      if (boundary === 'reading') {
+      if (boundary === 'reading' || boundary === 'unsettled read') {
         await page.route(/^https?:\/\/.*\/engine\.worker\.js(?:\?.*)?$/, async (route) => {
           const response = await route.fetch();
           await route.fulfill({
@@ -67,9 +68,32 @@ for (const format of ['json', 'binary'] as const) {
 const originalBlobStream = Blob.prototype.stream;
 Blob.prototype.stream = function () {
   if (this.type !== ${JSON.stringify(stalledType)}) return originalBlobStream.call(this);
-  return new ReadableStream({
-    pull() { postMessage({ testImportReading: true }); return new Promise(() => {}); }
+  const unsettledRead = ${JSON.stringify(boundary === 'unsettled read')};
+  const stream = new ReadableStream({
+    pull() {
+      if (!unsettledRead) postMessage({ testImportReading: true });
+      return new Promise(() => {});
+    },
+    cancel() {
+      postMessage({ testImportSourceCancelled: true });
+      return new Promise(() => {});
+    }
   });
+  if (unsettledRead) {
+    const getReader = stream.getReader.bind(stream);
+    stream.getReader = () => {
+      const reader = getReader();
+      const read = reader.read.bind(reader);
+      reader.read = () => {
+        void read().catch(() => {});
+        postMessage({ testImportReading: true });
+        return new Promise(() => {});
+      };
+      reader.releaseLock = () => { throw new Error('Private import reader must not release its lock'); };
+      return reader;
+    };
+  }
+  return stream;
 };`,
           });
         });
@@ -167,6 +191,8 @@ IDBObjectStore.prototype.put = function (...args) {
                 Object.assign(window, { importBoundary: true });
               if (event.data.testImportPublication)
                 Object.assign(window, { importPublication: event.data.testImportPublication });
+              if (event.data.testImportSourceCancelled)
+                Object.assign(window, { importSourceCancelled: true });
               if (event.data.testQuotaStore)
                 Object.assign(window, { nativeQuotaStore: event.data.testQuotaStore });
               if (event.data.testScratchCommit) {
@@ -200,7 +226,9 @@ IDBObjectStore.prototype.put = function (...args) {
       );
       const before = await workbookState(page);
       const storedBefore =
-        boundary === 'publishing' || quotaStore ? await storedWorkbook(page, before.id) : null;
+        boundary === 'publishing' || boundary === 'unsettled read' || quotaStore
+          ? await storedWorkbook(page, before.id)
+          : null;
       const name = format === 'json' ? 'backup.opensheet.json' : 'backup.opensheet';
       const upload = (mimeType: string) =>
         page.locator('#file').setInputFiles({ name, mimeType, buffer: Buffer.from(bytes) });
@@ -246,6 +274,10 @@ IDBObjectStore.prototype.put = function (...args) {
               () => (window as Window & { importPublication?: string }).importPublication,
             ),
           ).toBe('aborted');
+        }
+        if (boundary === 'unsettled read')
+          expect(await page.evaluate(() => 'importSourceCancelled' in window)).toBe(true);
+        if (storedBefore !== null) {
           expect(await storedWorkbook(page, before.id)).toBe(storedBefore);
           await page.evaluate((id) => window.opensheet.open(id), before.id);
           expect(await workbookState(page)).toEqual(before);

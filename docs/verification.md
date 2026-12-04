@@ -1,5 +1,13 @@
 # Verification
 
+## Cancelling a native import with an unsettled read (2026-12-04)
+
+A hosted WebKit test stopped at **Cancelling…** during native JSON import. The failure snapshot did not identify the exact stalled call. A targeted fault test reproduced the same UI state in both formats by keeping the read result pending even after the source received cancellation.
+
+The JSON and binary readers now stop waiting when the import signal aborts and request source cleanup without awaiting it. Caller-owned streams regain their reader lock. Readers created from a Blob, string or byte buffer stay private to the parser, avoiding the synchronous lock-release path that previously hung in WebKit's decompression reader. The private gzip reader also stops waiting on abort. Unit tests verify the abort reason and lock release for caller streams even when read and cleanup promises stall.
+
+The browser fixture checks cancellation acknowledgement, unchanged IndexedDB head and records, restored keyboard focus, writable reopen and a successful retry. Both injected cases timed out before the fix. After the fix, 63 related cases passed across Chromium, Firefox and WebKit, plus 40 repeated WebKit cases covering both file formats and both read stalls. [Browser fixture](../tests/e2e/native-import-cancel.spec.ts), [reader tests](../tests/verification-cancel.test.ts).
+
 ## Installed workbook command contract (2026-12-04)
 
 The esbuild release consumer compiles the headless example and command fixture against the installed package declarations. It then runs the fixture with the bundled core Worker in Chromium, Firefox and WebKit. A queued and an acknowledged retry return the same commit, while a changed payload with a reused ID and a fresh ID against a stale revision return their documented error codes.

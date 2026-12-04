@@ -1,5 +1,6 @@
 import { assert, LIMITS } from './types.js';
 import { yieldToTask } from './task-yield.js';
+import { abortable } from './verification-yield.js';
 import type { FileBlock } from './file-codec.js';
 export type JSONSource = string | Blob | ReadableStream<Uint8Array>;
 export const MAX_JSON_METADATA_BYTES = 32 * 1024 * 1024;
@@ -26,6 +27,7 @@ async function* tokens(
     inputOffset = 0;
   let pending: Token[] = [],
     pendingChars = 0,
+    finished = false,
     chunksSinceCheck = 0,
     charsSinceCheck = 0,
     lastYield = performance.now();
@@ -39,18 +41,14 @@ async function* tokens(
     pending.push(token);
     pendingChars += token.text.length;
   };
-  const abort = () => {
-    void reader.cancel().catch(() => {});
-  };
-  signal?.addEventListener('abort', abort, { once: true });
   try {
     while (true) {
       signal?.throwIfAborted();
       let done = false;
       if (!input || inputOffset === input.length) {
-        const item = await reader.read();
+        const item = await abortable(reader.read(), signal);
         signal?.throwIfAborted();
-        done = item.done;
+        finished = done = item.done;
         assert(
           done ||
             (ArrayBuffer.isView(item.value) &&
@@ -125,11 +123,10 @@ async function* tokens(
     if (text) emit({ text, punctuation: false });
     if (pending.length) yield pending;
   } finally {
-    signal?.removeEventListener('abort', abort);
-    // The source can leave cancellation pending indefinitely. Release our lock
-    // after requesting cancellation without delaying the parser result.
-    void reader.cancel().catch(() => {});
-    reader.releaseLock();
+    if (!finished) void reader.cancel().catch(() => {});
+    // Only return the lock for a stream supplied by the caller. Releasing a
+    // private reader can block in WebKit even after the stream has settled.
+    if (stream === source) reader.releaseLock();
   }
 }
 type Frame = {

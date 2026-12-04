@@ -116,7 +116,7 @@ it.each(['json', 'binary'] as const)(
 );
 
 for (const verify of [verifyJSON, verifyBinary]) {
-  it('cancels verification while input and stream cleanup are stalled', async () => {
+  it('cancels verification without releasing a private Blob reader', async () => {
     let cancelled = false;
     const stream = new ReadableStream<Uint8Array<ArrayBuffer>>({
       pull: () => new Promise<void>(() => {}),
@@ -127,6 +127,15 @@ for (const verify of [verifyJSON, verifyBinary]) {
     });
     const blob = new Blob(['placeholder']);
     const mock = vi.spyOn(blob, 'stream').mockReturnValue(stream);
+    const getReader = stream.getReader.bind(stream);
+    const release = vi.fn(() => {
+      throw new Error('Private reader release must not run');
+    });
+    stream.getReader = (() => {
+      const reader = getReader();
+      reader.releaseLock = release;
+      return reader;
+    }) as typeof stream.getReader;
     const controller = new AbortController();
     try {
       const result = verify(blob, { signal: controller.signal });
@@ -134,18 +143,52 @@ for (const verify of [verifyJSON, verifyBinary]) {
       controller.abort();
       await expect(result).rejects.toMatchObject({ name: 'AbortError' });
       expect(cancelled).toBe(true);
-      expect(stream.locked).toBe(false);
+      expect(release).not.toHaveBeenCalled();
     } finally {
       mock.mockRestore();
     }
   }, 1000);
 }
 
-it('cancels while compressed page decoding is stalled', async () => {
+it.each(['json', 'binary'] as const)(
+  'cancels a caller-owned %s read that never settles on cancel and returns its lock',
+  async (format) => {
+    let failRead!: (reason: Error) => void;
+    const pendingRead = new Promise<ReadableStreamReadResult<Uint8Array>>((_, reject) => {
+      failRead = reject;
+    });
+    const cancel = vi.fn(() => new Promise<void>(() => {}));
+    const stream = new ReadableStream<Uint8Array>({ cancel });
+    const getReader = stream.getReader.bind(stream);
+    const read = vi.fn(() => pendingRead);
+    stream.getReader = (() => {
+      const reader = getReader();
+      reader.read = read;
+      return reader;
+    }) as typeof stream.getReader;
+    const abort = new AbortController();
+    const reason = new Error('Cancelled input');
+    const iterate =
+      format === 'json'
+        ? parseWorkbookJSON(stream, { signal: abort.signal })
+        : readBinary(stream, { signal: abort.signal });
+    const operation = iterate.next();
+    expect(read).toHaveBeenCalledOnce();
+    abort.abort(reason);
+    await expect(operation).rejects.toBe(reason);
+    expect(cancel).toHaveBeenCalledOnce();
+    expect(stream.locked).toBe(false);
+    failRead(new Error('Late source failure'));
+  },
+  1000,
+);
+
+it('cancels while a compressed page read remains unsettled', async () => {
   let started!: () => void;
   const decoding = new Promise<void>((resolve) => {
     started = resolve;
   });
+  const cancelled = vi.fn();
 
   class StalledDecompression {
     private stream = new TransformStream<Uint8Array, Uint8Array>({
@@ -156,6 +199,23 @@ it('cancels while compressed page decoding is stalled', async () => {
     });
     readable = this.stream.readable;
     writable = this.stream.writable;
+    constructor() {
+      const getReader = this.readable.getReader.bind(this.readable);
+      this.readable.getReader = (() => {
+        const reader = getReader();
+        const read = reader.read.bind(reader);
+        const cancel = reader.cancel.bind(reader);
+        reader.read = () => {
+          void read().catch(() => {});
+          return new Promise(() => {});
+        };
+        reader.cancel = () => {
+          cancelled();
+          return cancel();
+        };
+        return reader;
+      }) as typeof this.readable.getReader;
+    }
   }
   vi.stubGlobal('DecompressionStream', StalledDecompression);
   const controller = new AbortController();
@@ -164,6 +224,7 @@ it('cancels while compressed page decoding is stalled', async () => {
     await decoding;
     controller.abort();
     await expect(result).rejects.toMatchObject({ name: 'AbortError' });
+    expect(cancelled).toHaveBeenCalledOnce();
   } finally {
     vi.unstubAllGlobals();
   }
