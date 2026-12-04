@@ -26,7 +26,7 @@ import {
 import {
   applyPastedCell,
   cell,
-  clearCellFormatting,
+  stylePropertyClearer,
   guardMerges,
   iterate,
   offsetCellFormula,
@@ -344,12 +344,14 @@ export function cellsCommand(s: WorkbookSnapshot, command: Command, names = fals
         if (p.style.numberFormat !== undefined) delete x.numberFormat;
       });
       break;
-    case 'core.cells.clearFormats':
+    case 'core.cells.clearFormats': {
       guardMerges(sh, p.range);
+      const clear = stylePropertyClearer(s, p.properties);
       iterate(sh, p.range, (r, c) => {
-        clearCellFormatting(sh.cells[key(sh.rowOrder[r], sh.columnOrder[c])]);
+        clear(sh.cells[key(sh.rowOrder[r], sh.columnOrder[c])]);
       });
       break;
+    }
     case 'core.cells.clear':
       guardMerges(sh, p.range);
       iterate(sh, p.range, (r, c) => {

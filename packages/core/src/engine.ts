@@ -89,7 +89,7 @@ import { commandEnvelopeSignature } from './commands/envelope-signature.js';
 import { moveSheetInOrder, setSheetVisibility } from './commands/sheets.js';
 import {
   applyPastedCell,
-  clearCellFormatting,
+  stylePropertyClearer,
   createCellFormulaTransformer,
   structuralRangeReferences,
   offsetCellFormula,
@@ -3960,10 +3960,11 @@ export class Engine {
     }
   }
   private async applyStyle(command: Command, next: Head, metadata: Metadata) {
-    const { sheetId, range, style } = command.payload as {
+    const { sheetId, range, style, properties } = command.payload as {
       sheetId: string;
       range: Rect;
       style?: CellStyle;
+      properties?: readonly (keyof CellStyle)[];
     };
     const sh = metadata.snapshot.sheets.find((sheet) => sheet.id === sheetId);
     assert(sh, 'INVALID_ARGUMENT', 'Sheet no longer exists');
@@ -3978,7 +3979,8 @@ export class Engine {
       'INVALID_RANGE',
       'Operation cuts through a merged cell',
     );
-    if (style) metadata.snapshot.styles = { ...metadata.snapshot.styles };
+    if (style || properties) metadata.snapshot.styles = { ...metadata.snapshot.styles };
+    const clear = stylePropertyClearer(metadata.snapshot, properties);
     const styles = new Map<string, string>();
     const rowGroups = groupAxis(sh.rowOrder, range.startRow, range.endRow, BLOCK_ROWS);
     const columnGroups = groupAxis(
@@ -3998,7 +4000,7 @@ export class Engine {
           for (const column of columns) {
             const position = key(row.id, column.id);
             if (!style) {
-              if (clearCellFormatting(cells[position])) changed = true;
+              if (clear(cells[position])) changed = true;
               continue;
             }
             const target =

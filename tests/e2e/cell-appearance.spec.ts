@@ -169,3 +169,62 @@ test('opens appearance in a narrow toolbar and keyboard menu without adding a no
   await expect(dialog).toBeHidden();
   expect(await read(page)).toEqual(before);
 });
+
+test('edits and removes only cell borders, including through XLSX round-trip and reopen', async ({
+  page,
+}) => {
+  await setup(page);
+  const before = await read(page);
+  const dialog = await openAppearance(page);
+  await dialog.getByLabel('Border color').fill('#a34520');
+  await dialog.getByRole('button', { name: 'Apply' }).click();
+  await expect(dialog).toBeHidden();
+  const withBorders = await read(page);
+  expect(withBorders).toEqual({
+    ...before,
+    revision: before.revision + 1,
+    styles: before.styles.map((style) => ({ ...style, border: true, borderColor: '#a34520' })),
+  });
+  const exportBorders = async () => {
+    const snapshot = await page.evaluate(async () =>
+      JSON.stringify(await window.opensheet.getWorkbook().toNativeJSON()),
+    );
+    const { bytes } = writeXlsx(JSON.parse(snapshot), XLSX, { unsupported: 'strict' });
+    const { file } = fromSheetJSWithRules(
+      XLSX.read(bytes, { bookFiles: true, sheetStubs: true, cellNF: true }),
+      { unsupported: 'strict' },
+    );
+    const reader = new FileReader(file);
+    try {
+      return [0, 1].map((column) => {
+        const { border, borderColor } = reader.getStyle(
+          reader.getCell(file.sheets[0].id, 0, column)?.styleId,
+        );
+        return { border, borderColor };
+      });
+    } finally {
+      reader.dispose();
+    }
+  };
+  expect(await exportBorders()).toEqual(Array(2).fill({ border: true, borderColor: '#a34520' }));
+  const remove = async () => {
+    await page.getByRole('grid', { name: 'Spreadsheet' }).press('Shift+F10');
+    const menu = page.getByRole('menu', { name: 'Cell actions' });
+    await menu.getByRole('menuitem', { name: 'Remove borders', exact: true }).press('Enter');
+    await expect(menu).toBeHidden();
+  };
+  await remove();
+  await expect.poll(() => read(page)).toEqual({ ...before, revision: withBorders.revision + 1 });
+  await remove();
+  expect((await read(page)).revision).toBe(withBorders.revision + 1);
+  expect(await exportBorders()).toEqual([{}, {}]);
+  await page.evaluate(() => window.opensheet.getWorkbook().undo());
+  expect((await read(page)).styles).toEqual(withBorders.styles);
+  await page.evaluate(async () => {
+    const app = window.opensheet;
+    const book = app.getWorkbook();
+    await book.redo();
+    await app.open(book.id);
+  });
+  expect((await read(page)).styles).toEqual(before.styles);
+});

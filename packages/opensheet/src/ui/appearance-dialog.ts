@@ -38,7 +38,8 @@ export async function showAppearanceDialog(
   size.step = 'any';
   const color = field('Text color');
   const background = field('Background');
-  for (const input of [color, background]) {
+  const borderColor = field('Border color');
+  for (const input of [color, background, borderColor]) {
     input.pattern = '#[0-9a-fA-F]{6}';
     input.placeholder = '#RRGGBB';
     input.spellcheck = false;
@@ -49,7 +50,12 @@ export async function showAppearanceDialog(
   apply.type = 'submit';
   apply.textContent = 'Apply';
   const disable = (disabled: boolean) => {
-    size.disabled = color.disabled = background.disabled = apply.disabled = disabled;
+    size.disabled =
+      color.disabled =
+      background.disabled =
+      borderColor.disabled =
+      apply.disabled =
+        disabled;
   };
   form.append(status, apply);
   let original: CellStyle = {};
@@ -62,6 +68,13 @@ export async function showAppearanceDialog(
       patch.color = color.value.toLowerCase();
     if (background.value && background.value.toLowerCase() !== original.background?.toLowerCase())
       patch.background = background.value.toLowerCase();
+    if (
+      borderColor.value &&
+      (!original.border || borderColor.value.toLowerCase() !== original.borderColor?.toLowerCase())
+    ) {
+      patch.border = true;
+      patch.borderColor = borderColor.value.toLowerCase();
+    }
     try {
       checkWrite();
       if (!Object.keys(patch).length) {
@@ -112,6 +125,7 @@ export async function showAppearanceDialog(
     size.value = original.fontSize === undefined ? '' : String(original.fontSize);
     color.value = original.color ?? '';
     background.value = original.background ?? '';
+    borderColor.value = original.border ? (original.borderColor ?? '') : '';
     status.textContent = '';
     disable(false);
     size.focus();

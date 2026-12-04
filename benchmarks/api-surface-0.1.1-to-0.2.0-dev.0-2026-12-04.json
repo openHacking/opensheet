@@ -57,12 +57,12 @@
     "@opensheetjs/adapter-sheetjs": {
       "file": "adapter-sheetjs.tgz",
       "version": "0.2.0-dev.0",
-      "integrity": "sha512-PUNUDEayoB0NlWrTwWJS2ssdoRsw6LbabuZWa4zeehy1GlJUqOGFRn7+TFcAPoxgivrH5D25xJMYdpZfvEpP9w=="
+      "integrity": "sha512-5TGBmgmu3TGPgOe+52Y+Hvf5jtoIdb2DVgViZFh2OwLWaN6Bt0cPYnU3CVkjB1h1k96OpTsnvlHkOWL9OUC+2Q=="
     },
     "@opensheetjs/core": {
       "file": "core.tgz",
       "version": "0.2.0-dev.0",
-      "integrity": "sha512-GBfoMypi/onKZjHHGDdyWSzNvQdqrtLfcrsuQFrCNnX1jB20NDbDECibjTIxWDSNhdh9iJhNG+E+A+EI2Uh2bg=="
+      "integrity": "sha512-bLfsNz4GTWWYt9pJ5puCi7IRvWo0Td9+2gIjZCHE0Fqt94uYMdKgzs3jsCzebMS9nUuTi6vH834NjQfkI/GBvg=="
     },
     "@opensheetjs/formats": {
       "file": "formats.tgz",
@@ -87,7 +87,7 @@
     "@opensheetjs/renderer": {
       "file": "renderer.tgz",
       "version": "0.2.0-dev.0",
-      "integrity": "sha512-bhV1CSEg+XHZXTqERVAsiUWduDDJOIAVrqBR9O9vT9O834ajI2YhPoliJzFPKJ2I4VbI27rWzpK/Ytur0TQFkQ=="
+      "integrity": "sha512-r5YvyEmxmZizxdgAPy6dTyrzNPXP1YirqE8kmvtJNBHzel8rrC+gPcCjtkHorKE0edQn2PqT14fvIg9ljTJyWQ=="
     },
     "@opensheetjs/testing": {
       "file": "testing.tgz",
@@ -102,7 +102,7 @@
     "opensheet": {
       "file": "opensheet.tgz",
       "version": "0.2.0-dev.0",
-      "integrity": "sha512-z9etuuXjZAiFlbbeb1FNiI/pfLK0r1vDy2JWRlRCgR7Dt2x1FzedfyFjygWuM0/Qq8OjgpTwAafzFOpbJcvcQA=="
+      "integrity": "sha512-l5msgY8hr+ZQf+dy4AgvPeo1BYsDnM4J7DQSBDGa3id+6+f5R4fJpA1hZdTaqDziwpq5VYPt+W0SmZewcqNKPg=="
     }
   },
   "changes": [
@@ -504,7 +504,7 @@
                       "setFormulas(values: string[][]): Promise<import(\"./types.js\").Commit | undefined>;",
                       "setInput(value: string): Promise<import(\"./types.js\").Commit | undefined>;",
                       "setStyle(style: CellStyle): Promise<import(\"./types.js\").Commit | undefined>;",
-                      "clearFormats(options?: {\n    signal?: AbortSignal;\n}): Promise<import(\"./types.js\").Commit | undefined>;",
+                      "clearFormats({ properties, signal, }?: {\n    properties?: readonly (keyof CellStyle)[];\n    signal?: AbortSignal;\n}): Promise<import(\"./types.js\").Commit | undefined>;",
                       "clear(options?: {\n    all?: boolean;\n}): Promise<import(\"./types.js\").Commit | undefined>;",
                       "merge(options?: {\n    discardCoveredValues?: boolean;\n}): Promise<import(\"./types.js\").Commit | undefined>;",
                       "unmerge(): Promise<import(\"./types.js\").Commit | undefined>;"
@@ -949,8 +949,8 @@
                 "declarations": [
                   {
                     "declaration": "commandSchemas",
-                    "length": 35132,
-                    "sha256": "2e4e45a1757662c627eaa9c6fa60a6a38e438a0719fefbb23e7dae043b38bba5"
+                    "length": 35635,
+                    "sha256": "b6725abf001ca25c03d0adf6463478a696e3e5e944cb24d77a1a4a94a864262d"
                   }
                 ]
               }
@@ -2473,7 +2473,7 @@
                       "setFormulas(values: string[][]): Promise<import(\"./types.js\").Commit | undefined>;",
                       "setInput(value: string): Promise<import(\"./types.js\").Commit | undefined>;",
                       "setStyle(style: CellStyle): Promise<import(\"./types.js\").Commit | undefined>;",
-                      "clearFormats(options?: {\n    signal?: AbortSignal;\n}): Promise<import(\"./types.js\").Commit | undefined>;",
+                      "clearFormats({ properties, signal, }?: {\n    properties?: readonly (keyof CellStyle)[];\n    signal?: AbortSignal;\n}): Promise<import(\"./types.js\").Commit | undefined>;",
                       "clear(options?: {\n    all?: boolean;\n}): Promise<import(\"./types.js\").Commit | undefined>;",
                       "merge(options?: {\n    discardCoveredValues?: boolean;\n}): Promise<import(\"./types.js\").Commit | undefined>;",
                       "unmerge(): Promise<import(\"./types.js\").Commit | undefined>;"
@@ -2918,8 +2918,8 @@
                 "declarations": [
                   {
                     "declaration": "commandSchemas",
-                    "length": 35132,
-                    "sha256": "2e4e45a1757662c627eaa9c6fa60a6a38e438a0719fefbb23e7dae043b38bba5"
+                    "length": 35635,
+                    "sha256": "b6725abf001ca25c03d0adf6463478a696e3e5e944cb24d77a1a4a94a864262d"
                   }
                 ]
               }

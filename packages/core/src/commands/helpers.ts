@@ -79,6 +79,43 @@ export function clearCellFormatting(target: CellRecord | undefined): boolean {
   return true;
 }
 
+export function stylePropertyClearer(
+  snapshot: WorkbookSnapshot,
+  properties?: readonly (keyof CellStyle)[],
+): (target: CellRecord | undefined) => boolean {
+  if (!properties) return clearCellFormatting;
+  const clearNumberFormat = properties.includes('numberFormat');
+  const remainingStyles = new Map<string, string | undefined>();
+  return (target) => {
+    if (!target) return false;
+    let changed = false;
+    const previous = target.styleId;
+    if (previous !== undefined) {
+      if (!remainingStyles.has(previous)) {
+        const style = snapshot.styles[previous];
+        let remaining: string | undefined = previous;
+        if (style && properties.some((property) => Object.hasOwn(style, property))) {
+          const next = { ...style };
+          for (const property of properties) delete next[property];
+          remaining = Object.keys(next).length ? styleId(snapshot, next) : undefined;
+        }
+        remainingStyles.set(previous, remaining);
+      }
+      const remaining = remainingStyles.get(previous);
+      if (remaining !== previous) {
+        if (remaining === undefined) delete target.styleId;
+        else target.styleId = remaining;
+        changed = true;
+      }
+    }
+    if (clearNumberFormat && target.numberFormat !== undefined) {
+      delete target.numberFormat;
+      changed = true;
+    }
+    return changed;
+  };
+}
+
 export function applyPastedCell(s: WorkbookSnapshot, target: CellRecord, item: PasteCell): void {
   if (item.input !== undefined) {
     target.input = item.input;

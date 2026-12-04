@@ -269,6 +269,9 @@ export class WorkbookActions {
         ),
         item('Clear contents', () => grid.clearContents()),
         item('Clear formats', () => sheet.range(selection).clearFormats()),
+        item('Remove borders', () =>
+          sheet.range(selection).clearFormats({ properties: ['border', 'borderColor'] }),
+        ),
         item('Cell appearance…', () => this.appearance(ctx)),
         item('Fill series…', () => showSeriesDialog(book, selection, feedback)),
         item('Data validation…', () => showValidationDialog(book, selection, feedback)),

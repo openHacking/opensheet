@@ -233,8 +233,13 @@ export class Range {
   setStyle(style: CellStyle) {
     return this.command('core.cells.style', { style });
   }
-  clearFormats(options: { signal?: AbortSignal } = {}) {
-    return this.command('core.cells.clearFormats', {}, options);
+  clearFormats({
+    properties,
+    signal,
+  }: { properties?: readonly (keyof CellStyle)[]; signal?: AbortSignal } = {}) {
+    return this.command('core.cells.clearFormats', properties === undefined ? {} : { properties }, {
+      signal,
+    });
   }
   clear(options: { all?: boolean } = {}) {
     return this.command('core.cells.clear', { all: options.all ?? false });

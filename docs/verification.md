@@ -120,6 +120,12 @@ The history fixture combines a column insertion and edits across three data page
 
 A separate injected IndexedDB quota failure at the head write originally left 1,511 additional bytes charged in each Chromium case. Undo and redo now reclaim newly allocated directory records when publication fails. Reclamation uses the existing poison guard when publication is uncertain and the committed state must be recovered on reopen. The fault tests verify the original head, records, ledger, scratch and charged bytes while the first session is still open, then retry the same operation and reopen the acknowledged result in all three browsers. [Fault injection](../tests/e2e/head-crash-worker.ts).
 
+## Edit and remove cell borders (2026-12-05)
+
+Enter an opaque RGB border color in **Cell appearance** to apply a thin outline to each selected cell. **Remove borders** in the cell menu clears the outline and its color as a single edit while preserving all other styles. `Range.clearFormats` accepts a subset of style properties, and the command schema rejects an empty list. A no-op clear preserves redo. [API](api.md#reads-and-writes).
+
+Chromium, Firefox and WebKit verify colored and removed borders through strict XLSX export and reimport, one-step undo, redo and reopen. Core tests retain shared styles on cells outside the selection, preserve a legacy per-cell number format during border removal, and clear that format only when explicitly requested. [Browser tests](../tests/e2e/cell-appearance.spec.ts), [core tests](../tests/clear-formats.test.ts).
+
 ## Cell appearance dialog (2026-12-05)
 
 The toolbar and cell context menu offer **Cell appearance** for a selection. The dialog accepts font sizes from 8 to 72 pixels and opaque `#RRGGBB` text and background colors. For a single cell it displays the current direct properties. Fields left blank preserve each cell's existing property, so selections with different styles can change just one field. All entered changes commit together as one undoable edit.

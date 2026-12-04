@@ -86,3 +86,41 @@ it('clears staged formats and keeps formats set by later commands in the batch',
     await book.deleteStorage();
   }
 });
+
+it('removes requested style properties without mutating shared styles or creating blank cells', async () => {
+  const book = await createWorkbook();
+  try {
+    const { file } = fromSheetJS({
+      SheetNames: ['Amounts'],
+      Sheets: {
+        Amounts: { '!ref': 'A1:B1', A1: { t: 'n', v: 12, z: '0.00' }, B1: { t: 'n', v: 6 } },
+      },
+    });
+    await book.importJSON(file);
+    const [sheet] = book.getSheets();
+    const style = { bold: true, border: true, borderColor: '#112233' };
+    await sheet.range('A1:B1').setStyle(style);
+    const before = book.revision;
+    await expect(sheet.range('A1').clearFormats({ properties: [] })).rejects.toMatchObject({
+      code: 'INVALID_ARGUMENT',
+    });
+    expect(book.revision).toBe(before);
+    await sheet.range('A1:A65').clearFormats({ properties: ['border', 'borderColor'] });
+    expect(await sheet.getConditionalStyles('A1:B1')).toEqual([{ bold: true }, style]);
+    expect(await sheet.range('A1').getDisplayValues()).toEqual([['12.00']]);
+    expect(await book.getCell(sheet.id, 64, 0)).toBeUndefined();
+    await sheet.range('A1').clearFormats({ properties: ['numberFormat'] });
+    expect(await sheet.range('A1').getDisplayValues()).toEqual([['12']]);
+    await book.undo();
+    const undone = book.revision;
+    await expect(
+      sheet.range('A1:A65').clearFormats({ properties: ['border', 'borderColor'] }),
+    ).resolves.toBeUndefined();
+    expect(book.revision).toBe(undone);
+    expect(await book.redo()).toBe(true);
+    expect(await sheet.getConditionalStyles('A1:B1')).toEqual([{ bold: true }, style]);
+    expect(await sheet.range('A1').getDisplayValues()).toEqual([['12']]);
+  } finally {
+    await book.deleteStorage();
+  }
+});

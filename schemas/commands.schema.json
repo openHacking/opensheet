@@ -1516,6 +1516,29 @@
                 "endColumn"
               ],
               "additionalProperties": false
+            },
+            "properties": {
+              "minItems": 1,
+              "maxItems": 13,
+              "type": "array",
+              "items": {
+                "type": "string",
+                "enum": [
+                  "bold",
+                  "italic",
+                  "underline",
+                  "strike",
+                  "color",
+                  "background",
+                  "fontSize",
+                  "align",
+                  "verticalAlign",
+                  "wrap",
+                  "border",
+                  "borderColor",
+                  "numberFormat"
+                ]
+              }
             }
           },
           "required": [
