@@ -7,13 +7,19 @@ import { cpus, release } from 'node:os';
 import { resolve } from 'node:path';
 import { sourceFingerprint } from './benchmark-fingerprint.mjs';
 
-const [output, engine = 'firefox', base = 'HEAD', url = 'http://127.0.0.1:5188/'] =
-  process.argv.slice(2);
+const [
+  output,
+  engine = 'firefox',
+  base = 'HEAD',
+  url = 'http://127.0.0.1:5188/',
+  profile = 'standard',
+] = process.argv.slice(2);
 const browsers = { chromium, firefox, webkit };
-if (!output || !Object.hasOwn(browsers, engine))
+if (!output || !Object.hasOwn(browsers, engine) || !['standard', 'wide'].includes(profile))
   throw new Error(
-    'Usage: node scripts/recalculation-range-resolution-paired.mjs NEW_REPORT [BROWSER] [BASE_COMMIT] [URL]',
+    'Usage: node scripts/recalculation-range-resolution-paired.mjs NEW_REPORT [BROWSER] [BASE_COMMIT] [URL] [standard|wide]',
   );
+const precedingSheets = profile === 'wide' ? 18 : 0;
 const baseCommit = execFileSync('git', ['rev-parse', '--verify', base + '^{commit}'], {
   encoding: 'utf8',
 }).trim();
@@ -27,6 +33,7 @@ const variants = new Map();
 const report = {
   startedAt: new Date().toISOString(),
   engine,
+  precedingSheets,
   baseCommit,
   source: sourceFingerprint(),
   hardware: {
@@ -44,15 +51,20 @@ const save = (flag = 'w') =>
   writeFileSync(output, JSON.stringify(report, null, 2) + '\n', { flag });
 save('wx');
 
-async function measure(Engine, Database, createSnapshot) {
+async function measure(Engine, Database, createSnapshot, precedingSheets) {
   const rows = 1024;
   const snapshot = createSnapshot({
     sheets: [
+      ...Array.from({ length: precedingSheets }, (_, i) => ({
+        name: `Unreferenced ${i + 1}`,
+        rows: 1,
+        columns: 1,
+      })),
       { name: 'Source', rows: 64, columns: 1 },
       { name: 'Output', rows, columns: 1 },
     ],
   });
-  const [source, output] = snapshot.sheets;
+  const [source, output] = snapshot.sheets.slice(-2);
   for (let row = 0; row < 64; row++)
     source.cells[row + ':0'] = { rowId: row, columnId: 0, input: { type: 'number', value: 1 } };
   for (let row = 0; row < rows; row++) {
@@ -192,7 +204,7 @@ try {
             contentType: 'text/javascript',
             body: [
               "import { Engine, Database, createSnapshot } from '/range-resolution-engine.mjs';",
-              '(' + measure.toString() + ')(Engine, Database, createSnapshot)',
+              `(${measure.toString()})(Engine, Database, createSnapshot, ${precedingSheets})`,
               '.then(result => postMessage({result}), error => postMessage({error: String(error)}));',
             ].join('\n'),
           }),

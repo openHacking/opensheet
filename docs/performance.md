@@ -927,6 +927,23 @@ Each browser ran three alternating baseline/candidate pairs using real Workers a
 
 The unit regression queries a cross-sheet diamond with overlapping edits and verifies each invalidated formula is visited once. An independent formula stays cached without another read. [Cache regression](../tests/calculation-eviction.test.ts).
 
+# Read-session worksheet lookups (2026-12-05)
+
+The Worker reuses sheet-name resolutions between formula evaluation and dependency registration during a read. The lookup holds at most 32 distinct spellings of up to 100 UTF-16 code units, including unresolved names. Editing or resetting the calculator invalidates the lookup generation. A regression checks an existing read session before a name is removed and after it starts identifying another worksheet. [Cache tests](../tests/calculation-eviction.test.ts).
+
+The paired benchmark compared `09d2a43` with the new lookup. Each of the six browser and workbook-size combinations verified 36,864 results. Every measured recalculation of 1,024 overlapping formulas used one worksheet lookup with the change and 2,048 at baseline. Both variants made 63 backing source-cell calls, 1,024 formula-cell calls and zero IndexedDB record requests in each measured read.
+
+| Workbook | Browser | Baseline median (range), ms | Candidate median (range), ms |
+| -------- | ------- | ---------------------------: | ----------------------------: |
+| Two sheets | Chromium | 9.3 (9.1–11.1) | 9.2 (8.3–11.0) |
+| Two sheets | Firefox | 34.0 (32.0–35.0) | 33.5 (33.0–35.0) |
+| Two sheets | WebKit | 10.0 (9.0–10.0) | 10.0 (8.0–12.0) |
+| Twenty sheets | Chromium | 10.1 (9.3–11.9) | 9.5 (8.6–10.7) |
+| Twenty sheets | Firefox | 35.0 (32.0–37.0) | 33.5 (33.0–35.0) |
+| Twenty sheets | WebKit | 12.0 (10.0–13.0) | 10.0 (8.0–11.0) |
+
+Each pair used fresh contexts and the same fixture. The timing ranges overlap. The twenty-sheet fixture places 18 unused worksheets before the shared formula source. Reproduce it with `node scripts/recalculation-range-resolution-paired.mjs NEW.json BROWSER 09d2a43 URL wide`. Omit `wide` for two sheets. These are instrumented local Worker timings. Production UI latency and peak memory remain unmeasured. [Two-sheet Chromium](../benchmarks/recalculation-sheet-lookup-2026-12-05-chromium.json), [Firefox](../benchmarks/recalculation-sheet-lookup-2026-12-05-firefox.json), [WebKit](../benchmarks/recalculation-sheet-lookup-2026-12-05-webkit.json) · [Twenty-sheet Chromium](../benchmarks/recalculation-sheet-lookup-wide-2026-12-05-chromium.json), [Firefox](../benchmarks/recalculation-sheet-lookup-wide-2026-12-05-firefox.json), [WebKit](../benchmarks/recalculation-sheet-lookup-wide-2026-12-05-webkit.json).
+
 # Formula and dependency page read phases (2026-12-03)
 
 The opt-in `onOperationTiming` callback now reports a formula cell count, inclusive elapsed time, and page activity within the formula work. The requested range scan keeps its existing top-level page counters. Formula storage and decode time are nested within the formula elapsed time, which also includes parsing, evaluation and time spent yielding. The measurements cannot isolate formula CPU time.

@@ -1,0 +1,385 @@
+{
+  "startedAt": "2026-12-04T21:33:21.106Z",
+  "engine": "webkit",
+  "baseCommit": "09d2a43dc1785d7d024be20eb04f4df01b8d1844",
+  "source": {
+    "algorithm": "sha256-path-length-content-v1",
+    "files": 488,
+    "sha256": "bc1b0d9c29da0d8f1c8d246c86ad31351eeb10e61d396429c877058ddbc26c1f"
+  },
+  "hardware": {
+    "cpu": "Apple M4",
+    "platform": "darwin",
+    "arch": "arm64",
+    "release": "25.5.0"
+  },
+  "scope": "Headless real Engine and IndexedDB in a Worker; three alternating fresh-context pairs and four invalidated reads per context. Only the calculator module varies. Edit invalidation timings cover the calculator invalidation call, excluding durable publication. Internal counters add overhead. IndexedDB requests count Database.get calls for records during a read; timings are not production UI or CPU measurements.",
+  "bundles": {
+    "baseline": "b0b4a396c6e7842c0aeb48bd21fb982f35fed3f01fd76e095f9ae8c59f500096",
+    "current": "3d0c2ca4fda9f930ef30bc2fe90b0a560eeec7352aadc256e1b684a9012e858a"
+  },
+  "samples": [
+    {
+      "round": 1,
+      "version": "baseline",
+      "warm": {
+        "elapsedMs": 1,
+        "recordRequests": 0,
+        "sourceCells": 0,
+        "outputCells": 0,
+        "sheetLookups": 0
+      },
+      "edits": [
+        {
+          "elapsedMs": 10,
+          "recordRequests": 0,
+          "sourceCells": 63,
+          "outputCells": 1024,
+          "sheetLookups": 2048
+        },
+        {
+          "elapsedMs": 10,
+          "recordRequests": 0,
+          "sourceCells": 63,
+          "outputCells": 1024,
+          "sheetLookups": 2048
+        },
+        {
+          "elapsedMs": 9,
+          "recordRequests": 0,
+          "sourceCells": 63,
+          "outputCells": 1024,
+          "sheetLookups": 2048
+        },
+        {
+          "elapsedMs": 10,
+          "recordRequests": 0,
+          "sourceCells": 63,
+          "outputCells": 1024,
+          "sheetLookups": 2048
+        }
+      ],
+      "invalidations": [
+        {
+          "elapsedMs": 2,
+          "dependencyQueries": 1025
+        },
+        {
+          "elapsedMs": 2,
+          "dependencyQueries": 1025
+        },
+        {
+          "elapsedMs": 1,
+          "dependencyQueries": 1025
+        },
+        {
+          "elapsedMs": 2,
+          "dependencyQueries": 1025
+        }
+      ],
+      "verifiedOutputs": 6144
+    },
+    {
+      "round": 1,
+      "version": "current",
+      "warm": {
+        "elapsedMs": 1,
+        "recordRequests": 0,
+        "sourceCells": 0,
+        "outputCells": 0,
+        "sheetLookups": 0
+      },
+      "edits": [
+        {
+          "elapsedMs": 9,
+          "recordRequests": 0,
+          "sourceCells": 63,
+          "outputCells": 1024,
+          "sheetLookups": 1
+        },
+        {
+          "elapsedMs": 12,
+          "recordRequests": 0,
+          "sourceCells": 63,
+          "outputCells": 1024,
+          "sheetLookups": 1
+        },
+        {
+          "elapsedMs": 8,
+          "recordRequests": 0,
+          "sourceCells": 63,
+          "outputCells": 1024,
+          "sheetLookups": 1
+        },
+        {
+          "elapsedMs": 12,
+          "recordRequests": 0,
+          "sourceCells": 63,
+          "outputCells": 1024,
+          "sheetLookups": 1
+        }
+      ],
+      "invalidations": [
+        {
+          "elapsedMs": 3,
+          "dependencyQueries": 1025
+        },
+        {
+          "elapsedMs": 2,
+          "dependencyQueries": 1025
+        },
+        {
+          "elapsedMs": 1,
+          "dependencyQueries": 1025
+        },
+        {
+          "elapsedMs": 1,
+          "dependencyQueries": 1025
+        }
+      ],
+      "verifiedOutputs": 6144
+    },
+    {
+      "round": 2,
+      "version": "current",
+      "warm": {
+        "elapsedMs": 1,
+        "recordRequests": 0,
+        "sourceCells": 0,
+        "outputCells": 0,
+        "sheetLookups": 0
+      },
+      "edits": [
+        {
+          "elapsedMs": 12,
+          "recordRequests": 0,
+          "sourceCells": 63,
+          "outputCells": 1024,
+          "sheetLookups": 1
+        },
+        {
+          "elapsedMs": 10,
+          "recordRequests": 0,
+          "sourceCells": 63,
+          "outputCells": 1024,
+          "sheetLookups": 1
+        },
+        {
+          "elapsedMs": 9,
+          "recordRequests": 0,
+          "sourceCells": 63,
+          "outputCells": 1024,
+          "sheetLookups": 1
+        },
+        {
+          "elapsedMs": 11,
+          "recordRequests": 0,
+          "sourceCells": 63,
+          "outputCells": 1024,
+          "sheetLookups": 1
+        }
+      ],
+      "invalidations": [
+        {
+          "elapsedMs": 2,
+          "dependencyQueries": 1025
+        },
+        {
+          "elapsedMs": 1,
+          "dependencyQueries": 1025
+        },
+        {
+          "elapsedMs": 1,
+          "dependencyQueries": 1025
+        },
+        {
+          "elapsedMs": 2,
+          "dependencyQueries": 1025
+        }
+      ],
+      "verifiedOutputs": 6144
+    },
+    {
+      "round": 2,
+      "version": "baseline",
+      "warm": {
+        "elapsedMs": 1,
+        "recordRequests": 0,
+        "sourceCells": 0,
+        "outputCells": 0,
+        "sheetLookups": 0
+      },
+      "edits": [
+        {
+          "elapsedMs": 10,
+          "recordRequests": 0,
+          "sourceCells": 63,
+          "outputCells": 1024,
+          "sheetLookups": 2048
+        },
+        {
+          "elapsedMs": 10,
+          "recordRequests": 0,
+          "sourceCells": 63,
+          "outputCells": 1024,
+          "sheetLookups": 2048
+        },
+        {
+          "elapsedMs": 10,
+          "recordRequests": 0,
+          "sourceCells": 63,
+          "outputCells": 1024,
+          "sheetLookups": 2048
+        },
+        {
+          "elapsedMs": 9,
+          "recordRequests": 0,
+          "sourceCells": 63,
+          "outputCells": 1024,
+          "sheetLookups": 2048
+        }
+      ],
+      "invalidations": [
+        {
+          "elapsedMs": 2,
+          "dependencyQueries": 1025
+        },
+        {
+          "elapsedMs": 2,
+          "dependencyQueries": 1025
+        },
+        {
+          "elapsedMs": 2,
+          "dependencyQueries": 1025
+        },
+        {
+          "elapsedMs": 1,
+          "dependencyQueries": 1025
+        }
+      ],
+      "verifiedOutputs": 6144
+    },
+    {
+      "round": 3,
+      "version": "baseline",
+      "warm": {
+        "elapsedMs": 1,
+        "recordRequests": 0,
+        "sourceCells": 0,
+        "outputCells": 0,
+        "sheetLookups": 0
+      },
+      "edits": [
+        {
+          "elapsedMs": 10,
+          "recordRequests": 0,
+          "sourceCells": 63,
+          "outputCells": 1024,
+          "sheetLookups": 2048
+        },
+        {
+          "elapsedMs": 9,
+          "recordRequests": 0,
+          "sourceCells": 63,
+          "outputCells": 1024,
+          "sheetLookups": 2048
+        },
+        {
+          "elapsedMs": 10,
+          "recordRequests": 0,
+          "sourceCells": 63,
+          "outputCells": 1024,
+          "sheetLookups": 2048
+        },
+        {
+          "elapsedMs": 9,
+          "recordRequests": 0,
+          "sourceCells": 63,
+          "outputCells": 1024,
+          "sheetLookups": 2048
+        }
+      ],
+      "invalidations": [
+        {
+          "elapsedMs": 2,
+          "dependencyQueries": 1025
+        },
+        {
+          "elapsedMs": 2,
+          "dependencyQueries": 1025
+        },
+        {
+          "elapsedMs": 1,
+          "dependencyQueries": 1025
+        },
+        {
+          "elapsedMs": 1,
+          "dependencyQueries": 1025
+        }
+      ],
+      "verifiedOutputs": 6144
+    },
+    {
+      "round": 3,
+      "version": "current",
+      "warm": {
+        "elapsedMs": 2,
+        "recordRequests": 0,
+        "sourceCells": 0,
+        "outputCells": 0,
+        "sheetLookups": 0
+      },
+      "edits": [
+        {
+          "elapsedMs": 10,
+          "recordRequests": 0,
+          "sourceCells": 63,
+          "outputCells": 1024,
+          "sheetLookups": 1
+        },
+        {
+          "elapsedMs": 12,
+          "recordRequests": 0,
+          "sourceCells": 63,
+          "outputCells": 1024,
+          "sheetLookups": 1
+        },
+        {
+          "elapsedMs": 10,
+          "recordRequests": 0,
+          "sourceCells": 63,
+          "outputCells": 1024,
+          "sheetLookups": 1
+        },
+        {
+          "elapsedMs": 10,
+          "recordRequests": 0,
+          "sourceCells": 63,
+          "outputCells": 1024,
+          "sheetLookups": 1
+        }
+      ],
+      "invalidations": [
+        {
+          "elapsedMs": 2,
+          "dependencyQueries": 1025
+        },
+        {
+          "elapsedMs": 2,
+          "dependencyQueries": 1025
+        },
+        {
+          "elapsedMs": 1,
+          "dependencyQueries": 1025
+        },
+        {
+          "elapsedMs": 1,
+          "dependencyQueries": 1025
+        }
+      ],
+      "verifiedOutputs": 6144
+    }
+  ],
+  "browser": "26.6",
+  "completed": true
+}

@@ -30,7 +30,13 @@ type CalculationReader = {
   read: (sheet: string, row: number, column: number) => Promise<CellRecord | undefined>;
   persistedAST?: (sheet: string, row: number, column: number) => Promise<AST | null | undefined>;
 };
-type Traversal = { references: number; clock: ReadClock; reader?: CalculationReader };
+type SheetLookup = { generation: number; names?: Map<string, string | null> };
+type Traversal = {
+  references: number;
+  clock: ReadClock;
+  reader?: CalculationReader;
+  sheetLookup?: SheetLookup;
+};
 export class AsyncCalculation {
   private cache: ByteCache<{ value: CellValue; depth: number }>;
   private dependencies = new ReferenceIndex();
@@ -97,6 +103,20 @@ export class AsyncCalculation {
     // Deleting a cached result already propagates through removeCached.
     for (const range of ranges)
       for (const id of this.dependencies.query(range.sheetId, range)) this.cache.delete(id);
+  }
+  private resolveSheet(name: string, traversal: Traversal): string | undefined {
+    const lookup = (traversal.sheetLookup ??= { generation: this.scalarGeneration });
+    if (lookup.generation !== this.scalarGeneration) {
+      lookup.names?.clear();
+      lookup.generation = this.scalarGeneration;
+    }
+    const cached = lookup.names?.get(name);
+    if (cached !== undefined) return cached ?? undefined;
+    const id = this.find(name);
+    // Bound aliases and misses as well as existing worksheet names.
+    if (name.length <= 100 && (lookup.names?.size ?? 0) < 32)
+      (lookup.names ??= new Map()).set(name, id ?? null);
+    return id;
   }
   async value(
     sheet: string,
@@ -240,7 +260,7 @@ export class AsyncCalculation {
       }
       return result;
     }
-    return this.remember(id, sheet, row, column, ast, result, generation, depth);
+    return this.remember(id, sheet, row, column, ast, result, generation, depth, traversal);
   }
   /** Reuse bounded scalar references only for the lifetime of one caller-owned read. */
   readSession(minimumScratchBytes = 0, checkpoint?: () => void, reader?: CalculationReader) {
@@ -256,11 +276,13 @@ export class AsyncCalculation {
       cache: new ByteCache(Math.max(minimumScratchBytes, Math.min(this.cache.budget, 64 * 1024))),
     };
     const clock: ReadClock = {};
+    const sheetLookup: SheetLookup = { generation: this.scalarGeneration };
     const read = (sheet: string, row: number, column: number) =>
       this.value(sheet, row, column, new Set(), undefined, memo, undefined, checkpoint, {
         references: 0,
         clock,
         reader,
+        sheetLookup,
       });
     return Object.assign(read, { usedClock: () => clock.instant !== undefined });
   }
@@ -374,7 +396,8 @@ export class AsyncCalculation {
         return resolveReference(target, row, column);
       });
     };
-    const targetSheet = (ref: Reference) => (ref.sheet ? this.find(ref.sheet) : sheet);
+    const targetSheet = (ref: Reference) =>
+      ref.sheet ? this.resolveSheet(ref.sheet, traversal) : sheet;
     const literal = (value: CellValue): AST => ({ kind: 'literal', value });
     const run = async (ast: AST): Promise<CellValue> => {
       if (--work.remaining < 0) return { error: '#LIMIT!' };
@@ -520,6 +543,7 @@ export class AsyncCalculation {
     result: CellValue,
     generation: number,
     depth: number,
+    traversal: Traversal,
   ) {
     // Internal failures depend on the active traversal and are not stable cached values.
     if (result && typeof result === 'object' && ['#LIMIT!', '#CYCLE!'].includes(result.error))
@@ -541,7 +565,7 @@ export class AsyncCalculation {
         });
     };
     const add = (ref: Reference, end = ref) => {
-      const target = ref.sheet ? this.find(ref.sheet) : sheet;
+      const target = ref.sheet ? this.resolveSheet(ref.sheet, traversal) : sheet;
       if (!target) return;
       addRange(
         target,

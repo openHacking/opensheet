@@ -3,7 +3,7 @@ import { AsyncCalculation } from '../packages/core/src/async-calculation.js';
 import { ReferenceIndex } from '../packages/core/src/reference-index.js';
 import { OpenSheetError } from '../packages/core/src/types.js';
 
-it('resolves each aggregate range once while visiting all its cells', async () => {
+it('shares one sheet lookup across both a range and scalar reference in a formula', async () => {
   const find = vi.fn((name: string) => (name === 'Source' ? 'source' : undefined));
   const calculation = new AsyncCalculation(
     async (sheet, row, column) => ({
@@ -18,7 +18,63 @@ it('resolves each aggregate range once while visiting all its cells', async () =
     0,
   );
   expect(await calculation.value('output', 0, 0)).toBe(2081);
-  expect(find.mock.calls).toEqual([['Source'], ['Source']]);
+  expect(find.mock.calls).toEqual([['Source']]);
+});
+
+it('refreshes read-session sheet mappings after removing or reusing a name', async () => {
+  const names = new Map([['Source', 'first']]);
+  const find = vi.fn((name: string) => names.get(name));
+  const calculation = new AsyncCalculation(
+    async (sheet, row, column) => ({
+      rowId: row,
+      columnId: column,
+      input:
+        sheet === 'output'
+          ? { type: 'formula', expression: `SUM(Source!A1:A2)+${row}` }
+          : { type: 'number', value: sheet === 'first' ? 3 : 7 },
+    }),
+    find,
+  );
+  const read = calculation.readSession();
+  expect(await read('output', 0, 0)).toBe(6);
+  expect(await read('output', 1, 0)).toBe(7);
+  expect(find).toHaveBeenCalledTimes(1);
+  names.delete('Source');
+  calculation.clear();
+  expect(await read('output', 0, 0)).toEqual({ error: '#REF!' });
+  expect(await read('output', 1, 0)).toEqual({ error: '#REF!' });
+  expect(find).toHaveBeenCalledTimes(2);
+  names.set('Source', 'second');
+  calculation.clear();
+  expect(await read('output', 0, 0)).toBe(14);
+  expect(await read('output', 1, 0)).toBe(15);
+  expect(find).toHaveBeenCalledTimes(3);
+  calculation.invalidate([
+    { sheetId: 'second', startRow: 0, endRow: 1, startColumn: 0, endColumn: 1 },
+  ]);
+  expect(await read('output', 0, 0)).toBe(14);
+  expect(find).toHaveBeenCalledTimes(4);
+});
+
+it('bounds unresolved sheet names in a read-session lookup cache', async () => {
+  const find = vi.fn((_name: string) => undefined);
+  const calculation = new AsyncCalculation(
+    async (_sheet, row, column) => ({
+      rowId: row,
+      columnId: column,
+      input: { type: 'formula', expression: `Sheet${row + 1}!A1` },
+    }),
+    find,
+    0,
+  );
+  const read = calculation.readSession();
+  for (let row = 0; row < 40; row++)
+    expect(await read('output', row, 0)).toEqual({ error: '#REF!' });
+  expect(find).toHaveBeenCalledTimes(40);
+  expect(await read('output', 0, 0)).toEqual({ error: '#REF!' });
+  expect(find).toHaveBeenCalledTimes(40);
+  expect(await read('output', 39, 0)).toEqual({ error: '#REF!' });
+  expect(find).toHaveBeenCalledTimes(41);
 });
 
 it('queries each invalidated formula once in an overlapping cross-sheet dependency graph', async () => {
