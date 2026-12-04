@@ -5,8 +5,9 @@ export const headCrashWorker = '/head-crash.worker.js';
 export async function holdHeadPublication(
   page: Page,
   core: string,
-  method: 'execute' | 'history' | 'clear',
+  method: 'execute' | 'history' | 'clear' | 'importJSON' | 'importBinary',
 ) {
+  const scratchKind = method === 'importJSON' || method === 'importBinary' ? 'import' : 'sort';
   await page.route(`**${headCrashWorker}`, (route) =>
     route.fulfill({
       contentType: 'text/javascript',
@@ -67,9 +68,9 @@ if (${JSON.stringify(method === 'clear')}) {
     }
     const request = put.call(this, value, recordKey);
     if (phase === 'scratch-committed' && requestId !== undefined && !scratchBoundaryQueued &&
-        this.name === 'scratch' && typeof recordKey === 'string' && recordKey.startsWith(key + '/sort/')) {
+        this.name === 'scratch' && typeof recordKey === 'string' && recordKey.startsWith(key + ${JSON.stringify(`/${scratchKind}/`)})) {
       scratchBoundaryQueued = true;
-      // Commit the scratch rows while keeping the engine suspended in storage.write().
+      // Commit the scratch data while keeping the engine suspended in storage.write().
       this.transaction.oncomplete = () => self.postMessage({ headCrashBoundary: phase });
     }
     if (target) observeCommit(request, this.transaction);

@@ -1,5 +1,13 @@
 # Verification
 
+## Browser process termination during in-place native import (2026-12-05)
+
+JSON and OSB6 backups replace an existing workbook through its native import methods. The separate source workbook uses the 1904 date system and holds values across three pages, a workbook-scoped name, a cross-sheet formula, row visibility, a note and a number format. Chromium, Firefox and WebKit terminate a dedicated process group after one scratch write commits, before the workbook head commits, after commit with the reply withheld, and after acknowledgement. Each browser reopens the same profile and workbook ID.
+
+At the scratch checkpoint the prior records and ledger are intact. Before publication completes, restart removes unpublished storage and recovers the prior head, record bytes and undo and redo branches. The same backup imports successfully on retry. Both committed cases recover all imported content, clear the previous history and reclaim its storage. The acknowledged stores match the reopened stores byte for byte. Every case checks charged bytes and preserves the exact stored source workbook.
+
+All 54 related browser cases passed, including the 24 new import crash cases. An acknowledged import with an altered middle-page value failed both the cell and cross-sheet total checks. These runs cover macOS browser process termination. Physical power loss and Windows remain open. [Browser cases](../tests/e2e/native-import-browser-crash.spec.ts).
+
 ## Selection CSV plugin and revoked reads (2026-12-05)
 
 The example uses the public plugin SDK for a read-only selection and the public formats package to encode its calculated values. The conformance helper verifies that the example's toolbar registration is removed and restored with the rest of the example bundle. A unit test holds independent range and snapshot reads through removal, checks both `PLUGIN_CONFLICT` rejections, then succeeds with a newly installed context.
