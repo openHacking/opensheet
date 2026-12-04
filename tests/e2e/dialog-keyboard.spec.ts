@@ -22,6 +22,12 @@ test('sort levels and actions are keyboard reachable after dynamic changes', asy
   await page.keyboard.press('Tab');
   await expect(page.getByLabel('Level 2 order')).toBeFocused();
   await page.keyboard.press('Tab');
+  await expect(page.getByRole('button', { name: 'Move level 2 up' })).toBeFocused();
+  await page.keyboard.press('Enter');
+  await expect(page.getByRole('button', { name: 'Move level 1 down' })).toBeFocused();
+  await page.keyboard.press('Space');
+  await expect(page.getByRole('button', { name: 'Move level 2 up' })).toBeFocused();
+  await page.keyboard.press('Tab');
   await expect(page.getByRole('button', { name: 'Remove level 2' })).toBeFocused();
   await page.keyboard.press('Tab');
   await expect(page.getByRole('button', { name: 'Apply sort' })).toBeFocused();

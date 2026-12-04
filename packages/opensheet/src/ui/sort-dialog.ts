@@ -160,6 +160,8 @@ export function showSortDialog(
       };
       const up = button('', () => move(-1), 'Move up', ArrowUp);
       const down = button('', () => move(1), 'Move down', ArrowDown);
+      up.tabIndex = 0;
+      down.tabIndex = 0;
       actions.append(up, down, remove);
       row.append(label, column, direction, actions);
       levels.append(row);
