@@ -19,8 +19,7 @@ export class Aggregate {
   private min = Infinity;
   private max = -Infinity;
   private logicalCount = 0;
-  private and = true;
-  private or = false;
+  private trueCount = 0;
   private error?: { error: string };
   private controlError?: { error: string };
   constructor(private readonly name: string) {
@@ -38,13 +37,12 @@ export class Aggregate {
       this.max = Math.max(this.max, value);
     } else if (!referenced && (typeof value === 'string' || typeof value === 'boolean'))
       this.addDirect(value);
-    if (this.name === 'AND' || this.name === 'OR') {
+    if (this.name === 'AND' || this.name === 'OR' || this.name === 'XOR') {
       if (referenced && (value === null || typeof value === 'string')) return;
       try {
         const logical = truth(value);
         this.logicalCount++;
-        this.and &&= logical;
-        this.or ||= logical;
+        if (logical) this.trueCount++;
       } catch (error) {
         if (!(error instanceof FormulaError)) throw error;
         this.error ??= { error: error.code };
@@ -74,8 +72,12 @@ export class Aggregate {
     if (this.name === 'COUNT') return this.count;
     if (this.name === 'COUNTA') return this.present;
     if (this.error) return this.error;
-    if (this.name === 'AND' || this.name === 'OR')
-      return this.logicalCount ? (this.name === 'AND' ? this.and : this.or) : { error: '#VALUE!' };
+    if (this.name === 'AND' || this.name === 'OR' || this.name === 'XOR') {
+      if (!this.logicalCount) return { error: '#VALUE!' };
+      if (this.name === 'AND') return this.trueCount === this.logicalCount;
+      if (this.name === 'OR') return this.trueCount > 0;
+      return this.trueCount % 2 === 1;
+    }
     if (this.name === 'MIN') return this.count ? this.min : 0;
     if (this.name === 'MAX') return this.count ? this.max : 0;
     if (this.name === 'AVERAGE' && !this.count) return { error: '#DIV/0!' };

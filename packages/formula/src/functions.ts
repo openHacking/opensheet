@@ -529,6 +529,14 @@ const definitionsInput: ReadonlyArray<
     'aggregate',
     'At least one logical value must be true; referenced text and blanks are ignored.',
   ],
+  [
+    'XOR',
+    1,
+    254,
+    'XOR(value, ...)',
+    'aggregate',
+    'Return true for an odd number of true values; referenced text and blanks are ignored.',
+  ],
   ['NOT', 1, 1, 'NOT(value)', 'scalar', 'Invert a logical value.'],
   [
     'ROUND',

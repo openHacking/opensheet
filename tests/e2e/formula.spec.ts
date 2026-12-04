@@ -8,6 +8,37 @@ import {
 } from '../fixtures/formula-corpus.js';
 import { createWorkbookFile } from '@opensheetjs/core';
 
+test('XOR recalculates mixed ranges through edits, undo, redo and reopen', async ({ page }) => {
+  await page.goto('/');
+  await expect(page.locator('#scene-select')).toBeEnabled();
+  const result = await page.evaluate(async (fileJSON) => {
+    const app = window.opensheet;
+    await app.load(JSON.parse(fileJSON));
+    const book = app.getWorkbook();
+    const [sheet] = book.getSheets();
+    await sheet.range('A1:A6').setValues([[true], [null], ['TRUE'], [0], [-2], [true]]);
+    await sheet.range('B1:B2').setFormulas([['XOR(A1:A6)'], ['IFERROR(XOR(A1:A6),FALSE)']]);
+    const read = () => sheet.range('B1:B2').getValues();
+    const initial = await read();
+    await sheet.range('A5').setFormulas([['1/0']]);
+    const changed = await read();
+    await book.undo();
+    const undone = await read();
+    await book.redo();
+    await app.open(book.id);
+    const reopened = await app.getWorkbook().getSheets()[0].range('B1:B2').getValues();
+    return { initial, changed, undone, reopened };
+  }, JSON.stringify(createWorkbookFile()));
+  const original = [[true], [true]];
+  const edited = [[{ error: '#DIV/0!' }], [false]];
+  expect(result).toEqual({
+    initial: original,
+    changed: edited,
+    undone: original,
+    reopened: edited,
+  });
+});
+
 test('scalar predicates guard validation, formatting and formulas through reopen', async ({
   page,
 }) => {

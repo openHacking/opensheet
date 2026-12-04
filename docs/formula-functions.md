@@ -91,6 +91,7 @@ Generated from the runtime function registry by `pnpm formula:docs` after buildi
 | IFERROR | `IFERROR(value, fallback)` | 2–2 | lazy | Evaluate fallback only for an error. |
 | AND | `AND(value, ...)` | 1–255 | aggregate | All logical values must be true; referenced text and blanks are ignored. |
 | OR | `OR(value, ...)` | 1–255 | aggregate | At least one logical value must be true; referenced text and blanks are ignored. |
+| XOR | `XOR(value, ...)` | 1–254 | aggregate | Return true for an odd number of true values; referenced text and blanks are ignored. |
 | NOT | `NOT(value)` | 1–1 | scalar | Invert a logical value. |
 | ROUND | `ROUND(number, digits)` | 2–2 | scalar | Round halfway away from zero; digits truncate toward zero. |
 | ABS | `ABS(number)` | 1–1 | scalar | Absolute numeric value. |

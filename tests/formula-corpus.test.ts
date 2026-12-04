@@ -50,6 +50,26 @@ describe('independent formula contract corpus', () => {
       expect(readAsync.mock.calls).toEqual([['sheet', 0, 4]]);
     },
   );
+  it('bounds XOR arity before worksheet reads in both evaluators', async () => {
+    const literalArgs = Array(254).fill('TRUE').join(',');
+    const expressions = ['XOR()', `XOR(${literalArgs})`, `XOR(${literalArgs},A1)`];
+    const expected = [{ error: '#VALUE!' }, false, { error: '#VALUE!' }];
+    const read = vi.fn(() => true);
+    expect(
+      expressions.map((expression) => evaluateFormula(parseFormula(expression), read)),
+    ).toEqual(expected);
+    expect(read).not.toHaveBeenCalled();
+    const readAsync = vi.fn(async (_sheet: string, row: number, column: number) => ({
+      rowId: row,
+      columnId: column,
+      input: { type: 'formula' as const, expression: expressions[row] },
+    }));
+    const calculation = new AsyncCalculation(readAsync, () => undefined);
+    for (const [row, value] of expected.entries())
+      expect(await calculation.value('sheet', row, 1)).toEqual(value);
+    expect(readAsync.mock.calls).toEqual(expected.map((_, row) => ['sheet', row, 1]));
+  });
+
   it('keeps predicate arity, arrays and internal calculation failures distinct', async () => {
     const read = vi.fn(() => 1);
     for (const expression of ['ISERROR()', 'ISNA(A1,A2)', 'ISNUMBER(A1:A2)'])

@@ -1,0 +1,154 @@
+{
+  "schemaVersion": 1,
+  "dateSystem": "1900",
+  "tags": [
+    "logical-xor"
+  ],
+  "date": "2026-12-04T20:08:39.079Z",
+  "reader": "LibreOfficeDev 26.8.0.0.alpha0 2c87e51eeaa2b413ff4ae097b2705eea1995d8e5",
+  "sourceCommit": "58f833e39044f6a496e08c9aac7d6f57b5cf6750",
+  "sourceDirty": true,
+  "provenance": "Synthetic public formula corpus; expected results hand-authored, cached actual results produced by LibreOffice conversion, decoded by SheetJS. No OpenSheet-generated expected values.",
+  "fixtureSha256": "601862e434ac8ae575912da6c2ea298fa82e881eff08cc14a62077a1845127da",
+  "sourceWorkbook": "formula-reader-xor-2026-12-05.source.xlsx",
+  "sourceSha256": "801b66d91b08397c4b4be485238bfb1146fe046aa047e3cc2959f1a4c26c5fd6",
+  "recalculatedWorkbook": "formula-reader-xor-2026-12-05.recalculated.xlsx",
+  "recalculatedSha256": "2e8695665203560aa459518c36591d8f19397d03e16dbff8373e2e2f05064905",
+  "conversionLog": "convert /var/folders/t4/5jpgr2kj5ygcf_9jq59b0ykm0000gn/T/opensheet-reader-sYVvB5/semantics.xlsx as a Calc document -> /private/var/folders/t4/5jpgr2kj5ygcf_9jq59b0ykm0000gn/T/opensheet-reader-sYVvB5/recalculated/semantics.xlsx using filter : Calc MS Excel 2007 XML",
+  "observations": [
+    {
+      "expression": "XOR(TRUE)",
+      "tag": "logical-xor",
+      "expected": true,
+      "actual": true,
+      "agrees": true,
+      "readerFormula": "XOR(TRUE())"
+    },
+    {
+      "expression": "XOR(FALSE)",
+      "tag": "logical-xor",
+      "expected": false,
+      "actual": false,
+      "agrees": true,
+      "readerFormula": "XOR(FALSE())"
+    },
+    {
+      "expression": "XOR(TRUE,TRUE)",
+      "tag": "logical-xor",
+      "expected": false,
+      "actual": false,
+      "agrees": true,
+      "readerFormula": "XOR(TRUE(),TRUE())"
+    },
+    {
+      "expression": "XOR(TRUE,TRUE,TRUE)",
+      "tag": "logical-xor",
+      "expected": true,
+      "actual": true,
+      "agrees": true,
+      "readerFormula": "XOR(TRUE(),TRUE(),TRUE())"
+    },
+    {
+      "expression": "XOR(FALSE,TRUE,FALSE)",
+      "tag": "logical-xor",
+      "expected": true,
+      "actual": true,
+      "agrees": true,
+      "readerFormula": "XOR(FALSE(),TRUE(),FALSE())"
+    },
+    {
+      "expression": "XOR(0,-2,5)",
+      "tag": "logical-xor",
+      "expected": false,
+      "actual": false,
+      "agrees": true,
+      "readerFormula": "XOR(0,-2,5)"
+    },
+    {
+      "expression": "XOR(A1:A5)",
+      "tag": "logical-xor",
+      "expected": false,
+      "actual": false,
+      "agrees": true,
+      "readerFormula": "XOR(A1:A5)"
+    },
+    {
+      "expression": "XOR(A5:A1,TRUE)",
+      "tag": "logical-xor",
+      "expected": true,
+      "actual": true,
+      "agrees": true,
+      "readerFormula": "XOR(A5:A1,TRUE())"
+    },
+    {
+      "expression": "XOR(A2,A4:A5,A7)",
+      "tag": "logical-xor",
+      "expected": false,
+      "actual": false,
+      "agrees": true,
+      "readerFormula": "XOR(A2,A4:A5,A7)"
+    },
+    {
+      "expression": "XOR(A2,A4:A5)",
+      "tag": "logical-xor",
+      "expected": {
+        "error": "#VALUE!"
+      },
+      "actual": {
+        "error": "#VALUE!"
+      },
+      "agrees": true,
+      "readerFormula": "XOR(A2,A4:A5)"
+    },
+    {
+      "expression": "XOR(A1:A7,TRUE)",
+      "tag": "logical-xor",
+      "expected": {
+        "error": "#DIV/0!"
+      },
+      "actual": {
+        "error": "#DIV/0!"
+      },
+      "agrees": true,
+      "readerFormula": "XOR(A1:A7,TRUE())"
+    },
+    {
+      "expression": "XOR(\"TRUE\",\"FALSE\")",
+      "tag": "logical-xor",
+      "expected": true,
+      "actual": {
+        "error": "#VALUE!"
+      },
+      "agrees": false,
+      "readerFormula": "XOR(\"TRUE\",\"FALSE\")"
+    },
+    {
+      "expression": "XOR(\"7\",TRUE)",
+      "tag": "logical-xor",
+      "expected": {
+        "error": "#VALUE!"
+      },
+      "actual": {
+        "error": "#VALUE!"
+      },
+      "agrees": true,
+      "readerFormula": "XOR(\"7\",TRUE())"
+    },
+    {
+      "expression": "XOR(IF(TRUE,A1,1/0),FALSE)",
+      "tag": "logical-xor",
+      "expected": true,
+      "actual": true,
+      "agrees": true,
+      "readerFormula": "XOR(IF(TRUE(),A1,1/0),FALSE())"
+    },
+    {
+      "expression": "IFERROR(XOR(TRUE,1/0),FALSE)",
+      "tag": "logical-xor",
+      "expected": false,
+      "actual": false,
+      "agrees": true,
+      "readerFormula": "IFERROR(XOR(TRUE(),1/0),FALSE())"
+    }
+  ]
+}

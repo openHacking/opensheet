@@ -2554,6 +2554,40 @@ describe('SheetJS', () => {
     }
   });
 
+  it('preserves XOR in XLSX round trips with the future-function prefix', async () => {
+    const source = XLSX.utils.book_new();
+    const sheet = XLSX.utils.aoa_to_sheet([[1], [0], ['ignored']]);
+    sheet.B1 = { t: 'b', f: '_xlfn.XOR(A1:A3)', v: true };
+    sheet.B2 = { t: 'b', f: 'EXACT("XOR(","XOR(")', v: true };
+    sheet['!ref'] = 'A1:B3';
+    XLSX.utils.book_append_sheet(source, sheet, 'Logic');
+    const book = await new Workbook(fromSheetJS(source, { unsupported: 'strict' }).file).ready();
+    try {
+      const [logic] = book.getSheets();
+      await logic.range('A2').setValues([[2]]);
+      expect(await logic.range('B1:B2').getValues()).toEqual([[false], [true]]);
+      const { bytes, report } = writeXlsx(await book.toNativeJSON(), XLSX);
+      expect(
+        report.issues.filter((issue) => issue.action === 'approximated').map((issue) => issue.code),
+      ).toEqual(['RECALC_REQUIRED']);
+      const exported = XLSX.read(bytes, { bookFiles: true, xlfn: true });
+      expect(exported.Sheets.Logic.B1.f).toBe('_xlfn.XOR(A1:A3)');
+      expect(exported.Sheets.Logic.B2.f).toBe(sheet.B2.f);
+      const reopened = await new Workbook(
+        fromSheetJS(exported, { unsupported: 'strict' }).file,
+      ).ready();
+      try {
+        const [reimported] = reopened.getSheets();
+        await reimported.range('A1').setValues([[0]]);
+        expect(await reimported.range('B1:B2').getValues()).toEqual([[true], [true]]);
+      } finally {
+        await reopened.deleteStorage();
+      }
+    } finally {
+      await book.deleteStorage();
+    }
+  });
+
   it('recalculates and preserves the XLSX names of Unicode conversion and exact comparison', async () => {
     const source = XLSX.utils.book_new();
     const sheet = XLSX.utils.aoa_to_sheet([[128578]]);

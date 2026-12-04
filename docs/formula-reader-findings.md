@@ -12,6 +12,12 @@ node scripts/formula-reader.mjs --output=benchmarks/formula-reader-new.json
 
 Use `soffice` on `PATH` or pass the executable with `--soffice=/path/to/soffice`. The script uses an isolated temporary Calc profile, invokes headless conversion with a two-minute timeout, preserves the source and recalculated workbooks beside the JSON and refuses to overwrite evidence. The corpus uses synthetic inputs.
 
+## Logical XOR (2026-12-05)
+
+LibreOfficeDev 26.8.0.0.alpha0 agreed with 14 of 15 hand-authored expectations. Both agree on odd/even parity, numeric coercion, ignored referenced text and blanks, and error propagation. The independent reader gives `#VALUE!` for `XOR("TRUE","FALSE")`. OpenSheet gives true under its shared logical coercion. The source workbook uses the `_xlfn.XOR` spelling from SpreadsheetML. This run covers the development build of LibreOffice. [SpreadsheetML grammar](https://learn.microsoft.com/en-us/openspecs/office_standards/ms-xlsx/3d025add-118d-4413-9856-ab65712ec1b0), [report and hashes](../benchmarks/formula-reader-xor-2026-12-05.json), [source XLSX](../benchmarks/formula-reader-xor-2026-12-05.source.xlsx), [recalculated XLSX](../benchmarks/formula-reader-xor-2026-12-05.recalculated.xlsx).
+
+After `pnpm build`, run `node scripts/formula-reader.mjs --tag=logical-xor --output=NEW.json`. The runtime tests verify the 254-argument boundary before reading cells, edits and history in Chromium, Firefox and WebKit, and formula preservation after XLSX export and reimport with the existing recalculation notice. [Evaluator tests](../tests/formula-corpus.test.ts), [browser tests](../tests/e2e/formula.spec.ts), [XLSX tests](../tests/interop.test.ts).
+
 ## Complete corpus in LibreOffice (2026-12-03)
 
 LibreOffice 26.8.2.2 recalculated the complete hand-authored corpus. The reports record exact comparisons and retain every disagreement. Each run also records six diagnostic coercion probes without expected answers. The published workbooks have the corresponding date-system flag, and a direct check of the OOXML cached values agreed with all reported numbers, booleans, strings and errors.
