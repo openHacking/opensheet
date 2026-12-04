@@ -107,14 +107,8 @@ function parseRule(
   const policy = errorStyle === 'stop' ? 'reject' : 'warn';
   const allowBlank = trueSetting(blank);
   if (type === 'custom') {
-    // A discontiguous sqref has no independently verified relative anchor for each area.
-    if (
-      targets.length !== 1 ||
-      operator !== 'between' ||
-      (formulas[2] !== undefined && formulas[2].trim() !== '0')
-    )
-      return;
-    const predicate = validationFormula(xmlAttribute(formulas[1]), targets[0]);
+    if (operator !== 'between' || (formulas[2] !== undefined && formulas[2].trim() !== '0')) return;
+    const predicate = validationFormula(xmlAttribute(formulas[1]), targets[0], targets.length > 1);
     if (predicate)
       return {
         rule: { kind: 'formula', expression: predicate.expression, allowBlank, policy },
@@ -232,7 +226,9 @@ export function planValidationImport(
       if (
         mapped.predicate &&
         merges.some(
-          (merge) => intersects(merge, ranges[0]) || (dependency && intersects(merge, dependency)),
+          (merge) =>
+            ranges.some((range) => intersects(merge, range)) ||
+            (dependency && intersects(merge, dependency)),
         )
       )
         continue;
@@ -244,15 +240,15 @@ export function planValidationImport(
       const cells = byCell.size + area;
       const count = rangeCount + ranges.length;
       const weight =
-        ranges.length *
-        (rule.kind === 'list'
-          ? rule.values.reduce(
-              (sum: number, value) => sum + (typeof value === 'string' ? value.length + 1 : 1),
-              0,
-            )
-          : rule.kind === 'formula'
-            ? (area + 1) * rule.expression.length
-            : 1);
+        rule.kind === 'formula'
+          ? (area + ranges.length) * rule.expression.length
+          : ranges.length *
+            (rule.kind === 'list'
+              ? rule.values.reduce(
+                  (sum: number, value) => sum + (typeof value === 'string' ? value.length + 1 : 1),
+                  0,
+                )
+              : 1);
       // Native restore checks every target including blank cells, against every
       // entry. Reserve both that work and the range-intersection work.
       if (cells > 65536 || count * (cells + count) + ruleWork + weight > 1_000_000) continue;
@@ -368,23 +364,25 @@ export function planValidationImport(
         const budget = 1_000_000 - count * (cells + area + count) - work;
         if (candidateWork > budget) continue;
         if (predicate) {
-          const target = ranges[0];
           const dependency = predicate.dependency;
           let safe = true;
-          for (let row = target.startRow; safe && row < target.endRow; row++)
-            for (let column = target.startColumn; safe && column < target.endColumn; column++) {
-              const position = dependency?.position(row, column);
-              const value = position
-                ? formulaInputs.get(key(position.row, position.column))!
-                : null;
-              if (typeof value === 'string') candidateWork += value.length;
-              if (value === unverifiable || candidateWork > budget) safe = false;
-              else if (rule.policy === 'reject') {
-                const input = formulaInputs.get(key(row, column))!;
-                if (input !== null && input !== '')
-                  safe = typeof input !== 'object' && predicate.matches(value);
+          for (const target of ranges) {
+            for (let row = target.startRow; safe && row < target.endRow; row++)
+              for (let column = target.startColumn; safe && column < target.endColumn; column++) {
+                const position = dependency?.position(row, column);
+                const value = position
+                  ? formulaInputs.get(key(position.row, position.column))!
+                  : null;
+                if (typeof value === 'string') candidateWork += value.length;
+                if (value === unverifiable || candidateWork > budget) safe = false;
+                else if (rule.policy === 'reject') {
+                  const input = formulaInputs.get(key(row, column))!;
+                  if (input !== null && input !== '')
+                    safe = typeof input !== 'object' && predicate.matches(value);
+                }
               }
-            }
+            if (!safe) break;
+          }
           if (!safe) continue;
           if (dependency) {
             rows = Math.max(rows, dependency.range.endRow);

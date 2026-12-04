@@ -13,7 +13,11 @@ type Predicate = {
 };
 
 /** A bounded subset with Boolean results and at most one same-sheet scalar dependency. */
-export function validationFormula(source: string, target: Rect): Predicate | undefined {
+export function validationFormula(
+  source: string,
+  target: Rect,
+  requireFixedReferences = false,
+): Predicate | undefined {
   // Excel's Validation.Add API limits Formula1 to 255 characters.
   if (source.length > 256) return;
   const expression = source.trim().replace(/^=/, '').trim();
@@ -35,6 +39,7 @@ export function validationFormula(source: string, target: Rect): Predicate | und
   const start = parseAddress(cell);
   const fixedColumn = cell.startsWith('$');
   const fixedRow = /\$\d/.test(cell);
+  if (requireFixedReferences && (!fixedColumn || !fixedRow)) return;
   const endRow = start.row + (fixedRow ? 1 : target.endRow - target.startRow);
   const endColumn = start.column + (fixedColumn ? 1 : target.endColumn - target.startColumn);
   if (endRow > LIMITS.rows || endColumn > LIMITS.columns) return;

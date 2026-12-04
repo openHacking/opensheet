@@ -43,6 +43,7 @@ export function conditionalFormula(
   expression: string,
   source: 'native' | 'spreadsheet',
   target: Rect,
+  requireFixedReferences = false,
 ) {
   if (
     expression.length > 4096 ||
@@ -67,7 +68,11 @@ export function conditionalFormula(
   let columns = target.endColumn;
   let referenceWork = 0;
   const checkRef = (ref: Reference) => {
-    if (ref.sheet !== undefined) return false;
+    if (
+      ref.sheet !== undefined ||
+      (requireFixedReferences && (!ref.absoluteRow || !ref.absoluteColumn))
+    )
+      return false;
     rows = Math.max(
       rows,
       ref.row + 1 + (ref.absoluteRow ? 0 : target.endRow - target.startRow - 1),

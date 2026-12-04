@@ -204,7 +204,7 @@ export function planConditionalImport(
         !ranges ||
         outsideSheetLimits ||
         !isRuleType(type) ||
-        (ranges.length !== 1 && type !== 'cellIs') ||
+        (ranges.length !== 1 && type !== 'cellIs' && type !== 'expression') ||
         !ruleAttributes(fields, type)
       )
         continue;
@@ -227,18 +227,21 @@ export function planConditionalImport(
       const formulas = definition.children.map(({ body }) => body);
       const range = ranges[0];
       const origin = address(range.startRow, range.startColumn);
+      const multiArea = ranges.length > 1;
       const condition =
         type === 'cellIs'
           ? cellIs(fields.get('operator'), formulas)
-          : type === 'expression'
-            ? (guardedNumber(formulas[0], origin) ??
-              (formulas[0].length <= 4096
-                ? guardedTextConditional(formulas[0], origin)
-                : undefined))
-            : literalTextConditional(type, fields, formulas[0], origin);
+          : multiArea
+            ? undefined
+            : type === 'expression'
+              ? (guardedNumber(formulas[0], origin) ??
+                (formulas[0].length <= 4096
+                  ? guardedTextConditional(formulas[0], origin)
+                  : undefined))
+              : literalTextConditional(type, fields, formulas[0], origin);
       const formula =
         type === 'expression' && !condition
-          ? conditionalFormula(xmlAttribute(formulas[0]), 'spreadsheet', range)
+          ? conditionalFormula(xmlAttribute(formulas[0]), 'spreadsheet', range, multiArea)
           : undefined;
       const mapped =
         condition ?? (formula && { kind: 'formula' as const, expression: formula.expression });
@@ -272,9 +275,10 @@ export function planConditionalImport(
                 : 0;
           // Native workbook restore bounds the combined text of worksheet rules.
           // Retain every area of a source rule or report the entire source rule as omitted.
-          if (entries + ranges.length > 1024 || text + length > 1_000_000) return false;
+          const ruleText = length * ranges.length;
+          if (entries + ranges.length > 1024 || text + ruleText > 1_000_000) return false;
           entries += ranges.length;
-          text += length;
+          text += ruleText;
           return true;
         });
   const rules: ConditionalRule[] = selected.flatMap(({ ranges, priority, rule }) =>

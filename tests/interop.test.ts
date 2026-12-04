@@ -25,6 +25,7 @@ import { FormulaCalculation } from '../packages/core/src/calculation.js';
 import { mayDifferInPowerPrecedence } from '../packages/adapter-sheetjs/src/formula.js';
 import { buildSheetJS } from '../packages/adapter-sheetjs/src/export.js';
 import { planConditionalImport } from '../packages/adapter-sheetjs/src/conditional-import.js';
+import { planValidationImport } from '../packages/adapter-sheetjs/src/validation-import.js';
 import { evaluateFormula, parseFormula } from '@opensheetjs/formula';
 import { parseSpreadsheetFormula } from '../packages/formula/src/parser.js';
 import { formulaCorpus } from './fixtures/formula-corpus.js';
@@ -3669,6 +3670,93 @@ it.each([
     ).toEqual(withoutIds(file.sheets[0].conditionalFormats));
   },
 );
+
+it.each([
+  ['openpyxl', '9785ab584645dea12633bc80ad6869ab88ae5701e76810d4bcc12d2bff8a4209'],
+  ['calc-saved', 'f40a4d361399be724f066173945fbc2fe6cccbabceb8c3e1ee24db51cdd59c77'],
+])('imports and re-exports fixed multi-area formula rules from %s', (source, sha256) => {
+  const bytes = readFileSync(`benchmarks/xlsx-multi-area-fixed-formulas-${source}-2026-12-05.xlsx`);
+  expect(createHash('sha256').update(bytes).digest('hex')).toBe(sha256);
+  const options = { bookFiles: true, sheetStubs: true, cellFormula: true };
+  const { file, report } = fromSheetJSWithRules(XLSX.read(bytes, options));
+  expect(report.issues).toEqual(
+    expect.arrayContaining([
+      expect.objectContaining({ code: 'XLSX_FORMULA_CONDITIONAL_IMPORTED', count: 2 }),
+      expect.objectContaining({ code: 'CONDITIONAL_FORMATTING_UNSUPPORTED', count: 1 }),
+      expect.objectContaining({ code: 'XLSX_CUSTOM_VALIDATION_IMPORTED', count: 2 }),
+      expect.objectContaining({ code: 'DATA_VALIDATION_UNSUPPORTED', count: 1 }),
+    ]),
+  );
+  if (file.schemaVersion !== 5) throw new Error('Expected validation and conditional rules');
+  const [sheet] = file.sheets;
+  expect(sheet.conditionalFormats.map(({ condition }) => condition)).toEqual([
+    { kind: 'formula', expression: '($A$1>0)' },
+    { kind: 'formula', expression: '($A$1>0)' },
+    { kind: 'formula', expression: 'TRUE()' },
+    { kind: 'formula', expression: 'TRUE()' },
+  ]);
+  expect(sheet.validation.map(({ rule }) => rule)).toEqual([
+    ...['ISNUMBER($A$1)', 'ISNUMBER($A$1)', 'TRUE()', 'TRUE()'].map((expression) => ({
+      kind: 'formula',
+      policy: 'reject',
+      allowBlank: true,
+      expression,
+    })),
+  ]);
+  const { bytes: exported } = writeXlsx(file, XLSX);
+  const { file: restored } = fromSheetJSWithRules(XLSX.read(exported, options));
+  if (restored.schemaVersion !== 5) throw new Error('Expected restored rules');
+  const withoutId = <T extends { id: string }>({ id: _id, ...rule }: T) => rule;
+  expect(restored.sheets[0].conditionalFormats.map(withoutId)).toEqual(
+    sheet.conditionalFormats.map(withoutId),
+  );
+  expect(restored.sheets[0].validation.map(withoutId)).toEqual(sheet.validation.map(withoutId));
+});
+
+it('drops the whole custom validation rule if a later area cannot be imported', () => {
+  const source = {
+    fields: new Map(
+      Object.entries({
+        type: 'custom',
+        sqref: 'B2 D2',
+        allowBlank: '1',
+        showErrorMessage: '1',
+      }),
+    ),
+    body: '<formula1>FALSE()</formula1>',
+  };
+  const plan = (merges: Parameters<typeof planValidationImport>[3] = []) =>
+    planValidationImport(
+      { rules: [source], formulaCells: [], formulaRanges: [] },
+      '1900',
+      () => undefined,
+      merges,
+    );
+  expect(plan().finish().preserved).toBe(1);
+  const invalidSecondArea = plan();
+  invalidSecondArea.inspect(1, 3, { type: 'number', value: 42 });
+  expect(invalidSecondArea.finish().entries).toEqual([]);
+  expect(plan([{ startRow: 1, endRow: 2, startColumn: 3, endColumn: 5 }]).finish().entries).toEqual(
+    [],
+  );
+});
+
+it('charges each expanded conditional formula against the native text budget', () => {
+  const formula = `AND(${Array(4)
+    .fill(`LEN("${'x'.repeat(250)}")=250`)
+    .join(',')})`;
+  const source = (count: number) => {
+    const targets = Array.from({ length: count }, (_, index) => `B${index + 1}`).join(' ');
+    return `<conditionalFormatting sqref="${targets}"><cfRule type="expression" priority="1" dxfId="0"><formula>${formula}</formula></cfRule></conditionalFormatting>`;
+  };
+  const styles = [{ style: { bold: true }, fixedColors: false }];
+  expect(planConditionalImport([source(500)], styles).rules).toHaveLength(500);
+  expect(planConditionalImport([source(1024)], styles)).toMatchObject({
+    total: 1,
+    mappedRules: 0,
+    rules: [],
+  });
+});
 
 it('retains every area of a conditional rule or omits the entire rule at the native limit', () => {
   const source = (targets: string, priority: number) =>

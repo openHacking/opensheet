@@ -3,6 +3,61 @@ import { readFileSync } from 'node:fs';
 import * as XLSX from 'xlsx';
 import { readForPoll } from './read-for-poll.js';
 
+test('keeps fixed formula rules across multiple XLSX areas', async ({ page }) => {
+  await page.goto('/#budget');
+  await expect(page.locator('#scene-title')).toHaveText('Budget Simulator');
+  const fixture = readFileSync(
+    new URL(
+      '../../benchmarks/xlsx-multi-area-fixed-formulas-openpyxl-2026-12-05.xlsx',
+      import.meta.url,
+    ),
+  );
+  await page.locator('#file').setInputFiles({
+    name: 'fixed-formula-rules.xlsx',
+    mimeType: 'application/octet-stream',
+    buffer: fixture,
+  });
+  const dialog = page.getByRole('dialog', { name: 'Compatibility report' });
+  await expect(dialog).toBeVisible();
+  await dialog.getByRole('button', { name: 'Import converted workbook' }).click();
+  await expect(page.getByRole('tab', { name: 'Fixed rules', exact: true })).toBeVisible();
+  const result = await page.evaluate(async () => {
+    const app = window.opensheet;
+    const id = app.getWorkbook().id;
+    const data = () => app.getWorkbook().getSheets()[0];
+    const styles = async () =>
+      Promise.all(['B2', 'D3', 'F4', 'H4'].map((cell) => data().getConditionalStyles(cell)));
+    const ruleCounts = {
+      conditional: (await data().getConditionalFormats()).length,
+      validation: (await data().getValidationRules()).length,
+    };
+    const initial = await styles();
+    await data()
+      .range('A1')
+      .setValues([[-1]]);
+    const changed = await styles();
+    const before = app.getWorkbook().revision;
+    const invalid = await data()
+      .range('A1')
+      .setValues([['text']])
+      .then(
+        () => 'accepted',
+        (error: { code: string }) => error.code,
+      );
+    const preserved = app.getWorkbook().revision === before;
+    await app.open(id);
+    return { ruleCounts, initial, changed, invalid, preserved, reopened: await styles() };
+  });
+  expect(result).toEqual({
+    ruleCounts: { conditional: 4, validation: 4 },
+    initial: [[{ background: '#578138' }], [{ background: '#578138' }], [{ bold: true }], [{}]],
+    changed: [[{}], [{}], [{ bold: true }], [{}]],
+    invalid: 'VALIDATION_REJECTED',
+    preserved: true,
+    reopened: [[{}], [{}], [{ bold: true }], [{}]],
+  });
+});
+
 test('imports numeric conditional formatting across separate XLSX areas', async ({ page }) => {
   await page.goto('/#budget');
   await expect(page.locator('#scene-title')).toHaveText('Budget Simulator');
