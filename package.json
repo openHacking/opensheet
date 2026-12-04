@@ -25,7 +25,7 @@
     "benchmark:browser": "node scripts/browser-benchmark.mjs",
     "smoke": "node scripts/smoke.mjs",
     "test:pages": "node scripts/pages-check.mjs",
-    "test:architecture": "node --test scripts/architecture.test.mjs scripts/candidate-registry.test.mjs scripts/error-contract.test.mjs scripts/notices.test.mjs scripts/preview-contract.test.mjs scripts/process-memory-sampler.test.mjs && node scripts/architecture.mjs",
+    "test:architecture": "node --test scripts/architecture.test.mjs scripts/candidate-registry.test.mjs scripts/candidate-registry-tags.test.mjs scripts/error-contract.test.mjs scripts/notices.test.mjs scripts/preview-contract.test.mjs scripts/process-memory-sampler.test.mjs && node scripts/architecture.mjs",
     "benchmark:capacity": "node scripts/capacity-benchmark.mjs",
     "formula:docs": "node scripts/formula-docs.mjs"
   },

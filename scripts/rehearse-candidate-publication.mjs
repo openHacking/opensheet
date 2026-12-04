@@ -3,20 +3,43 @@ import { execFileSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
 import { readFileSync, writeFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
+import { parseArgs } from 'node:util';
 import { observeCandidateVersion, registry } from './candidate-registry.mjs';
 import { createRegistrySignatureVerifier } from './candidate-registry-signatures.mjs';
+import {
+  canRecordTagBaseline,
+  findTagChanges,
+  observeCandidateTags,
+  readTagBaseline,
+} from './candidate-registry-tags.mjs';
 
-const [directory, output, signatureFlag, ...extra] = process.argv.slice(2);
+const { positionals, values } = parseArgs({
+  allowPositionals: true,
+  options: {
+    'verify-registry-signatures': { type: 'boolean' },
+    'record-tags': { type: 'boolean' },
+    'check-tags': { type: 'string' },
+    'check-restored-tags': { type: 'string' },
+  },
+});
+const [directory, output] = positionals;
+const tagModes = ['record-tags', 'check-tags', 'check-restored-tags'].filter(
+  (mode) => values[mode] !== undefined,
+);
 if (
+  positionals.length !== 2 ||
   !directory ||
   !output ||
-  extra.length ||
-  (signatureFlag !== undefined && signatureFlag !== '--verify-registry-signatures')
+  tagModes.length > 1 ||
+  tagModes.some((mode) => values[mode] === '')
 )
   throw new Error(
-    'Usage: node scripts/rehearse-candidate-publication.mjs CANDIDATE_DIRECTORY NEW_REPORT.json [--verify-registry-signatures]',
+    'Usage: node scripts/rehearse-candidate-publication.mjs CANDIDATE_DIRECTORY NEW_REPORT.json [--verify-registry-signatures] [--record-tags | --check-tags=BASELINE | --check-restored-tags=BASELINE]',
   );
-const verifySignature = signatureFlag ? createRegistrySignatureVerifier() : undefined;
+const verifySignature = values['verify-registry-signatures']
+  ? createRegistrySignatureVerifier()
+  : undefined;
+const [tagMode] = tagModes;
 
 const tag = 'next';
 const repository = 'git+https://github.com/openHacking/opensheet.git';
@@ -24,6 +47,7 @@ const sha256 = (bytes) => createHash('sha256').update(bytes).digest('hex');
 const manifestBytes = readFileSync(join(directory, 'manifest.json'));
 const manifest = JSON.parse(manifestBytes);
 const commit = manifest.evidence?.clean?.commit ?? '';
+const identity = { commit, manifestSha256: sha256(manifestBytes), registry, tag };
 assert.match(commit, /^[0-9a-f]{40}$/, 'A full named build commit is required');
 assert.match(manifest.version, /^\d+\.\d+\.\d+-[0-9A-Za-z.-]+$/, 'Expected a prerelease candidate');
 
@@ -99,6 +123,9 @@ function schedule(name) {
 }
 for (const name of [...packages.keys()].sort()) schedule(name);
 
+const baselinePath = values['check-tags'] ?? values['check-restored-tags'];
+const baselineBytes = baselinePath && readFileSync(baselinePath);
+const baseline = baselineBytes && readTagBaseline(JSON.parse(baselineBytes), identity, plan);
 const npm = execFileSync('npm', ['--version'], { encoding: 'utf8' }).trim();
 const observations = await Promise.all(
   [...plan.values()].map(async (entry) => {
@@ -131,6 +158,7 @@ const observations = await Promise.all(
       integrity,
       dependencies,
       ...(await observeCandidateVersion(entry, { verifySignature })),
+      ...(tagMode ? { registryTags: await observeCandidateTags(name) } : {}),
     };
   }),
 );
@@ -140,26 +168,39 @@ const conflict = observations.some(
 const signatureFailure = observations.some(
   ({ registrySignature }) => registrySignature && registrySignature.status !== 'verified',
 );
+const tagCheck =
+  tagMode === 'record-tags'
+    ? {
+        mode: 'record',
+        conflicts: observations
+          .filter((entry) => !canRecordTagBaseline(entry))
+          .map(({ name }) => ({ name, reason: 'candidate-version-already-visible' })),
+      }
+    : baseline
+      ? {
+          mode: tagMode === 'check-tags' ? 'release' : 'restored',
+          baselineSha256: sha256(baselineBytes),
+          conflicts: findTagChanges(baseline, observations, tagMode === 'check-restored-tags'),
+        }
+      : undefined;
 writeFileSync(
   output,
   JSON.stringify(
     {
       checkedAt: new Date().toISOString(),
-      commit,
-      manifestSha256: sha256(manifestBytes),
+      ...identity,
       npm,
-      registry,
-      tag,
       packages: observations,
       conflict,
       ...(verifySignature ? { signatureFailure } : {}),
+      ...(tagCheck ? { tagCheck } : {}),
     },
     null,
     2,
   ) + '\n',
   { flag: 'wx' },
 );
-if (conflict || signatureFailure) process.exitCode = 1;
+if (conflict || signatureFailure || tagCheck?.conflicts.length) process.exitCode = 1;
 console.log(`Rehearsed ${observations.length} archives. Registry conflict: ${conflict}.`);
 if (verifySignature) {
   const count = observations.filter(
@@ -169,3 +210,5 @@ if (verifySignature) {
     `Verified registry signatures: ${count}. Registry signature failure: ${signatureFailure}.`,
   );
 }
+if (tagCheck)
+  console.log(`Registry tag mode: ${tagCheck.mode}. Conflicts: ${tagCheck.conflicts.length}.`);
