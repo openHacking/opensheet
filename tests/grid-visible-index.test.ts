@@ -74,3 +74,21 @@ it('skips a long frozen hidden run with logarithmic offset reads', () => {
   expect(layout.visiblePositions(observed, 0, 100, 100000)).toEqual([100000]);
   expect(reads).toBeLessThan(150);
 });
+
+it('hits only visible trailing header edges across frozen and scrolling panes', () => {
+  const layout = new GridLayout();
+  layout.columnOffsets = [0, 100, 100, 200, 300, 400];
+  layout.rowOffsets = [0, 40, 40, 80, 120, 160];
+  const element = { getBoundingClientRect: () => ({ left: 0, top: 0 }) } as HTMLElement;
+  const freeze = { rows: 1, columns: 1 };
+  const scroll = { scrollLeft: 75, scrollTop: 25, clientWidth: 300, clientHeight: 150 };
+  const hit = (clientX: number, clientY: number) =>
+    layout.headerBorder({ clientX, clientY }, element, freeze, scroll);
+  expect(hit(149, 12)).toEqual({ kind: 'column', index: 0 });
+  expect(hit(175, 12)).toEqual({ kind: 'column', index: 2 });
+  expect(hit(25, 71)).toEqual({ kind: 'row', index: 0 });
+  expect(hit(25, 84)).toEqual({ kind: 'row', index: 2 });
+  expect(hit(175, 84)).toBeUndefined();
+  expect(hit(110, 12)).toBeUndefined();
+  expect(hit(1, 1)).toBeUndefined();
+});

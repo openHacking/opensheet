@@ -119,6 +119,50 @@ export class GridLayout {
     const target = this.target(e, element, freeze, scroll);
     return target?.kind === 'cell' ? { row: target.row, column: target.column } : null;
   }
+  /** Find the visible row or column whose trailing header edge is nearest the pointer. */
+  headerBorder(
+    event: Pick<MouseEvent, 'clientX' | 'clientY'>,
+    element: HTMLElement,
+    freeze: { rows: number; columns: number },
+    scroll: { scrollLeft: number; scrollTop: number; clientWidth: number; clientHeight: number },
+  ): Exclude<GridTarget, { kind: 'cell' }> | undefined {
+    const rect = element.getBoundingClientRect();
+    const x = event.clientX - rect.left;
+    const y = event.clientY - rect.top;
+    if (x < 0 || y < 0 || x >= scroll.clientWidth || y >= scroll.clientHeight) return;
+    const column = y < TOP && x >= LEFT;
+    const row = x < LEFT && y >= TOP;
+    if (!row && !column) return;
+    const offsets = row ? this.rowOffsets : this.columnOffsets;
+    const coordinate = row ? y - TOP : x - LEFT;
+    const extent = row ? scroll.clientHeight - TOP : scroll.clientWidth - LEFT;
+    const frozen = row ? freeze.rows : freeze.columns;
+    const seam = offsets[frozen];
+    let nearest = -1;
+    let distance = 5;
+    const search = (
+      first: number,
+      end: number,
+      shift: number,
+      clipStart: number,
+      clipEnd: number,
+    ) => {
+      if (first === end || coordinate < clipStart - distance || coordinate > clipEnd + distance)
+        return;
+      const at = this.index(offsets, coordinate + shift);
+      for (const index of [at > 0 ? this.visibleIndex(offsets, at - 1, -1) : -1, at]) {
+        if (index < first || index >= end || offsets[index] === offsets[index + 1]) continue;
+        const edge = offsets[index + 1] - shift;
+        const delta = Math.abs(edge - coordinate);
+        if (edge <= clipStart || edge > clipEnd || delta >= distance) continue;
+        nearest = index;
+        distance = delta;
+      }
+    };
+    search(0, frozen, 0, 0, Math.min(seam, extent));
+    search(frozen, offsets.length - 1, row ? scroll.scrollTop : scroll.scrollLeft, seam, extent);
+    if (nearest >= 0) return { kind: row ? 'row' : 'column', index: nearest };
+  }
   target(
     e: Pick<MouseEvent, 'clientX' | 'clientY'>,
     element: HTMLElement,

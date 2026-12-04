@@ -112,6 +112,12 @@ The history fixture combines a column insertion and edits across three data page
 
 A separate injected IndexedDB quota failure at the head write originally left 1,511 additional bytes charged in each Chromium case. Undo and redo now reclaim newly allocated directory records when publication fails. Reclamation uses the existing poison guard when publication is uncertain and the committed state must be recovered on reopen. The fault tests verify the original head, records, ledger, scratch and charged bytes while the first session is still open, then retry the same operation and reopen the acknowledged result in all three browsers. [Fault injection](../tests/e2e/head-crash-worker.ts).
 
+## Fit from row and column header edges (2026-12-05)
+
+Double-click the bottom of a row header or the right edge of a column header to fit that axis to its cells. The grid uses the existing selection-fit measurement and work limits. The same menu actions remain available from the keyboard for a selected rectangle.
+
+Chromium, Firefox and WebKit check the pointer gesture at 125% zoom on a scrolled sheet with frozen axes and hidden neighbors. The column fit includes a value below the viewport. Both dimensions preserve selection, visibility and undo/redo history after reopen. A held scan verifies cancellation when the selection changes, and read-only access prevents a fit. A geometry unit test checks clipped panes, hidden neighbors and clicks outside the headers. [Browser tests](../tests/e2e/fit-header.spec.ts), [geometry cases](../tests/grid-visible-index.test.ts).
+
 ## Fit row heights from the selection (2026-12-04)
 
 Row actions uses the grid's wrap algorithm with base column widths and direct formatting. A browser fixture checks two width-driven lines and a hard CRLF line break through canvas text positions. Other cases check large font sizing, cells outside the scope, hidden columns, merged cells, implicit default heights, read-only mode, and hidden row flags. Repeating a fit leaves the revision unchanged, and undo, redo and reopen retain the expected dimensions. openpyxl 3.1.5 confirmed 54-point and 40.5-point heights in the downloads from all three browsers, including the second row's hidden flag, the original 27.75-point height on row four, and wrapping on A1. [Browser tests](../tests/e2e/fit-row-heights.spec.ts).
