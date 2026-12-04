@@ -2,6 +2,7 @@ import { matchesFilter } from './filter.js';
 import { yieldToTask } from './task-yield.js';
 import { validateSearchArguments, validateSearchRange } from './search-validation.js';
 import { sameScanRange, scanPageBands, validateScanRange } from './scan-range.js';
+import { SCAN_TEXT_LIMIT, scanCellTextUnits } from './scan-output.js';
 import { validateNavigationArguments } from './navigation-validation.js';
 import {
   fillBounds,
@@ -2410,6 +2411,10 @@ export class Engine {
     assert(start <= source.length, 'INVALID_ARGUMENT', 'Invalid cell cursor offset');
     const cells: import('./workbook.js').CellData[] = [];
     const calculate = this.calculator.readSession(0, () => this.check());
+    const wantDisplay = fields.includes('display');
+    const wantValue = wantDisplay || fields.includes('value');
+    let textUnits = 0;
+    let textAtLastYield = 0;
     let offset = start;
     for (; offset < source.length && cells.length < limit; offset++) {
       this.check();
@@ -2424,39 +2429,33 @@ export class Engine {
           column >= range.endColumn)
       )
         continue;
-      const value =
-        fields.includes('value') || fields.includes('display')
-          ? await calculate(sheetId, row, column)
-          : undefined;
-      cells.push(
-        this.selectCell(
-          row,
-          column,
-          cell,
-          fields,
-          value,
-          fields.includes('display')
-            ? formatValue(
-                value &&
-                  typeof value === 'object' &&
-                  cell.cached &&
-                  this.head.revision === this.metadata.importRevision
-                  ? scalarValue(cell.cached)
-                  : (value ?? null),
-                cell.numberFormat ??
-                  this.metadata.snapshot.styles[cell.styleId ?? '']?.numberFormat,
-                this.metadata.snapshot.dateSystem,
-              ) +
-                (value &&
-                typeof value === 'object' &&
-                cell.cached &&
-                this.head.revision === this.metadata.importRevision
-                  ? ' †'
-                  : '')
-            : undefined,
-        ),
-      );
-      if (cells.length % 1024 === 0) await yieldToTask();
+      const value = wantValue ? await calculate(sheetId, row, column) : undefined;
+      let display: string | undefined;
+      if (wantDisplay) {
+        const cached =
+          value && typeof value === 'object' && this.head.revision === this.metadata.importRevision
+            ? cell.cached
+            : undefined;
+        display =
+          formatValue(
+            cached ? scalarValue(cached) : (value ?? null),
+            cell.numberFormat ?? this.metadata.snapshot.styles[cell.styleId ?? '']?.numberFormat,
+            this.metadata.snapshot.dateSystem,
+          ) + (cached ? ' †' : '');
+      }
+      const output = this.selectCell(row, column, cell, fields, value, display);
+      const units = scanCellTextUnits(output);
+      if (textUnits + units > SCAN_TEXT_LIMIT) {
+        assert(cells.length > 0, 'LIMIT_EXCEEDED', 'Cell text exceeds the scan output budget');
+        // Revisit the first record that did not fit when the caller resumes.
+        break;
+      }
+      cells.push(output);
+      textUnits += units;
+      if (cells.length % 1024 === 0 || textUnits - textAtLastYield >= 256 * 1024) {
+        textAtLastYield = textUnits;
+        await yieldToTask();
+      }
     }
     this.check();
     const nextAddress =

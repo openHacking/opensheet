@@ -155,14 +155,15 @@ test('an already aborted or invalid scan signal never posts a request', async ({
   expect(result).toEqual({ code: 'ABORTED', invalid: 'INVALID_ARGUMENT', requests: 0 });
 });
 
-test('a cached scan can be cancelled at its last checkpoint', async ({ page }) => {
-  await page.route('**/engine.worker.js*', async (route) => {
-    const response = await route.fetch();
-    await route.fulfill({
-      response,
-      body:
-        (await response.text()) +
-        `
+for (const fixture of ['cell count', 'text size'] as const) {
+  test(`a cached scan can be cancelled at its ${fixture} checkpoint`, async ({ page }) => {
+    await page.route('**/engine.worker.js*', async (route) => {
+      const response = await route.fetch();
+      await route.fulfill({
+        response,
+        body:
+          (await response.text()) +
+          `
 let armCheckpoint = false, releaseCheckpoint;
 let recordReads = 0;
 const originalGet = IDBObjectStore.prototype.get;
@@ -194,67 +195,80 @@ addEventListener('message', ({data}) => {
     releaseCheckpoint = undefined;
   }
 });`,
+      });
+    });
+    await page.goto('/');
+    await expect(page.locator('#scene-select')).toBeEnabled();
+    const result = await page.evaluate(
+      async ({ coreUrl, fixture }) => {
+        const { createWorkbook } = await import(/* @vite-ignore */ coreUrl);
+        const book = await createWorkbook({ sheets: [{ name: 'Data', rows: 34, columns: 32 }] });
+        try {
+          const [sheet] = book.getSheets();
+          const text = '🦊'.repeat(16384);
+          if (fixture === 'text size')
+            await sheet.range('A1:A34').setValues(Array.from({ length: 34 }, () => [text]));
+          else
+            await sheet
+              .range('A1:AF32')
+              .setValues(
+                Array.from({ length: 32 }, (_, row) =>
+                  Array.from({ length: 32 }, (_, column) => row * 32 + column),
+                ),
+              );
+          const cursor =
+            fixture === 'text size'
+              ? (await book.scanCells(sheet.id, { limit: 1 })).cursor
+              : undefined;
+          if (fixture === 'text size' && !cursor) throw new Error('Missing starting cursor');
+          const first = await book.scanCells(sheet.id, { cursor });
+          const worker = book.worker as Worker;
+          const observe = (field: string) =>
+            new Promise<unknown>((resolve, reject) => {
+              const timer = setTimeout(() => {
+                worker.removeEventListener('message', receive);
+                reject(new Error(`Worker did not report ${field}`));
+              }, 10_000);
+              function receive({ data }: MessageEvent) {
+                if (!Object.hasOwn(data, field)) return;
+                clearTimeout(timer);
+                worker.removeEventListener('message', receive);
+                resolve(data[field]);
+              }
+              worker.addEventListener('message', receive);
+            });
+          const armed = observe('scanCheckpointArmed');
+          worker.postMessage({ method: 'cancelRequest', args: [-1], armCheckpoint: true });
+          await armed;
+          const held = observe('scanCheckpointHeld');
+          const controller = new AbortController();
+          const scanning = book.scanCells(sheet.id, { cursor, signal: controller.signal }).then(
+            () => 'completed',
+            (error: { code: string }) => error.code,
+          );
+          const readsAtYield = await held;
+          controller.abort();
+          const cancelled = await scanning;
+          const retry = await book.scanCells(sheet.id, { cursor });
+          return {
+            readsAtYield,
+            cancelled,
+            length: retry.cells.length,
+            sameBatch: JSON.stringify(retry) === JSON.stringify(first),
+            sameRevision: retry.revision === first.revision,
+          };
+        } finally {
+          await book.deleteStorage();
+        }
+      },
+      { coreUrl, fixture },
+    );
+    expect(result).toEqual({
+      readsAtYield: 0,
+      cancelled: 'ABORTED',
+      length: fixture === 'text size' ? 32 : 1024,
+      sameBatch: true,
+      sameRevision: true,
     });
   });
-  await page.goto('/');
-  await expect(page.locator('#scene-select')).toBeEnabled();
-  const result = await page.evaluate(async (coreUrl) => {
-    const { createWorkbook } = await import(/* @vite-ignore */ coreUrl);
-    const book = await createWorkbook({ sheets: [{ name: 'Data', rows: 32, columns: 32 }] });
-    try {
-      const [sheet] = book.getSheets();
-      await sheet
-        .range('A1:AF32')
-        .setValues(
-          Array.from({ length: 32 }, (_, row) =>
-            Array.from({ length: 32 }, (_, column) => row * 32 + column),
-          ),
-        );
-      const first = await book.scanCells(sheet.id);
-      const worker = book.worker as Worker;
-      const observe = (field: string) =>
-        new Promise<unknown>((resolve, reject) => {
-          const timer = setTimeout(() => {
-            worker.removeEventListener('message', receive);
-            reject(new Error(`Worker did not report ${field}`));
-          }, 10_000);
-          function receive({ data }: MessageEvent) {
-            if (!Object.hasOwn(data, field)) return;
-            clearTimeout(timer);
-            worker.removeEventListener('message', receive);
-            resolve(data[field]);
-          }
-          worker.addEventListener('message', receive);
-        });
-      const armed = observe('scanCheckpointArmed');
-      worker.postMessage({ method: 'cancelRequest', args: [-1], armCheckpoint: true });
-      await armed;
-      const held = observe('scanCheckpointHeld');
-      const controller = new AbortController();
-      const scanning = book.scanCells(sheet.id, { signal: controller.signal }).then(
-        () => 'completed',
-        (error: { code: string }) => error.code,
-      );
-      const readsAtYield = await held;
-      controller.abort();
-      const cancelled = await scanning;
-      const retry = await book.scanCells(sheet.id);
-      return {
-        readsAtYield,
-        cancelled,
-        length: retry.cells.length,
-        sameCells: JSON.stringify(retry.cells) === JSON.stringify(first.cells),
-        sameRevision: retry.revision === first.revision,
-      };
-    } finally {
-      await book.deleteStorage();
-    }
-  }, coreUrl);
-  expect(result).toEqual({
-    readsAtYield: 0,
-    cancelled: 'ABORTED',
-    length: 1024,
-    sameCells: true,
-    sameRevision: true,
-  });
-});
+}

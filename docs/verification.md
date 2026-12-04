@@ -1,5 +1,11 @@
 # Verification
 
+## Occupied-cell scan text budget (2026-12-04)
+
+The Worker caps requested text returned by `scanCells` at 1,048,576 UTF-16 code units per call. The next cursor starts with the first complete record that would exceed the cap. The existing 2,048-cell limit and one-page scan behavior still apply. The cap covers returned text, including repetition across input, value and display. It measures text length and does not measure serialized bytes, decoded page memory or calculation cost. [API](api.md#agent-reads-and-commands).
+
+Chromium, Firefox and WebKit scan a native fixture with 33 maximum-length strings containing surrogate pairs, an out-of-range long cell in the same physical page and a numeric cell in the next page. The input-only scan returns exactly 32 strings before reaching the cap. The rich scan checks the full records, including notes, links and formats, across budget splits and after reopening. A controlled Worker test cancels a cached long-text scan at its text-size checkpoint, then retries with the same cursor and compares the complete batch and revision. [Budget test](../tests/e2e/scan-cell-budget.spec.ts), [cancellation test](../tests/e2e/scan-cell-cancel.spec.ts).
+
 ## Drag fill from the grid (2026-12-04)
 
 The fill handle repeats the entire selected rectangle along one axis. The preview scrolls at the edge of the viewport, and the Worker commits when the pointer is released. Directional fill commands reuse their existing paged writes, formula offsetting and validation. A revision or selection change during the preview cancels the gesture. Read-only views hide the handle. [Fill API](api.md#selective-copy-and-atomic-paste), [fill handle conventions](https://support.microsoft.com/en-us/excel/display-or-hide-the-fill-handle).
