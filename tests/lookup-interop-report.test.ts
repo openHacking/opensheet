@@ -52,6 +52,8 @@ it('recognizes function calls rather than similar names or quoted text', () => {
     '𝒜MATCH(1)',
     '\\MATCH(1)',
     'XLOOKUP(1,A1:A2,B1:B2)',
+    '"XLOOKUP("',
+    'MYXLOOKUP(1)',
     '"VLOOKUP("',
   ];
   const sheet = XLSX.utils.aoa_to_sheet(expressions.map(() => [0]));
@@ -59,9 +61,9 @@ it('recognizes function calls rather than similar names or quoted text', () => {
     sheet[`A${index + 1}`] = { t: 'n', f: expression, v: 0 };
   const imported = fromSheetJS(XLSX.utils.book_new(sheet, 'Functions'));
   expect(imported.report.issues).toContainEqual(
-    expect.objectContaining({ code: 'XLSX_LOOKUP_IMPORT_INTEROP', count: 4, address: 'A1' }),
+    expect.objectContaining({ code: 'XLSX_LOOKUP_IMPORT_INTEROP', count: 5, address: 'A1' }),
   );
   expect(toSheetJS(imported.file).report.issues).toContainEqual(
-    expect.objectContaining({ code: 'XLSX_LOOKUP_EXPORT_INTEROP', count: 4, address: 'A1' }),
+    expect.objectContaining({ code: 'XLSX_LOOKUP_EXPORT_INTEROP', count: 5, address: 'A1' }),
   );
 });

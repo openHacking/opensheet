@@ -307,3 +307,9 @@ Reproduce after building the adapter with a fresh report path.
 node scripts/formula-reader.mjs --tag=text-join-reader --soffice=/path/to/soffice \
   --output=benchmarks/NEW_TEXT_JOIN.json
 ```
+
+## XLOOKUP in the stable reader corpus (2026-12-04)
+
+The retained LibreOffice 26.8.2.2 corpus agrees with OpenSheet on 19 of its 23 `XLOOKUP` formulas. In the four differences, Calc selected a different duplicate in a descending binary search, treated a Boolean as numeric in two nearest searches, and took the supplied fallback when given a mixed, unsorted binary lookup vector. The OpenSheet outcomes are 21 for the duplicate probe, 0 and 2 for the two nearest probes, and `#VALUE!` for the mixed-vector probe. [Source workbook](../benchmarks/formula-reader-stable-2026-12-03-1900.source.xlsx), [Calc save](../benchmarks/formula-reader-stable-2026-12-03-1900.recalculated.xlsx), [exact results](../benchmarks/formula-reader-stable-2026-12-03-1900.json).
+
+The XLSX adapter now reports possible lookup differences for `XLOOKUP` and preserves the formula. Tests verify all 23 results after expiring the imported caches and check the retained `_xlfn.XLOOKUP` token on export. The browser case starts with Calc's cached duplicate result of 40, recalculates to 21, and verifies that editing the selected result updates the formula through undo and reopen. Microsoft's reference specifies the sorted input requirement for binary modes. Excel execution remains unverified. [Microsoft XLOOKUP](https://support.microsoft.com/en-gb/excel/functions/xlookup-function), [conversion tests](../tests/interop.test.ts), [browser test](../tests/e2e/xlsx-lookup-interop.spec.ts).

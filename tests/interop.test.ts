@@ -29,6 +29,67 @@ import { parseSpreadsheetFormula } from '../packages/formula/src/parser.js';
 import { formulaCorpus } from './fixtures/formula-corpus.js';
 
 it.each(['source', 'recalculated'])(
+  'reports and recalculates XLOOKUP in the independent %s workbook',
+  async (kind) => {
+    const prefix = 'benchmarks/formula-reader-stable-2026-12-03-1900';
+    const evidence: {
+      sourceSha256: string;
+      recalculatedSha256: string;
+      observations: { expression: string; expected: unknown; agrees?: boolean }[];
+    } = JSON.parse(readFileSync(`${prefix}.json`, 'utf8'));
+    const bytes = readFileSync(`${prefix}.${kind}.xlsx`);
+    expect(createHash('sha256').update(bytes).digest('hex')).toBe(
+      kind === 'source' ? evidence.sourceSha256 : evidence.recalculatedSha256,
+    );
+    const source = XLSX.read(bytes, { xlfn: true }).Sheets.Semantics;
+    const cases = evidence.observations.flatMap(({ expression, expected, agrees }, index) =>
+      expression.startsWith('XLOOKUP(') ? [{ ref: `B${index + 1}`, expected, agrees }] : [],
+    );
+    expect(cases).toHaveLength(23);
+    expect(cases.filter(({ agrees }) => agrees === false)).toHaveLength(4);
+    const subset: XLSX.WorkSheet = Object.fromEntries(
+      Object.entries(source).filter(([address]) => /^(?:A[1-7]|[D-I][1-5])$/.test(address)),
+    );
+    subset['!ref'] = `A1:I${cases.at(-1)!.ref.slice(1)}`;
+    for (const { ref } of cases) subset[ref] = source[ref];
+    subset.C1 = { t: 'n', f: 'IF(TRUE,"XLOOKUP(2,I1:I5,H1:H5)","")' };
+    const input = XLSX.utils.book_new();
+    XLSX.utils.book_append_sheet(input, subset, 'Semantics');
+    const { file, report } = fromSheetJS(input);
+    expect(report.issues).toContainEqual(
+      expect.objectContaining({
+        code: 'XLSX_LOOKUP_IMPORT_INTEROP',
+        count: cases.length,
+        address: cases[0].ref,
+      }),
+    );
+    expect(() => fromSheetJS(input, { unsupported: 'strict' })).toThrow(OpenSheetError);
+    const book = await new Workbook(file).ready();
+    try {
+      const [sheet] = book.getSheets();
+      await sheet.range('C2').setValues([['Expire reader caches']]);
+      for (const { ref, expected } of cases)
+        expect(await sheet.range(ref).getValues(), ref).toEqual([[expected]]);
+      const exported = writeXlsx(await book.toNativeJSON(), XLSX);
+      expect(exported.report.issues).toContainEqual(
+        expect.objectContaining({
+          code: 'XLSX_LOOKUP_EXPORT_INTEROP',
+          count: cases.length,
+          address: cases[0].ref,
+        }),
+      );
+      const saved = XLSX.read(exported.bytes, { xlfn: true }).Sheets.Semantics;
+      for (const { ref } of cases) {
+        expect(saved[ref].f, ref).toMatch(/^_xlfn\.XLOOKUP\(/);
+        expect(parseFormula(saved[ref].f), ref).toEqual(parseFormula(source[ref].f));
+      }
+    } finally {
+      await book.deleteStorage();
+    }
+  },
+);
+
+it.each(['source', 'recalculated'])(
   'reports possible logical-text changes when round-tripping the %s XLSX workbook',
   async (kind) => {
     const prefix = 'benchmarks/formula-reader-text-join-2026-12-04';
