@@ -179,6 +179,12 @@ The Worker caps requested text returned by `scanCells` at 1,048,576 UTF-16 code 
 
 Chromium, Firefox and WebKit scan a native fixture with 33 maximum-length strings containing surrogate pairs, an out-of-range long cell in the same physical page and a numeric cell in the next page. The input-only scan returns exactly 32 strings before reaching the cap. The rich scan checks the full records, including notes, links and formats, across budget splits and after reopening. A controlled Worker test cancels a cached long-text scan at its text-size checkpoint, then retries with the same cursor and compares the complete batch and revision. [Budget test](../tests/e2e/scan-cell-budget.spec.ts), [cancellation test](../tests/e2e/scan-cell-cancel.spec.ts).
 
+## Worksheet count limit (2026-12-05)
+
+Chromium, Firefox and WebKit start with 19 sheets, add the twentieth, then undo. A transaction edits an existing sheet, adds a populated sheet spanning two pages and attempts to add sheet 21. It observes at least three IndexedDB record writes commit before the Worker rejects with `LIMIT_EXCEEDED`. The revision, stored head, records, byte ledger and scratch store match the pre-transaction snapshot both immediately and after reopen. Reported storage bytes agree with the stored data. The rejected transaction leaves the twentieth-sheet redo intact. At 20 sheets, a direct addition also fails, while removing a sheet and adding a replacement with the same name succeeds in one undoable transaction. References to the removed sheet remain broken on redo after reopening. [Browser test](../tests/e2e/workbook-sheet-limit.spec.ts).
+
+A Chromium control run temporarily skipped cleanup after rejection. The visible workbook still matched the original, but the immediate storage comparison detected the leaked records.
+
 ## Streamed range read cancellation (2026-12-04)
 
 Chromium, Firefox and WebKit hold an IndexedDB read open in the storage Worker. They abort the active stream or a stream queued behind it and observe `ABORTED` directly in the targeted Worker reply. The iterator rejects with the signal's reason (`AbortError` by default). In the queued case, the original read still returns its value. Both cases preserve the revision and allow an edit and retry after reopen. A separate fixture aborts after the Worker finishes a batch and before the iterator yields it, checks a pre-aborted and invalid signal, then retries the read. [Worker tests](../tests/e2e/scan-cell-cancel.spec.ts), [delivery test](../tests/e2e/read-parameter-races.spec.ts).
