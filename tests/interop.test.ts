@@ -5144,6 +5144,71 @@ it.each([
   }
 });
 
+it.each(['source', 'calc-saved'])(
+  'round-trips logical validation predicates from %s',
+  async (fixture) => {
+    const parsed = XLSX.read(
+      readFileSync(`benchmarks/xlsx-logical-validation-2026-12-05/${fixture}.xlsx`),
+      { bookFiles: true, cellFormula: true },
+    );
+    const { file, report } = fromSheetJSWithRules(parsed);
+    if (file.schemaVersion !== 4) throw new Error('Expected logical validation');
+    const expressions = [
+      'AND(ISNUMBER(A2),NOT(ISLOGICAL(A2)),A2>=-2,A2<=9)',
+      'OR(ISBLANK(B2),ISTEXT(B2))',
+      'NOT(ISNUMBER($H$2))',
+      'AND(ISNUMBER($A2),$A2>=0)',
+      'AND(ISNUMBER($A2),$A2>=0)',
+      ...(fixture === 'calc-saved' ? ['AND(ISNUMBER(A2),A2>0.123456789012346)'] : []),
+    ];
+    expect(
+      file.sheets[0].validation.map(({ rule }) => rule.kind === 'formula' && rule.expression),
+    ).toEqual(expressions);
+    expect(report.issues).toContainEqual(
+      expect.objectContaining({
+        code: 'DATA_VALIDATION_UNSUPPORTED',
+        count: fixture === 'calc-saved' ? 3 : 4,
+      }),
+    );
+    expect(() => fromSheetJSWithRules(parsed, { unsupported: 'strict' })).toThrow(
+      'Strict compatibility check failed',
+    );
+    const book = await createWorkbook();
+    try {
+      await book.importJSON(file);
+      const [sheet] = book.getSheets();
+      for (const value of [true, '5', 10, -3]) {
+        await expect(sheet.range('A2').setValues([[value]])).rejects.toMatchObject({
+          code: 'VALIDATION_REJECTED',
+        });
+      }
+      await expect(sheet.range('A2').setValues([[-2]])).rejects.toMatchObject({
+        code: 'VALIDATION_REJECTED',
+      });
+      expect(await sheet.range('A2').getValues()).toEqual([[2]]);
+      await sheet.range('A5').setValues([[-2]]);
+      await sheet.range('A2').setValues([[9]]);
+      await sheet.range('F2').setValues([['passes at 9']]);
+      await expect(sheet.range('B2').setValues([[7]])).rejects.toMatchObject({
+        code: 'VALIDATION_WARNING',
+      });
+      await sheet.range('B2').setValues([['memo']]);
+      const readback = fromSheetJSWithRules(
+        XLSX.read(writeXlsx(await book.toNativeJSON(), XLSX).bytes, {
+          bookFiles: true,
+          cellFormula: true,
+        }),
+      ).file;
+      if (readback.schemaVersion !== 4) throw new Error('Expected exported logical validation');
+      expect(
+        readback.sheets[0].validation.map(({ rule }) => rule.kind === 'formula' && rule.expression),
+      ).toEqual(expressions);
+    } finally {
+      await book.deleteStorage();
+    }
+  },
+);
+
 it('round-trips custom validation with relative, mixed and absolute references', async () => {
   for (const fixture of ['source.xlsx', 'calc-saved.xlsx']) {
     const path = `benchmarks/xlsx-custom-validation-reader-2026-12-03/${fixture}`;

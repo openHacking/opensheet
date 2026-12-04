@@ -1,5 +1,5 @@
 import { LIMITS, parseAddress, type CellValue, type Rect } from '@opensheetjs/core';
-import { evaluateFormula, functionDefinition } from '@opensheetjs/formula';
+import { evaluateFormula, functionDefinition, parseFormula } from '@opensheetjs/formula';
 import { parseXlsxDecimalLiteral } from './validation-decimal.js';
 import type { XlsxFormulaTarget } from './xlsx-targets.js';
 
@@ -7,6 +7,7 @@ type Comparison = '=' | '<>' | '<' | '<=' | '>' | '>=';
 type Predicate = {
   expression: string;
   dependency?: {
+    address: string;
     range: Rect;
     position: (row: number, column: number) => { row: number; column: number };
   };
@@ -27,6 +28,55 @@ export function validationFormula(
   if (source.length > 256) return;
   const expression = source.trim().replace(/^=/, '').trim();
   if (expression.length > 255) return;
+  const rule = parsePredicate(expression, target);
+  if (rule && rule.expression.length <= 255) return rule;
+}
+
+function logicalArguments(body: string) {
+  const args: string[] = [];
+  let depth = 0;
+  let start = 0;
+  for (let i = 0; i < body.length; i++) {
+    const char = body[i];
+    if (char === '(') depth++;
+    if (char === ')' && --depth < 0) return;
+    if (char === ',' && depth === 0) {
+      args.push(body.slice(start, i).trim());
+      start = i + 1;
+    }
+  }
+  if (depth === 0) return [...args, body.slice(start).trim()];
+}
+
+function parsePredicate(expression: string, target: XlsxFormulaTarget): Predicate | undefined {
+  const logical = /^(AND|OR|NOT)\s*\(([^]*)\)$/i.exec(expression);
+  if (logical) {
+    const name = logical[1].toUpperCase();
+    const args = logicalArguments(logical[2]);
+    if (!args || (name === 'NOT' && args.length !== 1)) return;
+    const predicates: Predicate[] = [];
+    let dependency: Predicate['dependency'];
+    for (const arg of args) {
+      const predicate = parsePredicate(arg, target);
+      if (!predicate) return;
+      if (predicate.dependency) {
+        if (dependency && dependency.address !== predicate.dependency.address) return;
+        dependency = predicate.dependency;
+      }
+      predicates.push(predicate);
+    }
+    const normalized = `${name}(${predicates.map((predicate) => predicate.expression).join(',')})`;
+    try {
+      const formula = parseFormula(normalized);
+      return {
+        expression: normalized,
+        dependency,
+        matches: (value) => evaluateFormula(formula, () => value) === true,
+      };
+    } catch {
+      return;
+    }
+  }
   const constant = /^(TRUE|FALSE)(?:\(\s*\))?$/i.exec(expression);
   if (constant) {
     const name = constant[1].toUpperCase();
@@ -53,6 +103,7 @@ export function validationFormula(
   const endColumn = start.column + (fixedColumn ? 1 : target.endColumn - target.startColumn);
   if (endRow > LIMITS.rows || endColumn > LIMITS.columns) return;
   const dependency: NonNullable<Predicate['dependency']> = {
+    address: cell,
     range: { startRow: start.row, startColumn: start.column, endRow, endColumn },
     position: (row, column) => ({
       row: start.row + (fixedRow ? 0 : row - target.startRow),

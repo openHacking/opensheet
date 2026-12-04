@@ -1025,6 +1025,82 @@ for (const fixture of ['source.xlsx', 'calc-saved.xlsx']) {
   });
 }
 
+for (const fixture of ['source.xlsx', 'calc-saved.xlsx']) {
+  test(`round-trips logical validation predicates from ${fixture}`, async ({ page }) => {
+    const buffer = readFileSync(
+      new URL(`../../benchmarks/xlsx-logical-validation-2026-12-05/${fixture}`, import.meta.url),
+    );
+    await page.goto('/#budget');
+    await expect(page.locator('#scene-select')).toBeEnabled();
+    const review = page.getByRole('dialog', { name: 'Compatibility report' });
+    await page
+      .locator('#file')
+      .setInputFiles({ name: fixture, mimeType: 'application/octet-stream', buffer });
+    await expect(review).toContainText('Custom validation imported');
+    await expect(review).toContainText('Some data validation rules are not imported');
+    await review.getByRole('button', { name: 'Import converted workbook' }).click();
+    await expect(page.getByRole('tab', { name: 'Entries', exact: true })).toBeVisible();
+    const edits = await page.evaluate(async () => {
+      const [sheet] = window.opensheet.getWorkbook().getSheets();
+      const write = (address: string, value: string | number | boolean) =>
+        sheet
+          .range(address)
+          .setValues([[value]])
+          .then(
+            () => 'accepted',
+            (error: { code: string }) => error.code,
+          );
+      return [
+        await write('A2', true),
+        await write('A2', -2),
+        await write('A5', -2),
+        await write('B2', 7),
+        await write('B2', 'memo'),
+      ];
+    });
+    expect(edits).toEqual([
+      'VALIDATION_REJECTED',
+      'VALIDATION_REJECTED',
+      'accepted',
+      'VALIDATION_WARNING',
+      'accepted',
+    ]);
+    expect(await readForPoll(page, 'A2')).toEqual([[2]]);
+    await page.locator('#export-xlsx').click();
+    await expect(review).toContainText('Other XLSX editors may compare mixed types');
+    const download = page.waitForEvent('download');
+    await review.getByRole('button', { name: 'Download converted XLSX' }).click();
+    const file = await download;
+    const prior = await page.evaluate(() => window.opensheet.getWorkbook().id);
+    await page.locator('#file').setInputFiles({
+      name: 'logical-validation-roundtrip.xlsx',
+      mimeType: 'application/octet-stream',
+      buffer: readFileSync((await file.path())!),
+    });
+    await expect(review).toContainText('Custom validation imported');
+    await review.getByRole('button', { name: 'Import converted workbook' }).click();
+    await page.waitForFunction((id) => window.opensheet.getWorkbook().id !== id, prior);
+    await page.reload();
+    await expect(page.getByRole('tab', { name: 'Entries', exact: true })).toBeVisible();
+    expect(await readForPoll(page, 'A5')).toEqual([[-2]]);
+    expect(await readForPoll(page, 'B2')).toEqual([['memo']]);
+    const expressions = await page.evaluate(async () => {
+      const [sheet] = window.opensheet.getWorkbook().getSheets();
+      return (await sheet.getValidationRules()).map(
+        ({ rule }) => rule.kind === 'formula' && rule.expression,
+      );
+    });
+    expect(expressions).toEqual([
+      'AND(ISNUMBER(A2),NOT(ISLOGICAL(A2)),A2>=-2,A2<=9)',
+      'OR(ISBLANK(B2),ISTEXT(B2))',
+      'NOT(ISNUMBER($H$2))',
+      'AND(ISNUMBER($A2),$A2>=0)',
+      'AND(ISNUMBER($A2),$A2>=0)',
+      ...(fixture === 'calc-saved.xlsx' ? ['AND(ISNUMBER(A2),A2>0.123456789012346)'] : []),
+    ]);
+  });
+}
+
 test('round-trips Calc custom validation through both XLSX workers', async ({ page }) => {
   const buffer = readFileSync(
     new URL(

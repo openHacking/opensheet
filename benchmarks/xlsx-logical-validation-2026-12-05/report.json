@@ -1,0 +1,187 @@
+{
+  "sourceWriter": "openpyxl 3.1.5",
+  "reader": "LibreOffice 26.8.2.2 9dea406ab7695df6325b11b0e19fdca8db4b7276",
+  "baseline": {
+    "commit": "eee6f96",
+    "validationRulesOmittedInEachInput": 8
+  },
+  "artifacts": {
+    "source.xlsx": {
+      "sha256": "1125810b495f41a03052d183bb04c0c53b6afa12632f84fcbdcbf881d8e74479",
+      "rules": [
+        {
+          "range": "A2:A5",
+          "expression": "AND(ISNUMBER(A2),NOT(ISLOGICAL(A2)),A2>=-2,A2<=9)",
+          "allowBlank": false,
+          "policy": "stop"
+        },
+        {
+          "range": "B2:B4",
+          "expression": "OR(ISBLANK(B2),ISTEXT(B2))",
+          "allowBlank": true,
+          "policy": "warning"
+        },
+        {
+          "range": "C2:C3",
+          "expression": "NOT(ISNUMBER($H$2))",
+          "allowBlank": false,
+          "policy": "stop"
+        },
+        {
+          "range": "D2:D4 F2:F4",
+          "expression": "AND(ISNUMBER($A2),$A2>=0)",
+          "allowBlank": false,
+          "policy": "stop"
+        },
+        {
+          "range": "G2",
+          "expression": "AND(ISNUMBER(A2),ISNUMBER(B2))",
+          "allowBlank": true,
+          "policy": "stop"
+        },
+        {
+          "range": "I2",
+          "expression": "AND(ISNUMBER(A2),$A2>0)",
+          "allowBlank": true,
+          "policy": "stop"
+        },
+        {
+          "range": "J2",
+          "expression": "AND(ISNUMBER(A2),A2>0.12345678901234567)",
+          "allowBlank": true,
+          "policy": "stop"
+        },
+        {
+          "range": "K2",
+          "expression": "OR($H$3>0,TRUE())",
+          "allowBlank": false,
+          "policy": "stop"
+        }
+      ]
+    },
+    "calc-saved.xlsx": {
+      "sha256": "47adc3c111e40fe8e6f2618ae3d00d9e77c4068190f0e47e6791417218ead4d5",
+      "rules": [
+        {
+          "range": "A2:A5",
+          "expression": "AND(ISNUMBER(A2),NOT(ISLOGICAL(A2)),A2>=-2,A2<=9)",
+          "allowBlank": false,
+          "policy": "stop"
+        },
+        {
+          "range": "B2:B4",
+          "expression": "OR(ISBLANK(B2),ISTEXT(B2))",
+          "allowBlank": true,
+          "policy": "warning"
+        },
+        {
+          "range": "C2:C3",
+          "expression": "NOT(ISNUMBER($H$2))",
+          "allowBlank": false,
+          "policy": "stop"
+        },
+        {
+          "range": "D2:D4 F2:F4",
+          "expression": "AND(ISNUMBER($A2),$A2>=0)",
+          "allowBlank": false,
+          "policy": "stop"
+        },
+        {
+          "range": "G2",
+          "expression": "AND(ISNUMBER(A2),ISNUMBER(B2))",
+          "allowBlank": true,
+          "policy": "stop"
+        },
+        {
+          "range": "I2",
+          "expression": "AND(ISNUMBER(A2),$A2>0)",
+          "allowBlank": true,
+          "policy": "stop"
+        },
+        {
+          "range": "J2",
+          "expression": "AND(ISNUMBER(A2),A2>0.123456789012346)",
+          "allowBlank": true,
+          "policy": "stop"
+        },
+        {
+          "range": "K2",
+          "expression": "OR($H$3>0,TRUE())",
+          "allowBlank": false,
+          "policy": "stop"
+        }
+      ]
+    },
+    "opensheet-export.xlsx": {
+      "sha256": "aacb8eee927a15ce178fd61678a8a7e243e44adbd7644288509c6815248e7c3e",
+      "rules": [
+        {
+          "range": "A2:A5",
+          "expression": "AND(ISNUMBER(A2),NOT(ISLOGICAL(A2)),A2>=-2,A2<=9)",
+          "allowBlank": false,
+          "policy": "stop"
+        },
+        {
+          "range": "B2:B4",
+          "expression": "OR(ISBLANK(B2),ISTEXT(B2))",
+          "allowBlank": true,
+          "policy": "warning"
+        },
+        {
+          "range": "C2:C3",
+          "expression": "NOT(ISNUMBER($H$2))",
+          "allowBlank": false,
+          "policy": "stop"
+        },
+        {
+          "range": "D2:D4",
+          "expression": "AND(ISNUMBER($A2),$A2>=0)",
+          "allowBlank": false,
+          "policy": "stop"
+        },
+        {
+          "range": "F2:F4",
+          "expression": "AND(ISNUMBER($A2),$A2>=0)",
+          "allowBlank": false,
+          "policy": "stop"
+        }
+      ]
+    },
+    "opensheet-calc-saved.xlsx": {
+      "sha256": "205618e7be64b9729295c67ba182380725e18cf75cf20d35769aae15ac20a53c",
+      "rules": [
+        {
+          "range": "A2:A5",
+          "expression": "AND(ISNUMBER(A2),NOT(ISLOGICAL(A2)),A2>=-2,A2<=9)",
+          "allowBlank": false,
+          "policy": "stop"
+        },
+        {
+          "range": "B2:B4",
+          "expression": "OR(ISBLANK(B2),ISTEXT(B2))",
+          "allowBlank": true,
+          "policy": "warning"
+        },
+        {
+          "range": "C2:C3",
+          "expression": "NOT(ISNUMBER($H$2))",
+          "allowBlank": false,
+          "policy": "stop"
+        },
+        {
+          "range": "D2:D4",
+          "expression": "AND(ISNUMBER($A2),$A2>=0)",
+          "allowBlank": false,
+          "policy": "stop"
+        },
+        {
+          "range": "F2:F4",
+          "expression": "AND(ISNUMBER($A2),$A2>=0)",
+          "allowBlank": false,
+          "policy": "stop"
+        }
+      ]
+    }
+  },
+  "reproduction": "Read source.xlsx with XLSX.read(bytes, { bookFiles: true, cellFormula: true }), convert with fromSheetJSWithRules, write with writeXlsx(file, XLSX), and save the export independently using Calc headless XLSX conversion."
+}
