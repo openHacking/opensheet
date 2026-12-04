@@ -1,5 +1,13 @@
 # Verification
 
+## Browser process termination during sort (2026-12-04)
+
+The fixture sorts five data pages, with equal keys spanning two scratch runs, relative row formulas, a cross-sheet reference and direct cell formatting. Chromium, Firefox and WebKit terminate a dedicated browser process group after a scratch run commits, before the workbook head commits, after the head commit with its reply withheld, and after acknowledgement.
+
+Reopening the same profile retains the original revision before head commit and the complete sorted revision after head commit. The test compares all rows and formulas with an independent stable order, checks the styled cell and cross-sheet value, verifies record and ledger agreement, and confirms that scratch rows and unpublished records are reclaimed. An interrupted sort leaves its existing redo branch available and can be retried. Undo and redo preserve the two complete workbook states.
+
+All 12 cases passed. An injected sort that left its scratch rows allocated failed the acknowledged-state check. The fixture covers POSIX browser process termination with a retained profile. [Crash cases](../tests/e2e/sort-browser-crash.spec.ts), [Worker publication faults](../tests/e2e/sort-publication.spec.ts).
+
 ## Browser process termination during workbook deletion (2026-12-04)
 
 Chromium, Firefox and WebKit terminate a dedicated browser process group before the deletion transaction commits, after commit with the Worker reply withheld, and after acknowledgement. The first pause occurs after the final delete succeeds inside the still-active IndexedDB transaction. The browser relaunches on the same profile and inspects the head, page records, size ledger and scratch keys before opening either workbook.
