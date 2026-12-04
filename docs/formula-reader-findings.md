@@ -36,6 +36,25 @@ LibreOfficeDev 26.8.0.0.alpha0 agreed with 14 of 15 hand-authored expectations. 
 
 After `pnpm build`, run `node scripts/formula-reader.mjs --tag=logical-xor --output=NEW.json`. The runtime tests verify the 254-argument boundary before reading cells, edits and history in Chromium, Firefox and WebKit, and formula preservation after XLSX export and reimport with the existing recalculation notice. [Evaluator tests](../tests/formula-corpus.test.ts), [browser tests](../tests/e2e/formula.spec.ts), [XLSX tests](../tests/interop.test.ts).
 
+## Complete corpus in LibreOffice (2026-12-05)
+
+LibreOffice 26.8.2.2 independently recalculated all 874 hand-authored expectations from commit `d189419`, plus six unscored coercion probes in each date system. Both date system flags, every formula row, the raw cached values and the fixture and workbook SHA-256 digests were verified. An independent second run produced identical observations and source workbook hashes in both systems. The recalculated archives had different byte hashes. [Worker corpus](../tests/e2e/formula.spec.ts).
+
+| Date system | Cases | Exact agreements | Differences | Evidence |
+| --- | ---: | ---: | ---: | --- |
+| 1900 | 755 | 601 | 154 | [Report](../benchmarks/formula-reader-stable-2026-12-05-1900.json), [source](../benchmarks/formula-reader-stable-2026-12-05-1900.source.xlsx), [Calc save](../benchmarks/formula-reader-stable-2026-12-05-1900.recalculated.xlsx) |
+| 1904 | 119 | 105 | 14 | [Report](../benchmarks/formula-reader-stable-2026-12-05-1904.json), [source](../benchmarks/formula-reader-stable-2026-12-05-1904.source.xlsx), [Calc save](../benchmarks/formula-reader-stable-2026-12-05-1904.recalculated.xlsx) |
+
+Of the 543 cases shared with December 3, 542 retain their exact Calc value and all keep the same OpenSheet expectation. Calc returned roughly negative one microsecond for `NOW()-NOW()`, compared with zero in the earlier sample. The expanded corpus adds 331 scored cases, including `DATEVALUE`, `NUMBERVALUE` and `XMATCH`. Chromium, Firefox and WebKit pass the full OpenSheet corpus in both date systems through Worker calculation and reopen. The comparisons use one Calc build and locale. Excel execution remains open.
+
+After `pnpm build`, run `node scripts/formula-reader.mjs --date-system=1900 --soffice=/path/to/soffice --output=NEW.json` at the recorded commit. Repeat with `--date-system=1904` and a fresh output path.
+
+### Trailing XMATCH options
+
+In the full corpus, stable Calc returned `#VALUE!` for `XMATCH(2,G1:G5,0,)`. The XLSX exporter now omits empty trailing options for XMATCH using the same rule as XLOOKUP. Stable Calc returns 2 from `_xlfn.XMATCH(2,G1:G5,0)`. In the targeted rerun, this is the only result that changed, bringing agreement from 15 to 16 of 19 XMATCH cases. The other differences involve descending binary duplicate selection, blank-to-zero matching and a lookup-cell error. Comparing the new exporter with the original source workbooks found only this one formula change across both full corpora and their probes.
+
+Chromium, Firefox and WebKit check the imported formula, key edits, history and reopening, and verify that the XLSX download retains an interior empty slot before reverse search. Excel execution remains open. Reproduce after `pnpm build` with `node scripts/formula-reader.mjs --date-system=1900 --tag=lookup-xmatch --soffice=/path/to/soffice --output=NEW.json`. [Report](../benchmarks/formula-reader-stable-2026-12-05-xmatch-export.json), [source](../benchmarks/formula-reader-stable-2026-12-05-xmatch-export.source.xlsx), [Calc save](../benchmarks/formula-reader-stable-2026-12-05-xmatch-export.recalculated.xlsx), [browser test](../tests/e2e/xlsx-lookup-interop.spec.ts).
+
 ## Complete corpus in LibreOffice (2026-12-03)
 
 LibreOffice 26.8.2.2 recalculated the complete hand-authored corpus. The reports record exact comparisons and retain every disagreement. Each run also records six diagnostic coercion probes without expected answers. The published workbooks have the corresponding date-system flag, and a direct check of the OOXML cached values agreed with all reported numbers, booleans, strings and errors.

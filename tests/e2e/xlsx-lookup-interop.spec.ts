@@ -159,3 +159,64 @@ test('exports trailing XLOOKUP omissions in their portable form', async ({ page 
   expect(output.B1.f).toBe('_xlfn.XLOOKUP(2,G1:G5,H1:H5,,,-1)');
   expect(output.B2.f).toBe('_xlfn.XLOOKUP(2,G1:G5,H1:H5)');
 });
+
+test('exports XMATCH without empty trailing options and retains interior slots', async ({
+  page,
+}, testInfo) => {
+  const formulas = ['_xlfn.XMATCH(2,A1:A5,0,)', '_xlfn.XMATCH(2,A1:A5,,-1)'];
+  const sheet = XLSX.utils.aoa_to_sheet([[1], [2], [2], [4], [5]]);
+  sheet.B1 = { t: 'n', f: formulas[0] };
+  sheet.B2 = { t: 'n', f: formulas[1] };
+  sheet['!ref'] = 'A1:B5';
+  const input = XLSX.utils.book_new(sheet, 'Positions');
+  const buffer = XLSX.write(input, { type: 'buffer', bookType: 'xlsx' });
+
+  await page.goto('/#budget');
+  await expect(page.locator('#scene-title')).toHaveText('Budget Simulator');
+  await page
+    .locator('#file')
+    .setInputFiles({ name: 'xmatch-omitted.xlsx', mimeType: 'application/octet-stream', buffer });
+  const dialog = page.getByRole('dialog', { name: 'Compatibility report' });
+  await expect(dialog).toContainText(warning);
+  await dialog.getByRole('button', { name: 'Import converted workbook' }).click();
+  await expect(page.getByRole('tab', { name: 'Positions', exact: true })).toBeVisible();
+  const result = await page.evaluate(async () => {
+    const app = window.opensheet;
+    const book = app.getWorkbook();
+    const [sheet] = book.getSheets();
+    const read = () => sheet.range('B1:B2').getValues();
+    const initial = await read();
+    await sheet.range('A2').setValues([[9]]);
+    const edited = await read();
+    await book.undo();
+    const undone = await read();
+    await book.redo();
+    await app.open(book.id);
+    const range = app.getWorkbook().getSheets()[0].range('B1:B2');
+    return {
+      initial,
+      edited,
+      undone,
+      reopened: await range.getValues(),
+      formulas: await range.getFormulas(),
+    };
+  });
+  expect(result).toMatchObject({
+    initial: [[2], [3]],
+    edited: [[3], [3]],
+    undone: [[2], [3]],
+    reopened: [[3], [3]],
+  });
+  expect(result.formulas[0][0]).toMatch(/XMATCH\(2,A1:A5,0,\)$/);
+  expect(result.formulas[1][0]).toMatch(/XMATCH\(2,A1:A5,,-1\)$/);
+
+  await page.locator('#export-xlsx').click();
+  await expect(dialog).toContainText(warning);
+  const pending = page.waitForEvent('download');
+  await dialog.getByRole('button', { name: 'Download converted XLSX' }).click();
+  const path = testInfo.outputPath('xmatch.xlsx');
+  await (await pending).saveAs(path);
+  const output = XLSX.read(readFileSync(path), { xlfn: true }).Sheets.Positions;
+  expect(output.B1.f).toBe('_xlfn.XMATCH(2,A1:A5,0)');
+  expect(output.B2.f).toBe(formulas[1]);
+});

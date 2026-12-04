@@ -1,0 +1,6871 @@
+{
+  "schemaVersion": 1,
+  "dateSystem": "1900",
+  "date": "2026-12-04T22:52:06.377Z",
+  "reader": "LibreOffice 26.8.2.2 9dea406ab7695df6325b11b0e19fdca8db4b7276",
+  "sourceCommit": "d1894192577c98f36960d460558f050fd5920e0e",
+  "sourceDirty": true,
+  "provenance": "Synthetic public formula corpus; expected results hand-authored, cached actual results produced by LibreOffice conversion, decoded by SheetJS. No OpenSheet-generated expected values.",
+  "fixtureSha256": "9393e7db2a219a621e0fb92d69291c8769e41757c93a2348cf5f38eff7ada0aa",
+  "sourceWorkbook": "formula-reader-stable-2026-12-05-1900.source.xlsx",
+  "sourceSha256": "c8493caaa516d5ffb7ea7fd127829f481bf91129f9998df749244a93b551e7fa",
+  "recalculatedWorkbook": "formula-reader-stable-2026-12-05-1900.recalculated.xlsx",
+  "recalculatedSha256": "e9f04edfc755841768289a17d94ce31d8db794c8a1590e45b88e4001f461674c",
+  "conversionLog": "convert /var/folders/t4/5jpgr2kj5ygcf_9jq59b0ykm0000gn/T/opensheet-reader-Fef2kw/semantics.xlsx as a Calc document -> /private/var/folders/t4/5jpgr2kj5ygcf_9jq59b0ykm0000gn/T/opensheet-reader-Fef2kw/recalculated/semantics.xlsx using filter : Calc MS Excel 2007 XML",
+  "observations": [
+    {
+      "expression": "DAY(DATEVALUE(\"2024-02-29\"))",
+      "tag": "date-value",
+      "expected": 29,
+      "actual": 29,
+      "agrees": true,
+      "readerFormula": "DAY(DATEVALUE(\"2024-02-29\"))"
+    },
+    {
+      "expression": "DATEVALUE(\" 2024-03-01T23:59:59.999 \")-DATEVALUE(\"2024-02-29 12:30\")",
+      "tag": "date-value",
+      "expected": 1,
+      "actual": {
+        "error": "#VALUE!"
+      },
+      "agrees": false,
+      "readerFormula": "DATEVALUE(\" 2024-03-01T23:59:59.999 \")-DATEVALUE(\"2024-02-29 12:30\")"
+    },
+    {
+      "expression": "DATEVALUE(\"2023-02-29\")",
+      "tag": "date-value",
+      "expected": {
+        "error": "#VALUE!"
+      },
+      "actual": {
+        "error": "#VALUE!"
+      },
+      "agrees": true,
+      "readerFormula": "DATEVALUE(\"2023-02-29\")"
+    },
+    {
+      "expression": "DATEVALUE(\"2100-02-29\")",
+      "tag": "date-value",
+      "expected": {
+        "error": "#VALUE!"
+      },
+      "actual": {
+        "error": "#VALUE!"
+      },
+      "agrees": true,
+      "readerFormula": "DATEVALUE(\"2100-02-29\")"
+    },
+    {
+      "expression": "DATEVALUE(\"2024-02-29 24:00\")",
+      "tag": "date-value",
+      "expected": {
+        "error": "#VALUE!"
+      },
+      "actual": 45352,
+      "agrees": false,
+      "readerFormula": "DATEVALUE(\"2024-02-29 24:00\")"
+    },
+    {
+      "expression": "DATEVALUE(\"2024-02-29T03:00:00+02:00\")",
+      "tag": "date-value",
+      "expected": {
+        "error": "#VALUE!"
+      },
+      "actual": {
+        "error": "#VALUE!"
+      },
+      "agrees": true,
+      "readerFormula": "DATEVALUE(\"2024-02-29T03:00:00+02:00\")"
+    },
+    {
+      "expression": "DATEVALUE(\"02/03/2024\")",
+      "tag": "date-value",
+      "expected": {
+        "error": "#VALUE!"
+      },
+      "actual": {
+        "error": "#VALUE!"
+      },
+      "agrees": true,
+      "readerFormula": "DATEVALUE(\"02/03/2024\")"
+    },
+    {
+      "expression": "ISERROR(DATEVALUE(\"July 5\"))",
+      "tag": "date-value",
+      "expected": true,
+      "actual": true,
+      "agrees": true,
+      "readerFormula": "ISERROR(DATEVALUE(\"July 5\"))"
+    },
+    {
+      "expression": "DATEVALUE(\"2024-02-29junk\")",
+      "tag": "date-value",
+      "expected": {
+        "error": "#VALUE!"
+      },
+      "actual": {
+        "error": "#VALUE!"
+      },
+      "agrees": true,
+      "readerFormula": "DATEVALUE(\"2024-02-29junk\")"
+    },
+    {
+      "expression": "DATEVALUE(\"45351\")",
+      "tag": "date-value",
+      "expected": {
+        "error": "#VALUE!"
+      },
+      "actual": {
+        "error": "#VALUE!"
+      },
+      "agrees": true,
+      "readerFormula": "DATEVALUE(\"45351\")"
+    },
+    {
+      "expression": "DATEVALUE(45351)",
+      "tag": "date-value",
+      "expected": {
+        "error": "#VALUE!"
+      },
+      "actual": {
+        "error": "#VALUE!"
+      },
+      "agrees": true,
+      "readerFormula": "DATEVALUE(45351)"
+    },
+    {
+      "expression": "DATEVALUE(A4)",
+      "tag": "date-value",
+      "expected": {
+        "error": "#VALUE!"
+      },
+      "actual": {
+        "error": "#VALUE!"
+      },
+      "agrees": true,
+      "readerFormula": "DATEVALUE(A4)"
+    },
+    {
+      "expression": "DATEVALUE(TRUE)",
+      "tag": "date-value",
+      "expected": {
+        "error": "#VALUE!"
+      },
+      "actual": {
+        "error": "#VALUE!"
+      },
+      "agrees": true,
+      "readerFormula": "DATEVALUE(TRUE())"
+    },
+    {
+      "expression": "DATEVALUE(1/0)",
+      "tag": "date-value",
+      "expected": {
+        "error": "#DIV/0!"
+      },
+      "actual": {
+        "error": "#DIV/0!"
+      },
+      "agrees": true,
+      "readerFormula": "DATEVALUE(1/0)"
+    },
+    {
+      "expression": "DATEVALUE(\"1900-01-01\")",
+      "tag": "date-value",
+      "expected": 1,
+      "actual": 2,
+      "agrees": false,
+      "readerFormula": "DATEVALUE(\"1900-01-01\")"
+    },
+    {
+      "expression": "DATEVALUE(\"1900-02-29\")",
+      "tag": "date-value",
+      "expected": 60,
+      "actual": {
+        "error": "#VALUE!"
+      },
+      "agrees": false,
+      "readerFormula": "DATEVALUE(\"1900-02-29\")"
+    },
+    {
+      "expression": "DATEVALUE(\"2024-02-29\")",
+      "tag": "date-value",
+      "expected": 45351,
+      "actual": 45351,
+      "agrees": true,
+      "readerFormula": "DATEVALUE(\"2024-02-29\")"
+    },
+    {
+      "expression": "DATEVALUE(\"9999-12-31\")",
+      "tag": "date-value",
+      "expected": 2958465,
+      "actual": 2958465,
+      "agrees": true,
+      "readerFormula": "DATEVALUE(\"9999-12-31\")"
+    },
+    {
+      "expression": "DATEVALUE(\"1899-12-31\")",
+      "tag": "date-value",
+      "expected": {
+        "error": "#VALUE!"
+      },
+      "actual": 1,
+      "agrees": false,
+      "readerFormula": "DATEVALUE(\"1899-12-31\")"
+    },
+    {
+      "expression": "DAYS360(DATE(2011,1,30),DATE(2011,2,1))",
+      "tag": "date-days360",
+      "expected": 1,
+      "actual": 1,
+      "agrees": true,
+      "readerFormula": "DAYS360(DATE(2011,1,30),DATE(2011,2,1))"
+    },
+    {
+      "expression": "DAYS360(\"2011-01-01\",\"2011-12-31\")",
+      "tag": "date-days360",
+      "expected": 360,
+      "actual": 360,
+      "agrees": true,
+      "readerFormula": "DAYS360(\"2011-01-01\",\"2011-12-31\")"
+    },
+    {
+      "expression": "DAYS360(\"2023-01-10\",\"2023-04-30\")",
+      "tag": "date-days360",
+      "expected": 110,
+      "actual": 110,
+      "agrees": true,
+      "readerFormula": "DAYS360(\"2023-01-10\",\"2023-04-30\")"
+    },
+    {
+      "expression": "DAYS360(\"2023-02-28\",\"2023-03-28\")",
+      "tag": "date-days360",
+      "expected": 28,
+      "actual": 28,
+      "agrees": true,
+      "readerFormula": "DAYS360(\"2023-02-28\",\"2023-03-28\")"
+    },
+    {
+      "expression": "DAYS360(\"2023-02-28\",\"2023-02-28\")",
+      "tag": "date-days360",
+      "expected": -2,
+      "actual": -2,
+      "agrees": true,
+      "readerFormula": "DAYS360(\"2023-02-28\",\"2023-02-28\")"
+    },
+    {
+      "expression": "DAYS360(\"2023-02-28\",\"2023-02-28\",TRUE)",
+      "tag": "date-days360",
+      "expected": 0,
+      "actual": 0,
+      "agrees": true,
+      "readerFormula": "DAYS360(\"2023-02-28\",\"2023-02-28\",TRUE())"
+    },
+    {
+      "expression": "DAYS360(\"2023-03-31\",\"2023-02-28\")",
+      "tag": "date-days360",
+      "expected": -32,
+      "actual": -32,
+      "agrees": true,
+      "readerFormula": "DAYS360(\"2023-03-31\",\"2023-02-28\")"
+    },
+    {
+      "expression": "DAYS360(\"2024-02-29\",\"2024-03-31\",FALSE)",
+      "tag": "date-days360",
+      "expected": 30,
+      "actual": 30,
+      "agrees": true,
+      "readerFormula": "DAYS360(\"2024-02-29\",\"2024-03-31\",FALSE())"
+    },
+    {
+      "expression": "DAYS360(\"2024-02-29\",\"2024-03-31\",TRUE)",
+      "tag": "date-days360",
+      "expected": 31,
+      "actual": 31,
+      "agrees": true,
+      "readerFormula": "DAYS360(\"2024-02-29\",\"2024-03-31\",TRUE())"
+    },
+    {
+      "expression": "DAYS360(\"2024-03-31\",\"2024-02-29\",TRUE)",
+      "tag": "date-days360",
+      "expected": -31,
+      "actual": -31,
+      "agrees": true,
+      "readerFormula": "DAYS360(\"2024-03-31\",\"2024-02-29\",TRUE())"
+    },
+    {
+      "expression": "DAYS360(\"2024-02-28\",\"2024-03-31\")",
+      "tag": "date-days360",
+      "expected": 33,
+      "actual": 33,
+      "agrees": true,
+      "readerFormula": "DAYS360(\"2024-02-28\",\"2024-03-31\")"
+    },
+    {
+      "expression": "DAYS360(\"2024-01-29\",\"2024-01-31\",)",
+      "tag": "date-days360",
+      "expected": 2,
+      "actual": 2,
+      "agrees": true,
+      "readerFormula": "DAYS360(\"2024-01-29\",\"2024-01-31\",)"
+    },
+    {
+      "expression": "DAYS360(\"2024-01-29\",\"2024-01-31\",TRUE)",
+      "tag": "date-days360",
+      "expected": 1,
+      "actual": 1,
+      "agrees": true,
+      "readerFormula": "DAYS360(\"2024-01-29\",\"2024-01-31\",TRUE())"
+    },
+    {
+      "expression": "DAYS360(DATE(2024,1,29)+0.9,DATE(2024,1,31)+0.1)",
+      "tag": "date-days360",
+      "expected": 2,
+      "actual": 2,
+      "agrees": true,
+      "readerFormula": "DAYS360(DATE(2024,1,29)+0.9,DATE(2024,1,31)+0.1)"
+    },
+    {
+      "expression": "DAYS360(\"2024-01-29\",\"2024-01-31\",\"maybe\")",
+      "tag": "date-days360",
+      "expected": {
+        "error": "#VALUE!"
+      },
+      "actual": {
+        "error": "#VALUE!"
+      },
+      "agrees": true,
+      "readerFormula": "DAYS360(\"2024-01-29\",\"2024-01-31\",\"maybe\")"
+    },
+    {
+      "expression": "DAYS360(1/0,42)",
+      "tag": "date-days360",
+      "expected": {
+        "error": "#DIV/0!"
+      },
+      "actual": {
+        "error": "#DIV/0!"
+      },
+      "agrees": true,
+      "readerFormula": "DAYS360(1/0,42)"
+    },
+    {
+      "expression": "DAYS360(\"2023-02-29\",42)",
+      "tag": "date-days360",
+      "expected": {
+        "error": "#VALUE!"
+      },
+      "actual": {
+        "error": "#VALUE!"
+      },
+      "agrees": true,
+      "readerFormula": "DAYS360(\"2023-02-29\",42)"
+    },
+    {
+      "expression": "DAYS360(-1,0)",
+      "tag": "date-days360",
+      "expected": {
+        "error": "#NUM!"
+      },
+      "actual": 1,
+      "agrees": false,
+      "readerFormula": "DAYS360(-1,0)"
+    },
+    {
+      "expression": "DAYS360(\"2024-01-29\",\"2024-01-31\",A4)",
+      "tag": "date-days360",
+      "expected": 2,
+      "actual": 2,
+      "agrees": true,
+      "readerFormula": "DAYS360(\"2024-01-29\",\"2024-01-31\",A4)"
+    },
+    {
+      "expression": "DAYS360(59,60)",
+      "tag": "date-days360",
+      "expected": 1,
+      "actual": 1,
+      "agrees": true,
+      "readerFormula": "DAYS360(59,60)"
+    },
+    {
+      "expression": "DAYS360(60,61)",
+      "tag": "date-days360",
+      "expected": 1,
+      "actual": 1,
+      "agrees": true,
+      "readerFormula": "DAYS360(60,61)"
+    },
+    {
+      "expression": "DAYS360(60,61,TRUE)",
+      "tag": "date-days360",
+      "expected": 2,
+      "actual": 3,
+      "agrees": false,
+      "readerFormula": "DAYS360(60,61,TRUE())"
+    },
+    {
+      "expression": "DAYS360(0,1)",
+      "tag": "date-days360",
+      "expected": 1,
+      "actual": 0,
+      "agrees": false,
+      "readerFormula": "DAYS360(0,1)"
+    },
+    {
+      "expression": "DAYS360(2958464,2958465)",
+      "tag": "date-days360",
+      "expected": 0,
+      "actual": 0,
+      "agrees": true,
+      "readerFormula": "DAYS360(2958464,2958465)"
+    },
+    {
+      "expression": "DAYS360(2958465,2958466)",
+      "tag": "date-days360",
+      "expected": {
+        "error": "#NUM!"
+      },
+      "actual": 1,
+      "agrees": false,
+      "readerFormula": "DAYS360(2958465,2958466)"
+    },
+    {
+      "expression": "NUMBERVALUE(\"2.500,27\",\",\",\".\")",
+      "tag": "numeric-text",
+      "expected": 2500.27,
+      "actual": 2500.27,
+      "agrees": true,
+      "readerFormula": "NUMBERVALUE(\"2.500,27\",\",\",\".\")"
+    },
+    {
+      "expression": "NUMBERVALUE(2500.27,\",\",\".\")",
+      "tag": "numeric-text",
+      "expected": 2500.27,
+      "actual": 2500.27,
+      "agrees": true,
+      "readerFormula": "NUMBERVALUE(2500.27,\",\",\".\")"
+    },
+    {
+      "expression": "NUMBERVALUE(\" -1,234.5 \")",
+      "tag": "numeric-text",
+      "expected": -1234.5,
+      "actual": {
+        "error": "#VALUE!"
+      },
+      "agrees": false,
+      "readerFormula": "NUMBERVALUE(\" -1,234.5 \")"
+    },
+    {
+      "expression": "NUMBERVALUE(\" 3 000 \")",
+      "tag": "numeric-text",
+      "expected": 3000,
+      "actual": 3000,
+      "agrees": true,
+      "readerFormula": "NUMBERVALUE(\" 3 000 \")"
+    },
+    {
+      "expression": "NUMBERVALUE(\"3.5%\")",
+      "tag": "numeric-text",
+      "expected": 0.035,
+      "actual": {
+        "error": "#VALUE!"
+      },
+      "agrees": false,
+      "readerFormula": "NUMBERVALUE(\"3.5%\")"
+    },
+    {
+      "expression": "NUMBERVALUE(\"3.5%\",\".\",\",\")",
+      "tag": "numeric-text",
+      "expected": 0.035,
+      "actual": 0.035,
+      "agrees": true,
+      "readerFormula": "NUMBERVALUE(\"3.5%\",\".\",\",\")"
+    },
+    {
+      "expression": "NUMBERVALUE(\"9%%\")",
+      "tag": "numeric-text",
+      "expected": 0.0009,
+      "actual": 0.0009,
+      "agrees": true,
+      "readerFormula": "NUMBERVALUE(\"9%%\")"
+    },
+    {
+      "expression": "NUMBERVALUE(\"+1,2E+3\",\",\",\".\")",
+      "tag": "numeric-text",
+      "expected": 1200,
+      "actual": 1200,
+      "agrees": true,
+      "readerFormula": "NUMBERVALUE(\"+1,2E+3\",\",\",\".\")"
+    },
+    {
+      "expression": "NUMBERVALUE(\".125\")",
+      "tag": "numeric-text",
+      "expected": 0.125,
+      "actual": {
+        "error": "#VALUE!"
+      },
+      "agrees": false,
+      "readerFormula": "NUMBERVALUE(\".125\")"
+    },
+    {
+      "expression": "NUMBERVALUE(\"1.2e309%%\")",
+      "tag": "numeric-text",
+      "expected": 1.2e+305,
+      "actual": {
+        "error": "#VALUE!"
+      },
+      "agrees": false,
+      "readerFormula": "NUMBERVALUE(\"1.2e309%%\")"
+    },
+    {
+      "expression": "NUMBERVALUE(\"1e309\")",
+      "tag": "numeric-text",
+      "expected": {
+        "error": "#NUM!"
+      },
+      "actual": {
+        "error": "#VALUE!"
+      },
+      "agrees": false,
+      "readerFormula": "NUMBERVALUE(\"1e309\")"
+    },
+    {
+      "expression": "NUMBERVALUE(\"0x10\")",
+      "tag": "numeric-text",
+      "expected": {
+        "error": "#VALUE!"
+      },
+      "actual": {
+        "error": "#VALUE!"
+      },
+      "agrees": true,
+      "readerFormula": "NUMBERVALUE(\"0x10\")"
+    },
+    {
+      "expression": "NUMBERVALUE(\"2.500,27\",\",extra\",\".extra\")",
+      "tag": "numeric-text",
+      "expected": 2500.27,
+      "actual": {
+        "error": "#VALUE!"
+      },
+      "agrees": false,
+      "readerFormula": "NUMBERVALUE(\"2.500,27\",\",extra\",\".extra\")"
+    },
+    {
+      "expression": "NUMBERVALUE(\"1 234,5\",\",\",\" \")",
+      "tag": "numeric-text",
+      "expected": 1234.5,
+      "actual": 1234.5,
+      "agrees": true,
+      "readerFormula": "NUMBERVALUE(\"1 234,5\",\",\",\" \")"
+    },
+    {
+      "expression": "NUMBERVALUE(\"1🙂234,5\",\",\",\"🙂\")",
+      "tag": "numeric-text",
+      "expected": 1234.5,
+      "actual": 1234.5,
+      "agrees": true,
+      "readerFormula": "NUMBERVALUE(\"1🙂234,5\",\",\",\"🙂\")"
+    },
+    {
+      "expression": "NUMBERVALUE(\"1_05.5\",,\"_\")",
+      "tag": "numeric-text",
+      "expected": 105.5,
+      "actual": {
+        "error": "#VALUE!"
+      },
+      "agrees": false,
+      "readerFormula": "NUMBERVALUE(\"1_05.5\",,\"_\")"
+    },
+    {
+      "expression": "NUMBERVALUE(\"12.5\",\".\",\"\")",
+      "tag": "numeric-text",
+      "expected": 12.5,
+      "actual": 12.5,
+      "agrees": true,
+      "readerFormula": "NUMBERVALUE(\"12.5\",\".\",\"\")"
+    },
+    {
+      "expression": "NUMBERVALUE(\"1.2.3\")",
+      "tag": "numeric-text",
+      "expected": {
+        "error": "#VALUE!"
+      },
+      "actual": {
+        "error": "#VALUE!"
+      },
+      "agrees": true,
+      "readerFormula": "NUMBERVALUE(\"1.2.3\")"
+    },
+    {
+      "expression": "NUMBERVALUE(\"1.2,3\")",
+      "tag": "numeric-text",
+      "expected": {
+        "error": "#VALUE!"
+      },
+      "actual": {
+        "error": "#VALUE!"
+      },
+      "agrees": true,
+      "readerFormula": "NUMBERVALUE(\"1.2,3\")"
+    },
+    {
+      "expression": "NUMBERVALUE(\"1e2,3\")",
+      "tag": "numeric-text",
+      "expected": {
+        "error": "#VALUE!"
+      },
+      "actual": {
+        "error": "#VALUE!"
+      },
+      "agrees": true,
+      "readerFormula": "NUMBERVALUE(\"1e2,3\")"
+    },
+    {
+      "expression": "NUMBERVALUE(\"1%2\")",
+      "tag": "numeric-text",
+      "expected": {
+        "error": "#VALUE!"
+      },
+      "actual": {
+        "error": "#VALUE!"
+      },
+      "agrees": true,
+      "readerFormula": "NUMBERVALUE(\"1%2\")"
+    },
+    {
+      "expression": "NUMBERVALUE(\"1,2\",\",\",\",\")",
+      "tag": "numeric-text",
+      "expected": {
+        "error": "#VALUE!"
+      },
+      "actual": {
+        "error": "#VALUE!"
+      },
+      "agrees": true,
+      "readerFormula": "NUMBERVALUE(\"1,2\",\",\",\",\")"
+    },
+    {
+      "expression": "NUMBERVALUE(\"\")",
+      "tag": "numeric-text",
+      "expected": 0,
+      "actual": {
+        "error": "#VALUE!"
+      },
+      "agrees": false,
+      "readerFormula": "NUMBERVALUE(\"\")"
+    },
+    {
+      "expression": "NUMBERVALUE(A2)",
+      "tag": "numeric-text",
+      "expected": 7,
+      "actual": 7,
+      "agrees": true,
+      "readerFormula": "NUMBERVALUE(A2)"
+    },
+    {
+      "expression": "NUMBERVALUE(A4)",
+      "tag": "numeric-text",
+      "expected": 0,
+      "actual": {
+        "error": "#VALUE!"
+      },
+      "agrees": false,
+      "readerFormula": "NUMBERVALUE(A4)"
+    },
+    {
+      "expression": "NUMBERVALUE(TRUE)",
+      "tag": "numeric-text",
+      "expected": {
+        "error": "#VALUE!"
+      },
+      "actual": true,
+      "agrees": false,
+      "readerFormula": "NUMBERVALUE(TRUE())"
+    },
+    {
+      "expression": "NUMBERVALUE(A6)",
+      "tag": "numeric-text",
+      "expected": {
+        "error": "#DIV/0!"
+      },
+      "actual": {
+        "error": "#DIV/0!"
+      },
+      "agrees": true,
+      "readerFormula": "NUMBERVALUE(A6)"
+    },
+    {
+      "expression": "XOR(TRUE)",
+      "tag": "logical-xor",
+      "expected": true,
+      "actual": true,
+      "agrees": true,
+      "readerFormula": "XOR(TRUE())"
+    },
+    {
+      "expression": "XOR(FALSE)",
+      "tag": "logical-xor",
+      "expected": false,
+      "actual": false,
+      "agrees": true,
+      "readerFormula": "XOR(FALSE())"
+    },
+    {
+      "expression": "XOR(TRUE,TRUE)",
+      "tag": "logical-xor",
+      "expected": false,
+      "actual": false,
+      "agrees": true,
+      "readerFormula": "XOR(TRUE(),TRUE())"
+    },
+    {
+      "expression": "XOR(TRUE,TRUE,TRUE)",
+      "tag": "logical-xor",
+      "expected": true,
+      "actual": true,
+      "agrees": true,
+      "readerFormula": "XOR(TRUE(),TRUE(),TRUE())"
+    },
+    {
+      "expression": "XOR(FALSE,TRUE,FALSE)",
+      "tag": "logical-xor",
+      "expected": true,
+      "actual": true,
+      "agrees": true,
+      "readerFormula": "XOR(FALSE(),TRUE(),FALSE())"
+    },
+    {
+      "expression": "XOR(0,-2,5)",
+      "tag": "logical-xor",
+      "expected": false,
+      "actual": false,
+      "agrees": true,
+      "readerFormula": "XOR(0,-2,5)"
+    },
+    {
+      "expression": "XOR(A1:A5)",
+      "tag": "logical-xor",
+      "expected": false,
+      "actual": false,
+      "agrees": true,
+      "readerFormula": "XOR(A1:A5)"
+    },
+    {
+      "expression": "XOR(A5:A1,TRUE)",
+      "tag": "logical-xor",
+      "expected": true,
+      "actual": true,
+      "agrees": true,
+      "readerFormula": "XOR(A5:A1,TRUE())"
+    },
+    {
+      "expression": "XOR(A2,A4:A5,A7)",
+      "tag": "logical-xor",
+      "expected": false,
+      "actual": false,
+      "agrees": true,
+      "readerFormula": "XOR(A2,A4:A5,A7)"
+    },
+    {
+      "expression": "XOR(A2,A4:A5)",
+      "tag": "logical-xor",
+      "expected": {
+        "error": "#VALUE!"
+      },
+      "actual": {
+        "error": "#VALUE!"
+      },
+      "agrees": true,
+      "readerFormula": "XOR(A2,A4:A5)"
+    },
+    {
+      "expression": "XOR(A1:A7,TRUE)",
+      "tag": "logical-xor",
+      "expected": {
+        "error": "#DIV/0!"
+      },
+      "actual": {
+        "error": "#DIV/0!"
+      },
+      "agrees": true,
+      "readerFormula": "XOR(A1:A7,TRUE())"
+    },
+    {
+      "expression": "XOR(\"TRUE\",\"FALSE\")",
+      "tag": "logical-xor",
+      "expected": true,
+      "actual": {
+        "error": "#VALUE!"
+      },
+      "agrees": false,
+      "readerFormula": "XOR(\"TRUE\",\"FALSE\")"
+    },
+    {
+      "expression": "XOR(\"7\",TRUE)",
+      "tag": "logical-xor",
+      "expected": {
+        "error": "#VALUE!"
+      },
+      "actual": {
+        "error": "#VALUE!"
+      },
+      "agrees": true,
+      "readerFormula": "XOR(\"7\",TRUE())"
+    },
+    {
+      "expression": "XOR(IF(TRUE,A1,1/0),FALSE)",
+      "tag": "logical-xor",
+      "expected": true,
+      "actual": true,
+      "agrees": true,
+      "readerFormula": "XOR(IF(TRUE(),A1,1/0),FALSE())"
+    },
+    {
+      "expression": "IFERROR(XOR(TRUE,1/0),FALSE)",
+      "tag": "logical-xor",
+      "expected": false,
+      "actual": false,
+      "agrees": true,
+      "readerFormula": "IFERROR(XOR(TRUE(),1/0),FALSE())"
+    },
+    {
+      "expression": "ISBLANK(A4)",
+      "tag": "scalar-predicates",
+      "expected": true,
+      "actual": true,
+      "agrees": true,
+      "readerFormula": "ISBLANK(A4)"
+    },
+    {
+      "expression": "ISBLANK(\"\")",
+      "tag": "scalar-predicates",
+      "expected": false,
+      "actual": false,
+      "agrees": true,
+      "readerFormula": "ISBLANK(\"\")"
+    },
+    {
+      "expression": "ISBLANK(IF(TRUE,\"\",0))",
+      "tag": "scalar-predicates",
+      "expected": false,
+      "actual": false,
+      "agrees": true,
+      "readerFormula": "ISBLANK(IF(TRUE(),\"\",0))"
+    },
+    {
+      "expression": "ISBLANK(A3)",
+      "tag": "scalar-predicates",
+      "expected": false,
+      "actual": false,
+      "agrees": true,
+      "readerFormula": "ISBLANK(A3)"
+    },
+    {
+      "expression": "ISNUMBER(0)",
+      "tag": "scalar-predicates",
+      "expected": true,
+      "actual": true,
+      "agrees": true,
+      "readerFormula": "ISNUMBER(0)"
+    },
+    {
+      "expression": "ISNUMBER(A2)",
+      "tag": "scalar-predicates",
+      "expected": false,
+      "actual": false,
+      "agrees": true,
+      "readerFormula": "ISNUMBER(A2)"
+    },
+    {
+      "expression": "ISNUMBER(A4)",
+      "tag": "scalar-predicates",
+      "expected": false,
+      "actual": false,
+      "agrees": true,
+      "readerFormula": "ISNUMBER(A4)"
+    },
+    {
+      "expression": "ISNUMBER(TRUE)",
+      "tag": "scalar-predicates",
+      "expected": false,
+      "actual": true,
+      "agrees": false,
+      "readerFormula": "ISNUMBER(TRUE())"
+    },
+    {
+      "expression": "ISNUMBER(1/0)",
+      "tag": "scalar-predicates",
+      "expected": false,
+      "actual": false,
+      "agrees": true,
+      "readerFormula": "ISNUMBER(1/0)"
+    },
+    {
+      "expression": "ISTEXT(A2)",
+      "tag": "scalar-predicates",
+      "expected": true,
+      "actual": true,
+      "agrees": true,
+      "readerFormula": "ISTEXT(A2)"
+    },
+    {
+      "expression": "ISTEXT(\"\")",
+      "tag": "scalar-predicates",
+      "expected": true,
+      "actual": true,
+      "agrees": true,
+      "readerFormula": "ISTEXT(\"\")"
+    },
+    {
+      "expression": "ISTEXT(A4)",
+      "tag": "scalar-predicates",
+      "expected": false,
+      "actual": false,
+      "agrees": true,
+      "readerFormula": "ISTEXT(A4)"
+    },
+    {
+      "expression": "ISNONTEXT(A4)",
+      "tag": "scalar-predicates",
+      "expected": true,
+      "actual": true,
+      "agrees": true,
+      "readerFormula": "ISNONTEXT(A4)"
+    },
+    {
+      "expression": "ISNONTEXT(A2)",
+      "tag": "scalar-predicates",
+      "expected": false,
+      "actual": false,
+      "agrees": true,
+      "readerFormula": "ISNONTEXT(A2)"
+    },
+    {
+      "expression": "ISNONTEXT(A6)",
+      "tag": "scalar-predicates",
+      "expected": true,
+      "actual": true,
+      "agrees": true,
+      "readerFormula": "ISNONTEXT(A6)"
+    },
+    {
+      "expression": "ISLOGICAL(A1)",
+      "tag": "scalar-predicates",
+      "expected": true,
+      "actual": true,
+      "agrees": true,
+      "readerFormula": "ISLOGICAL(A1)"
+    },
+    {
+      "expression": "ISLOGICAL(\"TRUE\")",
+      "tag": "scalar-predicates",
+      "expected": false,
+      "actual": false,
+      "agrees": true,
+      "readerFormula": "ISLOGICAL(\"TRUE\")"
+    },
+    {
+      "expression": "ISERROR(A6)",
+      "tag": "scalar-predicates",
+      "expected": true,
+      "actual": true,
+      "agrees": true,
+      "readerFormula": "ISERROR(A6)"
+    },
+    {
+      "expression": "ISERROR(#N/A)",
+      "tag": "scalar-predicates",
+      "expected": true,
+      "actual": true,
+      "agrees": true,
+      "readerFormula": "ISERROR(#N/A)"
+    },
+    {
+      "expression": "ISERROR(0)",
+      "tag": "scalar-predicates",
+      "expected": false,
+      "actual": false,
+      "agrees": true,
+      "readerFormula": "ISERROR(0)"
+    },
+    {
+      "expression": "ISERR(1/0)",
+      "tag": "scalar-predicates",
+      "expected": true,
+      "actual": true,
+      "agrees": true,
+      "readerFormula": "ISERR(1/0)"
+    },
+    {
+      "expression": "ISERR(#N/A)",
+      "tag": "scalar-predicates",
+      "expected": false,
+      "actual": false,
+      "agrees": true,
+      "readerFormula": "ISERR(#N/A)"
+    },
+    {
+      "expression": "ISNA(#N/A)",
+      "tag": "scalar-predicates",
+      "expected": true,
+      "actual": true,
+      "agrees": true,
+      "readerFormula": "ISNA(#N/A)"
+    },
+    {
+      "expression": "ISNA(A6)",
+      "tag": "scalar-predicates",
+      "expected": false,
+      "actual": false,
+      "agrees": true,
+      "readerFormula": "ISNA(A6)"
+    },
+    {
+      "expression": "ISNUMBER(SEARCH(\"x\",\"text\"))",
+      "tag": "scalar-predicates",
+      "expected": true,
+      "actual": true,
+      "agrees": true,
+      "readerFormula": "ISNUMBER(SEARCH(\"x\",\"text\"))"
+    },
+    {
+      "expression": "ISNUMBER(SEARCH(\"z\",\"text\"))",
+      "tag": "scalar-predicates",
+      "expected": false,
+      "actual": false,
+      "agrees": true,
+      "readerFormula": "ISNUMBER(SEARCH(\"z\",\"text\"))"
+    },
+    {
+      "expression": "IF(ISERROR(1/0),\"fallback\",1/0)",
+      "tag": "scalar-predicates",
+      "expected": "fallback",
+      "actual": "fallback",
+      "agrees": true,
+      "readerFormula": "IF(ISERROR(1/0),\"fallback\",1/0)"
+    },
+    {
+      "expression": "TEXTBEFORE(\"a::b::c\",\"::\")",
+      "tag": "text-delimiters",
+      "expected": "a",
+      "actual": "a",
+      "agrees": true,
+      "readerFormula": "TEXTBEFORE(\"a::b::c\",\"::\")"
+    },
+    {
+      "expression": "TEXTAFTER(\"a::b::c\",\"::\",2)",
+      "tag": "text-delimiters",
+      "expected": "c",
+      "actual": "c",
+      "agrees": true,
+      "readerFormula": "TEXTAFTER(\"a::b::c\",\"::\",2)"
+    },
+    {
+      "expression": "TEXTBEFORE(\"a::b::c\",\"::\",-1)",
+      "tag": "text-delimiters",
+      "expected": "a::b",
+      "actual": "a::b",
+      "agrees": true,
+      "readerFormula": "TEXTBEFORE(\"a::b::c\",\"::\",-1)"
+    },
+    {
+      "expression": "TEXTAFTER(\"a::b::c\",\"::\",-2)",
+      "tag": "text-delimiters",
+      "expected": "b::c",
+      "actual": "b::c",
+      "agrees": true,
+      "readerFormula": "TEXTAFTER(\"a::b::c\",\"::\",-2)"
+    },
+    {
+      "expression": "TEXTBEFORE(\"HeaderAAvalue\",\"aa\",,1)",
+      "tag": "text-delimiters",
+      "expected": "Header",
+      "actual": "Header",
+      "agrees": true,
+      "readerFormula": "TEXTBEFORE(\"HeaderAAvalue\",\"aa\",,1)"
+    },
+    {
+      "expression": "TEXTAFTER(\"HeaderAAvalue\",\"aa\")",
+      "tag": "text-delimiters",
+      "expected": {
+        "error": "#N/A"
+      },
+      "actual": {
+        "error": "#N/A"
+      },
+      "agrees": true,
+      "readerFormula": "TEXTAFTER(\"HeaderAAvalue\",\"aa\")"
+    },
+    {
+      "expression": "TEXTBEFORE(\"alpha\",\"/\",,,1)",
+      "tag": "text-delimiters",
+      "expected": "alpha",
+      "actual": "alpha",
+      "agrees": true,
+      "readerFormula": "TEXTBEFORE(\"alpha\",\"/\",,,1)"
+    },
+    {
+      "expression": "TEXTAFTER(\"alpha\",\"/\",-1,,1)",
+      "tag": "text-delimiters",
+      "expected": "alpha",
+      "actual": "alpha",
+      "agrees": true,
+      "readerFormula": "TEXTAFTER(\"alpha\",\"/\",-1,,1)"
+    },
+    {
+      "expression": "TEXTBEFORE(\"alpha\",\"/\",-1,,1)",
+      "tag": "text-delimiters",
+      "expected": "",
+      "actual": "",
+      "agrees": true,
+      "readerFormula": "TEXTBEFORE(\"alpha\",\"/\",-1,,1)"
+    },
+    {
+      "expression": "TEXTAFTER(\"a/b\",\"/\",2,,1)",
+      "tag": "text-delimiters",
+      "expected": "",
+      "actual": "",
+      "agrees": true,
+      "readerFormula": "TEXTAFTER(\"a/b\",\"/\",2,,1)"
+    },
+    {
+      "expression": "TEXTBEFORE(\"a/b\",\"/\",2,,1)",
+      "tag": "text-delimiters",
+      "expected": "a/b",
+      "actual": "a/b",
+      "agrees": true,
+      "readerFormula": "TEXTBEFORE(\"a/b\",\"/\",2,,1)"
+    },
+    {
+      "expression": "TEXTBEFORE(\"alpha\",\"\",-1)",
+      "tag": "text-delimiters",
+      "expected": "alpha",
+      "actual": {
+        "error": "#N/A"
+      },
+      "agrees": false,
+      "readerFormula": "TEXTBEFORE(\"alpha\",\"\",-1)"
+    },
+    {
+      "expression": "TEXTAFTER(\"alpha\",\"\",1)",
+      "tag": "text-delimiters",
+      "expected": "alpha",
+      "actual": {
+        "error": "#N/A"
+      },
+      "agrees": false,
+      "readerFormula": "TEXTAFTER(\"alpha\",\"\",1)"
+    },
+    {
+      "expression": "TEXTAFTER(\"\",\"/\")",
+      "tag": "text-delimiters",
+      "expected": "",
+      "actual": {
+        "error": "#VALUE!"
+      },
+      "agrees": false,
+      "readerFormula": "TEXTAFTER(\"\",\"/\")"
+    },
+    {
+      "expression": "TEXTBEFORE(\"abc\",\"z\",,,,42)",
+      "tag": "text-delimiters",
+      "expected": 42,
+      "actual": "42",
+      "agrees": false,
+      "readerFormula": "TEXTBEFORE(\"abc\",\"z\",,,,42)"
+    },
+    {
+      "expression": "TEXTAFTER(\"a/b\",\"/\",,,,1/0)",
+      "tag": "text-delimiters",
+      "expected": "b",
+      "actual": {
+        "error": "#DIV/0!"
+      },
+      "agrees": false,
+      "readerFormula": "TEXTAFTER(\"a/b\",\"/\",,,,1/0)"
+    },
+    {
+      "expression": "TEXTAFTER(\"a/b\",\"/\",0)",
+      "tag": "text-delimiters",
+      "expected": {
+        "error": "#VALUE!"
+      },
+      "actual": {
+        "error": "#N/A"
+      },
+      "agrees": false,
+      "readerFormula": "TEXTAFTER(\"a/b\",\"/\",0)"
+    },
+    {
+      "expression": "TEXTBEFORE(\"a/b\",\"/\",5)",
+      "tag": "text-delimiters",
+      "expected": {
+        "error": "#VALUE!"
+      },
+      "actual": {
+        "error": "#N/A"
+      },
+      "agrees": false,
+      "readerFormula": "TEXTBEFORE(\"a/b\",\"/\",5)"
+    },
+    {
+      "expression": "TEXTAFTER(\"a/b\",\"/\",1,2)",
+      "tag": "text-delimiters",
+      "expected": {
+        "error": "#VALUE!"
+      },
+      "actual": "b",
+      "agrees": false,
+      "readerFormula": "TEXTAFTER(\"a/b\",\"/\",1,2)"
+    },
+    {
+      "expression": "TEXTAFTER(\"north*east\",\"*\")",
+      "tag": "text-delimiters",
+      "expected": "east",
+      "actual": "east",
+      "agrees": true,
+      "readerFormula": "TEXTAFTER(\"north*east\",\"*\")"
+    },
+    {
+      "expression": "TEXTBEFORE(\"north-east\",\"*\")",
+      "tag": "text-delimiters",
+      "expected": {
+        "error": "#N/A"
+      },
+      "actual": {
+        "error": "#N/A"
+      },
+      "agrees": true,
+      "readerFormula": "TEXTBEFORE(\"north-east\",\"*\")"
+    },
+    {
+      "expression": "TEXTBEFORE(\"aaaaa\",\"aa\",-2)",
+      "tag": "text-delimiters",
+      "expected": "a",
+      "actual": "",
+      "agrees": false,
+      "readerFormula": "TEXTBEFORE(\"aaaaa\",\"aa\",-2)"
+    },
+    {
+      "expression": "TEXTAFTER(\"aaaaa\",\"aa\",2)",
+      "tag": "text-delimiters",
+      "expected": "a",
+      "actual": "a",
+      "agrees": true,
+      "readerFormula": "TEXTAFTER(\"aaaaa\",\"aa\",2)"
+    },
+    {
+      "expression": "TEXTBEFORE(\"左💡中💡右\",\"💡\",-1)",
+      "tag": "text-delimiters",
+      "expected": "左💡中",
+      "actual": "左💡中",
+      "agrees": true,
+      "readerFormula": "TEXTBEFORE(\"左💡中💡右\",\"💡\",-1)"
+    },
+    {
+      "expression": "TEXTAFTER(\"🙂?end\",\"?\",2,,,\"none\")",
+      "tag": "text-delimiters",
+      "expected": "none",
+      "actual": "none",
+      "agrees": true,
+      "readerFormula": "TEXTAFTER(\"🙂?end\",\"?\",2,,,\"none\")"
+    },
+    {
+      "expression": "WORKDAY.INTL(DATE(2024,1,5),1,7)",
+      "tag": "custom-working-calendar",
+      "expected": 45298,
+      "actual": 45298,
+      "agrees": true,
+      "readerFormula": "WORKDAY.INTL(DATE(2024,1,5),1,7)"
+    },
+    {
+      "expression": "WORKDAY.INTL(DATE(2024,1,5),1,,DATE(2024,1,8))",
+      "tag": "custom-working-calendar",
+      "expected": 45300,
+      "actual": 45300,
+      "agrees": true,
+      "readerFormula": "WORKDAY.INTL(DATE(2024,1,5),1,,DATE(2024,1,8))"
+    },
+    {
+      "expression": "WORKDAY.INTL(DATE(2024,1,7),-1.9,17)",
+      "tag": "custom-working-calendar",
+      "expected": 45296,
+      "actual": 45295,
+      "agrees": false,
+      "readerFormula": "WORKDAY.INTL(DATE(2024,1,7),-1.9,17)"
+    },
+    {
+      "expression": "WORKDAY.INTL(DATE(2024,1,5),1,\"0000000\")",
+      "tag": "custom-working-calendar",
+      "expected": 45297,
+      "actual": 45297,
+      "agrees": true,
+      "readerFormula": "WORKDAY.INTL(DATE(2024,1,5),1,\"0000000\")"
+    },
+    {
+      "expression": "WORKDAY.INTL(DATE(2024,1,6)+0.5,0,7)",
+      "tag": "custom-working-calendar",
+      "expected": 45297,
+      "actual": 45297,
+      "agrees": true,
+      "readerFormula": "WORKDAY.INTL(DATE(2024,1,6)+0.5,0,7)"
+    },
+    {
+      "expression": "WORKDAY.INTL(DATE(2024,1,5),1,\"1111111\")",
+      "tag": "custom-working-calendar",
+      "expected": {
+        "error": "#VALUE!"
+      },
+      "actual": {
+        "error": "#VALUE!"
+      },
+      "agrees": true,
+      "readerFormula": "WORKDAY.INTL(DATE(2024,1,5),1,\"1111111\")"
+    },
+    {
+      "expression": "WORKDAY.INTL(DATE(2024,1,5),1,0)",
+      "tag": "custom-working-calendar",
+      "expected": {
+        "error": "#NUM!"
+      },
+      "actual": {
+        "error": "#VALUE!"
+      },
+      "agrees": false,
+      "readerFormula": "WORKDAY.INTL(DATE(2024,1,5),1,0)"
+    },
+    {
+      "expression": "WORKDAY.INTL(DATE(2024,1,5),1,7.5)",
+      "tag": "custom-working-calendar",
+      "expected": {
+        "error": "#NUM!"
+      },
+      "actual": {
+        "error": "#VALUE!"
+      },
+      "agrees": false,
+      "readerFormula": "WORKDAY.INTL(DATE(2024,1,5),1,7.5)"
+    },
+    {
+      "expression": "WORKDAY.INTL(2958465,1,\"0000000\")",
+      "tag": "custom-working-calendar",
+      "expected": {
+        "error": "#NUM!"
+      },
+      "actual": 2958466,
+      "agrees": false,
+      "readerFormula": "WORKDAY.INTL(2958465,1,\"0000000\")"
+    },
+    {
+      "expression": "NETWORKDAYS.INTL(DATE(2024,1,5),DATE(2024,1,9),7)",
+      "tag": "custom-working-calendar",
+      "expected": 3,
+      "actual": 3,
+      "agrees": true,
+      "readerFormula": "NETWORKDAYS.INTL(DATE(2024,1,5),DATE(2024,1,9),7)"
+    },
+    {
+      "expression": "NETWORKDAYS.INTL(DATE(2024,1,9),DATE(2024,1,5),\"0000110\")",
+      "tag": "custom-working-calendar",
+      "expected": -3,
+      "actual": -3,
+      "agrees": true,
+      "readerFormula": "NETWORKDAYS.INTL(DATE(2024,1,9),DATE(2024,1,5),\"0000110\")"
+    },
+    {
+      "expression": "NETWORKDAYS.INTL(DATE(2024,1,5),DATE(2024,1,9),\"1111111\")",
+      "tag": "custom-working-calendar",
+      "expected": 0,
+      "actual": 0,
+      "agrees": true,
+      "readerFormula": "NETWORKDAYS.INTL(DATE(2024,1,5),DATE(2024,1,9),\"1111111\")"
+    },
+    {
+      "expression": "NETWORKDAYS.INTL(1,9,\"0001200\")",
+      "tag": "custom-working-calendar",
+      "expected": {
+        "error": "#VALUE!"
+      },
+      "actual": {
+        "error": "#VALUE!"
+      },
+      "agrees": true,
+      "readerFormula": "NETWORKDAYS.INTL(1,9,\"0001200\")"
+    },
+    {
+      "expression": "NETWORKDAYS.INTL(1,9,8)",
+      "tag": "custom-working-calendar",
+      "expected": {
+        "error": "#NUM!"
+      },
+      "actual": {
+        "error": "#VALUE!"
+      },
+      "agrees": false,
+      "readerFormula": "NETWORKDAYS.INTL(1,9,8)"
+    },
+    {
+      "expression": "NETWORKDAYS.INTL(1,9,7,A6)",
+      "tag": "custom-working-calendar",
+      "expected": {
+        "error": "#DIV/0!"
+      },
+      "actual": {
+        "error": "#DIV/0!"
+      },
+      "agrees": true,
+      "readerFormula": "NETWORKDAYS.INTL(1,9,7,A6)"
+    },
+    {
+      "expression": "NETWORKDAYS.INTL(1,9,7,G1:G5)",
+      "tag": "custom-working-calendar",
+      "expected": 3,
+      "actual": 3,
+      "agrees": true,
+      "readerFormula": "NETWORKDAYS.INTL(1,9,7,G1:G5)"
+    },
+    {
+      "expression": "NETWORKDAYS.INTL(59,61,\"0010000\")",
+      "tag": "custom-working-calendar",
+      "expected": 2,
+      "actual": 2,
+      "agrees": true,
+      "readerFormula": "NETWORKDAYS.INTL(59,61,\"0010000\")"
+    },
+    {
+      "expression": "NETWORKDAYS.INTL(0,2958465,\"0000000\")",
+      "tag": "custom-working-calendar",
+      "expected": 2958466,
+      "actual": 2958466,
+      "agrees": true,
+      "readerFormula": "NETWORKDAYS.INTL(0,2958465,\"0000000\")"
+    },
+    {
+      "expression": "WORKDAY(DATE(2024,1,5),1)",
+      "tag": "working-calendar",
+      "expected": 45299,
+      "actual": 45299,
+      "agrees": true,
+      "readerFormula": "WORKDAY(DATE(2024,1,5),1)"
+    },
+    {
+      "expression": "WORKDAY(DATE(2024,1,5),1.9,DATE(2024,1,8))",
+      "tag": "working-calendar",
+      "expected": 45300,
+      "actual": 45300,
+      "agrees": true,
+      "readerFormula": "WORKDAY(DATE(2024,1,5),1.9,DATE(2024,1,8))"
+    },
+    {
+      "expression": "WORKDAY(DATE(2024,1,9),-1.9,DATE(2024,1,8))",
+      "tag": "working-calendar",
+      "expected": 45296,
+      "actual": 45296,
+      "agrees": true,
+      "readerFormula": "WORKDAY(DATE(2024,1,9),-1.9,DATE(2024,1,8))"
+    },
+    {
+      "expression": "WORKDAY(DATE(2024,1,6)+0.5,0.9)",
+      "tag": "working-calendar",
+      "expected": 45297,
+      "actual": 45297,
+      "agrees": true,
+      "readerFormula": "WORKDAY(DATE(2024,1,6)+0.5,0.9)"
+    },
+    {
+      "expression": "WORKDAY(\"2024-01-05\",1)",
+      "tag": "working-calendar",
+      "expected": 45299,
+      "actual": 45299,
+      "agrees": true,
+      "readerFormula": "WORKDAY(\"2024-01-05\",1)"
+    },
+    {
+      "expression": "WORKDAY(DATE(2024,2,28),2)",
+      "tag": "working-calendar",
+      "expected": 45352,
+      "actual": 45352,
+      "agrees": true,
+      "readerFormula": "WORKDAY(DATE(2024,2,28),2)"
+    },
+    {
+      "expression": "WORKDAY(62,1)",
+      "tag": "working-calendar",
+      "expected": 65,
+      "actual": 65,
+      "agrees": true,
+      "readerFormula": "WORKDAY(62,1)"
+    },
+    {
+      "expression": "WORKDAY(2958465,1)",
+      "tag": "working-calendar",
+      "expected": {
+        "error": "#NUM!"
+      },
+      "actual": 2958468,
+      "agrees": false,
+      "readerFormula": "WORKDAY(2958465,1)"
+    },
+    {
+      "expression": "WORKDAY(0,-1)",
+      "tag": "working-calendar",
+      "expected": {
+        "error": "#NUM!"
+      },
+      "actual": -1,
+      "agrees": false,
+      "readerFormula": "WORKDAY(0,-1)"
+    },
+    {
+      "expression": "WORKDAY(DATE(2000,1,3),100000)",
+      "tag": "working-calendar",
+      "expected": 176528,
+      "actual": 176528,
+      "agrees": true,
+      "readerFormula": "WORKDAY(DATE(2000,1,3),100000)"
+    },
+    {
+      "expression": "NETWORKDAYS(DATE(2024,1,5),DATE(2024,1,9))",
+      "tag": "working-calendar",
+      "expected": 3,
+      "actual": 3,
+      "agrees": true,
+      "readerFormula": "NETWORKDAYS(DATE(2024,1,5),DATE(2024,1,9))"
+    },
+    {
+      "expression": "NETWORKDAYS(DATE(2024,1,9),DATE(2024,1,5),DATE(2024,1,8))",
+      "tag": "working-calendar",
+      "expected": -2,
+      "actual": -2,
+      "agrees": true,
+      "readerFormula": "NETWORKDAYS(DATE(2024,1,9),DATE(2024,1,5),DATE(2024,1,8))"
+    },
+    {
+      "expression": "NETWORKDAYS(DATE(2024,1,6),DATE(2024,1,6))",
+      "tag": "working-calendar",
+      "expected": 0,
+      "actual": 0,
+      "agrees": true,
+      "readerFormula": "NETWORKDAYS(DATE(2024,1,6),DATE(2024,1,6))"
+    },
+    {
+      "expression": "NETWORKDAYS(8,7)",
+      "tag": "working-calendar",
+      "expected": 0,
+      "actual": 0,
+      "agrees": true,
+      "readerFormula": "NETWORKDAYS(8,7)"
+    },
+    {
+      "expression": "NETWORKDAYS(1,9,G1:G5)",
+      "tag": "working-calendar",
+      "expected": 4,
+      "actual": 4,
+      "agrees": true,
+      "readerFormula": "NETWORKDAYS(1,9,G1:G5)"
+    },
+    {
+      "expression": "NETWORKDAYS(1,9,G5:G1)",
+      "tag": "working-calendar",
+      "expected": 4,
+      "actual": 4,
+      "agrees": true,
+      "readerFormula": "NETWORKDAYS(1,9,G5:G1)"
+    },
+    {
+      "expression": "NETWORKDAYS(1,9,A4:A5)",
+      "tag": "working-calendar",
+      "expected": 6,
+      "actual": 6,
+      "agrees": true,
+      "readerFormula": "NETWORKDAYS(1,9,A4:A5)"
+    },
+    {
+      "expression": "NETWORKDAYS(1,9,A6)",
+      "tag": "working-calendar",
+      "expected": {
+        "error": "#DIV/0!"
+      },
+      "actual": {
+        "error": "#DIV/0!"
+      },
+      "agrees": true,
+      "readerFormula": "NETWORKDAYS(1,9,A6)"
+    },
+    {
+      "expression": "NETWORKDAYS(1,9,\"bad\")",
+      "tag": "working-calendar",
+      "expected": {
+        "error": "#VALUE!"
+      },
+      "actual": {
+        "error": "#VALUE!"
+      },
+      "agrees": true,
+      "readerFormula": "NETWORKDAYS(1,9,\"bad\")"
+    },
+    {
+      "expression": "NETWORKDAYS(59,61)",
+      "tag": "working-calendar",
+      "expected": 3,
+      "actual": 3,
+      "agrees": true,
+      "readerFormula": "NETWORKDAYS(59,61)"
+    },
+    {
+      "expression": "NETWORKDAYS(DATE(2000,1,3),DATE(2000,1,3)+139999)",
+      "tag": "working-calendar",
+      "expected": 100000,
+      "actual": 100000,
+      "agrees": true,
+      "readerFormula": "NETWORKDAYS(DATE(2000,1,3),DATE(2000,1,3)+139999)"
+    },
+    {
+      "expression": "\"x\"<TRUE",
+      "tag": "mixed-type-comparison",
+      "expected": true,
+      "actual": false,
+      "agrees": false,
+      "readerFormula": "\"x\"<TRUE()"
+    },
+    {
+      "expression": "TRUE>\"x\"",
+      "tag": "mixed-type-comparison",
+      "expected": true,
+      "actual": false,
+      "agrees": false,
+      "readerFormula": "TRUE()>\"x\""
+    },
+    {
+      "expression": "TRUE<\"x\"",
+      "tag": "mixed-type-comparison",
+      "expected": false,
+      "actual": true,
+      "agrees": false,
+      "readerFormula": "TRUE()<\"x\""
+    },
+    {
+      "expression": "\"x\">TRUE",
+      "tag": "mixed-type-comparison",
+      "expected": false,
+      "actual": true,
+      "agrees": false,
+      "readerFormula": "\"x\">TRUE()"
+    },
+    {
+      "expression": "1<\"1\"",
+      "tag": "mixed-type-comparison",
+      "expected": true,
+      "actual": true,
+      "agrees": true,
+      "readerFormula": "1<\"1\""
+    },
+    {
+      "expression": "TRUE&\"/\"&FALSE",
+      "tag": "boolean-concatenation",
+      "expected": "TRUE/FALSE",
+      "actual": "1/0",
+      "agrees": false,
+      "readerFormula": "TRUE()&\"/\"&FALSE()"
+    },
+    {
+      "expression": "ROUNDUP(3.14159,3)",
+      "tag": "ms-roundup",
+      "expected": 3.142,
+      "actual": 3.142,
+      "agrees": true,
+      "readerFormula": "ROUNDUP(3.14159,3)"
+    },
+    {
+      "expression": "ROUNDUP(-3.14159,1)",
+      "tag": "ms-roundup",
+      "expected": -3.2,
+      "actual": -3.2,
+      "agrees": true,
+      "readerFormula": "ROUNDUP(-3.14159,1)"
+    },
+    {
+      "expression": "ROUNDUP(31415.92654,-2)",
+      "tag": "ms-roundup",
+      "expected": 31500,
+      "actual": 31500,
+      "agrees": true,
+      "readerFormula": "ROUNDUP(31415.92654,-2)"
+    },
+    {
+      "expression": "ROUNDUP(1.1,2)",
+      "tag": "decimal-quantization",
+      "expected": 1.1,
+      "actual": 1.1,
+      "agrees": true,
+      "readerFormula": "ROUNDUP(1.1,2)"
+    },
+    {
+      "expression": "ROUNDUP(1.005,2)",
+      "tag": "decimal-quantization",
+      "expected": 1.01,
+      "actual": 1.01,
+      "agrees": true,
+      "readerFormula": "ROUNDUP(1.005,2)"
+    },
+    {
+      "expression": "ROUNDUP(1.23,1.9)",
+      "tag": "truncated-digits",
+      "expected": 1.3,
+      "actual": 1.3,
+      "agrees": true,
+      "readerFormula": "ROUNDUP(1.23,1.9)"
+    },
+    {
+      "expression": "ROUNDDOWN(-3.14159,1)",
+      "tag": "ms-rounddown",
+      "expected": -3.1,
+      "actual": -3.1,
+      "agrees": true,
+      "readerFormula": "ROUNDDOWN(-3.14159,1)"
+    },
+    {
+      "expression": "ROUNDDOWN(31415.92654,-2)",
+      "tag": "ms-rounddown",
+      "expected": 31400,
+      "actual": 31400,
+      "agrees": true,
+      "readerFormula": "ROUNDDOWN(31415.92654,-2)"
+    },
+    {
+      "expression": "ROUNDDOWN(0.29,2)",
+      "tag": "decimal-quantization",
+      "expected": 0.29,
+      "actual": 0.29,
+      "agrees": true,
+      "readerFormula": "ROUNDDOWN(0.29,2)"
+    },
+    {
+      "expression": "ROUNDDOWN(1.005,2)",
+      "tag": "decimal-quantization",
+      "expected": 1,
+      "actual": 1,
+      "agrees": true,
+      "readerFormula": "ROUNDDOWN(1.005,2)"
+    },
+    {
+      "expression": "ROUNDUP(0,-1000)",
+      "tag": "binary64-boundary",
+      "expected": 0,
+      "actual": 0,
+      "agrees": true,
+      "readerFormula": "ROUNDUP(0,-1000)"
+    },
+    {
+      "expression": "ROUNDDOWN(1,-1000)",
+      "tag": "binary64-boundary",
+      "expected": 0,
+      "actual": 0,
+      "agrees": true,
+      "readerFormula": "ROUNDDOWN(1,-1000)"
+    },
+    {
+      "expression": "ROUNDUP(1,-1000)",
+      "tag": "binary64-boundary",
+      "expected": {
+        "error": "#NUM!"
+      },
+      "actual": 0,
+      "agrees": false,
+      "readerFormula": "ROUNDUP(1,-1000)"
+    },
+    {
+      "expression": "ROUNDUP(1e308,2)",
+      "tag": "binary64-boundary",
+      "expected": 1e+308,
+      "actual": 1e+308,
+      "agrees": true,
+      "readerFormula": "ROUNDUP(1E+308,2)"
+    },
+    {
+      "expression": "INT(-8.9)",
+      "tag": "ms-int",
+      "expected": -9,
+      "actual": -9,
+      "agrees": true,
+      "readerFormula": "INT(-8.9)"
+    },
+    {
+      "expression": "INT(8.9)",
+      "tag": "ms-int",
+      "expected": 8,
+      "actual": 8,
+      "agrees": true,
+      "readerFormula": "INT(8.9)"
+    },
+    {
+      "expression": "MOD(3,2)",
+      "tag": "ms-mod",
+      "expected": 1,
+      "actual": 1,
+      "agrees": true,
+      "readerFormula": "MOD(3,2)"
+    },
+    {
+      "expression": "MOD(-3,2)",
+      "tag": "ms-mod",
+      "expected": 1,
+      "actual": 1,
+      "agrees": true,
+      "readerFormula": "MOD(-3,2)"
+    },
+    {
+      "expression": "MOD(3,-2)",
+      "tag": "ms-mod",
+      "expected": -1,
+      "actual": -1,
+      "agrees": true,
+      "readerFormula": "MOD(3,-2)"
+    },
+    {
+      "expression": "MOD(-3,-2)",
+      "tag": "ms-mod",
+      "expected": -1,
+      "actual": -1,
+      "agrees": true,
+      "readerFormula": "MOD(-3,-2)"
+    },
+    {
+      "expression": "MOD(0.3,0.1)",
+      "tag": "decimal-quantization",
+      "expected": 0,
+      "actual": 0,
+      "agrees": true,
+      "readerFormula": "MOD(0.3,0.1)"
+    },
+    {
+      "expression": "MOD(-0.3,0.2)",
+      "tag": "decimal-quantization",
+      "expected": 0.1,
+      "actual": 0.1,
+      "agrees": true,
+      "readerFormula": "MOD(-0.3,0.2)"
+    },
+    {
+      "expression": "MOD(2,0)",
+      "tag": "ms-mod",
+      "expected": {
+        "error": "#DIV/0!"
+      },
+      "actual": {
+        "error": "#DIV/0!"
+      },
+      "agrees": true,
+      "readerFormula": "MOD(2,0)"
+    },
+    {
+      "expression": "IFNA(IFS(FALSE,1),\"missing\")",
+      "tag": "ms-ifna",
+      "expected": "missing",
+      "actual": "missing",
+      "agrees": true,
+      "readerFormula": "IFNA(IFS(FALSE(),1),\"missing\")"
+    },
+    {
+      "expression": "IFNA(1/0,\"missing\")",
+      "tag": "ms-ifna",
+      "expected": {
+        "error": "#DIV/0!"
+      },
+      "actual": {
+        "error": "#DIV/0!"
+      },
+      "agrees": true,
+      "readerFormula": "IFNA(1/0,\"missing\")"
+    },
+    {
+      "expression": "IFNA(2,1/0)",
+      "tag": "lazy-ifna",
+      "expected": 2,
+      "actual": 2,
+      "agrees": true,
+      "readerFormula": "IFNA(2,1/0)"
+    },
+    {
+      "expression": "IFS(FALSE,1,TRUE,2,TRUE,3)",
+      "tag": "ms-ifs",
+      "expected": 2,
+      "actual": 2,
+      "agrees": true,
+      "readerFormula": "IFS(FALSE(),1,TRUE(),2,TRUE(),3)"
+    },
+    {
+      "expression": "IFS(FALSE,1)",
+      "tag": "ms-ifs",
+      "expected": {
+        "error": "#N/A"
+      },
+      "actual": {
+        "error": "#N/A"
+      },
+      "agrees": true,
+      "readerFormula": "IFS(FALSE(),1)"
+    },
+    {
+      "expression": "IFS(TRUE,7,TRUE,1/0)",
+      "tag": "lazy-ifs-profile",
+      "expected": 7,
+      "actual": 7,
+      "agrees": true,
+      "readerFormula": "IFS(TRUE(),7,TRUE(),1/0)"
+    },
+    {
+      "expression": "IFS(FALSE,1/0,TRUE,7)",
+      "tag": "lazy-ifs-profile",
+      "expected": 7,
+      "actual": 7,
+      "agrees": true,
+      "readerFormula": "IFS(FALSE(),1/0,TRUE(),7)"
+    },
+    {
+      "expression": "IFS(TRUE,7,FALSE)",
+      "tag": "arity",
+      "expected": {
+        "error": "#VALUE!"
+      },
+      "actual": 7,
+      "agrees": false,
+      "readerFormula": "IFS(TRUE(),7,FALSE())"
+    },
+    {
+      "expression": "IFS(1/0,7,TRUE,8)",
+      "tag": "error-propagation",
+      "expected": {
+        "error": "#DIV/0!"
+      },
+      "actual": {
+        "error": "#DIV/0!"
+      },
+      "agrees": true,
+      "readerFormula": "IFS(1/0,7,TRUE(),8)"
+    },
+    {
+      "expression": "DATE(1900,1,1)",
+      "tag": "date-1900",
+      "expected": 1,
+      "actual": 2,
+      "agrees": false,
+      "readerFormula": "DATE(1900,1,1)"
+    },
+    {
+      "expression": "DATE(1900,2,29)",
+      "tag": "date-1900-leap-compatibility",
+      "expected": 60,
+      "actual": 61,
+      "agrees": false,
+      "readerFormula": "DATE(1900,2,29)"
+    },
+    {
+      "expression": "DATE(1900,3,0)",
+      "tag": "date-1900-leap-compatibility",
+      "expected": 60,
+      "actual": 60,
+      "agrees": true,
+      "readerFormula": "DATE(1900,3,0)"
+    },
+    {
+      "expression": "DATE(1900,1,60)",
+      "tag": "date-1900-leap-compatibility",
+      "expected": 60,
+      "actual": 61,
+      "agrees": false,
+      "readerFormula": "DATE(1900,1,60)"
+    },
+    {
+      "expression": "DATE(1900,2,30)",
+      "tag": "date-overflow",
+      "expected": 61,
+      "actual": 62,
+      "agrees": false,
+      "readerFormula": "DATE(1900,2,30)"
+    },
+    {
+      "expression": "DATE(2024,13,1)",
+      "tag": "date-overflow",
+      "expected": 45658,
+      "actual": 45658,
+      "agrees": true,
+      "readerFormula": "DATE(2024,13,1)"
+    },
+    {
+      "expression": "DATE(2024,3,0)",
+      "tag": "date-overflow",
+      "expected": 45351,
+      "actual": 45351,
+      "agrees": true,
+      "readerFormula": "DATE(2024,3,0)"
+    },
+    {
+      "expression": "DATE(24,2,29)",
+      "tag": "date-year-offset",
+      "expected": 8826,
+      "actual": 45351,
+      "agrees": false,
+      "readerFormula": "DATE(24,2,29)"
+    },
+    {
+      "expression": "DATE(-1,1,1)",
+      "tag": "date-range",
+      "expected": {
+        "error": "#NUM!"
+      },
+      "actual": {
+        "error": "#VALUE!"
+      },
+      "agrees": false,
+      "readerFormula": "DATE(-1,1,1)"
+    },
+    {
+      "expression": "DATE(10000,1,1)",
+      "tag": "date-range",
+      "expected": {
+        "error": "#NUM!"
+      },
+      "actual": 2958466,
+      "agrees": false,
+      "readerFormula": "DATE(10000,1,1)"
+    },
+    {
+      "expression": "DATE(9999,12,31)",
+      "tag": "date-range",
+      "expected": 2958465,
+      "actual": 2958465,
+      "agrees": true,
+      "readerFormula": "DATE(9999,12,31)"
+    },
+    {
+      "expression": "YEAR(60)",
+      "tag": "date-1900-leap-compatibility",
+      "expected": 1900,
+      "actual": 1900,
+      "agrees": true,
+      "readerFormula": "YEAR(60)"
+    },
+    {
+      "expression": "MONTH(60)",
+      "tag": "date-1900-leap-compatibility",
+      "expected": 2,
+      "actual": 2,
+      "agrees": true,
+      "readerFormula": "MONTH(60)"
+    },
+    {
+      "expression": "DAY(60)",
+      "tag": "date-1900-leap-compatibility",
+      "expected": 29,
+      "actual": 28,
+      "agrees": false,
+      "readerFormula": "DAY(60)"
+    },
+    {
+      "expression": "DAY(61)",
+      "tag": "date-1900",
+      "expected": 1,
+      "actual": 1,
+      "agrees": true,
+      "readerFormula": "DAY(61)"
+    },
+    {
+      "expression": "YEAR(0)",
+      "tag": "date-zero",
+      "expected": 1900,
+      "actual": 1899,
+      "agrees": false,
+      "readerFormula": "YEAR(0)"
+    },
+    {
+      "expression": "MONTH(0)",
+      "tag": "date-zero",
+      "expected": 1,
+      "actual": 12,
+      "agrees": false,
+      "readerFormula": "MONTH(0)"
+    },
+    {
+      "expression": "DAY(0)",
+      "tag": "date-zero",
+      "expected": 0,
+      "actual": 30,
+      "agrees": false,
+      "readerFormula": "DAY(0)"
+    },
+    {
+      "expression": "DAY(45351.75)",
+      "tag": "date-fraction",
+      "expected": 29,
+      "actual": 29,
+      "agrees": true,
+      "readerFormula": "DAY(45351.75)"
+    },
+    {
+      "expression": "DAYS(61,59)",
+      "tag": "date-1900-leap-compatibility",
+      "expected": 2,
+      "actual": 2,
+      "agrees": true,
+      "readerFormula": "DAYS(61,59)"
+    },
+    {
+      "expression": "DAYS(2.75,1.25)",
+      "tag": "date-fraction",
+      "expected": 1.5,
+      "actual": 1.5,
+      "agrees": true,
+      "readerFormula": "DAYS(2.75,1.25)"
+    },
+    {
+      "expression": "DAYS(\"2024-03-01\",\"2024-02-28\")",
+      "tag": "date-iso",
+      "expected": 2,
+      "actual": 2,
+      "agrees": true,
+      "readerFormula": "DAYS(\"2024-03-01\",\"2024-02-28\")"
+    },
+    {
+      "expression": "YEAR(\"2024-02-29\")",
+      "tag": "date-iso",
+      "expected": 2024,
+      "actual": 2024,
+      "agrees": true,
+      "readerFormula": "YEAR(\"2024-02-29\")"
+    },
+    {
+      "expression": "DAY(\"2023-02-29\")",
+      "tag": "date-invalid-iso",
+      "expected": {
+        "error": "#VALUE!"
+      },
+      "actual": {
+        "error": "#VALUE!"
+      },
+      "agrees": true,
+      "readerFormula": "DAY(\"2023-02-29\")"
+    },
+    {
+      "expression": "EDATE(DATE(2011,1,15),1)",
+      "tag": "date-month-shift",
+      "expected": 40589,
+      "actual": 40589,
+      "agrees": true,
+      "readerFormula": "EDATE(DATE(2011,1,15),1)"
+    },
+    {
+      "expression": "EDATE(DATE(2024,1,31)+0.75,1.9)",
+      "tag": "date-month-shift",
+      "expected": 45351,
+      "actual": 45351,
+      "agrees": true,
+      "readerFormula": "EDATE(DATE(2024,1,31)+0.75,1.9)"
+    },
+    {
+      "expression": "EDATE(DATE(2024,3,31),-1.9)",
+      "tag": "date-month-shift",
+      "expected": 45351,
+      "actual": 45351,
+      "agrees": true,
+      "readerFormula": "EDATE(DATE(2024,3,31),-1.9)"
+    },
+    {
+      "expression": "EDATE(DATE(2024,2,28),0)",
+      "tag": "date-month-shift",
+      "expected": 45350,
+      "actual": 45350,
+      "agrees": true,
+      "readerFormula": "EDATE(DATE(2024,2,28),0)"
+    },
+    {
+      "expression": "EDATE(\"2023-01-31\",1)",
+      "tag": "date-month-shift",
+      "expected": 44985,
+      "actual": 44985,
+      "agrees": true,
+      "readerFormula": "EDATE(\"2023-01-31\",1)"
+    },
+    {
+      "expression": "EDATE(DATE(2024,12,31),1)",
+      "tag": "date-month-shift",
+      "expected": 45688,
+      "actual": 45688,
+      "agrees": true,
+      "readerFormula": "EDATE(DATE(2024,12,31),1)"
+    },
+    {
+      "expression": "EDATE(DATE(2100,1,31),1)",
+      "tag": "date-month-shift",
+      "expected": 73109,
+      "actual": 73109,
+      "agrees": true,
+      "readerFormula": "EDATE(DATE(2100,1,31),1)"
+    },
+    {
+      "expression": "EDATE(31,1)",
+      "tag": "date-month-shift",
+      "expected": 60,
+      "actual": 60,
+      "agrees": true,
+      "readerFormula": "EDATE(31,1)"
+    },
+    {
+      "expression": "EDATE(60,1)",
+      "tag": "date-month-shift",
+      "expected": 89,
+      "actual": 88,
+      "agrees": false,
+      "readerFormula": "EDATE(60,1)"
+    },
+    {
+      "expression": "EDATE(0,1)",
+      "tag": "date-month-shift",
+      "expected": 31,
+      "actual": 31,
+      "agrees": true,
+      "readerFormula": "EDATE(0,1)"
+    },
+    {
+      "expression": "EDATE(-1,1)",
+      "tag": "date-month-shift",
+      "expected": {
+        "error": "#NUM!"
+      },
+      "actual": 30,
+      "agrees": false,
+      "readerFormula": "EDATE(-1,1)"
+    },
+    {
+      "expression": "EDATE(1,1e20)",
+      "tag": "date-month-shift",
+      "expected": {
+        "error": "#NUM!"
+      },
+      "actual": {
+        "error": "#VALUE!"
+      },
+      "agrees": false,
+      "readerFormula": "EDATE(1,1E+020)"
+    },
+    {
+      "expression": "EDATE(A6,1)",
+      "tag": "date-month-shift",
+      "expected": {
+        "error": "#DIV/0!"
+      },
+      "actual": {
+        "error": "#DIV/0!"
+      },
+      "agrees": true,
+      "readerFormula": "EDATE(A6,1)"
+    },
+    {
+      "expression": "EDATE(\"2023-02-29\",1)",
+      "tag": "date-month-shift",
+      "expected": {
+        "error": "#VALUE!"
+      },
+      "actual": {
+        "error": "#VALUE!"
+      },
+      "agrees": true,
+      "readerFormula": "EDATE(\"2023-02-29\",1)"
+    },
+    {
+      "expression": "EDATE(1)",
+      "tag": "date-month-shift",
+      "expected": {
+        "error": "#VALUE!"
+      },
+      "actual": {
+        "error": "#VALUE!"
+      },
+      "agrees": true,
+      "readerFormula": "EDATE(1)"
+    },
+    {
+      "expression": "EOMONTH(DATE(2011,1,1),-3)",
+      "tag": "date-month-shift",
+      "expected": 40482,
+      "actual": 40482,
+      "agrees": true,
+      "readerFormula": "EOMONTH(DATE(2011,1,1),-3)"
+    },
+    {
+      "expression": "EOMONTH(DATE(2011,1,1),1)",
+      "tag": "date-month-shift",
+      "expected": 40602,
+      "actual": 40602,
+      "agrees": true,
+      "readerFormula": "EOMONTH(DATE(2011,1,1),1)"
+    },
+    {
+      "expression": "EOMONTH(45350.75,0)",
+      "tag": "date-month-shift",
+      "expected": 45351,
+      "actual": 45351,
+      "agrees": true,
+      "readerFormula": "EOMONTH(45350.75,0)"
+    },
+    {
+      "expression": "EOMONTH(\"2024-02-15\",1.9)",
+      "tag": "date-month-shift",
+      "expected": 45382,
+      "actual": 45382,
+      "agrees": true,
+      "readerFormula": "EOMONTH(\"2024-02-15\",1.9)"
+    },
+    {
+      "expression": "EOMONTH(61,-1)",
+      "tag": "date-month-shift",
+      "expected": 60,
+      "actual": 60,
+      "agrees": true,
+      "readerFormula": "EOMONTH(61,-1)"
+    },
+    {
+      "expression": "EOMONTH(0,0)",
+      "tag": "date-month-shift",
+      "expected": 0,
+      "actual": 1,
+      "agrees": false,
+      "readerFormula": "EOMONTH(0,0)"
+    },
+    {
+      "expression": "EOMONTH(2958465,0)",
+      "tag": "date-month-shift",
+      "expected": 2958465,
+      "actual": 2958465,
+      "agrees": true,
+      "readerFormula": "EOMONTH(2958465,0)"
+    },
+    {
+      "expression": "EOMONTH(2958465,1)",
+      "tag": "date-month-shift",
+      "expected": {
+        "error": "#NUM!"
+      },
+      "actual": 2958496,
+      "agrees": false,
+      "readerFormula": "EOMONTH(2958465,1)"
+    },
+    {
+      "expression": "WEEKDAY(DATE(2024,1,7)+0.75)",
+      "tag": "date-week",
+      "expected": 1,
+      "actual": 1,
+      "agrees": true,
+      "readerFormula": "WEEKDAY(DATE(2024,1,7)+0.75)"
+    },
+    {
+      "expression": "WEEKDAY(DATE(2024,1,7),2.9)",
+      "tag": "date-week",
+      "expected": 7,
+      "actual": 7,
+      "agrees": true,
+      "readerFormula": "WEEKDAY(DATE(2024,1,7),2.9)"
+    },
+    {
+      "expression": "WEEKDAY(DATE(2024,1,7),3)",
+      "tag": "date-week",
+      "expected": 6,
+      "actual": 6,
+      "agrees": true,
+      "readerFormula": "WEEKDAY(DATE(2024,1,7),3)"
+    },
+    {
+      "expression": "WEEKDAY(DATE(2024,1,7),11)",
+      "tag": "date-week",
+      "expected": 7,
+      "actual": 7,
+      "agrees": true,
+      "readerFormula": "WEEKDAY(DATE(2024,1,7),11)"
+    },
+    {
+      "expression": "WEEKDAY(DATE(2024,1,7),12)",
+      "tag": "date-week",
+      "expected": 6,
+      "actual": 6,
+      "agrees": true,
+      "readerFormula": "WEEKDAY(DATE(2024,1,7),12)"
+    },
+    {
+      "expression": "WEEKDAY(DATE(2024,1,7),13)",
+      "tag": "date-week",
+      "expected": 5,
+      "actual": 5,
+      "agrees": true,
+      "readerFormula": "WEEKDAY(DATE(2024,1,7),13)"
+    },
+    {
+      "expression": "WEEKDAY(DATE(2024,1,7),14)",
+      "tag": "date-week",
+      "expected": 4,
+      "actual": 4,
+      "agrees": true,
+      "readerFormula": "WEEKDAY(DATE(2024,1,7),14)"
+    },
+    {
+      "expression": "WEEKDAY(DATE(2024,1,7),15)",
+      "tag": "date-week",
+      "expected": 3,
+      "actual": 3,
+      "agrees": true,
+      "readerFormula": "WEEKDAY(DATE(2024,1,7),15)"
+    },
+    {
+      "expression": "WEEKDAY(DATE(2024,1,7),16)",
+      "tag": "date-week",
+      "expected": 2,
+      "actual": 2,
+      "agrees": true,
+      "readerFormula": "WEEKDAY(DATE(2024,1,7),16)"
+    },
+    {
+      "expression": "WEEKDAY(DATE(2024,1,7),17)",
+      "tag": "date-week",
+      "expected": 1,
+      "actual": 1,
+      "agrees": true,
+      "readerFormula": "WEEKDAY(DATE(2024,1,7),17)"
+    },
+    {
+      "expression": "WEEKDAY(1,21)",
+      "tag": "date-week",
+      "expected": {
+        "error": "#NUM!"
+      },
+      "actual": {
+        "error": "#VALUE!"
+      },
+      "agrees": false,
+      "readerFormula": "WEEKDAY(1,21)"
+    },
+    {
+      "expression": "WEEKDAY(0)",
+      "tag": "date-week",
+      "expected": 7,
+      "actual": 7,
+      "agrees": true,
+      "readerFormula": "WEEKDAY(0)"
+    },
+    {
+      "expression": "WEEKDAY(1)",
+      "tag": "date-week",
+      "expected": 1,
+      "actual": 1,
+      "agrees": true,
+      "readerFormula": "WEEKDAY(1)"
+    },
+    {
+      "expression": "WEEKDAY(59)",
+      "tag": "date-week",
+      "expected": 3,
+      "actual": 3,
+      "agrees": true,
+      "readerFormula": "WEEKDAY(59)"
+    },
+    {
+      "expression": "WEEKDAY(60)",
+      "tag": "date-week",
+      "expected": 4,
+      "actual": 4,
+      "agrees": true,
+      "readerFormula": "WEEKDAY(60)"
+    },
+    {
+      "expression": "WEEKDAY(61)",
+      "tag": "date-week",
+      "expected": 5,
+      "actual": 5,
+      "agrees": true,
+      "readerFormula": "WEEKDAY(61)"
+    },
+    {
+      "expression": "WEEKNUM(DATE(2024,1,7),1)",
+      "tag": "date-week",
+      "expected": 2,
+      "actual": 2,
+      "agrees": true,
+      "readerFormula": "WEEKNUM(DATE(2024,1,7),1)"
+    },
+    {
+      "expression": "WEEKNUM(DATE(2024,1,7),2)",
+      "tag": "date-week",
+      "expected": 1,
+      "actual": 1,
+      "agrees": true,
+      "readerFormula": "WEEKNUM(DATE(2024,1,7),2)"
+    },
+    {
+      "expression": "WEEKNUM(DATE(2024,1,7),12)",
+      "tag": "date-week",
+      "expected": 2,
+      "actual": 2,
+      "agrees": true,
+      "readerFormula": "WEEKNUM(DATE(2024,1,7),12)"
+    },
+    {
+      "expression": "WEEKNUM(1,2)",
+      "tag": "date-week",
+      "expected": 1,
+      "actual": 53,
+      "agrees": false,
+      "readerFormula": "WEEKNUM(1,2)"
+    },
+    {
+      "expression": "WEEKNUM(60)",
+      "tag": "date-week",
+      "expected": 9,
+      "actual": 9,
+      "agrees": true,
+      "readerFormula": "WEEKNUM(60,1)"
+    },
+    {
+      "expression": "WEEKNUM(DATE(2021,1,1),3)",
+      "tag": "date-week",
+      "expected": {
+        "error": "#NUM!"
+      },
+      "actual": {
+        "error": "#VALUE!"
+      },
+      "agrees": false,
+      "readerFormula": "WEEKNUM(DATE(2021,1,1),3)"
+    },
+    {
+      "expression": "WEEKNUM(DATE(2021,1,1),21)",
+      "tag": "date-week",
+      "expected": 53,
+      "actual": 53,
+      "agrees": true,
+      "readerFormula": "WEEKNUM(DATE(2021,1,1),21)"
+    },
+    {
+      "expression": "WEEKNUM(DATE(2021,1,1))",
+      "tag": "date-week",
+      "expected": 1,
+      "actual": 1,
+      "agrees": true,
+      "readerFormula": "WEEKNUM(DATE(2021,1,1),1)"
+    },
+    {
+      "expression": "WEEKNUM(DATE(2020,12,31))",
+      "tag": "date-week",
+      "expected": 53,
+      "actual": 1,
+      "agrees": false,
+      "readerFormula": "WEEKNUM(DATE(2020,12,31),1)"
+    },
+    {
+      "expression": "ISOWEEKNUM(DATE(2018,12,31))",
+      "tag": "date-week",
+      "expected": 1,
+      "actual": 1,
+      "agrees": true,
+      "readerFormula": "ISOWEEKNUM(DATE(2018,12,31))"
+    },
+    {
+      "expression": "ISOWEEKNUM(DATE(2022,1,1))",
+      "tag": "date-week",
+      "expected": 52,
+      "actual": 52,
+      "agrees": true,
+      "readerFormula": "ISOWEEKNUM(DATE(2022,1,1))"
+    },
+    {
+      "expression": "ISOWEEKNUM(\"2021-01-04\")",
+      "tag": "date-week",
+      "expected": 1,
+      "actual": 1,
+      "agrees": true,
+      "readerFormula": "ISOWEEKNUM(\"2021-01-04\")"
+    },
+    {
+      "expression": "ISOWEEKNUM(60)",
+      "tag": "date-week",
+      "expected": 9,
+      "actual": 9,
+      "agrees": true,
+      "readerFormula": "ISOWEEKNUM(60)"
+    },
+    {
+      "expression": "ISOWEEKNUM(2958465.9)",
+      "tag": "date-week",
+      "expected": 52,
+      "actual": 52,
+      "agrees": true,
+      "readerFormula": "ISOWEEKNUM(2958465.9)"
+    },
+    {
+      "expression": "ISOWEEKNUM(2958466)",
+      "tag": "date-week",
+      "expected": {
+        "error": "#NUM!"
+      },
+      "actual": 52,
+      "agrees": false,
+      "readerFormula": "ISOWEEKNUM(2958466)"
+    },
+    {
+      "expression": "WEEKNUM(-1)",
+      "tag": "date-week",
+      "expected": {
+        "error": "#NUM!"
+      },
+      "actual": 52,
+      "agrees": false,
+      "readerFormula": "WEEKNUM(-1,1)"
+    },
+    {
+      "expression": "WEEKDAY(1,A6)",
+      "tag": "date-week",
+      "expected": {
+        "error": "#DIV/0!"
+      },
+      "actual": {
+        "error": "#DIV/0!"
+      },
+      "agrees": true,
+      "readerFormula": "WEEKDAY(1,A6)"
+    },
+    {
+      "expression": "ISOWEEKNUM(\"2024-02-30\")",
+      "tag": "date-week",
+      "expected": {
+        "error": "#VALUE!"
+      },
+      "actual": {
+        "error": "#VALUE!"
+      },
+      "agrees": true,
+      "readerFormula": "ISOWEEKNUM(\"2024-02-30\")"
+    },
+    {
+      "expression": "TODAY()=INT(NOW())",
+      "tag": "date-volatile",
+      "expected": true,
+      "actual": true,
+      "agrees": true,
+      "readerFormula": "TODAY()=INT(NOW())"
+    },
+    {
+      "expression": "NOW()-NOW()",
+      "tag": "date-volatile",
+      "expected": 0,
+      "actual": -1.15740740740741e-11,
+      "agrees": false,
+      "readerFormula": "NOW()-NOW()"
+    },
+    {
+      "expression": "AND(NOW()>=TODAY(),NOW()<TODAY()+1)",
+      "tag": "date-volatile",
+      "expected": true,
+      "actual": true,
+      "agrees": true,
+      "readerFormula": "AND(NOW()>=TODAY(),NOW()<TODAY()+1)"
+    },
+    {
+      "expression": "MOD(TODAY(),1)",
+      "tag": "date-volatile",
+      "expected": 0,
+      "actual": 0,
+      "agrees": true,
+      "readerFormula": "MOD(TODAY(),1)"
+    },
+    {
+      "expression": "TIME(12,0,0)",
+      "tag": "date-time",
+      "expected": 0.5,
+      "actual": 0.5,
+      "agrees": true,
+      "readerFormula": "TIME(12,0,0)"
+    },
+    {
+      "expression": "TIME(27,0,0)",
+      "tag": "date-time",
+      "expected": 0.125,
+      "actual": 0.125,
+      "agrees": true,
+      "readerFormula": "TIME(27,0,0)"
+    },
+    {
+      "expression": "TIME(24,0,0)",
+      "tag": "date-time",
+      "expected": 0,
+      "actual": 0,
+      "agrees": true,
+      "readerFormula": "TIME(24,0,0)"
+    },
+    {
+      "expression": "ROUND(TIME(0,750,0)*86400,3)",
+      "tag": "date-time",
+      "expected": 45000,
+      "actual": 45000,
+      "agrees": true,
+      "readerFormula": "ROUND(TIME(0,750,0)*86400,3)"
+    },
+    {
+      "expression": "ROUND(TIME(0,0,2000)*86400,3)",
+      "tag": "date-time",
+      "expected": 2000,
+      "actual": 2000,
+      "agrees": true,
+      "readerFormula": "ROUND(TIME(0,0,2000)*86400,3)"
+    },
+    {
+      "expression": "ROUND(TIME(1.9,2.9,3.9)*86400,3)",
+      "tag": "date-time",
+      "expected": 3723,
+      "actual": 7017.9,
+      "agrees": false,
+      "readerFormula": "ROUND(TIME(1.9,2.9,3.9)*86400,3)"
+    },
+    {
+      "expression": "ROUND(TIME(32767,32767,32767)*86400,3)",
+      "tag": "date-time",
+      "expected": 36787,
+      "actual": 36787,
+      "agrees": true,
+      "readerFormula": "ROUND(TIME(32767,32767,32767)*86400,3)"
+    },
+    {
+      "expression": "TIME(32768,0,0)",
+      "tag": "date-time",
+      "expected": {
+        "error": "#NUM!"
+      },
+      "actual": 0.333333333333333,
+      "agrees": false,
+      "readerFormula": "TIME(32768,0,0)"
+    },
+    {
+      "expression": "TIME(1,-1,0)",
+      "tag": "date-time",
+      "expected": {
+        "error": "#NUM!"
+      },
+      "actual": 0.0409722222222222,
+      "agrees": false,
+      "readerFormula": "TIME(1,-1,0)"
+    },
+    {
+      "expression": "TIME(A6,0,0)",
+      "tag": "date-time",
+      "expected": {
+        "error": "#DIV/0!"
+      },
+      "actual": {
+        "error": "#DIV/0!"
+      },
+      "agrees": true,
+      "readerFormula": "TIME(A6,0,0)"
+    },
+    {
+      "expression": "TIME(12,0)",
+      "tag": "date-time",
+      "expected": {
+        "error": "#VALUE!"
+      },
+      "actual": {
+        "error": "#VALUE!"
+      },
+      "agrees": true,
+      "readerFormula": "TIME(12,0)"
+    },
+    {
+      "expression": "TIMEVALUE(\" 6:45 \")",
+      "tag": "date-time",
+      "expected": 0.28125,
+      "actual": 0.28125,
+      "agrees": true,
+      "readerFormula": "TIMEVALUE(\" 6:45 \")"
+    },
+    {
+      "expression": "ROUND(TIMEVALUE(\"06:45:30.5\")*86400,3)",
+      "tag": "date-time",
+      "expected": 24330.5,
+      "actual": 24330.5,
+      "agrees": true,
+      "readerFormula": "ROUND(TIMEVALUE(\"06:45:30.5\")*86400,3)"
+    },
+    {
+      "expression": "TIMEVALUE(\"24:00\")",
+      "tag": "date-time",
+      "expected": {
+        "error": "#VALUE!"
+      },
+      "actual": 0,
+      "agrees": false,
+      "readerFormula": "TIMEVALUE(\"24:00\")"
+    },
+    {
+      "expression": "TIMEVALUE(\"12:60\")",
+      "tag": "date-time",
+      "expected": {
+        "error": "#VALUE!"
+      },
+      "actual": 0.541666666666667,
+      "agrees": false,
+      "readerFormula": "TIMEVALUE(\"12:60\")"
+    },
+    {
+      "expression": "TIMEVALUE(0.5)",
+      "tag": "date-time",
+      "expected": {
+        "error": "#VALUE!"
+      },
+      "actual": {
+        "error": "#VALUE!"
+      },
+      "agrees": true,
+      "readerFormula": "TIMEVALUE(0.5)"
+    },
+    {
+      "expression": "TIMEVALUE(A6)",
+      "tag": "date-time",
+      "expected": {
+        "error": "#DIV/0!"
+      },
+      "actual": {
+        "error": "#DIV/0!"
+      },
+      "agrees": true,
+      "readerFormula": "TIMEVALUE(A6)"
+    },
+    {
+      "expression": "HOUR(0.75)",
+      "tag": "date-time",
+      "expected": 18,
+      "actual": 18,
+      "agrees": true,
+      "readerFormula": "HOUR(0.75)"
+    },
+    {
+      "expression": "HOUR(\"2024-01-31\")",
+      "tag": "date-time",
+      "expected": 0,
+      "actual": 0,
+      "agrees": true,
+      "readerFormula": "HOUR(\"2024-01-31\")"
+    },
+    {
+      "expression": "MINUTE(\"06:45:59\")",
+      "tag": "date-time",
+      "expected": 45,
+      "actual": 45,
+      "agrees": true,
+      "readerFormula": "MINUTE(\"06:45:59\")"
+    },
+    {
+      "expression": "SECOND(\"06:45:59\")",
+      "tag": "date-time",
+      "expected": 59,
+      "actual": 59,
+      "agrees": true,
+      "readerFormula": "SECOND(\"06:45:59\")"
+    },
+    {
+      "expression": "SECOND(59.4/86400)",
+      "tag": "date-time",
+      "expected": 59,
+      "actual": 59,
+      "agrees": true,
+      "readerFormula": "SECOND(59.4/86400)"
+    },
+    {
+      "expression": "SECOND(0.00390625)",
+      "tag": "date-time",
+      "expected": 38,
+      "actual": 38,
+      "agrees": true,
+      "readerFormula": "SECOND(0.00390625)"
+    },
+    {
+      "expression": "SECOND(59.4999/86400)",
+      "tag": "date-time",
+      "expected": 59,
+      "actual": 59,
+      "agrees": true,
+      "readerFormula": "SECOND(59.4999/86400)"
+    },
+    {
+      "expression": "SECOND(59.5001/86400)",
+      "tag": "date-time",
+      "expected": 0,
+      "actual": 0,
+      "agrees": true,
+      "readerFormula": "SECOND(59.5001/86400)"
+    },
+    {
+      "expression": "MINUTE(59.5001/86400)",
+      "tag": "date-time",
+      "expected": 1,
+      "actual": 0,
+      "agrees": false,
+      "readerFormula": "MINUTE(59.5001/86400)"
+    },
+    {
+      "expression": "HOUR(3599.5/86400)",
+      "tag": "date-time",
+      "expected": 1,
+      "actual": 0,
+      "agrees": false,
+      "readerFormula": "HOUR(3599.5/86400)"
+    },
+    {
+      "expression": "HOUR(86399.5/86400)",
+      "tag": "date-time",
+      "expected": 0,
+      "actual": 23,
+      "agrees": false,
+      "readerFormula": "HOUR(86399.5/86400)"
+    },
+    {
+      "expression": "SECOND(2958465+5/86400)",
+      "tag": "date-time",
+      "expected": 5,
+      "actual": 5,
+      "agrees": true,
+      "readerFormula": "SECOND(2958465+5/86400)"
+    },
+    {
+      "expression": "SECOND(-0.25)",
+      "tag": "date-time",
+      "expected": {
+        "error": "#NUM!"
+      },
+      "actual": 0,
+      "agrees": false,
+      "readerFormula": "SECOND(-0.25)"
+    },
+    {
+      "expression": "HOUR(2958466)",
+      "tag": "date-time",
+      "expected": {
+        "error": "#NUM!"
+      },
+      "actual": 0,
+      "agrees": false,
+      "readerFormula": "HOUR(2958466)"
+    },
+    {
+      "expression": "DAY(-1)",
+      "tag": "date-range",
+      "expected": {
+        "error": "#NUM!"
+      },
+      "actual": 29,
+      "agrees": false,
+      "readerFormula": "DAY(-1)"
+    },
+    {
+      "expression": "YEAR(2958466)",
+      "tag": "date-range",
+      "expected": {
+        "error": "#NUM!"
+      },
+      "actual": 10000,
+      "agrees": false,
+      "readerFormula": "YEAR(2958466)"
+    },
+    {
+      "expression": "SUMIF(A1:A7,\">1\")",
+      "tag": "conditional-numeric",
+      "expected": 2,
+      "actual": 2,
+      "agrees": true,
+      "readerFormula": "SUMIF(A1:A7,\">1\")"
+    },
+    {
+      "expression": "SUMIFS(A1:A7,A1:A7,\">1\",A1:A7,\"<5\")",
+      "tag": "conditional-multiple",
+      "expected": 2,
+      "actual": 2,
+      "agrees": true,
+      "readerFormula": "SUMIFS(A1:A7,A1:A7,\">1\",A1:A7,\"<5\")"
+    },
+    {
+      "expression": "MINIFS(H1:H5,G1:G5,2)",
+      "tag": "conditional-extrema",
+      "expected": 20,
+      "actual": 20,
+      "agrees": true,
+      "readerFormula": "MINIFS(H1:H5,G1:G5,2)"
+    },
+    {
+      "expression": "MAXIFS(H1:H5,G1:G5,2)",
+      "tag": "conditional-extrema",
+      "expected": 21,
+      "actual": 21,
+      "agrees": true,
+      "readerFormula": "MAXIFS(H1:H5,G1:G5,2)"
+    },
+    {
+      "expression": "MINIFS(H1:H5,G1:G5,\">=2\",I1:I5,\"<4\")",
+      "tag": "conditional-extrema",
+      "expected": 21,
+      "actual": 21,
+      "agrees": true,
+      "readerFormula": "MINIFS(H1:H5,G1:G5,\">=2\",I1:I5,\"<4\")"
+    },
+    {
+      "expression": "MAXIFS(H1:H5,G1:G5,\">=2\",I1:I5,\"<4\")",
+      "tag": "conditional-extrema",
+      "expected": 80,
+      "actual": 80,
+      "agrees": true,
+      "readerFormula": "MAXIFS(H1:H5,G1:G5,\">=2\",I1:I5,\"<4\")"
+    },
+    {
+      "expression": "MINIFS(E1:E5,D1:D5,\"a?ph*\")",
+      "tag": "conditional-extrema",
+      "expected": 10,
+      "actual": 10,
+      "agrees": true,
+      "readerFormula": "MINIFS(E1:E5,D1:D5,\"a?ph*\")"
+    },
+    {
+      "expression": "MAXIFS(E1:E5,D1:D5,\"a?ph*\")",
+      "tag": "conditional-extrema",
+      "expected": 30,
+      "actual": 30,
+      "agrees": true,
+      "readerFormula": "MAXIFS(E1:E5,D1:D5,\"a?ph*\")"
+    },
+    {
+      "expression": "MINIFS(H2:H4,G1:G3,2)",
+      "tag": "conditional-extrema",
+      "expected": 21,
+      "actual": 21,
+      "agrees": true,
+      "readerFormula": "MINIFS(H2:H4,G1:G3,2)"
+    },
+    {
+      "expression": "MAXIFS(H1:H5,G1:G5,\"<0\")",
+      "tag": "conditional-extrema",
+      "expected": 0,
+      "actual": 0,
+      "agrees": true,
+      "readerFormula": "MAXIFS(H1:H5,G1:G5,\"<0\")"
+    },
+    {
+      "expression": "MINIFS(A1:A5,G1:G5,2)",
+      "tag": "conditional-extrema",
+      "expected": 2,
+      "actual": 2,
+      "agrees": true,
+      "readerFormula": "MINIFS(A1:A5,G1:G5,2)"
+    },
+    {
+      "expression": "MAXIFS(A1:A5,G1:G5,1)",
+      "tag": "conditional-extrema",
+      "expected": 0,
+      "actual": 1,
+      "agrees": false,
+      "readerFormula": "MAXIFS(A1:A5,G1:G5,1)"
+    },
+    {
+      "expression": "MINIFS(A1:A5,G1:G5,4)",
+      "tag": "conditional-extrema",
+      "expected": 0,
+      "actual": 0,
+      "agrees": true,
+      "readerFormula": "MINIFS(A1:A5,G1:G5,4)"
+    },
+    {
+      "expression": "MAXIFS(A1:A7,A1:A7,2)",
+      "tag": "conditional-extrema",
+      "expected": 2,
+      "actual": 2,
+      "agrees": true,
+      "readerFormula": "MAXIFS(A1:A7,A1:A7,2)"
+    },
+    {
+      "expression": "IFERROR(MINIFS(A6,A1,TRUE),42)",
+      "tag": "conditional-extrema",
+      "expected": 42,
+      "actual": 42,
+      "agrees": true,
+      "readerFormula": "IFERROR(MINIFS(A6,A1,TRUE()),42)"
+    },
+    {
+      "expression": "MAXIFS(A6,A1,FALSE)",
+      "tag": "conditional-extrema",
+      "expected": 0,
+      "actual": 0,
+      "agrees": true,
+      "readerFormula": "MAXIFS(A6,A1,FALSE())"
+    },
+    {
+      "expression": "MINIFS(H1:H4,G1:H2,2)",
+      "tag": "conditional-extrema",
+      "expected": {
+        "error": "#VALUE!"
+      },
+      "actual": {
+        "error": "#VALUE!"
+      },
+      "agrees": true,
+      "readerFormula": "MINIFS(H1:H4,G1:H2,2)"
+    },
+    {
+      "expression": "MAXIFS(H1:H5,G1:G4,2)",
+      "tag": "conditional-extrema",
+      "expected": {
+        "error": "#VALUE!"
+      },
+      "actual": {
+        "error": "#VALUE!"
+      },
+      "agrees": true,
+      "readerFormula": "MAXIFS(H1:H5,G1:G4,2)"
+    },
+    {
+      "expression": "MAXIFS(H1,G1,A4)",
+      "tag": "conditional-extrema",
+      "expected": 0,
+      "actual": 0,
+      "agrees": true,
+      "readerFormula": "MAXIFS(H1,G1,A4)"
+    },
+    {
+      "expression": "COUNTIF(A1:A7,\">1\")",
+      "tag": "conditional-numeric-text",
+      "expected": 2,
+      "actual": 1,
+      "agrees": false,
+      "readerFormula": "COUNTIF(A1:A7,\">1\")"
+    },
+    {
+      "expression": "COUNTIFS(A1:A7,\">1\",A1:A7,\"<5\")",
+      "tag": "conditional-multiple",
+      "expected": 1,
+      "actual": 1,
+      "agrees": true,
+      "readerFormula": "COUNTIFS(A1:A7,\">1\",A1:A7,\"<5\")"
+    },
+    {
+      "expression": "AVERAGEIF(A1:A7,\">1\")",
+      "tag": "conditional-numeric",
+      "expected": 2,
+      "actual": 2,
+      "agrees": true,
+      "readerFormula": "AVERAGEIF(A1:A7,\">1\")"
+    },
+    {
+      "expression": "AVERAGEIFS(A1:A7,A1:A7,\">1\",A1:A7,\"<5\")",
+      "tag": "conditional-multiple",
+      "expected": 2,
+      "actual": 2,
+      "agrees": true,
+      "readerFormula": "AVERAGEIFS(A1:A7,A1:A7,\">1\",A1:A7,\"<5\")"
+    },
+    {
+      "expression": "COUNTIF(A1:A7,\"\")",
+      "tag": "conditional-blanks",
+      "expected": 2,
+      "actual": 2,
+      "agrees": true,
+      "readerFormula": "COUNTIF(A1:A7,\"\")"
+    },
+    {
+      "expression": "COUNTIF(A1:A7,0)",
+      "tag": "conditional-blanks",
+      "expected": 1,
+      "actual": 1,
+      "agrees": true,
+      "readerFormula": "COUNTIF(A1:A7,0)"
+    },
+    {
+      "expression": "COUNTIF(A1:A7,TRUE)",
+      "tag": "conditional-booleans",
+      "expected": 1,
+      "actual": 1,
+      "agrees": true,
+      "readerFormula": "COUNTIF(A1:A7,TRUE())"
+    },
+    {
+      "expression": "COUNTIF(A1:A7,\"*\")",
+      "tag": "conditional-wildcards",
+      "expected": 2,
+      "actual": 5,
+      "agrees": false,
+      "readerFormula": "COUNTIF(A1:A7,\"*\")"
+    },
+    {
+      "expression": "COUNTIF(A1:A7,\"?\")",
+      "tag": "conditional-wildcards",
+      "expected": 1,
+      "actual": 2,
+      "agrees": false,
+      "readerFormula": "COUNTIF(A1:A7,\"?\")"
+    },
+    {
+      "expression": "COUNTIF(A1:A7,\"#DIV/0!\")",
+      "tag": "conditional-errors",
+      "expected": 1,
+      "actual": 1,
+      "agrees": true,
+      "readerFormula": "COUNTIF(A1:A7,\"#DIV/0!\")"
+    },
+    {
+      "expression": "SUMIF(A1:A7,\"#DIV/0!\")",
+      "tag": "conditional-errors",
+      "expected": {
+        "error": "#DIV/0!"
+      },
+      "actual": {
+        "error": "#DIV/0!"
+      },
+      "agrees": true,
+      "readerFormula": "SUMIF(A1:A7,\"#DIV/0!\")"
+    },
+    {
+      "expression": "SUMIF(A1:A7,\">100\")",
+      "tag": "conditional-no-match",
+      "expected": 0,
+      "actual": 0,
+      "agrees": true,
+      "readerFormula": "SUMIF(A1:A7,\">100\")"
+    },
+    {
+      "expression": "AVERAGEIF(A1:A7,\">100\")",
+      "tag": "conditional-no-match",
+      "expected": {
+        "error": "#DIV/0!"
+      },
+      "actual": {
+        "error": "#DIV/0!"
+      },
+      "agrees": true,
+      "readerFormula": "AVERAGEIF(A1:A7,\">100\")"
+    },
+    {
+      "expression": "COUNTIFS(A1:A7,1,A1:A6,1)",
+      "tag": "conditional-shape",
+      "expected": {
+        "error": "#VALUE!"
+      },
+      "actual": {
+        "error": "#VALUE!"
+      },
+      "agrees": true,
+      "readerFormula": "COUNTIFS(A1:A7,1,A1:A6,1)"
+    },
+    {
+      "expression": "SUMIFS(A1:A7,A1:A6,1)",
+      "tag": "conditional-shape",
+      "expected": {
+        "error": "#VALUE!"
+      },
+      "actual": {
+        "error": "#VALUE!"
+      },
+      "agrees": true,
+      "readerFormula": "SUMIFS(A1:A7,A1:A6,1)"
+    },
+    {
+      "expression": "COUNTIFS(A1:A7,1,A1:A7)",
+      "tag": "arity",
+      "expected": {
+        "error": "#VALUE!"
+      },
+      "actual": {
+        "error": "#VALUE!"
+      },
+      "agrees": true,
+      "readerFormula": "COUNTIFS(A1:A7,1,A1:A7)"
+    },
+    {
+      "expression": "SUMIFS(A1:A7,A1:A7,1,A1:A7)",
+      "tag": "arity",
+      "expected": {
+        "error": "#VALUE!"
+      },
+      "actual": {
+        "error": "#VALUE!"
+      },
+      "agrees": true,
+      "readerFormula": "SUMIFS(A1:A7,A1:A7,1,A1:A7)"
+    },
+    {
+      "expression": "AVERAGEIFS(A1:A7,A1:A7,1,A1:A7)",
+      "tag": "arity",
+      "expected": {
+        "error": "#VALUE!"
+      },
+      "actual": {
+        "error": "#VALUE!"
+      },
+      "agrees": true,
+      "readerFormula": "AVERAGEIFS(A1:A7,A1:A7,1,A1:A7)"
+    },
+    {
+      "expression": "MINIFS(A1:A7,A1:A7,1,A1:A7)",
+      "tag": "arity",
+      "expected": {
+        "error": "#VALUE!"
+      },
+      "actual": {
+        "error": "#VALUE!"
+      },
+      "agrees": true,
+      "readerFormula": "MINIFS(A1:A7,A1:A7,1,A1:A7)"
+    },
+    {
+      "expression": "MAXIFS(A1:A7,A1:A7,1,A1:A7)",
+      "tag": "arity",
+      "expected": {
+        "error": "#VALUE!"
+      },
+      "actual": {
+        "error": "#VALUE!"
+      },
+      "agrees": true,
+      "readerFormula": "MAXIFS(A1:A7,A1:A7,1,A1:A7)"
+    },
+    {
+      "expression": "SUMIF(A1:A3,\">1\",A3)",
+      "tag": "conditional-projected-range",
+      "expected": 0,
+      "actual": 0,
+      "agrees": true,
+      "readerFormula": "SUMIF(A1:A3,\">1\",A3)"
+    },
+    {
+      "expression": "COUNTIF(A1:A7,1/0)",
+      "tag": "conditional-errors",
+      "expected": {
+        "error": "#DIV/0!"
+      },
+      "actual": {
+        "error": "#DIV/0!"
+      },
+      "agrees": true,
+      "readerFormula": "COUNTIF(A1:A7,1/0)"
+    },
+    {
+      "expression": "IFERROR(COUNTIF(A1:A7,1/0),\"caught\")",
+      "tag": "conditional-error-fallback",
+      "expected": "caught",
+      "actual": "caught",
+      "agrees": true,
+      "readerFormula": "IFERROR(COUNTIF(A1:A7,1/0),\"caught\")"
+    },
+    {
+      "expression": "IFERROR(SUMIF(A1:A7,\"#DIV/0!\"),\"caught\")",
+      "tag": "conditional-error-fallback",
+      "expected": "caught",
+      "actual": "caught",
+      "agrees": true,
+      "readerFormula": "IFERROR(SUMIF(A1:A7,\"#DIV/0!\"),\"caught\")"
+    },
+    {
+      "expression": "INDEX(A1:A7,3)",
+      "tag": "lookup-index",
+      "expected": 2,
+      "actual": 2,
+      "agrees": true,
+      "readerFormula": "INDEX(A1:A7,3)"
+    },
+    {
+      "expression": "INDEX(A1:A7,4)",
+      "tag": "lookup-blank-result",
+      "expected": 0,
+      "actual": 0,
+      "agrees": true,
+      "readerFormula": "INDEX(A1:A7,4)"
+    },
+    {
+      "expression": "INDEX(A1:A7,8)",
+      "tag": "lookup-index-range",
+      "expected": {
+        "error": "#REF!"
+      },
+      "actual": {
+        "error": "#REF!"
+      },
+      "agrees": true,
+      "readerFormula": "INDEX(A1:A7,8)"
+    },
+    {
+      "expression": "INDEX(A1:A7,0)",
+      "tag": "lookup-scalar-profile",
+      "expected": {
+        "error": "#VALUE!"
+      },
+      "actual": {
+        "error": "#VALUE!"
+      },
+      "agrees": true,
+      "readerFormula": "INDEX(A1:A7,0)"
+    },
+    {
+      "expression": "MATCH(\"7\",A1:A5,0)",
+      "tag": "lookup-exact-type",
+      "expected": 2,
+      "actual": 2,
+      "agrees": true,
+      "readerFormula": "MATCH(\"7\",A1:A5,0)"
+    },
+    {
+      "expression": "MATCH(7,A1:A5,0)",
+      "tag": "lookup-exact-type",
+      "expected": {
+        "error": "#N/A"
+      },
+      "actual": {
+        "error": "#N/A"
+      },
+      "agrees": true,
+      "readerFormula": "MATCH(7,A1:A5,0)"
+    },
+    {
+      "expression": "MATCH(2,A1:A5,0)",
+      "tag": "lookup-match",
+      "expected": 3,
+      "actual": 3,
+      "agrees": true,
+      "readerFormula": "MATCH(2,A1:A5,0)"
+    },
+    {
+      "expression": "MATCH(TRUE,A1:A5,0)",
+      "tag": "lookup-exact-type",
+      "expected": 1,
+      "actual": 1,
+      "agrees": true,
+      "readerFormula": "MATCH(TRUE(),A1:A5,0)"
+    },
+    {
+      "expression": "MATCH(\"?\",A1:A5,0)",
+      "tag": "lookup-wildcard",
+      "expected": 2,
+      "actual": 2,
+      "agrees": true,
+      "readerFormula": "MATCH(\"?\",A1:A5,0)"
+    },
+    {
+      "expression": "MATCH(2,A1:A5,1)",
+      "tag": "lookup-unsupported-mode",
+      "expected": {
+        "error": "#VALUE!"
+      },
+      "actual": 3,
+      "agrees": false,
+      "readerFormula": "MATCH(2,A1:A5,1)"
+    },
+    {
+      "expression": "MATCH(3,G1:G5)",
+      "tag": "lookup-ordered-ascending",
+      "expected": 3,
+      "actual": 3,
+      "agrees": true,
+      "readerFormula": "MATCH(3,G1:G5)"
+    },
+    {
+      "expression": "MATCH(2,G1:G5,1)",
+      "tag": "lookup-ordered-duplicate",
+      "expected": 3,
+      "actual": 3,
+      "agrees": true,
+      "readerFormula": "MATCH(2,G1:G5,1)"
+    },
+    {
+      "expression": "MATCH(3,I1:I5,-1)",
+      "tag": "lookup-ordered-descending",
+      "expected": 2,
+      "actual": 2,
+      "agrees": true,
+      "readerFormula": "MATCH(3,I1:I5,-1)"
+    },
+    {
+      "expression": "VLOOKUP(3,G1:H5,2)",
+      "tag": "lookup-ordered-ascending",
+      "expected": 21,
+      "actual": 21,
+      "agrees": true,
+      "readerFormula": "VLOOKUP(3,G1:H5,2)"
+    },
+    {
+      "expression": "VLOOKUP(2,G1:H5,2,TRUE)",
+      "tag": "lookup-ordered-duplicate",
+      "expected": 21,
+      "actual": 21,
+      "agrees": true,
+      "readerFormula": "VLOOKUP(2,G1:H5,2,TRUE())"
+    },
+    {
+      "expression": "HLOOKUP(2,J1:N2,2,FALSE)",
+      "tag": "lookup-hlookup",
+      "expected": 20,
+      "actual": 20,
+      "agrees": true,
+      "readerFormula": "HLOOKUP(2,J1:N2,2,FALSE())"
+    },
+    {
+      "expression": "HLOOKUP(2,J1:N2,2,TRUE)",
+      "tag": "lookup-hlookup",
+      "expected": 21,
+      "actual": 21,
+      "agrees": true,
+      "readerFormula": "HLOOKUP(2,J1:N2,2,TRUE())"
+    },
+    {
+      "expression": "HLOOKUP(3,J1:N2,2)",
+      "tag": "lookup-hlookup",
+      "expected": 21,
+      "actual": 21,
+      "agrees": true,
+      "readerFormula": "HLOOKUP(3,J1:N2,2)"
+    },
+    {
+      "expression": "HLOOKUP(3,J1:N2,2,)",
+      "tag": "lookup-hlookup",
+      "expected": {
+        "error": "#N/A"
+      },
+      "actual": {
+        "error": "#N/A"
+      },
+      "agrees": true,
+      "readerFormula": "HLOOKUP(3,J1:N2,2,)"
+    },
+    {
+      "expression": "HLOOKUP(0,J1:N2,2)",
+      "tag": "lookup-hlookup",
+      "expected": {
+        "error": "#N/A"
+      },
+      "actual": {
+        "error": "#N/A"
+      },
+      "agrees": true,
+      "readerFormula": "HLOOKUP(0,J1:N2,2)"
+    },
+    {
+      "expression": "HLOOKUP(8,J1:N2,2,FALSE)",
+      "tag": "lookup-hlookup",
+      "expected": 0,
+      "actual": 0,
+      "agrees": true,
+      "readerFormula": "HLOOKUP(8,J1:N2,2,FALSE())"
+    },
+    {
+      "expression": "HLOOKUP(2,J1:N2,1,FALSE)",
+      "tag": "lookup-hlookup",
+      "expected": 2,
+      "actual": 2,
+      "agrees": true,
+      "readerFormula": "HLOOKUP(2,J1:N2,1,FALSE())"
+    },
+    {
+      "expression": "HLOOKUP(2,J1:N2,0,FALSE)",
+      "tag": "lookup-hlookup",
+      "expected": {
+        "error": "#VALUE!"
+      },
+      "actual": {
+        "error": "#VALUE!"
+      },
+      "agrees": true,
+      "readerFormula": "HLOOKUP(2,J1:N2,0,FALSE())"
+    },
+    {
+      "expression": "HLOOKUP(2,J1:N2,3,FALSE)",
+      "tag": "lookup-hlookup",
+      "expected": {
+        "error": "#REF!"
+      },
+      "actual": {
+        "error": "#VALUE!"
+      },
+      "agrees": false,
+      "readerFormula": "HLOOKUP(2,J1:N2,3,FALSE())"
+    },
+    {
+      "expression": "HLOOKUP(\"a*\",J3:N4,2,FALSE)",
+      "tag": "lookup-hlookup",
+      "expected": 100,
+      "actual": 100,
+      "agrees": true,
+      "readerFormula": "HLOOKUP(\"a*\",J3:N4,2,FALSE())"
+    },
+    {
+      "expression": "HLOOKUP(\"star~*\",J3:N4,2,FALSE)",
+      "tag": "lookup-hlookup",
+      "expected": 400,
+      "actual": 400,
+      "agrees": true,
+      "readerFormula": "HLOOKUP(\"star~*\",J3:N4,2,FALSE())"
+    },
+    {
+      "expression": "HLOOKUP(\"ALPHA\",J3:N4,2,0)",
+      "tag": "lookup-hlookup",
+      "expected": 100,
+      "actual": 100,
+      "agrees": true,
+      "readerFormula": "HLOOKUP(\"ALPHA\",J3:N4,2,0)"
+    },
+    {
+      "expression": "HLOOKUP(\"ALPHA\",J3:N4,2,1)",
+      "tag": "lookup-hlookup",
+      "expected": {
+        "error": "#VALUE!"
+      },
+      "actual": 100,
+      "agrees": false,
+      "readerFormula": "HLOOKUP(\"ALPHA\",J3:N4,2,1)"
+    },
+    {
+      "expression": "HLOOKUP(\"2\",J1:N2,2,0)",
+      "tag": "lookup-hlookup",
+      "expected": {
+        "error": "#N/A"
+      },
+      "actual": 20,
+      "agrees": false,
+      "readerFormula": "HLOOKUP(\"2\",J1:N2,2,0)"
+    },
+    {
+      "expression": "HLOOKUP(2,J1:N2,2.9,0)",
+      "tag": "lookup-hlookup",
+      "expected": 20,
+      "actual": 20,
+      "agrees": true,
+      "readerFormula": "HLOOKUP(2,J1:N2,2.9,0)"
+    },
+    {
+      "expression": "HLOOKUP(TRUE,A6,1,FALSE)",
+      "tag": "lookup-hlookup",
+      "expected": {
+        "error": "#DIV/0!"
+      },
+      "actual": {
+        "error": "#N/A"
+      },
+      "agrees": false,
+      "readerFormula": "HLOOKUP(TRUE(),A6,1,FALSE())"
+    },
+    {
+      "expression": "XLOOKUP(2,G1:G5,H1:H5,,,-1)",
+      "tag": "lookup-omitted-options",
+      "expected": 21,
+      "actual": 21,
+      "agrees": true,
+      "readerFormula": "XLOOKUP(2,G1:G5,H1:H5,,,-1)"
+    },
+    {
+      "expression": "XLOOKUP(2,G1:G5,H1:H5,,,)",
+      "tag": "lookup-omitted-options",
+      "expected": 20,
+      "actual": 20,
+      "agrees": true,
+      "readerFormula": "XLOOKUP(2,G1:G5,H1:H5)"
+    },
+    {
+      "expression": "XLOOKUP(3,G1:G5,H1:H5,,1)",
+      "tag": "lookup-omitted-options",
+      "expected": 40,
+      "actual": 40,
+      "agrees": true,
+      "readerFormula": "XLOOKUP(3,G1:G5,H1:H5,,1)"
+    },
+    {
+      "expression": "XLOOKUP(3,G1:G5,H1:H5,,0,-1)",
+      "tag": "lookup-omitted-options",
+      "expected": {
+        "error": "#N/A"
+      },
+      "actual": {
+        "error": "#N/A"
+      },
+      "agrees": true,
+      "readerFormula": "XLOOKUP(3,G1:G5,H1:H5,,0,-1)"
+    },
+    {
+      "expression": "XLOOKUP(3,G1:G5,H1:H5,,,2)",
+      "tag": "lookup-omitted-options",
+      "expected": {
+        "error": "#N/A"
+      },
+      "actual": {
+        "error": "#N/A"
+      },
+      "agrees": true,
+      "readerFormula": "XLOOKUP(3,G1:G5,H1:H5,,,2)"
+    },
+    {
+      "expression": "XLOOKUP(3,G1:G5,H1:H5,\"\",,2)",
+      "tag": "lookup-omitted-options",
+      "expected": "",
+      "actual": "",
+      "agrees": true,
+      "readerFormula": "XLOOKUP(3,G1:G5,H1:H5,\"\",,2)"
+    },
+    {
+      "expression": "XLOOKUP(2,G1:G5,H1:H5,1/0,,-1)",
+      "tag": "lookup-omitted-options",
+      "expected": 21,
+      "actual": 21,
+      "agrees": true,
+      "readerFormula": "XLOOKUP(2,G1:G5,H1:H5,1/0,,-1)"
+    },
+    {
+      "expression": "XLOOKUP(2,G1:G5,H1:H5,,,0)",
+      "tag": "lookup-omitted-options",
+      "expected": {
+        "error": "#VALUE!"
+      },
+      "actual": {
+        "error": "#VALUE!"
+      },
+      "agrees": true,
+      "readerFormula": "XLOOKUP(2,G1:G5,H1:H5,,,0)"
+    },
+    {
+      "expression": "XLOOKUP(4,G1:G5,H1:H5,\"missing\",0,2)",
+      "tag": "lookup-binary-ascending",
+      "expected": 40,
+      "actual": 40,
+      "agrees": true,
+      "readerFormula": "XLOOKUP(4,G1:G5,H1:H5,\"missing\",0,2)"
+    },
+    {
+      "expression": "XLOOKUP(4,I1:I5,G1:G5,\"missing\",0,-2)",
+      "tag": "lookup-binary-descending",
+      "expected": 2,
+      "actual": 2,
+      "agrees": true,
+      "readerFormula": "XLOOKUP(4,I1:I5,G1:G5,\"missing\",0,-2)"
+    },
+    {
+      "expression": "XLOOKUP(5,G1:G5,H1:H5,\"missing\",-1,2)",
+      "tag": "lookup-binary-smaller",
+      "expected": 40,
+      "actual": 40,
+      "agrees": true,
+      "readerFormula": "XLOOKUP(5,G1:G5,H1:H5,\"missing\",-1,2)"
+    },
+    {
+      "expression": "XLOOKUP(3,I1:I5,G1:G5,\"missing\",1,-2)",
+      "tag": "lookup-binary-larger",
+      "expected": 2,
+      "actual": 2,
+      "agrees": true,
+      "readerFormula": "XLOOKUP(3,I1:I5,G1:G5,\"missing\",1,-2)"
+    },
+    {
+      "expression": "XLOOKUP(0,G1:G5,H1:H5,\"missing\",-1,2)",
+      "tag": "lookup-binary-missing",
+      "expected": "missing",
+      "actual": "missing",
+      "agrees": true,
+      "readerFormula": "XLOOKUP(0,G1:G5,H1:H5,\"missing\",-1,2)"
+    },
+    {
+      "expression": "XLOOKUP(2,G1:G5,H1:H5,\"missing\",0,2)",
+      "tag": "lookup-binary-duplicate-ascending",
+      "expected": 20,
+      "actual": 20,
+      "agrees": true,
+      "readerFormula": "XLOOKUP(2,G1:G5,H1:H5,\"missing\",0,2)"
+    },
+    {
+      "expression": "XLOOKUP(2.5,G1:G5,H1:H5,\"missing\",-1,2)",
+      "tag": "lookup-binary-duplicate-ascending",
+      "expected": 21,
+      "actual": 21,
+      "agrees": true,
+      "readerFormula": "XLOOKUP(2.5,G1:G5,H1:H5,\"missing\",-1,2)"
+    },
+    {
+      "expression": "XLOOKUP(1.5,G1:G5,H1:H5,\"missing\",1,2)",
+      "tag": "lookup-binary-duplicate-ascending",
+      "expected": 20,
+      "actual": 20,
+      "agrees": true,
+      "readerFormula": "XLOOKUP(1.5,G1:G5,H1:H5,\"missing\",1,2)"
+    },
+    {
+      "expression": "XLOOKUP(2,I1:I5,H1:H5,\"missing\",0,-2)",
+      "tag": "lookup-binary-duplicate-descending",
+      "expected": 21,
+      "actual": 40,
+      "agrees": false,
+      "readerFormula": "XLOOKUP(2,I1:I5,H1:H5,\"missing\",0,-2)"
+    },
+    {
+      "expression": "XLOOKUP(2.5,I1:I5,H1:H5,\"missing\",-1,-2)",
+      "tag": "lookup-binary-duplicate-descending",
+      "expected": 21,
+      "actual": 21,
+      "agrees": true,
+      "readerFormula": "XLOOKUP(2.5,I1:I5,H1:H5,\"missing\",-1,-2)"
+    },
+    {
+      "expression": "XLOOKUP(1.5,I1:I5,H1:H5,\"missing\",1,-2)",
+      "tag": "lookup-binary-duplicate-descending",
+      "expected": 40,
+      "actual": 40,
+      "agrees": true,
+      "readerFormula": "XLOOKUP(1.5,I1:I5,H1:H5,\"missing\",1,-2)"
+    },
+    {
+      "expression": "VLOOKUP(2,A1:A5,1,FALSE)",
+      "tag": "lookup-vlookup",
+      "expected": 2,
+      "actual": 2,
+      "agrees": true,
+      "readerFormula": "VLOOKUP(2,A1:A5,1,FALSE())"
+    },
+    {
+      "expression": "VLOOKUP(\"7\",A1:A5,1,0)",
+      "tag": "lookup-vlookup",
+      "expected": "7",
+      "actual": "7",
+      "agrees": true,
+      "readerFormula": "VLOOKUP(\"7\",A1:A5,1,0)"
+    },
+    {
+      "expression": "VLOOKUP(2,A1:A5,2,FALSE)",
+      "tag": "lookup-index-range",
+      "expected": {
+        "error": "#REF!"
+      },
+      "actual": {
+        "error": "#VALUE!"
+      },
+      "agrees": false,
+      "readerFormula": "VLOOKUP(2,A1:A5,2,FALSE())"
+    },
+    {
+      "expression": "VLOOKUP(2,A1:A5,1,TRUE)",
+      "tag": "lookup-unsupported-mode",
+      "expected": {
+        "error": "#VALUE!"
+      },
+      "actual": 2,
+      "agrees": false,
+      "readerFormula": "VLOOKUP(2,A1:A5,1,TRUE())"
+    },
+    {
+      "expression": "XLOOKUP(2,A1:A5,A1:A5)",
+      "tag": "lookup-xlookup",
+      "expected": 2,
+      "actual": 2,
+      "agrees": true,
+      "readerFormula": "XLOOKUP(2,A1:A5,A1:A5)"
+    },
+    {
+      "expression": "XMATCH(\"alpha\",D1:D5)",
+      "tag": "lookup-xmatch",
+      "expected": 1,
+      "actual": 1,
+      "agrees": true,
+      "readerFormula": "XMATCH(\"alpha\",D1:D5)"
+    },
+    {
+      "expression": "XMATCH(\"alpha\",D1:D5,,-1)",
+      "tag": "lookup-xmatch",
+      "expected": 3,
+      "actual": 3,
+      "agrees": true,
+      "readerFormula": "XMATCH(\"alpha\",D1:D5,,-1)"
+    },
+    {
+      "expression": "XMATCH(\"a*\",D1:D5)",
+      "tag": "lookup-xmatch",
+      "expected": {
+        "error": "#N/A"
+      },
+      "actual": {
+        "error": "#N/A"
+      },
+      "agrees": true,
+      "readerFormula": "XMATCH(\"a*\",D1:D5)"
+    },
+    {
+      "expression": "XMATCH(\"a*\",D1:D5,2,-1)",
+      "tag": "lookup-xmatch",
+      "expected": 3,
+      "actual": 3,
+      "agrees": true,
+      "readerFormula": "XMATCH(\"a*\",D1:D5,2,-1)"
+    },
+    {
+      "expression": "XMATCH(5,G1:I1,-1)",
+      "tag": "lookup-xmatch",
+      "expected": 1,
+      "actual": 1,
+      "agrees": true,
+      "readerFormula": "XMATCH(5,G1:I1,-1)"
+    },
+    {
+      "expression": "XMATCH(5,G1:I1,1)",
+      "tag": "lookup-xmatch",
+      "expected": 3,
+      "actual": 3,
+      "agrees": true,
+      "readerFormula": "XMATCH(5,G1:I1,1)"
+    },
+    {
+      "expression": "XMATCH(2,G1:G5,0,2)",
+      "tag": "lookup-xmatch",
+      "expected": 2,
+      "actual": 2,
+      "agrees": true,
+      "readerFormula": "XMATCH(2,G1:G5,0,2)"
+    },
+    {
+      "expression": "XMATCH(2,I1:I5,0,-2)",
+      "tag": "lookup-xmatch",
+      "expected": 3,
+      "actual": 4,
+      "agrees": false,
+      "readerFormula": "XMATCH(2,I1:I5,0,-2)"
+    },
+    {
+      "expression": "XMATCH(2.5,I1:I5,-1,-2)",
+      "tag": "lookup-xmatch",
+      "expected": 3,
+      "actual": 3,
+      "agrees": true,
+      "readerFormula": "XMATCH(2.5,I1:I5,-1,-2)"
+    },
+    {
+      "expression": "XMATCH(3,I1:I5,1,-2)",
+      "tag": "lookup-xmatch",
+      "expected": 2,
+      "actual": 2,
+      "agrees": true,
+      "readerFormula": "XMATCH(3,I1:I5,1,-2)"
+    },
+    {
+      "expression": "XMATCH(0,A1:A5)",
+      "tag": "lookup-xmatch",
+      "expected": 4,
+      "actual": {
+        "error": "#N/A"
+      },
+      "agrees": false,
+      "readerFormula": "XMATCH(0,A1:A5)"
+    },
+    {
+      "expression": "XMATCH(7,A1:A5)",
+      "tag": "lookup-xmatch",
+      "expected": {
+        "error": "#N/A"
+      },
+      "actual": {
+        "error": "#N/A"
+      },
+      "agrees": true,
+      "readerFormula": "XMATCH(7,A1:A5)"
+    },
+    {
+      "expression": "XMATCH(99,A1:A7)",
+      "tag": "lookup-xmatch",
+      "expected": {
+        "error": "#DIV/0!"
+      },
+      "actual": {
+        "error": "#N/A"
+      },
+      "agrees": false,
+      "readerFormula": "XMATCH(99,A1:A7)"
+    },
+    {
+      "expression": "XMATCH(FALSE,A1:A7,0,-1)",
+      "tag": "lookup-xmatch",
+      "expected": 7,
+      "actual": 7,
+      "agrees": true,
+      "readerFormula": "XMATCH(FALSE(),A1:A7,0,-1)"
+    },
+    {
+      "expression": "XMATCH(2,G1:H2)",
+      "tag": "lookup-xmatch",
+      "expected": {
+        "error": "#VALUE!"
+      },
+      "actual": {
+        "error": "#VALUE!"
+      },
+      "agrees": true,
+      "readerFormula": "XMATCH(2,G1:H2)"
+    },
+    {
+      "expression": "XMATCH(2,G1:G5,0,3)",
+      "tag": "lookup-xmatch",
+      "expected": {
+        "error": "#VALUE!"
+      },
+      "actual": {
+        "error": "#VALUE!"
+      },
+      "agrees": true,
+      "readerFormula": "XMATCH(2,G1:G5,0,3)"
+    },
+    {
+      "expression": "XMATCH(\"a*\",D1:D5,2,2)",
+      "tag": "lookup-xmatch",
+      "expected": {
+        "error": "#VALUE!"
+      },
+      "actual": {
+        "error": "#VALUE!"
+      },
+      "agrees": true,
+      "readerFormula": "XMATCH(\"a*\",D1:D5,2,2)"
+    },
+    {
+      "expression": "XMATCH(2,G1:G5,0,)",
+      "tag": "lookup-xmatch",
+      "expected": 2,
+      "actual": {
+        "error": "#VALUE!"
+      },
+      "agrees": false,
+      "readerFormula": "XMATCH(2,G1:G5,0,)"
+    },
+    {
+      "expression": "INDEX(E1:E5,XMATCH(\"alpha\",D1:D5,,-1))",
+      "tag": "lookup-xmatch",
+      "expected": 30,
+      "actual": 30,
+      "agrees": true,
+      "readerFormula": "INDEX(E1:E5,XMATCH(\"alpha\",D1:D5,,-1))"
+    },
+    {
+      "expression": "XLOOKUP(99,A1:A5,A1:A5,\"missing\")",
+      "tag": "lookup-fallback",
+      "expected": "missing",
+      "actual": "missing",
+      "agrees": true,
+      "readerFormula": "XLOOKUP(99,A1:A5,A1:A5,\"missing\")"
+    },
+    {
+      "expression": "XLOOKUP(2,A1:A5,A1:A5,1/0)",
+      "tag": "lookup-lazy-fallback",
+      "expected": 2,
+      "actual": 2,
+      "agrees": true,
+      "readerFormula": "XLOOKUP(2,A1:A5,A1:A5,1/0)"
+    },
+    {
+      "expression": "XLOOKUP(1,A1:A5,A1:A5,\"missing\",-1)",
+      "tag": "lookup-next-smaller",
+      "expected": 0,
+      "actual": true,
+      "agrees": false,
+      "readerFormula": "XLOOKUP(1,A1:A5,A1:A5,\"missing\",-1)"
+    },
+    {
+      "expression": "XLOOKUP(1,A1:A5,A1:A5,\"missing\",1)",
+      "tag": "lookup-next-larger",
+      "expected": 2,
+      "actual": true,
+      "agrees": false,
+      "readerFormula": "XLOOKUP(1,A1:A5,A1:A5,\"missing\",1)"
+    },
+    {
+      "expression": "XLOOKUP(\"?\",A1:A5,A1:A5,\"missing\",2)",
+      "tag": "lookup-wildcard",
+      "expected": "7",
+      "actual": "7",
+      "agrees": true,
+      "readerFormula": "XLOOKUP(\"?\",A1:A5,A1:A5,\"missing\",2)"
+    },
+    {
+      "expression": "XLOOKUP(2,A1:A5,A1:A4)",
+      "tag": "lookup-shape",
+      "expected": {
+        "error": "#VALUE!"
+      },
+      "actual": {
+        "error": "#VALUE!"
+      },
+      "agrees": true,
+      "readerFormula": "XLOOKUP(2,A1:A5,A1:A4)"
+    },
+    {
+      "expression": "XLOOKUP(2,A1:A5,A1:A5,\"missing\",0,2)",
+      "tag": "lookup-unsupported-mode",
+      "expected": {
+        "error": "#VALUE!"
+      },
+      "actual": "missing",
+      "agrees": false,
+      "readerFormula": "XLOOKUP(2,A1:A5,A1:A5,\"missing\",0,2)"
+    },
+    {
+      "expression": "IFNA(MATCH(99,A1:A5,0),\"missing\")",
+      "tag": "lookup-fallback",
+      "expected": "missing",
+      "actual": "missing",
+      "agrees": true,
+      "readerFormula": "IFNA(MATCH(99,A1:A5,0),\"missing\")"
+    },
+    {
+      "expression": "INDEX(D1:E5,3,2)",
+      "tag": "lookup-index-matrix",
+      "expected": 30,
+      "actual": 30,
+      "agrees": true,
+      "readerFormula": "INDEX(D1:E5,3,2)"
+    },
+    {
+      "expression": "MATCH(\"alpha\",D1:D5,0)",
+      "tag": "lookup-first-duplicate",
+      "expected": 1,
+      "actual": 1,
+      "agrees": true,
+      "readerFormula": "MATCH(\"alpha\",D1:D5,0)"
+    },
+    {
+      "expression": "VLOOKUP(\"alpha\",D1:E5,2,FALSE)",
+      "tag": "lookup-first-duplicate",
+      "expected": 10,
+      "actual": 10,
+      "agrees": true,
+      "readerFormula": "VLOOKUP(\"alpha\",D1:E5,2,FALSE())"
+    },
+    {
+      "expression": "XLOOKUP(\"alpha\",D1:D5,E1:E5)",
+      "tag": "lookup-first-duplicate",
+      "expected": 10,
+      "actual": 10,
+      "agrees": true,
+      "readerFormula": "XLOOKUP(\"alpha\",D1:D5,E1:E5)"
+    },
+    {
+      "expression": "XLOOKUP(\"alpha\",D1:D5,E1:E5,\"missing\",0,-1)",
+      "tag": "lookup-last-duplicate",
+      "expected": 30,
+      "actual": 30,
+      "agrees": true,
+      "readerFormula": "XLOOKUP(\"alpha\",D1:D5,E1:E5,\"missing\",0,-1)"
+    },
+    {
+      "expression": "XLOOKUP(25,E1:E5,D1:D5,\"missing\",-1)",
+      "tag": "lookup-next-smaller",
+      "expected": "beta",
+      "actual": "beta",
+      "agrees": true,
+      "readerFormula": "XLOOKUP(25,E1:E5,D1:D5,\"missing\",-1)"
+    },
+    {
+      "expression": "XLOOKUP(25,E1:E5,D1:D5,\"missing\",1)",
+      "tag": "lookup-next-larger",
+      "expected": "ALPHA",
+      "actual": "ALPHA",
+      "agrees": true,
+      "readerFormula": "XLOOKUP(25,E1:E5,D1:D5,\"missing\",1)"
+    },
+    {
+      "expression": "TRUE()",
+      "tag": "reader-boolean",
+      "expected": true,
+      "actual": true,
+      "agrees": true,
+      "readerFormula": "TRUE()"
+    },
+    {
+      "expression": "FALSE()",
+      "tag": "reader-boolean",
+      "expected": false,
+      "actual": false,
+      "agrees": true,
+      "readerFormula": "FALSE()"
+    },
+    {
+      "expression": "TRUE(1)",
+      "tag": "arity",
+      "expected": {
+        "error": "#VALUE!"
+      },
+      "actual": {
+        "error": "#VALUE!"
+      },
+      "agrees": true,
+      "readerFormula": "TRUE(1)"
+    },
+    {
+      "expression": "FALSE(1)",
+      "tag": "arity",
+      "expected": {
+        "error": "#VALUE!"
+      },
+      "actual": {
+        "error": "#VALUE!"
+      },
+      "agrees": true,
+      "readerFormula": "FALSE(1)"
+    },
+    {
+      "expression": "LEFT(\"OpenSheet\",4)",
+      "tag": "ms-text",
+      "expected": "Open",
+      "actual": "Open",
+      "agrees": true,
+      "readerFormula": "LEFT(\"OpenSheet\",4)"
+    },
+    {
+      "expression": "LEFT(\"🙂中\",1)",
+      "tag": "unicode-code-points",
+      "expected": "🙂",
+      "actual": "🙂",
+      "agrees": true,
+      "readerFormula": "LEFT(\"🙂中\",1)"
+    },
+    {
+      "expression": "LEFT(\"abc\")",
+      "tag": "ms-text",
+      "expected": "a",
+      "actual": "a",
+      "agrees": true,
+      "readerFormula": "LEFT(\"abc\")"
+    },
+    {
+      "expression": "LEFT(\"abc\",0)",
+      "tag": "ms-text",
+      "expected": "",
+      "actual": "",
+      "agrees": true,
+      "readerFormula": "LEFT(\"abc\",0)"
+    },
+    {
+      "expression": "LEFT(\"abc\",-0.1)",
+      "tag": "ms-text",
+      "expected": {
+        "error": "#VALUE!"
+      },
+      "actual": {
+        "error": "#VALUE!"
+      },
+      "agrees": true,
+      "readerFormula": "LEFT(\"abc\",-0.1)"
+    },
+    {
+      "expression": "RIGHT(\"OpenSheet\",5)",
+      "tag": "ms-text",
+      "expected": "Sheet",
+      "actual": "Sheet",
+      "agrees": true,
+      "readerFormula": "RIGHT(\"OpenSheet\",5)"
+    },
+    {
+      "expression": "RIGHT(\"🙂中\",2)",
+      "tag": "unicode-code-points",
+      "expected": "🙂中",
+      "actual": "🙂中",
+      "agrees": true,
+      "readerFormula": "RIGHT(\"🙂中\",2)"
+    },
+    {
+      "expression": "RIGHT(\"abc\")",
+      "tag": "ms-text",
+      "expected": "c",
+      "actual": "c",
+      "agrees": true,
+      "readerFormula": "RIGHT(\"abc\")"
+    },
+    {
+      "expression": "RIGHT(\"abc\",0)",
+      "tag": "ms-text",
+      "expected": "",
+      "actual": "",
+      "agrees": true,
+      "readerFormula": "RIGHT(\"abc\",0)"
+    },
+    {
+      "expression": "MID(\"a🙂bc\",2,2)",
+      "tag": "unicode-code-points",
+      "expected": "🙂b",
+      "actual": "🙂b",
+      "agrees": true,
+      "readerFormula": "MID(\"a🙂bc\",2,2)"
+    },
+    {
+      "expression": "MID(\"abc\",4,5)",
+      "tag": "ms-text",
+      "expected": "",
+      "actual": "",
+      "agrees": true,
+      "readerFormula": "MID(\"abc\",4,5)"
+    },
+    {
+      "expression": "MID(\"abc\",0,1)",
+      "tag": "ms-text",
+      "expected": {
+        "error": "#VALUE!"
+      },
+      "actual": {
+        "error": "#VALUE!"
+      },
+      "agrees": true,
+      "readerFormula": "MID(\"abc\",0,1)"
+    },
+    {
+      "expression": "MID(\"abc\",1.9,1.9)",
+      "tag": "ms-text",
+      "expected": "a",
+      "actual": "a",
+      "agrees": true,
+      "readerFormula": "MID(\"abc\",1.9,1.9)"
+    },
+    {
+      "expression": "LEN(\"a🙂中\")",
+      "tag": "unicode-code-points",
+      "expected": 3,
+      "actual": 3,
+      "agrees": true,
+      "readerFormula": "LEN(\"a🙂中\")"
+    },
+    {
+      "expression": "LEN(\"é\")",
+      "tag": "unicode-code-points",
+      "expected": 2,
+      "actual": 2,
+      "agrees": true,
+      "readerFormula": "LEN(\"é\")"
+    },
+    {
+      "expression": "LEN(A4)",
+      "tag": "ms-text",
+      "expected": 0,
+      "actual": 0,
+      "agrees": true,
+      "readerFormula": "LEN(A4)"
+    },
+    {
+      "expression": "TRIM(\"  first   second  \")",
+      "tag": "ms-trim",
+      "expected": "first second",
+      "actual": "first second",
+      "agrees": true,
+      "readerFormula": "TRIM(\"  first   second  \")"
+    },
+    {
+      "expression": "TRIM(\"  a  \")",
+      "tag": "ms-trim",
+      "expected": "  a ",
+      "actual": "  a ",
+      "agrees": true,
+      "readerFormula": "TRIM(\"  a  \")"
+    },
+    {
+      "expression": "TRIM(\"a\tb\")",
+      "tag": "ms-trim",
+      "expected": "a\tb",
+      "actual": "a\tb",
+      "agrees": true,
+      "readerFormula": "TRIM(\"a\tb\")"
+    },
+    {
+      "expression": "UPPER(\"Straße\")",
+      "tag": "unicode-case",
+      "expected": "STRASSE",
+      "actual": "STRAẞE",
+      "agrees": false,
+      "readerFormula": "UPPER(\"Straße\")"
+    },
+    {
+      "expression": "LOWER(\"OPEN中\")",
+      "tag": "unicode-case",
+      "expected": "open中",
+      "actual": "open中",
+      "agrees": true,
+      "readerFormula": "LOWER(\"OPEN中\")"
+    },
+    {
+      "expression": "EXACT(\"Cat\",\"cat\")",
+      "tag": "text-character-codes",
+      "expected": false,
+      "actual": false,
+      "agrees": true,
+      "readerFormula": "EXACT(\"Cat\",\"cat\")"
+    },
+    {
+      "expression": "EXACT(\"中🙂\",\"中🙂\")",
+      "tag": "text-character-codes",
+      "expected": true,
+      "actual": true,
+      "agrees": true,
+      "readerFormula": "EXACT(\"中🙂\",\"中🙂\")"
+    },
+    {
+      "expression": "EXACT(\"cat \",\"cat\")",
+      "tag": "text-character-codes",
+      "expected": false,
+      "actual": false,
+      "agrees": true,
+      "readerFormula": "EXACT(\"cat \",\"cat\")"
+    },
+    {
+      "expression": "EXACT(\"é\",\"é\")",
+      "tag": "text-character-codes",
+      "expected": false,
+      "actual": false,
+      "agrees": true,
+      "readerFormula": "EXACT(\"é\",\"é\")"
+    },
+    {
+      "expression": "EXACT(42,\"42\")",
+      "tag": "text-character-codes",
+      "expected": true,
+      "actual": true,
+      "agrees": true,
+      "readerFormula": "EXACT(42,\"42\")"
+    },
+    {
+      "expression": "EXACT(TRUE(),\"TRUE\")",
+      "tag": "text-character-codes",
+      "expected": true,
+      "actual": false,
+      "agrees": false,
+      "readerFormula": "EXACT(TRUE(),\"TRUE\")"
+    },
+    {
+      "expression": "EXACT(A4,\"\")",
+      "tag": "text-character-codes",
+      "expected": true,
+      "actual": true,
+      "agrees": true,
+      "readerFormula": "EXACT(A4,\"\")"
+    },
+    {
+      "expression": "EXACT(\"x\",A6)",
+      "tag": "text-character-codes",
+      "expected": {
+        "error": "#DIV/0!"
+      },
+      "actual": {
+        "error": "#DIV/0!"
+      },
+      "agrees": true,
+      "readerFormula": "EXACT(\"x\",A6)"
+    },
+    {
+      "expression": "UNICODE(\"🙂A\")",
+      "tag": "text-character-codes",
+      "expected": 128578,
+      "actual": 128578,
+      "agrees": true,
+      "readerFormula": "UNICODE(\"🙂A\")"
+    },
+    {
+      "expression": "UNICODE(\"中\")",
+      "tag": "text-character-codes",
+      "expected": 20013,
+      "actual": 20013,
+      "agrees": true,
+      "readerFormula": "UNICODE(\"中\")"
+    },
+    {
+      "expression": "UNICODE(42)",
+      "tag": "text-character-codes",
+      "expected": 52,
+      "actual": 52,
+      "agrees": true,
+      "readerFormula": "UNICODE(42)"
+    },
+    {
+      "expression": "UNICODE(A4)",
+      "tag": "text-character-codes",
+      "expected": {
+        "error": "#VALUE!"
+      },
+      "actual": {
+        "error": "#VALUE!"
+      },
+      "agrees": true,
+      "readerFormula": "UNICODE(A4)"
+    },
+    {
+      "expression": "UNICODE(A6)",
+      "tag": "text-character-codes",
+      "expected": {
+        "error": "#DIV/0!"
+      },
+      "actual": {
+        "error": "#DIV/0!"
+      },
+      "agrees": true,
+      "readerFormula": "UNICODE(A6)"
+    },
+    {
+      "expression": "UNICHAR(128578)",
+      "tag": "text-character-codes",
+      "expected": "🙂",
+      "actual": "🙂",
+      "agrees": true,
+      "readerFormula": "UNICHAR(128578)"
+    },
+    {
+      "expression": "UNICHAR(\"20013\")",
+      "tag": "text-character-codes",
+      "expected": "中",
+      "actual": "中",
+      "agrees": true,
+      "readerFormula": "UNICHAR(\"20013\")"
+    },
+    {
+      "expression": "UNICHAR(65.9)",
+      "tag": "text-character-codes",
+      "expected": "A",
+      "actual": "A",
+      "agrees": true,
+      "readerFormula": "UNICHAR(65.9)"
+    },
+    {
+      "expression": "UNICHAR(0)",
+      "tag": "text-character-codes",
+      "expected": {
+        "error": "#VALUE!"
+      },
+      "actual": "\u0000",
+      "agrees": false,
+      "readerFormula": "UNICHAR(0)"
+    },
+    {
+      "expression": "UNICHAR(-1)",
+      "tag": "text-character-codes",
+      "expected": {
+        "error": "#VALUE!"
+      },
+      "actual": {
+        "error": "#VALUE!"
+      },
+      "agrees": true,
+      "readerFormula": "UNICHAR(-1)"
+    },
+    {
+      "expression": "UNICHAR(1114112)",
+      "tag": "text-character-codes",
+      "expected": {
+        "error": "#VALUE!"
+      },
+      "actual": {
+        "error": "#VALUE!"
+      },
+      "agrees": true,
+      "readerFormula": "UNICHAR(1114112)"
+    },
+    {
+      "expression": "UNICHAR(55296)",
+      "tag": "text-character-codes",
+      "expected": {
+        "error": "#N/A"
+      },
+      "actual": "",
+      "agrees": false,
+      "readerFormula": "UNICHAR(55296)"
+    },
+    {
+      "expression": "UNICHAR(57343)",
+      "tag": "text-character-codes",
+      "expected": {
+        "error": "#N/A"
+      },
+      "actual": "?",
+      "agrees": false,
+      "readerFormula": "UNICHAR(57343)"
+    },
+    {
+      "expression": "UNICODE(UNICHAR(1114111))",
+      "tag": "text-character-codes",
+      "expected": 1114111,
+      "actual": 1114111,
+      "agrees": true,
+      "readerFormula": "UNICODE(UNICHAR(1114111))"
+    },
+    {
+      "expression": "IFERROR(UNICHAR(0),\"invalid\")",
+      "tag": "text-character-codes",
+      "expected": "invalid",
+      "actual": "\u0000",
+      "agrees": false,
+      "readerFormula": "IFERROR(UNICHAR(0),\"invalid\")"
+    },
+    {
+      "expression": "CLEAN(\"a\tb\nc\")",
+      "tag": "text-clean",
+      "expected": "abc",
+      "actual": "abc",
+      "agrees": true,
+      "readerFormula": "CLEAN(\"a\tb\nc\")"
+    },
+    {
+      "expression": "CLEAN(\"abc d\")",
+      "tag": "text-clean",
+      "expected": "abc d",
+      "actual": "abc d",
+      "agrees": false,
+      "readerFormula": "CLEAN(\"abc d\")"
+    },
+    {
+      "expression": "CLEAN(\"\t\n\")",
+      "tag": "text-clean",
+      "expected": "",
+      "actual": "",
+      "agrees": true,
+      "readerFormula": "CLEAN(\"\t\n\")"
+    },
+    {
+      "expression": "CLEAN(A4)",
+      "tag": "text-clean",
+      "expected": "",
+      "actual": "",
+      "agrees": true,
+      "readerFormula": "CLEAN(A4)"
+    },
+    {
+      "expression": "CLEAN(123)",
+      "tag": "text-clean",
+      "expected": "123",
+      "actual": "123",
+      "agrees": true,
+      "readerFormula": "CLEAN(123)"
+    },
+    {
+      "expression": "CLEAN(TRUE())",
+      "tag": "text-clean",
+      "expected": "TRUE",
+      "actual": "1",
+      "agrees": false,
+      "readerFormula": "CLEAN(TRUE())"
+    },
+    {
+      "expression": "CLEAN(A6)",
+      "tag": "text-clean",
+      "expected": {
+        "error": "#DIV/0!"
+      },
+      "actual": {
+        "error": "#DIV/0!"
+      },
+      "agrees": true,
+      "readerFormula": "CLEAN(A6)"
+    },
+    {
+      "expression": "CLEAN()",
+      "tag": "text-clean",
+      "expected": {
+        "error": "#VALUE!"
+      },
+      "actual": {
+        "error": "#VALUE!"
+      },
+      "agrees": true,
+      "readerFormula": "CLEAN()"
+    },
+    {
+      "expression": "SUBSTITUTE(\"AaAa\",\"a\",\"x\")",
+      "tag": "text-substitute",
+      "expected": "AxAx",
+      "actual": "AxAx",
+      "agrees": true,
+      "readerFormula": "SUBSTITUTE(\"AaAa\",\"a\",\"x\")"
+    },
+    {
+      "expression": "SUBSTITUTE(\"aaaaa\",\"aa\",\"x\")",
+      "tag": "text-substitute",
+      "expected": "xxa",
+      "actual": "xxa",
+      "agrees": true,
+      "readerFormula": "SUBSTITUTE(\"aaaaa\",\"aa\",\"x\")"
+    },
+    {
+      "expression": "SUBSTITUTE(\"🙂中🙂\",\"🙂\",\"界\",2)",
+      "tag": "text-substitute",
+      "expected": "🙂中界",
+      "actual": "🙂中界",
+      "agrees": true,
+      "readerFormula": "SUBSTITUTE(\"🙂中🙂\",\"🙂\",\"界\",2)"
+    },
+    {
+      "expression": "SUBSTITUTE(\"a.a\",\".\",\"$&\")",
+      "tag": "text-substitute",
+      "expected": "a$&a",
+      "actual": "a$&a",
+      "agrees": true,
+      "readerFormula": "SUBSTITUTE(\"a.a\",\".\",\"$&\")"
+    },
+    {
+      "expression": "SUBSTITUTE(\"aba\",\"a\",\"\")",
+      "tag": "text-substitute",
+      "expected": "b",
+      "actual": "b",
+      "agrees": true,
+      "readerFormula": "SUBSTITUTE(\"aba\",\"a\",\"\")"
+    },
+    {
+      "expression": "SUBSTITUTE(\"aba\",\"a\",\"x\",3)",
+      "tag": "text-substitute",
+      "expected": "aba",
+      "actual": "aba",
+      "agrees": true,
+      "readerFormula": "SUBSTITUTE(\"aba\",\"a\",\"x\",3)"
+    },
+    {
+      "expression": "SUBSTITUTE(\"abc\",\"\",\"x\")",
+      "tag": "text-substitute",
+      "expected": "abc",
+      "actual": "abc",
+      "agrees": true,
+      "readerFormula": "SUBSTITUTE(\"abc\",\"\",\"x\")"
+    },
+    {
+      "expression": "SUBSTITUTE(\"aba\",\"a\",\"x\",1.9)",
+      "tag": "text-substitute",
+      "expected": "xba",
+      "actual": "xba",
+      "agrees": true,
+      "readerFormula": "SUBSTITUTE(\"aba\",\"a\",\"x\",1.9)"
+    },
+    {
+      "expression": "SUBSTITUTE(\"aba\",\"a\",\"x\",\"2\")",
+      "tag": "text-substitute",
+      "expected": "abx",
+      "actual": "abx",
+      "agrees": true,
+      "readerFormula": "SUBSTITUTE(\"aba\",\"a\",\"x\",\"2\")"
+    },
+    {
+      "expression": "SUBSTITUTE(\"aba\",\"a\",\"x\",0.9)",
+      "tag": "text-substitute",
+      "expected": {
+        "error": "#VALUE!"
+      },
+      "actual": {
+        "error": "#VALUE!"
+      },
+      "agrees": true,
+      "readerFormula": "SUBSTITUTE(\"aba\",\"a\",\"x\",0.9)"
+    },
+    {
+      "expression": "SUBSTITUTE(\"aba\",\"a\",\"x\",-1)",
+      "tag": "text-substitute",
+      "expected": {
+        "error": "#VALUE!"
+      },
+      "actual": {
+        "error": "#VALUE!"
+      },
+      "agrees": true,
+      "readerFormula": "SUBSTITUTE(\"aba\",\"a\",\"x\",-1)"
+    },
+    {
+      "expression": "SUBSTITUTE(\"aba\",\"a\",\"x\",1e20)",
+      "tag": "text-substitute",
+      "expected": "aba",
+      "actual": {
+        "error": "#VALUE!"
+      },
+      "agrees": false,
+      "readerFormula": "SUBSTITUTE(\"aba\",\"a\",\"x\",1E+020)"
+    },
+    {
+      "expression": "SUBSTITUTE(A6,\"a\",\"b\")",
+      "tag": "text-substitute",
+      "expected": {
+        "error": "#DIV/0!"
+      },
+      "actual": {
+        "error": "#DIV/0!"
+      },
+      "agrees": true,
+      "readerFormula": "SUBSTITUTE(A6,\"a\",\"b\")"
+    },
+    {
+      "expression": "SUBSTITUTE(\"abc\",\"a\")",
+      "tag": "text-substitute",
+      "expected": {
+        "error": "#VALUE!"
+      },
+      "actual": {
+        "error": "#VALUE!"
+      },
+      "agrees": true,
+      "readerFormula": "SUBSTITUTE(\"abc\",\"a\")"
+    },
+    {
+      "expression": "REPLACE(\"abcdefghijk\",6,5,\"*\")",
+      "tag": "text-replace-repeat",
+      "expected": "abcde*k",
+      "actual": "abcde*k",
+      "agrees": true,
+      "readerFormula": "REPLACE(\"abcdefghijk\",6,5,\"*\")"
+    },
+    {
+      "expression": "REPLACE(2009,3,2,\"10\")",
+      "tag": "text-replace-repeat",
+      "expected": "2010",
+      "actual": "2010",
+      "agrees": true,
+      "readerFormula": "REPLACE(2009,3,2,\"10\")"
+    },
+    {
+      "expression": "REPLACE(\"abc\",2,0,\"X\")",
+      "tag": "text-replace-repeat",
+      "expected": "aXbc",
+      "actual": "aXbc",
+      "agrees": true,
+      "readerFormula": "REPLACE(\"abc\",2,0,\"X\")"
+    },
+    {
+      "expression": "REPLACE(\"abc\",5,2,\"X\")",
+      "tag": "text-replace-repeat",
+      "expected": "abcX",
+      "actual": "abcX",
+      "agrees": true,
+      "readerFormula": "REPLACE(\"abc\",5,2,\"X\")"
+    },
+    {
+      "expression": "REPLACE(\"abc\",2,1e20,\"X\")",
+      "tag": "text-replace-repeat",
+      "expected": "aX",
+      "actual": {
+        "error": "#VALUE!"
+      },
+      "agrees": false,
+      "readerFormula": "REPLACE(\"abc\",2,1E+020,\"X\")"
+    },
+    {
+      "expression": "REPLACE(\"abc\",1e20,1,\"X\")",
+      "tag": "text-replace-repeat",
+      "expected": "abcX",
+      "actual": {
+        "error": "#VALUE!"
+      },
+      "agrees": false,
+      "readerFormula": "REPLACE(\"abc\",1E+020,1,\"X\")"
+    },
+    {
+      "expression": "REPLACE(\"abc\",2.9,1.9,\"X\")",
+      "tag": "text-replace-repeat",
+      "expected": "aXc",
+      "actual": "aXc",
+      "agrees": true,
+      "readerFormula": "REPLACE(\"abc\",2.9,1.9,\"X\")"
+    },
+    {
+      "expression": "REPLACE(\"abc\",1,-0.1,\"X\")",
+      "tag": "text-replace-repeat",
+      "expected": {
+        "error": "#VALUE!"
+      },
+      "actual": {
+        "error": "#VALUE!"
+      },
+      "agrees": true,
+      "readerFormula": "REPLACE(\"abc\",1,-0.1,\"X\")"
+    },
+    {
+      "expression": "REPLACE(\"abc\",0.9,1,\"X\")",
+      "tag": "text-replace-repeat",
+      "expected": {
+        "error": "#VALUE!"
+      },
+      "actual": {
+        "error": "#VALUE!"
+      },
+      "agrees": true,
+      "readerFormula": "REPLACE(\"abc\",0.9,1,\"X\")"
+    },
+    {
+      "expression": "REPLACE(\"a🙂b\",2,1,\"X\")",
+      "tag": "text-replace-repeat",
+      "expected": "aXb",
+      "actual": "aXb",
+      "agrees": true,
+      "readerFormula": "REPLACE(\"a🙂b\",2,1,\"X\")"
+    },
+    {
+      "expression": "REPLACE(\"🙂中\",2,1,\"X\")",
+      "tag": "text-replace-repeat",
+      "expected": "🙂X",
+      "actual": "🙂X",
+      "agrees": true,
+      "readerFormula": "REPLACE(\"🙂中\",2,1,\"X\")"
+    },
+    {
+      "expression": "REPLACE(\"é\",2,1,\"X\")",
+      "tag": "text-replace-repeat",
+      "expected": "eX",
+      "actual": "eX",
+      "agrees": true,
+      "readerFormula": "REPLACE(\"é\",2,1,\"X\")"
+    },
+    {
+      "expression": "REPLACE(TRUE(),2,1,\"x\")",
+      "tag": "text-replace-repeat",
+      "expected": "TxUE",
+      "actual": "1x",
+      "agrees": false,
+      "readerFormula": "REPLACE(TRUE(),2,1,\"x\")"
+    },
+    {
+      "expression": "REPLACE(A6,1,1,\"X\")",
+      "tag": "text-replace-repeat",
+      "expected": {
+        "error": "#DIV/0!"
+      },
+      "actual": {
+        "error": "#DIV/0!"
+      },
+      "agrees": true,
+      "readerFormula": "REPLACE(A6,1,1,\"X\")"
+    },
+    {
+      "expression": "REPT(\"*-\",3)",
+      "tag": "text-replace-repeat",
+      "expected": "*-*-*-",
+      "actual": "*-*-*-",
+      "agrees": true,
+      "readerFormula": "REPT(\"*-\",3)"
+    },
+    {
+      "expression": "REPT(\"a\",0)",
+      "tag": "text-replace-repeat",
+      "expected": "",
+      "actual": "",
+      "agrees": true,
+      "readerFormula": "REPT(\"a\",0)"
+    },
+    {
+      "expression": "REPT(\"a\",2.9)",
+      "tag": "text-replace-repeat",
+      "expected": "aa",
+      "actual": "aa",
+      "agrees": true,
+      "readerFormula": "REPT(\"a\",2.9)"
+    },
+    {
+      "expression": "REPT(\"a\",-0.9)",
+      "tag": "text-replace-repeat",
+      "expected": {
+        "error": "#VALUE!"
+      },
+      "actual": {
+        "error": "#VALUE!"
+      },
+      "agrees": true,
+      "readerFormula": "REPT(\"a\",-0.9)"
+    },
+    {
+      "expression": "REPT(\"\",1e20)",
+      "tag": "text-replace-repeat",
+      "expected": "",
+      "actual": {
+        "error": "#VALUE!"
+      },
+      "agrees": false,
+      "readerFormula": "REPT(\"\",1E+020)"
+    },
+    {
+      "expression": "REPT(A6,1)",
+      "tag": "text-replace-repeat",
+      "expected": {
+        "error": "#DIV/0!"
+      },
+      "actual": {
+        "error": "#DIV/0!"
+      },
+      "agrees": true,
+      "readerFormula": "REPT(A6,1)"
+    },
+    {
+      "expression": "LEN(REPT(\"a\",32767))",
+      "tag": "text-replace-repeat",
+      "expected": 32767,
+      "actual": 32767,
+      "agrees": true,
+      "readerFormula": "LEN(REPT(\"a\",32767))"
+    },
+    {
+      "expression": "LEN(REPT(\"a\",32768))",
+      "tag": "text-replace-repeat",
+      "expected": {
+        "error": "#VALUE!"
+      },
+      "actual": 32768,
+      "agrees": false,
+      "readerFormula": "LEN(REPT(\"a\",32768))"
+    },
+    {
+      "expression": "LEN(REPT(\"🙂\",16383))",
+      "tag": "text-replace-repeat",
+      "expected": 16383,
+      "actual": 16383,
+      "agrees": true,
+      "readerFormula": "LEN(REPT(\"🙂\",16383))"
+    },
+    {
+      "expression": "LEN(REPT(\"🙂\",16384))",
+      "tag": "text-replace-repeat",
+      "expected": {
+        "error": "#VALUE!"
+      },
+      "actual": 16384,
+      "agrees": false,
+      "readerFormula": "LEN(REPT(\"🙂\",16384))"
+    },
+    {
+      "expression": "LEN(REPLACE(REPT(\"a\",32767),32767,1,\"🙂\"))",
+      "tag": "text-replace-repeat",
+      "expected": {
+        "error": "#VALUE!"
+      },
+      "actual": 32767,
+      "agrees": false,
+      "readerFormula": "LEN(REPLACE(REPT(\"a\",32767),32767,1,\"🙂\"))"
+    },
+    {
+      "expression": "FIND(\"M\",\"Miriam McGovern\")",
+      "tag": "text-search",
+      "expected": 1,
+      "actual": 1,
+      "agrees": true,
+      "readerFormula": "FIND(\"M\",\"Miriam McGovern\")"
+    },
+    {
+      "expression": "FIND(\"M\",\"Miriam McGovern\",3)",
+      "tag": "text-search",
+      "expected": 8,
+      "actual": 8,
+      "agrees": true,
+      "readerFormula": "FIND(\"M\",\"Miriam McGovern\",3)"
+    },
+    {
+      "expression": "FIND(\"m\",\"Miriam McGovern\")",
+      "tag": "text-search",
+      "expected": 6,
+      "actual": 6,
+      "agrees": true,
+      "readerFormula": "FIND(\"m\",\"Miriam McGovern\")"
+    },
+    {
+      "expression": "FIND(\"m\",\"MIRIAM\")",
+      "tag": "text-search",
+      "expected": {
+        "error": "#VALUE!"
+      },
+      "actual": {
+        "error": "#VALUE!"
+      },
+      "agrees": true,
+      "readerFormula": "FIND(\"m\",\"MIRIAM\")"
+    },
+    {
+      "expression": "FIND(\"*\",\"a*b\")",
+      "tag": "text-search",
+      "expected": 2,
+      "actual": 2,
+      "agrees": true,
+      "readerFormula": "FIND(\"*\",\"a*b\")"
+    },
+    {
+      "expression": "FIND(\"x\",\"🙂x\")",
+      "tag": "text-search",
+      "expected": 2,
+      "actual": 2,
+      "agrees": true,
+      "readerFormula": "FIND(\"x\",\"🙂x\")"
+    },
+    {
+      "expression": "FIND(\"x\",\"abcx\",3.9)",
+      "tag": "text-search",
+      "expected": 4,
+      "actual": 4,
+      "agrees": true,
+      "readerFormula": "FIND(\"x\",\"abcx\",3.9)"
+    },
+    {
+      "expression": "FIND(\"\",\"abc\",3)",
+      "tag": "text-search",
+      "expected": 3,
+      "actual": {
+        "error": "#VALUE!"
+      },
+      "agrees": false,
+      "readerFormula": "FIND(\"\",\"abc\",3)"
+    },
+    {
+      "expression": "FIND(\"\",\"abc\",4)",
+      "tag": "text-search",
+      "expected": {
+        "error": "#VALUE!"
+      },
+      "actual": {
+        "error": "#VALUE!"
+      },
+      "agrees": true,
+      "readerFormula": "FIND(\"\",\"abc\",4)"
+    },
+    {
+      "expression": "FIND(\"x\",\"xx\",0.9)",
+      "tag": "text-search",
+      "expected": {
+        "error": "#VALUE!"
+      },
+      "actual": {
+        "error": "#VALUE!"
+      },
+      "agrees": true,
+      "readerFormula": "FIND(\"x\",\"xx\",0.9)"
+    },
+    {
+      "expression": "FIND(A6,\"text\")",
+      "tag": "text-search",
+      "expected": {
+        "error": "#DIV/0!"
+      },
+      "actual": {
+        "error": "#DIV/0!"
+      },
+      "agrees": true,
+      "readerFormula": "FIND(A6,\"text\")"
+    },
+    {
+      "expression": "SEARCH(\"base\",\"dataBASE\")",
+      "tag": "text-search",
+      "expected": 5,
+      "actual": 5,
+      "agrees": true,
+      "readerFormula": "SEARCH(\"base\",\"dataBASE\")"
+    },
+    {
+      "expression": "SEARCH(\"*x\",\"abcx\")",
+      "tag": "text-search",
+      "expected": 1,
+      "actual": 1,
+      "agrees": true,
+      "readerFormula": "SEARCH(\"*x\",\"abcx\")"
+    },
+    {
+      "expression": "SEARCH(\"*x\",\"abcx\",3)",
+      "tag": "text-search",
+      "expected": 3,
+      "actual": 3,
+      "agrees": true,
+      "readerFormula": "SEARCH(\"*x\",\"abcx\",3)"
+    },
+    {
+      "expression": "SEARCH(\"?中\",\"a🙂中\")",
+      "tag": "text-search",
+      "expected": 2,
+      "actual": 2,
+      "agrees": true,
+      "readerFormula": "SEARCH(\"?中\",\"a🙂中\")"
+    },
+    {
+      "expression": "SEARCH(\"a?z\",\"a\nz\")",
+      "tag": "text-search",
+      "expected": 1,
+      "actual": 1,
+      "agrees": true,
+      "readerFormula": "SEARCH(\"a?z\",\"a\nz\")"
+    },
+    {
+      "expression": "SEARCH(\"~*\",\"ab*\")",
+      "tag": "text-search",
+      "expected": 3,
+      "actual": 3,
+      "agrees": true,
+      "readerFormula": "SEARCH(\"~*\",\"ab*\")"
+    },
+    {
+      "expression": "SEARCH(\"~?\",\"a?c\")",
+      "tag": "text-search",
+      "expected": 2,
+      "actual": 2,
+      "agrees": true,
+      "readerFormula": "SEARCH(\"~?\",\"a?c\")"
+    },
+    {
+      "expression": "SEARCH(\"~~\",\"a~b\")",
+      "tag": "text-search",
+      "expected": 2,
+      "actual": 2,
+      "agrees": true,
+      "readerFormula": "SEARCH(\"~~\",\"a~b\")"
+    },
+    {
+      "expression": "SEARCH(\"~x\",\"a~xb\")",
+      "tag": "text-search",
+      "expected": 2,
+      "actual": 3,
+      "agrees": false,
+      "readerFormula": "SEARCH(\"~x\",\"a~xb\")"
+    },
+    {
+      "expression": "SEARCH(\"x\",\"İX\")",
+      "tag": "text-search",
+      "expected": 2,
+      "actual": 2,
+      "agrees": true,
+      "readerFormula": "SEARCH(\"x\",\"İX\")"
+    },
+    {
+      "expression": "SEARCH(\"i\",\"İX\")",
+      "tag": "text-search",
+      "expected": {
+        "error": "#VALUE!"
+      },
+      "actual": {
+        "error": "#VALUE!"
+      },
+      "agrees": true,
+      "readerFormula": "SEARCH(\"i\",\"İX\")"
+    },
+    {
+      "expression": "SEARCH(\"*\",\"\")",
+      "tag": "text-search",
+      "expected": {
+        "error": "#VALUE!"
+      },
+      "actual": {
+        "error": "#VALUE!"
+      },
+      "agrees": true,
+      "readerFormula": "SEARCH(\"*\",\"\")"
+    },
+    {
+      "expression": "SEARCH(\"q\",\"abc\")",
+      "tag": "text-search",
+      "expected": {
+        "error": "#VALUE!"
+      },
+      "actual": {
+        "error": "#VALUE!"
+      },
+      "agrees": true,
+      "readerFormula": "SEARCH(\"q\",\"abc\")"
+    },
+    {
+      "expression": "CONCAT(\"x\",TRUE(),FALSE(),2)",
+      "tag": "ms-text",
+      "expected": "xTRUEFALSE2",
+      "actual": "x102",
+      "agrees": false,
+      "readerFormula": "CONCAT(\"x\",TRUE(),FALSE(),2)"
+    },
+    {
+      "expression": "_xlfn.CONCAT(\"x\",\"y\")",
+      "tag": "xlsx-function-prefix",
+      "expected": "xy",
+      "actual": "xy",
+      "agrees": true,
+      "readerFormula": "CONCAT(\"x\",\"y\")"
+    },
+    {
+      "expression": "CONCAT(A1:A5)",
+      "tag": "ms-text",
+      "expected": "TRUE72",
+      "actual": "172",
+      "agrees": false,
+      "readerFormula": "CONCAT(A1:A5)"
+    },
+    {
+      "expression": "CONCAT(A6)",
+      "tag": "error-propagation",
+      "expected": {
+        "error": "#DIV/0!"
+      },
+      "actual": {
+        "error": "#DIV/0!"
+      },
+      "agrees": true,
+      "readerFormula": "CONCAT(A6)"
+    },
+    {
+      "expression": "TEXTJOIN(\"-\",TRUE,A1:A5)",
+      "tag": "ms-textjoin",
+      "expected": "TRUE-7-2",
+      "actual": "1-7-2",
+      "agrees": false,
+      "readerFormula": "TEXTJOIN(\"-\",TRUE(),A1:A5)"
+    },
+    {
+      "expression": "TEXTJOIN(\"-\",FALSE,A1:A5)",
+      "tag": "ms-textjoin",
+      "expected": "TRUE-7-2--",
+      "actual": "1-7-2--",
+      "agrees": false,
+      "readerFormula": "TEXTJOIN(\"-\",FALSE(),A1:A5)"
+    },
+    {
+      "expression": "TEXTJOIN(0,TRUE,\"a\",\"b\")",
+      "tag": "ms-textjoin",
+      "expected": "a0b",
+      "actual": "a0b",
+      "agrees": true,
+      "readerFormula": "TEXTJOIN(0,TRUE(),\"a\",\"b\")"
+    },
+    {
+      "expression": "TEXTJOIN(\"\",FALSE,A4:A5)",
+      "tag": "ms-textjoin",
+      "expected": "",
+      "actual": "",
+      "agrees": true,
+      "readerFormula": "TEXTJOIN(\"\",FALSE(),A4:A5)"
+    },
+    {
+      "expression": "TEXTJOIN(\"-\",FALSE,A6)",
+      "tag": "error-propagation",
+      "expected": {
+        "error": "#DIV/0!"
+      },
+      "actual": {
+        "error": "#DIV/0!"
+      },
+      "agrees": true,
+      "readerFormula": "TEXTJOIN(\"-\",FALSE(),A6)"
+    },
+    {
+      "expression": "CONCAT(\"x\",TRUE,FALSE,0)",
+      "tag": "text-join-reader",
+      "expected": "xTRUEFALSE0",
+      "actual": "x100",
+      "agrees": false,
+      "readerFormula": "CONCAT(\"x\",TRUE(),FALSE(),0)"
+    },
+    {
+      "expression": "CONCAT(A1,A7)",
+      "tag": "text-join-reader",
+      "expected": "TRUEFALSE",
+      "actual": "10",
+      "agrees": false,
+      "readerFormula": "CONCAT(A1,A7)"
+    },
+    {
+      "expression": "CONCAT(\"TRUE\",\"FALSE\",0)",
+      "tag": "text-join-reader",
+      "expected": "TRUEFALSE0",
+      "actual": "TRUEFALSE0",
+      "agrees": true,
+      "readerFormula": "CONCAT(\"TRUE\",\"FALSE\",0)"
+    },
+    {
+      "expression": "CONCAT(\"🙂\",\"\",0)",
+      "tag": "text-join-reader",
+      "expected": "🙂0",
+      "actual": "🙂0",
+      "agrees": true,
+      "readerFormula": "CONCAT(\"🙂\",\"\",0)"
+    },
+    {
+      "expression": "TEXTJOIN(\"|\",TRUE,TRUE(),FALSE(),0,\"\")",
+      "tag": "text-join-reader",
+      "expected": "TRUE|FALSE|0",
+      "actual": "1|0|0",
+      "agrees": false,
+      "readerFormula": "TEXTJOIN(\"|\",TRUE(),TRUE(),FALSE(),0,\"\")"
+    },
+    {
+      "expression": "TEXTJOIN(\"|\",FALSE,A1:A5)",
+      "tag": "text-join-reader",
+      "expected": "TRUE|7|2||",
+      "actual": "1|7|2||",
+      "agrees": false,
+      "readerFormula": "TEXTJOIN(\"|\",FALSE(),A1:A5)"
+    },
+    {
+      "expression": "TEXTJOIN(\"|\",TRUE,A1:A5)",
+      "tag": "text-join-reader",
+      "expected": "TRUE|7|2",
+      "actual": "1|7|2",
+      "agrees": false,
+      "readerFormula": "TEXTJOIN(\"|\",TRUE(),A1:A5)"
+    },
+    {
+      "expression": "TEXTJOIN(\"|\",TRUE,\"0\",\"FALSE\",\"\")",
+      "tag": "text-join-reader",
+      "expected": "0|FALSE",
+      "actual": "0|FALSE",
+      "agrees": true,
+      "readerFormula": "TEXTJOIN(\"|\",TRUE(),\"0\",\"FALSE\",\"\")"
+    },
+    {
+      "expression": "TEXTJOIN(TRUE,FALSE,\"a\",\"b\")",
+      "tag": "text-join-reader",
+      "expected": "aTRUEb",
+      "actual": "a1b",
+      "agrees": false,
+      "readerFormula": "TEXTJOIN(TRUE(),FALSE(),\"a\",\"b\")"
+    },
+    {
+      "expression": "TEXTJOIN(\"|\",FALSE,\"a\",\"\",\"b\")",
+      "tag": "text-join-reader",
+      "expected": "a||b",
+      "actual": "a||b",
+      "agrees": true,
+      "readerFormula": "TEXTJOIN(\"|\",FALSE(),\"a\",\"\",\"b\")"
+    },
+    {
+      "expression": "CONCAT(1=1,1<>1)",
+      "tag": "text-join-reader",
+      "expected": "TRUEFALSE",
+      "actual": "10",
+      "agrees": false,
+      "readerFormula": "CONCAT(1=1,1<>1)"
+    },
+    {
+      "expression": "CONCAT(A6)",
+      "tag": "text-join-reader",
+      "expected": {
+        "error": "#DIV/0!"
+      },
+      "actual": {
+        "error": "#DIV/0!"
+      },
+      "agrees": true,
+      "readerFormula": "CONCAT(A6)"
+    },
+    {
+      "expression": "IFERROR(TEXTJOIN(\"-\",\"bad\",\"x\"),\"fallback\")",
+      "tag": "lazy-iferror",
+      "expected": "fallback",
+      "actual": "fallback",
+      "agrees": true,
+      "readerFormula": "IFERROR(TEXTJOIN(\"-\",\"bad\",\"x\"),\"fallback\")"
+    },
+    {
+      "expression": "SUM(2,4,-1)",
+      "tag": "arithmetic",
+      "expected": 5,
+      "actual": 5,
+      "agrees": true,
+      "readerFormula": "SUM(2,4,-1)"
+    },
+    {
+      "expression": "SUM(\"5\",15,TRUE)",
+      "tag": "sum-direct-numeric-text-boolean",
+      "expected": 21,
+      "actual": {
+        "error": "#VALUE!"
+      },
+      "agrees": false,
+      "readerFormula": "SUM(\"5\",15,TRUE())"
+    },
+    {
+      "expression": "SUM(FALSE,-2)",
+      "tag": "sum-direct-boolean",
+      "expected": -2,
+      "actual": -2,
+      "agrees": true,
+      "readerFormula": "SUM(FALSE(),-2)"
+    },
+    {
+      "expression": "SUM(\"  +1.25e2  \",2)",
+      "tag": "sum-direct-exponent-text",
+      "expected": 127,
+      "actual": {
+        "error": "#VALUE!"
+      },
+      "agrees": false,
+      "readerFormula": "SUM(\"  +1.25e2  \",2)"
+    },
+    {
+      "expression": "SUM(\"bad\",2)",
+      "tag": "sum-direct-nonnumeric-text",
+      "expected": {
+        "error": "#VALUE!"
+      },
+      "actual": {
+        "error": "#VALUE!"
+      },
+      "agrees": true,
+      "readerFormula": "SUM(\"bad\",2)"
+    },
+    {
+      "expression": "SUM(\"\",2)",
+      "tag": "sum-direct-empty-text",
+      "expected": {
+        "error": "#VALUE!"
+      },
+      "actual": {
+        "error": "#VALUE!"
+      },
+      "agrees": true,
+      "readerFormula": "SUM(\"\",2)"
+    },
+    {
+      "expression": "SUM(A1,A2,2)",
+      "tag": "sum-referenced-boolean-text",
+      "expected": 2,
+      "actual": 3,
+      "agrees": false,
+      "readerFormula": "SUM(A1,A2,2)"
+    },
+    {
+      "expression": "SUM(IF(TRUE,TRUE,FALSE),2)",
+      "tag": "sum-computed-boolean",
+      "expected": 3,
+      "actual": 3,
+      "agrees": true,
+      "readerFormula": "SUM(IF(TRUE(),TRUE(),FALSE()),2)"
+    },
+    {
+      "expression": "SUM(A1:A5)",
+      "tag": "numeric-reference",
+      "expected": 2,
+      "actual": 3,
+      "agrees": false,
+      "readerFormula": "SUM(A1:A5)"
+    },
+    {
+      "expression": "SUM(A6)",
+      "tag": "error-propagation",
+      "expected": {
+        "error": "#DIV/0!"
+      },
+      "actual": {
+        "error": "#DIV/0!"
+      },
+      "agrees": true,
+      "readerFormula": "SUM(A6)"
+    },
+    {
+      "expression": "SUM(1e308,1e308)",
+      "tag": "finite-result",
+      "expected": {
+        "error": "#NUM!"
+      },
+      "actual": {
+        "error": "#NUM!"
+      },
+      "agrees": true,
+      "readerFormula": "SUM(1E+308,1E+308)"
+    },
+    {
+      "expression": "MIN(1e309,2)",
+      "tag": "nonfinite-literal",
+      "expected": {
+        "error": "#NUM!"
+      },
+      "actual": {
+        "error": "#VALUE!"
+      },
+      "agrees": false,
+      "readerFormula": "MIN(INF,2)"
+    },
+    {
+      "expression": "MAX(-1e309,2)",
+      "tag": "nonfinite-literal",
+      "expected": {
+        "error": "#NUM!"
+      },
+      "actual": {
+        "error": "#VALUE!"
+      },
+      "agrees": false,
+      "readerFormula": "MAX(-INF,2)"
+    },
+    {
+      "expression": "SUM(1e309,2)",
+      "tag": "nonfinite-literal",
+      "expected": {
+        "error": "#NUM!"
+      },
+      "actual": {
+        "error": "#VALUE!"
+      },
+      "agrees": false,
+      "readerFormula": "SUM(INF,2)"
+    },
+    {
+      "expression": "IF(1e309>2,1,0)",
+      "tag": "nonfinite-literal",
+      "expected": {
+        "error": "#NUM!"
+      },
+      "actual": {
+        "error": "#VALUE!"
+      },
+      "agrees": false,
+      "readerFormula": "IF(INF>2,1,0)"
+    },
+    {
+      "expression": "IFERROR(1e309,7)",
+      "tag": "nonfinite-literal-caught",
+      "expected": 7,
+      "actual": {
+        "error": "#VALUE!"
+      },
+      "agrees": false,
+      "readerFormula": "IFERROR(INF,7)"
+    },
+    {
+      "expression": "IFERROR(1e309+1,7)",
+      "tag": "nonfinite-literal-caught",
+      "expected": 7,
+      "actual": {
+        "error": "#VALUE!"
+      },
+      "agrees": false,
+      "readerFormula": "IFERROR(INF+1,7)"
+    },
+    {
+      "expression": "IF(FALSE,1e309,3)",
+      "tag": "nonfinite-literal-lazy",
+      "expected": 3,
+      "actual": {
+        "error": "#VALUE!"
+      },
+      "agrees": false,
+      "readerFormula": "IF(FALSE(),INF,3)"
+    },
+    {
+      "expression": "AVERAGE(2,4)",
+      "tag": "arithmetic",
+      "expected": 3,
+      "actual": 3,
+      "agrees": true,
+      "readerFormula": "AVERAGE(2,4)"
+    },
+    {
+      "expression": "AVERAGE(\"bad\",2)",
+      "tag": "average-direct-invalid-text",
+      "expected": {
+        "error": "#VALUE!"
+      },
+      "actual": {
+        "error": "#VALUE!"
+      },
+      "agrees": true,
+      "readerFormula": "AVERAGE(\"bad\",2)"
+    },
+    {
+      "expression": "AVERAGE(\"\",2)",
+      "tag": "average-direct-empty-text",
+      "expected": {
+        "error": "#VALUE!"
+      },
+      "actual": {
+        "error": "#VALUE!"
+      },
+      "agrees": true,
+      "readerFormula": "AVERAGE(\"\",2)"
+    },
+    {
+      "expression": "AVERAGE(A2,2)",
+      "tag": "average-referenced-text",
+      "expected": 2,
+      "actual": 2,
+      "agrees": true,
+      "readerFormula": "AVERAGE(A2,2)"
+    },
+    {
+      "expression": "AVERAGE(A1:A5)",
+      "tag": "numeric-reference",
+      "expected": 2,
+      "actual": 1.5,
+      "agrees": false,
+      "readerFormula": "AVERAGE(A1:A5)"
+    },
+    {
+      "expression": "AVERAGE(A4:A5)",
+      "tag": "empty-average",
+      "expected": {
+        "error": "#DIV/0!"
+      },
+      "actual": {
+        "error": "#DIV/0!"
+      },
+      "agrees": true,
+      "readerFormula": "AVERAGE(A4:A5)"
+    },
+    {
+      "expression": "AVERAGE(1e308,1e308)",
+      "tag": "finite-result",
+      "expected": {
+        "error": "#NUM!"
+      },
+      "actual": {
+        "error": "#NUM!"
+      },
+      "agrees": true,
+      "readerFormula": "AVERAGE(1E+308,1E+308)"
+    },
+    {
+      "expression": "MIN(3,-2,1)",
+      "tag": "arithmetic",
+      "expected": -2,
+      "actual": -2,
+      "agrees": true,
+      "readerFormula": "MIN(3,-2,1)"
+    },
+    {
+      "expression": "MIN(TRUE,2)",
+      "tag": "direct-boolean",
+      "expected": 1,
+      "actual": 1,
+      "agrees": true,
+      "readerFormula": "MIN(TRUE(),2)"
+    },
+    {
+      "expression": "MIN(\"7\",9)",
+      "tag": "direct-numeric-text",
+      "expected": 7,
+      "actual": {
+        "error": "#VALUE!"
+      },
+      "agrees": false,
+      "readerFormula": "MIN(\"7\",9)"
+    },
+    {
+      "expression": "MIN(\"bad\",2)",
+      "tag": "direct-nonnumeric-text",
+      "expected": {
+        "error": "#VALUE!"
+      },
+      "actual": {
+        "error": "#VALUE!"
+      },
+      "agrees": true,
+      "readerFormula": "MIN(\"bad\",2)"
+    },
+    {
+      "expression": "MIN(\"\",2)",
+      "tag": "direct-empty-text",
+      "expected": {
+        "error": "#VALUE!"
+      },
+      "actual": {
+        "error": "#VALUE!"
+      },
+      "agrees": true,
+      "readerFormula": "MIN(\"\",2)"
+    },
+    {
+      "expression": "MIN(A1,2)",
+      "tag": "referenced-boolean",
+      "expected": 2,
+      "actual": true,
+      "agrees": false,
+      "readerFormula": "MIN(A1,2)"
+    },
+    {
+      "expression": "MIN(A4:A5)",
+      "tag": "empty-min-max",
+      "expected": 0,
+      "actual": 0,
+      "agrees": true,
+      "readerFormula": "MIN(A4:A5)"
+    },
+    {
+      "expression": "MAX(3,-2,1)",
+      "tag": "arithmetic",
+      "expected": 3,
+      "actual": 3,
+      "agrees": true,
+      "readerFormula": "MAX(3,-2,1)"
+    },
+    {
+      "expression": "MAX(FALSE,-2)",
+      "tag": "direct-boolean",
+      "expected": 0,
+      "actual": 0,
+      "agrees": true,
+      "readerFormula": "MAX(FALSE(),-2)"
+    },
+    {
+      "expression": "MAX(\"7\",2)",
+      "tag": "direct-numeric-text",
+      "expected": 7,
+      "actual": {
+        "error": "#VALUE!"
+      },
+      "agrees": false,
+      "readerFormula": "MAX(\"7\",2)"
+    },
+    {
+      "expression": "MAX(\"bad\",2)",
+      "tag": "direct-nonnumeric-text",
+      "expected": {
+        "error": "#VALUE!"
+      },
+      "actual": {
+        "error": "#VALUE!"
+      },
+      "agrees": true,
+      "readerFormula": "MAX(\"bad\",2)"
+    },
+    {
+      "expression": "MAX(A2,2)",
+      "tag": "referenced-numeric-text",
+      "expected": 2,
+      "actual": 2,
+      "agrees": true,
+      "readerFormula": "MAX(A2,2)"
+    },
+    {
+      "expression": "MAX(IF(TRUE,TRUE,FALSE),-2)",
+      "tag": "computed-boolean",
+      "expected": 1,
+      "actual": 1,
+      "agrees": true,
+      "readerFormula": "MAX(IF(TRUE(),TRUE(),FALSE()),-2)"
+    },
+    {
+      "expression": "MAX(A4:A5)",
+      "tag": "empty-min-max",
+      "expected": 0,
+      "actual": 0,
+      "agrees": true,
+      "readerFormula": "MAX(A4:A5)"
+    },
+    {
+      "expression": "COUNT(1,\"x\",TRUE)",
+      "tag": "ms-count",
+      "expected": 2,
+      "actual": 2,
+      "agrees": true,
+      "readerFormula": "COUNT(1,\"x\",TRUE())"
+    },
+    {
+      "expression": "COUNT(\"7\",FALSE,\"\",1/0)",
+      "tag": "ms-count",
+      "expected": 2,
+      "actual": 2,
+      "agrees": true,
+      "readerFormula": "COUNT(\"7\",FALSE(),\"\",1/0)"
+    },
+    {
+      "expression": "COUNT(A1,A2,A3,A4,A5,A6,A7)",
+      "tag": "ms-count",
+      "expected": 1,
+      "actual": 3,
+      "agrees": false,
+      "readerFormula": "COUNT(A1,A2,A3,A4,A5,A6,A7)"
+    },
+    {
+      "expression": "COUNT(A1:A7)",
+      "tag": "ms-count",
+      "expected": 1,
+      "actual": 3,
+      "agrees": false,
+      "readerFormula": "COUNT(A1:A7)"
+    },
+    {
+      "expression": "COUNT(A1:A7,TRUE,\"2\")",
+      "tag": "ms-count",
+      "expected": 3,
+      "actual": 5,
+      "agrees": false,
+      "readerFormula": "COUNT(A1:A7,TRUE(),\"2\")"
+    },
+    {
+      "expression": "COUNTA(A1:A7)",
+      "tag": "nonblank-count",
+      "expected": 6,
+      "actual": 5,
+      "agrees": false,
+      "readerFormula": "COUNTA(A1:A7)"
+    },
+    {
+      "expression": "COUNTA(1/0,\"\")",
+      "tag": "nonblank-count",
+      "expected": 2,
+      "actual": 2,
+      "agrees": true,
+      "readerFormula": "COUNTA(1/0,\"\")"
+    },
+    {
+      "expression": "IF(TRUE,2,1/0)",
+      "tag": "lazy-if",
+      "expected": 2,
+      "actual": 2,
+      "agrees": true,
+      "readerFormula": "IF(TRUE(),2,1/0)"
+    },
+    {
+      "expression": "IF(FALSE,1/0,3)",
+      "tag": "lazy-if",
+      "expected": 3,
+      "actual": 3,
+      "agrees": true,
+      "readerFormula": "IF(FALSE(),1/0,3)"
+    },
+    {
+      "expression": "IF(FALSE,1)",
+      "tag": "lazy-if",
+      "expected": false,
+      "actual": false,
+      "agrees": true,
+      "readerFormula": "IF(FALSE(),1)"
+    },
+    {
+      "expression": "SUM(IF(TRUE,A1:A3,0))",
+      "tag": "scalar-only",
+      "expected": {
+        "error": "#VALUE!"
+      },
+      "actual": 3,
+      "agrees": false,
+      "readerFormula": "SUM(IF(TRUE(),A1:A3,0))"
+    },
+    {
+      "expression": "IFERROR(1/0,5)",
+      "tag": "lazy-iferror",
+      "expected": 5,
+      "actual": 5,
+      "agrees": true,
+      "readerFormula": "IFERROR(1/0,5)"
+    },
+    {
+      "expression": "IFERROR(7,1/0)",
+      "tag": "lazy-iferror",
+      "expected": 7,
+      "actual": 7,
+      "agrees": true,
+      "readerFormula": "IFERROR(7,1/0)"
+    },
+    {
+      "expression": "IF(TRUE,SUM(A3,3),1/0)",
+      "tag": "nested-lazy-aggregate",
+      "expected": 5,
+      "actual": 5,
+      "agrees": true,
+      "readerFormula": "IF(TRUE(),SUM(A3,3),1/0)"
+    },
+    {
+      "expression": "IFERROR(ROUND(A3/0,1),7)",
+      "tag": "nested-lazy-error",
+      "expected": 7,
+      "actual": 7,
+      "agrees": true,
+      "readerFormula": "IFERROR(ROUND(A3/0,1),7)"
+    },
+    {
+      "expression": "IF(FALSE,A6,SUM(A3,3))*2",
+      "tag": "nested-lazy-arithmetic",
+      "expected": 10,
+      "actual": 10,
+      "agrees": true,
+      "readerFormula": "IF(FALSE(),A6,SUM(A3,3))*2"
+    },
+    {
+      "expression": "IFERROR(IF(TRUE,A6,1),IF(FALSE,1/0,9))",
+      "tag": "nested-lazy-error",
+      "expected": 9,
+      "actual": 9,
+      "agrees": true,
+      "readerFormula": "IFERROR(IF(TRUE(),A6,1),IF(FALSE(),1/0,9))"
+    },
+    {
+      "expression": "SUM(IF(TRUE,A3,1/0),3)",
+      "tag": "nested-aggregate-lazy",
+      "expected": 5,
+      "actual": 5,
+      "agrees": true,
+      "readerFormula": "SUM(IF(TRUE(),A3,1/0),3)"
+    },
+    {
+      "expression": "IF(A7,1/0,IFERROR(A6,4))+1",
+      "tag": "nested-reference-lazy",
+      "expected": 5,
+      "actual": 5,
+      "agrees": true,
+      "readerFormula": "IF(A7,1/0,IFERROR(A6,4))+1"
+    },
+    {
+      "expression": "AND(A1:A5)",
+      "tag": "ms-and-or",
+      "expected": true,
+      "actual": true,
+      "agrees": true,
+      "readerFormula": "AND(A1:A5)"
+    },
+    {
+      "expression": "AND(A4:A5)",
+      "tag": "ms-and-or",
+      "expected": {
+        "error": "#VALUE!"
+      },
+      "actual": {
+        "error": "#VALUE!"
+      },
+      "agrees": true,
+      "readerFormula": "AND(A4:A5)"
+    },
+    {
+      "expression": "AND(FALSE,\"bad\")",
+      "tag": "invalid-logical-text",
+      "expected": {
+        "error": "#VALUE!"
+      },
+      "actual": {
+        "error": "#VALUE!"
+      },
+      "agrees": true,
+      "readerFormula": "AND(FALSE(),\"bad\")"
+    },
+    {
+      "expression": "AND(FALSE,A6)",
+      "tag": "error-propagation",
+      "expected": {
+        "error": "#DIV/0!"
+      },
+      "actual": {
+        "error": "#DIV/0!"
+      },
+      "agrees": true,
+      "readerFormula": "AND(FALSE(),A6)"
+    },
+    {
+      "expression": "AND(A1,A7)",
+      "tag": "ms-and-or",
+      "expected": false,
+      "actual": false,
+      "agrees": true,
+      "readerFormula": "AND(A1,A7)"
+    },
+    {
+      "expression": "OR(A2:A5)",
+      "tag": "ms-and-or",
+      "expected": true,
+      "actual": true,
+      "agrees": true,
+      "readerFormula": "OR(A2:A5)"
+    },
+    {
+      "expression": "OR(A4:A5)",
+      "tag": "ms-and-or",
+      "expected": {
+        "error": "#VALUE!"
+      },
+      "actual": {
+        "error": "#VALUE!"
+      },
+      "agrees": true,
+      "readerFormula": "OR(A4:A5)"
+    },
+    {
+      "expression": "OR(TRUE,\"bad\")",
+      "tag": "invalid-logical-text",
+      "expected": {
+        "error": "#VALUE!"
+      },
+      "actual": {
+        "error": "#VALUE!"
+      },
+      "agrees": true,
+      "readerFormula": "OR(TRUE(),\"bad\")"
+    },
+    {
+      "expression": "OR(TRUE,A6)",
+      "tag": "error-propagation",
+      "expected": {
+        "error": "#DIV/0!"
+      },
+      "actual": {
+        "error": "#DIV/0!"
+      },
+      "agrees": true,
+      "readerFormula": "OR(TRUE(),A6)"
+    },
+    {
+      "expression": "NOT(FALSE)",
+      "tag": "boolean",
+      "expected": true,
+      "actual": true,
+      "agrees": true,
+      "readerFormula": "NOT(FALSE())"
+    },
+    {
+      "expression": "NOT(A7)",
+      "tag": "boolean",
+      "expected": true,
+      "actual": true,
+      "agrees": true,
+      "readerFormula": "NOT(A7)"
+    },
+    {
+      "expression": "ROUND(-1.25,1)",
+      "tag": "half-away-from-zero",
+      "expected": -1.3,
+      "actual": -1.3,
+      "agrees": true,
+      "readerFormula": "ROUND(-1.25,1)"
+    },
+    {
+      "expression": "ROUND(1234,-2)",
+      "tag": "half-away-from-zero",
+      "expected": 1200,
+      "actual": 1200,
+      "agrees": true,
+      "readerFormula": "ROUND(1234,-2)"
+    },
+    {
+      "expression": "ROUND(123.456,1.9)",
+      "tag": "round-fractional-digits",
+      "expected": 123.5,
+      "actual": 123.5,
+      "agrees": true,
+      "readerFormula": "ROUND(123.456,1.9)"
+    },
+    {
+      "expression": "ROUND(123.456,-1.9)",
+      "tag": "round-fractional-digits",
+      "expected": 120,
+      "actual": 120,
+      "agrees": true,
+      "readerFormula": "ROUND(123.456,-1.9)"
+    },
+    {
+      "expression": "ROUND(-1.25,0.9)",
+      "tag": "round-fractional-digits",
+      "expected": -1,
+      "actual": -1,
+      "agrees": true,
+      "readerFormula": "ROUND(-1.25,0.9)"
+    },
+    {
+      "expression": "ROUND(1.5,-0.9)",
+      "tag": "round-fractional-digits",
+      "expected": 2,
+      "actual": 2,
+      "agrees": true,
+      "readerFormula": "ROUND(1.5,-0.9)"
+    },
+    {
+      "expression": "ROUND(1,101)",
+      "tag": "large-positive-digits",
+      "expected": 1,
+      "actual": 1,
+      "agrees": true,
+      "readerFormula": "ROUND(1,101)"
+    },
+    {
+      "expression": "CEILING.MATH(24.3,5)",
+      "tag": "round-multiple",
+      "expected": 25,
+      "actual": 25,
+      "agrees": true,
+      "readerFormula": "CEILING.MATH(24.3,5)"
+    },
+    {
+      "expression": "FLOOR.MATH(24.3,5)",
+      "tag": "round-multiple",
+      "expected": 20,
+      "actual": 20,
+      "agrees": true,
+      "readerFormula": "FLOOR.MATH(24.3,5)"
+    },
+    {
+      "expression": "CEILING.MATH(6.7)",
+      "tag": "round-multiple",
+      "expected": 7,
+      "actual": 7,
+      "agrees": true,
+      "readerFormula": "CEILING.MATH(6.7)"
+    },
+    {
+      "expression": "FLOOR.MATH(6.7)",
+      "tag": "round-multiple",
+      "expected": 6,
+      "actual": 6,
+      "agrees": true,
+      "readerFormula": "FLOOR.MATH(6.7)"
+    },
+    {
+      "expression": "CEILING.MATH(-8.1,2)",
+      "tag": "round-multiple",
+      "expected": -8,
+      "actual": -8,
+      "agrees": true,
+      "readerFormula": "CEILING.MATH(-8.1,2)"
+    },
+    {
+      "expression": "FLOOR.MATH(-8.1,2)",
+      "tag": "round-multiple",
+      "expected": -10,
+      "actual": -10,
+      "agrees": true,
+      "readerFormula": "FLOOR.MATH(-8.1,2)"
+    },
+    {
+      "expression": "CEILING.MATH(-5.5,2,-1)",
+      "tag": "round-multiple",
+      "expected": -6,
+      "actual": -6,
+      "agrees": true,
+      "readerFormula": "CEILING.MATH(-5.5,2,-1)"
+    },
+    {
+      "expression": "FLOOR.MATH(-5.5,2,0.9)",
+      "tag": "round-multiple",
+      "expected": -4,
+      "actual": -4,
+      "agrees": true,
+      "readerFormula": "FLOOR.MATH(-5.5,2,0.9)"
+    },
+    {
+      "expression": "CEILING.MATH(8.1,-2,1)",
+      "tag": "round-multiple",
+      "expected": 10,
+      "actual": 10,
+      "agrees": true,
+      "readerFormula": "CEILING.MATH(8.1,-2,1)"
+    },
+    {
+      "expression": "FLOOR.MATH(-8.1,-2)",
+      "tag": "round-multiple",
+      "expected": -10,
+      "actual": -10,
+      "agrees": true,
+      "readerFormula": "FLOOR.MATH(-8.1,-2)"
+    },
+    {
+      "expression": "CEILING.MATH(-5,0)",
+      "tag": "round-multiple",
+      "expected": 0,
+      "actual": 0,
+      "agrees": true,
+      "readerFormula": "CEILING.MATH(-5,0)"
+    },
+    {
+      "expression": "FLOOR.MATH(5,0)",
+      "tag": "round-multiple",
+      "expected": 0,
+      "actual": 0,
+      "agrees": true,
+      "readerFormula": "FLOOR.MATH(5,0)"
+    },
+    {
+      "expression": "FLOOR.MATH(-0.1,2,1)",
+      "tag": "round-multiple",
+      "expected": 0,
+      "actual": 0,
+      "agrees": true,
+      "readerFormula": "FLOOR.MATH(-0.1,2,1)"
+    },
+    {
+      "expression": "CEILING.MATH(0.14,0.01)",
+      "tag": "round-multiple",
+      "expected": 0.14,
+      "actual": 0.14,
+      "agrees": true,
+      "readerFormula": "CEILING.MATH(0.14,0.01)"
+    },
+    {
+      "expression": "FLOOR.MATH(0.29,0.01)",
+      "tag": "round-multiple",
+      "expected": 0.29,
+      "actual": 0.29,
+      "agrees": true,
+      "readerFormula": "FLOOR.MATH(0.29,0.01)"
+    },
+    {
+      "expression": "CEILING.MATH(0.1+0.2,0.1)",
+      "tag": "round-multiple",
+      "expected": 0.4,
+      "actual": 0.3,
+      "agrees": false,
+      "readerFormula": "CEILING.MATH(0.1+0.2,0.1)"
+    },
+    {
+      "expression": "FLOOR.MATH(2.9999999999999996)",
+      "tag": "round-multiple",
+      "expected": 2,
+      "actual": 3,
+      "agrees": false,
+      "readerFormula": "FLOOR.MATH(3)"
+    },
+    {
+      "expression": "CEILING.MATH(\"1.24\",\"0.05\")",
+      "tag": "round-multiple",
+      "expected": 1.25,
+      "actual": 1.25,
+      "agrees": true,
+      "readerFormula": "CEILING.MATH(\"1.24\",\"0.05\")"
+    },
+    {
+      "expression": "FLOOR.MATH(-8.1,2,TRUE())",
+      "tag": "round-multiple",
+      "expected": -8,
+      "actual": -8,
+      "agrees": true,
+      "readerFormula": "FLOOR.MATH(-8.1,2,TRUE())"
+    },
+    {
+      "expression": "FLOOR.MATH(A6,2)",
+      "tag": "round-multiple",
+      "expected": {
+        "error": "#DIV/0!"
+      },
+      "actual": {
+        "error": "#DIV/0!"
+      },
+      "agrees": true,
+      "readerFormula": "FLOOR.MATH(A6,2)"
+    },
+    {
+      "expression": "CEILING.MATH(1,\"bad\")",
+      "tag": "round-multiple",
+      "expected": {
+        "error": "#VALUE!"
+      },
+      "actual": {
+        "error": "#VALUE!"
+      },
+      "agrees": true,
+      "readerFormula": "CEILING.MATH(1,\"bad\")"
+    },
+    {
+      "expression": "_xlfn.FLOOR.MATH(1.24,0.05)",
+      "tag": "round-multiple",
+      "expected": 1.2,
+      "actual": 1.2,
+      "agrees": true,
+      "readerFormula": "FLOOR.MATH(1.24,0.05)"
+    },
+    {
+      "expression": "TRUNC(-8.9)",
+      "tag": "round-trunc-parity",
+      "expected": -8,
+      "actual": -8,
+      "agrees": true,
+      "readerFormula": "TRUNC(-8.9)"
+    },
+    {
+      "expression": "MROUND(10,3)",
+      "tag": "round-trunc-parity",
+      "expected": 9,
+      "actual": 9,
+      "agrees": true,
+      "readerFormula": "MROUND(10,3)"
+    },
+    {
+      "expression": "EVEN(-1.01)",
+      "tag": "round-trunc-parity",
+      "expected": -2,
+      "actual": -2,
+      "agrees": true,
+      "readerFormula": "EVEN(-1.01)"
+    },
+    {
+      "expression": "ODD(2)",
+      "tag": "round-trunc-parity",
+      "expected": 3,
+      "actual": 3,
+      "agrees": true,
+      "readerFormula": "ODD(2)"
+    },
+    {
+      "expression": "TRUNC(1.2345,2.9)",
+      "tag": "round-trunc-parity",
+      "expected": 1.23,
+      "actual": 1.23,
+      "agrees": true,
+      "readerFormula": "TRUNC(1.2345,2.9)"
+    },
+    {
+      "expression": "TRUNC(-129.9,-1.9)",
+      "tag": "round-trunc-parity",
+      "expected": -120,
+      "actual": -120,
+      "agrees": true,
+      "readerFormula": "TRUNC(-129.9,-1.9)"
+    },
+    {
+      "expression": "TRUNC(\"0.29\",2)",
+      "tag": "round-trunc-parity",
+      "expected": 0.29,
+      "actual": 0.29,
+      "agrees": true,
+      "readerFormula": "TRUNC(\"0.29\",2)"
+    },
+    {
+      "expression": "TRUNC(-0.999)",
+      "tag": "round-trunc-parity",
+      "expected": 0,
+      "actual": 0,
+      "agrees": true,
+      "readerFormula": "TRUNC(-0.999)"
+    },
+    {
+      "expression": "TRUNC(2,-400)",
+      "tag": "round-trunc-parity",
+      "expected": 0,
+      "actual": 0,
+      "agrees": true,
+      "readerFormula": "TRUNC(2,-400)"
+    },
+    {
+      "expression": "TRUNC(A6,0)",
+      "tag": "round-trunc-parity",
+      "expected": {
+        "error": "#DIV/0!"
+      },
+      "actual": {
+        "error": "#DIV/0!"
+      },
+      "agrees": true,
+      "readerFormula": "TRUNC(A6,0)"
+    },
+    {
+      "expression": "TRUNC(5,\"bad\")",
+      "tag": "round-trunc-parity",
+      "expected": {
+        "error": "#VALUE!"
+      },
+      "actual": {
+        "error": "#VALUE!"
+      },
+      "agrees": true,
+      "readerFormula": "TRUNC(5,\"bad\")"
+    },
+    {
+      "expression": "MROUND(-10,-3)",
+      "tag": "round-trunc-parity",
+      "expected": -9,
+      "actual": -9,
+      "agrees": true,
+      "readerFormula": "MROUND(-10,-3)"
+    },
+    {
+      "expression": "MROUND(1.3,0.2)",
+      "tag": "round-trunc-parity",
+      "expected": 1.4,
+      "actual": 1.4,
+      "agrees": true,
+      "readerFormula": "MROUND(1.3,0.2)"
+    },
+    {
+      "expression": "MROUND(-1.3,-0.2)",
+      "tag": "round-trunc-parity",
+      "expected": -1.4,
+      "actual": -1.4,
+      "agrees": true,
+      "readerFormula": "MROUND(-1.3,-0.2)"
+    },
+    {
+      "expression": "MROUND(6.05,0.1)",
+      "tag": "round-trunc-parity",
+      "expected": 6.1,
+      "actual": 6.1,
+      "agrees": true,
+      "readerFormula": "MROUND(6.05,0.1)"
+    },
+    {
+      "expression": "MROUND(7.05,0.1)",
+      "tag": "round-trunc-parity",
+      "expected": 7.1,
+      "actual": 7.1,
+      "agrees": true,
+      "readerFormula": "MROUND(7.05,0.1)"
+    },
+    {
+      "expression": "MROUND(1.29,0.2)",
+      "tag": "round-trunc-parity",
+      "expected": 1.2,
+      "actual": 1.2,
+      "agrees": true,
+      "readerFormula": "MROUND(1.29,0.2)"
+    },
+    {
+      "expression": "MROUND(5,-2)",
+      "tag": "round-trunc-parity",
+      "expected": {
+        "error": "#NUM!"
+      },
+      "actual": 6,
+      "agrees": false,
+      "readerFormula": "MROUND(5,-2)"
+    },
+    {
+      "expression": "MROUND(-5,2)",
+      "tag": "round-trunc-parity",
+      "expected": {
+        "error": "#NUM!"
+      },
+      "actual": -6,
+      "agrees": false,
+      "readerFormula": "MROUND(-5,2)"
+    },
+    {
+      "expression": "MROUND(-5,0)",
+      "tag": "round-trunc-parity",
+      "expected": 0,
+      "actual": 0,
+      "agrees": true,
+      "readerFormula": "MROUND(-5,0)"
+    },
+    {
+      "expression": "MROUND(0,-2)",
+      "tag": "round-trunc-parity",
+      "expected": 0,
+      "actual": 0,
+      "agrees": true,
+      "readerFormula": "MROUND(0,-2)"
+    },
+    {
+      "expression": "MROUND(0.01,2)",
+      "tag": "round-trunc-parity",
+      "expected": 0,
+      "actual": 0,
+      "agrees": true,
+      "readerFormula": "MROUND(0.01,2)"
+    },
+    {
+      "expression": "MROUND(\"1.25\",\"0.5\")",
+      "tag": "round-trunc-parity",
+      "expected": 1.5,
+      "actual": 1.5,
+      "agrees": true,
+      "readerFormula": "MROUND(\"1.25\",\"0.5\")"
+    },
+    {
+      "expression": "MROUND(1,A6)",
+      "tag": "round-trunc-parity",
+      "expected": {
+        "error": "#DIV/0!"
+      },
+      "actual": {
+        "error": "#DIV/0!"
+      },
+      "agrees": true,
+      "readerFormula": "MROUND(1,A6)"
+    },
+    {
+      "expression": "EVEN(2)",
+      "tag": "round-trunc-parity",
+      "expected": 2,
+      "actual": 2,
+      "agrees": true,
+      "readerFormula": "EVEN(2)"
+    },
+    {
+      "expression": "EVEN(0)",
+      "tag": "round-trunc-parity",
+      "expected": 0,
+      "actual": 0,
+      "agrees": true,
+      "readerFormula": "EVEN(0)"
+    },
+    {
+      "expression": "EVEN(-0.1)",
+      "tag": "round-trunc-parity",
+      "expected": -2,
+      "actual": -2,
+      "agrees": true,
+      "readerFormula": "EVEN(-0.1)"
+    },
+    {
+      "expression": "EVEN(3)",
+      "tag": "round-trunc-parity",
+      "expected": 4,
+      "actual": 4,
+      "agrees": true,
+      "readerFormula": "EVEN(3)"
+    },
+    {
+      "expression": "ODD(0)",
+      "tag": "round-trunc-parity",
+      "expected": 1,
+      "actual": 1,
+      "agrees": true,
+      "readerFormula": "ODD(0)"
+    },
+    {
+      "expression": "ODD(-0.1)",
+      "tag": "round-trunc-parity",
+      "expected": -1,
+      "actual": -1,
+      "agrees": true,
+      "readerFormula": "ODD(-0.1)"
+    },
+    {
+      "expression": "ODD(-3)",
+      "tag": "round-trunc-parity",
+      "expected": -3,
+      "actual": -3,
+      "agrees": true,
+      "readerFormula": "ODD(-3)"
+    },
+    {
+      "expression": "ODD(-3.01)",
+      "tag": "round-trunc-parity",
+      "expected": -5,
+      "actual": -5,
+      "agrees": true,
+      "readerFormula": "ODD(-3.01)"
+    },
+    {
+      "expression": "ODD(\"bad\")",
+      "tag": "round-trunc-parity",
+      "expected": {
+        "error": "#VALUE!"
+      },
+      "actual": {
+        "error": "#VALUE!"
+      },
+      "agrees": true,
+      "readerFormula": "ODD(\"bad\")"
+    },
+    {
+      "expression": "ODD(9007199254740992)",
+      "tag": "round-trunc-parity",
+      "expected": {
+        "error": "#NUM!"
+      },
+      "actual": 9007199254740990,
+      "agrees": false,
+      "readerFormula": "ODD(9.00719925474099E+015)"
+    },
+    {
+      "expression": "ROUND(\"0x10\",0)",
+      "tag": "numeric-text-radix",
+      "expected": {
+        "error": "#VALUE!"
+      },
+      "actual": {
+        "error": "#VALUE!"
+      },
+      "agrees": true,
+      "readerFormula": "ROUND(\"0x10\",0)"
+    },
+    {
+      "expression": "ROUND(\"0b10\",0)",
+      "tag": "numeric-text-radix",
+      "expected": {
+        "error": "#VALUE!"
+      },
+      "actual": {
+        "error": "#VALUE!"
+      },
+      "agrees": true,
+      "readerFormula": "ROUND(\"0b10\",0)"
+    },
+    {
+      "expression": "ROUND(\"0o10\",0)",
+      "tag": "numeric-text-radix",
+      "expected": {
+        "error": "#VALUE!"
+      },
+      "actual": {
+        "error": "#VALUE!"
+      },
+      "agrees": true,
+      "readerFormula": "ROUND(\"0o10\",0)"
+    },
+    {
+      "expression": "ROUND(\"1e2\",0)",
+      "tag": "numeric-text-exponent",
+      "expected": 100,
+      "actual": 100,
+      "agrees": true,
+      "readerFormula": "ROUND(\"1e2\",0)"
+    },
+    {
+      "expression": "\"0x10\"+1",
+      "tag": "numeric-text-radix-arithmetic",
+      "expected": {
+        "error": "#VALUE!"
+      },
+      "actual": {
+        "error": "#VALUE!"
+      },
+      "agrees": true,
+      "readerFormula": "\"0x10\"+1"
+    },
+    {
+      "expression": "MOD(4,\"0b10\")",
+      "tag": "numeric-text-radix-modulo",
+      "expected": {
+        "error": "#VALUE!"
+      },
+      "actual": {
+        "error": "#VALUE!"
+      },
+      "agrees": true,
+      "readerFormula": "MOD(4,\"0b10\")"
+    },
+    {
+      "expression": "MID(\"abc\",\"0x1\",1)",
+      "tag": "numeric-text-radix-position",
+      "expected": {
+        "error": "#VALUE!"
+      },
+      "actual": {
+        "error": "#VALUE!"
+      },
+      "agrees": true,
+      "readerFormula": "MID(\"abc\",\"0x1\",1)"
+    },
+    {
+      "expression": "DATE(\"0x7e8\",1,1)",
+      "tag": "numeric-text-radix-date",
+      "expected": {
+        "error": "#VALUE!"
+      },
+      "actual": {
+        "error": "#VALUE!"
+      },
+      "agrees": true,
+      "readerFormula": "DATE(\"0x7e8\",1,1)"
+    },
+    {
+      "expression": "INDEX(D1:D5,\"0b10\")",
+      "tag": "numeric-text-radix-index",
+      "expected": {
+        "error": "#VALUE!"
+      },
+      "actual": {
+        "error": "#VALUE!"
+      },
+      "agrees": true,
+      "readerFormula": "INDEX(D1:D5,\"0b10\")"
+    },
+    {
+      "expression": "MATCH(2,A1:A7,\"0o0\")",
+      "tag": "numeric-text-radix-mode",
+      "expected": {
+        "error": "#VALUE!"
+      },
+      "actual": {
+        "error": "#VALUE!"
+      },
+      "agrees": true,
+      "readerFormula": "MATCH(2,A1:A7,\"0o0\")"
+    },
+    {
+      "expression": "ABS(-12.5)",
+      "tag": "arithmetic",
+      "expected": 12.5,
+      "actual": 12.5,
+      "agrees": true,
+      "readerFormula": "ABS(-12.5)"
+    },
+    {
+      "expression": "ABS(A6)",
+      "tag": "error-propagation",
+      "expected": {
+        "error": "#DIV/0!"
+      },
+      "actual": {
+        "error": "#DIV/0!"
+      },
+      "agrees": true,
+      "readerFormula": "ABS(A6)"
+    },
+    {
+      "expression": "ABS(A1:A2)",
+      "tag": "scalar-only",
+      "expected": {
+        "error": "#VALUE!"
+      },
+      "actual": {
+        "error": "#VALUE!"
+      },
+      "agrees": true,
+      "readerFormula": "ABS(A1:A2)"
+    },
+    {
+      "expression": "SUM()",
+      "tag": "arity",
+      "expected": {
+        "error": "#VALUE!"
+      },
+      "actual": 0,
+      "agrees": false,
+      "readerFormula": "SUM(0)"
+    },
+    {
+      "expression": "IF(TRUE)",
+      "tag": "arity",
+      "expected": {
+        "error": "#VALUE!"
+      },
+      "actual": true,
+      "agrees": false,
+      "readerFormula": "IF(TRUE(),TRUE())"
+    },
+    {
+      "expression": "ABS(1,2)",
+      "tag": "arity",
+      "expected": {
+        "error": "#VALUE!"
+      },
+      "actual": {
+        "error": "#VALUE!"
+      },
+      "agrees": true,
+      "readerFormula": "ABS(1,2)"
+    },
+    {
+      "expression": "UNSUPPORTED(A1:A7)",
+      "tag": "unsupported",
+      "expected": {
+        "error": "#NAME?"
+      },
+      "actual": {
+        "error": "#NAME?"
+      },
+      "agrees": true,
+      "readerFormula": "unsupported(A1:A7)"
+    },
+    {
+      "expression": "SUM(\"7\",TRUE,2)",
+      "tag": "coercion-probe",
+      "actual": {
+        "error": "#VALUE!"
+      },
+      "agrees": null,
+      "readerFormula": "SUM(\"7\",TRUE(),2)"
+    },
+    {
+      "expression": "AVERAGE(\"7\",TRUE,2)",
+      "tag": "coercion-probe",
+      "actual": {
+        "error": "#VALUE!"
+      },
+      "agrees": null,
+      "readerFormula": "AVERAGE(\"7\",TRUE(),2)"
+    },
+    {
+      "expression": "MIN(\"7\",TRUE,2)",
+      "tag": "coercion-probe",
+      "actual": {
+        "error": "#VALUE!"
+      },
+      "agrees": null,
+      "readerFormula": "MIN(\"7\",TRUE(),2)"
+    },
+    {
+      "expression": "MAX(\"7\",TRUE,2)",
+      "tag": "coercion-probe",
+      "actual": {
+        "error": "#VALUE!"
+      },
+      "agrees": null,
+      "readerFormula": "MAX(\"7\",TRUE(),2)"
+    },
+    {
+      "expression": "AND(\"TRUE\")",
+      "tag": "coercion-probe",
+      "actual": {
+        "error": "#VALUE!"
+      },
+      "agrees": null,
+      "readerFormula": "AND(\"TRUE\")"
+    },
+    {
+      "expression": "OR(\"FALSE\")",
+      "tag": "coercion-probe",
+      "actual": {
+        "error": "#VALUE!"
+      },
+      "agrees": null,
+      "readerFormula": "OR(\"FALSE\")"
+    }
+  ]
+}

@@ -1,29 +1,34 @@
 import { normalizeFormulaPrecedence } from '@opensheetjs/core';
+import { functionDefinition } from '@opensheetjs/formula';
 
-/** Calc can reject explicitly empty trailing XLOOKUP options. Interior slots still carry meaning. */
+/** Calc can reject empty trailing lookup options. Interior slots still carry meaning. */
 function omitTrailingLookupOptions(expression: string): string {
-  if (!/XLOOKUP/i.test(expression) || !/,\s*\)/.test(expression)) return expression;
-  const calls: ({ start: number; commas: number[] } | undefined)[] = [];
+  if (!/XLOOKUP|XMATCH/i.test(expression) || !/,\s*\)/.test(expression)) return expression;
+  const calls: ({ name: string; start: number; commas: number[] } | undefined)[] = [];
   let output = '';
   let copied = 0;
-  const tokens = /"(?:[^"]|"")*"|'(?:[^']|'')*'|(?<![\w.])(?:_xlfn\.)?XLOOKUP\s*\(|[(),[\]{}]/gi;
-  for (const { 0: token, index } of expression.matchAll(tokens)) {
+  const tokens =
+    /"(?:[^"]|"")*"|'(?:[^']|'')*'|(?<![\w.])(?:_xlfn\.)?(XLOOKUP|XMATCH)\s*\(|[(),[\]{}]/gi;
+  for (const { 0: token, 1: name, index } of expression.matchAll(tokens)) {
     if (token === '(') calls.push(undefined);
-    else if (token.endsWith('(')) calls.push({ start: index + token.length, commas: [] });
+    else if (name)
+      calls.push({ name: name.toUpperCase(), start: index + token.length, commas: [] });
     else if (token === ',') calls.at(-1)?.commas.push(index);
     else if (token === ')') {
       if (!calls.length) return expression;
       const call = calls.pop();
-      if (!call || call.commas.length < 3 || call.commas.length > 5) continue;
+      if (!call) continue;
       const { start, commas } = call;
+      const { minArgs, maxArgs } = functionDefinition(call.name)!;
+      if (commas.length < minArgs || commas.length >= maxArgs) continue;
       if (
-        !expression.slice(start, commas[0]).trim() ||
-        !expression.slice(commas[0] + 1, commas[1]).trim() ||
-        !expression.slice(commas[1] + 1, commas[2]).trim()
+        commas
+          .slice(0, minArgs)
+          .some((comma, i) => !expression.slice(i === 0 ? start : commas[i - 1] + 1, comma).trim())
       )
         continue;
       let end = index;
-      for (let i = commas.length - 1; i >= 2; i--) {
+      for (let i = commas.length - 1; i >= minArgs - 1; i--) {
         if (expression.slice(commas[i] + 1, end).trim()) break;
         end = commas[i];
       }

@@ -105,6 +105,16 @@ it.each([
   ['XLOOKUP(2,A1:A3,,,,)', '_xlfn.XLOOKUP(2,A1:A3,,,,)'],
   ['XLOOKUP(2,A1:A3,B1:B3,0,0,0,)', '_xlfn.XLOOKUP(2,A1:A3,B1:B3,0,0,0,)'],
   ['XLOOKUP(2,{1,2},{3,4},)', '_xlfn.XLOOKUP(2,{1,2},{3,4},)'],
+  ['XMATCH(2,A1:A3,0,)', '_xlfn.XMATCH(2,A1:A3,0)'],
+  ['_xlfn.xmatch (2,A1:A3,, )', '_xlfn.XMATCH (2,A1:A3)'],
+  ['XMATCH(2,A1:A3,,-1)', '_xlfn.XMATCH(2,A1:A3,,-1)'],
+  [
+    `IF(TRUE,XMATCH(XLOOKUP(2,A1:A3,B1:B3,,,),'X,)'!A1:A3,,),"XMATCH(,,)")`,
+    `IF(TRUE,_xlfn.XMATCH(_xlfn.XLOOKUP(2,A1:A3,B1:B3),'X,)'!A1:A3),"XMATCH(,,)")`,
+  ],
+  ['XMATCH(2,,,)', '_xlfn.XMATCH(2,,,)'],
+  ['XMATCH(2,A1:A3,0,0,)', '_xlfn.XMATCH(2,A1:A3,0,0,)'],
+  ['XMATCH(2,{1,2},,)', '_xlfn.XMATCH(2,{1,2},,)'],
 ])('exports lookup arguments in %s', (expression, expected) => {
   expect(toXlsxFormula(expression)).toBe(expected);
   expect(toXlsxFormula(expected)).toBe(expected);

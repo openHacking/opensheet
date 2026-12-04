@@ -1,0 +1,1107 @@
+{
+  "schemaVersion": 1,
+  "dateSystem": "1904",
+  "date": "2026-12-04T22:52:06.346Z",
+  "reader": "LibreOffice 26.8.2.2 9dea406ab7695df6325b11b0e19fdca8db4b7276",
+  "sourceCommit": "d1894192577c98f36960d460558f050fd5920e0e",
+  "sourceDirty": true,
+  "provenance": "Synthetic public formula corpus; expected results hand-authored, cached actual results produced by LibreOffice conversion, decoded by SheetJS. No OpenSheet-generated expected values.",
+  "fixtureSha256": "9393e7db2a219a621e0fb92d69291c8769e41757c93a2348cf5f38eff7ada0aa",
+  "sourceWorkbook": "formula-reader-stable-2026-12-05-1904.source.xlsx",
+  "sourceSha256": "a6c48e49bec08f4669427e0217af73ab6fe531e78393249c5fdad48f212c2d53",
+  "recalculatedWorkbook": "formula-reader-stable-2026-12-05-1904.recalculated.xlsx",
+  "recalculatedSha256": "c6148d41201a231cbf3d764d98bbecd4da2d7de3c6f712a9d6efe2e40c1ef868",
+  "conversionLog": "convert /var/folders/t4/5jpgr2kj5ygcf_9jq59b0ykm0000gn/T/opensheet-reader-9VbhM5/semantics.xlsx as a Calc document -> /private/var/folders/t4/5jpgr2kj5ygcf_9jq59b0ykm0000gn/T/opensheet-reader-9VbhM5/recalculated/semantics.xlsx using filter : Calc MS Excel 2007 XML",
+  "observations": [
+    {
+      "expression": "DAY(DATEVALUE(\"2024-02-29\"))",
+      "tag": "date-value",
+      "expected": 29,
+      "actual": 29,
+      "agrees": true,
+      "readerFormula": "DAY(DATEVALUE(\"2024-02-29\"))"
+    },
+    {
+      "expression": "DATEVALUE(\" 2024-03-01T23:59:59.999 \")-DATEVALUE(\"2024-02-29 12:30\")",
+      "tag": "date-value",
+      "expected": 1,
+      "actual": {
+        "error": "#VALUE!"
+      },
+      "agrees": false,
+      "readerFormula": "DATEVALUE(\" 2024-03-01T23:59:59.999 \")-DATEVALUE(\"2024-02-29 12:30\")"
+    },
+    {
+      "expression": "DATEVALUE(\"2023-02-29\")",
+      "tag": "date-value",
+      "expected": {
+        "error": "#VALUE!"
+      },
+      "actual": {
+        "error": "#VALUE!"
+      },
+      "agrees": true,
+      "readerFormula": "DATEVALUE(\"2023-02-29\")"
+    },
+    {
+      "expression": "DATEVALUE(\"2100-02-29\")",
+      "tag": "date-value",
+      "expected": {
+        "error": "#VALUE!"
+      },
+      "actual": {
+        "error": "#VALUE!"
+      },
+      "agrees": true,
+      "readerFormula": "DATEVALUE(\"2100-02-29\")"
+    },
+    {
+      "expression": "DATEVALUE(\"2024-02-29 24:00\")",
+      "tag": "date-value",
+      "expected": {
+        "error": "#VALUE!"
+      },
+      "actual": 43890,
+      "agrees": false,
+      "readerFormula": "DATEVALUE(\"2024-02-29 24:00\")"
+    },
+    {
+      "expression": "DATEVALUE(\"2024-02-29T03:00:00+02:00\")",
+      "tag": "date-value",
+      "expected": {
+        "error": "#VALUE!"
+      },
+      "actual": {
+        "error": "#VALUE!"
+      },
+      "agrees": true,
+      "readerFormula": "DATEVALUE(\"2024-02-29T03:00:00+02:00\")"
+    },
+    {
+      "expression": "DATEVALUE(\"02/03/2024\")",
+      "tag": "date-value",
+      "expected": {
+        "error": "#VALUE!"
+      },
+      "actual": {
+        "error": "#VALUE!"
+      },
+      "agrees": true,
+      "readerFormula": "DATEVALUE(\"02/03/2024\")"
+    },
+    {
+      "expression": "ISERROR(DATEVALUE(\"July 5\"))",
+      "tag": "date-value",
+      "expected": true,
+      "actual": true,
+      "agrees": true,
+      "readerFormula": "ISERROR(DATEVALUE(\"July 5\"))"
+    },
+    {
+      "expression": "DATEVALUE(\"2024-02-29junk\")",
+      "tag": "date-value",
+      "expected": {
+        "error": "#VALUE!"
+      },
+      "actual": {
+        "error": "#VALUE!"
+      },
+      "agrees": true,
+      "readerFormula": "DATEVALUE(\"2024-02-29junk\")"
+    },
+    {
+      "expression": "DATEVALUE(\"45351\")",
+      "tag": "date-value",
+      "expected": {
+        "error": "#VALUE!"
+      },
+      "actual": {
+        "error": "#VALUE!"
+      },
+      "agrees": true,
+      "readerFormula": "DATEVALUE(\"45351\")"
+    },
+    {
+      "expression": "DATEVALUE(45351)",
+      "tag": "date-value",
+      "expected": {
+        "error": "#VALUE!"
+      },
+      "actual": {
+        "error": "#VALUE!"
+      },
+      "agrees": true,
+      "readerFormula": "DATEVALUE(45351)"
+    },
+    {
+      "expression": "DATEVALUE(A4)",
+      "tag": "date-value",
+      "expected": {
+        "error": "#VALUE!"
+      },
+      "actual": {
+        "error": "#VALUE!"
+      },
+      "agrees": true,
+      "readerFormula": "DATEVALUE(A4)"
+    },
+    {
+      "expression": "DATEVALUE(TRUE)",
+      "tag": "date-value",
+      "expected": {
+        "error": "#VALUE!"
+      },
+      "actual": {
+        "error": "#VALUE!"
+      },
+      "agrees": true,
+      "readerFormula": "DATEVALUE(TRUE())"
+    },
+    {
+      "expression": "DATEVALUE(1/0)",
+      "tag": "date-value",
+      "expected": {
+        "error": "#DIV/0!"
+      },
+      "actual": {
+        "error": "#DIV/0!"
+      },
+      "agrees": true,
+      "readerFormula": "DATEVALUE(1/0)"
+    },
+    {
+      "expression": "DATEVALUE(\"1904-01-01\")",
+      "tag": "date-value",
+      "expected": 0,
+      "actual": 0,
+      "agrees": true,
+      "readerFormula": "DATEVALUE(\"1904-01-01\")"
+    },
+    {
+      "expression": "DATEVALUE(\"1900-02-29\")",
+      "tag": "date-value",
+      "expected": {
+        "error": "#VALUE!"
+      },
+      "actual": {
+        "error": "#VALUE!"
+      },
+      "agrees": true,
+      "readerFormula": "DATEVALUE(\"1900-02-29\")"
+    },
+    {
+      "expression": "DATEVALUE(\"2024-02-29\")",
+      "tag": "date-value",
+      "expected": 43889,
+      "actual": 43889,
+      "agrees": true,
+      "readerFormula": "DATEVALUE(\"2024-02-29\")"
+    },
+    {
+      "expression": "DATEVALUE(\"9999-12-31\")",
+      "tag": "date-value",
+      "expected": 2957003,
+      "actual": 2957003,
+      "agrees": true,
+      "readerFormula": "DATEVALUE(\"9999-12-31\")"
+    },
+    {
+      "expression": "DATEVALUE(\"1903-12-31\")",
+      "tag": "date-value",
+      "expected": {
+        "error": "#VALUE!"
+      },
+      "actual": -1,
+      "agrees": false,
+      "readerFormula": "DATEVALUE(\"1903-12-31\")"
+    },
+    {
+      "expression": "DAYS360(DATE(2011,1,30),DATE(2011,2,1))",
+      "tag": "date-days360",
+      "expected": 1,
+      "actual": 1,
+      "agrees": true,
+      "readerFormula": "DAYS360(DATE(2011,1,30),DATE(2011,2,1))"
+    },
+    {
+      "expression": "DAYS360(\"2011-01-01\",\"2011-12-31\")",
+      "tag": "date-days360",
+      "expected": 360,
+      "actual": 360,
+      "agrees": true,
+      "readerFormula": "DAYS360(\"2011-01-01\",\"2011-12-31\")"
+    },
+    {
+      "expression": "DAYS360(\"2023-01-10\",\"2023-04-30\")",
+      "tag": "date-days360",
+      "expected": 110,
+      "actual": 110,
+      "agrees": true,
+      "readerFormula": "DAYS360(\"2023-01-10\",\"2023-04-30\")"
+    },
+    {
+      "expression": "DAYS360(\"2023-02-28\",\"2023-03-28\")",
+      "tag": "date-days360",
+      "expected": 28,
+      "actual": 28,
+      "agrees": true,
+      "readerFormula": "DAYS360(\"2023-02-28\",\"2023-03-28\")"
+    },
+    {
+      "expression": "DAYS360(\"2023-02-28\",\"2023-02-28\")",
+      "tag": "date-days360",
+      "expected": -2,
+      "actual": -2,
+      "agrees": true,
+      "readerFormula": "DAYS360(\"2023-02-28\",\"2023-02-28\")"
+    },
+    {
+      "expression": "DAYS360(\"2023-02-28\",\"2023-02-28\",TRUE)",
+      "tag": "date-days360",
+      "expected": 0,
+      "actual": 0,
+      "agrees": true,
+      "readerFormula": "DAYS360(\"2023-02-28\",\"2023-02-28\",TRUE())"
+    },
+    {
+      "expression": "DAYS360(\"2023-03-31\",\"2023-02-28\")",
+      "tag": "date-days360",
+      "expected": -32,
+      "actual": -32,
+      "agrees": true,
+      "readerFormula": "DAYS360(\"2023-03-31\",\"2023-02-28\")"
+    },
+    {
+      "expression": "DAYS360(\"2024-02-29\",\"2024-03-31\",FALSE)",
+      "tag": "date-days360",
+      "expected": 30,
+      "actual": 30,
+      "agrees": true,
+      "readerFormula": "DAYS360(\"2024-02-29\",\"2024-03-31\",FALSE())"
+    },
+    {
+      "expression": "DAYS360(\"2024-02-29\",\"2024-03-31\",TRUE)",
+      "tag": "date-days360",
+      "expected": 31,
+      "actual": 31,
+      "agrees": true,
+      "readerFormula": "DAYS360(\"2024-02-29\",\"2024-03-31\",TRUE())"
+    },
+    {
+      "expression": "DAYS360(\"2024-03-31\",\"2024-02-29\",TRUE)",
+      "tag": "date-days360",
+      "expected": -31,
+      "actual": -31,
+      "agrees": true,
+      "readerFormula": "DAYS360(\"2024-03-31\",\"2024-02-29\",TRUE())"
+    },
+    {
+      "expression": "DAYS360(\"2024-02-28\",\"2024-03-31\")",
+      "tag": "date-days360",
+      "expected": 33,
+      "actual": 33,
+      "agrees": true,
+      "readerFormula": "DAYS360(\"2024-02-28\",\"2024-03-31\")"
+    },
+    {
+      "expression": "DAYS360(\"2024-01-29\",\"2024-01-31\",)",
+      "tag": "date-days360",
+      "expected": 2,
+      "actual": 2,
+      "agrees": true,
+      "readerFormula": "DAYS360(\"2024-01-29\",\"2024-01-31\",)"
+    },
+    {
+      "expression": "DAYS360(\"2024-01-29\",\"2024-01-31\",TRUE)",
+      "tag": "date-days360",
+      "expected": 1,
+      "actual": 1,
+      "agrees": true,
+      "readerFormula": "DAYS360(\"2024-01-29\",\"2024-01-31\",TRUE())"
+    },
+    {
+      "expression": "DAYS360(DATE(2024,1,29)+0.9,DATE(2024,1,31)+0.1)",
+      "tag": "date-days360",
+      "expected": 2,
+      "actual": 2,
+      "agrees": true,
+      "readerFormula": "DAYS360(DATE(2024,1,29)+0.9,DATE(2024,1,31)+0.1)"
+    },
+    {
+      "expression": "DAYS360(\"2024-01-29\",\"2024-01-31\",\"maybe\")",
+      "tag": "date-days360",
+      "expected": {
+        "error": "#VALUE!"
+      },
+      "actual": {
+        "error": "#VALUE!"
+      },
+      "agrees": true,
+      "readerFormula": "DAYS360(\"2024-01-29\",\"2024-01-31\",\"maybe\")"
+    },
+    {
+      "expression": "DAYS360(1/0,42)",
+      "tag": "date-days360",
+      "expected": {
+        "error": "#DIV/0!"
+      },
+      "actual": {
+        "error": "#DIV/0!"
+      },
+      "agrees": true,
+      "readerFormula": "DAYS360(1/0,42)"
+    },
+    {
+      "expression": "DAYS360(\"2023-02-29\",42)",
+      "tag": "date-days360",
+      "expected": {
+        "error": "#VALUE!"
+      },
+      "actual": {
+        "error": "#VALUE!"
+      },
+      "agrees": true,
+      "readerFormula": "DAYS360(\"2023-02-29\",42)"
+    },
+    {
+      "expression": "DAYS360(-1,0)",
+      "tag": "date-days360",
+      "expected": {
+        "error": "#NUM!"
+      },
+      "actual": 1,
+      "agrees": false,
+      "readerFormula": "DAYS360(-1,0)"
+    },
+    {
+      "expression": "DAYS360(0,1)",
+      "tag": "date-days360",
+      "expected": 1,
+      "actual": 1,
+      "agrees": true,
+      "readerFormula": "DAYS360(0,1)"
+    },
+    {
+      "expression": "DAYS360(59,60)",
+      "tag": "date-days360",
+      "expected": 1,
+      "actual": 1,
+      "agrees": true,
+      "readerFormula": "DAYS360(59,60)"
+    },
+    {
+      "expression": "DAYS360(59,60,TRUE)",
+      "tag": "date-days360",
+      "expected": 2,
+      "actual": 2,
+      "agrees": true,
+      "readerFormula": "DAYS360(59,60,TRUE())"
+    },
+    {
+      "expression": "DAYS360(2957002,2957003)",
+      "tag": "date-days360",
+      "expected": 0,
+      "actual": 0,
+      "agrees": true,
+      "readerFormula": "DAYS360(2957002,2957003)"
+    },
+    {
+      "expression": "DAYS360(2957003,2957004)",
+      "tag": "date-days360",
+      "expected": {
+        "error": "#NUM!"
+      },
+      "actual": 1,
+      "agrees": false,
+      "readerFormula": "DAYS360(2957003,2957004)"
+    },
+    {
+      "expression": "WORKDAY.INTL(0,1,7)",
+      "tag": "custom-working-calendar",
+      "expected": 2,
+      "actual": 2,
+      "agrees": true,
+      "readerFormula": "WORKDAY.INTL(0,1,7)"
+    },
+    {
+      "expression": "WORKDAY.INTL(DATE(2024,1,5),1,,DATE(2024,1,8))",
+      "tag": "custom-working-calendar",
+      "expected": 43838,
+      "actual": 43838,
+      "agrees": true,
+      "readerFormula": "WORKDAY.INTL(DATE(2024,1,5),1,,DATE(2024,1,8))"
+    },
+    {
+      "expression": "WORKDAY.INTL(0,-1,\"0000000\")",
+      "tag": "custom-working-calendar",
+      "expected": {
+        "error": "#NUM!"
+      },
+      "actual": -1,
+      "agrees": false,
+      "readerFormula": "WORKDAY.INTL(0,-1,\"0000000\")"
+    },
+    {
+      "expression": "NETWORKDAYS.INTL(0,4,7)",
+      "tag": "custom-working-calendar",
+      "expected": 3,
+      "actual": 3,
+      "agrees": true,
+      "readerFormula": "NETWORKDAYS.INTL(0,4,7)"
+    },
+    {
+      "expression": "NETWORKDAYS.INTL(4,0,\"0000110\",3)",
+      "tag": "custom-working-calendar",
+      "expected": -2,
+      "actual": -2,
+      "agrees": true,
+      "readerFormula": "NETWORKDAYS.INTL(4,0,\"0000110\",3)"
+    },
+    {
+      "expression": "NETWORKDAYS.INTL(4,0,\"1111111\")",
+      "tag": "custom-working-calendar",
+      "expected": 0,
+      "actual": 0,
+      "agrees": true,
+      "readerFormula": "NETWORKDAYS.INTL(4,0,\"1111111\")"
+    },
+    {
+      "expression": "WORKDAY(0,1)",
+      "tag": "working-calendar",
+      "expected": 3,
+      "actual": 3,
+      "agrees": true,
+      "readerFormula": "WORKDAY(0,1)"
+    },
+    {
+      "expression": "WORKDAY(4,-2)",
+      "tag": "working-calendar",
+      "expected": 0,
+      "actual": 0,
+      "agrees": true,
+      "readerFormula": "WORKDAY(4,-2)"
+    },
+    {
+      "expression": "WORKDAY(0,-1)",
+      "tag": "working-calendar",
+      "expected": {
+        "error": "#NUM!"
+      },
+      "actual": -1,
+      "agrees": false,
+      "readerFormula": "WORKDAY(0,-1)"
+    },
+    {
+      "expression": "NETWORKDAYS(0,4)",
+      "tag": "working-calendar",
+      "expected": 3,
+      "actual": 3,
+      "agrees": true,
+      "readerFormula": "NETWORKDAYS(0,4)"
+    },
+    {
+      "expression": "NETWORKDAYS(4,0,3)",
+      "tag": "working-calendar",
+      "expected": -2,
+      "actual": -2,
+      "agrees": true,
+      "readerFormula": "NETWORKDAYS(4,0,3)"
+    },
+    {
+      "expression": "WORKDAY(DATE(2024,1,5),1,DATE(2024,1,8))",
+      "tag": "working-calendar",
+      "expected": 43838,
+      "actual": 43838,
+      "agrees": true,
+      "readerFormula": "WORKDAY(DATE(2024,1,5),1,DATE(2024,1,8))"
+    },
+    {
+      "expression": "NETWORKDAYS(DATE(2024,1,5),DATE(2024,1,9),DATE(2024,1,8))",
+      "tag": "working-calendar",
+      "expected": 2,
+      "actual": 2,
+      "agrees": true,
+      "readerFormula": "NETWORKDAYS(DATE(2024,1,5),DATE(2024,1,9),DATE(2024,1,8))"
+    },
+    {
+      "expression": "DATE(1904,1,1)",
+      "tag": "date-1904",
+      "expected": 0,
+      "actual": 0,
+      "agrees": true,
+      "readerFormula": "DATE(1904,1,1)"
+    },
+    {
+      "expression": "DATE(1904,2,29)",
+      "tag": "date-1904",
+      "expected": 59,
+      "actual": 59,
+      "agrees": true,
+      "readerFormula": "DATE(1904,2,29)"
+    },
+    {
+      "expression": "DATE(1904,12,31)",
+      "tag": "date-1904-leap-year",
+      "expected": 365,
+      "actual": 365,
+      "agrees": true,
+      "readerFormula": "DATE(1904,12,31)"
+    },
+    {
+      "expression": "DATE(1905,1,1)",
+      "tag": "date-1904-year-boundary",
+      "expected": 366,
+      "actual": 366,
+      "agrees": true,
+      "readerFormula": "DATE(1905,1,1)"
+    },
+    {
+      "expression": "DATE(1908,1,1)",
+      "tag": "date-1904-year-boundary",
+      "expected": 1461,
+      "actual": 1461,
+      "agrees": true,
+      "readerFormula": "DATE(1908,1,1)"
+    },
+    {
+      "expression": "DATE(2000,2,29)",
+      "tag": "date-1904-century-leap",
+      "expected": 35123,
+      "actual": 35123,
+      "agrees": true,
+      "readerFormula": "DATE(2000,2,29)"
+    },
+    {
+      "expression": "DATE(2000,2,30)",
+      "tag": "date-1904-overflow",
+      "expected": 35124,
+      "actual": 35124,
+      "agrees": true,
+      "readerFormula": "DATE(2000,2,30)"
+    },
+    {
+      "expression": "DATE(2100,2,28)",
+      "tag": "date-1904-century-nonleap",
+      "expected": 71647,
+      "actual": 71647,
+      "agrees": true,
+      "readerFormula": "DATE(2100,2,28)"
+    },
+    {
+      "expression": "DATE(2100,2,29)",
+      "tag": "date-1904-century-nonleap",
+      "expected": 71648,
+      "actual": 71648,
+      "agrees": true,
+      "readerFormula": "DATE(2100,2,29)"
+    },
+    {
+      "expression": "DATE(2024,1,0)",
+      "tag": "date-1904-overflow",
+      "expected": 43829,
+      "actual": 43829,
+      "agrees": true,
+      "readerFormula": "DATE(2024,1,0)"
+    },
+    {
+      "expression": "DATE(2024,13,1)",
+      "tag": "date-1904-overflow",
+      "expected": 44196,
+      "actual": 44196,
+      "agrees": true,
+      "readerFormula": "DATE(2024,13,1)"
+    },
+    {
+      "expression": "DATE(2024,2,29)",
+      "tag": "date-1904",
+      "expected": 43889,
+      "actual": 43889,
+      "agrees": true,
+      "readerFormula": "DATE(2024,2,29)"
+    },
+    {
+      "expression": "DATE(9999,12,31)",
+      "tag": "date-1904-range",
+      "expected": 2957003,
+      "actual": 2957003,
+      "agrees": true,
+      "readerFormula": "DATE(9999,12,31)"
+    },
+    {
+      "expression": "DATE(1903,12,31)",
+      "tag": "date-1904-range",
+      "expected": {
+        "error": "#NUM!"
+      },
+      "actual": -1,
+      "agrees": false,
+      "readerFormula": "DATE(1903,12,31)"
+    },
+    {
+      "expression": "YEAR(0)",
+      "tag": "date-1904",
+      "expected": 1904,
+      "actual": 1904,
+      "agrees": true,
+      "readerFormula": "YEAR(0)"
+    },
+    {
+      "expression": "MONTH(0)",
+      "tag": "date-1904",
+      "expected": 1,
+      "actual": 1,
+      "agrees": true,
+      "readerFormula": "MONTH(0)"
+    },
+    {
+      "expression": "DAY(0)",
+      "tag": "date-1904",
+      "expected": 1,
+      "actual": 1,
+      "agrees": true,
+      "readerFormula": "DAY(0)"
+    },
+    {
+      "expression": "DAY(59)",
+      "tag": "date-1904",
+      "expected": 29,
+      "actual": 29,
+      "agrees": true,
+      "readerFormula": "DAY(59)"
+    },
+    {
+      "expression": "MONTH(60)",
+      "tag": "date-1904",
+      "expected": 3,
+      "actual": 3,
+      "agrees": true,
+      "readerFormula": "MONTH(60)"
+    },
+    {
+      "expression": "DAY(60)",
+      "tag": "date-1904",
+      "expected": 1,
+      "actual": 1,
+      "agrees": true,
+      "readerFormula": "DAY(60)"
+    },
+    {
+      "expression": "YEAR(35123.75)",
+      "tag": "date-1904-fraction",
+      "expected": 2000,
+      "actual": 2000,
+      "agrees": true,
+      "readerFormula": "YEAR(35123.75)"
+    },
+    {
+      "expression": "MONTH(35123.75)",
+      "tag": "date-1904-fraction",
+      "expected": 2,
+      "actual": 2,
+      "agrees": true,
+      "readerFormula": "MONTH(35123.75)"
+    },
+    {
+      "expression": "DAY(35123.75)",
+      "tag": "date-1904-fraction",
+      "expected": 29,
+      "actual": 29,
+      "agrees": true,
+      "readerFormula": "DAY(35123.75)"
+    },
+    {
+      "expression": "DAY(\"1904-02-29\")",
+      "tag": "date-1904-iso",
+      "expected": 29,
+      "actual": 29,
+      "agrees": true,
+      "readerFormula": "DAY(\"1904-02-29\")"
+    },
+    {
+      "expression": "DAYS(35124,35122)",
+      "tag": "date-1904-century-leap",
+      "expected": 2,
+      "actual": 2,
+      "agrees": true,
+      "readerFormula": "DAYS(35124,35122)"
+    },
+    {
+      "expression": "YEAR(2957003.5)",
+      "tag": "date-1904-maximum-fraction",
+      "expected": 9999,
+      "actual": 9999,
+      "agrees": true,
+      "readerFormula": "YEAR(2957003.5)"
+    },
+    {
+      "expression": "MONTH(2957003.5)",
+      "tag": "date-1904-maximum-fraction",
+      "expected": 12,
+      "actual": 12,
+      "agrees": true,
+      "readerFormula": "MONTH(2957003.5)"
+    },
+    {
+      "expression": "DAY(2957003.5)",
+      "tag": "date-1904-maximum-fraction",
+      "expected": 31,
+      "actual": 31,
+      "agrees": true,
+      "readerFormula": "DAY(2957003.5)"
+    },
+    {
+      "expression": "DAYS(\"2024-03-01\",\"2024-02-28\")",
+      "tag": "date-1904-iso",
+      "expected": 2,
+      "actual": 2,
+      "agrees": true,
+      "readerFormula": "DAYS(\"2024-03-01\",\"2024-02-28\")"
+    },
+    {
+      "expression": "YEAR(2957004)",
+      "tag": "date-1904-range",
+      "expected": {
+        "error": "#NUM!"
+      },
+      "actual": 10000,
+      "agrees": false,
+      "readerFormula": "YEAR(2957004)"
+    },
+    {
+      "expression": "EDATE(0,0)",
+      "tag": "date-month-shift",
+      "expected": 0,
+      "actual": 0,
+      "agrees": true,
+      "readerFormula": "EDATE(0,0)"
+    },
+    {
+      "expression": "EDATE(0,1)",
+      "tag": "date-month-shift",
+      "expected": 31,
+      "actual": 31,
+      "agrees": true,
+      "readerFormula": "EDATE(0,1)"
+    },
+    {
+      "expression": "EDATE(0,-1)",
+      "tag": "date-month-shift",
+      "expected": {
+        "error": "#NUM!"
+      },
+      "actual": -31,
+      "agrees": false,
+      "readerFormula": "EDATE(0,-1)"
+    },
+    {
+      "expression": "EDATE(30,1)",
+      "tag": "date-month-shift",
+      "expected": 59,
+      "actual": 59,
+      "agrees": true,
+      "readerFormula": "EDATE(30,1)"
+    },
+    {
+      "expression": "EDATE(DATE(2000,3,31),-1.2)",
+      "tag": "date-month-shift",
+      "expected": 35123,
+      "actual": 35123,
+      "agrees": true,
+      "readerFormula": "EDATE(DATE(2000,3,31),-1.2)"
+    },
+    {
+      "expression": "EDATE(\"2024-01-31\",1)",
+      "tag": "date-month-shift",
+      "expected": 43889,
+      "actual": 43889,
+      "agrees": true,
+      "readerFormula": "EDATE(\"2024-01-31\",1)"
+    },
+    {
+      "expression": "EDATE(2957003,1)",
+      "tag": "date-month-shift",
+      "expected": {
+        "error": "#NUM!"
+      },
+      "actual": 2957034,
+      "agrees": false,
+      "readerFormula": "EDATE(2957003,1)"
+    },
+    {
+      "expression": "EOMONTH(0,0)",
+      "tag": "date-month-shift",
+      "expected": 30,
+      "actual": 30,
+      "agrees": true,
+      "readerFormula": "EOMONTH(0,0)"
+    },
+    {
+      "expression": "EOMONTH(30.9,1.5)",
+      "tag": "date-month-shift",
+      "expected": 59,
+      "actual": 59,
+      "agrees": true,
+      "readerFormula": "EOMONTH(30.9,1.5)"
+    },
+    {
+      "expression": "EOMONTH(59,1)",
+      "tag": "date-month-shift",
+      "expected": 90,
+      "actual": 90,
+      "agrees": true,
+      "readerFormula": "EOMONTH(59,1)"
+    },
+    {
+      "expression": "EOMONTH(DATE(2100,1,1),1)",
+      "tag": "date-month-shift",
+      "expected": 71647,
+      "actual": 71647,
+      "agrees": true,
+      "readerFormula": "EOMONTH(DATE(2100,1,1),1)"
+    },
+    {
+      "expression": "EOMONTH(\"2024-02-15\",-1.9)",
+      "tag": "date-month-shift",
+      "expected": 43860,
+      "actual": 43860,
+      "agrees": true,
+      "readerFormula": "EOMONTH(\"2024-02-15\",-1.9)"
+    },
+    {
+      "expression": "EOMONTH(2957003.75,0)",
+      "tag": "date-month-shift",
+      "expected": 2957003,
+      "actual": 2957003,
+      "agrees": true,
+      "readerFormula": "EOMONTH(2957003.75,0)"
+    },
+    {
+      "expression": "EOMONTH(2957004,0)",
+      "tag": "date-month-shift",
+      "expected": {
+        "error": "#NUM!"
+      },
+      "actual": 2957034,
+      "agrees": false,
+      "readerFormula": "EOMONTH(2957004,0)"
+    },
+    {
+      "expression": "WEEKDAY(0)",
+      "tag": "date-week",
+      "expected": 6,
+      "actual": 6,
+      "agrees": true,
+      "readerFormula": "WEEKDAY(0)"
+    },
+    {
+      "expression": "WEEKDAY(59.9,3)",
+      "tag": "date-week",
+      "expected": 0,
+      "actual": 0,
+      "agrees": true,
+      "readerFormula": "WEEKDAY(59.9,3)"
+    },
+    {
+      "expression": "WEEKDAY(60,12)",
+      "tag": "date-week",
+      "expected": 1,
+      "actual": 1,
+      "agrees": true,
+      "readerFormula": "WEEKDAY(60,12)"
+    },
+    {
+      "expression": "WEEKNUM(0)",
+      "tag": "date-week",
+      "expected": 1,
+      "actual": 1,
+      "agrees": true,
+      "readerFormula": "WEEKNUM(0,1)"
+    },
+    {
+      "expression": "WEEKNUM(0,21)",
+      "tag": "date-week",
+      "expected": 53,
+      "actual": 53,
+      "agrees": true,
+      "readerFormula": "WEEKNUM(0,21)"
+    },
+    {
+      "expression": "WEEKNUM(60)",
+      "tag": "date-week",
+      "expected": 10,
+      "actual": 10,
+      "agrees": true,
+      "readerFormula": "WEEKNUM(60,1)"
+    },
+    {
+      "expression": "WEEKNUM(DATE(2024,1,7),11)",
+      "tag": "date-week",
+      "expected": 1,
+      "actual": 1,
+      "agrees": true,
+      "readerFormula": "WEEKNUM(DATE(2024,1,7),11)"
+    },
+    {
+      "expression": "WEEKNUM(DATE(2024,1,7),17)",
+      "tag": "date-week",
+      "expected": 2,
+      "actual": 2,
+      "agrees": true,
+      "readerFormula": "WEEKNUM(DATE(2024,1,7),17)"
+    },
+    {
+      "expression": "ISOWEEKNUM(DATE(2020,12,31))",
+      "tag": "date-week",
+      "expected": 53,
+      "actual": 53,
+      "agrees": true,
+      "readerFormula": "ISOWEEKNUM(DATE(2020,12,31))"
+    },
+    {
+      "expression": "ISOWEEKNUM(DATE(2021,1,4))",
+      "tag": "date-week",
+      "expected": 1,
+      "actual": 1,
+      "agrees": true,
+      "readerFormula": "ISOWEEKNUM(DATE(2021,1,4))"
+    },
+    {
+      "expression": "ISOWEEKNUM(60)",
+      "tag": "date-week",
+      "expected": 9,
+      "actual": 9,
+      "agrees": true,
+      "readerFormula": "ISOWEEKNUM(60)"
+    },
+    {
+      "expression": "ISOWEEKNUM(2957003)",
+      "tag": "date-week",
+      "expected": 52,
+      "actual": 52,
+      "agrees": true,
+      "readerFormula": "ISOWEEKNUM(2957003)"
+    },
+    {
+      "expression": "WEEKDAY(2957004)",
+      "tag": "date-week",
+      "expected": {
+        "error": "#NUM!"
+      },
+      "actual": 7,
+      "agrees": false,
+      "readerFormula": "WEEKDAY(2957004)"
+    },
+    {
+      "expression": "TIME(12,0,0)",
+      "tag": "date-time",
+      "expected": 0.5,
+      "actual": 0.5,
+      "agrees": true,
+      "readerFormula": "TIME(12,0,0)"
+    },
+    {
+      "expression": "TIMEVALUE(\"18:00\")",
+      "tag": "date-time",
+      "expected": 0.75,
+      "actual": 0.75,
+      "agrees": true,
+      "readerFormula": "TIMEVALUE(\"18:00\")"
+    },
+    {
+      "expression": "HOUR(DATE(1904,1,2)+TIME(5,6,7))",
+      "tag": "date-time",
+      "expected": 5,
+      "actual": 5,
+      "agrees": true,
+      "readerFormula": "HOUR(DATE(1904,1,2)+TIME(5,6,7))"
+    },
+    {
+      "expression": "MINUTE(DATE(2024,2,29)+TIME(5,6,7))",
+      "tag": "date-time",
+      "expected": 6,
+      "actual": 6,
+      "agrees": true,
+      "readerFormula": "MINUTE(DATE(2024,2,29)+TIME(5,6,7))"
+    },
+    {
+      "expression": "SECOND(DATE(9999,12,31)+TIME(5,6,7))",
+      "tag": "date-time",
+      "expected": 7,
+      "actual": 7,
+      "agrees": true,
+      "readerFormula": "SECOND(DATE(9999,12,31)+TIME(5,6,7))"
+    },
+    {
+      "expression": "SECOND(2957003+5/86400)",
+      "tag": "date-time",
+      "expected": 5,
+      "actual": 5,
+      "agrees": true,
+      "readerFormula": "SECOND(2957003+5/86400)"
+    },
+    {
+      "expression": "HOUR(2957004)",
+      "tag": "date-time",
+      "expected": {
+        "error": "#NUM!"
+      },
+      "actual": 0,
+      "agrees": false,
+      "readerFormula": "HOUR(2957004)"
+    },
+    {
+      "expression": "SUM(\"7\",TRUE,2)",
+      "tag": "coercion-probe",
+      "actual": {
+        "error": "#VALUE!"
+      },
+      "agrees": null,
+      "readerFormula": "SUM(\"7\",TRUE(),2)"
+    },
+    {
+      "expression": "AVERAGE(\"7\",TRUE,2)",
+      "tag": "coercion-probe",
+      "actual": {
+        "error": "#VALUE!"
+      },
+      "agrees": null,
+      "readerFormula": "AVERAGE(\"7\",TRUE(),2)"
+    },
+    {
+      "expression": "MIN(\"7\",TRUE,2)",
+      "tag": "coercion-probe",
+      "actual": {
+        "error": "#VALUE!"
+      },
+      "agrees": null,
+      "readerFormula": "MIN(\"7\",TRUE(),2)"
+    },
+    {
+      "expression": "MAX(\"7\",TRUE,2)",
+      "tag": "coercion-probe",
+      "actual": {
+        "error": "#VALUE!"
+      },
+      "agrees": null,
+      "readerFormula": "MAX(\"7\",TRUE(),2)"
+    },
+    {
+      "expression": "AND(\"TRUE\")",
+      "tag": "coercion-probe",
+      "actual": {
+        "error": "#VALUE!"
+      },
+      "agrees": null,
+      "readerFormula": "AND(\"TRUE\")"
+    },
+    {
+      "expression": "OR(\"FALSE\")",
+      "tag": "coercion-probe",
+      "actual": {
+        "error": "#VALUE!"
+      },
+      "agrees": null,
+      "readerFormula": "OR(\"FALSE\")"
+    }
+  ]
+}
