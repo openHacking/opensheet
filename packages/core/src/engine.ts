@@ -1881,13 +1881,13 @@ export class Engine {
       );
     };
   }
-  /** Internal bridge for directly edited ranges; formula dependents require separate enumeration. */
+  /** Check explicit ranges, or omit them to cover formula dependents across the worksheet. */
   private async validateStagedRanges(
     head: Head,
     metadata: Metadata,
     sheetId: string,
     rules: readonly ValidationEntry[],
-    ranges: readonly Rect[],
+    ranges: readonly Rect[] | undefined,
     signal?: AbortSignal,
     review?: ValidationReview,
   ) {
@@ -1949,7 +1949,7 @@ export class Engine {
         metadata,
         sheetId,
         rules,
-        rules.map((entry) => entry.range),
+        undefined,
         signal,
         context,
       );

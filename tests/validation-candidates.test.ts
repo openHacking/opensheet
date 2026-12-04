@@ -30,15 +30,20 @@ it('collects the deduplicated intersection of edited ranges and rules', async ()
     }));
     const ranges = Array.from({ length: 1 + random(5) }, rect);
     const expected = [];
+    const covered = [];
     for (let row = 0; row < 8; row++)
       for (let column = 0; column < 7; column++) {
         const contains = (r: ReturnType<typeof rect>) =>
           row >= r.startRow && row < r.endRow && column >= r.startColumn && column < r.endColumn;
-        if (ranges.some(contains) && rules.some(({ range }) => contains(range)))
-          expected.push({ row, column });
+        if (rules.some(({ range }) => contains(range))) {
+          covered.push({ row, column });
+          if (ranges.some(contains)) expected.push({ row, column });
+        }
       }
     const actual = await validationCandidates(rules, ranges, { rows: 8, columns: 7 });
     expect(actual.positions).toEqual(expected);
+    const full = await validationCandidates(rules, undefined, { rows: 8, columns: 7 });
+    expect(full.positions).toEqual(covered);
   }
 });
 

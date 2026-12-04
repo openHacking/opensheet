@@ -1,0 +1,220 @@
+import { expect, test } from '@playwright/test';
+import type { ConditionalRule, ValidationEntry } from '@opensheetjs/core';
+
+test('worksheet rule overflow rolls back staged edits without losing history', async ({ page }) => {
+  await page.goto('/');
+  await expect(page.locator('#scene-select')).toBeEnabled();
+  const result = await page.evaluate(
+    async ({ coreUrl, storageUrl }) => {
+      const core: typeof import('@opensheetjs/core') = await import(/* @vite-ignore */ coreUrl);
+      const { readWorkbookStorage }: typeof import('./compaction-storage') = await import(
+        /* @vite-ignore */ storageUrl
+      );
+      const database = 'worksheet-rule-limits';
+      let book = await core.createWorkbook(
+        { sheets: [{ name: 'Rules', rows: 1025, columns: 3 }] },
+        { database },
+      );
+      const id = book.id;
+      const sheet = (workbook = book) => workbook.getSheets()[0];
+      // Validation counts one unit per entry and per list item in addition to the text.
+      const validation = Array.from({ length: 1024 }, (_, index) => {
+        const text = 'v'.repeat(index < 577 ? 973 : 972);
+        return {
+          id: `v-${index}`,
+          range: sheet().range('A1024').bounds,
+          rule: {
+            kind: 'list',
+            values: index === 1023 ? [text, true] : [text, true, false],
+            policy: 'reject',
+            allowBlank: true,
+          },
+        } satisfies ValidationEntry;
+      });
+      const conditional = Array.from({ length: 1024 }, (_, row) => {
+        const text = 'c'.repeat(row < 576 ? 977 : 976);
+        return {
+          id: `c-${row}`,
+          range: sheet().range(`B${row + 1}`).bounds,
+          condition: { kind: 'text', operator: 'equals', value: text, caseSensitive: true },
+          style: { bold: true },
+          stopIfTrue: false,
+        } satisfies ConditionalRule;
+      });
+      const lastValidation = validation.at(-1)!;
+      const lastConditional = conditional.at(-1)!;
+      const failure = (operation: Promise<unknown>) =>
+        operation.then(
+          () => ({ code: 'accepted', message: '' }),
+          (error: { code: string; message: string; details?: unknown }) => ({
+            code: error.code,
+            message: error.message,
+            details: error.details,
+          }),
+        );
+      const stored = async () => {
+        const raw = await readWorkbookStorage(database, id);
+        if (raw.scratch.length || (await book.storageStats()).bytes !== raw.charged)
+          throw new Error('Unexpected storage charge or scratch data');
+        return JSON.stringify({ revision: book.revision, raw });
+      };
+      const canonical = (value: unknown) =>
+        JSON.stringify(value, (_key, entry: unknown) =>
+          entry && typeof entry === 'object' && !Array.isArray(entry)
+            ? Object.fromEntries(Object.entries(entry).sort(([a], [b]) => a.localeCompare(b)))
+            : entry,
+        );
+      const expectedValidation = canonical(validation);
+      const expectedConditional = canonical(conditional);
+      const inspect = async () => ({
+        validation: canonical(await sheet().getValidationRules()) === expectedValidation,
+        conditional: canonical(await sheet().getConditionalFormats()) === expectedConditional,
+        style: await sheet().getConditionalStyles('B1024'),
+        validated: await sheet().range('A1024').getValues(),
+        marker: await sheet().range('C65').getValues(),
+      });
+      const reopen = async () => {
+        await book.close();
+        book = await core.openWorkbook(id, { database });
+      };
+
+      try {
+        await book.transaction({}, async (tx) => {
+          await sheet(tx)
+            .range('A1024:B1024')
+            .setValues([[true, lastConditional.condition.value]]);
+          await sheet(tx).setValidationRules(validation);
+          await sheet(tx).setConditionalFormats(conditional);
+        });
+        const accepted = await inspect();
+        await sheet()
+          .range('C65')
+          .setValues([[7]]);
+        const undone = await book.undo();
+        const before = await stored();
+        const tooManyValidation = await failure(
+          sheet().setValidationRules([
+            ...validation.map((entry) => ({ ...entry, rule: { ...entry.rule, values: ['v'] } })),
+            { ...lastValidation, id: 'overflow', range: sheet().range('A1025').bounds },
+          ]),
+        );
+        const tooManyConditional = await failure(
+          sheet().setConditionalFormats([
+            ...conditional.map((entry) => ({
+              ...entry,
+              condition: { ...entry.condition, value: 'c' },
+            })),
+            { ...lastConditional, id: 'overflow', range: sheet().range('B1025').bounds },
+          ]),
+        );
+        const countPreserved = (await stored()) === before;
+
+        const validationOverflow = await failure(
+          book.transaction({}, async (tx) => {
+            await sheet(tx)
+              .range('C65')
+              .setValues([[8]]);
+            await sheet(tx).setConditionalFormats([]);
+            await sheet(tx).setValidationRules([
+              ...validation.slice(0, -1),
+              {
+                ...lastValidation,
+                rule: {
+                  ...lastValidation.rule,
+                  values: [`${lastValidation.rule.values[0]}v`, true],
+                },
+              },
+            ]);
+          }),
+        );
+        const validationPreserved = (await stored()) === before;
+        const conditionalOverflow = await failure(
+          book.transaction({}, async (tx) => {
+            await sheet(tx)
+              .range('C65')
+              .setValues([[9]]);
+            await sheet(tx).setValidationRules([]);
+            await sheet(tx).setConditionalFormats([
+              ...conditional.slice(0, -1),
+              {
+                ...lastConditional,
+                condition: {
+                  ...lastConditional.condition,
+                  value: `${lastConditional.condition.value}c`,
+                },
+              },
+            ]);
+          }),
+        );
+        const conditionalPreserved = (await stored()) === before;
+        await reopen();
+        const recovered = await inspect();
+        const reopenPreserved = (await stored()) === before;
+        const redone = await book.redo();
+        const enforced = await failure(
+          sheet()
+            .range('A1024')
+            .setValues([[false]]),
+        );
+        const final = await inspect();
+        return {
+          accepted,
+          undone,
+          tooManyValidation,
+          tooManyConditional,
+          countPreserved,
+          validationOverflow,
+          validationPreserved,
+          conditionalOverflow,
+          conditionalPreserved,
+          recovered,
+          reopenPreserved,
+          redone,
+          enforced,
+          final,
+        };
+      } finally {
+        await book.deleteStorage();
+      }
+    },
+    {
+      coreUrl: `/@fs${process.cwd()}/packages/core/src/index.ts`,
+      storageUrl: `/@fs${process.cwd()}/tests/e2e/compaction-storage.ts`,
+    },
+  );
+  const accepted = {
+    validation: true,
+    conditional: true,
+    style: [{ bold: true }],
+    validated: [[true]],
+    marker: [[null]],
+  };
+  expect(result).toMatchObject({
+    accepted,
+    undone: true,
+    tooManyValidation: {
+      code: 'INVALID_ARGUMENT',
+      message: 'Invalid core.sheet.validation payload',
+    },
+    tooManyConditional: {
+      code: 'INVALID_ARGUMENT',
+      message: 'Invalid core.sheet.conditionalFormats payload',
+    },
+    countPreserved: true,
+    validationOverflow: { code: 'LIMIT_EXCEEDED', message: 'Validation work budget exceeded' },
+    validationPreserved: true,
+    conditionalOverflow: {
+      code: 'LIMIT_EXCEEDED',
+      message: 'Conditional formatting text budget exceeded',
+    },
+    conditionalPreserved: true,
+    recovered: accepted,
+    reopenPreserved: true,
+    redone: true,
+    enforced: {
+      code: 'VALIDATION_REJECTED',
+      details: { details: [{ row: 1023, column: 0, ruleId: 'v-1023', policy: 'reject' }] },
+    },
+    final: { ...accepted, marker: [[7]] },
+  });
+});
