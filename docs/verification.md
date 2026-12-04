@@ -1,5 +1,13 @@
 # Verification
 
+## Reviewed agent plan session binding (2026-12-04)
+
+The two-cell edit, atomic batch and formula repair examples bind reviewed plans to the `Workbook` instance that prepared them. The fixture opens two workbooks in different IndexedDB databases with matching IDs, revisions, axes and inspected inputs. It distinguishes them by a cell outside the task window. Before the fix, all three Chromium cases wrote to the other workbook. Chromium, Firefox and WebKit now reject each foreign application before its revision, values or charged bytes change. Reopening the correct database also requires a fresh plan. A structured copy of a plan remains usable in its original session. [Session tests](../tests/e2e/agent-plan-session.spec.ts).
+
+Review summaries preserve signed zero, and numeric commands compare the originally observed nonblank input. A mismatched input on the second command preserves both cells in a batch. A separate test changes only the sign of a neighboring zero in the verification read. The example reports verification failure and the saved inputs retain their original signs. [Batch tests](../tests/e2e/agent-atomic-batch.spec.ts), [two-cell edit tests](../tests/e2e/agent-edit-example.spec.ts).
+
+Running `node scripts/agent-workflow-acceptance.mjs NEW_REPORT.json` passed 30 tests across the three browsers and produced nine measured scenarios. The two-cell and batch runs inspect nine and twelve input positions respectively, including repeated preparation and verification. Formula repair uses four scoped scan results, six inspected positions and a four-position CSV read. All tasks avoid workbook snapshots. Each successful task changes one revision. Rejected attempts, including the oversized read and malformed command, leave the revision unchanged. The report records timings for the local headless fixture and contains no model runs. [Raw report and fixture hashes](../benchmarks/agent-workflow-acceptance-2026-12-04.json).
+
 ## Plugin commit subscription lifecycle (2026-12-04)
 
 Chromium, Firefox and WebKit exercise two plugins and a direct workbook subscriber using the same callback. All three receive the first commit. Removing one plugin preserves both remaining subscriptions. Three successive workbook replacements restore one subscription per installation, and a final removal ends delivery while the workbook remains writable. A separate case installs a new plugin and removes a waiting listener during commit delivery. The new listener first runs on the following commit, and the removed listener receives no further callbacks. [Browser tests](../tests/e2e/plugin-lifecycle.spec.ts).

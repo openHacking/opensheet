@@ -1,5 +1,10 @@
-import { address, type Workbook } from '@opensheetjs/core';
+import { address, type CellInput, type Workbook } from '@opensheetjs/core';
 import { streamExport, type DelimitedExportReport } from '@opensheetjs/formats';
+import {
+  agentPlanSession,
+  assertAgentPlanSession,
+  describeAgentInput,
+} from './agent-plan-session.js';
 
 /** Prepare one explicitly specified repair, keeping an adjacent input as a witness. */
 export async function prepareFormulaRepair(
@@ -37,6 +42,7 @@ export async function prepareFormulaRepair(
     },
   };
   return {
+    session: agentPlanSession(book),
     command,
     range,
     witness: structuredClone(before.cells[1].input),
@@ -49,6 +55,7 @@ export async function applyFormulaRepair(
   plan: Awaited<ReturnType<typeof prepareFormulaRepair>>,
 ) {
   const captured = structuredClone(plan);
+  assertAgentPlanSession(book, captured.session);
   const commit = await book.execute(captured.command);
   const revision = commit?.revision ?? captured.command.baseRevision;
   let after: Awaited<ReturnType<Workbook['readCells']>>;
@@ -59,7 +66,8 @@ export async function applyFormulaRepair(
   } catch (cause) {
     throw new Error('Repair may have committed, but verification could not complete', { cause });
   }
-  const equal = (a: unknown, b: unknown) => JSON.stringify(a) === JSON.stringify(b);
+  const equal = (a: CellInput | undefined, b: CellInput | undefined) =>
+    describeAgentInput(a) === describeAgentInput(b);
   if (after.revision !== revision || book.revision !== revision)
     throw new Error('Repair may have committed, but the workbook changed before verification');
   if (

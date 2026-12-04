@@ -5,6 +5,11 @@ import {
   type ValidationWarningDetails,
   type Workbook,
 } from '@opensheetjs/core';
+import {
+  agentPlanSession,
+  assertAgentPlanSession,
+  describeAgentInput,
+} from './agent-plan-session.js';
 
 /** Two explicit numeric edits on distinct targets, each with an observed right-hand neighbor. */
 export async function prepareAtomicBatch(
@@ -39,6 +44,7 @@ export async function prepareAtomicBatch(
     const before = await book.readCells(edit.sheetId, range, { fields: ['input'] });
     if (before.revision !== revision || book.revision !== revision)
       throw new OpenSheetError('REVISION_CONFLICT', 'Workbook changed while preparing the batch');
+    const original = before.cells[0].input;
     changes.push({
       sheetId: edit.sheetId,
       range,
@@ -46,13 +52,17 @@ export async function prepareAtomicBatch(
         row: edit.row,
         column: edit.column,
         input: { type: 'number' as const, value: edit.value },
-        expected: { rowId: rows.ids[0], columnId: columns.ids[0] },
+        expected: {
+          rowId: rows.ids[0],
+          columnId: columns.ids[0],
+          input: original?.type === 'blank' ? undefined : original,
+        },
       },
       neighbor: structuredClone(before.cells[1].input as CellInput),
-      summary: `${edit.sheetId}!${address(edit.row, edit.column)}: ${JSON.stringify(before.cells[0].input)} → ${JSON.stringify({ type: 'number', value: edit.value })}`,
+      summary: `${edit.sheetId}!${address(edit.row, edit.column)}: ${describeAgentInput(original)} → ${describeAgentInput({ type: 'number', value: edit.value })}`,
     });
   }
-  return { workbookId: book.id, revision, changes };
+  return { session: agentPlanSession(book), workbookId: book.id, revision, changes };
 }
 
 export async function applyAtomicBatch(
@@ -70,6 +80,7 @@ export async function applyAtomicBatch(
   } = {},
 ) {
   const captured = structuredClone(plan);
+  assertAgentPlanSession(book, captured.session);
   if (captured.workbookId !== book.id || captured.revision !== book.revision)
     throw new OpenSheetError(
       'REVISION_CONFLICT',
@@ -109,8 +120,8 @@ export async function applyAtomicBatch(
       if (result.revision !== revision || book.revision !== revision)
         throw new Error('Workbook changed before verification');
       if (
-        JSON.stringify(result.cells[0].input) !== JSON.stringify(change.cell.input) ||
-        JSON.stringify(result.cells[1].input) !== JSON.stringify(change.neighbor)
+        describeAgentInput(result.cells[0].input) !== describeAgentInput(change.cell.input) ||
+        describeAgentInput(result.cells[1].input) !== describeAgentInput(change.neighbor)
       )
         throw new Error('The observed cells differ from the reviewed plan');
       observed.push(result.cells);

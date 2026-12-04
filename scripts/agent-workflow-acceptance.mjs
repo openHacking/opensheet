@@ -19,6 +19,7 @@ const tests = [
   'tests/e2e/agent-edit-example.spec.ts',
   'tests/e2e/agent-atomic-batch.spec.ts',
   'tests/e2e/agent-formula-workflow.spec.ts',
+  'tests/e2e/agent-plan-session.spec.ts',
 ];
 const fixtures = [
   ...tests,
@@ -26,6 +27,7 @@ const fixtures = [
   'examples/agent-edit.ts',
   'examples/agent-atomic-batch.ts',
   'examples/agent-formula-repair.ts',
+  'examples/agent-plan-session.ts',
   'playwright.config.ts',
 ];
 const fields = [

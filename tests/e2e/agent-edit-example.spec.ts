@@ -116,3 +116,70 @@ test('verification failure reports that the edit may already have committed', as
   expect(result.error).toContain('may have committed');
   expect(result.values).toEqual([[101, 202]]);
 });
+
+test('review and verification distinguish signed zero and retain the requested values', async ({
+  page,
+}) => {
+  await page.goto('/');
+  await expect(page.locator('#scene-select')).toBeEnabled();
+  const result = await page.evaluate(
+    async (url) => {
+      const {
+        prepareTwoCellEdit,
+        applyTwoCellEdit,
+      }: typeof import('../../examples/agent-edit.js') = await import(/* @vite-ignore */ url);
+      const book = window.opensheet.getWorkbook();
+      const sheet = book.getSheets()[0];
+      const range = sheet.range('A1:C1');
+      await range.setValues([[-0, null, -0]]);
+      const requested: [number, number] = [-0, 2];
+      const preparation = prepareTwoCellEdit(book, sheet.id, 0, 0, requested);
+      requested[1] = 200;
+      const plan = await preparation;
+      const revision = book.revision;
+      const bad = structuredClone(plan);
+      bad.command.payload.cells[0].expected.input = { type: 'number', value: 0 };
+      const rejected = await applyTwoCellEdit(book, bad).then(
+        () => 'success',
+        (error: { code?: string }) => error.code,
+      );
+      const prior = { observedRevision: book.revision, values: await range.getValues() };
+
+      const read = book.readCells;
+      let warning = '';
+      try {
+        book.readCells = async (...args) => {
+          const response = await read.apply(book, args);
+          response.cells[2].input = { type: 'number', value: 0 };
+          return response;
+        };
+        warning = await applyTwoCellEdit(book, plan).then(
+          () => '',
+          (error: Error) => error.message,
+        );
+      } finally {
+        book.readCells = read;
+      }
+      const [[first, second, witness]] = await range.getValues();
+      return {
+        summary: plan.summary,
+        rejected,
+        revision,
+        prior,
+        warning,
+        after: [Object.is(first, -0), second, Object.is(witness, -0)],
+        finalRevision: book.revision,
+      };
+    },
+    `/@fs/${resolve('examples/agent-edit.ts')}`,
+  );
+  expect(result.summary).toEqual([
+    'A1: {"type":"number","value":-0} → {"type":"number","value":-0}',
+    'B1: {"type":"blank"} → {"type":"number","value":2}',
+  ]);
+  expect(result.rejected).toBe('REVISION_CONFLICT');
+  expect(result.prior).toEqual({ observedRevision: result.revision, values: [[-0, null, -0]] });
+  expect(result.warning).toContain('committed, but verification failed');
+  expect(result.after).toEqual([true, 2, true]);
+  expect(result.finalRevision).toBe(result.revision + 1);
+});

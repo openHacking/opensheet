@@ -43,6 +43,14 @@ test('reviews and commits a bounded multi-command batch atomically', async ({ pa
               () => 'success',
               (error: { code?: string }) => error.code,
             );
+          const mismatchedInput = structuredClone(plan);
+          mismatchedInput.changes[1].cell.expected.input = { type: 'number', value: 4 };
+          const inputFailure = await metrics
+            .measure('apply-invalid-input', () => applyAtomicBatch(book, mismatchedInput))
+            .then(
+              () => 'success',
+              (error: { code?: string }) => error.code,
+            );
           const afterFailure = book.revision;
           const afterFailureValues = await sheet.range('A1:B3').getValues();
           const applied = await metrics.measure('apply-current', () =>
@@ -57,6 +65,7 @@ test('reviews and commits a bounded multi-command batch atomically', async ({ pa
           return {
             staleError,
             failure,
+            inputFailure,
             before,
             afterFailure,
             afterFailureValues,
@@ -77,6 +86,7 @@ test('reviews and commits a bounded multi-command batch atomically', async ({ pa
   );
   expect(result.staleError).toBe('REVISION_CONFLICT');
   expect(result.failure).toBe('REVISION_CONFLICT');
+  expect(result.inputFailure).toBe('REVISION_CONFLICT');
   expect(result.afterFailure).toBe(result.before);
   expect(result.afterFailureValues).toEqual([
     [1, '=do not execute'],
