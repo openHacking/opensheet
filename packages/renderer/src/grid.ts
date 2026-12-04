@@ -1078,10 +1078,11 @@ export class CanvasGrid {
   private prepareViewport(): Promise<void> {
     if (this.fetching) return this.fetching;
     if (this.disposed) return Promise.resolve();
+    const revision = this.book.revision;
     this.fetching = (async () => {
       try {
         for (const range of this.viewportRanges()) {
-          if (this.disposed) break;
+          if (this.disposed || this.book.revision !== revision) break;
           await this.book.prefetch(range.sheetId, range);
         }
       } catch (error) {
@@ -1091,6 +1092,8 @@ export class CanvasGrid {
         }
       } finally {
         this.fetching = undefined;
+        // Stale reads may finish without a data notification or another paint queued.
+        if (!this.disposed && this.book.revision !== revision) this.schedule();
       }
     })();
     return this.fetching;

@@ -1,5 +1,46 @@
 import { expect, test } from '@playwright/test';
 
+test('reloads the displayed cells when a pending viewport read becomes stale', async ({ page }) => {
+  await page.goto('/#budget');
+  await expect(page.locator('#scene-title')).toHaveText('Budget Simulator');
+  const parkedRequests = await page.evaluate(async () => {
+    const app = window.opensheet;
+    const book = app.getWorkbook();
+    const sheet = await book.addSheet('Viewport race', { rows: 8, columns: 4 });
+    app.selection.set({ sheetId: sheet.id, ...sheet.range('A1').bounds });
+    await app.ready();
+    const worker = (book as unknown as { worker: Worker }).worker;
+    const send = worker.postMessage;
+    const parked: unknown[] = [];
+    let started!: () => void;
+    const firstRequest = new Promise<void>((resolve) => (started = resolve));
+    worker.postMessage = (message: any, ...args: any[]) => {
+      if (message.method === 'read' && message.args[3] === 'viewport') {
+        parked.push(message);
+        started();
+        return;
+      }
+      Reflect.apply(send, worker, [message, ...args]);
+    };
+    try {
+      await sheet.range('A1').setInput('=1/1');
+      await firstRequest;
+      await sheet.range('A1').setInput('=1/0');
+      await new Promise<void>((resolve) =>
+        requestAnimationFrame(() => requestAnimationFrame(() => resolve())),
+      );
+      return parked.length;
+    } finally {
+      worker.postMessage = send;
+      for (const message of parked) send.call(worker, message);
+    }
+  });
+  expect(parkedRequests).toBe(1);
+  await expect(page.getByRole('gridcell', { name: 'A1: #DIV/0!' })).toBeVisible();
+  await expect(page.getByRole('combobox', { name: 'Formula bar' })).toHaveValue('=1/0');
+  await expect(page.getByRole('button', { name: 'Explain formula error #DIV/0!' })).toBeVisible();
+});
+
 test('wide prefetch bounds its queue and stops issuing pages after a revision change', async ({
   page,
 }) => {
