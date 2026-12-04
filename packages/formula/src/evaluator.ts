@@ -25,6 +25,31 @@ import {
 } from './text.js';
 export { supportedFunctions } from './functions.js';
 
+function evaluatePredicate(name: string, value: FormulaValue): boolean {
+  const error = value !== null && typeof value === 'object' ? value.error : undefined;
+  if (error === '#LIMIT!' || error === '#CYCLE!') fail(error);
+  switch (name) {
+    case 'ISBLANK':
+      return value === null;
+    case 'ISNUMBER':
+      return typeof value === 'number';
+    case 'ISTEXT':
+      return typeof value === 'string';
+    case 'ISNONTEXT':
+      return typeof value !== 'string';
+    case 'ISLOGICAL':
+      return typeof value === 'boolean';
+    case 'ISERROR':
+      return error !== undefined;
+    case 'ISERR':
+      return error !== undefined && error !== '#N/A';
+    case 'ISNA':
+      return error === '#N/A';
+    default:
+      return fail('#NAME?');
+  }
+}
+
 export function evaluateFormula(
   ast: AST,
   read: (ref: Reference) => FormulaValue,
@@ -143,6 +168,18 @@ export function evaluateFormula(
           return run(n.args[1]);
         throw e;
       }
+    }
+    if (definition.evaluation === 'predicate') {
+      const [argument] = n.args;
+      if (argument.kind === 'range') fail();
+      let value: FormulaValue;
+      try {
+        value = single(run(argument));
+      } catch (error) {
+        if (!(error instanceof FormulaError)) throw error;
+        value = { error: error.code };
+      }
+      return evaluatePredicate(n.name, value);
     }
     if (definition.evaluation === 'aggregate' || definition.evaluation === 'text') {
       const argument = (node: AST) => {

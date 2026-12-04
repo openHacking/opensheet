@@ -28,6 +28,47 @@ import { evaluateFormula, parseFormula } from '@opensheetjs/formula';
 import { parseSpreadsheetFormula } from '../packages/formula/src/parser.js';
 import { formulaCorpus } from './fixtures/formula-corpus.js';
 
+it('recalculates and exports all scalar predicates from independent XLSX evidence', async () => {
+  const prefix = 'benchmarks/formula-reader-predicates-2026-12-05';
+  const evidence = JSON.parse(readFileSync(`${prefix}.json`, 'utf8'));
+  const hashes = [evidence.sourceSha256, evidence.recalculatedSha256];
+  const cases = formulaCorpus.filter(([, , tag]) => tag === 'scalar-predicates');
+  expect(evidence.observations).toHaveLength(cases.length);
+  for (const [index, kind] of ['source', 'recalculated'].entries()) {
+    const bytes = readFileSync(`${prefix}.${kind}.xlsx`);
+    expect(createHash('sha256').update(bytes).digest('hex')).toBe(hashes[index]);
+    const input = XLSX.read(bytes, { xlfn: true, sheetStubs: true });
+    const source = input.Sheets.Semantics;
+    const imported = fromSheetJS(input);
+    expect(imported.report.issues.map(({ code }) => code)).not.toContain(
+      'UNSUPPORTED_FORMULA_FUNCTION',
+    );
+    const book = await new Workbook(imported.file).ready();
+    try {
+      const [sheet] = book.getSheets();
+      await sheet.range('D8').setValues([['Expire reader caches']]);
+      const expected = cases.map(([, value]) => [value]);
+      expect(await sheet.range(`B1:B${cases.length}`).getValues()).toEqual(expected);
+      const exported = writeXlsx(await book.toNativeJSON(), XLSX);
+      const saved = XLSX.read(exported.bytes, { xlfn: true }).Sheets.Semantics;
+      for (const [index, [expression, expected]] of cases.entries()) {
+        const ref = `B${index + 1}`;
+        const readerValue = expression === 'ISNUMBER(TRUE)' ? true : expected;
+        expect(evidence.observations[index]).toMatchObject({
+          expression,
+          expected,
+          actual: readerValue,
+          agrees: readerValue === expected,
+        });
+        expect(source[ref].v).toBe(kind === 'source' ? undefined : readerValue);
+        expect(parseFormula(saved[ref].f)).toEqual(parseFormula(source[ref].f));
+      }
+    } finally {
+      await book.deleteStorage();
+    }
+  }
+});
+
 it.each(['source', 'recalculated'])(
   'reports and recalculates XLOOKUP in the independent %s workbook',
   async (kind) => {

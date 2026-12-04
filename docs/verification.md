@@ -385,6 +385,8 @@ One production-preview round per browser reran the 10,000-row cross-sheet fixtur
 
 ## Matching errors in formula references (2026-12-05)
 
+A WebKit CI run timed out waiting for the error button in the oversized-range case. The test now explicitly selects `A1` and waits for grid readiness before opening the explanation. It still verifies that the inspector skips the oversized range and queries the later reference. [CI failure](https://github.com/openHacking/opensheet/actions/runs/47389604764), [browser test](../tests/e2e/formula-error-help.spec.ts).
+
 Chromium, Firefox and WebKit expand the formula error explanation and follow a matching error to another worksheet with the keyboard. The fixture includes a quoted worksheet range, a named cell that also appears as a direct reference, a different error inside the same range and an error on a hidden sheet. Results show the two matching navigable addresses once each. Arrow Down focuses a match, Escape returns to the disclosure, and following the address preserves the workbook revision and both formulas. The results identify direct references with the same error code. Exact causal tracing and manual assistive-technology acceptance remain open.
 
 A controlled delay verifies that moving selection cancels the active read and a late reply cannot add links. Another test skips a 129-cell range and still offers a match from a later single-cell reference. Temporarily bypassing the budget in Chromium exposed the error from the oversized range and failed the fixture. [Browser tests](../tests/e2e/formula-error-help.spec.ts).

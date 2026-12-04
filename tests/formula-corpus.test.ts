@@ -19,6 +19,25 @@ import {
 } from './fixtures/formula-corpus.js';
 
 describe('independent formula contract corpus', () => {
+  it('keeps predicate arity, arrays and internal calculation failures distinct', async () => {
+    const read = vi.fn(() => 1);
+    for (const expression of ['ISERROR()', 'ISNA(A1,A2)', 'ISNUMBER(A1:A2)'])
+      expect(evaluateFormula(parseFormula(expression), read)).toEqual({ error: '#VALUE!' });
+    expect(read).not.toHaveBeenCalled();
+    expect(evaluateFormula(parseFormula('ISERROR(SUM(A1:A2))'), read, 2)).toEqual({
+      error: '#LIMIT!',
+    });
+    const calc = new AsyncCalculation(
+      async (_sheet, row, column) => ({
+        rowId: row,
+        columnId: column,
+        input: { type: 'formula', expression: ['ISERROR(A1)', 'ISERROR(A1:A2)'][row] },
+      }),
+      () => undefined,
+    );
+    expect(await calc.value('sheet', 0, 0)).toEqual({ error: '#CYCLE!' });
+    expect(await calc.value('sheet', 1, 0)).toEqual({ error: '#VALUE!' });
+  });
   it('bounds delimiter searches and shares the budget with other text functions', () => {
     const values = ['a'.repeat(16384), 'a'.repeat(8192) + 'z'];
     const read = ({ column }: { column: number }) => values[column];

@@ -21,7 +21,7 @@ Unreleased 0.2.0-dev.0 development candidate. The [generated function reference]
 
 ## Text and boolean function profile
 
-The registry now contains 82 functions, including zero-argument `TRUE()`/`FALSE()` and `LEFT`, `RIGHT`, `MID`, `LEN`, `TRIM`, `UPPER`, `LOWER`, `EXACT`, `UNICODE`, `UNICHAR`, `CLEAN`, `SUBSTITUTE`, `REPLACE`, `REPT`, `FIND`, `SEARCH`, `TEXTBEFORE`, `TEXTAFTER`, `CONCAT`, `TEXTJOIN`.
+The registry now contains 90 functions, including zero-argument `TRUE()`/`FALSE()` and `LEFT`, `RIGHT`, `MID`, `LEN`, `TRIM`, `UPPER`, `LOWER`, `EXACT`, `UNICODE`, `UNICHAR`, `CLEAN`, `SUBSTITUTE`, `REPLACE`, `REPT`, `FIND`, `SEARCH`, `TEXTBEFORE`, `TEXTAFTER`, `CONCAT`, `TEXTJOIN`.
 
 - Character positions and lengths count Unicode code points, not UTF-16 units or grapheme clusters. Supplementary emoji count once; combining marks and variation selectors count separately. Legacy Excel compatibility modes may differ.
 - Text-producing functions cap output at 32,767 UTF-16 code units and return `#VALUE!` above that limit. `LEN` can inspect longer input. Range joins stream without retaining an item array, including empty ranges; work budgets still apply.
@@ -52,6 +52,8 @@ Boundary tests cover output overflow, Unicode, empty ranges, error fallback, Wor
 `MOD` uses the same shortest-decimal input policy and exact integer remainder arithmetic before converting the result back to binary64; its sign follows the divisor. A zero divisor returns `#DIV/0!`. This gives MOD(0.3,0.1)=0 without intermediate binary remainder artifacts. This policy is explicit and does not assert bitwise agreement with every Excel precision mode. `INT` floors toward negative infinity.
 
 `IFNA` evaluates its fallback only for `#N/A`; other errors propagate. `IFS` requires complete test/value pairs (up to 127), checks arity before reading cells and evaluates pairs in order until the first true test. Unselected values and later tests are not read. No match returns `#N/A`. Scalar-only inputs and existing logical coercion apply. Lazy IFS is an OpenSheet profile that must be compared with each target reader; no eager/dynamic-array compatibility claim is made. XLSX future-function encoding also covers IFNA/IFS.
+
+`ISBLANK`, `ISNUMBER`, `ISTEXT`, `ISNONTEXT` and `ISLOGICAL` inspect one evaluated scalar without coercing its type. A blank scalar passes `ISBLANK` and an empty string passes `ISTEXT`. `ISERROR` recognizes ordinary spreadsheet errors, `ISERR` excludes `#N/A`, and `ISNA` tests for `#N/A`. The predicates propagate `#LIMIT!` and `#CYCLE!`. Range-valued arguments return `#VALUE!`. The same scalar rules apply in cell formulas, data validation and conditional formatting. [Microsoft IS functions](https://support.microsoft.com/en-us/excel/functions/is-functions), [reader evidence](formula-reader-findings.md#scalar-type-and-error-predicates-2026-12-05).
 
 Sources consulted on 2026-10-23: [ROUNDUP](https://support.microsoft.com/en-us/excel/functions/roundup-function), [ROUNDDOWN](https://support.microsoft.com/en-us/excel/functions/rounddown-function), [MOD](https://support.microsoft.com/en-us/excel/functions/mod-function), [IFNA](https://support.microsoft.com/en-us/excel/functions/ifna-function), and [IFS](https://support.microsoft.com/en-us/excel/functions/ifs-function). The formula corpus includes their basic examples and separate explicit profile/boundary cases. Tests additionally cover subnormal/extreme exponents, signed integer remainder identities, and pure/Worker branch read isolation.
 

@@ -1,0 +1,236 @@
+{
+  "schemaVersion": 1,
+  "dateSystem": "1900",
+  "tags": [
+    "scalar-predicates"
+  ],
+  "date": "2026-12-04T18:07:13.615Z",
+  "reader": "LibreOfficeDev 26.8.0.0.alpha0 2c87e51eeaa2b413ff4ae097b2705eea1995d8e5",
+  "sourceCommit": "554f04f90eea661bff6fdeebc9fe0c0957e2dab5",
+  "sourceDirty": true,
+  "provenance": "Synthetic public formula corpus; expected results hand-authored, cached actual results produced by LibreOffice conversion, decoded by SheetJS. No OpenSheet-generated expected values.",
+  "fixtureSha256": "8e619213f57b261c7b6fe3db8b9ffecb41ec232d9baa4a581e33cd8cbe7a8014",
+  "sourceWorkbook": "formula-reader-predicates-2026-12-05.source.xlsx",
+  "sourceSha256": "f6a7f8d47344e08d8d45b2c61055dc66ff55e34ac681774b43cd309726dd4fed",
+  "recalculatedWorkbook": "formula-reader-predicates-2026-12-05.recalculated.xlsx",
+  "recalculatedSha256": "8b00d1f5012206080331beafb594d36dc472548b5070679568646040137047f2",
+  "conversionLog": "convert /var/folders/t4/5jpgr2kj5ygcf_9jq59b0ykm0000gn/T/opensheet-reader-G1uBZZ/semantics.xlsx as a Calc document -> /private/var/folders/t4/5jpgr2kj5ygcf_9jq59b0ykm0000gn/T/opensheet-reader-G1uBZZ/recalculated/semantics.xlsx using filter : Calc MS Excel 2007 XML",
+  "observations": [
+    {
+      "expression": "ISBLANK(A4)",
+      "tag": "scalar-predicates",
+      "expected": true,
+      "actual": true,
+      "agrees": true,
+      "readerFormula": "ISBLANK(A4)"
+    },
+    {
+      "expression": "ISBLANK(\"\")",
+      "tag": "scalar-predicates",
+      "expected": false,
+      "actual": false,
+      "agrees": true,
+      "readerFormula": "ISBLANK(\"\")"
+    },
+    {
+      "expression": "ISBLANK(IF(TRUE,\"\",0))",
+      "tag": "scalar-predicates",
+      "expected": false,
+      "actual": false,
+      "agrees": true,
+      "readerFormula": "ISBLANK(IF(TRUE(),\"\",0))"
+    },
+    {
+      "expression": "ISBLANK(A3)",
+      "tag": "scalar-predicates",
+      "expected": false,
+      "actual": false,
+      "agrees": true,
+      "readerFormula": "ISBLANK(A3)"
+    },
+    {
+      "expression": "ISNUMBER(0)",
+      "tag": "scalar-predicates",
+      "expected": true,
+      "actual": true,
+      "agrees": true,
+      "readerFormula": "ISNUMBER(0)"
+    },
+    {
+      "expression": "ISNUMBER(A2)",
+      "tag": "scalar-predicates",
+      "expected": false,
+      "actual": false,
+      "agrees": true,
+      "readerFormula": "ISNUMBER(A2)"
+    },
+    {
+      "expression": "ISNUMBER(A4)",
+      "tag": "scalar-predicates",
+      "expected": false,
+      "actual": false,
+      "agrees": true,
+      "readerFormula": "ISNUMBER(A4)"
+    },
+    {
+      "expression": "ISNUMBER(TRUE)",
+      "tag": "scalar-predicates",
+      "expected": false,
+      "actual": true,
+      "agrees": false,
+      "readerFormula": "ISNUMBER(TRUE())"
+    },
+    {
+      "expression": "ISNUMBER(1/0)",
+      "tag": "scalar-predicates",
+      "expected": false,
+      "actual": false,
+      "agrees": true,
+      "readerFormula": "ISNUMBER(1/0)"
+    },
+    {
+      "expression": "ISTEXT(A2)",
+      "tag": "scalar-predicates",
+      "expected": true,
+      "actual": true,
+      "agrees": true,
+      "readerFormula": "ISTEXT(A2)"
+    },
+    {
+      "expression": "ISTEXT(\"\")",
+      "tag": "scalar-predicates",
+      "expected": true,
+      "actual": true,
+      "agrees": true,
+      "readerFormula": "ISTEXT(\"\")"
+    },
+    {
+      "expression": "ISTEXT(A4)",
+      "tag": "scalar-predicates",
+      "expected": false,
+      "actual": false,
+      "agrees": true,
+      "readerFormula": "ISTEXT(A4)"
+    },
+    {
+      "expression": "ISNONTEXT(A4)",
+      "tag": "scalar-predicates",
+      "expected": true,
+      "actual": true,
+      "agrees": true,
+      "readerFormula": "ISNONTEXT(A4)"
+    },
+    {
+      "expression": "ISNONTEXT(A2)",
+      "tag": "scalar-predicates",
+      "expected": false,
+      "actual": false,
+      "agrees": true,
+      "readerFormula": "ISNONTEXT(A2)"
+    },
+    {
+      "expression": "ISNONTEXT(A6)",
+      "tag": "scalar-predicates",
+      "expected": true,
+      "actual": true,
+      "agrees": true,
+      "readerFormula": "ISNONTEXT(A6)"
+    },
+    {
+      "expression": "ISLOGICAL(A1)",
+      "tag": "scalar-predicates",
+      "expected": true,
+      "actual": true,
+      "agrees": true,
+      "readerFormula": "ISLOGICAL(A1)"
+    },
+    {
+      "expression": "ISLOGICAL(\"TRUE\")",
+      "tag": "scalar-predicates",
+      "expected": false,
+      "actual": false,
+      "agrees": true,
+      "readerFormula": "ISLOGICAL(\"TRUE\")"
+    },
+    {
+      "expression": "ISERROR(A6)",
+      "tag": "scalar-predicates",
+      "expected": true,
+      "actual": true,
+      "agrees": true,
+      "readerFormula": "ISERROR(A6)"
+    },
+    {
+      "expression": "ISERROR(#N/A)",
+      "tag": "scalar-predicates",
+      "expected": true,
+      "actual": true,
+      "agrees": true,
+      "readerFormula": "ISERROR(#N/A)"
+    },
+    {
+      "expression": "ISERROR(0)",
+      "tag": "scalar-predicates",
+      "expected": false,
+      "actual": false,
+      "agrees": true,
+      "readerFormula": "ISERROR(0)"
+    },
+    {
+      "expression": "ISERR(1/0)",
+      "tag": "scalar-predicates",
+      "expected": true,
+      "actual": true,
+      "agrees": true,
+      "readerFormula": "ISERR(1/0)"
+    },
+    {
+      "expression": "ISERR(#N/A)",
+      "tag": "scalar-predicates",
+      "expected": false,
+      "actual": false,
+      "agrees": true,
+      "readerFormula": "ISERR(#N/A)"
+    },
+    {
+      "expression": "ISNA(#N/A)",
+      "tag": "scalar-predicates",
+      "expected": true,
+      "actual": true,
+      "agrees": true,
+      "readerFormula": "ISNA(#N/A)"
+    },
+    {
+      "expression": "ISNA(A6)",
+      "tag": "scalar-predicates",
+      "expected": false,
+      "actual": false,
+      "agrees": true,
+      "readerFormula": "ISNA(A6)"
+    },
+    {
+      "expression": "ISNUMBER(SEARCH(\"x\",\"text\"))",
+      "tag": "scalar-predicates",
+      "expected": true,
+      "actual": true,
+      "agrees": true,
+      "readerFormula": "ISNUMBER(SEARCH(\"x\",\"text\"))"
+    },
+    {
+      "expression": "ISNUMBER(SEARCH(\"z\",\"text\"))",
+      "tag": "scalar-predicates",
+      "expected": false,
+      "actual": false,
+      "agrees": true,
+      "readerFormula": "ISNUMBER(SEARCH(\"z\",\"text\"))"
+    },
+    {
+      "expression": "IF(ISERROR(1/0),\"fallback\",1/0)",
+      "tag": "scalar-predicates",
+      "expected": "fallback",
+      "actual": "fallback",
+      "agrees": true,
+      "readerFormula": "IF(ISERROR(1/0),\"fallback\",1/0)"
+    }
+  ]
+}

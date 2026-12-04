@@ -5,6 +5,7 @@ export interface FunctionDefinition {
   readonly signature: string;
   readonly evaluation:
     | 'scalar'
+    | 'predicate'
     | 'aggregate'
     | 'lazy'
     | 'text'
@@ -346,6 +347,28 @@ const definitionsInput: ReadonlyArray<
   ],
   ['TRUE', 0, 0, 'TRUE()', 'scalar', 'Return the logical value true.'],
   ['FALSE', 0, 0, 'FALSE()', 'scalar', 'Return the logical value false.'],
+  ['ISBLANK', 1, 1, 'ISBLANK(value)', 'predicate', 'Test whether the scalar value is blank.'],
+  ['ISNUMBER', 1, 1, 'ISNUMBER(value)', 'predicate', 'Test whether the value is a number.'],
+  ['ISTEXT', 1, 1, 'ISTEXT(value)', 'predicate', 'Test whether the value is text.'],
+  [
+    'ISNONTEXT',
+    1,
+    1,
+    'ISNONTEXT(value)',
+    'predicate',
+    'Test whether the value has a type other than text.',
+  ],
+  ['ISLOGICAL', 1, 1, 'ISLOGICAL(value)', 'predicate', 'Test whether the value is logical.'],
+  [
+    'ISERROR',
+    1,
+    1,
+    'ISERROR(value)',
+    'predicate',
+    'Test whether the value is a spreadsheet error.',
+  ],
+  ['ISERR', 1, 1, 'ISERR(value)', 'predicate', 'Test for a spreadsheet error other than #N/A.'],
+  ['ISNA', 1, 1, 'ISNA(value)', 'predicate', 'Test for #N/A.'],
   [
     'LEFT',
     1,

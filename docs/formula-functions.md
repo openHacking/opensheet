@@ -53,6 +53,14 @@ Generated from the runtime function registry by `pnpm formula:docs` after buildi
 | XMATCH | `XMATCH(value, vector, [matchMode], [searchMode])` | 2–4 | lookup | Return the matching 1-based position with exact, nearest, wildcard or sorted binary lookup. |
 | TRUE | `TRUE()` | 0–0 | scalar | Return the logical value true. |
 | FALSE | `FALSE()` | 0–0 | scalar | Return the logical value false. |
+| ISBLANK | `ISBLANK(value)` | 1–1 | predicate | Test whether the scalar value is blank. |
+| ISNUMBER | `ISNUMBER(value)` | 1–1 | predicate | Test whether the value is a number. |
+| ISTEXT | `ISTEXT(value)` | 1–1 | predicate | Test whether the value is text. |
+| ISNONTEXT | `ISNONTEXT(value)` | 1–1 | predicate | Test whether the value has a type other than text. |
+| ISLOGICAL | `ISLOGICAL(value)` | 1–1 | predicate | Test whether the value is logical. |
+| ISERROR | `ISERROR(value)` | 1–1 | predicate | Test whether the value is a spreadsheet error. |
+| ISERR | `ISERR(value)` | 1–1 | predicate | Test for a spreadsheet error other than #N/A. |
+| ISNA | `ISNA(value)` | 1–1 | predicate | Test for #N/A. |
 | LEFT | `LEFT(text, [count])` | 1–2 | scalar | Leading Unicode code points; count defaults to 1. |
 | RIGHT | `RIGHT(text, [count])` | 1–2 | scalar | Trailing Unicode code points; count defaults to 1. |
 | MID | `MID(text, start, count)` | 3–3 | scalar | Unicode code-point substring from a 1-based position. |

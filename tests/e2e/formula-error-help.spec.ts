@@ -225,6 +225,8 @@ test('error inspection skips oversized ranges and still checks later references'
       await sheet.range('A2').setFormulas([['1/0']]);
       await sheet.range('B1').setFormulas([['1/0']]);
       await sheet.range('A1').setFormulas([['SUM(A2:A130,B1)']]);
+      app.selection.set({ sheetId: sheet.id, ...sheet.range('A1').bounds });
+      await app.ready();
       const read = book.readCells.bind(book);
       book.readCells = async (...args) => {
         const { startColumn, startRow, endRow } = args[1];

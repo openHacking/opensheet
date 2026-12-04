@@ -57,12 +57,12 @@
     "@opensheetjs/adapter-sheetjs": {
       "file": "adapter-sheetjs.tgz",
       "version": "0.2.0-dev.0",
-      "integrity": "sha512-VZDCtuRqAzKslXXX2USbrugOJ8oz1OJSd2kudvxIeSdCXXwcXblB4+DOSBUHHMxSJAz0iyXf1TgSEbcWT+PGSw=="
+      "integrity": "sha512-GKLNCGX0YDSuj+kI8Qq3uyHtpv5xe384+5VTbF2ypYh2ZoUpq0mXaV3T03HHhXb5Nke/QRbi9byq1EbXbMpUcg=="
     },
     "@opensheetjs/core": {
       "file": "core.tgz",
       "version": "0.2.0-dev.0",
-      "integrity": "sha512-DGGxUjYibxZopvgm0NPcNuXZOVJ8ahUjpd9MF50DhZt5Gr6wDuMQo73RUFimolsy4kH6uwcUcwGfK7aU6XP73w=="
+      "integrity": "sha512-rMa3lLf0NyCgej0CeYf012eHBAMgC3QZErEXNDrtymP9B2XMINWCu5YSwPQ7qXSnCmy/b1EW1xVhWogf0T7dLg=="
     },
     "@opensheetjs/formats": {
       "file": "formats.tgz",
@@ -72,7 +72,7 @@
     "@opensheetjs/formula": {
       "file": "formula.tgz",
       "version": "0.2.0-dev.0",
-      "integrity": "sha512-S9Su0wIStkHQnw80+wfFsW5SE/maKkbgEkOllG+P/vLHXncB2kClXINZN/3i3QVYe/DLoa9Nc7dPX0GhKw8RaQ=="
+      "integrity": "sha512-vkF7pj1erNq9Pd02xD8WqOk0nV/Tck0E/k/WSm/eWUcbdR1u4+0zqY7B2UmjVxthNL+kHU/wDSl3sGlQcCNTkw=="
     },
     "@opensheetjs/plugin-sdk": {
       "file": "plugin-sdk.tgz",
@@ -1402,7 +1402,7 @@
               "after": {
                 "value": false,
                 "declarations": [
-                  "export interface FunctionDefinition {\n    readonly name: string;\n    readonly minArgs: number;\n    readonly maxArgs: number;\n    readonly signature: string;\n    readonly evaluation: 'scalar' | 'aggregate' | 'lazy' | 'text' | 'conditional' | 'lookup' | 'delimiter' | 'calendar';\n    readonly description: string;\n}"
+                  "export interface FunctionDefinition {\n    readonly name: string;\n    readonly minArgs: number;\n    readonly maxArgs: number;\n    readonly signature: string;\n    readonly evaluation: 'scalar' | 'predicate' | 'aggregate' | 'lazy' | 'text' | 'conditional' | 'lookup' | 'delimiter' | 'calendar';\n    readonly description: string;\n}"
                 ]
               }
             },

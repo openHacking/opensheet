@@ -505,8 +505,11 @@ export class AsyncCalculation {
 
       const args: AST[] = [];
       for (const arg of ast.args) {
+        if (definition.evaluation === 'predicate' && arg.kind === 'range')
+          return { error: '#VALUE!' };
         const value = await run(arg);
-        if (value && typeof value === 'object') return value;
+        if (value && typeof value === 'object' && definition.evaluation !== 'predicate')
+          return value;
         args.push(literal(value));
       }
       const searchWork =

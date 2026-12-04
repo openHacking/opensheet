@@ -8,6 +8,68 @@ import {
 } from '../fixtures/formula-corpus.js';
 import { createWorkbookFile } from '@opensheetjs/core';
 
+test('scalar predicates guard validation, formatting and formulas through reopen', async ({
+  page,
+}) => {
+  await page.goto('/');
+  await expect(page.locator('#scene-select')).toBeEnabled();
+  const result = await page.evaluate(async (fileJSON) => {
+    const app = window.opensheet;
+    await app.load(JSON.parse(fileJSON));
+    const book = app.getWorkbook();
+    let [sheet] = book.getSheets();
+    await sheet.range('A1:B1').setValues([[7, '7']]);
+    await sheet.range('C1').setFormulas([['1/0']]);
+    await sheet.range('D1:F1').setFormulas([['ISNUMBER(A1)', 'ISTEXT(B1)', 'ISERROR(C1)']]);
+    await sheet.setValidationRules([
+      {
+        id: 'number',
+        range: sheet.range('A1').bounds,
+        rule: { kind: 'formula', expression: 'ISNUMBER(A1)', allowBlank: false, policy: 'reject' },
+      },
+    ]);
+    await sheet.setConditionalFormats([
+      {
+        id: 'text',
+        range: sheet.range('B1').bounds,
+        condition: { kind: 'formula', expression: 'ISTEXT(B1)' },
+        style: { bold: true },
+        stopIfTrue: false,
+      },
+    ]);
+    const inspect = async () => ({
+      values: await sheet.range('D1:F1').getValues(),
+      bold: (await sheet.getConditionalStyles('B1'))[0]?.bold ?? false,
+    });
+    const initial = await inspect();
+    const revision = book.revision;
+    const invalid = await sheet
+      .range('A1')
+      .setValues([['7']])
+      .then(
+        () => 'accepted',
+        (error: { code: string }) => error.code,
+      );
+    const preserved = book.revision === revision;
+    await sheet.range('B1:C1').setValues([[7, 8]]);
+    const changed = await inspect();
+    await book.undo();
+    const undone = await inspect();
+    await book.redo();
+    await app.open(book.id);
+    [sheet] = app.getWorkbook().getSheets();
+    return { initial, invalid, preserved, changed, undone, reopened: await inspect() };
+  }, JSON.stringify(createWorkbookFile()));
+  expect(result).toEqual({
+    initial: { values: [[true, true, true]], bold: true },
+    invalid: 'VALIDATION_REJECTED',
+    preserved: true,
+    changed: { values: [[true, false, false]], bold: false },
+    undone: { values: [[true, true, true]], bold: true },
+    reopened: { values: [[true, false, false]], bold: false },
+  });
+});
+
 test('delimiter functions follow edited inputs and evaluate the fallback only on a miss', async ({
   page,
 }) => {
