@@ -5,6 +5,7 @@ import {
   type Selection,
   type Workbook,
 } from '@opensheetjs/core';
+import { CELL_TEXT_PADDING, cellFont } from './cell-text.js';
 import { gridCellKey } from './grid-conditional-styles.js';
 import { LEFT, TOP } from './geometry.js';
 import type { GridLayout } from './layout.js';
@@ -108,13 +109,17 @@ export function paintGrid(
         ctx.clip();
         ctx.fillStyle = style.color ?? (cell?.link ? '#1d4ed8' : '#293d35');
         const fontSize = (style.fontSize ?? 13) * zoom;
-        ctx.font = `${style.italic ? 'italic ' : ''}${style.bold ? '600 ' : ''}${fontSize}px Inter, -apple-system, sans-serif`;
+        ctx.font = cellFont(style, fontSize);
         ctx.textBaseline = 'middle';
         const raw = book.peekValue(sheetId, r, c);
         const align = style.align ?? (typeof raw === 'number' ? 'right' : 'left');
         ctx.textAlign = align;
         const x =
-          align === 'right' ? pos.x + cw - 10 : align === 'center' ? pos.x + cw / 2 : pos.x + 10;
+          align === 'right'
+            ? pos.x + cw - CELL_TEXT_PADDING
+            : align === 'center'
+              ? pos.x + cw / 2
+              : pos.x + CELL_TEXT_PADDING;
         const text = book.peekDisplay(sheetId, r, c);
         const lineHeight = fontSize * 1.35;
         let lines: string[] | undefined;
@@ -122,7 +127,7 @@ export function paintGrid(
           lines = [];
           let line = '';
           for (const char of text.slice(0, 4096)) {
-            if (char === '\n' || ctx.measureText(line + char).width > cw - 20) {
+            if (char === '\n' || ctx.measureText(line + char).width > cw - 2 * CELL_TEXT_PADDING) {
               lines.push(line);
               line = char === '\n' ? '' : char;
             } else line += char;
@@ -144,7 +149,10 @@ export function paintGrid(
           if (line) ctx.fillText(line, x, baseline);
           const underline = style.underline || cell?.link;
           if (line && (underline || style.strike)) {
-            const length = Math.max(0, Math.min(ctx.measureText(line).width, cw - 20));
+            const length = Math.max(
+              0,
+              Math.min(ctx.measureText(line).width, cw - 2 * CELL_TEXT_PADDING),
+            );
             const start = align === 'right' ? x - length : align === 'center' ? x - length / 2 : x;
             if (underline) ctx.fillRect(start, baseline + fontSize * 0.6, length, 1);
             if (style.strike) ctx.fillRect(start, baseline, length, 1);

@@ -1,4 +1,5 @@
 export { CanvasGrid } from './grid.js';
+export { measureColumnWidths } from './fit-column-widths.js';
 export { FormulaAssist } from './formula-assist.js';
 export {
   canInsertFormulaReference,

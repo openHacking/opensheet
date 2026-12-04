@@ -55,6 +55,7 @@ export function startDialogOperation(
   cancel.focus();
   return {
     signal: controller.signal,
+    abort: () => controller.abort(),
     finish(retry: boolean) {
       const restoreFocus =
         document.activeElement === cancel || document.activeElement === document.body;

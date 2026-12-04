@@ -1,5 +1,11 @@
 # Verification
 
+## Fit column widths from the selection (2026-12-04)
+
+The Column actions menu measures stored displays from the captured selection, with the canvas grid's direct font and padding. It uses explicit line breaks for wrapped cells, skips merged cells, and preserves each column's visibility. Changes publish together and remain available after reopen. The browser regression uses an offscreen date formula, styled wrapped text, an empty column under a merge and a long out-of-selection cell. It also checks cancellation and changes to the workbook or selection during a held scan. [Browser tests](../tests/e2e/fit-column-widths.spec.ts).
+
+The browser imports the retained file-review sample, fits `Data!D1` and downloads XLSX. openpyxl 3.1.5 verifies the stored date, format and explicit width. The recorded width is 14.50390625 in Chromium and 15.6640625 in Firefox and WebKit. LibreOffice 26.8.2.2 renders the Chromium download and its XLSX resave with `2024-01-02` visible, where the [previous sample](#calc-print-review-of-the-local-file-workload-2026-12-04) showed `###`. Calc adjusts the width to 15.79 on save. The print figures cover Calc on macOS; XLSX width still depends on the reader's font metrics. [Workbook and print hashes](../benchmarks/xlsx-fitted-date-width-2026-12-04/report.json), [Calc-save print](../benchmarks/xlsx-fitted-date-width-2026-12-04/calc-save-print.png).
+
 ## Stable Calc date-system round trip (2026-12-04)
 
 LibreOffice 26.8.2.2 (`9dea406ab7695df6325b11b0e19fdca8db4b7276`) recalculated both native date systems on macOS arm64. For each system it saved the original openpyxl fixture and the output produced by OpenSheet's XLSX byte writer. openpyxl 3.1.5 confirmed that the two inputs retained all three exact serials and format codes and had empty caches for `=A2-A1`. Both Calc saves cached `43888.5208333333` and retained the epoch, the leap-day date/time and the 2100 date. Calc rewrote the three format strings and the middle serial moved by six binary64 steps. It rendered with the same date/time precision when reimported in OpenSheet. [Artifacts, hashes and exact differences](../benchmarks/date-system-reader-stable-2026-12-04.json).

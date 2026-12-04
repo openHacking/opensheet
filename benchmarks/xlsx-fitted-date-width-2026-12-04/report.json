@@ -1,0 +1,40 @@
+{
+  "source": "benchmarks/local-file-review-reader-2026-12-03/reviewed.xlsx",
+  "sourceSha256": "d6b574d6f9024d28d215ad186873a1779fb81b3c6cdf0d47ee834bc3ca4bbef1",
+  "reader": "LibreOffice 26.8.2.2 9dea406ab7695df6325b11b0e19fdca8db4b7276",
+  "independentReader": "openpyxl 3.1.5",
+  "render": {
+    "filter": "calc_pdf_Export",
+    "SinglePageSheets": true,
+    "page": 1,
+    "dpi": 130
+  },
+  "visibleDate": "2024-01-02",
+  "scope": "Fit command on Data!D1. Calc print review on Chromium download and the Calc-saved copy. Firefox and WebKit measured widths recorded separately. Excel and editing-grid appearance are outside this run.",
+  "files": {
+    "chromium.xlsx": {
+      "sha256": "af104f4b2e73f94ce9d440a67f68505e5db598b2bc01c87584f209ca8a355568",
+      "width": 14.50390625,
+      "date": "2024-01-02T00:00:00",
+      "format": "yyyy\\-mm\\-dd"
+    },
+    "firefox-webkit.xlsx": {
+      "sha256": "9130cd925420cb62716ce5351aa19356cfd189c9febcb491697a6e5db7dc4ffe",
+      "width": 15.6640625,
+      "date": "2024-01-02T00:00:00",
+      "format": "yyyy\\-mm\\-dd"
+    },
+    "calc-saved.xlsx": {
+      "sha256": "1f94b3ef91ff4f54a4876bfa9d05f9a2d4f4f7fc5337193bf5b7e290311c8e49",
+      "width": 15.79,
+      "date": "2024-01-02T00:00:00",
+      "format": "yyyy\\-mm\\-dd"
+    },
+    "chromium-print.png": {
+      "sha256": "b852f95611d849178da5febb99a1bbf80272162bb597cf348a5bbcd2a11ae51a"
+    },
+    "calc-save-print.png": {
+      "sha256": "156acb91130a9cbcde9d33314ff4382227fe8bef4dbb96762b59e04fda814035"
+    }
+  }
+}
