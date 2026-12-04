@@ -76,8 +76,8 @@ import {
   rewriteConditionalSheetReferences,
   transformConditionalRules,
   validateConditionalRules,
-  rulesCoveringPositions,
-  MAX_CONDITIONAL_WORK,
+  planConditionalCoverage,
+  type ConditionalCoverage,
   type ConditionalRule,
 } from './conditional-format.js';
 import { abortable, verificationYield } from './verification-yield.js';
@@ -1163,7 +1163,6 @@ export class Engine {
     assert(sheet, 'INVALID_ARGUMENT', 'Unknown conditional formatting sheet');
     const formats = this.metadata.conditionalFormats;
     const rules = formats && Object.hasOwn(formats, sheetId) ? formats[sheetId] : [];
-    const bounds = { startRow: Infinity, endRow: 0, startColumn: Infinity, endColumn: 0 };
     for (const { row, column } of positions) {
       assert(
         Number.isInteger(row) &&
@@ -1175,48 +1174,23 @@ export class Engine {
         'INVALID_RANGE',
         'Conditional formatting cell is outside the sheet',
       );
-      bounds.startRow = Math.min(bounds.startRow, row);
-      bounds.endRow = Math.max(bounds.endRow, row + 1);
-      bounds.startColumn = Math.min(bounds.startColumn, column);
-      bounds.endColumn = Math.max(bounds.endColumn, column + 1);
     }
-    let candidates = rules.filter((rule) => intersects(rule.range, bounds));
-    if (candidates.length * positions.length > MAX_CONDITIONAL_WORK)
-      candidates = rulesCoveringPositions(candidates, positions);
-    assert(
-      candidates.length * positions.length <= MAX_CONDITIONAL_WORK,
-      'LIMIT_EXCEEDED',
-      'Conditional formatting viewport exceeds work budget',
+    const coverage = planConditionalCoverage(rules, positions);
+    const covered = positions.filter(
+      (_position, index) => coverage.cells[index].ruleIndexes.length,
     );
-    const active = new Set<ConditionalRule>();
-    const covered = positions.filter(({ row, column }) => {
-      let any = false;
-      for (const rule of candidates) {
-        const range = rule.range;
-        if (
-          row >= range.startRow &&
-          row < range.endRow &&
-          column >= range.startColumn &&
-          column < range.endColumn
-        ) {
-          active.add(rule);
-          any = true;
-        }
-      }
-      return any;
-    });
     if (!covered.length) return [];
-    const styles = await this.resolveConditionalStyles(
-      sheetId,
-      candidates.filter((rule) => active.has(rule)),
-      covered,
-    );
+    const styles = await this.resolveConditionalStyles(sheetId, rules, covered, {
+      ...coverage,
+      cells: coverage.cells.filter((cell) => cell.ruleIndexes.length),
+    });
     return covered.map((position, index) => ({ ...position, style: styles[index] }));
   }
   private async resolveConditionalStyles(
     sheetId: string,
     rules: readonly ConditionalRule[],
     positions: { row: number; column: number }[],
+    coverage?: ConditionalCoverage,
   ) {
     const controller = new AbortController();
     this.conditionalRead = controller;
@@ -1228,6 +1202,7 @@ export class Engine {
         rules,
         positions,
         controller.signal,
+        coverage,
       );
     } finally {
       this.conditionalRead = undefined;
@@ -1976,21 +1951,23 @@ export class Engine {
     rules: readonly ConditionalRule[],
     positions: readonly { row: number; column: number }[],
     signal?: AbortSignal,
+    planned?: ConditionalCoverage,
   ): Promise<CellStyle[]> {
     this.check();
     signal?.throwIfAborted();
     const sheet = metadata.snapshot.sheets.find((candidate) => candidate.id === sheetId);
     assert(sheet, 'INVALID_ARGUMENT', 'Unknown conditional formatting sheet');
-    const checked = validateConditionalRules(
-      rules,
-      sheet.rowOrder.length,
-      sheet.columnOrder.length,
-      !!metadata.namedRanges,
-    );
+    // A viewport plan comes from the validated, immutable worksheet metadata.
+    const checked = planned
+      ? rules
+      : validateConditionalRules(
+          rules,
+          sheet.rowOrder.length,
+          sheet.columnOrder.length,
+          !!metadata.namedRanges,
+        );
     assert(
-      Array.isArray(positions) &&
-        positions.length <= 10_000 &&
-        positions.length * checked.length <= 1_000_000,
+      Array.isArray(positions) && positions.length <= 10_000,
       'LIMIT_EXCEEDED',
       'Conditional formatting viewport exceeds work budget',
     );
@@ -2007,10 +1984,11 @@ export class Engine {
       );
       return { row, column };
     });
+    const coverage = planned ?? planConditionalCoverage(checked, snapshot);
     let current: { row: number; column: number; cell: CellRecord | undefined } | undefined;
     // Retain only scalar inputs already read for this bounded viewport. Formula
     // cells are deliberately excluded: cycle errors depend on traversal context.
-    const scalarMemo = checked.some((rule) => rule.condition.kind === 'formula')
+    const scalarMemo = coverage.usesFormulas
       ? new Map<number, CellRecord | undefined>()
       : undefined;
     let reuseScalars = false;
@@ -2085,6 +2063,7 @@ export class Engine {
       reader.evaluateFormula,
       signal,
       !!metadata.namedRanges,
+      coverage,
     );
     this.check();
     signal?.throwIfAborted();

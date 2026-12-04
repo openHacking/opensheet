@@ -238,55 +238,119 @@ export function conditionalViewport(
   rules: readonly ConditionalRule[],
   cells: readonly { row: number; column: number; value: CellValue; base: CellStyle }[],
 ): CellStyle[] {
-  checkViewportWork(rules, cells);
+  const coverage = planConditionalCoverage(rules, cells);
+  checkViewportWork(coverage, cells);
   assert(
     !rules.some((rule) => rule.condition.kind === 'formula'),
     'UNSUPPORTED_FEATURE',
     'Conditional formatting formula reader required',
   );
-  return cells.map((cell) => conditionalStyle(rules, cell.row, cell.column, cell.value, cell.base));
+  return cells.map((cell, index) =>
+    conditionalStyle(
+      coverage.cells[index].ruleIndexes.map((ruleIndex) => rules[ruleIndex]),
+      cell.row,
+      cell.column,
+      cell.value,
+      cell.base,
+    ),
+  );
 }
 
 type ViewCell = { row: number; column: number; value: CellValue; base: CellStyle };
 
-function lowerBound(sorted: readonly number[], value: number) {
+function lowerBound<T>(sorted: readonly T[], value: number, key: (entry: T) => number) {
   let start = 0;
   let end = sorted.length;
   while (start < end) {
     const middle = (start + end) >>> 1;
-    if (sorted[middle] < value) start = middle + 1;
+    if (key(sorted[middle]) < value) start = middle + 1;
     else end = middle;
   }
   return start;
 }
 
-/** Reject rules that only intersect gaps within the viewport's enclosing rectangle. */
-export function rulesCoveringPositions(
-  candidates: readonly ConditionalRule[],
+export type ConditionalCoverage = {
+  readonly cells: readonly {
+    readonly ruleIndexes: readonly number[];
+    readonly textRules: number;
+  }[];
+  readonly predicateText: number;
+  readonly usesFormulas: boolean;
+};
+
+/** Index requested cells once and record their applicable rules in priority order. */
+export function planConditionalCoverage(
+  rules: readonly ConditionalRule[],
   positions: readonly { row: number; column: number }[],
-) {
-  const columnsByRow = new Map<number, number[]>();
-  for (const { row, column } of positions) {
+): ConditionalCoverage {
+  assert(
+    Array.isArray(rules) &&
+      rules.length <= MAX_RULES &&
+      Array.isArray(positions) &&
+      positions.length <= 10_000,
+    'LIMIT_EXCEEDED',
+    'Conditional formatting viewport exceeds work budget',
+  );
+  const cells = positions.map(() => ({ ruleIndexes: [] as number[], textRules: 0 }));
+  if (!rules.length || !positions.length) return { cells, predicateText: 0, usesFormulas: false };
+  const columnsByRow = new Map<number, { column: number; index: number }[]>();
+  let firstColumn = Infinity;
+  let lastColumn = -Infinity;
+  for (const [index, { row, column }] of positions.entries()) {
+    firstColumn = Math.min(firstColumn, column);
+    lastColumn = Math.max(lastColumn, column);
     const columns = columnsByRow.get(row);
-    if (columns) columns.push(column);
-    else columnsByRow.set(row, [column]);
+    if (columns) columns.push({ column, index });
+    else columnsByRow.set(row, [{ column, index }]);
   }
-  const rows = [...columnsByRow.keys()].sort((a, b) => a - b);
-  for (const columns of columnsByRow.values()) columns.sort((a, b) => a - b);
+  const rows = [...columnsByRow].sort(([left], [right]) => left - right);
+  for (const columns of columnsByRow.values()) columns.sort((a, b) => a.column - b.column);
+  const rowNumber = ([row]: (typeof rows)[number]) => row;
+  const columnNumber = ({ column }: { column: number }) => column;
   let rowChecks = 0;
-  return candidates.filter(({ range }) => {
-    for (let i = lowerBound(rows, range.startRow); i < rows.length && rows[i] < range.endRow; i++) {
+  let matches = 0;
+  let predicateText = 0;
+  let usesFormulas = false;
+  for (const [ruleIndex, { range, condition }] of rules.entries()) {
+    if (range.endColumn <= firstColumn || range.startColumn > lastColumn) continue;
+    const text = condition.kind === 'text';
+    const formula = condition.kind === 'formula';
+    const length = text ? condition.value.length : formula ? condition.expression.length : 0;
+    for (
+      let i = lowerBound(rows, range.startRow, rowNumber);
+      i < rows.length && rows[i][0] < range.endRow;
+      i++
+    ) {
       assert(
         ++rowChecks <= MAX_CONDITIONAL_WORK,
         'LIMIT_EXCEEDED',
         'Conditional formatting viewport exceeds work budget',
       );
-      const columns = columnsByRow.get(rows[i])!;
-      const index = lowerBound(columns, range.startColumn);
-      if (index < columns.length && columns[index] < range.endColumn) return true;
+      const columns = rows[i][1];
+      for (
+        let j = lowerBound(columns, range.startColumn, columnNumber);
+        j < columns.length && columns[j].column < range.endColumn;
+        j++
+      ) {
+        assert(
+          ++matches <= MAX_CONDITIONAL_WORK,
+          'LIMIT_EXCEEDED',
+          'Conditional formatting viewport exceeds work budget',
+        );
+        const cell = cells[columns[j].index];
+        cell.ruleIndexes.push(ruleIndex);
+        if (text) cell.textRules++;
+        if (formula) usesFormulas = true;
+        predicateText += length;
+        assert(
+          predicateText <= 10_000_000,
+          'LIMIT_EXCEEDED',
+          'Conditional formatting viewport exceeds text work budget',
+        );
+      }
     }
-    return false;
-  });
+  }
+  return { cells, predicateText, usesFormulas };
 }
 
 type FormulaRequest = {
@@ -297,26 +361,15 @@ type FormulaRequest = {
   columnOffset: number;
 };
 
-function checkViewportWork(rules: readonly ConditionalRule[], cells: readonly ViewCell[]) {
+function checkViewportWork(coverage: ConditionalCoverage, cells: readonly ViewCell[]) {
   assert(
-    Array.isArray(rules) &&
-      rules.length <= MAX_RULES &&
-      Array.isArray(cells) &&
-      cells.length <= 10_000 &&
-      rules.length * cells.length <= MAX_CONDITIONAL_WORK,
-    'LIMIT_EXCEEDED',
-    'Conditional formatting viewport exceeds work budget',
+    coverage.cells.length === cells.length,
+    'INVALID_ARGUMENT',
+    'Conditional coverage must match the cell positions',
   );
-  let textRules = 0;
-  let ruleText = 0;
-  for (const rule of rules) {
-    if (rule.condition.kind === 'text') {
-      textRules++;
-      ruleText += rule.condition.value.length;
-    } else if (rule.condition.kind === 'formula') ruleText += rule.condition.expression.length;
-  }
+  let textWork = coverage.predicateText;
   let valueText = 0;
-  for (const cell of cells) {
+  for (const [index, cell] of cells.entries()) {
     assert(
       !(cell.value && typeof cell.value === 'object' && cell.value.error === '#LIMIT!'),
       'LIMIT_EXCEEDED',
@@ -329,26 +382,23 @@ function checkViewportWork(rules: readonly ConditionalRule[], cells: readonly Vi
       'Conditional formatting value exceeds text budget',
     );
     valueText += cell.value.length;
+    textWork += cell.value.length * coverage.cells[index].textRules;
     assert(
-      valueText <= 10_000_000,
+      valueText <= 10_000_000 && textWork <= 10_000_000,
       'LIMIT_EXCEEDED',
       'Conditional formatting viewport exceeds text work budget',
     );
   }
-  assert(
-    ruleText * cells.length + valueText * textRules <= 10_000_000,
-    'LIMIT_EXCEEDED',
-    'Conditional formatting viewport exceeds text work budget',
-  );
 }
 
-/** Calculate against a caller-owned immutable revision. No partial result is returned on failure. */
+/** A supplied plan belongs to the caller's validated rules and stable cells. */
 export async function conditionalViewportWithFormulas(
   input: readonly ConditionalRule[],
   inputCells: readonly ViewCell[],
   evaluate: (request: FormulaRequest) => Promise<CellValue>,
   signal?: AbortSignal,
   names = false,
+  planned?: ConditionalCoverage,
 ): Promise<CellStyle[]> {
   signal?.throwIfAborted();
   assert(
@@ -356,15 +406,20 @@ export async function conditionalViewportWithFormulas(
     'LIMIT_EXCEEDED',
     'Conditional formatting viewport exceeds work budget',
   );
-  const rules = validateConditionalRules(input, LIMITS.rows, LIMITS.columns, names);
-  checkViewportWork(rules, inputCells);
+  const rules = planned
+    ? input
+    : validateConditionalRules(input, LIMITS.rows, LIMITS.columns, names);
+  // Bound raw text before cloning caller-supplied records.
+  const coverage = planned ?? planConditionalCoverage(rules, inputCells);
+  checkViewportWork(coverage, inputCells);
   signal?.throwIfAborted();
-  const cells = structuredClone(inputCells);
-  checkViewportWork(rules, cells);
+  const cells = planned ? inputCells : structuredClone(inputCells);
+  const snapshotCoverage = planned ?? planConditionalCoverage(rules, cells);
+  if (!planned) checkViewportWork(snapshotCoverage, cells);
   const checkpoint = verificationYield(signal);
   const results: CellStyle[] = [];
   let checks = 0;
-  for (const cell of cells) {
+  for (const [index, cell] of cells.entries()) {
     assert(
       Number.isInteger(cell.row) &&
         cell.row >= 0 &&
@@ -376,17 +431,11 @@ export async function conditionalViewportWithFormulas(
       'Invalid conditional formatting cell',
     );
     const overlay: CellStyle = {};
-    for (const rule of rules) {
+    for (const ruleIndex of snapshotCoverage.cells[index].ruleIndexes) {
+      const rule = rules[ruleIndex];
       if (++checks % 1024 === 0) await checkpoint();
       signal?.throwIfAborted();
       const range = rule.range;
-      if (
-        cell.row < range.startRow ||
-        cell.row >= range.endRow ||
-        cell.column < range.startColumn ||
-        cell.column >= range.endColumn
-      )
-        continue;
       let matched: boolean;
       if (rule.condition.kind === 'formula') {
         assert(

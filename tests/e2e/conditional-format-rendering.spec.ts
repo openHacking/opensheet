@@ -251,3 +251,66 @@ test('ignores rules inside sparse viewport gaps before charging the evaluation b
     retry: [{ row: 0, column: 0, style: { bold: true } }],
   });
 });
+
+test('charges conditional work and predicate text only where a rule covers a cell', async ({
+  page,
+}) => {
+  await setup(page);
+  const result = await page.evaluate(async () => {
+    const app = window.opensheet;
+    const book = app.getWorkbook();
+    const [sheet] = book.getSheets();
+    const text = 'x'.repeat(900);
+    const positions = Array.from({ length: 1024 }, (_, index) => ({
+      row: Math.floor(index / 16),
+      column: index % 16,
+    }));
+    const rules: ConditionalRule[] = positions.map(({ row, column }, index) => ({
+      id: `coverage-${index}`,
+      range: { startRow: row, endRow: row + 1, startColumn: column, endColumn: column + 1 },
+      condition: { kind: 'text', operator: 'equals', value: text, caseSensitive: true },
+      style: index % 2 === 0 ? { bold: true } : { underline: true },
+      stopIfTrue: false,
+    }));
+    await sheet.range('A1:P64').setValues(Array.from({ length: 64 }, () => Array(16).fill(text)));
+    await sheet.range('Q1').setStyle({ italic: true });
+    await sheet.setConditionalFormats(rules);
+    const compact = await sheet.getConditionalStyles('A1:Q8');
+    await app.ready();
+    const order = positions.slice().reverse();
+    order.push({ row: 0, column: 16 }, positions[0]);
+    const viewport = await book.readViewportConditionalStyles(
+      sheet.id,
+      order,
+      book.revision,
+      new AbortController().signal,
+    );
+    await sheet.setConditionalFormats(
+      rules.slice(0, 128).map((rule) => ({
+        ...rule,
+        range: sheet.range('A1:P8').bounds,
+      })),
+    );
+    const overlap = await sheet.getConditionalStyles('A1:P8').then(
+      () => 'accepted',
+      (error: { message: string }) => error.message,
+    );
+    return { compact, viewport, overlap };
+  });
+  expect(result.compact).toEqual(
+    Array.from({ length: 8 * 17 }, (_, index) => {
+      const column = index % 17;
+      if (column === 16) return index === 16 ? { italic: true } : {};
+      return column % 2 === 0 ? { bold: true } : { underline: true };
+    }),
+  );
+  expect(result.viewport).toEqual([
+    ...Array.from({ length: 1024 }, (_, index) => ({
+      row: Math.floor((1023 - index) / 16),
+      column: (1023 - index) % 16,
+      style: index % 2 === 0 ? { underline: true } : { bold: true },
+    })),
+    { row: 0, column: 0, style: { bold: true } },
+  ]);
+  expect(result.overlap).toBe('Conditional formatting viewport exceeds text work budget');
+});
