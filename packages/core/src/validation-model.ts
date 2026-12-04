@@ -104,28 +104,19 @@ export function validateValidationEntries(
   return structuredClone(input) as ValidationEntry[];
 }
 
-/** Update explicit references after a worksheet rename or removal. */
-export function rewriteValidationSheetReferences(
-  input: unknown,
-  rows: number,
-  columns: number,
-  oldName: string,
-  newName: string | null,
-  names = false,
-): ValidationEntry[] {
+/** Rewrite explicit references in a worksheet rule formula after rename or removal. */
+export function ruleSheetFormulaRewriter(oldName: string, newName: string | null, names: boolean) {
   assert(
     oldName && (newName === null || newName),
     'INVALID_ARGUMENT',
     'Missing validation sheet name',
   );
   const name = oldName.toLowerCase();
-  const entries = validateValidationEntries(input, rows, columns, names);
-  for (const { rule } of entries) {
-    if (rule.kind !== 'formula') continue;
+  return (expression: string) => {
     try {
       let changed = false;
       const ast = transformReferences(
-        (names ? parseNamedFormula : parseFormula)(rule.expression),
+        (names ? parseNamedFormula : parseFormula)(expression),
         (ref) => {
           if (ref.sheet?.toLowerCase() !== name) return ref;
           changed = true;
@@ -138,17 +129,32 @@ export function rewriteValidationSheetReferences(
           return next;
         },
       );
-      if (changed) rule.expression = printFormula(ast);
+      return changed ? printFormula(ast) : expression;
     } catch {
       assert(false, 'UNSUPPORTED_FEATURE', 'Validation formula cannot safely be rewritten');
     }
+  };
+}
+
+/** Update explicit references after a worksheet rename or removal. */
+export function rewriteValidationSheetReferences(
+  input: unknown,
+  rows: number,
+  columns: number,
+  oldName: string,
+  newName: string | null,
+  names = false,
+): ValidationEntry[] {
+  const rewrite = ruleSheetFormulaRewriter(oldName, newName, names);
+  const entries = validateValidationEntries(input, rows, columns, names);
+  for (const { rule } of entries) {
+    if (rule.kind === 'formula') rule.expression = rewrite(rule.expression);
   }
   return validateValidationEntries(entries, rows, columns, names);
 }
 
-/** Apply insertion/deletion to every range while retaining rule identity and order. */
-export function transformValidationEntries(
-  input: unknown,
+/** Share axis geometry and formula relocation across validation and conditional formatting. */
+export function worksheetRuleAxisEdit(
   rows: number,
   columns: number,
   axis: 'row' | 'column',
@@ -158,8 +164,7 @@ export function transformValidationEntries(
   sheetName?: string,
   editedSheet?: { name: string; axisLength: number },
   names = false,
-): ValidationEntry[] {
-  const entries = validateValidationEntries(input, rows, columns, names);
+) {
   assert(
     !editedSheet || (sheetName && editedSheet.name),
     'INVALID_ARGUMENT',
@@ -171,30 +176,26 @@ export function transformValidationEntries(
   // Validate the operation even when the collection is empty.
   const sample: Rect = { startRow: 0, endRow: 1, startColumn: 0, endColumn: 1 };
   transformValidationRange(sample, axis, operation, index, count, axisLength);
-  const transformed = entries.flatMap((entry) => {
-    const range = local
-      ? transformValidationRange(entry.range, axis, operation, index, count, axisLength)
-      : entry.range;
-    if (!range) return [];
-    if (entry.rule.kind !== 'formula') return [{ ...entry, range }];
+  const rewriteRange = (range: Rect) =>
+    local ? transformValidationRange(range, axis, operation, index, count, axisLength) : range;
+  const rewriteFormula = (expression: string, originalRange: Rect) => {
     assert(sheetName, 'INVALID_ARGUMENT', 'Validation formula rewrite requires a sheet name');
     const coordinate = axis === 'row' ? 'row' : 'column';
-    const origin = axis === 'row' ? entry.range.startRow : entry.range.startColumn;
+    const origin = axis === 'row' ? originalRange.startRow : originalRange.startColumn;
     // Re-anchor to the first surviving member if the old origin was removed.
     const delta =
       local && operation === 'delete' && origin >= index && origin < index + count
         ? index + count - origin
         : 0;
-    let expression: string;
     try {
       const source = delta
         ? offsetFormula(
-            entry.rule.expression,
+            expression,
             axis === 'row' ? delta : 0,
             axis === 'column' ? delta : 0,
             names,
           )
-        : entry.rule.expression;
+        : expression;
       let changed = delta !== 0;
       const rewriteReference: Parameters<typeof transformReferences>[1] = (ref) => {
         if ((ref.sheet ?? sheetName).toLowerCase() !== targetName) return ref;
@@ -228,18 +229,53 @@ export function transformValidationEntries(
             }
           : undefined,
       );
-      expression = changed ? printFormula(rewritten) : source;
+      return changed ? printFormula(rewritten) : source;
     } catch {
       assert(false, 'UNSUPPORTED_FEATURE', 'Validation formula cannot safely be rewritten');
     }
-    return [{ ...entry, range, rule: { ...entry.rule, expression } }];
-  });
+  };
   const delta = local ? (operation === 'insert' ? count : -count) : 0;
-  return validateValidationEntries(
-    transformed,
-    rows + (axis === 'row' ? delta : 0),
-    columns + (axis === 'column' ? delta : 0),
+  return {
+    rows: rows + (axis === 'row' ? delta : 0),
+    columns: columns + (axis === 'column' ? delta : 0),
+    rewriteRange,
+    rewriteFormula,
+  };
+}
+
+/** Apply insertion/deletion to every range while retaining rule identity and order. */
+export function transformValidationEntries(
+  input: unknown,
+  rows: number,
+  columns: number,
+  axis: 'row' | 'column',
+  operation: 'insert' | 'delete',
+  index: number,
+  count: number,
+  sheetName?: string,
+  editedSheet?: { name: string; axisLength: number },
+  names = false,
+): ValidationEntry[] {
+  const entries = validateValidationEntries(input, rows, columns, names);
+  const edit = worksheetRuleAxisEdit(
+    rows,
+    columns,
+    axis,
+    operation,
+    index,
+    count,
+    sheetName,
+    editedSheet,
     names,
   );
+  const transformed = entries.flatMap((entry) => {
+    const range = edit.rewriteRange(entry.range);
+    if (!range) return [];
+    const rule = entry.rule;
+    if (rule.kind === 'formula')
+      rule.expression = edit.rewriteFormula(rule.expression, entry.range);
+    return [{ ...entry, range }];
+  });
+  return validateValidationEntries(transformed, edit.rows, edit.columns, names);
 }
 import { z } from 'zod';

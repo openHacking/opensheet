@@ -7,13 +7,8 @@ import {
   styleSchema,
   type CellStyle,
   type CellValue,
-  type Rect,
 } from './types.js';
-import { transformValidationRange } from './validation-range.js';
-import {
-  rewriteValidationSheetReferences,
-  transformValidationEntries,
-} from './validation-model.js';
+import { ruleSheetFormulaRewriter, worksheetRuleAxisEdit } from './validation-model.js';
 import { abortable, verificationYield } from './verification-yield.js';
 
 const numeric = z
@@ -484,81 +479,25 @@ export function transformConditionalRules(
   names = false,
 ): ConditionalRule[] {
   const rules = validateConditionalRules(input, rows, columns, names);
-  if (rules.some((rule) => rule.condition.kind === 'formula') || editedSheet) {
-    const entries = rules.map((rule) => ({
-      id: rule.id,
-      range: rule.range,
-      rule:
-        rule.condition.kind === 'formula'
-          ? {
-              kind: 'formula',
-              expression: rule.condition.expression,
-              allowBlank: false,
-              policy: 'reject',
-            }
-          : { kind: 'number', operator: 'eq', first: 0, allowBlank: false, policy: 'reject' },
-    }));
-    const transformed = transformValidationEntries(
-      entries,
-      rows,
-      columns,
-      axis,
-      operation,
-      index,
-      count,
-      sheetName,
-      editedSheet,
-      names,
-    );
-    const byId = new Map(rules.map((rule) => [rule.id, rule]));
-    const output = transformed.map((entry) => {
-      const original = byId.get(entry.id)!;
-      return {
-        ...original,
-        range: entry.range,
-        condition:
-          original.condition.kind === 'formula' && entry.rule.kind === 'formula'
-            ? { kind: 'formula' as const, expression: entry.rule.expression }
-            : original.condition,
-      };
-    });
-    const local = !editedSheet || sheetName?.toLowerCase() === editedSheet.name.toLowerCase();
-    const delta = local ? (operation === 'insert' ? count : -count) : 0;
-    return validateConditionalRules(
-      output,
-      rows + (axis === 'row' ? delta : 0),
-      columns + (axis === 'column' ? delta : 0),
-      names,
-    );
-  }
-  const axisLength = axis === 'row' ? rows : columns;
-  // Check the operation even for an empty collection.
-  transformValidationRange(
-    { startRow: 0, endRow: 1, startColumn: 0, endColumn: 1 },
+  const edit = worksheetRuleAxisEdit(
+    rows,
+    columns,
     axis,
     operation,
     index,
     count,
-    axisLength,
-  );
-  const transformed = rules.flatMap((rule) => {
-    const range: Rect | null = transformValidationRange(
-      rule.range,
-      axis,
-      operation,
-      index,
-      count,
-      axisLength,
-    );
-    return range ? [{ ...rule, range }] : [];
-  });
-  const delta = operation === 'insert' ? count : -count;
-  return validateConditionalRules(
-    transformed,
-    rows + (axis === 'row' ? delta : 0),
-    columns + (axis === 'column' ? delta : 0),
+    sheetName,
+    editedSheet,
     names,
   );
+  const transformed = rules.flatMap((rule) => {
+    const range = edit.rewriteRange(rule.range);
+    if (!range) return [];
+    if (rule.condition.kind === 'formula')
+      rule.condition.expression = edit.rewriteFormula(rule.condition.expression, rule.range);
+    return [{ ...rule, range }];
+  });
+  return validateConditionalRules(transformed, edit.rows, edit.columns, names);
 }
 
 /** Rewrite explicit worksheet references without changing rule order or visual styles. */
@@ -571,36 +510,10 @@ export function rewriteConditionalSheetReferences(
   names = false,
 ): ConditionalRule[] {
   const rules = validateConditionalRules(input, rows, columns, names);
-  const entries = rules.flatMap((rule) =>
-    rule.condition.kind === 'formula'
-      ? [
-          {
-            id: rule.id,
-            range: rule.range,
-            rule: {
-              kind: 'formula',
-              expression: rule.condition.expression,
-              allowBlank: false,
-              policy: 'reject',
-            },
-          },
-        ]
-      : [],
-  );
-  const rewritten = rewriteValidationSheetReferences(
-    entries,
-    rows,
-    columns,
-    oldName,
-    newName,
-    names,
-  );
-  const expressions = new Map(rewritten.map((entry) => [entry.id, entry.rule]));
+  const rewrite = ruleSheetFormulaRewriter(oldName, newName, names);
   for (const rule of rules) {
-    if (rule.condition.kind !== 'formula') continue;
-    const rewrittenRule = expressions.get(rule.id);
-    assert(rewrittenRule?.kind === 'formula', 'INVALID_ARGUMENT', 'Missing rewritten formula');
-    rule.condition.expression = rewrittenRule.expression;
+    if (rule.condition.kind === 'formula')
+      rule.condition.expression = rewrite(rule.condition.expression);
   }
   return validateConditionalRules(rules, rows, columns, names);
 }

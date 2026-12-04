@@ -1,5 +1,11 @@
 # Verification
 
+## Conditional format budget during structural edits (2026-12-05)
+
+The Chromium baseline accepted 250 conditional formatting rules with exactly 1,000,000 UTF-16 units in their formulas, then returned `LIMIT_EXCEEDED` on row insertion and a same-length worksheet rename. Structural edits had counted each conditional rule again under the validation metadata budget. Both rule types now share range and formula rewriting while applying their own limits before and after the rewrite.
+
+Chromium, Firefox and WebKit insert a row and rename the referenced worksheet at the conditional formatting limit. They check every rule's ID, formula, range and style, plus the calculated appearance of a covered cell. A longer worksheet name would add 250 units, so the Worker rejects it after a preceding cell write was staged. Raw IndexedDB stores and the revision remain identical. Reopen, undo and redo preserve the rule collection and marker cell. [Browser test](../tests/e2e/worksheet-rule-limits.spec.ts).
+
 ## Worksheet merge count limit (2026-12-05)
 
 At 10,000 merges, a Chromium baseline persisted a transaction that added a 10,001st merge. The command appeared to fail with `INVALID_ARGUMENT`, but the raw stores had already changed and reopening rejected the workbook. The merge reducer now checks the worksheet's current staged count before clearing any covered cells or adding a merge. This uses the same per-sheet limit as native import and tiled paste.

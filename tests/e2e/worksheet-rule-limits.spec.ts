@@ -1,6 +1,160 @@
 import { expect, test } from '@playwright/test';
 import type { ConditionalRule, ValidationEntry, ValidationWarningDetails } from '@opensheetjs/core';
 
+test('structural edits honor the conditional-format text budget', async ({ page }) => {
+  await page.goto('/');
+  await expect(page.locator('#scene-select')).toBeEnabled();
+  const result = await page.evaluate(async (root) => {
+    const core: typeof import('@opensheetjs/core') = await import(
+      /* @vite-ignore */ root + '/packages/core/src/index.ts'
+    );
+    const { readWorkbookStorage }: typeof import('./compaction-storage') = await import(
+      /* @vite-ignore */ root + '/tests/e2e/compaction-storage.ts'
+    );
+    const database = 'conditional-structural-text-limit';
+    let book = await core.createWorkbook(
+      { sheets: [{ name: 'Data', rows: 251, columns: 3 }, { name: 'Source' }] },
+      { database },
+    );
+    const id = book.id;
+    const data = (workbook = book) => workbook.getSheets()[0];
+    const source = () => book.getSheets()[1];
+    const formula = (name: string) => {
+      const template = `AND(TRUE(),(LEN("")>0),('${name}'!$A$1=1))`;
+      return template.replace('""', `"${'x'.repeat(4000 - template.length)}"`);
+    };
+    const rules = Array.from({ length: 250 }, (_, index) => ({
+      id: `cf-${index}`,
+      range: data().range(`B${index + 1}`).bounds,
+      condition: { kind: 'formula', expression: formula('Source') },
+      style: { bold: true },
+      stopIfTrue: false,
+    })) satisfies ConditionalRule[];
+    const report = async (shift: number) => {
+      const actual = await data().getConditionalFormats();
+      return {
+        name: source().name,
+        rows: data().rowCount,
+        count: actual.length,
+        text: actual.reduce(
+          (length, rule) =>
+            length + (rule.condition.kind === 'formula' ? rule.condition.expression.length : 0),
+          0,
+        ),
+        matches: actual.every(
+          (rule, index) =>
+            rule.id === rules[index]?.id &&
+            rule.range.startRow === index + shift &&
+            rule.range.endRow === index + shift + 1 &&
+            rule.range.startColumn === 1 &&
+            rule.range.endColumn === 2 &&
+            rule.condition.kind === 'formula' &&
+            rule.condition.expression === formula(source().name) &&
+            rule.style.bold === true &&
+            !rule.stopIfTrue,
+        ),
+        style: await data().getConditionalStyles(`B${1 + shift}`),
+        marker: await data()
+          .range(`C${65 + shift}`)
+          .getValues(),
+      };
+    };
+    const capture = async (operation: () => Promise<unknown>) => {
+      try {
+        await operation();
+        return 'accepted';
+      } catch (error) {
+        return (error as { code: string }).code;
+      }
+    };
+    const reopen = async () => {
+      await book.close();
+      book = await core.openWorkbook(id, { database });
+    };
+    try {
+      await source()
+        .range('A1')
+        .setValues([[1]]);
+      await data()
+        .range('C65')
+        .setValues([[7]]);
+      await data().setConditionalFormats(rules);
+      const initial = await report(0);
+      const insert = await capture(() => data().insertRows(0));
+      const rename = await capture(() => book.renameSheet(source().id, 'Target'));
+      if (insert !== 'accepted' || rename !== 'accepted') return { initial, insert, rename };
+      const edited = await report(1);
+      const revision = book.revision;
+      const raw = await readWorkbookStorage(database, id);
+      const overflow = await capture(() =>
+        book.transaction({}, async (tx) => {
+          await data(tx)
+            .range('C66')
+            .setValues([[99]]);
+          await tx.renameSheet(source().id, 'Targets');
+        }),
+      );
+      const preserved = await readWorkbookStorage(database, id);
+      const unchanged =
+        book.revision === revision && JSON.stringify(preserved) === JSON.stringify(raw);
+      await reopen();
+      const reopened = await report(1);
+      const undoRename = await book.undo();
+      const originalName = await report(1);
+      const undoInsert = await book.undo();
+      const undone = await report(0);
+      const redoInsert = await book.redo();
+      const redoRename = await book.redo();
+      const redone = await report(1);
+      return {
+        initial,
+        insert,
+        rename,
+        edited,
+        overflow,
+        unchanged,
+        reopened,
+        undoRename,
+        originalName,
+        undoInsert,
+        undone,
+        redoInsert,
+        redoRename,
+        redone,
+      };
+    } finally {
+      await book.deleteStorage();
+    }
+  }, `/@fs${process.cwd()}`);
+  const initial = {
+    name: 'Source',
+    rows: 251,
+    count: 250,
+    text: 1_000_000,
+    matches: true,
+    style: [{ bold: true }],
+    marker: [[7]],
+  };
+  const originalName = { ...initial, rows: 252 };
+  const edited = { ...originalName, name: 'Target' };
+  expect(result).toEqual({
+    initial,
+    insert: 'accepted',
+    rename: 'accepted',
+    edited,
+    overflow: 'LIMIT_EXCEEDED',
+    unchanged: true,
+    reopened: edited,
+    undoRename: true,
+    originalName,
+    undoInsert: true,
+    undone: initial,
+    redoInsert: true,
+    redoRename: true,
+    redone: edited,
+  });
+});
+
 test('worksheet rule overflow rolls back staged edits without losing history', async ({ page }) => {
   await page.goto('/');
   await expect(page.locator('#scene-select')).toBeEnabled();
