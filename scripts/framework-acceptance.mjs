@@ -240,6 +240,9 @@ try {
               }));
             const waitForInitialization = () =>
               page.waitForFunction(() => window.hostFixture.state.initializing === 0);
+            const globalResources = () => invoke('globalResources');
+            const unmountedResources = { listeners: [], observations: [] };
+            assert.deepEqual(await globalResources(), unmountedResources);
             const strictReplay = framework === 'react' && mode === 'development';
             await invoke('mount', { value: 1 });
             await page.waitForFunction(
@@ -249,6 +252,22 @@ try {
             await waitForInitialization();
             assert.equal((await snapshot()).ready, 1, 'Host initialization failed');
             assert.equal((await snapshot()).workers, 1);
+            const mountedResources = await globalResources();
+            assert.deepEqual(mountedResources, {
+              listeners: [
+                'document:keydown',
+                'document:pointercancel',
+                'document:pointerdown',
+                'document:pointerup',
+                'document:visibilitychange',
+                'window:blur',
+                'window:focus',
+                'window:pointercancel',
+                'window:pointermove',
+                'window:pointerup',
+              ],
+              observations: ['os-formula-input', 'os-grid', 'os-toolbar'],
+            });
             assert.equal(
               await page
                 .locator('#root > .os-framework-host')
@@ -311,8 +330,46 @@ try {
               return book.id;
             });
             assert.equal((await snapshot()).changes.length, 2);
+            const replacedResources = await globalResources();
+            assert.deepEqual(
+              replacedResources,
+              mountedResources,
+              'replacement changed the active registrations',
+            );
+            await page.getByRole('grid', { name: 'Spreadsheet', exact: true }).click({
+              button: 'right',
+              position: { x: 196, y: 105 },
+            });
+            await page.getByRole('menu', { name: 'Cell actions', exact: true }).waitFor();
+            const menuResources = await globalResources();
+            assert.deepEqual(menuResources, {
+              listeners: [
+                ...mountedResources.listeners,
+                'document:pointerdown',
+                'document:wheel:capture',
+                'window:resize',
+              ].sort(),
+              observations: mountedResources.observations,
+            });
             await invoke('unmount');
             await waitForInitialization();
+            const afterUnmount = await globalResources();
+            result.globalResources = {
+              mounted: mountedResources,
+              replaced: replacedResources,
+              menu: menuResources,
+              afterUnmount,
+              navigation: [],
+            };
+            assert.deepEqual(
+              afterUnmount,
+              unmountedResources,
+              'unmount retained global registrations',
+            );
+            assert.equal(
+              await page.getByRole('menu', { name: 'Cell actions', exact: true }).count(),
+              0,
+            );
             assert.deepEqual(await invoke('reopen', id), { readOnly: false, value: [[4]] });
             assert.equal((await snapshot()).workers, 0);
             assert.equal((await snapshot()).grids, 0);
@@ -409,8 +466,18 @@ try {
               assert.deepEqual(after.errors, []);
               assert.equal(after.workers, 0);
               assert.equal(after.grids, 0);
+              const resources = await globalResources();
+              result.globalResources.navigation.push(resources);
+              assert.deepEqual(
+                resources,
+                unmountedResources,
+                `navigation ${navigation + 1} retained global registrations`,
+              );
             }
             result.checks.push('ten rapid navigation cycles leave no stale readiness or Workers');
+            result.checks.push(
+              'global listeners and resize observations are released after replacement and unmount',
+            );
             await invoke('mount', { invalid: true });
             await page.waitForFunction(() => window.hostFixture.state.errors.length > 0);
             assert.equal((await snapshot()).ready, 0);

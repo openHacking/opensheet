@@ -7,6 +7,73 @@ import { OpenSheet, Workbook, createWorkbookFile, encodeFileCells, openWorkbook 
 import 'opensheet/style.css';
 
 const framework = new URLSearchParams(location.search).get('framework') ?? 'react';
+const listeners = new Set();
+for (const [name, target, types] of [
+  [
+    'document',
+    document,
+    ['keydown', 'pointercancel', 'pointerdown', 'pointerup', 'visibilitychange', 'wheel'],
+  ],
+  ['window', window, ['blur', 'focus', 'pointercancel', 'pointermove', 'pointerup', 'resize']],
+]) {
+  const add = target.addEventListener;
+  const remove = target.removeEventListener;
+  const captureOf = (options) => (typeof options === 'boolean' ? options : !!options?.capture);
+  const find = (type, callback, capture) =>
+    [...listeners].find(
+      (entry) =>
+        entry.name === name &&
+        entry.type === type &&
+        entry.callback === callback &&
+        entry.capture === capture,
+    );
+  target.addEventListener = function (type, callback, options) {
+    add.call(this, type, callback, options);
+    // These editor listeners use explicit removal or an AbortSignal.
+    if (!types.includes(type) || !callback || options?.once || options?.signal?.aborted) return;
+    const capture = captureOf(options);
+    // Playwright installs its hit-target interceptor as a capturing window pointerup listener.
+    if (name === 'window' && type === 'pointerup' && capture) return;
+    if (find(type, callback, capture)) return;
+    const entry = { name, type, callback, capture };
+    listeners.add(entry);
+    if (options?.signal) {
+      const signal = options.signal;
+      const onAbort = () => listeners.delete(entry);
+      signal.addEventListener('abort', onAbort, { once: true });
+      entry.unhook = () => signal.removeEventListener('abort', onAbort);
+    }
+  };
+  target.removeEventListener = function (type, callback, options) {
+    remove.call(this, type, callback, options);
+    const entry = find(type, callback, captureOf(options));
+    entry?.unhook?.();
+    listeners.delete(entry);
+  };
+}
+const resizeTargets = new Map();
+const NativeResizeObserver = ResizeObserver;
+window.ResizeObserver = class extends NativeResizeObserver {
+  observe(target, options) {
+    super.observe(target, options);
+    const kind = ['os-toolbar', 'os-formula-input', 'os-grid'].find((name) =>
+      target.classList.contains(name),
+    );
+    if (!kind) return;
+    if (!resizeTargets.has(this)) resizeTargets.set(this, new Map());
+    resizeTargets.get(this).set(target, kind);
+  }
+  unobserve(target) {
+    super.unobserve(target);
+    const targets = resizeTargets.get(this);
+    targets?.delete(target);
+    if (!targets?.size) resizeTargets.delete(this);
+  }
+  disconnect() {
+    super.disconnect();
+    resizeTargets.delete(this);
+  }
+};
 const state = {
   ready: 0,
   changes: [],
@@ -112,6 +179,12 @@ window.hostFixture = {
   state,
   framework,
   mode: import.meta.env.MODE,
+  globalResources: () => ({
+    listeners: [...listeners]
+      .map(({ name, type, capture }) => `${name}:${type}${capture ? ':capture' : ''}`)
+      .sort(),
+    observations: [...resizeTargets.values()].flatMap((targets) => [...targets.values()]).sort(),
+  }),
   resources: () => ({
     workers: workers.size,
     createdWorkers,

@@ -1,5 +1,13 @@
 # Verification
 
+## Installed framework global resource cleanup (2026-12-04)
+
+The installed React and Vue fixtures track long-lived listeners on `document` and `window` by target, event type, callback and capture flag. The tracker covers explicit removal and signal abort. It also tracks resize observations on the toolbar, formula input and grid. React Strict Mode replay and workbook replacement each settle to one active set of listeners and resize observations.
+
+The fixture opens the cell actions menu before unmounting to exercise its outside-pointer, captured-wheel and window-resize handlers. It checks that those handlers, the menu DOM and the editor's tracked registrations are gone after unmount. Each of ten rapid navigation cycles must leave no tracked listeners or observations. The tracker excludes the capturing window `pointerup` registration used by Playwright's hit-target interceptor.
+
+All 18 installed React and Vue cases passed in Chromium, Firefox and WebKit across development, production and hydration. The same run verifies mount-only initial files, read-only updates, controlled replacement, writer lock release, initialization errors and callbacks after unmount. A negative control retained the toolbar key handler and grid resize observation and failed the cleanup assertion. [Fixture](../examples/framework-host/main.js), [installed consumer command](candidate-packaging.md#browser-consumer-matrix-2026-12-04).
+
 ## Installed framework cleanup before attachment (2026-12-04)
 
 The installed React and Vue fixtures hold `Workbook.ready()` after the real Worker has persisted a candidate and before the editor attaches it. They exercise both an empty workbook and a loaded initial file. Before unmount, each candidate has a head, records and size entries. After releasing the held operation, the fixture checks that the candidate has no head, records, size entries or scratch keys and that no Worker, grid or host callback remains. The previously attached workbook can still reopen with its saved value and writer access.
