@@ -71,7 +71,7 @@ export function createTextReplacement(
         : scan(value),
     apply(value: string): string | undefined {
       if (wholeCell) return scan(value) ? replacement : undefined;
-      if (caseSensitive)
+      if (caseSensitive && replacement.length <= query.length)
         return matches(value) ? value.replaceAll(query, () => replacement) : undefined;
       const parts: string[] = [];
       let copied = 0;
@@ -95,13 +95,10 @@ export function replaceTextInputs(cells: readonly CellRecord[], replacement: Tex
   for (const cell of cells) {
     if (cell.input.type === 'string') replacement.inspect(cell.input.value);
   }
-  let changed = false;
   for (const cell of cells) {
     if (cell.input.type !== 'string') continue;
     const value = replacement.apply(cell.input.value);
     if (value === undefined) continue;
     cell.input = { type: 'string', value };
-    changed = true;
   }
-  return changed;
 }

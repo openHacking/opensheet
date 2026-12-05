@@ -86,7 +86,7 @@ import {
 import { abortable, verificationYield } from './verification-yield.js';
 import { AsyncCalculation } from './async-calculation.js';
 import { selectiveCopyCell } from './selective-copy.js';
-import { createTextReplacement, replaceTextInputs, type TextReplacement } from './replace-text.js';
+import { createTextReplacement, type TextReplacement } from './replace-text.js';
 import { reduceCommand, validateCommand } from './commands.js';
 import { commandEnvelopeSignature } from './commands/envelope-signature.js';
 import { moveSheetInOrder, setSheetVisibility } from './commands/sheets.js';
@@ -166,7 +166,7 @@ type RangeCellVisitor = (
 ) => void;
 const CONDITIONAL_READ_PAGE_BUDGET = 1024 * 1024;
 const RANGE_READ_PAGE_BUDGET = 512 * 1024;
-const SEARCH_YIELD_TEXT_UNITS = 1024 * 1024;
+const SCAN_YIELD_TEXT_UNITS = 1024 * 1024;
 const DIRECTORY_YIELD_ENTRIES = 256;
 export type Pointer = {
   id: string;
@@ -4231,12 +4231,12 @@ export class Engine {
       },
     };
   }
-  private async *replacementPages(
+  private async *scanReplacementPages(
     command: Command,
     head: Head,
     metadata: Metadata,
     replacement: TextReplacement,
-    cooperative = false,
+    preview = false,
   ) {
     const id = String(command.payload.sheetId);
     const sheet = metadata.snapshot.sheets.find((sheet) => sheet.id === id);
@@ -4252,14 +4252,15 @@ export class Engine {
       this.blockAxisScope(sheet.columnOrder, range.startColumn, range.endColumn, BLOCK_COLUMNS);
     let checkpoint = performance.now();
     let visitedAddresses = 0;
+    let textUnits = 0;
     for (const a of direct ?? Object.keys(head.blocks)) {
-      if (cooperative && !direct && ++visitedAddresses % DIRECTORY_YIELD_ENTRIES === 0) {
+      if (!direct && ++visitedAddresses % DIRECTORY_YIELD_ENTRIES === 0) {
         await yieldToTask();
         this.check();
         checkpoint = performance.now();
       }
       if (a.startsWith(`${id}/`)) {
-        if (cooperative && performance.now() - checkpoint >= 8) {
+        if (performance.now() - checkpoint >= 8) {
           await yieldToTask();
           checkpoint = performance.now();
         }
@@ -4273,24 +4274,37 @@ export class Engine {
             continue;
         }
         const existing = (await this.block(a, head)).cells;
-        const matches: string[] = [];
+        let cells: Record<string, CellRecord> | undefined;
+        let changed = 0;
         let visitedCells = 0;
-        for (const key of Object.keys(existing)) {
-          const cell = existing[key];
-          if (cooperative && ++visitedCells % 64 === 0 && performance.now() - checkpoint >= 8) {
+        for (const [key, cell] of Object.entries(existing)) {
+          if (
+            cell.input.type !== 'string' ||
+            (rows && !rows.contains(cell.rowId)) ||
+            (columns && !columns.contains(cell.columnId))
+          )
+            continue;
+          textUnits += cell.input.value.length;
+          if (
+            textUnits >= SCAN_YIELD_TEXT_UNITS ||
+            (++visitedCells % 64 === 0 && performance.now() - checkpoint >= 8)
+          ) {
             await yieldToTask();
             this.check();
             checkpoint = performance.now();
+            textUnits = 0;
           }
-          if (
-            cell.input.type === 'string' &&
-            (!rows || rows.contains(cell.rowId)) &&
-            (!columns || columns.contains(cell.columnId)) &&
-            replacement.matches(cell.input.value)
-          )
-            matches.push(key);
+          if (preview) {
+            if (replacement.inspect(cell.input.value)) changed++;
+          } else {
+            const value = replacement.apply(cell.input.value);
+            if (value === undefined) continue;
+            cells ??= { ...existing };
+            cells[key] = { ...cell, input: { type: 'string', value } };
+            changed++;
+          }
         }
-        if (matches.length) yield { address: a, existing, matches };
+        if (changed) yield { address: a, cells, changed };
       }
     }
   }
@@ -4304,44 +4318,26 @@ export class Engine {
     const command = validateCommand({ type: 'core.cells.replace', payload });
     const replacement = this.textReplacement(command);
     let cells = 0;
-    let checkpoint = performance.now();
-    for await (const { existing, matches } of this.replacementPages(
+    for await (const { changed } of this.scanReplacementPages(
       command,
       this.head,
       this.metadata,
       replacement,
       true,
-    )) {
-      for (const key of matches) {
-        if (performance.now() - checkpoint >= 8) {
-          await yieldToTask();
-          this.check();
-          checkpoint = performance.now();
-        }
-        const input = existing[key].input;
-        if (input.type === 'string' && replacement.inspect(input.value)) cells++;
-      }
-    }
+    ))
+      cells += changed;
     this.check();
     return { revision, cells };
   }
   private async replaceText(command: Command, next: Head, metadata: Metadata) {
     const replacement = this.textReplacement(command);
-    for await (const { address, existing, matches } of this.replacementPages(
+    for await (const { address, cells } of this.scanReplacementPages(
       command,
       next,
       metadata,
       replacement,
-    )) {
-      const cells = structuredClone(existing);
-      if (
-        replaceTextInputs(
-          matches.map((key) => cells[key]),
-          replacement,
-        )
-      )
-        await this.storeBlock(address, cells, next, metadata);
-    }
+    ))
+      if (cells) await this.storeBlock(address, cells, next, metadata);
   }
   private textReplacement(command: Command) {
     const { query, replacement, wholeCell, caseSensitive } = command.payload;
@@ -5440,7 +5436,7 @@ export class Engine {
           // records are scanned. Yield before normalizing the next large batch.
           if (cooperative) {
             textUnits += display.length;
-            if (textUnits >= SEARCH_YIELD_TEXT_UNITS) {
+            if (textUnits >= SCAN_YIELD_TEXT_UNITS) {
               textUnits = 0;
               await new Promise<void>((resolve) => setTimeout(resolve, 0));
               this.check();

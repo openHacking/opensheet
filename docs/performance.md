@@ -1,5 +1,22 @@
 # Performance Lab protocol
 
+## Single-pass text replacement (2026-12-05)
+
+The Worker now checks and applies each scoped text input in one traversal. Preview counts changes without building output strings. Commit shallow-copies a page's cell map only after finding its first change and copies each modified cell record. The snapshot reducer still preflights the whole operation before mutating any inputs.
+
+The same Worker probe ran in Chromium, Firefox and WebKit against `96c570c` and the updated implementation. It used 65 strings of more than 20,000 UTF-16 units with the Worker cache disabled. Only 32 cells changed, all on the first page. Undo, redo and re-open verified both pages.
+
+| Per request | Baseline | Updated |
+| --- | ---: | ---: |
+| Preview lowercase conversions | 130 | 65 |
+| Commit lowercase conversions | 195 | 65 |
+| Commit full data-page clones | 2 | 0 |
+| Commit record writes | 3 | 3 |
+
+The three writes include one data-page record. An already-normalized value in the second page matches the search and produces zero writes when it is the only cell in scope. The prior redo branch survives that operation.
+
+With 128 long inputs, an injected Worker checkpoint cancels preview inside its first page and cancels a write after one data page is staged. Both requests return `ABORTED` and leave the original head, records, size ledger, scratch and redo intact. Retrying replaces all 128 inputs and survives reopen and undo. Scans yield at roughly one million input UTF-16 units with additional time and directory checkpoints. Individual page decoding and storage operations may still delay cancellation. These probes count operations and verify recovery. They do not measure elapsed-time improvement or peak process memory. [Browser probes](../tests/e2e/replacement-page-work.spec.ts).
+
 ## Projected range reads (2026-12-05)
 
 `readCells` now selects the requested fields during the common range traversal. Previously it built separate raw-cell, calculated-value and display-text maps, then walked the rectangle again to create the projected array. Full-range reads retain their existing result maps and share page reuse, calculation and cancellation with the projected path.
