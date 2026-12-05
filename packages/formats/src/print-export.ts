@@ -1,0 +1,277 @@
+import {
+  address,
+  assert,
+  FileReader,
+  LIMITS,
+  type NativeWorkbookFile,
+  type Rect,
+} from '@opensheetjs/core';
+import { escapeHTML } from './escape.js';
+import {
+  maxPrintPages,
+  paginatePrintAxis,
+  printAxis,
+  printHeaderHeight,
+  printMargin,
+  printPaper,
+  totalPrintSize,
+  type PrintLayout,
+  type PrintTrack,
+} from './print-layout.js';
+
+export type PrintOptions = {
+  sheetId: string;
+  range?: string | Rect;
+  layout?: PrintLayout;
+};
+
+export type PrintReport = {
+  pages: number;
+  scale: number;
+  errorCells: number;
+  warnings: string[];
+};
+
+const maxPrintCharacters = 16 * 1024 * 1024;
+
+function sizes(tracks: readonly PrintTrack[], scale: number) {
+  return tracks.map(({ size }) => `${size * scale}px`).join(' ');
+}
+
+/** Find the subset of a page's sorted tracks covered by a merge. */
+function mergeSpan(tracks: readonly PrintTrack[], start: number, end: number) {
+  const lowerBound = (target: number) => {
+    let lo = 0;
+    let hi = tracks.length;
+    while (lo < hi) {
+      const mid = (lo + hi) >>> 1;
+      if (tracks[mid].index < target) lo = mid + 1;
+      else hi = mid;
+    }
+    return lo;
+  };
+  const first = lowerBound(start);
+  const last = lowerBound(end);
+  return { first, count: last - first };
+}
+
+const measure = `
+const status = document.querySelector('#overflow');
+function checkOverflow() {
+  const clipped = new Set();
+  const text = document.createRange();
+  for (const cell of document.querySelectorAll('[data-cell]')) {
+    text.selectNodeContents(cell);
+    const content = text.getBoundingClientRect();
+    const box = cell.getBoundingClientRect();
+    if (
+      cell.scrollWidth > cell.clientWidth || cell.scrollHeight > cell.clientHeight ||
+      content.left < box.left - 0.5 || content.top < box.top - 0.5 ||
+      content.right > box.right + 0.5 || content.bottom > box.bottom + 0.5
+    )
+      clipped.add(cell.dataset.cell);
+  }
+  status.dataset.count = String(clipped.size);
+  status.textContent = clipped.size
+    ? clipped.size + ' cells clip text: ' + [...clipped].slice(0, 8).join(', ') +
+      (clipped.size > 8 ? ', …' : '') + '. Widen columns or increase row heights before printing.'
+    : '';
+}
+document.fonts.ready.then(checkOverflow);
+window.addEventListener('beforeprint', checkOverflow);
+document.querySelector('#print').addEventListener('click', () => {
+  checkOverflow();
+  window.print();
+});`;
+
+/** Render one worksheet to a self-contained, paginated document for browser printing or Save as PDF. */
+export function exportPrint(file: NativeWorkbookFile, options: PrintOptions) {
+  const book = new FileReader(file);
+  try {
+    const { sheetId, range, layout = {} } = options;
+    const sheet = book.getSheetById(sheetId);
+    assert(sheet, 'INVALID_ARGUMENT', 'Unknown print sheet');
+    const data = book.sheetData(sheetId);
+    assert(!data.hidden, 'INVALID_ARGUMENT', 'Unhide the worksheet before printing');
+    assert(!data.filter, 'UNSUPPORTED_FEATURE', 'Clear the worksheet filter before printing');
+    const bounds = (range ? sheet.range(range) : sheet.getUsedRange()).bounds;
+    const { width, height } = printPaper(layout);
+    const scaleOption = layout.scale ?? 100;
+    assert(
+      scaleOption === 'fit-width' ||
+        (typeof scaleOption === 'number' && scaleOption >= 60 && scaleOption <= 150),
+      'INVALID_ARGUMENT',
+      'Print scale must be from 60 to 150 percent, or fit-width',
+    );
+    const rowAxis = printAxis(
+      bounds.startRow,
+      bounds.endRow,
+      layout.repeatRows,
+      layout.rowBreaks,
+      (i) => {
+        const meta = data.rows[data.rowOrder[i]];
+        return meta?.hidden ? 0 : (meta?.size ?? 24);
+      },
+    );
+    const colAxis = printAxis(
+      bounds.startColumn,
+      bounds.endColumn,
+      layout.repeatColumns,
+      layout.columnBreaks,
+      (i) => {
+        const meta = data.columns[data.columnOrder[i]];
+        return meta?.hidden ? 0 : (meta?.size ?? 120);
+      },
+    );
+    const contentWidth = Math.floor(width) - printMargin * 2 - 2;
+    const contentHeight = Math.floor(height) - printMargin * 2 - printHeaderHeight * 2 - 2;
+    const scale =
+      scaleOption === 'fit-width'
+        ? Math.min(
+            1,
+            contentWidth /
+              Math.max(1, totalPrintSize(colAxis.titles) + totalPrintSize(colAxis.body)),
+          )
+        : scaleOption / 100;
+    assert(scale >= 0.6, 'LIMIT_EXCEEDED', 'Fit to width would make the printout too small');
+    // Reserve space for page-box rounding above. Ignore arithmetic drift at an exact fit.
+    const rowPages = paginatePrintAxis(rowAxis, contentHeight / scale + 1e-7);
+    const colPages = paginatePrintAxis(colAxis, contentWidth / scale + 1e-7);
+    const pageCount = rowPages.length * colPages.length;
+    assert(pageCount <= maxPrintPages, 'LIMIT_EXCEEDED', 'Too many print pages');
+    const renderedCells =
+      rowPages.reduce((sum, tracks) => sum + tracks.length, 0) *
+      colPages.reduce((sum, tracks) => sum + tracks.length, 0);
+    assert(renderedCells <= LIMITS.rangeCells, 'LIMIT_EXCEEDED', 'Too many cells to print');
+    const escapedName = escapeHTML(data.name);
+    const errors = new Set<string>();
+    let markupLength = 0;
+    const pages: string[] = [];
+    for (const rows of rowPages) {
+      for (const columns of colPages) {
+        const pageNumber = pages.length + 1;
+        const mergedCells = new Map<number, { rowSpan: number; colSpan: number } | null>();
+        for (const merge of data.merges) {
+          const r = mergeSpan(rows, merge.startRow, merge.endRow);
+          const c = mergeSpan(columns, merge.startColumn, merge.endColumn);
+          if (!r.count || !c.count) continue;
+          assert(
+            r.count === merge.endRow - merge.startRow &&
+              c.count === merge.endColumn - merge.startColumn,
+            'INVALID_RANGE',
+            `Print layout splits the merge at ${address(merge.startRow, merge.startColumn)}. Adjust the print area, page breaks, scale or hidden cells.`,
+          );
+          for (let row = r.first; row < r.first + r.count; row++)
+            for (let column = c.first; column < c.first + c.count; column++)
+              mergedCells.set(
+                row * columns.length + column,
+                row === r.first && column === c.first
+                  ? { rowSpan: r.count, colSpan: c.count }
+                  : null,
+              );
+        }
+        const cells: string[] = [];
+        for (const [rowIndex, { index: row }] of rows.entries()) {
+          for (const [colIndex, { index: column }] of columns.entries()) {
+            const merge = mergedCells.get(rowIndex * columns.length + colIndex);
+            if (merge === null) continue;
+            const value = book.value(sheetId, row, column);
+            const printable = book.format(sheetId, row, column, value);
+            const anchor = address(row, column);
+            if (value !== null && typeof value === 'object') {
+              assert(
+                value.error !== '#LIMIT!',
+                'LIMIT_EXCEEDED',
+                'Cannot print an incomplete calculation',
+              );
+              errors.add(anchor);
+            }
+            const cell = book.getCell(sheetId, row, column);
+            const style = book.getStyle(cell?.styleId);
+            const css = [
+              `grid-area:${rowIndex + 1}/${colIndex + 1}/span ${merge?.rowSpan ?? 1}/span ${merge?.colSpan ?? 1}`,
+              style.bold && 'font-weight:bold',
+              style.italic && 'font-style:italic',
+              (style.underline || style.strike) &&
+                `text-decoration-line:${style.underline ? 'underline ' : ''}${style.strike ? 'line-through' : ''}`,
+              style.color && `color:${style.color}`,
+              style.background && `background:${style.background}`,
+              style.border && `border:1px solid ${style.borderColor ?? '#687381'}`,
+              style.align || typeof value === 'number'
+                ? `text-align:${style.align ?? 'right'}`
+                : false,
+              style.verticalAlign === 'top' && 'align-content:start',
+              style.verticalAlign === 'bottom' && 'align-content:end',
+              style.fontSize && `font-size:${style.fontSize * scale}px`,
+              style.wrap && 'white-space:pre-wrap;overflow-wrap:anywhere',
+            ]
+              .filter(Boolean)
+              .join(';');
+            const html = `<div class="cell"${printable ? ` data-cell="${anchor}"` : ''} style="${css}">${escapeHTML(printable)}</div>`;
+            markupLength += html.length;
+            assert(
+              markupLength <= maxPrintCharacters,
+              'LIMIT_EXCEEDED',
+              'Print document is too large',
+            );
+            cells.push(html);
+          }
+        }
+        pages.push(`<section class="page" aria-label="Page ${pageNumber}">
+<header>${escapedName}</header>
+<div class="grid" style="grid-template-rows:${sizes(rows, scale)};grid-template-columns:${sizes(columns, scale)}">${cells.join('')}</div>
+<footer>${pageNumber} / ${pageCount}</footer>
+</section>`);
+      }
+    }
+    const report: PrintReport = {
+      pages: pageCount,
+      scale: scale * 100,
+      errorCells: errors.size,
+      warnings: [],
+    };
+    if (errors.size)
+      report.warnings.push(
+        `${errors.size} cells display spreadsheet errors: ${[...errors].slice(0, 8).join(', ')}${errors.size > 8 ? ', …' : ''}.`,
+      );
+    if (scale < 0.8)
+      report.warnings.push('Small print scale. Check text legibility before printing.');
+    if (
+      (file.schemaVersion === 5 || file.schemaVersion === 6) &&
+      file.sheets.some((entry) => entry.id === sheetId && entry.conditionalFormats.length)
+    )
+      report.warnings.push(
+        'The printout uses base formatting. Conditional formatting does not appear.',
+      );
+
+    const text = `<!doctype html>
+<html lang="en"><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'">
+<title>${escapedName}</title>
+<style>
+@page { size: ${width}px ${height}px; margin: 0 }
+* { box-sizing: border-box }
+body { margin: 0; font-family: system-ui, sans-serif }
+.controls { background: #f8fafc; padding: 16px; border-bottom: 1px solid #b8c2cc }
+.controls button { font: inherit; font-weight: 600; padding: 6px 14px }
+.controls p:empty { display: none }
+.page { position: relative; width: ${Math.floor(width) - 1}px; height: ${Math.floor(height) - 1}px; padding: ${printMargin}px; background: white; color: #192635 }
+.page header { height: ${printHeaderHeight}px; font-size: 14px; font-weight: 600 }
+.page footer { position: absolute; left: ${printMargin}px; right: ${printMargin}px; bottom: ${printMargin}px; padding-top: 6px; border-top: 1px solid #abb5bf; text-align: right; font-size: 10px }
+.grid { display: grid; width: max-content; border: solid #abb5bf; border-width: 1px 0 0 1px }
+.cell { overflow: hidden; align-content: safe center; white-space: pre; border: solid #d0d7de; border-width: 0 1px 1px 0; padding-inline: ${4 * scale}px; font-size: ${12 * scale}px; line-height: 1.25 }
+@media screen { body { background: #e8edf1 } .page { margin: 16px auto; box-shadow: 0 1px 4px #9ca8b3 } }
+@media print { .controls { display: none } .page { break-inside: avoid; print-color-adjust: exact } .page + .page { break-before: page } }
+</style>
+<div class="controls"><button type="button" id="print">Print / Save as PDF</button>
+${report.warnings.map((warning) => `<p>${escapeHTML(warning)}</p>`).join('')}
+<p id="overflow" role="status"></p></div>
+<main>${pages.join('\n')}</main>
+<script>${measure}</script>
+</html>`;
+    return { text, report };
+  } finally {
+    book.dispose();
+  }
+}

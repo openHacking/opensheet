@@ -3,6 +3,7 @@ import {
   XLSX_SHEET_NAME_MESSAGE,
   type CompatibilityReport,
 } from '@opensheetjs/adapter-sheetjs';
+import { exportPrint } from '@opensheetjs/formats';
 import type { OpenSheet } from 'opensheet';
 import type { NativeWorkbookFile } from '@opensheetjs/core';
 import { createBindings } from './bindings.js';
@@ -100,6 +101,29 @@ export function createFileActions(
       notice('Backup download requested. Check your browser downloads.');
     } catch (error) {
       notice(String(error));
+    }
+  });
+  bindings.on($('download-print'), 'click', async () => {
+    const button = $<HTMLButtonElement>('download-print');
+    button.disabled = true;
+    try {
+      const { book, check } = captureExport();
+      const selection = app.selection.get();
+      if (!selection) throw new Error('Select a worksheet to print');
+      const selectedOnly = $<HTMLInputElement>('export-selection').checked;
+      const filename = `${name()}-print.html`;
+      const snapshot = await book.toNativeJSON();
+      check();
+      const { text } = exportPrint(snapshot, {
+        sheetId: selection.sheetId,
+        range: selectedOnly ? selection : undefined,
+      });
+      download(text, filename, 'text/html;charset=utf-8');
+      notice('Open the downloaded layout to print or save as PDF.');
+    } catch (error) {
+      notice(error instanceof Error ? error.message : String(error));
+    } finally {
+      button.disabled = false;
     }
   });
   const dialogOpen = () =>

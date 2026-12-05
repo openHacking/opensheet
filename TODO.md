@@ -1082,6 +1082,8 @@ All unchecked items are **planned**, not implemented or verified by this documen
   - Accept: spill conflicts/dependencies/undo and independent numerical tolerances pass approved suites before individual functions are advertised.
 
 - [ ] **ADV-06 — Add print and PDF output.** P2 / M5 / XL / Renderer + formats / deps: REL-03, DATA-04.
+  - [x] Export an explicit worksheet print layout to standalone HTML and browser PDF (2026-12-05). One print rectangle, repeating rows and columns, automatic and manual page breaks, paper orientation and fixed or fit-to-width scaling determine the output. The preview flags clipped cells and spreadsheet errors. Chromium PDF readback and the four rendered pages verify paper size, repeated titles, boundaries and cell contents. [Verification](docs/verification.md#standalone-worksheet-print-layout-2026-12-05).
+  - [ ] Persist worksheet print settings and expose them in the editor. Map supported XLSX settings to that model and verify their round trip.
   - Deliver: print areas, repeating titles, pagination, page breaks and scaling model with an export adapter.
   - Accept: multi-page output is independently viewed and compared to approved fixtures; text remains legible, errors/overflows are reported, and exported files do not depend on hidden UI state.
 

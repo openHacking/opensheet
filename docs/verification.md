@@ -1,5 +1,11 @@
 # Verification
 
+## Standalone worksheet print layout (2026-12-05)
+
+The print exporter takes explicit layout settings and a native snapshot. The browser acceptance test supplies the same print area, paper, scale, titles and two manual breaks as the earlier openpyxl fixture. Chromium produces four A5 landscape pages for the selected worksheet. Independent openpyxl and PyMuPDF reads compare every printed line against the expected row and column spans. Poppler rendering confirms the grid and values are legible at 75% scale, with page numbers on all four pages and no extra page. The earlier Calc output is the control for row and column breaks and repeated titles. The new output uses the worksheet name and its own page numbers. [PDF observations](../benchmarks/xlsx-print-layout-2026-12-05/browser-print.json), [prior Calc control](../benchmarks/xlsx-print-layout-2026-12-05/report.json).
+
+Chromium, Firefox and WebKit check the rendered page groups, titles, and absence of off-range cells. They also open an HTML download from the playground as a separate local file and verify the clipping warning and unchanged workbook revision. Unit tests check automatic pagination, fit width, hidden rows, merges, error counting and unsafe literal text. The PDF file itself was generated and inspected in Chromium. [Browser tests](../tests/e2e/print-export.spec.ts), [adapter tests](../tests/print-export.test.ts).
+
 ## XLSX print layout loss reporting (2026-12-05)
 
 An openpyxl workbook defines A5 landscape paper, scaling, repeated titles, a print area, page breaks, headers, footers and visible gridlines. A second sheet has fit-to-page settings. LibreOffice 26.8.2.2 produces six PDF pages from both the source and its Calc save. Four pages carry the register header and exclude cells outside the configured print area. The previous adapter reported generic names and margins. OpenSheet now identifies each detected kind of print layout setting in the compatibility report. Worksheet headings in that report come from verified worksheet relationships. Print-name diagnostics use the scopes in the parsed workbook. [Source workbooks and observations](../benchmarks/xlsx-print-layout-2026-12-05/report.json), [Microsoft page setup reference](https://learn.microsoft.com/en-us/dotnet/api/microsoft.office.interop.excel.pagesetup?view=excel-pia).

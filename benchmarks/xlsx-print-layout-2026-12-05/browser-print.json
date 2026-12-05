@@ -1,0 +1,139 @@
+{
+  "fixture": "source.xlsx",
+  "fixtureSha256": "2d819a0482c93c5be2a99cae275b793bdd5af7a9fd9000dfdba29b0cebc9b165",
+  "test": "../../tests/e2e/print-export.spec.ts",
+  "configuration": {
+    "range": "A1:D20",
+    "paper": "A5",
+    "orientation": "landscape",
+    "scalePercent": 75,
+    "repeatRows": [
+      0,
+      1
+    ],
+    "repeatColumns": [
+      0,
+      1
+    ],
+    "rowBreaks": [
+      11
+    ],
+    "columnBreaks": [
+      2
+    ]
+  },
+  "browser": "Chromium",
+  "pdfSha256": "b7a7f535cd8c3766da1258914dbfe79d2aebce7cf655efeace8e97bdcbf05662",
+  "independentVerification": {
+    "worksheetReader": "openpyxl 3.1.5",
+    "pdfReader": "PyMuPDF 1.28.0",
+    "textLineComparison": "Worksheet name, every cell from the expected rows and columns, and the page number",
+    "visualReview": "All four Poppler renderings inspected for legibility, grid, page boundaries and footers"
+  },
+  "pages": [
+    {
+      "page": 1,
+      "sizePt": [
+        594.96,
+        420.0
+      ],
+      "rows": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11
+      ],
+      "columns": [
+        1,
+        2
+      ],
+      "worksheetValuesMatched": 22,
+      "pageNumberMatched": true
+    },
+    {
+      "page": 2,
+      "sizePt": [
+        594.96,
+        420.0
+      ],
+      "rows": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11
+      ],
+      "columns": [
+        1,
+        3,
+        4
+      ],
+      "worksheetValuesMatched": 33,
+      "pageNumberMatched": true
+    },
+    {
+      "page": 3,
+      "sizePt": [
+        594.96,
+        420.0
+      ],
+      "rows": [
+        1,
+        12,
+        13,
+        14,
+        15,
+        16,
+        17,
+        18,
+        19,
+        20
+      ],
+      "columns": [
+        1,
+        2
+      ],
+      "worksheetValuesMatched": 20,
+      "pageNumberMatched": true
+    },
+    {
+      "page": 4,
+      "sizePt": [
+        594.96,
+        420.0
+      ],
+      "rows": [
+        1,
+        12,
+        13,
+        14,
+        15,
+        16,
+        17,
+        18,
+        19,
+        20
+      ],
+      "columns": [
+        1,
+        3,
+        4
+      ],
+      "worksheetValuesMatched": 30,
+      "pageNumberMatched": true
+    }
+  ]
+}

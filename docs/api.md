@@ -244,6 +244,30 @@ For CSV/TSV, `streamExport(book, config, { onReport })` calls `onReport` after t
 
 Calculated-value table exports (CSV, TSV, HTML, Markdown and LaTeX) reject a `#LIMIT!` calculation result with `LIMIT_EXCEEDED`; literal text `#LIMIT!` is not an error. Explicit CSV/TSV formula preservation reads expressions without calculation. Snapshot export formats the same calculated values it checks. A stream can yield earlier chunks before a later batch fails, so callers requiring a complete file must stage output until iteration finishes successfully and discard it on failure; a failed stream does not produce a delimited report.
 
+### Print and PDF
+
+`exportPrint(file, options)` from `@opensheetjs/formats` generates standalone HTML from one native worksheet. Open the returned `text` in a browser and use **Print / Save as PDF**. The report contains the planned page count, applied scale percentage, number of distinct cells with spreadsheet errors, and warnings. The opened layout measures text in the browser and lists clipped cell addresses before printing.
+
+```ts
+const { text, report } = exportPrint(await book.toNativeJSON(), {
+  sheetId: sheet.id,
+  range: 'A1:D20',
+  layout: {
+    paper: 'A5',
+    orientation: 'landscape',
+    scale: 75,
+    repeatRows: [0, 1],
+    repeatColumns: [0, 1],
+    rowBreaks: [11],
+    columnBreaks: [2],
+  },
+});
+```
+
+With no range the adapter uses the committed used rectangle. Defaults are A4 portrait and 100% scale. A5 and Letter paper, 60–150% scaling and `'fit-width'` are also available. Repeat spans use zero-based half-open bounds and may precede or start the print area. Breaks are zero-based positions of the first row or column on the next page. Manual breaks still apply with fit-to-width. Pages proceed across columns, then down rows.
+
+The export respects manual hidden axes and prints base cell styles. It reports omitted conditional formatting. Active worksheet filters, partial merges and layouts that fall below the readable scale or exceed output limits are rejected. The playground's **Code export → Print layout** uses the default paper and scale with either the used range or **Selected cells only**. The HTML contains the print settings in its generated layout. Workbook persistence and XLSX round trips for print settings remain separate work. The browser or printer can apply its own paper and scaling when printing. [Verification](verification.md#standalone-worksheet-print-layout-2026-12-05).
+
 ## Agent reads and commands
 
 The [workbook command reference](commands.md) lists the supported command types, their validation and their effects on publication and history.
