@@ -189,7 +189,7 @@ function parseRule(
   )
     return;
   if (
-    (type === 'decimal' || type === 'whole' || type === 'time') &&
+    (type === 'decimal' || type === 'whole' || type === 'time' || type === 'date') &&
     (first === undefined || (needSecond && second === undefined))
   ) {
     const referenced = importReferencedNumeric(
@@ -198,6 +198,7 @@ function parseRule(
       xmlAttribute(formulas[1]),
       needSecond ? xmlAttribute(formulas[2]) : undefined,
       xlsxFormulaTarget(targets),
+      dateSystem,
     );
     if (referenced) {
       const origin = targets[0];
@@ -461,7 +462,7 @@ export function planValidationImport(
       let dates = 0;
       let textLengths = 0;
       let formulas = 0;
-      const referencedRules = { decimal: 0, whole: 0, time: 0 };
+      const referencedRules = { decimal: 0, whole: 0, time: 0, date: 0 };
       let inlineLists = 0;
       let rangeLists = 0;
       const presentation = { customMessages: 0, hiddenDropdown: 0, informationAlert: 0 };

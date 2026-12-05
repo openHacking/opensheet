@@ -1,5 +1,13 @@
 # Verification
 
+## XLSX date validation with referenced thresholds (2026-12-05)
+
+The openpyxl fixtures use the 1900 and 1904 date systems. Each workbook has an absolute end date with a time component over two rectangles, a warning interval with row-relative bounds, and a leap-day `DATE(2024,2,29)` lower bound paired with a column-relative end date. OpenSheet imports three rules as four native rectangles. It reports five unsupported rules covering a negative input, a negative bound, an arithmetic threshold, a formula-backed reference and a reversed hard interval. The existing values and formulas are retained. [Fixtures and independent readback](../benchmarks/xlsx-referenced-date-2026-12-05/report.json), [Excel date systems](https://support.microsoft.com/en-us/excel/date-systems-in-excel).
+
+Chromium, Firefox and WebKit import the openpyxl workbook and its Calc save in each date system. They check text and serial boundaries, rejected threshold edits, warnings at reversed bounds, a transaction changing both the end date and its dependent cell, undo, redo, reopening and XLSX reimport. Adapter tests accept noon on December 31, 9999, reject the next day and check shifted anchors after inserting a row. [Browser tests](../tests/e2e/xlsx-referenced-date.spec.ts), [adapter tests](../tests/interop.test.ts).
+
+LibreOffice 26.8.2.2 preserves all four exported date rules in both workbooks, including anchors and alert policies. The adapter writes the constant leap day as serial `45351` in the 1900 workbook and `43889` in the 1904 workbook. Openpyxl and raw XML inspection confirm the flags, fractional inputs, bound serials and the recalculated leap-day cache. Native Excel and Calc editing behavior remains open. Recreate the source with `python3 scripts/xlsx-referenced-date-fixture.py 1900 NEW.xlsx` or use `1904` for the other system. [Files and hashes](../benchmarks/xlsx-referenced-date-2026-12-05/report.json).
+
 ## XLSX time validation with referenced thresholds (2026-12-05)
 
 An openpyxl scheduling workbook has a shared absolute end time over two rectangles, row-relative limits using mixed anchors, and an 08:00 constant `TIME` bound paired with a column-relative end time. OpenSheet imports three source rules as four native rectangles. A hard rule with an existing elapsed time, an out-of-domain literal limit, an arithmetic expression, a formula-backed threshold and a reversed hard interval are reported as dropped. The underlying cells, including the 30-hour value, are retained. Native time predicates require inputs and thresholds in `[0,1)` and ordered intervals. [Source, workbooks and readback](../benchmarks/xlsx-referenced-time-2026-12-05/report.json).

@@ -5929,6 +5929,79 @@ it('round-trips referenced time bounds after inserting a row', async () => {
   }
 });
 
+it.each([
+  { dateSystem: '1900', leapDay: 45351, end: 2958466 },
+  { dateSystem: '1904', leapDay: 43889, end: 2957004 },
+] as const)(
+  'round-trips referenced date bounds in the $dateSystem date system',
+  async ({ dateSystem, leapDay, end }) => {
+    const bytes = readFileSync(
+      `benchmarks/xlsx-referenced-date-2026-12-05/source-${dateSystem}.xlsx`,
+    );
+    const options = { bookFiles: true, cellFormula: true, sheetStubs: true };
+    const workbook = XLSX.read(bytes, options);
+    const { file, report } = fromSheetJSWithRules(workbook);
+    if (file.schemaVersion !== 4) throw new Error('Expected referenced date rules');
+    expect(file.dateSystem).toBe(dateSystem);
+    expect(file.sheets[0].validation).toHaveLength(4);
+    expect(report.issues.filter(({ feature }) => feature === 'data-validation')).toEqual([
+      expect.objectContaining({ code: 'XLSX_REFERENCED_DATE_IMPORTED', count: 3 }),
+      expect.objectContaining({ code: 'DATA_VALIDATION_UNSUPPORTED', count: 5 }),
+    ]);
+    expect(() => fromSheetJSWithRules(workbook, { unsupported: 'strict' })).toThrow(
+      'Strict compatibility check failed',
+    );
+
+    const book = await createWorkbook();
+    try {
+      await book.importJSON(file);
+      const [sheet] = book.getSheets();
+      const ceiling = sheet.range('I1');
+      await ceiling.setValues([[end - 0.5]]);
+      await sheet.range('A2').setValues([[end - 0.5]]);
+      await expect(ceiling.setValues([[end]])).rejects.toMatchObject({
+        code: 'VALIDATION_REJECTED',
+      });
+      await expect(sheet.range('C3').setValues([[-1]])).rejects.toMatchObject({
+        code: 'VALIDATION_REJECTED',
+      });
+      expect(await ceiling.getValues()).toEqual([[end - 0.5]]);
+      expect(await book.undo()).toBe(true);
+      expect(await book.undo()).toBe(true);
+      await sheet.insertRows(0);
+      const snapshot = await book.toNativeJSON();
+      const exported = writeXlsx(snapshot, XLSX);
+      expect(exported.report.issues).toContainEqual(
+        expect.objectContaining({ code: 'XLSX_REFERENCED_DATE_EXPORTED', count: 4 }),
+      );
+      expect(() => writeXlsx(snapshot, XLSX, { unsupported: 'strict' })).toThrow(
+        'Strict compatibility check failed',
+      );
+      const shifted: SheetJSWorkbook = XLSX.read(exported.bytes, options);
+      const xml = new TextDecoder().decode(shifted.files!['xl/worksheets/sheet1.xml'].content);
+      expect(xml.match(/<dataValidation type="date"/g)).toHaveLength(4);
+      expect(xml).toContain('sqref="A3:A4"><formula1>$I$2</formula1>');
+      expect(xml).toContain('sqref="D3:D4"><formula1>$H3</formula1><formula2>$I3</formula2>');
+      expect(xml).toContain(
+        `sqref="E3:E4"><formula1>${leapDay}</formula1><formula2>J$2</formula2>`,
+      );
+      const restored = fromSheetJSWithRules(shifted).file;
+      expect(restored.dateSystem).toBe(dateSystem);
+      if (snapshot.schemaVersion !== 4 || restored.schemaVersion !== 4)
+        throw new Error('Expected formula rules after XLSX reimport');
+      const semantics = ({ range, rule }: ValidationEntry) => {
+        if (rule.kind !== 'formula') throw new Error('Expected referenced date rule');
+        return { range, rule: { ...rule, expression: parseFormula(rule.expression) } };
+      };
+      expect(restored.sheets[0].validation.map(semantics)).toEqual(
+        snapshot.sheets[0].validation.map(semantics),
+      );
+    } finally {
+      await book.deleteStorage();
+    }
+  },
+);
+
 it('reserves formula work for all areas of an imported whole-number rule', () => {
   const plan = planValidationImport(
     {

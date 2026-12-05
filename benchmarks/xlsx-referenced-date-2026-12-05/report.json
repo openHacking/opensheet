@@ -1,0 +1,779 @@
+{
+  "reader": "LibreOffice 26.8.2.2 9dea406ab7695df6325b11b0e19fdca8db4b7276",
+  "independentReadback": "openpyxl 3.1.5 and worksheet XML",
+  "generator": "python3 scripts/xlsx-referenced-date-fixture.py DATE_SYSTEM NEW.xlsx",
+  "dateSystems": {
+    "1900": [
+      {
+        "file": "source-1900.xlsx",
+        "sha256": "a8b15613b9b0d445d8866d32c638b8f17f0046ef6bd94cc33b4638712527606c",
+        "storedSerials": {
+          "A2": 45351.5,
+          "I1": 45351.75,
+          "A6": -1.0,
+          "H5": null
+        },
+        "rules": [
+          {
+            "range": "A2:A3 C2:C3",
+            "type": "date",
+            "operator": "lessThanOrEqual",
+            "formula1": "$I$1",
+            "formula2": null,
+            "alert": "stop",
+            "allowBlank": false,
+            "showAlert": true
+          },
+          {
+            "range": "D2:D3",
+            "type": "date",
+            "operator": "between",
+            "formula1": "$H2",
+            "formula2": "$I2",
+            "alert": "warning",
+            "allowBlank": false,
+            "showAlert": true
+          },
+          {
+            "range": "E2:E3",
+            "type": "date",
+            "operator": "between",
+            "formula1": "DATE(2024,2,29)",
+            "formula2": "J$1",
+            "alert": "stop",
+            "allowBlank": false,
+            "showAlert": true
+          },
+          {
+            "range": "A6",
+            "type": "date",
+            "operator": "lessThanOrEqual",
+            "formula1": "$I$1",
+            "formula2": null,
+            "alert": "stop",
+            "allowBlank": false,
+            "showAlert": true
+          },
+          {
+            "range": "B6",
+            "type": "date",
+            "operator": "between",
+            "formula1": "-1",
+            "formula2": "$I$1",
+            "alert": "stop",
+            "allowBlank": false,
+            "showAlert": true
+          },
+          {
+            "range": "C6",
+            "type": "date",
+            "operator": "lessThanOrEqual",
+            "formula1": "$I$1+1",
+            "formula2": null,
+            "alert": "stop",
+            "allowBlank": false,
+            "showAlert": true
+          },
+          {
+            "range": "D6",
+            "type": "date",
+            "operator": "lessThanOrEqual",
+            "formula1": "$H$5",
+            "formula2": null,
+            "alert": "stop",
+            "allowBlank": false,
+            "showAlert": true
+          },
+          {
+            "range": "E6",
+            "type": "date",
+            "operator": "between",
+            "formula1": "$H$8",
+            "formula2": "$I$8",
+            "alert": "stop",
+            "allowBlank": false,
+            "showAlert": true
+          }
+        ],
+        "cells": {
+          "I1": "2024-02-29T18:00:00",
+          "J1": "2024-03-02T00:00:00",
+          "A2": "2024-02-29T12:00:00",
+          "C2": "2024-02-27T00:00:00",
+          "D2": "2024-02-28T00:00:00",
+          "E2": "2024-02-29T00:00:00",
+          "H2": "2024-02-25T00:00:00",
+          "I2": "2024-03-01T00:00:00",
+          "A3": "2024-02-26T00:00:00",
+          "C3": "2024-02-28T00:00:00",
+          "D3": "2024-02-29T18:00:00",
+          "E3": "2024-03-01T00:00:00",
+          "H3": "2024-02-26T00:00:00",
+          "I3": "2024-02-29T18:00:00",
+          "H5": "=DATE(2024,2,29)",
+          "A6": -1,
+          "B6": "2024-02-28T00:00:00",
+          "C6": "2024-02-28T00:00:00",
+          "D6": "2024-02-28T00:00:00",
+          "E6": "2024-02-29T18:00:00",
+          "H8": "2024-03-01T00:00:00",
+          "I8": "2024-02-29T18:00:00"
+        }
+      },
+      {
+        "file": "calc-saved-1900.xlsx",
+        "sha256": "ab65e9095c3675490c98360579385466b62c21ab4782e8a627f57d08967a1893",
+        "storedSerials": {
+          "A2": 45351.5,
+          "I1": 45351.75,
+          "A6": -1.0,
+          "H5": 45351.0
+        },
+        "rules": [
+          {
+            "range": "A2:A3 C2:C3",
+            "type": "date",
+            "operator": "lessThanOrEqual",
+            "formula1": "$I$1",
+            "formula2": "0",
+            "alert": "stop",
+            "allowBlank": false,
+            "showAlert": true
+          },
+          {
+            "range": "D2:D3",
+            "type": "date",
+            "operator": "between",
+            "formula1": "$H2",
+            "formula2": "$I2",
+            "alert": "warning",
+            "allowBlank": false,
+            "showAlert": true
+          },
+          {
+            "range": "E2:E3",
+            "type": "date",
+            "operator": "between",
+            "formula1": "DATE(2024,2,29)",
+            "formula2": "J$1",
+            "alert": "stop",
+            "allowBlank": false,
+            "showAlert": true
+          },
+          {
+            "range": "A6",
+            "type": "date",
+            "operator": "lessThanOrEqual",
+            "formula1": "$I$1",
+            "formula2": "0",
+            "alert": "stop",
+            "allowBlank": false,
+            "showAlert": true
+          },
+          {
+            "range": "B6",
+            "type": "date",
+            "operator": "between",
+            "formula1": "-1",
+            "formula2": "$I$1",
+            "alert": "stop",
+            "allowBlank": false,
+            "showAlert": true
+          },
+          {
+            "range": "C6",
+            "type": "date",
+            "operator": "lessThanOrEqual",
+            "formula1": "$I$1+1",
+            "formula2": "0",
+            "alert": "stop",
+            "allowBlank": false,
+            "showAlert": true
+          },
+          {
+            "range": "D6",
+            "type": "date",
+            "operator": "lessThanOrEqual",
+            "formula1": "$H$5",
+            "formula2": "0",
+            "alert": "stop",
+            "allowBlank": false,
+            "showAlert": true
+          },
+          {
+            "range": "E6",
+            "type": "date",
+            "operator": "between",
+            "formula1": "$H$8",
+            "formula2": "$I$8",
+            "alert": "stop",
+            "allowBlank": false,
+            "showAlert": true
+          }
+        ],
+        "cells": {
+          "I1": "2024-02-29T18:00:00",
+          "J1": "2024-03-02T00:00:00",
+          "A2": "2024-02-29T12:00:00",
+          "C2": "2024-02-27T00:00:00",
+          "D2": "2024-02-28T00:00:00",
+          "E2": "2024-02-29T00:00:00",
+          "H2": "2024-02-25T00:00:00",
+          "I2": "2024-03-01T00:00:00",
+          "A3": "2024-02-26T00:00:00",
+          "C3": "2024-02-28T00:00:00",
+          "D3": "2024-02-29T18:00:00",
+          "E3": "2024-03-01T00:00:00",
+          "H3": "2024-02-26T00:00:00",
+          "I3": "2024-02-29T18:00:00",
+          "H5": "=DATE(2024,2,29)",
+          "A6": -1,
+          "B6": "2024-02-28T00:00:00",
+          "C6": "2024-02-28T00:00:00",
+          "D6": "2024-02-28T00:00:00",
+          "E6": "2024-02-29T18:00:00",
+          "H8": "2024-03-01T00:00:00",
+          "I8": "2024-02-29T18:00:00"
+        }
+      },
+      {
+        "file": "opensheet-export-1900.xlsx",
+        "sha256": "5e75e6727fb3029994d96137dba2f1d9a681ce3124106eadac1b2c4c5b7f2aed",
+        "storedSerials": {
+          "A2": 45351.0,
+          "I1": 45351.0,
+          "A6": -1.0,
+          "H5": null
+        },
+        "rules": [
+          {
+            "range": "A2:A3",
+            "type": "date",
+            "operator": "lessThanOrEqual",
+            "formula1": "$I$1",
+            "formula2": null,
+            "alert": "stop",
+            "allowBlank": false,
+            "showAlert": true
+          },
+          {
+            "range": "C2:C3",
+            "type": "date",
+            "operator": "lessThanOrEqual",
+            "formula1": "$I$1",
+            "formula2": null,
+            "alert": "stop",
+            "allowBlank": false,
+            "showAlert": true
+          },
+          {
+            "range": "D2:D3",
+            "type": "date",
+            "operator": "between",
+            "formula1": "$H2",
+            "formula2": "$I2",
+            "alert": "warning",
+            "allowBlank": false,
+            "showAlert": true
+          },
+          {
+            "range": "E2:E3",
+            "type": "date",
+            "operator": "between",
+            "formula1": "45351",
+            "formula2": "J$1",
+            "alert": "stop",
+            "allowBlank": false,
+            "showAlert": true
+          }
+        ],
+        "cells": {
+          "I1": "2024-02-29T00:00:00",
+          "J1": "2024-03-02T00:00:00",
+          "A2": "2024-02-29T00:00:00",
+          "C2": "2024-02-27T00:00:00",
+          "D2": "2024-02-28T00:00:00",
+          "E2": "2024-02-29T00:00:00",
+          "H2": "2024-02-25T00:00:00",
+          "I2": "2024-03-01T00:00:00",
+          "A3": "2024-02-26T00:00:00",
+          "C3": "2024-02-28T00:00:00",
+          "D3": "2024-02-29T18:00:00",
+          "E3": "2024-03-01T00:00:00",
+          "H3": "2024-02-26T00:00:00",
+          "I3": "2024-02-29T18:00:00",
+          "H5": "=DATE(2024,2,29)",
+          "A6": -1,
+          "B6": "2024-02-28T00:00:00",
+          "C6": "2024-02-28T00:00:00",
+          "D6": "2024-02-28T00:00:00",
+          "E6": "2024-02-29T18:00:00",
+          "H8": "2024-03-01T00:00:00",
+          "I8": "2024-02-29T18:00:00"
+        }
+      },
+      {
+        "file": "opensheet-calc-saved-1900.xlsx",
+        "sha256": "ea399b6d2ac458568828477fc0b658032d772d0731c86b4df750f3e54b6f4a39",
+        "storedSerials": {
+          "A2": 45351.0,
+          "I1": 45351.0,
+          "A6": -1.0,
+          "H5": 45351.0
+        },
+        "rules": [
+          {
+            "range": "A2:A3",
+            "type": "date",
+            "operator": "lessThanOrEqual",
+            "formula1": "$I$1",
+            "formula2": "0",
+            "alert": "stop",
+            "allowBlank": false,
+            "showAlert": true
+          },
+          {
+            "range": "C2:C3",
+            "type": "date",
+            "operator": "lessThanOrEqual",
+            "formula1": "$I$1",
+            "formula2": "0",
+            "alert": "stop",
+            "allowBlank": false,
+            "showAlert": true
+          },
+          {
+            "range": "D2:D3",
+            "type": "date",
+            "operator": "between",
+            "formula1": "$H2",
+            "formula2": "$I2",
+            "alert": "warning",
+            "allowBlank": false,
+            "showAlert": true
+          },
+          {
+            "range": "E2:E3",
+            "type": "date",
+            "operator": "between",
+            "formula1": "45351",
+            "formula2": "J$1",
+            "alert": "stop",
+            "allowBlank": false,
+            "showAlert": true
+          }
+        ],
+        "cells": {
+          "I1": "2024-02-29T00:00:00",
+          "J1": "2024-03-02T00:00:00",
+          "A2": "2024-02-29T00:00:00",
+          "C2": "2024-02-27T00:00:00",
+          "D2": "2024-02-28T00:00:00",
+          "E2": "2024-02-29T00:00:00",
+          "H2": "2024-02-25T00:00:00",
+          "I2": "2024-03-01T00:00:00",
+          "A3": "2024-02-26T00:00:00",
+          "C3": "2024-02-28T00:00:00",
+          "D3": "2024-02-29T18:00:00",
+          "E3": "2024-03-01T00:00:00",
+          "H3": "2024-02-26T00:00:00",
+          "I3": "2024-02-29T18:00:00",
+          "H5": "=DATE(2024,2,29)",
+          "A6": -1,
+          "B6": "2024-02-28T00:00:00",
+          "C6": "2024-02-28T00:00:00",
+          "D6": "2024-02-28T00:00:00",
+          "E6": "2024-02-29T18:00:00",
+          "H8": "2024-03-01T00:00:00",
+          "I8": "2024-02-29T18:00:00"
+        }
+      }
+    ],
+    "1904": [
+      {
+        "file": "source-1904.xlsx",
+        "sha256": "50b7835215627758b2a0870cdb3328735b576c516fd34a826387e098d1d5b315",
+        "storedSerials": {
+          "A2": 43889.5,
+          "I1": 43889.75,
+          "A6": -1.0,
+          "H5": null
+        },
+        "rules": [
+          {
+            "range": "A2:A3 C2:C3",
+            "type": "date",
+            "operator": "lessThanOrEqual",
+            "formula1": "$I$1",
+            "formula2": null,
+            "alert": "stop",
+            "allowBlank": false,
+            "showAlert": true
+          },
+          {
+            "range": "D2:D3",
+            "type": "date",
+            "operator": "between",
+            "formula1": "$H2",
+            "formula2": "$I2",
+            "alert": "warning",
+            "allowBlank": false,
+            "showAlert": true
+          },
+          {
+            "range": "E2:E3",
+            "type": "date",
+            "operator": "between",
+            "formula1": "DATE(2024,2,29)",
+            "formula2": "J$1",
+            "alert": "stop",
+            "allowBlank": false,
+            "showAlert": true
+          },
+          {
+            "range": "A6",
+            "type": "date",
+            "operator": "lessThanOrEqual",
+            "formula1": "$I$1",
+            "formula2": null,
+            "alert": "stop",
+            "allowBlank": false,
+            "showAlert": true
+          },
+          {
+            "range": "B6",
+            "type": "date",
+            "operator": "between",
+            "formula1": "-1",
+            "formula2": "$I$1",
+            "alert": "stop",
+            "allowBlank": false,
+            "showAlert": true
+          },
+          {
+            "range": "C6",
+            "type": "date",
+            "operator": "lessThanOrEqual",
+            "formula1": "$I$1+1",
+            "formula2": null,
+            "alert": "stop",
+            "allowBlank": false,
+            "showAlert": true
+          },
+          {
+            "range": "D6",
+            "type": "date",
+            "operator": "lessThanOrEqual",
+            "formula1": "$H$5",
+            "formula2": null,
+            "alert": "stop",
+            "allowBlank": false,
+            "showAlert": true
+          },
+          {
+            "range": "E6",
+            "type": "date",
+            "operator": "between",
+            "formula1": "$H$8",
+            "formula2": "$I$8",
+            "alert": "stop",
+            "allowBlank": false,
+            "showAlert": true
+          }
+        ],
+        "cells": {
+          "I1": "2024-02-29T18:00:00",
+          "J1": "2024-03-02T00:00:00",
+          "A2": "2024-02-29T12:00:00",
+          "C2": "2024-02-27T00:00:00",
+          "D2": "2024-02-28T00:00:00",
+          "E2": "2024-02-29T00:00:00",
+          "H2": "2024-02-25T00:00:00",
+          "I2": "2024-03-01T00:00:00",
+          "A3": "2024-02-26T00:00:00",
+          "C3": "2024-02-28T00:00:00",
+          "D3": "2024-02-29T18:00:00",
+          "E3": "2024-03-01T00:00:00",
+          "H3": "2024-02-26T00:00:00",
+          "I3": "2024-02-29T18:00:00",
+          "H5": "=DATE(2024,2,29)",
+          "A6": -1,
+          "B6": "2024-02-28T00:00:00",
+          "C6": "2024-02-28T00:00:00",
+          "D6": "2024-02-28T00:00:00",
+          "E6": "2024-02-29T18:00:00",
+          "H8": "2024-03-01T00:00:00",
+          "I8": "2024-02-29T18:00:00"
+        }
+      },
+      {
+        "file": "calc-saved-1904.xlsx",
+        "sha256": "3776c8d28652987fd94fe71f6641ad712ec43c6ecc80c540f67025e3d5ebb671",
+        "storedSerials": {
+          "A2": 43889.5,
+          "I1": 43889.75,
+          "A6": -1.0,
+          "H5": 43889.0
+        },
+        "rules": [
+          {
+            "range": "A2:A3 C2:C3",
+            "type": "date",
+            "operator": "lessThanOrEqual",
+            "formula1": "$I$1",
+            "formula2": "0",
+            "alert": "stop",
+            "allowBlank": false,
+            "showAlert": true
+          },
+          {
+            "range": "D2:D3",
+            "type": "date",
+            "operator": "between",
+            "formula1": "$H2",
+            "formula2": "$I2",
+            "alert": "warning",
+            "allowBlank": false,
+            "showAlert": true
+          },
+          {
+            "range": "E2:E3",
+            "type": "date",
+            "operator": "between",
+            "formula1": "DATE(2024,2,29)",
+            "formula2": "J$1",
+            "alert": "stop",
+            "allowBlank": false,
+            "showAlert": true
+          },
+          {
+            "range": "A6",
+            "type": "date",
+            "operator": "lessThanOrEqual",
+            "formula1": "$I$1",
+            "formula2": "0",
+            "alert": "stop",
+            "allowBlank": false,
+            "showAlert": true
+          },
+          {
+            "range": "B6",
+            "type": "date",
+            "operator": "between",
+            "formula1": "-1",
+            "formula2": "$I$1",
+            "alert": "stop",
+            "allowBlank": false,
+            "showAlert": true
+          },
+          {
+            "range": "C6",
+            "type": "date",
+            "operator": "lessThanOrEqual",
+            "formula1": "$I$1+1",
+            "formula2": "0",
+            "alert": "stop",
+            "allowBlank": false,
+            "showAlert": true
+          },
+          {
+            "range": "D6",
+            "type": "date",
+            "operator": "lessThanOrEqual",
+            "formula1": "$H$5",
+            "formula2": "0",
+            "alert": "stop",
+            "allowBlank": false,
+            "showAlert": true
+          },
+          {
+            "range": "E6",
+            "type": "date",
+            "operator": "between",
+            "formula1": "$H$8",
+            "formula2": "$I$8",
+            "alert": "stop",
+            "allowBlank": false,
+            "showAlert": true
+          }
+        ],
+        "cells": {
+          "I1": "2024-02-29T18:00:00",
+          "J1": "2024-03-02T00:00:00",
+          "A2": "2024-02-29T12:00:00",
+          "C2": "2024-02-27T00:00:00",
+          "D2": "2024-02-28T00:00:00",
+          "E2": "2024-02-29T00:00:00",
+          "H2": "2024-02-25T00:00:00",
+          "I2": "2024-03-01T00:00:00",
+          "A3": "2024-02-26T00:00:00",
+          "C3": "2024-02-28T00:00:00",
+          "D3": "2024-02-29T18:00:00",
+          "E3": "2024-03-01T00:00:00",
+          "H3": "2024-02-26T00:00:00",
+          "I3": "2024-02-29T18:00:00",
+          "H5": "=DATE(2024,2,29)",
+          "A6": -1,
+          "B6": "2024-02-28T00:00:00",
+          "C6": "2024-02-28T00:00:00",
+          "D6": "2024-02-28T00:00:00",
+          "E6": "2024-02-29T18:00:00",
+          "H8": "2024-03-01T00:00:00",
+          "I8": "2024-02-29T18:00:00"
+        }
+      },
+      {
+        "file": "opensheet-export-1904.xlsx",
+        "sha256": "0b936bd7d33de27793a86ecce52ba08dd8ebeabb09fa7051426434c4a94a817a",
+        "storedSerials": {
+          "A2": 43889.0,
+          "I1": 43889.0,
+          "A6": -1.0,
+          "H5": null
+        },
+        "rules": [
+          {
+            "range": "A2:A3",
+            "type": "date",
+            "operator": "lessThanOrEqual",
+            "formula1": "$I$1",
+            "formula2": null,
+            "alert": "stop",
+            "allowBlank": false,
+            "showAlert": true
+          },
+          {
+            "range": "C2:C3",
+            "type": "date",
+            "operator": "lessThanOrEqual",
+            "formula1": "$I$1",
+            "formula2": null,
+            "alert": "stop",
+            "allowBlank": false,
+            "showAlert": true
+          },
+          {
+            "range": "D2:D3",
+            "type": "date",
+            "operator": "between",
+            "formula1": "$H2",
+            "formula2": "$I2",
+            "alert": "warning",
+            "allowBlank": false,
+            "showAlert": true
+          },
+          {
+            "range": "E2:E3",
+            "type": "date",
+            "operator": "between",
+            "formula1": "43889",
+            "formula2": "J$1",
+            "alert": "stop",
+            "allowBlank": false,
+            "showAlert": true
+          }
+        ],
+        "cells": {
+          "I1": "2024-02-29T00:00:00",
+          "J1": "2024-03-02T00:00:00",
+          "A2": "2024-02-29T00:00:00",
+          "C2": "2024-02-27T00:00:00",
+          "D2": "2024-02-28T00:00:00",
+          "E2": "2024-02-29T00:00:00",
+          "H2": "2024-02-25T00:00:00",
+          "I2": "2024-03-01T00:00:00",
+          "A3": "2024-02-26T00:00:00",
+          "C3": "2024-02-28T00:00:00",
+          "D3": "2024-02-29T18:00:00",
+          "E3": "2024-03-01T00:00:00",
+          "H3": "2024-02-26T00:00:00",
+          "I3": "2024-02-29T18:00:00",
+          "H5": "=DATE(2024,2,29)",
+          "A6": -1,
+          "B6": "2024-02-28T00:00:00",
+          "C6": "2024-02-28T00:00:00",
+          "D6": "2024-02-28T00:00:00",
+          "E6": "2024-02-29T18:00:00",
+          "H8": "2024-03-01T00:00:00",
+          "I8": "2024-02-29T18:00:00"
+        }
+      },
+      {
+        "file": "opensheet-calc-saved-1904.xlsx",
+        "sha256": "15d18ed3db65003a75be9a9b78138f80707546f73fb09a960f5ebcb690a6280b",
+        "storedSerials": {
+          "A2": 43889.0,
+          "I1": 43889.0,
+          "A6": -1.0,
+          "H5": 43889.0
+        },
+        "rules": [
+          {
+            "range": "A2:A3",
+            "type": "date",
+            "operator": "lessThanOrEqual",
+            "formula1": "$I$1",
+            "formula2": "0",
+            "alert": "stop",
+            "allowBlank": false,
+            "showAlert": true
+          },
+          {
+            "range": "C2:C3",
+            "type": "date",
+            "operator": "lessThanOrEqual",
+            "formula1": "$I$1",
+            "formula2": "0",
+            "alert": "stop",
+            "allowBlank": false,
+            "showAlert": true
+          },
+          {
+            "range": "D2:D3",
+            "type": "date",
+            "operator": "between",
+            "formula1": "$H2",
+            "formula2": "$I2",
+            "alert": "warning",
+            "allowBlank": false,
+            "showAlert": true
+          },
+          {
+            "range": "E2:E3",
+            "type": "date",
+            "operator": "between",
+            "formula1": "43889",
+            "formula2": "J$1",
+            "alert": "stop",
+            "allowBlank": false,
+            "showAlert": true
+          }
+        ],
+        "cells": {
+          "I1": "2024-02-29T00:00:00",
+          "J1": "2024-03-02T00:00:00",
+          "A2": "2024-02-29T00:00:00",
+          "C2": "2024-02-27T00:00:00",
+          "D2": "2024-02-28T00:00:00",
+          "E2": "2024-02-29T00:00:00",
+          "H2": "2024-02-25T00:00:00",
+          "I2": "2024-03-01T00:00:00",
+          "A3": "2024-02-26T00:00:00",
+          "C3": "2024-02-28T00:00:00",
+          "D3": "2024-02-29T18:00:00",
+          "E3": "2024-03-01T00:00:00",
+          "H3": "2024-02-26T00:00:00",
+          "I3": "2024-02-29T18:00:00",
+          "H5": "=DATE(2024,2,29)",
+          "A6": -1,
+          "B6": "2024-02-28T00:00:00",
+          "C6": "2024-02-28T00:00:00",
+          "D6": "2024-02-28T00:00:00",
+          "E6": "2024-02-29T18:00:00",
+          "H8": "2024-03-01T00:00:00",
+          "I8": "2024-02-29T18:00:00"
+        }
+      }
+    ]
+  }
+}

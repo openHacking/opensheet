@@ -927,7 +927,7 @@ function convertSheetJS(
           message: 'Numeric validation rules imported from XLSX decimal rules',
           count: decimals,
         });
-      for (const domain of ['decimal', 'whole', 'time'] as const) {
+      for (const domain of ['decimal', 'whole', 'time', 'date'] as const) {
         const count = plan.referencedRules[domain];
         if (!count) continue;
         const limits =

@@ -10,9 +10,12 @@ export function serialFromUtc(time: number, system: DateSystem): number {
   return days + (days >= 60 ? 1 : 0);
 }
 
+export function xlsxDateEnd(system: DateSystem): number {
+  return system === '1904' ? 2_957_004 : 2_958_466;
+}
+
 export function isXlsxDateBound(value: number, system: DateSystem): boolean {
-  const end = system === '1904' ? 2_957_004 : 2_958_466;
-  return value >= 0 && value < end && isXlsxDecimalBound(value);
+  return value >= 0 && value < xlsxDateEnd(system) && isXlsxDecimalBound(value);
 }
 
 /** Fold a literal calendar date in the source epoch without evaluating a workbook formula. */

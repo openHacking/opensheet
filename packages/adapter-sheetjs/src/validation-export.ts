@@ -177,7 +177,7 @@ export function planValidationExport(
   let formulas = 0;
   let wholeRules = 0;
   let timeRules = 0;
-  const referencedRules = { decimal: 0, whole: 0, time: 0 };
+  const referencedRules = { decimal: 0, whole: 0, time: 0, date: 0 };
   for (const entry of entries) {
     const { rule, range } = entry;
     // Excel applies a single validation per cell. Retaining only one of several
@@ -200,7 +200,7 @@ export function planValidationExport(
       continue;
     }
     if (rule.kind === 'formula') {
-      const referenced = exportReferencedNumeric(rule.expression, start, range);
+      const referenced = exportReferencedNumeric(rule.expression, start, range, dateSystem);
       if (
         referenced &&
         referenced.dependencies.every(
@@ -317,7 +317,7 @@ export function reportValidationExport(
       count: plan.timeRules,
     });
   if (status !== 'skipped') {
-    for (const domain of ['decimal', 'whole', 'time'] as const) {
+    for (const domain of ['decimal', 'whole', 'time', 'date'] as const) {
       const count = plan.referencedRules[domain];
       if (!count) continue;
       const limits = domain === 'time' ? ' Some editors accept elapsed times.' : '';

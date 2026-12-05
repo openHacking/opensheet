@@ -1,5 +1,6 @@
-import { matchesValidationRule, type CellValue } from '@opensheetjs/core';
+import { matchesValidationRule, type CellValue, type WorkbookFile } from '@opensheetjs/core';
 import { parseFormula, printFormula, type AST } from '@opensheetjs/formula';
+import { isXlsxDateBound, parseXlsxDateBound, xlsxDateEnd } from './date-serial.js';
 import {
   decimalOperators,
   isXlsxDecimalBound,
@@ -16,16 +17,18 @@ import { xlsxCellDependency, type XlsxFormulaTarget } from './xlsx-targets.js';
 type Operator = keyof typeof decimalOperators;
 type Dependency = NonNullable<ReturnType<typeof xlsxCellDependency>>;
 type Operand = number | string;
-type Domain = 'decimal' | 'whole' | 'time';
+type Domain = 'decimal' | 'whole' | 'time' | 'date';
+type DateSystem = WorkbookFile['dateSystem'];
 export const referencedValidationLabels: Record<Domain, string> = {
   decimal: 'Decimal',
   whole: 'Whole-number',
   time: 'Time',
+  date: 'Date',
 };
 const comparisons = { eq: '=', neq: '<>', lt: '<', lte: '<=', gt: '>', gte: '>=' } as const;
 
-function isDayFraction(value: CellValue) {
-  return typeof value === 'number' && value >= 0 && value < 1;
+function isSerialInRange(value: CellValue, end: number) {
+  return typeof value === 'number' && value >= 0 && value < end;
 }
 
 function isInterval(operator: Operator) {
@@ -38,8 +41,16 @@ function referencedNumeric(
   first: Operand,
   second: Operand | undefined,
   target: XlsxFormulaTarget,
+  dateSystem?: DateSystem,
 ) {
   if (isInterval(operator) !== (second !== undefined)) return;
+  const serialEnd =
+    domain === 'time'
+      ? 1
+      : domain === 'date' && dateSystem !== undefined
+        ? xlsxDateEnd(dateSystem)
+        : undefined;
+  if (domain === 'date' && serialEnd === undefined) return;
   const operands = [first, ...(second === undefined ? [] : [second])];
   const dependencies = new Map<string, Dependency>();
   for (const operand of operands) {
@@ -64,8 +75,8 @@ function referencedNumeric(
       const references = [cell, ...dependencies.keys()];
       const tests = references.flatMap((ref) => [`ISNUMBER(${ref})`, `NOT(ISLOGICAL(${ref}))`]);
       if (domain === 'whole') tests.push(`${cell}=INT(${cell})`);
-      if (domain === 'time') {
-        for (const ref of references) tests.push(`${ref}>=0`, `${ref}<1`);
+      if (serialEnd !== undefined) {
+        for (const ref of references) tests.push(`${ref}>=0`, `${ref}<${serialEnd}`);
         if (secondFormula !== undefined) tests.push(`${firstFormula}<=${secondFormula}`);
       }
       if (operator === 'between') {
@@ -88,10 +99,10 @@ function referencedNumeric(
       if (typeof left !== 'number' || (right !== undefined && typeof right !== 'number'))
         return false;
       if (
-        domain === 'time' &&
-        (!isDayFraction(value) ||
-          !isDayFraction(left) ||
-          (right !== undefined && (!isDayFraction(right) || left > right)))
+        serialEnd !== undefined &&
+        (!isSerialInRange(value, serialEnd) ||
+          !isSerialInRange(left, serialEnd) ||
+          (right !== undefined && (!isSerialInRange(right, serialEnd) || left > right)))
       )
         return false;
       return matchesValidationRule(
@@ -115,25 +126,29 @@ export function importReferencedNumeric(
   first: string,
   second: string | undefined,
   target: XlsxFormulaTarget,
+  dateSystem?: DateSystem,
 ) {
   const read = (input: string): Operand | undefined => {
     const value = input.trim().replace(/^=\s*/, '').toUpperCase();
     if (/^\$?[A-Z]{1,3}\$?[1-9]\d{0,6}$/.test(value)) return value;
+    if (domain === 'date')
+      return dateSystem === undefined ? undefined : parseXlsxDateBound(value, dateSystem);
     return domain === 'time' ? parseXlsxTimeBound(value) : parseXlsxDecimalLiteral(value);
   };
   const left = read(first);
   const right = second === undefined ? undefined : read(second);
   if (left !== undefined && (second === undefined || right !== undefined))
-    return referencedNumeric(domain, operator, left, right, target);
+    return referencedNumeric(domain, operator, left, right, target, dateSystem);
 }
 
-function readOperand(node: AST, domain: Domain): Operand | undefined {
+function readOperand(node: AST, domain: Domain, dateSystem: DateSystem): Operand | undefined {
   if (node.kind === 'ref' && node.sheet === undefined) return printFormula(node);
   if (domain === 'time') return numericValidationBound(node, 'time');
   const literal = node.kind === 'unary' && node.op === '-' ? node.value : node;
   if (literal.kind !== 'literal' || typeof literal.value !== 'number') return;
   const value = literal === node ? literal.value : -literal.value;
-  if (isXlsxDecimalBound(value)) return value;
+  if (domain === 'date' ? isXlsxDateBound(value, dateSystem) : isXlsxDecimalBound(value))
+    return value;
 }
 
 /** Restore a numeric validation only when the native predicate matches the generated form. */
@@ -141,6 +156,7 @@ export function exportReferencedNumeric(
   expression: string,
   cell: string,
   target: XlsxFormulaTarget,
+  dateSystem: DateSystem,
 ) {
   if (expression.length > 384 || !/^\s*=?\s*AND\s*\(\s*ISNUMBER\s*\(/i.test(expression)) return;
   try {
@@ -157,8 +173,8 @@ export function exportReferencedNumeric(
         limit.args.length === 2 &&
         (limit.name === 'MIN' || limit.name === 'MAX')
       ) {
-        const left = readOperand(limit.args[0], domain);
-        const right = readOperand(limit.args[1], domain);
+        const left = readOperand(limit.args[0], domain, dateSystem);
+        const right = readOperand(limit.args[1], domain, dateSystem);
         if (left !== undefined && right !== undefined)
           return referencedNumeric(
             domain,
@@ -166,18 +182,19 @@ export function exportReferencedNumeric(
             left,
             right,
             target,
+            dateSystem,
           );
       } else {
-        const operand = readOperand(limit, domain);
+        const operand = readOperand(limit, domain, dateSystem);
         const operator = (Object.keys(comparisons) as Array<keyof typeof comparisons>).find(
           (key) => comparisons[key] === firstComparison.op,
         );
         if (operator && operand !== undefined)
-          return referencedNumeric(domain, operator, operand, undefined, target);
+          return referencedNumeric(domain, operator, operand, undefined, target, dateSystem);
       }
     };
     const printed = printFormula(tree);
-    for (const domain of ['decimal', 'whole', 'time'] as const) {
+    for (const domain of ['decimal', 'whole', 'time', 'date'] as const) {
       const rule = decode(domain);
       if (rule && printed === printFormula(parseFormula(rule.expression(cell)))) return rule;
     }
