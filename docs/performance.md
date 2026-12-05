@@ -1,5 +1,21 @@
 # Performance Lab protocol
 
+## Paired timing for native binary export (2026-12-05)
+
+Three alternating pairs per browser compare the codec from `bd66c7b` with `dafa151`. Each fresh context runs `Workbook.streamBinary()` against a real storage Worker and IndexedDB. The 32-page workbook contains 65,536 cells. Half of the pages require a style ID remap and half have an imported formula cache. The harness finishes pending storage compaction before each phase, then exports once to warm up and three times for measurement at the imported revision and again after a cell edit. [Harness](../scripts/native-export-browser-paired.mjs).
+
+Each range gives the three per-context medians in milliseconds. The timed interval includes Worker requests, page preparation, compression and stream consumption. A separate reader checks all cells and verifies page order, format, notes, styles and the expected formula-cache policy after each export. Within each browser, the file sizes match across variants for both revisions.
+
+| Browser | Imported revision before | Imported revision after | Edited revision before | Edited revision after |
+| --- | ---: | ---: | ---: | ---: |
+| Chromium 153.0.8010.12 | 179.2–184.3 | 75.4–76.7 | 181.8–182.5 | 76.4–77.1 |
+| Firefox 155.0 | 142–143 | 96–97 | 143–160 | 96–100 |
+| WebKit 26.6 | 152 | 105–107 | 145–148 | 100–107 |
+
+The runs use one local Apple M4 with bundled source and headless browsers. Fixture setup, compaction, verification, download handling and memory sampling are outside the timed interval. [Chromium samples](../benchmarks/native-export-paired-2026-12-05/chromium.json), [Firefox samples](../benchmarks/native-export-paired-2026-12-05/firefox.json), [WebKit samples](../benchmarks/native-export-paired-2026-12-05/webkit.json).
+
+Run `node scripts/native-export-browser-paired.mjs NEW.json bd66c7b chromium dafa151` or select `firefox` or `webkit`.
+
 ## Packed pages in native binary export (2026-12-05)
 
 Binary export reuses validated encoded pages when their style references and formula caches match the backup. For eligible pages that need a style ID remap or stale-cache removal, it rewrites the metadata header and copies the packed column sections unchanged. Pages with inline columns, noncanonical padding or unmappable style tables keep the existing materialization path.

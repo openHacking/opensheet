@@ -1,0 +1,232 @@
+{
+  "startedAt": "2026-12-05T08:42:24.567Z",
+  "commits": {
+    "baseline": "bd66c7b2488f4b30f9c3c503202f7baa89dad618",
+    "candidate": "dafa1517fa1047fc6e38aa7a8c517e1472af1522"
+  },
+  "source": {
+    "algorithm": "sha256-path-length-content-v1",
+    "files": 511,
+    "sha256": "b727f99c26339073d1264ea7ff004a2169ecbcf0d9056e6b226e63e5bafc8c6f"
+  },
+  "browserName": "chromium",
+  "node": "v22.19.0",
+  "host": {
+    "cpu": "Apple M4",
+    "platform": "darwin/arm64/25.5.0"
+  },
+  "fixture": {
+    "pages": 32,
+    "rowsPerPage": 64,
+    "columns": 32,
+    "passes": 3,
+    "pairs": 3
+  },
+  "bundles": {
+    "baseline": {
+      "client": "ffbdde8fc31d9d2e4eb125e25899d131675be4e2779a6ff0a96ab6d9221aad6d",
+      "worker": "d4550fdf496b74fb727abb4b4f2121987b5d7c93fa083b722d98091b7ddec54a",
+      "codec": "06a24e5354e3a1c5ed6cc3f347e2a40ff5b841ba399b98f5033d2be7644a6303"
+    },
+    "candidate": {
+      "client": "e196178b7f1c94b2edc0e5f9c90a7a971646ee37cf2fc08614434e77fc6b682a",
+      "worker": "48ff9548d00e944a4981c46575cc0144e3c6b7c2d4aaee3c1e2fdd53f01576d7",
+      "codec": "15a5e177ada0607f4a38d591ffbd1c3f674d93e777cf7591e44b30f0abbfb641"
+    }
+  },
+  "samples": [
+    {
+      "pair": 0,
+      "variant": "baseline",
+      "elapsedMs": {
+        "importedRevision": [
+          182.9000005722046,
+          179.19999980926514,
+          171
+        ],
+        "editedRevision": [
+          201.5,
+          141.9000005722046,
+          182.39999961853027
+        ]
+      },
+      "fileBytes": {
+        "importedRevision": [
+          380015,
+          380015,
+          380015
+        ],
+        "editedRevision": [
+          379181,
+          379181,
+          379181
+        ]
+      },
+      "verifiedCells": {
+        "importedRevision": 262144,
+        "editedRevision": 262144
+      }
+    },
+    {
+      "pair": 0,
+      "variant": "candidate",
+      "elapsedMs": {
+        "importedRevision": [
+          76.59999942779541,
+          75.29999923706055,
+          75.60000038146973
+        ],
+        "editedRevision": [
+          77.89999961853027,
+          77.10000038146973,
+          75.69999980926514
+        ]
+      },
+      "fileBytes": {
+        "importedRevision": [
+          380015,
+          380015,
+          380015
+        ],
+        "editedRevision": [
+          379181,
+          379181,
+          379181
+        ]
+      },
+      "verifiedCells": {
+        "importedRevision": 262144,
+        "editedRevision": 262144
+      }
+    },
+    {
+      "pair": 1,
+      "variant": "candidate",
+      "elapsedMs": {
+        "importedRevision": [
+          77.19999980926514,
+          76.69999980926514,
+          74.90000057220459
+        ],
+        "editedRevision": [
+          79,
+          76.59999942779541,
+          74.69999980926514
+        ]
+      },
+      "fileBytes": {
+        "importedRevision": [
+          380015,
+          380015,
+          380015
+        ],
+        "editedRevision": [
+          379181,
+          379181,
+          379181
+        ]
+      },
+      "verifiedCells": {
+        "importedRevision": 262144,
+        "editedRevision": 262144
+      }
+    },
+    {
+      "pair": 1,
+      "variant": "baseline",
+      "elapsedMs": {
+        "importedRevision": [
+          184.30000019073486,
+          194.39999961853027,
+          172.5
+        ],
+        "editedRevision": [
+          204,
+          143.30000019073486,
+          182.5
+        ]
+      },
+      "fileBytes": {
+        "importedRevision": [
+          380015,
+          380015,
+          380015
+        ],
+        "editedRevision": [
+          379181,
+          379181,
+          379181
+        ]
+      },
+      "verifiedCells": {
+        "importedRevision": 262144,
+        "editedRevision": 262144
+      }
+    },
+    {
+      "pair": 2,
+      "variant": "baseline",
+      "elapsedMs": {
+        "importedRevision": [
+          187.5,
+          178,
+          180.30000019073486
+        ],
+        "editedRevision": [
+          202.30000019073486,
+          145.69999980926514,
+          181.80000019073486
+        ]
+      },
+      "fileBytes": {
+        "importedRevision": [
+          380015,
+          380015,
+          380015
+        ],
+        "editedRevision": [
+          379181,
+          379181,
+          379181
+        ]
+      },
+      "verifiedCells": {
+        "importedRevision": 262144,
+        "editedRevision": 262144
+      }
+    },
+    {
+      "pair": 2,
+      "variant": "candidate",
+      "elapsedMs": {
+        "importedRevision": [
+          76.69999980926514,
+          75.40000057220459,
+          74.89999961853027
+        ],
+        "editedRevision": [
+          78.69999980926514,
+          76.39999961853027,
+          74
+        ]
+      },
+      "fileBytes": {
+        "importedRevision": [
+          380015,
+          380015,
+          380015
+        ],
+        "editedRevision": [
+          379181,
+          379181,
+          379181
+        ]
+      },
+      "verifiedCells": {
+        "importedRevision": 262144,
+        "editedRevision": 262144
+      }
+    }
+  ],
+  "browser": "153.0.8010.12"
+}
