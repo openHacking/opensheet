@@ -24,7 +24,7 @@ import {
   type ListValue,
 } from './validation-list.js';
 import { constantBooleanCall, validationFormula } from './validation-formula.js';
-import { importReferencedDecimal } from './validation-referenced.js';
+import { importReferencedNumeric } from './validation-referenced.js';
 import {
   isXlsxWholeBound,
   numericValidationFormula,
@@ -48,7 +48,7 @@ type MappedRule = {
   numericDomain?: NumericValidationDomain;
   listSource?: 'inline' | 'range';
   predicate?: NonNullable<ReturnType<typeof validationFormula>>;
-  referenced?: NonNullable<ReturnType<typeof importReferencedDecimal>>;
+  referenced?: NonNullable<ReturnType<typeof importReferencedNumeric>>;
 };
 type Candidate = MappedRule & {
   ranges: Rect[];
@@ -188,8 +188,12 @@ function parseRule(
     needSecond ? formulas[2] === undefined : formulas[2] !== undefined && formulas[2].trim() !== '0'
   )
     return;
-  if (type === 'decimal' && (first === undefined || (needSecond && second === undefined))) {
-    const referenced = importReferencedDecimal(
+  if (
+    (type === 'decimal' || type === 'whole') &&
+    (first === undefined || (needSecond && second === undefined))
+  ) {
+    const referenced = importReferencedNumeric(
+      type,
       operator,
       xmlAttribute(formulas[1]),
       needSecond ? xmlAttribute(formulas[2]) : undefined,
@@ -458,6 +462,7 @@ export function planValidationImport(
       let textLengths = 0;
       let formulas = 0;
       let referencedDecimals = 0;
+      let referencedWholeRules = 0;
       let inlineLists = 0;
       let rangeLists = 0;
       const presentation = { customMessages: 0, hiddenDropdown: 0, informationAlert: 0 };
@@ -517,7 +522,8 @@ export function planValidationImport(
             rows = Math.max(rows, range.endRow);
             columns = Math.max(columns, range.endColumn);
           }
-          if (referenced) referencedDecimals++;
+          if (referenced?.domain === 'whole') referencedWholeRules++;
+          else if (referenced) referencedDecimals++;
           else formulas++;
         }
         cells += area;
@@ -537,7 +543,7 @@ export function planValidationImport(
           columns = Math.max(columns, range.endColumn);
           if (referenced && rule.kind === 'formula') {
             entries.push({
-              id: `xlsx-referenced-decimal-${entries.length + 1}`,
+              id: `xlsx-referenced-${referenced.domain}-${entries.length + 1}`,
               range,
               rule: {
                 ...rule,
@@ -574,6 +580,7 @@ export function planValidationImport(
         textLengths,
         formulas,
         referencedDecimals,
+        referencedWholeRules,
         inlineLists,
         rangeLists,
         presentation,

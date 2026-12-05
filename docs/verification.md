@@ -1,5 +1,13 @@
 # Verification
 
+## XLSX whole-number validation with referenced thresholds (2026-12-05)
+
+An openpyxl workbook contains a shared absolute ceiling over two rectangles, row-relative bounds using mixed anchors, and a fixed lower bound paired with a column-relative upper bound. OpenSheet imports three source rules as four native rectangles. An existing fraction under a hard rule, a fractional literal bound, an arithmetic threshold and a formula-backed reference are reported as unsupported. The fractional cell value and the threshold formula survive import. [Source, workbooks and readback](../benchmarks/xlsx-referenced-whole-2026-12-05/report.json).
+
+Chromium, Firefox and WebKit exercise the openpyxl file and its Calc save. Hard validation rejects fractions and text. Threshold edits revalidate dependent cells and preserve the revision on rejection. A warning survives import and reimport. A transaction updating the ceiling and an affected value commits together. Undo, redo, reopening and the browser download preserve the accepted outcome. The adapter test inserts a row and checks the shifted references and equivalent parsed predicates after reimport. Strict conversion reports the compatibility approximation. [Browser tests](../tests/e2e/xlsx-referenced-whole.spec.ts), [adapter tests](../tests/interop.test.ts).
+
+LibreOffice 26.8.2.2 retains the source rule declarations and all four exported rules on save, including their type, anchors, alert policies and blank settings. Calc adds a zero placeholder to the unused second operand of the one-sided rules. Independent openpyxl readback also verifies the stored values and the recalculated threshold cache. Native Calc and Excel editing behavior remain unverified. Recreate the source with `python3 scripts/xlsx-referenced-whole-fixture.py NEW.xlsx`. [Excel validation reference](https://support.microsoft.com/en-au/excel/get-started/apply-data-validation-to-cells).
+
 ## Browser-process termination during worksheet deletion (2026-12-05)
 
 Chromium, Firefox and WebKit relaunch the same temporary profile after one rewritten formula page commits, while head publication is held, after publication with the Worker reply withheld, and after acknowledgement. The first staged page contains a broken reference. Both rewritten pages are durable before publication. At both pre-publication boundaries the head still points to the original revision. Reopen recovers the exact original head, records, ledger, scratch and redo branch. Committed deletion recovers the new revision and replaces the previous redo branch. The acknowledged case matches the recorded storage snapshot. [Browser tests](../tests/e2e/sheet-delete-browser-crash.spec.ts).

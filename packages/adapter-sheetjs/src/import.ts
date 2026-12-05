@@ -910,6 +910,7 @@ function convertSheetJS(
         plan.preserved -
         plan.wholeRules -
         plan.referencedDecimals -
+        plan.referencedWholeRules -
         plan.timeRules -
         plan.dates -
         plan.inlineLists -
@@ -936,6 +937,17 @@ function convertSheetJS(
           message:
             'Decimal validation with cell references imported as formulas. Editing a threshold can trigger validation of dependent cells.',
           count: plan.referencedDecimals,
+        });
+      if (plan.referencedWholeRules)
+        add(r, {
+          code: 'XLSX_REFERENCED_WHOLE_IMPORTED',
+          feature: 'data-validation',
+          action: 'approximated',
+          severity: 'warning',
+          sheetId: sh.id,
+          message:
+            'Whole-number validation with cell references imported as formulas. Editing a threshold can trigger validation of dependent cells.',
+          count: plan.referencedWholeRules,
         });
       if (plan.wholeRules)
         add(r, {
