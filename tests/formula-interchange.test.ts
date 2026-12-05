@@ -28,7 +28,8 @@ it('preserves supported quoted references and declines unsafe rewrites', () => {
   expect(normalized).toBeDefined();
   expect(evaluateFormula(parseFormula(normalized!), () => 2)).toBe(16);
   expect(normalizeFormulaPrecedence('UNKNOWN(1)^-2', 'spreadsheet')).toBeUndefined();
-  expect(normalizeFormulaPrecedence('1e309^2^2', 'spreadsheet')).toBeUndefined();
+  expect(normalizeFormulaPrecedence('1e309^2^2', 'spreadsheet')).toBe('((#NUM!^2)^2)');
+  expect(normalizeFormulaPrecedence('#LIMIT!^2^2', 'spreadsheet')).toBeUndefined();
   expect(normalizeFormulaPrecedence('A1^', 'spreadsheet')).toBeUndefined();
   for (const profile of ['native', 'spreadsheet'] as const) {
     expect(normalizeFormulaPrecedence('IFS(TRUE,2^3^2,FALSE)', profile)).toBeUndefined();

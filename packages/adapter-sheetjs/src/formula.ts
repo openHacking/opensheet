@@ -1,5 +1,5 @@
 import { normalizeFormulaPrecedence } from '@opensheetjs/core';
-import { functionDefinition } from '@opensheetjs/formula';
+import { functionDefinition, parseNamedFormula } from '@opensheetjs/formula';
 
 /** Calc can reject empty trailing lookup options. Interior slots still carry meaning. */
 function omitTrailingLookupOptions(expression: string): string {
@@ -41,9 +41,32 @@ function omitTrailingLookupOptions(expression: string): string {
   return calls.length ? expression : output + expression.slice(copied);
 }
 
+/** Keep out-of-range numeric literals as numeric errors in spreadsheet readers. */
+function encodeOverflowingLiterals(expression: string): string {
+  if (expression.length > 32768 || !/(?:[eE][+-]?\d{2}|\d{128})/.test(expression))
+    return expression;
+  const tokens =
+    /"(?:[^"]|"")*"|'(?:[^']|'')*'|(?<![\w.$])((?:\d+(?:\.\d*)?|\.\d+)(?:[eE][+-]?\d+)?)(?![\w.$])/g;
+  const encoded = expression.replace(tokens, (token, numeric: string | undefined) =>
+    numeric !== undefined && !Number.isFinite(Number(numeric)) ? '#NUM!' : token,
+  );
+  if (encoded === expression) return expression;
+  try {
+    // The parser must recognize the same tree. This protects identifiers, external
+    // references, structured references and formulas outside the supported grammar.
+    if (
+      JSON.stringify(parseNamedFormula(expression)) === JSON.stringify(parseNamedFormula(encoded))
+    )
+      return encoded;
+  } catch {
+    // Leave formulas that cannot be verified in their original form.
+  }
+  return expression;
+}
+
 /** OOXML requires the future-function prefix for these supported modern functions. */
 export function toXlsxFormula(expression: string): string {
-  return omitTrailingLookupOptions(expression).replace(
+  return omitTrailingLookupOptions(encodeOverflowingLiterals(expression)).replace(
     /"(?:[^"]|"")*"|'(?:[^']|'')*'|(?<![\w.])(?:_xlfn\.)?(CONCAT|TEXTJOIN|TEXTBEFORE|TEXTAFTER|IFNA|IFS|DAYS|XLOOKUP|XMATCH|CEILING\.MATH|FLOOR\.MATH|ISOWEEKNUM|UNICHAR|UNICODE|MINIFS|MAXIFS|XOR|NUMBERVALUE)(?=\s*\()/gi,
     (token, name: string | undefined) => (name ? `_xlfn.${name.toUpperCase()}` : token),
   );

@@ -18,11 +18,17 @@ export function normalizeFormulaPrecedence(
     const nodes: AST[] = [tree];
     while (nodes.length) {
       const node = nodes.pop()!;
-      // A parsed error literal may have originated as an overflowed number.
-      // Unknown function names may require an OOXML prefix we cannot recreate.
-      if (node.kind === 'literal' && typeof node.value === 'object' && node.value !== null)
+      // A numeric error may have originated as an overflowing literal. Its
+      // explicit spelling preserves the same expression in the other parser.
+      if (
+        node.kind === 'literal' &&
+        typeof node.value === 'object' &&
+        node.value !== null &&
+        node.value.error !== '#NUM!'
+      )
         return undefined;
       if (node.kind === 'call') {
+        // Unknown function names may require an OOXML prefix we cannot recreate.
         const definition = functionDefinition(node.name);
         if (!definition || !acceptsFunctionArity(definition, node.args.length)) return undefined;
         nodes.push(...node.args);

@@ -1,0 +1,94 @@
+{
+  "schemaVersion": 1,
+  "dateSystem": "1900",
+  "tags": [
+    "nonfinite-literal",
+    "nonfinite-literal-caught",
+    "nonfinite-literal-lazy"
+  ],
+  "date": "2026-12-05T01:28:08.417Z",
+  "reader": "LibreOffice 26.8.2.2 9dea406ab7695df6325b11b0e19fdca8db4b7276",
+  "sourceCommit": "7df22de076cde293be9f09c46332b017462c8fad",
+  "sourceDirty": true,
+  "provenance": "Synthetic public formula corpus; expected results hand-authored, cached actual results produced by LibreOffice conversion, decoded by SheetJS. No OpenSheet-generated expected values.",
+  "fixtureSha256": "9393e7db2a219a621e0fb92d69291c8769e41757c93a2348cf5f38eff7ada0aa",
+  "sourceWorkbook": "formula-reader-nonfinite-export-2026-12-05.source.xlsx",
+  "sourceSha256": "056431924fbad3a68037aec4e05eb70db257ef6a4665655ed366c3525dbfa38f",
+  "recalculatedWorkbook": "formula-reader-nonfinite-export-2026-12-05.recalculated.xlsx",
+  "recalculatedSha256": "8060d69231d9f80009cf913f2690b950f4784bb9feb4f8edecbd8db210291a78",
+  "conversionLog": "convert /var/folders/t4/5jpgr2kj5ygcf_9jq59b0ykm0000gn/T/opensheet-reader-iMh0sy/semantics.xlsx as a Calc document -> /private/var/folders/t4/5jpgr2kj5ygcf_9jq59b0ykm0000gn/T/opensheet-reader-iMh0sy/recalculated/semantics.xlsx using filter : Calc MS Excel 2007 XML",
+  "observations": [
+    {
+      "expression": "MIN(1e309,2)",
+      "tag": "nonfinite-literal",
+      "expected": {
+        "error": "#NUM!"
+      },
+      "actual": {
+        "error": "#NUM!"
+      },
+      "agrees": true,
+      "readerFormula": "MIN(#NUM!,2)"
+    },
+    {
+      "expression": "MAX(-1e309,2)",
+      "tag": "nonfinite-literal",
+      "expected": {
+        "error": "#NUM!"
+      },
+      "actual": {
+        "error": "#NUM!"
+      },
+      "agrees": true,
+      "readerFormula": "MAX(-#NUM!,2)"
+    },
+    {
+      "expression": "SUM(1e309,2)",
+      "tag": "nonfinite-literal",
+      "expected": {
+        "error": "#NUM!"
+      },
+      "actual": {
+        "error": "#NUM!"
+      },
+      "agrees": true,
+      "readerFormula": "SUM(#NUM!,2)"
+    },
+    {
+      "expression": "IF(1e309>2,1,0)",
+      "tag": "nonfinite-literal",
+      "expected": {
+        "error": "#NUM!"
+      },
+      "actual": {
+        "error": "#NUM!"
+      },
+      "agrees": true,
+      "readerFormula": "IF(#NUM!>2,1,0)"
+    },
+    {
+      "expression": "IFERROR(1e309,7)",
+      "tag": "nonfinite-literal-caught",
+      "expected": 7,
+      "actual": 7,
+      "agrees": true,
+      "readerFormula": "IFERROR(#NUM!,7)"
+    },
+    {
+      "expression": "IFERROR(1e309+1,7)",
+      "tag": "nonfinite-literal-caught",
+      "expected": 7,
+      "actual": 7,
+      "agrees": true,
+      "readerFormula": "IFERROR(#NUM!+1,7)"
+    },
+    {
+      "expression": "IF(FALSE,1e309,3)",
+      "tag": "nonfinite-literal-lazy",
+      "expected": 3,
+      "actual": 3,
+      "agrees": true,
+      "readerFormula": "IF(FALSE(),#NUM!,3)"
+    }
+  ]
+}

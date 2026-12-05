@@ -730,6 +730,37 @@ it('pins independent overflow-literal reader differences', () => {
   ).toBe(true);
 });
 
+it('verifies Calc results for XLSX formulas with encoded overflow literals', () => {
+  const report = JSON.parse(
+    readFileSync(new URL('formula-reader-nonfinite-export-2026-12-05.json', root), 'utf8'),
+  );
+  for (const [name, hash] of [
+    [report.sourceWorkbook, report.sourceSha256],
+    [report.recalculatedWorkbook, report.recalculatedSha256],
+  ])
+    expect(
+      createHash('sha256')
+        .update(readFileSync(new URL(name, root)))
+        .digest('hex'),
+    ).toBe(hash);
+  expect(report.observations).toHaveLength(7);
+  expect(report.observations.map(({ actual }: { actual: unknown }) => actual)).toEqual([
+    { error: '#NUM!' },
+    { error: '#NUM!' },
+    { error: '#NUM!' },
+    { error: '#NUM!' },
+    7,
+    7,
+    3,
+  ]);
+  expect(
+    report.observations.every(
+      ({ agrees, readerFormula }: { agrees: boolean; readerFormula: string }) =>
+        agrees && readerFormula.includes('#NUM!'),
+    ),
+  ).toBe(true);
+});
+
 it('pins the independent 1904 date-boundary corpus and reader disagreements', () => {
   const report = JSON.parse(
     readFileSync(new URL('formula-reader-2026-11-12-1904-boundaries.json', root), 'utf8'),

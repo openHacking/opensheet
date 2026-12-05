@@ -36,6 +36,14 @@ LibreOfficeDev 26.8.0.0.alpha0 agreed with 14 of 15 hand-authored expectations. 
 
 After `pnpm build`, run `node scripts/formula-reader.mjs --tag=logical-xor --output=NEW.json`. The runtime tests verify the 254-argument boundary before reading cells, edits and history in Chromium, Firefox and WebKit, and formula preservation after XLSX export and reimport with the existing recalculation notice. [Evaluator tests](../tests/formula-corpus.test.ts), [browser tests](../tests/e2e/formula.spec.ts), [XLSX tests](../tests/interop.test.ts).
 
+## Overflow literals in XLSX formulas (2026-12-05)
+
+XLSX export spells numeric literals outside the finite binary64 range as `#NUM!` where the formula can be verified. The native cell keeps its original expression. Quoted strings and sheet names, named ranges, finite literals and unsupported formula syntax keep their original spelling. The precedence conversion can now parenthesize supported formulas containing `#NUM!`. [XLSX formula grammar](https://learn.microsoft.com/en-us/openspecs/office_standards/ms-xlsx/3d025add-118d-4413-9856-ab65712ec1b0).
+
+LibreOffice 26.8.2.2 previously returned `#VALUE!` for all seven overflow cases, including a skipped branch and both caught errors. The new export returns four `#NUM!` errors, two fallback values of 7 and a skipped-branch result of 3. Openpyxl independently confirms those cached values in Calc's XLSX. Across the 874 expectations and twelve probes, comparison against the previous installed adapter found exactly seven formula changes. The 1900 corpus now agrees on 609 of 755 cases, including the earlier XMATCH correction. The 1904 corpus remains at 105 of 119. Desktop Excel execution remains unverified. [Report and workbook hashes](../benchmarks/formula-reader-nonfinite-export-2026-12-05.json).
+
+Chromium, Firefox and WebKit verify the downloaded formulas and the original native text, then reimport the XLSX and test error propagation, lazy branch selection, undo and reopen. [Browser tests](../tests/e2e/nonfinite-formula.spec.ts).
+
 ## Complete corpus in LibreOffice (2026-12-05)
 
 LibreOffice 26.8.2.2 independently recalculated all 874 hand-authored expectations from commit `d189419`, plus six unscored coercion probes in each date system. Both date system flags, every formula row, the raw cached values and the fixture and workbook SHA-256 digests were verified. An independent second run produced identical observations and source workbook hashes in both systems. The recalculated archives had different byte hashes. [Worker corpus](../tests/e2e/formula.spec.ts).
