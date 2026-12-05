@@ -1,5 +1,11 @@
 # Performance Lab protocol
 
+## Active page reuse for formula projections (2026-12-05)
+
+Formula evaluation for a range read or occupied-cell scan can read inputs and parsed expressions directly from the currently decoded page. Cross-page references continue through the normal page reader. This reuse lasts for the current request. Range diagnostics count a reused active page as a nested cache hit.
+
+Chromium, Firefox and WebKit ran a two-formula fixture with a zero-byte decoded page cache against `f33c35c` and the update. Both formulas use the same output page, and one reads a value from a separate sheet. IndexedDB record requests fell from 14 to 3 for `scanCells` and from 10 to 2 for the equivalent rectangle. Each still touches the same two stored records. The test checks formulas, formatted results, revision, an edited cross-sheet dependency, undo, and a rectangle that crosses a physical page boundary. The probe measures requests on this fixture. [Browser probe](../tests/e2e/formula-projection-page-work.spec.ts).
+
 ## Paired timing for occupied-cell scans (2026-12-05)
 
 Three alternating pairs per browser compare `3a801fc` and `89c666a` in fresh headless contexts. The harness bundles the engine and page codec from each commit with the same surrounding source. Each Worker seeds one 2,048-cell page with numeric and text values, then verifies the input, value and display fields of every returned cell. It checks cursor offsets and the unchanged revision after 64 single-record requests. Each scenario runs one warmup and five timed passes. The zero-cache scenario reopens the same stored workbook with a zero-byte decoded page cache. [Harness](../scripts/scan-cells-browser-paired.mjs).

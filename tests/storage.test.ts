@@ -1177,8 +1177,8 @@ describe('paged storage contracts', () => {
         return formula.pages;
       };
       const computed = {
-        cacheHits: cacheBytes ? 4 : 0,
-        cacheMisses: cacheBytes ? 0 : 4,
+        cacheHits: cacheBytes ? 4 : 2,
+        cacheMisses: cacheBytes ? 0 : 2,
         absentPages: 1,
       };
       expect(await read(6)).toMatchObject(computed);

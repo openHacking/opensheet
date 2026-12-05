@@ -154,7 +154,7 @@ function changesStyles(command: Command): boolean {
   );
 }
 export type Block = { cells: Record<string, CellRecord>; dependencies: Record<string, unknown> };
-type StagedReadPage = { address?: string; page?: ColumnPage };
+type StagedReadPage = { address?: string; page?: ColumnPage; pinned?: true };
 type RangeCellVisitor = (
   row: number,
   column: number,
@@ -1739,11 +1739,22 @@ export class Engine {
     this.cache.set(p.id, block, block.bytes);
     return block;
   }
-  private async formulaAST(sheet: string, row: number, column: number, timing?: PageReadTiming) {
+  private async formulaAST(
+    sheet: string,
+    row: number,
+    column: number,
+    local?: StagedReadPage,
+    timing?: PageReadTiming,
+  ) {
     const sh = this.metadata.snapshot.sheets.find((item) => item.id === sheet)!;
     const rowId = sh.rowOrder[row];
     const columnId = sh.columnOrder[column];
-    const page = await this.block(blockAddress(sheet, rowId, columnId), this.head, timing);
+    const page = await this.stagedPage(
+      blockAddress(sheet, rowId, columnId),
+      this.head,
+      local,
+      timing,
+    );
     return page.dependencies[key(rowId, columnId)] as AST | null | undefined;
   }
   async cell(
@@ -1784,14 +1795,26 @@ export class Engine {
     timing?: PageReadTiming,
   ) {
     let page = local?.address === address ? local.page : undefined;
+    if (page && timing) timing.cacheHits++;
     if (!page) {
       page = await this.block(address, head, timing);
-      if (local) {
+      if (local && !local.pinned) {
         local.address = page.bytes <= CONDITIONAL_READ_PAGE_BUDGET ? address : undefined;
         local.page = page.bytes <= CONDITIONAL_READ_PAGE_BUDGET ? page : undefined;
       }
     }
     return page;
+  }
+  private projectedCalculation(
+    active: StagedReadPage,
+    minimumScratchBytes: number,
+    timing?: PageReadTiming,
+  ) {
+    const { head, metadata } = this;
+    return this.calculator.readSession(minimumScratchBytes, () => this.check(), {
+      read: (id, row, column) => this.stagedCell(id, row, column, head, metadata, active, timing),
+      persistedAST: (id, row, column) => this.formulaAST(id, row, column, active, timing),
+    });
   }
   private validationReader(
     head: Head,
@@ -2278,8 +2301,7 @@ export class Engine {
       range.endRow - range.startRow > 1 && range.endColumn - range.startColumn > 1
         ? new ByteCache<ColumnPage>(RANGE_READ_PAGE_BUDGET)
         : undefined;
-    let loadedAddress: string | undefined;
-    let loadedPage: ColumnPage | undefined;
+    const active: StagedReadPage = { pinned: true };
     let calculate: ReturnType<AsyncCalculation['readSession']> | undefined;
     let formula: ReadTiming['formula'];
     let visited = 0;
@@ -2293,16 +2315,16 @@ export class Engine {
         const rowId = sh.rowOrder[row],
           columnId = sh.columnOrder[column],
           address = blockAddress(sheetId, rowId, columnId);
-        if (address !== loadedAddress) {
-          loadedPage = recentPages?.get(address);
-          if (!loadedPage) {
-            loadedPage = await this.block(address, this.head, timing);
-            if (loadedPage.bytes <= RANGE_READ_PAGE_BUDGET)
-              recentPages?.set(address, loadedPage, loadedPage.bytes);
+        if (address !== active.address) {
+          active.page = recentPages?.get(address);
+          if (!active.page) {
+            active.page = await this.block(address, this.head, timing);
+            if (active.page.bytes <= RANGE_READ_PAGE_BUDGET)
+              recentPages?.set(address, active.page, active.page.bytes);
           }
-          loadedAddress = address;
+          active.address = address;
         }
-        const cell = loadedPage!.cell((rowId % 64) * 32 + (columnId % 32));
+        const cell = active.page!.cell((rowId % 64) * 32 + (columnId % 32));
         let value: CellValue | undefined;
         let text: string | undefined;
         if (values) {
@@ -2311,14 +2333,7 @@ export class Engine {
               if (timing)
                 formula = timing.formula ??= { cells: 0, elapsedMs: 0, pages: pageReadTiming() };
               const pages = formula?.pages;
-              calculate = this.calculator.readSession(
-                16 * 1024,
-                () => this.check(),
-                pages && {
-                  read: (id, row, column) => this.cell(id, row, column, pages),
-                  persistedAST: (id, row, column) => this.formulaAST(id, row, column, pages),
-                },
-              );
+              calculate = this.projectedCalculation(active, 16 * 1024, pages);
             }
             const started = formula ? performance.now() : 0;
             value = await calculate(sheetId, row, column);
@@ -2540,6 +2555,7 @@ export class Engine {
     const start = cursor?.offset ?? 0;
     assert(start <= source.length, 'INVALID_ARGUMENT', 'Invalid cell cursor offset');
     const cells: import('./workbook.js').CellData[] = [];
+    const active: StagedReadPage = { pinned: true, address, page };
     let calculate: ReturnType<AsyncCalculation['readSession']> | undefined;
     const wantDisplay = fields.includes('display');
     const wantValue = wantDisplay || fields.includes('value');
@@ -2565,7 +2581,7 @@ export class Engine {
       let value: CellValue | undefined;
       if (wantValue) {
         if (cell.input.type === 'formula') {
-          calculate ??= this.calculator.readSession(0, () => this.check());
+          calculate ??= this.projectedCalculation(active, 0);
           value = await calculate(sheetId, row, column);
         } else value = scalarValue(cell.input);
       }
