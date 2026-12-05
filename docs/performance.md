@@ -14,6 +14,16 @@ Chromium, Firefox and WebKit ran the same 65-input fixture with decoded-page cac
 
 The same regression cancels during preview and after a replacement page has been staged. It compares the persisted stores and verifies retry, undo and reopen. The browser process termination fixture also checks untouched cells, formulas and annotations on changed pages. [Crash tests](../tests/e2e/replace-browser-crash.spec.ts).
 
+The [paired replacement harness](../scripts/replacement-browser-paired.mjs) also compared `93d1bb0` with `cb9c8f8`. Three alternating pairs per browser used fresh headless processes, 320 long inputs across five pages, 86 changes, and five measurements per operation. The harness verifies all values after commit, undo and reopen. Table entries show ranges of the three per-process medians in milliseconds.
+
+| Browser | Preview before | Preview after | Commit before | Commit after |
+| --- | ---: | ---: | ---: | ---: |
+| Chromium 153.0.8010.12 | 18.1–18.6 | 18.1–18.3 | 57.2–57.3 | 57.5–58.2 |
+| Firefox 155.0 | 27–29 | 26–28 | 67–70 | 66–71 |
+| WebKit 26.6 | 41 | 40–41 | 59–60 | 61–62 |
+
+Commit medians were slightly higher in Chromium and WebKit on this workload. A changed page is scanned and then fully materialized for writing, which can decode its original strings twice. These headless Worker measurements exclude RPC, rendering and peak memory. [Chromium samples](../benchmarks/replacement-page-maps-2026-12-05/chromium.json), [Firefox samples](../benchmarks/replacement-page-maps-2026-12-05/firefox.json), [WebKit samples](../benchmarks/replacement-page-maps-2026-12-05/webkit.json).
+
 ## Directional jump Worker latency (2026-12-05)
 
 Three alternating pairs per browser ran `f3d34d3` and `4fc9a5a` in fresh browser contexts. The harness bundles each commit's engine against the same surrounding source. Each Worker creates and reopens a workbook with decoded-page caching disabled, verifies all 10,079 stored inputs, and checks the destination and revision of every forward jump. One untimed request per path counts IndexedDB page reads. Seven requests per path time the engine with the probe removed. [Harness](../scripts/navigation-worker-paired.mjs).
