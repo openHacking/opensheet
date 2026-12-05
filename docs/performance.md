@@ -6,6 +6,16 @@ Once a change causes a page to be materialized, the rest of its scan reuses thos
 
 Chromium, Firefox and WebKit ran the same two-page, 65-input fixture with decoded-page caching disabled. Compared with `a5b768f`, a commit made 195 calls to decode the fixture's long strings instead of 258. The earlier page validation, first changed cell and write path still perform their required decoding. Each preview made 130 calls and each single-page no-op made two. Both variants normalized each candidate once and wrote exactly one data page. [Instrumented regression](../tests/e2e/replacement-page-work.spec.ts).
 
+The paired timing harness used the engine, page codec and replacement modules from `a5b768f` and `862cb46`. Three alternating pairs per browser ran five previews and five commits in fresh headless processes. Each fixture has 320 long inputs across five pages, with 86 changed cells. Every run verifies values through commit, undo and reopen. The table gives the ranges of the three per-process medians in milliseconds.
+
+| Browser | Preview before | Preview after | Commit before | Commit after |
+| --- | ---: | ---: | ---: | ---: |
+| Chromium 153.0.8010.12 | 18.3–18.6 | 18.2–18.8 | 58.3–58.9 | 57.5–57.9 |
+| Firefox 155.0 | 28 | 27–28 | 67–68 | 66–68 |
+| WebKit 26.6 | 41 | 40–41 | 62–63 | 60–61 |
+
+The commit medians fell in Chromium and WebKit. Firefox had two lower pairs and one tied pair. The timings cover the Worker on one host. RPC, rendering and peak memory remain unmeasured. [Chromium](../benchmarks/replacement-decoded-reuse-2026-12-05/chromium.json), [Firefox](../benchmarks/replacement-decoded-reuse-2026-12-05/firefox.json), [WebKit](../benchmarks/replacement-decoded-reuse-2026-12-05/webkit.json).
+
 ## Cell map construction during replacement (2026-12-05)
 
 The Worker examines page records directly during preview and replacement. On commit it builds a full cell map on the first actual change in a page. That map retains the page's other values, formulas, styles and annotations for the normal write path.
