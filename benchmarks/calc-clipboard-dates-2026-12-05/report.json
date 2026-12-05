@@ -1,0 +1,99 @@
+{
+  "date": "2026-12-05T03:55:21+00:00",
+  "producerAndReader": "LibreOffice 26.8.2.2 9dea406ab7695df6325b11b0e19fdca8db4b7276",
+  "calcDateBase": "1899-12-30",
+  "visibleDates": ["1900-02-28", "1900-03-01", "1904-01-01", "2024-02-29", "9999-12-31"],
+  "sourceSerials": [60, 61, 1462, 45351.75, 2958465],
+  "matchingBrowserCapturesPerDateSystem": ["chromium", "firefox", "webkit"],
+  "results": {
+    "1900": {
+      "browserHtml": {
+        "file": "opensheet-1900.html",
+        "sha256": "2d57c05cc89efcfbab126877372589b989388d9aa0989835565a2867a33fdedc"
+      },
+      "calcReadback": {
+        "file": "calc-1900-readback.tsv",
+        "sha256": "3fc2437507d2ba4c20df45d02e105218848c61e0bf81ee75c8d0eb971ce02270"
+      },
+      "calcCells": [
+        {
+          "cell": "A1",
+          "kind": "date",
+          "value": 60.0,
+          "format": "YYYY-MM-DD"
+        },
+        {
+          "cell": "A2",
+          "kind": "date",
+          "value": 61.0,
+          "format": "YYYY-MM-DD"
+        },
+        {
+          "cell": "A3",
+          "kind": "date",
+          "value": 1462.0,
+          "format": "YYYY-MM-DD"
+        },
+        {
+          "cell": "A4",
+          "kind": "date",
+          "value": 45351.75,
+          "format": "YYYY-MM-DD"
+        },
+        {
+          "cell": "A5",
+          "kind": "date",
+          "value": 2958465.0,
+          "format": "YYYY-MM-DD"
+        }
+      ]
+    },
+    "1904": {
+      "browserHtml": {
+        "file": "opensheet-1904.html",
+        "sha256": "659b414ff28cd87f90e85a025ee3a317a0dc56cb1783d2f6da97c91fa36d310f"
+      },
+      "calcReadback": {
+        "file": "calc-1904-readback.tsv",
+        "sha256": "04ef5a221b615b852e036da2122d8557f21fc61e3126e77fe6911999d45219ec"
+      },
+      "calcCells": [
+        {
+          "cell": "A1",
+          "kind": "text",
+          "value": "1900-02-28",
+          "format": "@"
+        },
+        {
+          "cell": "A2",
+          "kind": "text",
+          "value": "1900-03-01",
+          "format": "@"
+        },
+        {
+          "cell": "A3",
+          "kind": "date",
+          "value": 1462.0,
+          "format": "YYYY-MM-DD"
+        },
+        {
+          "cell": "A4",
+          "kind": "date",
+          "value": 45351.75,
+          "format": "YYYY-MM-DD"
+        },
+        {
+          "cell": "A5",
+          "kind": "date",
+          "value": 2958465.0,
+          "format": "YYYY-MM-DD"
+        }
+      ]
+    }
+  },
+  "sourceCapture": {
+    "file": "source.json",
+    "htmlSha256": "c808d185bd3350310acba912709041d74269ae1d5da387963107770cfa0f3a0e",
+    "textSha256": "f7786d5555295c1ef4594b4f7111721ef859eb58a64be642927645b68b4c2af2"
+  }
+}

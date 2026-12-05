@@ -110,7 +110,7 @@ export async function pasteHTML(
 ): Promise<Selection> {
   if (options.signal?.aborted) throw new OpenSheetError('ABORTED', 'Operation cancelled');
   const target = { ...selected };
-  const parsed = parseClipboardHTML(html);
+  const parsed = parseClipboardHTML(html, book.metadata.dateSystem);
   if (!parsed) return pasteText(book, target, fallbackText, options);
   const { rows, merges } = parsed;
   const keepMerges = merges.length > 0 && (options.mode === undefined || options.mode === 'all');

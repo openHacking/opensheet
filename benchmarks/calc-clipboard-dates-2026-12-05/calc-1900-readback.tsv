@@ -1,0 +1,18 @@
+address	type	value	format
+A1	1	NjAuMA==	YYYY-MM-DD
+B1	2	QmVmb3JlIE1hcmNoIDE5MDA=	@
+C1	0		常规
+A2	1	NjEuMA==	YYYY-MM-DD
+B2	2	TWFyY2ggMTkwMA==	@
+C2	0		常规
+A3	1	MTQ2Mi4w	YYYY-MM-DD
+B3	2	MTkwNCBlcG9jaA==	@
+C3	0		常规
+A4	1	NDUzNTEuNzU=	YYYY-MM-DD
+B4	2	RGF0ZSB3aXRoIGEgc3RvcmVkIHRpbWU=	@
+C4	0		常规
+A5	1	Mjk1ODQ2NS4w	YYYY-MM-DD
+B5	2	TGFzdCBzdXBwb3J0ZWQgZGF5	@
+C5	0		常规
+A1	merge	0,1,0,1
+A2	merge	1,2,0,1

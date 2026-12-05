@@ -13,7 +13,9 @@ import {
   type CellInput,
   type CellStyle,
   type Rect,
+  type WorkbookFile,
 } from '@opensheetjs/core';
+import { fromCalcClipboardDate } from './clipboard-date.js';
 
 export type HtmlClipboardCell = {
   input: CellInput;
@@ -224,6 +226,7 @@ function clipboardScalar(
   cell: HTMLTableCellElement,
   text: string,
   style: CellStyle,
+  dateSystem: WorkbookFile['dateSystem'],
 ): CellInput | undefined {
   const encoded = cell.getAttribute('data-sheets-value');
   if (encoded && encoded.length <= LIMITS.text * 6 + 64) {
@@ -239,23 +242,25 @@ function clipboardScalar(
   if (code === '@') return { type: 'string', value: text };
   const raw = cell.getAttribute('sdval');
   if (!raw || !/^[+-]?(?:\d+(?:\.\d*)?|\.\d+)(?:e[+-]?\d+)?$/i.test(raw)) return;
-  const value = Number(raw);
-  // A foreign date serial can have a different epoch. Only accept numeric
-  // formats that reproduce the visible text with the stored scalar.
+  const isoDate = code?.toLowerCase() === 'yyyy-mm-dd';
+  const value = isoDate ? fromCalcClipboardDate(Number(raw), dateSystem) : Number(raw);
+  // Verify the visible display before trusting a foreign serial or hidden precision.
   if (
     !code ||
-    !isClipboardNumberFormat(code) ||
+    (!isoDate && !isClipboardNumberFormat(code)) ||
+    value === undefined ||
     !Number.isFinite(value) ||
-    formatValue(value, code) !== text
+    formatValue(value, code, dateSystem) !== text
   )
     return;
-  style.numberFormat = code;
+  style.numberFormat = isoDate ? 'yyyy-mm-dd' : code;
   return { type: 'number', value };
 }
 
 /** Parse in an inert template; never attach clipboard DOM to the live document. */
 export function parseClipboardHTML(
   html: string,
+  dateSystem: WorkbookFile['dateSystem'],
 ): { rows: HtmlClipboardCell[][]; merges: Rect[] } | null {
   if (html.length > 2 * 1024 * 1024)
     throw new OpenSheetError('LIMIT_EXCEEDED', 'Paste is too large');
@@ -354,7 +359,7 @@ export function parseClipboardHTML(
       } else {
         const { text, link } = readExternalCell(cell);
         const style = styleOf(cell);
-        const scalar = clipboardScalar(cell, text, style);
+        const scalar = clipboardScalar(cell, text, style, dateSystem);
         row[column] = {
           input: scalar ?? parseInput(text),
           style,

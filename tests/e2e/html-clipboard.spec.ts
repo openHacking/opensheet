@@ -98,7 +98,7 @@ test('checks typed clipboard metadata against displayed text and supported forma
         '<table><tr>' +
           '<td data-sheets-value=\'{ "1": 2, "2": "hidden" }\'>visible</td>' +
           '<td sdval="0.8" sdnum="2052;1033;0.0%">-12.5%</td>' +
-          '<td sdval="60" sdnum="2052;1033;yyyy-mm-dd">1900-02-28</td>' +
+          '<td sdval="59" sdnum="2052;1033;yyyy-mm-dd">1900-02-28</td>' +
           '<td sdval="1e999" sdnum="2052;1033;0.0E+00">12</td>' +
           '<td sdnum="1033;0;@">=2+3</td>' +
           '</tr></table>',

@@ -3,6 +3,9 @@ import { CLIPBOARD_TEXT_LIMIT, clipboardTextUnits, encodeClipboardText } from '.
 import { clearAfterClipboard, copyText } from './clipboard.js';
 import { clipboardBatches } from './clipboard-batches.js';
 import { isClipboardNumberFormat } from './html-clipboard.js';
+import { toCalcClipboardDate } from './clipboard-date.js';
+
+const calcTextFormat = ' sdnum="1033;0;@"';
 
 function escape(value: string) {
   return value
@@ -72,6 +75,7 @@ async function captureClipboard(
   const book = range.sheet.workbook,
     bounds = { ...range.bounds };
   const revision = book.revision;
+  const dateSystem = book.metadata.dateSystem;
   if (signal?.aborted) throw new OpenSheetError('ABORTED', 'Operation cancelled');
   const batches = clipboardBatches(book, range.sheet.id, bounds);
   const merges = copiedMerges(bounds, book.sheetData(range.sheet.id).merges);
@@ -142,9 +146,15 @@ async function captureClipboard(
           : '';
         const format = style.numberFormat;
         let typeAttributes = '';
-        if (scalar.type === 'string') typeAttributes = ' sdnum="1033;0;@"';
-        else if (scalar.type === 'number' && format && isClipboardNumberFormat(format))
-          typeAttributes = ` sdval="${scalar.value}" sdnum="1033;1033;${format}"`;
+        if (scalar.type === 'string') typeAttributes = calcTextFormat;
+        else if (scalar.type === 'number' && format) {
+          if (format.toLowerCase() === 'yyyy-mm-dd') {
+            const date = toCalcClipboardDate(scalar.value, dateSystem);
+            typeAttributes =
+              date === undefined ? calcTextFormat : ` sdval="${date}" sdnum="1033;1033;YYYY-MM-DD"`;
+          } else if (isClipboardNumberFormat(format))
+            typeAttributes = ` sdval="${scalar.value}" sdnum="1033;1033;${format}"`;
+        }
         html += `<td${span}${typeAttributes} data-opensheet-cell="${escape(JSON.stringify(payload))}" style="${escape(css(style))}">${body}</td>`;
       }
       if (cell.column === bounds.endColumn - 1) html += '</tr>';

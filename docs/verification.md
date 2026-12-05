@@ -1,5 +1,13 @@
 # Verification
 
+## ISO dates in Calc clipboard HTML (2026-12-05)
+
+LibreOffice 26.8.2.2 supplies five ISO dates around March 1900, the 1904 epoch, February 2024 and the last day of 9999. The HTML date hints use Calc's default 1899-12-30 date base. OpenSheet converts each serial into the destination date system and checks it against the visible date before accepting it. Chromium, Firefox and WebKit verify dates and arithmetic after paste, undo, redo and reopen. The February 2024 date retains its stored three-quarter day. The two pre-epoch dates in a 1904 workbook and a mismatched serial retain their visible text. The 1900 serials for January day zero and the fictional leap day receive text hints on copy. [Calc date bases](https://help.libreoffice.org/latest/en-US/text/scalc/01/04060102.html?DbPAR=CALC), [browser tests](../tests/e2e/clipboard-date.spec.ts), [mismatch control](../tests/e2e/html-clipboard.spec.ts).
+
+All three browsers produced identical HTML for each date system. Calc's independent HTML transfer readback recovered five numeric ISO dates from the 1900 workbook. It recovered three numeric ISO dates and the two early date strings from the 1904 workbook. The raw number for the fractional date in both cases was `45351.75`. [Source, browser captures and readbacks](../benchmarks/calc-clipboard-dates-2026-12-05/report.json).
+
+Capture the fixture with `java -cp /path/to/libreoffice.jar scripts/CalcClipboardFixture.java /path/to/soffice NEW_PREFIX --iso-dates`. Run `pnpm exec playwright test tests/e2e/clipboard-date.spec.ts` and pass each attached HTML file to the same Java script in place of `--iso-dates`, using a fresh prefix. The checks cover date-only ISO formatting with Calc's default date base. Other date formats, custom Calc date bases and Excel clipboard execution remain open.
+
 ## Calc table data through Chromium's clipboard (2026-12-05)
 
 The test writes the hash-pinned Calc HTML and text fixture to Chromium's isolated headless clipboard, then uses the grid's keyboard shortcuts. Both paste events and the copy event are trusted browser events. The first paste preserves merged cells, formatted numbers, literal text and a line break. Copy exposes both flavors in the browser clipboard without changing the workbook revision. Pasting that copy into a fresh range commits one edit. Undo clears the destination and redo restores it, including after reopen. [Browser test](../tests/e2e/browser-clipboard.spec.ts), [Chromium headless clipboard implementation](https://chromium.googlesource.com/chromium/src/+/HEAD/headless/lib/browser/headless_browser_main_parts.cc).

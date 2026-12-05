@@ -45,11 +45,12 @@ class CalcClipboardFixture {
 
   public static void main(String[] args) throws Exception {
     if (args.length != 2 && args.length != 3)
-      throw new IllegalArgumentException("Pass soffice, a new output prefix and optional HTML to paste");
+      throw new IllegalArgumentException("Pass soffice, a new output prefix and optional HTML to paste or --iso-dates");
     var html = Path.of(args[1] + ".html");
     var text = Path.of(args[1] + ".tsv");
     var report = Path.of(args[1] + ".readback.tsv");
-    var input = args.length == 3 ? Path.of(args[2]) : null;
+    var isoDates = args.length == 3 && args[2].equals("--iso-dates");
+    var input = args.length == 3 && !isoDates ? Path.of(args[2]) : null;
     if (Files.exists(html) || Files.exists(text) || Files.exists(report))
       throw new IllegalArgumentException("Refusing to overwrite clipboard evidence");
     var temporary = Files.createTempDirectory("opensheet-calc-clipboard-");
@@ -65,7 +66,7 @@ class CalcClipboardFixture {
           .redirectErrorStream(true).redirectOutput(temporary.resolve("soffice.log").toFile())
           .start();
       try {
-        verify(process, address, html, text, input, report);
+        verify(process, address, html, text, input, report, isoDates);
       } finally {
         if (!process.waitFor(5, TimeUnit.SECONDS)) process.destroyForcibly().waitFor();
       }
@@ -77,7 +78,7 @@ class CalcClipboardFixture {
   }
 
   private static void verify(Process process, String address, Path html, Path text,
-      Path input, Path report)
+      Path input, Path report, boolean isoDates)
       throws Exception {
     var resolver = UnoUrlResolver.create(Bootstrap.createInitialComponentContext(null));
     XComponentContext remote = null;
@@ -105,20 +106,31 @@ class CalcClipboardFixture {
         writeReadback(document, sheet, report);
         return;
       }
-      var range = sheet.getCellRangeByName("A1:C5");
-      iface(XCellRangeData.class, range).setDataArray(new Object[][] {
-        {"Region & stock", "", "Units"},
-        {"North", "Desk", 5.0},
-        {"", "Lamp", 8.0},
-        {"007", "=2+3", -0.125},
-        {"'literal", "line one\nline two", 1220.0},
-      });
-      iface(XMergeable.class, sheet.getCellRangeByName("A1:B1")).merge(true);
-      iface(XMergeable.class, sheet.getCellRangeByName("A2:A3")).merge(true);
       var formats = iface(XNumberFormatsSupplier.class, document).getNumberFormats();
       var locale = new Locale("en", "US", "");
-      setFormat(formats, locale, sheet, "C4", "0.0%");
-      setFormat(formats, locale, sheet, "C5", "0.0E+00");
+      var range = sheet.getCellRangeByName(isoDates ? "A1:B5" : "A1:C5");
+      if (isoDates) {
+        iface(XCellRangeData.class, range).setDataArray(new Object[][] {
+          {60.0, "Before March 1900"},
+          {61.0, "March 1900"},
+          {1462.0, "1904 epoch"},
+          {45351.75, "Date with a stored time"},
+          {2958465.0, "Last supported day"},
+        });
+        setFormat(formats, locale, sheet, "A1:A5", "YYYY-MM-DD");
+      } else {
+        iface(XCellRangeData.class, range).setDataArray(new Object[][] {
+          {"Region & stock", "", "Units"},
+          {"North", "Desk", 5.0},
+          {"", "Lamp", 8.0},
+          {"007", "=2+3", -0.125},
+          {"'literal", "line one\nline two", 1220.0},
+        });
+        iface(XMergeable.class, sheet.getCellRangeByName("A1:B1")).merge(true);
+        iface(XMergeable.class, sheet.getCellRangeByName("A2:A3")).merge(true);
+        setFormat(formats, locale, sheet, "C4", "0.0%");
+        setFormat(formats, locale, sheet, "C5", "0.0E+00");
+      }
       if (!iface(XSelectionSupplier.class, view).select(range))
         throw new IllegalStateException("Calc did not select the fixture");
       var data = iface(XTransferableSupplier.class, view).getTransferable();
