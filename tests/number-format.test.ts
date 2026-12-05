@@ -8,6 +8,30 @@ import {
 import { copyText } from '../packages/renderer/src/clipboard.js';
 
 describe('number format support profile', () => {
+  it('pads mandatory integer digits without counting grouping or fractional placeholders', () => {
+    for (const [value, code, display] of [
+      [42, '000000', '000042'],
+      [1234567, '000000', '1234567'],
+      [0, '000000000000', '000000000000'],
+      [-0, '000', '-000'],
+      [9.995, '000.00', '010.00'],
+      [1.25, '000.0##', '001.25'],
+      [12, '000,000.##', '000,012'],
+      [12, '#,##000', '012'],
+      [0.12, '000%', '012%'],
+      [-42, '$000;($000);"None"', '($042)'],
+      [0, '"ID "000;"Debit "000;"None"', 'None'],
+      ['0042', '000000', '0042'],
+    ] as const) {
+      expect(formatValue(value, code), `${value} ${code}`).toBe(display);
+      expect(isSupportedNumberFormat(code), code).toBe(true);
+    }
+    for (const code of ['0000000000000', '00-000', '0,00', '00000,', '###'])
+      expect(isSupportedNumberFormat(code), code).toBe(false);
+    expect(formatValue(42, '0')).toBe('42');
+    expect(formatValue(42, '0.00E+00')).toBe('4.20E+01');
+  });
+
   it('keeps mandatory decimal digits and suppresses trailing optional zeros', () => {
     for (const [value, code, display] of [
       [1, '0.##', '1'],

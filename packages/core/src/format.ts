@@ -9,8 +9,10 @@ const dateOnly = new RegExp(`^${datePattern}$`, 'i');
 const dateAndTime = new RegExp(`^(${datePattern}[ T])?(h{1,2}):mm(?::(ss))?$`, 'i');
 const elapsedTime =
   /^(?:\[(h{1,2})\]:mm(?::(ss))?|\[(m{1,2})\]:ss|\[(s{1,2})\](?:\.(0{1,3}))?)(?:;@)?$/i;
-const decimalTokens = String.raw`\$?(?:0|#,##0)(?:\.(?=[0#]{1,12}(?![0#]))0*#*)?%?`;
-const decimalPattern = new RegExp(`^${decimalTokens}$`);
+const integerDigits = '0{1,12}|#,##0{1,3}|0{1,3}(?:,000){1,3}';
+const fractionDigits = '(?=[0#]{1,12}(?![0#]))0*#*';
+const decimalTokens = String.raw`\$?(?:${integerDigits})(?:\.(?:${fractionDigits}))?%?`;
+const decimalPattern = new RegExp(String.raw`^\$?(${integerDigits})(?:\.(${fractionDigits}))?%?$`);
 const quotedLiteral = String.raw`"([^"\\\r\n]*)"`;
 const affixedDecimal = new RegExp(`^(?:${quotedLiteral})?(${decimalTokens})(?:${quotedLiteral})?$`);
 const quotedZero = new RegExp(`^${quotedLiteral}$`);
@@ -23,15 +25,19 @@ function numberFormatter(
   percent = false,
   notation: 'standard' | 'scientific' | 'engineering' = 'standard',
   minimumDecimals = decimals,
+  minimumIntegerDigits = 1,
 ): Intl.NumberFormat {
   const mode = notation === 'scientific' ? 4 : notation === 'engineering' ? 8 : 0;
   const key =
-    (decimals * 13 + minimumDecimals) * 12 + mode + Number(grouping) * 2 + Number(percent);
+    ((decimals * 13 + minimumDecimals) * 12 + mode + Number(grouping) * 2 + Number(percent)) * 12 +
+    minimumIntegerDigits -
+    1;
   let formatter = numberFormatters.get(key);
   if (!formatter) {
     formatter = new Intl.NumberFormat('en-US', {
       style: percent ? 'percent' : 'decimal',
       notation,
+      minimumIntegerDigits,
       minimumFractionDigits: minimumDecimals,
       maximumFractionDigits: decimals,
       useGrouping: grouping,
@@ -123,11 +129,12 @@ function decimalSections(format: string, first = format.indexOf(';')) {
 }
 
 function formatDecimal(value: number, format: string): string {
-  const fraction = format.match(/\.([0#]{1,12})/)?.[1] ?? '';
-  const minimumDecimals =
-    fraction.includes('#') && decimalPattern.test(format)
-      ? fraction.lastIndexOf('0') + 1
-      : fraction.length;
+  const decimal = decimalPattern.exec(format);
+  const fraction = decimal ? (decimal[2] ?? '') : (format.match(/\.([0#]{1,12})/)?.[1] ?? '');
+  const minimumDecimals = decimal ? fraction.lastIndexOf('0') + 1 : fraction.length;
+  const integer = decimal?.[1];
+  const minimumIntegerDigits =
+    !integer || integer === '0' || integer === '#,##0' ? 1 : integer.replace(/[^0]/g, '').length;
   const percent = format.includes('%'),
     scaled = percent ? value * 100 : value,
     overflow = percent && !Number.isFinite(scaled);
@@ -137,6 +144,7 @@ function formatDecimal(value: number, format: string): string {
     overflow,
     'standard',
     minimumDecimals,
+    minimumIntegerDigits,
   ).format(overflow ? value : scaled);
   if (percent && !overflow) text += '%';
   if (format.includes('$')) text = text.startsWith('-') ? '-$' + text.slice(1) : '$' + text;

@@ -1,5 +1,11 @@
 # Verification
 
+## Leading zeros in numeric order IDs (2026-12-05)
+
+Chromium, Firefox and WebKit verify the custom-format preview, undo, redo, native reopen and strict XLSX round-trip. A padded numeric order ID still participates in arithmetic. The directly entered text ID remains text. openpyxl reads the original types, values and exact format codes from all three browser exports. [Browser tests](../tests/e2e/number-format-toolbar.spec.ts).
+
+LibreOffice 26.8.2.2 matches 24 of 26 display observations across the 1900 and 1904 date systems. Both remaining cases use `000.##` on `-0.004`. OpenSheet shows `-000` and Calc shows `000`. The CSV comparison covers one locale and Excel execution remains open. Reproduce after `pnpm build` with `node scripts/numeric-format-reader.mjs --profile=integer-padding --output=NEW.json` and the desired Calc installation on PATH. [Reader report and hashes](../benchmarks/numeric-format-integer-padding-2026-12-05.json).
+
 ## Production baseline workflows (2026-12-05)
 
 On source commit `0065cde`, a fresh production build passed all 42 browser cases across Chromium, Firefox and WebKit. Order entry verifies the leading-zero IDs, rejected quantities, formulas and both native backups. Budget verifies mixed references, a renamed workbook-level name and history. Local file review checks compatibility disclosure, cancellation, retained source data and edited XLSX reimport. Each browser also reimports the corresponding retained Calc fixtures. The report records the exact build, browser versions and SHA-256 of all 18 downloads. [Reproduction](workload-profile.md#run-the-production-workflows), [production evidence](../benchmarks/production-workloads-2026-12-05.json).

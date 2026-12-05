@@ -107,6 +107,24 @@ const profiles = new Map([
       { value: 0.12125, format: '0.0##%' },
     ],
   ],
+  [
+    'integer-padding',
+    [
+      { value: 42, format: '000000' },
+      { value: 1234567, format: '000000' },
+      { value: 0, format: '000000000000' },
+      { value: -42, format: '000000' },
+      { value: 9.995, format: '000.00' },
+      { value: 1.25, format: '000.0##' },
+      { value: 12, format: '000,000.##' },
+      { value: 1234, format: '00,000' },
+      { value: 12, format: '#,##000' },
+      { value: 0.12, format: '000%' },
+      { value: -42, format: '$000;($000);"None"' },
+      { value: 0, format: '000;(000);"None"' },
+      { value: -0.004, format: '000.##' },
+    ],
+  ],
 ]);
 const cases = profiles.get(profile);
 if (!cases) throw new Error(`Unknown numeric profile: ${profile}`);

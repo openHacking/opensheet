@@ -1,4 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
+import { writeFileSync } from 'node:fs';
 import { fromSheetJSWithRules, writeXlsx } from '@opensheetjs/adapter-sheetjs';
 import { FileReader } from '@opensheetjs/core';
 import * as XLSX from 'xlsx';
@@ -252,6 +253,75 @@ test('quoted units and optional decimals survive preview, native reopen and stri
     const sheet = reimported.getSheetById(file.sheets[0].id)!;
     expect(sheet.range('A1:C1').getDisplayValues()).toEqual(display);
     expect(sheet.range('A1:C1').getValues()).toEqual(values);
+  } finally {
+    reimported.dispose();
+  }
+});
+
+test('keeps padded numeric order IDs distinct from text through formatting and XLSX', async ({
+  page,
+}, info) => {
+  const values = [
+    [42, 12],
+    ['0042', -42],
+    [1234567, 0],
+  ];
+  await page.evaluate(async (values) => {
+    const [sheet] = window.opensheet.getWorkbook().getSheets();
+    await sheet.range('A1:B3').setValues(values);
+    await sheet.range('A1:B3').clearFormats();
+    await sheet.range('D1').setFormulas([['A1+1']]);
+  }, values);
+  for (const [range, code, example] of [
+    ['A1:A3', '000000', '001235'],
+    ['B1:B3', '000,000.##;(000);"-"', '001,234.56'],
+  ]) {
+    await select(page, range);
+    await picker(page).selectOption({ label: 'Custom format…' });
+    const dialog = page.getByRole('dialog', { name: `Custom number format — ${range}` });
+    await dialog.getByLabel('Format code').fill(code);
+    await expect(dialog.getByLabel('Format preview')).toHaveText(`Preview: ${example}`);
+    await dialog.getByRole('button', { name: 'Apply' }).click();
+    await expect(dialog).toBeHidden();
+  }
+  const result = await page.evaluate(async () => {
+    const app = window.opensheet;
+    let book = app.getWorkbook();
+    await book.undo();
+    const undo = await book.getSheets()[0].range('B1:B3').getDisplayValues();
+    await book.redo();
+    await app.open(book.id);
+    book = app.getWorkbook();
+    const [sheet] = book.getSheets();
+    const sum = await sheet.range('D1').getValues();
+    await sheet.range('D1').setValues([[null]]);
+    return {
+      undo,
+      sum,
+      values: await sheet.range('A1:B3').getValues(),
+      display: await sheet.range('A1:B3').getDisplayValues(),
+      snapshot: await book.toNativeJSON(),
+    };
+  });
+  const display = [
+    ['000042', '000,012'],
+    ['0042', '(042)'],
+    ['1234567', '-'],
+  ];
+  expect(result.undo).toEqual([['12'], ['-42'], ['0']]);
+  expect(result.sum).toEqual([[43]]);
+  expect(result.values).toEqual(values);
+  expect(result.display).toEqual(display);
+
+  const { bytes } = writeXlsx(result.snapshot, XLSX, { unsupported: 'strict' });
+  writeFileSync(info.outputPath('padded-order-ids.xlsx'), bytes);
+  const parsed = XLSX.read(bytes, { bookFiles: true, cellNF: true });
+  const { file } = fromSheetJSWithRules(parsed, { unsupported: 'strict' });
+  const reimported = new FileReader(file);
+  try {
+    const range = reimported.getSheetById(file.sheets[0].id)!.range('A1:B3');
+    expect(range.getValues()).toEqual(values);
+    expect(range.getDisplayValues()).toEqual(display);
   } finally {
     reimported.dispose();
   }
