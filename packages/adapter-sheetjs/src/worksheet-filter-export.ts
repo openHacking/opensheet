@@ -9,8 +9,7 @@ import {
   type Rect,
   type SheetSnapshot,
 } from '@opensheetjs/core';
-import { hasXlsxUnpairedSurrogate } from './cells.js';
-import { isXlsxFilterText, orderedFilterOperators, xlsxTextFilter } from './xlsx-filter-values.js';
+import { isXlsxFilterText, xlsxCustomFilter } from './xlsx-filter-values.js';
 
 export type WorksheetFilterExport = {
   range: Rect;
@@ -27,44 +26,33 @@ const escapeAttribute = (value: string) =>
 
 function filterColumnXml(criteria: FilterCriterion[], and: boolean) {
   const values: string[] = [];
-  const comparisons: string[] = [];
-  let blank = false;
+  let blanks = 0;
   for (const criterion of criteria) {
-    if (criterion.operator === 'isBlank') blank = true;
+    if (criterion.operator === 'isBlank') blanks++;
     else if (
       criterion.operator === 'eq' &&
       typeof criterion.value === 'string' &&
-      isXlsxFilterText(criterion.value) &&
-      !hasXlsxUnpairedSurrogate(criterion.value)
+      isXlsxFilterText(criterion.value)
     )
       values.push(criterion.value);
-    else if (
-      criterion.operator === 'gt' ||
-      criterion.operator === 'gte' ||
-      criterion.operator === 'lt' ||
-      criterion.operator === 'lte'
-    )
-      comparisons.push(
-        `<customFilter operator="${orderedFilterOperators[criterion.operator]}" val="${criterion.value}"/>`,
-      );
-    else {
-      const text = xlsxTextFilter(criterion);
-      if (!text) return;
-      comparisons.push(
-        `<customFilter operator="${text.operator}" val="${escapeAttribute(text.value)}"/>`,
-      );
-    }
   }
-  if (comparisons.length) {
-    if (blank || values.length || comparisons.length > 2) return;
-    return `<customFilters${and ? ' and="1"' : ''}>${comparisons.join('')}</customFilters>`;
+  // Value lists combine alternatives. Custom filters can also combine two
+  // comparisons with AND or mix exact text and wildcard comparisons.
+  if ((!and || criteria.length === 1) && blanks + values.length === criteria.length) {
+    return `<filters${blanks ? ' blank="1"' : ''}>${values
+      .map((value) => `<filter val="${escapeAttribute(value)}"/>`)
+      .join('')}</filters>`;
   }
-  // A value list combines alternatives. Repeated conditions in an AND
-  // expression cannot be written as alternatives on the same column.
-  if (and && criteria.length > 1) return;
-  return `<filters${blank ? ' blank="1"' : ''}>${values
-    .map((value) => `<filter val="${escapeAttribute(value)}"/>`)
-    .join('')}</filters>`;
+  if (blanks || criteria.length > 2) return;
+  const comparisons: string[] = [];
+  for (const criterion of criteria) {
+    const comparison = xlsxCustomFilter(criterion);
+    if (!comparison) return;
+    comparisons.push(
+      `<customFilter operator="${comparison.operator}" val="${escapeAttribute(comparison.value)}"/>`,
+    );
+  }
+  return `<customFilters${and ? ' and="1"' : ''}>${comparisons.join('')}</customFilters>`;
 }
 
 export function planWorksheetFilterExport(

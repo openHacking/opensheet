@@ -1,0 +1,409 @@
+{
+  "reader": "LibreOffice 26.8.2.2 9dea406ab7695df6325b11b0e19fdca8db4b7276",
+  "inspector": "openpyxl 3.1.5",
+  "files": {
+    "chromium-export-calc.xlsx": {
+      "sha256": "4949d54f14b24a76fb3d281f7132ef9a123dde5e31cf70842d110dccafb29327",
+      "storedCellTypesAndValues": {
+        "B2": [42, "n"],
+        "B3": ["42", "s"],
+        "B7": ["=TRUE()", "f"],
+        "B8": [null, "n"],
+        "B9": ["=#N/A", "f"]
+      },
+      "sheets": [
+        {
+          "sheet": "Numeric Equals",
+          "criteria": [
+            {
+              "column": 1,
+              "values": ["42"]
+            }
+          ],
+          "hiddenRows": [2, 3, 4, 5, 7, 8, 9, 10]
+        },
+        {
+          "sheet": "Numeric Not Equal",
+          "criteria": [
+            {
+              "column": 1,
+              "and": null,
+              "comparisons": [["notEqual", "42"]]
+            }
+          ],
+          "hiddenRows": [2, 6, 8, 9]
+        },
+        {
+          "sheet": "Numeric Pair",
+          "criteria": [
+            {
+              "column": 1,
+              "and": true,
+              "comparisons": [
+                ["notEqual", "42"],
+                ["greaterThanOrEqual", "7"]
+              ]
+            }
+          ],
+          "hiddenRows": [2, 3, 5, 6, 7, 8, 9]
+        },
+        {
+          "sheet": "Exact Text",
+          "criteria": [
+            {
+              "column": 0,
+              "values": ["North"]
+            }
+          ],
+          "hiddenRows": [2, 4, 5, 6, 7, 8, 9, 10]
+        },
+        {
+          "sheet": "Excluded Text",
+          "criteria": [
+            {
+              "column": 0,
+              "and": null,
+              "comparisons": [["notEqual", "North"]]
+            }
+          ],
+          "hiddenRows": [2, 3, 8, 9]
+        },
+        {
+          "sheet": "Exact Or Prefix",
+          "criteria": [
+            {
+              "column": 0,
+              "values": ["South"]
+            }
+          ],
+          "hiddenRows": [2, 6, 7, 8, 9, 10]
+        },
+        {
+          "sheet": "Escaped Literal",
+          "criteria": [
+            {
+              "column": 0,
+              "values": ["A*?~"]
+            }
+          ],
+          "hiddenRows": [2, 3, 4, 5, 7, 8, 9, 10]
+        },
+        {
+          "sheet": "Unsupported Pattern",
+          "criteria": [],
+          "hiddenRows": [2]
+        }
+      ]
+    },
+    "chromium-export.xlsx": {
+      "sha256": "4eba73107f01d1e37f6eacad5ecc870393185ebd48b9cdb489e8acedd05d3f05",
+      "storedCellTypesAndValues": {
+        "B2": [42, "n"],
+        "B3": ["42", "s"],
+        "B7": [true, "b"],
+        "B8": [null, "n"],
+        "B9": ["#N/A", "e"]
+      },
+      "sheets": [
+        {
+          "sheet": "Numeric Equals",
+          "criteria": [
+            {
+              "column": 1,
+              "and": null,
+              "comparisons": [["equal", "42"]]
+            }
+          ],
+          "hiddenRows": [2, 3, 4, 5, 7, 8, 9, 10]
+        },
+        {
+          "sheet": "Numeric Not Equal",
+          "criteria": [
+            {
+              "column": 1,
+              "and": null,
+              "comparisons": [["notEqual", "42"]]
+            }
+          ],
+          "hiddenRows": [2, 6, 8, 9]
+        },
+        {
+          "sheet": "Numeric Pair",
+          "criteria": [
+            {
+              "column": 1,
+              "and": true,
+              "comparisons": [
+                ["notEqual", "42"],
+                ["greaterThanOrEqual", "7"]
+              ]
+            }
+          ],
+          "hiddenRows": [2, 3, 5, 6, 7, 8, 9]
+        },
+        {
+          "sheet": "Exact Text",
+          "criteria": [
+            {
+              "column": 0,
+              "values": ["North"]
+            }
+          ],
+          "hiddenRows": [2, 4, 5, 6, 7, 8, 9, 10]
+        },
+        {
+          "sheet": "Excluded Text",
+          "criteria": [
+            {
+              "column": 0,
+              "and": null,
+              "comparisons": [["notEqual", "North"]]
+            }
+          ],
+          "hiddenRows": [2, 3, 8, 9]
+        },
+        {
+          "sheet": "Exact Or Prefix",
+          "criteria": [
+            {
+              "column": 0,
+              "and": false,
+              "comparisons": [
+                ["equal", "South"],
+                ["equal", "North*"]
+              ]
+            }
+          ],
+          "hiddenRows": [2, 6, 7, 8, 9, 10]
+        },
+        {
+          "sheet": "Escaped Literal",
+          "criteria": [
+            {
+              "column": 0,
+              "values": ["A*?~"]
+            }
+          ],
+          "hiddenRows": [2, 3, 4, 5, 7, 8, 9, 10]
+        },
+        {
+          "sheet": "Unsupported Pattern",
+          "criteria": [],
+          "hiddenRows": [2]
+        }
+      ]
+    },
+    "source-calc.xlsx": {
+      "sha256": "9d074695fdd9d20491b7049b9d6d7c3022b6cdb69ac6d55a89e205390553f4b8",
+      "storedCellTypesAndValues": {
+        "B2": [42, "n"],
+        "B3": ["42", "s"],
+        "B7": ["=TRUE()", "f"],
+        "B8": [null, "n"],
+        "B9": ["=#N/A", "f"]
+      },
+      "sheets": [
+        {
+          "sheet": "Numeric Equals",
+          "criteria": [
+            {
+              "column": 1,
+              "values": ["42"]
+            }
+          ],
+          "hiddenRows": [2]
+        },
+        {
+          "sheet": "Numeric Not Equal",
+          "criteria": [
+            {
+              "column": 1,
+              "and": null,
+              "comparisons": [["notEqual", "42"]]
+            }
+          ],
+          "hiddenRows": [2]
+        },
+        {
+          "sheet": "Numeric Pair",
+          "criteria": [
+            {
+              "column": 1,
+              "and": true,
+              "comparisons": [
+                ["notEqual", "42"],
+                ["greaterThanOrEqual", "7"]
+              ]
+            }
+          ],
+          "hiddenRows": [2]
+        },
+        {
+          "sheet": "Exact Text",
+          "criteria": [
+            {
+              "column": 0,
+              "values": ["North"]
+            }
+          ],
+          "hiddenRows": [2]
+        },
+        {
+          "sheet": "Excluded Text",
+          "criteria": [
+            {
+              "column": 0,
+              "and": null,
+              "comparisons": [["notEqual", "North"]]
+            }
+          ],
+          "hiddenRows": [2]
+        },
+        {
+          "sheet": "Exact Or Prefix",
+          "criteria": [
+            {
+              "column": 0,
+              "values": ["South"]
+            }
+          ],
+          "hiddenRows": [2]
+        },
+        {
+          "sheet": "Escaped Literal",
+          "criteria": [
+            {
+              "column": 0,
+              "values": ["A~.*~.~~"]
+            }
+          ],
+          "hiddenRows": [2]
+        },
+        {
+          "sheet": "Unsupported Pattern",
+          "criteria": [
+            {
+              "column": 0,
+              "values": ["N.rth"]
+            }
+          ],
+          "hiddenRows": [2]
+        }
+      ]
+    },
+    "source.xlsx": {
+      "sha256": "f134bd2fb6f1f5e9c080b4a7728a7ec6994c9f6ae8c4381be436e2f48208e012",
+      "storedCellTypesAndValues": {
+        "B2": [42, "n"],
+        "B3": ["42", "s"],
+        "B7": [true, "b"],
+        "B8": [null, "n"],
+        "B9": ["#N/A", "e"]
+      },
+      "sheets": [
+        {
+          "sheet": "Numeric Equals",
+          "criteria": [
+            {
+              "column": 1,
+              "and": null,
+              "comparisons": [["equal", "42"]]
+            }
+          ],
+          "hiddenRows": [2]
+        },
+        {
+          "sheet": "Numeric Not Equal",
+          "criteria": [
+            {
+              "column": 1,
+              "and": null,
+              "comparisons": [["notEqual", "42"]]
+            }
+          ],
+          "hiddenRows": [2]
+        },
+        {
+          "sheet": "Numeric Pair",
+          "criteria": [
+            {
+              "column": 1,
+              "and": true,
+              "comparisons": [
+                ["notEqual", "42"],
+                ["greaterThanOrEqual", "7"]
+              ]
+            }
+          ],
+          "hiddenRows": [2]
+        },
+        {
+          "sheet": "Exact Text",
+          "criteria": [
+            {
+              "column": 0,
+              "and": null,
+              "comparisons": [["equal", "North"]]
+            }
+          ],
+          "hiddenRows": [2]
+        },
+        {
+          "sheet": "Excluded Text",
+          "criteria": [
+            {
+              "column": 0,
+              "and": null,
+              "comparisons": [["notEqual", "North"]]
+            }
+          ],
+          "hiddenRows": [2]
+        },
+        {
+          "sheet": "Exact Or Prefix",
+          "criteria": [
+            {
+              "column": 0,
+              "and": false,
+              "comparisons": [
+                ["equal", "South"],
+                ["equal", "North*"]
+              ]
+            }
+          ],
+          "hiddenRows": [2]
+        },
+        {
+          "sheet": "Escaped Literal",
+          "criteria": [
+            {
+              "column": 0,
+              "and": null,
+              "comparisons": [["equal", "A~*~?~~"]]
+            }
+          ],
+          "hiddenRows": [2]
+        },
+        {
+          "sheet": "Unsupported Pattern",
+          "criteria": [
+            {
+              "column": 0,
+              "and": null,
+              "comparisons": [["equal", "N?rth"]]
+            }
+          ],
+          "hiddenRows": [2]
+        }
+      ]
+    }
+  },
+  "commonCachedCellTypesAndValues": {
+    "B2": [42, "n"],
+    "B3": ["42", "s"],
+    "B7": [true, "b"],
+    "B8": [null, "n"],
+    "B9": ["#N/A", "e"]
+  },
+  "visibilityObservation": "Stored flags only. Calc retained the saved flags even where it rewrote criteria."
+}

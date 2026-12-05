@@ -15,12 +15,7 @@ import { add } from './report.js';
 import type { CompatibilityReport, SheetJSWorkbook } from './types.js';
 import type { XlsxValidationSheet, XlsxValidationSource } from './validation-import.js';
 import { constantBooleanCall } from './validation-formula.js';
-import {
-  filterNumber,
-  isXlsxFilterText,
-  orderedFilterOperators,
-  parseXlsxTextFilter,
-} from './xlsx-filter-values.js';
+import { isXlsxFilterText, parseXlsxCustomFilter } from './xlsx-filter-values.js';
 import { parseXlsxTargets } from './xlsx-targets.js';
 import { hasEncodedSheetJsEntityText } from './xlsx-text-entities.js';
 import {
@@ -1842,13 +1837,6 @@ function inspectWorksheetPrint(xml: string): WorksheetStructure['print'] {
   if (settings.size || incomplete) return { settings, incomplete, source };
 }
 
-const importedFilterOperators = new Map<string, keyof typeof orderedFilterOperators>(
-  Object.entries(orderedFilterOperators).map(([native, xlsx]) => [
-    xlsx,
-    native as keyof typeof orderedFilterOperators,
-  ]),
-);
-
 function readFilterColumn(xml: string, range: Rect) {
   const group = directXmlChildren(xml, 'filterColumn', 1);
   const id = group?.fields.get('colId');
@@ -1886,19 +1874,9 @@ function readFilterColumn(xml: string, range: Rect) {
         [...item.fields.keys()].some((key) => key !== 'operator' && key !== 'val')
       )
         return;
-      const text = parseXlsxTextFilter(comparison, value);
-      if (text) criteria.push({ column, ...text });
-      else {
-        const operator = importedFilterOperators.get(comparison);
-        if (
-          !operator ||
-          value.length > 1000 ||
-          !filterNumber.test(value) ||
-          !Number.isFinite(Number(value))
-        )
-          return;
-        criteria.push({ column, operator, value: Number(value) });
-      }
+      const predicate = parseXlsxCustomFilter(comparison, value);
+      if (!predicate) return;
+      criteria.push({ column, ...predicate });
     }
   }
   if (list && enabled) criteria.unshift({ column, operator: 'isBlank' });

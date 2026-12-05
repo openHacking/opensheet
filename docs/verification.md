@@ -1,5 +1,11 @@
 # Verification
 
+## XLSX custom equality filters (2026-12-05)
+
+An openpyxl workbook distinguishes numeric 42 from text `42` and includes Boolean, blank and error cells. Its custom filters test numeric and text equality and inequality, a numeric exclusion paired with a lower bound, a text equality paired with a prefix, and escaped wildcard characters. Browser Workers verify the matching rows, editing a text ID to the number 42, undo, reopen and download. The compatibility report discloses typed matching differences and the omission of the unsupported `N?rth` pattern. [Mapping tests](../tests/xlsx-text-filter-values.test.ts), [browser tests](../tests/e2e/xlsx-text-filter.spec.ts).
+
+Openpyxl reads all seven supported filters and the expected stored row flags in the Chromium download. A single exact text choice can be written as an XLSX value list. LibreOffice 26.8.2.2 rewrites numeric equality into an untyped value list and discards the prefix from the combined alternative on both saves. Calc also rewrites the escaped wildcard and `N?rth` criteria in the independent source. The tests verify what OpenSheet can restore from the Calc file as written. Calc keeps the stored row flags and rewrites the Boolean and error literals as formulas with the same cached values. Excel execution and external filter recalculation remain open. Recreate the source with `python3 scripts/xlsx-exact-filter-fixture.py NEW.xlsx`. [Workbooks, hashes and observations](../benchmarks/xlsx-exact-filter-2026-12-05/report.json).
+
 ## Formula-bar drafts outside the used range (2026-12-05)
 
 The order workflow failed in WebKit after a price format was saved and the formula bar submitted a new title in G1. The earlier code also fails a local reproduction that holds the format acknowledgement and the target-cell read. For a cell outside the committed used range, the formula bar now sends its stable row and column IDs with an expected empty input. The regression holds real Worker acknowledgements across a format write and an alternate write to G1. It checks that the format and title both save in the first case, and that the committed value and recoverable draft both survive in the second case. [Browser tests](../tests/e2e/formula-draft-recovery.spec.ts), [CI failure](https://github.com/openHacking/opensheet/actions/runs/47467243485).

@@ -41,6 +41,27 @@ function readFilters(page: Page) {
   });
 }
 
+async function openFilterFixture(page: Page, folder: string, name: string) {
+  await page.goto('/#budget');
+  await expect(page.locator('#scene-title')).toHaveText('Budget Simulator');
+  await page.locator('#file').setInputFiles({
+    name,
+    mimeType: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+    buffer: readFileSync(`${folder}/${name}`),
+  });
+  return page.getByRole('dialog', { name: 'Compatibility report' });
+}
+
+async function readFilterDownload(page: Page, output: string) {
+  const report = page.getByRole('dialog', { name: 'Compatibility report' });
+  await page.locator('#export-xlsx').click();
+  await expect(report).toContainText('Worksheet filter written with hidden row flags');
+  const download = page.waitForEvent('download');
+  await report.getByRole('button', { name: 'Download converted XLSX' }).click();
+  await (await download).saveAs(output);
+  return XLSX.read(readFileSync(output), { bookFiles: true, cellStyles: true });
+}
+
 for (const author of ['openpyxl', 'calc'] as const) {
   test(`round-trips supported text filters from ${author}`, async ({ page }, info) => {
     const filters = predicates.map((criteria, i) =>
@@ -58,15 +79,8 @@ for (const author of ['openpyxl', 'calc'] as const) {
       excluded: filter ? filteredRows[index] : [],
       storedHidden: true,
     }));
-    await page.goto('/#budget');
-    await expect(page.locator('#scene-title')).toHaveText('Budget Simulator');
     const name = author === 'openpyxl' ? 'source.xlsx' : 'source-calc.xlsx';
-    await page.locator('#file').setInputFiles({
-      name,
-      mimeType: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
-      buffer: readFileSync(`${fixtures}/${name}`),
-    });
-    const report = page.getByRole('dialog', { name: 'Compatibility report' });
+    const report = await openFilterFixture(page, fixtures, name);
     await expect(report).toContainText('Starts: A1: Worksheet filter imported');
     await expect(report).toContainText(
       author === 'calc'
@@ -103,18 +117,98 @@ for (const author of ['openpyxl', 'calc'] as const) {
     await expect(page.getByRole('tab', { name: 'And Amount', exact: true })).toBeVisible();
     await expect.poll(() => readFilters(page)).toEqual(expected);
 
-    await page.locator('#export-xlsx').click();
-    await expect(report).toContainText('Worksheet filter written with hidden row flags');
-    const download = page.waitForEvent('download');
-    await report.getByRole('button', { name: 'Download converted XLSX' }).click();
-    const output = info.outputPath(`text-filters-${author}.xlsx`);
-    await (await download).saveAs(output);
-    const parsed = XLSX.read(readFileSync(output), { bookFiles: true, cellStyles: true });
+    const parsed = await readFilterDownload(page, info.outputPath(`text-filters-${author}.xlsx`));
     expect(fromSheetJS(parsed).file.sheets.map((sheet) => sheet.filter)).toEqual(filters);
     for (const [index, sheetName] of parsed.SheetNames.entries()) {
       const hidden =
         parsed.Sheets[sheetName]['!rows']?.flatMap((row, i) => (row?.hidden ? [i] : [])) ?? [];
       expect(hidden).toEqual([1, ...expected[index].excluded]);
+    }
+  });
+}
+
+for (const author of ['openpyxl', 'calc'] as const) {
+  test(`round-trips custom equality filters from ${author}`, async ({ page }, info) => {
+    const criteria = [
+      [{ column: 1, operator: 'eq', value: 42 }],
+      [{ column: 1, operator: 'neq', value: 42 }],
+      [
+        { column: 1, operator: 'neq', value: 42 },
+        { column: 1, operator: 'gte', value: 7 },
+      ],
+      [{ column: 0, operator: 'eq', value: 'North' }],
+      [{ column: 0, operator: 'neq', value: 'North' }],
+      [
+        { column: 0, operator: 'eq', value: 'South' },
+        { column: 0, operator: 'startsWith', value: 'North' },
+      ],
+      [{ column: 0, operator: 'eq', value: 'A*?~' }],
+      [],
+    ];
+    const excluded = [
+      [2, 3, 4, 6, 7, 8, 9],
+      [1, 5, 7, 8],
+      [1, 2, 4, 5, 6, 7, 8],
+      [3, 4, 5, 6, 7, 8, 9],
+      [1, 2, 7, 8],
+      [5, 6, 7, 8, 9],
+      [1, 2, 3, 4, 6, 7, 8, 9],
+      [],
+    ];
+    if (author === 'calc') {
+      criteria[0] = [];
+      excluded[0] = [];
+      criteria[5].pop();
+      excluded[5] = [1, 2, 4, 5, 6, 7, 8, 9];
+      criteria[6][0].value = 'A~.*~.~~';
+      criteria[7] = [{ column: 0, operator: 'eq', value: 'N.rth' }];
+      excluded[6] = excluded[7] = [1, 2, 3, 4, 5, 6, 7, 8, 9];
+    }
+    const filters = criteria.map((terms, index) =>
+      terms.length
+        ? {
+            mode: index === 5 && terms.length > 1 ? 'any' : 'all',
+            headerRows: 1,
+            range: { startRow: 0, startColumn: 0, endRow: 10, endColumn: 2 },
+            criteria: terms,
+          }
+        : null,
+    );
+    const expected = filters.map((filter, index) => ({
+      filter,
+      excluded: excluded[index],
+      storedHidden: true,
+    }));
+    const name = author === 'openpyxl' ? 'source.xlsx' : 'source-calc.xlsx';
+    const report = await openFilterFixture(page, 'benchmarks/xlsx-exact-filter-2026-12-05', name);
+    await expect(report).toContainText('Numeric Pair: A1: Worksheet filter imported');
+    await expect(report).toContainText(
+      `${author === 'calc' ? 'Numeric Equals' : 'Unsupported Pattern'}: A1: Worksheet filter range and criteria are not imported`,
+    );
+    await report.getByRole('button', { name: 'Import converted workbook' }).click();
+    const numericPair = page.getByRole('tab', { name: 'Numeric Pair', exact: true });
+    await expect(numericPair).toBeVisible();
+    await expect.poll(() => readFilters(page)).toEqual(expected);
+
+    const result = await page.evaluate(async () => {
+      const book = window.opensheet.getWorkbook();
+      const [, sheet] = book.getSheets();
+      await sheet.range('B3').setValues([[42]]);
+      const afterEdit = book.filteredRows(sheet.id);
+      const undone = await book.undo();
+      return { afterEdit, undone };
+    });
+    expect(result).toEqual({ afterEdit: [1, 2, 5, 7, 8], undone: true });
+    await page.reload();
+    await expect(numericPair).toBeVisible();
+    await expect.poll(() => readFilters(page)).toEqual(expected);
+
+    const parsed = await readFilterDownload(page, info.outputPath(`exact-filters-${author}.xlsx`));
+    expect(fromSheetJS(parsed).file.sheets.map((sheet) => sheet.filter)).toEqual(filters);
+    for (const [index, sheetName] of parsed.SheetNames.entries()) {
+      const hidden =
+        parsed.Sheets[sheetName]['!rows']?.flatMap((row, i) => (row?.hidden ? [i] : [])) ?? [];
+      expect(hidden).toEqual([...new Set([1, ...excluded[index]])]);
     }
   });
 }

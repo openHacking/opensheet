@@ -3,8 +3,8 @@ import { expect, it } from 'vitest';
 import * as XLSX from 'xlsx';
 import { fromSheetJS, type SheetJSWorkbook } from '@opensheetjs/adapter-sheetjs';
 import {
-  parseXlsxTextFilter,
-  xlsxTextFilter,
+  parseXlsxCustomFilter,
+  xlsxCustomFilter,
 } from '../packages/adapter-sheetjs/src/xlsx-filter-values.js';
 
 it('preserves literal predicates and their wildcard escapes in both directions', () => {
@@ -15,15 +15,15 @@ it('preserves literal predicates and their wildcard escapes in both directions',
     ['endsWith', 'equal', '*A~*~?~~'],
   ] as const) {
     const value = 'A*?~';
-    expect(xlsxTextFilter({ column: 0, operator, value })).toEqual({
+    expect(xlsxCustomFilter({ column: 0, operator, value })).toEqual({
       operator: comparison,
       value: pattern,
     });
-    expect(parseXlsxTextFilter(comparison, pattern)).toEqual({ operator, value });
+    expect(parseXlsxCustomFilter(comparison, pattern)).toEqual({ operator, value });
   }
-  expect(parseXlsxTextFilter('equal', '42*')).toEqual({ operator: 'startsWith', value: '42' });
+  expect(parseXlsxCustomFilter('equal', '42*')).toEqual({ operator: 'startsWith', value: '42' });
   const limit = '~'.repeat(1000);
-  expect(parseXlsxTextFilter('equal', `*${'~~'.repeat(1000)}*`)).toEqual({
+  expect(parseXlsxCustomFilter('equal', `*${'~~'.repeat(1000)}*`)).toEqual({
     operator: 'contains',
     value: limit,
   });
@@ -31,11 +31,35 @@ it('preserves literal predicates and their wildcard escapes in both directions',
 
 it('leaves unrepresentable wildcard expressions and unsafe literals outside the mapping', () => {
   for (const value of ['*', '**', '**North', 'Nor*th*', 'Q?', '*~x*', '*a*\n', '*_x000A_*'])
-    expect(parseXlsxTextFilter('equal', value), value).toBeUndefined();
-  expect(parseXlsxTextFilter('notEqual', '*North')).toBeUndefined();
-  expect(parseXlsxTextFilter('equal', `*${'a'.repeat(1001)}*`)).toBeUndefined();
+    expect(parseXlsxCustomFilter('equal', value), value).toBeUndefined();
+  expect(parseXlsxCustomFilter('notEqual', '*North')).toBeUndefined();
+  expect(parseXlsxCustomFilter('equal', `*${'a'.repeat(1001)}*`)).toBeUndefined();
   for (const value of ['', 'a\r', '_x000A_', '\ud800'])
-    expect(xlsxTextFilter({ column: 0, operator: 'contains', value }), value).toBeUndefined();
+    expect(xlsxCustomFilter({ column: 0, operator: 'contains', value }), value).toBeUndefined();
+});
+
+it('keeps exact comparisons typed and distinguishes escaped from active wildcards', () => {
+  for (const [operator, comparison, value, literal] of [
+    ['eq', 'equal', 42, '42'],
+    ['neq', 'notEqual', -0.00125, '-0.00125'],
+    ['eq', 'equal', 'North', 'North'],
+    ['neq', 'notEqual', 'A*?~', 'A~*~?~~'],
+    ['eq', 'equal', '*', '~*'],
+  ] as const) {
+    expect(xlsxCustomFilter({ column: 0, operator, value })).toEqual({
+      operator: comparison,
+      value: literal,
+    });
+    expect(parseXlsxCustomFilter(comparison, literal)).toEqual({ operator, value });
+  }
+  expect(parseXlsxCustomFilter('notEqual', '-1.25E-3')).toEqual({
+    operator: 'neq',
+    value: -0.00125,
+  });
+  for (const value of ['1e999', ' 42 ', 'TRUE', '', '\ud800', 'A?B'])
+    expect(parseXlsxCustomFilter('equal', value), value).toBeUndefined();
+  for (const value of ['0042', 'true', '', true])
+    expect(xlsxCustomFilter({ column: 0, operator: 'neq', value })).toBeUndefined();
 });
 
 it('reads the default XLSX equality operator and discloses the compatibility loss', () => {
