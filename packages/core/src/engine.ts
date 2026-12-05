@@ -1624,12 +1624,15 @@ export class Engine {
       for (const [address, p] of Object.entries(this.head.blocks))
         if (address.startsWith(`${s.id}/`)) {
           const [, br, bc] = address.split('/'),
-            mask = BigInt('0x' + (p.rowMask ?? '0'));
+            // Older directories can omit the occupancy masks. Include the
+            // whole physical axis block rather than treating it as empty.
+            mask = p.rowMask === undefined ? 0xffffffffffffffffn : BigInt('0x' + p.rowMask),
+            columns = p.columnMask ?? 0xffffffff;
           for (let i = 0; i < 64; i++)
             if (mask & (1n << BigInt(i)))
               endRow = Math.max(endRow, (rows.get(+br * 64 + i) ?? -1) + 1);
           for (let i = 0; i < 32; i++)
-            if ((p.columnMask ?? 0) & (1 << i))
+            if (columns & (1 << i))
               endColumn = Math.max(endColumn, (cols.get(+bc * 32 + i) ?? -1) + 1);
         }
       for (const m of s.merges) {

@@ -140,6 +140,16 @@ export class FormulaBar {
           const loaded =
             selection &&
             this.editBook?.isLoaded(selection.sheetId, selection.startRow, selection.startColumn);
+          const used = selection && this.editBook?.usedRange(selection.sheetId);
+          // The committed bounds prove a cell outside them has no stored input,
+          // even when the grid has not loaded its page yet.
+          const outsideUsed =
+            selection &&
+            used &&
+            (selection.startRow < used.startRow ||
+              selection.startRow >= used.endRow ||
+              selection.startColumn < used.startColumn ||
+              selection.startColumn >= used.endColumn);
           this.editIdentity =
             selection && sheet
               ? {
@@ -155,11 +165,18 @@ export class FormulaBar {
                           )?.input ?? null,
                         ),
                       }
-                    : {}),
+                    : outsideUsed
+                      ? { input: null }
+                      : {}),
                 }
               : undefined;
           this.editRevision = this.editBook?.revision ?? 0;
-          if (selection && this.editBook && this.editIdentity && !loaded) {
+          if (
+            selection &&
+            this.editBook &&
+            this.editIdentity &&
+            this.editIdentity.input === undefined
+          ) {
             const book = this.editBook;
             const identity = this.editIdentity;
             const revision = this.editRevision;

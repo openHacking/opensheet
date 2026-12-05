@@ -130,6 +130,60 @@ describe('paged storage contracts', () => {
       engine.close();
     }
   });
+  it('keeps unindexed legacy pages within the committed used range', async () => {
+    const name = `legacy-page-mask-${crypto.randomUUID()}`;
+    const snapshot = createSnapshot({ sheets: [{ name: 'Data', rows: 140, columns: 72 }] });
+    const sheet = snapshot.sheets[0];
+    const id = snapshot.workbookId;
+    [sheet.rowOrder[100], sheet.rowOrder[130]] = [sheet.rowOrder[130], sheet.rowOrder[100]];
+    [sheet.columnOrder[60], sheet.columnOrder[68]] = [sheet.columnOrder[68], sheet.columnOrder[60]];
+    sheet.cells[key(69, 35)] = {
+      rowId: 69,
+      columnId: 35,
+      input: { type: 'string', value: 'legacy heading' },
+    };
+    const db = await Database.open(name);
+    const writer = new Engine(db, id);
+    try {
+      const view = await writer.open(snapshot);
+      expect(view.used[sheet.id]).toEqual({
+        startRow: 0,
+        startColumn: 0,
+        endRow: 70,
+        endColumn: 36,
+      });
+      const head = await db.get<{ directory: Record<string, string> }>('heads', id);
+      const directoryId = Object.values(head!.directory)[0];
+      const directory = (await db.get<Record<string, { rowMask?: string; columnMask?: number }>>(
+        'records',
+        directoryId,
+      ))!;
+      delete directory[`${sheet.id}/1/1`].rowMask;
+      delete directory[`${sheet.id}/1/1`].columnMask;
+      await db.write('records', [[directoryId, directory]]);
+    } finally {
+      writer.close();
+    }
+    const reader = new Engine(await Database.open(name), id);
+    try {
+      const view = await reader.open();
+      expect(view.used[sheet.id]).toEqual({
+        startRow: 0,
+        startColumn: 0,
+        endRow: 131,
+        endColumn: 69,
+      });
+      const result = await reader.read(sheet.id, {
+        startRow: 69,
+        startColumn: 35,
+        endRow: 70,
+        endColumn: 36,
+      });
+      expect(result.calculated[key(69, 35)]).toBe('legacy heading');
+    } finally {
+      reader.close();
+    }
+  });
   it('publishes a streamed rule-free backup atomically and preserves the old head on loss or commit failure', async () => {
     const name = `validation-rollback-${crypto.randomUUID()}`;
     const snapshot = createSnapshot({ sheets: [{ name: 'Data', rows: 80, columns: 2 }] });

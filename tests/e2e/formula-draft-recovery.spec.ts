@@ -1,4 +1,94 @@
 import { expect, test } from '@playwright/test';
+import { createWorkbookFile } from '@opensheetjs/core';
+
+for (const pending of ['format', 'cell edit'] as const) {
+  test(`submits an unloaded blank formula-bar cell behind a pending ${pending}`, async ({
+    page,
+  }) => {
+    await page.goto('/#budget');
+    await expect(page.locator('#scene-title')).toHaveText('Budget Simulator');
+    const file = createWorkbookFile({ sheets: [{ name: 'Orders', rows: 40, columns: 10 }] });
+    await page.evaluate(async (file) => {
+      const app = window.opensheet;
+      await app.loadJSON(file);
+      const book = app.getWorkbook();
+      const [sheet] = book.getSheets();
+      await sheet.range('A1').setValues([[12]]);
+      app.selection.set({ sheetId: sheet.id, ...sheet.range('A1').bounds });
+      if (book.usedRange(sheet.id)?.endColumn !== 1) throw new Error('Expected a blank G1');
+
+      // Keep G1 cold even if pointer navigation triggers viewport prefetch.
+      const isLoaded = book.isLoaded;
+      book.isLoaded = (id, row, column) =>
+        id === sheet.id && row === 0 && column === 6 ? false : isLoaded.call(book, id, row, column);
+      const getCell = book.getCell;
+      let releaseRead: (() => void) | undefined;
+      const readGate = new Promise<void>((resolve) => {
+        releaseRead = resolve;
+      });
+      book.getCell = async (id, row, column) => {
+        if (id === sheet.id && row === 0 && column === 6) await readGate;
+        return getCell.call(book, id, row, column);
+      };
+
+      const worker = (book as unknown as { worker: Worker }).worker;
+      const receive = worker.onmessage!;
+      worker.onmessage = (event) => {
+        if (!event.data.result?.commit) return receive.call(worker, event);
+        worker.onmessage = receive;
+        Object.assign(window, {
+          releasePendingEdit: () => {
+            receive.call(worker, event);
+            book.isLoaded = isLoaded;
+            book.getCell = getCell;
+            releaseRead?.();
+          },
+        });
+      };
+    }, JSON.stringify(file));
+
+    if (pending === 'format') {
+      await page.getByRole('combobox', { name: 'Number format' }).selectOption('0.00');
+    } else {
+      await page.evaluate(() => {
+        const [sheet] = window.opensheet.getWorkbook().getSheets();
+        void sheet.range('G1').setValues([['Other title']]);
+      });
+    }
+    await page.waitForFunction(() => 'releasePendingEdit' in window);
+    const address = page.getByRole('textbox', { name: 'Cell address' });
+    await address.fill('G1');
+    await address.press('Enter');
+    await expect(page.getByRole('grid', { name: 'Spreadsheet' })).toBeFocused();
+    const formula = page.getByRole('combobox', { name: 'Formula bar' });
+    await formula.fill('Order summary');
+    await formula.press('Enter');
+    await page.evaluate(() =>
+      (window as typeof window & { releasePendingEdit: () => void }).releasePendingEdit(),
+    );
+
+    const recovery = page.getByRole('region', { name: 'Unconfirmed formula bar drafts' });
+    const read = () =>
+      page.evaluate(async () => {
+        const [sheet] = window.opensheet.getWorkbook().getSheets();
+        return {
+          price: (await sheet.range('A1').getDisplayValues())[0][0],
+          title: (await sheet.range('G1').getValues())[0][0],
+        };
+      });
+    if (pending === 'format') {
+      await expect(page.locator('#save-state')).toHaveText('Saved locally');
+      expect(await read()).toEqual({ price: '12.00', title: 'Order summary' });
+      await expect(recovery).toBeHidden();
+    } else {
+      await expect(recovery.getByLabel('Unconfirmed draft from Orders!G1')).toHaveValue(
+        'Order summary',
+      );
+      await expect(page.locator('.os-toast')).toContainText('Cell content changed');
+      expect(await read()).toEqual({ price: '12', title: 'Other title' });
+    }
+  });
+}
 
 for (const outcome of ['success', 'failure'] as const) {
   test(`a delayed formula-bar ${outcome} preserves a newer draft`, async ({ page }) => {

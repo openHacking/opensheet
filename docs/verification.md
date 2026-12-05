@@ -1,5 +1,13 @@
 # Verification
 
+## Formula-bar drafts outside the used range (2026-12-05)
+
+The order workflow failed in WebKit after a price format was saved and the formula bar submitted a new title in G1. The earlier code also fails a local reproduction that holds the format acknowledgement and the target-cell read. For a cell outside the committed used range, the formula bar now sends its stable row and column IDs with an expected empty input. The regression holds real Worker acknowledgements across a format write and an alternate write to G1. It checks that the format and title both save in the first case, and that the committed value and recoverable draft both survive in the second case. [Browser tests](../tests/e2e/formula-draft-recovery.spec.ts), [CI failure](https://github.com/openHacking/opensheet/actions/runs/47467243485).
+
+The storage regression reopens a directory that predates the occupancy masks after exchanging row and column IDs. The used range includes the full affected physical axis blocks in the reopened worksheet, and the stored cell remains readable. Directories with occupancy masks still report their indexed bounds. [Storage test](../tests/storage.test.ts).
+
+All 66 targeted browser cases passed across Chromium, Firefox and WebKit. The original order workflow passed five consecutive WebKit runs against the production build with retries disabled.
+
 ## XLSX text filter round trip (2026-12-05)
 
 An independent openpyxl workbook defines four literal text operations, a same-column OR and an AND across a text and numeric column. Chromium, Firefox and WebKit verify typed row matching, the effect of an edit, undo, clearing the filter with a manually hidden row and reopen. Re-export and reimport preserve the supported criteria and the stored visibility. Unit tests verify the default XLSX equality operator, escapable wildcard characters, unsupported wildcard patterns, and strict rejection of the reported approximation. [Browser tests](../tests/e2e/xlsx-text-filter.spec.ts), [mapping tests](../tests/xlsx-text-filter-values.test.ts).
