@@ -24,7 +24,7 @@ if (
 const baselineCommit = execFileSync('git', ['rev-parse', '--verify', baseline + '^{commit}'], {
   encoding: 'utf8',
 }).trim();
-const paths = ['engine.ts', 'replace-text.ts'];
+const paths = ['engine.ts', 'replace-text.ts', 'block-codec.ts'];
 const fixture = { rows: 320, repeatedUnits: 16_380, samplesPerProcess: 5, pairs: 3 };
 const hash = (bytes) => createHash('sha256').update(bytes).digest('hex');
 const report = {
@@ -176,11 +176,14 @@ import {Database} from './packages/core/src/storage.ts';
       {
         name: 'replacement-variant',
         setup(builder) {
-          builder.onLoad({ filter: /\/core\/src\/(?:engine|replace-text)\.ts$/ }, ({ path }) => ({
-            contents: resolved.get(path).toString(),
-            loader: 'ts',
-            resolveDir: resolve('packages/core/src'),
-          }));
+          builder.onLoad(
+            { filter: /\/core\/src\/(?:engine|replace-text|block-codec)\.ts$/ },
+            ({ path }) => ({
+              contents: resolved.get(path).toString(),
+              loader: 'ts',
+              resolveDir: resolve('packages/core/src'),
+            }),
+          );
         },
       },
     ],

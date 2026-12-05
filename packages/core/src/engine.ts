@@ -4329,7 +4329,11 @@ export class Engine {
         let cells: Record<string, CellRecord> | undefined;
         let changed = 0;
         let visitedCells = 0;
-        for (const cell of page.records()) {
+        // Once a page needs a write, its materialized records already hold the decoded inputs.
+        for (const cell of page.records(
+          false,
+          preview ? undefined : (position) => cells?.[position],
+        )) {
           if (
             cell.input.type !== 'string' ||
             (rows && !rows.contains(cell.rowId)) ||

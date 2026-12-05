@@ -14,8 +14,14 @@ test.beforeEach(async ({ page }) => {
         `
 import { ColumnPage as ProbedPage } from ${JSON.stringify(codec)};
 let enabled = false, hold, resume;
-let lowercases = 0, recordWrites = 0, pageWrites = 0, pageClones = 0, pageMaps = 0;
-const counts = () => ({ lowercases, recordWrites, pageWrites, pageClones, pageMaps });
+let lowercases = 0, recordWrites = 0, pageWrites = 0, pageClones = 0, pageMaps = 0, textDecodes = 0;
+const counts = () => ({ lowercases, recordWrites, pageWrites, pageClones, pageMaps, textDecodes });
+const textDecode = TextDecoder.prototype.decode;
+TextDecoder.prototype.decode = function (...args) {
+  const value = textDecode.apply(this, args);
+  if (enabled && value.length >= 20000 && value.endsWith('ReplacementProbe')) textDecodes++;
+  return value;
+};
 const pageCells = Object.getOwnPropertyDescriptor(ProbedPage.prototype, 'cells');
 Object.defineProperty(ProbedPage.prototype, 'cells', {
   ...pageCells,
@@ -61,7 +67,7 @@ addEventListener('message', ({data}) => {
   if (data.beginReplacementProbe) {
     enabled = true;
     hold = data.hold;
-    lowercases = recordWrites = pageWrites = pageClones = pageMaps = 0;
+    lowercases = recordWrites = pageWrites = pageClones = pageMaps = textDecodes = 0;
     postMessage({replacementReady: true});
   }
   if (data.endReplacementProbe) {
@@ -126,6 +132,7 @@ test('scans case-insensitive text once and writes only the changed page', async 
             pageWrites: number;
             pageClones: number;
             pageMaps: number;
+            textDecodes: number;
           }>('replacementCounts');
           worker.postMessage({ endReplacementProbe: true });
           return counts;
@@ -194,9 +201,30 @@ test('scans case-insensitive text once and writes only the changed page', async 
     contentType: 'application/json',
   });
   expect(work).toEqual({
-    preview: { lowercases: 65, recordWrites: 0, pageWrites: 0, pageClones: 0, pageMaps: 0 },
-    noOp: { lowercases: 1, recordWrites: 0, pageWrites: 0, pageClones: 0, pageMaps: 0 },
-    write: { lowercases: 65, recordWrites: 3, pageWrites: 1, pageClones: 0, pageMaps: 1 },
+    preview: {
+      lowercases: 65,
+      recordWrites: 0,
+      pageWrites: 0,
+      pageClones: 0,
+      pageMaps: 0,
+      textDecodes: 130,
+    },
+    noOp: {
+      lowercases: 1,
+      recordWrites: 0,
+      pageWrites: 0,
+      pageClones: 0,
+      pageMaps: 0,
+      textDecodes: 2,
+    },
+    write: {
+      lowercases: 65,
+      recordWrites: 3,
+      pageWrites: 1,
+      pageClones: 0,
+      pageMaps: 1,
+      textDecodes: 195,
+    },
   });
   expect(result.noOp && result.intact && result.unchangedStorage).toBe(true);
   expect(result.after).toBe(result.revision + 1);
@@ -228,6 +256,7 @@ test('cancels long replacements during preview and after staging a page', async 
         pageWrites: number;
         pageClones: number;
         pageMaps: number;
+        textDecodes: number;
       };
       try {
         const [sheet] = book.getSheets();

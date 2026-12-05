@@ -486,15 +486,19 @@ export class ColumnPage {
     return { ...extra, rowId, columnId, input: input ?? extra?.input ?? { type: 'blank' } };
   }
   /** Scan occupied cells without constructing a page map or binary-searching each column. */
-  *records(formulasOnly = false): IterableIterator<CellRecord> {
+  *records(
+    formulasOnly = false,
+    materializedCell?: (position: string) => CellRecord | undefined,
+  ): IterableIterator<CellRecord> {
     for (const column of this.columns) {
       if (formulasOnly && column.name !== 'formulas') continue;
       for (let index = 0; index < column.positions.length; index++) {
         const offset = column.positions[index];
         const rowId = this.row * 64 + Math.floor(offset / 32);
         const columnId = this.column * 32 + (offset % 32);
-        yield {
-          ...this.extra[key(rowId, columnId)],
+        const position = key(rowId, columnId);
+        yield materializedCell?.(position) ?? {
+          ...this.extra[position],
           rowId,
           columnId,
           input: columnInput(column.name, column.value(index)),
