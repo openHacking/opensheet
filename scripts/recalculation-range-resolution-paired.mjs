@@ -15,11 +15,16 @@ const [
   profile = 'standard',
 ] = process.argv.slice(2);
 const browsers = { chromium, firefox, webkit };
-if (!output || !Object.hasOwn(browsers, engine) || !['standard', 'wide'].includes(profile))
+if (
+  !output ||
+  !Object.hasOwn(browsers, engine) ||
+  !['standard', 'wide', 'history'].includes(profile)
+)
   throw new Error(
-    'Usage: node scripts/recalculation-range-resolution-paired.mjs NEW_REPORT [BROWSER] [BASE_COMMIT] [URL] [standard|wide]',
+    'Usage: node scripts/recalculation-range-resolution-paired.mjs NEW_REPORT [BROWSER] [BASE_COMMIT] [URL] [standard|wide|history]',
   );
 const precedingSheets = profile === 'wide' ? 18 : 0;
+const history = profile === 'history';
 const baseCommit = execFileSync('git', ['rev-parse', '--verify', base + '^{commit}'], {
   encoding: 'utf8',
 }).trim();
@@ -34,6 +39,7 @@ const report = {
   startedAt: new Date().toISOString(),
   engine,
   precedingSheets,
+  ...(history && { profile }),
   baseCommit,
   source: sourceFingerprint(),
   hardware: {
@@ -42,8 +48,9 @@ const report = {
     arch: process.arch,
     release: release(),
   },
-  scope:
-    'Headless real Engine and IndexedDB in a Worker; three alternating fresh-context pairs and four invalidated reads per context. Only the calculator module varies. Edit invalidation timings cover the calculator invalidation call, excluding durable publication. Internal counters add overhead. IndexedDB requests count Database.get calls for records during a read; timings are not production UI or CPU measurements.',
+  scope: history
+    ? 'Real Worker Engine and IndexedDB in three alternating fresh-context pairs. Only the calculator module varies. Each context edits a source cell and freezes a row in one commit, then undoes and redoes twice. Clear timing excludes publication and readback. Internal counters add overhead.'
+    : 'Headless real Engine and IndexedDB in a Worker; three alternating fresh-context pairs and four invalidated reads per context. Only the calculator module varies. Edit invalidation timings cover the calculator invalidation call, excluding durable publication. Internal counters add overhead. IndexedDB requests count Database.get calls for records during a read; timings are not production UI or CPU measurements.',
   bundles: {},
   samples: [],
 };
@@ -51,7 +58,7 @@ const save = (flag = 'w') =>
   writeFileSync(output, JSON.stringify(report, null, 2) + '\n', { flag });
 save('wx');
 
-async function measure(Engine, Database, createSnapshot, precedingSheets) {
+async function measure(Engine, Database, createSnapshot, precedingSheets, history) {
   const rows = 1024;
   const snapshot = createSnapshot({
     sheets: [
@@ -130,17 +137,58 @@ async function measure(Engine, Database, createSnapshot, precedingSheets) {
     };
     await read(1);
     const warm = await read(1);
-    const edits = [];
-    for (let value = 2; value <= 5; value++) {
+    const setSource = (value) => ({
+      type: 'core.cells.set',
+      payload: {
+        sheetId: source.id,
+        cells: [{ row: 31, column: 0, input: { type: 'number', value } }],
+      },
+    });
+    if (history) {
+      const clears = [];
+      const transitions = [];
+      const clear = engine.calculator.clear.bind(engine.calculator);
+      engine.calculator.clear = () => {
+        const previousQueries = dependencyQueries;
+        const previousBytes = engine.calculator.cacheBytes;
+        const start = performance.now();
+        clear();
+        clears.push({
+          elapsedMs: performance.now() - start,
+          dependencyQueries: dependencyQueries - previousQueries,
+          previousBytes,
+          remainingBytes: engine.calculator.cacheBytes,
+        });
+      };
+      const checkTransition = async (kind, frozenRows, value) => {
+        const frozen = engine.view().snapshot.sheets.find(({ id }) => id === output.id).freeze;
+        if ((frozen?.rows ?? 0) !== frozenRows) throw new Error('Incorrect frozen row count');
+        transitions.push({ kind, ...(await read(value)) });
+      };
       await engine.execute([
+        setSource(2),
         {
-          type: 'core.cells.set',
-          payload: {
-            sheetId: source.id,
-            cells: [{ row: 31, column: 0, input: { type: 'number', value } }],
-          },
+          type: 'core.sheet.freeze',
+          payload: { sheetId: output.id, rows: 1, columns: 0 },
         },
       ]);
+      await checkTransition('commit', 1, 2);
+      for (const redo of [false, true, false, true]) {
+        if (!(await engine.history(redo)).commit) throw new Error('History command did not commit');
+        await checkTransition(redo ? 'redo' : 'undo', redo ? 1 : 0, redo ? 2 : 1);
+      }
+      if (
+        clears.length !== transitions.length ||
+        clears.some(
+          ({ previousBytes, remainingBytes }) => previousBytes === 0 || remainingBytes !== 0,
+        )
+      )
+        throw new Error('Expected one populated calculator cache reset per transition');
+      return { warm, transitions, clears, verifiedOutputs: rows * (2 + transitions.length) };
+    }
+    const edits = [];
+    for (let value = 2; value <= 5; value++) {
+      await engine.execute([setSource(value)]);
       edits.push(await read(value));
     }
     if (invalidations.length !== edits.length)
@@ -204,7 +252,7 @@ try {
             contentType: 'text/javascript',
             body: [
               "import { Engine, Database, createSnapshot } from '/range-resolution-engine.mjs';",
-              `(${measure.toString()})(Engine, Database, createSnapshot, ${precedingSheets})`,
+              `(${measure.toString()})(Engine, Database, createSnapshot, ${precedingSheets}, ${history})`,
               '.then(result => postMessage({result}), error => postMessage({error: String(error)}));',
             ].join('\n'),
           }),

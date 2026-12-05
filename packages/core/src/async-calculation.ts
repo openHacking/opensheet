@@ -24,8 +24,8 @@ import { parseRelativeFormula, type RelativeFormula } from './calculation.js';
 type EvaluationWork = { remaining: number; signal?: AbortSignal };
 type ScalarMemo = { generation: number; cache: ByteCache<CellValue> };
 type EvaluationDepth = { depth: number; volatile?: boolean };
-type TimedValue = { value: CellValue; depth: number };
-type ReadClock = { instant?: number; generation?: number; values?: ByteCache<TimedValue> };
+type CalculatedValue = { value: CellValue; depth: number };
+type ReadClock = { instant?: number; generation?: number; values?: ByteCache<CalculatedValue> };
 type CalculationReader = {
   read: (sheet: string, row: number, column: number) => Promise<CellRecord | undefined>;
   persistedAST?: (sheet: string, row: number, column: number) => Promise<AST | null | undefined>;
@@ -38,7 +38,7 @@ type Traversal = {
   sheetLookup?: SheetLookup;
 };
 export class AsyncCalculation {
-  private cache: ByteCache<{ value: CellValue; depth: number }>;
+  private cache: ByteCache<CalculatedValue>;
   private dependencies = new ReferenceIndex();
   private cacheGeneration = 0;
   private scalarGeneration = 0;
@@ -63,7 +63,10 @@ export class AsyncCalculation {
     private clock = () => Date.now(),
     private bindNames?: NamedFormulaBinder,
   ) {
-    this.cache = new ByteCache(budget, (id) => this.removeCached(id));
+    this.cache = this.newCache(budget);
+  }
+  private newCache(budget: number) {
+    return new ByteCache<CalculatedValue>(budget, (id) => this.removeCached(id));
   }
   private removeCached(id: string) {
     this.cacheGeneration++;
@@ -90,7 +93,9 @@ export class AsyncCalculation {
   clear() {
     this.cacheGeneration++;
     this.scalarGeneration++;
-    this.cache.clear();
+    // The entire graph is discarded, so per-entry eviction would only walk
+    // dependents that are about to be discarded as well.
+    this.cache = this.newCache(this.cache.budget);
     this.dependencies.clear();
   }
   setNameBinder(binder: NamedFormulaBinder | undefined) {

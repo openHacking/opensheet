@@ -1,0 +1,543 @@
+{
+  "startedAt": "2026-12-05T03:34:51.686Z",
+  "engine": "webkit",
+  "precedingSheets": 0,
+  "profile": "history",
+  "baseCommit": "f224b3cf8dc4bd17f0f5ffa35158607bb7670458",
+  "source": {
+    "algorithm": "sha256-path-length-content-v1",
+    "files": 502,
+    "sha256": "de01dd1409842b00aa2dafa0813a11846668c4252cae949dbaec607e0d6054aa"
+  },
+  "hardware": {
+    "cpu": "Apple M4",
+    "platform": "darwin",
+    "arch": "arm64",
+    "release": "25.5.0"
+  },
+  "scope": "Real Worker Engine and IndexedDB in three alternating fresh-context pairs. Only the calculator module varies. Each context edits a source cell and freezes a row in one commit, then undoes and redoes twice. Clear timing excludes publication and readback. Internal counters add overhead.",
+  "bundles": {
+    "baseline": "6c2159a391cd574617d541f4ff4f6fcac443b2f9e8c607c3739e5af30fee669f",
+    "current": "25539efcf107cc316792e02e1ecc759ec800f6f8c0340b4fd65f8ac54a90cd8e"
+  },
+  "samples": [
+    {
+      "round": 1,
+      "version": "baseline",
+      "warm": {
+        "elapsedMs": 0,
+        "recordRequests": 0,
+        "sourceCells": 0,
+        "outputCells": 0,
+        "sheetLookups": 0
+      },
+      "transitions": [
+        {
+          "kind": "commit",
+          "elapsedMs": 10,
+          "recordRequests": 0,
+          "sourceCells": 63,
+          "outputCells": 1024,
+          "sheetLookups": 1
+        },
+        {
+          "kind": "undo",
+          "elapsedMs": 10,
+          "recordRequests": 0,
+          "sourceCells": 63,
+          "outputCells": 1024,
+          "sheetLookups": 1
+        },
+        {
+          "kind": "redo",
+          "elapsedMs": 9,
+          "recordRequests": 0,
+          "sourceCells": 63,
+          "outputCells": 1024,
+          "sheetLookups": 1
+        },
+        {
+          "kind": "undo",
+          "elapsedMs": 8,
+          "recordRequests": 0,
+          "sourceCells": 63,
+          "outputCells": 1024,
+          "sheetLookups": 1
+        },
+        {
+          "kind": "redo",
+          "elapsedMs": 8,
+          "recordRequests": 0,
+          "sourceCells": 63,
+          "outputCells": 1024,
+          "sheetLookups": 1
+        }
+      ],
+      "clears": [
+        {
+          "elapsedMs": 2,
+          "dependencyQueries": 1024,
+          "previousBytes": 572438,
+          "remainingBytes": 0
+        },
+        {
+          "elapsedMs": 1,
+          "dependencyQueries": 1024,
+          "previousBytes": 572442,
+          "remainingBytes": 0
+        },
+        {
+          "elapsedMs": 1,
+          "dependencyQueries": 1024,
+          "previousBytes": 572438,
+          "remainingBytes": 0
+        },
+        {
+          "elapsedMs": 1,
+          "dependencyQueries": 1024,
+          "previousBytes": 572442,
+          "remainingBytes": 0
+        },
+        {
+          "elapsedMs": 1,
+          "dependencyQueries": 1024,
+          "previousBytes": 572438,
+          "remainingBytes": 0
+        }
+      ],
+      "verifiedOutputs": 7168
+    },
+    {
+      "round": 1,
+      "version": "current",
+      "warm": {
+        "elapsedMs": 1,
+        "recordRequests": 0,
+        "sourceCells": 0,
+        "outputCells": 0,
+        "sheetLookups": 0
+      },
+      "transitions": [
+        {
+          "kind": "commit",
+          "elapsedMs": 9,
+          "recordRequests": 0,
+          "sourceCells": 63,
+          "outputCells": 1024,
+          "sheetLookups": 1
+        },
+        {
+          "kind": "undo",
+          "elapsedMs": 8,
+          "recordRequests": 0,
+          "sourceCells": 63,
+          "outputCells": 1024,
+          "sheetLookups": 1
+        },
+        {
+          "kind": "redo",
+          "elapsedMs": 12,
+          "recordRequests": 0,
+          "sourceCells": 63,
+          "outputCells": 1024,
+          "sheetLookups": 1
+        },
+        {
+          "kind": "undo",
+          "elapsedMs": 9,
+          "recordRequests": 0,
+          "sourceCells": 63,
+          "outputCells": 1024,
+          "sheetLookups": 1
+        },
+        {
+          "kind": "redo",
+          "elapsedMs": 10,
+          "recordRequests": 0,
+          "sourceCells": 63,
+          "outputCells": 1024,
+          "sheetLookups": 1
+        }
+      ],
+      "clears": [
+        {
+          "elapsedMs": 0,
+          "dependencyQueries": 0,
+          "previousBytes": 572438,
+          "remainingBytes": 0
+        },
+        {
+          "elapsedMs": 0,
+          "dependencyQueries": 0,
+          "previousBytes": 572442,
+          "remainingBytes": 0
+        },
+        {
+          "elapsedMs": 0,
+          "dependencyQueries": 0,
+          "previousBytes": 572438,
+          "remainingBytes": 0
+        },
+        {
+          "elapsedMs": 0,
+          "dependencyQueries": 0,
+          "previousBytes": 572442,
+          "remainingBytes": 0
+        },
+        {
+          "elapsedMs": 0,
+          "dependencyQueries": 0,
+          "previousBytes": 572438,
+          "remainingBytes": 0
+        }
+      ],
+      "verifiedOutputs": 7168
+    },
+    {
+      "round": 2,
+      "version": "current",
+      "warm": {
+        "elapsedMs": 1,
+        "recordRequests": 0,
+        "sourceCells": 0,
+        "outputCells": 0,
+        "sheetLookups": 0
+      },
+      "transitions": [
+        {
+          "kind": "commit",
+          "elapsedMs": 9,
+          "recordRequests": 0,
+          "sourceCells": 63,
+          "outputCells": 1024,
+          "sheetLookups": 1
+        },
+        {
+          "kind": "undo",
+          "elapsedMs": 8,
+          "recordRequests": 0,
+          "sourceCells": 63,
+          "outputCells": 1024,
+          "sheetLookups": 1
+        },
+        {
+          "kind": "redo",
+          "elapsedMs": 11,
+          "recordRequests": 0,
+          "sourceCells": 63,
+          "outputCells": 1024,
+          "sheetLookups": 1
+        },
+        {
+          "kind": "undo",
+          "elapsedMs": 8,
+          "recordRequests": 0,
+          "sourceCells": 63,
+          "outputCells": 1024,
+          "sheetLookups": 1
+        },
+        {
+          "kind": "redo",
+          "elapsedMs": 10,
+          "recordRequests": 0,
+          "sourceCells": 63,
+          "outputCells": 1024,
+          "sheetLookups": 1
+        }
+      ],
+      "clears": [
+        {
+          "elapsedMs": 0,
+          "dependencyQueries": 0,
+          "previousBytes": 572438,
+          "remainingBytes": 0
+        },
+        {
+          "elapsedMs": 0,
+          "dependencyQueries": 0,
+          "previousBytes": 572442,
+          "remainingBytes": 0
+        },
+        {
+          "elapsedMs": 0,
+          "dependencyQueries": 0,
+          "previousBytes": 572438,
+          "remainingBytes": 0
+        },
+        {
+          "elapsedMs": 0,
+          "dependencyQueries": 0,
+          "previousBytes": 572442,
+          "remainingBytes": 0
+        },
+        {
+          "elapsedMs": 0,
+          "dependencyQueries": 0,
+          "previousBytes": 572438,
+          "remainingBytes": 0
+        }
+      ],
+      "verifiedOutputs": 7168
+    },
+    {
+      "round": 2,
+      "version": "baseline",
+      "warm": {
+        "elapsedMs": 1,
+        "recordRequests": 0,
+        "sourceCells": 0,
+        "outputCells": 0,
+        "sheetLookups": 0
+      },
+      "transitions": [
+        {
+          "kind": "commit",
+          "elapsedMs": 9,
+          "recordRequests": 0,
+          "sourceCells": 63,
+          "outputCells": 1024,
+          "sheetLookups": 1
+        },
+        {
+          "kind": "undo",
+          "elapsedMs": 9,
+          "recordRequests": 0,
+          "sourceCells": 63,
+          "outputCells": 1024,
+          "sheetLookups": 1
+        },
+        {
+          "kind": "redo",
+          "elapsedMs": 9,
+          "recordRequests": 0,
+          "sourceCells": 63,
+          "outputCells": 1024,
+          "sheetLookups": 1
+        },
+        {
+          "kind": "undo",
+          "elapsedMs": 10,
+          "recordRequests": 0,
+          "sourceCells": 63,
+          "outputCells": 1024,
+          "sheetLookups": 1
+        },
+        {
+          "kind": "redo",
+          "elapsedMs": 8,
+          "recordRequests": 0,
+          "sourceCells": 63,
+          "outputCells": 1024,
+          "sheetLookups": 1
+        }
+      ],
+      "clears": [
+        {
+          "elapsedMs": 1,
+          "dependencyQueries": 1024,
+          "previousBytes": 572438,
+          "remainingBytes": 0
+        },
+        {
+          "elapsedMs": 1,
+          "dependencyQueries": 1024,
+          "previousBytes": 572442,
+          "remainingBytes": 0
+        },
+        {
+          "elapsedMs": 1,
+          "dependencyQueries": 1024,
+          "previousBytes": 572438,
+          "remainingBytes": 0
+        },
+        {
+          "elapsedMs": 1,
+          "dependencyQueries": 1024,
+          "previousBytes": 572442,
+          "remainingBytes": 0
+        },
+        {
+          "elapsedMs": 1,
+          "dependencyQueries": 1024,
+          "previousBytes": 572438,
+          "remainingBytes": 0
+        }
+      ],
+      "verifiedOutputs": 7168
+    },
+    {
+      "round": 3,
+      "version": "baseline",
+      "warm": {
+        "elapsedMs": 1,
+        "recordRequests": 0,
+        "sourceCells": 0,
+        "outputCells": 0,
+        "sheetLookups": 0
+      },
+      "transitions": [
+        {
+          "kind": "commit",
+          "elapsedMs": 9,
+          "recordRequests": 0,
+          "sourceCells": 63,
+          "outputCells": 1024,
+          "sheetLookups": 1
+        },
+        {
+          "kind": "undo",
+          "elapsedMs": 8,
+          "recordRequests": 0,
+          "sourceCells": 63,
+          "outputCells": 1024,
+          "sheetLookups": 1
+        },
+        {
+          "kind": "redo",
+          "elapsedMs": 11,
+          "recordRequests": 0,
+          "sourceCells": 63,
+          "outputCells": 1024,
+          "sheetLookups": 1
+        },
+        {
+          "kind": "undo",
+          "elapsedMs": 9,
+          "recordRequests": 0,
+          "sourceCells": 63,
+          "outputCells": 1024,
+          "sheetLookups": 1
+        },
+        {
+          "kind": "redo",
+          "elapsedMs": 10,
+          "recordRequests": 0,
+          "sourceCells": 63,
+          "outputCells": 1024,
+          "sheetLookups": 1
+        }
+      ],
+      "clears": [
+        {
+          "elapsedMs": 1,
+          "dependencyQueries": 1024,
+          "previousBytes": 572438,
+          "remainingBytes": 0
+        },
+        {
+          "elapsedMs": 1,
+          "dependencyQueries": 1024,
+          "previousBytes": 572442,
+          "remainingBytes": 0
+        },
+        {
+          "elapsedMs": 1,
+          "dependencyQueries": 1024,
+          "previousBytes": 572438,
+          "remainingBytes": 0
+        },
+        {
+          "elapsedMs": 1,
+          "dependencyQueries": 1024,
+          "previousBytes": 572442,
+          "remainingBytes": 0
+        },
+        {
+          "elapsedMs": 1,
+          "dependencyQueries": 1024,
+          "previousBytes": 572438,
+          "remainingBytes": 0
+        }
+      ],
+      "verifiedOutputs": 7168
+    },
+    {
+      "round": 3,
+      "version": "current",
+      "warm": {
+        "elapsedMs": 1,
+        "recordRequests": 0,
+        "sourceCells": 0,
+        "outputCells": 0,
+        "sheetLookups": 0
+      },
+      "transitions": [
+        {
+          "kind": "commit",
+          "elapsedMs": 10,
+          "recordRequests": 0,
+          "sourceCells": 63,
+          "outputCells": 1024,
+          "sheetLookups": 1
+        },
+        {
+          "kind": "undo",
+          "elapsedMs": 9,
+          "recordRequests": 0,
+          "sourceCells": 63,
+          "outputCells": 1024,
+          "sheetLookups": 1
+        },
+        {
+          "kind": "redo",
+          "elapsedMs": 11,
+          "recordRequests": 0,
+          "sourceCells": 63,
+          "outputCells": 1024,
+          "sheetLookups": 1
+        },
+        {
+          "kind": "undo",
+          "elapsedMs": 9,
+          "recordRequests": 0,
+          "sourceCells": 63,
+          "outputCells": 1024,
+          "sheetLookups": 1
+        },
+        {
+          "kind": "redo",
+          "elapsedMs": 9,
+          "recordRequests": 0,
+          "sourceCells": 63,
+          "outputCells": 1024,
+          "sheetLookups": 1
+        }
+      ],
+      "clears": [
+        {
+          "elapsedMs": 0,
+          "dependencyQueries": 0,
+          "previousBytes": 572438,
+          "remainingBytes": 0
+        },
+        {
+          "elapsedMs": 0,
+          "dependencyQueries": 0,
+          "previousBytes": 572442,
+          "remainingBytes": 0
+        },
+        {
+          "elapsedMs": 0,
+          "dependencyQueries": 0,
+          "previousBytes": 572438,
+          "remainingBytes": 0
+        },
+        {
+          "elapsedMs": 0,
+          "dependencyQueries": 0,
+          "previousBytes": 572442,
+          "remainingBytes": 0
+        },
+        {
+          "elapsedMs": 0,
+          "dependencyQueries": 0,
+          "previousBytes": 572438,
+          "remainingBytes": 0
+        }
+      ],
+      "verifiedOutputs": 7168
+    }
+  ],
+  "browser": "26.6",
+  "completed": true
+}

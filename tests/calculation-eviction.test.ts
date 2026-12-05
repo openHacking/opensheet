@@ -122,6 +122,61 @@ it('queries each invalidated formula once in an overlapping cross-sheet dependen
   expect(await output()).toBe(23);
 });
 
+it('drops the entire formula cache without traversing dependents and keeps pending results out', async () => {
+  let source = 2;
+  let held!: () => void;
+  let release!: () => void;
+  const pending = new Promise<void>((resolve) => {
+    held = resolve;
+  });
+  const resume = new Promise<void>((resolve) => {
+    release = resolve;
+  });
+  const calculation = new AsyncCalculation(
+    async (_sheet, rowId, columnId) => {
+      const value = source;
+      if (columnId === 2 && value === 2) {
+        held();
+        await resume;
+      }
+      return {
+        rowId,
+        columnId,
+        input:
+          columnId === 0
+            ? { type: 'number', value }
+            : {
+                type: 'formula',
+                expression: columnId === 1 ? 'A1+1' : `${value}+10`,
+              },
+      };
+    },
+    () => undefined,
+  );
+  const read = calculation.readSession();
+  expect(await read('s', 0, 1)).toBe(3);
+  expect(calculation.cacheBytes).toBeGreaterThan(0);
+  const old = read('s', 0, 2);
+  await pending;
+  const query = vi.spyOn(ReferenceIndex.prototype, 'query');
+  try {
+    source = 4;
+    calculation.clear();
+    expect(calculation.cacheBytes).toBe(0);
+    expect(query).not.toHaveBeenCalled();
+  } finally {
+    query.mockRestore();
+    release();
+  }
+  expect(await old).toBe(12);
+  expect(calculation.cacheBytes).toBe(0);
+  expect(await read('s', 0, 2)).toBe(14);
+  expect(await read('s', 0, 1)).toBe(5);
+  source = 8;
+  calculation.invalidate([{ sheetId: 's', startRow: 0, endRow: 1, startColumn: 0, endColumn: 1 }]);
+  expect(await read('s', 0, 1)).toBe(9);
+});
+
 it('caches repeated cross-sheet ranges once and preserves distinct invalidation targets', async () => {
   const source = [2, 3, 7, 0];
   const other = [5, 6];

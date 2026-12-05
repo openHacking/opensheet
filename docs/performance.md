@@ -941,6 +941,14 @@ Cache misses still await their reads, and cached references still consume work b
 
 A separate Firefox production-preview rerun matched all 11 served artifacts to the local build and verified 122,880 values across three rounds, including undo, redo and reopen. Its six overlap reads after editing `Source!A32` took 43–88 ms. The earlier production run saw 148–179 ms. These runs are unpaired and the builds differ in both aggregate range resolution and synchronous cache consumption. [Production rerun](../benchmarks/recalculation-sync-cache-wide-2026-12-03-firefox.json).
 
+# Full formula cache reset (2026-12-05)
+
+A full reset discards cached results and the dependency index together. The reset still advances the cache and read-session generations. A unit regression holds an older formula read across the reset, checks that its result cannot enter the replacement cache, and verifies that later incremental invalidation updates a dependent. [Regression](../tests/calculation-eviction.test.ts).
+
+Each paired Worker sample warmed 1,024 overlapping formulas, committed a source cell edit with a frozen row, then undid and redid the change twice. A worker checked the freeze boundary and every output after each transition. All 15 baseline resets per browser performed 1,024 dependency queries each. All 15 candidate resets performed zero and ended with an empty calculation cache. Each browser verified 43,008 outputs across six fresh contexts.
+
+The median measured reset took 1.0 ms at baseline `f224b3c` in Chromium, Firefox and WebKit. The candidate reset was below the observable timer resolution in all samples. These timings cover the calculator reset with instrumentation. Durable publication, renderer updates and peak memory remain unmeasured. Reproduce with `node scripts/recalculation-range-resolution-paired.mjs NEW.json BROWSER f224b3c URL history`. The URL supplies the local page origin for the paired Workers. [Chromium](../benchmarks/recalculation-cache-reset-2026-12-05-chromium.json), [Firefox](../benchmarks/recalculation-cache-reset-2026-12-05-firefox.json), [WebKit](../benchmarks/recalculation-cache-reset-2026-12-05-webkit.json).
+
 # Formula cache invalidation (2026-12-05)
 
 The Worker now removes cached formulas affected by an edit through the same downstream traversal used for cache eviction. The edit path previously queried the dependency index again for formulas whose dependents had already been removed. In an overlapping cross-sheet fixture, a single source edit invalidates 1,024 warmed formulas. Every measured edit used 2,049 dependency queries at baseline `534c048` and 1,025 with the change. Post-edit reads in both variants made 63 source-cell calls, 1,024 formula-cell calls, 2,048 sheet lookups and zero IndexedDB record requests.
