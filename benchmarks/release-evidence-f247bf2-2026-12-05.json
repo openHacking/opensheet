@@ -1,0 +1,164 @@
+{
+  "packageSourceCommit": "f247bf2ddf254c2c8a69d600900e2892500a3ac4",
+  "candidateVersion": "0.2.0-dev.0",
+  "builds": {
+    "platform": "darwin",
+    "arch": "arm64",
+    "node": "v22.19.0",
+    "pnpm": "10.22.0",
+    "matchingCleanRuns": 2,
+    "source": {
+      "files": 249,
+      "sha256": "9519e8c4a505e8d9f2af01401db22dc2d57434bdda39c3b1ed8957355d314706"
+    }
+  },
+  "installedConsumer": {
+    "imported": 10,
+    "values": [[7, 8]],
+    "printPages": 1,
+    "types": "passed"
+  },
+  "previousVersions": ["0.1.1"],
+  "historicalBrowsers": [
+    {
+      "engine": "chromium",
+      "browser": "153.0.8010.12"
+    },
+    {
+      "engine": "firefox",
+      "browser": "155.0"
+    },
+    {
+      "engine": "webkit",
+      "browser": "26.6"
+    }
+  ],
+  "installedBrowserCases": {
+    "framework": 18,
+    "esbuild": 3,
+    "vite": 3,
+    "lazy-xlsx": 3
+  },
+  "evidenceFiles": {
+    "api.json": "3f7e6da07d34dffc0b679a92666a14c1b2fdf68c413419800ee651e54cff98a0",
+    "clean.json": "8b9fc3cff7c3d22ee6dcb62926fde98f7abe8cd81e357c0d7f120cbcb27300d9",
+    "consumer-lock.yaml": "f7880b6a8da27311d2437055bce0764bf5d46936b0228aaf51986db11526962e",
+    "consumer.json": "5403798ede76e38b91b632b665d3afe27a0f8b1d727240055cdf80870b69e7bb",
+    "esbuild.consumer-lock.yaml": "a8c9635ca43d5e23e8373ea14d87a6f3e1474afcd77018e037858f5c07179531",
+    "esbuild.json": "bd17825ee4e6803e423337c6bb6a3c49de7170db3cb6f5d9a7fa681d8245e1f6",
+    "framework.consumer-lock.yaml": "b895d907d215ca5ecf0fac9c6360b5b2014b8f248ef3a723c5dff5d00698d434",
+    "framework.json": "4df081a39fb20dba5dc6b4fb0e84362286fefd9549027bdc2b534edc09081722",
+    "historical.json": "70e06d26c5a4ddc16ed950478a6c0fb25b1c01fac0272c9ba019dc0c50eb13ab",
+    "historical.new-consumer-lock.yaml": "cfea91002c34da6bb2884f68246365b0b00618c8f300d5594ecf23e150d7446b",
+    "historical.old-consumer-lock.yaml": "873f2e417e59b1be2e55b8f1ed403b94075948190de62c439ec6f84d4b9a83c0",
+    "lazy-xlsx.consumer-lock.yaml": "bc1058c2dfcab45a850a02125554363baf1d4b08b8abafe00dc4b239d9aa68a7",
+    "lazy-xlsx.json": "54d0b604ddb03ae4d83eb4c8179ffd1f10d4c590b4c9ae2fc9933651f1ddd46a",
+    "vite.consumer-lock.yaml": "81cd11b1de8c601e2d0690e41ce09c8e6f79cb0d2416e716d641954015e98401",
+    "vite.json": "cfe254babfe4acf62e3c7bb1183bbc98808726eee11a04d9d81779739ea81917"
+  },
+  "rehearsal": {
+    "checkedAt": "2026-12-05T03:11:28.554Z",
+    "manifestSha256": "880c7a5658388b1125d2e24832f7a3d806042f0d2edcd71ff0cb49b9ccf3a40f",
+    "npm": "11.6.0",
+    "registry": "https://registry.npmjs.org/",
+    "tag": "next",
+    "tagCheck": {
+      "mode": "record",
+      "conflicts": []
+    },
+    "relocatedBundle": true,
+    "matchingOfflineDryRuns": 10,
+    "candidateVersionsAbsent": 10
+  },
+  "archives": [
+    {
+      "name": "@opensheetjs/formula",
+      "file": "formula.tgz",
+      "sha256": "a5d1caa44cb150028afd63ed2cb4f827fc53e26598e127ac49f91f4e55646a1c",
+      "integrity": "sha512-lHS+VG61BXOcdzoCGlyJDOUesnEYVMd/M1wD7WrrZF9TMgY2pGiYrSh97qTjfMsp8k/0u8swTtlQXe0Ru7+m2Q=="
+    },
+    {
+      "name": "@opensheetjs/core",
+      "file": "core.tgz",
+      "sha256": "40e277e5958463c923d25940313ffad55e5782bc7ba8914599f2dfb08ae68577",
+      "integrity": "sha512-ogjLegvxoy29A7KbJ7nzp0j1Sd1Rxvsl6qQs1oTt9/2NbRwN7gZeBI5WzaAfDsnNVeb9NLt4ehDupT5y6rRKvQ=="
+    },
+    {
+      "name": "@opensheetjs/adapter-sheetjs",
+      "file": "adapter-sheetjs.tgz",
+      "sha256": "b9c52a98860dc1ef90601ad9c165aba1b2b5aa3abf5ec6e88634150903200daf",
+      "integrity": "sha512-A3GTLzUODY/Elu+NjL0sY4qNTTgZs7sa8YYw1bXwX6Ybk6AZ4jL6ohfbqm+PasP8otrKgevPhwkZfuQWhPPxTA=="
+    },
+    {
+      "name": "@opensheetjs/formats",
+      "file": "formats.tgz",
+      "sha256": "30c7023b54bc1ef348ba1e44dc9196a2e6fffec34b82d32eb685b3fa94e96052",
+      "integrity": "sha512-OS97GM/A8KOry2GIW4ejTgm4aToK+hQZxj2yldkTY8i8EXzDGHx+GdBiJ1Nh5g5MWZ84aUm2PVJpkIZUu+W1FA=="
+    },
+    {
+      "name": "@opensheetjs/plugin-sdk",
+      "file": "plugin-sdk.tgz",
+      "sha256": "2c53275ca06482de102898151b6f81ffaeb9e152e6b8076f58741c30d47d9328",
+      "integrity": "sha512-SXv4HLhVZIl1+dkpS2DT8/V3Is/aPlK2B+ykPfbaWqmiht+HLhFjjRitpVa/5DFJD56fURV1nM6lS2vWpz2yMA=="
+    },
+    {
+      "name": "@opensheetjs/renderer",
+      "file": "renderer.tgz",
+      "sha256": "45839ce01b12e143804ac51b3e888964f9837e2bdd58f749113f9586c8f0a33c",
+      "integrity": "sha512-bDZQDLQCqDbfxP2FotmX+8Mc1MFiCQT3WOw1U1/AEbgsq+7j2zjtM07ruZ6rHrDiIjqpQ5eZyAufiManswz70A=="
+    },
+    {
+      "name": "opensheet",
+      "file": "opensheet.tgz",
+      "sha256": "17c7fa04080dc088b64f3108116e361c246a38a2b47031e0948940bae72464aa",
+      "integrity": "sha512-67xHotTszO055biG+z4Wab8SuYO4rFCsKyJSPnUyUbZaERDD8cPFlnYX4duaX5TBTtBIJBoAqS46SBMd5nS/OA=="
+    },
+    {
+      "name": "@opensheetjs/react",
+      "file": "react.tgz",
+      "sha256": "3b319e6605fe7673a9e03fbfd20219ad89753f1553f6af82429e771a02909668",
+      "integrity": "sha512-70LBpmeSzJbnOktdndk259PLcbajy1Zj6T6SGA2Fd2vMcJ0ROQziyVRACJKhue9LRTfprRoqdlDzJAQ+Xx23yA=="
+    },
+    {
+      "name": "@opensheetjs/testing",
+      "file": "testing.tgz",
+      "sha256": "73809356e177fea34d3a64c47569c57f47d9e79f62ae26380b07338691842097",
+      "integrity": "sha512-5FSU9GEwczNUoq0d0HT06mpQk/LI7pJF9A3vQhFedrne9QboHh0RJYRoHtoPaZK0xaGvv0GOyFMSnYouyBQh/A=="
+    },
+    {
+      "name": "@opensheetjs/vue",
+      "file": "vue.tgz",
+      "sha256": "22b4a292879d9a7f0a5cfc88b24b140646c7da2e741cbe7b0077980b46b8e1d2",
+      "integrity": "sha512-RuGBdCvdj/vqNHNKpbE24hFpV44XhOjeBVcqsuRI8RkRJN9cYOE/1K8QlO9Z3DPvnl6Jw1BZf2+megqPVLdY0A=="
+    }
+  ],
+  "reportSubstitutionControls": {
+    "reportSourceCommit": "a73b1e19d3c10909bc3ee72a77661ab9813ab120",
+    "results": [
+      {
+        "swappedReport": "api",
+        "outerDigestsRecomputed": true,
+        "previousEvidenceReaderAccepted": true,
+        "rehearsalExitCode": 1,
+        "reason": "API report candidate archive differs",
+        "reportWritten": false
+      },
+      {
+        "swappedReport": "historical",
+        "outerDigestsRecomputed": true,
+        "previousEvidenceReaderAccepted": true,
+        "rehearsalExitCode": 1,
+        "reason": "Historical workbook candidate archive differs",
+        "reportWritten": false
+      },
+      {
+        "swappedReport": "framework",
+        "outerDigestsRecomputed": true,
+        "previousEvidenceReaderAccepted": true,
+        "rehearsalExitCode": 1,
+        "reason": "framework: consumer archive inventory differs",
+        "reportWritten": false
+      }
+    ]
+  }
+}

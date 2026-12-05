@@ -7,6 +7,7 @@ import { sourceFingerprint, localBuildFingerprint } from './benchmark-fingerprin
 import {
   readVerifiedEvidence,
   readReleaseEvidence,
+  verifyApiArchiveEvidence,
   verifyArchiveEvidence,
 } from './candidate-release-evidence.mjs';
 
@@ -43,6 +44,7 @@ assert.equal(consumer.packages?.length, directories.length, 'Consumer package co
 for (const run of clean.runs)
   assert.equal(run.packages?.length, directories.length, 'Build package count differs');
 const reports = new Map();
+let api;
 if (releaseEvidence) {
   assert.ok(
     clean.commit && clean.finishedAt && !clean.error,
@@ -50,7 +52,7 @@ if (releaseEvidence) {
   );
   reports.set('clean.json', cleanBytes);
   reports.set('consumer.json', consumerBytes);
-  readReleaseEvidence(consumer, (file, report) => {
+  api = readReleaseEvidence(consumer, (file, report) => {
     const path = report?.path ?? report?.file;
     assert.ok(path, `${file}: missing consumer evidence path`);
     const bytes = readVerifiedEvidence(path, report.sha256);
@@ -113,6 +115,7 @@ try {
       sha256: hash,
     };
     verifyArchiveEvidence(clean, consumer, entry);
+    if (api) verifyApiArchiveEvidence(api, entry, bytes);
     manifest.packages.push(entry);
     console.log(`${packageManifest.name}: verified`);
   }

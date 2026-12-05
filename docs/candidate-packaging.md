@@ -164,7 +164,15 @@ node scripts/rehearse-candidate-publication.mjs artifacts/NEW_CANDIDATE \
 
 On `685d4db`, the two macOS arm64 builds matched all ten installed archives. The relocated candidate retained 15 evidence files and passed all ten offline npm dry-runs and the read-only registry tag baseline check. Creation rejected an unnamed build, an omitted browser gate and an altered consumer lockfile. The rehearsal rejected an altered browser report and a second build that disagreed on an archive hash even after updating the manifest's report digest. [Evidence and archive hashes](../benchmarks/release-evidence-685d4db-2026-12-05.json).
 
-The hashes bind the reports to the rehearsed archives. Signing, cross-platform comparison of this commit and release approval are separate release steps.
+Bundling and rehearsal verify the archives named inside each report. The API report must contain the SHA-512 integrity of each actual tarball. The historical report must match the candidate core and formula archives and the reviewed 0.1.1 baseline. Each browser report must match its required package inventory and show the expected browser coverage. A matching report file digest alone cannot establish that the report tested the tarballs in the bundle.
+
+Signing, cross-platform comparison of this commit and release approval are separate release steps.
+
+## Cross-checking reports in relocated release bundles (2026-12-05)
+
+Two clean macOS arm64 builds of `f247bf2` produced the same ten archives as the installed consumer. The relocated bundle passed the reviewed API comparison, historical checks in Chromium, Firefox and WebKit, and the 27 installed browser cases. All ten archives passed the offline npm dry run. The read-only tag baseline had no conflicts, and all ten candidate versions were absent from the public registry during rehearsal. [Archive and report digests](../benchmarks/release-evidence-f247bf2-2026-12-05.json).
+
+In three temporary copies of the bundle, the API, historical upgrade and framework reports were each replaced with the corresponding passing report from `a73b1e1`. Matching dependent lockfiles moved with the reports, and the enclosing file digests were recalculated. The previous evidence reader accepted each copy. The current rehearsal rejects each at the archive comparison before npm runs. [Reproduction commands](#bundled-release-evidence-2026-12-05).
 
 ## Linux x64 comparison (2026-12-02)
 

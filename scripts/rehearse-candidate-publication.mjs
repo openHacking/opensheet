@@ -9,6 +9,7 @@ import { createRegistrySignatureVerifier } from './candidate-registry-signatures
 import {
   readVerifiedEvidence,
   readReleaseEvidence,
+  verifyApiArchiveEvidence,
   verifyArchiveEvidence,
 } from './candidate-release-evidence.mjs';
 import {
@@ -55,6 +56,7 @@ const commit = manifest.evidence?.clean?.commit ?? '';
 const identity = { commit, manifestSha256: sha256(manifestBytes), registry, tag };
 assert.match(commit, /^[0-9a-f]{40}$/, 'A full named build commit is required');
 assert.match(manifest.version, /^\d+\.\d+\.\d+-[0-9A-Za-z.-]+$/, 'Expected a prerelease candidate');
+let api;
 if (manifest.evidence.bundled === true) {
   const evidenceDir = join(directory, 'evidence');
   const clean = JSON.parse(
@@ -68,7 +70,7 @@ if (manifest.evidence.bundled === true) {
   );
   assert.equal(consumer.version, manifest.version, 'Consumer report version differs');
   assert.equal(consumer.consumer?.types, 'passed', 'Consumer type check did not pass');
-  readReleaseEvidence(consumer, (file, report) =>
+  api = readReleaseEvidence(consumer, (file, report) =>
     readVerifiedEvidence(join(evidenceDir, file), report?.sha256),
   );
   for (const entry of manifest.packages) verifyArchiveEvidence(clean, consumer, entry);
@@ -93,6 +95,7 @@ for (const entry of manifest.packages) {
   const bytes = readFileSync(path);
   assert.equal(bytes.length, entry.bytes, `${entry.file}: size mismatch`);
   assert.equal(sha256(bytes), entry.sha256, `${entry.file}: SHA-256 mismatch`);
+  if (api) verifyApiArchiveEvidence(api, entry, bytes);
   const packed = JSON.parse(
     execFileSync('tar', ['-xOf', path, 'package/package.json'], { encoding: 'utf8' }),
   );

@@ -5,6 +5,10 @@ import { mkdtempSync, mkdirSync, readFileSync, readdirSync, rmSync, writeFileSyn
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 import { sourceFingerprint, localBuildFingerprint } from './benchmark-fingerprint.mjs';
+import {
+  verifyBrowserReleaseResult,
+  verifyHistoricalReleaseResult,
+} from './candidate-release-evidence.mjs';
 
 const [output, ...options] = process.argv.slice(2);
 const reviewOptions = options.filter((option) => option.startsWith('--api-review='));
@@ -343,47 +347,22 @@ void [reader,toSheetJS(file),exportRange,exportPrint(file,{sheetId:file.sheets[0
     );
     const bytes = readFileSync(path);
     const historical = JSON.parse(bytes);
-    assert.ok(
-      historical.finishedAt && !historical.error,
-      'Historical workbook checks did not finish',
-    );
-    assert.deepEqual(historical.results.map(({ engine }) => engine).sort(), [
-      'chromium',
-      'firefox',
-      'webkit',
-    ]);
-    for (const folder of ['core', 'formula'])
-      assert.equal(
-        historical.candidate[`${folder}Sha256`],
-        packages.find(({ file }) => file === `${folder}.tgz`).sha256,
-      );
+    verifyHistoricalReleaseResult(historical, packages);
     report.historicalUpgrade = { path, passed: true, sha256: hash(bytes) };
   }
   if (browserConsumers) {
     report.browserConsumers = {};
-    const browsers = ['chromium', 'firefox', 'webkit'];
     const suites = [
       [
         'framework',
         'framework-acceptance.mjs',
         (path) => [`--output=${path}`, `--artifacts=${archives}`],
-        ['react', 'vue'],
       ],
-      ['esbuild', 'esbuild-consumer-acceptance.mjs', (path) => [path, archives], []],
-      [
-        'vite',
-        'local-candidate-host-acceptance.mjs',
-        (path) => [path, archives, '--strict-csp'],
-        [],
-      ],
-      [
-        'lazy-xlsx',
-        'bundle-breakdown.mjs',
-        (path) => [path, '--csp', `--artifacts=${archives}`],
-        ['adapter-sheetjs'],
-      ],
+      ['esbuild', 'esbuild-consumer-acceptance.mjs', (path) => [path, archives]],
+      ['vite', 'local-candidate-host-acceptance.mjs', (path) => [path, archives, '--strict-csp']],
+      ['lazy-xlsx', 'bundle-breakdown.mjs', (path) => [path, '--csp', `--artifacts=${archives}`]],
     ];
-    for (const [kind, script, args, extraPackages] of suites) {
+    for (const [kind, script, args] of suites) {
       const path = output.replace(/\.json$/, '') + `.${kind}.json`;
       report.browserConsumers[kind] = { path, passed: false };
       save();
@@ -392,53 +371,7 @@ void [reader,toSheetJS(file),exportRange,exportPrint(file,{sheetId:file.sheets[0
       });
       const bytes = readFileSync(path);
       const detail = JSON.parse(bytes);
-      assert.ok(detail.finishedAt && !detail.error, `${kind}: consumer did not finish`);
-      const folders = ['formula', 'core', 'renderer', 'plugin-sdk', 'opensheet', ...extraPackages];
-      const expectedPackages = folders.map((folder) => {
-        const { name, version, sha256 } = packages.find(({ file }) => file === `${folder}.tgz`);
-        return { name, version, sha256 };
-      });
-      if (kind === 'vite') {
-        assert.equal(detail.strictCsp, true);
-        assert.equal(detail.lock.frozenReinstall, 'passed');
-        assert.deepEqual(
-          detail.archives.sort((a, b) => a.name.localeCompare(b.name)),
-          packages
-            .filter(({ file }) => folders.includes(file.replace(/\.tgz$/, '')))
-            .map(({ file, sha256 }) => ({ name: file, sha256 }))
-            .sort((a, b) => a.name.localeCompare(b.name)),
-          'vite: consumer archive inventory differs',
-        );
-      } else {
-        assert.deepEqual(
-          detail.packages,
-          expectedPackages,
-          `${kind}: consumer archive inventory differs`,
-        );
-      }
-      if (kind === 'framework') {
-        assert.ok(detail.results.every(({ status }) => status === 'passed'));
-        assert.deepEqual(
-          detail.results
-            .map(({ engine, framework, mode }) => `${engine}/${framework}/${mode}`)
-            .sort(),
-          browsers.flatMap((engine) =>
-            ['react', 'vue'].flatMap((framework) =>
-              ['development', 'hydration', 'production'].map(
-                (mode) => `${engine}/${framework}/${mode}`,
-              ),
-            ),
-          ),
-        );
-      } else if (kind === 'lazy-xlsx') {
-        assert.equal(detail.strictCsp, true);
-        assert.equal(detail.lazyIsolation.status, 'passed');
-        assert.equal(detail.lock.frozenReinstall, 'passed');
-        assert.deepEqual(detail.runtime.results.map(({ engine }) => engine).sort(), browsers);
-      } else {
-        assert.deepEqual(detail.results.map(({ engine }) => engine).sort(), browsers);
-        if (kind === 'esbuild') assert.equal(detail.headlessTypes, 'passed');
-      }
+      verifyBrowserReleaseResult(kind, detail, packages);
       report.browserConsumers[kind] = { path, passed: true, sha256: hash(bytes) };
     }
   }
