@@ -3861,6 +3861,118 @@ it.each([
 );
 
 it.each([
+  ['source', true],
+  ['calc-saved', false],
+] as const)('round-trips multi-area literal text rules from %s', async (fixture, stopIfTrue) => {
+  const options = { bookFiles: true, sheetStubs: true, cellFormula: true };
+  const parsed: SheetJSWorkbook = XLSX.read(
+    readFileSync(`benchmarks/xlsx-multi-area-text-2026-12-05/${fixture}.xlsx`),
+    options,
+  );
+  const { file, report } = fromSheetJSWithRules(parsed);
+  expect(report.issues.filter(({ feature }) => feature === 'conditional-formatting')).toEqual([
+    expect.objectContaining({ code: 'XLSX_TEXT_CONDITIONAL_IMPORTED', count: 4 }),
+    expect.objectContaining({ code: 'XLSX_FORMULA_CONDITIONAL_IMPORTED', count: 1 }),
+    expect.objectContaining({ code: 'CONDITIONAL_FORMATTING_UNSUPPORTED', count: 1 }),
+  ]);
+  expect(() => fromSheetJSWithRules(parsed, { unsupported: 'strict' })).toThrow(
+    'Strict compatibility check failed',
+  );
+  if (file.schemaVersion !== 5) throw new Error('Expected imported styles');
+  const expected = file.sheets[0].conditionalFormats;
+  expect(expected).toHaveLength(9);
+  expect(
+    expected.map(({ condition }) =>
+      condition.kind === 'text' ? condition.operator : condition.kind,
+    ),
+  ).toEqual([
+    'contains',
+    'contains',
+    'formula',
+    'startsWith',
+    'startsWith',
+    'endsWith',
+    'endsWith',
+    'notContains',
+    'notContains',
+  ]);
+  expect(expected.map((rule) => rule.stopIfTrue)).toEqual([
+    stopIfTrue,
+    stopIfTrue,
+    false,
+    false,
+    false,
+    false,
+    false,
+    false,
+    false,
+  ]);
+  const book = await createWorkbook();
+  try {
+    await book.importJSON(file);
+    const [sheet] = book.getSheets();
+    const style = async (cell: string) => (await sheet.getConditionalStyles(cell))[0];
+    const ready = stopIfTrue ? { color: '#c01020' } : { color: '#c01020', bold: true };
+    for (const cell of ['A2', 'C6']) expect(await style(cell)).toEqual(ready);
+    for (const cell of ['A3', 'C2', 'C7']) expect(await style(cell)).toEqual({ bold: true });
+    for (const cell of ['E2', 'E6']) expect(await style(cell)).toEqual({ color: '#008040' });
+    for (const cell of ['G2', 'I5']) expect(await style(cell)).toEqual({ color: '#003399' });
+    for (const cell of ['K2', 'M5']) expect(await style(cell)).toEqual({ color: '#993399' });
+    for (const cell of ['E3', 'E7', 'G3', 'I6', 'K3', 'M6', 'O2', 'Q5'])
+      expect(await style(cell)).toEqual({});
+    await sheet.range('C6').setValues([['waiting']]);
+    expect(await style('C6')).toEqual({ bold: true });
+    await book.undo();
+    expect(await style('C6')).toEqual(ready);
+    const exported = writeXlsx(await book.toNativeJSON(), XLSX);
+    const workbook: SheetJSWorkbook = XLSX.read(exported.bytes, options);
+    const xml = new TextDecoder().decode(workbook.files!['xl/worksheets/sheet1.xml'].content);
+    expect(xml).toContain(
+      '<formula>IF(ISTEXT(C6),ISNUMBER(FIND(LOWER("ready"),LOWER(C6))),FALSE())</formula>',
+    );
+    const restored = fromSheetJSWithRules(workbook).file;
+    if (restored.schemaVersion !== 5) throw new Error('Expected exported text rules');
+    const withoutId = ({ id: _id, ...rule }: ConditionalRule) => rule;
+    expect(restored.sheets[0].conditionalFormats.map(withoutId)).toEqual(expected.map(withoutId));
+  } finally {
+    await book.deleteStorage();
+  }
+});
+
+it('omits an entire multi-area text rule when its companion anchor or area capacity fails', () => {
+  const replacements: Array<(xml: string) => string> = [
+    (xml) => xml.replace('SEARCH("ready",A2)', 'SEARCH("ready",C6)'),
+    (xml) => xml.replace('sqref="A2:A3 C6:C7"', 'sqref="A2:A3 XFD1"'),
+  ];
+  for (const replace of replacements) {
+    const parsed: SheetJSWorkbook = XLSX.read(
+      readFileSync('benchmarks/xlsx-multi-area-text-2026-12-05/source.xlsx'),
+      { bookFiles: true },
+    );
+    const part = parsed.files!['xl/worksheets/sheet1.xml'];
+    part.content = new TextEncoder().encode(replace(new TextDecoder().decode(part.content)));
+    const { file, report } = fromSheetJSWithRules(parsed);
+    expect(file.schemaVersion === 5 && file.sheets[0].conditionalFormats).toHaveLength(7);
+    expect(report.issues).toContainEqual(
+      expect.objectContaining({ code: 'XLSX_TEXT_CONDITIONAL_IMPORTED', count: 3 }),
+    );
+    expect(report.issues).toContainEqual(
+      expect.objectContaining({ code: 'CONDITIONAL_FORMATTING_UNSUPPORTED', count: 2 }),
+    );
+  }
+  const many = Array.from({ length: 1023 }, (_, index) => `A${index + 1}`).join(' ');
+  const plan = planConditionalImport(
+    [
+      `<conditionalFormatting sqref="${many}"><cfRule type="cellIs" operator="greaterThan" priority="1" dxfId="0"><formula>0</formula></cfRule></conditionalFormatting>`,
+      '<conditionalFormatting sqref="B2 C6"><cfRule type="containsText" operator="containsText" text="x" priority="2" dxfId="0"><formula>NOT(ISERROR(SEARCH("x",B2)))</formula></cfRule></conditionalFormatting>',
+    ],
+    [{ style: { bold: true }, fixedColors: false }],
+  );
+  expect(plan).toMatchObject({ mappedRules: 1, total: 2, textRules: 0 });
+  expect(plan.rules).toHaveLength(1023);
+});
+
+it.each([
   ['openpyxl', '9785ab584645dea12633bc80ad6869ab88ae5701e76810d4bcc12d2bff8a4209'],
   ['calc-saved', 'f40a4d361399be724f066173945fbc2fe6cccbabceb8c3e1ee24db51cdd59c77'],
 ])('imports and re-exports fixed multi-area formula rules from %s', (source, sha256) => {

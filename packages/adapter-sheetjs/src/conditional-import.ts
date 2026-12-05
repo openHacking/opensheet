@@ -206,7 +206,6 @@ export function planConditionalImport(
         !ranges ||
         outsideSheetLimits ||
         !isRuleType(type) ||
-        (ranges.length !== 1 && type !== 'cellIs' && type !== 'expression') ||
         !ruleAttributes(fields, type)
       )
         continue;
@@ -230,17 +229,19 @@ export function planConditionalImport(
       const range = ranges[0];
       const origin = address(range.startRow, range.startColumn);
       const multiArea = ranges.length > 1;
+      // Built-in comparisons apply to each covered cell. Expression rules
+      // still need the separate relative-reference checks for all areas.
       const condition =
         type === 'cellIs'
           ? cellIs(fields.get('operator'), formulas)
-          : multiArea
-            ? undefined
-            : type === 'expression'
-              ? (guardedNumber(formulas[0], origin) ??
+          : type === 'expression'
+            ? multiArea
+              ? undefined
+              : (guardedNumber(formulas[0], origin) ??
                 (formulas[0].length <= 4096
                   ? guardedTextConditional(formulas[0], origin)
                   : undefined))
-              : literalTextConditional(type, fields, formulas[0], origin);
+            : literalTextConditional(type, fields, formulas[0], origin);
       const formula =
         type === 'expression' && !condition
           ? conditionalFormula(xmlAttribute(formulas[0]), 'spreadsheet', xlsxFormulaTarget(ranges))
@@ -293,7 +294,7 @@ export function planConditionalImport(
     })),
   );
   const cellIsRules = selected.filter((entry) => entry.cellIs).length;
-  const textRules = rules.filter(({ condition }) => condition.kind === 'text').length;
+  const textRules = selected.filter(({ rule: { condition } }) => condition.kind === 'text').length;
   const formulas = selected.flatMap(({ formula }) => (formula ? [formula] : []));
   return {
     total,

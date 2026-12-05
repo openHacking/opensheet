@@ -229,6 +229,88 @@ test('imports numeric conditional formatting across separate XLSX areas', async 
   expect(result).toEqual({ imported: expected, reopened: expected });
 });
 
+for (const fixture of ['source.xlsx', 'calc-saved.xlsx']) {
+  test(`round-trips multi-area literal text conditional formatting from ${fixture}`, async ({
+    page,
+  }) => {
+    const buffer = readFileSync(
+      new URL(`../../benchmarks/xlsx-multi-area-text-2026-12-05/${fixture}`, import.meta.url),
+    );
+    await page.goto('/#budget');
+    await expect(page.locator('#scene-select')).toBeEnabled();
+    await page
+      .locator('#file')
+      .setInputFiles({ name: fixture, mimeType: 'application/octet-stream', buffer });
+    const review = page.getByRole('dialog', { name: 'Compatibility report' });
+    await expect(review).toContainText('Text conditional formatting imported');
+    await expect(review).toContainText('Some conditional formatting rules were omitted');
+    await review.getByRole('button', { name: 'Import converted workbook' }).click();
+    await expect(page.getByRole('tab', { name: 'Tickets', exact: true })).toBeVisible();
+    const readStyles = () =>
+      page.evaluate(async () => {
+        const [sheet] = window.opensheet.getWorkbook().getSheets();
+        const cells = [
+          'A2',
+          'A3',
+          'C2',
+          'C6',
+          'C7',
+          'E2',
+          'E6',
+          'G2',
+          'I5',
+          'K2',
+          'M5',
+          'O2',
+          'Q5',
+        ];
+        return Promise.all(cells.map(async (cell) => (await sheet.getConditionalStyles(cell))[0]));
+      });
+    const ready =
+      fixture === 'source.xlsx' ? { color: '#c01020' } : { color: '#c01020', bold: true };
+    const expected = [
+      ready,
+      { bold: true },
+      { bold: true },
+      ready,
+      { bold: true },
+      { color: '#008040' },
+      { color: '#008040' },
+      { color: '#003399' },
+      { color: '#003399' },
+      { color: '#993399' },
+      { color: '#993399' },
+      {},
+      {},
+    ];
+    expect(await readStyles()).toEqual(expected);
+    await page.evaluate(async () => {
+      const [sheet] = window.opensheet.getWorkbook().getSheets();
+      await sheet.range('C6').setValues([['waiting']]);
+    });
+    expect((await readStyles())[3]).toEqual({ bold: true });
+    await page.evaluate(() => window.opensheet.getWorkbook().undo());
+    expect(await readStyles()).toEqual(expected);
+    await page.locator('#export-xlsx').click();
+    await expect(review).toContainText('Text conditional formatting uses XLSX text functions');
+    const download = page.waitForEvent('download');
+    await review.getByRole('button', { name: 'Download converted XLSX' }).click();
+    const saved = await download;
+    const prior = await page.evaluate(() => window.opensheet.getWorkbook().id);
+    await page.locator('#file').setInputFiles({
+      name: 'text-format-roundtrip.xlsx',
+      mimeType: 'application/octet-stream',
+      buffer: readFileSync((await saved.path())!),
+    });
+    await expect(review).toContainText('Text conditional formatting imported');
+    await review.getByRole('button', { name: 'Import converted workbook' }).click();
+    await page.waitForFunction((id) => window.opensheet.getWorkbook().id !== id, prior);
+    await page.reload();
+    await expect(page.getByRole('tab', { name: 'Tickets', exact: true })).toBeVisible();
+    expect(await readStyles()).toEqual(expected);
+  });
+}
+
 test('imports delimited text with empty fields after enabling worksheet stubs', async ({
   page,
 }) => {

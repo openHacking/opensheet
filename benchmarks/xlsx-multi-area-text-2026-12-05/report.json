@@ -1,0 +1,587 @@
+{
+  "sourceWriter": "openpyxl 3.1.5",
+  "reader": "LibreOffice 26.8.2.2 9dea406ab7695df6325b11b0e19fdca8db4b7276",
+  "pdfInspection": "PyMuPDF 1.28.0",
+  "baseline": {
+    "commit": "7318121",
+    "omittedSourceRulesInEachInput": 5
+  },
+  "openSheetImport": {
+    "textSourceRules": 4,
+    "formulaSourceRules": 1,
+    "nativeEntries": 9,
+    "omittedWildcardRules": 1
+  },
+  "artifacts": {
+    "source.xlsx": {
+      "sha256": "214efcc997766194155d2a6057cb686c8a3af0ea79cbd35d03860f5d0f86e837",
+      "rules": [
+        {
+          "ranges": "A2:A3 C6:C7",
+          "type": "containsText",
+          "priority": 1,
+          "stopIfTrue": true,
+          "formula": "NOT(ISERROR(SEARCH(\"ready\",A2)))"
+        },
+        {
+          "ranges": "A2:C7",
+          "type": "expression",
+          "priority": 2,
+          "stopIfTrue": false,
+          "formula": "TRUE()"
+        },
+        {
+          "ranges": "E2:E3 E6:E7",
+          "type": "beginsWith",
+          "priority": 3,
+          "stopIfTrue": false,
+          "formula": "LEFT(E2,LEN(\"ship\"))=\"ship\""
+        },
+        {
+          "ranges": "G2:G3 I5:I6",
+          "type": "endsWith",
+          "priority": 4,
+          "stopIfTrue": false,
+          "formula": "RIGHT(G2,LEN(\"done\"))=\"done\""
+        },
+        {
+          "ranges": "K2:K3 M5:M6",
+          "type": "notContainsText",
+          "priority": 5,
+          "stopIfTrue": false,
+          "formula": "ISERROR(SEARCH(\"verified\",K2))"
+        },
+        {
+          "ranges": "O2 Q5",
+          "type": "containsText",
+          "priority": 6,
+          "stopIfTrue": false,
+          "formula": "NOT(ISERROR(SEARCH(\"check-*\",O2)))"
+        }
+      ],
+      "printedText": {
+        "READY-ALPHA": {
+          "color": "#c01020",
+          "bold": false
+        },
+        "UNREADY-GAP": {
+          "color": "#000000",
+          "bold": true
+        },
+        "SHIP-EARLY": {
+          "color": "#008040",
+          "bold": false
+        },
+        "tracking-done": {
+          "color": "#003399",
+          "bold": false
+        },
+        "awaiting check": {
+          "color": "#993399",
+          "bold": false
+        },
+        "check-one": {
+          "color": "#000000",
+          "bold": false
+        },
+        "waiting": {
+          "color": "#000000",
+          "bold": true
+        },
+        "Wait-E": {
+          "color": "#000000",
+          "bold": false
+        },
+        "tracking-open": {
+          "color": "#000000",
+          "bold": false
+        },
+        "verified": {
+          "color": "#000000",
+          "bold": false
+        },
+        "DONE-GAP": {
+          "color": "#000000",
+          "bold": true
+        },
+        "delivery-DONE": {
+          "color": "#003399",
+          "bold": false
+        },
+        "hold until paid": {
+          "color": "#993399",
+          "bold": false
+        },
+        "check-two": {
+          "color": "#000000",
+          "bold": false
+        },
+        "already approved": {
+          "color": "#c01020",
+          "bold": false
+        },
+        "ship-late": {
+          "color": "#008040",
+          "bold": false
+        },
+        "dispatch-open": {
+          "color": "#000000",
+          "bold": false
+        },
+        "record-verified": {
+          "color": "#000000",
+          "bold": false
+        },
+        "queue": {
+          "color": "#000000",
+          "bold": true
+        },
+        "Wait-H": {
+          "color": "#000000",
+          "bold": false
+        }
+      }
+    },
+    "calc-saved.xlsx": {
+      "sha256": "bb74557dd165bb5b4efda55bf401c4ddb371240e33b7026bd62246b78e86ed8c",
+      "rules": [
+        {
+          "ranges": "A2:A3 C6:C7",
+          "type": "containsText",
+          "priority": 2,
+          "stopIfTrue": false,
+          "formula": "NOT(ISERROR(SEARCH(\"ready\",A2)))"
+        },
+        {
+          "ranges": "A2:C7",
+          "type": "expression",
+          "priority": 3,
+          "stopIfTrue": false,
+          "formula": "TRUE()"
+        },
+        {
+          "ranges": "E2:E3 E6:E7",
+          "type": "beginsWith",
+          "priority": 4,
+          "stopIfTrue": false,
+          "formula": "LEFT(E2,LEN(\"ship\"))=\"ship\""
+        },
+        {
+          "ranges": "G2:G3 I5:I6",
+          "type": "endsWith",
+          "priority": 5,
+          "stopIfTrue": false,
+          "formula": "RIGHT(G2,LEN(\"done\"))=\"done\""
+        },
+        {
+          "ranges": "K2:K3 M5:M6",
+          "type": "notContainsText",
+          "priority": 6,
+          "stopIfTrue": false,
+          "formula": "ISERROR(SEARCH(\"verified\",K2))"
+        },
+        {
+          "ranges": "O2 Q5",
+          "type": "containsText",
+          "priority": 7,
+          "stopIfTrue": false,
+          "formula": "NOT(ISERROR(SEARCH(\"check-*\",O2)))"
+        }
+      ],
+      "printedText": {
+        "READY-ALPHA": {
+          "color": "#c01020",
+          "bold": false
+        },
+        "UNREADY-GAP": {
+          "color": "#000000",
+          "bold": true
+        },
+        "SHIP-EARLY": {
+          "color": "#008040",
+          "bold": false
+        },
+        "tracking-done": {
+          "color": "#003399",
+          "bold": false
+        },
+        "awaiting check": {
+          "color": "#993399",
+          "bold": false
+        },
+        "check-one": {
+          "color": "#000000",
+          "bold": false
+        },
+        "waiting": {
+          "color": "#000000",
+          "bold": true
+        },
+        "Wait-E": {
+          "color": "#000000",
+          "bold": false
+        },
+        "tracking-open": {
+          "color": "#000000",
+          "bold": false
+        },
+        "verified": {
+          "color": "#000000",
+          "bold": false
+        },
+        "DONE-GAP": {
+          "color": "#000000",
+          "bold": true
+        },
+        "delivery-DONE": {
+          "color": "#003399",
+          "bold": false
+        },
+        "hold until paid": {
+          "color": "#993399",
+          "bold": false
+        },
+        "check-two": {
+          "color": "#000000",
+          "bold": false
+        },
+        "already approved": {
+          "color": "#c01020",
+          "bold": false
+        },
+        "ship-late": {
+          "color": "#008040",
+          "bold": false
+        },
+        "dispatch-open": {
+          "color": "#000000",
+          "bold": false
+        },
+        "record-verified": {
+          "color": "#000000",
+          "bold": false
+        },
+        "queue": {
+          "color": "#000000",
+          "bold": true
+        },
+        "Wait-H": {
+          "color": "#000000",
+          "bold": false
+        }
+      }
+    },
+    "opensheet-export.xlsx": {
+      "sha256": "d7e40667163415f9a23040074b36dd077b6f0f9feda0ddbc3b5076871fc85b4c",
+      "rules": [
+        {
+          "ranges": "A2:A3",
+          "type": "expression",
+          "priority": 1,
+          "stopIfTrue": true,
+          "formula": "IF(ISTEXT(A2),ISNUMBER(FIND(LOWER(\"ready\"),LOWER(A2))),FALSE())"
+        },
+        {
+          "ranges": "C6:C7",
+          "type": "expression",
+          "priority": 2,
+          "stopIfTrue": true,
+          "formula": "IF(ISTEXT(C6),ISNUMBER(FIND(LOWER(\"ready\"),LOWER(C6))),FALSE())"
+        },
+        {
+          "ranges": "A2:C7",
+          "type": "expression",
+          "priority": 3,
+          "stopIfTrue": false,
+          "formula": "TRUE()"
+        },
+        {
+          "ranges": "E2:E3",
+          "type": "expression",
+          "priority": 4,
+          "stopIfTrue": false,
+          "formula": "IF(ISTEXT(E2),EXACT(LEFT(LOWER(E2),LEN(LOWER(\"ship\"))),LOWER(\"ship\")),FALSE())"
+        },
+        {
+          "ranges": "E6:E7",
+          "type": "expression",
+          "priority": 5,
+          "stopIfTrue": false,
+          "formula": "IF(ISTEXT(E6),EXACT(LEFT(LOWER(E6),LEN(LOWER(\"ship\"))),LOWER(\"ship\")),FALSE())"
+        },
+        {
+          "ranges": "G2:G3",
+          "type": "expression",
+          "priority": 6,
+          "stopIfTrue": false,
+          "formula": "IF(ISTEXT(G2),EXACT(RIGHT(LOWER(G2),LEN(LOWER(\"done\"))),LOWER(\"done\")),FALSE())"
+        },
+        {
+          "ranges": "I5:I6",
+          "type": "expression",
+          "priority": 7,
+          "stopIfTrue": false,
+          "formula": "IF(ISTEXT(I5),EXACT(RIGHT(LOWER(I5),LEN(LOWER(\"done\"))),LOWER(\"done\")),FALSE())"
+        },
+        {
+          "ranges": "K2:K3",
+          "type": "expression",
+          "priority": 8,
+          "stopIfTrue": false,
+          "formula": "IF(ISTEXT(K2),NOT(ISNUMBER(FIND(LOWER(\"verified\"),LOWER(K2)))),FALSE())"
+        },
+        {
+          "ranges": "M5:M6",
+          "type": "expression",
+          "priority": 9,
+          "stopIfTrue": false,
+          "formula": "IF(ISTEXT(M5),NOT(ISNUMBER(FIND(LOWER(\"verified\"),LOWER(M5)))),FALSE())"
+        }
+      ],
+      "printedPages": 2,
+      "printedText": {
+        "READY-ALPHA": {
+          "color": "#c01020",
+          "bold": false
+        },
+        "UNREADY-GAP": {
+          "color": "#000000",
+          "bold": true
+        },
+        "SHIP-EARLY": {
+          "color": "#008040",
+          "bold": false
+        },
+        "tracking-done": {
+          "color": "#003399",
+          "bold": false
+        },
+        "waiting": {
+          "color": "#000000",
+          "bold": true
+        },
+        "Wait-E": {
+          "color": "#000000",
+          "bold": false
+        },
+        "tracking-open": {
+          "color": "#000000",
+          "bold": false
+        },
+        "DONE-GAP": {
+          "color": "#000000",
+          "bold": true
+        },
+        "delivery-DO": {
+          "color": "#003399",
+          "bold": false
+        },
+        "already approved": {
+          "color": "#c01020",
+          "bold": false
+        },
+        "ship-late": {
+          "color": "#008040",
+          "bold": false
+        },
+        "dispatch-o": {
+          "color": "#000000",
+          "bold": false
+        },
+        "queue": {
+          "color": "#000000",
+          "bold": true
+        },
+        "Wait-H": {
+          "color": "#000000",
+          "bold": false
+        },
+        "awaiting check": {
+          "color": "#993399",
+          "bold": false
+        },
+        "check-one": {
+          "color": "#000000",
+          "bold": false
+        },
+        "verified": {
+          "color": "#000000",
+          "bold": false
+        },
+        "hold until paid": {
+          "color": "#993399",
+          "bold": false
+        },
+        "check-two": {
+          "color": "#000000",
+          "bold": false
+        },
+        "record-verified": {
+          "color": "#000000",
+          "bold": false
+        }
+      }
+    },
+    "opensheet-calc-saved.xlsx": {
+      "sha256": "1ab8ba4baa83767f44a99ed51f4d4f2bf48177f153671cb4ce28155a2c3a0b87",
+      "rules": [
+        {
+          "ranges": "A2:A3",
+          "type": "expression",
+          "priority": 2,
+          "stopIfTrue": false,
+          "formula": "IF(ISTEXT(A2),ISNUMBER(FIND(LOWER(\"ready\"),LOWER(A2))),FALSE())"
+        },
+        {
+          "ranges": "C6:C7",
+          "type": "expression",
+          "priority": 3,
+          "stopIfTrue": false,
+          "formula": "IF(ISTEXT(C6),ISNUMBER(FIND(LOWER(\"ready\"),LOWER(C6))),FALSE())"
+        },
+        {
+          "ranges": "A2:C7",
+          "type": "expression",
+          "priority": 4,
+          "stopIfTrue": false,
+          "formula": "TRUE()"
+        },
+        {
+          "ranges": "E2:E3",
+          "type": "expression",
+          "priority": 5,
+          "stopIfTrue": false,
+          "formula": "IF(ISTEXT(E2),EXACT(LEFT(LOWER(E2),LEN(LOWER(\"ship\"))),LOWER(\"ship\")),FALSE())"
+        },
+        {
+          "ranges": "E6:E7",
+          "type": "expression",
+          "priority": 6,
+          "stopIfTrue": false,
+          "formula": "IF(ISTEXT(E6),EXACT(LEFT(LOWER(E6),LEN(LOWER(\"ship\"))),LOWER(\"ship\")),FALSE())"
+        },
+        {
+          "ranges": "G2:G3",
+          "type": "expression",
+          "priority": 7,
+          "stopIfTrue": false,
+          "formula": "IF(ISTEXT(G2),EXACT(RIGHT(LOWER(G2),LEN(LOWER(\"done\"))),LOWER(\"done\")),FALSE())"
+        },
+        {
+          "ranges": "I5:I6",
+          "type": "expression",
+          "priority": 8,
+          "stopIfTrue": false,
+          "formula": "IF(ISTEXT(I5),EXACT(RIGHT(LOWER(I5),LEN(LOWER(\"done\"))),LOWER(\"done\")),FALSE())"
+        },
+        {
+          "ranges": "K2:K3",
+          "type": "expression",
+          "priority": 9,
+          "stopIfTrue": false,
+          "formula": "IF(ISTEXT(K2),NOT(ISNUMBER(FIND(LOWER(\"verified\"),LOWER(K2)))),FALSE())"
+        },
+        {
+          "ranges": "M5:M6",
+          "type": "expression",
+          "priority": 10,
+          "stopIfTrue": false,
+          "formula": "IF(ISTEXT(M5),NOT(ISNUMBER(FIND(LOWER(\"verified\"),LOWER(M5)))),FALSE())"
+        }
+      ],
+      "printedPages": 2,
+      "printedText": {
+        "READY-ALPHA": {
+          "color": "#c01020",
+          "bold": false
+        },
+        "UNREADY-GAP": {
+          "color": "#000000",
+          "bold": true
+        },
+        "SHIP-EARLY": {
+          "color": "#008040",
+          "bold": false
+        },
+        "tracking-done": {
+          "color": "#003399",
+          "bold": false
+        },
+        "waiting": {
+          "color": "#000000",
+          "bold": true
+        },
+        "Wait-E": {
+          "color": "#000000",
+          "bold": false
+        },
+        "tracking-open": {
+          "color": "#000000",
+          "bold": false
+        },
+        "DONE-GAP": {
+          "color": "#000000",
+          "bold": true
+        },
+        "delivery-DO": {
+          "color": "#003399",
+          "bold": false
+        },
+        "already approved": {
+          "color": "#c01020",
+          "bold": false
+        },
+        "ship-late": {
+          "color": "#008040",
+          "bold": false
+        },
+        "dispatch-o": {
+          "color": "#000000",
+          "bold": false
+        },
+        "queue": {
+          "color": "#000000",
+          "bold": true
+        },
+        "Wait-H": {
+          "color": "#000000",
+          "bold": false
+        },
+        "awaiting check": {
+          "color": "#993399",
+          "bold": false
+        },
+        "check-one": {
+          "color": "#000000",
+          "bold": false
+        },
+        "verified": {
+          "color": "#000000",
+          "bold": false
+        },
+        "hold until paid": {
+          "color": "#993399",
+          "bold": false
+        },
+        "check-two": {
+          "color": "#000000",
+          "bold": false
+        },
+        "record-verified": {
+          "color": "#000000",
+          "bold": false
+        }
+      }
+    }
+  },
+  "reproduction": "Print each retained workbook using soffice --headless --convert-to pdf --outdir NEW_DIRECTORY WORKBOOK.xlsx. Compare the PDF text spans using PyMuPDF.",
+  "printLayout": {
+    "sourcePages": 1,
+    "exportPages": 2,
+    "clippedText": {
+      "delivery-DONE": "delivery-DO",
+      "dispatch-open": "dispatch-o"
+    },
+    "worksheetValuesPreserved": true
+  }
+}
