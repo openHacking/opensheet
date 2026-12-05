@@ -10,7 +10,7 @@ import {
   type SheetSnapshot,
 } from '@opensheetjs/core';
 import { hasXlsxUnpairedSurrogate } from './cells.js';
-import { isXlsxFilterText, orderedFilterOperators } from './xlsx-filter-values.js';
+import { isXlsxFilterText, orderedFilterOperators, xlsxTextFilter } from './xlsx-filter-values.js';
 
 export type WorksheetFilterExport = {
   range: Rect;
@@ -47,7 +47,13 @@ function filterColumnXml(criteria: FilterCriterion[], and: boolean) {
       comparisons.push(
         `<customFilter operator="${orderedFilterOperators[criterion.operator]}" val="${criterion.value}"/>`,
       );
-    else return;
+    else {
+      const text = xlsxTextFilter(criterion);
+      if (!text) return;
+      comparisons.push(
+        `<customFilter operator="${text.operator}" val="${escapeAttribute(text.value)}"/>`,
+      );
+    }
   }
   if (comparisons.length) {
     if (blank || values.length || comparisons.length > 2) return;

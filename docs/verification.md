@@ -1,5 +1,11 @@
 # Verification
 
+## XLSX text filter round trip (2026-12-05)
+
+An independent openpyxl workbook defines four literal text operations, a same-column OR and an AND across a text and numeric column. Chromium, Firefox and WebKit verify typed row matching, the effect of an edit, undo, clearing the filter with a manually hidden row and reopen. Re-export and reimport preserve the supported criteria and the stored visibility. Unit tests verify the default XLSX equality operator, escapable wildcard characters, unsupported wildcard patterns, and strict rejection of the reported approximation. [Browser tests](../tests/e2e/xlsx-text-filter.spec.ts), [mapping tests](../tests/xlsx-text-filter-values.test.ts).
+
+LibreOffice 26.8.2.2 keeps five of the six filters. It changes the escaped wildcard string on the Contains sheet into a different pattern. OpenSheet reports that pattern as omitted and retains the stored hidden-row flags. Independent openpyxl reads the six original criteria and the row flags in the OpenSheet download. Calc re-saves the download with the same row flags and repeats the wildcard rewrite. The readback checks stored visibility. Excel execution and externally recalculated filter visibility remain open. Recreate the source with `python3 scripts/xlsx-text-filter-fixture.py NEW.xlsx`. [Workbooks and observations](../benchmarks/xlsx-text-filter-2026-12-05/report.json).
+
 ## Frozen panes in scrolled XLSX worksheets (2026-12-05)
 
 The openpyxl fixture has row-only, column-only and combined frozen panes. Its scrolling cells are E80, M41 and G20. LibreOffice 26.8.2.2 resets M41 to M1 on save and keeps the freeze counts. Chromium, Firefox and WebKit import both files after showing the scroll-reset notice. Reopen preserves all three freeze boundaries and the contents at A1 and at the original scrolling cells. The imported view opens at the freeze boundary. [Browser tests](../tests/e2e/xlsx-pane-loss.spec.ts).

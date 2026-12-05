@@ -15,7 +15,12 @@ import { add } from './report.js';
 import type { CompatibilityReport, SheetJSWorkbook } from './types.js';
 import type { XlsxValidationSheet, XlsxValidationSource } from './validation-import.js';
 import { constantBooleanCall } from './validation-formula.js';
-import { filterNumber, isXlsxFilterText, orderedFilterOperators } from './xlsx-filter-values.js';
+import {
+  filterNumber,
+  isXlsxFilterText,
+  orderedFilterOperators,
+  parseXlsxTextFilter,
+} from './xlsx-filter-values.js';
 import { parseXlsxTargets } from './xlsx-targets.js';
 import { hasEncodedSheetJsEntityText } from './xlsx-text-entities.js';
 import {
@@ -1869,21 +1874,31 @@ function readFilterColumn(xml: string, range: Rect) {
   const criteria: FilterCriterion[] = [];
   for (const item of contents.children) {
     const value = item.fields?.get('val');
-    if (value === undefined || item.body.trim() || value.length > 1000) return;
+    if (value === undefined || item.body.trim()) return;
     if (list) {
       if (item.name !== 'filter' || item.fields?.size !== 1 || !isXlsxFilterText(value)) return;
       criteria.push({ column, operator: 'eq', value });
     } else {
-      const operator = importedFilterOperators.get(item.fields?.get('operator') ?? '');
+      const comparison = item.fields?.get('operator') ?? 'equal';
       if (
         item.name !== 'customFilter' ||
-        item.fields?.size !== 2 ||
-        !operator ||
-        !filterNumber.test(value) ||
-        !Number.isFinite(Number(value))
+        !item.fields ||
+        [...item.fields.keys()].some((key) => key !== 'operator' && key !== 'val')
       )
         return;
-      criteria.push({ column, operator, value: Number(value) });
+      const text = parseXlsxTextFilter(comparison, value);
+      if (text) criteria.push({ column, ...text });
+      else {
+        const operator = importedFilterOperators.get(comparison);
+        if (
+          !operator ||
+          value.length > 1000 ||
+          !filterNumber.test(value) ||
+          !Number.isFinite(Number(value))
+        )
+          return;
+        criteria.push({ column, operator, value: Number(value) });
+      }
     }
   }
   if (list && enabled) criteria.unshift({ column, operator: 'isBlank' });

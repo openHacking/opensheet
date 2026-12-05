@@ -1,0 +1,446 @@
+{
+  "reader": "LibreOffice 26.8.2.2 9dea406ab7695df6325b11b0e19fdca8db4b7276",
+  "inspector": "openpyxl 3.1.5",
+  "files": {
+    "source.xlsx": {
+      "sha256": "53fa727d31b961afa9107b665957f5bce6efbafa4255ba2c28d1e035f1346530",
+      "sheets": [
+        {
+          "sheet": "Contains",
+          "criteria": [
+            [
+              "equal",
+              "*A~*~?~~*"
+            ]
+          ],
+          "hiddenRows": [
+            2
+          ]
+        },
+        {
+          "sheet": "Starts",
+          "criteria": [
+            [
+              "equal",
+              "North*"
+            ]
+          ],
+          "hiddenRows": [
+            2
+          ]
+        },
+        {
+          "sheet": "Ends",
+          "criteria": [
+            [
+              "equal",
+              "*Q4"
+            ]
+          ],
+          "hiddenRows": [
+            2
+          ]
+        },
+        {
+          "sheet": "Not Contains",
+          "criteria": [
+            [
+              "notEqual",
+              "*draft*"
+            ]
+          ],
+          "hiddenRows": [
+            2
+          ]
+        },
+        {
+          "sheet": "Alternatives",
+          "criteria": [
+            [
+              "equal",
+              "North*"
+            ],
+            [
+              "equal",
+              "*Q4"
+            ]
+          ],
+          "hiddenRows": [
+            2
+          ]
+        },
+        {
+          "sheet": "And Amount",
+          "criteria": [
+            [
+              "equal",
+              "North*"
+            ],
+            [
+              "greaterThanOrEqual",
+              "10"
+            ]
+          ],
+          "hiddenRows": [
+            2
+          ]
+        }
+      ]
+    },
+    "source-calc.xlsx": {
+      "sha256": "172b63b0a86b77f92debc3543364b2e080bda81e845f238cca917f679781976c",
+      "sheets": [
+        {
+          "sheet": "Contains",
+          "criteria": [
+            [
+              "equal",
+              "*A~.*~.~~*"
+            ]
+          ],
+          "hiddenRows": [
+            2
+          ]
+        },
+        {
+          "sheet": "Starts",
+          "criteria": [
+            [
+              "equal",
+              "North*"
+            ]
+          ],
+          "hiddenRows": [
+            2
+          ]
+        },
+        {
+          "sheet": "Ends",
+          "criteria": [
+            [
+              "equal",
+              "*Q4"
+            ]
+          ],
+          "hiddenRows": [
+            2
+          ]
+        },
+        {
+          "sheet": "Not Contains",
+          "criteria": [
+            [
+              "notEqual",
+              "*draft*"
+            ]
+          ],
+          "hiddenRows": [
+            2
+          ]
+        },
+        {
+          "sheet": "Alternatives",
+          "criteria": [
+            [
+              "equal",
+              "North*"
+            ],
+            [
+              "equal",
+              "*Q4"
+            ]
+          ],
+          "hiddenRows": [
+            2
+          ]
+        },
+        {
+          "sheet": "And Amount",
+          "criteria": [
+            [
+              "equal",
+              "North*"
+            ],
+            [
+              "greaterThanOrEqual",
+              "10"
+            ]
+          ],
+          "hiddenRows": [
+            2
+          ]
+        }
+      ]
+    },
+    "chromium-export.xlsx": {
+      "sha256": "eefeb31b760b2fd68cccba97823f07a82d12f3437d0ac116afeee5b18cf703df",
+      "sheets": [
+        {
+          "sheet": "Contains",
+          "criteria": [
+            [
+              "equal",
+              "*A~*~?~~*"
+            ]
+          ],
+          "hiddenRows": [
+            2,
+            3,
+            4,
+            5,
+            6,
+            8,
+            9,
+            10
+          ]
+        },
+        {
+          "sheet": "Starts",
+          "criteria": [
+            [
+              "equal",
+              "North*"
+            ]
+          ],
+          "hiddenRows": [
+            2,
+            3,
+            4,
+            6,
+            7,
+            9,
+            10
+          ]
+        },
+        {
+          "sheet": "Ends",
+          "criteria": [
+            [
+              "equal",
+              "*Q4"
+            ]
+          ],
+          "hiddenRows": [
+            2,
+            3,
+            5,
+            6,
+            7,
+            9,
+            10
+          ]
+        },
+        {
+          "sheet": "Not Contains",
+          "criteria": [
+            [
+              "notEqual",
+              "*draft*"
+            ]
+          ],
+          "hiddenRows": [
+            2,
+            3,
+            9,
+            10
+          ]
+        },
+        {
+          "sheet": "Alternatives",
+          "criteria": [
+            [
+              "equal",
+              "North*"
+            ],
+            [
+              "equal",
+              "*Q4"
+            ]
+          ],
+          "hiddenRows": [
+            2,
+            3,
+            6,
+            7,
+            9,
+            10
+          ]
+        },
+        {
+          "sheet": "And Amount",
+          "criteria": [
+            [
+              "equal",
+              "North*"
+            ],
+            [
+              "greaterThanOrEqual",
+              "10"
+            ]
+          ],
+          "hiddenRows": [
+            2,
+            3,
+            4,
+            6,
+            7,
+            8,
+            9,
+            10
+          ]
+        }
+      ]
+    },
+    "chromium-export-calc.xlsx": {
+      "sha256": "130691344e391ebbf2fb0b66ebfe4015ca1140c1e26bc0bba7d3c384d7f01c79",
+      "sheets": [
+        {
+          "sheet": "Contains",
+          "criteria": [
+            [
+              "equal",
+              "*A~.*~.~~*"
+            ]
+          ],
+          "hiddenRows": [
+            2,
+            3,
+            4,
+            5,
+            6,
+            8,
+            9,
+            10
+          ]
+        },
+        {
+          "sheet": "Starts",
+          "criteria": [
+            [
+              "equal",
+              "North*"
+            ]
+          ],
+          "hiddenRows": [
+            2,
+            3,
+            4,
+            6,
+            7,
+            9,
+            10
+          ]
+        },
+        {
+          "sheet": "Ends",
+          "criteria": [
+            [
+              "equal",
+              "*Q4"
+            ]
+          ],
+          "hiddenRows": [
+            2,
+            3,
+            5,
+            6,
+            7,
+            9,
+            10
+          ]
+        },
+        {
+          "sheet": "Not Contains",
+          "criteria": [
+            [
+              "notEqual",
+              "*draft*"
+            ]
+          ],
+          "hiddenRows": [
+            2,
+            3,
+            9,
+            10
+          ]
+        },
+        {
+          "sheet": "Alternatives",
+          "criteria": [
+            [
+              "equal",
+              "North*"
+            ],
+            [
+              "equal",
+              "*Q4"
+            ]
+          ],
+          "hiddenRows": [
+            2,
+            3,
+            6,
+            7,
+            9,
+            10
+          ]
+        },
+        {
+          "sheet": "And Amount",
+          "criteria": [
+            [
+              "equal",
+              "North*"
+            ],
+            [
+              "greaterThanOrEqual",
+              "10"
+            ]
+          ],
+          "hiddenRows": [
+            2,
+            3,
+            4,
+            6,
+            7,
+            8,
+            9,
+            10
+          ]
+        }
+      ]
+    }
+  },
+  "browserExports": [
+    {
+      "browser": "chromium",
+      "source": "calc",
+      "sha256": "1384f9ddd7ee7b5ebb6d5f49f1cac6762fb43914e7d429fdb8569c57d6aa96d7"
+    },
+    {
+      "browser": "firefox",
+      "source": "calc",
+      "sha256": "1384f9ddd7ee7b5ebb6d5f49f1cac6762fb43914e7d429fdb8569c57d6aa96d7"
+    },
+    {
+      "browser": "webkit",
+      "source": "calc",
+      "sha256": "1384f9ddd7ee7b5ebb6d5f49f1cac6762fb43914e7d429fdb8569c57d6aa96d7"
+    },
+    {
+      "browser": "chromium",
+      "source": "openpyxl",
+      "sha256": "eefeb31b760b2fd68cccba97823f07a82d12f3437d0ac116afeee5b18cf703df"
+    },
+    {
+      "browser": "firefox",
+      "source": "openpyxl",
+      "sha256": "eefeb31b760b2fd68cccba97823f07a82d12f3437d0ac116afeee5b18cf703df"
+    },
+    {
+      "browser": "webkit",
+      "source": "openpyxl",
+      "sha256": "eefeb31b760b2fd68cccba97823f07a82d12f3437d0ac116afeee5b18cf703df"
+    }
+  ]
+}
