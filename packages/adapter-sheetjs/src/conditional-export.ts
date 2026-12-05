@@ -10,6 +10,7 @@ import type { CompatibilityReport } from './types.js';
 import { isXlsxDecimalBound } from './validation-decimal.js';
 import { textConditionalFormula } from './conditional-text.js';
 import { conditionalFormula } from './conditional-formula.js';
+import { presenceConditionalFormula, presenceConditionalType } from './conditional-presence.js';
 import { toXlsxFormula } from './formula.js';
 
 const comparisons = { eq: '=', neq: '<>', lt: '<', lte: '<=', gt: '>', gte: '>=' } as const;
@@ -77,16 +78,22 @@ export function planConditionalExport(
       );
     ids.add(id);
     const start = address(range.startRow, range.startColumn);
+    const presence =
+      condition.kind === 'formula' && presenceConditionalType(condition.expression, start);
     const formulaRule =
-      condition.kind === 'formula' && conditionalFormula(condition.expression, 'native', range);
+      condition.kind === 'formula' &&
+      !presence &&
+      conditionalFormula(condition.expression, 'native', range);
     const expression =
       condition.kind === 'number'
         ? numericFormula(start, condition)
         : condition.kind === 'text'
           ? textConditionalFormula(start, condition)
-          : formulaRule && formulaRule.rows <= rows && formulaRule.columns <= columns
-            ? formulaRule.expression
-            : undefined;
+          : presence
+            ? presenceConditionalFormula(presence, start)
+            : formulaRule && formulaRule.rows <= rows && formulaRule.columns <= columns
+              ? formulaRule.expression
+              : undefined;
     if (!expression) continue;
     const formula = toXlsxFormula(expression)
       .replaceAll('&', '&amp;')
@@ -103,7 +110,7 @@ export function planConditionalExport(
     if (condition.kind === 'text') textRules++;
     if (condition.kind === 'formula') formulaRules++;
     rules.push(
-      `<conditionalFormatting sqref="${sqref}"><cfRule type="expression" dxfId="${index}" priority="${position + 1}"${stop}><formula>${formula}</formula></cfRule></conditionalFormatting>`,
+      `<conditionalFormatting sqref="${sqref}"><cfRule type="${presence || 'expression'}" dxfId="${index}" priority="${position + 1}"${stop}><formula>${formula}</formula></cfRule></conditionalFormatting>`,
     );
   }
   return {

@@ -311,6 +311,74 @@ for (const fixture of ['source.xlsx', 'calc-saved.xlsx']) {
   });
 }
 
+for (const fixture of ['source.xlsx', 'calc-saved.xlsx']) {
+  test(`round-trips blank and error conditional formatting from ${fixture}`, async ({ page }) => {
+    const buffer = readFileSync(
+      new URL(`../../benchmarks/xlsx-presence-conditional-2026-12-05/${fixture}`, import.meta.url),
+    );
+    await page.goto('/#budget');
+    await expect(page.locator('#scene-select')).toBeEnabled();
+    await page
+      .locator('#file')
+      .setInputFiles({ name: fixture, mimeType: 'application/octet-stream', buffer });
+    const review = page.getByRole('dialog', { name: 'Compatibility report' });
+    await expect(review).toContainText('Formula conditional formatting imported');
+    if (fixture === 'source.xlsx')
+      await expect(review).toContainText('Some conditional formatting rules were omitted');
+    await review.getByRole('button', { name: 'Import converted workbook' }).click();
+    await expect(page.getByRole('tab', { name: 'Presence', exact: true })).toBeVisible();
+    const inspect = () =>
+      page.evaluate(async () => {
+        const [sheet] = window.opensheet.getWorkbook().getSheets();
+        const main = await sheet.getConditionalStyles('B2:E11');
+        const outside = await sheet.getConditionalStyles('H4:I5');
+        return [...main, ...outside].map(({ background }) => background ?? null);
+      });
+    const blank = '#abe6a2';
+    const nonblank = '#f6d688';
+    const error = '#f09a9a';
+    const nonerror = '#b7c7ef';
+    const expected = [
+      [blank, null, null, nonerror],
+      [blank, null, null, nonerror],
+      [blank, null, null, nonerror],
+      [null, nonblank, null, nonerror],
+      [null, nonblank, null, nonerror],
+      [null, null, error, null],
+      [null, nonblank, null, nonerror],
+      [null, nonblank, null, nonerror],
+      [null, null, error, null],
+      [null, nonblank, null, nonerror],
+      [blank, error, null, null],
+    ].flat();
+    expect(await inspect()).toEqual(expected);
+    await page.evaluate(async () => {
+      const [sheet] = window.opensheet.getWorkbook().getSheets();
+      await sheet.range('H4').setValues([['filled']]);
+    });
+    expect((await inspect())[40]).toBeNull();
+    await page.evaluate(() => window.opensheet.getWorkbook().undo());
+    expect(await inspect()).toEqual(expected);
+    await page.locator('#export-xlsx').click();
+    await expect(review).toContainText('Formula conditional formatting written to XLSX');
+    const download = page.waitForEvent('download');
+    await review.getByRole('button', { name: 'Download converted XLSX' }).click();
+    const saved = await download;
+    const prior = await page.evaluate(() => window.opensheet.getWorkbook().id);
+    await page.locator('#file').setInputFiles({
+      name: 'presence-roundtrip.xlsx',
+      mimeType: 'application/octet-stream',
+      buffer: readFileSync((await saved.path())!),
+    });
+    await expect(review).toContainText('Formula conditional formatting imported');
+    await review.getByRole('button', { name: 'Import converted workbook' }).click();
+    await page.waitForFunction((id) => window.opensheet.getWorkbook().id !== id, prior);
+    await page.reload();
+    await expect(page.getByRole('tab', { name: 'Presence', exact: true })).toBeVisible();
+    expect(await inspect()).toEqual(expected);
+  });
+}
+
 test('imports delimited text with empty fields after enabling worksheet stubs', async ({
   page,
 }) => {

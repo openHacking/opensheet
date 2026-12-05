@@ -1,0 +1,293 @@
+{
+  "sourceWriter": "openpyxl 3.1.5",
+  "reader": "LibreOffice 26.8.2.2 9dea406ab7695df6325b11b0e19fdca8db4b7276",
+  "pdfInspection": "PyMuPDF 1.28.0",
+  "baseline": {
+    "commit": "3a71bc7",
+    "rulesOmittedInEachInput": 6
+  },
+  "nativeEntries": {
+    "source.xlsx": 6,
+    "calc-saved.xlsx": 8
+  },
+  "artifacts": {
+    "source.xlsx": {
+      "sha256": "d5fd3cd33a5ebde10c12e0b27353660276b3afb12b23d2bf9b6d8382ede65f00",
+      "rules": [
+        {
+          "ranges": "B2:B11 H4:H5",
+          "type": "containsBlanks",
+          "priority": 1,
+          "stopIfTrue": true,
+          "formula": "LEN(TRIM(B2))=0"
+        },
+        {
+          "ranges": "C2:C11",
+          "type": "notContainsBlanks",
+          "priority": 2,
+          "stopIfTrue": false,
+          "formula": "LEN(TRIM(C2))>0"
+        },
+        {
+          "ranges": "D2:D11 I4:I5",
+          "type": "containsErrors",
+          "priority": 3,
+          "stopIfTrue": false,
+          "formula": "ISERROR(D2)"
+        },
+        {
+          "ranges": "E2:E11",
+          "type": "notContainsErrors",
+          "priority": 4,
+          "stopIfTrue": false,
+          "formula": "NOT(ISERROR(E2))"
+        },
+        {
+          "ranges": "F2:F11",
+          "type": "containsBlanks",
+          "priority": 5,
+          "stopIfTrue": false,
+          "formula": "LEN(TRIM(B2))=0"
+        },
+        {
+          "ranges": "G2:G11",
+          "type": "containsErrors",
+          "priority": 6,
+          "stopIfTrue": false,
+          "formula": "NOT(ISERROR(G2))"
+        }
+      ],
+      "printedCellFills": {
+        "B2": "#abe6a2",
+        "B3": "#abe6a2",
+        "B4": "#abe6a2",
+        "C5": "#f6d688",
+        "C6": "#f6d688",
+        "C8": "#f6d688",
+        "C9": "#f6d688",
+        "C11": "#f6d688",
+        "D7": "#f09a9a",
+        "D10": "#f09a9a",
+        "E2": "#b7c7ef",
+        "E3": "#b7c7ef",
+        "E4": "#b7c7ef",
+        "E5": "#b7c7ef",
+        "E6": "#b7c7ef",
+        "E8": "#b7c7ef",
+        "E9": "#b7c7ef",
+        "E11": "#b7c7ef",
+        "H4": "#abe6a2",
+        "I4": "#f09a9a"
+      }
+    },
+    "calc-saved.xlsx": {
+      "sha256": "11ff342d0cadfdad2c669736c63c9c53645315dc816b15772642914f3736c326",
+      "rules": [
+        {
+          "ranges": "B2:B11 H4:H5",
+          "type": "expression",
+          "priority": 2,
+          "stopIfTrue": false,
+          "formula": "LEN(TRIM(B2))=0"
+        },
+        {
+          "ranges": "C2:C11",
+          "type": "expression",
+          "priority": 3,
+          "stopIfTrue": false,
+          "formula": "LEN(TRIM(C2))>0"
+        },
+        {
+          "ranges": "D2:D11 I4:I5",
+          "type": "containsErrors",
+          "priority": 4,
+          "stopIfTrue": false,
+          "formula": "ISERROR(D2)"
+        },
+        {
+          "ranges": "E2:E11",
+          "type": "notContainsErrors",
+          "priority": 5,
+          "stopIfTrue": false,
+          "formula": "NOT(ISERROR(E2))"
+        },
+        {
+          "ranges": "F2:F11",
+          "type": "expression",
+          "priority": 6,
+          "stopIfTrue": false,
+          "formula": "LEN(TRIM(F2))=0"
+        },
+        {
+          "ranges": "G2:G11",
+          "type": "containsErrors",
+          "priority": 7,
+          "stopIfTrue": false,
+          "formula": "ISERROR(G2)"
+        }
+      ],
+      "printedCellFills": {
+        "B2": "#abe6a2",
+        "B3": "#abe6a2",
+        "B4": "#abe6a2",
+        "C5": "#f6d688",
+        "C6": "#f6d688",
+        "C8": "#f6d688",
+        "C9": "#f6d688",
+        "C11": "#f6d688",
+        "D7": "#f09a9a",
+        "D10": "#f09a9a",
+        "E2": "#b7c7ef",
+        "E3": "#b7c7ef",
+        "E4": "#b7c7ef",
+        "E5": "#b7c7ef",
+        "E6": "#b7c7ef",
+        "E8": "#b7c7ef",
+        "E9": "#b7c7ef",
+        "E11": "#b7c7ef",
+        "H4": "#abe6a2",
+        "I4": "#f09a9a"
+      }
+    },
+    "opensheet-export.xlsx": {
+      "sha256": "7e3211add62f333a28b1d18a412e2a0b9160f7090aa0090a560a927890b9a56c",
+      "rules": [
+        {
+          "ranges": "B2:B11",
+          "type": "containsBlanks",
+          "priority": 1,
+          "stopIfTrue": true,
+          "formula": "LEN(TRIM(B2))=0"
+        },
+        {
+          "ranges": "H4:H5",
+          "type": "containsBlanks",
+          "priority": 2,
+          "stopIfTrue": true,
+          "formula": "LEN(TRIM(H4))=0"
+        },
+        {
+          "ranges": "C2:C11",
+          "type": "notContainsBlanks",
+          "priority": 3,
+          "stopIfTrue": false,
+          "formula": "LEN(TRIM(C2))>0"
+        },
+        {
+          "ranges": "D2:D11",
+          "type": "containsErrors",
+          "priority": 4,
+          "stopIfTrue": false,
+          "formula": "ISERROR(D2)"
+        },
+        {
+          "ranges": "I4:I5",
+          "type": "containsErrors",
+          "priority": 5,
+          "stopIfTrue": false,
+          "formula": "ISERROR(I4)"
+        },
+        {
+          "ranges": "E2:E11",
+          "type": "notContainsErrors",
+          "priority": 6,
+          "stopIfTrue": false,
+          "formula": "NOT(ISERROR(E2))"
+        }
+      ],
+      "printedCellFills": {
+        "B2": "#abe6a2",
+        "B3": "#abe6a2",
+        "B4": "#abe6a2",
+        "C5": "#f6d688",
+        "C6": "#f6d688",
+        "C8": "#f6d688",
+        "C9": "#f6d688",
+        "C11": "#f6d688",
+        "D7": "#f09a9a",
+        "D10": "#f09a9a",
+        "E2": "#b7c7ef",
+        "E3": "#b7c7ef",
+        "E4": "#b7c7ef",
+        "E5": "#b7c7ef",
+        "E6": "#b7c7ef",
+        "E8": "#b7c7ef",
+        "E9": "#b7c7ef",
+        "E11": "#b7c7ef",
+        "H4": "#abe6a2",
+        "I4": "#f09a9a"
+      }
+    },
+    "opensheet-calc-saved.xlsx": {
+      "sha256": "dc61055ad0253daecadf385cbf75bf83991d3faba433ae0c16950401b735e4b2",
+      "rules": [
+        {
+          "ranges": "B2:B11",
+          "type": "expression",
+          "priority": 2,
+          "stopIfTrue": false,
+          "formula": "LEN(TRIM(B2))=0"
+        },
+        {
+          "ranges": "H4:H5",
+          "type": "expression",
+          "priority": 3,
+          "stopIfTrue": false,
+          "formula": "LEN(TRIM(H4))=0"
+        },
+        {
+          "ranges": "C2:C11",
+          "type": "expression",
+          "priority": 4,
+          "stopIfTrue": false,
+          "formula": "LEN(TRIM(C2))>0"
+        },
+        {
+          "ranges": "D2:D11",
+          "type": "containsErrors",
+          "priority": 5,
+          "stopIfTrue": false,
+          "formula": "ISERROR(D2)"
+        },
+        {
+          "ranges": "I4:I5",
+          "type": "containsErrors",
+          "priority": 6,
+          "stopIfTrue": false,
+          "formula": "ISERROR(I4)"
+        },
+        {
+          "ranges": "E2:E11",
+          "type": "notContainsErrors",
+          "priority": 7,
+          "stopIfTrue": false,
+          "formula": "NOT(ISERROR(E2))"
+        }
+      ],
+      "printedCellFills": {
+        "B2": "#abe6a2",
+        "B3": "#abe6a2",
+        "B4": "#abe6a2",
+        "C5": "#f6d688",
+        "C6": "#f6d688",
+        "C8": "#f6d688",
+        "C9": "#f6d688",
+        "C11": "#f6d688",
+        "D7": "#f09a9a",
+        "D10": "#f09a9a",
+        "E2": "#b7c7ef",
+        "E3": "#b7c7ef",
+        "E4": "#b7c7ef",
+        "E5": "#b7c7ef",
+        "E6": "#b7c7ef",
+        "E8": "#b7c7ef",
+        "E9": "#b7c7ef",
+        "E11": "#b7c7ef",
+        "H4": "#abe6a2",
+        "I4": "#f09a9a"
+      }
+    }
+  },
+  "reproducePrint": "Print with soffice --headless --convert-to pdf --outdir NEW_DIRECTORY WORKBOOK.xlsx. Measure fills at intersections of the row labels and column headings. F and G are negative-control rules and are excluded from print comparisons.",
+  "reproduceExport": "Use SheetJS.read with bookFiles, cellFormula and sheetStubs enabled before fromSheetJSWithRules and writeXlsx. Print both exports with Calc PDF option SinglePageSheets=true. Three labels in column A are clipped in the export PDF; their worksheet values are unchanged."
+}

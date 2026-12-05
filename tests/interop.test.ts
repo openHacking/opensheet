@@ -3939,6 +3939,93 @@ it.each([
   }
 });
 
+it.each(['source', 'calc-saved'])(
+  'round-trips blank and error conditional rules from %s',
+  async (fixture) => {
+    const parsed = XLSX.read(
+      readFileSync(`benchmarks/xlsx-presence-conditional-2026-12-05/${fixture}.xlsx`),
+      { bookFiles: true, cellFormula: true, sheetStubs: true },
+    );
+    const { file, report } = fromSheetJSWithRules(parsed);
+    if (file.schemaVersion !== 5) throw new Error('Expected presence rules');
+    const source = fixture === 'source';
+    expect(report.issues.filter(({ feature }) => feature === 'conditional-formatting')).toEqual([
+      expect.objectContaining({ code: 'XLSX_FORMULA_CONDITIONAL_IMPORTED', count: source ? 4 : 6 }),
+      ...(source
+        ? [expect.objectContaining({ code: 'CONDITIONAL_FORMATTING_UNSUPPORTED', count: 2 })]
+        : []),
+    ]);
+    const expected = file.sheets[0].conditionalFormats;
+    expect(
+      expected.map(({ condition }) => condition.kind === 'formula' && condition.expression),
+    ).toEqual([
+      'LEN(TRIM(B2))=0',
+      'LEN(TRIM(H4))=0',
+      'LEN(TRIM(C2))>0',
+      'ISERROR(D2)',
+      'ISERROR(I4)',
+      'NOT(ISERROR(E2))',
+      ...(source ? [] : ['LEN(TRIM(F2))=0', 'ISERROR(G2)']),
+    ]);
+    expect(expected.map(({ stopIfTrue }) => stopIfTrue)).toEqual([
+      source,
+      source,
+      ...Array(expected.length - 2).fill(false),
+    ]);
+    const book = await createWorkbook();
+    try {
+      await book.importJSON(file);
+      const [sheet] = book.getSheets();
+      const style = async (cell: string) => (await sheet.getConditionalStyles(cell))[0].background;
+      for (const cell of ['B2', 'B3', 'B4', 'H4']) expect(await style(cell)).toBe('#abe6a2');
+      for (const cell of ['B5', 'B6', 'B7', 'B8', 'B9', 'B10', 'B11', 'H5'])
+        expect(await style(cell)).toBeUndefined();
+      for (const cell of ['C5', 'C6', 'C8', 'C9', 'C11']) expect(await style(cell)).toBe('#f6d688');
+      for (const cell of ['C2', 'C3', 'C4', 'C7', 'C10']) expect(await style(cell)).toBeUndefined();
+      for (const cell of ['D7', 'D10', 'I4']) expect(await style(cell)).toBe('#f09a9a');
+      for (const cell of ['D2', 'D3', 'I5']) expect(await style(cell)).toBeUndefined();
+      for (const cell of ['E2', 'E3', 'E4', 'E5', 'E6', 'E8', 'E9', 'E11'])
+        expect(await style(cell)).toBe('#b7c7ef');
+      for (const cell of ['E7', 'E10']) expect(await style(cell)).toBeUndefined();
+      await sheet.range('H4').setValues([['filled']]);
+      expect(await style('H4')).toBeUndefined();
+      await book.undo();
+      expect(await style('H4')).toBe('#abe6a2');
+      const exported = writeXlsx(await book.toNativeJSON(), XLSX);
+      const workbook: SheetJSWorkbook = XLSX.read(exported.bytes, {
+        bookFiles: true,
+        cellFormula: true,
+      });
+      const xml = new TextDecoder().decode(workbook.files!['xl/worksheets/sheet1.xml'].content);
+      expect(xml).toContain('<cfRule type="containsBlanks"');
+      expect(xml).toContain('<formula>LEN(TRIM(H4))=0</formula>');
+      expect(xml).toContain('<cfRule type="notContainsErrors"');
+      const restored = fromSheetJSWithRules(workbook).file;
+      if (restored.schemaVersion !== 5) throw new Error('Expected reimported rules');
+      const withoutId = ({ id: _id, ...rule }: ConditionalRule) => rule;
+      expect(restored.sheets[0].conditionalFormats.map(withoutId)).toEqual(expected.map(withoutId));
+    } finally {
+      await book.deleteStorage();
+    }
+  },
+);
+
+it('keeps ambiguous or underflowing multi-area blank formulas as reported losses', () => {
+  const plan = planConditionalImport(
+    [
+      '<conditionalFormatting sqref="H4:H5 B2:B11"><cfRule type="expression" priority="1" dxfId="0"><formula>LEN(TRIM(H4))=0</formula></cfRule></conditionalFormatting>',
+      '<conditionalFormatting sqref="B2:B11 H4:H5"><cfRule type="expression" priority="2" dxfId="0"><formula>LEN(TRIM(B2))=0</formula></cfRule></conditionalFormatting>',
+      '<conditionalFormatting sqref="B2:B11 H4:H5"><cfRule type="containsBlanks" priority="3" dxfId="0"><formula>LEN(TRIM(B2))=1e-999</formula></cfRule></conditionalFormatting>',
+    ],
+    [{ style: { bold: true }, fixedColors: false }],
+  );
+  expect(plan).toMatchObject({ total: 3, mappedRules: 1, formulaRules: 1 });
+  expect(plan.rules.map(({ condition }) => condition)).toEqual([
+    { kind: 'formula', expression: 'LEN(TRIM(B2))=0' },
+    { kind: 'formula', expression: 'LEN(TRIM(H4))=0' },
+  ]);
+});
+
 it('omits an entire multi-area text rule when its companion anchor or area capacity fails', () => {
   const replacements: Array<(xml: string) => string> = [
     (xml) => xml.replace('SEARCH("ready",A2)', 'SEARCH("ready",C6)'),

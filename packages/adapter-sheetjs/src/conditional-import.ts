@@ -5,6 +5,12 @@ import { conditionalFormula } from './conditional-formula.js';
 import { resolveStyleColor, type StyleColors } from './xlsx-style-colors.js';
 import { parseXlsxTargets, xlsxFormulaTarget } from './xlsx-targets.js';
 import {
+  isPresenceConditional,
+  presenceConditionalFormula,
+  presenceConditionalType,
+  type PresenceConditionalType,
+} from './conditional-presence.js';
+import {
   guardedTextConditional,
   literalTextConditional,
   literalTextTypes,
@@ -127,12 +133,13 @@ function unsigned(value: string | undefined) {
     return Number(value);
 }
 
-type RuleType = 'expression' | 'cellIs' | keyof typeof literalTextTypes;
+type RuleType = 'expression' | 'cellIs' | keyof typeof literalTextTypes | PresenceConditionalType;
 
 function isRuleType(type: string | undefined): type is RuleType {
   return (
     type === 'expression' ||
     type === 'cellIs' ||
+    isPresenceConditional(type) ||
     (type !== undefined && Object.hasOwn(literalTextTypes, type))
   );
 }
@@ -140,7 +147,7 @@ function isRuleType(type: string | undefined): type is RuleType {
 function ruleAttributes(fields: Map<string, string>, type: RuleType) {
   return [...fields].every(([name, value]) => {
     if (['type', 'priority', 'dxfId', 'stopIfTrue'].includes(name)) return true;
-    if (name === 'operator') return type !== 'expression';
+    if (name === 'operator') return type === 'cellIs' || Object.hasOwn(literalTextTypes, type);
     if (['aboveAverage', 'equalAverage', 'bottom', 'percent'].includes(name))
       return value === '0' || value === 'false';
     if (name === 'rank') return value === '0';
@@ -173,6 +180,7 @@ export function planConditionalImport(
     rule: Omit<ConditionalRule, 'id' | 'range'>;
     cellIs: boolean;
     fixedColors: boolean;
+    presence?: PresenceConditionalType;
     formula?: NonNullable<ReturnType<typeof conditionalFormula>>;
   }[] = [];
   let total = 0;
@@ -229,10 +237,21 @@ export function planConditionalImport(
       const range = ranges[0];
       const origin = address(range.startRow, range.startColumn);
       const multiArea = ranges.length > 1;
+      const hasFirstOrigin = ranges.every(
+        (area) => area.startRow >= range.startRow && area.startColumn >= range.startColumn,
+      );
+      const preset = isPresenceConditional(type);
+      // Calc saves blank presets as expressions. Recognize their canonical
+      // self-reference only when the first rectangle also starts at the group's top left.
+      const presence =
+        (preset || (type === 'expression' && hasFirstOrigin)) &&
+        presenceConditionalType(xmlAttribute(formulas[0]), origin);
+      if (preset && presence !== type) continue;
       // Built-in comparisons apply to each covered cell. Expression rules
       // still need the separate relative-reference checks for all areas.
-      const condition =
-        type === 'cellIs'
+      const condition = presence
+        ? { kind: 'formula' as const, expression: presenceConditionalFormula(presence, origin) }
+        : type === 'cellIs'
           ? cellIs(fields.get('operator'), formulas)
           : type === 'expression'
             ? multiArea
@@ -241,7 +260,9 @@ export function planConditionalImport(
                 (formulas[0].length <= 4096
                   ? guardedTextConditional(formulas[0], origin)
                   : undefined))
-            : literalTextConditional(type, fields, formulas[0], origin);
+            : preset
+              ? undefined
+              : literalTextConditional(type, fields, formulas[0], origin);
       const formula =
         type === 'expression' && !condition
           ? conditionalFormula(xmlAttribute(formulas[0]), 'spreadsheet', xlsxFormulaTarget(ranges))
@@ -259,6 +280,7 @@ export function planConditionalImport(
           },
           cellIs: type === 'cellIs',
           fixedColors: format.fixedColors,
+          presence: presence || undefined,
           formula,
         });
     }
@@ -269,7 +291,7 @@ export function planConditionalImport(
     ? []
     : retained
         .sort((a, b) => a.priority - b.priority)
-        .filter(({ ranges, rule: { condition } }) => {
+        .filter(({ ranges, rule: { condition }, presence }) => {
           const length =
             condition.kind === 'formula'
               ? condition.expression.length
@@ -278,18 +300,34 @@ export function planConditionalImport(
                 : 0;
           // Native workbook restore bounds the combined text of worksheet rules.
           // Retain every area of a source rule or report the entire source rule as omitted.
-          const ruleText = length * ranges.length;
+          const ruleText = presence
+            ? ranges.reduce(
+                (size, range) =>
+                  size +
+                  presenceConditionalFormula(presence, address(range.startRow, range.startColumn))
+                    .length,
+                0,
+              )
+            : length * ranges.length;
           if (entries + ranges.length > 1024 || text + ruleText > 1_000_000) return false;
           entries += ranges.length;
           text += ruleText;
           return true;
         });
-  const rules: ConditionalRule[] = selected.flatMap(({ ranges, priority, rule }) =>
+  const rules: ConditionalRule[] = selected.flatMap(({ ranges, priority, rule, presence }) =>
     ranges.map((range, index) => ({
       ...rule,
       id: ranges.length === 1 ? `xlsx-${priority}` : `xlsx-${priority}-${index + 1}`,
       range: { ...range },
-      condition: { ...rule.condition },
+      condition: presence
+        ? {
+            kind: 'formula',
+            expression: presenceConditionalFormula(
+              presence,
+              address(range.startRow, range.startColumn),
+            ),
+          }
+        : { ...rule.condition },
       style: { ...rule.style },
     })),
   );
@@ -302,7 +340,7 @@ export function planConditionalImport(
     rules,
     cellIsRules,
     textRules,
-    formulaRules: formulas.length,
+    formulaRules: formulas.length + selected.filter(({ presence }) => presence).length,
     fixedColorRules: selected.filter(({ fixedColors }) => fixedColors).length,
     dependencyRows: Math.max(0, ...formulas.map(({ rows }) => rows)),
     dependencyColumns: Math.max(0, ...formulas.map(({ columns }) => columns)),
