@@ -360,6 +360,14 @@ Before commit, the old head is retained and staged records remain visible. Recov
 
 All 42 browser cases passed, including the nine crash cases. An acknowledged values-only paste advanced the revision and preserved the calculated values. The recovery check detected the missing formulas and merges. These runs cover browser process termination on macOS. Physical power loss and Windows recovery remain open. [Crash cases](../tests/e2e/paste-browser-crash.spec.ts), [paste cancellation and rollback cases](../tests/e2e/paste-tiling-fault.spec.ts).
 
+## Browser process termination during cross-page merge (2026-12-05)
+
+A forced merge of `AF64:AG65` spans four pages and clears two numbers and one formula while preserving the anchor. The [crash fixture](../tests/e2e/merge-browser-crash.spec.ts) terminates Chromium, Firefox and WebKit after two covered pages are staged, before head commit, after commit with the reply withheld, and after acknowledgement. Before publication, the fixture inspects staged cells for blank inputs and preserved formatting. Reopening reclaims the staged bytes, restores the exact previous stores, and preserves the existing redo branch for replay before retry.
+
+After publication, reopening checks the complete merge rectangle, all four values, the covered note and style, the neighboring cell and the cross-sheet total. Undo restores the discarded inputs and formula, and redo clears them again. A separate set of unmerge cases covers both sides of head commit and acknowledgement. The original Worker rewrote four identical cell pages. The fix runs the existing unmerge reducer without staging those pages. Recovery preserves the live cell pages byte for byte, retains the redo-only page before commit, and reclaims it after commit. The cleared cells stay blank through unmerge, undo and redo.
+
+All 21 cases reconcile the raw ledger and charged bytes. These runs cover forced merge and metadata-only unmerge under browser process termination. Device interruption remains open.
+
 ## Copy visible text from filtered selections (2026-12-05)
 
 The read-only Cell actions menu offers **Copy visible text**. It takes the formatted display at each selected intersection of a visible row and column, then compacts the result into TSV. Filtered rows and manually hidden rows and columns are omitted. Copy still carries the whole rectangle and the rich HTML payload when the browser supports it.

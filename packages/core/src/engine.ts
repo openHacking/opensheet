@@ -3353,7 +3353,9 @@ export class Engine {
           addresses.add(blockAddress(sh.id, sh.rowOrder[c.row], sh.columnOrder[c.column]));
       if (p.range) {
         checkBounds(sh, p.range);
-        for (const address of this.addresses(sh, p.range)) addresses.add(address);
+        // Unmerge only replaces the merge list. Keep the existing cell pages.
+        if (command.type !== 'core.cells.unmerge')
+          for (const address of this.addresses(sh, p.range)) addresses.add(address);
       }
       if (p.target && destinationSheet) {
         checkBounds(destinationSheet, p.target);
