@@ -1,5 +1,7 @@
 import { expect, test } from '@playwright/test';
 import { readFileSync } from 'node:fs';
+import * as XLSX from 'xlsx';
+import { fromSheetJS } from '@opensheetjs/adapter-sheetjs';
 
 test('reports non-default selection and active tab without frozen panes', async ({ page }) => {
   await page.goto('/#budget');
@@ -133,3 +135,67 @@ test('restores exported panes after a LibreOffice save and discloses view losses
   ];
   expect(result).toEqual({ before: expected, after: expected });
 });
+
+for (const author of ['openpyxl', 'calc'] as const) {
+  test(`keeps scrolled frozen panes from ${author} and exports the reset view`, async ({
+    page,
+  }, info) => {
+    await page.goto('/#budget');
+    await expect(page.locator('#scene-title')).toHaveText('Budget Simulator');
+    const previous = await page.evaluate(() => window.opensheet.getWorkbook().id);
+    const name = `xlsx-scrolled-freeze-${author}-2026-12-05.xlsx`;
+    await page.locator('#file').setInputFiles({
+      name,
+      mimeType: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+      buffer: readFileSync(`benchmarks/${name}`),
+    });
+    const report = page.getByRole('dialog', { name: 'Compatibility report' });
+    await expect(report).toContainText('Saved frozen-pane scroll positions are reset');
+    await expect(report).not.toContainText('Some frozen or split worksheet panes are not imported');
+    expect(await page.evaluate(() => window.opensheet.getWorkbook().id)).toBe(previous);
+    await report.getByRole('button', { name: 'Import converted workbook' }).click();
+    await expect(page.getByRole('tab', { name: 'Rows', exact: true })).toBeVisible();
+    await page.reload();
+    await expect(page.locator('#scene-title')).toHaveText('Budget Simulator');
+    const reopened = await page.evaluate(async () => {
+      const app = window.opensheet;
+      const book = app.getWorkbook();
+      const scroller = app.getGrid()!.scroller;
+      const origins = ['E80', 'M41', 'G20'];
+      const sheets = await Promise.all(
+        book.getSheets().map(async (sheet, index) => ({
+          freeze: book.sheetData(sheet.id).freeze,
+          anchor: (await sheet.range('A1').getValues())[0][0],
+          origin: (await sheet.range(origins[index]).getValues())[0][0],
+        })),
+      );
+      return { sheets, scroll: [scroller.scrollLeft, scroller.scrollTop] };
+    });
+    const expected = [
+      { rows: 4, columns: 0 },
+      { rows: 0, columns: 3 },
+      { rows: 3, columns: 2 },
+    ];
+    expect(reopened).toEqual({
+      sheets: ['Rows', 'Columns', 'Both'].map((name, index) => ({
+        freeze: expected[index],
+        anchor: index + 1,
+        origin: `${name} scroll origin`,
+      })),
+      scroll: [0, 0],
+    });
+
+    const downloading = page.waitForEvent('download');
+    await page.locator('#export-xlsx').click();
+    await expect(report).toContainText('Saved frozen-pane scroll positions are reset');
+    await report.getByRole('button', { name: 'Download converted XLSX' }).click();
+    const output = info.outputPath('reset-panes.xlsx');
+    await (await downloading).saveAs(output);
+    const parsed = XLSX.read(readFileSync(output), { bookFiles: true });
+    const exported = fromSheetJS(parsed, { unsupported: 'strict' });
+    expect(exported.file.sheets.map((sheet) => sheet.freeze)).toEqual(expected);
+    expect(exported.report.issues).not.toContainEqual(
+      expect.objectContaining({ code: 'WORKSHEET_PANE_SCROLL_DROPPED' }),
+    );
+  });
+}

@@ -1,0 +1,170 @@
+{
+  "reader": "LibreOffice 26.8.2.2 9dea406ab7695df6325b11b0e19fdca8db4b7276",
+  "inspector": "openpyxl 3.1.5",
+  "fixtureCode": "../scripts/xlsx-freeze-fixture.py",
+  "adapterSourceSha256": "2bad3d231a24513de76df6b493caf1647136a9d1d0cc335c048af944082cdab1",
+  "inputs": {
+    "xlsx-scrolled-freeze-openpyxl-2026-12-05.xlsx": {
+      "sha256": "6c1c384c7b40e0af19492583ea6392bf52480991b4f061e0dcd50cc82e3f3de8",
+      "sheets": [
+        {
+          "sheet": "Rows",
+          "rows": 4,
+          "columns": 0,
+          "topLeftCell": "E80",
+          "A1": 1,
+          "originalScrollCell": "E80",
+          "originalScrollCellValue": "Rows scroll origin"
+        },
+        {
+          "sheet": "Columns",
+          "rows": 0,
+          "columns": 3,
+          "topLeftCell": "M41",
+          "A1": 2,
+          "originalScrollCell": "M41",
+          "originalScrollCellValue": "Columns scroll origin"
+        },
+        {
+          "sheet": "Both",
+          "rows": 3,
+          "columns": 2,
+          "topLeftCell": "G20",
+          "A1": 3,
+          "originalScrollCell": "G20",
+          "originalScrollCellValue": "Both scroll origin"
+        }
+      ]
+    },
+    "xlsx-scrolled-freeze-calc-2026-12-05.xlsx": {
+      "sha256": "77b451b3321077d9a0039d02eaab57e66f9d32574bf558bc22ccd6cea0d95486",
+      "sheets": [
+        {
+          "sheet": "Rows",
+          "rows": 4,
+          "columns": 0,
+          "topLeftCell": "E80",
+          "A1": 1,
+          "originalScrollCell": "E80",
+          "originalScrollCellValue": "Rows scroll origin"
+        },
+        {
+          "sheet": "Columns",
+          "rows": 0,
+          "columns": 3,
+          "topLeftCell": "M1",
+          "A1": 2,
+          "originalScrollCell": "M41",
+          "originalScrollCellValue": "Columns scroll origin"
+        },
+        {
+          "sheet": "Both",
+          "rows": 3,
+          "columns": 2,
+          "topLeftCell": "G20",
+          "A1": 3,
+          "originalScrollCell": "G20",
+          "originalScrollCellValue": "Both scroll origin"
+        }
+      ]
+    }
+  },
+  "browserExports": [
+    {
+      "browser": "chromium",
+      "inputAuthor": "calc",
+      "sha256": "dcf1058defc1edf9a330789b4a722aa9e0b7fbffb55f8a01e7db867f61934182"
+    },
+    {
+      "browser": "firefox",
+      "inputAuthor": "calc",
+      "sha256": "dcf1058defc1edf9a330789b4a722aa9e0b7fbffb55f8a01e7db867f61934182"
+    },
+    {
+      "browser": "webkit",
+      "inputAuthor": "calc",
+      "sha256": "dcf1058defc1edf9a330789b4a722aa9e0b7fbffb55f8a01e7db867f61934182"
+    },
+    {
+      "browser": "chromium",
+      "inputAuthor": "openpyxl",
+      "sha256": "e399f6e2e4d9c5f0d5c012303d9548d52a678bf6fb64a9da0cae5384752241e6"
+    },
+    {
+      "browser": "firefox",
+      "inputAuthor": "openpyxl",
+      "sha256": "e399f6e2e4d9c5f0d5c012303d9548d52a678bf6fb64a9da0cae5384752241e6"
+    },
+    {
+      "browser": "webkit",
+      "inputAuthor": "openpyxl",
+      "sha256": "e399f6e2e4d9c5f0d5c012303d9548d52a678bf6fb64a9da0cae5384752241e6"
+    }
+  ],
+  "roundTrip": {
+    "xlsx-scrolled-freeze-reset-2026-12-05.xlsx": {
+      "sha256": "dcf1058defc1edf9a330789b4a722aa9e0b7fbffb55f8a01e7db867f61934182",
+      "sheets": [
+        {
+          "sheet": "Rows",
+          "rows": 4,
+          "columns": 0,
+          "topLeftCell": "A5",
+          "A1": 1,
+          "originalScrollCell": "E80",
+          "originalScrollCellValue": "Rows scroll origin"
+        },
+        {
+          "sheet": "Columns",
+          "rows": 0,
+          "columns": 3,
+          "topLeftCell": "D1",
+          "A1": 2,
+          "originalScrollCell": "M41",
+          "originalScrollCellValue": "Columns scroll origin"
+        },
+        {
+          "sheet": "Both",
+          "rows": 3,
+          "columns": 2,
+          "topLeftCell": "C4",
+          "A1": 3,
+          "originalScrollCell": "G20",
+          "originalScrollCellValue": "Both scroll origin"
+        }
+      ]
+    },
+    "xlsx-scrolled-freeze-reset-calc-2026-12-05.xlsx": {
+      "sha256": "86354e863e3922764f9eef1741b3f8397f727b981710ae69ac4cd93500c2568a",
+      "sheets": [
+        {
+          "sheet": "Rows",
+          "rows": 4,
+          "columns": 0,
+          "topLeftCell": "A5",
+          "A1": 1,
+          "originalScrollCell": "E80",
+          "originalScrollCellValue": "Rows scroll origin"
+        },
+        {
+          "sheet": "Columns",
+          "rows": 0,
+          "columns": 3,
+          "topLeftCell": "D1",
+          "A1": 2,
+          "originalScrollCell": "M41",
+          "originalScrollCellValue": "Columns scroll origin"
+        },
+        {
+          "sheet": "Both",
+          "rows": 3,
+          "columns": 2,
+          "topLeftCell": "C4",
+          "A1": 3,
+          "originalScrollCell": "G20",
+          "originalScrollCellValue": "Both scroll origin"
+        }
+      ]
+    }
+  }
+}

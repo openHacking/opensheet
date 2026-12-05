@@ -1,5 +1,11 @@
 # Verification
 
+## Frozen panes in scrolled XLSX worksheets (2026-12-05)
+
+The openpyxl fixture has row-only, column-only and combined frozen panes. Its scrolling cells are E80, M41 and G20. LibreOffice 26.8.2.2 resets M41 to M1 on save and keeps the freeze counts. Chromium, Firefox and WebKit import both files after showing the scroll-reset notice. Reopen preserves all three freeze boundaries and the contents at A1 and at the original scrolling cells. The imported view opens at the freeze boundary. [Browser tests](../tests/e2e/xlsx-pane-loss.spec.ts).
+
+openpyxl reads the same freeze counts and default scrolling cells A5, D1 and C4 from all six browser downloads and a LibreOffice re-save of one download. Cell contents also match. Unit tests verify strict rejection when the scroll position would be omitted, no allocation up to the imported scroll position, and rejection of scrolling coordinates before the boundary or outside the XLSX grid. Other unsupported view types retain their existing compatibility reports. Recreate the source with `python3 scripts/xlsx-freeze-fixture.py NEW.xlsx --scrolled`. [Evidence and hashes](../benchmarks/xlsx-scrolled-freeze-2026-12-05.json), [adapter tests](../tests/xlsx-pane-mapping.test.ts).
+
 ## Thousands and millions in budget formats (2026-12-05)
 
 The number format dialog, Worker display, standalone print layout and strict XLSX round-trip use the same scaled decimal formats. Chromium, Firefox and WebKit check the thousands and millions previews, a negative amount in parentheses, a custom zero label, an unmodified text input, undo and redo, and the amounts after reopen. The formula total remains 695,000. The browser tests distinguish values just below and exactly at a rounding midpoint. [Browser tests](../tests/e2e/number-format-toolbar.spec.ts).

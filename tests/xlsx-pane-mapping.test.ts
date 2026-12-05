@@ -77,9 +77,34 @@ it('reports ambiguous sheet mapping rather than applying a pane to the wrong she
   );
 });
 
-it('does not import panes with unsupported viewport offsets, namespaces or multiple views', () => {
+it('keeps freeze counts for scrolled views without expanding to the saved scroll position', () => {
+  const input = workbook(frozen(2, 3, 'XFD1048576'), frozen(0, 4, 'E80'));
+  const result = fromSheetJS(input);
+  expect(result.file.sheets.map((sheet) => sheet.freeze)).toEqual([
+    { rows: 4, columns: 0 },
+    { rows: 3, columns: 2 },
+  ]);
+  expect(result.file.sheets[1].rows.order).toEqual([[0, 100, 1]]);
+  expect(result.file.sheets[1].columns.order).toEqual([[0, 26, 1]]);
+  expect(result.report.issues.filter((issue) => issue.action !== 'preserved')).toEqual([
+    expect.objectContaining({
+      code: 'WORKSHEET_PANE_SCROLL_DROPPED',
+      action: 'dropped',
+      count: 2,
+    }),
+  ]);
+  expect(() => fromSheetJS(input, { unsupported: 'strict' })).toThrow(
+    'Strict compatibility check failed',
+  );
+});
+
+it('does not import panes with invalid scroll positions, namespaces or multiple views', () => {
   for (const xml of [
-    frozen(2, 3, 'C10'),
+    frozen(2, 3, 'B10'),
+    frozen(2, 3, 'C3'),
+    frozen(2, 3, 'XFE1048576'),
+    frozen(2, 3, 'XFD1048577'),
+    frozen(2, 3, 'C4:D4'),
     frozen(2, 3, 'C4').replace('workbookViewId="0"', 'workbookViewId="1"'),
     frozen(2, 3, 'C4').replace(
       '<sheetView workbookViewId="0">',

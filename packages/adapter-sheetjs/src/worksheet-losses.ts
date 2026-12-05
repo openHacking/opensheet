@@ -16,6 +16,7 @@ import type { CompatibilityReport, SheetJSWorkbook } from './types.js';
 import type { XlsxValidationSheet, XlsxValidationSource } from './validation-import.js';
 import { constantBooleanCall } from './validation-formula.js';
 import { filterNumber, isXlsxFilterText, orderedFilterOperators } from './xlsx-filter-values.js';
+import { parseXlsxTargets } from './xlsx-targets.js';
 import { hasEncodedSheetJsEntityText } from './xlsx-text-entities.js';
 import {
   DEFAULT_INDEXED_COLORS,
@@ -1644,7 +1645,7 @@ export type XlsxTextParts = {
   richTextIncomplete: boolean;
 };
 
-function importableFreeze(tag: string): Freeze | undefined {
+function importableFreeze(tag: string): { freeze: Freeze; scrolled: boolean } | undefined {
   const fields = attributes(tag);
   if (!fields || fields.get('state') !== 'frozen') return;
   if (
@@ -1674,15 +1675,14 @@ function importableFreeze(tag: string): Freeze | undefined {
   const pane = fields.get('activePane');
   const expectedPane = rows && columns ? 'bottomRight' : rows ? 'bottomLeft' : 'topRight';
   if (pane !== undefined && pane !== expectedPane) return;
-  const topLeft = fields.get('topLeftCell');
-  if (!topLeft) return;
-  try {
-    const position = parseAddress(topLeft);
-    if (position.row !== rows || position.column !== columns) return;
-  } catch {
-    return;
-  }
-  return { rows, columns };
+  const topLeft = fields.get('topLeftCell')?.trim() ?? '';
+  if (!/^\$?[A-Z]{1,3}\$?[1-9]\d{0,6}$/i.test(topLeft)) return;
+  const position = parseXlsxTargets(topLeft)?.[0];
+  if (!position || position.startRow < rows || position.startColumn < columns) return;
+  return {
+    freeze: { rows, columns },
+    scrolled: position.startRow > rows || position.startColumn > columns,
+  };
 }
 
 /** Neutral view settings seen in independently saved files do not change pane geometry. */
@@ -2047,6 +2047,7 @@ export function reportWorksheetLosses(
   let validation = 0;
   let formatting = 0;
   let panes = 0;
+  let scrolledPanes = 0;
   let selections = 0;
   let selectedTabs = 0;
   const parts = new Map<string, (typeof files)[string]>();
@@ -2504,12 +2505,14 @@ export function reportWorksheetLosses(
       if (sources && sheetName) validationSources!.set(sheetName, { ...sources, dateSystem });
       else validation += validationCount;
     }
-    const freeze =
+    const pane =
       safeTree && candidateInView && paneCount === 1 && viewCount === 1 && sheetName && firstPane
         ? importableFreeze(firstPane)
         : undefined;
-    if (freeze && sheetName) freezes.set(sheetName, freeze);
-    else panes += paneCount;
+    if (pane && sheetName) {
+      freezes.set(sheetName, pane.freeze);
+      if (pane.scrolled) scrolledPanes++;
+    } else panes += paneCount;
   }
   if (unboundStyles)
     add(report, {
@@ -2546,6 +2549,15 @@ export function reportWorksheetLosses(
       severity: 'warning',
       message: 'Some frozen or split worksheet panes are not imported',
       count: panes,
+    });
+  if (scrolledPanes)
+    add(report, {
+      code: 'WORKSHEET_PANE_SCROLL_DROPPED',
+      feature: 'worksheet-pane-scroll',
+      action: 'dropped',
+      severity: 'warning',
+      message: 'Saved frozen-pane scroll positions are reset to the freeze boundary',
+      count: scrolledPanes,
     });
   if (selections)
     add(report, {
