@@ -382,6 +382,12 @@ Before commit, at least three staged records survive the crash. Reopen reclaims 
 
 All nine column-deletion crash cases passed, and the run with the related column and named-range tests passed all 24 cases. A control replaced the acknowledged deletion with an unrelated cell write that advanced the revision by the same amount. The recovered column-state check rejected it. The cases cover browser process termination on macOS with the operating system running. Physical power loss and Windows recovery remain outside the run. [Crash tests](../tests/e2e/column-delete-browser-crash.spec.ts), [transaction and index fault tests](../tests/e2e/filter-merge-column-fault.spec.ts).
 
+## Browser process termination during row insertion and deletion (2026-12-05)
+
+The [crash fixture](../tests/e2e/row-axis-browser-crash.spec.ts) edits two rows at a 64-row storage boundary. Chromium, Firefox and WebKit restart after two page transactions commit, before head commit, after head commit with the Worker reply withheld, or after acknowledgement. Before publication, the fixture checks staged row IDs and formula rewrites alongside the old head. Reopening restores the exact prior stores, preserves the old redo branch, and permits a successful retry.
+
+The recovered deletion removes two occupied row IDs, shrinks named and formula ranges, and breaks the direct reference to a removed row. The insertion allocates two blank row IDs and widens a formula range that crosses the insertion point. Both operations preserve the surviving IDs, row height, hidden row, note and relocated merge. All 24 cases compare six formulas and values, exercise undo and redo, and reconcile charged bytes against the raw ledger. The fixture covers browser process termination at the injected boundaries. Device interruption remains open.
+
 ## Browser process termination during named-range renames (2026-12-05)
 
 Chromium, Firefox and WebKit terminate a test-owned browser process group with `SIGKILL`, then relaunch the same profile. The operation renames a workbook-level definition referenced by formulas on three pages, a hard validation rule and a conditional format. A summary formula also uses a worksheet-scoped definition that shadows the original workbook name.
