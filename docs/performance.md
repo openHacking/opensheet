@@ -1,5 +1,20 @@
 # Performance Lab protocol
 
+## Production capacity after packed-page edit sizing (2026-12-05)
+
+Commit `354f31a` passed nine 1m-cell rounds across headless Chromium 153, Firefox 155 and WebKit 26.6, plus three 10m-cell Chromium rounds. The runs used AC power on one Apple M4 with a 256 MiB application storage budget. All four reports have the same source and build fingerprints. The harness checked the served HTML and ten assets before and after each run. Worker operation tracing and CPU profiling were disabled. Chromium also sampled process RSS once per second.
+
+| Browser and cells | Edit P95 | Scroll P95 | Reopen | Scroll samples over 33 ms |
+| --- | ---: | ---: | ---: | ---: |
+| Chromium, 1m | 19.3–23.4 ms | 19.0–19.1 ms | 115.5–132.6 ms | 0 / 900 |
+| Firefox, 1m | 30–38 ms | 17.5–19.4 ms | 176–186 ms | 11 / 900 |
+| WebKit, 1m | 26 ms | 17 ms | 172–188 ms | 0 / 900 |
+| Chromium, 10m | 28.3–33.3 ms | 19.3–19.9 ms | 633.2–756.2 ms | 7 / 900 |
+
+Each round verified the entire generated fixture after reopen, exercised dispersed undo and redo, and reached both ends of both scroll axes. Cached viewport checks totaled 28,009 per 1m round in Chromium and Firefox, 26,571 in WebKit, and 28,036 per 10m round. WebKit reported a slightly different scroll extent.
+
+Chromium's largest sampled aggregate RSS was 855.2 MiB at 1m and 1,773.0 MiB at 10m, with 51 and 119 samples and zero collection errors. The 10m sample is above the 1,520.4 MiB observed in the November 12 run. This is a single-host repeat across different builds, so the difference has no isolated cause. RSS may count shared pages more than once, sampling can miss brief peaks and renderer RSS includes any colocated Worker. Windows reference-device and Worker-specific memory acceptance remain open. [Chromium 1m](../benchmarks/capacity-354f31a-2026-12-05-1m.json), [Chromium 10m](../benchmarks/capacity-354f31a-2026-12-05-10m.json), [Firefox 1m](../benchmarks/capacity-354f31a-2026-12-05-firefox-1m.json), [WebKit 1m](../benchmarks/capacity-354f31a-2026-12-05-webkit-1m.json).
+
 ## Edit planning byte counts for packed pages (2026-12-05)
 
 The local edit path charged each loaded page at four times its expanded JSON byte length. Packed buffers and index arrays account for most of the expanded JSON on dense pages. The estimator now counts each unsigned typed-array entry while serializing the remaining metadata as before. Its charge matches expanded JSON for empty, sparse and dense mixed pages, including Unicode, formulas and an index created by a prior scan. Three browsers reject a two-page edit at the existing 32 MiB working-set limit and reclaim an earlier staged write in that transaction.
