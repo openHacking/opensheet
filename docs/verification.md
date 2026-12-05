@@ -1,5 +1,11 @@
 # Verification
 
+## Production baseline workflows (2026-12-05)
+
+On source commit `0065cde`, a fresh production build passed all 42 browser cases across Chromium, Firefox and WebKit. Order entry verifies the leading-zero IDs, rejected quantities, formulas and both native backups. Budget verifies mixed references, a renamed workbook-level name and history. Local file review checks compatibility disclosure, cancellation, retained source data and edited XLSX reimport. Each browser also reimports the corresponding retained Calc fixtures. The report records the exact build, browser versions and SHA-256 of all 18 downloads. [Reproduction](workload-profile.md#run-the-production-workflows), [production evidence](../benchmarks/production-workloads-2026-12-05.json).
+
+LibreOffice 26.8.2.2 recalculated four freshly downloaded Chromium workbooks. openpyxl verified the order totals of 164.5 and 189.5, 12 ordinary budget and 14 named budget formula results per save, and the file review totals of 51 and 86. The browser matrix reimports the pinned Calc fixtures. Native keyboard input, Excel, Windows capacity and an approved support profile remain separate acceptance work. [Order reader](../scripts/order-stable-roundtrip.py), [budget reader](../scripts/budget-stable-roundtrip.py), [file review reader](../scripts/local-file-review-roundtrip.py).
+
 ## Structural recovery and Performance Lab readiness (2026-12-05)
 
 The browser publication matrix injects an IndexedDB index failure after a row or column insertion commits. A local formula and an explicitly qualified formula both still calculate 40 after reopening. The test checks the original and moved formulas through undo and redo, retains the direct format, and compares charged bytes with the persisted records. Earlier CI expected both formulas to become qualified. The updated expectations reflect the worksheet binding policy and check the two forms independently. [Fault matrix](../tests/e2e/post-commit-matrix.spec.ts), [earlier CI run](https://github.com/openHacking/opensheet/actions/runs/47460936135).

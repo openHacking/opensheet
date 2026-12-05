@@ -10,6 +10,16 @@ DISC-01 provisional profile, 2026-10-22. No independent-user validation is claim
 
 Existing automated anchors: `tests/e2e/playground.spec.ts`, `tests/e2e/scenes.spec.ts`, `tests/interop.test.ts`, `tests/storage.test.ts`. These are starting evidence, not completion of each future workflow.
 
+### Run the production workflows
+
+After installing repository dependencies and the three Playwright browsers, run from the repository root.
+
+```sh
+node scripts/workload-acceptance.mjs /tmp/opensheet-workloads-new
+```
+
+Use a fresh output directory and leave port 4173 available for the local preview. The command builds the playground, runs the 14 order, budget and local file review scenarios in Chromium, Firefox and WebKit, and saves the Playwright report, logs and six downloads per browser. It checks for missing or skipped cases, records the source revision and build fingerprint, and hashes each download. The scenarios include reimports of hash-pinned files saved by Calc. [Production evidence](verification.md#production-baseline-workflows-2026-12-05).
+
 ### Reproducible inputs and observations
 
 - **Order:** start with an empty workbook and sheets `Orders` and `Summary`. On `Orders`, enter headers `ID`, `Quantity`, `Price`, `Active`, `Total` in A1:E1. Enter `0001`, 3, 12.5, true in A2:D2; `0002`, 2, 7.25, false in A3:D3; and `0003`, 1, 100, true in A4:D4. IDs are literal text. Set E2:E4 to `=B2*C2`, `=B3*C3`, `=B4*C4`; set `Summary!A1` to `=SUM(Orders!E2:E4)`. Expected line totals are 37.5, 14.5 and 100; the summary is 152. Change B2 to 4: E2 is 50 and summary is 164.5; undo restores 152 and redo restores 164.5. Filter `Active` to true: IDs `0001` and `0003` remain visible; other blank worksheet rows are also filtered out. Clear the filter and sort A2:E4 by ID descending: order is `0003`, `0002`, `0001`, and the summary remains 164.5. Apply a numeric format to C2:C4 and merge G1:H1 with the text `Orders`; verify these and sheet IDs after reopening both native formats. Keep the unmodified export and compare formulas and typed inputs as well as calculated results. This is a literal fixture, not a random seed. The [three-browser Worker test](../tests/e2e/order-workload.spec.ts) automates the core edit, filter, sort, import and reopen checks; it does not establish native input, file-loss UI or independent-reader acceptance.

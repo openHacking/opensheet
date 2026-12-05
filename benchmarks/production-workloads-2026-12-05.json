@@ -1,0 +1,248 @@
+{
+  "source": {
+    "commit": "0065cde051614238bdf303125b19506a14726d50",
+    "trackedChanges": "",
+    "fingerprint": {
+      "algorithm": "sha256-path-length-content-v1",
+      "files": 499,
+      "sha256": "456f902e3cb03ac4bcdf878cf22923bcb53b8bb22dca184b263e5a8caf05eebd"
+    }
+  },
+  "environment": {
+    "os": "darwin",
+    "release": "25.5.0",
+    "arch": "arm64",
+    "node": "v22.19.0"
+  },
+  "scope": "Headless workflow tests against a fresh local production build served by Vite preview.",
+  "build": {
+    "algorithm": "sha256-path-length-content-v1",
+    "files": 12,
+    "sha256": "73ea8fb20eb2871ad5816400c7197ee051d5bb13c7a099f5a3340cb1852e638a"
+  },
+  "browsers": {
+    "chromium": "153.0.8010.12",
+    "firefox": "155.0",
+    "webkit": "26.6"
+  },
+  "cases": {
+    "chromium": {
+      "order": [
+        "saved order workload reimports, recalculates and reopens from calc-baseline.xlsx",
+        "saved order workload reimports, recalculates and reopens from calc-edited.xlsx",
+        "saved order workload reimports, recalculates and reopens from calc-ui-orders.xlsx",
+        "order workload preserves native data and reviews XLSX losses before downloading",
+        "enters, validates and restores the order workload through the editor controls"
+      ],
+      "budget": [
+        "downloads the budget with mixed references after compatibility review",
+        "budget reimport preserves mixed reference anchors from calc-initial.xlsx",
+        "budget reimport preserves mixed reference anchors from calc-edited.xlsx",
+        "the budget controls connect mixed references and a workbook name across history and reload",
+        "the budget reopens a Calc save with the workbook name from calc-initial.xlsx",
+        "the budget reopens a Calc save with the workbook name from calc-edited.xlsx"
+      ],
+      "local-file-review": [
+        "reviews a local XLSX before replacing the workbook and round-trips supported edits",
+        "reviews and reopens the local XLSX saved by LibreOffice",
+        "cancels a pending XLSX read, ignores late results and can retry the same file"
+      ]
+    },
+    "firefox": {
+      "order": [
+        "saved order workload reimports, recalculates and reopens from calc-baseline.xlsx",
+        "saved order workload reimports, recalculates and reopens from calc-edited.xlsx",
+        "saved order workload reimports, recalculates and reopens from calc-ui-orders.xlsx",
+        "order workload preserves native data and reviews XLSX losses before downloading",
+        "enters, validates and restores the order workload through the editor controls"
+      ],
+      "budget": [
+        "downloads the budget with mixed references after compatibility review",
+        "budget reimport preserves mixed reference anchors from calc-initial.xlsx",
+        "budget reimport preserves mixed reference anchors from calc-edited.xlsx",
+        "the budget controls connect mixed references and a workbook name across history and reload",
+        "the budget reopens a Calc save with the workbook name from calc-initial.xlsx",
+        "the budget reopens a Calc save with the workbook name from calc-edited.xlsx"
+      ],
+      "local-file-review": [
+        "reviews a local XLSX before replacing the workbook and round-trips supported edits",
+        "reviews and reopens the local XLSX saved by LibreOffice",
+        "cancels a pending XLSX read, ignores late results and can retry the same file"
+      ]
+    },
+    "webkit": {
+      "order": [
+        "saved order workload reimports, recalculates and reopens from calc-baseline.xlsx",
+        "saved order workload reimports, recalculates and reopens from calc-edited.xlsx",
+        "saved order workload reimports, recalculates and reopens from calc-ui-orders.xlsx",
+        "order workload preserves native data and reviews XLSX losses before downloading",
+        "enters, validates and restores the order workload through the editor controls"
+      ],
+      "budget": [
+        "downloads the budget with mixed references after compatibility review",
+        "budget reimport preserves mixed reference anchors from calc-initial.xlsx",
+        "budget reimport preserves mixed reference anchors from calc-edited.xlsx",
+        "the budget controls connect mixed references and a workbook name across history and reload",
+        "the budget reopens a Calc save with the workbook name from calc-initial.xlsx",
+        "the budget reopens a Calc save with the workbook name from calc-edited.xlsx"
+      ],
+      "local-file-review": [
+        "reviews a local XLSX before replacing the workbook and round-trips supported edits",
+        "reviews and reopens the local XLSX saved by LibreOffice",
+        "cancels a pending XLSX read, ignores late results and can retry the same file"
+      ]
+    }
+  },
+  "downloads": [
+    {
+      "path": "budget-stable-roundtrip-do-a2120--after-compatibility-review-chromium/budget.xlsx",
+      "bytes": 22083,
+      "sha256": "30011879c13ab921026b8f441d6105ee88e1ecccb41e8c4473b1479e3d4ec8d9"
+    },
+    {
+      "path": "budget-stable-roundtrip-do-a2120--after-compatibility-review-firefox/budget.xlsx",
+      "bytes": 22083,
+      "sha256": "30011879c13ab921026b8f441d6105ee88e1ecccb41e8c4473b1479e3d4ec8d9"
+    },
+    {
+      "path": "budget-stable-roundtrip-do-a2120--after-compatibility-review-webkit/budget.xlsx",
+      "bytes": 22083,
+      "sha256": "30011879c13ab921026b8f441d6105ee88e1ecccb41e8c4473b1479e3d4ec8d9"
+    },
+    {
+      "path": "budget-workload-the-budget-8f78e-e-across-history-and-reload-chromium/budget-named.xlsx",
+      "bytes": 22281,
+      "sha256": "38ce0087371956cd3e5511db3f23d6786f0f19a4097133bd0d61e2a2665e8dbc"
+    },
+    {
+      "path": "budget-workload-the-budget-8f78e-e-across-history-and-reload-firefox/budget-named.xlsx",
+      "bytes": 22281,
+      "sha256": "38ce0087371956cd3e5511db3f23d6786f0f19a4097133bd0d61e2a2665e8dbc"
+    },
+    {
+      "path": "budget-workload-the-budget-8f78e-e-across-history-and-reload-webkit/budget-named.xlsx",
+      "bytes": 22281,
+      "sha256": "38ce0087371956cd3e5511db3f23d6786f0f19a4097133bd0d61e2a2665e8dbc"
+    },
+    {
+      "path": "local-file-review-reviews--e3a88-round-trips-supported-edits-chromium/reviewed.xlsx",
+      "bytes": 21595,
+      "sha256": "7e15483faa4ca0efaf345abbb04acf9684ce7f7a02821215adf9bb9ba757fef1"
+    },
+    {
+      "path": "local-file-review-reviews--e3a88-round-trips-supported-edits-firefox/reviewed.xlsx",
+      "bytes": 21595,
+      "sha256": "7e15483faa4ca0efaf345abbb04acf9684ce7f7a02821215adf9bb9ba757fef1"
+    },
+    {
+      "path": "local-file-review-reviews--e3a88-round-trips-supported-edits-webkit/reviewed.xlsx",
+      "bytes": 21595,
+      "sha256": "7e15483faa4ca0efaf345abbb04acf9684ce7f7a02821215adf9bb9ba757fef1"
+    },
+    {
+      "path": "order-workload-enters-vali-5d652-through-the-editor-controls-chromium/orders.opensheet",
+      "bytes": 1697,
+      "sha256": "ce9e26a9f9ed4663f6c93ebf391dabe8699044848ee8623ffc152db1c82e2232"
+    },
+    {
+      "path": "order-workload-enters-vali-5d652-through-the-editor-controls-chromium/orders.opensheet.json",
+      "bytes": 1423,
+      "sha256": "95e345ca409865d460a6986d1f65ed8a30c840f2b24f21240a4158365f28d4e3"
+    },
+    {
+      "path": "order-workload-enters-vali-5d652-through-the-editor-controls-firefox/orders.opensheet",
+      "bytes": 1697,
+      "sha256": "e23b765471a0cd5f5649c5cee2091b0cba5719c5de55bb9def6ba5483d6553c2"
+    },
+    {
+      "path": "order-workload-enters-vali-5d652-through-the-editor-controls-firefox/orders.opensheet.json",
+      "bytes": 1423,
+      "sha256": "0247447845b7309518a4e836a6d1b9fe51727a5c3f355369d519baea01c80d01"
+    },
+    {
+      "path": "order-workload-enters-vali-5d652-through-the-editor-controls-webkit/orders.opensheet",
+      "bytes": 1697,
+      "sha256": "208b48db7e09adec9e1b560102abd2f8b04699dcfeb6fe11ba8ff8e30396a97e"
+    },
+    {
+      "path": "order-workload-enters-vali-5d652-through-the-editor-controls-webkit/orders.opensheet.json",
+      "bytes": 1423,
+      "sha256": "83df52137c0d0b1d5b94bdc02ff1e51141e16608fd37aef8544d1bdddc218a30"
+    },
+    {
+      "path": "order-workload-order-workl-48a51-X-losses-before-downloading-chromium/orders.xlsx",
+      "bytes": 17619,
+      "sha256": "1f9e2954260f33168d22858fe34823e52447265b4ed035c16168ca4d5df23f57"
+    },
+    {
+      "path": "order-workload-order-workl-48a51-X-losses-before-downloading-firefox/orders.xlsx",
+      "bytes": 17619,
+      "sha256": "1f9e2954260f33168d22858fe34823e52447265b4ed035c16168ca4d5df23f57"
+    },
+    {
+      "path": "order-workload-order-workl-48a51-X-losses-before-downloading-webkit/orders.xlsx",
+      "bytes": 17619,
+      "sha256": "1f9e2954260f33168d22858fe34823e52447265b4ed035c16168ca4d5df23f57"
+    }
+  ],
+  "passed": true,
+  "independentRecalculation": {
+    "reader": "LibreOffice 26.8.2.2 9dea406ab7695df6325b11b0e19fdca8db4b7276",
+    "inspector": "openpyxl 3.1.5",
+    "chromiumExports": {
+      "order": {
+        "download": "order-workload-order-workl-48a51-X-losses-before-downloading-chromium/orders.xlsx",
+        "sourceSha256": "1f9e2954260f33168d22858fe34823e52447265b4ed035c16168ca4d5df23f57",
+        "calcFilesSha256": {
+          "calc-baseline.xlsx": "832a36d0a74d5d95bff5fb0a9959b59c90ad386c3b72ffb49da9334dd374e4c2",
+          "calc-edited.xlsx": "1534d6d0eafe6ab54c456af32e3d274895a22957f2ad7d93ebeb49e2f2171449"
+        },
+        "readerReportSha256": "f4da67bb58b56d6bc1dca983134b635a45b37c1b1778619687e572bae0c04844",
+        "summaryCaches": [
+          164.5,
+          189.5
+        ]
+      },
+      "budget": {
+        "download": "budget-stable-roundtrip-do-a2120--after-compatibility-review-chromium/budget.xlsx",
+        "sourceSha256": "30011879c13ab921026b8f441d6105ee88e1ecccb41e8c4473b1479e3d4ec8d9",
+        "calcFilesSha256": {
+          "calc-initial.xlsx": "75e431372e781cf052174d5bf5dcbb9e1d7fbf083503be4ba6b7e4fb87934b40",
+          "calc-edited.xlsx": "46460c9fe8689f4ce0b9718b5e5b1319f2accb1c0a6e1aacc0ee1d870b5b5475"
+        },
+        "readerReportSha256": "9ef3756e3a874a4b325e790fd97a774e0dcb2b830f9d59e306a4560f8031f97a",
+        "formulaResultsPerSave": [
+          12,
+          12
+        ]
+      },
+      "budget-named": {
+        "download": "budget-workload-the-budget-8f78e-e-across-history-and-reload-chromium/budget-named.xlsx",
+        "sourceSha256": "38ce0087371956cd3e5511db3f23d6786f0f19a4097133bd0d61e2a2665e8dbc",
+        "calcFilesSha256": {
+          "calc-initial.xlsx": "a618a127d763e22bff5e01369fdf839da9167cce939e3e896896b8533a21b863",
+          "calc-edited.xlsx": "8019fe4cb0b245d2220310eab6877532ae9e7a8ff7b3a9237918876cd2f6dd04"
+        },
+        "readerReportSha256": "a7d285762abc71c4f148b8f9eab2a341c86b24bb977b4664607e5cea84d6376d",
+        "formulaResultsPerSave": [
+          14,
+          14
+        ]
+      },
+      "local-file-review": {
+        "download": "local-file-review-reviews--e3a88-round-trips-supported-edits-chromium/reviewed.xlsx",
+        "sourceSha256": "7e15483faa4ca0efaf345abbb04acf9684ce7f7a02821215adf9bb9ba757fef1",
+        "calcFilesSha256": {
+          "calc-saved.xlsx": "493ad6e5050fe8b53842d493ad059df8f044bf8343edf64ef5954c78633bab5e"
+        },
+        "readerReportSha256": "b81bd67530e95ea9af0e77d74535895d6098558691264b59cbdd83c545a4a783",
+        "formulaCaches": {
+          "Data!C1": 1,
+          "Data!F1": 51,
+          "Data!G1": 8,
+          "Other!A1": 86
+        }
+      }
+    }
+  }
+}
