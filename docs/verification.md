@@ -1,5 +1,11 @@
 # Verification
 
+## Keyboard Go To from the grid (2026-12-05)
+
+Ctrl/Command+G focuses the address box and selects the current address when the grid has focus. Enter reuses ordinary cell, range and name navigation. Escape restores the current address and returns focus to the grid. The address box advertises both shortcuts to assistive technology. [Keyboard tests](../tests/e2e/address-keyboard.spec.ts), [Excel Go To shortcut](https://support.microsoft.com/en-gb/excel/select-specific-cells-or-ranges-in-excel).
+
+Chromium, Firefox and WebKit exercise a 390-pixel read-only layout at 200% grid zoom. The shortcut selects the existing address, navigates to a scoped name on a quoted worksheet and keeps an invalid address available for correction. The tests verify no revision change, modifier and IME isolation, formula reference picking, a reattached editor, and rejection of a delayed data jump after address navigation. Physical keyboard and native screen-reader acceptance remain open.
+
 ## Case matching from Find into Replace (2026-12-05)
 
 Replace inherits the case and whole-cell settings when opened with a Find query. An empty Replace dialog and the workbook API keep the case-sensitive default. Changing Match case clears a prior preview. Preview and commit count changed text inputs, including capitalized matches when the replacement and query are identical. Formulas and out-of-scope matches stay intact. The three-browser test exercises two pages, one commit, undo, redo and reopen. [Browser tests](../tests/e2e/replace-dialog.spec.ts).

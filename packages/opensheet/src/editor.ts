@@ -376,6 +376,27 @@ export class OpenSheet {
       reviewValidationWarning: this.workbookActions.validationReviewer(book),
       onDraft: (dirty) => this.setDraft('cell', dirty),
     });
+    const grid = this.grid;
+    const goToAddress = (event: KeyboardEvent) => {
+      if (
+        event.defaultPrevented ||
+        event.target !== grid.element ||
+        event.isComposing ||
+        event.keyCode === 229 ||
+        grid.isComposing ||
+        this.hasDraft ||
+        this.formulaBar.canPickReference() ||
+        event.altKey ||
+        event.shiftKey ||
+        event.getModifierState('AltGraph') ||
+        event.ctrlKey === event.metaKey ||
+        event.key.toLowerCase() !== 'g'
+      )
+        return;
+      event.preventDefault();
+      this.formulaBar.focusAddress();
+    };
+    grid.element.addEventListener('keydown', goToAddress);
     if (zoom !== 1) this.grid.setZoom(zoom);
     const stopCommit = book.onCommit((c) => {
       this.tabsView.render();
@@ -395,6 +416,7 @@ export class OpenSheet {
       this.emit('workbook:persistence', state);
     });
     this.stop = () => {
+      grid.element.removeEventListener('keydown', goToAddress);
       stopCommit();
       stopData();
       stopPersistence();

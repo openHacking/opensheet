@@ -88,6 +88,7 @@ export class FormulaBar {
     this.namebox = document.createElement('input');
     this.namebox.className = 'os-namebox';
     this.namebox.setAttribute('aria-label', 'Cell address');
+    this.namebox.setAttribute('aria-keyshortcuts', 'Control+G Meta+G');
     this.namebox.value = 'A1';
     this.formula = document.createElement('input');
     this.formula.className = 'os-formula-input';
@@ -514,6 +515,10 @@ export class FormulaBar {
     this.recovery.append(entry);
     this.recovery.hidden = false;
     this.setEditingDirty(this.editingDirty);
+  }
+  focusAddress() {
+    this.namebox.focus();
+    this.namebox.select();
   }
   setReadOnly(read: boolean) {
     this.formula.readOnly = read;
