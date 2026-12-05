@@ -1,0 +1,242 @@
+{
+  "startedAt": "2026-12-05T07:59:42.425Z",
+  "commits": {
+    "baseline": "3a801fc2e3fc651b8d4b2fb596166be27f0fb4e3",
+    "candidate": "89c666a97e4b86d66469f6b17203857670b107fc"
+  },
+  "source": {
+    "algorithm": "sha256-path-length-content-v1",
+    "files": 510,
+    "sha256": "f6c69b04ad862877602e532f8531da4d7d2bda18bae31d72f206766776de9b2a"
+  },
+  "browserName": "firefox",
+  "node": "v22.19.0",
+  "host": {
+    "cpu": "Apple M4",
+    "platform": "darwin/arm64/25.5.0"
+  },
+  "fixture": {
+    "rows": 64,
+    "columns": 32,
+    "cursorReads": 64,
+    "passes": 5,
+    "pairs": 3
+  },
+  "bundles": {
+    "baseline": {
+      "sha256": "95c1adeb58e3230e5c83ac813617a0d4c987fe2759f75030a679b7b9e801414a",
+      "modules": {
+        "engine.ts": "0ac410b5cee013d2cce692a9cb14767237a8bc9b993b903a9a66fcee2c456c0a",
+        "block-codec.ts": "108388c4dadabe74784e690396fdf1b6340dd8a0625c7559cd8c0b6980abc40a"
+      }
+    },
+    "candidate": {
+      "sha256": "bfed785359c68e2bdd373e0747f113b6b6156f2eec643bfe3d6613fd941d9682",
+      "modules": {
+        "engine.ts": "23c3bd715dea5675192a2080c15a94108a2356244c16f85fe79414711af0592c",
+        "block-codec.ts": "06a24e5354e3a1c5ed6cc3f347e2a40ff5b841ba399b98f5033d2be7644a6303"
+      }
+    }
+  },
+  "samples": [
+    {
+      "pair": 0,
+      "variant": "baseline",
+      "revision": 0,
+      "elapsedMs": {
+        "cachedCursor": [
+          58,
+          51,
+          50,
+          46,
+          43
+        ],
+        "zeroCacheCursor": [
+          143,
+          120,
+          119,
+          140,
+          301
+        ],
+        "fullPage": [
+          28,
+          25,
+          34,
+          30,
+          29
+        ]
+      },
+      "verifiedCells": {
+        "cachedCursor": 384,
+        "zeroCacheCursor": 384,
+        "fullPage": 12288
+      }
+    },
+    {
+      "pair": 0,
+      "variant": "candidate",
+      "revision": 0,
+      "elapsedMs": {
+        "cachedCursor": [
+          1,
+          1,
+          0,
+          0,
+          1
+        ],
+        "zeroCacheCursor": [
+          48,
+          58,
+          45,
+          44,
+          43
+        ],
+        "fullPage": [
+          0,
+          1,
+          1,
+          1,
+          0
+        ]
+      },
+      "verifiedCells": {
+        "cachedCursor": 384,
+        "zeroCacheCursor": 384,
+        "fullPage": 12288
+      }
+    },
+    {
+      "pair": 1,
+      "variant": "candidate",
+      "revision": 0,
+      "elapsedMs": {
+        "cachedCursor": [
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "zeroCacheCursor": [
+          47,
+          58,
+          44,
+          43,
+          43
+        ],
+        "fullPage": [
+          1,
+          1,
+          0,
+          2,
+          1
+        ]
+      },
+      "verifiedCells": {
+        "cachedCursor": 384,
+        "zeroCacheCursor": 384,
+        "fullPage": 12288
+      }
+    },
+    {
+      "pair": 1,
+      "variant": "baseline",
+      "revision": 0,
+      "elapsedMs": {
+        "cachedCursor": [
+          56,
+          45,
+          46,
+          46,
+          46
+        ],
+        "zeroCacheCursor": [
+          118,
+          117,
+          117,
+          117,
+          118
+        ],
+        "fullPage": [
+          29,
+          28,
+          29,
+          29,
+          39
+        ]
+      },
+      "verifiedCells": {
+        "cachedCursor": 384,
+        "zeroCacheCursor": 384,
+        "fullPage": 12288
+      }
+    },
+    {
+      "pair": 2,
+      "variant": "baseline",
+      "revision": 0,
+      "elapsedMs": {
+        "cachedCursor": [
+          57,
+          45,
+          49,
+          47,
+          48
+        ],
+        "zeroCacheCursor": [
+          121,
+          118,
+          119,
+          119,
+          118
+        ],
+        "fullPage": [
+          27,
+          27,
+          28,
+          28,
+          37
+        ]
+      },
+      "verifiedCells": {
+        "cachedCursor": 384,
+        "zeroCacheCursor": 384,
+        "fullPage": 12288
+      }
+    },
+    {
+      "pair": 2,
+      "variant": "candidate",
+      "revision": 0,
+      "elapsedMs": {
+        "cachedCursor": [
+          1,
+          1,
+          0,
+          0,
+          0
+        ],
+        "zeroCacheCursor": [
+          49,
+          58,
+          44,
+          44,
+          44
+        ],
+        "fullPage": [
+          0,
+          1,
+          0,
+          1,
+          0
+        ]
+      },
+      "verifiedCells": {
+        "cachedCursor": 384,
+        "zeroCacheCursor": 384,
+        "fullPage": 12288
+      }
+    }
+  ],
+  "browser": "155.0"
+}

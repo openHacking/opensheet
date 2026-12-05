@@ -1,5 +1,21 @@
 # Performance Lab protocol
 
+## Paired timing for occupied-cell scans (2026-12-05)
+
+Three alternating pairs per browser compare `3a801fc` and `89c666a` in fresh headless contexts. The harness bundles the engine and page codec from each commit with the same surrounding source. Each Worker seeds one 2,048-cell page with numeric and text values, then verifies the input, value and display fields of every returned cell. It checks cursor offsets and the unchanged revision after 64 single-record requests. Each scenario runs one warmup and five timed passes. The zero-cache scenario reopens the same stored workbook with a zero-byte decoded page cache. [Harness](../scripts/scan-cells-browser-paired.mjs).
+
+Each range contains the three per-context medians in milliseconds. Firefox and WebKit report whole-millisecond samples. Zero means the measured interval was below the timer resolution.
+
+| Browser | 64 cached single-record requests | 64 zero-cache single-record requests | One cached full-page request |
+| --- | ---: | ---: | ---: |
+| Chromium 153.0.8010.12 | 35.6–35.9 → 0.2–0.3 | 90.2–90.9 → 30.2–31.3 | 2.7–2.8 → 0.6 |
+| Firefox 155.0 | 46–50 → ≤1 | 117–140 → 44–45 | 28–29 → ≤1 |
+| WebKit 26.6 | 35 → below resolution | 97–103 → 32–35 | 3 → 1 |
+
+These runs time the Worker engine on one Apple M4. The intervals include cursor chaining for the 64-request cases and IndexedDB reads for the zero-cache case. Setup, result checks, RPC, screen rendering and memory sampling are outside the timed intervals. [Chromium samples](../benchmarks/scan-cells-paired-2026-12-05/chromium.json), [Firefox samples](../benchmarks/scan-cells-paired-2026-12-05/firefox.json), [WebKit samples](../benchmarks/scan-cells-paired-2026-12-05/webkit.json).
+
+Run `node scripts/scan-cells-browser-paired.mjs NEW.json 3a801fc chromium 89c666a` or select `firefox` or `webkit`.
+
 ## Selective record decoding for occupied-cell scans (2026-12-05)
 
 `scanCells` uses a sorted list of physical slots to traverse a page. It decodes individual records after applying cursor and range bounds. Input, value and display projections reuse each decoded scalar. A formula starts a calculation session when the requested fields require its value. Cursor positions retain the existing physical row-major order.
