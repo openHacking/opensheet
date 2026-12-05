@@ -1,0 +1,826 @@
+{
+  "sourceWriter": "openpyxl 3.1.5",
+  "reader": "LibreOffice 26.8.2.2 9dea406ab7695df6325b11b0e19fdca8db4b7276",
+  "pdfInspection": "PyMuPDF 1.28.0",
+  "baseline": {
+    "commit": "ab557a9",
+    "printSpecificReportEntries": 0
+  },
+  "artifacts": {
+    "source.xlsx": {
+      "sha256": "2d819a0482c93c5be2a99cae275b793bdd5af7a9fd9000dfdba29b0cebc9b165",
+      "names": [
+        {
+          "name": "_xlnm.Print_Titles",
+          "localSheetId": "0",
+          "ref": "'Print layout'!$1:$1,'Print layout'!$A:$A"
+        },
+        {
+          "name": "_xlnm.Print_Area",
+          "localSheetId": "0",
+          "ref": "'Print layout'!$A$1:$D$20"
+        }
+      ],
+      "settings": {
+        "Print layout": {
+          "pageMargins": {
+            "attributes": {
+              "left": "0.25",
+              "right": "0.25",
+              "top": "0.52",
+              "bottom": "0.52",
+              "header": "0.18",
+              "footer": "0.18"
+            },
+            "children": []
+          },
+          "pageSetup": {
+            "attributes": {
+              "orientation": "landscape",
+              "paperSize": "11",
+              "scale": "75"
+            },
+            "children": []
+          },
+          "printOptions": {
+            "attributes": {
+              "horizontalCentered": "1",
+              "headings": "1",
+              "gridLines": "1"
+            },
+            "children": []
+          },
+          "headerFooter": {
+            "attributes": {},
+            "children": [
+              {
+                "tag": "oddHeader",
+                "attributes": {},
+                "text": "&CORDER REGISTER"
+              },
+              {
+                "tag": "oddFooter",
+                "attributes": {},
+                "text": "&CPage &P"
+              },
+              {
+                "tag": "evenHeader",
+                "attributes": {},
+                "text": null
+              },
+              {
+                "tag": "evenFooter",
+                "attributes": {},
+                "text": null
+              },
+              {
+                "tag": "firstHeader",
+                "attributes": {},
+                "text": null
+              },
+              {
+                "tag": "firstFooter",
+                "attributes": {},
+                "text": null
+              }
+            ]
+          },
+          "rowBreaks": {
+            "attributes": {
+              "count": "1",
+              "manualBreakCount": "1"
+            },
+            "children": [
+              {
+                "tag": "brk",
+                "attributes": {
+                  "id": "11",
+                  "min": "0",
+                  "max": "16383",
+                  "man": "1"
+                },
+                "text": null
+              }
+            ]
+          },
+          "colBreaks": {
+            "attributes": {
+              "count": "1",
+              "manualBreakCount": "1"
+            },
+            "children": [
+              {
+                "tag": "brk",
+                "attributes": {
+                  "id": "2",
+                  "min": "0",
+                  "max": "16383",
+                  "man": "1"
+                },
+                "text": null
+              }
+            ]
+          },
+          "sheetPr/pageSetUpPr": {
+            "attributes": {},
+            "children": []
+          }
+        },
+        "Fit report": {
+          "pageMargins": {
+            "attributes": {
+              "left": "0.75",
+              "right": "0.75",
+              "top": "1",
+              "bottom": "1",
+              "header": "0.5",
+              "footer": "0.5"
+            },
+            "children": []
+          },
+          "pageSetup": {
+            "attributes": {
+              "fitToHeight": "1",
+              "fitToWidth": "1"
+            },
+            "children": []
+          },
+          "sheetPr/pageSetUpPr": {
+            "attributes": {
+              "fitToPage": "1"
+            },
+            "children": []
+          }
+        },
+        "Default sheet": {
+          "pageMargins": {
+            "attributes": {
+              "left": "0.75",
+              "right": "0.75",
+              "top": "1",
+              "bottom": "1",
+              "header": "0.5",
+              "footer": "0.5"
+            },
+            "children": []
+          },
+          "printOptions": {
+            "attributes": {
+              "horizontalCentered": "0",
+              "verticalCentered": "0",
+              "headings": "0",
+              "gridLines": "0",
+              "gridLinesSet": "0"
+            },
+            "children": []
+          },
+          "sheetPr/pageSetUpPr": {
+            "attributes": {},
+            "children": []
+          }
+        }
+      },
+      "pages": [
+        {
+          "sizePt": [
+            595.3,
+            419.56
+          ],
+          "registerHeader": true,
+          "repeatedTitle": true,
+          "item22": false
+        },
+        {
+          "sizePt": [
+            595.3,
+            419.56
+          ],
+          "registerHeader": true,
+          "repeatedTitle": true,
+          "item22": false
+        },
+        {
+          "sizePt": [
+            595.3,
+            419.56
+          ],
+          "registerHeader": true,
+          "repeatedTitle": true,
+          "item22": false
+        },
+        {
+          "sizePt": [
+            595.3,
+            419.56
+          ],
+          "registerHeader": true,
+          "repeatedTitle": true,
+          "item22": false
+        },
+        {
+          "sizePt": [
+            612.0,
+            792.0
+          ],
+          "registerHeader": false,
+          "repeatedTitle": false,
+          "item22": false
+        },
+        {
+          "sizePt": [
+            595.3,
+            841.89
+          ],
+          "registerHeader": false,
+          "repeatedTitle": false,
+          "item22": false
+        }
+      ]
+    },
+    "calc-saved.xlsx": {
+      "sha256": "42a45daf724b4bc519ce7ebd160da6376744771728c212c0a774d10c33af0a78",
+      "names": [
+        {
+          "name": "_xlnm.Print_Area",
+          "localSheetId": "0",
+          "ref": "'Print layout'!$A$1:$D$20"
+        },
+        {
+          "name": "_xlnm.Print_Titles",
+          "localSheetId": "0",
+          "ref": "'Print layout'!$A:$A,'Print layout'!$1:$1"
+        },
+        {
+          "name": "Excel_BuiltIn_Print_Titles",
+          "localSheetId": "0",
+          "ref": "'Print layout'!$1:$1,'Print layout'!$A:$A"
+        }
+      ],
+      "settings": {
+        "Print layout": {
+          "pageMargins": {
+            "attributes": {
+              "left": "0.25",
+              "right": "0.25",
+              "top": "0.520138888888889",
+              "bottom": "0.520138888888889",
+              "header": "0.179861111111111",
+              "footer": "0.179861111111111"
+            },
+            "children": []
+          },
+          "pageSetup": {
+            "attributes": {
+              "paperSize": "11",
+              "scale": "75",
+              "fitToWidth": "1",
+              "fitToHeight": "1",
+              "pageOrder": "downThenOver",
+              "orientation": "landscape",
+              "blackAndWhite": "false",
+              "draft": "false",
+              "cellComments": "none",
+              "horizontalDpi": "300",
+              "verticalDpi": "300",
+              "copies": "1"
+            },
+            "children": []
+          },
+          "printOptions": {
+            "attributes": {
+              "headings": "true",
+              "gridLines": "true",
+              "gridLinesSet": "true",
+              "horizontalCentered": "true",
+              "verticalCentered": "false"
+            },
+            "children": []
+          },
+          "headerFooter": {
+            "attributes": {
+              "differentFirst": "false",
+              "differentOddEven": "false"
+            },
+            "children": [
+              {
+                "tag": "oddHeader",
+                "attributes": {},
+                "text": "&C&\"Calibri\"ORDER REGISTER"
+              },
+              {
+                "tag": "oddFooter",
+                "attributes": {},
+                "text": "&C&\"Calibri\"Page &P"
+              }
+            ]
+          },
+          "rowBreaks": {
+            "attributes": {
+              "count": "1",
+              "manualBreakCount": "1"
+            },
+            "children": [
+              {
+                "tag": "brk",
+                "attributes": {
+                  "id": "11",
+                  "man": "true",
+                  "max": "16383",
+                  "min": "0"
+                },
+                "text": null
+              }
+            ]
+          },
+          "colBreaks": {
+            "attributes": {
+              "count": "1",
+              "manualBreakCount": "1"
+            },
+            "children": [
+              {
+                "tag": "brk",
+                "attributes": {
+                  "id": "2",
+                  "man": "true",
+                  "max": "65535",
+                  "min": "0"
+                },
+                "text": null
+              }
+            ]
+          },
+          "sheetPr/pageSetUpPr": {
+            "attributes": {
+              "fitToPage": "false"
+            },
+            "children": []
+          }
+        },
+        "Fit report": {
+          "pageMargins": {
+            "attributes": {
+              "left": "0.75",
+              "right": "0.75",
+              "top": "1",
+              "bottom": "1",
+              "header": "0.511811023622047",
+              "footer": "0.511811023622047"
+            },
+            "children": []
+          },
+          "pageSetup": {
+            "attributes": {
+              "paperSize": "1",
+              "scale": "100",
+              "fitToWidth": "1",
+              "fitToHeight": "1",
+              "pageOrder": "downThenOver",
+              "orientation": "portrait",
+              "blackAndWhite": "false",
+              "draft": "false",
+              "cellComments": "none",
+              "horizontalDpi": "300",
+              "verticalDpi": "300",
+              "copies": "1"
+            },
+            "children": []
+          },
+          "printOptions": {
+            "attributes": {
+              "headings": "false",
+              "gridLines": "false",
+              "gridLinesSet": "true",
+              "horizontalCentered": "false",
+              "verticalCentered": "false"
+            },
+            "children": []
+          },
+          "headerFooter": {
+            "attributes": {
+              "differentFirst": "false",
+              "differentOddEven": "false"
+            },
+            "children": [
+              {
+                "tag": "oddHeader",
+                "attributes": {},
+                "text": null
+              },
+              {
+                "tag": "oddFooter",
+                "attributes": {},
+                "text": null
+              }
+            ]
+          },
+          "sheetPr/pageSetUpPr": {
+            "attributes": {
+              "fitToPage": "true"
+            },
+            "children": []
+          }
+        },
+        "Default sheet": {
+          "pageMargins": {
+            "attributes": {
+              "left": "0.75",
+              "right": "0.75",
+              "top": "1",
+              "bottom": "1",
+              "header": "0.511811023622047",
+              "footer": "0.511811023622047"
+            },
+            "children": []
+          },
+          "pageSetup": {
+            "attributes": {
+              "paperSize": "9",
+              "scale": "100",
+              "fitToWidth": "1",
+              "fitToHeight": "1",
+              "pageOrder": "downThenOver",
+              "orientation": "portrait",
+              "blackAndWhite": "false",
+              "draft": "false",
+              "cellComments": "none",
+              "horizontalDpi": "300",
+              "verticalDpi": "300",
+              "copies": "1"
+            },
+            "children": []
+          },
+          "printOptions": {
+            "attributes": {
+              "headings": "false",
+              "gridLines": "false",
+              "gridLinesSet": "true",
+              "horizontalCentered": "false",
+              "verticalCentered": "false"
+            },
+            "children": []
+          },
+          "headerFooter": {
+            "attributes": {
+              "differentFirst": "false",
+              "differentOddEven": "false"
+            },
+            "children": [
+              {
+                "tag": "oddHeader",
+                "attributes": {},
+                "text": null
+              },
+              {
+                "tag": "oddFooter",
+                "attributes": {},
+                "text": null
+              }
+            ]
+          },
+          "sheetPr/pageSetUpPr": {
+            "attributes": {
+              "fitToPage": "false"
+            },
+            "children": []
+          }
+        }
+      },
+      "pages": [
+        {
+          "sizePt": [
+            595.3,
+            419.56
+          ],
+          "registerHeader": true,
+          "repeatedTitle": true,
+          "item22": false
+        },
+        {
+          "sizePt": [
+            595.3,
+            419.56
+          ],
+          "registerHeader": true,
+          "repeatedTitle": true,
+          "item22": false
+        },
+        {
+          "sizePt": [
+            595.3,
+            419.56
+          ],
+          "registerHeader": true,
+          "repeatedTitle": true,
+          "item22": false
+        },
+        {
+          "sizePt": [
+            595.3,
+            419.56
+          ],
+          "registerHeader": true,
+          "repeatedTitle": true,
+          "item22": false
+        },
+        {
+          "sizePt": [
+            612.0,
+            792.0
+          ],
+          "registerHeader": false,
+          "repeatedTitle": false,
+          "item22": false
+        },
+        {
+          "sizePt": [
+            595.3,
+            841.89
+          ],
+          "registerHeader": false,
+          "repeatedTitle": false,
+          "item22": false
+        }
+      ]
+    },
+    "opensheet-export.xlsx": {
+      "sha256": "a3dbe4e30d0dc5a5d04f446605cef50a411952e741257a2c46f4b63a9d679791",
+      "names": [],
+      "settings": {
+        "Print layout": {},
+        "Fit report": {},
+        "Default sheet": {}
+      },
+      "verifiedCells": {
+        "Print layout!E22": "excluded 22",
+        "Fit report!H25": "Fit boundary"
+      },
+      "pages": [
+        {
+          "sizePt": [
+            595.3,
+            841.89
+          ],
+          "registerHeader": false,
+          "repeatedTitle": true,
+          "item22": true
+        },
+        {
+          "sizePt": [
+            595.3,
+            841.89
+          ],
+          "registerHeader": false,
+          "repeatedTitle": false,
+          "item22": false
+        },
+        {
+          "sizePt": [
+            595.3,
+            841.89
+          ],
+          "registerHeader": false,
+          "repeatedTitle": false,
+          "item22": false
+        }
+      ]
+    },
+    "opensheet-calc-saved.xlsx": {
+      "sha256": "719a62d75649a295504a803a6cb6b426e8cfd9a2cad4bb050382cde4dee273bb",
+      "names": [],
+      "settings": {
+        "Print layout": {
+          "pageMargins": {
+            "attributes": {
+              "left": "0.747916666666667",
+              "right": "0.747916666666667",
+              "top": "0.984027777777778",
+              "bottom": "0.984027777777778",
+              "header": "0.511811023622047",
+              "footer": "0.511811023622047"
+            },
+            "children": []
+          },
+          "pageSetup": {
+            "attributes": {
+              "paperSize": "9",
+              "scale": "100",
+              "fitToWidth": "1",
+              "fitToHeight": "1",
+              "pageOrder": "downThenOver",
+              "orientation": "portrait",
+              "blackAndWhite": "false",
+              "draft": "false",
+              "cellComments": "none",
+              "horizontalDpi": "300",
+              "verticalDpi": "300",
+              "copies": "1"
+            },
+            "children": []
+          },
+          "printOptions": {
+            "attributes": {
+              "headings": "false",
+              "gridLines": "false",
+              "gridLinesSet": "true",
+              "horizontalCentered": "false",
+              "verticalCentered": "false"
+            },
+            "children": []
+          },
+          "headerFooter": {
+            "attributes": {
+              "differentFirst": "false",
+              "differentOddEven": "false"
+            },
+            "children": [
+              {
+                "tag": "oddHeader",
+                "attributes": {},
+                "text": null
+              },
+              {
+                "tag": "oddFooter",
+                "attributes": {},
+                "text": null
+              }
+            ]
+          },
+          "sheetPr/pageSetUpPr": {
+            "attributes": {
+              "fitToPage": "false"
+            },
+            "children": []
+          }
+        },
+        "Fit report": {
+          "pageMargins": {
+            "attributes": {
+              "left": "0.747916666666667",
+              "right": "0.747916666666667",
+              "top": "0.984027777777778",
+              "bottom": "0.984027777777778",
+              "header": "0.511811023622047",
+              "footer": "0.511811023622047"
+            },
+            "children": []
+          },
+          "pageSetup": {
+            "attributes": {
+              "paperSize": "9",
+              "scale": "100",
+              "fitToWidth": "1",
+              "fitToHeight": "1",
+              "pageOrder": "downThenOver",
+              "orientation": "portrait",
+              "blackAndWhite": "false",
+              "draft": "false",
+              "cellComments": "none",
+              "horizontalDpi": "300",
+              "verticalDpi": "300",
+              "copies": "1"
+            },
+            "children": []
+          },
+          "printOptions": {
+            "attributes": {
+              "headings": "false",
+              "gridLines": "false",
+              "gridLinesSet": "true",
+              "horizontalCentered": "false",
+              "verticalCentered": "false"
+            },
+            "children": []
+          },
+          "headerFooter": {
+            "attributes": {
+              "differentFirst": "false",
+              "differentOddEven": "false"
+            },
+            "children": [
+              {
+                "tag": "oddHeader",
+                "attributes": {},
+                "text": null
+              },
+              {
+                "tag": "oddFooter",
+                "attributes": {},
+                "text": null
+              }
+            ]
+          },
+          "sheetPr/pageSetUpPr": {
+            "attributes": {
+              "fitToPage": "false"
+            },
+            "children": []
+          }
+        },
+        "Default sheet": {
+          "pageMargins": {
+            "attributes": {
+              "left": "0.747916666666667",
+              "right": "0.747916666666667",
+              "top": "0.984027777777778",
+              "bottom": "0.984027777777778",
+              "header": "0.511811023622047",
+              "footer": "0.511811023622047"
+            },
+            "children": []
+          },
+          "pageSetup": {
+            "attributes": {
+              "paperSize": "9",
+              "scale": "100",
+              "fitToWidth": "1",
+              "fitToHeight": "1",
+              "pageOrder": "downThenOver",
+              "orientation": "portrait",
+              "blackAndWhite": "false",
+              "draft": "false",
+              "cellComments": "none",
+              "horizontalDpi": "300",
+              "verticalDpi": "300",
+              "copies": "1"
+            },
+            "children": []
+          },
+          "printOptions": {
+            "attributes": {
+              "headings": "false",
+              "gridLines": "false",
+              "gridLinesSet": "true",
+              "horizontalCentered": "false",
+              "verticalCentered": "false"
+            },
+            "children": []
+          },
+          "headerFooter": {
+            "attributes": {
+              "differentFirst": "false",
+              "differentOddEven": "false"
+            },
+            "children": [
+              {
+                "tag": "oddHeader",
+                "attributes": {},
+                "text": null
+              },
+              {
+                "tag": "oddFooter",
+                "attributes": {},
+                "text": null
+              }
+            ]
+          },
+          "sheetPr/pageSetUpPr": {
+            "attributes": {
+              "fitToPage": "false"
+            },
+            "children": []
+          }
+        }
+      },
+      "verifiedCells": {
+        "Print layout!E22": "excluded 22",
+        "Fit report!H25": "Fit boundary"
+      },
+      "pages": [
+        {
+          "sizePt": [
+            595.3,
+            841.89
+          ],
+          "registerHeader": false,
+          "repeatedTitle": true,
+          "item22": true
+        },
+        {
+          "sizePt": [
+            595.3,
+            841.89
+          ],
+          "registerHeader": false,
+          "repeatedTitle": false,
+          "item22": false
+        },
+        {
+          "sizePt": [
+            595.3,
+            841.89
+          ],
+          "registerHeader": false,
+          "repeatedTitle": false,
+          "item22": false
+        }
+      ]
+    }
+  },
+  "reproduction": [
+    "Open source.xlsx in LibreOffice Calc and save it as XLSX to reproduce calc-saved.xlsx.",
+    "Import source.xlsx in OpenSheet, accept the compatibility report, and export XLSX to reproduce opensheet-export.xlsx.",
+    "Open opensheet-export.xlsx in Calc and save as XLSX to reproduce opensheet-calc-saved.xlsx.",
+    "Convert each XLSX to PDF using LibreOffice --headless --convert-to pdf with default export settings. Inspect title text and page size on each page."
+  ]
+}

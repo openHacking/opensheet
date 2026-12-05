@@ -1058,7 +1058,26 @@ function convertSheetJS(
       severity: 'warning',
       count: names.hidden,
     });
-  const droppedNames = names?.dropped ?? definedNames?.length ?? 0;
+  let printNames = 0;
+  for (const definition of (definedNames ?? []) as XlsxName[]) {
+    const name = definition.Name.toUpperCase();
+    const area = name === '_XLNM.PRINT_AREA';
+    if (!area && name !== '_XLNM.PRINT_TITLES') continue;
+    printNames++;
+    const sheetId =
+      typeof definition.Sheet === 'number' ? snapshot.sheets[definition.Sheet]?.id : undefined;
+    add(r, {
+      code: area ? 'XLSX_PRINT_AREA_DROPPED' : 'XLSX_PRINT_TITLES_DROPPED',
+      feature: 'worksheet-print',
+      message: area
+        ? 'Worksheet print areas are not imported'
+        : 'Repeating print rows and columns are not imported',
+      action: 'dropped',
+      severity: 'warning',
+      sheetId,
+    });
+  }
+  const droppedNames = (names?.dropped ?? definedNames?.length ?? 0) - printNames;
   if (droppedNames)
     add(r, {
       code: 'NAMES_UNSUPPORTED',

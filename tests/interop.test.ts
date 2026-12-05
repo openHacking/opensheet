@@ -6039,6 +6039,114 @@ it('validates presentation flags before retaining an XLSX rule', () => {
   );
 });
 
+it.each(['source', 'calc-saved'])('reports worksheet print settings from %s', (fixture) => {
+  const source = fixture === 'source';
+  const bytes = readFileSync(`benchmarks/xlsx-print-layout-2026-12-05/${fixture}.xlsx`);
+  const input: SheetJSWorkbook = XLSX.read(bytes, { bookFiles: true });
+  const { file, report } = fromSheetJSWithRules(input);
+  const [layout, fit, defaults] = file.sheets;
+  const issues = report.issues.filter(({ feature }) => feature === 'worksheet-print');
+  const codes = (sheetId: string) =>
+    issues
+      .filter((issue) => issue.sheetId === sheetId)
+      .map(({ code }) => code)
+      .sort();
+  expect(codes(layout.id)).toEqual([
+    'XLSX_PRINT_AREA_DROPPED',
+    'XLSX_PRINT_HEADER_FOOTER_DROPPED',
+    'XLSX_PRINT_OPTIONS_DROPPED',
+    'XLSX_PRINT_PAGE_BREAKS_DROPPED',
+    'XLSX_PRINT_PAGE_SETUP_DROPPED',
+    'XLSX_PRINT_TITLES_DROPPED',
+  ]);
+  const explicitLayout = ['XLSX_PRINT_OPTIONS_DROPPED', 'XLSX_PRINT_PAGE_SETUP_DROPPED'];
+  expect(codes(fit.id)).toEqual(source ? ['XLSX_PRINT_PAGE_SETUP_DROPPED'] : explicitLayout);
+  expect(codes(defaults.id)).toEqual(source ? [] : explicitLayout);
+  expect(issues.every(({ count, action }) => count === 1 && action === 'dropped')).toBe(true);
+  if (source) expect(report.issues.some(({ code }) => code === 'NAMES_UNSUPPORTED')).toBe(false);
+  else
+    expect(report.issues).toContainEqual(
+      expect.objectContaining({ code: 'NAMES_UNSUPPORTED', count: 1 }),
+    );
+  expect(JSON.stringify(report)).not.toContain('ORDER REGISTER');
+  expect(() => fromSheetJSWithRules(input, { unsupported: 'strict' })).toThrow(
+    expect.objectContaining({
+      details: expect.objectContaining({
+        issues: expect.arrayContaining([
+          expect.objectContaining({
+            code: 'XLSX_PRINT_PAGE_SETUP_DROPPED',
+            sheetId: expect.any(String),
+          }),
+        ]),
+      }),
+    }),
+  );
+  const parsedOnly = fromSheetJSWithRules(XLSX.read(bytes)).report.issues.filter(
+    ({ feature }) => feature === 'worksheet-print',
+  );
+  expect(parsedOnly.map(({ code }) => code).sort()).toEqual([
+    'XLSX_PRINT_AREA_DROPPED',
+    'XLSX_PRINT_TITLES_DROPPED',
+  ]);
+  const output = XLSX.read(writeXlsx(file, XLSX).bytes, { bookFiles: true });
+  expect(output.SheetNames).toEqual(['Print layout', 'Fit report', 'Default sheet']);
+  expect(output.Sheets['Print layout'].E22.v).toBe('excluded 22');
+  expect(output.Sheets['Fit report'].H25.v).toBe('Fit boundary');
+  expect(
+    fromSheetJSWithRules(output).report.issues.filter(
+      ({ feature }) => feature === 'worksheet-print',
+    ),
+  ).toEqual([]);
+});
+
+it('ignores nested print lookalikes and groups layout losses when worksheet binding is unavailable', () => {
+  const bytes = readFileSync('benchmarks/xlsx-print-layout-2026-12-05/source.xlsx');
+  const edit = (book: SheetJSWorkbook, part: string, mutate: (xml: string) => string) => {
+    const entry = book.files![part];
+    entry.content = new TextEncoder().encode(mutate(new TextDecoder().decode(entry.content)));
+  };
+  const nested: SheetJSWorkbook = XLSX.read(bytes, { bookFiles: true });
+  edit(nested, 'xl/worksheets/sheet3.xml', (xml) =>
+    xml.replace(
+      '</worksheet>',
+      '<customProperties><pageSetup paperSize="9"/><headerFooter><oddHeader>Fake</oddHeader></headerFooter></customProperties></worksheet>',
+    ),
+  );
+  const { file, report } = fromSheetJSWithRules(nested);
+  expect(
+    report.issues.some(
+      (issue) => issue.feature === 'worksheet-print' && issue.sheetId === file.sheets[2].id,
+    ),
+  ).toBe(false);
+
+  const unbound: SheetJSWorkbook = XLSX.read(bytes, { bookFiles: true });
+  edit(unbound, 'xl/_rels/workbook.xml.rels', (xml) =>
+    xml.replace('worksheets/sheet2.xml', 'worksheets/sheet1.xml'),
+  );
+  expect(fromSheetJSWithRules(unbound).report.issues).toContainEqual(
+    expect.objectContaining({
+      code: 'XLSX_PRINT_PAGE_SETUP_DROPPED',
+      sheetId: undefined,
+      count: 2,
+    }),
+  );
+  const oversized: SheetJSWorkbook = XLSX.read(bytes, { bookFiles: true });
+  edit(oversized, 'xl/worksheets/sheet3.xml', (xml) =>
+    xml.replace(
+      '</worksheet>',
+      `<headerFooter><oddHeader>${'x'.repeat(256 * 1024)}</oddHeader></headerFooter></worksheet>`,
+    ),
+  );
+  const bounded = fromSheetJSWithRules(oversized);
+  expect(bounded.report.issues).toContainEqual(
+    expect.objectContaining({
+      code: 'XLSX_PRINT_INSPECTION_INCOMPLETE',
+      sheetId: bounded.file.sheets[2].id,
+      count: 1,
+    }),
+  );
+});
+
 it('imports independently authored decimal rules and discloses every incompatible rule', async () => {
   const bytes = readFileSync('benchmarks/xlsx-decimal-validation.openpyxl.xlsx');
   expect(createHash('sha256').update(bytes).digest('hex')).toBe(

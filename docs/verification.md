@@ -1,5 +1,13 @@
 # Verification
 
+## XLSX print layout loss reporting (2026-12-05)
+
+An openpyxl workbook defines A5 landscape paper, scaling, repeated titles, a print area, page breaks, headers, footers and visible gridlines. A second sheet has fit-to-page settings. LibreOffice 26.8.2.2 produces six PDF pages from both the source and its Calc save. Four pages carry the register header and exclude cells outside the configured print area. The previous adapter reported generic names and margins. OpenSheet now identifies each detected kind of print layout setting in the compatibility report. Worksheet headings in that report come from verified worksheet relationships. Print-name diagnostics use the scopes in the parsed workbook. [Source workbooks and observations](../benchmarks/xlsx-print-layout-2026-12-05/report.json), [Microsoft page setup reference](https://learn.microsoft.com/en-us/dotnet/api/microsoft.office.interop.excel.pagesetup?view=excel-pia).
+
+Calc prints three A4 portrait pages from the OpenSheet export and from its Calc re-save. The register header disappears and the first page now includes the value in `E22` outside the original print area. An independent openpyxl read confirms that `E22` and `Fit report!H25` retain their full values in both exported workbooks. [Export workbooks and observations](../benchmarks/xlsx-print-layout-2026-12-05/report.json).
+
+Chromium, Firefox and WebKit verify the review before replacement. Closing it preserves the previous workbook and revision. Accepting it and reopening retains cells outside the former print area and all three worksheets. Adapter tests cover strict refusal, object-only name reporting, default flags, unrelated nested XML, unavailable worksheet bindings and oversized metadata. A separate print model remains tracked under ADV-06. [Adapter tests](../tests/interop.test.ts), [browser tests](../tests/e2e/xlsx-rule-loss.spec.ts).
+
 ## XLSX decimal validation with referenced thresholds (2026-12-05)
 
 The openpyxl workbook and its LibreOffice 26.8.2.2 save each contain ten decimal rules. The previous adapter omitted all ten. The current importer restores three as six native entries. The restored rules use an absolute upper bound, two mixed references for a numeric interval and a literal plus a mixed reference for an outside-interval rule. It reports ambiguous relative origins, a formula-backed bound, merged dependencies, arithmetic operands, foreign or out-of-bounds references and a pre-existing hard violation as omissions. [Workbooks and rule observations](../benchmarks/xlsx-referenced-decimal-2026-12-05/report.json).

@@ -8,6 +8,8 @@ SheetJS reads/writes file containers; OpenSheet owns the editable model and UI. 
 
 The interoperability corpus indexes the XLSX profiles for cell styles, conditional formatting and validation. Its entries link the independent-reader artifacts and show which mapped properties and compatibility outcomes CI verifies. [Corpus and readback procedure](../tests/fixtures/interop/README.md).
 
+The compatibility report identifies omitted XLSX print layout settings, including page size, orientation, scaling, print gridlines, headings, centering, headers and footers, stored page breaks, print areas and repeated titles. Worksheet layout details require the original XLSX parts. Parsed print-area and print-title names can also be reported in object-only conversion. Strict conversion rejects these losses. Cells outside a print area remain in the imported worksheet. [Print layout verification](verification.md#xlsx-print-layout-loss-reporting-2026-12-05).
+
 The [XLSX compatibility matrix](xlsx-compatibility.md) summarizes both conversion directions, the report limits and strict-mode behavior.
 
 Verified worksheet AutoFilters can import one rectangular range with a header row, literal text selections, blanks and ordered numeric comparisons. A single column can combine alternatives. Multiple columns require a conjunction of supported conditions. OpenSheet matches typed calculated cell values, retains the original hidden-row flags, and reports the approximation. Mixed conjunctions and disjunctions, ambiguous numeric value lists, date groups, dynamic filters, and sort settings remain reported losses. [Worksheet filter import verification](verification.md#xlsx-worksheet-filter-import-2026-12-03).

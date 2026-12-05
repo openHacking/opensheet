@@ -455,6 +455,55 @@ for (const fixture of ['source.xlsx', 'calc-saved.xlsx']) {
   });
 }
 
+for (const fixture of ['source.xlsx', 'calc-saved.xlsx']) {
+  test(`reports print layout omissions from ${fixture} before replacing the workbook`, async ({
+    page,
+  }) => {
+    const buffer = readFileSync(
+      new URL(`../../benchmarks/xlsx-print-layout-2026-12-05/${fixture}`, import.meta.url),
+    );
+    await page.goto('/#budget');
+    await expect(page.locator('#scene-select')).toBeEnabled();
+    const original = await page.evaluate(() => {
+      const book = window.opensheet.getWorkbook();
+      return { id: book.id, revision: book.revision };
+    });
+    const review = page.getByRole('dialog', { name: 'Compatibility report' });
+    const open = async () => {
+      await page
+        .locator('#file')
+        .setInputFiles({ name: fixture, mimeType: 'application/octet-stream', buffer });
+      for (const text of [
+        'Print layout: Print paper, orientation and scaling settings are not imported',
+        'Print layout: Worksheet print areas are not imported',
+        'Print layout: Repeating print rows and columns are not imported',
+        'Print layout: Print headers and footers are not imported',
+        'Print layout: Stored print page breaks are not imported',
+        'Print layout: Print options such as gridlines, headings and centering are not imported',
+        'Fit report: Print paper, orientation and scaling settings are not imported',
+      ])
+        await expect(review).toContainText(text);
+      await expect(review).not.toContainText('ORDER REGISTER');
+    };
+    await open();
+    await review.getByRole('button', { name: 'Close dialog', exact: true }).click();
+    await expect(review).toBeHidden();
+    expect(
+      await page.evaluate(() => {
+        const book = window.opensheet.getWorkbook();
+        return { id: book.id, revision: book.revision };
+      }),
+    ).toEqual(original);
+    await open();
+    await review.getByRole('button', { name: 'Import converted workbook' }).click();
+    await expect(page.getByRole('tab', { name: 'Print layout', exact: true })).toBeVisible();
+    expect(await readForPoll(page, 'E22')).toEqual([['excluded 22']]);
+    await page.reload();
+    await expect(page.getByRole('tab', { name: 'Fit report', exact: true })).toBeVisible();
+    expect(await readForPoll(page, 'H25', 1)).toEqual([['Fit boundary']]);
+  });
+}
+
 test('imports delimited text with empty fields after enabling worksheet stubs', async ({
   page,
 }) => {
