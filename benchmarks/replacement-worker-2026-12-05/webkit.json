@@ -1,0 +1,419 @@
+{
+  "startedAt": "2026-12-05T05:37:46.878Z",
+  "baselineCommit": "96c570cfe2f28d501462beb3bb49d9b3371e1163",
+  "candidateCommit": "6905d2a34798b15bc08327a8b399d1c0274e06e5",
+  "source": {
+    "algorithm": "sha256-path-length-content-v1",
+    "files": 508,
+    "sha256": "be10f0a1a4efcca727f16251b5844b616cde4a37868a42105c02a57bc8a52e99"
+  },
+  "browserName": "webkit",
+  "mode": "timing",
+  "host": {
+    "cpu": "Apple M4",
+    "platform": "darwin/arm64/25.5.0"
+  },
+  "fixture": {
+    "rows": 320,
+    "repeatedUnits": 16380,
+    "samplesPerProcess": 5,
+    "pairs": 3
+  },
+  "bundles": {
+    "baseline": {
+      "sha256": "f6aa70a3c1ee1e222a284217675e3e8497a6dd91018d3a265fec06206c5ad216",
+      "modules": {
+        "engine.ts": "db5028d5a72f1e691fc5e71c5c6d8be78bd1e20f50222e6e15550410e932d51c",
+        "replace-text.ts": "2fa152e8d9a39a2a0484d2075c5f7bea91e8c0f288f1ff5050c1f73fd4bb29c4"
+      }
+    },
+    "candidate": {
+      "sha256": "affa6c1e8ca0cd4b91bdef41674cda8afea7e2a3656e1bb5fa7ccd72f68f8d4a",
+      "modules": {
+        "engine.ts": "59d9fecfd5eee13cca28939e80cf3039fb42fcdf81234c4f88ce44545af8cb2f",
+        "replace-text.ts": "0b34dd1244c20db0ebd6caf593c6891f165b190a6a7f765b7c4e4f293d1a2b77"
+      }
+    }
+  },
+  "samples": [
+    {
+      "pair": 0,
+      "variant": "baseline",
+      "before": {
+        "verified": 320,
+        "originalRevision": 0,
+        "expectedChanges": 86
+      },
+      "phases": [
+        {
+          "sample": 0,
+          "name": "preview",
+          "elapsedMs": 47
+        },
+        {
+          "sample": 0,
+          "name": "replace",
+          "elapsedMs": 101
+        },
+        {
+          "sample": 1,
+          "name": "preview",
+          "elapsedMs": 47
+        },
+        {
+          "sample": 1,
+          "name": "replace",
+          "elapsedMs": 102
+        },
+        {
+          "sample": 2,
+          "name": "preview",
+          "elapsedMs": 50
+        },
+        {
+          "sample": 2,
+          "name": "replace",
+          "elapsedMs": 108
+        },
+        {
+          "sample": 3,
+          "name": "preview",
+          "elapsedMs": 48
+        },
+        {
+          "sample": 3,
+          "name": "replace",
+          "elapsedMs": 103
+        },
+        {
+          "sample": 4,
+          "name": "preview",
+          "elapsedMs": 47
+        },
+        {
+          "sample": 4,
+          "name": "replace",
+          "elapsedMs": 103
+        }
+      ],
+      "reopened": 320,
+      "undoneAfterReopen": 320
+    },
+    {
+      "pair": 0,
+      "variant": "candidate",
+      "before": {
+        "verified": 320,
+        "originalRevision": 0,
+        "expectedChanges": 86
+      },
+      "phases": [
+        {
+          "sample": 0,
+          "name": "preview",
+          "elapsedMs": 41
+        },
+        {
+          "sample": 0,
+          "name": "replace",
+          "elapsedMs": 59
+        },
+        {
+          "sample": 1,
+          "name": "preview",
+          "elapsedMs": 40
+        },
+        {
+          "sample": 1,
+          "name": "replace",
+          "elapsedMs": 60
+        },
+        {
+          "sample": 2,
+          "name": "preview",
+          "elapsedMs": 39
+        },
+        {
+          "sample": 2,
+          "name": "replace",
+          "elapsedMs": 58
+        },
+        {
+          "sample": 3,
+          "name": "preview",
+          "elapsedMs": 40
+        },
+        {
+          "sample": 3,
+          "name": "replace",
+          "elapsedMs": 58
+        },
+        {
+          "sample": 4,
+          "name": "preview",
+          "elapsedMs": 40
+        },
+        {
+          "sample": 4,
+          "name": "replace",
+          "elapsedMs": 57
+        }
+      ],
+      "reopened": 320,
+      "undoneAfterReopen": 320
+    },
+    {
+      "pair": 1,
+      "variant": "candidate",
+      "before": {
+        "verified": 320,
+        "originalRevision": 0,
+        "expectedChanges": 86
+      },
+      "phases": [
+        {
+          "sample": 0,
+          "name": "preview",
+          "elapsedMs": 41
+        },
+        {
+          "sample": 0,
+          "name": "replace",
+          "elapsedMs": 60
+        },
+        {
+          "sample": 1,
+          "name": "preview",
+          "elapsedMs": 40
+        },
+        {
+          "sample": 1,
+          "name": "replace",
+          "elapsedMs": 59
+        },
+        {
+          "sample": 2,
+          "name": "preview",
+          "elapsedMs": 40
+        },
+        {
+          "sample": 2,
+          "name": "replace",
+          "elapsedMs": 60
+        },
+        {
+          "sample": 3,
+          "name": "preview",
+          "elapsedMs": 40
+        },
+        {
+          "sample": 3,
+          "name": "replace",
+          "elapsedMs": 58
+        },
+        {
+          "sample": 4,
+          "name": "preview",
+          "elapsedMs": 41
+        },
+        {
+          "sample": 4,
+          "name": "replace",
+          "elapsedMs": 58
+        }
+      ],
+      "reopened": 320,
+      "undoneAfterReopen": 320
+    },
+    {
+      "pair": 1,
+      "variant": "baseline",
+      "before": {
+        "verified": 320,
+        "originalRevision": 0,
+        "expectedChanges": 86
+      },
+      "phases": [
+        {
+          "sample": 0,
+          "name": "preview",
+          "elapsedMs": 47
+        },
+        {
+          "sample": 0,
+          "name": "replace",
+          "elapsedMs": 103
+        },
+        {
+          "sample": 1,
+          "name": "preview",
+          "elapsedMs": 47
+        },
+        {
+          "sample": 1,
+          "name": "replace",
+          "elapsedMs": 103
+        },
+        {
+          "sample": 2,
+          "name": "preview",
+          "elapsedMs": 47
+        },
+        {
+          "sample": 2,
+          "name": "replace",
+          "elapsedMs": 103
+        },
+        {
+          "sample": 3,
+          "name": "preview",
+          "elapsedMs": 48
+        },
+        {
+          "sample": 3,
+          "name": "replace",
+          "elapsedMs": 103
+        },
+        {
+          "sample": 4,
+          "name": "preview",
+          "elapsedMs": 46
+        },
+        {
+          "sample": 4,
+          "name": "replace",
+          "elapsedMs": 102
+        }
+      ],
+      "reopened": 320,
+      "undoneAfterReopen": 320
+    },
+    {
+      "pair": 2,
+      "variant": "baseline",
+      "before": {
+        "verified": 320,
+        "originalRevision": 0,
+        "expectedChanges": 86
+      },
+      "phases": [
+        {
+          "sample": 0,
+          "name": "preview",
+          "elapsedMs": 47
+        },
+        {
+          "sample": 0,
+          "name": "replace",
+          "elapsedMs": 103
+        },
+        {
+          "sample": 1,
+          "name": "preview",
+          "elapsedMs": 47
+        },
+        {
+          "sample": 1,
+          "name": "replace",
+          "elapsedMs": 103
+        },
+        {
+          "sample": 2,
+          "name": "preview",
+          "elapsedMs": 49
+        },
+        {
+          "sample": 2,
+          "name": "replace",
+          "elapsedMs": 106
+        },
+        {
+          "sample": 3,
+          "name": "preview",
+          "elapsedMs": 47
+        },
+        {
+          "sample": 3,
+          "name": "replace",
+          "elapsedMs": 102
+        },
+        {
+          "sample": 4,
+          "name": "preview",
+          "elapsedMs": 46
+        },
+        {
+          "sample": 4,
+          "name": "replace",
+          "elapsedMs": 102
+        }
+      ],
+      "reopened": 320,
+      "undoneAfterReopen": 320
+    },
+    {
+      "pair": 2,
+      "variant": "candidate",
+      "before": {
+        "verified": 320,
+        "originalRevision": 0,
+        "expectedChanges": 86
+      },
+      "phases": [
+        {
+          "sample": 0,
+          "name": "preview",
+          "elapsedMs": 42
+        },
+        {
+          "sample": 0,
+          "name": "replace",
+          "elapsedMs": 60
+        },
+        {
+          "sample": 1,
+          "name": "preview",
+          "elapsedMs": 40
+        },
+        {
+          "sample": 1,
+          "name": "replace",
+          "elapsedMs": 59
+        },
+        {
+          "sample": 2,
+          "name": "preview",
+          "elapsedMs": 39
+        },
+        {
+          "sample": 2,
+          "name": "replace",
+          "elapsedMs": 58
+        },
+        {
+          "sample": 3,
+          "name": "preview",
+          "elapsedMs": 40
+        },
+        {
+          "sample": 3,
+          "name": "replace",
+          "elapsedMs": 58
+        },
+        {
+          "sample": 4,
+          "name": "preview",
+          "elapsedMs": 40
+        },
+        {
+          "sample": 4,
+          "name": "replace",
+          "elapsedMs": 59
+        }
+      ],
+      "reopened": 320,
+      "undoneAfterReopen": 320
+    }
+  ],
+  "browser": "26.6"
+}

@@ -1,5 +1,21 @@
 # Performance Lab protocol
 
+## Paired replacement timing and RSS (2026-12-05)
+
+The harness bundles the baseline `96c570c` and candidate `6905d2a` versions of the engine and replacement modules against the same surrounding source. Three alternating pairs per browser each use a fresh headless browser, a dedicated Worker and IndexedDB with the decoded page cache disabled. The fixture has 320 long text inputs across five pages. The case-insensitive query includes a combining dot, 86 inputs change, and one whole page contains only already-normalized matches. Each process warms both operations once, then records five previews and five commits with undo between rounds. The harness checks the preview count and revision and verifies all cells after commits, undo and reopen. [Harness](../scripts/replacement-browser-paired.mjs).
+
+Each range below covers the three per-process medians in milliseconds. Timing runs exclude RSS sampling, transport, fixture generation, verification and undo. Commit timing includes IndexedDB writes.
+
+| Browser | Preview baseline | Preview candidate | Commit baseline | Commit candidate |
+| --- | ---: | ---: | ---: | ---: |
+| Chromium 153.0.8010.12 | 23.5–24.5 | 17.7–18.0 | 73.9–74.7 | 55.7–56.1 |
+| Firefox 155.0 | 30 | 27–28 | 78–82 | 69–70 |
+| WebKit 26.6 | 47 | 40 | 103 | 58–59 |
+
+A separate Chromium run samples browser process RSS before and after each operation and attempts additional samples every 50 ms. The highest recorded commit sample in each baseline process was 410–417 MiB, compared with 379–395 MiB in the candidate processes. The largest increase from a commit's starting sample in each process was 13–14 MiB in the baseline and 3–5 MiB in the candidate. Previews were shorter than the sampling interval, so their records consist of before and after checkpoints. Browser RSS can count shared pages multiple times and includes both the page and Worker. Actual peak memory and Worker heap usage remain unmeasured. All runs used the local Apple M4 on macOS. [Chromium timing](../benchmarks/replacement-worker-2026-12-05/chromium.json), [Firefox timing](../benchmarks/replacement-worker-2026-12-05/firefox.json), [WebKit timing](../benchmarks/replacement-worker-2026-12-05/webkit.json), [Chromium RSS](../benchmarks/replacement-worker-2026-12-05/chromium-memory.json).
+
+Run `node scripts/replacement-browser-paired.mjs NEW.json 96c570c chromium timing` from the candidate checkout. Use `firefox` or `webkit` for the other timing runs, or `chromium memory` for process sampling.
+
 ## Single-pass text replacement (2026-12-05)
 
 The Worker now checks and applies each scoped text input in one traversal. Preview counts changes without building output strings. Commit shallow-copies a page's cell map only after finding its first change and copies each modified cell record. The snapshot reducer still preflights the whole operation before mutating any inputs.

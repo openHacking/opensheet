@@ -1,0 +1,4139 @@
+{
+  "startedAt": "2026-12-05T05:37:55.627Z",
+  "baselineCommit": "96c570cfe2f28d501462beb3bb49d9b3371e1163",
+  "candidateCommit": "6905d2a34798b15bc08327a8b399d1c0274e06e5",
+  "source": {
+    "algorithm": "sha256-path-length-content-v1",
+    "files": 508,
+    "sha256": "be10f0a1a4efcca727f16251b5844b616cde4a37868a42105c02a57bc8a52e99"
+  },
+  "browserName": "chromium",
+  "mode": "memory",
+  "host": {
+    "cpu": "Apple M4",
+    "platform": "darwin/arm64/25.5.0"
+  },
+  "fixture": {
+    "rows": 320,
+    "repeatedUnits": 16380,
+    "samplesPerProcess": 5,
+    "pairs": 3
+  },
+  "bundles": {
+    "baseline": {
+      "sha256": "f6aa70a3c1ee1e222a284217675e3e8497a6dd91018d3a265fec06206c5ad216",
+      "modules": {
+        "engine.ts": "db5028d5a72f1e691fc5e71c5c6d8be78bd1e20f50222e6e15550410e932d51c",
+        "replace-text.ts": "2fa152e8d9a39a2a0484d2075c5f7bea91e8c0f288f1ff5050c1f73fd4bb29c4"
+      }
+    },
+    "candidate": {
+      "sha256": "affa6c1e8ca0cd4b91bdef41674cda8afea7e2a3656e1bb5fa7ccd72f68f8d4a",
+      "modules": {
+        "engine.ts": "59d9fecfd5eee13cca28939e80cf3039fb42fcdf81234c4f88ce44545af8cb2f",
+        "replace-text.ts": "0b34dd1244c20db0ebd6caf593c6891f165b190a6a7f765b7c4e4f293d1a2b77"
+      }
+    }
+  },
+  "samples": [
+    {
+      "pair": 0,
+      "variant": "baseline",
+      "before": {
+        "verified": 320,
+        "originalRevision": 0,
+        "expectedChanges": 86
+      },
+      "phases": [
+        {
+          "sample": 0,
+          "name": "preview",
+          "elapsedMs": 24.5,
+          "memory": {
+            "intervalMs": 50,
+            "rssSemantics": "Sum of browser process RSS; shared pages may be counted multiple times. Renderer processes may contain both page and Worker; separate attribution is unavailable.",
+            "samples": [
+              {
+                "elapsedMs": 27,
+                "roles": {
+                  "browser": {
+                    "count": 1,
+                    "rssBytes": 92225536
+                  },
+                  "gpu": {
+                    "count": 1,
+                    "rssBytes": 57344000
+                  },
+                  "utility": {
+                    "count": 1,
+                    "rssBytes": 41205760
+                  },
+                  "renderer": {
+                    "count": 1,
+                    "rssBytes": 205488128
+                  }
+                },
+                "totalRssBytes": 396263424
+              },
+              {
+                "elapsedMs": 76,
+                "roles": {
+                  "browser": {
+                    "count": 1,
+                    "rssBytes": 92241920
+                  },
+                  "gpu": {
+                    "count": 1,
+                    "rssBytes": 57344000
+                  },
+                  "utility": {
+                    "count": 1,
+                    "rssBytes": 41205760
+                  },
+                  "renderer": {
+                    "count": 1,
+                    "rssBytes": 190267392
+                  }
+                },
+                "totalRssBytes": 381059072
+              }
+            ],
+            "errors": []
+          }
+        },
+        {
+          "sample": 0,
+          "name": "replace",
+          "elapsedMs": 78.39999961853027,
+          "memory": {
+            "intervalMs": 50,
+            "rssSemantics": "Sum of browser process RSS; shared pages may be counted multiple times. Renderer processes may contain both page and Worker; separate attribution is unavailable.",
+            "samples": [
+              {
+                "elapsedMs": 23,
+                "roles": {
+                  "browser": {
+                    "count": 1,
+                    "rssBytes": 92241920
+                  },
+                  "gpu": {
+                    "count": 1,
+                    "rssBytes": 57344000
+                  },
+                  "utility": {
+                    "count": 1,
+                    "rssBytes": 41205760
+                  },
+                  "renderer": {
+                    "count": 1,
+                    "rssBytes": 190267392
+                  }
+                },
+                "totalRssBytes": 381059072
+              },
+              {
+                "elapsedMs": 79,
+                "roles": {
+                  "browser": {
+                    "count": 1,
+                    "rssBytes": 92258304
+                  },
+                  "gpu": {
+                    "count": 1,
+                    "rssBytes": 57344000
+                  },
+                  "utility": {
+                    "count": 1,
+                    "rssBytes": 41205760
+                  },
+                  "renderer": {
+                    "count": 1,
+                    "rssBytes": 197279744
+                  }
+                },
+                "totalRssBytes": 388087808
+              },
+              {
+                "elapsedMs": 125,
+                "roles": {
+                  "browser": {
+                    "count": 1,
+                    "rssBytes": 92389376
+                  },
+                  "gpu": {
+                    "count": 1,
+                    "rssBytes": 57344000
+                  },
+                  "utility": {
+                    "count": 1,
+                    "rssBytes": 41205760
+                  },
+                  "renderer": {
+                    "count": 1,
+                    "rssBytes": 197066752
+                  }
+                },
+                "totalRssBytes": 388005888
+              }
+            ],
+            "errors": []
+          }
+        },
+        {
+          "sample": 1,
+          "name": "preview",
+          "elapsedMs": 24.09999942779541,
+          "memory": {
+            "intervalMs": 50,
+            "rssSemantics": "Sum of browser process RSS; shared pages may be counted multiple times. Renderer processes may contain both page and Worker; separate attribution is unavailable.",
+            "samples": [
+              {
+                "elapsedMs": 23,
+                "roles": {
+                  "browser": {
+                    "count": 1,
+                    "rssBytes": 92422144
+                  },
+                  "gpu": {
+                    "count": 1,
+                    "rssBytes": 57344000
+                  },
+                  "utility": {
+                    "count": 1,
+                    "rssBytes": 41205760
+                  },
+                  "renderer": {
+                    "count": 1,
+                    "rssBytes": 208125952
+                  }
+                },
+                "totalRssBytes": 399097856
+              },
+              {
+                "elapsedMs": 71,
+                "roles": {
+                  "browser": {
+                    "count": 1,
+                    "rssBytes": 92438528
+                  },
+                  "gpu": {
+                    "count": 1,
+                    "rssBytes": 57344000
+                  },
+                  "utility": {
+                    "count": 1,
+                    "rssBytes": 41205760
+                  },
+                  "renderer": {
+                    "count": 1,
+                    "rssBytes": 193036288
+                  }
+                },
+                "totalRssBytes": 384024576
+              }
+            ],
+            "errors": []
+          }
+        },
+        {
+          "sample": 1,
+          "name": "replace",
+          "elapsedMs": 77,
+          "memory": {
+            "intervalMs": 50,
+            "rssSemantics": "Sum of browser process RSS; shared pages may be counted multiple times. Renderer processes may contain both page and Worker; separate attribution is unavailable.",
+            "samples": [
+              {
+                "elapsedMs": 22,
+                "roles": {
+                  "browser": {
+                    "count": 1,
+                    "rssBytes": 92454912
+                  },
+                  "gpu": {
+                    "count": 1,
+                    "rssBytes": 57344000
+                  },
+                  "utility": {
+                    "count": 1,
+                    "rssBytes": 41205760
+                  },
+                  "renderer": {
+                    "count": 1,
+                    "rssBytes": 193036288
+                  }
+                },
+                "totalRssBytes": 384040960
+              },
+              {
+                "elapsedMs": 79,
+                "roles": {
+                  "browser": {
+                    "count": 1,
+                    "rssBytes": 92454912
+                  },
+                  "gpu": {
+                    "count": 1,
+                    "rssBytes": 57344000
+                  },
+                  "utility": {
+                    "count": 1,
+                    "rssBytes": 41205760
+                  },
+                  "renderer": {
+                    "count": 1,
+                    "rssBytes": 202637312
+                  }
+                },
+                "totalRssBytes": 393641984
+              },
+              {
+                "elapsedMs": 123,
+                "roles": {
+                  "browser": {
+                    "count": 1,
+                    "rssBytes": 92504064
+                  },
+                  "gpu": {
+                    "count": 1,
+                    "rssBytes": 57344000
+                  },
+                  "utility": {
+                    "count": 1,
+                    "rssBytes": 41205760
+                  },
+                  "renderer": {
+                    "count": 1,
+                    "rssBytes": 198754304
+                  }
+                },
+                "totalRssBytes": 389808128
+              }
+            ],
+            "errors": []
+          }
+        },
+        {
+          "sample": 2,
+          "name": "preview",
+          "elapsedMs": 25.40000057220459,
+          "memory": {
+            "intervalMs": 50,
+            "rssSemantics": "Sum of browser process RSS; shared pages may be counted multiple times. Renderer processes may contain both page and Worker; separate attribution is unavailable.",
+            "samples": [
+              {
+                "elapsedMs": 23,
+                "roles": {
+                  "browser": {
+                    "count": 1,
+                    "rssBytes": 92536832
+                  },
+                  "gpu": {
+                    "count": 1,
+                    "rssBytes": 57344000
+                  },
+                  "utility": {
+                    "count": 1,
+                    "rssBytes": 41205760
+                  },
+                  "renderer": {
+                    "count": 1,
+                    "rssBytes": 202211328
+                  }
+                },
+                "totalRssBytes": 393297920
+              },
+              {
+                "elapsedMs": 71,
+                "roles": {
+                  "browser": {
+                    "count": 1,
+                    "rssBytes": 92536832
+                  },
+                  "gpu": {
+                    "count": 1,
+                    "rssBytes": 57344000
+                  },
+                  "utility": {
+                    "count": 1,
+                    "rssBytes": 41205760
+                  },
+                  "renderer": {
+                    "count": 1,
+                    "rssBytes": 214368256
+                  }
+                },
+                "totalRssBytes": 405454848
+              }
+            ],
+            "errors": []
+          }
+        },
+        {
+          "sample": 2,
+          "name": "replace",
+          "elapsedMs": 77.69999980926514,
+          "memory": {
+            "intervalMs": 50,
+            "rssSemantics": "Sum of browser process RSS; shared pages may be counted multiple times. Renderer processes may contain both page and Worker; separate attribution is unavailable.",
+            "samples": [
+              {
+                "elapsedMs": 22,
+                "roles": {
+                  "browser": {
+                    "count": 1,
+                    "rssBytes": 92536832
+                  },
+                  "gpu": {
+                    "count": 1,
+                    "rssBytes": 57344000
+                  },
+                  "utility": {
+                    "count": 1,
+                    "rssBytes": 41205760
+                  },
+                  "renderer": {
+                    "count": 1,
+                    "rssBytes": 214368256
+                  }
+                },
+                "totalRssBytes": 405454848
+              },
+              {
+                "elapsedMs": 78,
+                "roles": {
+                  "browser": {
+                    "count": 1,
+                    "rssBytes": 92536832
+                  },
+                  "gpu": {
+                    "count": 1,
+                    "rssBytes": 57344000
+                  },
+                  "utility": {
+                    "count": 1,
+                    "rssBytes": 41205760
+                  },
+                  "renderer": {
+                    "count": 1,
+                    "rssBytes": 217022464
+                  }
+                },
+                "totalRssBytes": 408109056
+              },
+              {
+                "elapsedMs": 123,
+                "roles": {
+                  "browser": {
+                    "count": 1,
+                    "rssBytes": 92553216
+                  },
+                  "gpu": {
+                    "count": 1,
+                    "rssBytes": 57344000
+                  },
+                  "utility": {
+                    "count": 1,
+                    "rssBytes": 41205760
+                  },
+                  "renderer": {
+                    "count": 1,
+                    "rssBytes": 222461952
+                  }
+                },
+                "totalRssBytes": 413564928
+              }
+            ],
+            "errors": []
+          }
+        },
+        {
+          "sample": 3,
+          "name": "preview",
+          "elapsedMs": 24.5,
+          "memory": {
+            "intervalMs": 50,
+            "rssSemantics": "Sum of browser process RSS; shared pages may be counted multiple times. Renderer processes may contain both page and Worker; separate attribution is unavailable.",
+            "samples": [
+              {
+                "elapsedMs": 23,
+                "roles": {
+                  "browser": {
+                    "count": 1,
+                    "rssBytes": 92602368
+                  },
+                  "gpu": {
+                    "count": 1,
+                    "rssBytes": 57344000
+                  },
+                  "utility": {
+                    "count": 1,
+                    "rssBytes": 41205760
+                  },
+                  "renderer": {
+                    "count": 1,
+                    "rssBytes": 247152640
+                  }
+                },
+                "totalRssBytes": 438304768
+              },
+              {
+                "elapsedMs": 72,
+                "roles": {
+                  "browser": {
+                    "count": 1,
+                    "rssBytes": 92602368
+                  },
+                  "gpu": {
+                    "count": 1,
+                    "rssBytes": 57344000
+                  },
+                  "utility": {
+                    "count": 1,
+                    "rssBytes": 41205760
+                  },
+                  "renderer": {
+                    "count": 1,
+                    "rssBytes": 223707136
+                  }
+                },
+                "totalRssBytes": 414859264
+              }
+            ],
+            "errors": []
+          }
+        },
+        {
+          "sample": 3,
+          "name": "replace",
+          "elapsedMs": 76.70000076293945,
+          "memory": {
+            "intervalMs": 50,
+            "rssSemantics": "Sum of browser process RSS; shared pages may be counted multiple times. Renderer processes may contain both page and Worker; separate attribution is unavailable.",
+            "samples": [
+              {
+                "elapsedMs": 22,
+                "roles": {
+                  "browser": {
+                    "count": 1,
+                    "rssBytes": 92602368
+                  },
+                  "gpu": {
+                    "count": 1,
+                    "rssBytes": 57344000
+                  },
+                  "utility": {
+                    "count": 1,
+                    "rssBytes": 41205760
+                  },
+                  "renderer": {
+                    "count": 1,
+                    "rssBytes": 223707136
+                  }
+                },
+                "totalRssBytes": 414859264
+              },
+              {
+                "elapsedMs": 77,
+                "roles": {
+                  "browser": {
+                    "count": 1,
+                    "rssBytes": 92815360
+                  },
+                  "gpu": {
+                    "count": 1,
+                    "rssBytes": 57344000
+                  },
+                  "utility": {
+                    "count": 1,
+                    "rssBytes": 41517056
+                  },
+                  "renderer": {
+                    "count": 1,
+                    "rssBytes": 237830144
+                  }
+                },
+                "totalRssBytes": 429506560
+              },
+              {
+                "elapsedMs": 123,
+                "roles": {
+                  "browser": {
+                    "count": 1,
+                    "rssBytes": 92831744
+                  },
+                  "gpu": {
+                    "count": 1,
+                    "rssBytes": 57344000
+                  },
+                  "utility": {
+                    "count": 1,
+                    "rssBytes": 41517056
+                  },
+                  "renderer": {
+                    "count": 1,
+                    "rssBytes": 231800832
+                  }
+                },
+                "totalRssBytes": 423493632
+              }
+            ],
+            "errors": []
+          }
+        },
+        {
+          "sample": 4,
+          "name": "preview",
+          "elapsedMs": 24.40000057220459,
+          "memory": {
+            "intervalMs": 50,
+            "rssSemantics": "Sum of browser process RSS; shared pages may be counted multiple times. Renderer processes may contain both page and Worker; separate attribution is unavailable.",
+            "samples": [
+              {
+                "elapsedMs": 23,
+                "roles": {
+                  "browser": {
+                    "count": 1,
+                    "rssBytes": 92848128
+                  },
+                  "gpu": {
+                    "count": 1,
+                    "rssBytes": 57344000
+                  },
+                  "utility": {
+                    "count": 1,
+                    "rssBytes": 41517056
+                  },
+                  "renderer": {
+                    "count": 1,
+                    "rssBytes": 256475136
+                  }
+                },
+                "totalRssBytes": 448184320
+              },
+              {
+                "elapsedMs": 71,
+                "roles": {
+                  "browser": {
+                    "count": 1,
+                    "rssBytes": 92880896
+                  },
+                  "gpu": {
+                    "count": 1,
+                    "rssBytes": 57344000
+                  },
+                  "utility": {
+                    "count": 1,
+                    "rssBytes": 41517056
+                  },
+                  "renderer": {
+                    "count": 1,
+                    "rssBytes": 235257856
+                  }
+                },
+                "totalRssBytes": 426999808
+              }
+            ],
+            "errors": []
+          }
+        },
+        {
+          "sample": 4,
+          "name": "replace",
+          "elapsedMs": 75.5,
+          "memory": {
+            "intervalMs": 50,
+            "rssSemantics": "Sum of browser process RSS; shared pages may be counted multiple times. Renderer processes may contain both page and Worker; separate attribution is unavailable.",
+            "samples": [
+              {
+                "elapsedMs": 22,
+                "roles": {
+                  "browser": {
+                    "count": 1,
+                    "rssBytes": 92880896
+                  },
+                  "gpu": {
+                    "count": 1,
+                    "rssBytes": 57344000
+                  },
+                  "utility": {
+                    "count": 1,
+                    "rssBytes": 41517056
+                  },
+                  "renderer": {
+                    "count": 1,
+                    "rssBytes": 235257856
+                  }
+                },
+                "totalRssBytes": 426999808
+              },
+              {
+                "elapsedMs": 78,
+                "roles": {
+                  "browser": {
+                    "count": 1,
+                    "rssBytes": 92880896
+                  },
+                  "gpu": {
+                    "count": 1,
+                    "rssBytes": 57344000
+                  },
+                  "utility": {
+                    "count": 1,
+                    "rssBytes": 41517056
+                  },
+                  "renderer": {
+                    "count": 1,
+                    "rssBytes": 238043136
+                  }
+                },
+                "totalRssBytes": 429785088
+              },
+              {
+                "elapsedMs": 121,
+                "roles": {
+                  "browser": {
+                    "count": 1,
+                    "rssBytes": 92930048
+                  },
+                  "gpu": {
+                    "count": 1,
+                    "rssBytes": 57344000
+                  },
+                  "utility": {
+                    "count": 1,
+                    "rssBytes": 41517056
+                  },
+                  "renderer": {
+                    "count": 1,
+                    "rssBytes": 238485504
+                  }
+                },
+                "totalRssBytes": 430276608
+              }
+            ],
+            "errors": []
+          }
+        }
+      ],
+      "reopened": 320,
+      "undoneAfterReopen": 320
+    },
+    {
+      "pair": 0,
+      "variant": "candidate",
+      "before": {
+        "verified": 320,
+        "originalRevision": 0,
+        "expectedChanges": 86
+      },
+      "phases": [
+        {
+          "sample": 0,
+          "name": "preview",
+          "elapsedMs": 20.100000381469727,
+          "memory": {
+            "intervalMs": 50,
+            "rssSemantics": "Sum of browser process RSS; shared pages may be counted multiple times. Renderer processes may contain both page and Worker; separate attribution is unavailable.",
+            "samples": [
+              {
+                "elapsedMs": 23,
+                "roles": {
+                  "browser": {
+                    "count": 1,
+                    "rssBytes": 92225536
+                  },
+                  "gpu": {
+                    "count": 1,
+                    "rssBytes": 57344000
+                  },
+                  "utility": {
+                    "count": 1,
+                    "rssBytes": 41205760
+                  },
+                  "renderer": {
+                    "count": 1,
+                    "rssBytes": 199245824
+                  }
+                },
+                "totalRssBytes": 390021120
+              },
+              {
+                "elapsedMs": 67,
+                "roles": {
+                  "browser": {
+                    "count": 1,
+                    "rssBytes": 92241920
+                  },
+                  "gpu": {
+                    "count": 1,
+                    "rssBytes": 57344000
+                  },
+                  "utility": {
+                    "count": 1,
+                    "rssBytes": 41205760
+                  },
+                  "renderer": {
+                    "count": 1,
+                    "rssBytes": 184926208
+                  }
+                },
+                "totalRssBytes": 375717888
+              }
+            ],
+            "errors": []
+          }
+        },
+        {
+          "sample": 0,
+          "name": "replace",
+          "elapsedMs": 58.90000057220459,
+          "memory": {
+            "intervalMs": 50,
+            "rssSemantics": "Sum of browser process RSS; shared pages may be counted multiple times. Renderer processes may contain both page and Worker; separate attribution is unavailable.",
+            "samples": [
+              {
+                "elapsedMs": 22,
+                "roles": {
+                  "browser": {
+                    "count": 1,
+                    "rssBytes": 92241920
+                  },
+                  "gpu": {
+                    "count": 1,
+                    "rssBytes": 57344000
+                  },
+                  "utility": {
+                    "count": 1,
+                    "rssBytes": 41205760
+                  },
+                  "renderer": {
+                    "count": 1,
+                    "rssBytes": 184926208
+                  }
+                },
+                "totalRssBytes": 375717888
+              },
+              {
+                "elapsedMs": 78,
+                "roles": {
+                  "browser": {
+                    "count": 1,
+                    "rssBytes": 92274688
+                  },
+                  "gpu": {
+                    "count": 1,
+                    "rssBytes": 57344000
+                  },
+                  "utility": {
+                    "count": 1,
+                    "rssBytes": 41205760
+                  },
+                  "renderer": {
+                    "count": 1,
+                    "rssBytes": 188235776
+                  }
+                },
+                "totalRssBytes": 379060224
+              },
+              {
+                "elapsedMs": 105,
+                "roles": {
+                  "browser": {
+                    "count": 1,
+                    "rssBytes": 92340224
+                  },
+                  "gpu": {
+                    "count": 1,
+                    "rssBytes": 57344000
+                  },
+                  "utility": {
+                    "count": 1,
+                    "rssBytes": 41205760
+                  },
+                  "renderer": {
+                    "count": 1,
+                    "rssBytes": 187432960
+                  }
+                },
+                "totalRssBytes": 378322944
+              }
+            ],
+            "errors": []
+          }
+        },
+        {
+          "sample": 1,
+          "name": "preview",
+          "elapsedMs": 19.799999237060547,
+          "memory": {
+            "intervalMs": 50,
+            "rssSemantics": "Sum of browser process RSS; shared pages may be counted multiple times. Renderer processes may contain both page and Worker; separate attribution is unavailable.",
+            "samples": [
+              {
+                "elapsedMs": 25,
+                "roles": {
+                  "browser": {
+                    "count": 1,
+                    "rssBytes": 92389376
+                  },
+                  "gpu": {
+                    "count": 1,
+                    "rssBytes": 57344000
+                  },
+                  "utility": {
+                    "count": 1,
+                    "rssBytes": 41205760
+                  },
+                  "renderer": {
+                    "count": 1,
+                    "rssBytes": 192757760
+                  }
+                },
+                "totalRssBytes": 383696896
+              },
+              {
+                "elapsedMs": 74,
+                "roles": {
+                  "browser": {
+                    "count": 1,
+                    "rssBytes": 92389376
+                  },
+                  "gpu": {
+                    "count": 1,
+                    "rssBytes": 57344000
+                  },
+                  "utility": {
+                    "count": 1,
+                    "rssBytes": 41205760
+                  },
+                  "renderer": {
+                    "count": 1,
+                    "rssBytes": 190709760
+                  }
+                },
+                "totalRssBytes": 381648896
+              }
+            ],
+            "errors": []
+          }
+        },
+        {
+          "sample": 1,
+          "name": "replace",
+          "elapsedMs": 61.89999961853027,
+          "memory": {
+            "intervalMs": 50,
+            "rssSemantics": "Sum of browser process RSS; shared pages may be counted multiple times. Renderer processes may contain both page and Worker; separate attribution is unavailable.",
+            "samples": [
+              {
+                "elapsedMs": 30,
+                "roles": {
+                  "browser": {
+                    "count": 1,
+                    "rssBytes": 92389376
+                  },
+                  "gpu": {
+                    "count": 1,
+                    "rssBytes": 57344000
+                  },
+                  "utility": {
+                    "count": 1,
+                    "rssBytes": 41205760
+                  },
+                  "renderer": {
+                    "count": 1,
+                    "rssBytes": 190709760
+                  }
+                },
+                "totalRssBytes": 381648896
+              },
+              {
+                "elapsedMs": 76,
+                "roles": {
+                  "browser": {
+                    "count": 1,
+                    "rssBytes": 92454912
+                  },
+                  "gpu": {
+                    "count": 1,
+                    "rssBytes": 57344000
+                  },
+                  "utility": {
+                    "count": 1,
+                    "rssBytes": 41205760
+                  },
+                  "renderer": {
+                    "count": 1,
+                    "rssBytes": 187645952
+                  }
+                },
+                "totalRssBytes": 378650624
+              },
+              {
+                "elapsedMs": 116,
+                "roles": {
+                  "browser": {
+                    "count": 1,
+                    "rssBytes": 92471296
+                  },
+                  "gpu": {
+                    "count": 1,
+                    "rssBytes": 57344000
+                  },
+                  "utility": {
+                    "count": 1,
+                    "rssBytes": 41205760
+                  },
+                  "renderer": {
+                    "count": 1,
+                    "rssBytes": 187924480
+                  }
+                },
+                "totalRssBytes": 378945536
+              }
+            ],
+            "errors": []
+          }
+        },
+        {
+          "sample": 2,
+          "name": "preview",
+          "elapsedMs": 19.399999618530273,
+          "memory": {
+            "intervalMs": 50,
+            "rssSemantics": "Sum of browser process RSS; shared pages may be counted multiple times. Renderer processes may contain both page and Worker; separate attribution is unavailable.",
+            "samples": [
+              {
+                "elapsedMs": 23,
+                "roles": {
+                  "browser": {
+                    "count": 1,
+                    "rssBytes": 92504064
+                  },
+                  "gpu": {
+                    "count": 1,
+                    "rssBytes": 57344000
+                  },
+                  "utility": {
+                    "count": 1,
+                    "rssBytes": 41205760
+                  },
+                  "renderer": {
+                    "count": 1,
+                    "rssBytes": 202031104
+                  }
+                },
+                "totalRssBytes": 393084928
+              },
+              {
+                "elapsedMs": 66,
+                "roles": {
+                  "browser": {
+                    "count": 1,
+                    "rssBytes": 92504064
+                  },
+                  "gpu": {
+                    "count": 1,
+                    "rssBytes": 57344000
+                  },
+                  "utility": {
+                    "count": 1,
+                    "rssBytes": 41205760
+                  },
+                  "renderer": {
+                    "count": 1,
+                    "rssBytes": 223215616
+                  }
+                },
+                "totalRssBytes": 414269440
+              }
+            ],
+            "errors": []
+          }
+        },
+        {
+          "sample": 2,
+          "name": "replace",
+          "elapsedMs": 59.69999980926514,
+          "memory": {
+            "intervalMs": 50,
+            "rssSemantics": "Sum of browser process RSS; shared pages may be counted multiple times. Renderer processes may contain both page and Worker; separate attribution is unavailable.",
+            "samples": [
+              {
+                "elapsedMs": 23,
+                "roles": {
+                  "browser": {
+                    "count": 1,
+                    "rssBytes": 92504064
+                  },
+                  "gpu": {
+                    "count": 1,
+                    "rssBytes": 57344000
+                  },
+                  "utility": {
+                    "count": 1,
+                    "rssBytes": 41205760
+                  },
+                  "renderer": {
+                    "count": 1,
+                    "rssBytes": 223215616
+                  }
+                },
+                "totalRssBytes": 414269440
+              },
+              {
+                "elapsedMs": 77,
+                "roles": {
+                  "browser": {
+                    "count": 1,
+                    "rssBytes": 92504064
+                  },
+                  "gpu": {
+                    "count": 1,
+                    "rssBytes": 57344000
+                  },
+                  "utility": {
+                    "count": 1,
+                    "rssBytes": 41205760
+                  },
+                  "renderer": {
+                    "count": 1,
+                    "rssBytes": 203292672
+                  }
+                },
+                "totalRssBytes": 394346496
+              },
+              {
+                "elapsedMs": 106,
+                "roles": {
+                  "browser": {
+                    "count": 1,
+                    "rssBytes": 92569600
+                  },
+                  "gpu": {
+                    "count": 1,
+                    "rssBytes": 57344000
+                  },
+                  "utility": {
+                    "count": 1,
+                    "rssBytes": 41205760
+                  },
+                  "renderer": {
+                    "count": 1,
+                    "rssBytes": 206143488
+                  }
+                },
+                "totalRssBytes": 397262848
+              }
+            ],
+            "errors": []
+          }
+        },
+        {
+          "sample": 3,
+          "name": "preview",
+          "elapsedMs": 19,
+          "memory": {
+            "intervalMs": 50,
+            "rssSemantics": "Sum of browser process RSS; shared pages may be counted multiple times. Renderer processes may contain both page and Worker; separate attribution is unavailable.",
+            "samples": [
+              {
+                "elapsedMs": 23,
+                "roles": {
+                  "browser": {
+                    "count": 1,
+                    "rssBytes": 92602368
+                  },
+                  "gpu": {
+                    "count": 1,
+                    "rssBytes": 57344000
+                  },
+                  "utility": {
+                    "count": 1,
+                    "rssBytes": 41205760
+                  },
+                  "renderer": {
+                    "count": 1,
+                    "rssBytes": 228917248
+                  }
+                },
+                "totalRssBytes": 420069376
+              },
+              {
+                "elapsedMs": 66,
+                "roles": {
+                  "browser": {
+                    "count": 1,
+                    "rssBytes": 92635136
+                  },
+                  "gpu": {
+                    "count": 1,
+                    "rssBytes": 57344000
+                  },
+                  "utility": {
+                    "count": 1,
+                    "rssBytes": 41205760
+                  },
+                  "renderer": {
+                    "count": 1,
+                    "rssBytes": 206454784
+                  }
+                },
+                "totalRssBytes": 397639680
+              }
+            ],
+            "errors": []
+          }
+        },
+        {
+          "sample": 3,
+          "name": "replace",
+          "elapsedMs": 58.80000019073486,
+          "memory": {
+            "intervalMs": 50,
+            "rssSemantics": "Sum of browser process RSS; shared pages may be counted multiple times. Renderer processes may contain both page and Worker; separate attribution is unavailable.",
+            "samples": [
+              {
+                "elapsedMs": 22,
+                "roles": {
+                  "browser": {
+                    "count": 1,
+                    "rssBytes": 92635136
+                  },
+                  "gpu": {
+                    "count": 1,
+                    "rssBytes": 57344000
+                  },
+                  "utility": {
+                    "count": 1,
+                    "rssBytes": 41205760
+                  },
+                  "renderer": {
+                    "count": 1,
+                    "rssBytes": 206454784
+                  }
+                },
+                "totalRssBytes": 397639680
+              },
+              {
+                "elapsedMs": 79,
+                "roles": {
+                  "browser": {
+                    "count": 1,
+                    "rssBytes": 92635136
+                  },
+                  "gpu": {
+                    "count": 1,
+                    "rssBytes": 57344000
+                  },
+                  "utility": {
+                    "count": 1,
+                    "rssBytes": 41205760
+                  },
+                  "renderer": {
+                    "count": 1,
+                    "rssBytes": 209059840
+                  }
+                },
+                "totalRssBytes": 400244736
+              },
+              {
+                "elapsedMs": 105,
+                "roles": {
+                  "browser": {
+                    "count": 1,
+                    "rssBytes": 92848128
+                  },
+                  "gpu": {
+                    "count": 1,
+                    "rssBytes": 57344000
+                  },
+                  "utility": {
+                    "count": 1,
+                    "rssBytes": 41205760
+                  },
+                  "renderer": {
+                    "count": 1,
+                    "rssBytes": 207077376
+                  }
+                },
+                "totalRssBytes": 398475264
+              }
+            ],
+            "errors": []
+          }
+        },
+        {
+          "sample": 4,
+          "name": "preview",
+          "elapsedMs": 19,
+          "memory": {
+            "intervalMs": 50,
+            "rssSemantics": "Sum of browser process RSS; shared pages may be counted multiple times. Renderer processes may contain both page and Worker; separate attribution is unavailable.",
+            "samples": [
+              {
+                "elapsedMs": 23,
+                "roles": {
+                  "browser": {
+                    "count": 1,
+                    "rssBytes": 92913664
+                  },
+                  "gpu": {
+                    "count": 1,
+                    "rssBytes": 57344000
+                  },
+                  "utility": {
+                    "count": 1,
+                    "rssBytes": 41517056
+                  },
+                  "renderer": {
+                    "count": 1,
+                    "rssBytes": 226541568
+                  }
+                },
+                "totalRssBytes": 418316288
+              },
+              {
+                "elapsedMs": 65,
+                "roles": {
+                  "browser": {
+                    "count": 1,
+                    "rssBytes": 92913664
+                  },
+                  "gpu": {
+                    "count": 1,
+                    "rssBytes": 57344000
+                  },
+                  "utility": {
+                    "count": 1,
+                    "rssBytes": 41517056
+                  },
+                  "renderer": {
+                    "count": 1,
+                    "rssBytes": 208240640
+                  }
+                },
+                "totalRssBytes": 400015360
+              }
+            ],
+            "errors": []
+          }
+        },
+        {
+          "sample": 4,
+          "name": "replace",
+          "elapsedMs": 58.5,
+          "memory": {
+            "intervalMs": 50,
+            "rssSemantics": "Sum of browser process RSS; shared pages may be counted multiple times. Renderer processes may contain both page and Worker; separate attribution is unavailable.",
+            "samples": [
+              {
+                "elapsedMs": 22,
+                "roles": {
+                  "browser": {
+                    "count": 1,
+                    "rssBytes": 92913664
+                  },
+                  "gpu": {
+                    "count": 1,
+                    "rssBytes": 57344000
+                  },
+                  "utility": {
+                    "count": 1,
+                    "rssBytes": 41517056
+                  },
+                  "renderer": {
+                    "count": 1,
+                    "rssBytes": 208240640
+                  }
+                },
+                "totalRssBytes": 400015360
+              },
+              {
+                "elapsedMs": 78,
+                "roles": {
+                  "browser": {
+                    "count": 1,
+                    "rssBytes": 93061120
+                  },
+                  "gpu": {
+                    "count": 1,
+                    "rssBytes": 57344000
+                  },
+                  "utility": {
+                    "count": 1,
+                    "rssBytes": 41517056
+                  },
+                  "renderer": {
+                    "count": 1,
+                    "rssBytes": 210763776
+                  }
+                },
+                "totalRssBytes": 402685952
+              },
+              {
+                "elapsedMs": 104,
+                "roles": {
+                  "browser": {
+                    "count": 1,
+                    "rssBytes": 93077504
+                  },
+                  "gpu": {
+                    "count": 1,
+                    "rssBytes": 57344000
+                  },
+                  "utility": {
+                    "count": 1,
+                    "rssBytes": 41517056
+                  },
+                  "renderer": {
+                    "count": 1,
+                    "rssBytes": 209010688
+                  }
+                },
+                "totalRssBytes": 400949248
+              }
+            ],
+            "errors": []
+          }
+        }
+      ],
+      "reopened": 320,
+      "undoneAfterReopen": 320
+    },
+    {
+      "pair": 1,
+      "variant": "candidate",
+      "before": {
+        "verified": 320,
+        "originalRevision": 0,
+        "expectedChanges": 86
+      },
+      "phases": [
+        {
+          "sample": 0,
+          "name": "preview",
+          "elapsedMs": 19.59999942779541,
+          "memory": {
+            "intervalMs": 50,
+            "rssSemantics": "Sum of browser process RSS; shared pages may be counted multiple times. Renderer processes may contain both page and Worker; separate attribution is unavailable.",
+            "samples": [
+              {
+                "elapsedMs": 23,
+                "roles": {
+                  "browser": {
+                    "count": 1,
+                    "rssBytes": 92209152
+                  },
+                  "gpu": {
+                    "count": 1,
+                    "rssBytes": 57491456
+                  },
+                  "utility": {
+                    "count": 1,
+                    "rssBytes": 41205760
+                  },
+                  "renderer": {
+                    "count": 1,
+                    "rssBytes": 198475776
+                  }
+                },
+                "totalRssBytes": 389382144
+              },
+              {
+                "elapsedMs": 66,
+                "roles": {
+                  "browser": {
+                    "count": 1,
+                    "rssBytes": 92225536
+                  },
+                  "gpu": {
+                    "count": 1,
+                    "rssBytes": 57491456
+                  },
+                  "utility": {
+                    "count": 1,
+                    "rssBytes": 41205760
+                  },
+                  "renderer": {
+                    "count": 1,
+                    "rssBytes": 184451072
+                  }
+                },
+                "totalRssBytes": 375373824
+              }
+            ],
+            "errors": []
+          }
+        },
+        {
+          "sample": 0,
+          "name": "replace",
+          "elapsedMs": 59.29999923706055,
+          "memory": {
+            "intervalMs": 50,
+            "rssSemantics": "Sum of browser process RSS; shared pages may be counted multiple times. Renderer processes may contain both page and Worker; separate attribution is unavailable.",
+            "samples": [
+              {
+                "elapsedMs": 23,
+                "roles": {
+                  "browser": {
+                    "count": 1,
+                    "rssBytes": 92225536
+                  },
+                  "gpu": {
+                    "count": 1,
+                    "rssBytes": 57491456
+                  },
+                  "utility": {
+                    "count": 1,
+                    "rssBytes": 41205760
+                  },
+                  "renderer": {
+                    "count": 1,
+                    "rssBytes": 184451072
+                  }
+                },
+                "totalRssBytes": 375373824
+              },
+              {
+                "elapsedMs": 78,
+                "roles": {
+                  "browser": {
+                    "count": 1,
+                    "rssBytes": 92241920
+                  },
+                  "gpu": {
+                    "count": 1,
+                    "rssBytes": 57491456
+                  },
+                  "utility": {
+                    "count": 1,
+                    "rssBytes": 41205760
+                  },
+                  "renderer": {
+                    "count": 1,
+                    "rssBytes": 187842560
+                  }
+                },
+                "totalRssBytes": 378781696
+              },
+              {
+                "elapsedMs": 106,
+                "roles": {
+                  "browser": {
+                    "count": 1,
+                    "rssBytes": 92323840
+                  },
+                  "gpu": {
+                    "count": 1,
+                    "rssBytes": 57491456
+                  },
+                  "utility": {
+                    "count": 1,
+                    "rssBytes": 41205760
+                  },
+                  "renderer": {
+                    "count": 1,
+                    "rssBytes": 182730752
+                  }
+                },
+                "totalRssBytes": 373751808
+              }
+            ],
+            "errors": []
+          }
+        },
+        {
+          "sample": 1,
+          "name": "preview",
+          "elapsedMs": 19,
+          "memory": {
+            "intervalMs": 50,
+            "rssSemantics": "Sum of browser process RSS; shared pages may be counted multiple times. Renderer processes may contain both page and Worker; separate attribution is unavailable.",
+            "samples": [
+              {
+                "elapsedMs": 23,
+                "roles": {
+                  "browser": {
+                    "count": 1,
+                    "rssBytes": 92405760
+                  },
+                  "gpu": {
+                    "count": 1,
+                    "rssBytes": 57491456
+                  },
+                  "utility": {
+                    "count": 1,
+                    "rssBytes": 41205760
+                  },
+                  "renderer": {
+                    "count": 1,
+                    "rssBytes": 189431808
+                  }
+                },
+                "totalRssBytes": 380534784
+              },
+              {
+                "elapsedMs": 67,
+                "roles": {
+                  "browser": {
+                    "count": 1,
+                    "rssBytes": 92405760
+                  },
+                  "gpu": {
+                    "count": 1,
+                    "rssBytes": 57491456
+                  },
+                  "utility": {
+                    "count": 1,
+                    "rssBytes": 41205760
+                  },
+                  "renderer": {
+                    "count": 1,
+                    "rssBytes": 187498496
+                  }
+                },
+                "totalRssBytes": 378601472
+              }
+            ],
+            "errors": []
+          }
+        },
+        {
+          "sample": 1,
+          "name": "replace",
+          "elapsedMs": 60.80000019073486,
+          "memory": {
+            "intervalMs": 50,
+            "rssSemantics": "Sum of browser process RSS; shared pages may be counted multiple times. Renderer processes may contain both page and Worker; separate attribution is unavailable.",
+            "samples": [
+              {
+                "elapsedMs": 24,
+                "roles": {
+                  "browser": {
+                    "count": 1,
+                    "rssBytes": 92405760
+                  },
+                  "gpu": {
+                    "count": 1,
+                    "rssBytes": 57491456
+                  },
+                  "utility": {
+                    "count": 1,
+                    "rssBytes": 41205760
+                  },
+                  "renderer": {
+                    "count": 1,
+                    "rssBytes": 187498496
+                  }
+                },
+                "totalRssBytes": 378601472
+              },
+              {
+                "elapsedMs": 78,
+                "roles": {
+                  "browser": {
+                    "count": 1,
+                    "rssBytes": 92454912
+                  },
+                  "gpu": {
+                    "count": 1,
+                    "rssBytes": 57491456
+                  },
+                  "utility": {
+                    "count": 1,
+                    "rssBytes": 41205760
+                  },
+                  "renderer": {
+                    "count": 1,
+                    "rssBytes": 188727296
+                  }
+                },
+                "totalRssBytes": 379879424
+              },
+              {
+                "elapsedMs": 108,
+                "roles": {
+                  "browser": {
+                    "count": 1,
+                    "rssBytes": 92487680
+                  },
+                  "gpu": {
+                    "count": 1,
+                    "rssBytes": 57491456
+                  },
+                  "utility": {
+                    "count": 1,
+                    "rssBytes": 41205760
+                  },
+                  "renderer": {
+                    "count": 1,
+                    "rssBytes": 187678720
+                  }
+                },
+                "totalRssBytes": 378863616
+              }
+            ],
+            "errors": []
+          }
+        },
+        {
+          "sample": 2,
+          "name": "preview",
+          "elapsedMs": 19.399999618530273,
+          "memory": {
+            "intervalMs": 50,
+            "rssSemantics": "Sum of browser process RSS; shared pages may be counted multiple times. Renderer processes may contain both page and Worker; separate attribution is unavailable.",
+            "samples": [
+              {
+                "elapsedMs": 23,
+                "roles": {
+                  "browser": {
+                    "count": 1,
+                    "rssBytes": 92520448
+                  },
+                  "gpu": {
+                    "count": 1,
+                    "rssBytes": 57491456
+                  },
+                  "utility": {
+                    "count": 1,
+                    "rssBytes": 41205760
+                  },
+                  "renderer": {
+                    "count": 1,
+                    "rssBytes": 190021632
+                  }
+                },
+                "totalRssBytes": 381239296
+              },
+              {
+                "elapsedMs": 66,
+                "roles": {
+                  "browser": {
+                    "count": 1,
+                    "rssBytes": 92520448
+                  },
+                  "gpu": {
+                    "count": 1,
+                    "rssBytes": 57491456
+                  },
+                  "utility": {
+                    "count": 1,
+                    "rssBytes": 41205760
+                  },
+                  "renderer": {
+                    "count": 1,
+                    "rssBytes": 201834496
+                  }
+                },
+                "totalRssBytes": 393052160
+              }
+            ],
+            "errors": []
+          }
+        },
+        {
+          "sample": 2,
+          "name": "replace",
+          "elapsedMs": 59.30000019073486,
+          "memory": {
+            "intervalMs": 50,
+            "rssSemantics": "Sum of browser process RSS; shared pages may be counted multiple times. Renderer processes may contain both page and Worker; separate attribution is unavailable.",
+            "samples": [
+              {
+                "elapsedMs": 22,
+                "roles": {
+                  "browser": {
+                    "count": 1,
+                    "rssBytes": 92520448
+                  },
+                  "gpu": {
+                    "count": 1,
+                    "rssBytes": 57491456
+                  },
+                  "utility": {
+                    "count": 1,
+                    "rssBytes": 41205760
+                  },
+                  "renderer": {
+                    "count": 1,
+                    "rssBytes": 201834496
+                  }
+                },
+                "totalRssBytes": 393052160
+              },
+              {
+                "elapsedMs": 77,
+                "roles": {
+                  "browser": {
+                    "count": 1,
+                    "rssBytes": 92520448
+                  },
+                  "gpu": {
+                    "count": 1,
+                    "rssBytes": 57491456
+                  },
+                  "utility": {
+                    "count": 1,
+                    "rssBytes": 41205760
+                  },
+                  "renderer": {
+                    "count": 1,
+                    "rssBytes": 204242944
+                  }
+                },
+                "totalRssBytes": 395460608
+              },
+              {
+                "elapsedMs": 105,
+                "roles": {
+                  "browser": {
+                    "count": 1,
+                    "rssBytes": 92553216
+                  },
+                  "gpu": {
+                    "count": 1,
+                    "rssBytes": 57491456
+                  },
+                  "utility": {
+                    "count": 1,
+                    "rssBytes": 41205760
+                  },
+                  "renderer": {
+                    "count": 1,
+                    "rssBytes": 203276288
+                  }
+                },
+                "totalRssBytes": 394526720
+              }
+            ],
+            "errors": []
+          }
+        },
+        {
+          "sample": 3,
+          "name": "preview",
+          "elapsedMs": 18.899999618530273,
+          "memory": {
+            "intervalMs": 50,
+            "rssSemantics": "Sum of browser process RSS; shared pages may be counted multiple times. Renderer processes may contain both page and Worker; separate attribution is unavailable.",
+            "samples": [
+              {
+                "elapsedMs": 23,
+                "roles": {
+                  "browser": {
+                    "count": 1,
+                    "rssBytes": 92602368
+                  },
+                  "gpu": {
+                    "count": 1,
+                    "rssBytes": 57491456
+                  },
+                  "utility": {
+                    "count": 1,
+                    "rssBytes": 41205760
+                  },
+                  "renderer": {
+                    "count": 1,
+                    "rssBytes": 203669504
+                  }
+                },
+                "totalRssBytes": 394969088
+              },
+              {
+                "elapsedMs": 66,
+                "roles": {
+                  "browser": {
+                    "count": 1,
+                    "rssBytes": 92618752
+                  },
+                  "gpu": {
+                    "count": 1,
+                    "rssBytes": 57491456
+                  },
+                  "utility": {
+                    "count": 1,
+                    "rssBytes": 41205760
+                  },
+                  "renderer": {
+                    "count": 1,
+                    "rssBytes": 203751424
+                  }
+                },
+                "totalRssBytes": 395067392
+              }
+            ],
+            "errors": []
+          }
+        },
+        {
+          "sample": 3,
+          "name": "replace",
+          "elapsedMs": 58,
+          "memory": {
+            "intervalMs": 50,
+            "rssSemantics": "Sum of browser process RSS; shared pages may be counted multiple times. Renderer processes may contain both page and Worker; separate attribution is unavailable.",
+            "samples": [
+              {
+                "elapsedMs": 23,
+                "roles": {
+                  "browser": {
+                    "count": 1,
+                    "rssBytes": 92618752
+                  },
+                  "gpu": {
+                    "count": 1,
+                    "rssBytes": 57491456
+                  },
+                  "utility": {
+                    "count": 1,
+                    "rssBytes": 41205760
+                  },
+                  "renderer": {
+                    "count": 1,
+                    "rssBytes": 203751424
+                  }
+                },
+                "totalRssBytes": 395067392
+              },
+              {
+                "elapsedMs": 77,
+                "roles": {
+                  "browser": {
+                    "count": 1,
+                    "rssBytes": 92618752
+                  },
+                  "gpu": {
+                    "count": 1,
+                    "rssBytes": 57491456
+                  },
+                  "utility": {
+                    "count": 1,
+                    "rssBytes": 41205760
+                  },
+                  "renderer": {
+                    "count": 1,
+                    "rssBytes": 204849152
+                  }
+                },
+                "totalRssBytes": 396165120
+              },
+              {
+                "elapsedMs": 104,
+                "roles": {
+                  "browser": {
+                    "count": 1,
+                    "rssBytes": 92635136
+                  },
+                  "gpu": {
+                    "count": 1,
+                    "rssBytes": 57491456
+                  },
+                  "utility": {
+                    "count": 1,
+                    "rssBytes": 41205760
+                  },
+                  "renderer": {
+                    "count": 1,
+                    "rssBytes": 203735040
+                  }
+                },
+                "totalRssBytes": 395067392
+              }
+            ],
+            "errors": []
+          }
+        },
+        {
+          "sample": 4,
+          "name": "preview",
+          "elapsedMs": 18.199999809265137,
+          "memory": {
+            "intervalMs": 50,
+            "rssSemantics": "Sum of browser process RSS; shared pages may be counted multiple times. Renderer processes may contain both page and Worker; separate attribution is unavailable.",
+            "samples": [
+              {
+                "elapsedMs": 23,
+                "roles": {
+                  "browser": {
+                    "count": 1,
+                    "rssBytes": 92913664
+                  },
+                  "gpu": {
+                    "count": 1,
+                    "rssBytes": 57491456
+                  },
+                  "utility": {
+                    "count": 1,
+                    "rssBytes": 41533440
+                  },
+                  "renderer": {
+                    "count": 1,
+                    "rssBytes": 203866112
+                  }
+                },
+                "totalRssBytes": 395804672
+              },
+              {
+                "elapsedMs": 65,
+                "roles": {
+                  "browser": {
+                    "count": 1,
+                    "rssBytes": 92930048
+                  },
+                  "gpu": {
+                    "count": 1,
+                    "rssBytes": 57491456
+                  },
+                  "utility": {
+                    "count": 1,
+                    "rssBytes": 41533440
+                  },
+                  "renderer": {
+                    "count": 1,
+                    "rssBytes": 204128256
+                  }
+                },
+                "totalRssBytes": 396083200
+              }
+            ],
+            "errors": []
+          }
+        },
+        {
+          "sample": 4,
+          "name": "replace",
+          "elapsedMs": 59.30000019073486,
+          "memory": {
+            "intervalMs": 50,
+            "rssSemantics": "Sum of browser process RSS; shared pages may be counted multiple times. Renderer processes may contain both page and Worker; separate attribution is unavailable.",
+            "samples": [
+              {
+                "elapsedMs": 23,
+                "roles": {
+                  "browser": {
+                    "count": 1,
+                    "rssBytes": 92930048
+                  },
+                  "gpu": {
+                    "count": 1,
+                    "rssBytes": 57491456
+                  },
+                  "utility": {
+                    "count": 1,
+                    "rssBytes": 41533440
+                  },
+                  "renderer": {
+                    "count": 1,
+                    "rssBytes": 204128256
+                  }
+                },
+                "totalRssBytes": 396083200
+              },
+              {
+                "elapsedMs": 76,
+                "roles": {
+                  "browser": {
+                    "count": 1,
+                    "rssBytes": 93077504
+                  },
+                  "gpu": {
+                    "count": 1,
+                    "rssBytes": 57491456
+                  },
+                  "utility": {
+                    "count": 1,
+                    "rssBytes": 41533440
+                  },
+                  "renderer": {
+                    "count": 1,
+                    "rssBytes": 205275136
+                  }
+                },
+                "totalRssBytes": 397377536
+              },
+              {
+                "elapsedMs": 105,
+                "roles": {
+                  "browser": {
+                    "count": 1,
+                    "rssBytes": 93093888
+                  },
+                  "gpu": {
+                    "count": 1,
+                    "rssBytes": 57491456
+                  },
+                  "utility": {
+                    "count": 1,
+                    "rssBytes": 41533440
+                  },
+                  "renderer": {
+                    "count": 1,
+                    "rssBytes": 204439552
+                  }
+                },
+                "totalRssBytes": 396558336
+              }
+            ],
+            "errors": []
+          }
+        }
+      ],
+      "reopened": 320,
+      "undoneAfterReopen": 320
+    },
+    {
+      "pair": 1,
+      "variant": "baseline",
+      "before": {
+        "verified": 320,
+        "originalRevision": 0,
+        "expectedChanges": 86
+      },
+      "phases": [
+        {
+          "sample": 0,
+          "name": "preview",
+          "elapsedMs": 24.90000057220459,
+          "memory": {
+            "intervalMs": 50,
+            "rssSemantics": "Sum of browser process RSS; shared pages may be counted multiple times. Renderer processes may contain both page and Worker; separate attribution is unavailable.",
+            "samples": [
+              {
+                "elapsedMs": 23,
+                "roles": {
+                  "browser": {
+                    "count": 1,
+                    "rssBytes": 92307456
+                  },
+                  "gpu": {
+                    "count": 1,
+                    "rssBytes": 57344000
+                  },
+                  "utility": {
+                    "count": 1,
+                    "rssBytes": 41058304
+                  },
+                  "renderer": {
+                    "count": 1,
+                    "rssBytes": 206094336
+                  }
+                },
+                "totalRssBytes": 396804096
+              },
+              {
+                "elapsedMs": 73,
+                "roles": {
+                  "browser": {
+                    "count": 1,
+                    "rssBytes": 92307456
+                  },
+                  "gpu": {
+                    "count": 1,
+                    "rssBytes": 57344000
+                  },
+                  "utility": {
+                    "count": 1,
+                    "rssBytes": 41058304
+                  },
+                  "renderer": {
+                    "count": 1,
+                    "rssBytes": 190742528
+                  }
+                },
+                "totalRssBytes": 381452288
+              }
+            ],
+            "errors": []
+          }
+        },
+        {
+          "sample": 0,
+          "name": "replace",
+          "elapsedMs": 77.90000057220459,
+          "memory": {
+            "intervalMs": 50,
+            "rssSemantics": "Sum of browser process RSS; shared pages may be counted multiple times. Renderer processes may contain both page and Worker; separate attribution is unavailable.",
+            "samples": [
+              {
+                "elapsedMs": 22,
+                "roles": {
+                  "browser": {
+                    "count": 1,
+                    "rssBytes": 92307456
+                  },
+                  "gpu": {
+                    "count": 1,
+                    "rssBytes": 57344000
+                  },
+                  "utility": {
+                    "count": 1,
+                    "rssBytes": 41058304
+                  },
+                  "renderer": {
+                    "count": 1,
+                    "rssBytes": 190742528
+                  }
+                },
+                "totalRssBytes": 381452288
+              },
+              {
+                "elapsedMs": 79,
+                "roles": {
+                  "browser": {
+                    "count": 1,
+                    "rssBytes": 92356608
+                  },
+                  "gpu": {
+                    "count": 1,
+                    "rssBytes": 57344000
+                  },
+                  "utility": {
+                    "count": 1,
+                    "rssBytes": 41058304
+                  },
+                  "renderer": {
+                    "count": 1,
+                    "rssBytes": 200851456
+                  }
+                },
+                "totalRssBytes": 391610368
+              },
+              {
+                "elapsedMs": 124,
+                "roles": {
+                  "browser": {
+                    "count": 1,
+                    "rssBytes": 92438528
+                  },
+                  "gpu": {
+                    "count": 1,
+                    "rssBytes": 57344000
+                  },
+                  "utility": {
+                    "count": 1,
+                    "rssBytes": 41058304
+                  },
+                  "renderer": {
+                    "count": 1,
+                    "rssBytes": 197148672
+                  }
+                },
+                "totalRssBytes": 387989504
+              }
+            ],
+            "errors": []
+          }
+        },
+        {
+          "sample": 1,
+          "name": "preview",
+          "elapsedMs": 24.09999942779541,
+          "memory": {
+            "intervalMs": 50,
+            "rssSemantics": "Sum of browser process RSS; shared pages may be counted multiple times. Renderer processes may contain both page and Worker; separate attribution is unavailable.",
+            "samples": [
+              {
+                "elapsedMs": 23,
+                "roles": {
+                  "browser": {
+                    "count": 1,
+                    "rssBytes": 92504064
+                  },
+                  "gpu": {
+                    "count": 1,
+                    "rssBytes": 57344000
+                  },
+                  "utility": {
+                    "count": 1,
+                    "rssBytes": 41058304
+                  },
+                  "renderer": {
+                    "count": 1,
+                    "rssBytes": 200785920
+                  }
+                },
+                "totalRssBytes": 391692288
+              },
+              {
+                "elapsedMs": 72,
+                "roles": {
+                  "browser": {
+                    "count": 1,
+                    "rssBytes": 92520448
+                  },
+                  "gpu": {
+                    "count": 1,
+                    "rssBytes": 57344000
+                  },
+                  "utility": {
+                    "count": 1,
+                    "rssBytes": 41058304
+                  },
+                  "renderer": {
+                    "count": 1,
+                    "rssBytes": 192167936
+                  }
+                },
+                "totalRssBytes": 383090688
+              }
+            ],
+            "errors": []
+          }
+        },
+        {
+          "sample": 1,
+          "name": "replace",
+          "elapsedMs": 78,
+          "memory": {
+            "intervalMs": 50,
+            "rssSemantics": "Sum of browser process RSS; shared pages may be counted multiple times. Renderer processes may contain both page and Worker; separate attribution is unavailable.",
+            "samples": [
+              {
+                "elapsedMs": 23,
+                "roles": {
+                  "browser": {
+                    "count": 1,
+                    "rssBytes": 92536832
+                  },
+                  "gpu": {
+                    "count": 1,
+                    "rssBytes": 57344000
+                  },
+                  "utility": {
+                    "count": 1,
+                    "rssBytes": 41058304
+                  },
+                  "renderer": {
+                    "count": 1,
+                    "rssBytes": 192167936
+                  }
+                },
+                "totalRssBytes": 383107072
+              },
+              {
+                "elapsedMs": 79,
+                "roles": {
+                  "browser": {
+                    "count": 1,
+                    "rssBytes": 92536832
+                  },
+                  "gpu": {
+                    "count": 1,
+                    "rssBytes": 57344000
+                  },
+                  "utility": {
+                    "count": 1,
+                    "rssBytes": 41058304
+                  },
+                  "renderer": {
+                    "count": 1,
+                    "rssBytes": 201195520
+                  }
+                },
+                "totalRssBytes": 392134656
+              },
+              {
+                "elapsedMs": 124,
+                "roles": {
+                  "browser": {
+                    "count": 1,
+                    "rssBytes": 92585984
+                  },
+                  "gpu": {
+                    "count": 1,
+                    "rssBytes": 57344000
+                  },
+                  "utility": {
+                    "count": 1,
+                    "rssBytes": 41058304
+                  },
+                  "renderer": {
+                    "count": 1,
+                    "rssBytes": 198361088
+                  }
+                },
+                "totalRssBytes": 389349376
+              }
+            ],
+            "errors": []
+          }
+        },
+        {
+          "sample": 2,
+          "name": "preview",
+          "elapsedMs": 24.899999618530273,
+          "memory": {
+            "intervalMs": 50,
+            "rssSemantics": "Sum of browser process RSS; shared pages may be counted multiple times. Renderer processes may contain both page and Worker; separate attribution is unavailable.",
+            "samples": [
+              {
+                "elapsedMs": 23,
+                "roles": {
+                  "browser": {
+                    "count": 1,
+                    "rssBytes": 92618752
+                  },
+                  "gpu": {
+                    "count": 1,
+                    "rssBytes": 57344000
+                  },
+                  "utility": {
+                    "count": 1,
+                    "rssBytes": 41058304
+                  },
+                  "renderer": {
+                    "count": 1,
+                    "rssBytes": 201785344
+                  }
+                },
+                "totalRssBytes": 392806400
+              },
+              {
+                "elapsedMs": 71,
+                "roles": {
+                  "browser": {
+                    "count": 1,
+                    "rssBytes": 92618752
+                  },
+                  "gpu": {
+                    "count": 1,
+                    "rssBytes": 57344000
+                  },
+                  "utility": {
+                    "count": 1,
+                    "rssBytes": 41058304
+                  },
+                  "renderer": {
+                    "count": 1,
+                    "rssBytes": 215351296
+                  }
+                },
+                "totalRssBytes": 406372352
+              }
+            ],
+            "errors": []
+          }
+        },
+        {
+          "sample": 2,
+          "name": "replace",
+          "elapsedMs": 77,
+          "memory": {
+            "intervalMs": 50,
+            "rssSemantics": "Sum of browser process RSS; shared pages may be counted multiple times. Renderer processes may contain both page and Worker; separate attribution is unavailable.",
+            "samples": [
+              {
+                "elapsedMs": 22,
+                "roles": {
+                  "browser": {
+                    "count": 1,
+                    "rssBytes": 92618752
+                  },
+                  "gpu": {
+                    "count": 1,
+                    "rssBytes": 57344000
+                  },
+                  "utility": {
+                    "count": 1,
+                    "rssBytes": 41058304
+                  },
+                  "renderer": {
+                    "count": 1,
+                    "rssBytes": 215351296
+                  }
+                },
+                "totalRssBytes": 406372352
+              },
+              {
+                "elapsedMs": 77,
+                "roles": {
+                  "browser": {
+                    "count": 1,
+                    "rssBytes": 92618752
+                  },
+                  "gpu": {
+                    "count": 1,
+                    "rssBytes": 57344000
+                  },
+                  "utility": {
+                    "count": 1,
+                    "rssBytes": 41058304
+                  },
+                  "renderer": {
+                    "count": 1,
+                    "rssBytes": 228687872
+                  }
+                },
+                "totalRssBytes": 419708928
+              },
+              {
+                "elapsedMs": 122,
+                "roles": {
+                  "browser": {
+                    "count": 1,
+                    "rssBytes": 92635136
+                  },
+                  "gpu": {
+                    "count": 1,
+                    "rssBytes": 57344000
+                  },
+                  "utility": {
+                    "count": 1,
+                    "rssBytes": 41058304
+                  },
+                  "renderer": {
+                    "count": 1,
+                    "rssBytes": 222691328
+                  }
+                },
+                "totalRssBytes": 413728768
+              }
+            ],
+            "errors": []
+          }
+        },
+        {
+          "sample": 3,
+          "name": "preview",
+          "elapsedMs": 24.5,
+          "memory": {
+            "intervalMs": 50,
+            "rssSemantics": "Sum of browser process RSS; shared pages may be counted multiple times. Renderer processes may contain both page and Worker; separate attribution is unavailable.",
+            "samples": [
+              {
+                "elapsedMs": 23,
+                "roles": {
+                  "browser": {
+                    "count": 1,
+                    "rssBytes": 92684288
+                  },
+                  "gpu": {
+                    "count": 1,
+                    "rssBytes": 57344000
+                  },
+                  "utility": {
+                    "count": 1,
+                    "rssBytes": 41058304
+                  },
+                  "renderer": {
+                    "count": 1,
+                    "rssBytes": 247332864
+                  }
+                },
+                "totalRssBytes": 438419456
+              },
+              {
+                "elapsedMs": 72,
+                "roles": {
+                  "browser": {
+                    "count": 1,
+                    "rssBytes": 92700672
+                  },
+                  "gpu": {
+                    "count": 1,
+                    "rssBytes": 57344000
+                  },
+                  "utility": {
+                    "count": 1,
+                    "rssBytes": 41058304
+                  },
+                  "renderer": {
+                    "count": 1,
+                    "rssBytes": 222068736
+                  }
+                },
+                "totalRssBytes": 413171712
+              }
+            ],
+            "errors": []
+          }
+        },
+        {
+          "sample": 3,
+          "name": "replace",
+          "elapsedMs": 77.30000019073486,
+          "memory": {
+            "intervalMs": 50,
+            "rssSemantics": "Sum of browser process RSS; shared pages may be counted multiple times. Renderer processes may contain both page and Worker; separate attribution is unavailable.",
+            "samples": [
+              {
+                "elapsedMs": 23,
+                "roles": {
+                  "browser": {
+                    "count": 1,
+                    "rssBytes": 92700672
+                  },
+                  "gpu": {
+                    "count": 1,
+                    "rssBytes": 57344000
+                  },
+                  "utility": {
+                    "count": 1,
+                    "rssBytes": 41058304
+                  },
+                  "renderer": {
+                    "count": 1,
+                    "rssBytes": 222068736
+                  }
+                },
+                "totalRssBytes": 413171712
+              },
+              {
+                "elapsedMs": 77,
+                "roles": {
+                  "browser": {
+                    "count": 1,
+                    "rssBytes": 92913664
+                  },
+                  "gpu": {
+                    "count": 1,
+                    "rssBytes": 57344000
+                  },
+                  "utility": {
+                    "count": 1,
+                    "rssBytes": 41418752
+                  },
+                  "renderer": {
+                    "count": 1,
+                    "rssBytes": 236109824
+                  }
+                },
+                "totalRssBytes": 427786240
+              },
+              {
+                "elapsedMs": 123,
+                "roles": {
+                  "browser": {
+                    "count": 1,
+                    "rssBytes": 92930048
+                  },
+                  "gpu": {
+                    "count": 1,
+                    "rssBytes": 57344000
+                  },
+                  "utility": {
+                    "count": 1,
+                    "rssBytes": 41418752
+                  },
+                  "renderer": {
+                    "count": 1,
+                    "rssBytes": 230326272
+                  }
+                },
+                "totalRssBytes": 422019072
+              }
+            ],
+            "errors": []
+          }
+        },
+        {
+          "sample": 4,
+          "name": "preview",
+          "elapsedMs": 24.300000190734863,
+          "memory": {
+            "intervalMs": 50,
+            "rssSemantics": "Sum of browser process RSS; shared pages may be counted multiple times. Renderer processes may contain both page and Worker; separate attribution is unavailable.",
+            "samples": [
+              {
+                "elapsedMs": 23,
+                "roles": {
+                  "browser": {
+                    "count": 1,
+                    "rssBytes": 92962816
+                  },
+                  "gpu": {
+                    "count": 1,
+                    "rssBytes": 57344000
+                  },
+                  "utility": {
+                    "count": 1,
+                    "rssBytes": 41418752
+                  },
+                  "renderer": {
+                    "count": 1,
+                    "rssBytes": 254984192
+                  }
+                },
+                "totalRssBytes": 446709760
+              },
+              {
+                "elapsedMs": 70,
+                "roles": {
+                  "browser": {
+                    "count": 1,
+                    "rssBytes": 92962816
+                  },
+                  "gpu": {
+                    "count": 1,
+                    "rssBytes": 57344000
+                  },
+                  "utility": {
+                    "count": 1,
+                    "rssBytes": 41418752
+                  },
+                  "renderer": {
+                    "count": 1,
+                    "rssBytes": 233766912
+                  }
+                },
+                "totalRssBytes": 425492480
+              }
+            ],
+            "errors": []
+          }
+        },
+        {
+          "sample": 4,
+          "name": "replace",
+          "elapsedMs": 76.80000019073486,
+          "memory": {
+            "intervalMs": 50,
+            "rssSemantics": "Sum of browser process RSS; shared pages may be counted multiple times. Renderer processes may contain both page and Worker; separate attribution is unavailable.",
+            "samples": [
+              {
+                "elapsedMs": 23,
+                "roles": {
+                  "browser": {
+                    "count": 1,
+                    "rssBytes": 92962816
+                  },
+                  "gpu": {
+                    "count": 1,
+                    "rssBytes": 57344000
+                  },
+                  "utility": {
+                    "count": 1,
+                    "rssBytes": 41418752
+                  },
+                  "renderer": {
+                    "count": 1,
+                    "rssBytes": 233766912
+                  }
+                },
+                "totalRssBytes": 425492480
+              },
+              {
+                "elapsedMs": 78,
+                "roles": {
+                  "browser": {
+                    "count": 1,
+                    "rssBytes": 92962816
+                  },
+                  "gpu": {
+                    "count": 1,
+                    "rssBytes": 57344000
+                  },
+                  "utility": {
+                    "count": 1,
+                    "rssBytes": 41418752
+                  },
+                  "renderer": {
+                    "count": 1,
+                    "rssBytes": 237699072
+                  }
+                },
+                "totalRssBytes": 429424640
+              },
+              {
+                "elapsedMs": 123,
+                "roles": {
+                  "browser": {
+                    "count": 1,
+                    "rssBytes": 92995584
+                  },
+                  "gpu": {
+                    "count": 1,
+                    "rssBytes": 57344000
+                  },
+                  "utility": {
+                    "count": 1,
+                    "rssBytes": 41418752
+                  },
+                  "renderer": {
+                    "count": 1,
+                    "rssBytes": 243171328
+                  }
+                },
+                "totalRssBytes": 434929664
+              }
+            ],
+            "errors": []
+          }
+        }
+      ],
+      "reopened": 320,
+      "undoneAfterReopen": 320
+    },
+    {
+      "pair": 2,
+      "variant": "baseline",
+      "before": {
+        "verified": 320,
+        "originalRevision": 0,
+        "expectedChanges": 86
+      },
+      "phases": [
+        {
+          "sample": 0,
+          "name": "preview",
+          "elapsedMs": 26.699999809265137,
+          "memory": {
+            "intervalMs": 50,
+            "rssSemantics": "Sum of browser process RSS; shared pages may be counted multiple times. Renderer processes may contain both page and Worker; separate attribution is unavailable.",
+            "samples": [
+              {
+                "elapsedMs": 24,
+                "roles": {
+                  "browser": {
+                    "count": 1,
+                    "rssBytes": 92209152
+                  },
+                  "gpu": {
+                    "count": 1,
+                    "rssBytes": 57294848
+                  },
+                  "utility": {
+                    "count": 1,
+                    "rssBytes": 41238528
+                  },
+                  "renderer": {
+                    "count": 1,
+                    "rssBytes": 206028800
+                  }
+                },
+                "totalRssBytes": 396771328
+              },
+              {
+                "elapsedMs": 75,
+                "roles": {
+                  "browser": {
+                    "count": 1,
+                    "rssBytes": 92225536
+                  },
+                  "gpu": {
+                    "count": 1,
+                    "rssBytes": 57294848
+                  },
+                  "utility": {
+                    "count": 1,
+                    "rssBytes": 41238528
+                  },
+                  "renderer": {
+                    "count": 1,
+                    "rssBytes": 190316544
+                  }
+                },
+                "totalRssBytes": 381075456
+              }
+            ],
+            "errors": []
+          }
+        },
+        {
+          "sample": 0,
+          "name": "replace",
+          "elapsedMs": 78.30000019073486,
+          "memory": {
+            "intervalMs": 50,
+            "rssSemantics": "Sum of browser process RSS; shared pages may be counted multiple times. Renderer processes may contain both page and Worker; separate attribution is unavailable.",
+            "samples": [
+              {
+                "elapsedMs": 23,
+                "roles": {
+                  "browser": {
+                    "count": 1,
+                    "rssBytes": 92225536
+                  },
+                  "gpu": {
+                    "count": 1,
+                    "rssBytes": 57294848
+                  },
+                  "utility": {
+                    "count": 1,
+                    "rssBytes": 41238528
+                  },
+                  "renderer": {
+                    "count": 1,
+                    "rssBytes": 190316544
+                  }
+                },
+                "totalRssBytes": 381075456
+              },
+              {
+                "elapsedMs": 78,
+                "roles": {
+                  "browser": {
+                    "count": 1,
+                    "rssBytes": 92225536
+                  },
+                  "gpu": {
+                    "count": 1,
+                    "rssBytes": 57294848
+                  },
+                  "utility": {
+                    "count": 1,
+                    "rssBytes": 41238528
+                  },
+                  "renderer": {
+                    "count": 1,
+                    "rssBytes": 197558272
+                  }
+                },
+                "totalRssBytes": 388317184
+              },
+              {
+                "elapsedMs": 124,
+                "roles": {
+                  "browser": {
+                    "count": 1,
+                    "rssBytes": 92340224
+                  },
+                  "gpu": {
+                    "count": 1,
+                    "rssBytes": 57294848
+                  },
+                  "utility": {
+                    "count": 1,
+                    "rssBytes": 41238528
+                  },
+                  "renderer": {
+                    "count": 1,
+                    "rssBytes": 197263360
+                  }
+                },
+                "totalRssBytes": 388136960
+              }
+            ],
+            "errors": []
+          }
+        },
+        {
+          "sample": 1,
+          "name": "preview",
+          "elapsedMs": 24.200000762939453,
+          "memory": {
+            "intervalMs": 50,
+            "rssSemantics": "Sum of browser process RSS; shared pages may be counted multiple times. Renderer processes may contain both page and Worker; separate attribution is unavailable.",
+            "samples": [
+              {
+                "elapsedMs": 22,
+                "roles": {
+                  "browser": {
+                    "count": 1,
+                    "rssBytes": 92356608
+                  },
+                  "gpu": {
+                    "count": 1,
+                    "rssBytes": 57294848
+                  },
+                  "utility": {
+                    "count": 1,
+                    "rssBytes": 41238528
+                  },
+                  "renderer": {
+                    "count": 1,
+                    "rssBytes": 198082560
+                  }
+                },
+                "totalRssBytes": 388972544
+              },
+              {
+                "elapsedMs": 70,
+                "roles": {
+                  "browser": {
+                    "count": 1,
+                    "rssBytes": 92372992
+                  },
+                  "gpu": {
+                    "count": 1,
+                    "rssBytes": 57294848
+                  },
+                  "utility": {
+                    "count": 1,
+                    "rssBytes": 41238528
+                  },
+                  "renderer": {
+                    "count": 1,
+                    "rssBytes": 204734464
+                  }
+                },
+                "totalRssBytes": 395640832
+              }
+            ],
+            "errors": []
+          }
+        },
+        {
+          "sample": 1,
+          "name": "replace",
+          "elapsedMs": 78.39999961853027,
+          "memory": {
+            "intervalMs": 50,
+            "rssSemantics": "Sum of browser process RSS; shared pages may be counted multiple times. Renderer processes may contain both page and Worker; separate attribution is unavailable.",
+            "samples": [
+              {
+                "elapsedMs": 22,
+                "roles": {
+                  "browser": {
+                    "count": 1,
+                    "rssBytes": 92389376
+                  },
+                  "gpu": {
+                    "count": 1,
+                    "rssBytes": 57294848
+                  },
+                  "utility": {
+                    "count": 1,
+                    "rssBytes": 41238528
+                  },
+                  "renderer": {
+                    "count": 1,
+                    "rssBytes": 204734464
+                  }
+                },
+                "totalRssBytes": 395657216
+              },
+              {
+                "elapsedMs": 78,
+                "roles": {
+                  "browser": {
+                    "count": 1,
+                    "rssBytes": 92389376
+                  },
+                  "gpu": {
+                    "count": 1,
+                    "rssBytes": 57294848
+                  },
+                  "utility": {
+                    "count": 1,
+                    "rssBytes": 41238528
+                  },
+                  "renderer": {
+                    "count": 1,
+                    "rssBytes": 209928192
+                  }
+                },
+                "totalRssBytes": 400850944
+              },
+              {
+                "elapsedMs": 124,
+                "roles": {
+                  "browser": {
+                    "count": 1,
+                    "rssBytes": 92454912
+                  },
+                  "gpu": {
+                    "count": 1,
+                    "rssBytes": 57294848
+                  },
+                  "utility": {
+                    "count": 1,
+                    "rssBytes": 41238528
+                  },
+                  "renderer": {
+                    "count": 1,
+                    "rssBytes": 206274560
+                  }
+                },
+                "totalRssBytes": 397262848
+              }
+            ],
+            "errors": []
+          }
+        },
+        {
+          "sample": 2,
+          "name": "preview",
+          "elapsedMs": 23.799999237060547,
+          "memory": {
+            "intervalMs": 50,
+            "rssSemantics": "Sum of browser process RSS; shared pages may be counted multiple times. Renderer processes may contain both page and Worker; separate attribution is unavailable.",
+            "samples": [
+              {
+                "elapsedMs": 22,
+                "roles": {
+                  "browser": {
+                    "count": 1,
+                    "rssBytes": 92487680
+                  },
+                  "gpu": {
+                    "count": 1,
+                    "rssBytes": 57294848
+                  },
+                  "utility": {
+                    "count": 1,
+                    "rssBytes": 41238528
+                  },
+                  "renderer": {
+                    "count": 1,
+                    "rssBytes": 209797120
+                  }
+                },
+                "totalRssBytes": 400818176
+              },
+              {
+                "elapsedMs": 70,
+                "roles": {
+                  "browser": {
+                    "count": 1,
+                    "rssBytes": 92487680
+                  },
+                  "gpu": {
+                    "count": 1,
+                    "rssBytes": 57294848
+                  },
+                  "utility": {
+                    "count": 1,
+                    "rssBytes": 41238528
+                  },
+                  "renderer": {
+                    "count": 1,
+                    "rssBytes": 219217920
+                  }
+                },
+                "totalRssBytes": 410238976
+              }
+            ],
+            "errors": []
+          }
+        },
+        {
+          "sample": 2,
+          "name": "replace",
+          "elapsedMs": 76.39999961853027,
+          "memory": {
+            "intervalMs": 50,
+            "rssSemantics": "Sum of browser process RSS; shared pages may be counted multiple times. Renderer processes may contain both page and Worker; separate attribution is unavailable.",
+            "samples": [
+              {
+                "elapsedMs": 22,
+                "roles": {
+                  "browser": {
+                    "count": 1,
+                    "rssBytes": 92487680
+                  },
+                  "gpu": {
+                    "count": 1,
+                    "rssBytes": 57294848
+                  },
+                  "utility": {
+                    "count": 1,
+                    "rssBytes": 41238528
+                  },
+                  "renderer": {
+                    "count": 1,
+                    "rssBytes": 219217920
+                  }
+                },
+                "totalRssBytes": 410238976
+              },
+              {
+                "elapsedMs": 77,
+                "roles": {
+                  "browser": {
+                    "count": 1,
+                    "rssBytes": 93044736
+                  },
+                  "gpu": {
+                    "count": 1,
+                    "rssBytes": 57294848
+                  },
+                  "utility": {
+                    "count": 1,
+                    "rssBytes": 41238528
+                  },
+                  "renderer": {
+                    "count": 1,
+                    "rssBytes": 232767488
+                  }
+                },
+                "totalRssBytes": 424345600
+              },
+              {
+                "elapsedMs": 122,
+                "roles": {
+                  "browser": {
+                    "count": 1,
+                    "rssBytes": 92536832
+                  },
+                  "gpu": {
+                    "count": 1,
+                    "rssBytes": 57294848
+                  },
+                  "utility": {
+                    "count": 1,
+                    "rssBytes": 41238528
+                  },
+                  "renderer": {
+                    "count": 1,
+                    "rssBytes": 224477184
+                  }
+                },
+                "totalRssBytes": 415547392
+              }
+            ],
+            "errors": []
+          }
+        },
+        {
+          "sample": 3,
+          "name": "preview",
+          "elapsedMs": 24.399999618530273,
+          "memory": {
+            "intervalMs": 50,
+            "rssSemantics": "Sum of browser process RSS; shared pages may be counted multiple times. Renderer processes may contain both page and Worker; separate attribution is unavailable.",
+            "samples": [
+              {
+                "elapsedMs": 23,
+                "roles": {
+                  "browser": {
+                    "count": 1,
+                    "rssBytes": 92585984
+                  },
+                  "gpu": {
+                    "count": 1,
+                    "rssBytes": 57294848
+                  },
+                  "utility": {
+                    "count": 1,
+                    "rssBytes": 41238528
+                  },
+                  "renderer": {
+                    "count": 1,
+                    "rssBytes": 249331712
+                  }
+                },
+                "totalRssBytes": 440451072
+              },
+              {
+                "elapsedMs": 71,
+                "roles": {
+                  "browser": {
+                    "count": 1,
+                    "rssBytes": 92602368
+                  },
+                  "gpu": {
+                    "count": 1,
+                    "rssBytes": 57294848
+                  },
+                  "utility": {
+                    "count": 1,
+                    "rssBytes": 41238528
+                  },
+                  "renderer": {
+                    "count": 1,
+                    "rssBytes": 233963520
+                  }
+                },
+                "totalRssBytes": 425099264
+              }
+            ],
+            "errors": []
+          }
+        },
+        {
+          "sample": 3,
+          "name": "replace",
+          "elapsedMs": 76.69999980926514,
+          "memory": {
+            "intervalMs": 50,
+            "rssSemantics": "Sum of browser process RSS; shared pages may be counted multiple times. Renderer processes may contain both page and Worker; separate attribution is unavailable.",
+            "samples": [
+              {
+                "elapsedMs": 23,
+                "roles": {
+                  "browser": {
+                    "count": 1,
+                    "rssBytes": 92602368
+                  },
+                  "gpu": {
+                    "count": 1,
+                    "rssBytes": 57294848
+                  },
+                  "utility": {
+                    "count": 1,
+                    "rssBytes": 41238528
+                  },
+                  "renderer": {
+                    "count": 1,
+                    "rssBytes": 233963520
+                  }
+                },
+                "totalRssBytes": 425099264
+              },
+              {
+                "elapsedMs": 77,
+                "roles": {
+                  "browser": {
+                    "count": 1,
+                    "rssBytes": 92798976
+                  },
+                  "gpu": {
+                    "count": 1,
+                    "rssBytes": 57294848
+                  },
+                  "utility": {
+                    "count": 1,
+                    "rssBytes": 41582592
+                  },
+                  "renderer": {
+                    "count": 1,
+                    "rssBytes": 241008640
+                  }
+                },
+                "totalRssBytes": 432685056
+              },
+              {
+                "elapsedMs": 123,
+                "roles": {
+                  "browser": {
+                    "count": 1,
+                    "rssBytes": 92815360
+                  },
+                  "gpu": {
+                    "count": 1,
+                    "rssBytes": 57294848
+                  },
+                  "utility": {
+                    "count": 1,
+                    "rssBytes": 41582592
+                  },
+                  "renderer": {
+                    "count": 1,
+                    "rssBytes": 238518272
+                  }
+                },
+                "totalRssBytes": 430211072
+              }
+            ],
+            "errors": []
+          }
+        },
+        {
+          "sample": 4,
+          "name": "preview",
+          "elapsedMs": 24.100000381469727,
+          "memory": {
+            "intervalMs": 50,
+            "rssSemantics": "Sum of browser process RSS; shared pages may be counted multiple times. Renderer processes may contain both page and Worker; separate attribution is unavailable.",
+            "samples": [
+              {
+                "elapsedMs": 22,
+                "roles": {
+                  "browser": {
+                    "count": 1,
+                    "rssBytes": 92848128
+                  },
+                  "gpu": {
+                    "count": 1,
+                    "rssBytes": 57294848
+                  },
+                  "utility": {
+                    "count": 1,
+                    "rssBytes": 41582592
+                  },
+                  "renderer": {
+                    "count": 1,
+                    "rssBytes": 246693888
+                  }
+                },
+                "totalRssBytes": 438419456
+              },
+              {
+                "elapsedMs": 70,
+                "roles": {
+                  "browser": {
+                    "count": 1,
+                    "rssBytes": 92848128
+                  },
+                  "gpu": {
+                    "count": 1,
+                    "rssBytes": 57294848
+                  },
+                  "utility": {
+                    "count": 1,
+                    "rssBytes": 41582592
+                  },
+                  "renderer": {
+                    "count": 1,
+                    "rssBytes": 235683840
+                  }
+                },
+                "totalRssBytes": 427409408
+              }
+            ],
+            "errors": []
+          }
+        },
+        {
+          "sample": 4,
+          "name": "replace",
+          "elapsedMs": 76.39999961853027,
+          "memory": {
+            "intervalMs": 50,
+            "rssSemantics": "Sum of browser process RSS; shared pages may be counted multiple times. Renderer processes may contain both page and Worker; separate attribution is unavailable.",
+            "samples": [
+              {
+                "elapsedMs": 24,
+                "roles": {
+                  "browser": {
+                    "count": 1,
+                    "rssBytes": 92848128
+                  },
+                  "gpu": {
+                    "count": 1,
+                    "rssBytes": 57294848
+                  },
+                  "utility": {
+                    "count": 1,
+                    "rssBytes": 41582592
+                  },
+                  "renderer": {
+                    "count": 1,
+                    "rssBytes": 235683840
+                  }
+                },
+                "totalRssBytes": 427409408
+              },
+              {
+                "elapsedMs": 77,
+                "roles": {
+                  "browser": {
+                    "count": 1,
+                    "rssBytes": 92864512
+                  },
+                  "gpu": {
+                    "count": 1,
+                    "rssBytes": 57294848
+                  },
+                  "utility": {
+                    "count": 1,
+                    "rssBytes": 41582592
+                  },
+                  "renderer": {
+                    "count": 1,
+                    "rssBytes": 240517120
+                  }
+                },
+                "totalRssBytes": 432259072
+              },
+              {
+                "elapsedMs": 124,
+                "roles": {
+                  "browser": {
+                    "count": 1,
+                    "rssBytes": 92880896
+                  },
+                  "gpu": {
+                    "count": 1,
+                    "rssBytes": 57294848
+                  },
+                  "utility": {
+                    "count": 1,
+                    "rssBytes": 41582592
+                  },
+                  "renderer": {
+                    "count": 1,
+                    "rssBytes": 245989376
+                  }
+                },
+                "totalRssBytes": 437747712
+              }
+            ],
+            "errors": []
+          }
+        }
+      ],
+      "reopened": 320,
+      "undoneAfterReopen": 320
+    },
+    {
+      "pair": 2,
+      "variant": "candidate",
+      "before": {
+        "verified": 320,
+        "originalRevision": 0,
+        "expectedChanges": 86
+      },
+      "phases": [
+        {
+          "sample": 0,
+          "name": "preview",
+          "elapsedMs": 18.600000381469727,
+          "memory": {
+            "intervalMs": 50,
+            "rssSemantics": "Sum of browser process RSS; shared pages may be counted multiple times. Renderer processes may contain both page and Worker; separate attribution is unavailable.",
+            "samples": [
+              {
+                "elapsedMs": 23,
+                "roles": {
+                  "browser": {
+                    "count": 1,
+                    "rssBytes": 92225536
+                  },
+                  "gpu": {
+                    "count": 1,
+                    "rssBytes": 57278464
+                  },
+                  "utility": {
+                    "count": 1,
+                    "rssBytes": 41140224
+                  },
+                  "renderer": {
+                    "count": 1,
+                    "rssBytes": 181665792
+                  }
+                },
+                "totalRssBytes": 372310016
+              },
+              {
+                "elapsedMs": 66,
+                "roles": {
+                  "browser": {
+                    "count": 1,
+                    "rssBytes": 92258304
+                  },
+                  "gpu": {
+                    "count": 1,
+                    "rssBytes": 57278464
+                  },
+                  "utility": {
+                    "count": 1,
+                    "rssBytes": 41140224
+                  },
+                  "renderer": {
+                    "count": 1,
+                    "rssBytes": 186384384
+                  }
+                },
+                "totalRssBytes": 377061376
+              }
+            ],
+            "errors": []
+          }
+        },
+        {
+          "sample": 0,
+          "name": "replace",
+          "elapsedMs": 59.79999923706055,
+          "memory": {
+            "intervalMs": 50,
+            "rssSemantics": "Sum of browser process RSS; shared pages may be counted multiple times. Renderer processes may contain both page and Worker; separate attribution is unavailable.",
+            "samples": [
+              {
+                "elapsedMs": 23,
+                "roles": {
+                  "browser": {
+                    "count": 1,
+                    "rssBytes": 92258304
+                  },
+                  "gpu": {
+                    "count": 1,
+                    "rssBytes": 57278464
+                  },
+                  "utility": {
+                    "count": 1,
+                    "rssBytes": 41140224
+                  },
+                  "renderer": {
+                    "count": 1,
+                    "rssBytes": 186384384
+                  }
+                },
+                "totalRssBytes": 377061376
+              },
+              {
+                "elapsedMs": 76,
+                "roles": {
+                  "browser": {
+                    "count": 1,
+                    "rssBytes": 92274688
+                  },
+                  "gpu": {
+                    "count": 1,
+                    "rssBytes": 57278464
+                  },
+                  "utility": {
+                    "count": 1,
+                    "rssBytes": 41140224
+                  },
+                  "renderer": {
+                    "count": 1,
+                    "rssBytes": 185892864
+                  }
+                },
+                "totalRssBytes": 376586240
+              },
+              {
+                "elapsedMs": 106,
+                "roles": {
+                  "browser": {
+                    "count": 1,
+                    "rssBytes": 92438528
+                  },
+                  "gpu": {
+                    "count": 1,
+                    "rssBytes": 57278464
+                  },
+                  "utility": {
+                    "count": 1,
+                    "rssBytes": 41140224
+                  },
+                  "renderer": {
+                    "count": 1,
+                    "rssBytes": 190529536
+                  }
+                },
+                "totalRssBytes": 381386752
+              }
+            ],
+            "errors": []
+          }
+        },
+        {
+          "sample": 1,
+          "name": "preview",
+          "elapsedMs": 18.40000057220459,
+          "memory": {
+            "intervalMs": 50,
+            "rssSemantics": "Sum of browser process RSS; shared pages may be counted multiple times. Renderer processes may contain both page and Worker; separate attribution is unavailable.",
+            "samples": [
+              {
+                "elapsedMs": 23,
+                "roles": {
+                  "browser": {
+                    "count": 1,
+                    "rssBytes": 92454912
+                  },
+                  "gpu": {
+                    "count": 1,
+                    "rssBytes": 57278464
+                  },
+                  "utility": {
+                    "count": 1,
+                    "rssBytes": 41140224
+                  },
+                  "renderer": {
+                    "count": 1,
+                    "rssBytes": 185286656
+                  }
+                },
+                "totalRssBytes": 376160256
+              },
+              {
+                "elapsedMs": 65,
+                "roles": {
+                  "browser": {
+                    "count": 1,
+                    "rssBytes": 92487680
+                  },
+                  "gpu": {
+                    "count": 1,
+                    "rssBytes": 57278464
+                  },
+                  "utility": {
+                    "count": 1,
+                    "rssBytes": 41140224
+                  },
+                  "renderer": {
+                    "count": 1,
+                    "rssBytes": 186122240
+                  }
+                },
+                "totalRssBytes": 377028608
+              }
+            ],
+            "errors": []
+          }
+        },
+        {
+          "sample": 1,
+          "name": "replace",
+          "elapsedMs": 61.89999961853027,
+          "memory": {
+            "intervalMs": 50,
+            "rssSemantics": "Sum of browser process RSS; shared pages may be counted multiple times. Renderer processes may contain both page and Worker; separate attribution is unavailable.",
+            "samples": [
+              {
+                "elapsedMs": 25,
+                "roles": {
+                  "browser": {
+                    "count": 1,
+                    "rssBytes": 92487680
+                  },
+                  "gpu": {
+                    "count": 1,
+                    "rssBytes": 57278464
+                  },
+                  "utility": {
+                    "count": 1,
+                    "rssBytes": 41140224
+                  },
+                  "renderer": {
+                    "count": 1,
+                    "rssBytes": 186122240
+                  }
+                },
+                "totalRssBytes": 377028608
+              },
+              {
+                "elapsedMs": 80,
+                "roles": {
+                  "browser": {
+                    "count": 1,
+                    "rssBytes": 92504064
+                  },
+                  "gpu": {
+                    "count": 1,
+                    "rssBytes": 57278464
+                  },
+                  "utility": {
+                    "count": 1,
+                    "rssBytes": 41140224
+                  },
+                  "renderer": {
+                    "count": 1,
+                    "rssBytes": 187351040
+                  }
+                },
+                "totalRssBytes": 378273792
+              },
+              {
+                "elapsedMs": 110,
+                "roles": {
+                  "browser": {
+                    "count": 1,
+                    "rssBytes": 92536832
+                  },
+                  "gpu": {
+                    "count": 1,
+                    "rssBytes": 57278464
+                  },
+                  "utility": {
+                    "count": 1,
+                    "rssBytes": 41140224
+                  },
+                  "renderer": {
+                    "count": 1,
+                    "rssBytes": 188514304
+                  }
+                },
+                "totalRssBytes": 379469824
+              }
+            ],
+            "errors": []
+          }
+        },
+        {
+          "sample": 2,
+          "name": "preview",
+          "elapsedMs": 19,
+          "memory": {
+            "intervalMs": 50,
+            "rssSemantics": "Sum of browser process RSS; shared pages may be counted multiple times. Renderer processes may contain both page and Worker; separate attribution is unavailable.",
+            "samples": [
+              {
+                "elapsedMs": 22,
+                "roles": {
+                  "browser": {
+                    "count": 1,
+                    "rssBytes": 92569600
+                  },
+                  "gpu": {
+                    "count": 1,
+                    "rssBytes": 57278464
+                  },
+                  "utility": {
+                    "count": 1,
+                    "rssBytes": 41140224
+                  },
+                  "renderer": {
+                    "count": 1,
+                    "rssBytes": 191971328
+                  }
+                },
+                "totalRssBytes": 382959616
+              },
+              {
+                "elapsedMs": 65,
+                "roles": {
+                  "browser": {
+                    "count": 1,
+                    "rssBytes": 92569600
+                  },
+                  "gpu": {
+                    "count": 1,
+                    "rssBytes": 57278464
+                  },
+                  "utility": {
+                    "count": 1,
+                    "rssBytes": 41140224
+                  },
+                  "renderer": {
+                    "count": 1,
+                    "rssBytes": 194871296
+                  }
+                },
+                "totalRssBytes": 385859584
+              }
+            ],
+            "errors": []
+          }
+        },
+        {
+          "sample": 2,
+          "name": "replace",
+          "elapsedMs": 62.29999923706055,
+          "memory": {
+            "intervalMs": 50,
+            "rssSemantics": "Sum of browser process RSS; shared pages may be counted multiple times. Renderer processes may contain both page and Worker; separate attribution is unavailable.",
+            "samples": [
+              {
+                "elapsedMs": 23,
+                "roles": {
+                  "browser": {
+                    "count": 1,
+                    "rssBytes": 92569600
+                  },
+                  "gpu": {
+                    "count": 1,
+                    "rssBytes": 57278464
+                  },
+                  "utility": {
+                    "count": 1,
+                    "rssBytes": 41140224
+                  },
+                  "renderer": {
+                    "count": 1,
+                    "rssBytes": 194871296
+                  }
+                },
+                "totalRssBytes": 385859584
+              },
+              {
+                "elapsedMs": 78,
+                "roles": {
+                  "browser": {
+                    "count": 1,
+                    "rssBytes": 92585984
+                  },
+                  "gpu": {
+                    "count": 1,
+                    "rssBytes": 57278464
+                  },
+                  "utility": {
+                    "count": 1,
+                    "rssBytes": 41140224
+                  },
+                  "renderer": {
+                    "count": 1,
+                    "rssBytes": 196689920
+                  }
+                },
+                "totalRssBytes": 387694592
+              },
+              {
+                "elapsedMs": 109,
+                "roles": {
+                  "browser": {
+                    "count": 1,
+                    "rssBytes": 92602368
+                  },
+                  "gpu": {
+                    "count": 1,
+                    "rssBytes": 57278464
+                  },
+                  "utility": {
+                    "count": 1,
+                    "rssBytes": 41140224
+                  },
+                  "renderer": {
+                    "count": 1,
+                    "rssBytes": 199802880
+                  }
+                },
+                "totalRssBytes": 390823936
+              }
+            ],
+            "errors": []
+          }
+        },
+        {
+          "sample": 3,
+          "name": "preview",
+          "elapsedMs": 19.600000381469727,
+          "memory": {
+            "intervalMs": 50,
+            "rssSemantics": "Sum of browser process RSS; shared pages may be counted multiple times. Renderer processes may contain both page and Worker; separate attribution is unavailable.",
+            "samples": [
+              {
+                "elapsedMs": 23,
+                "roles": {
+                  "browser": {
+                    "count": 1,
+                    "rssBytes": 92651520
+                  },
+                  "gpu": {
+                    "count": 1,
+                    "rssBytes": 57278464
+                  },
+                  "utility": {
+                    "count": 1,
+                    "rssBytes": 41140224
+                  },
+                  "renderer": {
+                    "count": 1,
+                    "rssBytes": 222494720
+                  }
+                },
+                "totalRssBytes": 413564928
+              },
+              {
+                "elapsedMs": 67,
+                "roles": {
+                  "browser": {
+                    "count": 1,
+                    "rssBytes": 92651520
+                  },
+                  "gpu": {
+                    "count": 1,
+                    "rssBytes": 57278464
+                  },
+                  "utility": {
+                    "count": 1,
+                    "rssBytes": 41140224
+                  },
+                  "renderer": {
+                    "count": 1,
+                    "rssBytes": 205455360
+                  }
+                },
+                "totalRssBytes": 396525568
+              }
+            ],
+            "errors": []
+          }
+        },
+        {
+          "sample": 3,
+          "name": "replace",
+          "elapsedMs": 60.19999980926514,
+          "memory": {
+            "intervalMs": 50,
+            "rssSemantics": "Sum of browser process RSS; shared pages may be counted multiple times. Renderer processes may contain both page and Worker; separate attribution is unavailable.",
+            "samples": [
+              {
+                "elapsedMs": 23,
+                "roles": {
+                  "browser": {
+                    "count": 1,
+                    "rssBytes": 92651520
+                  },
+                  "gpu": {
+                    "count": 1,
+                    "rssBytes": 57278464
+                  },
+                  "utility": {
+                    "count": 1,
+                    "rssBytes": 41140224
+                  },
+                  "renderer": {
+                    "count": 1,
+                    "rssBytes": 205455360
+                  }
+                },
+                "totalRssBytes": 396525568
+              },
+              {
+                "elapsedMs": 78,
+                "roles": {
+                  "browser": {
+                    "count": 1,
+                    "rssBytes": 92651520
+                  },
+                  "gpu": {
+                    "count": 1,
+                    "rssBytes": 57278464
+                  },
+                  "utility": {
+                    "count": 1,
+                    "rssBytes": 41140224
+                  },
+                  "renderer": {
+                    "count": 1,
+                    "rssBytes": 205471744
+                  }
+                },
+                "totalRssBytes": 396541952
+              },
+              {
+                "elapsedMs": 108,
+                "roles": {
+                  "browser": {
+                    "count": 1,
+                    "rssBytes": 92684288
+                  },
+                  "gpu": {
+                    "count": 1,
+                    "rssBytes": 57278464
+                  },
+                  "utility": {
+                    "count": 1,
+                    "rssBytes": 41140224
+                  },
+                  "renderer": {
+                    "count": 1,
+                    "rssBytes": 208797696
+                  }
+                },
+                "totalRssBytes": 399900672
+              }
+            ],
+            "errors": []
+          }
+        },
+        {
+          "sample": 4,
+          "name": "preview",
+          "elapsedMs": 19.5,
+          "memory": {
+            "intervalMs": 50,
+            "rssSemantics": "Sum of browser process RSS; shared pages may be counted multiple times. Renderer processes may contain both page and Worker; separate attribution is unavailable.",
+            "samples": [
+              {
+                "elapsedMs": 24,
+                "roles": {
+                  "browser": {
+                    "count": 1,
+                    "rssBytes": 92897280
+                  },
+                  "gpu": {
+                    "count": 1,
+                    "rssBytes": 57278464
+                  },
+                  "utility": {
+                    "count": 1,
+                    "rssBytes": 41484288
+                  },
+                  "renderer": {
+                    "count": 1,
+                    "rssBytes": 236912640
+                  }
+                },
+                "totalRssBytes": 428572672
+              },
+              {
+                "elapsedMs": 68,
+                "roles": {
+                  "browser": {
+                    "count": 1,
+                    "rssBytes": 92930048
+                  },
+                  "gpu": {
+                    "count": 1,
+                    "rssBytes": 57278464
+                  },
+                  "utility": {
+                    "count": 1,
+                    "rssBytes": 41484288
+                  },
+                  "renderer": {
+                    "count": 1,
+                    "rssBytes": 209862656
+                  }
+                },
+                "totalRssBytes": 401555456
+              }
+            ],
+            "errors": []
+          }
+        },
+        {
+          "sample": 4,
+          "name": "replace",
+          "elapsedMs": 60.80000019073486,
+          "memory": {
+            "intervalMs": 50,
+            "rssSemantics": "Sum of browser process RSS; shared pages may be counted multiple times. Renderer processes may contain both page and Worker; separate attribution is unavailable.",
+            "samples": [
+              {
+                "elapsedMs": 23,
+                "roles": {
+                  "browser": {
+                    "count": 1,
+                    "rssBytes": 92930048
+                  },
+                  "gpu": {
+                    "count": 1,
+                    "rssBytes": 57278464
+                  },
+                  "utility": {
+                    "count": 1,
+                    "rssBytes": 41484288
+                  },
+                  "renderer": {
+                    "count": 1,
+                    "rssBytes": 209862656
+                  }
+                },
+                "totalRssBytes": 401555456
+              },
+              {
+                "elapsedMs": 77,
+                "roles": {
+                  "browser": {
+                    "count": 1,
+                    "rssBytes": 93061120
+                  },
+                  "gpu": {
+                    "count": 1,
+                    "rssBytes": 57278464
+                  },
+                  "utility": {
+                    "count": 1,
+                    "rssBytes": 41484288
+                  },
+                  "renderer": {
+                    "count": 1,
+                    "rssBytes": 209960960
+                  }
+                },
+                "totalRssBytes": 401784832
+              },
+              {
+                "elapsedMs": 108,
+                "roles": {
+                  "browser": {
+                    "count": 1,
+                    "rssBytes": 93093888
+                  },
+                  "gpu": {
+                    "count": 1,
+                    "rssBytes": 57278464
+                  },
+                  "utility": {
+                    "count": 1,
+                    "rssBytes": 41484288
+                  },
+                  "renderer": {
+                    "count": 1,
+                    "rssBytes": 214466560
+                  }
+                },
+                "totalRssBytes": 406323200
+              }
+            ],
+            "errors": []
+          }
+        }
+      ],
+      "reopened": 320,
+      "undoneAfterReopen": 320
+    }
+  ],
+  "browser": "153.0.8010.12"
+}
