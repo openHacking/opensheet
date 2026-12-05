@@ -3,6 +3,7 @@ import {
   encodeWorkbookFile,
   decodeWorkbookFile,
   decodeFileMetadata,
+  decodeFileCells,
   validateCompressedFileMetadata,
 } from '../packages/core/src/file-codec.js';
 import { createSnapshot } from '../packages/core/src/model.js';
@@ -1246,6 +1247,22 @@ describe('native column files and binary pages', () => {
     ).toEqual(cells);
     expect(page.dependencies['0:3']).toBeTruthy();
     expect(Object.is((page.cell(0)!.input as { value: number }).value, -0)).toBe(true);
+  });
+  it('checks every packed scalar slot while retaining only annotated cells', () => {
+    const numbers = { positions: [0, 1, 2], values: [7, 4, 0] };
+    const decode = (data: import('../packages/core/src/file-codec.js').FileBlockData) =>
+      decodeFileCells({ row: 0, column: 0, data }, ['s'], new Set([0]), new Set([0, 1, 2]), true);
+    expect(decode({ numbers, styles: [[1, 1, 0]], negativeZero: [2] })).toEqual({
+      '0:1': { rowId: 0, columnId: 1, input: { type: 'number', value: 4 }, styleId: 's' },
+    });
+    expect(() => decode({ numbers, blanks: [0] })).toThrow('Duplicate or out-of-axis cell');
+    expect(() => decode({ numbers: { positions: [3], values: [1] } })).toThrow(
+      'Duplicate or out-of-axis cell',
+    );
+    expect(() => decode({ numbers, notes: { positions: [3], values: ['orphan'] } })).toThrow(
+      'Duplicate or orphan property',
+    );
+    expect(() => decode({ numbers, negativeZero: [1] })).toThrow('Invalid negative zero');
   });
   it('keeps the edit planning charge identical to expanded page JSON', () => {
     const cells: Record<string, import('@opensheetjs/core').CellRecord> = {};

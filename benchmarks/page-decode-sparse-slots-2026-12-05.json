@@ -1,0 +1,290 @@
+{
+  "startedAt": "2026-12-05T12:09:34.834Z",
+  "source": {
+    "algorithm": "sha256-path-length-content-v1",
+    "files": 513,
+    "sha256": "183ff609e9dc129da172aad12f4cb32d1a53eb5de2aa933db75904e38bb3571a"
+  },
+  "baselineCommit": "c5f4fefc61876547ebc9c76cb8b95f73d014028b",
+  "hashes": {
+    "previous": "ccd32e71f7ed8df6b71983ef4f23a15487439ba5bc790133bac146e5d5d2937c",
+    "current": "e0b76caa6d86373fa8e4909bb6c1f25433a01db37d224bd7fa5e371b57b478bc"
+  },
+  "node": "v22.19.0",
+  "cpu": "Apple M4",
+  "platform": "darwin/arm64/25.5.0",
+  "scope": "Six alternating paired rounds per headless browser; 16 mixed scalar pages of 2048 cells each, decode only. All decoded values and counts are checked after timing. Previous uses the two codec modules from the specified commit with current dependencies. Excludes Worker, IndexedDB, paint, metadata/formulas, process memory, other devices and end-to-end latency.",
+  "results": [
+    {
+      "engine": "chromium",
+      "version": "153.0.8010.12",
+      "rounds": [
+        [
+          {
+            "variant": "previous",
+            "ms": 14.300000190734863,
+            "pages": 16,
+            "cells": 32768
+          },
+          {
+            "variant": "current",
+            "ms": 10.59999942779541,
+            "pages": 16,
+            "cells": 32768
+          }
+        ],
+        [
+          {
+            "variant": "current",
+            "ms": 5.300000190734863,
+            "pages": 16,
+            "cells": 32768
+          },
+          {
+            "variant": "previous",
+            "ms": 7.299999237060547,
+            "pages": 16,
+            "cells": 32768
+          }
+        ],
+        [
+          {
+            "variant": "previous",
+            "ms": 6.40000057220459,
+            "pages": 16,
+            "cells": 32768
+          },
+          {
+            "variant": "current",
+            "ms": 6.90000057220459,
+            "pages": 16,
+            "cells": 32768
+          }
+        ],
+        [
+          {
+            "variant": "current",
+            "ms": 4.699999809265137,
+            "pages": 16,
+            "cells": 32768
+          },
+          {
+            "variant": "previous",
+            "ms": 6.09999942779541,
+            "pages": 16,
+            "cells": 32768
+          }
+        ],
+        [
+          {
+            "variant": "previous",
+            "ms": 5.899999618530273,
+            "pages": 16,
+            "cells": 32768
+          },
+          {
+            "variant": "current",
+            "ms": 6,
+            "pages": 16,
+            "cells": 32768
+          }
+        ],
+        [
+          {
+            "variant": "current",
+            "ms": 4.800000190734863,
+            "pages": 16,
+            "cells": 32768
+          },
+          {
+            "variant": "previous",
+            "ms": 4.800000190734863,
+            "pages": 16,
+            "cells": 32768
+          }
+        ]
+      ]
+    },
+    {
+      "engine": "firefox",
+      "version": "155.0",
+      "rounds": [
+        [
+          {
+            "variant": "previous",
+            "ms": 16,
+            "pages": 16,
+            "cells": 32768
+          },
+          {
+            "variant": "current",
+            "ms": 14,
+            "pages": 16,
+            "cells": 32768
+          }
+        ],
+        [
+          {
+            "variant": "current",
+            "ms": 8,
+            "pages": 16,
+            "cells": 32768
+          },
+          {
+            "variant": "previous",
+            "ms": 14,
+            "pages": 16,
+            "cells": 32768
+          }
+        ],
+        [
+          {
+            "variant": "previous",
+            "ms": 12,
+            "pages": 16,
+            "cells": 32768
+          },
+          {
+            "variant": "current",
+            "ms": 8,
+            "pages": 16,
+            "cells": 32768
+          }
+        ],
+        [
+          {
+            "variant": "current",
+            "ms": 6,
+            "pages": 16,
+            "cells": 32768
+          },
+          {
+            "variant": "previous",
+            "ms": 13,
+            "pages": 16,
+            "cells": 32768
+          }
+        ],
+        [
+          {
+            "variant": "previous",
+            "ms": 10,
+            "pages": 16,
+            "cells": 32768
+          },
+          {
+            "variant": "current",
+            "ms": 7,
+            "pages": 16,
+            "cells": 32768
+          }
+        ],
+        [
+          {
+            "variant": "current",
+            "ms": 6,
+            "pages": 16,
+            "cells": 32768
+          },
+          {
+            "variant": "previous",
+            "ms": 9,
+            "pages": 16,
+            "cells": 32768
+          }
+        ]
+      ]
+    },
+    {
+      "engine": "webkit",
+      "version": "26.6",
+      "rounds": [
+        [
+          {
+            "variant": "previous",
+            "ms": 16,
+            "pages": 16,
+            "cells": 32768
+          },
+          {
+            "variant": "current",
+            "ms": 14,
+            "pages": 16,
+            "cells": 32768
+          }
+        ],
+        [
+          {
+            "variant": "current",
+            "ms": 6,
+            "pages": 16,
+            "cells": 32768
+          },
+          {
+            "variant": "previous",
+            "ms": 8,
+            "pages": 16,
+            "cells": 32768
+          }
+        ],
+        [
+          {
+            "variant": "previous",
+            "ms": 7,
+            "pages": 16,
+            "cells": 32768
+          },
+          {
+            "variant": "current",
+            "ms": 4,
+            "pages": 16,
+            "cells": 32768
+          }
+        ],
+        [
+          {
+            "variant": "current",
+            "ms": 5,
+            "pages": 16,
+            "cells": 32768
+          },
+          {
+            "variant": "previous",
+            "ms": 7,
+            "pages": 16,
+            "cells": 32768
+          }
+        ],
+        [
+          {
+            "variant": "previous",
+            "ms": 6,
+            "pages": 16,
+            "cells": 32768
+          },
+          {
+            "variant": "current",
+            "ms": 4,
+            "pages": 16,
+            "cells": 32768
+          }
+        ],
+        [
+          {
+            "variant": "current",
+            "ms": 5,
+            "pages": 16,
+            "cells": 32768
+          },
+          {
+            "variant": "previous",
+            "ms": 6,
+            "pages": 16,
+            "cells": 32768
+          }
+        ]
+      ]
+    }
+  ],
+  "finishedAt": "2026-12-05T12:09:39.197Z"
+}

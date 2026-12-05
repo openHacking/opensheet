@@ -1,13 +1,17 @@
 import { build } from 'esbuild';
 import { chromium, firefox, webkit } from '@playwright/test';
 import { createHash } from 'node:crypto';
+import { execFileSync } from 'node:child_process';
 import { readFileSync, writeFileSync } from 'node:fs';
 import { cpus, release } from 'node:os';
 import { resolve } from 'node:path';
 import { sourceFingerprint } from './benchmark-fingerprint.mjs';
 
-const output = process.argv[2];
-if (!output) throw new Error('Usage: node scripts/page-decode-paired-benchmark.mjs NEW_REPORT');
+const [output, baselineRef] = process.argv.slice(2);
+if (!output)
+  throw new Error(
+    'Usage: node scripts/page-decode-paired-benchmark.mjs NEW_REPORT [BASELINE_COMMIT]',
+  );
 const blockPath = resolve('packages/core/src/block-codec.ts');
 const filePath = resolve('packages/core/src/file-codec.ts');
 const currentBlock = readFileSync(blockPath, 'utf8');
@@ -20,10 +24,23 @@ const start = currentFile.indexOf(
 );
 const end = currentFile.indexOf('\n}\nexport function encodeWorkbookFile', start);
 if (start < 0 || end < 0) throw new Error('Cannot reconstruct previous cell table');
-const previousFile =
-  currentFile.slice(0, start) +
-  '  return Object.fromEntries(\n    [...cells.values()].map((cell) => [key(cell.rowId, cell.columnId), cell]),\n  );' +
-  currentFile.slice(end);
+const baselineCommit = baselineRef
+  ? execFileSync('git', ['rev-parse', '--verify', '--end-of-options', `${baselineRef}^{commit}`], {
+      encoding: 'utf8',
+    }).trim()
+  : undefined;
+const fromBaseline = (path) =>
+  execFileSync('git', ['show', `${baselineCommit}:packages/core/src/${path}`], {
+    encoding: 'utf8',
+  });
+const previousBlock = baselineCommit
+  ? fromBaseline('block-codec.ts')
+  : currentBlock.replace(call, '');
+const previousFile = baselineCommit
+  ? fromBaseline('file-codec.ts')
+  : currentFile.slice(0, start) +
+    '  return Object.fromEntries(\n    [...cells.values()].map((cell) => [key(cell.rowId, cell.columnId), cell]),\n  );' +
+    currentFile.slice(end);
 const scripts = {},
   hashes = {};
 for (const variant of ['previous', 'current']) {
@@ -42,7 +59,7 @@ for (const variant of ['previous', 'current']) {
             contents:
               args.path === blockPath
                 ? variant === 'previous'
-                  ? currentBlock.replace(call, '')
+                  ? previousBlock
                   : currentBlock
                 : variant === 'previous'
                   ? previousFile
@@ -60,12 +77,17 @@ for (const variant of ['previous', 'current']) {
 const report = {
   startedAt: new Date().toISOString(),
   source: sourceFingerprint(),
+  ...(baselineCommit ? { baselineCommit } : {}),
   hashes,
   node: process.version,
   cpu: cpus()[0]?.model,
   platform: `${process.platform}/${process.arch}/${release()}`,
   scope:
-    'Six alternating paired rounds per headless browser; 16 mixed scalar pages of 2048 cells each, decode only. All decoded values and counts are checked after timing. Previous reconstructs the full temporary cell table, not a prior commit. Excludes Worker, IndexedDB, paint, metadata/formulas, process memory, other devices and end-to-end latency.',
+    'Six alternating paired rounds per headless browser; 16 mixed scalar pages of 2048 cells each, decode only. All decoded values and counts are checked after timing. ' +
+    (baselineCommit
+      ? 'Previous uses the two codec modules from the specified commit with current dependencies. '
+      : 'Previous reconstructs the full temporary cell table. ') +
+    'Excludes Worker, IndexedDB, paint, metadata/formulas, process memory, other devices and end-to-end latency.',
   results: [],
 };
 const save = (flag = 'w') =>

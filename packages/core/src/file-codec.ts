@@ -236,23 +236,44 @@ export function decodeFileCells(
     'Block outside identity space',
   );
   const cells = new Map<number, CellRecord>();
-  const create = (offset: number, input: CellInput) => {
-    const rowId = row * 64 + Math.floor(offset / 32),
-      columnId = column * 32 + (offset % 32);
+  // Packed pages already keep scalar values in columns. Retain cell objects only
+  // for metadata, formulas and blanks, while validating occupancy for every slot.
+  const marks = sparse ? new Uint8Array(2048) : undefined;
+  const retained = 1;
+  const occupied = 2;
+  if (marks) {
+    for (const [start, count] of data.styles ?? []) marks.fill(retained, start, start + count);
+    for (const col of [data.notes, data.links, data.formats, data.cached])
+      for (const offset of col?.positions ?? []) marks[offset] = retained;
+    for (const offset of data.negativeZero ?? []) marks[offset] = retained;
+  }
+  const reserve = (offset: number) => {
     assert(
-      !cells.has(offset) && (!rows || rows.has(rowId)) && (!columns || columns.has(columnId)),
+      !(marks ? marks[offset] & occupied : cells.has(offset)) &&
+        (!rows || rows.has(row * 64 + Math.floor(offset / 32))) &&
+        (!columns || columns.has(column * 32 + (offset % 32))),
       'INVALID_ARGUMENT',
       'Duplicate or out-of-axis cell',
     );
-    const cell = { rowId, columnId, input };
-    cells.set(offset, cell);
-    return cell;
+    if (marks) marks[offset] |= occupied;
+  };
+  const create = (offset: number, input: CellInput) => {
+    reserve(offset);
+    cells.set(offset, {
+      rowId: row * 64 + Math.floor(offset / 32),
+      columnId: column * 32 + (offset % 32),
+      input,
+    });
   };
   for (const [type, name] of Object.entries(inputColumns)) {
     const col = (data as any)[name];
     if (!col) continue;
     assert(col.positions.length === col.values.length, 'INVALID_ARGUMENT', 'Column lengths differ');
-    col.positions.forEach((offset: number, i: number) =>
+    col.positions.forEach((offset: number, i: number) => {
+      if (marks && type !== 'formula' && !(marks[offset] & retained)) {
+        reserve(offset);
+        return;
+      }
       create(
         offset,
         type === 'formula'
@@ -260,8 +281,8 @@ export function decodeFileCells(
           : type === 'error'
             ? { type, code: col.values[i] }
             : ({ type, value: col.values[i] } as CellInput),
-      ),
-    );
+      );
+    });
   }
   for (const offset of data.blanks ?? []) create(offset, { type: 'blank' });
   const zero = (positions: number[] | undefined, cached: boolean) => {

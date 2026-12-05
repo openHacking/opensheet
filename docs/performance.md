@@ -1,5 +1,11 @@
 # Performance Lab protocol
 
+## Sparse cell objects during packed page decode (2026-12-05)
+
+Packed pages already hold scalar values in typed columns. The decoder now validates all positions using slot flags and allocates cell objects for formulas, blanks and positions with metadata or negative-zero markers. It preserves the existing duplicate, axis, orphan-property and negative-zero checks.
+
+Six alternating pairs per browser decode 16 pages with 32,768 mixed scalar cells and verify every decoded value. The median for the prior codec from `c5f4fef` and the updated codec was 6.25 → 5.65 ms in Chromium, 12.5 → 7.5 ms in Firefox, and 7 → 5 ms in WebKit. These local decode-only samples omit IndexedDB, rendering and process or Worker heap, so they provide no estimate of the memory reduction during capacity verification. [Raw samples](../benchmarks/page-decode-sparse-slots-2026-12-05.json), [harness](../scripts/page-decode-paired-benchmark.mjs).
+
 ## Capacity memory by page and Worker isolate (2026-12-05)
 
 The capacity CLI's Chromium `--worker-heap` option samples the main page and the dedicated storage Worker through separate CDP targets, without requesting garbage collection. It records the phase, round and target inventory before and after each sample. Samples that cross phase or target changes are retained with a transition status and excluded from the phase maxima. The storage Worker bundle matches the previous capacity run. The page build adds opt-in phase markers.
