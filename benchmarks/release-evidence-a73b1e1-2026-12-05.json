@@ -1,0 +1,249 @@
+{
+  "packageSourceCommit": "a73b1e19d3c10909bc3ee72a77661ab9813ab120",
+  "candidateVersion": "0.2.0-dev.0",
+  "platform": "darwin",
+  "arch": "arm64",
+  "node": "v22.19.0",
+  "pnpm": "10.22.0",
+  "builds": {
+    "matchingCleanRuns": 2,
+    "source": {
+      "files": 249,
+      "sha256": "f324a0d13d9d2e9bd9e5d2e7562cc5b6cf99414b8b72a2d60975bb095b4a0a59"
+    }
+  },
+  "installedConsumer": {
+    "imported": 10,
+    "values": [
+      [
+        7,
+        8
+      ]
+    ],
+    "printPages": 1,
+    "types": "passed"
+  },
+  "reviewedApi": {
+    "previousVersions": [
+      "0.1.1"
+    ],
+    "previousArchivePinsMatched": 10,
+    "addedExports": 144,
+    "changedDeclarations": 43,
+    "removedExports": 0,
+    "sha256": "00ba6fd06ab9a8569781454d77b1d27447214d2c4ebcc21b000b8926a2dc42ee",
+    "previousReviewRejected": true
+  },
+  "generatedContracts": {
+    "schemas": 5,
+    "schemaVersions": [
+      3,
+      4,
+      5,
+      6
+    ],
+    "commands": 37,
+    "sheetMethods": 7
+  },
+  "historicalPrintBackups": [
+    {
+      "engine": "chromium",
+      "browser": "153.0.8010.12",
+      "printCompatibility": {
+        "schema": 3,
+        "osb": "OSB\u0003",
+        "settings": {
+          "paper": "A5",
+          "orientation": "landscape",
+          "scale": 75,
+          "repeatRows": [
+            0,
+            1
+          ],
+          "rowBreaks": [
+            7
+          ],
+          "range": {
+            "startRow": 0,
+            "startColumn": 0,
+            "endRow": 14,
+            "endColumn": 3
+          }
+        },
+        "rejected": {
+          "json": "INVALID_ARGUMENT",
+          "binary": "INVALID_ARGUMENT"
+        },
+        "storesUnchanged": true,
+        "revisionUnchanged": true,
+        "value": "before",
+        "redo": true,
+        "redone": "after",
+        "afterClearing": {
+          "json": [
+            [
+              7,
+              5,
+              12
+            ]
+          ],
+          "binary": [
+            [
+              7,
+              5,
+              12
+            ]
+          ]
+        }
+      }
+    },
+    {
+      "engine": "firefox",
+      "browser": "155.0",
+      "printCompatibility": {
+        "schema": 3,
+        "osb": "OSB\u0003",
+        "settings": {
+          "paper": "A5",
+          "orientation": "landscape",
+          "scale": 75,
+          "repeatRows": [
+            0,
+            1
+          ],
+          "rowBreaks": [
+            7
+          ],
+          "range": {
+            "startRow": 0,
+            "startColumn": 0,
+            "endRow": 14,
+            "endColumn": 3
+          }
+        },
+        "rejected": {
+          "json": "INVALID_ARGUMENT",
+          "binary": "INVALID_ARGUMENT"
+        },
+        "storesUnchanged": true,
+        "revisionUnchanged": true,
+        "value": "before",
+        "redo": true,
+        "redone": "after",
+        "afterClearing": {
+          "json": [
+            [
+              7,
+              5,
+              12
+            ]
+          ],
+          "binary": [
+            [
+              7,
+              5,
+              12
+            ]
+          ]
+        }
+      }
+    },
+    {
+      "engine": "webkit",
+      "browser": "26.6",
+      "printCompatibility": {
+        "schema": 3,
+        "osb": "OSB\u0003",
+        "settings": {
+          "paper": "A5",
+          "orientation": "landscape",
+          "scale": 75,
+          "repeatRows": [
+            0,
+            1
+          ],
+          "rowBreaks": [
+            7
+          ],
+          "range": {
+            "startRow": 0,
+            "startColumn": 0,
+            "endRow": 14,
+            "endColumn": 3
+          }
+        },
+        "rejected": {
+          "json": "INVALID_ARGUMENT",
+          "binary": "INVALID_ARGUMENT"
+        },
+        "storesUnchanged": true,
+        "revisionUnchanged": true,
+        "value": "before",
+        "redo": true,
+        "redone": "after",
+        "afterClearing": {
+          "json": [
+            [
+              7,
+              5,
+              12
+            ]
+          ],
+          "binary": [
+            [
+              7,
+              5,
+              12
+            ]
+          ]
+        }
+      }
+    }
+  ],
+  "browserConsumerCases": {
+    "framework": 18,
+    "esbuild": 3,
+    "vite": 3,
+    "lazy-xlsx": 3
+  },
+  "manifestSha256": "d2c48d95330b5ec1c18a24b2814fd30e7481ef87736f9155e4774e1e9a242bea",
+  "evidenceSha256": {
+    "evidence/api.json": "00ba6fd06ab9a8569781454d77b1d27447214d2c4ebcc21b000b8926a2dc42ee",
+    "evidence/clean.json": "789865798020ae50c5f443503ad073176d6e9e42d74ec796cb50869b05944e28",
+    "evidence/consumer-lock.yaml": "e6b13e8f1c2cbd11590e0065669d01f1ecc8b779d6ed5e4132f52f4047797da4",
+    "evidence/consumer.json": "8b7a19bcac6241f5ae85100d838dcbca2a4e65cd2e515c03409ce47258619837",
+    "evidence/esbuild.consumer-lock.yaml": "b6bff7935b59c47b6b7bc63893a0afd2c93ac197930d11e1587c543e7c3abaf3",
+    "evidence/esbuild.json": "68304f61425ac981d4be366a6f9a2f6ef4ab9f83f377de698b3540f51d18e4d5",
+    "evidence/framework.consumer-lock.yaml": "97fc06b32733fb490176464788d2a7362949b11acb2fc54672a589ef4657a54e",
+    "evidence/framework.json": "9a934fb49cdde7f83079136e7cb7b8647343b6f5b6be2527000c10921b624751",
+    "evidence/historical.json": "b8ead2e6fbc185486b6ac62250cb454f22726d3c2e3f13cbc3de8956d8fa2776",
+    "evidence/historical.new-consumer-lock.yaml": "311d60e49491f25ea01659f7c5ec9673740def8cc21bbdb0468548ba53fe33ac",
+    "evidence/historical.old-consumer-lock.yaml": "873f2e417e59b1be2e55b8f1ed403b94075948190de62c439ec6f84d4b9a83c0",
+    "evidence/lazy-xlsx.consumer-lock.yaml": "c5e93c3e9feb2b2bde3081dd28d0378fd6de3b29f5d4138f510ef0d989558b99",
+    "evidence/lazy-xlsx.json": "08e312fec7be1684cfe72c804070853a4aae0c241270fceb0ec3c56671c19b6c",
+    "evidence/vite.consumer-lock.yaml": "69f5e995d524e419679025a34a494c28d6692abb9a50709ec43ca6e8537e082c",
+    "evidence/vite.json": "8054c44857f591f8e43a44c505b411086f263db95f86e53f11e67646b3e0123e"
+  },
+  "archiveSha256": {
+    "@opensheetjs/adapter-sheetjs": "77b1d0c6d72996c11e7f37dde10bc303676cb48178dcfac3ce4d196b23ecbfd8",
+    "@opensheetjs/core": "35dc62655c7aa83e722c73356b05e7c84d132ec84294cc353224b2b7cfbfcd7d",
+    "@opensheetjs/formats": "282b26c6a555a9848f76ce9ae9b22c0e1b871d917be2e535d3a4794ee17ce7f0",
+    "@opensheetjs/formula": "7d06c97927e387980d3963fa3821db7eae099ceed7064ad261fb33e8b98b03ef",
+    "opensheet": "7ccde304cb708645ad188f7b79f3eef9684c78472caea86efdf66e072329a5b5",
+    "@opensheetjs/plugin-sdk": "2c53275ca06482de102898151b6f81ffaeb9e152e6b8076f58741c30d47d9328",
+    "@opensheetjs/react": "3b319e6605fe7673a9e03fbfd20219ad89753f1553f6af82429e771a02909668",
+    "@opensheetjs/renderer": "45839ce01b12e143804ac51b3e888964f9837e2bdd58f749113f9586c8f0a33c",
+    "@opensheetjs/testing": "73809356e177fea34d3a64c47569c57f47d9e79f62ae26380b07338691842097",
+    "@opensheetjs/vue": "22b4a292879d9a7f0a5cfc88b24b140646c7da2e741cbe7b0077980b46b8e1d2"
+  },
+  "rehearsal": {
+    "sha256": "5b5c4f067511ea72a7fa6250cedef057717cdfc12754352ddf7b1088634a41f3",
+    "bundleRelocated": true,
+    "npm": "11.6.0",
+    "dryRunArchives": 10,
+    "registryAbsent": 10,
+    "tagBaselineConflicts": 0,
+    "published": false
+  },
+  "scope": "Development package build and same-host verification. The reviewed API and candidate package inputs match the named commit. This rehearsal provides no stable release or publication approval."
+}

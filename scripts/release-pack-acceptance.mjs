@@ -167,14 +167,20 @@ if(typeof document!=='undefined'||typeof Worker!=='undefined'||typeof indexedDB!
 for(const name of names) { const module=await import(name); if(!Object.keys(module).length)throw Error('Empty package '+name); }
 const {createWorkbookFile,encodeFileCells,FileReader}=await import('@opensheetjs/core');
 const {toSheetJS,fromSheetJS}=await import('@opensheetjs/adapter-sheetjs');
-const {exportRange}=await import('@opensheetjs/formats');
+const {exportPrint,exportRange}=await import('@opensheetjs/formats');
 const file=createWorkbookFile({sheets:[{name:'Data',rows:2,columns:2}]});
 file.sheets[0].blocks=[{row:0,column:0,data:encodeFileCells([{rowId:0,columnId:0,input:{type:'number',value:7}},{rowId:0,columnId:1,input:{type:'formula',expression:'A1+1'}}],new Map())}];
 const reader=new FileReader(file);const values=reader.getSheetById(file.sheets[0].id).range('A1:B1').getValues();reader.dispose();
 if(JSON.stringify(values)!=='[[7,8]]')throw Error('Bad formula result');
 const converted=fromSheetJS(toSheetJS(file).workbook).file;if(converted.sheets.length!==1)throw Error('Bad adapter conversion');
 if(!exportRange(file,{sheetId:file.sheets[0].id,format:'csv'}).text.includes('7'))throw Error('Bad table export');
-console.log(JSON.stringify({imported:names.length,values}));`;
+const sheet=file.sheets[0];
+sheet.printSettings={range:{startRow:0,startColumn:0,endRow:1,endColumn:1},paper:'A5'};
+const printed=exportPrint(file,{sheetId:sheet.id});
+if(printed.report.pages!==1||!printed.text.includes('data-cell="A1"')||printed.text.includes('data-cell="B1"'))throw Error('Bad print range');
+const printName=toSheetJS(file).workbook.Workbook.Names.find((name)=>name.Name==='_xlnm.Print_Area');
+if(printName?.Sheet!==0||printName.Ref!=="'Data'!$A$1:$A$1")throw Error('Missing scoped print name');
+console.log(JSON.stringify({imported:names.length,values,printPages:printed.report.pages}));`;
   writeFileSync(join(consumer, 'check.mjs'), script);
   const result = JSON.parse(
     execFileSync(process.execPath, [join(consumer, 'check.mjs')], {
@@ -182,7 +188,7 @@ console.log(JSON.stringify({imported:names.length,values}));`;
       encoding: 'utf8',
     }),
   );
-  assert.deepEqual(result, { imported: directories.length, values: [[7, 8]] });
+  assert.deepEqual(result, { imported: directories.length, values: [[7, 8]], printPages: 1 });
   for (const file of [
     'contract-schemas.mjs',
     'preview-contract.mjs',
@@ -255,10 +261,10 @@ console.log(JSON.stringify({imported:names.length,values}));`;
   );
   save();
   const types = `
-import {createWorkbookFile, FileReader, type Workbook, type WorkbookFile} from '@opensheetjs/core';
+import {createWorkbookFile, FileReader, type PrintSettings, type Workbook, type WorkbookFile} from '@opensheetjs/core';
 import {parseFormula, evaluateFormula} from '@opensheetjs/formula';
 import {toSheetJS} from '@opensheetjs/adapter-sheetjs';
-import {exportRange} from '@opensheetjs/formats';
+import {exportPrint, exportRange, type PrintLayout} from '@opensheetjs/formats';
 import {createOpenSheet} from 'opensheet';
 import {OpenSheetView as ReactView} from '@opensheetjs/react';
 import {OpenSheetView as VueView} from '@opensheetjs/vue';
@@ -270,7 +276,9 @@ const reader = new FileReader(file);
 type Sheet = ReturnType<Workbook['getSheets']>[number];
 type SheetMethod = { [K in keyof Sheet]-?: Sheet[K] extends (...args: never[]) => unknown ? K : never }[keyof Sheet];
 const sheetMethods: SheetMethod[] = ${JSON.stringify(manifest.sheetMethods)};
-void [reader,toSheetJS(file),exportRange,createOpenSheet,ReactView,VueView,CanvasGrid,definePlugin,normalizedSnapshot(file),evaluateFormula(parseFormula('1+1'),()=>null),sheetMethods];
+const settings: PrintSettings = {paper:'A5'};
+const layout: PrintLayout = settings;
+void [reader,toSheetJS(file),exportRange,exportPrint(file,{sheetId:file.sheets[0].id,layout}),createOpenSheet,ReactView,VueView,CanvasGrid,definePlugin,normalizedSnapshot(file),evaluateFormula(parseFormula('1+1'),()=>null),sheetMethods];
 `;
   writeFileSync(join(consumer, 'consumer.mts'), types);
   execFileSync(

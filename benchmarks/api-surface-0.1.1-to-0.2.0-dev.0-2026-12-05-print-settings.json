@@ -1,0 +1,3313 @@
+{
+  "schemaVersion": 1,
+  "typescript": "5.9.3",
+  "previous": {
+    "@opensheetjs/adapter-sheetjs": {
+      "file": "adapter-sheetjs.tgz",
+      "version": "0.1.1",
+      "integrity": "sha512-+iTEoEYzqft6mT2WCPF/s98JxG8lzkCk6D8/onTeaQeA2vEMnI7me/GQB+B4hk0IPqnkWwub+V7V2pQFWg7OTw=="
+    },
+    "@opensheetjs/core": {
+      "file": "core.tgz",
+      "version": "0.1.1",
+      "integrity": "sha512-7Sin0Eh6nJMDyoLU7oEjifEIOXZHgZujuEvVheUChWCqbXPOMtJ3zIptiBehiJfUDNxsOuKBLuSJxcFmW4nyFw=="
+    },
+    "@opensheetjs/formats": {
+      "file": "formats.tgz",
+      "version": "0.1.1",
+      "integrity": "sha512-LP/8jdJkk8TDlNrKWd77EIeiFBB1KVwne41s53XMCFNPG7bTZSOvB9RExBXrgx/PXB1GQS/uXKrhz9ZvR1nbsQ=="
+    },
+    "@opensheetjs/formula": {
+      "file": "formula.tgz",
+      "version": "0.1.1",
+      "integrity": "sha512-qVAxfDb4WZZrZqONEKlkRYu5C94Am6gsFY+rV2MLad//jhRvJfycqk2vuNIX5de0D0EJOouXKuMqqKDgwysC2Q=="
+    },
+    "@opensheetjs/plugin-sdk": {
+      "file": "plugin-sdk.tgz",
+      "version": "0.1.1",
+      "integrity": "sha512-e21yx2IRADg7ZaWBHJaMXmN+OUzIM1dj6par75BlPAHTFdrjPc7T5nq2L8crsIZCnWnlFvRJsQnYNzf8TKTntQ=="
+    },
+    "@opensheetjs/react": {
+      "file": "react.tgz",
+      "version": "0.1.1",
+      "integrity": "sha512-LtpiisdyGm6LPPjowLuH8gCwTS7lZyi+q5AZS+J6th6SzncZZhoKDG9q4zqoY79RVAWbnQJumdB8jPBfMnkenA=="
+    },
+    "@opensheetjs/renderer": {
+      "file": "renderer.tgz",
+      "version": "0.1.1",
+      "integrity": "sha512-i9zJo4mtwaGixMViAdGvqRZh4Zj1OJRm7xaPVTZlo6Pjjk/DdZGZisD+3JwgUqGTZaeqa0I5EX5r8zUiaD5+sA=="
+    },
+    "@opensheetjs/testing": {
+      "file": "testing.tgz",
+      "version": "0.1.1",
+      "integrity": "sha512-CjQHkceeRF+kE+u+IY1Kr6PkfkB1aBA/mqgBwmKlAMm00QJ1OfWhZtzshYvs/BjLEz40XsjKju4cLNSdKtSoLQ=="
+    },
+    "@opensheetjs/vue": {
+      "file": "vue.tgz",
+      "version": "0.1.1",
+      "integrity": "sha512-JgW2jbapa8/QtqUM13a0foWonwrtrz9ZTIv2GUduXMHL8+++Pub+5mwJsXprvPgtf7IqxbnKC1eBZHb7f3iVAA=="
+    },
+    "opensheet": {
+      "file": "opensheet.tgz",
+      "version": "0.1.1",
+      "integrity": "sha512-X7SsL6oMHo76Y+eIS8xsZZjckyRNF1TUptr4QtEmpN8jKKjbEAT+25hh2SzoZE9zp0S82FtXnX1WSD4mScC5JA=="
+    }
+  },
+  "candidate": {
+    "@opensheetjs/adapter-sheetjs": {
+      "file": "adapter-sheetjs.tgz",
+      "version": "0.2.0-dev.0",
+      "integrity": "sha512-zj/E4q1gPD2R6dRRXtTeNoWJOTm9Iv41mQh55StWFmYLwOP5rPkK7psrlUn76VO6jPqb+r6mizUVpI4WtrhDpg=="
+    },
+    "@opensheetjs/core": {
+      "file": "core.tgz",
+      "version": "0.2.0-dev.0",
+      "integrity": "sha512-VAvrCmxuMvYjjnlK/bMymrQTM1g8LW5L4d8uGIAEf5DGFEx4IJ6Z7qItgGlJ3qd8E+OmRU3M0KBFHe6dbofPjw=="
+    },
+    "@opensheetjs/formats": {
+      "file": "formats.tgz",
+      "version": "0.2.0-dev.0",
+      "integrity": "sha512-pwZxI4hSBAxZ9ngn46Kc/d4xOWwpKZiB6K0hVnO95QrD9Rivrarn69JJxt33TQwdcVbyixObpcqDnjqzTC266g=="
+    },
+    "@opensheetjs/formula": {
+      "file": "formula.tgz",
+      "version": "0.2.0-dev.0",
+      "integrity": "sha512-ASbTPXk9dFHeKoN+37qy1nhOmZgZ5UTClRlb+edSxS320tlhnTf9rtOEZgPbXisagoQSbxWfpNJ/OqUdiQNtYA=="
+    },
+    "@opensheetjs/plugin-sdk": {
+      "file": "plugin-sdk.tgz",
+      "version": "0.2.0-dev.0",
+      "integrity": "sha512-SXv4HLhVZIl1+dkpS2DT8/V3Is/aPlK2B+ykPfbaWqmiht+HLhFjjRitpVa/5DFJD56fURV1nM6lS2vWpz2yMA=="
+    },
+    "@opensheetjs/react": {
+      "file": "react.tgz",
+      "version": "0.2.0-dev.0",
+      "integrity": "sha512-70LBpmeSzJbnOktdndk259PLcbajy1Zj6T6SGA2Fd2vMcJ0ROQziyVRACJKhue9LRTfprRoqdlDzJAQ+Xx23yA=="
+    },
+    "@opensheetjs/renderer": {
+      "file": "renderer.tgz",
+      "version": "0.2.0-dev.0",
+      "integrity": "sha512-bDZQDLQCqDbfxP2FotmX+8Mc1MFiCQT3WOw1U1/AEbgsq+7j2zjtM07ruZ6rHrDiIjqpQ5eZyAufiManswz70A=="
+    },
+    "@opensheetjs/testing": {
+      "file": "testing.tgz",
+      "version": "0.2.0-dev.0",
+      "integrity": "sha512-5FSU9GEwczNUoq0d0HT06mpQk/LI7pJF9A3vQhFedrne9QboHh0RJYRoHtoPaZK0xaGvv0GOyFMSnYouyBQh/A=="
+    },
+    "@opensheetjs/vue": {
+      "file": "vue.tgz",
+      "version": "0.2.0-dev.0",
+      "integrity": "sha512-RuGBdCvdj/vqNHNKpbE24hFpV44XhOjeBVcqsuRI8RkRJN9cYOE/1K8QlO9Z3DPvnl6Jw1BZf2+megqPVLdY0A=="
+    },
+    "opensheet": {
+      "file": "opensheet.tgz",
+      "version": "0.2.0-dev.0",
+      "integrity": "sha512-P4bepE5FBXtrY0CSz7ryhb5xKu1tjhIl5azcZ6T1rja4U4CvgIRyCWE7ezLn0tlpG2+c6HPrv6S9QaxKkbY1dA=="
+    }
+  },
+  "changes": [
+    {
+      "name": "@opensheetjs/adapter-sheetjs",
+      "paths": [],
+      "peers": [],
+      "modules": [
+        {
+          "path": ".",
+          "exports": [
+            {
+              "name": "CompatibilityReport",
+              "kind": "changed",
+              "before": {
+                "value": false,
+                "declarations": [
+                  "export type CompatibilityReport = {\n    adapterVersion: string;\n    sourceFormat: string;\n    summary: {\n        exact: number;\n        approximated: number;\n        dropped: number;\n        blocked: number;\n    };\n    issues: Issue[];\n};"
+                ]
+              },
+              "after": {
+                "value": false,
+                "declarations": [
+                  "export type CompatibilityReport = {\n    adapterVersion: string;\n    sourceFormat: string;\n    summary: {\n        exact: number;\n        approximated: number;\n        dropped: number;\n        blocked: number;\n    };\n    issues: Issue[];\n    omittedIssueOccurrences?: number;\n};"
+                ]
+              }
+            },
+            {
+              "name": "SheetJSWorkbook",
+              "kind": "changed",
+              "before": {
+                "value": false,
+                "declarations": [
+                  "export type SheetJSWorkbook = {\n    SheetNames: string[];\n    Sheets: Record<string, any>;\n    Workbook?: any;\n    vbaraw?: unknown;\n};"
+                ]
+              },
+              "after": {
+                "value": false,
+                "declarations": [
+                  "export type SheetJSWorkbook = {\n    SheetNames: string[];\n    Sheets: Record<string, any>;\n    Workbook?: any;\n    vbaraw?: unknown;\n    files?: Record<string, {\n        content?: Uint8Array;\n    }>;\n};"
+                ]
+              }
+            },
+            {
+              "name": "XLSX_SHEET_NAME_MESSAGE",
+              "kind": "added",
+              "after": {
+                "value": true,
+                "declarations": [
+                  "XLSX_SHEET_NAME_MESSAGE = \"Rename sheets named History or beginning or ending with an apostrophe before exporting XLSX; names must also be 1\\u201331 characters and exclude : \\\\ / ? * [ ]\""
+                ]
+              }
+            },
+            {
+              "name": "XlsxWriter",
+              "kind": "added",
+              "after": {
+                "value": false,
+                "declarations": [
+                  "export interface XlsxWriter {\n    write(book: SheetJSWorkbook, options: {\n        type: 'array';\n        bookType: 'xlsx';\n        compression?: boolean;\n        bookSST?: boolean;\n    }): unknown;\n    CFB: {\n        read(data: Uint8Array, options: {\n            type: 'array';\n        }): Archive;\n        write(archive: Archive, options: {\n            type: 'array';\n            fileType: 'zip';\n        }): unknown;\n        utils: {\n            cfb_add(archive: Archive, name: string, content: Uint8Array): unknown;\n        };\n    };\n}"
+                ]
+              }
+            },
+            {
+              "name": "fromSheetJSWithRules",
+              "kind": "added",
+              "after": {
+                "value": true,
+                "declarations": [
+                  "export declare function fromSheetJSWithRules(input: SheetJSWorkbook, options?: AdapterOptions): {\n    file: NativeWorkbookFile;\n    report: CompatibilityReport;\n};"
+                ]
+              }
+            },
+            {
+              "name": "fromSheetJSWithValidation",
+              "kind": "added",
+              "after": {
+                "value": true,
+                "declarations": [
+                  "export declare function fromSheetJSWithValidation(input: SheetJSWorkbook, options?: AdapterOptions): {\n    file: NativeWorkbookFile;\n    report: CompatibilityReport;\n};"
+                ]
+              }
+            },
+            {
+              "name": "toXlsxFormula",
+              "kind": "added",
+              "after": {
+                "value": true,
+                "declarations": [
+                  "export declare function toXlsxFormula(expression: string): string;"
+                ]
+              }
+            },
+            {
+              "name": "unsupportedXlsxSheetName",
+              "kind": "added",
+              "after": {
+                "value": true,
+                "declarations": [
+                  "export declare function unsupportedXlsxSheetName(name: string): boolean;"
+                ]
+              }
+            },
+            {
+              "name": "writeXlsx",
+              "kind": "added",
+              "after": {
+                "value": true,
+                "declarations": [
+                  "export declare function writeXlsx(source: NativeWorkbookFile, writer: XlsxWriter, options?: AdapterOptions): {\n    bytes: Uint8Array<ArrayBufferLike>;\n    report: CompatibilityReport;\n};"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "@opensheetjs/core",
+      "paths": [],
+      "peers": [],
+      "modules": [
+        {
+          "path": ".",
+          "exports": [
+            {
+              "name": "BinaryReader",
+              "kind": "changed",
+              "before": {
+                "value": true,
+                "declarations": [
+                  {
+                    "header": "export declare class BinaryReader {\n}",
+                    "members": [
+                      "readonly metadata: WorkbookFile;",
+                      "readonly directory: Entry[];",
+                      "static open(input: Blob | Uint8Array): Promise<BinaryReader>;",
+                      "page(index: number): Promise<Uint8Array<ArrayBufferLike>>;"
+                    ]
+                  }
+                ]
+              },
+              "after": {
+                "value": true,
+                "declarations": [
+                  {
+                    "header": "export declare class BinaryReader {\n}",
+                    "members": [
+                      "readonly metadata: BinaryWorkbookFile;",
+                      "readonly directory: Entry[];",
+                      "static open(input: Blob | Uint8Array): Promise<BinaryReader>;",
+                      "page(index: number, options?: {\n    signal?: AbortSignal;\n}): Promise<Uint8Array<ArrayBufferLike>>;"
+                    ]
+                  }
+                ]
+              }
+            },
+            {
+              "name": "BinaryWorkbookFile",
+              "kind": "added",
+              "after": {
+                "value": false,
+                "declarations": [
+                  "export type BinaryWorkbookFile = ReadableWorkbookFile;"
+                ]
+              }
+            },
+            {
+              "name": "CellCursor",
+              "kind": "changed",
+              "before": {
+                "value": false,
+                "declarations": [
+                  "export type CellCursor = {\n    revision: number;\n    sheetId: string;\n    address: string;\n    offset: number;\n};"
+                ]
+              },
+              "after": {
+                "value": false,
+                "declarations": [
+                  "export type CellCursor = {\n    revision: number;\n    metadataId: string;\n    sheetId: string;\n    address: string;\n    offset: number;\n    range?: Rect;\n};"
+                ]
+              }
+            },
+            {
+              "name": "CompactionTiming",
+              "kind": "added",
+              "after": {
+                "value": false,
+                "declarations": [
+                  "export type CompactionTiming = {\n    queueMs: number;\n    executionMs: number;\n    readMs: number;\n    compressMs: number;\n    writeMs: number;\n    recordsRead: number;\n    recordsRewritten: number;\n    failed: boolean;\n};"
+                ]
+              }
+            },
+            {
+              "name": "ConditionalRule",
+              "kind": "added",
+              "after": {
+                "value": false,
+                "declarations": [
+                  "export type ConditionalRule = z.infer<typeof ruleSchema>;"
+                ]
+              }
+            },
+            {
+              "name": "ConditionalWorkbookFile",
+              "kind": "added",
+              "after": {
+                "value": false,
+                "declarations": [
+                  "export type ConditionalWorkbookFile = z.infer<typeof conditionalWorkbookFileSchema>;"
+                ]
+              }
+            },
+            {
+              "name": "FileReader",
+              "kind": "changed",
+              "before": {
+                "value": true,
+                "declarations": [
+                  {
+                    "header": "export declare class FileReader extends RangeReader {\n}",
+                    "members": [
+                      "readonly file: WorkbookFile;",
+                      "constructor(file: WorkbookFile);",
+                      "cells(sheetId: string): Generator<{\n    rowId: number;\n    columnId: number;\n    input: {\n        type: \"blank\";\n    } | {\n        type: \"string\";\n        value: string;\n    } | {\n        type: \"number\";\n        value: number;\n    } | {\n        type: \"boolean\";\n        value: boolean;\n    } | {\n        type: \"error\";\n        code: string;\n    } | {\n        type: \"formula\";\n        expression: string;\n    };\n    styleId?: string | undefined;\n    numberFormat?: string | undefined;\n    link?: {\n        target: string;\n        tooltip?: string | undefined;\n    } | undefined;\n    note?: string | undefined;\n    cached?: {\n        type: \"blank\";\n    } | {\n        type: \"string\";\n        value: string;\n    } | {\n        type: \"number\";\n        value: number;\n    } | {\n        type: \"boolean\";\n        value: boolean;\n    } | {\n        type: \"error\";\n        code: string;\n    } | undefined;\n}, void, unknown>;",
+                      "getSheetById(id: string): {\n    getUsedRange: () => {\n        bounds: {\n            startRow: number;\n            startColumn: number;\n            endRow: number;\n            endColumn: number;\n        };\n        getValues: () => import(\"./types.js\").CellValue[][];\n        getDisplayValues: () => string[][];\n    };\n    id: string;\n    range: (input: string | Rect) => {\n        bounds: {\n            startRow: number;\n            startColumn: number;\n            endRow: number;\n            endColumn: number;\n        };\n        getValues: () => import(\"./types.js\").CellValue[][];\n        getDisplayValues: () => string[][];\n    };\n} | undefined;",
+                      "dispose(): void;"
+                    ]
+                  }
+                ]
+              },
+              "after": {
+                "value": true,
+                "declarations": [
+                  {
+                    "header": "export declare class FileReader<T extends ReadableWorkbookFile = WorkbookFile> extends RangeReader {\n}",
+                    "members": [
+                      "readonly file: T;",
+                      "constructor(file: T);",
+                      "cells(sheetId: string): Generator<{\n    rowId: number;\n    columnId: number;\n    input: {\n        type: \"blank\";\n    } | {\n        type: \"string\";\n        value: string;\n    } | {\n        type: \"number\";\n        value: number;\n    } | {\n        type: \"boolean\";\n        value: boolean;\n    } | {\n        type: \"error\";\n        code: string;\n    } | {\n        type: \"formula\";\n        expression: string;\n    };\n    styleId?: string | undefined;\n    numberFormat?: string | undefined;\n    link?: {\n        target: string;\n        tooltip?: string | undefined;\n    } | undefined;\n    note?: string | undefined;\n    cached?: {\n        type: \"blank\";\n    } | {\n        type: \"string\";\n        value: string;\n    } | {\n        type: \"number\";\n        value: number;\n    } | {\n        type: \"boolean\";\n        value: boolean;\n    } | {\n        type: \"error\";\n        code: string;\n    } | undefined;\n}, void, unknown>;",
+                      {
+                        "declaration": "getSheetById",
+                        "length": 1597,
+                        "sha256": "75ae794569274cc8195f99b74e68b9af074729e5d05fc4058cd5b99eb7cf7f24"
+                      },
+                      "dispose(): void;"
+                    ]
+                  }
+                ]
+              }
+            },
+            {
+              "name": "FilterCriterion",
+              "kind": "added",
+              "after": {
+                "value": false,
+                "declarations": [
+                  "export type FilterCriterion = z.infer<typeof filterCriterionSchema>;"
+                ]
+              }
+            },
+            {
+              "name": "FormulaDraftReferenceSpan",
+              "kind": "added",
+              "after": {
+                "value": false,
+                "declarations": [
+                  "export type FormulaDraftReferenceSpan = FormulaReferenceSpan | {\n    start: number;\n    end: number;\n    sheet?: string;\n    name: string;\n};"
+                ]
+              }
+            },
+            {
+              "name": "FormulaHelp",
+              "kind": "added",
+              "after": {
+                "value": false,
+                "declarations": [
+                  "export interface FormulaHelp {\n    completion?: {\n        start: number;\n        end: number;\n        functions: readonly FunctionDefinition[];\n    };\n    call?: {\n        definition: FunctionDefinition;\n        argument: number;\n        parameter?: {\n            start: number;\n            end: number;\n        };\n    };\n}"
+                ]
+              }
+            },
+            {
+              "name": "FormulaReferenceHint",
+              "kind": "added",
+              "after": {
+                "value": false,
+                "declarations": [
+                  "export interface FormulaReferenceHint {\n    sheet?: string;\n    startRow: number;\n    startColumn: number;\n    endRow: number;\n    endColumn: number;\n}"
+                ]
+              }
+            },
+            {
+              "name": "NamedRange",
+              "kind": "added",
+              "after": {
+                "value": false,
+                "declarations": [
+                  "export type NamedRange = {\n    id: string;\n    name: string;\n    scopeSheetId: string | null;\n    target: {\n        sheetId: string;\n        range: Rect;\n    } | null;\n};"
+                ]
+              }
+            },
+            {
+              "name": "NamedRangeWorkbookFile",
+              "kind": "added",
+              "after": {
+                "value": false,
+                "declarations": [
+                  "export type NamedRangeWorkbookFile = z.infer<typeof namedRangeWorkbookFileSchema>;"
+                ]
+              }
+            },
+            {
+              "name": "NativeWorkbookFile",
+              "kind": "added",
+              "after": {
+                "value": false,
+                "declarations": [
+                  "export type NativeWorkbookFile = RuleWorkbookFile | NamedRangeWorkbookFile;"
+                ]
+              }
+            },
+            {
+              "name": "OperationTiming",
+              "kind": "added",
+              "after": {
+                "value": false,
+                "declarations": [
+                  "export interface OperationTiming {\n    method: string;\n    queueMs: number;\n    executionMs: number;\n    roundTripMs: number;\n    activeAtArrival: string;\n    activeReadAtArrival?: 'range' | 'viewport';\n    readKind?: 'range' | 'viewport';\n    queuedAhead: number;\n    read?: ReadTiming;\n}"
+                ]
+              }
+            },
+            {
+              "name": "PersistenceState",
+              "kind": "added",
+              "after": {
+                "value": false,
+                "declarations": [
+                  "export type PersistenceState = {\n    state: 'saving' | 'saved' | 'failed' | 'read-only';\n    pending: number;\n    acknowledgeable: boolean;\n    error?: {\n        code?: string;\n        message: string;\n    };\n};"
+                ]
+              }
+            },
+            {
+              "name": "PrintLayout",
+              "kind": "added",
+              "after": {
+                "value": false,
+                "declarations": [
+                  "export type PrintLayout = Omit<z.infer<typeof printLayoutSchema>, 'repeatRows' | 'repeatColumns' | 'rowBreaks' | 'columnBreaks'> & {\n    repeatRows?: readonly [\n        start: number,\n        end: number\n    ];\n    repeatColumns?: readonly [\n        start: number,\n        end: number\n    ];\n    rowBreaks?: readonly number[];\n    columnBreaks?: readonly number[];\n};"
+                ]
+              }
+            },
+            {
+              "name": "PrintSettings",
+              "kind": "added",
+              "after": {
+                "value": false,
+                "declarations": [
+                  "export type PrintSettings = z.infer<typeof printSettingsSchema>;"
+                ]
+              }
+            },
+            {
+              "name": "Range",
+              "kind": "changed",
+              "before": {
+                "value": true,
+                "declarations": [
+                  {
+                    "header": "export declare class Range {\n}",
+                    "members": [
+                      "readonly sheet: Sheet;",
+                      "readonly bounds: Rect;",
+                      "constructor(sheet: Sheet, bounds: Rect);",
+                      "get address(): string;",
+                      "getValues(): Promise<(string | number | boolean | {\n    error: string;\n} | null)[][]>;",
+                      "getDisplayValues(): Promise<string[][]>;",
+                      "getFormulas(): Promise<(string | null)[][]>;",
+                      "getInputs(): Promise<({\n    type: \"blank\";\n} | {\n    type: \"string\";\n    value: string;\n} | {\n    type: \"number\";\n    value: number;\n} | {\n    type: \"boolean\";\n    value: boolean;\n} | {\n    type: \"error\";\n    code: string;\n} | {\n    type: \"formula\";\n    expression: string;\n})[][]>;",
+                      "stream(options?: {\n    signal?: AbortSignal;\n    values?: boolean;\n}): AsyncGenerator<import(\"./workbook.js\").RangeData, void, unknown>;",
+                      "setValues(values: Primitive[][]): Promise<import(\"./types.js\").Commit | undefined>;",
+                      "copyTo(target: string | Rect): Promise<import(\"./types.js\").Commit | undefined>;",
+                      "fillDown(): Promise<import(\"./types.js\").Commit | undefined>;",
+                      "setFormulas(values: string[][]): Promise<import(\"./types.js\").Commit | undefined>;",
+                      "setInput(value: string): Promise<import(\"./types.js\").Commit | undefined>;",
+                      "setStyle(style: CellStyle): Promise<import(\"./types.js\").Commit | undefined>;",
+                      "clear(options?: {\n    all?: boolean;\n}): Promise<import(\"./types.js\").Commit | undefined>;",
+                      "merge(options?: {\n    discardCoveredValues?: boolean;\n}): Promise<import(\"./types.js\").Commit | undefined>;",
+                      "unmerge(): Promise<import(\"./types.js\").Commit | undefined>;"
+                    ]
+                  }
+                ]
+              },
+              "after": {
+                "value": true,
+                "declarations": [
+                  {
+                    "header": "export declare class Range {\n}",
+                    "members": [
+                      "readonly sheet: Sheet;",
+                      "readonly bounds: Rect;",
+                      "constructor(sheet: Sheet, bounds: Rect);",
+                      "get address(): string;",
+                      "getValues(): Promise<(string | number | boolean | {\n    error: string;\n} | null)[][]>;",
+                      "getDisplayValues(): Promise<string[][]>;",
+                      "getFormulas(): Promise<(string | null)[][]>;",
+                      "getNotes(): Promise<(string | null)[][]>;",
+                      "getLinks(): Promise<({\n    target: string;\n    tooltip?: string | undefined;\n} | null)[][]>;",
+                      "setNote(note: string | null): Promise<import(\"./types.js\").Commit | undefined>;",
+                      "setLink(link: CellLink | null): Promise<import(\"./types.js\").Commit | undefined>;",
+                      "getInputs(): Promise<({\n    type: \"blank\";\n} | {\n    type: \"string\";\n    value: string;\n} | {\n    type: \"number\";\n    value: number;\n} | {\n    type: \"boolean\";\n    value: boolean;\n} | {\n    type: \"error\";\n    code: string;\n} | {\n    type: \"formula\";\n    expression: string;\n})[][]>;",
+                      "stream(options?: {\n    signal?: AbortSignal;\n    values?: boolean;\n}): AsyncGenerator<import(\"./workbook.js\").RangeData, void, unknown>;",
+                      "setValues(values: Primitive[][]): Promise<import(\"./types.js\").Commit | undefined>;",
+                      "copyTo(target: string | Rect | Range, options?: {\n    mode?: 'all' | 'values' | 'formulas' | 'formats';\n    signal?: AbortSignal;\n}): Promise<import(\"./types.js\").Commit | undefined>;",
+                      "fillSeries(options: {\n    start: number;\n    step?: number;\n    axis?: 'row' | 'column';\n    calendar?: 'month' | 'year';\n    signal?: AbortSignal;\n}): Promise<import(\"./types.js\").Commit | undefined>;",
+                      "fillDown(options?: {\n    signal?: AbortSignal;\n}): Promise<import(\"./types.js\").Commit | undefined>;",
+                      "fillRight(options?: {\n    signal?: AbortSignal;\n}): Promise<import(\"./types.js\").Commit | undefined>;",
+                      "fillUp(options?: {\n    signal?: AbortSignal;\n}): Promise<import(\"./types.js\").Commit | undefined>;",
+                      "fillLeft(options?: {\n    signal?: AbortSignal;\n}): Promise<import(\"./types.js\").Commit | undefined>;",
+                      "setFormulas(values: string[][]): Promise<import(\"./types.js\").Commit | undefined>;",
+                      "setInput(value: string): Promise<import(\"./types.js\").Commit | undefined>;",
+                      "setStyle(style: CellStyle): Promise<import(\"./types.js\").Commit | undefined>;",
+                      "clearFormats({ properties, signal, }?: {\n    properties?: readonly (keyof CellStyle)[];\n    signal?: AbortSignal;\n}): Promise<import(\"./types.js\").Commit | undefined>;",
+                      "clear(options?: {\n    all?: boolean;\n}): Promise<import(\"./types.js\").Commit | undefined>;",
+                      "merge(options?: {\n    discardCoveredValues?: boolean;\n}): Promise<import(\"./types.js\").Commit | undefined>;",
+                      "unmerge(): Promise<import(\"./types.js\").Commit | undefined>;"
+                    ]
+                  }
+                ]
+              }
+            },
+            {
+              "name": "RangeReader",
+              "kind": "changed",
+              "before": {
+                "value": true,
+                "declarations": [
+                  {
+                    "header": "export declare class RangeReader {\n}",
+                    "members": [
+                      "protected snapshot: WorkbookSnapshot;",
+                      "constructor(metadata: WorkbookMetadata, sheetId?: string, cells?: Record<string, CellRecord>);",
+                      {
+                        "declaration": "sheetData",
+                        "length": 1735,
+                        "sha256": "fb2027feaa2a414a78cee5fec6259fab8e796c348792ba214727dfc1ada57979"
+                      },
+                      "getStyle(id?: string): {\n    bold?: boolean | undefined;\n    italic?: boolean | undefined;\n    underline?: boolean | undefined;\n    color?: string | undefined;\n    background?: string | undefined;\n    fontSize?: number | undefined;\n    align?: \"left\" | \"center\" | \"right\" | undefined;\n    wrap?: boolean | undefined;\n    border?: boolean | undefined;\n    numberFormat?: string | undefined;\n};",
+                      "getCell(id: string, r: number, c: number): {\n    rowId: number;\n    columnId: number;\n    input: {\n        type: \"blank\";\n    } | {\n        type: \"string\";\n        value: string;\n    } | {\n        type: \"number\";\n        value: number;\n    } | {\n        type: \"boolean\";\n        value: boolean;\n    } | {\n        type: \"error\";\n        code: string;\n    } | {\n        type: \"formula\";\n        expression: string;\n    };\n    styleId?: string | undefined;\n    numberFormat?: string | undefined;\n    link?: {\n        target: string;\n        tooltip?: string | undefined;\n    } | undefined;\n    note?: string | undefined;\n    cached?: {\n        type: \"blank\";\n    } | {\n        type: \"string\";\n        value: string;\n    } | {\n        type: \"number\";\n        value: number;\n    } | {\n        type: \"boolean\";\n        value: boolean;\n    } | {\n        type: \"error\";\n        code: string;\n    } | undefined;\n};",
+                      "value(id: string, r: number, c: number): import(\"./types.js\").CellValue;",
+                      "display(id: string, r: number, c: number): string;",
+                      "getSheetById(id: string): {\n    id: string;\n    range: (input: string | Rect) => {\n        bounds: {\n            startRow: number;\n            startColumn: number;\n            endRow: number;\n            endColumn: number;\n        };\n        getValues: () => import(\"./types.js\").CellValue[][];\n        getDisplayValues: () => string[][];\n    };\n    getUsedRange: () => {\n        bounds: {\n            startRow: number;\n            startColumn: number;\n            endRow: number;\n            endColumn: number;\n        };\n        getValues: () => import(\"./types.js\").CellValue[][];\n        getDisplayValues: () => string[][];\n    };\n} | undefined;",
+                      "dispose(): void;"
+                    ]
+                  }
+                ]
+              },
+              "after": {
+                "value": true,
+                "declarations": [
+                  {
+                    "header": "export declare class RangeReader {\n}",
+                    "members": [
+                      "protected snapshot: WorkbookSnapshot;",
+                      "constructor(metadata: WorkbookMetadata, sheetId?: string, cells?: Record<string, CellRecord>, bindNames?: NamedFormulaBinder);",
+                      {
+                        "declaration": "sheetData",
+                        "length": 3120,
+                        "sha256": "9143c6d12437a9a682ef92845e83a75c5091c90af848474ea03b7d027a673796"
+                      },
+                      "getStyle(id?: string): {\n    bold?: boolean | undefined;\n    italic?: boolean | undefined;\n    underline?: boolean | undefined;\n    strike?: boolean | undefined;\n    color?: string | undefined;\n    background?: string | undefined;\n    fontSize?: number | undefined;\n    align?: \"left\" | \"center\" | \"right\" | undefined;\n    verticalAlign?: \"top\" | \"middle\" | \"bottom\" | undefined;\n    wrap?: boolean | undefined;\n    border?: boolean | undefined;\n    borderColor?: string | undefined;\n    numberFormat?: string | undefined;\n};",
+                      "getCell(id: string, r: number, c: number): {\n    rowId: number;\n    columnId: number;\n    input: {\n        type: \"blank\";\n    } | {\n        type: \"string\";\n        value: string;\n    } | {\n        type: \"number\";\n        value: number;\n    } | {\n        type: \"boolean\";\n        value: boolean;\n    } | {\n        type: \"error\";\n        code: string;\n    } | {\n        type: \"formula\";\n        expression: string;\n    };\n    styleId?: string | undefined;\n    numberFormat?: string | undefined;\n    link?: {\n        target: string;\n        tooltip?: string | undefined;\n    } | undefined;\n    note?: string | undefined;\n    cached?: {\n        type: \"blank\";\n    } | {\n        type: \"string\";\n        value: string;\n    } | {\n        type: \"number\";\n        value: number;\n    } | {\n        type: \"boolean\";\n        value: boolean;\n    } | {\n        type: \"error\";\n        code: string;\n    } | undefined;\n} | undefined;",
+                      "value(id: string, r: number, c: number): string | number | boolean | {\n    error: string;\n} | null;",
+                      "display(id: string, r: number, c: number): string;",
+                      "format(id: string, r: number, c: number, value: CellValue): string;",
+                      {
+                        "declaration": "getSheetById",
+                        "length": 1597,
+                        "sha256": "264987d68725ca5febaed58090c643855dadeeba36ba9da184147a284a652ca2"
+                      },
+                      "dispose(): void;"
+                    ]
+                  }
+                ]
+              }
+            },
+            {
+              "name": "ReadableWorkbookFile",
+              "kind": "added",
+              "after": {
+                "value": false,
+                "declarations": [
+                  "export type ReadableWorkbookFile = NativeWorkbookFile;"
+                ]
+              }
+            },
+            {
+              "name": "Sheet",
+              "kind": "changed",
+              "before": {
+                "value": true,
+                "declarations": [
+                  {
+                    "header": "export declare class Sheet {\n}",
+                    "members": [
+                      "readonly workbook: Workbook;",
+                      "readonly id: string;",
+                      "constructor(workbook: Workbook, id: string);",
+                      "get name(): string;",
+                      "get rowCount(): number;",
+                      "get columnCount(): number;",
+                      "range(input: string | Rect): Range;",
+                      "getUsedRange(): Range;",
+                      "insertRows(index: number, count?: number): Promise<import(\"./types.js\").Commit | undefined>;",
+                      "deleteRows(index: number, count?: number): Promise<import(\"./types.js\").Commit | undefined>;",
+                      "insertColumns(index: number, count?: number): Promise<import(\"./types.js\").Commit | undefined>;",
+                      "deleteColumns(index: number, count?: number): Promise<import(\"./types.js\").Commit | undefined>;",
+                      "setRowHeight(index: number, size: number): Promise<import(\"./types.js\").Commit | undefined>;",
+                      "setColumnWidth(index: number, size: number): Promise<import(\"./types.js\").Commit | undefined>;",
+                      "setRowHidden(index: number, hidden: boolean): Promise<import(\"./types.js\").Commit | undefined>;",
+                      "setColumnHidden(index: number, hidden: boolean): Promise<import(\"./types.js\").Commit | undefined>;",
+                      "setFreeze(rows: number, columns?: number): Promise<import(\"./types.js\").Commit | undefined>;",
+                      "setFilter(filter: {\n    column: number;\n    query: string;\n} | null): Promise<import(\"./types.js\").Commit | undefined>;",
+                      "sort(range: string | Rect, column: number, direction?: 'asc' | 'desc'): Promise<import(\"./types.js\").Commit | undefined>;"
+                    ]
+                  }
+                ]
+              },
+              "after": {
+                "value": true,
+                "declarations": [
+                  {
+                    "header": "export declare class Sheet {\n}",
+                    "members": [
+                      "readonly workbook: Workbook;",
+                      "readonly id: string;",
+                      "constructor(workbook: Workbook, id: string);",
+                      "get name(): string;",
+                      "get rowCount(): number;",
+                      "get columnCount(): number;",
+                      "range(input: string | Rect): Range;",
+                      "getUsedRange(): Range;",
+                      "insertRows(index: number, count?: number): Promise<import(\"./types.js\").Commit | undefined>;",
+                      "deleteRows(index: number, count?: number): Promise<import(\"./types.js\").Commit | undefined>;",
+                      "insertColumns(index: number, count?: number): Promise<import(\"./types.js\").Commit | undefined>;",
+                      "deleteColumns(index: number, count?: number): Promise<import(\"./types.js\").Commit | undefined>;",
+                      "setRowHeight(index: number, size: number): Promise<import(\"./types.js\").Commit | undefined>;",
+                      "setColumnWidth(index: number, size: number): Promise<import(\"./types.js\").Commit | undefined>;",
+                      "setRowHidden(index: number, hidden: boolean): Promise<import(\"./types.js\").Commit | undefined>;",
+                      "setColumnHidden(index: number, hidden: boolean): Promise<import(\"./types.js\").Commit | undefined>;",
+                      "setRowsHeight(index: number, count: number, size: number): Promise<import(\"./types.js\").Commit | undefined>;",
+                      "setColumnsWidth(index: number, count: number, size: number): Promise<import(\"./types.js\").Commit | undefined>;",
+                      "setRowsHidden(index: number, count: number, hidden: boolean): Promise<import(\"./types.js\").Commit | undefined>;",
+                      "setColumnsHidden(index: number, count: number, hidden: boolean): Promise<import(\"./types.js\").Commit | undefined>;",
+                      "setAllRowsHidden(hidden: boolean): Promise<import(\"./types.js\").Commit | undefined>;",
+                      "setAllColumnsHidden(hidden: boolean): Promise<import(\"./types.js\").Commit | undefined>;",
+                      "setHidden(hidden: boolean): Promise<import(\"./types.js\").Commit | undefined>;",
+                      "setFreeze(rows: number, columns?: number): Promise<import(\"./types.js\").Commit | undefined>;",
+                      "getPrintSettings(): PrintSettings | undefined;",
+                      "setPrintSettings(settings: PrintSettings | null): Promise<import(\"./types.js\").Commit | undefined>;",
+                      "setFilter(filter: WorksheetFilter): Promise<import(\"./types.js\").Commit | undefined>;",
+                      "getValidationRules(): Promise<ValidationEntry[]>;",
+                      "setValidationRules(rules: readonly ValidationEntry[], options?: {\n    signal?: AbortSignal;\n}): Promise<import(\"./types.js\").Commit | undefined>;",
+                      "getConditionalFormats(): Promise<ConditionalRule[]>;",
+                      "setConditionalFormats(rules: readonly ConditionalRule[], options?: {\n    signal?: AbortSignal;\n}): Promise<import(\"./types.js\").Commit | undefined>;",
+                      "getConditionalStyles(range: string | Rect, options?: {\n    signal?: AbortSignal;\n}): Promise<{\n    bold?: boolean | undefined;\n    italic?: boolean | undefined;\n    underline?: boolean | undefined;\n    strike?: boolean | undefined;\n    color?: string | undefined;\n    background?: string | undefined;\n    fontSize?: number | undefined;\n    align?: \"left\" | \"center\" | \"right\" | undefined;\n    verticalAlign?: \"top\" | \"middle\" | \"bottom\" | undefined;\n    wrap?: boolean | undefined;\n    border?: boolean | undefined;\n    borderColor?: string | undefined;\n    numberFormat?: string | undefined;\n}[]>;",
+                      "sort(range: string | Rect, column: number | readonly SortColumn[], direction?: 'asc' | 'desc'): Promise<import(\"./types.js\").Commit | undefined>;"
+                    ]
+                  }
+                ]
+              }
+            },
+            {
+              "name": "SortColumn",
+              "kind": "added",
+              "after": {
+                "value": false,
+                "declarations": [
+                  "export interface SortColumn {\n    column: number;\n    direction: 'asc' | 'desc';\n}"
+                ]
+              }
+            },
+            {
+              "name": "ValidationEntry",
+              "kind": "added",
+              "after": {
+                "value": false,
+                "declarations": [
+                  "export type ValidationEntry = {\n    id: string;\n    range: Rect;\n    rule: ValidationRule;\n};"
+                ]
+              }
+            },
+            {
+              "name": "ValidationRule",
+              "kind": "added",
+              "after": {
+                "value": false,
+                "declarations": [
+                  "export type ValidationRule = z.infer<typeof validationRuleSchema>;"
+                ]
+              }
+            },
+            {
+              "name": "ValidationWarningDetails",
+              "kind": "added",
+              "after": {
+                "value": false,
+                "declarations": [
+                  "export type ValidationWarningDetails = {\n    revision: number;\n    warnings: number;\n    details: Array<{\n        sheetId: string;\n        row: number;\n        column: number;\n        ruleId: string;\n    }>;\n    truncated: boolean;\n    approval?: string;\n};"
+                ]
+              }
+            },
+            {
+              "name": "ValidationWorkbookFile",
+              "kind": "added",
+              "after": {
+                "value": false,
+                "declarations": [
+                  "export type ValidationWorkbookFile = z.infer<typeof validationWorkbookFileSchema>;"
+                ]
+              }
+            },
+            {
+              "name": "Workbook",
+              "kind": "changed",
+              "before": {
+                "value": true,
+                "declarations": [
+                  {
+                    "header": "export declare class Workbook {\n}",
+                    "members": [
+                      "readonly id: string;",
+                      "constructor(snapshot?: WorkbookFile, options?: WorkbookOptions, id?: string);",
+                      "ready(): Promise<this>;",
+                      "get revision(): number;",
+                      {
+                        "declaration": "metadata",
+                        "length": 2668,
+                        "sha256": "7ca75226e28cb7f28284a51ee744e9fe837301dcb268659065ca142ac41fc639"
+                      },
+                      "get isReadOnly(): boolean;",
+                      "get canUndo(): boolean;",
+                      "get canRedo(): boolean;",
+                      "storageStats(): Promise<{\n    bytes: number;\n    cacheBytes: number;\n    viewportCacheBytes: number;\n    budgetBytes: number;\n}>;",
+                      "get stats(): {\n    bytes: number;\n    cacheBytes: number;\n    viewportCacheBytes: number;\n    budgetBytes: number;\n};",
+                      "setReadOnly(value: boolean): void;",
+                      "getSheets(): Sheet[];",
+                      "getSheetById(id: string): Sheet | undefined;",
+                      "getSheetByName(name: string): Sheet | undefined;",
+                      {
+                        "declaration": "sheetData",
+                        "length": 1735,
+                        "sha256": "fb2027feaa2a414a78cee5fec6259fab8e796c348792ba214727dfc1ada57979"
+                      },
+                      "getStyle(id?: string): {\n    bold?: boolean | undefined;\n    italic?: boolean | undefined;\n    underline?: boolean | undefined;\n    color?: string | undefined;\n    background?: string | undefined;\n    fontSize?: number | undefined;\n    align?: \"left\" | \"center\" | \"right\" | undefined;\n    wrap?: boolean | undefined;\n    border?: boolean | undefined;\n    numberFormat?: string | undefined;\n};",
+                      "usedRange(id: string): {\n    startRow: number;\n    startColumn: number;\n    endRow: number;\n    endColumn: number;\n};",
+                      "filteredRows(id: string): number[];",
+                      "isLoaded(sheet: string, row: number, column: number): boolean;",
+                      "peekCell(sheet: string, row: number, column: number): {\n    rowId: number;\n    columnId: number;\n    input: {\n        type: \"blank\";\n    } | {\n        type: \"string\";\n        value: string;\n    } | {\n        type: \"number\";\n        value: number;\n    } | {\n        type: \"boolean\";\n        value: boolean;\n    } | {\n        type: \"error\";\n        code: string;\n    } | {\n        type: \"formula\";\n        expression: string;\n    };\n    styleId?: string | undefined;\n    numberFormat?: string | undefined;\n    link?: {\n        target: string;\n        tooltip?: string | undefined;\n    } | undefined;\n    note?: string | undefined;\n    cached?: {\n        type: \"blank\";\n    } | {\n        type: \"string\";\n        value: string;\n    } | {\n        type: \"number\";\n        value: number;\n    } | {\n        type: \"boolean\";\n        value: boolean;\n    } | {\n        type: \"error\";\n        code: string;\n    } | undefined;\n} | undefined;",
+                      "peekValue(sheet: string, row: number, column: number): CellValue;",
+                      "peekDisplay(sheet: string, row: number, column: number): string;",
+                      "getCell(sheet: string, row: number, column: number): Promise<{\n    rowId: number;\n    columnId: number;\n    input: {\n        type: \"blank\";\n    } | {\n        type: \"string\";\n        value: string;\n    } | {\n        type: \"number\";\n        value: number;\n    } | {\n        type: \"boolean\";\n        value: boolean;\n    } | {\n        type: \"error\";\n        code: string;\n    } | {\n        type: \"formula\";\n        expression: string;\n    };\n    styleId?: string | undefined;\n    numberFormat?: string | undefined;\n    link?: {\n        target: string;\n        tooltip?: string | undefined;\n    } | undefined;\n    note?: string | undefined;\n    cached?: {\n        type: \"blank\";\n    } | {\n        type: \"string\";\n        value: string;\n    } | {\n        type: \"number\";\n        value: number;\n    } | {\n        type: \"boolean\";\n        value: boolean;\n    } | {\n        type: \"error\";\n        code: string;\n    } | undefined;\n}>;",
+                      "value(sheet: string, row: number, column: number): Promise<string | number | boolean | {\n    error: string;\n} | null>;",
+                      "display(sheet: string, row: number, column: number): Promise<string>;",
+                      "prefetch(sheet: string, range: Rect): Promise<void>;",
+                      "readRange(sheet: string, range: Rect, values?: boolean): Promise<RangeData>;",
+                      "readCells(sheetId: string, range: Rect, options?: {\n    fields?: CellField[];\n}): Promise<{\n    revision: number;\n    sheetId: string;\n    range: Rect;\n    cells: CellData[];\n}>;",
+                      "scanCells(sheetId: string, options?: {\n    cursor?: CellCursor;\n    limit?: number;\n    fields?: CellField[];\n}): Promise<{\n    revision: number;\n    cells: CellData[];\n    cursor?: CellCursor;\n}>;",
+                      "streamRange(sheet: string, range: Rect, options?: {\n    signal?: AbortSignal;\n    values?: boolean;\n}): AsyncGenerator<RangeData, void, unknown>;",
+                      "onCommit(fn: (commit: Commit) => void): () => void;",
+                      "onData(fn: () => void): () => void;",
+                      "execute(input: Command | CommandEnvelope): Promise<Commit | undefined>;",
+                      "transaction<T>(options: {\n    label?: string;\n}, fn: (workbook: Workbook) => T | Promise<T>): Promise<T>;",
+                      "undo(): Promise<boolean>;",
+                      "redo(): Promise<boolean>;",
+                      "addSheet(name: string, options?: {\n    rows?: number;\n    columns?: number;\n}): Promise<Sheet>;",
+                      "removeSheet(id: string): Promise<Commit | undefined>;",
+                      "renameSheet(id: string, name: string): Promise<Commit | undefined>;",
+                      "replaceText(sheetId: string, query: string, replacement: string): Promise<Commit | undefined>;",
+                      "search(sheet: string, query: string, after?: number): Promise<{\n    match?: {\n        row: number;\n        column: number;\n    };\n    count: number;\n}>;",
+                      "generate(count: number, budget?: number): Promise<void>;",
+                      "getMetadata(): {\n    workbookId: string;\n    revision: number;\n    dateSystem: \"1900\" | \"1904\";\n    sheets: {\n        id: string;\n        name: string;\n        rows: number;\n        columns: number;\n        usedRange: {\n            startRow: number;\n            startColumn: number;\n            endRow: number;\n            endColumn: number;\n        };\n    }[];\n};",
+                      "getAxes(sheetId: string, axis: 'row' | 'column', start: number, count: number): {\n    revision: number;\n    start: number;\n    ids: number[];\n};",
+                      "importJSON(input: WorkbookFile | string | Blob | ReadableStream<Uint8Array>, options?: {\n    signal?: AbortSignal;\n}): Promise<void>;",
+                      "toJSON(options?: {\n    signal?: AbortSignal;\n}): Promise<WorkbookFile>;",
+                      "streamJSON(options?: {\n    signal?: AbortSignal;\n}): AsyncGenerator<string>;",
+                      "streamBinary(options?: {\n    signal?: AbortSignal;\n}): AsyncGenerator<Uint8Array<ArrayBufferLike>, void, any>;",
+                      "importBinary(input: Blob | Uint8Array | ReadableStream<Uint8Array>, options?: {\n    signal?: AbortSignal;\n}): Promise<void>;",
+                      "cancel(): void;",
+                      "deleteStorage(): Promise<void>;",
+                      "calculation: {\n    calculate: () => Promise<{\n        revision: number;\n    }>;\n    getState: () => {\n        revision: number;\n        state: \"ready\";\n    };\n};",
+                      "close(): Promise<void>;",
+                      "dispose(): void;"
+                    ]
+                  }
+                ]
+              },
+              "after": {
+                "value": true,
+                "declarations": [
+                  {
+                    "header": "export declare class Workbook {\n}",
+                    "members": [
+                      "readonly id: string;",
+                      "constructor(snapshot?: WorkbookFile, options?: WorkbookOptions, id?: string);",
+                      "ready(): Promise<this>;",
+                      "get revision(): number;",
+                      "get hasValidationRules(): boolean;",
+                      {
+                        "declaration": "metadata",
+                        "length": 4382,
+                        "sha256": "d9ed52de645a71f669979e74acb051fc8591a1a1aa651153d61cb6847d518363"
+                      },
+                      "get isReadOnly(): boolean;",
+                      "get canRequestWriteLock(): boolean;",
+                      "tryAcquireWriteLock(): Promise<boolean>;",
+                      "get canUndo(): boolean;",
+                      "get canRedo(): boolean;",
+                      "storageStats(): Promise<{\n    bytes: number;\n    cacheBytes: number;\n    viewportCacheBytes: number;\n    budgetBytes: number;\n}>;",
+                      "verifyHistory(options?: {\n    signal?: AbortSignal;\n}): Promise<{\n    revision: number;\n    undoEntries: number;\n    redoEntries: number;\n    pageChecks: number;\n}>;",
+                      "verifyMigrationBackup(backup: Blob, options?: {\n    signal?: AbortSignal;\n}): Promise<{\n    revision: number;\n    undoEntries: number;\n    redoEntries: number;\n    pageChecks: number;\n}>;",
+                      "get stats(): {\n    bytes: number;\n    cacheBytes: number;\n    viewportCacheBytes: number;\n    budgetBytes: number;\n};",
+                      "setReadOnly(value: boolean): void;",
+                      "get persistenceState(): PersistenceState;",
+                      "onPersistence(fn: (state: PersistenceState) => void): () => void;",
+                      "acknowledgePersistenceFailure(): void;",
+                      "getSheets(): Sheet[];",
+                      "getSheetById(id: string): Sheet | undefined;",
+                      "getSheetByName(name: string): Sheet | undefined;",
+                      {
+                        "declaration": "sheetData",
+                        "length": 3120,
+                        "sha256": "9143c6d12437a9a682ef92845e83a75c5091c90af848474ea03b7d027a673796"
+                      },
+                      "sheetCommandName(id: string): string;",
+                      "sheetCommandState(id: string): CommandAxisState;",
+                      "get isTransactionScope(): boolean;",
+                      "getStyle(id?: string): {\n    bold?: boolean | undefined;\n    italic?: boolean | undefined;\n    underline?: boolean | undefined;\n    strike?: boolean | undefined;\n    color?: string | undefined;\n    background?: string | undefined;\n    fontSize?: number | undefined;\n    align?: \"left\" | \"center\" | \"right\" | undefined;\n    verticalAlign?: \"top\" | \"middle\" | \"bottom\" | undefined;\n    wrap?: boolean | undefined;\n    border?: boolean | undefined;\n    borderColor?: string | undefined;\n    numberFormat?: string | undefined;\n};",
+                      "usedRange(id: string): {\n    startRow: number;\n    startColumn: number;\n    endRow: number;\n    endColumn: number;\n} | undefined;",
+                      "filteredRows(id: string): number[];",
+                      "validationListMetadataId(sheetId: string): string | undefined;",
+                      "validationRules(sheetId: string): Promise<ValidationEntry[]>;",
+                      "getNamedRanges(): Promise<NamedRange[]>;",
+                      "usesNamedFormulas(): boolean;",
+                      "setNamedRanges(names: readonly NamedRange[], options?: {\n    signal?: AbortSignal;\n}): Promise<Commit | undefined>;",
+                      "renameNamedRange(id: string, name: string, options?: {\n    signal?: AbortSignal;\n}): Promise<Commit | undefined>;",
+                      "removeNamedRange(id: string, options?: {\n    signal?: AbortSignal;\n}): Promise<Commit | undefined>;",
+                      "conditionalFormatRules(sheetId: string): Promise<ConditionalRule[]>;",
+                      "hasConditionalFormats(sheetId: string): boolean;",
+                      "readViewportConditionalStyles(sheetId: string, positions: {\n    row: number;\n    column: number;\n}[], revision: number, signal: AbortSignal): Promise<Array<{\n    row: number;\n    column: number;\n    style: CellStyle;\n}>>;",
+                      "readConditionalStyles(sheetId: string, range: Rect, options?: {\n    signal?: AbortSignal;\n}): Promise<CellStyle[]>;",
+                      "isLoaded(sheet: string, row: number, column: number): boolean;",
+                      "peekCell(sheet: string, row: number, column: number): {\n    rowId: number;\n    columnId: number;\n    input: {\n        type: \"blank\";\n    } | {\n        type: \"string\";\n        value: string;\n    } | {\n        type: \"number\";\n        value: number;\n    } | {\n        type: \"boolean\";\n        value: boolean;\n    } | {\n        type: \"error\";\n        code: string;\n    } | {\n        type: \"formula\";\n        expression: string;\n    };\n    styleId?: string | undefined;\n    numberFormat?: string | undefined;\n    link?: {\n        target: string;\n        tooltip?: string | undefined;\n    } | undefined;\n    note?: string | undefined;\n    cached?: {\n        type: \"blank\";\n    } | {\n        type: \"string\";\n        value: string;\n    } | {\n        type: \"number\";\n        value: number;\n    } | {\n        type: \"boolean\";\n        value: boolean;\n    } | {\n        type: \"error\";\n        code: string;\n    } | undefined;\n} | undefined;",
+                      "peekValue(sheet: string, row: number, column: number): CellValue;",
+                      "peekDisplay(sheet: string, row: number, column: number): string;",
+                      "getCell(sheet: string, row: number, column: number): Promise<{\n    rowId: number;\n    columnId: number;\n    input: {\n        type: \"blank\";\n    } | {\n        type: \"string\";\n        value: string;\n    } | {\n        type: \"number\";\n        value: number;\n    } | {\n        type: \"boolean\";\n        value: boolean;\n    } | {\n        type: \"error\";\n        code: string;\n    } | {\n        type: \"formula\";\n        expression: string;\n    };\n    styleId?: string | undefined;\n    numberFormat?: string | undefined;\n    link?: {\n        target: string;\n        tooltip?: string | undefined;\n    } | undefined;\n    note?: string | undefined;\n    cached?: {\n        type: \"blank\";\n    } | {\n        type: \"string\";\n        value: string;\n    } | {\n        type: \"number\";\n        value: number;\n    } | {\n        type: \"boolean\";\n        value: boolean;\n    } | {\n        type: \"error\";\n        code: string;\n    } | undefined;\n}>;",
+                      "value(sheet: string, row: number, column: number): Promise<string | number | boolean | {\n    error: string;\n} | null>;",
+                      "display(sheet: string, row: number, column: number): Promise<string>;",
+                      "prefetch(sheet: string, range: Rect): Promise<void>;",
+                      "readRange(sheet: string, range: Rect, values?: boolean, { signal }?: {\n    signal?: AbortSignal;\n}): Promise<RangeData>;",
+                      "readCells(sheetId: string, range: Rect, options?: {\n    fields?: CellField[];\n    signal?: AbortSignal;\n}): Promise<{\n    revision: number;\n    sheetId: string;\n    range: Rect;\n    cells: CellData[];\n}>;",
+                      "scanCells(sheetId: string, options?: {\n    cursor?: CellCursor;\n    limit?: number;\n    fields?: CellField[];\n    signal?: AbortSignal;\n    range?: Rect;\n}): Promise<{\n    revision: number;\n    cells: CellData[];\n    cursor?: CellCursor;\n}>;",
+                      "streamRange(sheet: string, range: Rect, options?: {\n    signal?: AbortSignal;\n    values?: boolean;\n}): AsyncGenerator<RangeData, void, unknown>;",
+                      "onProgress(fn: (progress: Progress) => void): () => void;",
+                      "onCommit(fn: (commit: Commit) => void): () => void;",
+                      "onData(fn: () => void): () => void;",
+                      "onDispose(fn: () => void): () => void;",
+                      "execute(input: Command | CommandEnvelope, options?: {\n    signal?: AbortSignal;\n}): Promise<Commit | undefined>;",
+                      "confirmValidationWarning(approval: string, options?: {\n    signal?: AbortSignal;\n}): Promise<Commit | undefined>;",
+                      "transaction<T>(options: {\n    label?: string;\n    signal?: AbortSignal;\n}, fn: (workbook: Workbook) => T | Promise<T>): Promise<T>;",
+                      "undo(): Promise<boolean>;",
+                      "redo(): Promise<boolean>;",
+                      "addSheet(name: string, options?: {\n    rows?: number;\n    columns?: number;\n}): Promise<Sheet>;",
+                      "removeSheet(id: string): Promise<Commit | undefined>;",
+                      "moveSheet(id: string, index: number): Promise<Commit | undefined>;",
+                      "renameSheet(id: string, name: string): Promise<Commit | undefined>;",
+                      "replaceText(sheetId: string, query: string, replacement: string, range?: Rect): Promise<Commit | undefined>;",
+                      "previewReplaceText(sheetId: string, query: string, replacement: string, options?: {\n    range?: Rect;\n    signal?: AbortSignal;\n}): Promise<{\n    revision: number;\n    cells: number;\n}>;",
+                      "navigateData(sheet: string, row: number, column: number, axis: 'row' | 'column', direction: -1 | 1, options?: {\n    signal?: AbortSignal;\n}): Promise<{\n    revision: number;\n    row: number;\n    column: number;\n}>;",
+                      "search(sheet: string, query: string, after?: number, options?: {\n    signal?: AbortSignal;\n    direction?: 'next' | 'previous';\n    range?: Rect;\n    caseSensitive?: boolean;\n    wholeCell?: boolean;\n}): Promise<{\n    match?: {\n        row: number;\n        column: number;\n    };\n    count: number;\n}>;",
+                      "generate(count: number, budget?: number, options?: {\n    sheetName?: string;\n}): Promise<void>;",
+                      "getMetadata(): {\n    workbookId: string;\n    revision: number;\n    dateSystem: \"1900\" | \"1904\";\n    sheets: {\n        id: string;\n        name: string;\n        rows: number;\n        columns: number;\n        usedRange: {\n            startRow: number;\n            startColumn: number;\n            endRow: number;\n            endColumn: number;\n        } | undefined;\n    }[];\n};",
+                      "getAxes(sheetId: string, axis: 'row' | 'column', start: number, count: number): {\n    revision: number;\n    start: number;\n    ids: number[];\n};",
+                      "importJSON(input: NativeWorkbookFile | string | Blob | ReadableStream<Uint8Array>, options?: {\n    signal?: AbortSignal;\n}): Promise<void>;",
+                      "toJSON(options?: {\n    signal?: AbortSignal;\n}): Promise<WorkbookFile>;",
+                      "toNativeJSON(options?: {\n    signal?: AbortSignal;\n}): Promise<NativeWorkbookFile>;",
+                      "streamJSON(options?: {\n    signal?: AbortSignal;\n}): AsyncGenerator<string>;",
+                      "streamBinary(options?: {\n    signal?: AbortSignal;\n}): AsyncGenerator<Uint8Array<ArrayBufferLike>, void, any>;",
+                      "importBinary(input: Blob | Uint8Array | ReadableStream<Uint8Array>, options?: {\n    signal?: AbortSignal;\n}): Promise<void>;",
+                      "importMigrationBackup(source: Workbook, backup: Blob, options?: {\n    signal?: AbortSignal;\n    upgradeToNamedRanges?: boolean;\n}): Promise<void>;",
+                      "cancel(): void;",
+                      "static deleteStorage(id: string, { database }?: Pick<WorkbookOptions, 'database'>): Promise<void>;",
+                      "deleteStorage(): Promise<void>;",
+                      "calculation: {\n    calculate: () => Promise<{\n        revision: number;\n    }>;\n    getState: () => {\n        revision: number;\n        state: \"ready\";\n    };\n};",
+                      "close(): Promise<void>;",
+                      "dispose(): void;"
+                    ]
+                  }
+                ]
+              }
+            },
+            {
+              "name": "WorkbookOptions",
+              "kind": "changed",
+              "before": {
+                "value": false,
+                "declarations": [
+                  "export interface WorkbookOptions {\n    database?: string;\n    budgetBytes?: number;\n    cacheBytes?: number;\n    viewportCacheBytes?: number;\n    workerFactory?: () => Worker;\n    operationTimeoutMs?: number;\n    onProgress?: (progress: Progress) => void;\n}"
+                ]
+              },
+              "after": {
+                "value": false,
+                "declarations": [
+                  "export interface WorkbookOptions {\n    database?: string;\n    budgetBytes?: number;\n    preserveOrphans?: boolean;\n    cacheBytes?: number;\n    viewportCacheBytes?: number;\n    workerFactory?: () => Worker;\n    operationTimeoutMs?: number;\n    onProgress?: (progress: Progress) => void;\n    onOperationTiming?: (timing: OperationTiming) => void;\n    onCompactionTiming?: (timing: CompactionTiming) => void;\n}"
+                ]
+              }
+            },
+            {
+              "name": "WorksheetFilter",
+              "kind": "added",
+              "after": {
+                "value": false,
+                "declarations": [
+                  "export type WorksheetFilter = z.infer<typeof filterSchema>;"
+                ]
+              }
+            },
+            {
+              "name": "cellSchema",
+              "kind": "changed",
+              "before": {
+                "value": true,
+                "declarations": [
+                  {
+                    "declaration": "cellSchema",
+                    "length": 1885,
+                    "sha256": "4c62f461db86b461b302d5b6ad6df4814539105509e7f8394014616f1ad536a1"
+                  }
+                ]
+              },
+              "after": {
+                "value": true,
+                "declarations": [
+                  {
+                    "declaration": "cellSchema",
+                    "length": 1886,
+                    "sha256": "540abea7dedf9a2cf13fd940ca302abe9b0a12ef153302d5dc220e37131ddc91"
+                  }
+                ]
+              }
+            },
+            {
+              "name": "checkPrintAxisBounds",
+              "kind": "added",
+              "after": {
+                "value": true,
+                "declarations": [
+                  "export declare function checkPrintAxisBounds(start: number, end: number, repeats: readonly [\n    number,\n    number\n] | undefined, breaks: readonly number[] | undefined): number;"
+                ]
+              }
+            },
+            {
+              "name": "commandSchemas",
+              "kind": "changed",
+              "before": {
+                "value": true,
+                "declarations": [
+                  {
+                    "declaration": "commandSchemas",
+                    "length": 10033,
+                    "sha256": "58ccabd3435adbafe77d0a522480364f4067826c2baa803494ffab460bf09226"
+                  }
+                ]
+              },
+              "after": {
+                "value": true,
+                "declarations": [
+                  {
+                    "declaration": "commandSchemas",
+                    "length": 38161,
+                    "sha256": "4877133ae7c4571c06844600eecd43905eee4559f0bdab31307e96cb2dd0bdec"
+                  }
+                ]
+              }
+            },
+            {
+              "name": "compareBinaryBackup",
+              "kind": "added",
+              "after": {
+                "value": true,
+                "declarations": [
+                  "export declare function compareBinaryBackup(book: Workbook, input: Blob, options?: {\n    signal?: AbortSignal;\n}): Promise<{\n    matches: boolean;\n    revision: number;\n}>;"
+                ]
+              }
+            },
+            {
+              "name": "conditionalWorkbookFileSchema",
+              "kind": "added",
+              "after": {
+                "value": true,
+                "declarations": [
+                  {
+                    "declaration": "conditionalWorkbookFileSchema",
+                    "length": 15545,
+                    "sha256": "c4845f709769e77e1e4b7585b9ad4f25eb5d1a214a12cbbcedcf787c84735290"
+                  }
+                ]
+              }
+            },
+            {
+              "name": "formulaDraftReferenceSpans",
+              "kind": "added",
+              "after": {
+                "value": true,
+                "declarations": [
+                  "export declare function formulaDraftReferenceSpans(source: string): FormulaDraftReferenceSpan[];"
+                ]
+              }
+            },
+            {
+              "name": "formulaErrorExplanation",
+              "kind": "added",
+              "after": {
+                "value": true,
+                "declarations": [
+                  "export declare function formulaErrorExplanation(code: string): string | undefined;"
+                ]
+              }
+            },
+            {
+              "name": "formulaHelp",
+              "kind": "added",
+              "after": {
+                "value": true,
+                "declarations": [
+                  "export declare function formulaHelp(source: string, cursor?: number): FormulaHelp;"
+                ]
+              }
+            },
+            {
+              "name": "formulaNameSpanAt",
+              "kind": "added",
+              "after": {
+                "value": true,
+                "declarations": [
+                  "export declare function formulaNameSpanAt(source: string, cursor: number): {\n    start: number;\n    prefix: string;\n    end: number;\n    sheet?: string;\n    name: string;\n} | undefined;"
+                ]
+              }
+            },
+            {
+              "name": "formulaReferenceHints",
+              "kind": "added",
+              "after": {
+                "value": true,
+                "declarations": [
+                  "export declare function formulaReferenceHints(source: string): FormulaReferenceHint[];"
+                ]
+              }
+            },
+            {
+              "name": "formulaReferenceSpanAt",
+              "kind": "added",
+              "after": {
+                "value": true,
+                "declarations": [
+                  "export declare function formulaReferenceSpanAt(source: string, start: number, end: number): FormulaReferenceSpan | undefined;"
+                ]
+              }
+            },
+            {
+              "name": "formulaReferenceSpans",
+              "kind": "added",
+              "after": {
+                "value": true,
+                "declarations": [
+                  "export declare function formulaReferenceSpans(source: string): FormulaReferenceSpan[];"
+                ]
+              }
+            },
+            {
+              "name": "isSafeLinkTarget",
+              "kind": "added",
+              "after": {
+                "value": true,
+                "declarations": [
+                  "export declare function isSafeLinkTarget(target: string): boolean;"
+                ]
+              }
+            },
+            {
+              "name": "isSupportedNumberFormat",
+              "kind": "added",
+              "after": {
+                "value": true,
+                "declarations": [
+                  "export declare function isSupportedNumberFormat(format: string): boolean;"
+                ]
+              }
+            },
+            {
+              "name": "matchesFilter",
+              "kind": "added",
+              "after": {
+                "value": true,
+                "declarations": [
+                  "export declare function matchesFilter(value: CellValue, criterion: FilterCriterion, foldedQuery?: string): boolean;"
+                ]
+              }
+            },
+            {
+              "name": "matchesValidationRule",
+              "kind": "added",
+              "after": {
+                "value": true,
+                "declarations": [
+                  "export declare function matchesValidationRule(rule: ValidationRule, value: CellValue): boolean;"
+                ]
+              }
+            },
+            {
+              "name": "namedRangeWorkbookFileSchema",
+              "kind": "added",
+              "after": {
+                "value": true,
+                "declarations": [
+                  {
+                    "declaration": "namedRangeWorkbookFileSchema",
+                    "length": 16113,
+                    "sha256": "9326460626bbd36478d584107748aeb6f2f2c1957e72ed450208ae8b14a77a01"
+                  }
+                ]
+              }
+            },
+            {
+              "name": "normalizeFormulaPrecedence",
+              "kind": "added",
+              "after": {
+                "value": true,
+                "declarations": [
+                  "export declare function normalizeFormulaPrecedence(expression: string, source: 'native' | 'spreadsheet', names?: boolean): string | undefined;"
+                ]
+              }
+            },
+            {
+              "name": "offsetFormula",
+              "kind": "added",
+              "after": {
+                "value": true,
+                "declarations": [
+                  "export declare function offsetFormula(expression: string, rows: number, columns: number, names?: boolean): string;"
+                ]
+              }
+            },
+            {
+              "name": "sheetSchema",
+              "kind": "changed",
+              "before": {
+                "value": true,
+                "declarations": [
+                  {
+                    "declaration": "sheetSchema",
+                    "length": 3135,
+                    "sha256": "65ee9a268299c9ad2600f9260d8ee07017125267717274c6ed7b8495e5016703"
+                  }
+                ]
+              },
+              "after": {
+                "value": true,
+                "declarations": [
+                  {
+                    "declaration": "sheetSchema",
+                    "length": 6257,
+                    "sha256": "001c8d8e1aa695e2d2a918e2a8ed83d95bc60e2aedb054b03bdbe807a3523e7a"
+                  }
+                ]
+              }
+            },
+            {
+              "name": "streamNamedRangeBinary",
+              "kind": "added",
+              "after": {
+                "value": true,
+                "declarations": [
+                  "export declare function streamNamedRangeBinary(file: NamedRangeWorkbookFile, options?: {\n    signal?: AbortSignal;\n}): AsyncGenerator<Uint8Array<ArrayBufferLike>, void, any>;"
+                ]
+              }
+            },
+            {
+              "name": "styleSchema",
+              "kind": "changed",
+              "before": {
+                "value": true,
+                "declarations": [
+                  "styleSchema: z.ZodObject<{\n    bold: z.ZodOptional<z.ZodBoolean>;\n    italic: z.ZodOptional<z.ZodBoolean>;\n    underline: z.ZodOptional<z.ZodBoolean>;\n    color: z.ZodOptional<z.ZodString>;\n    background: z.ZodOptional<z.ZodString>;\n    fontSize: z.ZodOptional<z.ZodNumber>;\n    align: z.ZodOptional<z.ZodEnum<{\n        left: \"left\";\n        center: \"center\";\n        right: \"right\";\n    }>>;\n    wrap: z.ZodOptional<z.ZodBoolean>;\n    border: z.ZodOptional<z.ZodBoolean>;\n    numberFormat: z.ZodOptional<z.ZodString>;\n}, z.core.$strip>"
+                ]
+              },
+              "after": {
+                "value": true,
+                "declarations": [
+                  "styleSchema: z.ZodObject<{\n    bold: z.ZodOptional<z.ZodBoolean>;\n    italic: z.ZodOptional<z.ZodBoolean>;\n    underline: z.ZodOptional<z.ZodBoolean>;\n    strike: z.ZodOptional<z.ZodBoolean>;\n    color: z.ZodOptional<z.ZodString>;\n    background: z.ZodOptional<z.ZodString>;\n    fontSize: z.ZodOptional<z.ZodNumber>;\n    align: z.ZodOptional<z.ZodEnum<{\n        left: \"left\";\n        center: \"center\";\n        right: \"right\";\n    }>>;\n    verticalAlign: z.ZodOptional<z.ZodEnum<{\n        top: \"top\";\n        middle: \"middle\";\n        bottom: \"bottom\";\n    }>>;\n    wrap: z.ZodOptional<z.ZodBoolean>;\n    border: z.ZodOptional<z.ZodBoolean>;\n    borderColor: z.ZodOptional<z.ZodString>;\n    numberFormat: z.ZodOptional<z.ZodString>;\n}, z.core.$strip>"
+                ]
+              }
+            },
+            {
+              "name": "validationWorkbookFileSchema",
+              "kind": "added",
+              "after": {
+                "value": true,
+                "declarations": [
+                  {
+                    "declaration": "validationWorkbookFileSchema",
+                    "length": 13430,
+                    "sha256": "04f0d019a3789580d22a6b1e21cf1cf0cd11f513e9ce052eb2f05372d7bc6188"
+                  }
+                ]
+              }
+            },
+            {
+              "name": "verifyBinary",
+              "kind": "added",
+              "after": {
+                "value": true,
+                "declarations": [
+                  "export declare function verifyBinary(input: Blob | Uint8Array, options?: {\n    signal?: AbortSignal;\n}): Promise<{\n    workbookId: string;\n    sheets: number;\n    pages: number;\n    cells: number;\n}>;"
+                ]
+              }
+            },
+            {
+              "name": "verifyJSON",
+              "kind": "added",
+              "after": {
+                "value": true,
+                "declarations": [
+                  "export declare function verifyJSON(input: string | Blob, options?: {\n    signal?: AbortSignal;\n}): Promise<{\n    workbookId: string;\n    sheets: number;\n    pages: number;\n    cells: number;\n}>;"
+                ]
+              }
+            },
+            {
+              "name": "workbookFileSchema",
+              "kind": "changed",
+              "before": {
+                "value": true,
+                "declarations": [
+                  {
+                    "declaration": "workbookFileSchema",
+                    "length": 6071,
+                    "sha256": "e27b8477a5362bc0b8a2f86b9a64ebc74ea3718b911eba5def6944be51f613ff"
+                  }
+                ]
+              },
+              "after": {
+                "value": true,
+                "declarations": [
+                  {
+                    "declaration": "workbookFileSchema",
+                    "length": 9798,
+                    "sha256": "5d41cec2e3705fd409693d6f22751665efbe98267b464587556886e669afb310"
+                  }
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "@opensheetjs/formats",
+      "paths": [],
+      "peers": [],
+      "modules": [
+        {
+          "path": ".",
+          "exports": [
+            {
+              "name": "DelimitedExportReport",
+              "kind": "added",
+              "after": {
+                "value": false,
+                "declarations": [
+                  "export type DelimitedExportReport = {\n    format: 'csv' | 'tsv';\n    revision: number;\n    sanitized: number;\n    sample: string[];\n    truncated: boolean;\n    preservedFormulas?: number;\n};"
+                ]
+              }
+            },
+            {
+              "name": "ExportOptions",
+              "kind": "changed",
+              "before": {
+                "value": false,
+                "declarations": [
+                  "export type ExportOptions = {\n    sheetId: string;\n    range?: string | Rect;\n    format: Format;\n    options?: {\n        safe?: boolean;\n        bom?: boolean;\n        booktabs?: boolean;\n        header?: boolean;\n    };\n};"
+                ]
+              },
+              "after": {
+                "value": false,
+                "declarations": [
+                  "export type ExportOptions = {\n    sheetId: string;\n    range?: string | Rect;\n    format: Format;\n    options?: {\n        safe?: boolean;\n        formulas?: 'values' | 'preserve';\n        bom?: boolean;\n        booktabs?: boolean;\n        header?: boolean;\n    };\n};"
+                ]
+              }
+            },
+            {
+              "name": "PrintLayout",
+              "kind": "added",
+              "after": {
+                "value": false,
+                "declarations": [
+                  "export type PrintLayout = Omit<z.infer<typeof printLayoutSchema>, 'repeatRows' | 'repeatColumns' | 'rowBreaks' | 'columnBreaks'> & {\n    repeatRows?: readonly [\n        start: number,\n        end: number\n    ];\n    repeatColumns?: readonly [\n        start: number,\n        end: number\n    ];\n    rowBreaks?: readonly number[];\n    columnBreaks?: readonly number[];\n};"
+                ]
+              }
+            },
+            {
+              "name": "PrintOptions",
+              "kind": "added",
+              "after": {
+                "value": false,
+                "declarations": [
+                  "export type PrintOptions = {\n    sheetId: string;\n    range?: string | Rect | null;\n    layout?: PrintLayout;\n};"
+                ]
+              }
+            },
+            {
+              "name": "PrintReport",
+              "kind": "added",
+              "after": {
+                "value": false,
+                "declarations": [
+                  "export type PrintReport = {\n    pages: number;\n    scale: number;\n    errorCells: number;\n    warnings: string[];\n};"
+                ]
+              }
+            },
+            {
+              "name": "exportPrint",
+              "kind": "added",
+              "after": {
+                "value": true,
+                "declarations": [
+                  "export declare function exportPrint(file: NativeWorkbookFile, options: PrintOptions): {\n    text: string;\n    report: PrintReport;\n};"
+                ]
+              }
+            },
+            {
+              "name": "streamExport",
+              "kind": "changed",
+              "before": {
+                "value": true,
+                "declarations": [
+                  "export declare function streamExport(book: Workbook, config: ExportOptions, options?: {\n    signal?: AbortSignal;\n}): AsyncGenerator<string>;"
+                ]
+              },
+              "after": {
+                "value": true,
+                "declarations": [
+                  "export declare function streamExport(book: Workbook, config: ExportOptions, options?: {\n    signal?: AbortSignal;\n    onReport?: (report: DelimitedExportReport) => void;\n}): AsyncGenerator<string>;"
+                ]
+              }
+            },
+            {
+              "name": "stringifyDelimited",
+              "kind": "changed",
+              "before": {
+                "value": true,
+                "declarations": [
+                  "export declare function stringifyDelimited(rows: unknown[][], separator?: string, safe?: boolean): {\n    text: string;\n    sanitized: number;\n};"
+                ]
+              },
+              "after": {
+                "value": true,
+                "declarations": [
+                  "export declare function stringifyDelimited(rows: unknown[][], separator?: string, safe?: boolean, onSanitized?: (row: number, column: number) => void): {\n    text: string;\n    sanitized: number;\n};"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "@opensheetjs/formula",
+      "paths": [],
+      "peers": [],
+      "modules": [
+        {
+          "path": ".",
+          "exports": [
+            {
+              "name": "AST",
+              "kind": "changed",
+              "before": {
+                "value": false,
+                "declarations": [
+                  "export type AST = Reference | {\n    kind: 'literal';\n    value: FormulaValue;\n} | {\n    kind: 'range';\n    start: Reference;\n    end: Reference;\n} | {\n    kind: 'unary';\n    op: string;\n    value: AST;\n} | {\n    kind: 'binary';\n    op: string;\n    left: AST;\n    right: AST;\n} | {\n    kind: 'call';\n    name: string;\n    args: AST[];\n};"
+                ]
+              },
+              "after": {
+                "value": false,
+                "declarations": [
+                  "export type AST = Reference | FormulaName | {\n    kind: 'literal';\n    value: FormulaValue;\n} | {\n    kind: 'range';\n    start: Reference;\n    end: Reference;\n} | {\n    kind: 'unary';\n    op: string;\n    value: AST;\n} | {\n    kind: 'binary';\n    op: string;\n    left: AST;\n    right: AST;\n} | {\n    kind: 'call';\n    name: string;\n    args: AST[];\n};"
+                ]
+              }
+            },
+            {
+              "name": "Aggregate",
+              "kind": "added",
+              "after": {
+                "value": true,
+                "declarations": [
+                  {
+                    "header": "export declare class Aggregate {\n}",
+                    "members": [
+                      "constructor(name: string);",
+                      "add(value: FormulaValue, referenced: boolean): void;",
+                      "result(): FormulaValue;"
+                    ]
+                  }
+                ]
+              }
+            },
+            {
+              "name": "DateSystem",
+              "kind": "added",
+              "after": {
+                "value": false,
+                "declarations": [
+                  "export type DateSystem = '1900' | '1904';"
+                ]
+              }
+            },
+            {
+              "name": "FormulaDraftReferenceSpan",
+              "kind": "added",
+              "after": {
+                "value": false,
+                "declarations": [
+                  "export type FormulaDraftReferenceSpan = FormulaReferenceSpan | {\n    start: number;\n    end: number;\n    sheet?: string;\n    name: string;\n};"
+                ]
+              }
+            },
+            {
+              "name": "FormulaHelp",
+              "kind": "added",
+              "after": {
+                "value": false,
+                "declarations": [
+                  "export interface FormulaHelp {\n    completion?: {\n        start: number;\n        end: number;\n        functions: readonly FunctionDefinition[];\n    };\n    call?: {\n        definition: FunctionDefinition;\n        argument: number;\n        parameter?: {\n            start: number;\n            end: number;\n        };\n    };\n}"
+                ]
+              }
+            },
+            {
+              "name": "FormulaName",
+              "kind": "added",
+              "after": {
+                "value": false,
+                "declarations": [
+                  "export type FormulaName = {\n    kind: 'name';\n    name: string;\n    sheet?: string;\n    error?: '#NAME?' | '#REF!';\n};"
+                ]
+              }
+            },
+            {
+              "name": "FormulaReferenceHint",
+              "kind": "added",
+              "after": {
+                "value": false,
+                "declarations": [
+                  "export interface FormulaReferenceHint {\n    sheet?: string;\n    startRow: number;\n    startColumn: number;\n    endRow: number;\n    endColumn: number;\n}"
+                ]
+              }
+            },
+            {
+              "name": "FunctionDefinition",
+              "kind": "added",
+              "after": {
+                "value": false,
+                "declarations": [
+                  "export interface FunctionDefinition {\n    readonly name: string;\n    readonly minArgs: number;\n    readonly maxArgs: number;\n    readonly argumentStep?: 2;\n    readonly signature: string;\n    readonly evaluation: 'scalar' | 'predicate' | 'aggregate' | 'lazy' | 'text' | 'conditional' | 'lookup' | 'delimiter' | 'calendar';\n    readonly description: string;\n}"
+                ]
+              }
+            },
+            {
+              "name": "TextJoin",
+              "kind": "added",
+              "after": {
+                "value": true,
+                "declarations": [
+                  {
+                    "header": "export declare class TextJoin {\n}",
+                    "members": [
+                      "constructor(delimiter?: FormulaValue, ignoreEmpty?: FormulaValue);",
+                      "add(value: FormulaValue, _referenced?: boolean): void;",
+                      "result(): FormulaValue;"
+                    ]
+                  }
+                ]
+              }
+            },
+            {
+              "name": "acceptsFunctionArity",
+              "kind": "added",
+              "after": {
+                "value": true,
+                "declarations": [
+                  "export declare function acceptsFunctionArity(definition: FunctionDefinition, count: number): boolean;"
+                ]
+              }
+            },
+            {
+              "name": "calendar",
+              "kind": "added",
+              "after": {
+                "value": true,
+                "declarations": [
+                  "export declare function calendar(name: string, args: AST[], system: DateSystem): Generator<AST, FormulaValue, FormulaValue>;"
+                ]
+              }
+            },
+            {
+              "name": "conditional",
+              "kind": "added",
+              "after": {
+                "value": true,
+                "declarations": [
+                  "export declare function conditional(name: string, args: AST[], work?: {\n    remaining: number;\n}): Generator<AST, FormulaValue, FormulaValue>;"
+                ]
+              }
+            },
+            {
+              "name": "conditionalPlan",
+              "kind": "added",
+              "after": {
+                "value": true,
+                "declarations": [
+                  "export declare function conditionalPlan(name: string, args: AST[]): {\n    ranges: Area[];\n    tests: AST[];\n    values: Area | undefined;\n    count: boolean;\n    average: boolean;\n};"
+                ]
+              }
+            },
+            {
+              "name": "createFormulaOffsetter",
+              "kind": "added",
+              "after": {
+                "value": true,
+                "declarations": [
+                  "export declare function createFormulaOffsetter(expression: string, names?: boolean): (rows: number, columns: number) => string;"
+                ]
+              }
+            },
+            {
+              "name": "evaluateFormula",
+              "kind": "changed",
+              "before": {
+                "value": true,
+                "declarations": [
+                  "export declare function evaluateFormula(ast: AST, read: (ref: Reference) => FormulaValue, maxCells?: number): FormulaValue;"
+                ]
+              },
+              "after": {
+                "value": true,
+                "declarations": [
+                  "export declare function evaluateFormula(ast: AST, read: (ref: Reference) => FormulaValue, maxCells?: number, dateSystem?: DateSystem, textWork?: {\n    remaining: number;\n}, clock?: () => number): FormulaValue;"
+                ]
+              }
+            },
+            {
+              "name": "extractText",
+              "kind": "added",
+              "after": {
+                "value": true,
+                "declarations": [
+                  "export declare function extractText(name: string, args: AST[], work: {\n    remaining: number;\n}): Generator<AST, FormulaValue, FormulaValue>;"
+                ]
+              }
+            },
+            {
+              "name": "formulaDraftReferenceSpans",
+              "kind": "added",
+              "after": {
+                "value": true,
+                "declarations": [
+                  "export declare function formulaDraftReferenceSpans(source: string): FormulaDraftReferenceSpan[];"
+                ]
+              }
+            },
+            {
+              "name": "formulaErrorExplanation",
+              "kind": "added",
+              "after": {
+                "value": true,
+                "declarations": [
+                  "export declare function formulaErrorExplanation(code: string): string | undefined;"
+                ]
+              }
+            },
+            {
+              "name": "formulaHelp",
+              "kind": "added",
+              "after": {
+                "value": true,
+                "declarations": [
+                  "export declare function formulaHelp(source: string, cursor?: number): FormulaHelp;"
+                ]
+              }
+            },
+            {
+              "name": "formulaNameSpanAt",
+              "kind": "added",
+              "after": {
+                "value": true,
+                "declarations": [
+                  "export declare function formulaNameSpanAt(source: string, cursor: number): {\n    start: number;\n    prefix: string;\n    end: number;\n    sheet?: string;\n    name: string;\n} | undefined;"
+                ]
+              }
+            },
+            {
+              "name": "formulaReferenceHints",
+              "kind": "added",
+              "after": {
+                "value": true,
+                "declarations": [
+                  "export declare function formulaReferenceHints(source: string): FormulaReferenceHint[];"
+                ]
+              }
+            },
+            {
+              "name": "formulaReferenceSpanAt",
+              "kind": "added",
+              "after": {
+                "value": true,
+                "declarations": [
+                  "export declare function formulaReferenceSpanAt(source: string, start: number, end: number): FormulaReferenceSpan | undefined;"
+                ]
+              }
+            },
+            {
+              "name": "formulaReferenceSpans",
+              "kind": "added",
+              "after": {
+                "value": true,
+                "declarations": [
+                  "export declare function formulaReferenceSpans(source: string): FormulaReferenceSpan[];"
+                ]
+              }
+            },
+            {
+              "name": "functionDefinition",
+              "kind": "added",
+              "after": {
+                "value": true,
+                "declarations": [
+                  "export declare function functionDefinition(name: string): FunctionDefinition | undefined;"
+                ]
+              }
+            },
+            {
+              "name": "functionDefinitions",
+              "kind": "added",
+              "after": {
+                "value": true,
+                "declarations": [
+                  "functionDefinitions: readonly FunctionDefinition[]"
+                ]
+              }
+            },
+            {
+              "name": "isFormulaName",
+              "kind": "added",
+              "after": {
+                "value": true,
+                "declarations": [
+                  "export declare function isFormulaName(name: unknown): name is string;"
+                ]
+              }
+            },
+            {
+              "name": "lookup",
+              "kind": "added",
+              "after": {
+                "value": true,
+                "declarations": [
+                  "export declare function lookup(name: string, args: AST[], work?: {\n    remaining: number;\n}): Generator<AST, FormulaValue, FormulaValue>;"
+                ]
+              }
+            },
+            {
+              "name": "normalizeFormulaPrecedence",
+              "kind": "added",
+              "after": {
+                "value": true,
+                "declarations": [
+                  "export declare function normalizeFormulaPrecedence(expression: string, source: 'native' | 'spreadsheet', names?: boolean): string | undefined;"
+                ]
+              }
+            },
+            {
+              "name": "offsetFormula",
+              "kind": "changed",
+              "before": {
+                "value": true,
+                "declarations": [
+                  "export declare function offsetFormula(expression: string, rows: number, columns: number): string;"
+                ]
+              },
+              "after": {
+                "value": true,
+                "declarations": [
+                  "export declare function offsetFormula(expression: string, rows: number, columns: number, names?: boolean): string;"
+                ]
+              }
+            },
+            {
+              "name": "parseNamedFormula",
+              "kind": "added",
+              "after": {
+                "value": true,
+                "declarations": [
+                  "export declare function parseNamedFormula(expression: string): AST;"
+                ]
+              }
+            },
+            {
+              "name": "parseSpreadsheetFormula",
+              "kind": "added",
+              "after": {
+                "value": true,
+                "declarations": [
+                  "export declare function parseSpreadsheetFormula(expression: string, names?: boolean): AST;"
+                ]
+              }
+            },
+            {
+              "name": "printFormulaExplicit",
+              "kind": "added",
+              "after": {
+                "value": true,
+                "declarations": [
+                  "export declare function printFormulaExplicit(n: AST): string;"
+                ]
+              }
+            },
+            {
+              "name": "supportedFunctions",
+              "kind": "changed",
+              "before": {
+                "value": true,
+                "declarations": [
+                  "supportedFunctions: readonly [\n    \"SUM\",\n    \"AVERAGE\",\n    \"MIN\",\n    \"MAX\",\n    \"COUNT\",\n    \"COUNTA\",\n    \"IF\",\n    \"IFERROR\",\n    \"AND\",\n    \"OR\",\n    \"NOT\",\n    \"ROUND\",\n    \"ABS\"\n]"
+                ]
+              },
+              "after": {
+                "value": true,
+                "declarations": [
+                  "supportedFunctions: readonly string[]"
+                ]
+              }
+            },
+            {
+              "name": "transformReferences",
+              "kind": "changed",
+              "before": {
+                "value": true,
+                "declarations": [
+                  "export declare function transformReferences(ast: AST, fn: (ref: Reference) => Reference | null): AST;"
+                ]
+              },
+              "after": {
+                "value": true,
+                "declarations": [
+                  "export declare function transformReferences(ast: AST, fn: (ref: Reference) => Reference | null, transformRange?: (start: Reference, end: Reference) => [\n    Reference,\n    Reference\n] | null, transformName?: (name: Extract<AST, {\n    kind: 'name';\n}>) => AST): AST;"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "@opensheetjs/plugin-sdk",
+      "paths": [],
+      "peers": [],
+      "modules": [
+        {
+          "path": ".",
+          "exports": [
+            {
+              "name": "PluginConformanceResult",
+              "kind": "added",
+              "after": {
+                "value": false,
+                "declarations": [
+                  "export interface PluginConformanceResult {\n    checks: Array<{\n        name: string;\n        passed: boolean;\n        detail?: string;\n    }>;\n    passed: boolean;\n}"
+                ]
+              }
+            },
+            {
+              "name": "PluginRegistry",
+              "kind": "changed",
+              "before": {
+                "value": true,
+                "declarations": [
+                  {
+                    "header": "export declare class PluginRegistry {\n}",
+                    "members": [
+                      "constructor(host: PluginHost);",
+                      "has(id: string): boolean;",
+                      "get<T = unknown>(id: string): T | undefined;",
+                      "use(plugins: Plugin[]): void;",
+                      "remove(id: string): void;",
+                      "dispose(): void;"
+                    ]
+                  }
+                ]
+              },
+              "after": {
+                "value": true,
+                "declarations": [
+                  {
+                    "header": "export declare class PluginRegistry {\n}",
+                    "members": [
+                      "constructor(host: PluginHost);",
+                      "has(id: string): boolean;",
+                      "get<T = unknown>(id: string): T | undefined;",
+                      "definitions(): Plugin[];",
+                      "use(plugins: Plugin[]): void;",
+                      "remove(id: string): void;",
+                      "dispose(): void;"
+                    ]
+                  }
+                ]
+              }
+            },
+            {
+              "name": "checkPluginConformance",
+              "kind": "added",
+              "after": {
+                "value": true,
+                "declarations": [
+                  "export declare function checkPluginConformance(createPlugins: () => Plugin[], host: PluginHost): PluginConformanceResult;"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "@opensheetjs/renderer",
+      "paths": [],
+      "peers": [],
+      "modules": [
+        {
+          "path": ".",
+          "exports": [
+            {
+              "name": "CanvasGrid",
+              "kind": "changed",
+              "before": {
+                "value": true,
+                "declarations": [
+                  {
+                    "header": "export declare class CanvasGrid {\n}",
+                    "members": [
+                      "readonly element: HTMLDivElement;",
+                      "readonly scroller: HTMLDivElement;",
+                      "constructor(container: HTMLElement, book: Workbook, options?: GridOptions);",
+                      "get selection(): Selection;",
+                      "get activeSheetId(): string;",
+                      "setReadOnly(value: boolean): void;",
+                      "setZoom(value: number): void;",
+                      "getZoom(): number;",
+                      "setSheet(id: string): void;",
+                      "setSelection(selection: Selection): void;",
+                      "focus(): void;",
+                      "ready(): Promise<void>;",
+                      "startEditing(text?: string): void;",
+                      "finishEditing(): boolean;",
+                      "cancelEditing(): void;",
+                      "copyText(): Promise<string>;",
+                      "pasteText(text: string): void;",
+                      "dispose(): void;"
+                    ]
+                  }
+                ]
+              },
+              "after": {
+                "value": true,
+                "declarations": [
+                  {
+                    "header": "export declare class CanvasGrid {\n}",
+                    "members": [
+                      "readonly element: HTMLDivElement;",
+                      "readonly scroller: HTMLDivElement;",
+                      "constructor(container: HTMLElement, book: Workbook, options?: GridOptions);",
+                      "get selection(): Selection;",
+                      "get selectionVersion(): number;",
+                      "get activeSheetId(): string;",
+                      "get isComposing(): boolean;",
+                      "setReadOnly(value: boolean): void;",
+                      "setZoom(value: number): void;",
+                      "getZoom(): number;",
+                      "setSheet(id: string): void;",
+                      "setSelection(selection: Selection): void;",
+                      "focus(): void;",
+                      "get selectionAxis(): \"column\" | \"row\" | undefined;",
+                      "contextPoint(target: GridTarget): {\n    x: number;\n    y: number;\n};",
+                      "fillDownFromNeighbor(): Promise<void>;",
+                      "ready(timing?: {\n    layoutMs?: number;\n    previousFetchMs?: number;\n    viewportFetchMs?: number;\n    frameWaitMs?: number;\n    drawMs?: number;\n}): Promise<void>;",
+                      "startEditing(text?: string): void;",
+                      "finishEditing(): boolean;",
+                      "cancelEditing(): void;",
+                      "moveSelection(rows: number, columns: number, extend?: boolean): void;",
+                      "takeFormulaDraft(): {\n    value: string;\n    start: number;\n    end: number;\n    origin: {\n        startRow: number;\n        startColumn: number;\n        endRow: number;\n        endColumn: number;\n        sheetId: string;\n    };\n    identity: {\n        rowId: number;\n        columnId: number;\n        input?: import(\"@opensheetjs/core\").CellInput | null;\n    };\n    revision: number;\n} | undefined;",
+                      "setFormulaReferences(selections: Selection[]): void;",
+                      "copyText(): Promise<string>;",
+                      "copyToClipboard({ visibleTextOnly }?: {\n    visibleTextOnly?: boolean;\n}): Promise<void>;",
+                      "copyClipboard(): Promise<{\n    text: string;\n    html: string;\n}>;",
+                      "fill(direction: 'fillDown' | 'fillRight' | 'fillUp' | 'fillLeft'): Promise<void>;",
+                      "clearContents(): Promise<void>;",
+                      "pasteText(text: string): void;",
+                      "pasteHTML(html: string, fallbackText?: string): void;",
+                      "capturePasteSelection(baseRevision: number): () => boolean;",
+                      "dispose(): void;"
+                    ]
+                  }
+                ]
+              }
+            },
+            {
+              "name": "FormulaAssist",
+              "kind": "added",
+              "after": {
+                "value": true,
+                "declarations": [
+                  {
+                    "header": "export declare class FormulaAssist {\n}",
+                    "members": [
+                      "readonly element: HTMLDivElement;",
+                      "constructor(input: HTMLInputElement | HTMLTextAreaElement, signal: AbortSignal, mode?: 'bar' | 'cell', nameContext?: (() => NameContext | undefined) | undefined);",
+                      "hide(): void;",
+                      "setPicking(picking: boolean): void;",
+                      "announceReference(text: string): void;",
+                      "refresh(keepChoice?: boolean): void;"
+                    ]
+                  }
+                ]
+              }
+            },
+            {
+              "name": "FormulaReferencePreview",
+              "kind": "added",
+              "after": {
+                "value": true,
+                "declarations": [
+                  {
+                    "header": "export declare class FormulaReferencePreview {\n}",
+                    "members": [
+                      "clear(): void;",
+                      "update(book: Workbook, sheetId: string, source: string, render: (references: ResolvedReference[]) => void, isEditing: () => boolean): void;"
+                    ]
+                  }
+                ]
+              }
+            },
+            {
+              "name": "GridOptions",
+              "kind": "changed",
+              "before": {
+                "value": false,
+                "declarations": [
+                  "export type GridOptions = {\n    readOnly?: boolean;\n    onSelection?: (selection: Selection) => void;\n    onError?: (error: unknown) => void;\n    onStatus?: (message: string) => void;\n};"
+                ]
+              },
+              "after": {
+                "value": false,
+                "declarations": [
+                  "export type GridOptions = {\n    readOnly?: boolean;\n    onContextMenu?: (target: GridTarget, point: {\n        x: number;\n        y: number;\n    }) => void;\n    preserveContextFocus?: () => boolean;\n    onSelection?: (selection: Selection) => void;\n    onError?: (error: unknown) => void;\n    onDraft?: (dirty: boolean) => void;\n    onStatus?: (message: string) => void;\n    reviewValidationWarning?: ValidationReviewOptions['reviewValidationWarning'];\n    onKeyboardReference?: () => boolean;\n    referencePicker?: {\n        begin(): boolean;\n        update(selection: Selection): void;\n        end(): void;\n    };\n};"
+                ]
+              }
+            },
+            {
+              "name": "GridTarget",
+              "kind": "added",
+              "after": {
+                "value": false,
+                "declarations": [
+                  "export type GridTarget = {\n    kind: 'cell';\n    row: number;\n    column: number;\n} | {\n    kind: 'row' | 'column';\n    index: number;\n};"
+                ]
+              }
+            },
+            {
+              "name": "PasteOptions",
+              "kind": "added",
+              "after": {
+                "value": false,
+                "declarations": [
+                  "export type PasteOptions = ValidationReviewOptions & {\n    mode?: 'all' | 'values' | 'formulas' | 'formats';\n    baseRevision?: number;\n};"
+                ]
+              }
+            },
+            {
+              "name": "ValidationReviewOptions",
+              "kind": "added",
+              "after": {
+                "value": false,
+                "declarations": [
+                  "export type ValidationReviewOptions = {\n    signal?: AbortSignal;\n    reviewValidationWarning?: (details: ValidationWarningDetails, signal?: AbortSignal) => Promise<boolean>;\n};"
+                ]
+              }
+            },
+            {
+              "name": "canInsertFormulaReference",
+              "kind": "added",
+              "after": {
+                "value": true,
+                "declarations": [
+                  "export declare function canInsertFormulaReference(source: string, start: number): boolean;"
+                ]
+              }
+            },
+            {
+              "name": "copyClipboard",
+              "kind": "added",
+              "after": {
+                "value": true,
+                "declarations": [
+                  "export declare function copyClipboard(range: Range, options?: {\n    signal?: AbortSignal;\n}): Promise<{\n    text: string;\n    html: string;\n}>;"
+                ]
+              }
+            },
+            {
+              "name": "executeWithValidationReview",
+              "kind": "added",
+              "after": {
+                "value": true,
+                "declarations": [
+                  "export declare function executeWithValidationReview(book: Workbook, command: Command | CommandEnvelope, options?: ValidationReviewOptions): Promise<Commit | undefined>;"
+                ]
+              }
+            },
+            {
+              "name": "formulaReferenceColor",
+              "kind": "added",
+              "after": {
+                "value": true,
+                "declarations": [
+                  "formulaReferenceColor: (index: number) => string"
+                ]
+              }
+            },
+            {
+              "name": "measureColumnWidths",
+              "kind": "added",
+              "after": {
+                "value": true,
+                "declarations": [
+                  "export declare function measureColumnWidths(book: Workbook, selection: Selection, options: MeasureOptions): Promise<Map<number, number>>;"
+                ]
+              }
+            },
+            {
+              "name": "measureRowHeights",
+              "kind": "added",
+              "after": {
+                "value": true,
+                "declarations": [
+                  "export declare function measureRowHeights(book: Workbook, selection: Selection, options: MeasureOptions): Promise<Map<number, number>>;"
+                ]
+              }
+            },
+            {
+              "name": "pasteClipboard",
+              "kind": "added",
+              "after": {
+                "value": true,
+                "declarations": [
+                  "export declare function pasteClipboard(book: Workbook, selected: Selection, data: {\n    text: string;\n    html?: string;\n}, options?: PasteOptions): Promise<Selection>;"
+                ]
+              }
+            },
+            {
+              "name": "resolveFormulaReferenceSpans",
+              "kind": "added",
+              "after": {
+                "value": true,
+                "declarations": [
+                  "export declare function resolveFormulaReferenceSpans(book: Workbook, originSheetId: string, source: string): ResolvedReference[];"
+                ]
+              }
+            },
+            {
+              "name": "resolveFormulaReferences",
+              "kind": "added",
+              "after": {
+                "value": true,
+                "declarations": [
+                  "export declare function resolveFormulaReferences(book: Workbook, originSheetId: string, source: string): Selection[];"
+                ]
+              }
+            },
+            {
+              "name": "writeWithValidationReview",
+              "kind": "added",
+              "after": {
+                "value": true,
+                "declarations": [
+                  "export declare function writeWithValidationReview(book: Workbook, write: () => Promise<unknown>, options?: ValidationReviewOptions): Promise<void>;"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "@opensheetjs/testing",
+      "paths": [],
+      "peers": [],
+      "modules": [
+        {
+          "path": ".",
+          "exports": [
+            {
+              "name": "normalizedSnapshot",
+              "kind": "changed",
+              "before": {
+                "value": true,
+                "declarations": [
+                  {
+                    "declaration": "normalizedSnapshot",
+                    "length": 3961,
+                    "sha256": "8989f21e7171c0e13d3a1faecb0cd50e62da0f54177274b6e97fc083402525f0"
+                  }
+                ]
+              },
+              "after": {
+                "value": true,
+                "declarations": [
+                  {
+                    "declaration": "normalizedSnapshot",
+                    "length": 5675,
+                    "sha256": "4364165aceea96face95e0a84a14a53b4cf15ee178fa46219de7914b8b4546a8"
+                  }
+                ]
+              }
+            },
+            {
+              "name": "roundTrip",
+              "kind": "changed",
+              "before": {
+                "value": true,
+                "declarations": [
+                  {
+                    "declaration": "roundTrip",
+                    "length": 3961,
+                    "sha256": "e046eee31ab7da0368a7602dd5ad2f5a026c92b6b17e023a3ee37114842f95e7"
+                  }
+                ]
+              },
+              "after": {
+                "value": true,
+                "declarations": [
+                  {
+                    "declaration": "roundTrip",
+                    "length": 5675,
+                    "sha256": "24a90f5ab3f73f0eff96a61082b92e63734fe14426ba7805b2413d1c7da420ab"
+                  }
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "@opensheetjs/vue",
+      "paths": [],
+      "peers": [
+        {
+          "name": "vue",
+          "kind": "changed",
+          "before": "^3.3.0",
+          "after": "^3.5.42"
+        }
+      ],
+      "modules": []
+    },
+    {
+      "name": "opensheet",
+      "paths": [],
+      "peers": [],
+      "modules": [
+        {
+          "path": ".",
+          "exports": [
+            {
+              "name": "BinaryReader",
+              "kind": "changed",
+              "before": {
+                "value": true,
+                "declarations": [
+                  {
+                    "header": "export declare class BinaryReader {\n}",
+                    "members": [
+                      "readonly metadata: WorkbookFile;",
+                      "readonly directory: Entry[];",
+                      "static open(input: Blob | Uint8Array): Promise<BinaryReader>;",
+                      "page(index: number): Promise<Uint8Array<ArrayBufferLike>>;"
+                    ]
+                  }
+                ]
+              },
+              "after": {
+                "value": true,
+                "declarations": [
+                  {
+                    "header": "export declare class BinaryReader {\n}",
+                    "members": [
+                      "readonly metadata: BinaryWorkbookFile;",
+                      "readonly directory: Entry[];",
+                      "static open(input: Blob | Uint8Array): Promise<BinaryReader>;",
+                      "page(index: number, options?: {\n    signal?: AbortSignal;\n}): Promise<Uint8Array<ArrayBufferLike>>;"
+                    ]
+                  }
+                ]
+              }
+            },
+            {
+              "name": "BinaryWorkbookFile",
+              "kind": "added",
+              "after": {
+                "value": false,
+                "declarations": [
+                  "export type BinaryWorkbookFile = ReadableWorkbookFile;"
+                ]
+              }
+            },
+            {
+              "name": "CellCursor",
+              "kind": "changed",
+              "before": {
+                "value": false,
+                "declarations": [
+                  "export type CellCursor = {\n    revision: number;\n    sheetId: string;\n    address: string;\n    offset: number;\n};"
+                ]
+              },
+              "after": {
+                "value": false,
+                "declarations": [
+                  "export type CellCursor = {\n    revision: number;\n    metadataId: string;\n    sheetId: string;\n    address: string;\n    offset: number;\n    range?: Rect;\n};"
+                ]
+              }
+            },
+            {
+              "name": "CompactionTiming",
+              "kind": "added",
+              "after": {
+                "value": false,
+                "declarations": [
+                  "export type CompactionTiming = {\n    queueMs: number;\n    executionMs: number;\n    readMs: number;\n    compressMs: number;\n    writeMs: number;\n    recordsRead: number;\n    recordsRewritten: number;\n    failed: boolean;\n};"
+                ]
+              }
+            },
+            {
+              "name": "ConditionalRule",
+              "kind": "added",
+              "after": {
+                "value": false,
+                "declarations": [
+                  "export type ConditionalRule = z.infer<typeof ruleSchema>;"
+                ]
+              }
+            },
+            {
+              "name": "ConditionalWorkbookFile",
+              "kind": "added",
+              "after": {
+                "value": false,
+                "declarations": [
+                  "export type ConditionalWorkbookFile = z.infer<typeof conditionalWorkbookFileSchema>;"
+                ]
+              }
+            },
+            {
+              "name": "FileReader",
+              "kind": "changed",
+              "before": {
+                "value": true,
+                "declarations": [
+                  {
+                    "header": "export declare class FileReader extends RangeReader {\n}",
+                    "members": [
+                      "readonly file: WorkbookFile;",
+                      "constructor(file: WorkbookFile);",
+                      "cells(sheetId: string): Generator<{\n    rowId: number;\n    columnId: number;\n    input: {\n        type: \"blank\";\n    } | {\n        type: \"string\";\n        value: string;\n    } | {\n        type: \"number\";\n        value: number;\n    } | {\n        type: \"boolean\";\n        value: boolean;\n    } | {\n        type: \"error\";\n        code: string;\n    } | {\n        type: \"formula\";\n        expression: string;\n    };\n    styleId?: string | undefined;\n    numberFormat?: string | undefined;\n    link?: {\n        target: string;\n        tooltip?: string | undefined;\n    } | undefined;\n    note?: string | undefined;\n    cached?: {\n        type: \"blank\";\n    } | {\n        type: \"string\";\n        value: string;\n    } | {\n        type: \"number\";\n        value: number;\n    } | {\n        type: \"boolean\";\n        value: boolean;\n    } | {\n        type: \"error\";\n        code: string;\n    } | undefined;\n}, void, unknown>;",
+                      "getSheetById(id: string): {\n    getUsedRange: () => {\n        bounds: {\n            startRow: number;\n            startColumn: number;\n            endRow: number;\n            endColumn: number;\n        };\n        getValues: () => import(\"./types.js\").CellValue[][];\n        getDisplayValues: () => string[][];\n    };\n    id: string;\n    range: (input: string | Rect) => {\n        bounds: {\n            startRow: number;\n            startColumn: number;\n            endRow: number;\n            endColumn: number;\n        };\n        getValues: () => import(\"./types.js\").CellValue[][];\n        getDisplayValues: () => string[][];\n    };\n} | undefined;",
+                      "dispose(): void;"
+                    ]
+                  }
+                ]
+              },
+              "after": {
+                "value": true,
+                "declarations": [
+                  {
+                    "header": "export declare class FileReader<T extends ReadableWorkbookFile = WorkbookFile> extends RangeReader {\n}",
+                    "members": [
+                      "readonly file: T;",
+                      "constructor(file: T);",
+                      "cells(sheetId: string): Generator<{\n    rowId: number;\n    columnId: number;\n    input: {\n        type: \"blank\";\n    } | {\n        type: \"string\";\n        value: string;\n    } | {\n        type: \"number\";\n        value: number;\n    } | {\n        type: \"boolean\";\n        value: boolean;\n    } | {\n        type: \"error\";\n        code: string;\n    } | {\n        type: \"formula\";\n        expression: string;\n    };\n    styleId?: string | undefined;\n    numberFormat?: string | undefined;\n    link?: {\n        target: string;\n        tooltip?: string | undefined;\n    } | undefined;\n    note?: string | undefined;\n    cached?: {\n        type: \"blank\";\n    } | {\n        type: \"string\";\n        value: string;\n    } | {\n        type: \"number\";\n        value: number;\n    } | {\n        type: \"boolean\";\n        value: boolean;\n    } | {\n        type: \"error\";\n        code: string;\n    } | undefined;\n}, void, unknown>;",
+                      {
+                        "declaration": "getSheetById",
+                        "length": 1597,
+                        "sha256": "75ae794569274cc8195f99b74e68b9af074729e5d05fc4058cd5b99eb7cf7f24"
+                      },
+                      "dispose(): void;"
+                    ]
+                  }
+                ]
+              }
+            },
+            {
+              "name": "FilterCriterion",
+              "kind": "added",
+              "after": {
+                "value": false,
+                "declarations": [
+                  "export type FilterCriterion = z.infer<typeof filterCriterionSchema>;"
+                ]
+              }
+            },
+            {
+              "name": "FormulaDraftReferenceSpan",
+              "kind": "added",
+              "after": {
+                "value": false,
+                "declarations": [
+                  "export type FormulaDraftReferenceSpan = FormulaReferenceSpan | {\n    start: number;\n    end: number;\n    sheet?: string;\n    name: string;\n};"
+                ]
+              }
+            },
+            {
+              "name": "FormulaHelp",
+              "kind": "added",
+              "after": {
+                "value": false,
+                "declarations": [
+                  "export interface FormulaHelp {\n    completion?: {\n        start: number;\n        end: number;\n        functions: readonly FunctionDefinition[];\n    };\n    call?: {\n        definition: FunctionDefinition;\n        argument: number;\n        parameter?: {\n            start: number;\n            end: number;\n        };\n    };\n}"
+                ]
+              }
+            },
+            {
+              "name": "FormulaReferenceHint",
+              "kind": "added",
+              "after": {
+                "value": false,
+                "declarations": [
+                  "export interface FormulaReferenceHint {\n    sheet?: string;\n    startRow: number;\n    startColumn: number;\n    endRow: number;\n    endColumn: number;\n}"
+                ]
+              }
+            },
+            {
+              "name": "NamedRange",
+              "kind": "added",
+              "after": {
+                "value": false,
+                "declarations": [
+                  "export type NamedRange = {\n    id: string;\n    name: string;\n    scopeSheetId: string | null;\n    target: {\n        sheetId: string;\n        range: Rect;\n    } | null;\n};"
+                ]
+              }
+            },
+            {
+              "name": "NamedRangeWorkbookFile",
+              "kind": "added",
+              "after": {
+                "value": false,
+                "declarations": [
+                  "export type NamedRangeWorkbookFile = z.infer<typeof namedRangeWorkbookFileSchema>;"
+                ]
+              }
+            },
+            {
+              "name": "NativeWorkbookFile",
+              "kind": "added",
+              "after": {
+                "value": false,
+                "declarations": [
+                  "export type NativeWorkbookFile = RuleWorkbookFile | NamedRangeWorkbookFile;"
+                ]
+              }
+            },
+            {
+              "name": "OpenSheet",
+              "kind": "changed",
+              "before": {
+                "value": true,
+                "declarations": [
+                  {
+                    "header": "export declare class OpenSheet {\n}",
+                    "members": [
+                      "readonly element: HTMLDivElement;",
+                      "readonly plugins: PluginRegistry;",
+                      "constructor(options: OpenSheetOptions);",
+                      "ready(): Promise<void>;",
+                      "createWorkbook(options?: Parameters<typeof createWorkbookFile>[0], storage?: WorkbookOptions): Promise<Workbook>;",
+                      "load(snapshot: WorkbookFile): Promise<void>;",
+                      "loadJSON(input: WorkbookFile | string | Blob | ReadableStream<Uint8Array>, options?: {\n    signal?: AbortSignal;\n}): Promise<void>;",
+                      "loadBinary(input: Blob | Uint8Array | ReadableStream<Uint8Array>, options?: {\n    signal?: AbortSignal;\n}): Promise<void>;",
+                      "open(id: string, storage?: WorkbookOptions): Promise<Workbook>;",
+                      "attachWorkbook(book: Workbook): Promise<void>;",
+                      "getWorkbook(): Workbook;",
+                      "setMode(mode: 'edit' | 'read'): void;",
+                      "selection: {\n    get: () => Selection | null;\n    set: (s: Selection) => void;\n    onChange: (fn: (s: Selection) => void) => () => void;\n};",
+                      "commands: {\n    execute: (command: Command | CommandEnvelope) => Promise<import(\"@opensheetjs/core\").Commit | undefined>;\n    describe: () => string[];\n    canExecute: (command: Command) => boolean;\n};",
+                      "use(plugin: Plugin | Plugin[]): this;",
+                      "on<K extends keyof EventMap>(event: K, listener: (value: EventMap[K]) => void): () => void;",
+                      "notify(message: string): void;",
+                      "getGrid(): CanvasGrid | undefined;",
+                      "dispose(): void;"
+                    ]
+                  }
+                ]
+              },
+              "after": {
+                "value": true,
+                "declarations": [
+                  {
+                    "header": "export declare class OpenSheet {\n}",
+                    "members": [
+                      "readonly element: HTMLDivElement;",
+                      "readonly plugins: PluginRegistry;",
+                      "constructor(options: OpenSheetOptions);",
+                      "get hasDraft(): boolean;",
+                      "ready(): Promise<void>;",
+                      "createWorkbook(options?: Parameters<typeof createWorkbookFile>[0], storage?: WorkbookOptions): Promise<Workbook>;",
+                      "load(snapshot: WorkbookFile, options?: {\n    signal?: AbortSignal;\n}): Promise<undefined>;",
+                      "loadJSON(input: NativeWorkbookFile | string | Blob | ReadableStream<Uint8Array>, options?: {\n    signal?: AbortSignal;\n}): Promise<void>;",
+                      "loadBinary(input: Blob | Uint8Array | ReadableStream<Uint8Array>, options?: {\n    signal?: AbortSignal;\n}): Promise<void>;",
+                      "open(id: string, storage?: WorkbookOptions): Promise<Workbook>;",
+                      "attachWorkbook(book: Workbook): Promise<void>;",
+                      "getWorkbook(): Workbook;",
+                      "setMode(mode: 'edit' | 'read'): void;",
+                      "selection: {\n    get: () => Selection | null;\n    set: (s: Selection) => void;\n    onChange: (fn: (s: Selection) => void) => () => void;\n};",
+                      "commands: {\n    execute: (command: Command | CommandEnvelope) => Promise<import(\"@opensheetjs/core\").Commit | undefined>;\n    executeWithValidationReview: (command: Command | CommandEnvelope, { signal, isCurrent }?: {\n        signal?: AbortSignal;\n        isCurrent?: () => boolean;\n    }) => Promise<import(\"@opensheetjs/core\").Commit | undefined>;\n    describe: () => string[];\n    canExecute: (command: Command) => boolean;\n};",
+                      "use(plugin: Plugin | Plugin[]): this;",
+                      "on<K extends keyof EventMap>(event: K, listener: (value: EventMap[K]) => void): () => void;",
+                      "notify(message: string): void;",
+                      "getGrid(): CanvasGrid | undefined;",
+                      "dispose(): void;"
+                    ]
+                  }
+                ]
+              }
+            },
+            {
+              "name": "OpenSheetOptions",
+              "kind": "changed",
+              "before": {
+                "value": false,
+                "declarations": [
+                  "export interface OpenSheetOptions {\n    container: string | HTMLElement;\n    mode?: 'edit' | 'read';\n    toolbar?: boolean;\n    onError?: (error: unknown) => void;\n}"
+                ]
+              },
+              "after": {
+                "value": false,
+                "declarations": [
+                  "export interface OpenSheetOptions {\n    container: string | HTMLElement;\n    mode?: 'edit' | 'read';\n    toolbar?: boolean;\n    contextMenu?: boolean;\n    onError?: (error: unknown) => void;\n}"
+                ]
+              }
+            },
+            {
+              "name": "OperationTiming",
+              "kind": "added",
+              "after": {
+                "value": false,
+                "declarations": [
+                  "export interface OperationTiming {\n    method: string;\n    queueMs: number;\n    executionMs: number;\n    roundTripMs: number;\n    activeAtArrival: string;\n    activeReadAtArrival?: 'range' | 'viewport';\n    readKind?: 'range' | 'viewport';\n    queuedAhead: number;\n    read?: ReadTiming;\n}"
+                ]
+              }
+            },
+            {
+              "name": "PersistenceState",
+              "kind": "added",
+              "after": {
+                "value": false,
+                "declarations": [
+                  "export type PersistenceState = {\n    state: 'saving' | 'saved' | 'failed' | 'read-only';\n    pending: number;\n    acknowledgeable: boolean;\n    error?: {\n        code?: string;\n        message: string;\n    };\n};"
+                ]
+              }
+            },
+            {
+              "name": "PrintLayout",
+              "kind": "added",
+              "after": {
+                "value": false,
+                "declarations": [
+                  "export type PrintLayout = Omit<z.infer<typeof printLayoutSchema>, 'repeatRows' | 'repeatColumns' | 'rowBreaks' | 'columnBreaks'> & {\n    repeatRows?: readonly [\n        start: number,\n        end: number\n    ];\n    repeatColumns?: readonly [\n        start: number,\n        end: number\n    ];\n    rowBreaks?: readonly number[];\n    columnBreaks?: readonly number[];\n};"
+                ]
+              }
+            },
+            {
+              "name": "PrintSettings",
+              "kind": "added",
+              "after": {
+                "value": false,
+                "declarations": [
+                  "export type PrintSettings = z.infer<typeof printSettingsSchema>;"
+                ]
+              }
+            },
+            {
+              "name": "Range",
+              "kind": "changed",
+              "before": {
+                "value": true,
+                "declarations": [
+                  {
+                    "header": "export declare class Range {\n}",
+                    "members": [
+                      "readonly sheet: Sheet;",
+                      "readonly bounds: Rect;",
+                      "constructor(sheet: Sheet, bounds: Rect);",
+                      "get address(): string;",
+                      "getValues(): Promise<(string | number | boolean | {\n    error: string;\n} | null)[][]>;",
+                      "getDisplayValues(): Promise<string[][]>;",
+                      "getFormulas(): Promise<(string | null)[][]>;",
+                      "getInputs(): Promise<({\n    type: \"blank\";\n} | {\n    type: \"string\";\n    value: string;\n} | {\n    type: \"number\";\n    value: number;\n} | {\n    type: \"boolean\";\n    value: boolean;\n} | {\n    type: \"error\";\n    code: string;\n} | {\n    type: \"formula\";\n    expression: string;\n})[][]>;",
+                      "stream(options?: {\n    signal?: AbortSignal;\n    values?: boolean;\n}): AsyncGenerator<import(\"./workbook.js\").RangeData, void, unknown>;",
+                      "setValues(values: Primitive[][]): Promise<import(\"./types.js\").Commit | undefined>;",
+                      "copyTo(target: string | Rect): Promise<import(\"./types.js\").Commit | undefined>;",
+                      "fillDown(): Promise<import(\"./types.js\").Commit | undefined>;",
+                      "setFormulas(values: string[][]): Promise<import(\"./types.js\").Commit | undefined>;",
+                      "setInput(value: string): Promise<import(\"./types.js\").Commit | undefined>;",
+                      "setStyle(style: CellStyle): Promise<import(\"./types.js\").Commit | undefined>;",
+                      "clear(options?: {\n    all?: boolean;\n}): Promise<import(\"./types.js\").Commit | undefined>;",
+                      "merge(options?: {\n    discardCoveredValues?: boolean;\n}): Promise<import(\"./types.js\").Commit | undefined>;",
+                      "unmerge(): Promise<import(\"./types.js\").Commit | undefined>;"
+                    ]
+                  }
+                ]
+              },
+              "after": {
+                "value": true,
+                "declarations": [
+                  {
+                    "header": "export declare class Range {\n}",
+                    "members": [
+                      "readonly sheet: Sheet;",
+                      "readonly bounds: Rect;",
+                      "constructor(sheet: Sheet, bounds: Rect);",
+                      "get address(): string;",
+                      "getValues(): Promise<(string | number | boolean | {\n    error: string;\n} | null)[][]>;",
+                      "getDisplayValues(): Promise<string[][]>;",
+                      "getFormulas(): Promise<(string | null)[][]>;",
+                      "getNotes(): Promise<(string | null)[][]>;",
+                      "getLinks(): Promise<({\n    target: string;\n    tooltip?: string | undefined;\n} | null)[][]>;",
+                      "setNote(note: string | null): Promise<import(\"./types.js\").Commit | undefined>;",
+                      "setLink(link: CellLink | null): Promise<import(\"./types.js\").Commit | undefined>;",
+                      "getInputs(): Promise<({\n    type: \"blank\";\n} | {\n    type: \"string\";\n    value: string;\n} | {\n    type: \"number\";\n    value: number;\n} | {\n    type: \"boolean\";\n    value: boolean;\n} | {\n    type: \"error\";\n    code: string;\n} | {\n    type: \"formula\";\n    expression: string;\n})[][]>;",
+                      "stream(options?: {\n    signal?: AbortSignal;\n    values?: boolean;\n}): AsyncGenerator<import(\"./workbook.js\").RangeData, void, unknown>;",
+                      "setValues(values: Primitive[][]): Promise<import(\"./types.js\").Commit | undefined>;",
+                      "copyTo(target: string | Rect | Range, options?: {\n    mode?: 'all' | 'values' | 'formulas' | 'formats';\n    signal?: AbortSignal;\n}): Promise<import(\"./types.js\").Commit | undefined>;",
+                      "fillSeries(options: {\n    start: number;\n    step?: number;\n    axis?: 'row' | 'column';\n    calendar?: 'month' | 'year';\n    signal?: AbortSignal;\n}): Promise<import(\"./types.js\").Commit | undefined>;",
+                      "fillDown(options?: {\n    signal?: AbortSignal;\n}): Promise<import(\"./types.js\").Commit | undefined>;",
+                      "fillRight(options?: {\n    signal?: AbortSignal;\n}): Promise<import(\"./types.js\").Commit | undefined>;",
+                      "fillUp(options?: {\n    signal?: AbortSignal;\n}): Promise<import(\"./types.js\").Commit | undefined>;",
+                      "fillLeft(options?: {\n    signal?: AbortSignal;\n}): Promise<import(\"./types.js\").Commit | undefined>;",
+                      "setFormulas(values: string[][]): Promise<import(\"./types.js\").Commit | undefined>;",
+                      "setInput(value: string): Promise<import(\"./types.js\").Commit | undefined>;",
+                      "setStyle(style: CellStyle): Promise<import(\"./types.js\").Commit | undefined>;",
+                      "clearFormats({ properties, signal, }?: {\n    properties?: readonly (keyof CellStyle)[];\n    signal?: AbortSignal;\n}): Promise<import(\"./types.js\").Commit | undefined>;",
+                      "clear(options?: {\n    all?: boolean;\n}): Promise<import(\"./types.js\").Commit | undefined>;",
+                      "merge(options?: {\n    discardCoveredValues?: boolean;\n}): Promise<import(\"./types.js\").Commit | undefined>;",
+                      "unmerge(): Promise<import(\"./types.js\").Commit | undefined>;"
+                    ]
+                  }
+                ]
+              }
+            },
+            {
+              "name": "RangeReader",
+              "kind": "changed",
+              "before": {
+                "value": true,
+                "declarations": [
+                  {
+                    "header": "export declare class RangeReader {\n}",
+                    "members": [
+                      "protected snapshot: WorkbookSnapshot;",
+                      "constructor(metadata: WorkbookMetadata, sheetId?: string, cells?: Record<string, CellRecord>);",
+                      {
+                        "declaration": "sheetData",
+                        "length": 1735,
+                        "sha256": "fb2027feaa2a414a78cee5fec6259fab8e796c348792ba214727dfc1ada57979"
+                      },
+                      "getStyle(id?: string): {\n    bold?: boolean | undefined;\n    italic?: boolean | undefined;\n    underline?: boolean | undefined;\n    color?: string | undefined;\n    background?: string | undefined;\n    fontSize?: number | undefined;\n    align?: \"left\" | \"center\" | \"right\" | undefined;\n    wrap?: boolean | undefined;\n    border?: boolean | undefined;\n    numberFormat?: string | undefined;\n};",
+                      "getCell(id: string, r: number, c: number): {\n    rowId: number;\n    columnId: number;\n    input: {\n        type: \"blank\";\n    } | {\n        type: \"string\";\n        value: string;\n    } | {\n        type: \"number\";\n        value: number;\n    } | {\n        type: \"boolean\";\n        value: boolean;\n    } | {\n        type: \"error\";\n        code: string;\n    } | {\n        type: \"formula\";\n        expression: string;\n    };\n    styleId?: string | undefined;\n    numberFormat?: string | undefined;\n    link?: {\n        target: string;\n        tooltip?: string | undefined;\n    } | undefined;\n    note?: string | undefined;\n    cached?: {\n        type: \"blank\";\n    } | {\n        type: \"string\";\n        value: string;\n    } | {\n        type: \"number\";\n        value: number;\n    } | {\n        type: \"boolean\";\n        value: boolean;\n    } | {\n        type: \"error\";\n        code: string;\n    } | undefined;\n};",
+                      "value(id: string, r: number, c: number): import(\"./types.js\").CellValue;",
+                      "display(id: string, r: number, c: number): string;",
+                      "getSheetById(id: string): {\n    id: string;\n    range: (input: string | Rect) => {\n        bounds: {\n            startRow: number;\n            startColumn: number;\n            endRow: number;\n            endColumn: number;\n        };\n        getValues: () => import(\"./types.js\").CellValue[][];\n        getDisplayValues: () => string[][];\n    };\n    getUsedRange: () => {\n        bounds: {\n            startRow: number;\n            startColumn: number;\n            endRow: number;\n            endColumn: number;\n        };\n        getValues: () => import(\"./types.js\").CellValue[][];\n        getDisplayValues: () => string[][];\n    };\n} | undefined;",
+                      "dispose(): void;"
+                    ]
+                  }
+                ]
+              },
+              "after": {
+                "value": true,
+                "declarations": [
+                  {
+                    "header": "export declare class RangeReader {\n}",
+                    "members": [
+                      "protected snapshot: WorkbookSnapshot;",
+                      "constructor(metadata: WorkbookMetadata, sheetId?: string, cells?: Record<string, CellRecord>, bindNames?: NamedFormulaBinder);",
+                      {
+                        "declaration": "sheetData",
+                        "length": 3120,
+                        "sha256": "9143c6d12437a9a682ef92845e83a75c5091c90af848474ea03b7d027a673796"
+                      },
+                      "getStyle(id?: string): {\n    bold?: boolean | undefined;\n    italic?: boolean | undefined;\n    underline?: boolean | undefined;\n    strike?: boolean | undefined;\n    color?: string | undefined;\n    background?: string | undefined;\n    fontSize?: number | undefined;\n    align?: \"left\" | \"center\" | \"right\" | undefined;\n    verticalAlign?: \"top\" | \"middle\" | \"bottom\" | undefined;\n    wrap?: boolean | undefined;\n    border?: boolean | undefined;\n    borderColor?: string | undefined;\n    numberFormat?: string | undefined;\n};",
+                      "getCell(id: string, r: number, c: number): {\n    rowId: number;\n    columnId: number;\n    input: {\n        type: \"blank\";\n    } | {\n        type: \"string\";\n        value: string;\n    } | {\n        type: \"number\";\n        value: number;\n    } | {\n        type: \"boolean\";\n        value: boolean;\n    } | {\n        type: \"error\";\n        code: string;\n    } | {\n        type: \"formula\";\n        expression: string;\n    };\n    styleId?: string | undefined;\n    numberFormat?: string | undefined;\n    link?: {\n        target: string;\n        tooltip?: string | undefined;\n    } | undefined;\n    note?: string | undefined;\n    cached?: {\n        type: \"blank\";\n    } | {\n        type: \"string\";\n        value: string;\n    } | {\n        type: \"number\";\n        value: number;\n    } | {\n        type: \"boolean\";\n        value: boolean;\n    } | {\n        type: \"error\";\n        code: string;\n    } | undefined;\n} | undefined;",
+                      "value(id: string, r: number, c: number): string | number | boolean | {\n    error: string;\n} | null;",
+                      "display(id: string, r: number, c: number): string;",
+                      "format(id: string, r: number, c: number, value: CellValue): string;",
+                      {
+                        "declaration": "getSheetById",
+                        "length": 1597,
+                        "sha256": "264987d68725ca5febaed58090c643855dadeeba36ba9da184147a284a652ca2"
+                      },
+                      "dispose(): void;"
+                    ]
+                  }
+                ]
+              }
+            },
+            {
+              "name": "ReadableWorkbookFile",
+              "kind": "added",
+              "after": {
+                "value": false,
+                "declarations": [
+                  "export type ReadableWorkbookFile = NativeWorkbookFile;"
+                ]
+              }
+            },
+            {
+              "name": "Sheet",
+              "kind": "changed",
+              "before": {
+                "value": true,
+                "declarations": [
+                  {
+                    "header": "export declare class Sheet {\n}",
+                    "members": [
+                      "readonly workbook: Workbook;",
+                      "readonly id: string;",
+                      "constructor(workbook: Workbook, id: string);",
+                      "get name(): string;",
+                      "get rowCount(): number;",
+                      "get columnCount(): number;",
+                      "range(input: string | Rect): Range;",
+                      "getUsedRange(): Range;",
+                      "insertRows(index: number, count?: number): Promise<import(\"./types.js\").Commit | undefined>;",
+                      "deleteRows(index: number, count?: number): Promise<import(\"./types.js\").Commit | undefined>;",
+                      "insertColumns(index: number, count?: number): Promise<import(\"./types.js\").Commit | undefined>;",
+                      "deleteColumns(index: number, count?: number): Promise<import(\"./types.js\").Commit | undefined>;",
+                      "setRowHeight(index: number, size: number): Promise<import(\"./types.js\").Commit | undefined>;",
+                      "setColumnWidth(index: number, size: number): Promise<import(\"./types.js\").Commit | undefined>;",
+                      "setRowHidden(index: number, hidden: boolean): Promise<import(\"./types.js\").Commit | undefined>;",
+                      "setColumnHidden(index: number, hidden: boolean): Promise<import(\"./types.js\").Commit | undefined>;",
+                      "setFreeze(rows: number, columns?: number): Promise<import(\"./types.js\").Commit | undefined>;",
+                      "setFilter(filter: {\n    column: number;\n    query: string;\n} | null): Promise<import(\"./types.js\").Commit | undefined>;",
+                      "sort(range: string | Rect, column: number, direction?: 'asc' | 'desc'): Promise<import(\"./types.js\").Commit | undefined>;"
+                    ]
+                  }
+                ]
+              },
+              "after": {
+                "value": true,
+                "declarations": [
+                  {
+                    "header": "export declare class Sheet {\n}",
+                    "members": [
+                      "readonly workbook: Workbook;",
+                      "readonly id: string;",
+                      "constructor(workbook: Workbook, id: string);",
+                      "get name(): string;",
+                      "get rowCount(): number;",
+                      "get columnCount(): number;",
+                      "range(input: string | Rect): Range;",
+                      "getUsedRange(): Range;",
+                      "insertRows(index: number, count?: number): Promise<import(\"./types.js\").Commit | undefined>;",
+                      "deleteRows(index: number, count?: number): Promise<import(\"./types.js\").Commit | undefined>;",
+                      "insertColumns(index: number, count?: number): Promise<import(\"./types.js\").Commit | undefined>;",
+                      "deleteColumns(index: number, count?: number): Promise<import(\"./types.js\").Commit | undefined>;",
+                      "setRowHeight(index: number, size: number): Promise<import(\"./types.js\").Commit | undefined>;",
+                      "setColumnWidth(index: number, size: number): Promise<import(\"./types.js\").Commit | undefined>;",
+                      "setRowHidden(index: number, hidden: boolean): Promise<import(\"./types.js\").Commit | undefined>;",
+                      "setColumnHidden(index: number, hidden: boolean): Promise<import(\"./types.js\").Commit | undefined>;",
+                      "setRowsHeight(index: number, count: number, size: number): Promise<import(\"./types.js\").Commit | undefined>;",
+                      "setColumnsWidth(index: number, count: number, size: number): Promise<import(\"./types.js\").Commit | undefined>;",
+                      "setRowsHidden(index: number, count: number, hidden: boolean): Promise<import(\"./types.js\").Commit | undefined>;",
+                      "setColumnsHidden(index: number, count: number, hidden: boolean): Promise<import(\"./types.js\").Commit | undefined>;",
+                      "setAllRowsHidden(hidden: boolean): Promise<import(\"./types.js\").Commit | undefined>;",
+                      "setAllColumnsHidden(hidden: boolean): Promise<import(\"./types.js\").Commit | undefined>;",
+                      "setHidden(hidden: boolean): Promise<import(\"./types.js\").Commit | undefined>;",
+                      "setFreeze(rows: number, columns?: number): Promise<import(\"./types.js\").Commit | undefined>;",
+                      "getPrintSettings(): PrintSettings | undefined;",
+                      "setPrintSettings(settings: PrintSettings | null): Promise<import(\"./types.js\").Commit | undefined>;",
+                      "setFilter(filter: WorksheetFilter): Promise<import(\"./types.js\").Commit | undefined>;",
+                      "getValidationRules(): Promise<ValidationEntry[]>;",
+                      "setValidationRules(rules: readonly ValidationEntry[], options?: {\n    signal?: AbortSignal;\n}): Promise<import(\"./types.js\").Commit | undefined>;",
+                      "getConditionalFormats(): Promise<ConditionalRule[]>;",
+                      "setConditionalFormats(rules: readonly ConditionalRule[], options?: {\n    signal?: AbortSignal;\n}): Promise<import(\"./types.js\").Commit | undefined>;",
+                      "getConditionalStyles(range: string | Rect, options?: {\n    signal?: AbortSignal;\n}): Promise<{\n    bold?: boolean | undefined;\n    italic?: boolean | undefined;\n    underline?: boolean | undefined;\n    strike?: boolean | undefined;\n    color?: string | undefined;\n    background?: string | undefined;\n    fontSize?: number | undefined;\n    align?: \"left\" | \"center\" | \"right\" | undefined;\n    verticalAlign?: \"top\" | \"middle\" | \"bottom\" | undefined;\n    wrap?: boolean | undefined;\n    border?: boolean | undefined;\n    borderColor?: string | undefined;\n    numberFormat?: string | undefined;\n}[]>;",
+                      "sort(range: string | Rect, column: number | readonly SortColumn[], direction?: 'asc' | 'desc'): Promise<import(\"./types.js\").Commit | undefined>;"
+                    ]
+                  }
+                ]
+              }
+            },
+            {
+              "name": "SortColumn",
+              "kind": "added",
+              "after": {
+                "value": false,
+                "declarations": [
+                  "export interface SortColumn {\n    column: number;\n    direction: 'asc' | 'desc';\n}"
+                ]
+              }
+            },
+            {
+              "name": "ValidationEntry",
+              "kind": "added",
+              "after": {
+                "value": false,
+                "declarations": [
+                  "export type ValidationEntry = {\n    id: string;\n    range: Rect;\n    rule: ValidationRule;\n};"
+                ]
+              }
+            },
+            {
+              "name": "ValidationRule",
+              "kind": "added",
+              "after": {
+                "value": false,
+                "declarations": [
+                  "export type ValidationRule = z.infer<typeof validationRuleSchema>;"
+                ]
+              }
+            },
+            {
+              "name": "ValidationWarningDetails",
+              "kind": "added",
+              "after": {
+                "value": false,
+                "declarations": [
+                  "export type ValidationWarningDetails = {\n    revision: number;\n    warnings: number;\n    details: Array<{\n        sheetId: string;\n        row: number;\n        column: number;\n        ruleId: string;\n    }>;\n    truncated: boolean;\n    approval?: string;\n};"
+                ]
+              }
+            },
+            {
+              "name": "ValidationWorkbookFile",
+              "kind": "added",
+              "after": {
+                "value": false,
+                "declarations": [
+                  "export type ValidationWorkbookFile = z.infer<typeof validationWorkbookFileSchema>;"
+                ]
+              }
+            },
+            {
+              "name": "Workbook",
+              "kind": "changed",
+              "before": {
+                "value": true,
+                "declarations": [
+                  {
+                    "header": "export declare class Workbook {\n}",
+                    "members": [
+                      "readonly id: string;",
+                      "constructor(snapshot?: WorkbookFile, options?: WorkbookOptions, id?: string);",
+                      "ready(): Promise<this>;",
+                      "get revision(): number;",
+                      {
+                        "declaration": "metadata",
+                        "length": 2668,
+                        "sha256": "7ca75226e28cb7f28284a51ee744e9fe837301dcb268659065ca142ac41fc639"
+                      },
+                      "get isReadOnly(): boolean;",
+                      "get canUndo(): boolean;",
+                      "get canRedo(): boolean;",
+                      "storageStats(): Promise<{\n    bytes: number;\n    cacheBytes: number;\n    viewportCacheBytes: number;\n    budgetBytes: number;\n}>;",
+                      "get stats(): {\n    bytes: number;\n    cacheBytes: number;\n    viewportCacheBytes: number;\n    budgetBytes: number;\n};",
+                      "setReadOnly(value: boolean): void;",
+                      "getSheets(): Sheet[];",
+                      "getSheetById(id: string): Sheet | undefined;",
+                      "getSheetByName(name: string): Sheet | undefined;",
+                      {
+                        "declaration": "sheetData",
+                        "length": 1735,
+                        "sha256": "fb2027feaa2a414a78cee5fec6259fab8e796c348792ba214727dfc1ada57979"
+                      },
+                      "getStyle(id?: string): {\n    bold?: boolean | undefined;\n    italic?: boolean | undefined;\n    underline?: boolean | undefined;\n    color?: string | undefined;\n    background?: string | undefined;\n    fontSize?: number | undefined;\n    align?: \"left\" | \"center\" | \"right\" | undefined;\n    wrap?: boolean | undefined;\n    border?: boolean | undefined;\n    numberFormat?: string | undefined;\n};",
+                      "usedRange(id: string): {\n    startRow: number;\n    startColumn: number;\n    endRow: number;\n    endColumn: number;\n};",
+                      "filteredRows(id: string): number[];",
+                      "isLoaded(sheet: string, row: number, column: number): boolean;",
+                      "peekCell(sheet: string, row: number, column: number): {\n    rowId: number;\n    columnId: number;\n    input: {\n        type: \"blank\";\n    } | {\n        type: \"string\";\n        value: string;\n    } | {\n        type: \"number\";\n        value: number;\n    } | {\n        type: \"boolean\";\n        value: boolean;\n    } | {\n        type: \"error\";\n        code: string;\n    } | {\n        type: \"formula\";\n        expression: string;\n    };\n    styleId?: string | undefined;\n    numberFormat?: string | undefined;\n    link?: {\n        target: string;\n        tooltip?: string | undefined;\n    } | undefined;\n    note?: string | undefined;\n    cached?: {\n        type: \"blank\";\n    } | {\n        type: \"string\";\n        value: string;\n    } | {\n        type: \"number\";\n        value: number;\n    } | {\n        type: \"boolean\";\n        value: boolean;\n    } | {\n        type: \"error\";\n        code: string;\n    } | undefined;\n} | undefined;",
+                      "peekValue(sheet: string, row: number, column: number): CellValue;",
+                      "peekDisplay(sheet: string, row: number, column: number): string;",
+                      "getCell(sheet: string, row: number, column: number): Promise<{\n    rowId: number;\n    columnId: number;\n    input: {\n        type: \"blank\";\n    } | {\n        type: \"string\";\n        value: string;\n    } | {\n        type: \"number\";\n        value: number;\n    } | {\n        type: \"boolean\";\n        value: boolean;\n    } | {\n        type: \"error\";\n        code: string;\n    } | {\n        type: \"formula\";\n        expression: string;\n    };\n    styleId?: string | undefined;\n    numberFormat?: string | undefined;\n    link?: {\n        target: string;\n        tooltip?: string | undefined;\n    } | undefined;\n    note?: string | undefined;\n    cached?: {\n        type: \"blank\";\n    } | {\n        type: \"string\";\n        value: string;\n    } | {\n        type: \"number\";\n        value: number;\n    } | {\n        type: \"boolean\";\n        value: boolean;\n    } | {\n        type: \"error\";\n        code: string;\n    } | undefined;\n}>;",
+                      "value(sheet: string, row: number, column: number): Promise<string | number | boolean | {\n    error: string;\n} | null>;",
+                      "display(sheet: string, row: number, column: number): Promise<string>;",
+                      "prefetch(sheet: string, range: Rect): Promise<void>;",
+                      "readRange(sheet: string, range: Rect, values?: boolean): Promise<RangeData>;",
+                      "readCells(sheetId: string, range: Rect, options?: {\n    fields?: CellField[];\n}): Promise<{\n    revision: number;\n    sheetId: string;\n    range: Rect;\n    cells: CellData[];\n}>;",
+                      "scanCells(sheetId: string, options?: {\n    cursor?: CellCursor;\n    limit?: number;\n    fields?: CellField[];\n}): Promise<{\n    revision: number;\n    cells: CellData[];\n    cursor?: CellCursor;\n}>;",
+                      "streamRange(sheet: string, range: Rect, options?: {\n    signal?: AbortSignal;\n    values?: boolean;\n}): AsyncGenerator<RangeData, void, unknown>;",
+                      "onCommit(fn: (commit: Commit) => void): () => void;",
+                      "onData(fn: () => void): () => void;",
+                      "execute(input: Command | CommandEnvelope): Promise<Commit | undefined>;",
+                      "transaction<T>(options: {\n    label?: string;\n}, fn: (workbook: Workbook) => T | Promise<T>): Promise<T>;",
+                      "undo(): Promise<boolean>;",
+                      "redo(): Promise<boolean>;",
+                      "addSheet(name: string, options?: {\n    rows?: number;\n    columns?: number;\n}): Promise<Sheet>;",
+                      "removeSheet(id: string): Promise<Commit | undefined>;",
+                      "renameSheet(id: string, name: string): Promise<Commit | undefined>;",
+                      "replaceText(sheetId: string, query: string, replacement: string): Promise<Commit | undefined>;",
+                      "search(sheet: string, query: string, after?: number): Promise<{\n    match?: {\n        row: number;\n        column: number;\n    };\n    count: number;\n}>;",
+                      "generate(count: number, budget?: number): Promise<void>;",
+                      "getMetadata(): {\n    workbookId: string;\n    revision: number;\n    dateSystem: \"1900\" | \"1904\";\n    sheets: {\n        id: string;\n        name: string;\n        rows: number;\n        columns: number;\n        usedRange: {\n            startRow: number;\n            startColumn: number;\n            endRow: number;\n            endColumn: number;\n        };\n    }[];\n};",
+                      "getAxes(sheetId: string, axis: 'row' | 'column', start: number, count: number): {\n    revision: number;\n    start: number;\n    ids: number[];\n};",
+                      "importJSON(input: WorkbookFile | string | Blob | ReadableStream<Uint8Array>, options?: {\n    signal?: AbortSignal;\n}): Promise<void>;",
+                      "toJSON(options?: {\n    signal?: AbortSignal;\n}): Promise<WorkbookFile>;",
+                      "streamJSON(options?: {\n    signal?: AbortSignal;\n}): AsyncGenerator<string>;",
+                      "streamBinary(options?: {\n    signal?: AbortSignal;\n}): AsyncGenerator<Uint8Array<ArrayBufferLike>, void, any>;",
+                      "importBinary(input: Blob | Uint8Array | ReadableStream<Uint8Array>, options?: {\n    signal?: AbortSignal;\n}): Promise<void>;",
+                      "cancel(): void;",
+                      "deleteStorage(): Promise<void>;",
+                      "calculation: {\n    calculate: () => Promise<{\n        revision: number;\n    }>;\n    getState: () => {\n        revision: number;\n        state: \"ready\";\n    };\n};",
+                      "close(): Promise<void>;",
+                      "dispose(): void;"
+                    ]
+                  }
+                ]
+              },
+              "after": {
+                "value": true,
+                "declarations": [
+                  {
+                    "header": "export declare class Workbook {\n}",
+                    "members": [
+                      "readonly id: string;",
+                      "constructor(snapshot?: WorkbookFile, options?: WorkbookOptions, id?: string);",
+                      "ready(): Promise<this>;",
+                      "get revision(): number;",
+                      "get hasValidationRules(): boolean;",
+                      {
+                        "declaration": "metadata",
+                        "length": 4382,
+                        "sha256": "d9ed52de645a71f669979e74acb051fc8591a1a1aa651153d61cb6847d518363"
+                      },
+                      "get isReadOnly(): boolean;",
+                      "get canRequestWriteLock(): boolean;",
+                      "tryAcquireWriteLock(): Promise<boolean>;",
+                      "get canUndo(): boolean;",
+                      "get canRedo(): boolean;",
+                      "storageStats(): Promise<{\n    bytes: number;\n    cacheBytes: number;\n    viewportCacheBytes: number;\n    budgetBytes: number;\n}>;",
+                      "verifyHistory(options?: {\n    signal?: AbortSignal;\n}): Promise<{\n    revision: number;\n    undoEntries: number;\n    redoEntries: number;\n    pageChecks: number;\n}>;",
+                      "verifyMigrationBackup(backup: Blob, options?: {\n    signal?: AbortSignal;\n}): Promise<{\n    revision: number;\n    undoEntries: number;\n    redoEntries: number;\n    pageChecks: number;\n}>;",
+                      "get stats(): {\n    bytes: number;\n    cacheBytes: number;\n    viewportCacheBytes: number;\n    budgetBytes: number;\n};",
+                      "setReadOnly(value: boolean): void;",
+                      "get persistenceState(): PersistenceState;",
+                      "onPersistence(fn: (state: PersistenceState) => void): () => void;",
+                      "acknowledgePersistenceFailure(): void;",
+                      "getSheets(): Sheet[];",
+                      "getSheetById(id: string): Sheet | undefined;",
+                      "getSheetByName(name: string): Sheet | undefined;",
+                      {
+                        "declaration": "sheetData",
+                        "length": 3120,
+                        "sha256": "9143c6d12437a9a682ef92845e83a75c5091c90af848474ea03b7d027a673796"
+                      },
+                      "sheetCommandName(id: string): string;",
+                      "sheetCommandState(id: string): CommandAxisState;",
+                      "get isTransactionScope(): boolean;",
+                      "getStyle(id?: string): {\n    bold?: boolean | undefined;\n    italic?: boolean | undefined;\n    underline?: boolean | undefined;\n    strike?: boolean | undefined;\n    color?: string | undefined;\n    background?: string | undefined;\n    fontSize?: number | undefined;\n    align?: \"left\" | \"center\" | \"right\" | undefined;\n    verticalAlign?: \"top\" | \"middle\" | \"bottom\" | undefined;\n    wrap?: boolean | undefined;\n    border?: boolean | undefined;\n    borderColor?: string | undefined;\n    numberFormat?: string | undefined;\n};",
+                      "usedRange(id: string): {\n    startRow: number;\n    startColumn: number;\n    endRow: number;\n    endColumn: number;\n} | undefined;",
+                      "filteredRows(id: string): number[];",
+                      "validationListMetadataId(sheetId: string): string | undefined;",
+                      "validationRules(sheetId: string): Promise<ValidationEntry[]>;",
+                      "getNamedRanges(): Promise<NamedRange[]>;",
+                      "usesNamedFormulas(): boolean;",
+                      "setNamedRanges(names: readonly NamedRange[], options?: {\n    signal?: AbortSignal;\n}): Promise<Commit | undefined>;",
+                      "renameNamedRange(id: string, name: string, options?: {\n    signal?: AbortSignal;\n}): Promise<Commit | undefined>;",
+                      "removeNamedRange(id: string, options?: {\n    signal?: AbortSignal;\n}): Promise<Commit | undefined>;",
+                      "conditionalFormatRules(sheetId: string): Promise<ConditionalRule[]>;",
+                      "hasConditionalFormats(sheetId: string): boolean;",
+                      "readViewportConditionalStyles(sheetId: string, positions: {\n    row: number;\n    column: number;\n}[], revision: number, signal: AbortSignal): Promise<Array<{\n    row: number;\n    column: number;\n    style: CellStyle;\n}>>;",
+                      "readConditionalStyles(sheetId: string, range: Rect, options?: {\n    signal?: AbortSignal;\n}): Promise<CellStyle[]>;",
+                      "isLoaded(sheet: string, row: number, column: number): boolean;",
+                      "peekCell(sheet: string, row: number, column: number): {\n    rowId: number;\n    columnId: number;\n    input: {\n        type: \"blank\";\n    } | {\n        type: \"string\";\n        value: string;\n    } | {\n        type: \"number\";\n        value: number;\n    } | {\n        type: \"boolean\";\n        value: boolean;\n    } | {\n        type: \"error\";\n        code: string;\n    } | {\n        type: \"formula\";\n        expression: string;\n    };\n    styleId?: string | undefined;\n    numberFormat?: string | undefined;\n    link?: {\n        target: string;\n        tooltip?: string | undefined;\n    } | undefined;\n    note?: string | undefined;\n    cached?: {\n        type: \"blank\";\n    } | {\n        type: \"string\";\n        value: string;\n    } | {\n        type: \"number\";\n        value: number;\n    } | {\n        type: \"boolean\";\n        value: boolean;\n    } | {\n        type: \"error\";\n        code: string;\n    } | undefined;\n} | undefined;",
+                      "peekValue(sheet: string, row: number, column: number): CellValue;",
+                      "peekDisplay(sheet: string, row: number, column: number): string;",
+                      "getCell(sheet: string, row: number, column: number): Promise<{\n    rowId: number;\n    columnId: number;\n    input: {\n        type: \"blank\";\n    } | {\n        type: \"string\";\n        value: string;\n    } | {\n        type: \"number\";\n        value: number;\n    } | {\n        type: \"boolean\";\n        value: boolean;\n    } | {\n        type: \"error\";\n        code: string;\n    } | {\n        type: \"formula\";\n        expression: string;\n    };\n    styleId?: string | undefined;\n    numberFormat?: string | undefined;\n    link?: {\n        target: string;\n        tooltip?: string | undefined;\n    } | undefined;\n    note?: string | undefined;\n    cached?: {\n        type: \"blank\";\n    } | {\n        type: \"string\";\n        value: string;\n    } | {\n        type: \"number\";\n        value: number;\n    } | {\n        type: \"boolean\";\n        value: boolean;\n    } | {\n        type: \"error\";\n        code: string;\n    } | undefined;\n}>;",
+                      "value(sheet: string, row: number, column: number): Promise<string | number | boolean | {\n    error: string;\n} | null>;",
+                      "display(sheet: string, row: number, column: number): Promise<string>;",
+                      "prefetch(sheet: string, range: Rect): Promise<void>;",
+                      "readRange(sheet: string, range: Rect, values?: boolean, { signal }?: {\n    signal?: AbortSignal;\n}): Promise<RangeData>;",
+                      "readCells(sheetId: string, range: Rect, options?: {\n    fields?: CellField[];\n    signal?: AbortSignal;\n}): Promise<{\n    revision: number;\n    sheetId: string;\n    range: Rect;\n    cells: CellData[];\n}>;",
+                      "scanCells(sheetId: string, options?: {\n    cursor?: CellCursor;\n    limit?: number;\n    fields?: CellField[];\n    signal?: AbortSignal;\n    range?: Rect;\n}): Promise<{\n    revision: number;\n    cells: CellData[];\n    cursor?: CellCursor;\n}>;",
+                      "streamRange(sheet: string, range: Rect, options?: {\n    signal?: AbortSignal;\n    values?: boolean;\n}): AsyncGenerator<RangeData, void, unknown>;",
+                      "onProgress(fn: (progress: Progress) => void): () => void;",
+                      "onCommit(fn: (commit: Commit) => void): () => void;",
+                      "onData(fn: () => void): () => void;",
+                      "onDispose(fn: () => void): () => void;",
+                      "execute(input: Command | CommandEnvelope, options?: {\n    signal?: AbortSignal;\n}): Promise<Commit | undefined>;",
+                      "confirmValidationWarning(approval: string, options?: {\n    signal?: AbortSignal;\n}): Promise<Commit | undefined>;",
+                      "transaction<T>(options: {\n    label?: string;\n    signal?: AbortSignal;\n}, fn: (workbook: Workbook) => T | Promise<T>): Promise<T>;",
+                      "undo(): Promise<boolean>;",
+                      "redo(): Promise<boolean>;",
+                      "addSheet(name: string, options?: {\n    rows?: number;\n    columns?: number;\n}): Promise<Sheet>;",
+                      "removeSheet(id: string): Promise<Commit | undefined>;",
+                      "moveSheet(id: string, index: number): Promise<Commit | undefined>;",
+                      "renameSheet(id: string, name: string): Promise<Commit | undefined>;",
+                      "replaceText(sheetId: string, query: string, replacement: string, range?: Rect): Promise<Commit | undefined>;",
+                      "previewReplaceText(sheetId: string, query: string, replacement: string, options?: {\n    range?: Rect;\n    signal?: AbortSignal;\n}): Promise<{\n    revision: number;\n    cells: number;\n}>;",
+                      "navigateData(sheet: string, row: number, column: number, axis: 'row' | 'column', direction: -1 | 1, options?: {\n    signal?: AbortSignal;\n}): Promise<{\n    revision: number;\n    row: number;\n    column: number;\n}>;",
+                      "search(sheet: string, query: string, after?: number, options?: {\n    signal?: AbortSignal;\n    direction?: 'next' | 'previous';\n    range?: Rect;\n    caseSensitive?: boolean;\n    wholeCell?: boolean;\n}): Promise<{\n    match?: {\n        row: number;\n        column: number;\n    };\n    count: number;\n}>;",
+                      "generate(count: number, budget?: number, options?: {\n    sheetName?: string;\n}): Promise<void>;",
+                      "getMetadata(): {\n    workbookId: string;\n    revision: number;\n    dateSystem: \"1900\" | \"1904\";\n    sheets: {\n        id: string;\n        name: string;\n        rows: number;\n        columns: number;\n        usedRange: {\n            startRow: number;\n            startColumn: number;\n            endRow: number;\n            endColumn: number;\n        } | undefined;\n    }[];\n};",
+                      "getAxes(sheetId: string, axis: 'row' | 'column', start: number, count: number): {\n    revision: number;\n    start: number;\n    ids: number[];\n};",
+                      "importJSON(input: NativeWorkbookFile | string | Blob | ReadableStream<Uint8Array>, options?: {\n    signal?: AbortSignal;\n}): Promise<void>;",
+                      "toJSON(options?: {\n    signal?: AbortSignal;\n}): Promise<WorkbookFile>;",
+                      "toNativeJSON(options?: {\n    signal?: AbortSignal;\n}): Promise<NativeWorkbookFile>;",
+                      "streamJSON(options?: {\n    signal?: AbortSignal;\n}): AsyncGenerator<string>;",
+                      "streamBinary(options?: {\n    signal?: AbortSignal;\n}): AsyncGenerator<Uint8Array<ArrayBufferLike>, void, any>;",
+                      "importBinary(input: Blob | Uint8Array | ReadableStream<Uint8Array>, options?: {\n    signal?: AbortSignal;\n}): Promise<void>;",
+                      "importMigrationBackup(source: Workbook, backup: Blob, options?: {\n    signal?: AbortSignal;\n    upgradeToNamedRanges?: boolean;\n}): Promise<void>;",
+                      "cancel(): void;",
+                      "static deleteStorage(id: string, { database }?: Pick<WorkbookOptions, 'database'>): Promise<void>;",
+                      "deleteStorage(): Promise<void>;",
+                      "calculation: {\n    calculate: () => Promise<{\n        revision: number;\n    }>;\n    getState: () => {\n        revision: number;\n        state: \"ready\";\n    };\n};",
+                      "close(): Promise<void>;",
+                      "dispose(): void;"
+                    ]
+                  }
+                ]
+              }
+            },
+            {
+              "name": "WorkbookOptions",
+              "kind": "changed",
+              "before": {
+                "value": false,
+                "declarations": [
+                  "export interface WorkbookOptions {\n    database?: string;\n    budgetBytes?: number;\n    cacheBytes?: number;\n    viewportCacheBytes?: number;\n    workerFactory?: () => Worker;\n    operationTimeoutMs?: number;\n    onProgress?: (progress: Progress) => void;\n}"
+                ]
+              },
+              "after": {
+                "value": false,
+                "declarations": [
+                  "export interface WorkbookOptions {\n    database?: string;\n    budgetBytes?: number;\n    preserveOrphans?: boolean;\n    cacheBytes?: number;\n    viewportCacheBytes?: number;\n    workerFactory?: () => Worker;\n    operationTimeoutMs?: number;\n    onProgress?: (progress: Progress) => void;\n    onOperationTiming?: (timing: OperationTiming) => void;\n    onCompactionTiming?: (timing: CompactionTiming) => void;\n}"
+                ]
+              }
+            },
+            {
+              "name": "WorksheetFilter",
+              "kind": "added",
+              "after": {
+                "value": false,
+                "declarations": [
+                  "export type WorksheetFilter = z.infer<typeof filterSchema>;"
+                ]
+              }
+            },
+            {
+              "name": "cellSchema",
+              "kind": "changed",
+              "before": {
+                "value": true,
+                "declarations": [
+                  {
+                    "declaration": "cellSchema",
+                    "length": 1885,
+                    "sha256": "4c62f461db86b461b302d5b6ad6df4814539105509e7f8394014616f1ad536a1"
+                  }
+                ]
+              },
+              "after": {
+                "value": true,
+                "declarations": [
+                  {
+                    "declaration": "cellSchema",
+                    "length": 1886,
+                    "sha256": "540abea7dedf9a2cf13fd940ca302abe9b0a12ef153302d5dc220e37131ddc91"
+                  }
+                ]
+              }
+            },
+            {
+              "name": "checkPrintAxisBounds",
+              "kind": "added",
+              "after": {
+                "value": true,
+                "declarations": [
+                  "export declare function checkPrintAxisBounds(start: number, end: number, repeats: readonly [\n    number,\n    number\n] | undefined, breaks: readonly number[] | undefined): number;"
+                ]
+              }
+            },
+            {
+              "name": "commandSchemas",
+              "kind": "changed",
+              "before": {
+                "value": true,
+                "declarations": [
+                  {
+                    "declaration": "commandSchemas",
+                    "length": 10033,
+                    "sha256": "58ccabd3435adbafe77d0a522480364f4067826c2baa803494ffab460bf09226"
+                  }
+                ]
+              },
+              "after": {
+                "value": true,
+                "declarations": [
+                  {
+                    "declaration": "commandSchemas",
+                    "length": 38161,
+                    "sha256": "4877133ae7c4571c06844600eecd43905eee4559f0bdab31307e96cb2dd0bdec"
+                  }
+                ]
+              }
+            },
+            {
+              "name": "compareBinaryBackup",
+              "kind": "added",
+              "after": {
+                "value": true,
+                "declarations": [
+                  "export declare function compareBinaryBackup(book: Workbook, input: Blob, options?: {\n    signal?: AbortSignal;\n}): Promise<{\n    matches: boolean;\n    revision: number;\n}>;"
+                ]
+              }
+            },
+            {
+              "name": "conditionalWorkbookFileSchema",
+              "kind": "added",
+              "after": {
+                "value": true,
+                "declarations": [
+                  {
+                    "declaration": "conditionalWorkbookFileSchema",
+                    "length": 15545,
+                    "sha256": "c4845f709769e77e1e4b7585b9ad4f25eb5d1a214a12cbbcedcf787c84735290"
+                  }
+                ]
+              }
+            },
+            {
+              "name": "formulaDraftReferenceSpans",
+              "kind": "added",
+              "after": {
+                "value": true,
+                "declarations": [
+                  "export declare function formulaDraftReferenceSpans(source: string): FormulaDraftReferenceSpan[];"
+                ]
+              }
+            },
+            {
+              "name": "formulaErrorExplanation",
+              "kind": "added",
+              "after": {
+                "value": true,
+                "declarations": [
+                  "export declare function formulaErrorExplanation(code: string): string | undefined;"
+                ]
+              }
+            },
+            {
+              "name": "formulaHelp",
+              "kind": "added",
+              "after": {
+                "value": true,
+                "declarations": [
+                  "export declare function formulaHelp(source: string, cursor?: number): FormulaHelp;"
+                ]
+              }
+            },
+            {
+              "name": "formulaNameSpanAt",
+              "kind": "added",
+              "after": {
+                "value": true,
+                "declarations": [
+                  "export declare function formulaNameSpanAt(source: string, cursor: number): {\n    start: number;\n    prefix: string;\n    end: number;\n    sheet?: string;\n    name: string;\n} | undefined;"
+                ]
+              }
+            },
+            {
+              "name": "formulaReferenceHints",
+              "kind": "added",
+              "after": {
+                "value": true,
+                "declarations": [
+                  "export declare function formulaReferenceHints(source: string): FormulaReferenceHint[];"
+                ]
+              }
+            },
+            {
+              "name": "formulaReferenceSpanAt",
+              "kind": "added",
+              "after": {
+                "value": true,
+                "declarations": [
+                  "export declare function formulaReferenceSpanAt(source: string, start: number, end: number): FormulaReferenceSpan | undefined;"
+                ]
+              }
+            },
+            {
+              "name": "formulaReferenceSpans",
+              "kind": "added",
+              "after": {
+                "value": true,
+                "declarations": [
+                  "export declare function formulaReferenceSpans(source: string): FormulaReferenceSpan[];"
+                ]
+              }
+            },
+            {
+              "name": "isSafeLinkTarget",
+              "kind": "added",
+              "after": {
+                "value": true,
+                "declarations": [
+                  "export declare function isSafeLinkTarget(target: string): boolean;"
+                ]
+              }
+            },
+            {
+              "name": "isSupportedNumberFormat",
+              "kind": "added",
+              "after": {
+                "value": true,
+                "declarations": [
+                  "export declare function isSupportedNumberFormat(format: string): boolean;"
+                ]
+              }
+            },
+            {
+              "name": "matchesFilter",
+              "kind": "added",
+              "after": {
+                "value": true,
+                "declarations": [
+                  "export declare function matchesFilter(value: CellValue, criterion: FilterCriterion, foldedQuery?: string): boolean;"
+                ]
+              }
+            },
+            {
+              "name": "matchesValidationRule",
+              "kind": "added",
+              "after": {
+                "value": true,
+                "declarations": [
+                  "export declare function matchesValidationRule(rule: ValidationRule, value: CellValue): boolean;"
+                ]
+              }
+            },
+            {
+              "name": "namedRangeWorkbookFileSchema",
+              "kind": "added",
+              "after": {
+                "value": true,
+                "declarations": [
+                  {
+                    "declaration": "namedRangeWorkbookFileSchema",
+                    "length": 16113,
+                    "sha256": "9326460626bbd36478d584107748aeb6f2f2c1957e72ed450208ae8b14a77a01"
+                  }
+                ]
+              }
+            },
+            {
+              "name": "normalizeFormulaPrecedence",
+              "kind": "added",
+              "after": {
+                "value": true,
+                "declarations": [
+                  "export declare function normalizeFormulaPrecedence(expression: string, source: 'native' | 'spreadsheet', names?: boolean): string | undefined;"
+                ]
+              }
+            },
+            {
+              "name": "offsetFormula",
+              "kind": "added",
+              "after": {
+                "value": true,
+                "declarations": [
+                  "export declare function offsetFormula(expression: string, rows: number, columns: number, names?: boolean): string;"
+                ]
+              }
+            },
+            {
+              "name": "sheetSchema",
+              "kind": "changed",
+              "before": {
+                "value": true,
+                "declarations": [
+                  {
+                    "declaration": "sheetSchema",
+                    "length": 3135,
+                    "sha256": "65ee9a268299c9ad2600f9260d8ee07017125267717274c6ed7b8495e5016703"
+                  }
+                ]
+              },
+              "after": {
+                "value": true,
+                "declarations": [
+                  {
+                    "declaration": "sheetSchema",
+                    "length": 6257,
+                    "sha256": "001c8d8e1aa695e2d2a918e2a8ed83d95bc60e2aedb054b03bdbe807a3523e7a"
+                  }
+                ]
+              }
+            },
+            {
+              "name": "streamNamedRangeBinary",
+              "kind": "added",
+              "after": {
+                "value": true,
+                "declarations": [
+                  "export declare function streamNamedRangeBinary(file: NamedRangeWorkbookFile, options?: {\n    signal?: AbortSignal;\n}): AsyncGenerator<Uint8Array<ArrayBufferLike>, void, any>;"
+                ]
+              }
+            },
+            {
+              "name": "styleSchema",
+              "kind": "changed",
+              "before": {
+                "value": true,
+                "declarations": [
+                  "styleSchema: z.ZodObject<{\n    bold: z.ZodOptional<z.ZodBoolean>;\n    italic: z.ZodOptional<z.ZodBoolean>;\n    underline: z.ZodOptional<z.ZodBoolean>;\n    color: z.ZodOptional<z.ZodString>;\n    background: z.ZodOptional<z.ZodString>;\n    fontSize: z.ZodOptional<z.ZodNumber>;\n    align: z.ZodOptional<z.ZodEnum<{\n        left: \"left\";\n        center: \"center\";\n        right: \"right\";\n    }>>;\n    wrap: z.ZodOptional<z.ZodBoolean>;\n    border: z.ZodOptional<z.ZodBoolean>;\n    numberFormat: z.ZodOptional<z.ZodString>;\n}, z.core.$strip>"
+                ]
+              },
+              "after": {
+                "value": true,
+                "declarations": [
+                  "styleSchema: z.ZodObject<{\n    bold: z.ZodOptional<z.ZodBoolean>;\n    italic: z.ZodOptional<z.ZodBoolean>;\n    underline: z.ZodOptional<z.ZodBoolean>;\n    strike: z.ZodOptional<z.ZodBoolean>;\n    color: z.ZodOptional<z.ZodString>;\n    background: z.ZodOptional<z.ZodString>;\n    fontSize: z.ZodOptional<z.ZodNumber>;\n    align: z.ZodOptional<z.ZodEnum<{\n        left: \"left\";\n        center: \"center\";\n        right: \"right\";\n    }>>;\n    verticalAlign: z.ZodOptional<z.ZodEnum<{\n        top: \"top\";\n        middle: \"middle\";\n        bottom: \"bottom\";\n    }>>;\n    wrap: z.ZodOptional<z.ZodBoolean>;\n    border: z.ZodOptional<z.ZodBoolean>;\n    borderColor: z.ZodOptional<z.ZodString>;\n    numberFormat: z.ZodOptional<z.ZodString>;\n}, z.core.$strip>"
+                ]
+              }
+            },
+            {
+              "name": "validationWorkbookFileSchema",
+              "kind": "added",
+              "after": {
+                "value": true,
+                "declarations": [
+                  {
+                    "declaration": "validationWorkbookFileSchema",
+                    "length": 13430,
+                    "sha256": "04f0d019a3789580d22a6b1e21cf1cf0cd11f513e9ce052eb2f05372d7bc6188"
+                  }
+                ]
+              }
+            },
+            {
+              "name": "verifyBinary",
+              "kind": "added",
+              "after": {
+                "value": true,
+                "declarations": [
+                  "export declare function verifyBinary(input: Blob | Uint8Array, options?: {\n    signal?: AbortSignal;\n}): Promise<{\n    workbookId: string;\n    sheets: number;\n    pages: number;\n    cells: number;\n}>;"
+                ]
+              }
+            },
+            {
+              "name": "verifyJSON",
+              "kind": "added",
+              "after": {
+                "value": true,
+                "declarations": [
+                  "export declare function verifyJSON(input: string | Blob, options?: {\n    signal?: AbortSignal;\n}): Promise<{\n    workbookId: string;\n    sheets: number;\n    pages: number;\n    cells: number;\n}>;"
+                ]
+              }
+            },
+            {
+              "name": "workbookFileSchema",
+              "kind": "changed",
+              "before": {
+                "value": true,
+                "declarations": [
+                  {
+                    "declaration": "workbookFileSchema",
+                    "length": 6071,
+                    "sha256": "e27b8477a5362bc0b8a2f86b9a64ebc74ea3718b911eba5def6944be51f613ff"
+                  }
+                ]
+              },
+              "after": {
+                "value": true,
+                "declarations": [
+                  {
+                    "declaration": "workbookFileSchema",
+                    "length": 9798,
+                    "sha256": "5d41cec2e3705fd409693d6f22751665efbe98267b464587556886e669afb310"
+                  }
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

@@ -35,7 +35,7 @@ jobs:
         id: release-consumer
         run: >-
           node scripts/release-pack-acceptance.mjs "$RUNNER_TEMP/opensheet-release-consumer.json"
-          --api-review=benchmarks/api-surface-0.1.1-to-0.2.0-dev.0-2026-12-05-find-matching.json
+          --api-review=benchmarks/api-surface-0.1.1-to-0.2.0-dev.0-2026-12-05-print-settings.json
           --historical-upgrade
           --browser-consumers
       - uses: actions/upload-artifact@v4

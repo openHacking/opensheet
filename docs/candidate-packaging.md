@@ -59,13 +59,15 @@ The local release rehearsal produced the same comparison bytes as the reviewed r
 
 On 2026-12-05 the reviewed declaration for `CanvasGrid.copyToClipboard` gained an optional `visibleTextOnly` flag. Existing calls keep the full selection and rich HTML when available. The comparator found the same published baseline archives and no other declaration changes from the December 4 review. [Visible-copy review](../benchmarks/api-surface-0.1.1-to-0.2.0-dev.0-2026-12-05-visible-copy.json), [clipboard API](api.md#text-clipboard-safety).
 
-The Find matching review records the optional `caseSensitive` and `wholeCell` flags on `Workbook.search` in the core package and the umbrella re-export. The ten published archive pins and all other declaration differences match the visible-copy review. [Current reviewed report](../benchmarks/api-surface-0.1.1-to-0.2.0-dev.0-2026-12-05-find-matching.json), [search API](api.md#agent-reads-and-commands).
+The Find matching review records the optional `caseSensitive` and `wholeCell` flags on `Workbook.search` in the core package and the umbrella re-export. The ten published archive pins and all other declaration differences match the visible-copy review. [Find matching review](../benchmarks/api-surface-0.1.1-to-0.2.0-dev.0-2026-12-05-find-matching.json), [search API](api.md#agent-reads-and-commands).
+
+The print settings review keeps the same ten historical archive pins. It records 144 added names and 43 changed declarations against 0.1.1, including re-exports. The changes since the Find review consist of the print options, report and export, worksheet setting accessors, and declarations that expose the optional worksheet metadata. Export paths and peer ranges match the Find review. [Current reviewed report](../benchmarks/api-surface-0.1.1-to-0.2.0-dev.0-2026-12-05-print-settings.json).
 
 Run the same gate after building from the repository root.
 
 ```sh
 node scripts/release-pack-acceptance.mjs benchmarks/NEW_RELEASE.json \
-  --api-review=benchmarks/api-surface-0.1.1-to-0.2.0-dev.0-2026-12-05-find-matching.json
+  --api-review=benchmarks/api-surface-0.1.1-to-0.2.0-dev.0-2026-12-05-print-settings.json
 ```
 
 To review intentional changes, pack the new candidate into a fresh archive directory. Record the comparison to a new file using the existing report's published digest pins.
@@ -82,11 +84,17 @@ The release rehearsal installs all ten archives in a temporary Node consumer. It
 
 The rehearsal also runs three negative controls against temporary contract copies. It rejects an omitted named-ranges schema, a declared method missing from the package and an altered command schema. CI runs the same rehearsal after the workspace build and retains the report and consumer lock. The gate covers the listed runtime names and generated JSON schemas. Review declaration changes and native binary upgrade behavior with the package API comparison and historical upgrade evidence. [CI workflow](../.github/workflows/ci.yml), [historical upgrade evidence](../benchmarks/historical-named-copy-head-abort-2026-12-03.json).
 
+## Release rehearsal with print settings (2026-12-05)
+
+Two fresh extractions of `a73b1e1` on one macOS ARM64 host produced the same ten archive hashes as the installed consumer. The older Find review failed against those archives. The updated review matches, and the installed consumer verifies five generated schemas, seven sheet methods, a print range and its scoped XLSX name. Chromium, Firefox and WebKit pass the old-reader checks and 27 installed-browser cases across React, Vue, esbuild, Vite and lazy XLSX. The relocated evidence bundle passes the npm dry run and read-only tag baseline check. All ten candidate versions were absent from the registry during rehearsal. [Evidence](../benchmarks/release-evidence-a73b1e1-2026-12-05.json), [reproduction](#bundled-release-evidence-2026-12-05).
+
 ## Historical workbook gate (2026-12-04)
 
 The workspace CI job runs the historical workbook rehearsal against the same candidate core and formula archives that passed the installed consumer. The old consumer installs the published `0.1.1` core and formula archives after verifying both SHA-512 digests against the reviewed API report. The release report binds the historical report by SHA-256, and the `release-consumer` artifact contains the browser results and both historical consumer lockfiles. [CI workflow](../.github/workflows/ci.yml).
 
 Chromium, Firefox and WebKit exercise one historical workbook per engine. The checks cover values, cross-sheet formulas, formatting and history on upgrade, guarded copy to schema 6, transactional aborts, rejection of schema-6 JSON and OSB6 by the old reader, and rollback by reopening the retained source with undo and redo. Physical crashes and in-place downgrades remain outside this gate. [Fixture and assertions](../scripts/historical-upgrade-acceptance.mjs).
+
+The print compatibility case writes schema-3 JSON and OSB3 containing saved worksheet print settings. The candidate verifies both backups. Published 0.1.1 rejects both imports with `INVALID_ARGUMENT` and preserves the target's IndexedDB records, revision, value and redo. Clearing the settings in the candidate and exporting fresh backups restores import compatibility for this otherwise schema-3 workbook. Keep the original backup if the print settings need to survive. [Native format policy](adr/0001-native-format-versions.md).
 
 From the repository root, build the workspace and install the Playwright browsers before running the gate with a fresh report path.
 
@@ -94,7 +102,7 @@ From the repository root, build the workspace and install the Playwright browser
 pnpm build
 pnpm exec playwright install chromium firefox webkit
 node scripts/release-pack-acceptance.mjs benchmarks/NEW_RELEASE.json \
-  --api-review=benchmarks/api-surface-0.1.1-to-0.2.0-dev.0-2026-12-05-find-matching.json \
+  --api-review=benchmarks/api-surface-0.1.1-to-0.2.0-dev.0-2026-12-05-print-settings.json \
   --historical-upgrade
 ```
 
@@ -144,7 +152,7 @@ Use `--release-evidence` to carry the named build report, installed consumer rep
 pnpm build
 node scripts/clean-build-acceptance.mjs benchmarks/NEW_CLEAN.json --commit=REF
 node scripts/release-pack-acceptance.mjs benchmarks/NEW_CONSUMER.json \
-  --api-review=benchmarks/api-surface-0.1.1-to-0.2.0-dev.0-2026-12-05-find-matching.json \
+  --api-review=benchmarks/api-surface-0.1.1-to-0.2.0-dev.0-2026-12-05-print-settings.json \
   --historical-upgrade --browser-consumers
 node scripts/create-candidate-artifacts.mjs artifacts/NEW_CANDIDATE \
   benchmarks/NEW_CLEAN.json benchmarks/NEW_CONSUMER.json --release-evidence

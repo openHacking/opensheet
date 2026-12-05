@@ -57,7 +57,7 @@ const report = {
   namedUpgrade,
   artifactDirectory: packLocal ? null : artifacts,
   scope:
-    'Published npm core 0.1.1 and candidate archives, separately installed and esbuild-bundled in one localhost origin. Optional head-transaction abort is injected into the served candidate Worker. One synthetic workbook per browser. Physical crash recovery and in-place downgrade are outside this run.',
+    'Published npm core 0.1.1 and candidate archives, separately installed and esbuild-bundled in one localhost origin. A historical workbook per browser covers upgrade, print metadata backup compatibility and rollback. Optional head-transaction abort is injected into the served candidate Worker. Physical crash recovery and in-place downgrade are outside this run.',
 };
 const save = (flag = 'w') =>
   writeFileSync(output, JSON.stringify(report, null, 2) + '\n', { flag });
@@ -369,6 +369,78 @@ IDBObjectStore.prototype.put = function(...args) {
               target.dispose();
             }
           }
+          const printSettings = {
+            range: { startRow: 0, startColumn: 0, endRow: 14, endColumn: 3 },
+            paper: 'A5',
+            orientation: 'landscape',
+            scale: 75,
+            repeatRows: [0, 1],
+            rowBreaks: [7],
+          };
+          const printSource = await next.createWorkbook({}, { database });
+          const printTarget = await old.createWorkbook({}, { database });
+          let printCompatibility;
+          try {
+            await printSource.importBinary(historicalBinary);
+            const printSheet = printSource.getSheets()[0];
+            await printSheet.setPrintSettings(printSettings);
+            const printJSON = await printSource.toNativeJSON();
+            const chunks = [];
+            for await (const chunk of printSource.streamBinary()) chunks.push(chunk);
+            const printBinary = new Blob(chunks);
+            await next.verifyJSON(JSON.stringify(printJSON));
+            await next.verifyBinary(printBinary);
+
+            const targetSheet = printTarget.getSheets()[0];
+            await targetSheet.range('A1').setValues([['before']]);
+            await targetSheet.range('A1').setValues([['after']]);
+            if (!(await printTarget.undo())) throw Error('print rollback redo fixture unavailable');
+            const revision = printTarget.revision;
+            const previous = await snapshot(printTarget.id);
+            const rejected = {};
+            for (const [format, restore] of [
+              ['json', () => printTarget.importJSON(printJSON)],
+              ['binary', () => printTarget.importBinary(printBinary)],
+            ]) {
+              try {
+                await restore();
+                rejected[format] = 'accepted';
+              } catch (error) {
+                rejected[format] = error.code;
+              }
+            }
+            printCompatibility = {
+              schema: printJSON.schemaVersion,
+              osb: await printBinary.slice(0, 4).text(),
+              settings: printJSON.sheets[0].printSettings,
+              rejected,
+              storesUnchanged: (await snapshot(printTarget.id)) === previous,
+              revisionUnchanged: printTarget.revision === revision,
+              value: (await targetSheet.range('A1').getValues())[0][0],
+              redo: await printTarget.redo(),
+              redone: (await targetSheet.range('A1').getValues())[0][0],
+            };
+            await printSheet.setPrintSettings(null);
+            const compatibleJSON = await printSource.toNativeJSON();
+            const compatibleChunks = [];
+            for await (const chunk of printSource.streamBinary()) compatibleChunks.push(chunk);
+            printCompatibility.afterClearing = {};
+            for (const [format, restore] of [
+              ['json', () => printTarget.importJSON(compatibleJSON)],
+              ['binary', () => printTarget.importBinary(new Blob(compatibleChunks))],
+            ]) {
+              await restore();
+              printCompatibility.afterClearing[format] = await printTarget
+                .getSheets()[0]
+                .range('A1:C1')
+                .getValues();
+            }
+          } finally {
+            await printTarget.deleteStorage();
+            await printSource.deleteStorage();
+            printTarget.dispose();
+            printSource.dispose();
+          }
           let namedMigration;
           if (namedCopy) {
             const original = await snapshot(id);
@@ -633,6 +705,7 @@ IDBObjectStore.prototype.put = function(...args) {
             schemaVersion: file.schemaVersion,
             json,
             imports,
+            printCompatibility,
             namedMigration,
             fault,
             upgrade,
@@ -687,6 +760,29 @@ IDBObjectStore.prototype.put = function(...args) {
           `${engine}: ${format} import and rollback`,
         );
       }
+      assert.deepEqual(
+        result.printCompatibility,
+        {
+          schema: 3,
+          osb: 'OSB\u0003',
+          settings: {
+            range: { startRow: 0, startColumn: 0, endRow: 14, endColumn: 3 },
+            paper: 'A5',
+            orientation: 'landscape',
+            scale: 75,
+            repeatRows: [0, 1],
+            rowBreaks: [7],
+          },
+          rejected: { json: 'INVALID_ARGUMENT', binary: 'INVALID_ARGUMENT' },
+          storesUnchanged: true,
+          revisionUnchanged: true,
+          value: 'before',
+          redo: true,
+          redone: 'after',
+          afterClearing: { json: [[7, 5, 12]], binary: [[7, 5, 12]] },
+        },
+        `${engine}: saved print configuration and old-reader rollback`,
+      );
       if (namedCopy) {
         const migration = result.namedMigration;
         assert.deepEqual(
