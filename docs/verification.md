@@ -1,5 +1,11 @@
 # Verification
 
+## Browser process termination under a formula filter (2026-12-05)
+
+A 130-row filter includes rows whose Boolean formulas compare their units with a threshold on another worksheet. One transaction changes three data pages and the threshold page. The fixture checks all 129 formula inputs and results, the scoped filter definition, every filtered row, and an independent manually hidden row. The old and new committed heads reference the same metadata record. [Crash fixture](../tests/e2e/filter-browser-crash.spec.ts).
+
+Chromium, Firefox and WebKit terminate the browser process group after two staged pages, before the head commits, after the head commits with the reply withheld, and after acknowledgement. Before commit, the reopened workbook reclaims staged pages, recovers the exact prior IndexedDB stores, and preserves the earlier redo branch. After commit, the reopened workbook derives visibility from all four new pages at one revision. On the freshly attached grid, Arrow Down from the header reaches A5 on the prior revision and A2 on the new one. Every case verifies undo and redo, the history audit, empty scratch and exact ledger accounting.
+
 ## Cross-sheet Go To in a large workbook (2026-12-05)
 
 Cross-sheet selection validates the target before changing sheets and publishes only its final range. The Chromium baseline emitted an interim A1 selection followed by the destination. Clicking a worksheet tab still selects A1. [Keyboard regression](../tests/e2e/address-keyboard.spec.ts).
