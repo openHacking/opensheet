@@ -1,5 +1,6 @@
 import { parseRange } from './address.js';
 import { FormulaCalculation } from './calculation.js';
+import { createSnapshotConditionalReader, type ConditionalRule } from './conditional-format.js';
 import { formatValue } from './format.js';
 import { checkBounds } from './model.js';
 import { ByteCache } from './storage.js';
@@ -75,6 +76,9 @@ export class RangeReader {
   }
   display(id: string, r: number, c: number) {
     return this.format(id, r, c, this.value(id, r, c));
+  }
+  protected createRuleStyleReader(sheetId: string, rules: readonly ConditionalRule[]) {
+    return createSnapshotConditionalReader(rules, this.calculator.createRelativeEvaluator(sheetId));
   }
   /** Format a previously calculated value without evaluating the cell again. */
   format(id: string, r: number, c: number, value: CellValue) {
@@ -173,9 +177,14 @@ export class RangeReader {
 export class FileReader<T extends ReadableWorkbookFile = WorkbookFile> extends RangeReader {
   private pages = new Map<string, FileBlock>();
   private cache = new ByteCache<Record<string, CellRecord>>(4 * 1024 * 1024);
+  private conditionalFormats?: Record<string, ConditionalRule[]>;
   constructor(readonly file: T) {
     assert(file && Array.isArray(file.sheets), 'INVALID_ARGUMENT', 'Invalid workbook file');
-    const { snapshot: metadata, namedRanges } = decodeReadableJSONMetadata({
+    const {
+      snapshot: metadata,
+      namedRanges,
+      conditionalFormats,
+    } = decodeReadableJSONMetadata({
       ...file,
       sheets: file.sheets.map((sh) => ({ ...sh, blocks: [] })),
     });
@@ -185,6 +194,7 @@ export class FileReader<T extends ReadableWorkbookFile = WorkbookFile> extends R
       undefined,
       namedRanges && createNamedRangeBinder(namedRanges, namedRangeSheets(metadata)),
     );
+    this.conditionalFormats = conditionalFormats;
     const styleIds = Object.keys(metadata.styles);
     for (let i = 0; i < file.sheets.length; i++) {
       const sh = this.snapshot.sheets[i],
@@ -204,6 +214,13 @@ export class FileReader<T extends ReadableWorkbookFile = WorkbookFile> extends R
         },
       });
     }
+  }
+  /** Resolve visual styles in bounded batches from this file's saved worksheet rules. */
+  createConditionalStyleReader(sheetId: string) {
+    this.sheetData(sheetId);
+    const formats = this.conditionalFormats;
+    if (!formats || !Object.hasOwn(formats, sheetId)) return undefined;
+    return this.createRuleStyleReader(sheetId, formats[sheetId]);
   }
   private page(address: string) {
     const page = this.pages.get(address);

@@ -10,6 +10,7 @@ import {
 } from './types.js';
 import { ruleSheetFormulaRewriter, worksheetRuleAxisEdit } from './validation-model.js';
 import { abortable, verificationYield } from './verification-yield.js';
+import type { RelativeFormula } from './calculation.js';
 
 const numeric = z
   .object({
@@ -273,10 +274,13 @@ export type ConditionalCoverage = {
   readonly usesFormulas: boolean;
 };
 
+type CoverageWork = { rows: number; matches: number; text: number };
+
 /** Index requested cells once and record their applicable rules in priority order. */
 export function planConditionalCoverage(
   rules: readonly ConditionalRule[],
   positions: readonly { row: number; column: number }[],
+  work?: CoverageWork,
 ): ConditionalCoverage {
   assert(
     Array.isArray(rules) &&
@@ -317,7 +321,7 @@ export function planConditionalCoverage(
       i++
     ) {
       assert(
-        ++rowChecks <= MAX_CONDITIONAL_WORK,
+        ++rowChecks <= (work?.rows ?? MAX_CONDITIONAL_WORK),
         'LIMIT_EXCEEDED',
         'Conditional formatting viewport exceeds work budget',
       );
@@ -328,7 +332,7 @@ export function planConditionalCoverage(
         j++
       ) {
         assert(
-          ++matches <= MAX_CONDITIONAL_WORK,
+          ++matches <= (work?.matches ?? MAX_CONDITIONAL_WORK),
           'LIMIT_EXCEEDED',
           'Conditional formatting viewport exceeds work budget',
         );
@@ -338,25 +342,30 @@ export function planConditionalCoverage(
         if (formula) usesFormulas = true;
         predicateText += length;
         assert(
-          predicateText <= 10_000_000,
+          predicateText <= (work?.text ?? 10_000_000),
           'LIMIT_EXCEEDED',
           'Conditional formatting viewport exceeds text work budget',
         );
       }
     }
   }
+  if (work) {
+    work.rows -= rowChecks;
+    work.matches -= matches;
+  }
   return { cells, predicateText, usesFormulas };
 }
 
-type FormulaRequest = {
+type FormulaRequest = RelativeFormula & {
   row: number;
   column: number;
-  expression: string;
-  rowOffset: number;
-  columnOffset: number;
 };
 
-function checkViewportWork(coverage: ConditionalCoverage, cells: readonly ViewCell[]) {
+function checkViewportWork(
+  coverage: ConditionalCoverage,
+  cells: readonly ViewCell[],
+  work?: CoverageWork,
+) {
   assert(
     coverage.cells.length === cells.length,
     'INVALID_ARGUMENT',
@@ -379,11 +388,61 @@ function checkViewportWork(coverage: ConditionalCoverage, cells: readonly ViewCe
     valueText += cell.value.length;
     textWork += cell.value.length * coverage.cells[index].textRules;
     assert(
-      valueText <= 10_000_000 && textWork <= 10_000_000,
+      valueText <= 10_000_000 && textWork <= (work?.text ?? 10_000_000),
       'LIMIT_EXCEEDED',
       'Conditional formatting viewport exceeds text work budget',
     );
   }
+  if (work) work.text -= textWork;
+}
+
+function formulaRequest(cell: ViewCell, range: ConditionalRule['range'], expression: string) {
+  return {
+    row: cell.row,
+    column: cell.column,
+    expression,
+    rowOffset: cell.row - range.startRow,
+    columnOffset: cell.column - range.startColumn,
+  };
+}
+
+function formulaMatched(result: CellValue) {
+  assert(
+    !(result && typeof result === 'object' && result.error === '#LIMIT!'),
+    'LIMIT_EXCEEDED',
+    'Conditional formatting calculation exceeded its work budget',
+  );
+  return result === true;
+}
+
+/** Share one work budget across batches of a snapshot read. Rules were validated at decode. */
+export function createSnapshotConditionalReader(
+  rules: readonly ConditionalRule[],
+  evaluate: (request: FormulaRequest) => CellValue,
+) {
+  const work: CoverageWork = {
+    rows: MAX_CONDITIONAL_WORK,
+    matches: MAX_CONDITIONAL_WORK,
+    text: 10_000_000,
+  };
+  return (cells: readonly ViewCell[]): CellStyle[] => {
+    const coverage = planConditionalCoverage(rules, cells, work);
+    checkViewportWork(coverage, cells, work);
+    return cells.map((cell, index) => {
+      const overlay: CellStyle = {};
+      for (const ruleIndex of coverage.cells[index].ruleIndexes) {
+        const rule = rules[ruleIndex];
+        const matched =
+          rule.condition.kind === 'formula'
+            ? formulaMatched(evaluate(formulaRequest(cell, rule.range, rule.condition.expression)))
+            : matches(rule, cell.value);
+        if (!matched) continue;
+        applyVisual(overlay, rule.style);
+        if (rule.stopIfTrue) break;
+      }
+      return { ...cell.base, ...overlay };
+    });
+  };
 }
 
 /** A supplied plan belongs to the caller's validated rules and stable cells. */
@@ -430,7 +489,6 @@ export async function conditionalViewportWithFormulas(
       const rule = rules[ruleIndex];
       if (++checks % 1024 === 0) await checkpoint();
       signal?.throwIfAborted();
-      const range = rule.range;
       let matched: boolean;
       if (rule.condition.kind === 'formula') {
         assert(
@@ -439,22 +497,11 @@ export async function conditionalViewportWithFormulas(
           'Conditional formatting formula reader required',
         );
         const result = await abortable(
-          evaluate({
-            row: cell.row,
-            column: cell.column,
-            expression: rule.condition.expression,
-            rowOffset: cell.row - range.startRow,
-            columnOffset: cell.column - range.startColumn,
-          }),
+          evaluate(formulaRequest(cell, rule.range, rule.condition.expression)),
           signal,
         );
         signal?.throwIfAborted();
-        assert(
-          !(result && typeof result === 'object' && result.error === '#LIMIT!'),
-          'LIMIT_EXCEEDED',
-          'Conditional formatting calculation exceeded its work budget',
-        );
-        matched = result === true;
+        matched = formulaMatched(result);
       } else matched = matches(rule, cell.value);
       if (!matched) continue;
       applyVisual(overlay, rule.style);

@@ -1,5 +1,11 @@
 # Verification
 
+## Conditional formatting in worksheet printouts (2026-12-05)
+
+Numeric, text and Boolean formula rules apply to the visible print cells, including repeated titles. A rule's relative references shift from its original worksheet range. Absolute references and names keep their bindings. Unit tests verify native schema 5, typed values, explicit bold removal, stop-on-match, and work limits across pages. Hidden cells are excluded before planning rule coverage. [Adapter tests](../tests/print-export.test.ts).
+
+Chromium, Firefox and WebKit download and open a schema-6 snapshot printout with a named threshold. They verify both repeated titles, the fallback style, two formula matches, and a different style after editing the threshold and reopening the workbook. PyMuPDF reads the expected text and fills on both Chromium PDF pages. The Poppler rendering shows the blue heading on both pages, the yellow order on page one, the two green orders on page two and the uncolored row outside the rule area. [Browser tests](../tests/e2e/print-export.spec.ts), [PDF observations](../benchmarks/conditional-format-print-2026-12-05.json).
+
 ## Filtered worksheet printouts (2026-12-05)
 
 The print exporter evaluates saved filters on the worksheet snapshot before pagination. It uses typed values for scoped filters and formatted text for legacy search filters. The browser test prints just order labels while filtering by status and a formula-backed amount outside the print area. It verifies omitted rows in the HTML, preserves a manual hide and keeps headers and page breaks. Editing the formula dependency and a status changes the printout after reopening while the download itself preserves the workbook revision. [Browser tests](../tests/e2e/print-export.spec.ts).

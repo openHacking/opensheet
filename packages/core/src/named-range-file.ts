@@ -1,6 +1,7 @@
 import { z } from 'zod';
 import { isFormulaName, parseFormula, parseNamedFormula } from '@opensheetjs/formula';
 import { decodeFileMetadata, type FileBlock, type WorkbookFile } from './file-codec.js';
+import type { ConditionalRule } from './conditional-format.js';
 import {
   MAX_NAMED_RANGES,
   NAMED_RANGE_ID_PATTERN,
@@ -221,9 +222,11 @@ export function requireUnchangedFormulaOnNamedUpgrade(expression: string, locati
 export function decodeReadableJSONMetadata(input: unknown): {
   snapshot: WorkbookSnapshot;
   namedRanges?: NamedRange[];
+  conditionalFormats?: Record<string, ConditionalRule[]>;
 } {
   if (version(input) !== 6) {
-    return { snapshot: decodeFileMetadata(decodeNativeRuleMetadata(input).file) };
+    const { file, conditionalFormats } = decodeNativeRuleMetadata(input);
+    return { snapshot: decodeFileMetadata(file), conditionalFormats };
   }
   return decodeNamedRangeMetadata(input);
 }

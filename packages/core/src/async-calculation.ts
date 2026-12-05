@@ -2,7 +2,6 @@ import {
   evaluateFormula,
   parseFormula,
   parseNamedFormula,
-  transformReferences,
   acceptsFunctionArity,
   functionDefinition,
   Aggregate,
@@ -16,11 +15,12 @@ import {
   type AST,
   type Reference,
 } from '@opensheetjs/formula';
-import { assert, LIMITS, type CellValue, scalarValue, type CellRecord } from './types.js';
+import { assert, type CellValue, scalarValue, type CellRecord } from './types.js';
 import { ReferenceIndex } from './reference-index.js';
 import type { Selection, Rect } from './types.js';
 import { ByteCache } from './storage.js';
 import type { NamedFormulaBinder } from './named-range-model.js';
+import { parseRelativeFormula, type RelativeFormula } from './calculation.js';
 type EvaluationWork = { remaining: number; signal?: AbortSignal };
 type ScalarMemo = { generation: number; cache: ByteCache<CellValue> };
 type EvaluationDepth = { depth: number; volatile?: boolean };
@@ -307,21 +307,11 @@ export class AsyncCalculation {
       this.bindNames,
     );
     const traversal: Traversal = { references: 0, clock: {} };
-    const evaluateFormula = async (
-      sheet: string,
-      request: { expression: string; rowOffset: number; columnOffset: number },
-    ): Promise<CellValue> => {
+    const evaluateFormula = async (sheet: string, request: RelativeFormula): Promise<CellValue> => {
       signal?.throwIfAborted();
       if (--work.remaining < 0) return { error: '#LIMIT!' };
       try {
-        const parse = this.bindNames ? parseNamedFormula : parseFormula;
-        const ast = transformReferences(parse(request.expression), (ref) => {
-          const row = ref.row + (ref.absoluteRow ? 0 : request.rowOffset);
-          const column = ref.column + (ref.absoluteColumn ? 0 : request.columnOffset);
-          return row < 0 || row >= LIMITS.rows || column < 0 || column >= LIMITS.columns
-            ? null
-            : { ...ref, row, column };
-        });
+        const ast = parseRelativeFormula(request, !!this.bindNames);
         return await staged.evaluate(
           sheet,
           this.bindNames ? this.bindNames(sheet, ast) : ast,

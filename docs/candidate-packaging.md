@@ -61,13 +61,15 @@ On 2026-12-05 the reviewed declaration for `CanvasGrid.copyToClipboard` gained a
 
 The Find matching review records the optional `caseSensitive` and `wholeCell` flags on `Workbook.search` in the core package and the umbrella re-export. The ten published archive pins and all other declaration differences match the visible-copy review. [Find matching review](../benchmarks/api-surface-0.1.1-to-0.2.0-dev.0-2026-12-05-find-matching.json), [search API](api.md#agent-reads-and-commands).
 
-The print settings review keeps the same ten historical archive pins. It records 144 added names and 43 changed declarations against 0.1.1, including re-exports. The changes since the Find review consist of the print options, report and export, worksheet setting accessors, and declarations that expose the optional worksheet metadata. Export paths and peer ranges match the Find review. [Current reviewed report](../benchmarks/api-surface-0.1.1-to-0.2.0-dev.0-2026-12-05-print-settings.json).
+The print settings review keeps the same ten historical archive pins. It records 144 added names and 43 changed declarations against 0.1.1, including re-exports. The changes since the Find review consist of the print options, report and export, worksheet setting accessors, and declarations that expose the optional worksheet metadata. Export paths and peer ranges match the Find review. [Print settings review](../benchmarks/api-surface-0.1.1-to-0.2.0-dev.0-2026-12-05-print-settings.json).
+
+The print conditional styles review adds a `FileReader` method for bounded style reads and a protected `RangeReader` helper. These two declarations are also visible through the umbrella package. Existing signatures, export paths, peer ranges and historical archive pins match the print settings review. The installed consumer checks a formula-based fill in the standalone print output. [Current reviewed report](../benchmarks/api-surface-0.1.1-to-0.2.0-dev.0-2026-12-05-print-conditional-styles.json).
 
 Run the same gate after building from the repository root.
 
 ```sh
 node scripts/release-pack-acceptance.mjs benchmarks/NEW_RELEASE.json \
-  --api-review=benchmarks/api-surface-0.1.1-to-0.2.0-dev.0-2026-12-05-print-settings.json
+  --api-review=benchmarks/api-surface-0.1.1-to-0.2.0-dev.0-2026-12-05-print-conditional-styles.json
 ```
 
 To review intentional changes, pack the new candidate into a fresh archive directory. Record the comparison to a new file using the existing report's published digest pins.
@@ -102,7 +104,7 @@ From the repository root, build the workspace and install the Playwright browser
 pnpm build
 pnpm exec playwright install chromium firefox webkit
 node scripts/release-pack-acceptance.mjs benchmarks/NEW_RELEASE.json \
-  --api-review=benchmarks/api-surface-0.1.1-to-0.2.0-dev.0-2026-12-05-print-settings.json \
+  --api-review=benchmarks/api-surface-0.1.1-to-0.2.0-dev.0-2026-12-05-print-conditional-styles.json \
   --historical-upgrade
 ```
 
@@ -152,7 +154,7 @@ Use `--release-evidence` to carry the named build report, installed consumer rep
 pnpm build
 node scripts/clean-build-acceptance.mjs benchmarks/NEW_CLEAN.json --commit=REF
 node scripts/release-pack-acceptance.mjs benchmarks/NEW_CONSUMER.json \
-  --api-review=benchmarks/api-surface-0.1.1-to-0.2.0-dev.0-2026-12-05-print-settings.json \
+  --api-review=benchmarks/api-surface-0.1.1-to-0.2.0-dev.0-2026-12-05-print-conditional-styles.json \
   --historical-upgrade --browser-consumers
 node scripts/create-candidate-artifacts.mjs artifacts/NEW_CANDIDATE \
   benchmarks/NEW_CLEAN.json benchmarks/NEW_CONSUMER.json --release-evidence

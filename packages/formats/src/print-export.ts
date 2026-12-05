@@ -213,6 +213,7 @@ export function exportPrint(file: NativeWorkbookFile, options: PrintOptions) {
       rowPages.reduce((sum, tracks) => sum + tracks.length, 0) *
       colPages.reduce((sum, tracks) => sum + tracks.length, 0);
     assert(renderedCells <= LIMITS.rangeCells, 'LIMIT_EXCEEDED', 'Too many cells to print');
+    const readConditionalStyles = book.createConditionalStyleReader(sheetId);
     const escapedName = escapeHTML(data.name);
     const errors = new Set<string>();
     let markupLength = 0;
@@ -241,23 +242,37 @@ export function exportPrint(file: NativeWorkbookFile, options: PrintOptions) {
               );
         }
         const cells: string[] = [];
-        for (const [rowIndex, { index: row }] of rows.entries()) {
-          for (const [colIndex, { index: column }] of columns.entries()) {
-            const merge = mergedCells.get(rowIndex * columns.length + colIndex);
-            if (merge === null) continue;
-            const value = book.value(sheetId, row, column);
+        const readCell = (rowIndex: number, colIndex: number) => {
+          const row = rows[rowIndex].index;
+          const column = columns[colIndex].index;
+          const value = book.value(sheetId, row, column);
+          const anchor = address(row, column);
+          if (value !== null && typeof value === 'object') {
+            assert(
+              value.error !== '#LIMIT!',
+              'LIMIT_EXCEEDED',
+              'Cannot print an incomplete calculation',
+            );
+            errors.add(anchor);
+          }
+          return {
+            row,
+            column,
+            value,
+            anchor,
+            rowIndex,
+            colIndex,
+            base: book.getStyle(book.getCell(sheetId, row, column)?.styleId),
+          };
+        };
+        const batch: ReturnType<typeof readCell>[] = [];
+        const renderBatch = () => {
+          const styles = readConditionalStyles?.(batch);
+          for (const [index, entry] of batch.entries()) {
+            const { row, column, value, anchor, rowIndex, colIndex } = entry;
             const printable = book.format(sheetId, row, column, value);
-            const anchor = address(row, column);
-            if (value !== null && typeof value === 'object') {
-              assert(
-                value.error !== '#LIMIT!',
-                'LIMIT_EXCEEDED',
-                'Cannot print an incomplete calculation',
-              );
-              errors.add(anchor);
-            }
-            const cell = book.getCell(sheetId, row, column);
-            const style = book.getStyle(cell?.styleId);
+            const style = styles?.[index] ?? entry.base;
+            const merge = mergedCells.get(rowIndex * columns.length + colIndex);
             const css = [
               `grid-area:${rowIndex + 1}/${colIndex + 1}/span ${merge?.rowSpan ?? 1}/span ${merge?.colSpan ?? 1}`,
               style.bold && 'font-weight:bold',
@@ -286,7 +301,16 @@ export function exportPrint(file: NativeWorkbookFile, options: PrintOptions) {
             );
             cells.push(html);
           }
+          batch.length = 0;
+        };
+        for (let rowIndex = 0; rowIndex < rows.length; rowIndex++) {
+          for (let colIndex = 0; colIndex < columns.length; colIndex++) {
+            if (mergedCells.get(rowIndex * columns.length + colIndex) === null) continue;
+            batch.push(readCell(rowIndex, colIndex));
+            if (batch.length === 1024) renderBatch();
+          }
         }
+        if (batch.length) renderBatch();
         pages.push(`<section class="page" aria-label="Page ${pageNumber}">
 <header>${escapedName}</header>
 <div class="grid" style="grid-template-rows:${sizes(rows, scale)};grid-template-columns:${sizes(columns, scale)}">${cells.join('')}</div>
@@ -306,13 +330,6 @@ export function exportPrint(file: NativeWorkbookFile, options: PrintOptions) {
       );
     if (scale < 0.8)
       report.warnings.push('Small print scale. Check text legibility before printing.');
-    if (
-      (file.schemaVersion === 5 || file.schemaVersion === 6) &&
-      file.sheets.some((entry) => entry.id === sheetId && entry.conditionalFormats.length)
-    )
-      report.warnings.push(
-        'The printout uses base formatting. Conditional formatting does not appear.',
-      );
 
     const text = `<!doctype html>
 <html lang="en"><meta charset="utf-8">

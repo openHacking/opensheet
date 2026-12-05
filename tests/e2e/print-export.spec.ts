@@ -35,8 +35,40 @@ test('prints only visible order rows after applying a saved filter', async ({
       ['Outside filter', 'pending', 99],
     ]);
     await sheet.range('D5').setValues([[7]]);
+    await sheet.range('D1').setValues([[20]]);
     await sheet.range('C5').setFormulas([['D5*3']]);
     await sheet.range('C7').setFormulas([['1/0']]);
+    await book.setNamedRanges([
+      {
+        id: 'minimum',
+        name: 'PrintThreshold',
+        scopeSheetId: null,
+        target: { sheetId: sheet.id, range: sheet.range('D1').bounds },
+      },
+    ]);
+    await sheet.setConditionalFormats([
+      {
+        id: 'above-minimum',
+        range: sheet.range('A2:A8').bounds,
+        condition: { kind: 'formula', expression: '$C2>=PrintThreshold' },
+        style: { background: '#92d689' },
+        stopIfTrue: true,
+      },
+      {
+        id: 'other-ready',
+        range: sheet.range('A2:A8').bounds,
+        condition: { kind: 'formula', expression: '$B2="ready"' },
+        style: { background: '#ffdf89' },
+        stopIfTrue: false,
+      },
+      {
+        id: 'heading',
+        range: sheet.range('A1').bounds,
+        condition: { kind: 'text', operator: 'equals', value: 'Order', caseSensitive: true },
+        style: { bold: true, background: '#b6d7fa' },
+        stopIfTrue: false,
+      },
+    ]);
     await sheet.setRowHidden(3, true);
     await sheet.setFilter({
       mode: 'all',
@@ -80,6 +112,20 @@ test('prints only visible order rows after applying a saved filter', async ({
     'Order 30',
     'Outside filter',
   ]);
+  for (const header of await preview.getByText('Order', { exact: true }).all()) {
+    await expect(header).toHaveCSS('background-color', 'rgb(182, 215, 250)');
+    await expect(header).toHaveCSS('font-weight', '700');
+  }
+  await expect(preview.getByText('Order 10', { exact: true })).toHaveCSS(
+    'background-color',
+    'rgb(255, 223, 137)',
+  );
+  for (const order of ['Order 21', 'Order 30']) {
+    await expect(preview.getByText(order, { exact: true })).toHaveCSS(
+      'background-color',
+      'rgb(146, 214, 137)',
+    );
+  }
   if (browserName === 'chromium')
     await preview.pdf({
       path: info.outputPath('filtered-orders.pdf'),
@@ -94,6 +140,7 @@ test('prints only visible order rows after applying a saved filter', async ({
     const [sheet] = book.getSheets();
     await sheet.range('D5').setValues([[0]]);
     await sheet.range('B3').setValues([['ready']]);
+    await sheet.range('D1').setValues([[40]]);
     await app.open(id);
   }, fixtureState);
   const restored = await downloadLayout('reopened-orders');
@@ -108,6 +155,10 @@ test('prints only visible order rows after applying a saved filter', async ({
     'Order 30',
     'Outside filter',
   ]);
+  await expect(restored.preview.getByText('Order 30', { exact: true })).toHaveCSS(
+    'background-color',
+    'rgb(255, 223, 137)',
+  );
 });
 
 test('prints four pages with repeated titles and both manual break axes', async ({

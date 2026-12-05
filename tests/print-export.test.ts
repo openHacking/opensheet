@@ -3,6 +3,63 @@ import { createWorkbook, createWorkbookFile } from '@opensheetjs/core';
 import { exportPrint } from '@opensheetjs/formats';
 
 describe('paginated print export', () => {
+  it('prints schema 5 conditional formats at the worksheet priority and relative anchor', async () => {
+    const book = await createWorkbook({ sheets: [{ name: 'Orders', rows: 6, columns: 4 }] });
+    try {
+      const [sheet] = book.getSheets();
+      await sheet.range('A2:B5').setValues([
+        [10, 'Match both'],
+        [2, 'Match text'],
+        ['10', 'Typed text'],
+        [3, 'Base style'],
+      ]);
+      await sheet.range('D1').setValues([[8]]);
+      await sheet.range('B2:B5').setStyle({ bold: true, color: '#222222' });
+      const range = sheet.range('B2:B5').bounds;
+      await sheet.setConditionalFormats([
+        {
+          id: 'high',
+          range,
+          condition: { kind: 'formula', expression: 'AND(ISNUMBER($A2),$A2>=$D$1)' },
+          style: { bold: false, background: '#55aa77' },
+          stopIfTrue: true,
+        },
+        {
+          id: 'text',
+          range,
+          condition: { kind: 'text', operator: 'startsWith', value: 'match', caseSensitive: false },
+          style: { color: '#000088' },
+          stopIfTrue: false,
+        },
+        {
+          id: 'number',
+          range: sheet.range('A2:A5').bounds,
+          condition: { kind: 'number', operator: 'gte', first: 8 },
+          style: { underline: true },
+          stopIfTrue: false,
+        },
+      ]);
+      const file = await book.toNativeJSON();
+      expect(file.schemaVersion).toBe(5);
+      const { text, report } = exportPrint(file, { sheetId: sheet.id, range: 'A2:B5' });
+      const style = (address: string) =>
+        text.match(new RegExp(`data-cell="${address}" style="([^"]+)"`))?.[1];
+      expect(style('B2')).toContain('background:#55aa77');
+      expect(style('B2')).toContain('color:#222222');
+      expect(style('B2')).not.toContain('font-weight:bold');
+      expect(style('B3')).toContain('color:#000088');
+      expect(style('B3')).toContain('font-weight:bold');
+      expect(style('B4')).not.toContain('background:');
+      expect(style('B5')).toContain('color:#222222');
+      expect(style('A2')).toContain('text-decoration-line:underline');
+      expect(style('A4')).not.toContain('text-decoration-line');
+      expect(report.warnings).toEqual([]);
+    } finally {
+      await book.deleteStorage();
+      await book.close();
+    }
+  });
+
   it('combines titles outside the print area with hidden tracks and preserved merges', async () => {
     const book = await createWorkbook({ sheets: [{ name: 'Sales', rows: 8, columns: 6 }] });
     try {
@@ -159,5 +216,39 @@ describe('paginated print export', () => {
     expect(() => exportPrint(file, { sheetId: sheet.id, range: 'A1:A4000' })).toThrow(
       /filter evaluation budget/,
     );
+  });
+
+  it('charges conditional formatting work across print pages and skips hidden cells', async () => {
+    const book = await createWorkbook({ sheets: [{ name: 'Orders', rows: 80, columns: 2 }] });
+    try {
+      const [sheet] = book.getSheets();
+      const range = sheet.range('A1:A80').bounds;
+      await sheet.setConditionalFormats(
+        Array.from({ length: 64 }, (_, index) => ({
+          id: `text-${index}`,
+          range,
+          condition: {
+            kind: 'text',
+            operator: 'contains',
+            value: 'q'.repeat(4096),
+            caseSensitive: true,
+          },
+          style: { bold: true },
+          stopIfTrue: false,
+        })),
+      );
+      const { id: sheetId } = sheet;
+      const file = await book.toNativeJSON();
+      const layout = { rowBreaks: [20, 40, 60] };
+      expect(() => exportPrint(file, { sheetId, range, layout })).toThrow(
+        /conditional formatting viewport exceeds text work budget/i,
+      );
+      for (let row = 36; row < 80; row++) await sheet.setRowHidden(row, true);
+      const hidden = await book.toNativeJSON();
+      expect(exportPrint(hidden, { sheetId, range, layout }).report.pages).toBe(2);
+    } finally {
+      await book.deleteStorage();
+      await book.close();
+    }
   });
 });

@@ -1,0 +1,136 @@
+{
+  "fixture": "../tests/e2e/print-export.spec.ts",
+  "case": "prints only visible order rows after applying a saved filter",
+  "schemaVersion": 6,
+  "renderer": "Chromium",
+  "pdfReader": "PyMuPDF 1.28.0",
+  "pdfSha256": "ba548cbedc1ae2b0f3c5915fcce47a887cfaa8284332b3cadd115332d303c677",
+  "pages": [
+    {
+      "sizePt": [
+        594.96,
+        841.92
+      ],
+      "text": [
+        "Order summary",
+        "Order",
+        "Order 10",
+        "1 / 2"
+      ],
+      "cellBackgrounds": {
+        "Order": {
+          "pointPt": [
+            110,
+            58
+          ],
+          "pdfFillRgb": [
+            182,
+            215,
+            250
+          ],
+          "renderedPixelRgb": [
+            181,
+            214,
+            250
+          ]
+        },
+        "Order 10": {
+          "pointPt": [
+            110,
+            76
+          ],
+          "pdfFillRgb": [
+            255,
+            223,
+            137
+          ],
+          "renderedPixelRgb": [
+            255,
+            222,
+            137
+          ]
+        }
+      }
+    },
+    {
+      "sizePt": [
+        594.96,
+        841.92
+      ],
+      "text": [
+        "Order summary",
+        "Order",
+        "Order 21",
+        "Order 30",
+        "Outside filter",
+        "2 / 2"
+      ],
+      "cellBackgrounds": {
+        "Order": {
+          "pointPt": [
+            110,
+            58
+          ],
+          "pdfFillRgb": [
+            182,
+            215,
+            250
+          ],
+          "renderedPixelRgb": [
+            181,
+            214,
+            250
+          ]
+        },
+        "Order 21": {
+          "pointPt": [
+            110,
+            76
+          ],
+          "pdfFillRgb": [
+            146,
+            214,
+            137
+          ],
+          "renderedPixelRgb": [
+            145,
+            213,
+            137
+          ]
+        },
+        "Order 30": {
+          "pointPt": [
+            110,
+            94
+          ],
+          "pdfFillRgb": [
+            146,
+            214,
+            137
+          ],
+          "renderedPixelRgb": [
+            145,
+            213,
+            137
+          ]
+        },
+        "Outside filter": {
+          "pointPt": [
+            110,
+            112
+          ],
+          "pdfFillRgb": [
+            255,
+            255,
+            255
+          ],
+          "renderedPixelRgb": [
+            255,
+            255,
+            255
+          ]
+        }
+      }
+    }
+  ]
+}
