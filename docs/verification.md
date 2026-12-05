@@ -1,5 +1,11 @@
 # Verification
 
+## Thousands and millions in budget formats (2026-12-05)
+
+The number format dialog, Worker display, standalone print layout and strict XLSX round-trip use the same scaled decimal formats. Chromium, Firefox and WebKit check the thousands and millions previews, a negative amount in parentheses, a custom zero label, an unmodified text input, undo and redo, and the amounts after reopen. The formula total remains 695,000. The browser tests distinguish values just below and exactly at a rounding midpoint. [Browser tests](../tests/e2e/number-format-toolbar.spec.ts).
+
+LibreOffice 26.8.2.2 agrees on 20 of 24 CSV display observations across both workbook date systems. For `0.000,,`, a value just below the midpoint displays as `1.000` in OpenSheet and `1.001` in Calc. The negative amount `-1` with `0.00,` displays as `-0.00` in OpenSheet and `0.00` in Calc. Each difference occurs in both date systems. openpyxl verifies the exact stored inputs, format strings and date systems. Excel runtime behavior remains unverified. Reproduce after `pnpm build` with `node scripts/numeric-format-reader.mjs --profile=thousands-scaling --output=NEW.json` and Calc on PATH. [Reader report and hashes](../benchmarks/numeric-format-thousands-scaling-2026-12-05.json).
+
 ## Leading zeros in numeric order IDs (2026-12-05)
 
 Chromium, Firefox and WebKit verify the custom-format preview, undo, redo, native reopen and strict XLSX round-trip. A padded numeric order ID still participates in arithmetic. The directly entered text ID remains text. openpyxl reads the original types, values and exact format codes from all three browser exports. [Browser tests](../tests/e2e/number-format-toolbar.spec.ts).

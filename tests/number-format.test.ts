@@ -26,10 +26,34 @@ describe('number format support profile', () => {
       expect(formatValue(value, code), `${value} ${code}`).toBe(display);
       expect(isSupportedNumberFormat(code), code).toBe(true);
     }
-    for (const code of ['0000000000000', '00-000', '0,00', '00000,', '###'])
+    for (const code of ['0000000000000', '00-000', '0,00', '00000,,,,', '###'])
       expect(isSupportedNumberFormat(code), code).toBe(false);
     expect(formatValue(42, '0')).toBe('42');
     expect(formatValue(42, '0.00E+00')).toBe('4.20E+01');
+  });
+
+  it('takes trailing scaling commas into account before deciding grouping and rounding', () => {
+    for (const [value, code, display] of [
+      [1_234_500, '0.0," K"', '1234.5 K'],
+      [1_234_500, '#,##0.0," K"', '1,234.5 K'],
+      [12_200_000, '0.0,,"M"', '12.2M'],
+      [12_200_000, '000.0,,"M"', '012.2M'],
+      [1_200_000_000, '0.0,,,"B"', '1.2B'],
+      [456.75, '0.00,%', '45.68%'],
+      [12_300, '0","', '12300,'],
+      [-1_234_500, '$#,##0.0," K";($#,##0.0," K");"—"', '($1,234.5 K)'],
+      [0, '0.0," K";(0.0," K");"—"', '—'],
+      [1_000_500, '0.000,,', '1.001'],
+      [1_000_499.9999999999, '0.000,,', '1.000'],
+      [-0, '0.00,', '-0.00'],
+      [-Number.MIN_VALUE, '0.00,,,', '-0.00'],
+      ['1,234', '0,', '1,234'],
+    ] as const) {
+      expect(isSupportedNumberFormat(code), code).toBe(true);
+      expect(formatValue(value, code), `${value} ${code}`).toBe(display);
+    }
+    for (const code of ['0,,,,', '0,.00', '0.00%,', '0E+00,', '0,",'])
+      expect(isSupportedNumberFormat(code), code).toBe(false);
   });
 
   it('keeps mandatory decimal digits and suppresses trailing optional zeros', () => {

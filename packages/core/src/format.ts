@@ -11,8 +11,11 @@ const elapsedTime =
   /^(?:\[(h{1,2})\]:mm(?::(ss))?|\[(m{1,2})\]:ss|\[(s{1,2})\](?:\.(0{1,3}))?)(?:;@)?$/i;
 const integerDigits = '0{1,12}|#,##0{1,3}|0{1,3}(?:,000){1,3}';
 const fractionDigits = '(?=[0#]{1,12}(?![0#]))0*#*';
-const decimalTokens = String.raw`\$?(?:${integerDigits})(?:\.(?:${fractionDigits}))?%?`;
-const decimalPattern = new RegExp(String.raw`^\$?(${integerDigits})(?:\.(${fractionDigits}))?%?$`);
+const scaleCommas = ',{0,3}';
+const decimalTokens = String.raw`\$?(?:${integerDigits})(?:\.(?:${fractionDigits}))?${scaleCommas}%?`;
+const decimalPattern = new RegExp(
+  String.raw`^\$?(${integerDigits})(?:\.(${fractionDigits}))?(${scaleCommas})%?$`,
+);
 const quotedLiteral = String.raw`"([^"\\\r\n]*)"`;
 const affixedDecimal = new RegExp(`^(?:${quotedLiteral})?(${decimalTokens})(?:${quotedLiteral})?$`);
 const quotedZero = new RegExp(`^${quotedLiteral}$`);
@@ -135,18 +138,29 @@ function formatDecimal(value: number, format: string): string {
   const integer = decimal?.[1];
   const minimumIntegerDigits =
     !integer || integer === '0' || integer === '#,##0' ? 1 : integer.replace(/[^0]/g, '').length;
-  const percent = format.includes('%'),
-    scaled = percent ? value * 100 : value,
-    overflow = percent && !Number.isFinite(scaled);
-  let text = numberFormatter(
+  const scale = decimal?.[3].length ?? 0;
+  const percent = format.includes('%');
+  const percentValue = percent && !scale ? value * 100 : value;
+  const usePercentStyle = percent && (scale > 0 || !Number.isFinite(percentValue));
+  const formatter = numberFormatter(
     fraction.length,
-    format.includes(','),
-    overflow,
+    integer?.includes(',') ?? format.includes(','),
+    usePercentStyle,
     'standard',
     minimumDecimals,
     minimumIntegerDigits,
-  ).format(overflow ? value : scaled);
-  if (percent && !overflow) text += '%';
+  );
+  let text: string;
+  if (scale && Number.isFinite(value)) {
+    // Shift the shortest decimal representation so division cannot round it before Intl does.
+    const [mantissa, exponent = '0'] = String(value).split('e');
+    const decimalValue = `${Object.is(value, -0) ? '-0' : mantissa}e${Number(exponent) - scale * 3}`;
+    // ECMA-402 accepts exact decimal strings. The ES2022 TypeScript declaration predates this.
+    text = (formatter.format as (input: number | string) => string)(decimalValue);
+  } else {
+    text = formatter.format(usePercentStyle ? value : percentValue);
+  }
+  if (percent && !usePercentStyle) text += '%';
   if (format.includes('$')) text = text.startsWith('-') ? '-$' + text.slice(1) : '$' + text;
   return text;
 }

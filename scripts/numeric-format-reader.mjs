@@ -125,6 +125,23 @@ const profiles = new Map([
       { value: -0.004, format: '000.##' },
     ],
   ],
+  [
+    'thousands-scaling',
+    [
+      { value: 1_234_500, format: '0.0," K"' },
+      { value: 1_234_500, format: '#,##0.0," K"' },
+      { value: 12_200_000, format: '0.0,,"M"' },
+      { value: 12_200_000, format: '000.0,,"M"' },
+      { value: 1_200_000_000, format: '0.0,,,"B"' },
+      { value: 456.75, format: '0.00,%' },
+      { value: 12_300, format: '0","' },
+      { value: -540_000, format: '$#,##0.0," K";($#,##0.0," K");"—"' },
+      { value: 0, format: '0.0," K";(0.0," K");"—"' },
+      { value: 1_000_500, format: '0.000,,' },
+      { value: 1_000_499.9999999999, format: '0.000,,' },
+      { value: -1, format: '0.00,' },
+    ],
+  ],
 ]);
 const cases = profiles.get(profile);
 if (!cases) throw new Error(`Unknown numeric profile: ${profile}`);

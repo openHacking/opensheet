@@ -2,6 +2,7 @@ import { expect, test, type Page } from '@playwright/test';
 import { writeFileSync } from 'node:fs';
 import { fromSheetJSWithRules, writeXlsx } from '@opensheetjs/adapter-sheetjs';
 import { FileReader } from '@opensheetjs/core';
+import { exportPrint } from '@opensheetjs/formats';
 import * as XLSX from 'xlsx';
 
 const picker = (page: Page) => page.getByRole('combobox', { name: 'Number format' });
@@ -320,6 +321,75 @@ test('keeps padded numeric order IDs distinct from text through formatting and X
   const reimported = new FileReader(file);
   try {
     const range = reimported.getSheetById(file.sheets[0].id)!.range('A1:B3');
+    expect(range.getValues()).toEqual(values);
+    expect(range.getDisplayValues()).toEqual(display);
+  } finally {
+    reimported.dispose();
+  }
+});
+
+test('prints budget values in thousands and millions without changing stored numeric inputs', async ({
+  page,
+}, info) => {
+  const values = [
+    [1_234_500, 12_200_000],
+    [-540_000, 1_000_499.9999999999],
+    [0, 1_000_500],
+    [500, 'already M'],
+  ];
+  await page.evaluate(async (values) => {
+    const [sheet] = window.opensheet.getWorkbook().getSheets();
+    await sheet.range('A1:B4').setValues(values);
+    await sheet.range('A1:B4').clearFormats();
+    await sheet.range('D1').setFormulas([['SUM(A1:A4)']]);
+  }, values);
+  for (const [range, code, preview] of [
+    ['A1:A4', '$#,##0.0," K";($#,##0.0," K");"—"', '$1.2 K'],
+    ['B1:B4', '0.000,,"M"', '0.001M'],
+  ]) {
+    await select(page, range);
+    await picker(page).selectOption({ label: 'Custom format…' });
+    const dialog = page.getByRole('dialog', { name: `Custom number format — ${range}` });
+    await dialog.getByLabel('Format code').fill(code);
+    await expect(dialog.getByLabel('Format preview')).toHaveText(`Preview: ${preview}`);
+    await dialog.getByRole('button', { name: 'Apply' }).click();
+    await expect(dialog).toBeHidden();
+  }
+  const result = await page.evaluate(async () => {
+    const app = window.opensheet;
+    let book = app.getWorkbook();
+    await book.undo();
+    const undo = await book.getSheets()[0].range('B1').getDisplayValues();
+    await book.redo();
+    await app.open(book.id);
+    book = app.getWorkbook();
+    const [sheet] = book.getSheets();
+    const total = await sheet.range('D1').getValues();
+    const workerDisplay = await sheet.range('A1:B4').getDisplayValues();
+    await sheet.range('D1').setValues([[null]]);
+    return { undo, total, workerDisplay, sheetId: sheet.id, snapshot: await book.toJSON() };
+  });
+  const display = [
+    ['$1,234.5 K', '12.200M'],
+    ['($540.0 K)', '1.000M'],
+    ['—', '1.001M'],
+    ['$0.5 K', 'already M'],
+  ];
+  expect(result.undo).toEqual([['12200000']]);
+  expect(result.total).toEqual([[695000]]);
+  expect(result.workerDisplay).toEqual(display);
+  const print = exportPrint(result.snapshot, { range: 'A1:B4', sheetId: result.sheetId });
+  await page.setContent(print.text);
+  await expect(page.locator('.cell')).toHaveCount(8);
+  for (const [i, text] of display.flat().entries())
+    await expect(page.locator('.cell').nth(i)).toHaveText(text);
+  const { bytes } = writeXlsx(result.snapshot, XLSX, { unsupported: 'strict' });
+  writeFileSync(info.outputPath('scaled-budget.xlsx'), bytes);
+  const parsed = XLSX.read(bytes, { bookFiles: true, cellNF: true });
+  const { file } = fromSheetJSWithRules(parsed, { unsupported: 'strict' });
+  const reimported = new FileReader(file);
+  try {
+    const range = reimported.getSheetById(file.sheets[0].id)!.range('A1:B4');
     expect(range.getValues()).toEqual(values);
     expect(range.getDisplayValues()).toEqual(display);
   } finally {
