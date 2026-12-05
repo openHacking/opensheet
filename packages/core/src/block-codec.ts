@@ -205,7 +205,11 @@ export class ColumnPage {
     positions: Uint16Array;
     value: (index: number) => unknown;
   }> = [];
-  readonly bytes: number;
+  private readonly decodedBytes: number;
+  private orderedOffsets?: Uint16Array;
+  get bytes() {
+    return this.decodedBytes + (this.orderedOffsets?.byteLength ?? 0);
+  }
   constructor(readonly buffer: Uint8Array) {
     assert(
       buffer.length >= 8 &&
@@ -457,7 +461,7 @@ export class ColumnPage {
         delete (cell as Partial<CellRecord>).input;
       if (Object.keys(cell).length === 2) delete this.extra[key(cell.rowId, cell.columnId)];
     }
-    this.bytes =
+    this.decodedBytes =
       buffer.byteLength +
       this.columns.reduce((n, c) => n + c.positions.byteLength + 128, 0) +
       JSON.stringify(this.extra).length * 2 +
@@ -508,13 +512,20 @@ export class ColumnPage {
     for (const cell of Object.values(this.extra))
       if (cell.input && (!formulasOnly || cell.input.type === 'formula')) yield { ...cell };
   }
-  get cells(): Record<string, CellRecord> {
+  private offsets() {
     const offsets = new Set<number>(
       Object.values(this.extra).map((c) => (c.rowId % 64) * 32 + (c.columnId % 32)),
     );
     for (const col of this.columns) for (const offset of col.positions) offsets.add(offset);
+    return offsets;
+  }
+  /** Stable physical row-major order for occupied-cell scan cursors. */
+  scanOffsets(): Uint16Array {
+    return (this.orderedOffsets ??= Uint16Array.from(this.offsets()).sort());
+  }
+  get cells(): Record<string, CellRecord> {
     return Object.fromEntries(
-      [...offsets].map((offset) => {
+      [...this.offsets()].map((offset) => {
         const cell = this.cell(offset)!;
         return [key(cell.rowId, cell.columnId), cell];
       }),

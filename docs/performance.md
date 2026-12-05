@@ -1,5 +1,13 @@
 # Performance Lab protocol
 
+## Selective record decoding for occupied-cell scans (2026-12-05)
+
+`scanCells` uses a sorted list of physical slots to traverse a page. It decodes individual records after applying cursor and range bounds. Input, value and display projections reuse each decoded scalar. A formula starts a calculation session when the requested fields require its value. Cursor positions retain the existing physical row-major order.
+
+Chromium, Firefox and WebKit compared the same 2,048-record page with `3a801fc`. With the decoded page cache disabled, the first one-record scan and its continuation each make one cell-materialization call instead of 2,048. A scoped projection of the two final cells makes two calls and preserves both the formula and a styled blank with a note. The counts cover materializing cells after binary page validation. [Worker probe](../tests/e2e/scan-cell-page-work.spec.ts).
+
+Each full slot index occupies 4 KiB and is charged to the decoded page cache. A cached page reuses the index across scans. With a zero-byte cache, the index is discarded with the decoded page. The tests check the charge, a constrained cache, edit and undo, and the unchanged projected values. Cursor, output-budget and cancellation suites cover the remaining scan paths.
+
 ## Reuse of decoded replacement records (2026-12-05)
 
 Once a change causes a page to be materialized, the rest of its scan reuses those decoded records. Preview and a no-op still stream without constructing a complete page map. The Worker preserves the existing cancellation checkpoints and write path.

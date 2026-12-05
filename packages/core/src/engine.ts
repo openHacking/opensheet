@@ -2531,25 +2531,28 @@ export class Engine {
         : this.exportIndex(revision, undefined, 1, sheetId)[0]);
     this.check();
     if (!address) return { revision, cells: [] };
+    const recordId = this.head.blocks[address].id;
     const page = await this.block(address);
     this.check();
-    const source = Object.values(page.cells).sort(
-        (a, b) => a.rowId - b.rowId || a.columnId - b.columnId,
-      ),
-      start = cursor?.offset ?? 0;
+    const decodedBytes = page.bytes;
+    const source = page.scanOffsets();
+    if (page.bytes !== decodedBytes) this.cache.set(recordId, page, page.bytes);
+    const start = cursor?.offset ?? 0;
     assert(start <= source.length, 'INVALID_ARGUMENT', 'Invalid cell cursor offset');
     const cells: import('./workbook.js').CellData[] = [];
-    const calculate = this.calculator.readSession(0, () => this.check());
+    let calculate: ReturnType<AsyncCalculation['readSession']> | undefined;
     const wantDisplay = fields.includes('display');
     const wantValue = wantDisplay || fields.includes('value');
     let textUnits = 0;
     let textAtLastYield = 0;
     let offset = start;
+    const rows = this.axis(sh.rowOrder),
+      columns = this.axis(sh.columnOrder);
     for (; offset < source.length && cells.length < limit; offset++) {
       this.check();
-      const cell = source[offset];
-      const row = this.axis(sh.rowOrder).get(cell.rowId)!,
-        column = this.axis(sh.columnOrder).get(cell.columnId)!;
+      const slot = source[offset];
+      const row = rows.get(page.row * BLOCK_ROWS + Math.floor(slot / BLOCK_COLUMNS))!,
+        column = columns.get(page.column * BLOCK_COLUMNS + (slot % BLOCK_COLUMNS))!;
       if (
         range &&
         (row < range.startRow ||
@@ -2558,7 +2561,14 @@ export class Engine {
           column >= range.endColumn)
       )
         continue;
-      const value = wantValue ? await calculate(sheetId, row, column) : undefined;
+      const cell = page.cell(slot)!;
+      let value: CellValue | undefined;
+      if (wantValue) {
+        if (cell.input.type === 'formula') {
+          calculate ??= this.calculator.readSession(0, () => this.check());
+          value = await calculate(sheetId, row, column);
+        } else value = scalarValue(cell.input);
+      }
       let display: string | undefined;
       if (wantDisplay) {
         const cached =
