@@ -1,6 +1,7 @@
 import { expect, test } from '@playwright/test';
 
 const core = `/@fs${process.cwd()}/packages/core/src/index.ts`;
+const codec = `/@fs${process.cwd()}/packages/core/src/block-codec.ts`;
 const storage = `/@fs${process.cwd()}/tests/e2e/compaction-storage.ts`;
 
 test.beforeEach(async ({ page }) => {
@@ -11,9 +12,18 @@ test.beforeEach(async ({ page }) => {
       body:
         (await response.text()) +
         `
+import { ColumnPage as ProbedPage } from ${JSON.stringify(codec)};
 let enabled = false, hold, resume;
-let lowercases = 0, recordWrites = 0, pageWrites = 0, pageClones = 0;
-const counts = () => ({ lowercases, recordWrites, pageWrites, pageClones });
+let lowercases = 0, recordWrites = 0, pageWrites = 0, pageClones = 0, pageMaps = 0;
+const counts = () => ({ lowercases, recordWrites, pageWrites, pageClones, pageMaps });
+const pageCells = Object.getOwnPropertyDescriptor(ProbedPage.prototype, 'cells');
+Object.defineProperty(ProbedPage.prototype, 'cells', {
+  ...pageCells,
+  get() {
+    if (enabled) pageMaps++;
+    return pageCells.get.call(this);
+  },
+});
 const nativeLowercase = String.prototype.toLowerCase;
 String.prototype.toLowerCase = function () {
   if (enabled && this.length >= 20000 && this.endsWith('ReplacementProbe')) lowercases++;
@@ -51,7 +61,7 @@ addEventListener('message', ({data}) => {
   if (data.beginReplacementProbe) {
     enabled = true;
     hold = data.hold;
-    lowercases = recordWrites = pageWrites = pageClones = 0;
+    lowercases = recordWrites = pageWrites = pageClones = pageMaps = 0;
     postMessage({replacementReady: true});
   }
   if (data.endReplacementProbe) {
@@ -69,7 +79,9 @@ addEventListener('message', ({data}) => {
   await page.goto('/');
 });
 
-test('scans case-insensitive text once and writes only the changed page', async ({ page }) => {
+test('scans case-insensitive text once and writes only the changed page', async ({
+  page,
+}, testInfo) => {
   const result = await page.evaluate(
     async ({ core, storage }) => {
       const { createWorkbook, openWorkbook }: typeof import('@opensheetjs/core') = await import(
@@ -113,6 +125,7 @@ test('scans case-insensitive text once and writes only the changed page', async 
             recordWrites: number;
             pageWrites: number;
             pageClones: number;
+            pageMaps: number;
           }>('replacementCounts');
           worker.postMessage({ endReplacementProbe: true });
           return counts;
@@ -175,10 +188,15 @@ test('scans case-insensitive text once and writes only the changed page', async 
     { core, storage },
   );
   expect(result.preview).toEqual({ revision: result.revision, cells: 32 });
-  expect({ preview: result.previewWork, noOp: result.noOpWork, write: result.writeWork }).toEqual({
-    preview: { lowercases: 65, recordWrites: 0, pageWrites: 0, pageClones: 0 },
-    noOp: { lowercases: 1, recordWrites: 0, pageWrites: 0, pageClones: 0 },
-    write: { lowercases: 65, recordWrites: 3, pageWrites: 1, pageClones: 0 },
+  const work = { preview: result.previewWork, noOp: result.noOpWork, write: result.writeWork };
+  await testInfo.attach('replacement-page-work', {
+    body: JSON.stringify(work),
+    contentType: 'application/json',
+  });
+  expect(work).toEqual({
+    preview: { lowercases: 65, recordWrites: 0, pageWrites: 0, pageClones: 0, pageMaps: 0 },
+    noOp: { lowercases: 1, recordWrites: 0, pageWrites: 0, pageClones: 0, pageMaps: 0 },
+    write: { lowercases: 65, recordWrites: 3, pageWrites: 1, pageClones: 0, pageMaps: 1 },
   });
   expect(result.noOp && result.intact && result.unchangedStorage).toBe(true);
   expect(result.after).toBe(result.revision + 1);
@@ -209,6 +227,7 @@ test('cancels long replacements during preview and after staging a page', async 
         recordWrites: number;
         pageWrites: number;
         pageClones: number;
+        pageMaps: number;
       };
       try {
         const [sheet] = book.getSheets();
@@ -308,7 +327,7 @@ test('cancels long replacements during preview and after staging a page', async 
       sameStorage: true,
     });
   }
-  expect(preview.checkpoint).toMatchObject({ pageWrites: 0, recordWrites: 0 });
+  expect(preview.checkpoint).toMatchObject({ pageWrites: 0, recordWrites: 0, pageMaps: 0 });
   expect(preview.checkpoint!.lowercases).toBeGreaterThan(0);
   expect(preview.checkpoint!.lowercases).toBeLessThan(64);
   expect(staged.checkpoint).toMatchObject({ pageWrites: 1 });

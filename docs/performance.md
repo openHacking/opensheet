@@ -1,5 +1,19 @@
 # Performance Lab protocol
 
+## Cell map construction during replacement (2026-12-05)
+
+The Worker examines page records directly during preview and replacement. On commit it builds a full cell map on the first actual change in a page. That map retains the page's other values, formulas, styles and annotations for the normal write path.
+
+Chromium, Firefox and WebKit ran the same 65-input fixture with decoded-page caching disabled. The probe counts calls to the actual Worker page-map getter. The baseline was `93d1bb0`. Both versions count 32 preview changes, write one data page on commit and preserve the prior revision and redo branch on a no-op. [Worker regression](../tests/e2e/replacement-page-work.spec.ts).
+
+| Operation | Complete page maps before | Complete page maps after |
+| --- | ---: | ---: |
+| Preview across two pages | 2 | 0 |
+| No-op on one page | 1 | 0 |
+| Commit across two pages | 2 | 1 |
+
+The same regression cancels during preview and after a replacement page has been staged. It compares the persisted stores and verifies retry, undo and reopen. The browser process termination fixture also checks untouched cells, formulas and annotations on changed pages. [Crash tests](../tests/e2e/replace-browser-crash.spec.ts).
+
 ## Directional jump Worker latency (2026-12-05)
 
 Three alternating pairs per browser ran `f3d34d3` and `4fc9a5a` in fresh browser contexts. The harness bundles each commit's engine against the same surrounding source. Each Worker creates and reopens a workbook with decoded-page caching disabled, verifies all 10,079 stored inputs, and checks the destination and revision of every forward jump. One untimed request per path counts IndexedDB page reads. Seven requests per path time the engine with the probe removed. [Harness](../scripts/navigation-worker-paired.mjs).

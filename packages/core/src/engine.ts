@@ -4325,11 +4325,11 @@ export class Engine {
           )
             continue;
         }
-        const existing = (await this.block(a, head)).cells;
+        const page = await this.block(a, head);
         let cells: Record<string, CellRecord> | undefined;
         let changed = 0;
         let visitedCells = 0;
-        for (const [key, cell] of Object.entries(existing)) {
+        for (const cell of page.records()) {
           if (
             cell.input.type !== 'string' ||
             (rows && !rows.contains(cell.rowId)) ||
@@ -4351,8 +4351,8 @@ export class Engine {
           } else {
             const value = replacement.apply(cell.input.value);
             if (value === undefined) continue;
-            cells ??= { ...existing };
-            cells[key] = { ...cell, input: { type: 'string', value } };
+            cells ??= page.cells;
+            cells[key(cell.rowId, cell.columnId)] = { ...cell, input: { type: 'string', value } };
             changed++;
           }
         }
