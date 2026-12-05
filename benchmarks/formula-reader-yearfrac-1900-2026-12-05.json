@@ -1,0 +1,266 @@
+{
+  "schemaVersion": 1,
+  "dateSystem": "1900",
+  "tags": ["date-yearfrac"],
+  "date": "2026-12-05T03:27:48.158Z",
+  "reader": "LibreOffice 26.8.2.2 9dea406ab7695df6325b11b0e19fdca8db4b7276",
+  "sourceCommit": "7d375f44fbb0f7990f4c8962f1b2fe561e433a33",
+  "sourceDirty": true,
+  "provenance": "Synthetic public formula corpus; expected results hand-authored, cached actual results produced by LibreOffice conversion, decoded by SheetJS. No OpenSheet-generated expected values.",
+  "fixtureSha256": "21844e139ae68700d8e4b43adc88c00d64778fc6c8114a31d2ccfb2c50e19326",
+  "sourceWorkbook": "formula-reader-yearfrac-1900-2026-12-05.source.xlsx",
+  "sourceSha256": "8b2b2bfcbb0093a174a12dac76760f88067187949ec154ef63b1d2b83e1df020",
+  "recalculatedWorkbook": "formula-reader-yearfrac-1900-2026-12-05.recalculated.xlsx",
+  "recalculatedSha256": "7792a340d86a7a52c19ec0d7c1aecae3662125e2bb652f4dcb5cd6d67ac2461d",
+  "conversionLog": "convert /var/folders/t4/5jpgr2kj5ygcf_9jq59b0ykm0000gn/T/opensheet-reader-HwQoXv/semantics.xlsx as a Calc document -> /private/var/folders/t4/5jpgr2kj5ygcf_9jq59b0ykm0000gn/T/opensheet-reader-HwQoXv/recalculated/semantics.xlsx using filter : Calc MS Excel 2007 XML",
+  "observations": [
+    {
+      "expression": "YEARFRAC(DATE(2012,1,1),DATE(2012,7,30))",
+      "tag": "date-yearfrac",
+      "expected": 0.5805555555555556,
+      "actual": 0.580555555555556,
+      "agrees": false,
+      "readerFormula": "YEARFRAC(DATE(2012,1,1),DATE(2012,7,30))"
+    },
+    {
+      "expression": "YEARFRAC(DATE(2012,1,1),DATE(2012,7,30),1)",
+      "tag": "date-yearfrac",
+      "expected": 0.5765027322404371,
+      "actual": 0.576502732240437,
+      "agrees": false,
+      "readerFormula": "YEARFRAC(DATE(2012,1,1),DATE(2012,7,30),1)"
+    },
+    {
+      "expression": "YEARFRAC(DATE(2012,1,1),DATE(2012,7,30),3)",
+      "tag": "date-yearfrac",
+      "expected": 0.5780821917808219,
+      "actual": 0.578082191780822,
+      "agrees": false,
+      "readerFormula": "YEARFRAC(DATE(2012,1,1),DATE(2012,7,30),3)"
+    },
+    {
+      "expression": "YEARFRAC(\"2024-02-29\",\"2024-03-31\",)",
+      "tag": "date-yearfrac",
+      "expected": 0.08611111111111111,
+      "actual": 0.0861111111111111,
+      "agrees": false,
+      "readerFormula": "YEARFRAC(\"2024-02-29\",\"2024-03-31\",)"
+    },
+    {
+      "expression": "YEARFRAC(\"2024-03-31\",\"2024-02-29\",0)",
+      "tag": "date-yearfrac",
+      "expected": 0.08611111111111111,
+      "actual": 0.0861111111111111,
+      "agrees": false,
+      "readerFormula": "YEARFRAC(\"2024-03-31\",\"2024-02-29\",0)"
+    },
+    {
+      "expression": "YEARFRAC(\"2023-02-28\",\"2024-02-29\",0)",
+      "tag": "date-yearfrac",
+      "expected": 1,
+      "actual": 1,
+      "agrees": true,
+      "readerFormula": "YEARFRAC(\"2023-02-28\",\"2024-02-29\",0)"
+    },
+    {
+      "expression": "YEARFRAC(\"2023-02-28\",\"2024-02-29\",4)",
+      "tag": "date-yearfrac",
+      "expected": 1.0027777777777778,
+      "actual": 1.00277777777778,
+      "agrees": false,
+      "readerFormula": "YEARFRAC(\"2023-02-28\",\"2024-02-29\",4)"
+    },
+    {
+      "expression": "YEARFRAC(\"2024-02-29\",\"2024-02-29\")",
+      "tag": "date-yearfrac",
+      "expected": 0,
+      "actual": 0,
+      "agrees": true,
+      "readerFormula": "YEARFRAC(\"2024-02-29\",\"2024-02-29\")"
+    },
+    {
+      "expression": "YEARFRAC(\"2024-03-01\",\"2024-04-01\",1)",
+      "tag": "date-yearfrac",
+      "expected": 0.08493150684931507,
+      "actual": 0.0846994535519126,
+      "agrees": false,
+      "readerFormula": "YEARFRAC(\"2024-03-01\",\"2024-04-01\",1)"
+    },
+    {
+      "expression": "YEARFRAC(\"2023-12-31\",\"2024-02-29\",1)",
+      "tag": "date-yearfrac",
+      "expected": 0.16393442622950818,
+      "actual": 0.163934426229508,
+      "agrees": false,
+      "readerFormula": "YEARFRAC(\"2023-12-31\",\"2024-02-29\",1)"
+    },
+    {
+      "expression": "YEARFRAC(\"2024-07-01\",\"2025-01-01\",1)",
+      "tag": "date-yearfrac",
+      "expected": 0.5027322404371585,
+      "actual": 0.504109589041096,
+      "agrees": false,
+      "readerFormula": "YEARFRAC(\"2024-07-01\",\"2025-01-01\",1)"
+    },
+    {
+      "expression": "YEARFRAC(\"2023-07-01\",\"2024-07-02\",1)",
+      "tag": "date-yearfrac",
+      "expected": 1.0041039671682626,
+      "actual": 1.00410396716826,
+      "agrees": false,
+      "readerFormula": "YEARFRAC(\"2023-07-01\",\"2024-07-02\",1)"
+    },
+    {
+      "expression": "YEARFRAC(\"2022-07-01\",\"2024-07-01\",1)",
+      "tag": "date-yearfrac",
+      "expected": 2.000912408759124,
+      "actual": 2.00091240875912,
+      "agrees": false,
+      "readerFormula": "YEARFRAC(\"2022-07-01\",\"2024-07-01\",1)"
+    },
+    {
+      "expression": "YEARFRAC(\"2100-01-01\",\"2100-03-01\",1)",
+      "tag": "date-yearfrac",
+      "expected": 0.16164383561643836,
+      "actual": 0.161643835616438,
+      "agrees": false,
+      "readerFormula": "YEARFRAC(\"2100-01-01\",\"2100-03-01\",1)"
+    },
+    {
+      "expression": "YEARFRAC(\"2000-01-01\",\"2000-03-01\",1)",
+      "tag": "date-yearfrac",
+      "expected": 0.16393442622950818,
+      "actual": 0.163934426229508,
+      "agrees": false,
+      "readerFormula": "YEARFRAC(\"2000-01-01\",\"2000-03-01\",1)"
+    },
+    {
+      "expression": "YEARFRAC(1.9,361.1,2.9)",
+      "tag": "date-yearfrac",
+      "expected": 1,
+      "actual": 1,
+      "agrees": true,
+      "readerFormula": "YEARFRAC(1.9,361.1,2.9)"
+    },
+    {
+      "expression": "YEARFRAC(366,1,3)",
+      "tag": "date-yearfrac",
+      "expected": 1,
+      "actual": 1,
+      "agrees": true,
+      "readerFormula": "YEARFRAC(366,1,3)"
+    },
+    {
+      "expression": "YEARFRAC(0,1,2)",
+      "tag": "date-yearfrac",
+      "expected": 0.002777777777777778,
+      "actual": 0.00277777777777778,
+      "agrees": false,
+      "readerFormula": "YEARFRAC(0,1,2)"
+    },
+    {
+      "expression": "YEARFRAC(-1,10,3)",
+      "tag": "date-yearfrac",
+      "expected": {
+        "error": "#NUM!"
+      },
+      "actual": 0.0301369863013699,
+      "agrees": false,
+      "readerFormula": "YEARFRAC(-1,10,3)"
+    },
+    {
+      "expression": "YEARFRAC(1,2,-1)",
+      "tag": "date-yearfrac",
+      "expected": {
+        "error": "#NUM!"
+      },
+      "actual": {
+        "error": "#VALUE!"
+      },
+      "agrees": false,
+      "readerFormula": "YEARFRAC(1,2,-1)"
+    },
+    {
+      "expression": "YEARFRAC(1,1,5)",
+      "tag": "date-yearfrac",
+      "expected": {
+        "error": "#NUM!"
+      },
+      "actual": {
+        "error": "#VALUE!"
+      },
+      "agrees": false,
+      "readerFormula": "YEARFRAC(1,1,5)"
+    },
+    {
+      "expression": "YEARFRAC(\"2023-02-29\",2,3)",
+      "tag": "date-yearfrac",
+      "expected": {
+        "error": "#VALUE!"
+      },
+      "actual": {
+        "error": "#VALUE!"
+      },
+      "agrees": true,
+      "readerFormula": "YEARFRAC(\"2023-02-29\",2,3)"
+    },
+    {
+      "expression": "YEARFRAC(1,2,\"maybe\")",
+      "tag": "date-yearfrac",
+      "expected": {
+        "error": "#VALUE!"
+      },
+      "actual": {
+        "error": "#VALUE!"
+      },
+      "agrees": true,
+      "readerFormula": "YEARFRAC(1,2,\"maybe\")"
+    },
+    {
+      "expression": "YEARFRAC(1/0,2,3)",
+      "tag": "date-yearfrac",
+      "expected": {
+        "error": "#DIV/0!"
+      },
+      "actual": {
+        "error": "#DIV/0!"
+      },
+      "agrees": true,
+      "readerFormula": "YEARFRAC(1/0,2,3)"
+    },
+    {
+      "expression": "YEARFRAC(59,61,1)",
+      "tag": "date-yearfrac",
+      "expected": 0.00546448087431694,
+      "actual": 0.00547945205479452,
+      "agrees": false,
+      "readerFormula": "YEARFRAC(59,61,1)"
+    },
+    {
+      "expression": "YEARFRAC(59,61,2)",
+      "tag": "date-yearfrac",
+      "expected": 0.005555555555555556,
+      "actual": 0.00555555555555556,
+      "agrees": false,
+      "readerFormula": "YEARFRAC(59,61,2)"
+    },
+    {
+      "expression": "YEARFRAC(2958464,2958465,1)",
+      "tag": "date-yearfrac",
+      "expected": 0.0027397260273972603,
+      "actual": 0.00273972602739726,
+      "agrees": false,
+      "readerFormula": "YEARFRAC(2958464,2958465,1)"
+    },
+    {
+      "expression": "YEARFRAC(2958465,2958466,1)",
+      "tag": "date-yearfrac",
+      "expected": {
+        "error": "#NUM!"
+      },
+      "actual": 0.00273972602739726,
+      "agrees": false,
+      "readerFormula": "YEARFRAC(2958465,2958466,1)"
+    }
+  ]
+}

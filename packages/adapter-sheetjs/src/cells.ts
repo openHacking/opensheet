@@ -157,6 +157,15 @@ function days360InteropRisk(expression: string): boolean {
 const days360InteropMessage =
   'DAYS360 uses OpenFormula month-end rules and the workbook date system. Other readers can differ on February, reversed dates or invalid inputs.';
 
+function yearFractionInteropRisk(expression: string): boolean {
+  if (!/YEARFRAC\s*\(/i.test(expression)) return false;
+  for (const { name, start } of functionNames(expression))
+    if (name === 'YEARFRAC' && isStandaloneFunction(expression, start)) return true;
+  return false;
+}
+const yearFractionInteropMessage =
+  'YEARFRAC uses OpenFormula day-count rules and the workbook date system. Other readers can differ on month-end adjustments, leap years or date text.';
+
 function dateValueInteropRisk(expression: string): boolean {
   if (!/DATEVALUE\s*\(/i.test(expression)) return false;
   for (const { name, start } of functionNames(expression)) {
@@ -458,6 +467,14 @@ export function importCell(
       'approximated',
       address(row, col),
     );
+  if (formula && yearFractionInteropRisk(formula))
+    issue(
+      'XLSX_YEARFRAC_IMPORT_INTEROP',
+      'day-count-semantics',
+      yearFractionInteropMessage,
+      'approximated',
+      address(row, col),
+    );
   if (formula && dateValueInteropRisk(formula))
     issue(
       'XLSX_DATEVALUE_IMPORT_INTEROP',
@@ -618,6 +635,16 @@ export function exportCell(
         code: 'XLSX_DAYS360_EXPORT_INTEROP',
         feature: 'day-count-semantics',
         message: days360InteropMessage,
+        action: 'approximated',
+        severity: 'warning',
+        sheetId: id,
+        address: address(row, col),
+      });
+    if (yearFractionInteropRisk(v.expression))
+      add(r, {
+        code: 'XLSX_YEARFRAC_EXPORT_INTEROP',
+        feature: 'day-count-semantics',
+        message: yearFractionInteropMessage,
         action: 'approximated',
         severity: 'warning',
         sheetId: id,

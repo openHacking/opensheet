@@ -2556,6 +2556,57 @@ describe('SheetJS', () => {
   });
 
   it.each(['1900', '1904'] as const)(
+    'retains YEARFRAC with compatibility reporting in the %s date system',
+    async (dateSystem) => {
+      const source = XLSX.utils.book_new();
+      source.Workbook = { WBProps: { date1904: dateSystem === '1904' } };
+      const sheet = XLSX.utils.aoa_to_sheet([[61], [59]]);
+      sheet.B1 = { t: 'n', f: 'YEARFRAC(A1,A2,1)', v: 0 };
+      sheet.B2 = { t: 'n', f: 'IFERROR(YEARFRAC(A1,A2,2),0)', v: 0 };
+      sheet.B3 = { t: 's', f: '"YEARFRAC("', v: 'YEARFRAC(' };
+      sheet['!ref'] = 'A1:B3';
+      XLSX.utils.book_append_sheet(source, sheet, 'Periods');
+      const imported = fromSheetJS(source);
+      expect(imported.file.dateSystem).toBe(dateSystem);
+      expect(imported.report.issues).toContainEqual(
+        expect.objectContaining({ code: 'XLSX_YEARFRAC_IMPORT_INTEROP', address: 'B1', count: 2 }),
+      );
+      expect(() => fromSheetJS(source, { unsupported: 'strict' })).toThrow(OpenSheetError);
+      const book = await new Workbook(imported.file).ready();
+      try {
+        const snapshot = await book.toNativeJSON();
+        const output = writeXlsx(snapshot, XLSX);
+        expect(output.report.issues).toContainEqual(
+          expect.objectContaining({
+            code: 'XLSX_YEARFRAC_EXPORT_INTEROP',
+            address: 'B1',
+            count: 2,
+          }),
+        );
+        expect(() => writeXlsx(snapshot, XLSX, { unsupported: 'strict' })).toThrow(OpenSheetError);
+        const exported = XLSX.read(output.bytes, { xlfn: true });
+        expect(!!exported.Workbook?.WBProps?.date1904).toBe(dateSystem === '1904');
+        for (const cell of ['B1', 'B2', 'B3'])
+          expect(exported.Sheets.Periods[cell].f).toBe(sheet[cell].f);
+        const reopened = await new Workbook(fromSheetJS(exported).file).ready();
+        try {
+          const periods = reopened.getSheets()[0];
+          await periods.range('A1').setValues([[62]]);
+          expect(await periods.range('B1:B3').getValues()).toEqual([
+            [3 / 366],
+            [3 / 360],
+            ['YEARFRAC('],
+          ]);
+        } finally {
+          await reopened.deleteStorage();
+        }
+      } finally {
+        await book.deleteStorage();
+      }
+    },
+  );
+
+  it.each(['1900', '1904'] as const)(
     'retains DAYS360 and the %s date system in XLSX',
     async (dateSystem) => {
       const source = XLSX.utils.book_new();

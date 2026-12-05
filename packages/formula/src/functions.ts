@@ -186,6 +186,15 @@ const definitionsInput: ReadonlyArray<
     { allowEmptyOptionalArguments: true },
   ],
   [
+    'YEARFRAC',
+    2,
+    3,
+    'YEARFRAC(start_date, end_date, [basis])',
+    'scalar',
+    'Return the whole-day interval as a fraction of a year. Bases 0–4 are US 30/360, actual/actual, actual/360, actual/365 and European 30/360.',
+    { allowEmptyOptionalArguments: true },
+  ],
+  [
     'EDATE',
     2,
     2,

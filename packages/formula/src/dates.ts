@@ -67,6 +67,47 @@ function days360(values: FormulaValue[], system: DateSystem): number {
   return (endYear - startYear) * 360 + (endMonth - startMonth) * 30 + adjustedEnd - adjustedStart;
 }
 
+function yearFraction(values: FormulaValue[], system: DateSystem): number {
+  const a = Math.floor(serial(values[0], system));
+  const b = Math.floor(serial(values[1], system));
+  const basis = values.length === 2 ? 0 : Math.trunc(number(values[2]));
+  if (basis < 0 || basis > 4) fail('#NUM!');
+  const start = Math.min(a, b),
+    end = Math.max(a, b);
+  if (start === end) return 0;
+  if (basis === 2 || basis === 3) return (end - start) / (basis === 2 ? 360 : 365);
+  const [startYear, startMonth, startDay] = parts(start, system);
+  const [endYear, endMonth, endDay] = parts(end, system);
+  if (basis === 1) {
+    const years = endYear - startYear + 1;
+    const startMonthDay = startMonth * 32 + startDay;
+    const endMonthDay = endMonth * 32 + endDay;
+    if (years > 2 || (years === 2 && endMonthDay > startMonthDay)) {
+      // OpenFormula averages whole calendar years for spans longer than a year.
+      const days = (Date.UTC(endYear + 1, 0, 1) - Date.UTC(startYear, 0, 1)) / DAY;
+      const compatibilityDay = system === '1900' && startYear === 1900 ? 1 : 0;
+      return ((end - start) * years) / (days + compatibilityDay);
+    }
+    const leapStart = daysInMonth(startYear, 2, system) === 29;
+    const leapEnd = daysInMonth(endYear, 2, system) === 29;
+    const february29 = 2 * 32 + 29;
+    const leapBasis =
+      (years === 2 && leapStart) ||
+      (leapEnd && endMonthDay >= february29 && (years === 2 || startMonthDay <= february29));
+    return (end - start) / (leapBasis ? 366 : 365);
+  }
+
+  // Procedure A handles February after adjusting the 31st; European 30/360 only adjusts the 31st.
+  let first = Math.min(startDay, 30),
+    last = endDay;
+  if (last === 31 && (basis === 4 || first === 30)) last = 30;
+  if (basis === 0 && startMonth === 2 && startDay === daysInMonth(startYear, 2, system)) {
+    first = 30;
+    if (endMonth === 2 && endDay === daysInMonth(endYear, 2, system)) last = 30;
+  }
+  return ((endYear - startYear) * 360 + (endMonth - startMonth) * 30 + last - first) / 360;
+}
+
 function shiftMonth(values: FormulaValue[], system: DateSystem, endOfMonth: boolean) {
   const start = serial(values[0], system);
   // Month arithmetic uses the real epoch for serial zero in the 1900 system.
@@ -245,6 +286,7 @@ export function evaluateDate(
   if (name === 'DATEVALUE') return dateValue(values[0], system);
   if (name === 'DAYS') return serial(values[0], system) - serial(values[1], system);
   if (name === 'DAYS360') return days360(values, system);
+  if (name === 'YEARFRAC') return yearFraction(values, system);
   if (name === 'EDATE' || name === 'EOMONTH') return shiftMonth(values, system, name === 'EOMONTH');
   if (name === 'WEEKDAY' || name === 'WEEKNUM' || name === 'ISOWEEKNUM')
     return evaluateWeek(name, values, system);

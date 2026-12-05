@@ -901,6 +901,48 @@ for (const dateSystem of ['1900', '1904'] as const) {
     });
   });
 
+  test(`YEARFRAC tracks all five bases through edits and reopen (${dateSystem})`, async ({
+    page,
+  }) => {
+    await page.goto('/');
+    await expect(page.locator('#scene-select')).toBeEnabled();
+    const result = await page.evaluate(
+      async (fileJSON) => {
+        const app = window.opensheet;
+        await app.load(JSON.parse(fileJSON));
+        const book = app.getWorkbook();
+        const [sheet] = book.getSheets();
+        await sheet.range('A1:B1').setValues([['2024-02-29', '2024-03-31']]);
+        await sheet
+          .range('C1:G1')
+          .setFormulas([
+            ['YEARFRAC(B1,A1,)', ...[1, 2, 3, 4].map((basis) => `YEARFRAC(A1,B1,${basis})`)],
+          ]);
+        const read = () => sheet.range('C1:G1').getValues();
+        const before = await read();
+        await sheet.range('A1').setValues([['2024-02-28']]);
+        const changed = await read();
+        const undo = await book.undo();
+        const undone = await read();
+        const redo = await book.redo();
+        await app.open(book.id);
+        const reopened = await app.getWorkbook().getSheets()[0].range('C1:G1').getValues();
+        return { before, changed, undo, undone, redo, reopened };
+      },
+      JSON.stringify({ ...createWorkbookFile(), dateSystem }),
+    );
+    const before = [[31 / 360, 31 / 366, 31 / 360, 31 / 365, 31 / 360]];
+    const changed = [[33 / 360, 32 / 366, 32 / 360, 32 / 365, 32 / 360]];
+    expect(result).toEqual({
+      before,
+      changed,
+      undo: true,
+      undone: before,
+      redo: true,
+      reopened: changed,
+    });
+  });
+
   test(`DATEVALUE recalculates ISO text through undo and reopen (${dateSystem})`, async ({
     page,
   }) => {
