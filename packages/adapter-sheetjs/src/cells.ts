@@ -624,7 +624,8 @@ export function exportCell(
       add(r, {
         code: 'XLSX_NUMBERVALUE_EXPORT_INTEROP',
         feature: 'numeric-text-semantics',
-        message: numberValueInteropMessage,
+        message:
+          'XLSX export writes omitted NUMBERVALUE separators explicitly when possible. Other spreadsheet applications may still parse numeric text differently.',
         action: 'approximated',
         severity: 'warning',
         sheetId: id,

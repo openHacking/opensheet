@@ -8,6 +8,7 @@ import {
   fromSheetJSWithRules,
   fromSheetJSWithValidation,
   toSheetJS,
+  toXlsxFormula,
   writeXlsx,
   unsupportedXlsxSheetName,
   type SheetJSWorkbook,
@@ -2742,7 +2743,7 @@ describe('SheetJS', () => {
       );
       const exported = XLSX.read(bytes, { bookFiles: true, xlfn: true });
       expect(exported.Sheets.Numbers.B1.f).toBe(sheet.B1.f);
-      expect(exported.Sheets.Numbers.B2.f).toMatch(/^_xlfn\.NUMBERVALUE\(/);
+      expect(exported.Sheets.Numbers.B2.f).toBe('_xlfn.NUMBERVALUE(A2,".",",")');
       expect(exported.Sheets.Numbers.B3.f).toBe(sheet.B3.f);
       const reopened = await new Workbook(fromSheetJS(exported).file).ready();
       try {
@@ -2759,6 +2760,29 @@ describe('SheetJS', () => {
     } finally {
       await book.deleteStorage();
     }
+  });
+
+  it.each([
+    ['NUMBERVALUE(A1)', '_xlfn.NUMBERVALUE(A1,".",",")'],
+    ['NUMBERVALUE(A1,)', '_xlfn.NUMBERVALUE(A1,".",",")'],
+    ['NUMBERVALUE(A1,, "_")', '_xlfn.NUMBERVALUE(A1,".", "_")'],
+    ['NUMBERVALUE(A1,"·",)', '_xlfn.NUMBERVALUE(A1,"·",",")'],
+    ['NUMBERVALUE(A1,".", "")', '_xlfn.NUMBERVALUE(A1,".", "")'],
+    [
+      'NUMBERVALUE(A1,,IF(TRUE,"_",NUMBERVALUE("7")))',
+      '_xlfn.NUMBERVALUE(A1,".",IF(TRUE,"_",_xlfn.NUMBERVALUE("7",".",",")))',
+    ],
+    [
+      'IF(TRUE,NUMBERVALUE(\'NUMBERVALUE(,)\'!A1), "NUMBERVALUE(A1)")',
+      'IF(TRUE,_xlfn.NUMBERVALUE(\'NUMBERVALUE(,)\'!A1,".",","), "NUMBERVALUE(A1)")',
+    ],
+    ['NUMBERVALUE(,,)', '_xlfn.NUMBERVALUE(,,)'],
+    ['NUMBERVALUE(A1,,,)', '_xlfn.NUMBERVALUE(A1,,,)'],
+    ['NUMBERVALUE("1e2,3")', '_xlfn.NUMBERVALUE("1e2,3")'],
+    ['NUMBERVALUE(Table1[Text])', '_xlfn.NUMBERVALUE(Table1[Text])'],
+  ])('exports default NUMBERVALUE separators for %s', (native, exported) => {
+    expect(toXlsxFormula(native)).toBe(exported);
+    expect(toXlsxFormula(exported)).toBe(exported);
   });
 
   it('preserves XOR in XLSX round trips with the future-function prefix', async () => {

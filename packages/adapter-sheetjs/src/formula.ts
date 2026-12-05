@@ -1,14 +1,30 @@
-import { normalizeFormulaPrecedence } from '@opensheetjs/core';
-import { functionDefinition, parseNamedFormula } from '@opensheetjs/formula';
+import { LIMITS, normalizeFormulaPrecedence } from '@opensheetjs/core';
+import { evaluateFormula, functionDefinition, parseNamedFormula } from '@opensheetjs/formula';
 
-/** Calc can reject empty trailing lookup options. Interior slots still carry meaning. */
-function omitTrailingLookupOptions(expression: string): string {
-  if (!/XLOOKUP|XMATCH/i.test(expression) || !/,\s*\)/.test(expression)) return expression;
+function hasInvalidNumericText(args: string): boolean {
+  try {
+    const call = parseNamedFormula(`NUMBERVALUE(${args})`);
+    return (
+      call.kind === 'call' &&
+      call.args.every((arg) => arg.kind === 'literal') &&
+      typeof evaluateFormula(call, () => null) !== 'number'
+    );
+  } catch {
+    return true;
+  }
+}
+
+/** Keep native option defaults when readers would interpret an omitted argument differently. */
+function encodeOptionalArguments(expression: string): string {
+  if (
+    !/NUMBERVALUE/i.test(expression) &&
+    (!/XLOOKUP|XMATCH/i.test(expression) || !/,\s*\)/.test(expression))
+  )
+    return expression;
   const calls: ({ name: string; start: number; commas: number[] } | undefined)[] = [];
-  let output = '';
-  let copied = 0;
+  const edits: { start: number; end: number; text: string }[] = [];
   const tokens =
-    /"(?:[^"]|"")*"|'(?:[^']|'')*'|(?<![\w.])(?:_xlfn\.)?(XLOOKUP|XMATCH)\s*\(|[(),[\]{}]/gi;
+    /"(?:[^"]|"")*"|'(?:[^']|'')*'|(?<![\w.])(?:_xlfn\.)?(NUMBERVALUE|XLOOKUP|XMATCH)\s*\(|[(),[\]{}]/gi;
   for (const { 0: token, 1: name, index } of expression.matchAll(tokens)) {
     if (token === '(') calls.push(undefined);
     else if (name)
@@ -19,6 +35,29 @@ function omitTrailingLookupOptions(expression: string): string {
       const call = calls.pop();
       if (!call) continue;
       const { start, commas } = call;
+      if (call.name === 'NUMBERVALUE') {
+        if (commas.length > 2) continue;
+        const input = expression.slice(start, commas[0] ?? index).trim();
+        if (!input) continue;
+        if (input.startsWith('"') && hasInvalidNumericText(expression.slice(start, index)))
+          continue;
+        const separators = ['"."', '","'];
+        for (const [option, separator] of separators.entries()) {
+          const comma = commas[option];
+          if (comma === undefined) {
+            edits.push({
+              start: index,
+              end: index,
+              text: ',' + separators.slice(option).join(','),
+            });
+            break;
+          }
+          const end = commas[option + 1] ?? index;
+          if (!expression.slice(comma + 1, end).trim())
+            edits.push({ start: comma + 1, end, text: separator });
+        }
+        continue;
+      }
       const { minArgs, maxArgs } = functionDefinition(call.name)!;
       if (commas.length < minArgs || commas.length >= maxArgs) continue;
       if (
@@ -32,13 +71,18 @@ function omitTrailingLookupOptions(expression: string): string {
         if (expression.slice(commas[i] + 1, end).trim()) break;
         end = commas[i];
       }
-      if (end < index) {
-        output += expression.slice(copied, end);
-        copied = index;
-      }
+      if (end < index) edits.push({ start: end, end: index, text: '' });
     } else if (token.length === 1) return expression;
   }
-  return calls.length ? expression : output + expression.slice(copied);
+  if (calls.length || !edits.length) return expression;
+  let output = '';
+  let copied = 0;
+  for (const edit of edits.sort((a, b) => a.start - b.start)) {
+    output += expression.slice(copied, edit.start) + edit.text;
+    copied = edit.end;
+  }
+  output += expression.slice(copied);
+  return output.length <= LIMITS.text ? output : expression;
 }
 
 /** Keep out-of-range numeric literals as numeric errors in spreadsheet readers. */
@@ -66,7 +110,7 @@ function encodeOverflowingLiterals(expression: string): string {
 
 /** OOXML requires the future-function prefix for these supported modern functions. */
 export function toXlsxFormula(expression: string): string {
-  return omitTrailingLookupOptions(encodeOverflowingLiterals(expression)).replace(
+  return encodeOptionalArguments(encodeOverflowingLiterals(expression)).replace(
     /"(?:[^"]|"")*"|'(?:[^']|'')*'|(?<![\w.])(?:_xlfn\.)?(CONCAT|TEXTJOIN|TEXTBEFORE|TEXTAFTER|IFNA|IFS|DAYS|XLOOKUP|XMATCH|CEILING\.MATH|FLOOR\.MATH|ISOWEEKNUM|UNICHAR|UNICODE|MINIFS|MAXIFS|XOR|NUMBERVALUE)(?=\s*\()/gi,
     (token, name: string | undefined) => (name ? `_xlfn.${name.toUpperCase()}` : token),
   );
