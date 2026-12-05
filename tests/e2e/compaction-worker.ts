@@ -22,6 +22,7 @@ if (typeof id === 'number' && id < 0) heldTimers.delete(id);
 else originalClearTimeout(id);
 };
 let fault = new URL(self.location.href).searchParams.get('fault');
+let compactionHeld = false;
 const originalPut = IDBObjectStore.prototype.put;
 IDBObjectStore.prototype.put = function (value, key) {
 const request = originalPut.call(this, value, key);
@@ -30,7 +31,10 @@ if (fault && this.name === 'records' && value instanceof Uint8Array &&
   const transaction = this.transaction;
   const phase = fault;
   fault = null;
-  const reached = () => postMessage({ compactionBoundary: { phase, key } });
+  const reached = () => {
+    compactionHeld = true;
+    postMessage({ compactionBoundary: { phase, key } });
+  };
   if (phase === 'abort')
     request.addEventListener('success', () => transaction.abort(), { once: true });
   else if (phase === 'before-commit')
@@ -56,7 +60,11 @@ if (event.data.compactionTest === 'inspect') {
     next[1]();
   }
   postMessage({ compactionTest: 'release', released: !!next });
-} else handle.call(self, event);
+} else {
+  handle.call(self, event);
+  if (compactionHeld && event.data.method === 'exportBlock')
+    postMessage({ compactionExportQueued: event.data.args });
+}
 };`,
     }),
   );
