@@ -17,6 +17,50 @@ function replaceLiteral(source: string, query: string, replacement: string) {
 }
 
 describe('literal replacement model', () => {
+  it.each([
+    ['aİXY i-Z', 'i', '$&', 'a$&XY $&-Z', false],
+    ['aİXY I\u0307Z', '\u0307', '!', 'a!XY I!Z', false],
+    ['ΟΣ ΟΣΑ', 'ος', 'q', 'q ΟΣΑ', false],
+    ['İ', 'i\u0307', 'full', 'full', true],
+    ['İ', 'i', 'part', 'İ', true],
+  ])(
+    'maps an insensitive match in %s back to its original text',
+    (source, query, replacement, expected, wholeCell) => {
+      const snapshot = createSnapshot({ sheets: [{ name: 'Model', rows: 1, columns: 1 }] });
+      const [sheet] = snapshot.sheets;
+      sheet.cells['0:0'] = { rowId: 0, columnId: 0, input: { type: 'string', value: source } };
+      reduceCommand(snapshot, {
+        type: 'core.cells.replace',
+        payload: { sheetId: sheet.id, query, replacement, wholeCell, caseSensitive: false },
+      });
+      expect(sheet.cells['0:0'].input).toEqual({ type: 'string', value: expected });
+    },
+  );
+
+  it('checks insensitive growth in original UTF-16 units and preserves the prior revision', async () => {
+    const book = await createWorkbook();
+    try {
+      const [sheet] = book.getSheets();
+      const source = 'İ'.repeat(10923);
+      await sheet.range('A1:A2').setValues([['i'], [source]]);
+      const revision = book.revision;
+      await expect(
+        book.previewReplaceText(sheet.id, 'i\u0307', 'abc', { caseSensitive: false }),
+      ).rejects.toMatchObject({
+        code: 'LIMIT_EXCEEDED',
+      });
+      await expect(
+        book.replaceText(sheet.id, 'i\u0307', 'abc', undefined, { caseSensitive: false }),
+      ).rejects.toMatchObject({
+        code: 'LIMIT_EXCEEDED',
+      });
+      expect(book.revision).toBe(revision);
+      expect(await sheet.range('A1:A2').getValues()).toEqual([['i'], [source]]);
+    } finally {
+      await book.close();
+    }
+  });
+
   it('matches independent substring and whole-cell models over replayable generated inputs', () => {
     const text = (minLength: number, maxLength: number) =>
       fc

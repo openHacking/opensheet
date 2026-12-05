@@ -1,34 +1,107 @@
 import { assert, LIMITS, type CellRecord } from './types.js';
 
-export function matchesReplacement(value: string, query: string, wholeCell: boolean) {
-  return wholeCell ? value === query : value.includes(query);
-}
-
-export function assertTextReplacementFits(cell: CellRecord, query: string, replacement: string) {
-  const growth = replacement.length - query.length;
-  if (growth <= 0 || cell.input.type !== 'string') return;
-  let length = cell.input.value.length;
-  let position = 0;
-  while ((position = cell.input.value.indexOf(query, position)) !== -1) {
-    length += growth;
-    assert(length <= LIMITS.text, 'LIMIT_EXCEEDED', 'Replacement exceeds the text limit');
-    position += query.length;
+/** Map offsets in expanded lowercase text to the original UTF-16 offsets. */
+function originalOffsets(value: string, length: number): Uint32Array {
+  const offsets = new Uint32Array(length + 1);
+  let original = 0;
+  let folded = 0;
+  for (const point of value) {
+    const width = point.toLowerCase().length;
+    for (let i = 0; i < width; i++) {
+      offsets[folded + i] = original + (width === point.length ? i : 0);
+    }
+    folded += width;
+    original += point.length;
   }
+  offsets[folded] = original;
+  return offsets;
 }
 
-/** The caller selects matching text records from its current worksheet or page. */
-export function replaceTextInputs(
-  cells: readonly CellRecord[],
+export function createTextReplacement(
   query: string,
   replacement: string,
-  wholeCell = false,
+  { caseSensitive = true, wholeCell = false }: { caseSensitive?: boolean; wholeCell?: boolean },
 ) {
-  if (!wholeCell) for (const cell of cells) assertTextReplacementFits(cell, query, replacement);
+  const normalize = (value: string) => (caseSensitive ? value : value.toLowerCase());
+  const needle = normalize(query);
+  const noOp = caseSensitive && query === replacement;
+  const matches = (value: string) =>
+    !noOp && (wholeCell ? normalize(value) === needle : normalize(value).includes(needle));
+
+  const scan = (value: string, visit?: (start: number, end: number) => void) => {
+    if (noOp) return false;
+    const text = normalize(value);
+    if (wholeCell) {
+      if (text !== needle || value === replacement) return false;
+      visit?.(0, value.length);
+      return true;
+    }
+    let position = text.indexOf(needle);
+    if (position === -1) return false;
+    // Default Unicode lowercasing can expand a code point. Never replace only
+    // part of its lowercase mapping or shift the surrounding source text.
+    const offsets = text.length === value.length ? undefined : originalOffsets(value, text.length);
+    let length = value.length;
+    let changed = false;
+    while (position !== -1) {
+      const start = offsets?.[position] ?? position;
+      let next = position + needle.length;
+      if (offsets) {
+        const last = offsets[next - 1];
+        while (next < text.length && offsets[next] === last) next++;
+      }
+      const end = offsets?.[next] ?? next;
+      if (end - start !== replacement.length || !value.startsWith(replacement, start)) {
+        length += replacement.length - (end - start);
+        changed = true;
+        visit?.(start, end);
+      }
+      position = text.indexOf(needle, next);
+    }
+    assert(length <= LIMITS.text, 'LIMIT_EXCEEDED', 'Replacement exceeds the text limit');
+    return changed;
+  };
+
+  return {
+    noOp,
+    matches,
+    inspect: (value: string) =>
+      caseSensitive && (wholeCell || replacement.length <= query.length)
+        ? matches(value)
+        : scan(value),
+    apply(value: string): string | undefined {
+      if (wholeCell) return scan(value) ? replacement : undefined;
+      if (caseSensitive)
+        return matches(value) ? value.replaceAll(query, () => replacement) : undefined;
+      const parts: string[] = [];
+      let copied = 0;
+      if (
+        !scan(value, (start, end) => {
+          parts.push(value.slice(copied, start), replacement);
+          copied = end;
+        })
+      )
+        return;
+      parts.push(value.slice(copied));
+      return parts.join('');
+    },
+  };
+}
+
+export type TextReplacement = ReturnType<typeof createTextReplacement>;
+
+/** Check every input before mutating any record, including the snapshot reducer's inputs. */
+export function replaceTextInputs(cells: readonly CellRecord[], replacement: TextReplacement) {
+  for (const cell of cells) {
+    if (cell.input.type === 'string') replacement.inspect(cell.input.value);
+  }
+  let changed = false;
   for (const cell of cells) {
     if (cell.input.type !== 'string') continue;
-    cell.input = {
-      type: 'string',
-      value: wholeCell ? replacement : cell.input.value.replaceAll(query, () => replacement),
-    };
+    const value = replacement.apply(cell.input.value);
+    if (value === undefined) continue;
+    cell.input = { type: 'string', value };
+    changed = true;
   }
+  return changed;
 }

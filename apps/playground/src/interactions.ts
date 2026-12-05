@@ -333,7 +333,11 @@ export function createInteractions(
           };
         },
       },
-      { withinSelection: !!scope, wholeCell: matching.wholeCell },
+      {
+        withinSelection: !!scope,
+        wholeCell: matching.wholeCell,
+        caseSensitive: findInput.value ? matching.caseSensitive : true,
+      },
     );
   });
   bindings.on($('filter-search'), 'click', async () => {

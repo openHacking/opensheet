@@ -1,5 +1,11 @@
 # Verification
 
+## Case matching from Find into Replace (2026-12-05)
+
+Replace inherits the case and whole-cell settings when opened with a Find query. An empty Replace dialog and the workbook API keep the case-sensitive default. Changing Match case clears a prior preview. Preview and commit count changed text inputs, including capitalized matches when the replacement and query are identical. Formulas and out-of-scope matches stay intact. The three-browser test exercises two pages, one commit, undo, redo and reopen. [Browser tests](../tests/e2e/replace-dialog.spec.ts).
+
+Case-insensitive matching uses the same locale-independent lowercasing as Find. A match that intersects the lowercase expansion of a character consumes that source character once. Tests cover dotted I, a combining dot, contextual Greek sigma, literal replacement text and growth past the original UTF-16 text limit. Preview and commit reject the overflow without advancing the revision. [Model and workbook tests](../tests/replace-model.test.ts), [ECMAScript lowercasing](https://tc39.es/ecma262/2025/multipage/text-processing.html#sec-string.prototype.tolowercase).
+
 ## Whole-cell replacement from Find (2026-12-05)
 
 Replace opens with the current whole-cell setting and captured selection from Find. The setting is keyboard-accessible and changing it clears any outstanding preview. Preview and commit use the same matching rule on case-sensitive string inputs. Search can still find displayed formula results. Replace keeps those formulas intact. [Browser tests](../tests/e2e/replace-dialog.spec.ts).

@@ -119,6 +119,8 @@ test('keyboard users can identify, navigate and dismiss the dialog', async ({ pa
   await page.keyboard.press('Tab');
   await expect(page.getByRole('checkbox', { name: 'Match whole cell' })).toBeFocused();
   await page.keyboard.press('Tab');
+  await expect(page.getByRole('checkbox', { name: 'Match case' })).toBeFocused();
+  await page.keyboard.press('Tab');
   await expect(page.getByRole('button', { name: 'Preview', exact: true })).toBeFocused();
   await page.keyboard.press('Tab');
   await expect(page.getByRole('button', { name: 'Replace all' })).toBeFocused();
@@ -146,6 +148,7 @@ test('Replace follows the whole-cell setting captured by Find', async ({ page })
   });
   await page.getByRole('button', { name: 'Find within selection' }).click();
   await page.getByRole('button', { name: 'Match whole cell' }).click();
+  await page.getByRole('button', { name: 'Match case' }).click();
   await page.getByRole('textbox', { name: 'Find in sheet' }).fill('Alpha');
   await workbookTool(page, 'replace');
 
@@ -208,6 +211,76 @@ test('Replace follows the whole-cell setting captured by Find', async ({ page })
     original,
     redo: true,
     reopened: committed,
+  });
+});
+
+test('Replace inherits Find case matching and previews only cells that actually change', async ({
+  page,
+}) => {
+  const initial = await page.evaluate(async () => {
+    const app = window.opensheet;
+    const book = app.getWorkbook();
+    const [sheet] = book.getSheets();
+    await sheet.range('A1:A4').setValues([['Alpha alpha'], ['alpha'], ['alpha beta'], [null]]);
+    await sheet.range('A4').setFormulas([['"Alpha"']]);
+    await sheet.range('A65:A66').setValues([['ALPHA'], ['ALPHA']]);
+    app.selection.set({ sheetId: sheet.id, ...sheet.range('A1:A65').bounds });
+    return book.revision;
+  });
+  await page.getByRole('button', { name: 'Find within selection' }).click();
+  await page.getByRole('textbox', { name: 'Find in sheet' }).fill('alpha');
+  await workbookTool(page, 'replace');
+  const dialog = page.getByRole('dialog', { name: 'Replace text' });
+  const matchCase = dialog.getByRole('checkbox', { name: 'Match case' });
+  const preview = dialog.getByRole('button', { name: 'Preview', exact: true });
+  const status = dialog.getByRole('alert');
+  await expect(matchCase).not.toBeChecked();
+  await expect(dialog.getByLabel('Find text')).toHaveValue('alpha');
+  await dialog.getByLabel('Replace with').fill('alpha');
+  await preview.click();
+  await expect(status).toHaveText('2 cells will change.');
+  await matchCase.check();
+  await expect(status).toBeEmpty();
+  await preview.click();
+  await expect(status).toHaveText('No text would change.');
+  await matchCase.uncheck();
+  expect(await page.evaluate(() => window.opensheet.getWorkbook().revision)).toBe(initial);
+  await dialog.getByRole('button', { name: 'Replace in selection' }).click();
+  await expect(dialog).toBeHidden();
+  const result = await page.evaluate(async () => {
+    const app = window.opensheet;
+    let book = app.getWorkbook();
+    const revision = book.revision;
+    const state = async () => {
+      const [sheet] = book.getSheets();
+      return {
+        first: await sheet.range('A1:A4').getValues(),
+        last: await sheet.range('A65:A66').getValues(),
+      };
+    };
+    const replaced = await state();
+    const undo = await book.undo();
+    const restored = await state();
+    const redo = await book.redo();
+    await app.open(book.id);
+    book = app.getWorkbook();
+    return { revision, replaced, undo, restored, redo, reopened: await state() };
+  });
+  const restored = {
+    first: [['Alpha alpha'], ['alpha'], ['alpha beta'], ['Alpha']],
+    last: [['ALPHA'], ['ALPHA']],
+  };
+  const replaced = {
+    first: [['alpha alpha'], ...restored.first.slice(1)],
+    last: [['alpha'], ['ALPHA']],
+  };
+  expect(result).toEqual({
+    revision: initial + 1,
+    replaced,
+    undo: true,
+    restored,
+    redo: true,
+    reopened: replaced,
   });
 });
 

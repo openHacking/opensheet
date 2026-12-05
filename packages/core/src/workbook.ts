@@ -1610,8 +1610,14 @@ export class Workbook {
     query: string,
     replacement: string,
     range?: Rect,
-    options: { wholeCell?: boolean } = {},
+    options: { wholeCell?: boolean; caseSensitive?: boolean } = {},
   ) {
+    assert(
+      options && typeof options === 'object' && !Array.isArray(options),
+      'INVALID_ARGUMENT',
+      'Invalid replacement options',
+    );
+    const { wholeCell, caseSensitive } = options;
     return this.execute({
       type: 'core.cells.replace',
       payload: {
@@ -1619,7 +1625,8 @@ export class Workbook {
         query,
         replacement,
         ...(range === undefined ? {} : { range }),
-        ...(options.wholeCell === undefined ? {} : { wholeCell: options.wholeCell }),
+        ...(wholeCell === undefined ? {} : { wholeCell }),
+        ...(caseSensitive === undefined ? {} : { caseSensitive }),
       },
     });
   }
@@ -1627,18 +1634,23 @@ export class Workbook {
     sheetId: string,
     query: string,
     replacement: string,
-    options: { range?: Rect; signal?: AbortSignal; wholeCell?: boolean } = {},
+    options: {
+      range?: Rect;
+      signal?: AbortSignal;
+      wholeCell?: boolean;
+      caseSensitive?: boolean;
+    } = {},
   ): Promise<{ revision: number; cells: number }> {
     assert(
       options && typeof options === 'object' && !Array.isArray(options),
       'INVALID_ARGUMENT',
       'Invalid replacement preview options',
     );
-    const { range, signal, wholeCell } = options;
+    const { range, signal, wholeCell, caseSensitive } = options;
     validateAbortSignal(signal, 'Invalid replacement preview abort signal');
     const { payload } = validateCommand({
       type: 'core.cells.replace',
-      payload: { sheetId, query, replacement, range, wholeCell },
+      payload: { sheetId, query, replacement, range, wholeCell, caseSensitive },
     });
     const revision = this.revision;
     const result = await this.rpc('previewReplaceText', [payload, revision], [], signal);

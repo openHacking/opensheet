@@ -1037,6 +1037,9 @@
             },
             "wholeCell": {
               "type": "boolean"
+            },
+            "caseSensitive": {
+              "type": "boolean"
             }
           },
           "required": [

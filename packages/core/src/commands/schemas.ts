@@ -121,6 +121,7 @@ export const commandSchemas = {
     replacement: z.string().max(LIMITS.text),
     range: rectSchema.optional(),
     wholeCell: z.boolean().optional(),
+    caseSensitive: z.boolean().optional(),
   }),
   'core.cells.set': z.object({
     ...base,

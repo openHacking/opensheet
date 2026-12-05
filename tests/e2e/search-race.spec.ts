@@ -111,8 +111,11 @@ test('finds formatted values and clearly replaces only case-sensitive literal te
   await page.locator('#find-next').click();
   await expect.poll(() => page.evaluate(() => window.opensheet.selection.get()?.startRow)).toBe(1);
   await page.locator('#find').fill('Alpha');
+  await page.getByRole('button', { name: 'Match case', exact: true }).click();
   await workbookTool(page, 'replace');
-  await expect(page.getByRole('dialog')).toContainText('case-sensitive literal text');
+  await expect(
+    page.getByRole('dialog').getByRole('checkbox', { name: 'Match case' }),
+  ).toBeChecked();
   await page.getByLabel('Replace with').fill('Omega');
   await page.getByRole('button', { name: 'Replace all' }).click();
   await expect(page.getByRole('dialog')).not.toBeVisible();

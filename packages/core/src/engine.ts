@@ -86,11 +86,7 @@ import {
 import { abortable, verificationYield } from './verification-yield.js';
 import { AsyncCalculation } from './async-calculation.js';
 import { selectiveCopyCell } from './selective-copy.js';
-import {
-  assertTextReplacementFits,
-  matchesReplacement,
-  replaceTextInputs,
-} from './replace-text.js';
+import { createTextReplacement, replaceTextInputs, type TextReplacement } from './replace-text.js';
 import { reduceCommand, validateCommand } from './commands.js';
 import { commandEnvelopeSignature } from './commands/envelope-signature.js';
 import { moveSheetInOrder, setSheetVisibility } from './commands/sheets.js';
@@ -4239,17 +4235,15 @@ export class Engine {
     command: Command,
     head: Head,
     metadata: Metadata,
+    replacement: TextReplacement,
     cooperative = false,
   ) {
     const id = String(command.payload.sheetId);
     const sheet = metadata.snapshot.sheets.find((sheet) => sheet.id === id);
     assert(sheet, 'INVALID_ARGUMENT', 'Unknown sheet');
-    const query = String(command.payload.query);
-    const replacement = String(command.payload.replacement);
     const range = command.payload.range as Rect | undefined;
-    const wholeCell = command.payload.wholeCell === true;
     if (range) checkBounds(sheet, range);
-    if (query === replacement) return;
+    if (replacement.noOp) return;
     const direct = range && this.smallRangePages(sheet, range, head)?.addresses;
     const rows =
       range && this.blockAxisScope(sheet.rowOrder, range.startRow, range.endRow, BLOCK_ROWS);
@@ -4279,15 +4273,23 @@ export class Engine {
             continue;
         }
         const existing = (await this.block(a, head)).cells;
-        const matches = Object.keys(existing).filter((key) => {
+        const matches: string[] = [];
+        let visitedCells = 0;
+        for (const key of Object.keys(existing)) {
           const cell = existing[key];
-          return (
+          if (cooperative && ++visitedCells % 64 === 0 && performance.now() - checkpoint >= 8) {
+            await yieldToTask();
+            this.check();
+            checkpoint = performance.now();
+          }
+          if (
             cell.input.type === 'string' &&
             (!rows || rows.contains(cell.rowId)) &&
             (!columns || columns.contains(cell.columnId)) &&
-            matchesReplacement(cell.input.value, query, wholeCell)
-          );
-        });
+            replacement.matches(cell.input.value)
+          )
+            matches.push(key);
+        }
         if (matches.length) yield { address: a, existing, matches };
       }
     }
@@ -4300,14 +4302,14 @@ export class Engine {
       'Workbook changed during replacement preview',
     );
     const command = validateCommand({ type: 'core.cells.replace', payload });
-    const query = String(command.payload.query);
-    const replacement = String(command.payload.replacement);
+    const replacement = this.textReplacement(command);
     let cells = 0;
     let checkpoint = performance.now();
     for await (const { existing, matches } of this.replacementPages(
       command,
       this.head,
       this.metadata,
+      replacement,
       true,
     )) {
       for (const key of matches) {
@@ -4316,31 +4318,37 @@ export class Engine {
           this.check();
           checkpoint = performance.now();
         }
-        if (command.payload.wholeCell !== true)
-          assertTextReplacementFits(existing[key], query, replacement);
+        const input = existing[key].input;
+        if (input.type === 'string' && replacement.inspect(input.value)) cells++;
       }
-      cells += matches.length;
     }
     this.check();
     return { revision, cells };
   }
   private async replaceText(command: Command, next: Head, metadata: Metadata) {
-    const query = String(command.payload.query);
-    const replacement = String(command.payload.replacement);
+    const replacement = this.textReplacement(command);
     for await (const { address, existing, matches } of this.replacementPages(
       command,
       next,
       metadata,
+      replacement,
     )) {
       const cells = structuredClone(existing);
-      replaceTextInputs(
-        matches.map((key) => cells[key]),
-        query,
-        replacement,
-        command.payload.wholeCell === true,
-      );
-      await this.storeBlock(address, cells, next, metadata);
+      if (
+        replaceTextInputs(
+          matches.map((key) => cells[key]),
+          replacement,
+        )
+      )
+        await this.storeBlock(address, cells, next, metadata);
     }
+  }
+  private textReplacement(command: Command) {
+    const { query, replacement, wholeCell, caseSensitive } = command.payload;
+    return createTextReplacement(String(query), String(replacement), {
+      wholeCell: wholeCell === true,
+      caseSensitive: caseSensitive !== false,
+    });
   }
   private async editNamedRange(
     id: string,

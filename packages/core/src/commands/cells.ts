@@ -9,7 +9,7 @@ import {
 import { calendarSeries } from '../calendar-series.js';
 import { FormulaCalculation } from '../calculation.js';
 import { selectiveCopyCell } from '../selective-copy.js';
-import { matchesReplacement, replaceTextInputs } from '../replace-text.js';
+import { createTextReplacement, replaceTextInputs } from '../replace-text.js';
 import { fillBounds, fillDirection, fillSourceIndex } from '../fill-direction.js';
 import { validateCommand } from './schemas.js';
 import { intersects } from '../address.js';
@@ -148,8 +148,8 @@ export function cellsCommand(s: WorkbookSnapshot, command: Command, names = fals
     case 'core.cells.replace': {
       const range = p.range as Rect | undefined;
       if (range) checkBounds(sh, range);
-      if (p.query === p.replacement) break;
-      const wholeCell = p.wholeCell === true;
+      const replacement = createTextReplacement(p.query, p.replacement, p);
+      if (replacement.noOp) break;
       const rows = range ? new Set(sh.rowOrder.slice(range.startRow, range.endRow)) : undefined;
       const columns = range
         ? new Set(sh.columnOrder.slice(range.startColumn, range.endColumn))
@@ -159,9 +159,9 @@ export function cellsCommand(s: WorkbookSnapshot, command: Command, names = fals
           cell.input.type === 'string' &&
           (!rows || rows.has(cell.rowId)) &&
           (!columns || columns.has(cell.columnId)) &&
-          matchesReplacement(cell.input.value, p.query, wholeCell),
+          replacement.matches(cell.input.value),
       );
-      replaceTextInputs(matching, p.query, p.replacement, wholeCell);
+      replaceTextInputs(matching, replacement);
       break;
     }
     case 'core.cells.fillSeries': {

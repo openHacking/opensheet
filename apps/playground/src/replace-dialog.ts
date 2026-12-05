@@ -23,13 +23,11 @@ export function showReplaceDialog(
     watchWorkbook: (listener: () => void) => () => void;
     executeWithValidationReview: OpenSheet['commands']['executeWithValidationReview'];
   },
-  initialOptions: { withinSelection: boolean; wholeCell: boolean },
+  initialOptions: { withinSelection: boolean; wholeCell: boolean; caseSensitive: boolean },
 ) {
   const baseRevision = book.revision;
   const form = document.createElement('form');
   form.className = 'sort-form';
-  const info = document.createElement('p');
-  info.textContent = 'Replace case-sensitive literal text.';
   const { sheetId, startRow, endRow, startColumn, endColumn } = selection;
   const range = { startRow, endRow, startColumn, endColumn };
   const field = (text: string, input: HTMLInputElement) => {
@@ -61,12 +59,16 @@ export function showReplaceDialog(
   wholeCell.type = 'checkbox';
   wholeCell.tabIndex = 0;
   wholeCell.checked = initialOptions.wholeCell;
+  const matchCase = document.createElement('input');
+  matchCase.type = 'checkbox';
+  matchCase.tabIndex = 0;
+  matchCase.checked = initialOptions.caseSensitive;
   const labelAction = () => {
     save.textContent = scope.checked ? 'Replace in selection' : 'Replace all';
   };
   scope.onchange = labelAction;
   labelAction();
-  const controls = [query, replacement, scope, wholeCell, preview, save];
+  const controls = [query, replacement, scope, wholeCell, matchCase, preview, save];
   const disable = (disabled: boolean) =>
     controls.forEach((control) => {
       control.disabled = disabled;
@@ -148,6 +150,7 @@ export function showReplaceDialog(
       const { cells } = await book.previewReplaceText(sheetId, query.value, replacement.value, {
         range: scope.checked ? range : undefined,
         wholeCell: wholeCell.checked,
+        caseSensitive: matchCase.checked,
         signal: controller.signal,
       });
       if (pendingPreview !== controller || !currentWorkbookDialog(form, status, isCurrent)) return;
@@ -189,6 +192,7 @@ export function showReplaceDialog(
             query: query.value,
             replacement: replacement.value,
             wholeCell: wholeCell.checked,
+            caseSensitive: matchCase.checked,
             ...(scope.checked ? { range } : {}),
           },
         },
@@ -223,11 +227,11 @@ export function showReplaceDialog(
     }
   };
   form.append(
-    info,
     field('Find text', query),
     field('Replace with', replacement),
     field(`Within selection (${rangeAddress(range)})`, scope),
     field('Match whole cell', wholeCell),
+    field('Match case', matchCase),
     status,
     preview,
     save,
