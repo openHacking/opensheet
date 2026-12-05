@@ -1377,6 +1377,12 @@ Capacity testing stages a fresh Performance sheet under the existing workbook ID
 
 The [browser regression](../tests/e2e/performance-generation.spec.ts) injects a quota error while storing a generated record, uses Stop while the IndexedDB head write is held open, closes a tab while that transaction is open, and closes a tab after commit while withholding the Worker acknowledgement. Chromium, Firefox and WebKit reopen the same workbook ID with the previous revision and undo history for the first three cases. After commit, they reopen the new revision with all 10,000 fixture values and empty undo history. The quota case first failed against the old implementation because reopening returned the interim cleared sheet. Physical interruption remains open.
 
+## Browser process termination during fixture generation (2026-12-05)
+
+The [process crash fixture](../tests/e2e/generation-browser-crash.spec.ts) invokes the same generation API as Performance Lab against a workbook with a formula, named range, note and both history branches. It terminates Chromium, Firefox and WebKit after the second staged page commit, before head commit, after head commit while the old records are still present, after head commit with the Worker reply withheld, or after acknowledgement.
+
+Before publication, the test sees the staged pages alongside the old head. Reopening reclaims the staged records and ledger entries, restores the exact previous stores, and preserves formula evaluation and redo. Retrying generation succeeds. After publication, the test checks all five generated pages, 6,407 values, empty cells in the final row, and empty history. When the previous records are still present at the crash, reopening also reclaims them and their ledger entries. In all 15 cases the workbook reopens writable and the record ledger agrees with the charged bytes. This covers a bounded fixture and browser process termination. Larger workloads and device interruption remain open.
+
 ## Automatic cleanup of interrupted demo creation and reset (2026-12-02)
 
 Regular scene creation and reset now use the same [workbook candidate journal](../apps/playground/src/workbook-candidates.ts) as backup restore. A freshly prepared workbook holds its lease through reference publication, which removes its journal entry in the same transaction. Template workbooks used to populate demos hold their own journal entry and lease until disposal. The app still builds and serializes the same templates, so sample edits stay out of the published workbook's undo history.

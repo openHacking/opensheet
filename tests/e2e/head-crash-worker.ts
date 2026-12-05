@@ -11,6 +11,7 @@ export async function holdHeadPublication(
     | 'clear'
     | 'importJSON'
     | 'importBinary'
+    | 'generate'
     | 'confirmValidationWarning',
 ) {
   const scratchKind = method === 'importJSON' || method === 'importBinary' ? 'import' : 'sort';
@@ -46,6 +47,9 @@ function observeCommit(request, tx) {
       keepAlive();
       self.postMessage({ headCrashBoundary: phase });
     }, { once: true });
+  } else if (phase === 'head-committed') {
+    // Retain the old records by withholding transaction completion from the engine.
+    tx.oncomplete = () => self.postMessage({ headCrashBoundary: phase });
   } else if (phase === 'before-ack') {
     tx.addEventListener('complete', () => {
       self.postMessage({ headCrashBoundary: phase });
