@@ -108,15 +108,19 @@ for (const timing of ['before reset', 'after reset publication'] as const) {
       writable: false,
     });
     other.once('dialog', (dialog) => dialog.accept());
-    await other.getByRole('button', { name: 'Reset demo' }).click();
-    await expect.poll(() => readAttachedWorkbook(other)).toMatchObject({ writable: true });
+    const otherReset = other.getByRole('button', { name: 'Reset demo' });
+    await otherReset.click();
+    await expect(otherReset).toBeEnabled();
+    const replacement = await readAttachedWorkbook(other);
+    expect(replacement.id).not.toBe(published ?? original.id);
+    expect(replacement.writable).toBe(true);
     await other.evaluate(async () => {
       const sheet = window.opensheet.getWorkbook().getSheets()[0];
       await sheet.range('A40').setValues([[67]]);
       await sheet.range('B40').setFormulas([['A40*2']]);
     });
     const winner = await readAttachedWorkbook(other);
-    expect(winner.id).not.toBe(published ?? original.id);
+    expect(winner.id).toBe(replacement.id);
     expect(winner.values).toEqual([[67, 134]]);
     expect(await page.evaluate(() => window.sceneReferences.read('budget'))).toBe(winner.id);
 

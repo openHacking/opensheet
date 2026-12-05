@@ -1,4 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
+import { openBudget } from './workbook-candidate-fixture.js';
 
 function workbookState(page: Page) {
   return page.evaluate(async () => {
@@ -167,8 +168,7 @@ IDBObjectStore.prototype.put = function (...args) {
           });
         });
       }
-      await page.goto('/#budget');
-      await expect(page.locator('#scene-title')).toHaveText('Budget Simulator');
+      await openBudget(page);
       const bytes = await page.evaluate(
         async ({ format, boundary }) => {
           const book = window.opensheet.getWorkbook();
