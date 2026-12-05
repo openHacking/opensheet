@@ -82,6 +82,8 @@ writeFileSync(
     sheetMethods: [
       'getValidationRules',
       'setValidationRules',
+      'getPrintSettings',
+      'setPrintSettings',
       'getConditionalFormats',
       'setConditionalFormats',
       'getConditionalStyles',

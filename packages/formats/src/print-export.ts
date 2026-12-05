@@ -5,6 +5,7 @@ import {
   LIMITS,
   type NativeWorkbookFile,
   type Rect,
+  type PrintLayout,
 } from '@opensheetjs/core';
 import { escapeHTML } from './escape.js';
 import {
@@ -15,13 +16,12 @@ import {
   printMargin,
   printPaper,
   totalPrintSize,
-  type PrintLayout,
   type PrintTrack,
 } from './print-layout.js';
 
 export type PrintOptions = {
   sheetId: string;
-  range?: string | Rect;
+  range?: string | Rect | null;
   layout?: PrintLayout;
 };
 
@@ -88,13 +88,20 @@ document.querySelector('#print').addEventListener('click', () => {
 export function exportPrint(file: NativeWorkbookFile, options: PrintOptions) {
   const book = new FileReader(file);
   try {
-    const { sheetId, range, layout = {} } = options;
+    const { sheetId, range } = options;
     const sheet = book.getSheetById(sheetId);
     assert(sheet, 'INVALID_ARGUMENT', 'Unknown print sheet');
     const data = book.sheetData(sheetId);
     assert(!data.hidden, 'INVALID_ARGUMENT', 'Unhide the worksheet before printing');
     assert(!data.filter, 'UNSUPPORTED_FEATURE', 'Clear the worksheet filter before printing');
-    const bounds = (range ? sheet.range(range) : sheet.getUsedRange()).bounds;
+    const saved = data.printSettings;
+    const target = range === undefined ? saved?.range : range;
+    const { paper, orientation, scale: savedScale } = saved ?? {};
+    const layout =
+      options.layout ??
+      (range !== undefined ? { paper, orientation, scale: savedScale } : saved) ??
+      {};
+    const bounds = (target ? sheet.range(target) : sheet.getUsedRange()).bounds;
     const { width, height } = printPaper(layout);
     const scaleOption = layout.scale ?? 100;
     assert(

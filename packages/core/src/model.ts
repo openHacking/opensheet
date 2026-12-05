@@ -1,4 +1,5 @@
 import { filterFits } from './filter.js';
+import { checkPrintSettings } from './print-settings.js';
 import {
   snapshotSchema,
   assert,
@@ -132,7 +133,7 @@ export function validateSheetCollection(
 }
 
 export function validateSheetDimensions(
-  sh: Pick<SheetSnapshot, 'freeze' | 'filter' | 'merges'>,
+  sh: Pick<SheetSnapshot, 'freeze' | 'filter' | 'merges' | 'printSettings'>,
   rows: number,
   columns: number,
 ): void {
@@ -142,6 +143,7 @@ export function validateSheetDimensions(
     'Invalid freeze',
   );
   if (sh.filter) assert(filterFits(sh.filter, rows, columns), 'INVALID_ARGUMENT', 'Invalid filter');
+  if (sh.printSettings) checkPrintSettings(sh.printSettings, rows, columns);
   for (const range of sh.merges) checkDimensions(rows, columns, range);
   // Sweep in row order. For each column, the greatest prior end row is
   // sufficient to detect overlap; touching edges remain valid. Preserve the

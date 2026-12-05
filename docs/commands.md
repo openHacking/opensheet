@@ -65,6 +65,7 @@ Directional fill keeps the source stripe intact, copies inputs, direct styles an
 | `core.sheet.remove` | Removes the sheet and updates references. Removing the last visible sheet gives `INVALID_ARGUMENT`. |
 | `core.sheet.move` | Sets the sheet's final position in the order, counting hidden sheets. An invalid position gives `INVALID_RANGE`. Moving it to its own position produces no commit. |
 | `core.sheet.visibility` | Hides or restores a worksheet while retaining its data and order. Hiding the last visible sheet gives `INVALID_ARGUMENT`. An unchanged flag produces no commit. |
+| `core.sheet.printSettings` | Replaces one worksheet's print settings. Use `settings: null` to clear them. Title spans and page breaks require a print area and valid boundaries. Equivalent settings produce no commit. |
 | `core.sheet.rename` | Changes the sheet name and updates references. A case-insensitive name collision gives `INVALID_ARGUMENT`. |
 | `core.sheet.freeze` | Sets the number of frozen rows and columns. Counts beyond the sheet dimensions give `INVALID_RANGE`. |
 | `core.sheet.filter` | Replaces the sheet filter or clears it with `null`. Invalid range, key column or header geometry gives `INVALID_RANGE`. The published revision includes derived visibility. |

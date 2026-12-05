@@ -1,17 +1,4 @@
-import { assert } from '@opensheetjs/core';
-
-export type PrintLayout = {
-  paper?: 'A4' | 'A5' | 'letter';
-  orientation?: 'portrait' | 'landscape';
-  /** A percentage from 60 to 150, or shrink to one page wide at up to 100%. */
-  scale?: number | 'fit-width';
-  /** Zero-based, half-open spans. A title span can precede or start the print area. */
-  repeatRows?: readonly [start: number, end: number];
-  repeatColumns?: readonly [start: number, end: number];
-  /** Zero-based positions of the first row or column after each manual break. */
-  rowBreaks?: readonly number[];
-  columnBreaks?: readonly number[];
-};
+import { assert, checkPrintAxisBounds, type PrintLayout } from '@opensheetjs/core';
 
 export type PrintTrack = { index: number; size: number };
 
@@ -47,29 +34,7 @@ export function printAxis(
   breaks: readonly number[] | undefined,
   trackSize: (index: number) => number,
 ) {
-  if (repeats !== undefined)
-    assert(
-      Array.isArray(repeats) &&
-        repeats.length === 2 &&
-        repeats.every(Number.isSafeInteger) &&
-        repeats[0] >= 0 &&
-        repeats[0] < repeats[1] &&
-        (repeats[1] <= start || (repeats[0] === start && repeats[1] <= end)),
-      'INVALID_RANGE',
-      'Repeated titles must precede or start the print area',
-    );
-
-  const bodyStart = Math.max(start, repeats?.[1] ?? start);
-  if (breaks !== undefined)
-    assert(
-      Array.isArray(breaks) &&
-        breaks.length <= end - bodyStart &&
-        Array.from(breaks).every(
-          (index) => Number.isSafeInteger(index) && index > bodyStart && index < end,
-        ),
-      'INVALID_RANGE',
-      'Page breaks must be between cells in the print body',
-    );
+  const bodyStart = checkPrintAxisBounds(start, end, repeats, breaks);
   const visibleTracks = (first: number, last: number) => {
     const tracks: PrintTrack[] = [];
     for (let index = first; index < last; index++) {

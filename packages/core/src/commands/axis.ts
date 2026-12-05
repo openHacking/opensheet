@@ -1,5 +1,6 @@
 import { assert, LIMITS, type Command, type WorkbookSnapshot } from '../types.js';
 import { transformValidationRange } from '../validation-range.js';
+import { transformPrintSettings } from '../print-settings.js';
 import {
   sheetFor,
   structuralRangeReferences,
@@ -87,6 +88,18 @@ export function axisCommand(s: WorkbookSnapshot, command: Command): void {
           ? Math.max(p.index, sh.freeze[f] + (insert ? count : -count))
           : sh.freeze[f],
       );
+      if (sh.printSettings) {
+        const revised = transformPrintSettings(
+          sh.printSettings,
+          row ? 'row' : 'column',
+          insert ? 'insert' : 'delete',
+          p.index,
+          count,
+          oldLength,
+        );
+        if (Object.keys(revised).length) sh.printSettings = revised;
+        else delete sh.printSettings;
+      }
       if (sh.filter) {
         const filter = sh.filter;
         if ('range' in filter && filter.range) {

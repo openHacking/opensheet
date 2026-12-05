@@ -135,5 +135,13 @@
       "worksheetValuesMatched": 30,
       "pageNumberMatched": true
     }
-  ]
+  ],
+  "savedSettingsReadback": {
+    "pdfSha256": "ad79607289888274c883ea288bbe5e64fd883dd432efc1a48b24369bd48ac205",
+    "test": "saves print settings per worksheet and uses them after reopening",
+    "matchedPages": 4,
+    "matchedWorksheetValues": 105,
+    "pageSizesMatchDirectExport": true,
+    "popplerRenderingsMatchDirectExport": true
+  }
 }

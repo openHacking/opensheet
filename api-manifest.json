@@ -94,6 +94,8 @@
   "sheetMethods": [
     "getValidationRules",
     "setValidationRules",
+    "getPrintSettings",
+    "setPrintSettings",
     "getConditionalFormats",
     "setConditionalFormats",
     "getConditionalStyles"
@@ -132,6 +134,7 @@
     "core.sheet.rename",
     "core.sheet.freeze",
     "core.sheet.filter",
+    "core.sheet.printSettings",
     "core.sheet.validation",
     "core.sheet.conditionalFormats",
     "core.sheet.sort"

@@ -1,5 +1,11 @@
 # Verification
 
+## Saved worksheet print settings (2026-12-05)
+
+The worksheet settings use native metadata. Adapter tests verify editing, no-op history, preserved redo, row and column changes, history audit, local reopen, JSON and binary import, and migration-backup verification. An invalid range is rejected before it can replace saved settings. The preceding build's native reader accepted backups without the field and rejected an otherwise valid backup containing the new field. Worksheet print settings currently generate an XLSX compatibility loss in both object and byte export. [Core tests](../tests/print-settings.test.ts).
+
+Chromium, Firefox and WebKit save print settings in the dialog, reopen the workbook, and download a standalone layout with the two saved manual breaks and repeated titles. They verify that a stale dialog cannot overwrite the settings after a workbook edit. The selection-only download follows the selected area and reports a deliberately clipped, right-aligned cell. Chromium produces four PDF pages from the reopened workbook. The page sizes, all 105 worksheet values and Poppler renderings match the direct export. [Browser tests](../tests/e2e/print-export.spec.ts), [PDF observations](../benchmarks/xlsx-print-layout-2026-12-05/browser-print.json).
+
 ## Standalone worksheet print layout (2026-12-05)
 
 The print exporter takes explicit layout settings and a native snapshot. The browser acceptance test supplies the same print area, paper, scale, titles and two manual breaks as the earlier openpyxl fixture. Chromium produces four A5 landscape pages for the selected worksheet. Independent openpyxl and PyMuPDF reads compare every printed line against the expected row and column spans. Poppler rendering confirms the grid and values are legible at 75% scale, with page numbers on all four pages and no extra page. The earlier Calc output is the control for row and column breaks and repeated titles. The new output uses the worksheet name and its own page numbers. [PDF observations](../benchmarks/xlsx-print-layout-2026-12-05/browser-print.json), [prior Calc control](../benchmarks/xlsx-print-layout-2026-12-05/report.json).

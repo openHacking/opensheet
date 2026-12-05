@@ -1,4 +1,6 @@
 import { matchesFilter } from './filter.js';
+import { setSheetPrintSettings } from './print-settings.js';
+import type { PrintSettings } from './print-settings-schema.js';
 import { yieldToTask } from './task-yield.js';
 import { validateSearchArguments, validateSearchRange } from './search-validation.js';
 import {
@@ -3041,6 +3043,7 @@ export class Engine {
     sh.merges = [];
     sh.freeze = { rows: 0, columns: 0 };
     sh.filter = null;
+    delete sh.printSettings;
     metadata.snapshot.sheets = [sh];
     metadata.snapshot.sheetOrder = [sh.id];
     metadata.snapshot.styles = {};
@@ -3506,6 +3509,16 @@ export class Engine {
           if (setSheetVisibility(metadata.snapshot, sheetId, hidden)) metadataDirty = true;
           continue;
         }
+        if (command.type === 'core.sheet.printSettings') {
+          const { sheetId, settings } = command.payload as {
+            sheetId: string;
+            settings: PrintSettings | null;
+          };
+          const sheet = metadata.snapshot.sheets.find(({ id }) => id === sheetId);
+          assert(sheet, 'INVALID_ARGUMENT', 'Unknown sheet');
+          if (setSheetPrintSettings(sheet, settings)) metadataDirty = true;
+          continue;
+        }
         const direction = fillDirection(command.type);
         metadataDirty ||=
           !direction &&
@@ -3637,7 +3650,8 @@ export class Engine {
             command.type === 'core.cells.clearFormats' ||
             ((command.type === 'core.workbook.renameNamedRange' ||
               command.type === 'core.sheet.move' ||
-              command.type === 'core.sheet.visibility') &&
+              command.type === 'core.sheet.visibility' ||
+              command.type === 'core.sheet.printSettings') &&
               !metadataDirty) ||
             fillDirection(command.type),
         )
@@ -3651,6 +3665,7 @@ export class Engine {
           ({ type }) =>
             type !== 'core.sheet.move' &&
             type !== 'core.sheet.visibility' &&
+            type !== 'core.sheet.printSettings' &&
             type !== 'core.cells.clearFormats',
         )
       ) {

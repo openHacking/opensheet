@@ -284,6 +284,15 @@ export function buildSheetJS(
         severity: 'warning',
         sheetId: id,
       });
+    if (sh.printSettings)
+      add(r, {
+        code: 'XLSX_PRINT_SETTINGS_NOT_EXPORTED',
+        feature: 'worksheet-print',
+        action: 'dropped',
+        severity: 'warning',
+        message: 'Saved worksheet print settings are not written to XLSX',
+        sheetId: id,
+      });
     const hasFreeze = sh.freeze.rows > 0 || sh.freeze.columns > 0;
     const freezeDropped =
       hasFreeze &&

@@ -2,6 +2,7 @@ import { z } from 'zod';
 import { isSafeLinkTarget } from './links.js';
 import { filterSchema } from './filter-schema.js';
 import { rectSchema } from './rect-schema.js';
+import { printSettingsSchema } from './print-settings-schema.js';
 export { rectSchema } from './rect-schema.js';
 export const LIMITS = {
   rows: 100000,
@@ -97,6 +98,7 @@ export const sheetSchema = z.object({
   merges: z.array(rectSchema).max(MAX_SHEET_MERGES),
   freeze: z.object({ rows: z.number().int().min(0), columns: z.number().int().min(0) }),
   filter: filterSchema,
+  printSettings: printSettingsSchema.optional(),
   hidden: z.boolean(),
 });
 export const snapshotSchema = z.object({

@@ -1,4 +1,5 @@
 import { filterFits } from '../filter.js';
+import { setSheetPrintSettings } from '../print-settings.js';
 import { compareSortKeys, sortColumns, sortKey } from '../sort-values.js';
 import { FormulaCalculation } from '../calculation.js';
 import { intersects } from '../address.js';
@@ -94,6 +95,9 @@ export function sheetsCommand(s: WorkbookSnapshot, command: Command): void {
         'Invalid freeze',
       );
       sh.freeze = { rows: p.rows, columns: p.columns };
+      break;
+    case 'core.sheet.printSettings':
+      setSheetPrintSettings(sh, p.settings);
       break;
     case 'core.sheet.filter':
       assert(

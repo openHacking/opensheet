@@ -1623,6 +1623,12 @@ dialog::backdrop {
   justify-self: start;
 }
 
+.print-settings-fields {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 175px), 1fr));
+  gap: 12px;
+}
+
 .annotation-form label {
   display: grid;
   gap: 6px;

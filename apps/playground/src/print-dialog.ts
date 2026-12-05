@@ -1,0 +1,190 @@
+import {
+  assert,
+  columnName,
+  parseAddress,
+  rangeAddress,
+  type PrintSettings,
+  type Selection,
+} from '@opensheetjs/core';
+import type { OpenSheet } from 'opensheet';
+import { exportPrint } from '@opensheetjs/formats';
+import { $ } from './dom.js';
+import type { Feedback } from './feedback.js';
+
+function field(title: string, control: HTMLInputElement | HTMLSelectElement) {
+  const label = document.createElement('label');
+  label.append(title, control);
+  return label;
+}
+
+function input(value: string, placeholder: string, maxLength = 32) {
+  const element = document.createElement('input');
+  element.value = value;
+  element.placeholder = placeholder;
+  element.maxLength = maxLength;
+  return element;
+}
+
+function select<T extends string>(values: readonly T[], initial: T) {
+  const control = document.createElement('select');
+  for (const value of values)
+    control.add(new Option(value === 'letter' ? 'Letter' : value, value, false, value === initial));
+  return control;
+}
+
+const rowPosition = (value: string) => parseAddress(`A${value}`).row;
+const columnPosition = (value: string) => parseAddress(`${value}1`).column;
+const rowName = (index: number) => String(index + 1);
+
+function repeat(input: HTMLInputElement, position: (value: string) => number) {
+  if (!input.value.trim()) return;
+  const [first, last, ...rest] = input.value.split(':').map((value) => value.trim());
+  assert(!rest.length, 'INVALID_RANGE', 'Enter a title span such as 1:2 or A:B');
+  const start = position(first);
+  const end = position(last ?? first);
+  assert(start <= end, 'INVALID_RANGE', 'Enter the first title position before the last');
+  return [start, end + 1] as [number, number];
+}
+
+function formatRepeat(span: [number, number] | undefined, label: (index: number) => string) {
+  return span ? `${label(span[0])}:${label(span[1] - 1)}` : '';
+}
+
+export function showPrintDialog(
+  app: OpenSheet,
+  selection: Selection,
+  selectedOnly: boolean,
+  { modal, notice }: Pick<Feedback, 'modal' | 'notice'>,
+  download: (text: string) => void,
+) {
+  const book = app.getWorkbook();
+  const sheet = book.getSheetById(selection.sheetId);
+  if (!sheet) return;
+  const revision = book.revision;
+  const previous = sheet.getPrintSettings();
+  const saved = selectedOnly ? undefined : previous;
+  const area = input(
+    selectedOnly ? rangeAddress(selection) : saved?.range ? rangeAddress(saved.range) : '',
+    'Used range',
+  );
+  const paper = select(['A4', 'A5', 'letter'] as const, previous?.paper ?? 'A4');
+  const orientation = select(
+    ['portrait', 'landscape'] as const,
+    previous?.orientation ?? 'portrait',
+  );
+  const scale = input(String(previous?.scale ?? 100), '100 or fit-width');
+  const rows = input(formatRepeat(saved?.repeatRows, rowName), '1:2');
+  const columns = input(formatRepeat(saved?.repeatColumns, columnName), 'A:B');
+  const rowBreaks = input(saved?.rowBreaks?.map(rowName).join(', ') ?? '', '12, 24', 1600);
+  const columnBreaks = input(saved?.columnBreaks?.map(columnName).join(', ') ?? '', 'C, F', 1600);
+  const parseBreaks = (control: HTMLInputElement, position: (value: string) => number) =>
+    control.value.trim()
+      ? control.value.split(',').map((value) => position(value.trim()))
+      : undefined;
+
+  const form = document.createElement('form');
+  form.className = 'sort-form annotation-form';
+  const grid = document.createElement('div');
+  grid.className = 'print-settings-fields';
+  grid.append(
+    field('Print area', area),
+    field('Paper', paper),
+    field('Orientation', orientation),
+    field('Scale (%) or fit-width', scale),
+    field('Repeat rows', rows),
+    field('Repeat columns', columns),
+    field('Break before rows', rowBreaks),
+    field('Break before columns', columnBreaks),
+  );
+
+  const actions = document.createElement('div');
+  actions.className = 'sort-level';
+  const save = document.createElement('button');
+  save.type = 'submit';
+  save.textContent = 'Save settings';
+  save.disabled = book.isReadOnly;
+  const exportButton = document.createElement('button');
+  exportButton.type = 'button';
+  exportButton.textContent = 'Download print layout';
+  actions.append(save, exportButton);
+  const status = document.createElement('p');
+  status.setAttribute('role', 'alert');
+  form.append(grid, actions, status);
+  const dialog = $<HTMLDialogElement>('dialog');
+  const isOpen = () => form.isConnected && dialog.open;
+  const check = () => {
+    assert(isOpen(), 'ABORTED', 'Print layout closed');
+    assert(
+      app.getWorkbook() === book && book.revision === revision,
+      'REVISION_CONFLICT',
+      'Workbook changed. Reopen Print layout.',
+    );
+    assert(!app.hasDraft && !book.persistenceState.pending, 'BUSY', 'Wait for saving to finish');
+  };
+  const submit = async (persist: boolean) => {
+    try {
+      check();
+      const rawScale = scale.value.trim();
+      const percentage = rawScale === 'fit-width' ? rawScale : Number(rawScale);
+      assert(
+        percentage === 'fit-width' || (percentage >= 60 && percentage <= 150),
+        'INVALID_ARGUMENT',
+        'Enter a scale from 60 to 150 or fit-width',
+      );
+      const repeatRows = repeat(rows, rowPosition);
+      const repeatColumns = repeat(columns, columnPosition);
+      const afterRows = parseBreaks(rowBreaks, rowPosition);
+      const afterColumns = parseBreaks(columnBreaks, columnPosition);
+      const range = area.value.trim() ? sheet.range(area.value).bounds : undefined;
+      const settings: PrintSettings = {
+        ...(paper.value !== 'A4' && { paper: paper.value as PrintSettings['paper'] }),
+        ...(orientation.value !== 'portrait' && {
+          orientation: orientation.value as PrintSettings['orientation'],
+        }),
+        ...(percentage !== 100 && { scale: percentage }),
+        ...(repeatRows && { repeatRows }),
+        ...(repeatColumns && { repeatColumns }),
+        ...(afterRows && { rowBreaks: afterRows }),
+        ...(afterColumns && { columnBreaks: afterColumns }),
+        ...(range && { range }),
+      };
+      save.disabled = exportButton.disabled = true;
+      status.textContent = '';
+      if (persist) {
+        await book.execute({
+          protocolVersion: 1,
+          commandId: crypto.randomUUID(),
+          workbookId: book.id,
+          baseRevision: revision,
+          type: 'core.sheet.printSettings',
+          payload: { sheetId: sheet.id, settings },
+        });
+        if (isOpen()) dialog.close();
+        if (app.getWorkbook() === book) notice('Print settings saved.');
+      } else {
+        const snapshot = await book.toNativeJSON();
+        check();
+        const { text } = exportPrint(snapshot, {
+          sheetId: sheet.id,
+          range: range ?? null,
+          layout: settings,
+        });
+        download(text);
+        dialog.close();
+        notice('Open the downloaded layout to print or save as PDF.');
+      }
+    } catch (error) {
+      if (isOpen()) status.textContent = error instanceof Error ? error.message : String(error);
+    } finally {
+      save.disabled = book.isReadOnly;
+      exportButton.disabled = false;
+    }
+  };
+  form.addEventListener('submit', (event) => {
+    event.preventDefault();
+    void submit(true);
+  });
+  exportButton.addEventListener('click', () => void submit(false));
+  modal('Print layout', form);
+  area.focus();
+}

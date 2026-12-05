@@ -1,4 +1,6 @@
 export * from './address.js';
+export { checkPrintAxisBounds } from './print-settings.js';
+export type { PrintSettings, PrintLayout } from './print-settings-schema.js';
 export { offsetFormula } from '@opensheetjs/formula';
 export { formulaHelp } from '@opensheetjs/formula';
 export { normalizeFormulaPrecedence } from '@opensheetjs/formula';

@@ -1,4 +1,5 @@
 import type { WorksheetFilter } from './filter-schema.js';
+import type { PrintSettings } from './print-settings-schema.js';
 import type { SortColumn } from './sort-values.js';
 import { parseRange } from './address.js';
 import { checkBounds, checkDimensions } from './model.js';
@@ -133,6 +134,16 @@ export class Sheet {
     return this.workbook.execute({
       type: 'core.sheet.freeze',
       payload: { sheetId: this.id, rows, columns },
+    });
+  }
+  getPrintSettings(): PrintSettings | undefined {
+    const settings = this.workbook.sheetData(this.id).printSettings;
+    return settings && structuredClone(settings);
+  }
+  setPrintSettings(settings: PrintSettings | null) {
+    return this.workbook.execute({
+      type: 'core.sheet.printSettings',
+      payload: { sheetId: this.id, settings },
     });
   }
   setFilter(filter: WorksheetFilter) {

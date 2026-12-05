@@ -1,5 +1,6 @@
 import { z } from 'zod';
 import { filterSchema } from '../filter-schema.js';
+import { printSettingsSchema } from '../print-settings-schema.js';
 import { validationEntriesSchema } from '../validation-model.js';
 import { conditionalRulesSchema } from '../conditional-format.js';
 import {
@@ -246,6 +247,9 @@ export const commandSchemas = {
     ...base,
     filter: filterSchema,
   }),
+  'core.sheet.printSettings': z
+    .object({ ...base, settings: printSettingsSchema.nullable() })
+    .strict(),
   'core.sheet.validation': z
     .object({
       ...base,

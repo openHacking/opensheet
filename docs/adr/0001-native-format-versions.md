@@ -17,6 +17,8 @@ A validation rule changes workbook meaning: an older reader must not silently dr
 
 Schema 3 rejects unknown native fields, including nested styles, axis metadata, freeze settings and cached scalars. The explicitly open `extensions` namespace is not an enforcement boundary; an older reader can ignore its contents.
 
+The current reader also recognizes optional worksheet `printSettings` in schemas 3–6. It is presentation metadata and uses the existing strict worksheet metadata, including dimensions and history validation. Backups without this field keep their existing shape. Readers built before this addition reject backups containing the field. The binary framing and engine directory are unchanged.
+
 Recognizable versions outside the relevant reader's support return `UNSUPPORTED_VERSION`. The legacy object validator accepts schema 3. Unsupported metadata-container pairings and malformed data fail before restoration.
 
 Pre-0.1.1 persisted engine layouts are **unsupported**. Keep a separate backup and use a compatible application to export data in a supported form. Verify unsupported features and conversion loss before replacing the original.
