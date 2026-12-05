@@ -1,0 +1,18 @@
+address	type	value	format
+A1	2	UmVnaW9uICYgc3RvY2s=	@
+B1	0		常规
+C1	2	VW5pdHM=	@
+A2	2	Tm9ydGg=	@
+B2	2	RGVzaw==	@
+C2	1	NS4w	常规
+A3	0		常规
+B3	2	TGFtcA==	@
+C3	1	OC4w	常规
+A4	2	MDA3	@
+B4	2	PTIrMw==	@
+C4	1	LTAuMTI1	0.0%
+A5	2	J2xpdGVyYWw=	@
+B5	2	bGluZSBvbmUKbGluZSB0d28=	@
+C5	1	MTIyMC4w	0.0E+00
+A1	merge	0,1,0,2
+A2	merge	1,3,0,1

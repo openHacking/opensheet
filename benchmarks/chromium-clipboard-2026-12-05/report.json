@@ -1,0 +1,92 @@
+{
+  "sourceCommit": "3274ca196d104be7163dc5fbd9828bc4c622bf25",
+  "date": "2026-12-05T03:45:52+00:00",
+  "browser": "Chromium 153.0.8010.12",
+  "platform": "macOS arm64, headless browser clipboard",
+  "reader": "LibreOffice 26.8.2.2 9dea406ab7695df6325b11b0e19fdca8db4b7276",
+  "inputFixture": {
+    "file": "calc-clipboard-2026-12-03.json",
+    "sha256": "f6f1a52e3ff2777359c759a64e1614e7570aaf682761a9ca894cf6ae4885e884"
+  },
+  "capture": {
+    "file": "chrome-transfer.html",
+    "sha256": "c35b1056240f81d9f3b100b4f151d64ffed4a6e459f7a33600ccefe886df4fc8",
+    "identicalProductionCaptures": 5
+  },
+  "control": {
+    "sha256": "38abbcf4a56de266462d35ec131193269310cb488d535631e403b4d1387f21de",
+    "change": "Removed only sdnum and sdval attributes."
+  },
+  "readbacks": {
+    "browserHtml": {
+      "file": "calc-readback.tsv",
+      "sha256": "43c406ef2d61d3e92441cd22c406f279158aaebfe761f7befca737b0cec10737",
+      "merges": {
+        "A1": [0, 1, 0, 2],
+        "A2": [1, 3, 0, 1]
+      },
+      "selectedCells": {
+        "A4": {
+          "type": "text",
+          "value": "007",
+          "format": "@"
+        },
+        "B4": {
+          "type": "text",
+          "value": "=2+3",
+          "format": "@"
+        },
+        "C4": {
+          "type": "number",
+          "value": "-0.125",
+          "format": "0.0%"
+        },
+        "B5": {
+          "type": "text",
+          "value": "line one\nline two",
+          "format": "@"
+        },
+        "C5": {
+          "type": "number",
+          "value": "1220.0",
+          "format": "0.0E+00"
+        }
+      }
+    },
+    "withoutTypeAttributes": {
+      "file": "calc-control-readback.tsv",
+      "sha256": "59d41c8abc46f611f0b528cc279e9af06aec40d6f5119ed908039c3544c1d367",
+      "merges": {
+        "A1": [0, 1, 0, 2],
+        "A2": [1, 3, 0, 1]
+      },
+      "selectedCells": {
+        "A4": {
+          "type": "number",
+          "value": "7.0",
+          "format": "常规"
+        },
+        "B4": {
+          "type": "formula",
+          "value": "=2+3",
+          "format": "常规"
+        },
+        "C4": {
+          "type": "number",
+          "value": "-0.125",
+          "format": "0.00%"
+        },
+        "B5": {
+          "type": "text",
+          "value": "line one\nline two",
+          "format": "常规"
+        },
+        "C5": {
+          "type": "number",
+          "value": "1200.0",
+          "format": "0.00E+00"
+        }
+      }
+    }
+  }
+}

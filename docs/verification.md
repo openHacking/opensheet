@@ -1,5 +1,13 @@
 # Verification
 
+## Calc table data through Chromium's clipboard (2026-12-05)
+
+The test writes the hash-pinned Calc HTML and text fixture to Chromium's isolated headless clipboard, then uses the grid's keyboard shortcuts. Both paste events and the copy event are trusted browser events. The first paste preserves merged cells, formatted numbers, literal text and a line break. Copy exposes both flavors in the browser clipboard without changing the workbook revision. Pasting that copy into a fresh range commits one edit. Undo clears the destination and redo restores it, including after reopen. [Browser test](../tests/e2e/browser-clipboard.spec.ts), [Chromium headless clipboard implementation](https://chromium.googlesource.com/chromium/src/+/HEAD/headless/lib/browser/headless_browser_main_parts.cc).
+
+Five production-preview runs produced the same HTML bytes as the development run. LibreOffice 26.8.2.2 read the browser capture through its UNO HTML transfer interface. It retained `007` and `=2+3` as text, kept `-0.125` and `1220` with the original percent and scientific formats, and restored both merges. Removing only the type attributes made Calc turn `007` into a number, interpret `=2+3` as a formula and store `1200` in the scientific cell. [Browser capture, raw readbacks and hashes](../benchmarks/chromium-clipboard-2026-12-05/report.json).
+
+Run `pnpm exec playwright test tests/e2e/browser-clipboard.spec.ts --project=chromium` to recreate the capture. Pass the `browser-clipboard.html` output to `scripts/CalcClipboardFixture.java` as its HTML argument to repeat Calc readback. Physical keyboard input, desktop clipboard transfer between applications and Excel remain open. [Calc readback tool](../scripts/CalcClipboardFixture.java).
+
 ## Worksheet rule state model (2026-12-05)
 
 An independent 72-row model tracks which positions are guarded by a validation rule and a relative conditional formula. The same worksheet has an active numeric filter. The test uses seeds 71, 457 and 5903 with 28 generated choices per seed after fixed boundary operations. Chromium, Firefox and WebKit compare every cell, rule range, conditional style and filter result after edits, stable sorts, inserts at both rule boundaries and inside the rule, deletion of the formula anchor, undo, redo and reopen. Removing the entire covered interval removes both rules. Undo restores the rules and their effects. [Browser test](../tests/e2e/generated-worksheet-rules-state.spec.ts).
