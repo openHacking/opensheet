@@ -1,5 +1,11 @@
 # Verification
 
+## Browser process termination during scoped replacement (2026-12-05)
+
+The editor previews three whole-cell, case-insensitive matches across three physical pages and replaces each with the literal string `$&-new`. The fixture includes a formula with matching text, a partial match and a matching cell outside the selection. A cross-sheet formula reads all three replaced cells. The check also preserves the note and bold style on a changed cell. [Crash fixture](../tests/e2e/replace-browser-crash.spec.ts).
+
+Chromium, Firefox and WebKit restart the same persistent profile after two staged pages are durable, before head commit with all three pages staged, after head commit with the response withheld, and after the editor acknowledges the change. The two pre-commit cases verify staged bytes before recovery and byte-for-byte restoration of the prior head, record, ledger and scratch stores after recovery. They also replay the old redo branch and retry the replacement. The two post-commit cases recover all three changes at one revision. Every case verifies the complete sheet values, both formulas, undo and redo, empty scratch and agreement between storage accounting and raw IndexedDB. The boundaries are injected before terminating the browser process. Physical power loss remains untested.
+
 ## Scoped address lookup in the Worker (2026-12-05)
 
 The address box resolves a name through the same committed index as formulas. Chromium, Firefox and WebKit measured 620,978 bytes for a full-list read of 8,192 definitions and 99–211 bytes for a match, measured as JSON-encoded Worker results. Two misses returned `undefined`. The test checks all seven address lookups for unexpected full-list requests. [Address navigation tests](../tests/e2e/address-navigation.spec.ts).

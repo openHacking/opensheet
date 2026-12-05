@@ -73,6 +73,7 @@ writeFileSync(
       'toJSON',
       'toNativeJSON',
       'getNamedRanges',
+      'resolveNamedRange',
       'setNamedRanges',
       'renameNamedRange',
       'removeNamedRange',
