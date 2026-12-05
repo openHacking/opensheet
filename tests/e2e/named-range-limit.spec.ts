@@ -75,7 +75,15 @@ test('named ranges reach both limits and reject overflow without losing redo', a
       };
       const metadataMatches = async (name: string) => {
         const actual = await book.getNamedRanges();
+        const resolved = await book.resolveNamedRange(name.toUpperCase(), sheet().id);
+        const previous = await book.resolveNamedRange(
+          name === original ? renamed : original,
+          sheet().id,
+        );
         return (
+          resolved?.id === names[0].id &&
+          resolved.target?.sheetId === sheet().id &&
+          previous === undefined &&
           actual.length === names.length &&
           actual.every((entry, index) => {
             const expected = names[index];
@@ -139,6 +147,27 @@ test('named ranges reach both limits and reject overflow without losing redo', a
         const reopened = await read();
         const sameStorageAfterReopen = (await stored()) === before;
         const originalMetadata = await metadataMatches(original);
+        const reader = await core.openWorkbook(id, { database });
+        let readOnlyLookup;
+        try {
+          const found = await reader.resolveNamedRange(original, sheet().id);
+          const localOnly = await reader.resolveNamedRange(original, sheet().id, {
+            localOnly: true,
+          });
+          if (found?.target) found.target.range.startRow = 10;
+          const repeated = await reader.resolveNamedRange(original, sheet().id);
+          readOnlyLookup = {
+            isReadOnly: reader.isReadOnly,
+            found: found?.id,
+            localOnly,
+            row: repeated?.target?.range.startRow,
+          };
+        } finally {
+          await reader.close();
+        }
+        const staleLookup = await errorCode(
+          book['rpc']('resolveNamedRange', [original, sheet().id, false, book.revision - 1]),
+        );
         const redo = await book.redo();
         const redone = await read();
         const renamedMetadata = await metadataMatches(renamed);
@@ -158,6 +187,8 @@ test('named ranges reach both limits and reject overflow without losing redo', a
           reopened,
           sameStorageAfterReopen,
           originalMetadata,
+          readOnlyLookup,
+          staleLookup,
           redo,
           redone,
           renamedMetadata,
@@ -184,6 +215,8 @@ test('named ranges reach both limits and reject overflow without losing redo', a
     reopened: { formula: result.original, value: 7, distant: null },
     sameStorageAfterReopen: true,
     originalMetadata: true,
+    readOnlyLookup: { isReadOnly: true, found: 'name-0', localOnly: undefined, row: 0 },
+    staleLookup: 'REVISION_CONFLICT',
     redo: true,
     redone: { formula: result.renamed, value: 7, distant: null },
     renamedMetadata: true,

@@ -194,6 +194,9 @@ export function serveWorker(scope: {
             case 'namedRanges':
               result = engine.namedRanges(args[0]);
               break;
+            case 'resolveNamedRange':
+              result = engine.resolveNamedRange(args[0], args[1], args[2], args[3]);
+              break;
             case 'conditionalFormatRules':
               result = engine.conditionalFormatRules(args[0], args[1]);
               break;

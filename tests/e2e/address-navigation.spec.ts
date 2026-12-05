@@ -4,6 +4,7 @@ import { createWorkbookFile } from '@opensheetjs/core';
 declare global {
   interface Window {
     addressLookup: { pending: Promise<void>; release: () => void };
+    addressNameReads: { method: string; bytes: number }[];
   }
 }
 
@@ -144,7 +145,7 @@ test('the address box selects whole rows and columns within the target sheet', a
 
 test('navigates workbook and sheet names from the address box without a write', async ({
   page,
-}) => {
+}, testInfo) => {
   const source = createWorkbookFile({
     sheets: [{ name: 'Orders' }, { name: "O'Brien ! Q1" }, { name: 'Hidden' }],
   });
@@ -167,13 +168,34 @@ test('navigates workbook and sheet names from the address box without a write', 
       { id: 'broken', name: 'Rate', scopeSheetId: orders.id, target: null },
       { id: 'default-rate', name: 'Rate', scopeSheetId: null, target: bounds(orders, 'F6') },
       { id: 'hidden', name: 'Archived', scopeSheetId: null, target: bounds(hidden, 'A1') },
+      ...Array.from({ length: 8192 - 6 }, (_, index) => ({
+        id: `unused-${index}`,
+        name: `Unused_${index}`,
+        scopeSheetId: null,
+        target: null,
+      })),
     ]);
+    const rpc = book['rpc'].bind(book);
+    window.addressNameReads = [];
+    book['rpc'] = async (method, ...args) => {
+      const result = await rpc(method, ...args);
+      if (method === 'namedRanges' || method === 'resolveNamedRange')
+        window.addressNameReads.push({
+          method,
+          bytes: result === undefined ? 0 : new TextEncoder().encode(JSON.stringify(result)).length,
+        });
+      return result;
+    };
+    const definitions = await book.getNamedRanges();
+    const bulk = window.addressNameReads.pop();
     const selection = (sheet: typeof orders, address: string) => ({
       sheetId: sheet.id,
       ...sheet.range(address).bounds,
     });
     return {
       revision: book.revision,
+      count: definitions.length,
+      bulk,
       local: selection(orders, 'B2:B3'),
       workbook: selection(rates, 'C3:D4'),
       scoped: selection(orders, 'E5'),
@@ -194,6 +216,7 @@ test('navigates workbook and sheet names from the address box without a write', 
     ['Rate', 'Named range has a broken reference'],
     ['Archived', 'Named range points to a hidden or missing worksheet'],
     ["'O''Brien ! Q1'!Units", 'Unknown named range'],
+    ['R', 'Unknown named range'],
   ]) {
     await box.fill(input);
     await box.press('Enter');
@@ -213,6 +236,24 @@ test('navigates workbook and sheet names from the address box without a write', 
     'true',
   );
   expect(await page.evaluate(() => window.opensheet.getWorkbook().revision)).toBe(state.revision);
+  expect(state.count).toBe(8192);
+  expect(state.bulk?.bytes).toBeGreaterThan(600_000);
+  const reads = await page.evaluate(() => window.addressNameReads);
+  expect(reads.map(({ method }) => method)).toEqual(Array(7).fill('resolveNamedRange'));
+  expect(reads.map(({ bytes }) => bytes === 0)).toEqual([
+    false,
+    false,
+    false,
+    true,
+    true,
+    false,
+    false,
+  ]);
+  expect(Math.max(...reads.map(({ bytes }) => bytes))).toBeLessThan(256);
+  await testInfo.attach('named-range-result-sizes', {
+    contentType: 'application/json',
+    body: JSON.stringify({ bulk: state.bulk, addressReads: reads }),
+  });
 });
 
 test('stale lookups cannot navigate or report a failure over the current address draft', async ({
@@ -240,18 +281,18 @@ test('stale lookups cannot navigate or report a failure over the current address
       const book = app.getWorkbook();
       const sheet = book.getSheets()[0];
       app.selection.set({ ...sheet.range('A1').bounds, sheetId: sheet.id });
-      const original = book.getNamedRanges.bind(book);
+      const original = book.resolveNamedRange.bind(book);
       let started!: () => void;
       let release!: () => void;
       const pending = new Promise<void>((resolve) => (started = resolve));
       const gate = new Promise<void>((resolve) => (release = resolve));
-      book.getNamedRanges = async () => {
-        book.getNamedRanges = original;
-        const names = await original();
+      book.resolveNamedRange = async (...args) => {
+        book.resolveNamedRange = original;
+        const name = await original(...args);
         started();
         await gate;
         if (change === 'draft') throw new Error('Stale lookup failure');
-        return names;
+        return name;
       };
       window.addressLookup = { pending, release };
       return app.selection.get();

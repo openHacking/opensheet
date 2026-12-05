@@ -1,5 +1,11 @@
 # Verification
 
+## Scoped address lookup in the Worker (2026-12-05)
+
+The address box resolves a name through the same committed index as formulas. Chromium, Firefox and WebKit measured 620,978 bytes for a full-list read of 8,192 definitions and 99–211 bytes for a match, measured as JSON-encoded Worker results. Two misses returned `undefined`. The test checks all seven address lookups for unexpected full-list requests. [Address navigation tests](../tests/e2e/address-navigation.spec.ts).
+
+The cases cover local shadowing, qualified names, broken and hidden targets, and stale address drafts. A second test checks lookups at the name limit through rename, undo, reopen and redo, rejects an old revision, and exercises a second read-only Worker alongside the writer. Mutating a returned rectangle leaves the following lookup intact. [Name limit tests](../tests/e2e/named-range-limit.spec.ts).
+
 ## Keyboard Go To from the grid (2026-12-05)
 
 Ctrl/Command+G focuses the address box and selects the current address when the grid has focus. Enter reuses ordinary cell, range and name navigation. Escape restores the current address and returns focus to the grid. The address box advertises both shortcuts to assistive technology. [Keyboard tests](../tests/e2e/address-keyboard.spec.ts), [Excel Go To shortcut](https://support.microsoft.com/en-gb/excel/select-specific-cells-or-ranges-in-excel).

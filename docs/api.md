@@ -224,6 +224,8 @@ For a large rectangular read, `reader.getSheetById(id).range('A1:C50000').batche
 
 `await book.getNamedRanges()` returns revision-bound definitions. Each definition has an ID, a name, a nullable worksheet scope and a rectangle on a stable sheet ID or a broken target. `await book.setNamedRanges(names, { signal })` validates and replaces the collection as one undoable edit. Use `toNativeJSON()` or `streamBinary()` to save the definitions. See the name resolution and structural edit rules in [the named-range design](named-range-design.md).
 
+`await book.resolveNamedRange(name, sheetId, { localOnly })` reads one definition at the current revision, including in read-only workbooks. Matching is case-insensitive. A worksheet-scoped name shadows a workbook-scoped name. Set `localOnly: true` for an explicitly worksheet-qualified name. A missing name returns `undefined`. A broken name returns its definition with `target: null`.
+
 `await book.renameNamedRange(id, name, { signal })` updates the definition and its existing cell formula references together. `await book.removeNamedRange(id, { signal })` removes the definition and replaces those references with `#REF!`. Both operations support undo and redo.
 
 In schema 6, validation and conditional formatting formulas can also reference scoped names. Naming edits carry the affected rule expressions in the same revision. Removing a name can fail if the resulting validation rule rejects an existing value.

@@ -204,10 +204,7 @@ export type FormulaSheet = NamedRangeSheet & { name: string };
 export type NamedFormulaBinder = (sheetId: string, ast: AST) => AST;
 
 /** Bind one immutable workbook revision without rewriting its source formulas. */
-export function createNamedRangeBinder(
-  input: unknown,
-  sheets: readonly FormulaSheet[],
-): NamedFormulaBinder {
+export function createNamedRangeBinder(input: unknown, sheets: readonly FormulaSheet[]) {
   const index = indexNamedRanges(input, sheets);
   const sheetNames = new Map<string, string>(),
     sheetIds = new Map<string, string>();
@@ -249,7 +246,7 @@ export function createNamedRangeBinder(
     if (ast.kind === 'call') return { ...ast, args: ast.args.map((arg) => bind(sheetId, arg)) };
     return ast;
   };
-  return bind;
+  return Object.assign(bind, { resolve: index.resolve });
 }
 
 /** Transform target geometry against one pre-edit sheet; deleted targets remain broken. */

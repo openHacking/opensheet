@@ -462,16 +462,13 @@ export class FormulaBar {
         const current = this.actions.selectionState();
         return current?.owner === context?.owner && current?.version === context?.version;
       };
-      const names = await book.getNamedRanges().catch((error) => {
-        if (isCurrent()) throw error;
-        return [];
-      });
+      const name = await book
+        .resolveNamedRange(reference, sheet.id, { localOnly: !!qualified })
+        .catch((error) => {
+          if (isCurrent()) throw error;
+          return undefined;
+        });
       if (!isCurrent()) return;
-      const key = reference.toUpperCase();
-      const matches = names.filter((entry) => entry.name.toUpperCase() === key);
-      const name =
-        matches.find((entry) => entry.scopeSheetId === sheet.id) ??
-        (qualified ? undefined : matches.find((entry) => entry.scopeSheetId === null));
       if (!name) throw new OpenSheetError('INVALID_RANGE', 'Unknown named range');
       if (!name.target)
         throw new OpenSheetError('INVALID_RANGE', 'Named range has a broken reference');

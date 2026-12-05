@@ -31,7 +31,7 @@ import { compareSortKeys, sortColumns, sortKey } from './sort-values.js';
 import { AxisIndex } from './axis-index.js';
 import { overlay } from './copy-on-write.js';
 import { address as cellAddress, contains, intersects, validateRect } from './address.js';
-import { parseFormula, parseNamedFormula, type AST } from '@opensheetjs/formula';
+import { isFormulaName, parseFormula, parseNamedFormula, type AST } from '@opensheetjs/formula';
 import { decodeBlock, encodeBlock, ColumnPage, type EncodedBlock } from './block-codec.js';
 import {
   decodeFileMetadata,
@@ -330,6 +330,7 @@ function sameWarningMasks(previous: WarningMasks, current: WarningMasks) {
 export class Engine {
   private head!: Head;
   private metadata!: Metadata;
+  private committedNameBinder: ReturnType<typeof nameBinder>;
   private usedBytes = 0;
   private allocations: string[] = [];
   private allocated = new Set<string>();
@@ -496,7 +497,7 @@ export class Engine {
     if (existing) {
       this.head = existing;
       this.metadata = await this.readMetadata(this.head.meta);
-      if (this.metadata.namedRanges) this.calculator.setNameBinder(nameBinder(this.metadata));
+      if (this.metadata.namedRanges) this.resetCommittedNameBinder();
       assert(this.metadata, 'CORRUPT_STORAGE', 'Workbook metadata is missing');
       this.checkDirectorySheets();
       // Visibility is derived from cells; scalar history entries can share metadata.
@@ -878,7 +879,7 @@ export class Engine {
     assert(storedHead, 'CORRUPT_STORAGE', 'Workbook head is missing; restore a backup');
     this.head = await this.restoreHead(storedHead);
     this.metadata = await this.readMetadata(this.head.meta);
-    this.calculator.setNameBinder(nameBinder(this.metadata));
+    this.resetCommittedNameBinder();
     this.checkDirectorySheets();
     this.exportAddresses = undefined;
     this.cache.clear();
@@ -908,7 +909,7 @@ export class Engine {
       try {
         this.head = await this.restoreHead(stored);
         this.metadata = await this.readMetadata(this.head.meta);
-        this.calculator.setNameBinder(nameBinder(this.metadata));
+        this.resetCommittedNameBinder();
         this.checkDirectorySheets();
         this.exportAddresses = undefined;
         this.cache.clear();
@@ -1131,6 +1132,35 @@ export class Engine {
   namedRanges(revision: number): NamedRange[] {
     assert(revision === this.head.revision, 'REVISION_CONFLICT', 'Workbook changed during read');
     return structuredClone(this.metadata.namedRanges ?? []);
+  }
+  private resetCommittedNameBinder() {
+    this.committedNameBinder = nameBinder(this.metadata);
+    this.calculator.setNameBinder(this.committedNameBinder);
+  }
+  resolveNamedRange(
+    name: string,
+    sheetId: string,
+    localOnly: boolean,
+    revision: number,
+  ): NamedRange | undefined {
+    assert(revision === this.head.revision, 'REVISION_CONFLICT', 'Workbook changed during read');
+    assert(
+      typeof name === 'string' &&
+        name.length > 0 &&
+        name.length <= 255 &&
+        typeof sheetId === 'string' &&
+        typeof localOnly === 'boolean',
+      'INVALID_ARGUMENT',
+      'Invalid named-range lookup',
+    );
+    const binder = this.committedNameBinder;
+    if (binder && isFormulaName(name)) return binder.resolve(name, sheetId, localOnly);
+    assert(
+      this.metadata.snapshot.sheets.some(({ id }) => id === sheetId),
+      'INVALID_ARGUMENT',
+      'Unknown sheet',
+    );
+    return undefined;
   }
   conditionalFormatRules(sheetId: string, revision: number): ConditionalRule[] {
     assert(revision === this.head.revision, 'REVISION_CONFLICT', 'Workbook changed during read');
@@ -1604,7 +1634,7 @@ export class Engine {
           delete this.used[a.split('/')[0]];
       this.usedBytes = bytes;
       if (old.meta !== next.meta && (metadata.namedRanges || this.calculator.hasNameBinder))
-        this.calculator.setNameBinder(nameBinder(metadata));
+        this.resetCommittedNameBinder();
       else if (ranges) this.calculator.invalidate(ranges);
       else this.calculator.clear();
       await this.cleanup(oldDirectoryIds);

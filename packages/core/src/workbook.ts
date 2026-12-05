@@ -877,6 +877,23 @@ export class Workbook {
     assert(revision === this.revision, 'REVISION_CONFLICT', 'Workbook changed during read');
     return names;
   }
+  /** Resolve a name in a worksheet context at the committed revision. */
+  async resolveNamedRange(
+    name: string,
+    sheetId: string,
+    { localOnly = false }: { localOnly?: boolean } = {},
+  ): Promise<NamedRange | undefined> {
+    await this.ready();
+    const revision = this.revision;
+    const result: NamedRange | undefined = await this.rpc('resolveNamedRange', [
+      name,
+      sheetId,
+      localOnly,
+      revision,
+    ]);
+    assert(revision === this.revision, 'REVISION_CONFLICT', 'Workbook changed during read');
+    return result;
+  }
   /** @internal Named formulas require the Worker copy path for the current revision. */
   usesNamedFormulas() {
     return this.view.usesNamedFormulas === true;
