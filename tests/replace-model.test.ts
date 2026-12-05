@@ -17,7 +17,7 @@ function replaceLiteral(source: string, query: string, replacement: string) {
 }
 
 describe('literal replacement model', () => {
-  it('matches an independent non-overlapping UTF-16 model over replayable generated inputs', () => {
+  it('matches independent substring and whole-cell models over replayable generated inputs', () => {
     const text = (minLength: number, maxLength: number) =>
       fc
         .array(fc.constantFrom('a', 'b', '$', '&', "'", '😀', '\n', '\ud800'), {
@@ -26,21 +26,61 @@ describe('literal replacement model', () => {
         })
         .map((parts) => parts.join(''));
     fc.assert(
-      fc.property(text(0, 40), text(1, 4), text(0, 8), (source, query, replacement) => {
-        const snapshot = createSnapshot({ sheets: [{ name: 'Model', rows: 1, columns: 1 }] });
-        const sheet = snapshot.sheets[0];
-        sheet.cells['0:0'] = { rowId: 0, columnId: 0, input: { type: 'string', value: source } };
-        reduceCommand(snapshot, {
-          type: 'core.cells.replace',
-          payload: { sheetId: sheet.id, query, replacement },
-        });
-        expect(sheet.cells['0:0'].input).toEqual({
-          type: 'string',
-          value: replaceLiteral(source, query, replacement),
-        });
-      }),
+      fc.property(
+        text(0, 40),
+        text(1, 4),
+        text(0, 8),
+        fc.boolean(),
+        (source, query, replacement, wholeCell) => {
+          const snapshot = createSnapshot({ sheets: [{ name: 'Model', rows: 1, columns: 1 }] });
+          const sheet = snapshot.sheets[0];
+          sheet.cells['0:0'] = { rowId: 0, columnId: 0, input: { type: 'string', value: source } };
+          reduceCommand(snapshot, {
+            type: 'core.cells.replace',
+            payload: { sheetId: sheet.id, query, replacement, wholeCell },
+          });
+          expect(sheet.cells['0:0'].input).toEqual({
+            type: 'string',
+            value: wholeCell
+              ? source === query
+                ? replacement
+                : source
+              : replaceLiteral(source, query, replacement),
+          });
+        },
+      ),
       { seed: 271828, numRuns: 1000 },
     );
+  });
+
+  it('uses whole-cell matching in preview and writes through the workbook API', async () => {
+    const book = await createWorkbook();
+    try {
+      const [sheet] = book.getSheets();
+      await sheet.range('A1:A3').setValues([['a'], ['aa'], ['A']]);
+      await sheet.range('A4').setFormulas([['"a"']]);
+      const range = sheet.range('A1:A4').bounds;
+      const revision = book.revision;
+      const replacement = '$&' + 'x'.repeat(32766);
+      expect(
+        await book.previewReplaceText(sheet.id, 'a', replacement, { range, wholeCell: true }),
+      ).toEqual({ cells: 1, revision });
+      expect(await book.previewReplaceText(sheet.id, 'a', 'a', { range, wholeCell: true })).toEqual(
+        { cells: 0, revision },
+      );
+      await book.replaceText(sheet.id, 'a', replacement, range, { wholeCell: true });
+      expect(await sheet.range('A1:A4').getValues()).toEqual([[replacement], ['aa'], ['A'], ['a']]);
+      expect(await sheet.range('A4').getFormulas()).toEqual([['"a"']]);
+      expect(await book.undo()).toBe(true);
+      const unchanged = book.revision;
+      expect(
+        await book.replaceText(sheet.id, 'a', 'a', range, { wholeCell: true }),
+      ).toBeUndefined();
+      expect(book.revision).toBe(unchanged);
+      expect(book.canRedo).toBe(true);
+    } finally {
+      await book.close();
+    }
   });
 
   it('accepts exactly the text limit and rejects one unit over without changing history', async () => {

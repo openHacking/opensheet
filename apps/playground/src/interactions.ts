@@ -333,7 +333,7 @@ export function createInteractions(
           };
         },
       },
-      !!scope,
+      { withinSelection: !!scope, wholeCell: matching.wholeCell },
     );
   });
   bindings.on($('filter-search'), 'click', async () => {

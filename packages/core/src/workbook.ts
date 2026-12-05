@@ -1605,28 +1605,40 @@ export class Workbook {
   renameSheet(id: string, name: string) {
     return this.execute({ type: 'core.sheet.rename', payload: { sheetId: id, name } });
   }
-  replaceText(sheetId: string, query: string, replacement: string, range?: Rect) {
+  replaceText(
+    sheetId: string,
+    query: string,
+    replacement: string,
+    range?: Rect,
+    options: { wholeCell?: boolean } = {},
+  ) {
     return this.execute({
       type: 'core.cells.replace',
-      payload: { sheetId, query, replacement, ...(range === undefined ? {} : { range }) },
+      payload: {
+        sheetId,
+        query,
+        replacement,
+        ...(range === undefined ? {} : { range }),
+        ...(options.wholeCell === undefined ? {} : { wholeCell: options.wholeCell }),
+      },
     });
   }
   async previewReplaceText(
     sheetId: string,
     query: string,
     replacement: string,
-    options: { range?: Rect; signal?: AbortSignal } = {},
+    options: { range?: Rect; signal?: AbortSignal; wholeCell?: boolean } = {},
   ): Promise<{ revision: number; cells: number }> {
     assert(
       options && typeof options === 'object' && !Array.isArray(options),
       'INVALID_ARGUMENT',
       'Invalid replacement preview options',
     );
-    const { range, signal } = options;
+    const { range, signal, wholeCell } = options;
     validateAbortSignal(signal, 'Invalid replacement preview abort signal');
     const { payload } = validateCommand({
       type: 'core.cells.replace',
-      payload: { sheetId, query, replacement, range },
+      payload: { sheetId, query, replacement, range, wholeCell },
     });
     const revision = this.revision;
     const result = await this.rpc('previewReplaceText', [payload, revision], [], signal);

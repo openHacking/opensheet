@@ -117,6 +117,8 @@ test('keyboard users can identify, navigate and dismiss the dialog', async ({ pa
   await page.keyboard.press('Tab');
   await expect(page.getByRole('checkbox', { name: /^Within selection/ })).toBeFocused();
   await page.keyboard.press('Tab');
+  await expect(page.getByRole('checkbox', { name: 'Match whole cell' })).toBeFocused();
+  await page.keyboard.press('Tab');
   await expect(page.getByRole('button', { name: 'Preview', exact: true })).toBeFocused();
   await page.keyboard.press('Tab');
   await expect(page.getByRole('button', { name: 'Replace all' })).toBeFocused();
@@ -128,6 +130,85 @@ test('keyboard users can identify, navigate and dismiss the dialog', async ({ pa
       window.opensheet.getWorkbook().getSheets()[0].range('A1:A2').getValues(),
     ),
   ).toEqual([['Alpha'], ['alpha']]);
+});
+
+test('Replace follows the whole-cell setting captured by Find', async ({ page }) => {
+  const before = await page.evaluate(async () => {
+    const app = window.opensheet;
+    const book = app.getWorkbook();
+    const [sheet] = book.getSheets();
+    await sheet.range('A1:A5').setValues([['Alpha'], ['Alpha beta'], ['alpha'], [null], [17]]);
+    await sheet.range('A4').setFormulas([['"Alpha"']]);
+    await sheet.range('A1').setNote('Keep this note');
+    await sheet.range('A65:A66').setValues([['Alpha'], ['Alpha']]);
+    app.selection.set({ sheetId: sheet.id, ...sheet.range('A1:A65').bounds });
+    return book.revision;
+  });
+  await page.getByRole('button', { name: 'Find within selection' }).click();
+  await page.getByRole('button', { name: 'Match whole cell' }).click();
+  await page.getByRole('textbox', { name: 'Find in sheet' }).fill('Alpha');
+  await workbookTool(page, 'replace');
+
+  const dialog = page.getByRole('dialog', { name: 'Replace text' });
+  const wholeCell = dialog.getByRole('checkbox', { name: 'Match whole cell' });
+  const status = dialog.getByRole('alert');
+  const preview = dialog.getByRole('button', { name: 'Preview', exact: true });
+  await expect(dialog.getByRole('checkbox', { name: 'Within selection (A1:A65)' })).toBeChecked();
+  await expect(wholeCell).toBeChecked();
+  await expect(dialog.getByLabel('Find text')).toHaveValue('Alpha');
+  await dialog.getByLabel('Replace with').fill('$&');
+  await preview.click();
+  await expect(status).toHaveText('2 cells will change.');
+  await wholeCell.uncheck();
+  await expect(status).toBeEmpty();
+  await preview.click();
+  await expect(status).toHaveText('3 cells will change.');
+  await wholeCell.check();
+  await expect(status).toBeEmpty();
+  expect(await page.evaluate(() => window.opensheet.getWorkbook().revision)).toBe(before);
+  await dialog.getByRole('button', { name: 'Replace in selection' }).click();
+  await expect(dialog).toBeHidden();
+
+  const history = await page.evaluate(async () => {
+    const app = window.opensheet;
+    let book = app.getWorkbook();
+    const state = async () => {
+      const [sheet] = book.getSheets();
+      return {
+        values: await sheet.range('A1:A5').getValues(),
+        far: await sheet.range('A65:A66').getValues(),
+        formula: await sheet.range('A4').getFormulas(),
+        note: await sheet.range('A1').getNotes(),
+      };
+    };
+    const revision = book.revision;
+    const committed = await state();
+    const undo = await book.undo();
+    const original = await state();
+    const redo = await book.redo();
+    await app.open(book.id);
+    book = app.getWorkbook();
+    return { revision, committed, undo, original, redo, reopened: await state() };
+  });
+  const original = {
+    values: [['Alpha'], ['Alpha beta'], ['alpha'], ['Alpha'], [17]],
+    far: [['Alpha'], ['Alpha']],
+    formula: [['"Alpha"']],
+    note: [['Keep this note']],
+  };
+  const committed = {
+    ...original,
+    values: [['$&'], ...original.values.slice(1)],
+    far: [['$&'], ['Alpha']],
+  };
+  expect(history).toEqual({
+    revision: before + 1,
+    committed,
+    undo: true,
+    original,
+    redo: true,
+    reopened: committed,
+  });
 });
 
 test('stale revision and read-only mode cannot replace text', async ({ page }) => {

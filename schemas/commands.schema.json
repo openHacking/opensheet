@@ -1034,6 +1034,9 @@
                 "endColumn"
               ],
               "additionalProperties": false
+            },
+            "wholeCell": {
+              "type": "boolean"
             }
           },
           "required": [

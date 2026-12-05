@@ -120,6 +120,7 @@ export const commandSchemas = {
     query: z.string().min(1).max(LIMITS.text),
     replacement: z.string().max(LIMITS.text),
     range: rectSchema.optional(),
+    wholeCell: z.boolean().optional(),
   }),
   'core.cells.set': z.object({
     ...base,

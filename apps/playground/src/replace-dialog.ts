@@ -23,7 +23,7 @@ export function showReplaceDialog(
     watchWorkbook: (listener: () => void) => () => void;
     executeWithValidationReview: OpenSheet['commands']['executeWithValidationReview'];
   },
-  startWithinSelection = false,
+  initialOptions: { withinSelection: boolean; wholeCell: boolean },
 ) {
   const baseRevision = book.revision;
   const form = document.createElement('form');
@@ -56,13 +56,17 @@ export function showReplaceDialog(
   const scope = document.createElement('input');
   scope.type = 'checkbox';
   scope.tabIndex = 0;
-  scope.checked = startWithinSelection;
+  scope.checked = initialOptions.withinSelection;
+  const wholeCell = document.createElement('input');
+  wholeCell.type = 'checkbox';
+  wholeCell.tabIndex = 0;
+  wholeCell.checked = initialOptions.wholeCell;
   const labelAction = () => {
     save.textContent = scope.checked ? 'Replace in selection' : 'Replace all';
   };
   scope.onchange = labelAction;
   labelAction();
-  const controls = [query, replacement, scope, preview, save];
+  const controls = [query, replacement, scope, wholeCell, preview, save];
   const disable = (disabled: boolean) =>
     controls.forEach((control) => {
       control.disabled = disabled;
@@ -143,6 +147,7 @@ export function showReplaceDialog(
     try {
       const { cells } = await book.previewReplaceText(sheetId, query.value, replacement.value, {
         range: scope.checked ? range : undefined,
+        wholeCell: wholeCell.checked,
         signal: controller.signal,
       });
       if (pendingPreview !== controller || !currentWorkbookDialog(form, status, isCurrent)) return;
@@ -183,6 +188,7 @@ export function showReplaceDialog(
             sheetId,
             query: query.value,
             replacement: replacement.value,
+            wholeCell: wholeCell.checked,
             ...(scope.checked ? { range } : {}),
           },
         },
@@ -221,6 +227,7 @@ export function showReplaceDialog(
     field('Find text', query),
     field('Replace with', replacement),
     field(`Within selection (${rangeAddress(range)})`, scope),
+    field('Match whole cell', wholeCell),
     status,
     preview,
     save,

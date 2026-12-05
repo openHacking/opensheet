@@ -1,5 +1,11 @@
 # Verification
 
+## Whole-cell replacement from Find (2026-12-05)
+
+Replace opens with the current whole-cell setting and captured selection from Find. The setting is keyboard-accessible and changing it clears any outstanding preview. Preview and commit use the same matching rule on case-sensitive string inputs. Search can still find displayed formula results. Replace keeps those formulas intact. [Browser tests](../tests/e2e/replace-dialog.spec.ts).
+
+Chromium, Firefox and WebKit verify that a selection spanning two storage pages previews and replaces exactly two cells. Turning off whole-cell matching previews a third cell with a longer string. The commit preserves the out-of-range match, numeric and differently cased values, the formula and the cell note. It writes `$&` literally in one revision, then verifies undo, redo and reopen. The workbook API tests cover the exact text limit and preservation of redo when nothing changes. The reducer is checked against an independent UTF-16 model for both match modes. [Model tests](../tests/replace-model.test.ts).
+
 ## XLSX text length validation with referenced thresholds (2026-12-05)
 
 The openpyxl label workbook has a shared absolute ceiling over two rectangles, two row-relative bounds with mixed anchors and a literal lower bound paired with a column-relative ceiling. OpenSheet imports three rules as four native rectangles. It reports five unsupported rules covering an existing numeric input, a negative bound, an arithmetic threshold, a formula-backed reference and a reversed hard interval. The underlying values and formulas survive import. [Files and readback](../benchmarks/xlsx-referenced-text-length-2026-12-05/report.json).

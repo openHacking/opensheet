@@ -86,7 +86,11 @@ import {
 import { abortable, verificationYield } from './verification-yield.js';
 import { AsyncCalculation } from './async-calculation.js';
 import { selectiveCopyCell } from './selective-copy.js';
-import { assertTextReplacementFits, replaceTextInputs } from './replace-text.js';
+import {
+  assertTextReplacementFits,
+  matchesReplacement,
+  replaceTextInputs,
+} from './replace-text.js';
 import { reduceCommand, validateCommand } from './commands.js';
 import { commandEnvelopeSignature } from './commands/envelope-signature.js';
 import { moveSheetInOrder, setSheetVisibility } from './commands/sheets.js';
@@ -4243,6 +4247,7 @@ export class Engine {
     const query = String(command.payload.query);
     const replacement = String(command.payload.replacement);
     const range = command.payload.range as Rect | undefined;
+    const wholeCell = command.payload.wholeCell === true;
     if (range) checkBounds(sheet, range);
     if (query === replacement) return;
     const direct = range && this.smallRangePages(sheet, range, head)?.addresses;
@@ -4280,7 +4285,7 @@ export class Engine {
             cell.input.type === 'string' &&
             (!rows || rows.contains(cell.rowId)) &&
             (!columns || columns.contains(cell.columnId)) &&
-            cell.input.value.includes(query)
+            matchesReplacement(cell.input.value, query, wholeCell)
           );
         });
         if (matches.length) yield { address: a, existing, matches };
@@ -4311,7 +4316,8 @@ export class Engine {
           this.check();
           checkpoint = performance.now();
         }
-        assertTextReplacementFits(existing[key], query, replacement);
+        if (command.payload.wholeCell !== true)
+          assertTextReplacementFits(existing[key], query, replacement);
       }
       cells += matches.length;
     }
@@ -4331,6 +4337,7 @@ export class Engine {
         matches.map((key) => cells[key]),
         query,
         replacement,
+        command.payload.wholeCell === true,
       );
       await this.storeBlock(address, cells, next, metadata);
     }
