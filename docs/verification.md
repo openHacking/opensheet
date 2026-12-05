@@ -506,7 +506,13 @@ A separate transaction reaches the per-entry limit with 44 updated pages. Reject
 
 The [browser fixture](../tests/e2e/history-retention-browser-crash.spec.ts) starts at value zero and reaches 100 undo entries. The next edit stages a replacement cell page, history entry and directory record. Chromium, Firefox and WebKit terminate before head commit, after commit before reclamation, after commit with the Worker reply withheld, or after acknowledgement. Before commit, reopening keeps the previous head and history and reclaims the three unpublished records.
 
-After commit, the new head keeps exactly the previous 99-entry suffix followed by the new edit. The oldest history record, its exclusive cell page and their ledger entries are reclaimed on writable reopen. In the before-reclamation case, the first reopen injects an abort after a queued ledger deletion succeeds. The aborted transaction preserves every raw store, and a second reopen becomes the writer and completes reclamation. All 12 cases replay every retained undo and redo value, check exhaustion in both directions and reconcile the stored bytes. The fixture covers the history count cap under process termination. Crash recovery at the 32 MiB byte cap remains open.
+After commit, the new head keeps exactly the previous 99-entry suffix followed by the new edit. The oldest history record, its exclusive cell page and their ledger entries are reclaimed on writable reopen. In the before-reclamation case, the first reopen injects an abort after a queued ledger deletion succeeds. The aborted transaction preserves every raw store, and a second reopen becomes the writer and completes reclamation. All 12 cases replay every retained undo and redo value, check exhaustion in both directions and reconcile the stored bytes. The fixture covers the history count cap under process termination.
+
+## Browser process termination at the history byte limit (2026-12-05)
+
+The [byte-limit fixture](../tests/e2e/history-byte-retention-browser-crash.spec.ts) starts with 32 large text cells and repeatedly edits a numeric cell on the same page. It crosses the real 32 MiB history cap below 100 entries. Chromium, Firefox and WebKit terminate before head commit, after commit before reclamation, or after acknowledgement. The fixture holds background compaction so raw record hashes can be compared across the crash boundary.
+
+Before commit, reopening preserves the exact old head and record and ledger hashes, and reclaims the unpublished cell page, history record and directory. After commit, the test calculates the minimal retained suffix from the persisted entry costs and verifies reclamation of the expired history and its exclusive pages. Across all nine cases it verifies the large text payload at both ends of history, replays every undo and redo value and reconciles the charged bytes. Device interruption and peak memory remain open.
 
 ## History publication crash and quota recovery (2026-12-04)
 

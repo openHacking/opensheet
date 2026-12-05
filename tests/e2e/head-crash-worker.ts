@@ -13,6 +13,7 @@ export async function holdHeadPublication(
     | 'importBinary'
     | 'generate'
     | 'confirmValidationWarning',
+  { pauseCompaction = false } = {},
 ) {
   const scratchKind = method === 'importJSON' || method === 'importBinary' ? 'import' : 'sort';
   await page.route(`**${headCrashWorker}`, (route) =>
@@ -20,6 +21,11 @@ export async function holdHeadPublication(
       contentType: 'text/javascript',
       body: `
 import { serveWorker } from ${JSON.stringify(`${core}/worker-runtime.ts`)};
+if (${pauseCompaction}) {
+  const timeout = self.setTimeout.bind(self);
+  self.setTimeout = (callback, delay, ...args) =>
+    delay === 100 || delay === 1000 ? 0 : timeout(callback, delay, ...args);
+}
 let phase, key, requestId, recordLimit, pageWrites = 0;
 const scope = {
   onmessage: null,
