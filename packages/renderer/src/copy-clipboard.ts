@@ -82,7 +82,7 @@ async function captureClipboard(
   const width = bounds.endColumn - bounds.startColumn;
   const rows: string[][] = [];
   let plainUnits = 0;
-  const table = `<table data-opensheet-clipboard="${merges.size ? 2 : 1}" data-row="${bounds.startRow}" data-column="${bounds.startColumn}"`;
+  const table = `<table data-opensheet-clipboard="${merges.size ? 2 : 1}" data-row="${bounds.startRow}" data-column="${bounds.startColumn}" data-opensheet-date-system="${dateSystem}"`;
   const covered: string[] = [];
   let coveredLength = 0;
   let html: string | undefined = '';

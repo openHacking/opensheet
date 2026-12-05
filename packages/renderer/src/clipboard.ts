@@ -13,6 +13,7 @@ import {
 import { parseClipboardHTML, type HtmlClipboardCell } from './html-clipboard.js';
 import { CLIPBOARD_TEXT_LIMIT, clipboardTextUnits, encodeClipboardText } from './clipboard-text.js';
 import { clipboardBatches } from './clipboard-batches.js';
+import { rebaseClipboardDate } from './clipboard-date.js';
 import { writeWithValidationReview, type ValidationReviewOptions } from './validation-review.js';
 
 export type PasteOptions = ValidationReviewOptions & {
@@ -110,9 +111,35 @@ export async function pasteHTML(
 ): Promise<Selection> {
   if (options.signal?.aborted) throw new OpenSheetError('ABORTED', 'Operation cancelled');
   const target = { ...selected };
-  const parsed = parseClipboardHTML(html, book.metadata.dateSystem);
+  const dateSystem = book.metadata.dateSystem;
+  const parsed = parseClipboardHTML(html, dateSystem);
   if (!parsed) return pasteText(book, target, fallbackText, options);
-  const { rows, merges } = parsed;
+  const { rows, merges, sourceDateSystem } = parsed;
+  const inputFor = (cell: HtmlClipboardCell): CellInput => {
+    const input =
+      options.mode === 'values' && cell.value
+        ? cell.value
+        : cell.externalText !== undefined
+          ? pasteTextInput(cell.externalText, options, cell.input)
+          : pasteInput(cell.input, options);
+    if (options.mode === 'values' && input.type === 'error' && input.code === '#LIMIT!')
+      throw new OpenSheetError('LIMIT_EXCEEDED', 'Cannot paste an incomplete calculation');
+    if (
+      options.mode !== 'formats' &&
+      input.type === 'number' &&
+      sourceDateSystem &&
+      cell.style.numberFormat
+    ) {
+      const value = rebaseClipboardDate(
+        input.value,
+        cell.style.numberFormat,
+        sourceDateSystem,
+        dateSystem,
+      );
+      if (value !== input.value) return { type: 'number', value };
+    }
+    return input;
+  };
   const keepMerges = merges.length > 0 && (options.mode === undefined || options.mode === 'all');
   const dimensions = pasteDimensions(target, rows.length, rows[0].length);
   let units = 0;
@@ -121,14 +148,7 @@ export async function pasteHTML(
   if (keepMerges || dimensions.rows !== rows.length || dimensions.columns !== rows[0].length) {
     const cells = rows.flatMap((row) =>
       row.map((cell) => {
-        const input =
-          options.mode === 'values' && cell.value
-            ? cell.value
-            : cell.externalText !== undefined
-              ? pasteTextInput(cell.externalText, options, cell.input)
-              : pasteInput(cell.input, options);
-        if (options.mode === 'values' && input.type === 'error' && input.code === '#LIMIT!')
-          throw new OpenSheetError('LIMIT_EXCEEDED', 'Cannot paste an incomplete calculation');
+        const input = inputFor(cell);
         return {
           ...(options.mode !== 'formats' ? { input } : {}),
           ...(options.mode !== 'formats' && input.type === 'formula' && cell.source
@@ -167,14 +187,7 @@ export async function pasteHTML(
   const cells = Array.from({ length: dimensions.rows }, (_, i) =>
     Array.from({ length: dimensions.columns }, (_, j) => {
       const cell = rows[i % rows.length][j % rows[0].length];
-      let input =
-        options.mode === 'values' && cell.value
-          ? cell.value
-          : cell.externalText !== undefined
-            ? pasteTextInput(cell.externalText, options, cell.input)
-            : pasteInput(cell.input, options);
-      if (options.mode === 'values' && input.type === 'error' && input.code === '#LIMIT!')
-        throw new OpenSheetError('LIMIT_EXCEEDED', 'Cannot paste an incomplete calculation');
+      let input = inputFor(cell);
       if (options.mode !== 'formats' && input.type === 'formula' && cell.source)
         input = {
           type: 'formula',

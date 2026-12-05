@@ -1,5 +1,11 @@
 # Verification
 
+## Structured clipboard dates across workbook epochs (2026-12-05)
+
+Chromium, Firefox and WebKit copy a dated value, a number, a referenced date formula, an elapsed time and a slash-formatted date between separate 1900 and 1904 workbooks in both directions. The dates retain the displayed leap day and time after paste, undo, redo and reopen. The test checks formula relocation and a two-row tiled values-only paste with captured formula results. Removing the date-system marker exercises the legacy payload and retains its original serial. [Browser tests](../tests/e2e/clipboard-cross-epoch.spec.ts).
+
+A second case attempts to paste the 1900 leap-day compatibility serial alongside a date that the 1904 workbook can represent. The paste rejects both cells and preserves the revision, charged bytes and redo. An invalid date-system marker also rejects the paste. Formats-only paste applies the source format to an existing destination value. [Clipboard API](api.md#structured-clipboard-copies).
+
 ## ISO dates in Calc clipboard HTML (2026-12-05)
 
 LibreOffice 26.8.2.2 supplies five ISO dates around March 1900, the 1904 epoch, February 2024 and the last day of 9999. The HTML date hints use Calc's default 1899-12-30 date base. OpenSheet converts each serial into the destination date system and checks it against the visible date before accepting it. Chromium, Firefox and WebKit verify dates and arithmetic after paste, undo, redo and reopen. The February 2024 date retains its stored three-quarter day. The two pre-epoch dates in a 1904 workbook and a mismatched serial retain their visible text. The 1900 serials for January day zero and the fictional leap day receive text hints on copy. [Calc date bases](https://help.libreoffice.org/latest/en-US/text/scalc/01/04060102.html?DbPAR=CALC), [browser tests](../tests/e2e/clipboard-date.spec.ts), [mismatch control](../tests/e2e/html-clipboard.spec.ts).

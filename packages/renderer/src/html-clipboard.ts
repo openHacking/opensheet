@@ -13,9 +13,8 @@ import {
   type CellInput,
   type CellStyle,
   type Rect,
-  type WorkbookFile,
 } from '@opensheetjs/core';
-import { fromCalcClipboardDate } from './clipboard-date.js';
+import { fromCalcClipboardDate, type DateSystem } from './clipboard-date.js';
 
 export type HtmlClipboardCell = {
   input: CellInput;
@@ -226,7 +225,7 @@ function clipboardScalar(
   cell: HTMLTableCellElement,
   text: string,
   style: CellStyle,
-  dateSystem: WorkbookFile['dateSystem'],
+  dateSystem: DateSystem,
 ): CellInput | undefined {
   const encoded = cell.getAttribute('data-sheets-value');
   if (encoded && encoded.length <= LIMITS.text * 6 + 64) {
@@ -260,8 +259,8 @@ function clipboardScalar(
 /** Parse in an inert template; never attach clipboard DOM to the live document. */
 export function parseClipboardHTML(
   html: string,
-  dateSystem: WorkbookFile['dateSystem'],
-): { rows: HtmlClipboardCell[][]; merges: Rect[] } | null {
+  dateSystem: DateSystem,
+): { rows: HtmlClipboardCell[][]; merges: Rect[]; sourceDateSystem?: DateSystem } | null {
   if (html.length > 2 * 1024 * 1024)
     throw new OpenSheetError('LIMIT_EXCEEDED', 'Paste is too large');
   const template = document.createElement('template');
@@ -270,6 +269,7 @@ export function parseClipboardHTML(
   if (!table) return null;
   const version = table.getAttribute('data-opensheet-clipboard');
   let source: { row: number; column: number } | undefined;
+  let sourceDateSystem: DateSystem | undefined;
   if (version !== null) {
     if (version !== '1' && version !== '2')
       throw new OpenSheetError('UNSUPPORTED_FEATURE', 'Unknown structured clipboard version');
@@ -283,6 +283,10 @@ export function parseClipboardHTML(
     )
       throw new OpenSheetError('INVALID_ARGUMENT', 'Invalid structured clipboard origin');
     source = { row: Number(row), column: Number(column) };
+    const epoch = table.getAttribute('data-opensheet-date-system');
+    if (epoch === '1900' || epoch === '1904') sourceDateSystem = epoch;
+    else if (epoch !== null)
+      throw new OpenSheetError('INVALID_ARGUMENT', 'Invalid structured clipboard date system');
   }
   if (template.content.querySelectorAll('table').length !== 1)
     throw new OpenSheetError(
@@ -398,5 +402,6 @@ export function parseClipboardHTML(
   return {
     rows: rows.map((row) => Array.from({ length: width }, (_, i) => row[i] ?? blank)),
     merges,
+    sourceDateSystem,
   };
 }
