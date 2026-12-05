@@ -1,4 +1,10 @@
 import {
+  importPrintBreaks,
+  importPrintSetup,
+  printNameKind,
+  printNamesForSheet,
+} from './xlsx-print.js';
+import {
   createWorkbookFile,
   LIMITS,
   OpenSheetError,
@@ -239,6 +245,12 @@ function convertSheetJS(
   const baseStyles = new Map<string, BaseStyleAudit>();
   const worksheetStructures = new Map<string, WorksheetStructure>();
   const validationParts = retained && new Map<string, Uint8Array>();
+  const printDefinitions = ((definedNames ?? []) as XlsxName[]).filter(({ Name }) =>
+    printNameKind(Name),
+  );
+  const rawPrintDefinitions = printDefinitions.length
+    ? rawWorkbookListNames(input.files?.['xl/workbook.xml']?.content, input.SheetNames.length)
+    : undefined;
   const freezes = reportWorksheetLosses(
     input.files,
     r,
@@ -400,6 +412,18 @@ function convertSheetJS(
       delete structure.filter.native;
       structure.incomplete = true;
     }
+    const print = printNamesForSheet(name, index, printDefinitions, rawPrintDefinitions);
+    if (print.range) {
+      maxRow = Math.max(maxRow, print.range.endRow);
+      maxCol = Math.max(maxCol, print.range.endColumn);
+    }
+    const inspection = structure?.print;
+    if (inspection && !inspection.incomplete) {
+      if (importPrintSetup(inspection.source, print))
+        inspection.settings.delete('XLSX_PRINT_PAGE_SETUP_DROPPED');
+      if (importPrintBreaks(inspection.source, print))
+        inspection.settings.delete('XLSX_PRINT_PAGE_BREAKS_DROPPED');
+    }
     const nativeFilter = structure?.filter?.native;
     if (nativeFilter) {
       maxRow = Math.max(maxRow, nativeFilter.range.endRow);
@@ -409,6 +433,39 @@ function convertSheetJS(
       sheets: [{ name, rows: Math.max(100, maxRow), columns: Math.max(26, maxCol) }],
     }).sheets[0];
     if (freeze) sh.freeze = freeze;
+    if (Object.keys(print).length) {
+      sh.printSettings = print;
+      add(r, {
+        code: 'XLSX_PRINT_SETTINGS_IMPORTED',
+        feature: 'worksheet-print',
+        message: 'Worksheet print settings imported',
+        action: 'preserved',
+        severity: 'info',
+        sheetId: sh.id,
+      });
+      if (print.scale === 'fit-width')
+        add(r, {
+          code: 'XLSX_PRINT_FIT_WIDTH_APPROXIMATED',
+          feature: 'worksheet-print',
+          message: 'Fit to width imported. Other editors may scale or paginate differently',
+          action: 'approximated',
+          severity: 'warning',
+          sheetId: sh.id,
+        });
+      if (
+        print.rowBreaks?.length &&
+        print.columnBreaks?.length &&
+        !inspection?.source.pageSetup?.has('pageOrder')
+      )
+        add(r, {
+          code: 'XLSX_PRINT_PAGE_ORDER_APPROXIMATED',
+          feature: 'worksheet-print',
+          message: 'Printed pages run across columns before continuing down rows',
+          action: 'approximated',
+          severity: 'warning',
+          sheetId: sh.id,
+        });
+    }
     if (nativeFilter) sh.filter = nativeFilter;
     sh.hidden = !!input.Workbook?.Sheets?.[index]?.Hidden;
     snapshot.sheets.push(sh);
@@ -574,10 +631,12 @@ function convertSheetJS(
         (formula) => {
           if (!definedNames?.length) return;
           if (lookupListName === null) {
-            const raw = rawWorkbookListNames(
-              input.files?.['xl/workbook.xml']?.content,
-              input.SheetNames.length,
-            );
+            const raw = printDefinitions.length
+              ? rawPrintDefinitions
+              : rawWorkbookListNames(
+                  input.files?.['xl/workbook.xml']?.content,
+                  input.SheetNames.length,
+                );
             lookupListName = raw && verifiedListNames(definedNames, raw, input.SheetNames);
           }
           return lookupListName?.(formula, index);
@@ -1058,14 +1117,13 @@ function convertSheetJS(
       severity: 'warning',
       count: names.hidden,
     });
-  let printNames = 0;
-  for (const definition of (definedNames ?? []) as XlsxName[]) {
-    const name = definition.Name.toUpperCase();
-    const area = name === '_XLNM.PRINT_AREA';
-    if (!area && name !== '_XLNM.PRINT_TITLES') continue;
-    printNames++;
-    const sheetId =
-      typeof definition.Sheet === 'number' ? snapshot.sheets[definition.Sheet]?.id : undefined;
+  for (const definition of printDefinitions) {
+    const area = printNameKind(definition.Name) === 'area';
+    const sheet =
+      typeof definition.Sheet === 'number' ? snapshot.sheets[definition.Sheet] : undefined;
+    const settings = sheet?.printSettings;
+    if (area ? settings?.range : settings?.repeatRows || settings?.repeatColumns) continue;
+    const sheetId = sheet?.id;
     add(r, {
       code: area ? 'XLSX_PRINT_AREA_DROPPED' : 'XLSX_PRINT_TITLES_DROPPED',
       feature: 'worksheet-print',
@@ -1077,7 +1135,7 @@ function convertSheetJS(
       sheetId,
     });
   }
-  const droppedNames = (names?.dropped ?? definedNames?.length ?? 0) - printNames;
+  const droppedNames = (names?.dropped ?? definedNames?.length ?? 0) - printDefinitions.length;
   if (droppedNames)
     add(r, {
       code: 'NAMES_UNSUPPORTED',

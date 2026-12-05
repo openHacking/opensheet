@@ -14,6 +14,7 @@ import {
 } from '@opensheetjs/adapter-sheetjs';
 import {
   createWorkbook,
+  createWorkbookFile,
   FileReader,
   OpenSheetError,
   Workbook,
@@ -6039,64 +6040,102 @@ it('validates presentation flags before retaining an XLSX rule', () => {
   );
 });
 
-it.each(['source', 'calc-saved'])('reports worksheet print settings from %s', (fixture) => {
-  const source = fixture === 'source';
-  const bytes = readFileSync(`benchmarks/xlsx-print-layout-2026-12-05/${fixture}.xlsx`);
-  const input: SheetJSWorkbook = XLSX.read(bytes, { bookFiles: true });
-  const { file, report } = fromSheetJSWithRules(input);
-  const [layout, fit, defaults] = file.sheets;
-  const issues = report.issues.filter(({ feature }) => feature === 'worksheet-print');
-  const codes = (sheetId: string) =>
-    issues
-      .filter((issue) => issue.sheetId === sheetId)
-      .map(({ code }) => code)
-      .sort();
-  expect(codes(layout.id)).toEqual([
-    'XLSX_PRINT_AREA_DROPPED',
-    'XLSX_PRINT_HEADER_FOOTER_DROPPED',
-    'XLSX_PRINT_OPTIONS_DROPPED',
-    'XLSX_PRINT_PAGE_BREAKS_DROPPED',
-    'XLSX_PRINT_PAGE_SETUP_DROPPED',
-    'XLSX_PRINT_TITLES_DROPPED',
-  ]);
-  const explicitLayout = ['XLSX_PRINT_OPTIONS_DROPPED', 'XLSX_PRINT_PAGE_SETUP_DROPPED'];
-  expect(codes(fit.id)).toEqual(source ? ['XLSX_PRINT_PAGE_SETUP_DROPPED'] : explicitLayout);
-  expect(codes(defaults.id)).toEqual(source ? [] : explicitLayout);
-  expect(issues.every(({ count, action }) => count === 1 && action === 'dropped')).toBe(true);
-  if (source) expect(report.issues.some(({ code }) => code === 'NAMES_UNSUPPORTED')).toBe(false);
-  else
-    expect(report.issues).toContainEqual(
-      expect.objectContaining({ code: 'NAMES_UNSUPPORTED', count: 1 }),
+it.each(['source', 'calc-saved'])(
+  'round-trips supported worksheet print settings from %s',
+  (fixture) => {
+    const source = fixture === 'source';
+    const bytes = readFileSync(`benchmarks/xlsx-print-layout-2026-12-05/${fixture}.xlsx`);
+    const input: SheetJSWorkbook = XLSX.read(bytes, { bookFiles: true });
+    const { file, report } = fromSheetJSWithRules(input);
+    const [layout, fit, defaults] = file.sheets;
+    expect(layout.printSettings).toEqual({
+      range: { startRow: 0, startColumn: 0, endRow: 20, endColumn: 4 },
+      repeatRows: [0, 1],
+      repeatColumns: [0, 1],
+      paper: 'A5',
+      orientation: 'landscape',
+      scale: 75,
+      rowBreaks: [11],
+      columnBreaks: [2],
+    });
+    expect(fit.printSettings?.scale).toBeUndefined();
+    const codes = (sheetId: string) =>
+      report.issues
+        .filter((issue) => issue.feature === 'worksheet-print' && issue.sheetId === sheetId)
+        .map(({ code }) => code)
+        .sort();
+    expect(codes(layout.id)).toEqual([
+      'XLSX_PRINT_HEADER_FOOTER_DROPPED',
+      'XLSX_PRINT_OPTIONS_DROPPED',
+      ...(source ? ['XLSX_PRINT_PAGE_ORDER_APPROXIMATED'] : ['XLSX_PRINT_PAGE_SETUP_DROPPED']),
+      'XLSX_PRINT_SETTINGS_IMPORTED',
+    ]);
+    expect(codes(fit.id)).toContain('XLSX_PRINT_PAGE_SETUP_DROPPED');
+    if (source) expect(codes(defaults.id)).toEqual([]);
+    expect(JSON.stringify(report)).not.toContain('ORDER REGISTER');
+    expect(() => fromSheetJSWithRules(input, { unsupported: 'strict' })).toThrow(
+      expect.objectContaining({ code: 'UNSUPPORTED_FEATURE' }),
     );
-  expect(JSON.stringify(report)).not.toContain('ORDER REGISTER');
-  expect(() => fromSheetJSWithRules(input, { unsupported: 'strict' })).toThrow(
-    expect.objectContaining({
-      details: expect.objectContaining({
-        issues: expect.arrayContaining([
-          expect.objectContaining({
-            code: 'XLSX_PRINT_PAGE_SETUP_DROPPED',
-            sheetId: expect.any(String),
-          }),
-        ]),
-      }),
-    }),
-  );
-  const parsedOnly = fromSheetJSWithRules(XLSX.read(bytes)).report.issues.filter(
-    ({ feature }) => feature === 'worksheet-print',
-  );
-  expect(parsedOnly.map(({ code }) => code).sort()).toEqual([
-    'XLSX_PRINT_AREA_DROPPED',
-    'XLSX_PRINT_TITLES_DROPPED',
-  ]);
-  const output = XLSX.read(writeXlsx(file, XLSX).bytes, { bookFiles: true });
-  expect(output.SheetNames).toEqual(['Print layout', 'Fit report', 'Default sheet']);
-  expect(output.Sheets['Print layout'].E22.v).toBe('excluded 22');
-  expect(output.Sheets['Fit report'].H25.v).toBe('Fit boundary');
-  expect(
-    fromSheetJSWithRules(output).report.issues.filter(
+    const parsedOnly = fromSheetJSWithRules(XLSX.read(bytes)).report.issues.filter(
       ({ feature }) => feature === 'worksheet-print',
-    ),
-  ).toEqual([]);
+    );
+    expect(parsedOnly.map(({ code }) => code).sort()).toEqual([
+      'XLSX_PRINT_AREA_DROPPED',
+      'XLSX_PRINT_TITLES_DROPPED',
+    ]);
+    const output = XLSX.read(writeXlsx(file, XLSX).bytes, { bookFiles: true });
+    expect(output.SheetNames).toEqual(['Print layout', 'Fit report', 'Default sheet']);
+    expect(output.Sheets['Print layout'].E22.v).toBe('excluded 22');
+    expect(output.Sheets['Fit report'].H25.v).toBe('Fit boundary');
+    expect(fromSheetJSWithRules(output).file.sheets[0].printSettings).toEqual(layout.printSettings);
+  },
+);
+
+it('keeps qualified print names with punctuation and reports fit-width differences', () => {
+  const input = createWorkbookFile({ sheets: [{ name: "A, O'Brien", rows: 20, columns: 10 }] });
+  const [sheet] = input.sheets;
+  sheet.printSettings = {
+    range: { startRow: 2, startColumn: 2, endRow: 20, endColumn: 10 },
+    paper: 'A4',
+    scale: 'fit-width',
+    repeatRows: [0, 1],
+    repeatColumns: [0, 1],
+  };
+  const built = writeXlsx(input, XLSX);
+  expect(built.report.issues).toContainEqual(
+    expect.objectContaining({ code: 'XLSX_PRINT_SCALE_APPROXIMATED', action: 'approximated' }),
+  );
+  const parsed: SheetJSWorkbook = XLSX.read(built.bytes, { bookFiles: true });
+  const mapped = fromSheetJSWithRules(parsed);
+  expect(mapped.file.sheets[0].printSettings).toEqual(sheet.printSettings);
+  expect(mapped.report.issues).toContainEqual(
+    expect.objectContaining({ code: 'XLSX_PRINT_FIT_WIDTH_APPROXIMATED' }),
+  );
+  const compressed = {
+    ...XLSX,
+    write: (workbook: XLSX.WorkBook) =>
+      XLSX.write(workbook, { type: 'array', bookType: 'xlsx', compression: true }),
+  };
+  const fallback = writeXlsx(input, compressed);
+  expect(fallback.report.issues).toContainEqual(
+    expect.objectContaining({ code: 'XLSX_PRINT_SETTINGS_NOT_EXPORTED', action: 'dropped' }),
+  );
+  const fallbackSettings = fromSheetJSWithRules(XLSX.read(fallback.bytes, { bookFiles: true })).file
+    .sheets[0].printSettings;
+  expect(fallbackSettings).toEqual({
+    range: sheet.printSettings.range,
+    repeatRows: [0, 1],
+    repeatColumns: [0, 1],
+  });
+  const name = parsed.Workbook!.Names!.find(
+    ({ Name }: { Name: string }) => Name === '_xlnm.Print_Area',
+  );
+  name.Ref = "'Another sheet'!$A$1:$B$2";
+  const changed = fromSheetJSWithRules(parsed);
+  expect(changed.file.sheets[0].printSettings?.range).toBeUndefined();
+  expect(changed.report.issues).toContainEqual(
+    expect.objectContaining({ code: 'XLSX_PRINT_AREA_DROPPED' }),
+  );
 });
 
 it('ignores nested print lookalikes and groups layout losses when worksheet binding is unavailable', () => {
@@ -6129,6 +6168,19 @@ it('ignores nested print lookalikes and groups layout losses when worksheet bind
       sheetId: undefined,
       count: 2,
     }),
+  );
+  const partial: SheetJSWorkbook = XLSX.read(bytes, { bookFiles: true });
+  edit(partial, 'xl/worksheets/sheet1.xml', (xml) =>
+    xml.replace(
+      '<brk id="11" min="0" max="16383" man="1"/>',
+      '<brk id="11" min="0" max="1" man="1"/>',
+    ),
+  );
+  const scoped = fromSheetJSWithRules(partial);
+  expect(scoped.file.sheets[0].printSettings?.rowBreaks).toBeUndefined();
+  expect(scoped.file.sheets[0].printSettings?.columnBreaks).toEqual([2]);
+  expect(scoped.report.issues).toContainEqual(
+    expect.objectContaining({ code: 'XLSX_PRINT_PAGE_BREAKS_DROPPED' }),
   );
   const oversized: SheetJSWorkbook = XLSX.read(bytes, { bookFiles: true });
   edit(oversized, 'xl/worksheets/sheet3.xml', (xml) =>

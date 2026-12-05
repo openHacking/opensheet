@@ -70,17 +70,15 @@ it('round-trips worksheet print settings through history, reopen and native back
     const issues = writeXlsx(native, XLSX).report.issues;
     expect(issues).toContainEqual(
       expect.objectContaining({
-        code: 'XLSX_PRINT_SETTINGS_NOT_EXPORTED',
-        action: 'dropped',
+        code: 'XLSX_PRINT_SETTINGS_EXPORTED',
+        action: 'preserved',
         sheetId,
       }),
     );
     expect(() => toSheetJS(native, { unsupported: 'strict' })).toThrow(
       expect.objectContaining({ code: 'UNSUPPORTED_FEATURE' }),
     );
-    expect(() => writeXlsx(native, XLSX, { unsupported: 'strict' })).toThrow(
-      expect.objectContaining({ code: 'UNSUPPORTED_FEATURE' }),
-    );
+    expect(() => writeXlsx(native, XLSX, { unsupported: 'strict' })).not.toThrow();
 
     const parts: BlobPart[] = [];
     for await (const part of book.streamBinary()) parts.push(part as BlobPart);

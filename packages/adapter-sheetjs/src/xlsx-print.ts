@@ -1,0 +1,295 @@
+import {
+  checkPrintAxisBounds,
+  columnIndex,
+  columnName,
+  parseRange,
+  type PrintSettings,
+} from '@opensheetjs/core';
+import type { XlsxName } from './defined-name-mapping.js';
+
+const paperByCode = { '1': 'letter', '9': 'A4', '11': 'A5' } as const;
+const codeByPaper = { letter: 1, A4: 9, A5: 11 } as const;
+const areaName = '_xlnm.Print_Area';
+const titlesName = '_xlnm.Print_Titles';
+export type PrintNameKind = 'area' | 'titles';
+type Fields = ReadonlyMap<string, string>;
+export type WorksheetPrintSource = {
+  pageSetup?: Fields;
+  pageSetupProperties?: Fields;
+  rowBreaks?: { fields: Fields; entries: Fields[] };
+  colBreaks?: { fields: Fields; entries: Fields[] };
+};
+
+export const printNameKind = (name: string): PrintNameKind | undefined =>
+  name.toLowerCase() === areaName.toLowerCase()
+    ? 'area'
+    : name.toLowerCase() === titlesName.toLowerCase()
+      ? 'titles'
+      : undefined;
+
+const sheetQualifier = (name: string) => `'${name.replaceAll("'", "''")}'!`;
+const cell = (row: number, col: number) => `$${columnName(col)}$${row + 1}`;
+
+export function printDefinedNames(
+  settings: PrintSettings,
+  sheet: string,
+  index: number,
+): XlsxName[] {
+  const result: XlsxName[] = [];
+  const prefix = sheetQualifier(sheet);
+  if (settings.range) {
+    const { startRow, startColumn, endRow, endColumn } = settings.range;
+    result.push({
+      Name: areaName,
+      Sheet: index,
+      Ref: `${prefix}${cell(startRow, startColumn)}:${cell(endRow - 1, endColumn - 1)}`,
+    });
+  }
+  const titles: string[] = [];
+  if (settings.repeatRows) {
+    const [start, end] = settings.repeatRows;
+    titles.push(`${prefix}$${start + 1}:$${end}`);
+  }
+  if (settings.repeatColumns) {
+    const [start, end] = settings.repeatColumns;
+    titles.push(`${prefix}$${columnName(start)}:$${columnName(end - 1)}`);
+  }
+  if (titles.length) result.push({ Name: titlesName, Sheet: index, Ref: titles.join(',') });
+  return result;
+}
+
+type RawName = { name: string; scope: number | null; ref: string; callable: boolean };
+
+export function printNamesForSheet(
+  sheet: string,
+  index: number,
+  parsed: readonly XlsxName[],
+  raw: readonly RawName[] | undefined,
+) {
+  const verified = (kind: PrintNameKind) => {
+    const inputs = parsed.filter(
+      ({ Name, Sheet }) => Sheet === index && printNameKind(Name) === kind,
+    );
+    const originals = raw?.filter(
+      ({ name, scope }) => scope === index && printNameKind(name) === kind,
+    );
+    if (inputs.length !== 1 || originals?.length !== 1 || originals[0].callable) return;
+    const ref = inputs[0].Ref;
+    if (typeof ref === 'string' && ref.length <= 512 && ref === originals[0].ref)
+      return ref.trim().replace(/^=/, '');
+  };
+  const qualified = (ref: string) => {
+    const prefix = /^('(?:[^']|'')+'|[A-Za-z_][\w.]*)!/.exec(ref);
+    if (!prefix) return;
+    const name = prefix[1].startsWith("'")
+      ? prefix[1].slice(1, -1).replaceAll("''", "'")
+      : prefix[1];
+    if (name.toUpperCase() === sheet.toUpperCase()) return ref.slice(prefix[0].length);
+  };
+
+  const settings: PrintSettings = {};
+  const area = verified('area');
+  const target = area && qualified(area);
+  if (target && /^\$[A-Z]{1,3}\$[1-9]\d{0,5}(?::\$[A-Z]{1,3}\$[1-9]\d{0,5})?$/i.test(target)) {
+    try {
+      settings.range = parseRange(target);
+    } catch {
+      // An XLSX may name a larger print rectangle than OpenSheet can store.
+    }
+  }
+  const titles = verified('titles');
+  if (titles && settings.range) {
+    const spans: Pick<PrintSettings, 'repeatRows' | 'repeatColumns'> = {};
+    let remaining = titles;
+    for (let i = 0; i < 2; i++) {
+      const span = qualified(remaining);
+      if (!span) break;
+      const rows = /^\$([1-9]\d{0,5}):\$([1-9]\d{0,5})(,|$)/.exec(span);
+      const columns = /^\$([A-Z]{1,3}):\$([A-Z]{1,3})(,|$)/i.exec(span);
+      try {
+        if (rows && !spans.repeatRows) {
+          spans.repeatRows = [Number(rows[1]) - 1, Number(rows[2])];
+          checkPrintAxisBounds(
+            settings.range.startRow,
+            settings.range.endRow,
+            spans.repeatRows,
+            undefined,
+          );
+        } else if (columns && !spans.repeatColumns) {
+          spans.repeatColumns = [columnIndex(columns[1]), columnIndex(columns[2]) + 1];
+          checkPrintAxisBounds(
+            settings.range.startColumn,
+            settings.range.endColumn,
+            spans.repeatColumns,
+            undefined,
+          );
+        } else break;
+      } catch {
+        break;
+      }
+      const matched = (rows ?? columns)![0];
+      if (span.length === matched.length && !matched.endsWith(',')) {
+        Object.assign(settings, spans);
+        break;
+      }
+      remaining = span.slice(matched.length);
+    }
+  }
+  return settings;
+}
+
+const isTrue = (value: string | undefined) => value === '1' || value === 'true';
+const isFalse = (value: string | undefined) => value === '0' || value === 'false';
+const integer = (value: string | undefined) =>
+  value !== undefined && /^(?:0|[1-9]\d{0,6})$/.test(value) ? Number(value) : undefined;
+
+export function importPrintSetup(source: WorksheetPrintSource, settings: PrintSettings) {
+  const fields = source.pageSetup ?? new Map<string, string>();
+  const properties = source.pageSetupProperties ?? new Map<string, string>();
+  const fit = properties.get('fitToPage');
+  const paper = fields.get('paperSize');
+  const orientation = fields.get('orientation');
+  const scale = integer(fields.get('scale'));
+  const printerDefaults = fields.get('usePrinterDefaults');
+  if (
+    (printerDefaults !== undefined && !isFalse(printerDefaults)) ||
+    fields.has('r:id') ||
+    fields.has('paperHeight') ||
+    fields.has('paperWidth') ||
+    fields.has('paperUnits')
+  )
+    return false;
+  if (paper && Object.hasOwn(paperByCode, paper))
+    settings.paper = paperByCode[paper as keyof typeof paperByCode];
+  if (orientation === 'landscape' || orientation === 'portrait') settings.orientation = orientation;
+  const width = fields.get('fitToWidth');
+  const height = fields.get('fitToHeight');
+  if (isTrue(fit) && width === '1' && height === '0') settings.scale = 'fit-width';
+  if (
+    (isFalse(fit) || (fit === undefined && width === undefined && height === undefined)) &&
+    scale !== undefined &&
+    scale >= 60 &&
+    scale <= 150
+  )
+    settings.scale = scale;
+
+  return (
+    (paper === undefined || settings.paper !== undefined) &&
+    (orientation === undefined ||
+      orientation === 'default' ||
+      settings.orientation !== undefined) &&
+    (!fields.has('scale') || settings.scale !== undefined) &&
+    (fit === undefined || isFalse(fit) || settings.scale === 'fit-width') &&
+    ((width === undefined && height === undefined) ||
+      isFalse(fit) ||
+      settings.scale === 'fit-width') &&
+    [...properties.keys()].every((key) => key === 'fitToPage') &&
+    [...fields.keys()].every(
+      (key) =>
+        [
+          'paperSize',
+          'orientation',
+          'scale',
+          'fitToWidth',
+          'fitToHeight',
+          'usePrinterDefaults',
+        ].includes(key) ||
+        (key === 'pageOrder' && fields.get(key) === 'overThenDown'),
+    )
+  );
+}
+
+export function importPrintBreaks(source: WorksheetPrintSource, settings: PrintSettings) {
+  const { range } = settings;
+  if (!range) return false;
+  let complete = true;
+  for (const axis of ['row', 'column'] as const) {
+    const row = axis === 'row';
+    const group = row ? source.rowBreaks : source.colBreaks;
+    if (!group) continue;
+    const { entries, fields } = group;
+    const count = String(entries.length);
+    const values = entries.map((entry) => {
+      const max = integer(entry.get('max'));
+      return isTrue(entry.get('man')) &&
+        (entry.get('min') ?? '0') === '0' &&
+        max !== undefined &&
+        max >= (row ? range.endColumn : range.endRow) - 1 &&
+        [...entry.keys()].every((key) => ['id', 'min', 'max', 'man'].includes(key))
+        ? integer(entry.get('id'))
+        : undefined;
+    });
+    if (
+      entries.length > 200 ||
+      (fields.get('count') ?? count) !== count ||
+      (fields.get('manualBreakCount') ?? count) !== count ||
+      [...fields.keys()].some((key) => key !== 'count' && key !== 'manualBreakCount') ||
+      values.some((value) => value === undefined) ||
+      new Set(values).size !== values.length
+    ) {
+      complete = false;
+      continue;
+    }
+    const breaks = (values as number[]).sort((a, b) => a - b);
+    try {
+      if (row) {
+        checkPrintAxisBounds(range.startRow, range.endRow, settings.repeatRows, breaks);
+        if (breaks.length) settings.rowBreaks = breaks;
+      } else {
+        checkPrintAxisBounds(range.startColumn, range.endColumn, settings.repeatColumns, breaks);
+        if (breaks.length) settings.columnBreaks = breaks;
+      }
+    } catch {
+      complete = false;
+    }
+  }
+  return complete && Boolean(source.rowBreaks || source.colBreaks);
+}
+
+export function hasPrintWorksheetSettings(settings: PrintSettings) {
+  return (
+    settings.paper !== undefined ||
+    settings.orientation !== undefined ||
+    settings.scale !== undefined ||
+    Boolean(settings.rowBreaks?.length || settings.columnBreaks?.length)
+  );
+}
+
+export function patchWorksheetPrint(xml: string, settings: PrintSettings) {
+  const { paper, orientation, scale, rowBreaks, columnBreaks } = settings;
+  const setup = [
+    paper && `paperSize="${codeByPaper[paper]}"`,
+    orientation && `orientation="${orientation}"`,
+    scale === 'fit-width'
+      ? 'fitToWidth="1" fitToHeight="0"'
+      : scale !== undefined && `scale="${Math.round(scale)}"`,
+  ]
+    .filter(Boolean)
+    .join(' ');
+  const breakXml = (name: string, ids: number[] | undefined, max: number) =>
+    ids?.length
+      ? `<${name} count="${ids.length}" manualBreakCount="${ids.length}">${ids
+          .map((id) => `<brk id="${id}" min="0" max="${max}" man="1"/>`)
+          .join('')}</${name}>`
+      : '';
+  const layout =
+    `<pageSetup pageOrder="overThenDown"${setup ? ` ${setup}` : ''}/>` +
+    breakXml('rowBreaks', rowBreaks, 16383) +
+    breakXml('colBreaks', columnBreaks, 1048575);
+  const end = xml.search(/<(?:ignoredErrors>|drawing\s|legacyDrawing\s|\/worksheet>)/);
+  if (
+    end < 0 ||
+    !xml.endsWith('</worksheet>') ||
+    /<(?:pageSetup|rowBreaks|colBreaks)[\s/>]/.test(xml)
+  )
+    return;
+  const output = xml.slice(0, end) + layout + xml.slice(end);
+  if (scale !== 'fit-width') return output;
+  const anchor = output.indexOf('<dimension ');
+  if (anchor < 0 || /<sheetPr[\s/>]/.test(output)) return;
+  return (
+    output.slice(0, anchor) +
+    '<sheetPr><pageSetUpPr fitToPage="1"/></sheetPr>' +
+    output.slice(anchor)
+  );
+}

@@ -474,13 +474,9 @@ for (const fixture of ['source.xlsx', 'calc-saved.xlsx']) {
         .locator('#file')
         .setInputFiles({ name: fixture, mimeType: 'application/octet-stream', buffer });
       for (const text of [
-        'Print layout: Print paper, orientation and scaling settings are not imported',
-        'Print layout: Worksheet print areas are not imported',
-        'Print layout: Repeating print rows and columns are not imported',
         'Print layout: Print headers and footers are not imported',
-        'Print layout: Stored print page breaks are not imported',
         'Print layout: Print options such as gridlines, headings and centering are not imported',
-        'Fit report: Print paper, orientation and scaling settings are not imported',
+        'Fit report: Some XLSX page setup settings are not imported',
       ])
         await expect(review).toContainText(text);
       await expect(review).not.toContainText('ORDER REGISTER');
@@ -498,6 +494,35 @@ for (const fixture of ['source.xlsx', 'calc-saved.xlsx']) {
     await review.getByRole('button', { name: 'Import converted workbook' }).click();
     await expect(page.getByRole('tab', { name: 'Print layout', exact: true })).toBeVisible();
     expect(await readForPoll(page, 'E22')).toEqual([['excluded 22']]);
+    const settings = await page.evaluate(() =>
+      window.opensheet.getWorkbook().getSheets()[0].getPrintSettings(),
+    );
+    expect(settings).toMatchObject({ paper: 'A5', scale: 75, rowBreaks: [11], columnBreaks: [2] });
+    await page.locator('#export-xlsx').click();
+    const download = page.waitForEvent('download');
+    await review.getByRole('button', { name: 'Download converted XLSX' }).click();
+    const saved = await download;
+    const prior = await page.evaluate(() => window.opensheet.getWorkbook().id);
+    await page.locator('#file').setInputFiles({
+      name: 'print-layout-roundtrip.xlsx',
+      mimeType: 'application/octet-stream',
+      buffer: readFileSync((await saved.path())!),
+    });
+    // The mapped settings alone can be reimported without a compatibility approval.
+    await expect
+      .poll(
+        async () =>
+          (await review.isVisible()) ||
+          (await page.evaluate(() => window.opensheet.getWorkbook().id)) !== prior,
+      )
+      .toBe(true);
+    if (await review.isVisible())
+      await review.getByRole('button', { name: 'Import converted workbook' }).click();
+    await page.waitForFunction((id) => window.opensheet.getWorkbook().id !== id, prior);
+    expect(
+      await page.evaluate(() => window.opensheet.getWorkbook().getSheets()[0].getPrintSettings()),
+    ).toEqual(settings);
+
     await page.reload();
     await expect(page.getByRole('tab', { name: 'Fit report', exact: true })).toBeVisible();
     expect(await readForPoll(page, 'H25', 1)).toEqual([['Fit boundary']]);

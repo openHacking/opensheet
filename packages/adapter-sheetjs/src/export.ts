@@ -1,3 +1,4 @@
+import { hasPrintWorksheetSettings, printDefinedNames } from './xlsx-print.js';
 import {
   address,
   FileReader,
@@ -116,6 +117,7 @@ export function buildSheetJS(
   discardCellsOnTextBlock = false,
   captureVisualStyle?: (sheet: string, id: string, ref: string, style: CellStyle) => boolean,
   filters?: Map<string, WorksheetFilterExport>,
+  preservePrintXml = false,
 ): {
   workbook: SheetJSWorkbook;
   report: CompatibilityReport;
@@ -284,15 +286,29 @@ export function buildSheetJS(
         severity: 'warning',
         sheetId: id,
       });
-    if (sh.printSettings)
-      add(r, {
-        code: 'XLSX_PRINT_SETTINGS_NOT_EXPORTED',
-        feature: 'worksheet-print',
-        action: 'dropped',
-        severity: 'warning',
-        message: 'Saved worksheet print settings are not written to XLSX',
-        sheetId: id,
-      });
+    if (sh.printSettings) {
+      const names = printDefinedNames(sh.printSettings, sh.name, workbook.SheetNames.length - 1);
+      if (names.length) {
+        (workbook.Workbook.Names ??= []).push(...names);
+        add(r, {
+          code: 'XLSX_PRINT_NAMES_EXPORTED',
+          feature: 'worksheet-print',
+          action: 'preserved',
+          severity: 'info',
+          message: 'Worksheet print names written to XLSX',
+          sheetId: id,
+        });
+      }
+      if (!preservePrintXml && hasPrintWorksheetSettings(sh.printSettings))
+        add(r, {
+          code: 'XLSX_PRINT_SETTINGS_NOT_EXPORTED',
+          feature: 'worksheet-print',
+          action: 'dropped',
+          severity: 'warning',
+          message: 'Worksheet paper, scale and manual breaks require XLSX byte export',
+          sheetId: id,
+        });
+    }
     const hasFreeze = sh.freeze.rows > 0 || sh.freeze.columns > 0;
     const freezeDropped =
       hasFreeze &&

@@ -1,0 +1,290 @@
+{
+  "workbookReader": "openpyxl 3.1.5",
+  "printer": "LibreOffice 26.8.2.2 9dea406ab7695df6325b11b0e19fdca8db4b7276",
+  "pdfReader": "PyMuPDF 1.28.0",
+  "artifacts": {
+    "fit-width-source.xlsx": {
+      "sha256": "3ac107d4881d706f094232ea547cfba01cc3afa371ccdc03bca8cc53e4664db9",
+      "printArea": "'Fit labels'!$A$1:$H$90",
+      "rowTitles": "$1:$1",
+      "columnTitles": null,
+      "paperSize": 9,
+      "orientation": "portrait",
+      "scale": null,
+      "fitToPage": true,
+      "fitToWidth": 1,
+      "fitToHeight": 0,
+      "rowBreakIds": [],
+      "columnBreakIds": [],
+      "pdfPageSizesPt": [
+        [
+          595.3,
+          841.89
+        ],
+        [
+          595.3,
+          841.89
+        ]
+      ],
+      "matchedPrintValues": 728,
+      "lastBodyRowByPage": [
+        63,
+        90
+      ],
+      "outsideValueRetained": "OUTSIDE_FIT_AREA"
+    },
+    "roundtrip-calc-input.xlsx": {
+      "sha256": "4dd29e326c2aa7b8688bdc556e3f8c3ab4279298d5e9fd705b36f12777addb21",
+      "printArea": "'Print layout'!$A$1:$D$20",
+      "rowTitles": "$1:$1",
+      "columnTitles": "$A:$A",
+      "paperSize": 11,
+      "orientation": "landscape",
+      "scale": 75,
+      "fitToPage": null,
+      "fitToWidth": null,
+      "fitToHeight": null,
+      "rowBreakIds": [
+        11
+      ],
+      "columnBreakIds": [
+        2
+      ],
+      "pdfPageSizesPt": [
+        [
+          595.3,
+          419.56
+        ],
+        [
+          595.3,
+          419.56
+        ],
+        [
+          595.3,
+          419.56
+        ],
+        [
+          595.3,
+          419.56
+        ],
+        [
+          612.0,
+          792.0
+        ],
+        [
+          595.3,
+          841.89
+        ]
+      ],
+      "matchedPrintValues": 105,
+      "outsideValueRetained": "excluded 22",
+      "secondaryValueRetained": "Fit boundary"
+    },
+    "roundtrip-fit-width.xlsx": {
+      "sha256": "b2920fec98c9df75166311691eb9bf8aa8b4cd125d160375d01916c75a7c3370",
+      "printArea": "'Fit labels'!$A$1:$H$90",
+      "rowTitles": "$1:$1",
+      "columnTitles": null,
+      "paperSize": 9,
+      "orientation": "portrait",
+      "scale": null,
+      "fitToPage": true,
+      "fitToWidth": 1,
+      "fitToHeight": 0,
+      "rowBreakIds": [],
+      "columnBreakIds": [],
+      "pdfPageSizesPt": [
+        [
+          595.3,
+          841.89
+        ],
+        [
+          595.3,
+          841.89
+        ]
+      ],
+      "matchedPrintValues": 728,
+      "lastBodyRowByPage": [
+        70,
+        90
+      ],
+      "outsideValueRetained": "OUTSIDE_FIT_AREA"
+    },
+    "roundtrip-fixed.xlsx": {
+      "sha256": "2d61ab06440df3f9b99ab1579cceb1fd23988333e968fc9d5c835ef3beb94374",
+      "printArea": "'Print layout'!$A$1:$D$20",
+      "rowTitles": "$1:$1",
+      "columnTitles": "$A:$A",
+      "paperSize": 11,
+      "orientation": "landscape",
+      "scale": 75,
+      "fitToPage": null,
+      "fitToWidth": null,
+      "fitToHeight": null,
+      "rowBreakIds": [
+        11
+      ],
+      "columnBreakIds": [
+        2
+      ],
+      "pdfPageSizesPt": [
+        [
+          595.3,
+          419.56
+        ],
+        [
+          595.3,
+          419.56
+        ],
+        [
+          595.3,
+          419.56
+        ],
+        [
+          595.3,
+          419.56
+        ],
+        [
+          595.3,
+          841.89
+        ],
+        [
+          595.3,
+          841.89
+        ]
+      ],
+      "matchedPrintValues": 105,
+      "outsideValueRetained": "excluded 22",
+      "secondaryValueRetained": "Fit boundary"
+    },
+    "roundtrip-calc-input-calc-saved.xlsx": {
+      "sha256": "583f7ceeb1c4688519d87baa75e28051e3c25b4310a6535f1770f3726f00cd8f",
+      "printArea": "'Print layout'!$A$1:$D$20",
+      "rowTitles": "$1:$1",
+      "columnTitles": "$A:$A",
+      "paperSize": 11,
+      "orientation": "landscape",
+      "scale": 75,
+      "fitToPage": false,
+      "fitToWidth": 1,
+      "fitToHeight": 1,
+      "rowBreakIds": [
+        11
+      ],
+      "columnBreakIds": [
+        2
+      ],
+      "pdfPageSizesPt": [
+        [
+          595.3,
+          419.56
+        ],
+        [
+          595.3,
+          419.56
+        ],
+        [
+          595.3,
+          419.56
+        ],
+        [
+          595.3,
+          419.56
+        ],
+        [
+          612.0,
+          792.0
+        ],
+        [
+          595.3,
+          841.89
+        ]
+      ],
+      "matchedPrintValues": 105,
+      "outsideValueRetained": "excluded 22",
+      "secondaryValueRetained": "Fit boundary"
+    },
+    "roundtrip-fit-width-calc-saved.xlsx": {
+      "sha256": "348a0a052f2cafa7afee6b44d413c9e935bb9e9b2c6b4bd51a291444ef382543",
+      "printArea": "'Fit labels'!$A$1:$H$90",
+      "rowTitles": "$1:$1",
+      "columnTitles": null,
+      "paperSize": 9,
+      "orientation": "portrait",
+      "scale": 100,
+      "fitToPage": true,
+      "fitToWidth": 1,
+      "fitToHeight": 0,
+      "rowBreakIds": [],
+      "columnBreakIds": [],
+      "pdfPageSizesPt": [
+        [
+          595.3,
+          841.89
+        ],
+        [
+          595.3,
+          841.89
+        ]
+      ],
+      "matchedPrintValues": 728,
+      "lastBodyRowByPage": [
+        70,
+        90
+      ],
+      "outsideValueRetained": "OUTSIDE_FIT_AREA"
+    },
+    "roundtrip-fixed-calc-saved.xlsx": {
+      "sha256": "3a4da5a3cb2f5a9f887de8d652cdc5a02b9e51ad01fff2201abe6baec610e1b0",
+      "printArea": "'Print layout'!$A$1:$D$20",
+      "rowTitles": "$1:$1",
+      "columnTitles": "$A:$A",
+      "paperSize": 11,
+      "orientation": "landscape",
+      "scale": 75,
+      "fitToPage": false,
+      "fitToWidth": 1,
+      "fitToHeight": 1,
+      "rowBreakIds": [
+        11
+      ],
+      "columnBreakIds": [
+        2
+      ],
+      "pdfPageSizesPt": [
+        [
+          595.3,
+          419.56
+        ],
+        [
+          595.3,
+          419.56
+        ],
+        [
+          595.3,
+          419.56
+        ],
+        [
+          595.3,
+          419.56
+        ],
+        [
+          595.3,
+          841.89
+        ],
+        [
+          595.3,
+          841.89
+        ]
+      ],
+      "matchedPrintValues": 105,
+      "outsideValueRetained": "excluded 22",
+      "secondaryValueRetained": "Fit boundary"
+    }
+  },
+  "reproduction": [
+    "Import source.xlsx, calc-saved.xlsx, or fit-width-source.xlsx with SheetJS bookFiles, sheetStubs, and cellStyles, and call fromSheetJSWithRules followed by writeXlsx.",
+    "Open the exported XLSX in LibreOffice Calc, save again as XLSX, and print the original, export and Calc save with headless PDF export.",
+    "Compare text and page sizes in PyMuPDF. Render with pdftoppm and inspect values, repeated titles and pagination."
+  ]
+}

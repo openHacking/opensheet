@@ -1,3 +1,4 @@
+import type { WorksheetPrintSource } from './xlsx-print.js';
 import {
   LIMITS,
   OpenSheetError,
@@ -1717,11 +1718,11 @@ export type WorksheetStructure = {
   filter?: { address?: string; native?: ImportedFilter; hiddenRows?: number[] };
   sorts: { address?: string }[];
   incomplete?: boolean;
-  print?: { settings: Set<PrintSetting>; incomplete: boolean };
+  print?: { settings: Set<PrintSetting>; incomplete: boolean; source: WorksheetPrintSource };
 };
 
 const printMessages = {
-  XLSX_PRINT_PAGE_SETUP_DROPPED: 'Print paper, orientation and scaling settings are not imported',
+  XLSX_PRINT_PAGE_SETUP_DROPPED: 'Some XLSX page setup settings are not imported',
   XLSX_PRINT_OPTIONS_DROPPED:
     'Print options such as gridlines, headings and centering are not imported',
   XLSX_PRINT_HEADER_FOOTER_DROPPED: 'Print headers and footers are not imported',
@@ -1747,24 +1748,34 @@ function inspectWorksheetPrint(xml: string): WorksheetStructure['print'] {
   ]);
   const root = directXmlChildren(xml, 'worksheet', 16, (name) => groups.has(name), 256 * 1024);
   const settings = new Set<PrintSetting>();
-  if (!root) return { settings, incomplete: true };
+  const source: WorksheetPrintSource = {};
+  if (!root) return { settings, incomplete: true, source };
   if (root.fields.get('xmlns') !== mainNamespace) return;
   let incomplete = false;
+  const seen = new Set<string>();
   for (const child of root.children) {
     if (!child.fields) {
       incomplete = true;
       continue;
     }
     if (child.fields.has('xmlns')) continue;
+    if (seen.has(child.name)) incomplete = true;
+    seen.add(child.name);
     switch (child.name) {
       case 'pageSetup':
         if (child.fields.size) settings.add('XLSX_PRINT_PAGE_SETUP_DROPPED');
+        if (child.body.trim()) incomplete = true;
+        else source.pageSetup = child.fields;
         break;
       case 'sheetPr': {
         const outer = directXmlChildren(child.xml, 'sheetPr', 1, (name) => name === 'pageSetUpPr');
         if (!outer) incomplete = true;
         const setup = outer?.children[0]?.fields;
-        if (setup?.size && !setup.has('xmlns')) settings.add('XLSX_PRINT_PAGE_SETUP_DROPPED');
+        if (setup?.size && !setup.has('xmlns')) {
+          settings.add('XLSX_PRINT_PAGE_SETUP_DROPPED');
+          if (outer?.children[0].body.trim()) incomplete = true;
+          else source.pageSetupProperties = setup;
+        }
         break;
       }
       case 'printOptions':
@@ -1803,15 +1814,27 @@ function inspectWorksheetPrint(xml: string): WorksheetStructure['print'] {
         break;
       case 'rowBreaks':
       case 'colBreaks': {
-        const breaks = directXmlChildren(child.xml, child.name, 1024, (name) => name === 'brk');
+        const breaks = directXmlChildren(child.xml, child.name, 1024);
         if (!breaks) incomplete = true;
-        if (breaks?.children.some(({ fields }) => fields?.has('id') && !fields.has('xmlns')))
+        if (breaks?.children.length) {
           settings.add('XLSX_PRINT_PAGE_BREAKS_DROPPED');
+          if (
+            breaks.children.every(
+              ({ name, fields, body }) =>
+                name === 'brk' && fields && !fields.has('xmlns') && !body.trim(),
+            )
+          ) {
+            source[child.name] = {
+              fields: child.fields,
+              entries: breaks.children.map(({ fields }) => fields!),
+            };
+          } else incomplete = true;
+        }
         break;
       }
     }
   }
-  if (settings.size || incomplete) return { settings, incomplete };
+  if (settings.size || incomplete) return { settings, incomplete, source };
 }
 
 const importedFilterOperators = new Map<string, keyof typeof orderedFilterOperators>(

@@ -1,5 +1,13 @@
 # Verification
 
+## XLSX print settings round trip (2026-12-05)
+
+An openpyxl workbook and its LibreOffice 26.8.2.2 save import the same A5 landscape paper, 75% scale, area, row and column titles, and two manual breaks. OpenSheet exports those fields, and independent openpyxl readback verifies them in the candidate files and their Calc saves. Calc prints four A5 landscape pages for the register in the OpenSheet page order. They contain all 105 expected values with the repeated titles. The two other worksheets still print, but the source's fit-to-one-page settings are reported as omitted. The exported register omits its source header, footer, gridlines and centering. The excluded worksheet value remains intact. [Workbooks and PDF observations](../benchmarks/xlsx-print-layout-2026-12-05/xlsx-roundtrip.json).
+
+A separate fit-width workbook prints all 728 expected values, including titles, across two A4 pages. The first page ends at row 63 in the source and row 70 in the export and its Calc save. The reader retains the fit-width setting through both saves. Excel can disregard manual breaks while fitting a sheet, and desktop Excel execution remains unverified. [Excel fit-to-width behavior](https://support.microsoft.com/en-us/excel/scale-the-sheet-size-for-printing-in-excel-for-mac).
+
+Chromium, Firefox and WebKit import both fixed-scale files through the compatibility dialog, download XLSX, reimport the result and reopen it. Adapter tests cover mismatched raw and parsed names, punctuation in sheet names, partial manual breaks, missing worksheet bindings, and a compressed writer that can retain print names while reporting missing worksheet XML. [Adapter tests](../tests/interop.test.ts), [Browser tests](../tests/e2e/xlsx-rule-loss.spec.ts).
+
 ## Saved worksheet print settings (2026-12-05)
 
 The worksheet settings use native metadata. Adapter tests verify editing, no-op history, preserved redo, row and column changes, history audit, local reopen, JSON and binary import, and migration-backup verification. An invalid range is rejected before it can replace saved settings. The preceding build's native reader accepted backups without the field and rejected an otherwise valid backup containing the new field. Worksheet print settings currently generate an XLSX compatibility loss in both object and byte export. [Core tests](../tests/print-settings.test.ts).

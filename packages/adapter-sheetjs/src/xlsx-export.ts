@@ -1,3 +1,4 @@
+import { hasPrintWorksheetSettings, patchWorksheetPrint } from './xlsx-print.js';
 import {
   address,
   OpenSheetError,
@@ -153,6 +154,11 @@ export function writeXlsx(
   const baseStyles = planBaseStyleExport();
   const filters = new Map<string, WorksheetFilterExport>();
   const patchedFilters = new Set<string>();
+  const printSheets = input.sheets.filter(
+    (sheet) => sheet.printSettings && hasPrintWorksheetSettings(sheet.printSettings),
+  );
+  const printSettings = new Map(printSheets.map((sheet) => [sheet.name, sheet.printSettings!]));
+  const patchedPrints = new Set<string>();
   const conditionals = new Map<
     string,
     { id: string; plan: ReturnType<typeof planConditionalExport> }
@@ -194,13 +200,37 @@ export function writeXlsx(
         address: address(plan.range.startRow, plan.range.startColumn),
       });
     }
+    for (const sheet of printSheets) {
+      const available = status === 'preflight' || patchedPrints.has(sheet.name);
+      const scale = sheet.printSettings?.scale;
+      const approximated =
+        scale === 'fit-width' || (typeof scale === 'number' && !Number.isInteger(scale));
+      add(report, {
+        code: !available
+          ? 'XLSX_PRINT_SETTINGS_NOT_EXPORTED'
+          : approximated
+            ? 'XLSX_PRINT_SCALE_APPROXIMATED'
+            : 'XLSX_PRINT_SETTINGS_EXPORTED',
+        feature: 'worksheet-print',
+        action: !available ? 'dropped' : approximated ? 'approximated' : 'preserved',
+        severity: available && !approximated ? 'info' : 'warning',
+        message: !available
+          ? 'Worksheet paper, scale or manual breaks could not be written to XLSX'
+          : scale === 'fit-width'
+            ? 'XLSX fit to width may paginate differently or override manual breaks'
+            : approximated
+              ? 'XLSX fixed print scale was rounded to a whole percentage'
+              : 'Worksheet print settings written to XLSX',
+        sheetId: sheet.id,
+      });
+    }
     finish(report, options);
     return report;
   };
   if (input.sheets.some((sheet) => unsupportedXlsxSheetName(sheet.name))) {
     // Preserve the complete compatibility report without retaining a second,
     // fully materialized copy of all cells in a SheetJS worksheet.
-    const rejected = buildSheetJS(input, relaxed, true, true);
+    const rejected = buildSheetJS(input, relaxed, true, true, false, undefined, undefined, true);
     prepareRules(planListRanges(rejected.workbook).add);
     throw new OpenSheetError(
       'UNSUPPORTED_FEATURE',
@@ -208,7 +238,16 @@ export function writeXlsx(
       complete(rejected.report, 'preflight'),
     );
   }
-  const prepared = buildSheetJS(input, relaxed, true, false, true, baseStyles.capture, filters);
+  const prepared = buildSheetJS(
+    input,
+    relaxed,
+    true,
+    false,
+    true,
+    baseStyles.capture,
+    filters,
+    true,
+  );
   const listRanges = planListRanges(prepared.workbook);
   prepareRules(listRanges.add);
   if (prepared.xlsxTextTooLong)
@@ -225,6 +264,11 @@ export function writeXlsx(
     if (
       incompatible ||
       filters.size > 0 ||
+      printSheets.some(
+        ({ printSettings }) =>
+          printSettings?.scale === 'fit-width' ||
+          (typeof printSettings?.scale === 'number' && !Number.isInteger(printSettings.scale)),
+      ) ||
       Array.from(baseStyles.sheets.values()).some(({ omitted }) => omitted > 0) ||
       Array.from(validations.values()).some(
         ({ plan }) => plan.mapped < plan.total || plan.lists > 0 || plan.textLengths > 0,
@@ -269,7 +313,7 @@ export function writeXlsx(
   // playground's input limit while dropping features that require patching.
   if (original.byteLength > 20 * 1024 * 1024) {
     const fallback = freezes.size
-      ? buildSheetJS(input, relaxed, false, true, false, () => false, filters).report
+      ? buildSheetJS(input, relaxed, false, true, false, () => false, filters, true).report
       : prepared.report;
     const report = complete(fallback, 'skipped');
     if (attachedLists) listRanges.detach();
@@ -286,6 +330,7 @@ export function writeXlsx(
     !sheetsWithValidationXml &&
     !sheetsWithConditionalXml &&
     !filters.size &&
+    !printSettings.size &&
     !baseStyles.hasTargets()
   )
     return { bytes: original, report: complete(prepared.report, 'skipped') };
@@ -295,7 +340,7 @@ export function writeXlsx(
       bytes: attachedLists ? bytes(writer.write(prepared.workbook, writeOptions)) : original,
       report: complete(
         freezes.size
-          ? buildSheetJS(input, relaxed, false, true, false, () => false, filters).report
+          ? buildSheetJS(input, relaxed, false, true, false, () => false, filters, true).report
           : prepared.report,
         'skipped',
       ),
@@ -340,7 +385,8 @@ export function writeXlsx(
     !freezes.size &&
     !sheetsWithValidationXml &&
     !sheetsWithConditionalXml &&
-    !filters.size
+    !filters.size &&
+    !printSettings.size
   )
     return { bytes: original, report: complete(prepared.report, 'skipped') };
   let stylesheet = basePatch?.stylesheet ?? originalStyles;
@@ -372,7 +418,8 @@ export function writeXlsx(
     const conditional = conditionals.get(name)?.plan.xml;
     const filter = filters.get(name);
     const styled = basePatch?.worksheets.get(path);
-    if (!freeze && !validation && !conditional && !styled && !filter) continue;
+    const print = printSettings.get(name);
+    if (!freeze && !validation && !conditional && !styled && !filter && !print) continue;
     let xml = styled ?? generatedXml(files, path);
     if (freeze) {
       const index = xml.indexOf(needle);
@@ -403,6 +450,13 @@ export function writeXlsx(
       if (patched) {
         xml = patched;
         patchedFilters.add(name);
+      }
+    }
+    if (print) {
+      const patched = patchWorksheetPrint(xml, print);
+      if (patched) {
+        xml = patched;
+        patchedPrints.add(name);
       }
     }
     writer.CFB.utils.cfb_add(archive, `/${path}`, new TextEncoder().encode(xml));

@@ -8,9 +8,7 @@ SheetJS reads/writes file containers; OpenSheet owns the editable model and UI. 
 
 The interoperability corpus indexes the XLSX profiles for cell styles, conditional formatting and validation. Its entries link the independent-reader artifacts and show which mapped properties and compatibility outcomes CI verifies. [Corpus and readback procedure](../tests/fixtures/interop/README.md).
 
-The compatibility report identifies omitted XLSX print layout settings, including page size, orientation, scaling, print gridlines, headings, centering, headers and footers, stored page breaks, print areas and repeated titles. Worksheet layout details require the original XLSX parts. Parsed print-area and print-title names can also be reported in object-only conversion. Strict conversion rejects these losses. Cells outside a print area remain in the imported worksheet. [Print layout verification](verification.md#xlsx-print-layout-loss-reporting-2026-12-05).
-
-Native worksheets save print settings for standalone HTML and browser PDF output. XLSX export reports their omission and strict mode refuses the conversion. [Saved print settings](verification.md#saved-worksheet-print-settings-2026-12-05).
+Verified worksheet XML and workbook names preserve one absolute, sheet-local print rectangle, row and column titles, A4/A5/Letter paper, orientation, fixed integer scale from 60% to 150%, fit to one page wide, and manual breaks spanning that print area. Settings feed standalone browser printing and XLSX export. The object writer emits reserved print names. The byte writer adds worksheet settings when its archive can be patched. Fractional percentages are rounded on export. Fit to width and some print page orders are reported as approximations. Multi-area regions, printer-specific settings, unsupported scale or break profiles, and detected headers, margins and print options remain reported losses. Strict conversion refuses warnings and losses. [XLSX verification](verification.md#xlsx-print-settings-round-trip-2026-12-05).
 
 The [XLSX compatibility matrix](xlsx-compatibility.md) summarizes both conversion directions, the report limits and strict-mode behavior.
 
