@@ -1,5 +1,11 @@
 # Verification
 
+## Worksheet rule state model (2026-12-05)
+
+An independent 72-row model tracks which positions are guarded by a validation rule and a relative conditional formula. The same worksheet has an active numeric filter. The test uses seeds 71, 457 and 5903 with 28 generated choices per seed after fixed boundary operations. Chromium, Firefox and WebKit compare every cell, rule range, conditional style and filter result after edits, stable sorts, inserts at both rule boundaries and inside the rule, deletion of the formula anchor, undo, redo and reopen. Removing the entire covered interval removes both rules. Undo restores the rules and their effects. [Browser test](../tests/e2e/generated-worksheet-rules-state.spec.ts).
+
+The Worker reports writing all five staged sort rows across the physical page boundary before validation rejects the transaction. A preceding tag write in that transaction is rolled back. The IndexedDB head, record and ledger keys, and scratch contents match the pre-transaction snapshot. Reopen keeps the earlier undo's redo available and the redo restores the accepted stable sort.
+
 ## XLSX custom equality filters (2026-12-05)
 
 An openpyxl workbook distinguishes numeric 42 from text `42` and includes Boolean, blank and error cells. Its custom filters test numeric and text equality and inequality, a numeric exclusion paired with a lower bound, a text equality paired with a prefix, and escaped wildcard characters. Browser Workers verify the matching rows, editing a text ID to the number 42, undo, reopen and download. The compatibility report discloses typed matching differences and the omission of the unsupported `N?rth` pattern. [Mapping tests](../tests/xlsx-text-filter-values.test.ts), [browser tests](../tests/e2e/xlsx-text-filter.spec.ts).
