@@ -1,0 +1,357 @@
+{
+  "startedAt": "2026-12-05T06:59:22.950Z",
+  "commits": {
+    "baseline": "f3d34d322af3d9edf714f1e2407b6e2fa6846e12",
+    "candidate": "4fc9a5a2b67167a31e455f16f0f52d0b81a6b81c"
+  },
+  "source": {
+    "algorithm": "sha256-path-length-content-v1",
+    "files": 509,
+    "sha256": "52b6f50d98230912d56985d567cca2cf2fac1f49239d721c3f0a88a77c212bdb"
+  },
+  "browserName": "firefox",
+  "node": "v22.19.0",
+  "host": {
+    "cpu": "Apple M4",
+    "platform": "darwin/arm64/25.5.0"
+  },
+  "pairs": 3,
+  "samplesPerWorkload": 7,
+  "bundles": {
+    "baseline": "4e94812e132d5b99654a7cda03e659765ce22783d35ab889df7e60ca2b608080",
+    "candidate": "c7ebef79c15cee4d3d003808345f214158ccd51f2d91f7932bf21485a09549b5"
+  },
+  "samples": [
+    {
+      "pair": 0,
+      "variant": "baseline",
+      "revision": 0,
+      "verifiedCells": {
+        "maskedVertical": 66,
+        "maskedHorizontal": 11,
+        "emptyGap": 2,
+        "dense": 10000
+      },
+      "pagesRead": {
+        "maskedVertical": 64,
+        "maskedHorizontal": 9,
+        "emptyGap": 2,
+        "dense": 157
+      },
+      "elapsedMs": {
+        "maskedVertical": [
+          5,
+          5,
+          5,
+          5,
+          5,
+          4,
+          5
+        ],
+        "maskedHorizontal": [
+          1,
+          1,
+          0,
+          0,
+          0,
+          1,
+          1
+        ],
+        "emptyGap": [
+          9,
+          9,
+          10,
+          9,
+          10,
+          9,
+          9
+        ],
+        "dense": [
+          14,
+          14,
+          13,
+          14,
+          13,
+          14,
+          14
+        ]
+      }
+    },
+    {
+      "pair": 0,
+      "variant": "candidate",
+      "revision": 0,
+      "verifiedCells": {
+        "maskedVertical": 66,
+        "maskedHorizontal": 11,
+        "emptyGap": 2,
+        "dense": 10000
+      },
+      "pagesRead": {
+        "maskedVertical": 2,
+        "maskedHorizontal": 2,
+        "emptyGap": 2,
+        "dense": 157
+      },
+      "elapsedMs": {
+        "maskedVertical": [
+          0,
+          1,
+          1,
+          0,
+          1,
+          0,
+          0
+        ],
+        "maskedHorizontal": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          1
+        ],
+        "emptyGap": [
+          2,
+          3,
+          2,
+          3,
+          2,
+          3,
+          3
+        ],
+        "dense": [
+          13,
+          12,
+          13,
+          12,
+          13,
+          13,
+          12
+        ]
+      }
+    },
+    {
+      "pair": 1,
+      "variant": "candidate",
+      "revision": 0,
+      "verifiedCells": {
+        "maskedVertical": 66,
+        "maskedHorizontal": 11,
+        "emptyGap": 2,
+        "dense": 10000
+      },
+      "pagesRead": {
+        "maskedVertical": 2,
+        "maskedHorizontal": 2,
+        "emptyGap": 2,
+        "dense": 157
+      },
+      "elapsedMs": {
+        "maskedVertical": [
+          1,
+          0,
+          0,
+          1,
+          0,
+          1,
+          0
+        ],
+        "maskedHorizontal": [
+          0,
+          1,
+          0,
+          0,
+          0,
+          0,
+          1
+        ],
+        "emptyGap": [
+          2,
+          2,
+          2,
+          3,
+          3,
+          4,
+          2
+        ],
+        "dense": [
+          13,
+          13,
+          18,
+          19,
+          19,
+          17,
+          19
+        ]
+      }
+    },
+    {
+      "pair": 1,
+      "variant": "baseline",
+      "revision": 0,
+      "verifiedCells": {
+        "maskedVertical": 66,
+        "maskedHorizontal": 11,
+        "emptyGap": 2,
+        "dense": 10000
+      },
+      "pagesRead": {
+        "maskedVertical": 64,
+        "maskedHorizontal": 9,
+        "emptyGap": 2,
+        "dense": 157
+      },
+      "elapsedMs": {
+        "maskedVertical": [
+          5,
+          4,
+          5,
+          5,
+          5,
+          5,
+          5
+        ],
+        "maskedHorizontal": [
+          0,
+          1,
+          0,
+          1,
+          0,
+          1,
+          1
+        ],
+        "emptyGap": [
+          10,
+          9,
+          10,
+          9,
+          9,
+          9,
+          9
+        ],
+        "dense": [
+          14,
+          14,
+          13,
+          14,
+          14,
+          13,
+          14
+        ]
+      }
+    },
+    {
+      "pair": 2,
+      "variant": "baseline",
+      "revision": 0,
+      "verifiedCells": {
+        "maskedVertical": 66,
+        "maskedHorizontal": 11,
+        "emptyGap": 2,
+        "dense": 10000
+      },
+      "pagesRead": {
+        "maskedVertical": 64,
+        "maskedHorizontal": 9,
+        "emptyGap": 2,
+        "dense": 157
+      },
+      "elapsedMs": {
+        "maskedVertical": [
+          6,
+          5,
+          5,
+          4,
+          5,
+          4,
+          4
+        ],
+        "maskedHorizontal": [
+          0,
+          1,
+          1,
+          1,
+          1,
+          2,
+          1
+        ],
+        "emptyGap": [
+          9,
+          9,
+          9,
+          9,
+          8,
+          9,
+          9
+        ],
+        "dense": [
+          14,
+          14,
+          14,
+          13,
+          14,
+          14,
+          14
+        ]
+      }
+    },
+    {
+      "pair": 2,
+      "variant": "candidate",
+      "revision": 0,
+      "verifiedCells": {
+        "maskedVertical": 66,
+        "maskedHorizontal": 11,
+        "emptyGap": 2,
+        "dense": 10000
+      },
+      "pagesRead": {
+        "maskedVertical": 2,
+        "maskedHorizontal": 2,
+        "emptyGap": 2,
+        "dense": 157
+      },
+      "elapsedMs": {
+        "maskedVertical": [
+          0,
+          1,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "maskedHorizontal": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "emptyGap": [
+          3,
+          2,
+          2,
+          3,
+          3,
+          2,
+          3
+        ],
+        "dense": [
+          13,
+          13,
+          13,
+          13,
+          13,
+          13,
+          13
+        ]
+      }
+    }
+  ],
+  "browser": "155.0"
+}

@@ -1,5 +1,21 @@
 # Performance Lab protocol
 
+## Directional jump Worker latency (2026-12-05)
+
+Three alternating pairs per browser ran `f3d34d3` and `4fc9a5a` in fresh browser contexts. The harness bundles each commit's engine against the same surrounding source. Each Worker creates and reopens a workbook with decoded-page caching disabled, verifies all 10,079 stored inputs, and checks the destination and revision of every forward jump. One untimed request per path counts IndexedDB page reads. Seven requests per path time the engine with the probe removed. [Harness](../scripts/navigation-worker-paired.mjs).
+
+Values below are ranges of the three per-context medians in milliseconds. Firefox and WebKit quantize these samples to whole milliseconds. A reported zero is below timer resolution.
+
+| Browser | Vertical with neighbor data | Horizontal with neighbor data | 84,999-row jump across empty cells | 10,000 contiguous rows |
+| --- | ---: | ---: | ---: | ---: |
+| Chromium 153.0.8010.12 | 3.4 → 0.3 | 0.4–0.5 → 0.1 | 6.4–6.6 → 3.6–3.8 | 10.1–10.4 → 9.6–9.9 |
+| Firefox 155.0 | 5 → below resolution | 1 → below resolution | 9 → 2–3 | 14 → 13–18 |
+| WebKit 26.6 | 7–8 → ≤1 | 1 → below resolution | 6 → 3 | 19–20 → 19 |
+
+The masked paths read 64 and 9 pages at baseline and two each in the candidate. The gap and contiguous paths still read 2 and 157 pages respectively. The three Firefox candidate medians for the contiguous path were 13, 18 and 13 ms. These headless measurements use one local Apple M4 and exclude RPC, rendering, peak memory and reference devices. [Chromium samples](../benchmarks/navigation-worker-2026-12-05/chromium.json), [Firefox samples](../benchmarks/navigation-worker-2026-12-05/firefox.json), [WebKit samples](../benchmarks/navigation-worker-2026-12-05/webkit.json).
+
+Run `node scripts/navigation-worker-paired.mjs NEW.json f3d34d3 chromium 4fc9a5a` or select `firefox` or `webkit`.
+
 ## Page reads during directional data jumps (2026-12-05)
 
 Chromium, Firefox and WebKit ran the same fixture before and after the Worker change. Both versions reopened the workbook with page caching disabled. The fixture counts actual IndexedDB record requests and verifies exact destinations and revisions in both directions. The baseline at `f3d34d3` and the change produced the following counts per jump in each browser. [Worker probe](../tests/e2e/navigation-page-work.spec.ts).
@@ -9,7 +25,7 @@ Chromium, Firefox and WebKit ran the same fixture before and after the Worker ch
 | 4,096 rows with data in a neighboring column | 64 | 2 |
 | 288 columns with data in a neighboring row | 9 | 2 |
 
-The Worker consults the physical page's existing row and column masks before opening it. A page that may contain the target is still checked for a nonblank input. Older pointers with missing masks fall back to reading their pages. Tests verify merged anchors outside the target column, note-only cells, undo and redo, and old directories with absent masks. The cancellation test pauses a 100,000-row scan at its first Worker yield, aborts it and retries at the same revision. These measurements count reads on one fixture. Wall-clock latency and peak memory were unmeasured. [Legacy-page test](../tests/storage.test.ts), [cancellation test](../tests/e2e/keyboard-data-jump.spec.ts).
+The Worker consults the physical page's existing row and column masks before opening it. A page that may contain the target is still checked for a nonblank input. Older pointers with missing masks fall back to reading their pages. Tests verify merged anchors outside the target column, note-only cells, undo and redo, and old directories with absent masks. The cancellation test pauses a 100,000-row scan at its first Worker yield, aborts it and retries at the same revision. The paired run above measures latency for these two paths and the control workloads. [Legacy-page test](../tests/storage.test.ts), [cancellation test](../tests/e2e/keyboard-data-jump.spec.ts).
 
 ## Paired replacement timing and RSS (2026-12-05)
 
