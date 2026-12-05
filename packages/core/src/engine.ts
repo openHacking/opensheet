@@ -3407,7 +3407,7 @@ export class Engine {
     const mergeAnchorColumn = mergeDirty && target!.columnOrder[p.range.startColumn];
     for (const address of addresses) {
       const block = await this.block(address, head);
-      bytes += encodedBytes(block) * 4;
+      bytes += block.editPlanningBytes() * 4;
       assert(
         bytes <= 32 * 1024 * 1024,
         'LIMIT_EXCEEDED',

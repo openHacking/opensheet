@@ -33,6 +33,7 @@ import {
   writeBinary,
 } from '../packages/core/src/binary-file.js';
 import { parseWorkbookJSON } from '../packages/core/src/json-stream.js';
+import { encodedBytes } from '../packages/core/src/storage.js';
 const books: Workbook[] = [];
 afterEach(() => books.splice(0).forEach((book) => book.dispose()));
 const track = async (snapshot?: WorkbookSnapshot) => {
@@ -1245,6 +1246,33 @@ describe('native column files and binary pages', () => {
     ).toEqual(cells);
     expect(page.dependencies['0:3']).toBeTruthy();
     expect(Object.is((page.cell(0)!.input as { value: number }).value, -0)).toBe(true);
+  });
+  it('keeps the edit planning charge identical to expanded page JSON', () => {
+    const cells: Record<string, import('@opensheetjs/core').CellRecord> = {};
+    const empty = decodeBlock(encodeBlock({}, [], [], {}));
+    expect(empty.editPlanningBytes()).toBe(encodedBytes(empty));
+    for (let offset = 0; offset < 2048; offset++) {
+      const rowId = Math.floor(offset / 32);
+      const columnId = offset % 32;
+      cells[key(rowId, columnId)] = {
+        rowId,
+        columnId,
+        input:
+          offset % 3 === 0
+            ? { type: 'number', value: offset * -65536 }
+            : offset % 3 === 1
+              ? { type: 'string', value: `中文😀 "${offset}"\n` + String.fromCharCode(0xd800) }
+              : { type: 'formula', expression: `A1+${offset}` },
+        ...(offset % 7 === 0 ? { note: 'β\u0000🗒️', styleId: 'note' } : {}),
+      };
+    }
+    const page = decodeBlock(encodeBlock(cells, [], [], {}));
+    expect(page.editPlanningBytes()).toBe(encodedBytes(page));
+    const sparse = decodeBlock(encodeBlock({ '0:0': cells['0:0'] }, [], [], {}));
+    for (const candidate of [empty, sparse, page]) {
+      candidate.scanOffsets();
+      expect(candidate.editPlanningBytes()).toBe(encodedBytes(candidate));
+    }
   });
   it('preserves valid inline scalar columns in native pages', () => {
     const bytes = encodeBlock(

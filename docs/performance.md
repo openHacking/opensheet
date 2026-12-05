@@ -1,5 +1,19 @@
 # Performance Lab protocol
 
+## Edit planning byte counts for packed pages (2026-12-05)
+
+The local edit path charged each loaded page at four times its expanded JSON byte length. Packed buffers and index arrays account for most of the expanded JSON on dense pages. The estimator now counts each unsigned typed-array entry while serializing the remaining metadata as before. Its charge matches expanded JSON for empty, sparse and dense mixed pages, including Unicode, formulas and an index created by a prior scan. Three browsers reject a two-page edit at the existing 32 MiB working-set limit and reclaim an earlier staged write in that transaction.
+
+Three alternating pairs per browser edit 32 distinct cold pages in a generated 65,536-cell workbook. The control restores the full-page JSON sizing call. Each sample measures Worker execution through durable publication and verifies the full fixture before and after reopen and the edited cells after undo and redo. The table shows the range of total milliseconds for the 32 edits. Firefox was slower in one of three pairs.
+
+| Browser | Expanded JSON | Direct byte count |
+| --- | ---: | ---: |
+| Chromium | 233.4–235.6 | 190.6–195.3 |
+| Firefox | 177–251 | 161–192 |
+| WebKit | 240–243 | 146–148 |
+
+These are headless Apple M4 measurements with a zero-sized Worker page cache. They exclude the renderer, background compaction, peak memory and reference devices. [Raw samples](../benchmarks/dispersed-edit-paired-2026-12-05.json), [harness](../scripts/dispersed-edit-benchmark.mjs).
+
 ## Paired timing for native binary export (2026-12-05)
 
 Three alternating pairs per browser compare the codec from `bd66c7b` with `dafa151`. Each fresh context runs `Workbook.streamBinary()` against a real storage Worker and IndexedDB. The 32-page workbook contains 65,536 cells. Half of the pages require a style ID remap and half have an imported formula cache. The harness finishes pending storage compaction before each phase, then exports once to warm up and three times for measurement at the imported revision and again after a cell edit. [Harness](../scripts/native-export-browser-paired.mjs).

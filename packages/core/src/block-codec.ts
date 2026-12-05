@@ -199,6 +199,21 @@ export function encodeBlock(
   }
   return result;
 }
+// JSON renders unsigned typed arrays as objects with decimal keys and values.
+// Count their entries without creating the expanded JSON strings.
+function typedArrayJSONEntriesBytes(array: Uint8Array | Uint16Array) {
+  let bytes = Math.max(0, array.length - 1);
+  for (let start = 0, boundary = 10, digits = 1; start < array.length; boundary *= 10, digits++) {
+    const end = Math.min(boundary, array.length);
+    bytes += (end - start) * (digits + 3);
+    start = end;
+  }
+  for (let i = 0; i < array.length; i++) {
+    const value = array[i];
+    bytes += value < 10 ? 1 : value < 100 ? 2 : value < 1000 ? 3 : value < 10000 ? 4 : 5;
+  }
+  return bytes;
+}
 export class ColumnPage {
   readonly dependencies: Record<string, unknown> = {};
   readonly row: number;
@@ -216,6 +231,23 @@ export class ColumnPage {
   private orderedOffsets?: Uint16Array;
   get bytes() {
     return this.decodedBytes + (this.orderedOffsets?.byteLength ?? 0);
+  }
+  editPlanningBytes() {
+    const { buffer, columns, orderedOffsets, ...rest } = this;
+    // Preserve the existing JSON-based edit budget, including sparse metadata and
+    // any offset index populated by an earlier scan.
+    const skeleton = {
+      ...rest,
+      buffer: {},
+      columns: columns.map(({ name }) => ({ name, positions: {} })),
+      ...(orderedOffsets ? { orderedOffsets: {} } : {}),
+    };
+    return (
+      encoder.encode(JSON.stringify(skeleton)).byteLength +
+      typedArrayJSONEntriesBytes(buffer) +
+      columns.reduce((total, column) => total + typedArrayJSONEntriesBytes(column.positions), 0) +
+      (orderedOffsets ? typedArrayJSONEntriesBytes(orderedOffsets) : 0)
+    );
   }
   constructor(readonly buffer: Uint8Array) {
     assert(
