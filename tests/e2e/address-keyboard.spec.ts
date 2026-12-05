@@ -1,4 +1,133 @@
 import { expect, test } from '@playwright/test';
+import type { Selection } from '@opensheetjs/core';
+
+declare global {
+  interface Window {
+    goToSelections: Selection[];
+  }
+}
+
+test('cross-sheet Go To publishes and paints only the distant destination', async ({ page }) => {
+  await page.setViewportSize({ width: 480, height: 844 });
+  await page.goto('/#budget');
+  await expect(page.locator('#scene-title')).toHaveText('Budget Simulator');
+  const saved = await page.evaluate(async () => {
+    const app = window.opensheet;
+    const book = app.getWorkbook();
+    const [origin] = book.getSheets();
+    const target = await book.addSheet('Large Data', { rows: 100_000, columns: 80 });
+    const merged = target.range('CA99999:CB100000');
+    await target.setFreeze(1, 1);
+    await target.setColumnWidth(0, 42);
+    await target.setColumnWidth(78, 48);
+    await target.setColumnWidth(79, 48);
+    await target.setRowHidden(4, true);
+    await target.setColumnHidden(4, true);
+    await target.range('CA99999').setStyle({ background: '#ff00ff' });
+    await target.range('CA99999').setValues([['Distant value']]);
+    await merged.merge();
+    app.getGrid()!.setZoom(2);
+    app.setMode('read');
+    window.goToSelections = [];
+    app.selection.onChange((selection) => window.goToSelections.push(selection));
+    return {
+      origin: { id: origin.id, name: origin.name, rows: origin.rowCount },
+      destination: { sheetId: target.id, ...merged.bounds },
+      revision: book.revision,
+    };
+  });
+  const grid = page.getByRole('grid', { name: 'Spreadsheet', exact: true });
+  await grid.focus();
+  await grid.press('Control+g');
+  const box = page.getByRole('textbox', { name: 'Cell address' });
+  await box.fill("'Large Data'!CB100000");
+  await box.press('Enter');
+  await expect(grid).toBeFocused();
+  await expect(box).toHaveValue('CA99999:CB100000');
+  await expect(page.getByRole('tab', { name: 'Large Data', exact: true })).toHaveAttribute(
+    'aria-selected',
+    'true',
+  );
+  expect(await page.evaluate(() => window.goToSelections)).toEqual([saved.destination]);
+
+  const visible = await page.evaluate(
+    async ({ row, column, sheetId }) => {
+      const app = window.opensheet;
+      const grid = app.getGrid()!;
+      await grid.ready();
+      const scroll = grid.scroller;
+      const { x, y } = grid['position'](row, column);
+      const canvas = document.querySelector<HTMLCanvasElement>('.os-canvas')!;
+      const context = canvas.getContext('2d')!;
+      const data = context.getImageData(
+        Math.round((x + 32) * devicePixelRatio),
+        Math.round((y + 24) * devicePixelRatio),
+        1,
+        1,
+      ).data;
+      return {
+        left: x,
+        top: y,
+        remainingWidth: scroll.clientWidth - x,
+        remainingHeight: scroll.clientHeight - y,
+        scrolled: scroll.scrollTop > 5_000_000 && scroll.scrollLeft > 10_000,
+        value: app.getWorkbook().peekDisplay(sheetId, row, column),
+        pixel: [...data],
+      };
+    },
+    {
+      row: saved.destination.startRow,
+      column: saved.destination.startColumn,
+      sheetId: saved.destination.sheetId,
+    },
+  );
+  expect(visible.left).toBeGreaterThanOrEqual(48 + 84);
+  expect(visible.top).toBeGreaterThanOrEqual(30 + 60);
+  // The browser may round a scroll position to the nearest device pixel.
+  expect(visible.remainingWidth).toBeGreaterThanOrEqual(192 - 1);
+  expect(visible.remainingHeight).toBeGreaterThanOrEqual(120 - 1);
+  expect(visible).toMatchObject({ scrolled: true, value: 'Distant value' });
+  expect(visible.pixel[0]).toBeGreaterThan(230);
+  expect(visible.pixel[1]).toBeLessThan(30);
+  expect(visible.pixel[2]).toBeGreaterThan(230);
+
+  const invalid = await page.evaluate(({ id, rows }) => {
+    const app = window.opensheet;
+    const scroll = app.getGrid()!.scroller;
+    const before = [scroll.scrollTop, scroll.scrollLeft];
+    try {
+      app.selection.set({
+        sheetId: id,
+        startRow: rows,
+        endRow: rows + 1,
+        startColumn: 0,
+        endColumn: 1,
+      });
+      throw new Error('Invalid selection accepted');
+    } catch (error) {
+      return {
+        code: (error as { code?: string }).code,
+        selection: app.selection.get(),
+        scrollChanged: scroll.scrollTop !== before[0] || scroll.scrollLeft !== before[1],
+        changes: window.goToSelections,
+      };
+    }
+  }, saved.origin);
+  expect(invalid).toEqual({
+    code: 'INVALID_RANGE',
+    selection: saved.destination,
+    scrollChanged: false,
+    changes: [saved.destination],
+  });
+
+  await page.getByRole('tab', { name: saved.origin.name, exact: true }).click();
+  await expect(box).toHaveValue('A1');
+  expect(await page.evaluate(() => window.goToSelections)).toEqual([
+    saved.destination,
+    { sheetId: saved.origin.id, startRow: 0, endRow: 1, startColumn: 0, endColumn: 1 },
+  ]);
+  expect(await page.evaluate(() => window.opensheet.getWorkbook().revision)).toBe(saved.revision);
+});
 
 test('keyboard Go To selects the current address and navigates in a narrow read-only editor', async ({
   page,

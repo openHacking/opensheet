@@ -1,5 +1,11 @@
 # Verification
 
+## Cross-sheet Go To in a large workbook (2026-12-05)
+
+Cross-sheet selection validates the target before changing sheets and publishes only its final range. The Chromium baseline emitted an interim A1 selection followed by the destination. Clicking a worksheet tab still selects A1. [Keyboard regression](../tests/e2e/address-keyboard.spec.ts).
+
+The browser fixture uses a 480-pixel viewport at 200% grid zoom, with frozen panes and hidden axes on a 100,000-row worksheet. Ctrl+G jumps to the lower-right cell of a merged range and selects the whole merge. The test checks scroll geometry within one CSS pixel, the loaded value, a canvas pixel from the destination, focus and unchanged revision. An out-of-bounds programmatic jump preserves the selection and scroll position.
+
 ## Browser process termination during scoped replacement (2026-12-05)
 
 The editor previews three whole-cell, case-insensitive matches across three physical pages and replaces each with the literal string `$&-new`. The fixture includes a formula with matching text, a partial match and a matching cell outside the selection. A cross-sheet formula reads all three replaced cells. The check also preserves the note and bold style on a changed cell. [Crash fixture](../tests/e2e/replace-browser-crash.spec.ts).

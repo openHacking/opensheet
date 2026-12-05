@@ -472,35 +472,37 @@ export class CanvasGrid {
     return this.zoom;
   }
   setSheet(id: string) {
-    if (this.cellEditor.isComposing) return;
-    const sheet = this.book.getSheetById(id);
-    if (!sheet) throw new OpenSheetError('INVALID_ARGUMENT', 'Unknown sheet');
+    if (this.activateSheet(id))
+      this.setSelection({ sheetId: id, startRow: 0, startColumn: 0, endRow: 1, endColumn: 1 });
+  }
+  private activateSheet(id: string) {
+    if (this.cellEditor.isComposing) return false;
+    if (!this.book.getSheetById(id)) throw new OpenSheetError('INVALID_ARGUMENT', 'Unknown sheet');
     if (this.book.sheetData(id).hidden)
       throw new OpenSheetError('INVALID_ARGUMENT', 'Show the hidden sheet before opening it');
-    if (this.cellEditor.isEditing && !this.finishEditing()) return;
+    if (this.cellEditor.isEditing && !this.finishEditing()) return false;
     this.sheetId = id;
     this.selectionState.resetMerges();
     this.scroller.scrollTop = 0;
     this.scroller.scrollLeft = 0;
     this.layoutState.dirty = true;
-    this.setSelection({ sheetId: id, startRow: 0, startColumn: 0, endRow: 1, endColumn: 1 });
+    return true;
   }
   setSelection(selection: Selection) {
     this.updateSelection(selection);
   }
   private updateSelection(selection: Selection, header?: Exclude<GridTarget, { kind: 'cell' }>) {
     if (this.disposed) return;
+    const sheet = this.book.getSheetById(selection.sheetId);
+    if (!sheet) throw new OpenSheetError('INVALID_ARGUMENT', 'Unknown sheet');
+    sheet.range(selection);
     this.cancelHeaderOperation();
     this.fillHandle.cancel();
     this.fillHandle.place();
     if (this.applyingDataJump) this.applyingDataJump = false;
     else this.cancelDataJump();
     this.keyboardSelection = undefined;
-    if (selection.sheetId !== this.sheetId) {
-      this.setSheet(selection.sheetId);
-      if (selection.sheetId !== this.sheetId) return;
-    }
-    this.book.getSheetById(this.sheetId)!.range(selection);
+    if (selection.sheetId !== this.sheetId && !this.activateSheet(selection.sheetId)) return;
     this.headerAnchor = header;
     this.selected = header ? { ...selection } : this.expandSelection(selection);
     this.selectionRevision++;
