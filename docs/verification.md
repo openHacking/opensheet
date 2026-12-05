@@ -358,6 +358,12 @@ The [multi-tab fixture](../tests/e2e/import-lock-handover.spec.ts) leaves a JSON
 
 After the writer tab closes, exactly one reader gains write access. In the scratch case, recovery restores the exact prior stores, clears scratch and preserves the redo branch. In the published case, recovery reclaims the prior records and keeps all three imported values, their cross-sheet total and the note. In all 12 cases the winner's charged bytes agree with the ledger, the other reader rejects a write and adopts the winner's subsequent revision, and a second handover preserves that edit.
 
+### Read-only recovery after an aborted lock handover (2026-12-05)
+
+Six additional cases in Chromium, Firefox and WebKit keep a reader on the prior revision of a workbook with a published JSON or binary import. After the original writer closes, the stale reader acquires the lock, reloads the imported head and aborts cleanup after an obsolete ledger deletion succeeds. Before the fix the Worker held the imported sheet IDs while the caller still used the original ones, so an immediate cell read failed.
+
+The failed takeover now synchronizes the latest readable revision and emits the remote commit event before returning the original `ABORTED` error. The reader remains read-only and can read the imported values immediately. Raw storage is identical after the cleanup abort. A second tab acquires the released lock, reclaims the obsolete records and publishes an edit that the first tab receives. [Browser cases](../tests/e2e/import-lock-handover.spec.ts).
+
 ## Browser process termination during structured paste (2026-12-05)
 
 The browser captures a two-by-two structured clipboard tile from a separate worksheet and pastes it 65 times into a 260-cell rectangle. The template carries a merge, a relative formula, a style, a note and a link. The destination spans three pages and feeds a separate worksheet's total. Chromium, Firefox and WebKit terminate a dedicated browser process group before the IndexedDB head commits, after commit with its Worker reply withheld, and after acknowledgement, then relaunch the same profile.

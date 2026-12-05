@@ -5,11 +5,13 @@ import { headCrashWorker, holdHeadPublication } from './head-crash-worker.js';
 declare global {
   interface Window {
     importHandoverBook: Workbook;
+    importRecoveryKey?: string;
   }
 }
 
 const core = `/@fs${process.cwd()}/packages/core/src`;
 const storageModule = `/@fs${process.cwd()}/tests/e2e/compaction-storage.ts`;
+const recoveryWorker = '/import-handover-recovery.worker.js';
 
 function state(page: Page) {
   return page.evaluate(async () => {
@@ -42,24 +44,76 @@ function stores(page: Page, { database, id }: { database: string; id: string }) 
   );
 }
 
-async function follow(page: Page, { database, id }: { database: string; id: string }) {
+async function follow(
+  page: Page,
+  { database, id }: { database: string; id: string },
+  abortRecovery = false,
+) {
+  if (abortRecovery) {
+    await page.route(`**${recoveryWorker}`, (route) =>
+      route.fulfill({
+        contentType: 'text/javascript',
+        body: `
+import { serveWorker } from ${JSON.stringify(`${core}/worker-runtime.ts`)};
+const remove = IDBObjectStore.prototype.delete;
+let armed = true;
+IDBObjectStore.prototype.delete = function (key) {
+  const request = remove.call(this, key);
+  if (armed && this.name === 'sizes') {
+    armed = false;
+    const transaction = this.transaction;
+    request.addEventListener('success', () => {
+      transaction.abort();
+      postMessage({ importRecoveryKey: key });
+    }, { once: true });
+  }
+  return request;
+};
+serveWorker(self);`,
+      }),
+    );
+  }
   await page.goto('/');
   await page.evaluate(
-    async ({ core, database, id }) => {
+    async ({ core, database, id, workerPath }) => {
       const { openWorkbook }: typeof import('@opensheetjs/core') = await import(
         /* @vite-ignore */ `${core}/index.ts`
       );
-      window.importHandoverBook = await openWorkbook(id, { database });
+      if (workerPath) {
+        // Keep this reader on its original revision until it requests the lock.
+        window.addEventListener('focus', (event) => event.stopImmediatePropagation(), true);
+        document.addEventListener(
+          'visibilitychange',
+          (event) => event.stopImmediatePropagation(),
+          true,
+        );
+        const worker = new Worker(workerPath, { type: 'module' });
+        worker.addEventListener('message', ({ data }) => {
+          if (data.importRecoveryKey) window.importRecoveryKey = data.importRecoveryKey;
+        });
+        window.importHandoverBook = await openWorkbook(id, {
+          database,
+          workerFactory: () => worker,
+        });
+      } else window.importHandoverBook = await openWorkbook(id, { database });
     },
-    { core, database, id },
+    { core, database, id, workerPath: abortRecovery ? recoveryWorker : undefined },
   );
 }
 
 const formats = ['importJSON', 'importBinary'] as const;
-const phases = ['scratch-committed', 'head-committed'] as const;
+const cases = [
+  { phase: 'scratch-committed', abortRecovery: false },
+  { phase: 'head-committed', abortRecovery: false },
+  { phase: 'head-committed', abortRecovery: true },
+] as const;
 for (const format of formats) {
-  for (const phase of phases) {
-    test(`readers hand off a ${format} writer closed at ${phase}`, async ({ page, context }) => {
+  for (const { phase, abortRecovery } of cases) {
+    const recovery = abortRecovery ? ' with an aborted first takeover' : '';
+    test(`readers hand off a ${format} writer closed at ${phase}${recovery}`, async ({
+      page,
+      context,
+    }) => {
       test.setTimeout(60_000);
       await holdHeadPublication(page, core, format);
       await page.goto('/');
@@ -85,7 +139,7 @@ for (const format of formats) {
       );
       const originalRaw = await stores(page, prior);
       const early = await context.newPage();
-      await follow(early, prior);
+      await follow(early, prior, abortRecovery);
       const original = {
         revision: prior.revision,
         readOnly: true,
@@ -170,13 +224,47 @@ for (const format of formats) {
       expect(await stores(late, prior)).toEqual(pendingRaw);
 
       await page.close({ runBeforeUnload: false });
-      let attempts: boolean[] = [];
-      await expect
-        .poll(async () => {
-          attempts = await Promise.all([acquire(early), acquire(late)]);
-          return attempts.filter(Boolean).length;
-        })
-        .toBe(1);
+      let attempts: boolean[];
+      if (abortRecovery) {
+        expect(await state(early)).toEqual(original);
+        let fault: { error?: string; key?: string; revisions: number[] } | undefined;
+        await expect
+          .poll(async () => {
+            fault = await early.evaluate(async () => {
+              const book = window.importHandoverBook;
+              const revisions: number[] = [];
+              const off = book.onCommit(({ revision, source }) => {
+                if (source === 'remote') revisions.push(revision);
+              });
+              try {
+                const error = await book.tryAcquireWriteLock().then(
+                  (writer) => (writer ? 'acquired' : 'unavailable'),
+                  (failure: { code?: string }) => failure.code,
+                );
+                return { error, key: window.importRecoveryKey, revisions };
+              } finally {
+                off();
+              }
+            });
+            return fault.error === 'unavailable';
+          })
+          .toBe(false);
+        expect(fault?.error).toBe('ABORTED');
+        expect(originalRaw.records.map(([key]) => key)).toContain(fault?.key);
+        expect(fault?.revisions).toEqual([expected.revision]);
+        expect(await stores(early, prior)).toEqual(pendingRaw);
+        expect(await state(early)).toEqual(expected);
+        await expect.poll(() => acquire(late)).toBe(true);
+        attempts = [false, true];
+      } else {
+        attempts = [];
+        await expect
+          .poll(async () => {
+            attempts = await Promise.all([acquire(early), acquire(late)]);
+            return attempts.filter(Boolean).length;
+          })
+          .toBe(1);
+      }
       const [winner, loser] = attempts[0] ? [early, late] : [late, early];
       expect(await state(winner)).toEqual({ ...expected, readOnly: false });
       const raw = await stores(winner, prior);

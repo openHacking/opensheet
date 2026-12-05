@@ -471,6 +471,20 @@ export class Workbook {
     this.fail(error);
     for (const listener of this.dataListeners) notifyObserver(listener);
   }
+  private adoptRemote(view: EngineView | undefined) {
+    if (this.disposed || this.writer || this.failure || !view) return;
+    const previousRevision = this.revision;
+    if (view.revision <= previousRevision) return;
+    this.adopt(view);
+    this.emit({
+      commandId: uid('remote'),
+      previousRevision,
+      revision: this.revision,
+      source: 'remote',
+      commands: [],
+      changedRanges: [],
+    });
+  }
   private refreshRemote() {
     if (this.disposed || this.deleting || this.writer || this.failure) return;
     if (this.remoteRefreshing || this.remoteRefreshTimer) {
@@ -479,21 +493,7 @@ export class Workbook {
     }
     this.remoteRefreshing = true;
     void this.rpc('reloadIfChanged')
-      .then((view) => {
-        if (this.disposed || this.writer || this.failure) return;
-        if (!view) return;
-        const previousRevision = this.revision;
-        if (view.revision <= previousRevision) return;
-        this.adopt(view);
-        this.emit({
-          commandId: uid('remote'),
-          previousRevision,
-          revision: this.revision,
-          source: 'remote',
-          commands: [],
-          changedRanges: [],
-        });
-      })
+      .then((view) => this.adoptRemote(view))
       .catch((error) => {
         if (this.disposed || this.writer || this.failure) return;
         if (error?.code === 'REVISION_CONFLICT') {
@@ -671,7 +671,15 @@ export class Workbook {
       'Workbook is explicitly read only',
     );
     if (this.writer) return true;
-    const result = await this.rpc('tryAcquireWriteLock');
+    const result = await this.rpc('tryAcquireWriteLock').catch(async (error) => {
+      try {
+        // Recovery can fail after the Worker has loaded a newer committed head.
+        this.adoptRemote(await this.rpc('reloadIfChanged'));
+      } catch {
+        // Preserve the original takeover error if the saved head cannot be read.
+      }
+      throw error;
+    });
     if (!result.writer) return false;
     const previousRevision = this.revision;
     try {
