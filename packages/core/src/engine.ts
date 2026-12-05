@@ -2178,7 +2178,13 @@ export class Engine {
       !filtered?.has(index) &&
       !axisMeta[order[index]]?.hidden &&
       axisMeta[order[index]]?.size !== 0;
-    let cachedAddress = '',
+    let pageRow = -1,
+      pageColumn = -1,
+      address = '',
+      present = false,
+      lowRows = 0,
+      highRows = 0,
+      columns = 0,
       cachedPage: ColumnPage | undefined;
     const occupied = (index: number): boolean | Promise<boolean> => {
       const merge = mergeAt(index),
@@ -2186,15 +2192,31 @@ export class Engine {
         c = merge?.column ?? (vertical ? column : index);
       const rowId = sh.rowOrder[r],
         columnId = sh.columnOrder[c],
+        blockRow = Math.floor(rowId / BLOCK_ROWS),
+        blockColumn = Math.floor(columnId / BLOCK_COLUMNS);
+      if (blockRow !== pageRow || blockColumn !== pageColumn) {
+        pageRow = blockRow;
+        pageColumn = blockColumn;
         address = blockAddress(sheetId, rowId, columnId);
-      if (!head.blocks[address]) return false;
-      const isFilled = (page: ColumnPage) =>
-        (page.cell((rowId % 64) * 32 + (columnId % 32))?.input.type ?? 'blank') !== 'blank';
-      if (address === cachedAddress) return isFilled(cachedPage!);
+        const pointer = head.blocks[address];
+        const mask = pointer?.rowMask;
+        present = !!pointer;
+        cachedPage = undefined;
+        // Legacy pages may lack these masks. Fall back to checking their data.
+        lowRows = mask === undefined ? -1 : Number.parseInt(mask.slice(-8), 16);
+        highRows = mask === undefined ? -1 : Number.parseInt(mask.slice(0, -8) || '0', 16);
+        columns = pointer?.columnMask ?? -1;
+      }
+      const rowOffset = rowId % BLOCK_ROWS,
+        columnOffset = columnId % BLOCK_COLUMNS;
+      const rows = rowOffset < 32 ? lowRows : highRows;
+      if (!present || !(rows & (1 << rowOffset % 32)) || !(columns & (1 << columnOffset)))
+        return false;
+      const offset = rowOffset * BLOCK_COLUMNS + columnOffset;
+      if (cachedPage) return (cachedPage.cell(offset)?.input.type ?? 'blank') !== 'blank';
       return this.block(address, head).then((page) => {
         cachedPage = page;
-        cachedAddress = address;
-        return isFilled(page);
+        return (page.cell(offset)?.input.type ?? 'blank') !== 'blank';
       });
     };
     const first = occupied(start),

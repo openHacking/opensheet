@@ -282,28 +282,78 @@ test('a failed jump drops queued commands and a later retry succeeds', async ({ 
 });
 
 test('cancels a 100,000-row Worker scan and successfully retries', async ({ page }) => {
+  await page.route('**/engine.worker.js*', async (route) => {
+    const response = await route.fetch();
+    await route.fulfill({
+      response,
+      body:
+        (await response.text()) +
+        `
+let firstJump = true, requestId, releaseCheckpoint;
+const NativeNavigationChannel = MessageChannel;
+self.MessageChannel = class extends NativeNavigationChannel {
+  constructor() {
+    super();
+    if (requestId === undefined || releaseCheckpoint) return;
+    const send = this.port2.postMessage.bind(this.port2);
+    this.port2.postMessage = (value) => {
+      releaseCheckpoint = () => send(value);
+      postMessage({ navigationCheckpoint: true });
+    };
+  }
+};
+const receiveNavigation = self.onmessage;
+self.onmessage = (event) => {
+  const { data } = event;
+  if (data.method === 'navigateData' && firstJump) {
+    firstJump = false;
+    requestId = data.id;
+  }
+  receiveNavigation.call(self, event);
+  if (data.method === 'cancelRequest' && data.args[0] === requestId) {
+    requestId = undefined;
+    releaseCheckpoint?.();
+    releaseCheckpoint = undefined;
+  }
+};`,
+    });
+  });
   await page.goto('/');
   const result = await page.evaluate(async (url) => {
-    const { createWorkbook } = await import(/* @vite-ignore */ url);
+    const { createWorkbook }: typeof import('@opensheetjs/core') = await import(
+      /* @vite-ignore */ url
+    );
     const book = await createWorkbook({ sheets: [{ name: 'Large', rows: 100000, columns: 1 }] });
     try {
       const sheet = book.getSheets()[0];
       await sheet.range('A100000').setValues([[1]]);
       const revision = book.revision;
+      const worker = book['worker'];
+      const checkpoint = new Promise<boolean>((resolve) => {
+        const receive = ({ data }: MessageEvent) => {
+          if (!data.navigationCheckpoint) return;
+          worker.removeEventListener('message', receive);
+          resolve(true);
+        };
+        worker.addEventListener('message', receive);
+      });
       const controller = new AbortController();
-      const pending = book.navigateData(sheet.id, 0, 0, 'row', 1, { signal: controller.signal });
-      setTimeout(() => controller.abort(), 5);
-      const code = await pending.then(
-        () => 'success',
-        (error: { code?: string }) => error.code,
-      );
-      const start = performance.now();
+      const pending = book
+        .navigateData(sheet.id, 0, 0, 'row', 1, { signal: controller.signal })
+        .then(
+          () => 'success',
+          (error: { code?: string }) => error.code,
+        );
+      const held = await Promise.race([checkpoint, pending.then(() => false)]);
+      if (held) controller.abort();
+      const code = await pending;
       const jump = await book.navigateData(sheet.id, 0, 0, 'row', 1);
-      return { code, revision, after: book.revision, jump, ms: performance.now() - start };
+      return { held, code, revision, after: book.revision, jump };
     } finally {
       await book.deleteStorage();
     }
   }, `/@fs${process.cwd()}/packages/core/src/index.ts`);
+  expect(result.held).toBe(true);
   expect(result.code).toBe('ABORTED');
   expect(result.after).toBe(result.revision);
   expect(result.jump).toMatchObject({ row: 99999, column: 0, revision: result.revision });

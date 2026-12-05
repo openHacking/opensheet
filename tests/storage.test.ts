@@ -180,6 +180,14 @@ describe('paged storage contracts', () => {
         endColumn: 36,
       });
       expect(result.calculated[key(69, 35)]).toBe('legacy heading');
+      expect(await reader.navigateData(sheet.id, 0, 35, 'row', 1)).toMatchObject({
+        row: 69,
+        column: 35,
+      });
+      expect(await reader.navigateData(sheet.id, 69, 0, 'column', 1)).toMatchObject({
+        row: 69,
+        column: 35,
+      });
     } finally {
       reader.close();
     }

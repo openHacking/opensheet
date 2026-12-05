@@ -1,5 +1,16 @@
 # Performance Lab protocol
 
+## Page reads during directional data jumps (2026-12-05)
+
+Chromium, Firefox and WebKit ran the same fixture before and after the Worker change. Both versions reopened the workbook with page caching disabled. The fixture counts actual IndexedDB record requests and verifies exact destinations and revisions in both directions. The baseline at `f3d34d3` and the change produced the following counts per jump in each browser. [Worker probe](../tests/e2e/navigation-page-work.spec.ts).
+
+| Path | Stored pages read before | Stored pages read after |
+| --- | ---: | ---: |
+| 4,096 rows with data in a neighboring column | 64 | 2 |
+| 288 columns with data in a neighboring row | 9 | 2 |
+
+The Worker consults the physical page's existing row and column masks before opening it. A page that may contain the target is still checked for a nonblank input. Older pointers with missing masks fall back to reading their pages. Tests verify merged anchors outside the target column, note-only cells, undo and redo, and old directories with absent masks. The cancellation test pauses a 100,000-row scan at its first Worker yield, aborts it and retries at the same revision. These measurements count reads on one fixture. Wall-clock latency and peak memory were unmeasured. [Legacy-page test](../tests/storage.test.ts), [cancellation test](../tests/e2e/keyboard-data-jump.spec.ts).
+
 ## Paired replacement timing and RSS (2026-12-05)
 
 The harness bundles the baseline `96c570c` and candidate `6905d2a` versions of the engine and replacement modules against the same surrounding source. Three alternating pairs per browser each use a fresh headless browser, a dedicated Worker and IndexedDB with the decoded page cache disabled. The fixture has 320 long text inputs across five pages. The case-insensitive query includes a combining dot, 86 inputs change, and one whole page contains only already-normalized matches. Each process warms both operations once, then records five previews and five commits with undo between rounds. The harness checks the preview count and revision and verifies all cells after commits, undo and reopen. [Harness](../scripts/replacement-browser-paired.mjs).
