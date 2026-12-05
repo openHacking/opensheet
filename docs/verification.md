@@ -1,5 +1,11 @@
 # Verification
 
+## Browser-process termination during worksheet rename (2026-12-05)
+
+Chromium, Firefox and WebKit relaunch the same temporary profile after two formula page writes have committed to IndexedDB, while head publication is held, after publication with the Worker reply withheld, and after acknowledgement. The test decodes the staged pages to verify that an initial subset of changed formulas has the new qualifier after two page writes and that all three affected pages contain rewritten formulas before publication. The prior head still points to the original revision at both boundaries. On reopen, an interrupted publication restores the full prior storage snapshot and its redo branch. A committed rename recovers the new head, and the acknowledged case matches its recorded storage snapshot. Each case verifies record and ledger accounting and empty scratch storage. [Browser tests](../tests/e2e/sheet-rename-browser-crash.spec.ts).
+
+Renaming `Rates 2024` to `Tarifs d'été` preserves the worksheet IDs and the scoped name's identity and target. The fixture checks escaped qualifiers, an implicit local formula, a cross-sheet range total, a literal containing the original name, validation enforcement and conditional style application. Each recovered workbook can undo and redo the rename. The pre-publication cases also replay the prior redo branch before retrying, while the committed cases confirm that the previous redo branch was replaced.
+
 ## Structured clipboard dates across workbook epochs (2026-12-05)
 
 Chromium, Firefox and WebKit copy a dated value, a number, a referenced date formula, an elapsed time and a slash-formatted date between separate 1900 and 1904 workbooks in both directions. The dates retain the displayed leap day and time after paste, undo, redo and reopen. The test checks formula relocation and a two-row tiled values-only paste with captured formula results. Removing the date-system marker exercises the legacy payload and retains its original serial. [Browser tests](../tests/e2e/clipboard-cross-epoch.spec.ts).
