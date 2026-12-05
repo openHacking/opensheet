@@ -17,7 +17,7 @@ import {
 import { isXlsxDateBound } from './date-serial.js';
 import { canWriteRangeChoice, inlineListFormula, type ListValue } from './validation-list.js';
 import { validationFormula } from './validation-formula.js';
-import { exportReferencedNumeric } from './validation-referenced.js';
+import { exportReferencedNumeric, referencedValidationLabels } from './validation-referenced.js';
 import {
   numericValidationBounds,
   numericValidationOperands,
@@ -177,8 +177,7 @@ export function planValidationExport(
   let formulas = 0;
   let wholeRules = 0;
   let timeRules = 0;
-  let referencedDecimals = 0;
-  let referencedWholeRules = 0;
+  const referencedRules = { decimal: 0, whole: 0, time: 0 };
   for (const entry of entries) {
     const { rule, range } = entry;
     // Excel applies a single validation per cell. Retaining only one of several
@@ -213,8 +212,7 @@ export function planValidationExport(
         rules.push(
           `<dataValidation type="${domain}" operator="${decimalOperators[operator]}" ${attributes}><formula1>${first}</formula1>${formula2}</dataValidation>`,
         );
-        if (domain === 'whole') referencedWholeRules++;
-        else referencedDecimals++;
+        referencedRules[domain]++;
         continue;
       }
       const numeric = numericValidationBounds(rule.expression, start);
@@ -265,8 +263,7 @@ export function planValidationExport(
     formulas,
     wholeRules,
     timeRules,
-    referencedDecimals,
-    referencedWholeRules,
+    referencedRules,
     xml: rules.length
       ? `<dataValidations count="${rules.length}">${rules.join('')}</dataValidations>`
       : '',
@@ -287,8 +284,7 @@ export function reportValidationExport(
     plan.formulas -
     plan.wholeRules -
     plan.timeRules -
-    plan.referencedDecimals -
-    plan.referencedWholeRules;
+    Object.values(plan.referencedRules).reduce((count, rules) => count + rules, 0);
   if (status === 'patched' && decimals)
     add(report, {
       code: 'XLSX_DECIMAL_VALIDATION_EXPORTED',
@@ -320,28 +316,22 @@ export function reportValidationExport(
       sheetId,
       count: plan.timeRules,
     });
-  if (status !== 'skipped' && plan.referencedDecimals)
-    add(report, {
-      code: 'XLSX_REFERENCED_DECIMAL_EXPORTED',
-      feature: 'data-validation',
-      message:
-        'Referenced decimal validation retains cell references. Other editors may allow edits that invalidate dependent cells.',
-      action: 'approximated',
-      severity: 'warning',
-      sheetId,
-      count: plan.referencedDecimals,
-    });
-  if (status !== 'skipped' && plan.referencedWholeRules)
-    add(report, {
-      code: 'XLSX_REFERENCED_WHOLE_EXPORTED',
-      feature: 'data-validation',
-      message:
-        'Referenced whole-number validation retains cell references. Other editors may allow edits that invalidate dependent cells.',
-      action: 'approximated',
-      severity: 'warning',
-      sheetId,
-      count: plan.referencedWholeRules,
-    });
+  if (status !== 'skipped') {
+    for (const domain of ['decimal', 'whole', 'time'] as const) {
+      const count = plan.referencedRules[domain];
+      if (!count) continue;
+      const limits = domain === 'time' ? ' Some editors accept elapsed times.' : '';
+      add(report, {
+        code: `XLSX_REFERENCED_${domain.toUpperCase()}_EXPORTED`,
+        feature: 'data-validation',
+        message: `Referenced ${referencedValidationLabels[domain].toLowerCase()} validation retains cell references. Other editors may allow edits that invalidate dependent cells.${limits}`,
+        action: 'approximated',
+        severity: 'warning',
+        sheetId,
+        count,
+      });
+    }
+  }
   if (status === 'patched' && plan.dates)
     add(report, {
       code: 'XLSX_DATE_VALIDATION_EXPORTED',

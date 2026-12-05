@@ -189,7 +189,7 @@ function parseRule(
   )
     return;
   if (
-    (type === 'decimal' || type === 'whole') &&
+    (type === 'decimal' || type === 'whole' || type === 'time') &&
     (first === undefined || (needSecond && second === undefined))
   ) {
     const referenced = importReferencedNumeric(
@@ -461,8 +461,7 @@ export function planValidationImport(
       let dates = 0;
       let textLengths = 0;
       let formulas = 0;
-      let referencedDecimals = 0;
-      let referencedWholeRules = 0;
+      const referencedRules = { decimal: 0, whole: 0, time: 0 };
       let inlineLists = 0;
       let rangeLists = 0;
       const presentation = { customMessages: 0, hiddenDropdown: 0, informationAlert: 0 };
@@ -522,8 +521,7 @@ export function planValidationImport(
             rows = Math.max(rows, range.endRow);
             columns = Math.max(columns, range.endColumn);
           }
-          if (referenced?.domain === 'whole') referencedWholeRules++;
-          else if (referenced) referencedDecimals++;
+          if (referenced) referencedRules[referenced.domain]++;
           else formulas++;
         }
         cells += area;
@@ -579,8 +577,7 @@ export function planValidationImport(
         dates,
         textLengths,
         formulas,
-        referencedDecimals,
-        referencedWholeRules,
+        referencedRules,
         inlineLists,
         rangeLists,
         presentation,

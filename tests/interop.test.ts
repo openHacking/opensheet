@@ -5873,6 +5873,62 @@ it('restores and rewrites verified whole-number bounds while omitting ambiguous 
   }
 });
 
+it('round-trips referenced time bounds after inserting a row', async () => {
+  const bytes = readFileSync('benchmarks/xlsx-referenced-time-2026-12-05/source.xlsx');
+  const options = { bookFiles: true, cellFormula: true, sheetStubs: true };
+  const workbook = XLSX.read(bytes, options);
+  const { file, report } = fromSheetJSWithRules(workbook);
+  if (file.schemaVersion !== 4) throw new Error('Expected referenced time rules');
+  expect(file.sheets[0].validation).toHaveLength(4);
+  expect(report.issues.filter(({ feature }) => feature === 'data-validation')).toEqual([
+    expect.objectContaining({ code: 'XLSX_REFERENCED_TIME_IMPORTED', count: 3 }),
+    expect.objectContaining({ code: 'DATA_VALIDATION_UNSUPPORTED', count: 5 }),
+  ]);
+  expect(() => fromSheetJSWithRules(workbook, { unsupported: 'strict' })).toThrow(
+    'Strict compatibility check failed',
+  );
+
+  const book = await createWorkbook();
+  try {
+    await book.importJSON(file);
+    const [sheet] = book.getSheets();
+    await sheet.insertRows(0);
+    const snapshot = await book.toNativeJSON();
+    const exported = writeXlsx(snapshot, XLSX);
+    expect(exported.report.issues).toContainEqual(
+      expect.objectContaining({ code: 'XLSX_REFERENCED_TIME_EXPORTED', count: 4 }),
+    );
+    expect(() => writeXlsx(snapshot, XLSX, { unsupported: 'strict' })).toThrow(
+      'Strict compatibility check failed',
+    );
+    const shifted: SheetJSWorkbook = XLSX.read(exported.bytes, options);
+    const xml = new TextDecoder().decode(shifted.files!['xl/worksheets/sheet1.xml'].content);
+    expect(xml.match(/<dataValidation type="time"/g)).toHaveLength(4);
+    expect(xml).toContain('sqref="A3:A4"><formula1>$I$2</formula1>');
+    expect(xml).toContain('sqref="D3:D4"><formula1>$H3</formula1><formula2>$I3</formula2>');
+    expect(xml).toContain('sqref="E3:E4"><formula1>TIME(8,0,0)</formula1><formula2>J$2</formula2>');
+    const restored = fromSheetJSWithRules(shifted).file;
+    if (snapshot.schemaVersion !== 4 || restored.schemaVersion !== 4)
+      throw new Error('Expected formula rules after XLSX reimport');
+    const semantics = ({ range, rule }: ValidationEntry) => {
+      if (rule.kind !== 'formula') throw new Error('Expected referenced time rule');
+      return { range, rule: { ...rule, expression: parseFormula(rule.expression) } };
+    };
+    expect(restored.sheets[0].validation.map(semantics)).toEqual(
+      snapshot.sheets[0].validation.map(semantics),
+    );
+    const changed = structuredClone(snapshot);
+    const rule = changed.sheets[0].validation[0].rule;
+    if (rule.kind !== 'formula') throw new Error('Expected referenced time rule');
+    rule.expression = rule.expression.replace('A3<1', 'A3<=1');
+    expect(writeXlsx(changed, XLSX).report.issues).toContainEqual(
+      expect.objectContaining({ code: 'XLSX_VALIDATION_NOT_EXPORTED', count: 1 }),
+    );
+  } finally {
+    await book.deleteStorage();
+  }
+});
+
 it('reserves formula work for all areas of an imported whole-number rule', () => {
   const plan = planValidationImport(
     {

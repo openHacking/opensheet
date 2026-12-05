@@ -27,7 +27,7 @@ function timeFromParts(parts: readonly number[]) {
   return ((hour * 3600 + minute * 60 + second) % secondsPerDay) / secondsPerDay;
 }
 
-function timeBoundFormula(value: number) {
+export function timeBoundFormula(value: number) {
   if (value < 0 || value >= 1) return;
   if (isXlsxDecimalBound(value)) return String(value);
   const seconds = Math.round(value * secondsPerDay);
@@ -60,9 +60,7 @@ export function numericValidationOperands(
   return { first: operand(first), second: second === undefined ? undefined : operand(second) };
 }
 
-function comparisonBound(node: AST, domain: NumericValidationDomain) {
-  if (node.kind !== 'binary') return;
-  const operand = node.right;
+export function numericValidationBound(operand: AST, domain: NumericValidationDomain) {
   if (domain === 'time' && operand.kind === 'call' && operand.name === 'TIME') {
     if (operand.args.length !== 3) return;
     const parts: number[] = [];
@@ -77,6 +75,10 @@ function comparisonBound(node: AST, domain: NumericValidationDomain) {
   const value = operand === literal ? literal.value : -literal.value;
   if (domain === 'whole' ? isXlsxWholeBound(value) : timeBoundFormula(value) !== undefined)
     return value;
+}
+
+function comparisonBound(node: AST, domain: NumericValidationDomain) {
+  if (node.kind === 'binary') return numericValidationBound(node.right, domain);
 }
 
 function readBounds(test: AST, domain: NumericValidationDomain): Bounds | undefined {

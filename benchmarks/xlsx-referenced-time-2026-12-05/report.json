@@ -1,0 +1,555 @@
+{
+  "reader": "LibreOffice 26.8.2.2 9dea406ab7695df6325b11b0e19fdca8db4b7276",
+  "independentReadback": "openpyxl 3.1.5",
+  "generator": "python3 scripts/xlsx-referenced-time-fixture.py NEW.xlsx",
+  "files": [
+    {
+      "file": "source.xlsx",
+      "sha256": "906d238b82fb8099661215dd771b62d6eb1155d2161bbbaf9cc93e8886b8432a",
+      "rules": [
+        {
+          "range": "A2:A3 C2:C3",
+          "type": "time",
+          "operator": "lessThanOrEqual",
+          "formula1": "$I$1",
+          "formula2": null,
+          "alert": "stop",
+          "allowBlank": false,
+          "showAlert": true
+        },
+        {
+          "range": "D2:D3",
+          "type": "time",
+          "operator": "between",
+          "formula1": "$H2",
+          "formula2": "$I2",
+          "alert": "warning",
+          "allowBlank": false,
+          "showAlert": true
+        },
+        {
+          "range": "E2:E3",
+          "type": "time",
+          "operator": "between",
+          "formula1": "TIME(8,0,0)",
+          "formula2": "J$1",
+          "alert": "stop",
+          "allowBlank": false,
+          "showAlert": true
+        },
+        {
+          "range": "A6",
+          "type": "time",
+          "operator": "lessThanOrEqual",
+          "formula1": "$I$1",
+          "formula2": null,
+          "alert": "stop",
+          "allowBlank": false,
+          "showAlert": true
+        },
+        {
+          "range": "B6",
+          "type": "time",
+          "operator": "between",
+          "formula1": "-0.25",
+          "formula2": "$I$1",
+          "alert": "stop",
+          "allowBlank": false,
+          "showAlert": true
+        },
+        {
+          "range": "C6",
+          "type": "time",
+          "operator": "lessThanOrEqual",
+          "formula1": "$I$1+0.125",
+          "formula2": null,
+          "alert": "stop",
+          "allowBlank": false,
+          "showAlert": true
+        },
+        {
+          "range": "D6",
+          "type": "time",
+          "operator": "lessThanOrEqual",
+          "formula1": "$H$5",
+          "formula2": null,
+          "alert": "stop",
+          "allowBlank": false,
+          "showAlert": true
+        },
+        {
+          "range": "E6",
+          "type": "time",
+          "operator": "between",
+          "formula1": "$H$8",
+          "formula2": "$I$8",
+          "alert": "stop",
+          "allowBlank": false,
+          "showAlert": true
+        }
+      ],
+      "cells": {
+        "H1": {
+          "time": "06:00:00"
+        },
+        "I1": {
+          "time": "18:00:00"
+        },
+        "J1": {
+          "time": "18:00:00"
+        },
+        "A2": {
+          "time": "15:00:00"
+        },
+        "C2": {
+          "time": "12:00:00"
+        },
+        "D2": {
+          "time": "12:00:00"
+        },
+        "E2": {
+          "time": "12:00:00"
+        },
+        "H2": {
+          "time": "06:00:00"
+        },
+        "I2": {
+          "time": "18:00:00"
+        },
+        "A3": {
+          "time": "12:00:00"
+        },
+        "C3": {
+          "time": "06:00:00"
+        },
+        "D3": {
+          "time": "18:00:00"
+        },
+        "E3": {
+          "time": "15:00:00"
+        },
+        "H3": {
+          "time": "06:00:00"
+        },
+        "I3": {
+          "time": "18:00:00"
+        },
+        "H5": "=0.75",
+        "A6": {
+          "elapsedSeconds": 108000.0
+        },
+        "B6": {
+          "time": "12:00:00"
+        },
+        "C6": {
+          "time": "12:00:00"
+        },
+        "D6": {
+          "time": "12:00:00"
+        },
+        "E6": {
+          "time": "18:00:00"
+        },
+        "H8": {
+          "time": "21:00:00"
+        },
+        "I8": {
+          "time": "18:00:00"
+        }
+      },
+      "formulaCacheH5": null
+    },
+    {
+      "file": "calc-saved.xlsx",
+      "sha256": "acedbaf6814b8d63596ebdee1797ef4a6173b4a836f8e5806cbcfe01c230a419",
+      "rules": [
+        {
+          "range": "A2:A3 C2:C3",
+          "type": "time",
+          "operator": "lessThanOrEqual",
+          "formula1": "$I$1",
+          "formula2": "0",
+          "alert": "stop",
+          "allowBlank": false,
+          "showAlert": true
+        },
+        {
+          "range": "D2:D3",
+          "type": "time",
+          "operator": "between",
+          "formula1": "$H2",
+          "formula2": "$I2",
+          "alert": "warning",
+          "allowBlank": false,
+          "showAlert": true
+        },
+        {
+          "range": "E2:E3",
+          "type": "time",
+          "operator": "between",
+          "formula1": "TIME(8,0,0)",
+          "formula2": "J$1",
+          "alert": "stop",
+          "allowBlank": false,
+          "showAlert": true
+        },
+        {
+          "range": "A6",
+          "type": "time",
+          "operator": "lessThanOrEqual",
+          "formula1": "$I$1",
+          "formula2": "0",
+          "alert": "stop",
+          "allowBlank": false,
+          "showAlert": true
+        },
+        {
+          "range": "B6",
+          "type": "time",
+          "operator": "between",
+          "formula1": "-0.25",
+          "formula2": "$I$1",
+          "alert": "stop",
+          "allowBlank": false,
+          "showAlert": true
+        },
+        {
+          "range": "C6",
+          "type": "time",
+          "operator": "lessThanOrEqual",
+          "formula1": "$I$1+0.125",
+          "formula2": "0",
+          "alert": "stop",
+          "allowBlank": false,
+          "showAlert": true
+        },
+        {
+          "range": "D6",
+          "type": "time",
+          "operator": "lessThanOrEqual",
+          "formula1": "$H$5",
+          "formula2": "0",
+          "alert": "stop",
+          "allowBlank": false,
+          "showAlert": true
+        },
+        {
+          "range": "E6",
+          "type": "time",
+          "operator": "between",
+          "formula1": "$H$8",
+          "formula2": "$I$8",
+          "alert": "stop",
+          "allowBlank": false,
+          "showAlert": true
+        }
+      ],
+      "cells": {
+        "H1": {
+          "time": "06:00:00"
+        },
+        "I1": {
+          "time": "18:00:00"
+        },
+        "J1": {
+          "time": "18:00:00"
+        },
+        "A2": {
+          "time": "15:00:00"
+        },
+        "C2": {
+          "time": "12:00:00"
+        },
+        "D2": {
+          "time": "12:00:00"
+        },
+        "E2": {
+          "time": "12:00:00"
+        },
+        "H2": {
+          "time": "06:00:00"
+        },
+        "I2": {
+          "time": "18:00:00"
+        },
+        "A3": {
+          "time": "12:00:00"
+        },
+        "C3": {
+          "time": "06:00:00"
+        },
+        "D3": {
+          "time": "18:00:00"
+        },
+        "E3": {
+          "time": "15:00:00"
+        },
+        "H3": {
+          "time": "06:00:00"
+        },
+        "I3": {
+          "time": "18:00:00"
+        },
+        "H5": "=0.75",
+        "A6": {
+          "elapsedSeconds": 108000.0
+        },
+        "B6": {
+          "time": "12:00:00"
+        },
+        "C6": {
+          "time": "12:00:00"
+        },
+        "D6": {
+          "time": "12:00:00"
+        },
+        "E6": {
+          "time": "18:00:00"
+        },
+        "H8": {
+          "time": "21:00:00"
+        },
+        "I8": {
+          "time": "18:00:00"
+        }
+      },
+      "formulaCacheH5": {
+        "time": "18:00:00"
+      }
+    },
+    {
+      "file": "opensheet-export.xlsx",
+      "sha256": "45bf15e7cb03fc43ee55d13d1bd8333607115a6c65679ebe43c9e5688368aae4",
+      "rules": [
+        {
+          "range": "A2:A3",
+          "type": "time",
+          "operator": "lessThanOrEqual",
+          "formula1": "$I$1",
+          "formula2": null,
+          "alert": "stop",
+          "allowBlank": false,
+          "showAlert": true
+        },
+        {
+          "range": "C2:C3",
+          "type": "time",
+          "operator": "lessThanOrEqual",
+          "formula1": "$I$1",
+          "formula2": null,
+          "alert": "stop",
+          "allowBlank": false,
+          "showAlert": true
+        },
+        {
+          "range": "D2:D3",
+          "type": "time",
+          "operator": "between",
+          "formula1": "$H2",
+          "formula2": "$I2",
+          "alert": "warning",
+          "allowBlank": false,
+          "showAlert": true
+        },
+        {
+          "range": "E2:E3",
+          "type": "time",
+          "operator": "between",
+          "formula1": "TIME(8,0,0)",
+          "formula2": "J$1",
+          "alert": "stop",
+          "allowBlank": false,
+          "showAlert": true
+        }
+      ],
+      "cells": {
+        "H1": {
+          "time": "06:00:00"
+        },
+        "I1": {
+          "time": "12:00:00"
+        },
+        "J1": {
+          "time": "18:00:00"
+        },
+        "A2": {
+          "time": "12:00:00"
+        },
+        "C2": {
+          "time": "12:00:00"
+        },
+        "D2": {
+          "time": "12:00:00"
+        },
+        "E2": {
+          "time": "12:00:00"
+        },
+        "H2": {
+          "time": "06:00:00"
+        },
+        "I2": {
+          "time": "18:00:00"
+        },
+        "A3": {
+          "time": "12:00:00"
+        },
+        "C3": {
+          "time": "06:00:00"
+        },
+        "D3": {
+          "time": "18:00:00"
+        },
+        "E3": {
+          "time": "15:00:00"
+        },
+        "H3": {
+          "time": "06:00:00"
+        },
+        "I3": {
+          "time": "18:00:00"
+        },
+        "H5": "=0.75",
+        "A6": {
+          "elapsedSeconds": 108000.0
+        },
+        "B6": {
+          "time": "12:00:00"
+        },
+        "C6": {
+          "time": "12:00:00"
+        },
+        "D6": {
+          "time": "12:00:00"
+        },
+        "E6": {
+          "time": "18:00:00"
+        },
+        "H8": {
+          "time": "21:00:00"
+        },
+        "I8": {
+          "time": "18:00:00"
+        }
+      },
+      "formulaCacheH5": null
+    },
+    {
+      "file": "opensheet-calc-saved.xlsx",
+      "sha256": "199f5bded903ddb2b1f4a85efa5effc971823ec5e92997af8d2fd9c5f5d7b6a5",
+      "rules": [
+        {
+          "range": "A2:A3",
+          "type": "time",
+          "operator": "lessThanOrEqual",
+          "formula1": "$I$1",
+          "formula2": "0",
+          "alert": "stop",
+          "allowBlank": false,
+          "showAlert": true
+        },
+        {
+          "range": "C2:C3",
+          "type": "time",
+          "operator": "lessThanOrEqual",
+          "formula1": "$I$1",
+          "formula2": "0",
+          "alert": "stop",
+          "allowBlank": false,
+          "showAlert": true
+        },
+        {
+          "range": "D2:D3",
+          "type": "time",
+          "operator": "between",
+          "formula1": "$H2",
+          "formula2": "$I2",
+          "alert": "warning",
+          "allowBlank": false,
+          "showAlert": true
+        },
+        {
+          "range": "E2:E3",
+          "type": "time",
+          "operator": "between",
+          "formula1": "TIME(8,0,0)",
+          "formula2": "J$1",
+          "alert": "stop",
+          "allowBlank": false,
+          "showAlert": true
+        }
+      ],
+      "cells": {
+        "H1": {
+          "time": "06:00:00"
+        },
+        "I1": {
+          "time": "12:00:00"
+        },
+        "J1": {
+          "time": "18:00:00"
+        },
+        "A2": {
+          "time": "12:00:00"
+        },
+        "C2": {
+          "time": "12:00:00"
+        },
+        "D2": {
+          "time": "12:00:00"
+        },
+        "E2": {
+          "time": "12:00:00"
+        },
+        "H2": {
+          "time": "06:00:00"
+        },
+        "I2": {
+          "time": "18:00:00"
+        },
+        "A3": {
+          "time": "12:00:00"
+        },
+        "C3": {
+          "time": "06:00:00"
+        },
+        "D3": {
+          "time": "18:00:00"
+        },
+        "E3": {
+          "time": "15:00:00"
+        },
+        "H3": {
+          "time": "06:00:00"
+        },
+        "I3": {
+          "time": "18:00:00"
+        },
+        "H5": "=0.75",
+        "A6": {
+          "elapsedSeconds": 108000.0
+        },
+        "B6": {
+          "time": "12:00:00"
+        },
+        "C6": {
+          "time": "12:00:00"
+        },
+        "D6": {
+          "time": "12:00:00"
+        },
+        "E6": {
+          "time": "18:00:00"
+        },
+        "H8": {
+          "time": "21:00:00"
+        },
+        "I8": {
+          "time": "18:00:00"
+        }
+      },
+      "formulaCacheH5": {
+        "time": "18:00:00"
+      }
+    }
+  ]
+}

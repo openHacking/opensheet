@@ -5,14 +5,28 @@ import {
   isXlsxDecimalBound,
   parseXlsxDecimalLiteral,
 } from './validation-decimal.js';
-import { isXlsxWholeBound } from './validation-numeric-formula.js';
+import {
+  isXlsxWholeBound,
+  numericValidationBound,
+  parseXlsxTimeBound,
+  timeBoundFormula,
+} from './validation-numeric-formula.js';
 import { xlsxCellDependency, type XlsxFormulaTarget } from './xlsx-targets.js';
 
 type Operator = keyof typeof decimalOperators;
 type Dependency = NonNullable<ReturnType<typeof xlsxCellDependency>>;
 type Operand = number | string;
-type Domain = 'decimal' | 'whole';
+type Domain = 'decimal' | 'whole' | 'time';
+export const referencedValidationLabels: Record<Domain, string> = {
+  decimal: 'Decimal',
+  whole: 'Whole-number',
+  time: 'Time',
+};
 const comparisons = { eq: '=', neq: '<>', lt: '<', lte: '<=', gt: '>', gte: '>=' } as const;
+
+function isDayFraction(value: CellValue) {
+  return typeof value === 'number' && value >= 0 && value < 1;
+}
 
 function isInterval(operator: Operator) {
   return operator === 'between' || operator === 'notBetween';
@@ -36,23 +50,34 @@ function referencedNumeric(
     dependencies.set(operand, dependency);
   }
   if (!dependencies.size) return;
+  const encode = (operand: Operand) =>
+    domain === 'time' && typeof operand === 'number' ? timeBoundFormula(operand)! : operand;
+  const firstFormula = encode(first);
+  const secondFormula = second === undefined ? undefined : encode(second);
   return {
     domain,
     operator,
-    first,
-    second,
+    first: firstFormula,
+    second: secondFormula,
     dependencies: [...dependencies.values()],
     expression(cell: string) {
-      const tests = [cell, ...dependencies.keys()].flatMap((ref) => [
-        `ISNUMBER(${ref})`,
-        `NOT(ISLOGICAL(${ref}))`,
-      ]);
+      const references = [cell, ...dependencies.keys()];
+      const tests = references.flatMap((ref) => [`ISNUMBER(${ref})`, `NOT(ISLOGICAL(${ref}))`]);
       if (domain === 'whole') tests.push(`${cell}=INT(${cell})`);
+      if (domain === 'time') {
+        for (const ref of references) tests.push(`${ref}>=0`, `${ref}<1`);
+        if (secondFormula !== undefined) tests.push(`${firstFormula}<=${secondFormula}`);
+      }
       if (operator === 'between') {
-        tests.push(`MIN(${first},${second})<=${cell}`, `${cell}<=MAX(${first},${second})`);
+        tests.push(
+          `MIN(${firstFormula},${secondFormula})<=${cell}`,
+          `${cell}<=MAX(${firstFormula},${secondFormula})`,
+        );
       } else if (operator === 'notBetween') {
-        tests.push(`OR(${cell}<MIN(${first},${second}),${cell}>MAX(${first},${second}))`);
-      } else tests.push(`${cell}${comparisons[operator]}${first}`);
+        tests.push(
+          `OR(${cell}<MIN(${firstFormula},${secondFormula}),${cell}>MAX(${firstFormula},${secondFormula}))`,
+        );
+      } else tests.push(`${cell}${comparisons[operator]}${firstFormula}`);
       return `AND(${tests.join(',')})`;
     },
     matches(value: CellValue, read: (dependency: Dependency) => CellValue) {
@@ -61,6 +86,13 @@ function referencedNumeric(
       const left = typeof first === 'number' ? first : read(dependencies.get(first)!);
       const right = typeof second === 'string' ? read(dependencies.get(second)!) : second;
       if (typeof left !== 'number' || (right !== undefined && typeof right !== 'number'))
+        return false;
+      if (
+        domain === 'time' &&
+        (!isDayFraction(value) ||
+          !isDayFraction(left) ||
+          (right !== undefined && (!isDayFraction(right) || left > right)))
+      )
         return false;
       return matchesValidationRule(
         {
@@ -86,7 +118,8 @@ export function importReferencedNumeric(
 ) {
   const read = (input: string): Operand | undefined => {
     const value = input.trim().replace(/^=\s*/, '').toUpperCase();
-    return /^\$?[A-Z]{1,3}\$?[1-9]\d{0,6}$/.test(value) ? value : parseXlsxDecimalLiteral(value);
+    if (/^\$?[A-Z]{1,3}\$?[1-9]\d{0,6}$/.test(value)) return value;
+    return domain === 'time' ? parseXlsxTimeBound(value) : parseXlsxDecimalLiteral(value);
   };
   const left = read(first);
   const right = second === undefined ? undefined : read(second);
@@ -94,8 +127,9 @@ export function importReferencedNumeric(
     return referencedNumeric(domain, operator, left, right, target);
 }
 
-function readOperand(node: AST): Operand | undefined {
+function readOperand(node: AST, domain: Domain): Operand | undefined {
   if (node.kind === 'ref' && node.sheet === undefined) return printFormula(node);
+  if (domain === 'time') return numericValidationBound(node, 'time');
   const literal = node.kind === 'unary' && node.op === '-' ? node.value : node;
   if (literal.kind !== 'literal' || typeof literal.value !== 'number') return;
   const value = literal === node ? literal.value : -literal.value;
@@ -108,7 +142,7 @@ export function exportReferencedNumeric(
   cell: string,
   target: XlsxFormulaTarget,
 ) {
-  if (expression.length > 255 || !/^\s*=?\s*AND\s*\(\s*ISNUMBER\s*\(/i.test(expression)) return;
+  if (expression.length > 384 || !/^\s*=?\s*AND\s*\(\s*ISNUMBER\s*\(/i.test(expression)) return;
   try {
     const tree = parseFormula(expression);
     if (tree.kind !== 'call' || tree.name !== 'AND') return;
@@ -116,38 +150,37 @@ export function exportReferencedNumeric(
     if (!last) return;
     const firstComparison = last.kind === 'call' && last.name === 'OR' ? last.args[0] : last;
     if (firstComparison?.kind !== 'binary') return;
-    const domain = tree.args.some(
-      (test) => test.kind === 'binary' && test.right.kind === 'call' && test.right.name === 'INT',
-    )
-      ? 'whole'
-      : 'decimal';
     const limit = firstComparison.right;
-    let rule;
-    if (
-      limit.kind === 'call' &&
-      limit.args.length === 2 &&
-      (limit.name === 'MIN' || limit.name === 'MAX')
-    ) {
-      const left = readOperand(limit.args[0]);
-      const right = readOperand(limit.args[1]);
-      if (left !== undefined && right !== undefined)
-        rule = referencedNumeric(
-          domain,
-          limit.name === 'MIN' ? 'notBetween' : 'between',
-          left,
-          right,
-          target,
+    const decode = (domain: Domain) => {
+      if (
+        limit.kind === 'call' &&
+        limit.args.length === 2 &&
+        (limit.name === 'MIN' || limit.name === 'MAX')
+      ) {
+        const left = readOperand(limit.args[0], domain);
+        const right = readOperand(limit.args[1], domain);
+        if (left !== undefined && right !== undefined)
+          return referencedNumeric(
+            domain,
+            limit.name === 'MIN' ? 'notBetween' : 'between',
+            left,
+            right,
+            target,
+          );
+      } else {
+        const operand = readOperand(limit, domain);
+        const operator = (Object.keys(comparisons) as Array<keyof typeof comparisons>).find(
+          (key) => comparisons[key] === firstComparison.op,
         );
-    } else {
-      const operand = readOperand(limit);
-      const operator = (Object.keys(comparisons) as Array<keyof typeof comparisons>).find(
-        (key) => comparisons[key] === firstComparison.op,
-      );
-      if (operator && operand !== undefined)
-        rule = referencedNumeric(domain, operator, operand, undefined, target);
+        if (operator && operand !== undefined)
+          return referencedNumeric(domain, operator, operand, undefined, target);
+      }
+    };
+    const printed = printFormula(tree);
+    for (const domain of ['decimal', 'whole', 'time'] as const) {
+      const rule = decode(domain);
+      if (rule && printed === printFormula(parseFormula(rule.expression(cell)))) return rule;
     }
-    if (rule && printFormula(tree) === printFormula(parseFormula(rule.expression(cell))))
-      return rule;
   } catch {
     return;
   }

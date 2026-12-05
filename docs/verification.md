@@ -1,5 +1,13 @@
 # Verification
 
+## XLSX time validation with referenced thresholds (2026-12-05)
+
+An openpyxl scheduling workbook has a shared absolute end time over two rectangles, row-relative limits using mixed anchors, and an 08:00 constant `TIME` bound paired with a column-relative end time. OpenSheet imports three source rules as four native rectangles. A hard rule with an existing elapsed time, an out-of-domain literal limit, an arithmetic expression, a formula-backed threshold and a reversed hard interval are reported as dropped. The underlying cells, including the 30-hour value, are retained. Native time predicates require inputs and thresholds in `[0,1)` and ordered intervals. [Source, workbooks and readback](../benchmarks/xlsx-referenced-time-2026-12-05/report.json).
+
+Chromium, Firefox and WebKit import both the openpyxl workbook and the Calc save. They check rejection of elapsed values, time stored as text, negative input and invalid threshold edits. Reversing a warning interval warns even when the current value equals one endpoint. A transaction changes the end time and affected cell to noon together. Undo, redo, reopening and XLSX reimport preserve the result. The adapter test inserts a row and checks shifted anchors, equivalent parsed predicates and strict compatibility rejection. [Browser tests](../tests/e2e/xlsx-referenced-time.spec.ts), [adapter tests](../tests/interop.test.ts).
+
+LibreOffice 26.8.2.2 preserves all four exported rules, their time type, anchors, `TIME(8,0,0)` bound and alert policies. It writes a zero placeholder for the unused operand of the one-sided rules. Independent openpyxl readback confirms those fields, both edited values and the 30-hour cell. Native Calc and Excel editing behavior remains open. Recreate the source with `python3 scripts/xlsx-referenced-time-fixture.py NEW.xlsx`. [Excel validation reference](https://support.microsoft.com/en-us/excel/get-started/apply-data-validation-to-cells).
+
 ## XLSX whole-number validation with referenced thresholds (2026-12-05)
 
 An openpyxl workbook contains a shared absolute ceiling over two rectangles, row-relative bounds using mixed anchors, and a fixed lower bound paired with a column-relative upper bound. OpenSheet imports three source rules as four native rectangles. An existing fraction under a hard rule, a fractional literal bound, an arithmetic threshold and a formula-backed reference are reported as unsupported. The fractional cell value and the threshold formula survive import. [Source, workbooks and readback](../benchmarks/xlsx-referenced-whole-2026-12-05/report.json).

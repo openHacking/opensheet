@@ -43,6 +43,7 @@ import {
   type XlsxValidationSheet,
 } from './validation-import.js';
 import { constantBooleanCall } from './validation-formula.js';
+import { referencedValidationLabels } from './validation-referenced.js';
 import { planConditionalImport, readDifferentialFormat } from './conditional-import.js';
 import type { AdapterOptions, CompatibilityReport, Issue, SheetJSWorkbook } from './types.js';
 const hyperlinkRelationship =
@@ -909,8 +910,7 @@ function convertSheetJS(
       const decimals =
         plan.preserved -
         plan.wholeRules -
-        plan.referencedDecimals -
-        plan.referencedWholeRules -
+        Object.values(plan.referencedRules).reduce((count, rules) => count + rules, 0) -
         plan.timeRules -
         plan.dates -
         plan.inlineLists -
@@ -927,28 +927,21 @@ function convertSheetJS(
           message: 'Numeric validation rules imported from XLSX decimal rules',
           count: decimals,
         });
-      if (plan.referencedDecimals)
+      for (const domain of ['decimal', 'whole', 'time'] as const) {
+        const count = plan.referencedRules[domain];
+        if (!count) continue;
+        const limits =
+          domain === 'time' ? ' Values and thresholds must be times within one day.' : '';
         add(r, {
-          code: 'XLSX_REFERENCED_DECIMAL_IMPORTED',
+          code: `XLSX_REFERENCED_${domain.toUpperCase()}_IMPORTED`,
           feature: 'data-validation',
           action: 'approximated',
           severity: 'warning',
           sheetId: sh.id,
-          message:
-            'Decimal validation with cell references imported as formulas. Editing a threshold can trigger validation of dependent cells.',
-          count: plan.referencedDecimals,
+          message: `${referencedValidationLabels[domain]} validation with cell references imported as formulas. Editing a threshold can trigger validation of dependent cells.${limits}`,
+          count,
         });
-      if (plan.referencedWholeRules)
-        add(r, {
-          code: 'XLSX_REFERENCED_WHOLE_IMPORTED',
-          feature: 'data-validation',
-          action: 'approximated',
-          severity: 'warning',
-          sheetId: sh.id,
-          message:
-            'Whole-number validation with cell references imported as formulas. Editing a threshold can trigger validation of dependent cells.',
-          count: plan.referencedWholeRules,
-        });
+      }
       if (plan.wholeRules)
         add(r, {
           code: 'XLSX_WHOLE_VALIDATION_IMPORTED',
