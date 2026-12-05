@@ -1,0 +1,371 @@
+{
+  "reader": "LibreOffice 26.8.2.2 9dea406ab7695df6325b11b0e19fdca8db4b7276",
+  "independentReadback": "openpyxl 3.1.5",
+  "generator": "python3 scripts/xlsx-referenced-text-length-fixture.py NEW.xlsx",
+  "files": [
+    {
+      "file": "source.xlsx",
+      "sha256": "497ec6bab9b0f94c74b8123a4f3aac28e4179a1ac6cc50c620ce08d07beabfec",
+      "rules": [
+        {
+          "range": "A2:A3 C2:C3",
+          "type": "textLength",
+          "operator": "lessThanOrEqual",
+          "formula1": "$H$1",
+          "formula2": null,
+          "alert": "stop",
+          "allowBlank": false,
+          "showAlert": true
+        },
+        {
+          "range": "D2:D3",
+          "type": "textLength",
+          "operator": "between",
+          "formula1": "$H2",
+          "formula2": "$I2",
+          "alert": "warning",
+          "allowBlank": false,
+          "showAlert": true
+        },
+        {
+          "range": "E2:E3",
+          "type": "textLength",
+          "operator": "between",
+          "formula1": "2",
+          "formula2": "J$1",
+          "alert": "stop",
+          "allowBlank": false,
+          "showAlert": true
+        },
+        {
+          "range": "A6",
+          "type": "textLength",
+          "operator": "lessThanOrEqual",
+          "formula1": "$H$1",
+          "formula2": null,
+          "alert": "stop",
+          "allowBlank": false,
+          "showAlert": true
+        },
+        {
+          "range": "B6",
+          "type": "textLength",
+          "operator": "between",
+          "formula1": "-1",
+          "formula2": "$H$1",
+          "alert": "stop",
+          "allowBlank": false,
+          "showAlert": true
+        },
+        {
+          "range": "C6",
+          "type": "textLength",
+          "operator": "lessThanOrEqual",
+          "formula1": "$H$1+1",
+          "formula2": null,
+          "alert": "stop",
+          "allowBlank": false,
+          "showAlert": true
+        },
+        {
+          "range": "D6",
+          "type": "textLength",
+          "operator": "lessThanOrEqual",
+          "formula1": "$H$5",
+          "formula2": null,
+          "alert": "stop",
+          "allowBlank": false,
+          "showAlert": true
+        },
+        {
+          "range": "E6",
+          "type": "textLength",
+          "operator": "between",
+          "formula1": "$H$8",
+          "formula2": "$I$8",
+          "alert": "stop",
+          "allowBlank": false,
+          "showAlert": true
+        }
+      ],
+      "cells": {
+        "H1": 4,
+        "J1": 3,
+        "A2": "😀abc",
+        "C2": "é",
+        "D2": "Hi",
+        "E2": "go",
+        "H2": 2,
+        "I2": 3,
+        "A3": "id",
+        "C3": "é",
+        "D3": "💡",
+        "E3": "🌞X",
+        "H3": 1,
+        "I3": 1,
+        "H5": "=4",
+        "A6": 123,
+        "B6": "id",
+        "C6": "id",
+        "D6": "id",
+        "E6": "id",
+        "H8": 3,
+        "I8": 2
+      },
+      "formulaCacheH5": null
+    },
+    {
+      "file": "calc-saved.xlsx",
+      "sha256": "8b21a502e936ea6b2470614401ef1a67d583e7655fb81237a668dee943ae9e36",
+      "rules": [
+        {
+          "range": "A2:A3 C2:C3",
+          "type": "textLength",
+          "operator": "lessThanOrEqual",
+          "formula1": "$H$1",
+          "formula2": "0",
+          "alert": "stop",
+          "allowBlank": false,
+          "showAlert": true
+        },
+        {
+          "range": "D2:D3",
+          "type": "textLength",
+          "operator": "between",
+          "formula1": "$H2",
+          "formula2": "$I2",
+          "alert": "warning",
+          "allowBlank": false,
+          "showAlert": true
+        },
+        {
+          "range": "E2:E3",
+          "type": "textLength",
+          "operator": "between",
+          "formula1": "2",
+          "formula2": "J$1",
+          "alert": "stop",
+          "allowBlank": false,
+          "showAlert": true
+        },
+        {
+          "range": "A6",
+          "type": "textLength",
+          "operator": "lessThanOrEqual",
+          "formula1": "$H$1",
+          "formula2": "0",
+          "alert": "stop",
+          "allowBlank": false,
+          "showAlert": true
+        },
+        {
+          "range": "B6",
+          "type": "textLength",
+          "operator": "between",
+          "formula1": "-1",
+          "formula2": "$H$1",
+          "alert": "stop",
+          "allowBlank": false,
+          "showAlert": true
+        },
+        {
+          "range": "C6",
+          "type": "textLength",
+          "operator": "lessThanOrEqual",
+          "formula1": "$H$1+1",
+          "formula2": "0",
+          "alert": "stop",
+          "allowBlank": false,
+          "showAlert": true
+        },
+        {
+          "range": "D6",
+          "type": "textLength",
+          "operator": "lessThanOrEqual",
+          "formula1": "$H$5",
+          "formula2": "0",
+          "alert": "stop",
+          "allowBlank": false,
+          "showAlert": true
+        },
+        {
+          "range": "E6",
+          "type": "textLength",
+          "operator": "between",
+          "formula1": "$H$8",
+          "formula2": "$I$8",
+          "alert": "stop",
+          "allowBlank": false,
+          "showAlert": true
+        }
+      ],
+      "cells": {
+        "H1": 4,
+        "J1": 3,
+        "A2": "😀abc",
+        "C2": "é",
+        "D2": "Hi",
+        "E2": "go",
+        "H2": 2,
+        "I2": 3,
+        "A3": "id",
+        "C3": "é",
+        "D3": "💡",
+        "E3": "🌞X",
+        "H3": 1,
+        "I3": 1,
+        "H5": "=4",
+        "A6": 123,
+        "B6": "id",
+        "C6": "id",
+        "D6": "id",
+        "E6": "id",
+        "H8": 3,
+        "I8": 2
+      },
+      "formulaCacheH5": 4
+    },
+    {
+      "file": "opensheet-export.xlsx",
+      "sha256": "dd54a7529295274bfc5ef6fc63c3109a34407a0828e1aa7dd8fa909b575311ab",
+      "rules": [
+        {
+          "range": "A2:A3",
+          "type": "textLength",
+          "operator": "lessThanOrEqual",
+          "formula1": "$H$1",
+          "formula2": null,
+          "alert": "stop",
+          "allowBlank": false,
+          "showAlert": true
+        },
+        {
+          "range": "C2:C3",
+          "type": "textLength",
+          "operator": "lessThanOrEqual",
+          "formula1": "$H$1",
+          "formula2": null,
+          "alert": "stop",
+          "allowBlank": false,
+          "showAlert": true
+        },
+        {
+          "range": "D2:D3",
+          "type": "textLength",
+          "operator": "between",
+          "formula1": "$H2",
+          "formula2": "$I2",
+          "alert": "warning",
+          "allowBlank": false,
+          "showAlert": true
+        },
+        {
+          "range": "E2:E3",
+          "type": "textLength",
+          "operator": "between",
+          "formula1": "2",
+          "formula2": "J$1",
+          "alert": "stop",
+          "allowBlank": false,
+          "showAlert": true
+        }
+      ],
+      "cells": {
+        "H1": 3,
+        "J1": 3,
+        "A2": "😀xy",
+        "C2": "é",
+        "D2": "Hi",
+        "E2": "go",
+        "H2": 2,
+        "I2": 3,
+        "A3": "id",
+        "C3": "é",
+        "D3": "💡",
+        "E3": "🌞X",
+        "H3": 1,
+        "I3": 1,
+        "H5": "=4",
+        "A6": 123,
+        "B6": "id",
+        "C6": "id",
+        "D6": "id",
+        "E6": "id",
+        "H8": 3,
+        "I8": 2
+      },
+      "formulaCacheH5": null
+    },
+    {
+      "file": "opensheet-calc-saved.xlsx",
+      "sha256": "d454580d365706b747eba6d1326c0e16657431fdd8f151cf157f679cb5c6e7b5",
+      "rules": [
+        {
+          "range": "A2:A3",
+          "type": "textLength",
+          "operator": "lessThanOrEqual",
+          "formula1": "$H$1",
+          "formula2": "0",
+          "alert": "stop",
+          "allowBlank": false,
+          "showAlert": true
+        },
+        {
+          "range": "C2:C3",
+          "type": "textLength",
+          "operator": "lessThanOrEqual",
+          "formula1": "$H$1",
+          "formula2": "0",
+          "alert": "stop",
+          "allowBlank": false,
+          "showAlert": true
+        },
+        {
+          "range": "D2:D3",
+          "type": "textLength",
+          "operator": "between",
+          "formula1": "$H2",
+          "formula2": "$I2",
+          "alert": "warning",
+          "allowBlank": false,
+          "showAlert": true
+        },
+        {
+          "range": "E2:E3",
+          "type": "textLength",
+          "operator": "between",
+          "formula1": "2",
+          "formula2": "J$1",
+          "alert": "stop",
+          "allowBlank": false,
+          "showAlert": true
+        }
+      ],
+      "cells": {
+        "H1": 3,
+        "J1": 3,
+        "A2": "😀xy",
+        "C2": "é",
+        "D2": "Hi",
+        "E2": "go",
+        "H2": 2,
+        "I2": 3,
+        "A3": "id",
+        "C3": "é",
+        "D3": "💡",
+        "E3": "🌞X",
+        "H3": 1,
+        "I3": 1,
+        "H5": "=4",
+        "A6": 123,
+        "B6": "id",
+        "C6": "id",
+        "D6": "id",
+        "E6": "id",
+        "H8": 3,
+        "I8": 2
+      },
+      "formulaCacheH5": 4
+    }
+  ]
+}

@@ -24,7 +24,7 @@ import {
   type ListValue,
 } from './validation-list.js';
 import { constantBooleanCall, validationFormula } from './validation-formula.js';
-import { importReferencedNumeric } from './validation-referenced.js';
+import { importReferencedValidation } from './validation-referenced.js';
 import {
   isXlsxWholeBound,
   numericValidationFormula,
@@ -48,7 +48,7 @@ type MappedRule = {
   numericDomain?: NumericValidationDomain;
   listSource?: 'inline' | 'range';
   predicate?: NonNullable<ReturnType<typeof validationFormula>>;
-  referenced?: NonNullable<ReturnType<typeof importReferencedNumeric>>;
+  referenced?: NonNullable<ReturnType<typeof importReferencedValidation>>;
 };
 type Candidate = MappedRule & {
   ranges: Rect[];
@@ -189,10 +189,14 @@ function parseRule(
   )
     return;
   if (
-    (type === 'decimal' || type === 'whole' || type === 'time' || type === 'date') &&
+    (type === 'decimal' ||
+      type === 'whole' ||
+      type === 'time' ||
+      type === 'date' ||
+      type === 'textLength') &&
     (first === undefined || (needSecond && second === undefined))
   ) {
-    const referenced = importReferencedNumeric(
+    const referenced = importReferencedValidation(
       type,
       operator,
       xmlAttribute(formulas[1]),
@@ -429,11 +433,14 @@ export function planValidationImport(
       }
       const value = input.type === 'formula' ? listConstant! : scalarValue(input);
       if (value !== null && value !== '') candidate.nonblank++;
+      const lengthRule =
+        candidate.referenced?.domain === 'textLength' ? candidate.referenced : undefined;
       if (
-        (candidate.choices || candidate.rule.kind === 'textLength') &&
+        (candidate.choices || candidate.rule.kind === 'textLength' || lengthRule) &&
         typeof value === 'string'
       ) {
-        candidate.textWork += value.length;
+        // A referenced interval uses LEN in both comparisons of the native predicate.
+        candidate.textWork += value.length * (lengthRule?.second === undefined ? 1 : 2);
         if (candidate.ruleWork + candidate.textWork > 1_000_000) {
           candidate.incompatible = true;
           return;
@@ -462,7 +469,7 @@ export function planValidationImport(
       let dates = 0;
       let textLengths = 0;
       let formulas = 0;
-      const referencedRules = { decimal: 0, whole: 0, time: 0, date: 0 };
+      const referencedRules = { decimal: 0, whole: 0, time: 0, date: 0, textLength: 0 };
       let inlineLists = 0;
       let rangeLists = 0;
       const presentation = { customMessages: 0, hiddenDropdown: 0, informationAlert: 0 };

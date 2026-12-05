@@ -927,13 +927,17 @@ function convertSheetJS(
           message: 'Numeric validation rules imported from XLSX decimal rules',
           count: decimals,
         });
-      for (const domain of ['decimal', 'whole', 'time', 'date'] as const) {
+      for (const domain of ['decimal', 'whole', 'time', 'date', 'textLength'] as const) {
         const count = plan.referencedRules[domain];
         if (!count) continue;
         const limits =
-          domain === 'time' ? ' Values and thresholds must be times within one day.' : '';
+          domain === 'time'
+            ? ' Values and thresholds must be times within one day.'
+            : domain === 'textLength'
+              ? ' OpenSheet requires text and counts Unicode code points.'
+              : '';
         add(r, {
-          code: `XLSX_REFERENCED_${domain.toUpperCase()}_IMPORTED`,
+          code: `XLSX_REFERENCED_${domain === 'textLength' ? 'TEXT_LENGTH' : domain.toUpperCase()}_IMPORTED`,
           feature: 'data-validation',
           action: 'approximated',
           severity: 'warning',

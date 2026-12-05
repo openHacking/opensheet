@@ -6002,6 +6002,93 @@ it.each([
   },
 );
 
+it('round-trips referenced text length bounds after inserting a row', async () => {
+  const bytes = readFileSync('benchmarks/xlsx-referenced-text-length-2026-12-05/source.xlsx');
+  const options = { bookFiles: true, cellFormula: true, sheetStubs: true };
+  const workbook = XLSX.read(bytes, options);
+  const { file, report } = fromSheetJSWithRules(workbook);
+  if (file.schemaVersion !== 4) throw new Error('Expected referenced text length rules');
+  expect(file.sheets[0].validation).toHaveLength(4);
+  expect(report.issues.filter(({ feature }) => feature === 'data-validation')).toEqual([
+    expect.objectContaining({ code: 'XLSX_REFERENCED_TEXT_LENGTH_IMPORTED', count: 3 }),
+    expect.objectContaining({ code: 'DATA_VALIDATION_UNSUPPORTED', count: 5 }),
+  ]);
+  expect(() => fromSheetJSWithRules(workbook, { unsupported: 'strict' })).toThrow(
+    'Strict compatibility check failed',
+  );
+
+  const book = await createWorkbook();
+  try {
+    await book.importJSON(file);
+    const [sheet] = book.getSheets();
+    await sheet.insertRows(0);
+    const snapshot = await book.toNativeJSON();
+    const exported = writeXlsx(snapshot, XLSX);
+    expect(exported.report.issues).toContainEqual(
+      expect.objectContaining({ code: 'XLSX_REFERENCED_TEXT_LENGTH_EXPORTED', count: 4 }),
+    );
+    expect(() => writeXlsx(snapshot, XLSX, { unsupported: 'strict' })).toThrow(
+      'Strict compatibility check failed',
+    );
+    const shifted: SheetJSWorkbook = XLSX.read(exported.bytes, options);
+    const xml = new TextDecoder().decode(shifted.files!['xl/worksheets/sheet1.xml'].content);
+    expect(xml.match(/<dataValidation type="textLength"/g)).toHaveLength(4);
+    expect(xml).toContain('sqref="A3:A4"><formula1>$H$2</formula1>');
+    expect(xml).toContain('sqref="D3:D4"><formula1>$H3</formula1><formula2>$I3</formula2>');
+    expect(xml).toContain('sqref="E3:E4"><formula1>2</formula1><formula2>J$2</formula2>');
+    const restored = fromSheetJSWithRules(shifted).file;
+    if (snapshot.schemaVersion !== 4 || restored.schemaVersion !== 4)
+      throw new Error('Expected formula rules after XLSX reimport');
+    const semantics = ({ range, rule }: ValidationEntry) => {
+      if (rule.kind !== 'formula') throw new Error('Expected referenced text length rule');
+      return { range, rule: { ...rule, expression: parseFormula(rule.expression) } };
+    };
+    expect(restored.sheets[0].validation.map(semantics)).toEqual(
+      snapshot.sheets[0].validation.map(semantics),
+    );
+  } finally {
+    await book.deleteStorage();
+  }
+});
+
+it('charges imported text lengths against the referenced validation budget', () => {
+  const value = 'x'.repeat(32767);
+  const inspect = (rows: number, interval: boolean) => {
+    const plan = planValidationImport(
+      {
+        rules: [
+          {
+            fields: new Map(
+              Object.entries({
+                type: 'textLength',
+                operator: interval ? 'between' : 'lessThanOrEqual',
+                sqref: `A1:A${rows}`,
+                allowBlank: '0',
+                showErrorMessage: '1',
+              }),
+            ),
+            body: interval
+              ? '<formula1>0</formula1><formula2>$B$1</formula2>'
+              : '<formula1>$B$1</formula1>',
+          },
+        ],
+        formulaCells: [],
+        formulaRanges: [],
+      },
+      '1900',
+      () => undefined,
+      [],
+    );
+    plan.inspect(0, 1, { type: 'number', value: value.length });
+    for (let row = 0; row < rows; row++) plan.inspect(row, 0, { type: 'string', value });
+    return plan.finish();
+  };
+  expect(inspect(30, false).referencedRules.textLength).toBe(1);
+  expect(inspect(31, false).entries).toEqual([]);
+  expect(inspect(15, true).referencedRules.textLength).toBe(1);
+  expect(inspect(16, true).entries).toEqual([]);
+});
+
 it('reserves formula work for all areas of an imported whole-number rule', () => {
   const plan = planValidationImport(
     {

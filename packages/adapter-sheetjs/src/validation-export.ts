@@ -17,7 +17,7 @@ import {
 import { isXlsxDateBound } from './date-serial.js';
 import { canWriteRangeChoice, inlineListFormula, type ListValue } from './validation-list.js';
 import { validationFormula } from './validation-formula.js';
-import { exportReferencedNumeric, referencedValidationLabels } from './validation-referenced.js';
+import { exportReferencedValidation, referencedValidationLabels } from './validation-referenced.js';
 import {
   numericValidationBounds,
   numericValidationOperands,
@@ -177,7 +177,7 @@ export function planValidationExport(
   let formulas = 0;
   let wholeRules = 0;
   let timeRules = 0;
-  const referencedRules = { decimal: 0, whole: 0, time: 0, date: 0 };
+  const referencedRules = { decimal: 0, whole: 0, time: 0, date: 0, textLength: 0 };
   for (const entry of entries) {
     const { rule, range } = entry;
     // Excel applies a single validation per cell. Retaining only one of several
@@ -200,7 +200,7 @@ export function planValidationExport(
       continue;
     }
     if (rule.kind === 'formula') {
-      const referenced = exportReferencedNumeric(rule.expression, start, range, dateSystem);
+      const referenced = exportReferencedValidation(rule.expression, start, range, dateSystem);
       if (
         referenced &&
         referenced.dependencies.every(
@@ -317,12 +317,17 @@ export function reportValidationExport(
       count: plan.timeRules,
     });
   if (status !== 'skipped') {
-    for (const domain of ['decimal', 'whole', 'time', 'date'] as const) {
+    for (const domain of ['decimal', 'whole', 'time', 'date', 'textLength'] as const) {
       const count = plan.referencedRules[domain];
       if (!count) continue;
-      const limits = domain === 'time' ? ' Some editors accept elapsed times.' : '';
+      const limits =
+        domain === 'time'
+          ? ' Some editors accept elapsed times.'
+          : domain === 'textLength'
+            ? ' Other editors may count characters or accept non-text values differently.'
+            : '';
       add(report, {
-        code: `XLSX_REFERENCED_${domain.toUpperCase()}_EXPORTED`,
+        code: `XLSX_REFERENCED_${domain === 'textLength' ? 'TEXT_LENGTH' : domain.toUpperCase()}_EXPORTED`,
         feature: 'data-validation',
         message: `Referenced ${referencedValidationLabels[domain].toLowerCase()} validation retains cell references. Other editors may allow edits that invalidate dependent cells.${limits}`,
         action: 'approximated',

@@ -4,6 +4,7 @@ import { isXlsxDateBound, parseXlsxDateBound, xlsxDateEnd } from './date-serial.
 import {
   decimalOperators,
   isXlsxDecimalBound,
+  isXlsxTextLengthBound,
   parseXlsxDecimalLiteral,
 } from './validation-decimal.js';
 import {
@@ -17,13 +18,14 @@ import { xlsxCellDependency, type XlsxFormulaTarget } from './xlsx-targets.js';
 type Operator = keyof typeof decimalOperators;
 type Dependency = NonNullable<ReturnType<typeof xlsxCellDependency>>;
 type Operand = number | string;
-type Domain = 'decimal' | 'whole' | 'time' | 'date';
+type Domain = 'decimal' | 'whole' | 'time' | 'date' | 'textLength';
 type DateSystem = WorkbookFile['dateSystem'];
 export const referencedValidationLabels: Record<Domain, string> = {
   decimal: 'Decimal',
   whole: 'Whole-number',
   time: 'Time',
   date: 'Date',
+  textLength: 'Text length',
 };
 const comparisons = { eq: '=', neq: '<>', lt: '<', lte: '<=', gt: '>', gte: '>=' } as const;
 
@@ -35,7 +37,11 @@ function isInterval(operator: Operator) {
   return operator === 'between' || operator === 'notBetween';
 }
 
-function referencedNumeric(
+function isLengthBound(value: number) {
+  return Number.isSafeInteger(value) && value >= 0;
+}
+
+function referencedValidation(
   domain: Domain,
   operator: Operator,
   first: Operand,
@@ -55,6 +61,8 @@ function referencedNumeric(
   const dependencies = new Map<string, Dependency>();
   for (const operand of operands) {
     if (domain === 'whole' && typeof operand === 'number' && !isXlsxWholeBound(operand)) return;
+    if (domain === 'textLength' && typeof operand === 'number' && !isXlsxTextLengthBound(operand))
+      return;
     if (typeof operand !== 'string' || dependencies.has(operand)) continue;
     const dependency = xlsxCellDependency(operand, target);
     if (!dependency) return;
@@ -73,22 +81,31 @@ function referencedNumeric(
     dependencies: [...dependencies.values()],
     expression(cell: string) {
       const references = [cell, ...dependencies.keys()];
-      const tests = references.flatMap((ref) => [`ISNUMBER(${ref})`, `NOT(ISLOGICAL(${ref}))`]);
+      const textLength = domain === 'textLength';
+      const actual = textLength ? `LEN(${cell})` : cell;
+      const tests = textLength ? [`ISTEXT(${cell})`] : [];
+      for (const ref of textLength ? dependencies.keys() : references)
+        tests.push(`ISNUMBER(${ref})`, `NOT(ISLOGICAL(${ref}))`);
       if (domain === 'whole') tests.push(`${cell}=INT(${cell})`);
       if (serialEnd !== undefined) {
         for (const ref of references) tests.push(`${ref}>=0`, `${ref}<${serialEnd}`);
         if (secondFormula !== undefined) tests.push(`${firstFormula}<=${secondFormula}`);
       }
+      if (textLength) {
+        for (const ref of dependencies.keys())
+          tests.push(`${ref}>=0`, `${ref}<=${Number.MAX_SAFE_INTEGER}`, `${ref}=INT(${ref})`);
+        if (secondFormula !== undefined) tests.push(`${firstFormula}<=${secondFormula}`);
+      }
       if (operator === 'between') {
         tests.push(
-          `MIN(${firstFormula},${secondFormula})<=${cell}`,
-          `${cell}<=MAX(${firstFormula},${secondFormula})`,
+          `MIN(${firstFormula},${secondFormula})<=${actual}`,
+          `${actual}<=MAX(${firstFormula},${secondFormula})`,
         );
       } else if (operator === 'notBetween') {
         tests.push(
-          `OR(${cell}<MIN(${firstFormula},${secondFormula}),${cell}>MAX(${firstFormula},${secondFormula}))`,
+          `OR(${actual}<MIN(${firstFormula},${secondFormula}),${actual}>MAX(${firstFormula},${secondFormula}))`,
         );
-      } else tests.push(`${cell}${comparisons[operator]}${firstFormula}`);
+      } else tests.push(`${actual}${comparisons[operator]}${firstFormula}`);
       return `AND(${tests.join(',')})`;
     },
     matches(value: CellValue, read: (dependency: Dependency) => CellValue) {
@@ -105,9 +122,14 @@ function referencedNumeric(
           (right !== undefined && (!isSerialInRange(right, serialEnd) || left > right)))
       )
         return false;
+      if (
+        domain === 'textLength' &&
+        (!isLengthBound(left) || (right !== undefined && (!isLengthBound(right) || left > right)))
+      )
+        return false;
       return matchesValidationRule(
         {
-          kind: 'number',
+          kind: domain === 'textLength' ? 'textLength' : 'number',
           operator,
           first: right === undefined ? left : Math.min(left, right),
           ...(right === undefined ? {} : { second: Math.max(left, right) }),
@@ -120,7 +142,7 @@ function referencedNumeric(
   };
 }
 
-export function importReferencedNumeric(
+export function importReferencedValidation(
   domain: Domain,
   operator: Operator,
   first: string,
@@ -138,7 +160,7 @@ export function importReferencedNumeric(
   const left = read(first);
   const right = second === undefined ? undefined : read(second);
   if (left !== undefined && (second === undefined || right !== undefined))
-    return referencedNumeric(domain, operator, left, right, target, dateSystem);
+    return referencedValidation(domain, operator, left, right, target, dateSystem);
 }
 
 function readOperand(node: AST, domain: Domain, dateSystem: DateSystem): Operand | undefined {
@@ -151,14 +173,15 @@ function readOperand(node: AST, domain: Domain, dateSystem: DateSystem): Operand
     return value;
 }
 
-/** Restore a numeric validation only when the native predicate matches the generated form. */
-export function exportReferencedNumeric(
+/** Restore an XLSX validation only when the native predicate matches the generated form. */
+export function exportReferencedValidation(
   expression: string,
   cell: string,
   target: XlsxFormulaTarget,
   dateSystem: DateSystem,
 ) {
-  if (expression.length > 384 || !/^\s*=?\s*AND\s*\(\s*ISNUMBER\s*\(/i.test(expression)) return;
+  if (expression.length > 384 || !/^\s*=?\s*AND\s*\(\s*(?:ISNUMBER|ISTEXT)\s*\(/i.test(expression))
+    return;
   try {
     const tree = parseFormula(expression);
     if (tree.kind !== 'call' || tree.name !== 'AND') return;
@@ -176,7 +199,7 @@ export function exportReferencedNumeric(
         const left = readOperand(limit.args[0], domain, dateSystem);
         const right = readOperand(limit.args[1], domain, dateSystem);
         if (left !== undefined && right !== undefined)
-          return referencedNumeric(
+          return referencedValidation(
             domain,
             limit.name === 'MIN' ? 'notBetween' : 'between',
             left,
@@ -190,11 +213,11 @@ export function exportReferencedNumeric(
           (key) => comparisons[key] === firstComparison.op,
         );
         if (operator && operand !== undefined)
-          return referencedNumeric(domain, operator, operand, undefined, target, dateSystem);
+          return referencedValidation(domain, operator, operand, undefined, target, dateSystem);
       }
     };
     const printed = printFormula(tree);
-    for (const domain of ['decimal', 'whole', 'time', 'date'] as const) {
+    for (const domain of ['decimal', 'whole', 'time', 'date', 'textLength'] as const) {
       const rule = decode(domain);
       if (rule && printed === printFormula(parseFormula(rule.expression(cell)))) return rule;
     }
