@@ -1,5 +1,11 @@
 # Verification
 
+## Browser-process termination during worksheet deletion (2026-12-05)
+
+Chromium, Firefox and WebKit relaunch the same temporary profile after one rewritten formula page commits, while head publication is held, after publication with the Worker reply withheld, and after acknowledgement. The first staged page contains a broken reference. Both rewritten pages are durable before publication. At both pre-publication boundaries the head still points to the original revision. Reopen recovers the exact original head, records, ledger, scratch and redo branch. Committed deletion recovers the new revision and replaces the previous redo branch. The acknowledged case matches the recorded storage snapshot. [Browser tests](../tests/e2e/sheet-delete-browser-crash.spec.ts).
+
+Undo restores the original worksheet ID, values across both source pages and the local name that shadows the workbook name. Redo removes the worksheet and its local name, clears the workbook name's target and leaves an unrelated workbook name intact. Direct references, a range formula and references through either name return `#REF!`. A replacement worksheet and local name accept a new qualified reference while the broken formulas keep their stored inputs and errors.
+
 ## Browser-process termination during worksheet rename (2026-12-05)
 
 Chromium, Firefox and WebKit relaunch the same temporary profile after two formula page writes have committed to IndexedDB, while head publication is held, after publication with the Worker reply withheld, and after acknowledgement. The test decodes the staged pages to verify that an initial subset of changed formulas has the new qualifier after two page writes and that all three affected pages contain rewritten formulas before publication. The prior head still points to the original revision at both boundaries. On reopen, an interrupted publication restores the full prior storage snapshot and its redo branch. A committed rename recovers the new head, and the acknowledged case matches its recorded storage snapshot. Each case verifies record and ledger accounting and empty scratch storage. [Browser tests](../tests/e2e/sheet-rename-browser-crash.spec.ts).
