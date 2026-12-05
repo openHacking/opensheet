@@ -1,5 +1,27 @@
 # Performance Lab protocol
 
+## Capacity memory by page and Worker isolate (2026-12-05)
+
+The capacity CLI's Chromium `--worker-heap` option samples the main page and the dedicated storage Worker through separate CDP targets, without requesting garbage collection. It records the phase, round and target inventory before and after each sample. Samples that cross phase or target changes are retained with a transition status and excluded from the phase maxima. The storage Worker bundle matches the previous capacity run. The page build adds opt-in phase markers.
+
+On the same AC-powered Apple M4, all three 1m rounds and all three 10m rounds passed the existing capacity thresholds. The 52 and 114 samples respectively matched one storage Worker with an isolate ID distinct from the page. All three rounds in each workload used different Worker targets. At 1m, no sample landed wholly within a reopen.
+
+| Workload and phase | Worker JavaScript heap used | Worker backing storage | Page JavaScript heap used |
+| --- | ---: | ---: | ---: |
+| 1m, generation | 35.5 MiB | 21.8 MiB | 8.0 MiB |
+| 1m, verification | 59.8 MiB | 26.4 MiB | 39.6 MiB |
+| 1m, edits | 74.0 MiB | 47.1 MiB | 32.3 MiB |
+| 1m, scrolling | 71.8 MiB | 32.8 MiB | 34.8 MiB |
+| 10m, generation | 213.1 MiB | 140.6 MiB | 8.7 MiB |
+| 10m, reopen | 8.7 MiB | 32.5 MiB | 35.2 MiB |
+| 10m, verification | 243.5 MiB | 132.6 MiB | 52.1 MiB |
+| 10m, edits | 216.3 MiB | 136.0 MiB | 32.8 MiB |
+| 10m, scrolling | 215.1 MiB | 126.5 MiB | 40.6 MiB |
+
+Each column shows its own largest sample. Backing storage covers array buffers and external strings. These counters omit other browser memory, their maxima may occur at different times, and one-second sampling can miss short peaks. Chromium aggregate process RSS reached 855.4 MiB at 1m and 1,621.9 MiB at 10m. CDP sampling can affect timings, so the runs are diagnostic and do not replace the untraced capacity reports or reference-device acceptance. [1m samples](../benchmarks/capacity-worker-heap-2026-12-05-1m.json), [10m samples](../benchmarks/capacity-worker-heap-2026-12-05-10m.json).
+
+Reproduce against the production preview with `pnpm benchmark:capacity --url=http://127.0.0.1:5186/ --cells=10000000 --verify-build --worker-heap --process-memory --output=NEW.json`. Add `--power-mode=AC` when the machine is on AC power.
+
 ## Production capacity after packed-page edit sizing (2026-12-05)
 
 Commit `354f31a` passed nine 1m-cell rounds across headless Chromium 153, Firefox 155 and WebKit 26.6, plus three 10m-cell Chromium rounds. The runs used AC power on one Apple M4 with a 256 MiB application storage budget. All four reports have the same source and build fingerprints. The harness checked the served HTML and ten assets before and after each run. Worker operation tracing and CPU profiling were disabled. Chromium also sampled process RSS once per second.

@@ -45,7 +45,20 @@ export function createPerformance(
   let results: Measurement[] = [],
     quota: { usage?: number; quota?: number } = {},
     lastBook: Workbook | undefined;
-  const traceOperations = new URLSearchParams(location.search).has('trace-ops');
+  const params = new URLSearchParams(location.search);
+  const traceOperations = params.has('trace-ops');
+  const heapPhases = params.has('heap-phases');
+  const markHeapPhase = (
+    phase: 'generate' | 'reopen' | 'verify' | 'edit' | 'scroll' | 'finished',
+    cells?: number,
+    round?: number,
+  ) => {
+    if (!heapPhases) return;
+    const { dataset } = document.documentElement;
+    dataset.capacityPhase = phase;
+    dataset.capacityCells = cells === undefined ? '' : String(cells);
+    dataset.capacityRound = round === undefined ? '' : String(round);
+  };
   let lastExecuteTiming: OperationTiming | undefined;
   let currentScrollReads: OperationTiming[] | undefined;
   const getLastExecuteTiming = () => lastExecuteTiming;
@@ -211,6 +224,7 @@ export function createPerformance(
       const book = app.getWorkbook();
       lastBook = book;
       app.getGrid()!.setReadOnly(true);
+      markHeapPhase('generate', count);
       await book.generate(count, budgetMiB * 1048576, { sheetName: 'Performance' });
       state.dirty = false;
       await app.attachWorkbook(book);
@@ -219,12 +233,14 @@ export function createPerformance(
         abort.signal.throwIfAborted();
         progress = `Round ${round + 1}/3 · reopen ${count.toLocaleString()} cells`;
         update();
+        markHeapPhase('reopen', count, round + 1);
         const restoreStart = performance.now();
         const compactionSamples: CompactionTiming[] = [];
         lastBook = await app.open(ID, options(compactionSamples));
         const restoreMs = performance.now() - restoreStart;
         const current = lastBook;
         app.getGrid()!.setReadOnly(true);
+        markHeapPhase('verify', count, round + 1);
         const verifyMs = await verify(current, count),
           sheet = current.getSheets()[0];
         const edits: number[] = [],
@@ -235,6 +251,7 @@ export function createPerformance(
           rpcs: number[] = [],
           workerActive: string[] = [],
           workerAhead: number[] = [];
+        markHeapPhase('edit', count, round + 1);
         for (let i = -5; i < 100; i++) {
           abort.signal.throwIfAborted();
           const row = capacityEditRow(i, sheet.rowCount),
@@ -320,6 +337,7 @@ export function createPerformance(
           geometry.freeze.columns
         )
           throw new Error('Unexpected performance fixture geometry');
+        markHeapPhase('scroll', count, round + 1);
         for (let i = -30; i < 300; i++) {
           abort.signal.throwIfAborted();
           const start = await frame();
@@ -562,6 +580,7 @@ export function createPerformance(
       else await testSize(target);
     } finally {
       running = false;
+      markHeapPhase('finished');
       progress = stopped
         ? 'Stopped — incomplete tests do not count as passed.'
         : 'Finished — largest passed is an observed result, not a universal limit.';

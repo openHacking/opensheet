@@ -16,6 +16,7 @@ import { arch, platform, cpus, totalmem, release } from 'node:os';
 import { execFileSync } from 'node:child_process';
 import { sourceFingerprint, localBuildFingerprint } from './benchmark-fingerprint.mjs';
 import { startProcessMemorySampler } from './process-memory-sampler.mjs';
+import { startWorkerHeapSampling } from './worker-heap-sampler.mjs';
 const option = (name, fallback) =>
   process.argv.find((arg) => arg.startsWith(`--${name}=`))?.slice(name.length + 3) ?? fallback;
 const url = new URL(option('url', 'http://127.0.0.1:5173/'));
@@ -44,6 +45,11 @@ if (cpuProfilePath && browserName !== 'chromium')
   throw new Error('CPU profiling requires Chromium');
 if (process.argv.includes('--process-memory') && browserName !== 'chromium')
   throw new Error('Process memory sampling currently supports Chromium only');
+const sampleWorkerHeap = process.argv.includes('--worker-heap');
+if (sampleWorkerHeap) {
+  if (browserName !== 'chromium') throw new Error('Worker heap sampling requires Chromium');
+  url.searchParams.set('heap-phases', '1');
+}
 const sourceDigest = sourceFingerprint();
 const localBuildDigest = localBuildFingerprint();
 let servedArtifacts;
@@ -70,6 +76,7 @@ const memorySampler = process.argv.includes('--process-memory')
   : undefined;
 let interval,
   profiler,
+  workerHeap,
   snapshotDirectory,
   saved = Promise.resolve(),
   previous = '';
@@ -88,6 +95,26 @@ try {
   await page.locator('#scene-title').filter({ hasText: 'Performance Lab' }).waitFor();
   await page.waitForFunction(() => !document.querySelector('#scene-select').disabled);
   await page.locator('#perf-budget').fill(String(budget));
+  if (sampleWorkerHeap) {
+    const engines = page
+      .workers()
+      .filter((worker) =>
+        /\/engine\.worker(?:-[^/]+)?\.(?:js|ts)$/.test(new URL(worker.url()).pathname),
+      );
+    if (engines.length !== 1) throw new Error('Expected one capacity storage Worker');
+    const cdp = await page.context().newCDPSession(page);
+    const readPhase = () =>
+      page.evaluate(() => {
+        const { capacityPhase, capacityCells, capacityRound } = document.documentElement.dataset;
+        return {
+          phase: capacityPhase ?? 'ready',
+          cells: Number(capacityCells) || null,
+          round: Number(capacityRound) || null,
+        };
+      });
+    workerHeap = await startWorkerHeapSampling(cdp, engines[0].url(), readPhase);
+    await workerHeap.take();
+  }
   const save = async () => {
     const download = page.waitForEvent('download');
     await page.locator('#perf-download').click();
@@ -113,10 +140,12 @@ try {
         [
           cpuProfilePath ? 'main-document CPU sampling' : '',
           url.searchParams.has('trace-ops') ? 'worker operation timing' : '',
+          workerHeap ? 'page and storage Worker heap sampling' : '',
         ]
           .filter(Boolean)
           .join(' + ') || 'none',
       ...(memorySampler ? { processMemory: memorySampler.snapshot() } : {}),
+      ...(workerHeap ? { workerHeap: workerHeap.snapshot() } : {}),
     });
     const snapshot = join(snapshotDirectory, published ? 'update.json' : 'initial.json');
     writeFileSync(snapshot, JSON.stringify(result, null, 2) + '\n');
@@ -158,6 +187,8 @@ try {
   }
   clearInterval(interval);
   await saved;
+  await workerHeap?.stop();
+  await workerHeap?.take();
   await memorySampler?.take();
   if (
     servedArtifacts &&
@@ -181,6 +212,7 @@ try {
 } finally {
   clearInterval(interval);
   try {
+    await workerHeap?.stop();
     await memorySampler?.stop();
     if (profiler) {
       const { profile } = await profiler.send('Profiler.stop');
