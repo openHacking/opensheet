@@ -127,6 +127,8 @@ IDBObjectStore.prototype.delete = function(...args) {
         await sheet.range('B2').setFormulas([['A1*2']]);
         await sheet.range('A1').setStyle({ bold: true, numberFormat: '0.00' });
       }
+      if (operation.startsWith('structural'))
+        await sheet.range('C2').setFormulas([["'Launch budget'!A1*2"]]);
       const snapshot = await book.toJSON();
       const parts: BlobPart[] = [];
       if (operation === 'binary')
@@ -212,7 +214,19 @@ IDBObjectStore.prototype.delete = function(...args) {
               )
               .getValues()
           )[0][0];
-          detail = { style: book.getStyle(cell?.styleId), formula: formula?.input, formulaValue };
+          const explicitRange = sheet.range(operation === 'structural' ? 'C3' : 'D2');
+          const explicit = operation.startsWith('structural')
+            ? {
+                formula: (await explicitRange.getFormulas())[0][0],
+                value: (await explicitRange.getValues())[0][0],
+              }
+            : undefined;
+          detail = {
+            style: book.getStyle(cell?.styleId),
+            formula: formula?.input,
+            formulaValue,
+            explicit,
+          };
         }
         const revision = book.revision;
         const stats = await book.storageStats();
@@ -280,6 +294,7 @@ IDBObjectStore.prototype.delete = function(...args) {
           redo = await book.undo();
           redone = (await book.getSheets()[0].range('A1').getValues())[0][0];
           const undoFormula = (await book.getCell(sheet.id, 1, 1))?.input;
+          const undoExplicit = (await sheet.range('C2').getFormulas())[0][0];
           const reapplied = await book.redo();
           const redoFormula = (
             await book.getCell(
@@ -291,7 +306,17 @@ IDBObjectStore.prototype.delete = function(...args) {
           const redoValue = (
             await sheet.range(operation === 'structural' ? 'B3' : 'C2').getValues()
           )[0][0];
-          historyDetail = { undoFormula, reapplied, redoFormula, redoValue };
+          const redoExplicit = (
+            await sheet.range(operation === 'structural' ? 'C3' : 'D2').getFormulas()
+          )[0][0];
+          historyDetail = {
+            undoFormula,
+            undoExplicit,
+            reapplied,
+            redoFormula,
+            redoExplicit,
+            redoValue,
+          };
         }
         return {
           value,
@@ -325,32 +350,32 @@ IDBObjectStore.prototype.delete = function(...args) {
       expect(after.redone).toBe(10);
       expect(after.historyDetail).toEqual({ reapplied: true, value: 20 });
     }
+    const movedAddress = operation === 'structural' ? 'A2' : 'B1';
+    const movedFormula = `(${movedAddress}*2)`;
+    const movedExplicit = `('Launch budget'!${movedAddress}*2)`;
     if (operation === 'binary' || operation.startsWith('structural')) {
       expect(after.detail).toMatchObject({
         style: { bold: true, numberFormat: '0.00' },
         formula: {
           type: 'formula',
-          expression:
-            operation === 'structural'
-              ? "('Launch budget'!A2*2)"
-              : operation === 'structural-column'
-                ? "('Launch budget'!B1*2)"
-                : 'A1*2',
+          expression: operation === 'binary' ? 'A1*2' : movedFormula,
         },
         formulaValue: operation.startsWith('structural') ? 40 : 20,
       });
     }
     if (operation.startsWith('structural')) {
+      expect(after.detail).toMatchObject({ explicit: { formula: movedExplicit, value: 40 } });
       expect(after.redo).toBe(true);
       expect(after.redone).toBe(20);
       expect(after.historyDetail).toMatchObject({
         undoFormula: { type: 'formula', expression: 'A1*2' },
+        undoExplicit: "'Launch budget'!A1*2",
         reapplied: true,
         redoFormula: {
           type: 'formula',
-          expression:
-            operation === 'structural' ? "('Launch budget'!A2*2)" : "('Launch budget'!B1*2)",
+          expression: movedFormula,
         },
+        redoExplicit: movedExplicit,
         redoValue: 40,
       });
     }

@@ -6,6 +6,9 @@ for (const scene of ['budget', 'performance'] as const) {
     page,
   }) => {
     await page.goto(`/#${scene}`);
+    await expect(page.locator('#scene-title')).toHaveText(
+      scene === 'budget' ? 'Budget Simulator' : 'Performance Lab',
+    );
     await expect(page.locator('#scene-select')).toBeEnabled();
     const reopen = page.getByRole('button', { name: 'Reopen workbook' });
     await expect(reopen).toBeHidden();
@@ -126,3 +129,48 @@ for (const scene of ['budget', 'performance'] as const) {
     });
   });
 }
+
+test('Performance Lab controls stay disabled while the Worker reports progress during open', async ({
+  page,
+}) => {
+  await page.addInitScript(() => {
+    const NativeWorker = window.Worker;
+    window.Worker = class extends NativeWorker {
+      constructor(script: string | URL, options?: WorkerOptions) {
+        super(script, options);
+        if (!String(script).includes('engine.worker.js')) return;
+        window.Worker = NativeWorker;
+        const send = this.postMessage.bind(this);
+        this.postMessage = ((message: { id: number; method: string }, ...args: unknown[]) => {
+          const deliver = () => Reflect.apply(send, this, [message, ...args]);
+          if (message.method !== 'open') return deliver();
+          this.dispatchEvent(
+            new MessageEvent('message', {
+              data: {
+                requestId: message.id,
+                progress: { phase: 'Injected open progress', completed: 1, total: 2 },
+              },
+            }),
+          );
+          Object.assign(window, { releasePerformanceOpen: deliver });
+        }) as typeof this.postMessage;
+      }
+    };
+  });
+  await page.goto('/#performance');
+  const progress = page.locator('#perf-progress');
+  await expect(progress).toContainText('Injected open progress');
+  const chooseDemo = page.getByRole('combobox', { name: 'Choose demo' });
+  const run = page.getByRole('button', { name: 'Test size' });
+  const grid = page.getByRole('grid', { name: 'Spreadsheet' });
+  await expect(chooseDemo).toBeDisabled();
+  await expect(run).toBeDisabled();
+  await expect(grid).toHaveCount(0);
+  await page.evaluate(() =>
+    (window as typeof window & { releasePerformanceOpen: () => void }).releasePerformanceOpen(),
+  );
+  await expect(page.locator('#scene-title')).toHaveText('Performance Lab');
+  await expect(run).toBeEnabled();
+  await expect(chooseDemo).toBeEnabled();
+  await expect(grid).toBeVisible();
+});

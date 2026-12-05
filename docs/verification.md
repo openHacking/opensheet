@@ -1,5 +1,11 @@
 # Verification
 
+## Structural recovery and Performance Lab readiness (2026-12-05)
+
+The browser publication matrix injects an IndexedDB index failure after a row or column insertion commits. A local formula and an explicitly qualified formula both still calculate 40 after reopening. The test checks the original and moved formulas through undo and redo, retains the direct format, and compares charged bytes with the persisted records. Earlier CI expected both formulas to become qualified. The updated expectations reflect the worksheet binding policy and check the two forms independently. [Fault matrix](../tests/e2e/post-commit-matrix.spec.ts), [earlier CI run](https://github.com/openHacking/opensheet/actions/runs/47460936135).
+
+A separate test holds the Performance Lab open request, delivers progress to the real Worker's message handler, and checks that switching demos and starting a capacity test stay disabled until a worksheet attaches. The previous Performance Lab implementation fails this check in Chromium because the demo selector becomes enabled. The lost-acknowledgement tests now wait for the scene to attach before issuing an edit. All 75 targeted cases pass across Chromium, Firefox and WebKit. Another 282 cases pass across scene startup, recovery, Performance Lab and the three initial workload scripts. [Browser tests](../tests/e2e/reopen-workbook.spec.ts).
+
 ## Conditional formatting in worksheet printouts (2026-12-05)
 
 Numeric, text and Boolean formula rules apply to the visible print cells, including repeated titles. A rule's relative references shift from its original worksheet range. Absolute references and names keep their bindings. Unit tests verify native schema 5, typed values, explicit bold removal, stop-on-match, and work limits across pages. Hidden cells are excluded before planning rule coverage. [Adapter tests](../tests/print-export.test.ts).
