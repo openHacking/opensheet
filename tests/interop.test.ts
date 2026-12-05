@@ -3860,6 +3860,90 @@ it.each([
   },
 );
 
+it.each(['source', 'calc-saved'])(
+  'round-trips referenced cell comparisons from %s',
+  async (fixture) => {
+    const options = { bookFiles: true, cellFormula: true, sheetStubs: true };
+    const input = XLSX.read(
+      readFileSync(`benchmarks/xlsx-referenced-conditional-2026-12-05/${fixture}.xlsx`),
+      options,
+    );
+    const { file, report } = fromSheetJSWithRules(input);
+    if (file.schemaVersion !== 5) throw new Error('Expected referenced conditional rules');
+    expect(report.issues.filter(({ feature }) => feature === 'conditional-formatting')).toEqual([
+      expect.objectContaining({ code: 'XLSX_REFERENCED_CONDITIONAL_IMPORTED', count: 4 }),
+      expect.objectContaining({ code: 'CONDITIONAL_FORMATTING_UNSUPPORTED', count: 3 }),
+    ]);
+    const expected = file.sheets[0].conditionalFormats;
+    expect(expected).toHaveLength(7);
+    expect(expected[0].stopIfTrue).toBe(fixture === 'source');
+    expect(expected[1].stopIfTrue).toBe(expected[0].stopIfTrue);
+    expect(expected[1].condition).toMatchObject({
+      expression: expect.stringContaining('(C5>$H$1)'),
+    });
+    expect(expected[3].condition).toMatchObject({
+      expression: expect.stringContaining('(G2>=MIN($H2,$I2))'),
+    });
+    expect(expected[5].condition).toMatchObject({
+      expression: expect.stringContaining('(J5>MAX((-(2)),K$1))'),
+    });
+    expect(() => fromSheetJSWithRules(input, { unsupported: 'strict' })).toThrow(
+      'Strict compatibility check failed',
+    );
+    const book = await createWorkbook();
+    try {
+      await book.importJSON(file);
+      const [sheet] = book.getSheets();
+      const color = async (cell: string) => (await sheet.getConditionalStyles(cell))[0].background;
+      for (const cell of ['A2', 'C5']) expect(await color(cell)).toBe('#f09999');
+      for (const cell of ['A3', 'A4', 'C6', 'C7', 'O2', 'L2', 'M2', 'N2'])
+        expect(await color(cell)).toBeUndefined();
+      for (const cell of ['E2', 'E3', 'G3']) expect(await color(cell)).toBe('#9ad4a1');
+      expect(await color('G2')).toBeUndefined();
+      for (const cell of ['J2', 'J5']) expect(await color(cell)).toBe('#a5bff3');
+      await sheet.range('H1').setValues([[6]]);
+      expect(await color('C5')).toBeUndefined();
+      expect(await color('A2')).toBe('#f09999');
+      await sheet.range('H3:I3').setValues([[4, 9]]);
+      expect(await color('G3')).toBe('#9ad4a1');
+      await sheet.range('K1').setValues([[8]]);
+      expect(await color('J5')).toBeUndefined();
+      expect(await color('J2')).toBe('#a5bff3');
+      await sheet.range('H4').setValues([[2]]);
+      expect(await color('O2')).toBe('#e5b3f6');
+      await sheet.range('H4').setValues([[true]]);
+      expect(await color('O2')).toBeUndefined();
+      await sheet.range('H4').setValues([[null]]);
+      expect(await color('O2')).toBeUndefined();
+      const restored = fromSheetJSWithRules(
+        XLSX.read(writeXlsx(await book.toNativeJSON(), XLSX).bytes, options),
+      ).file;
+      if (restored.schemaVersion !== 5) throw new Error('Expected restored comparisons');
+      const withoutId = ({ id: _id, ...rule }: ConditionalRule) => rule;
+      expect(restored.sheets[0].conditionalFormats.map(withoutId)).toEqual(expected.map(withoutId));
+    } finally {
+      await book.deleteStorage();
+    }
+  },
+);
+
+it('accounts for referenced thresholds on each shared relative axis', () => {
+  const group = (range: string, formula: string) =>
+    `<conditionalFormatting sqref="${range}"><cfRule type="cellIs" operator="greaterThan" priority="1" dxfId="0"><formula>${formula}</formula></cfRule></conditionalFormatting>`;
+  const plan = (range: string, formula: string) =>
+    planConditionalImport([group(range, formula)], [{ style: { bold: true }, fixedColors: false }]);
+  expect(plan('A2:A3 C2:C4', '$B99998')).toMatchObject({
+    referencedComparisons: 1,
+    dependencyRows: 100000,
+  });
+  expect(plan('A2:A3 C2:C5', '$B99998')).toMatchObject({ mappedRules: 0, total: 1 });
+  expect(plan('C2:D2 C5:E5', 'ALJ$1')).toMatchObject({
+    referencedComparisons: 1,
+    dependencyColumns: 1000,
+  });
+  expect(plan('C2:D2 C5:F5', 'ALJ$1')).toMatchObject({ mappedRules: 0, total: 1 });
+});
+
 it.each([
   ['source', true],
   ['calc-saved', false],
@@ -4381,7 +4465,7 @@ it('omits conditional text patterns, unverified operands and empty styles', () =
     ['overdue', 'over*due'],
     ['SEARCH("overdue",I2)', 'SEARCH("overdue",I3)'],
     ['SEARCH("overdue",I2)', 'SEARCH("unexpected",I2)'],
-    ['<formula>1</formula>', '<formula>$J$1</formula>'],
+    ['<formula>1</formula>', '<formula>$J$1:$J$2</formula>'],
     ['<formula>3</formula>', '<formula>0.123456789012345678</formula>'],
     ['IF(ISTEXT(B2)', 'IF(ISTEXT(B3)'],
   ]) {

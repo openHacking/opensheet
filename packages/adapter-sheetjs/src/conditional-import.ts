@@ -1,4 +1,4 @@
-import { LIMITS, address, type ConditionalRule, type Rect } from '@opensheetjs/core';
+import { LIMITS, address, parseAddress, type ConditionalRule, type Rect } from '@opensheetjs/core';
 import { decimalOperators, parseXlsxDecimalLiteral } from './validation-decimal.js';
 import { directXmlChildren, xmlAttribute } from './worksheet-losses.js';
 import { conditionalFormula } from './conditional-formula.js';
@@ -26,6 +26,8 @@ const operators = {
   '>=': 'gte',
 } as const;
 type NumberCondition = Extract<ConditionalRule['condition'], { kind: 'number' }>;
+type FormulaCondition = Extract<ConditionalRule['condition'], { kind: 'formula' }>;
+type RectangularFormula = (cell: string) => FormulaCondition;
 
 function guardedNumber(formula: string, cell: string): NumberCondition | undefined {
   if (formula.length > 512) return;
@@ -155,18 +157,66 @@ function ruleAttributes(fields: Map<string, string>, type: RuleType) {
   });
 }
 
-function cellIs(condition: string | undefined, formulas: string[]): NumberCondition | undefined {
+function cellIs(condition: string | undefined, formulas: string[], ranges: Rect[]) {
   const operator = (Object.keys(decimalOperators) as NumberCondition['operator'][]).find(
     (key) => decimalOperators[key] === condition,
   );
   if (!operator) return;
   const interval = operator === 'between' || operator === 'notBetween';
   if (formulas.length !== (interval ? 2 : 1)) return;
-  const first = parseXlsxDecimalLiteral(xmlAttribute(formulas[0]));
-  if (first === undefined) return;
-  if (!interval) return { kind: 'number', operator, first };
-  const second = parseXlsxDecimalLiteral(xmlAttribute(formulas[1]));
-  if (second !== undefined && first <= second) return { kind: 'number', operator, first, second };
+  const operands = formulas.map((formula) => xmlAttribute(formula).trim().replace(/^=\s*/, ''));
+  const [first, second] = operands.map(parseXlsxDecimalLiteral);
+  if (first !== undefined && (!interval || second !== undefined)) {
+    if (second !== undefined && first > second) return;
+    const numeric: NumberCondition = {
+      kind: 'number',
+      operator,
+      first,
+      ...(second === undefined ? {} : { second }),
+    };
+    return { condition: numeric };
+  }
+
+  const target = xlsxFormulaTarget(ranges);
+  const references: string[] = [];
+  let rows = target.endRow;
+  let columns = target.endColumn;
+  const values = operands.map((operand) => {
+    const number = parseXlsxDecimalLiteral(operand);
+    if (number !== undefined) return number < 0 ? `(-(${-number}))` : String(number);
+    const cell = operand.toUpperCase();
+    if (!/^\$?[A-Z]{1,3}\$?[1-9]\d{0,6}$/.test(cell)) return;
+    const fixedRow = /\$\d/.test(cell);
+    const fixedColumn = cell.startsWith('$');
+    if ((!fixedRow && !target.sharedStartRow) || (!fixedColumn && !target.sharedStartColumn))
+      return;
+    const { row, column } = parseAddress(cell);
+    rows = Math.max(rows, row + (fixedRow ? 1 : target.endRow - target.startRow));
+    columns = Math.max(columns, column + (fixedColumn ? 1 : target.endColumn - target.startColumn));
+    references.push(cell);
+    return cell;
+  });
+  if (values.some((value) => value === undefined) || rows > LIMITS.rows || columns > LIMITS.columns)
+    return;
+  const symbol = (Object.keys(operators) as Array<keyof typeof operators>).find(
+    (key) => operators[key] === operator,
+  );
+  const [left, right] = values;
+  const rebase: RectangularFormula = (cell) => {
+    const guards = [cell, ...references].map((ref) => `ISNUMBER(${ref}),NOT(ISLOGICAL(${ref}))`);
+    const test =
+      operator === 'between'
+        ? `AND((${cell}>=MIN(${left},${right})),(${cell}<=MAX(${left},${right})))`
+        : operator === 'notBetween'
+          ? `OR((${cell}<MIN(${left},${right})),(${cell}>MAX(${left},${right})))`
+          : `(${cell}${symbol}${left})`;
+    return { kind: 'formula', expression: `IF(AND(${guards.join(',')}),${test},FALSE())` };
+  };
+  return {
+    condition: rebase(address(target.startRow, target.startColumn)),
+    rebase,
+    dependency: { rows, columns },
+  };
 }
 
 export function planConditionalImport(
@@ -180,7 +230,8 @@ export function planConditionalImport(
     rule: Omit<ConditionalRule, 'id' | 'range'>;
     cellIs: boolean;
     fixedColors: boolean;
-    presence?: PresenceConditionalType;
+    rebase?: RectangularFormula;
+    referencedComparison?: { rows: number; columns: number };
     formula?: NonNullable<ReturnType<typeof conditionalFormula>>;
   }[] = [];
   let total = 0;
@@ -247,12 +298,18 @@ export function planConditionalImport(
         (preset || (type === 'expression' && hasFirstOrigin)) &&
         presenceConditionalType(xmlAttribute(formulas[0]), origin);
       if (preset && presence !== type) continue;
+      const comparison = type === 'cellIs' && cellIs(fields.get('operator'), formulas, ranges);
+      const rebase: RectangularFormula | undefined = presence
+        ? (cell) => ({ kind: 'formula', expression: presenceConditionalFormula(presence, cell) })
+        : comparison
+          ? comparison.rebase
+          : undefined;
       // Built-in comparisons apply to each covered cell. Expression rules
       // still need the separate relative-reference checks for all areas.
       const condition = presence
         ? { kind: 'formula' as const, expression: presenceConditionalFormula(presence, origin) }
         : type === 'cellIs'
-          ? cellIs(fields.get('operator'), formulas)
+          ? comparison && comparison.condition
           : type === 'expression'
             ? multiArea
               ? undefined
@@ -278,9 +335,10 @@ export function planConditionalImport(
             style: { ...format.style },
             stopIfTrue,
           },
-          cellIs: type === 'cellIs',
+          cellIs: type === 'cellIs' && mapped.kind === 'number',
           fixedColors: format.fixedColors,
-          presence: presence || undefined,
+          rebase,
+          referencedComparison: comparison ? comparison.dependency : undefined,
           formula,
         });
     }
@@ -291,7 +349,7 @@ export function planConditionalImport(
     ? []
     : retained
         .sort((a, b) => a.priority - b.priority)
-        .filter(({ ranges, rule: { condition }, presence }) => {
+        .filter(({ ranges, rule: { condition }, rebase }) => {
           const length =
             condition.kind === 'formula'
               ? condition.expression.length
@@ -300,12 +358,10 @@ export function planConditionalImport(
                 : 0;
           // Native workbook restore bounds the combined text of worksheet rules.
           // Retain every area of a source rule or report the entire source rule as omitted.
-          const ruleText = presence
+          const ruleText = rebase
             ? ranges.reduce(
                 (size, range) =>
-                  size +
-                  presenceConditionalFormula(presence, address(range.startRow, range.startColumn))
-                    .length,
+                  size + rebase(address(range.startRow, range.startColumn)).expression.length,
                 0,
               )
             : length * ranges.length;
@@ -314,35 +370,37 @@ export function planConditionalImport(
           text += ruleText;
           return true;
         });
-  const rules: ConditionalRule[] = selected.flatMap(({ ranges, priority, rule, presence }) =>
+  const rules: ConditionalRule[] = selected.flatMap(({ ranges, priority, rule, rebase }) =>
     ranges.map((range, index) => ({
       ...rule,
       id: ranges.length === 1 ? `xlsx-${priority}` : `xlsx-${priority}-${index + 1}`,
       range: { ...range },
-      condition: presence
-        ? {
-            kind: 'formula',
-            expression: presenceConditionalFormula(
-              presence,
-              address(range.startRow, range.startColumn),
-            ),
-          }
+      condition: rebase
+        ? rebase(address(range.startRow, range.startColumn))
         : { ...rule.condition },
       style: { ...rule.style },
     })),
   );
   const cellIsRules = selected.filter((entry) => entry.cellIs).length;
   const textRules = selected.filter(({ rule: { condition } }) => condition.kind === 'text').length;
-  const formulas = selected.flatMap(({ formula }) => (formula ? [formula] : []));
+  const formulaRules = selected.filter(
+    ({ rule, referencedComparison }) => rule.condition.kind === 'formula' && !referencedComparison,
+  ).length;
+  const dependencies = selected.flatMap(({ formula, referencedComparison }) => {
+    const footprint = formula ?? referencedComparison;
+    return footprint ? [footprint] : [];
+  });
   return {
     total,
     mappedRules: selected.length,
     rules,
     cellIsRules,
     textRules,
-    formulaRules: formulas.length + selected.filter(({ presence }) => presence).length,
+    formulaRules,
+    referencedComparisons: selected.filter(({ referencedComparison }) => referencedComparison)
+      .length,
     fixedColorRules: selected.filter(({ fixedColors }) => fixedColors).length,
-    dependencyRows: Math.max(0, ...formulas.map(({ rows }) => rows)),
-    dependencyColumns: Math.max(0, ...formulas.map(({ columns }) => columns)),
+    dependencyRows: Math.max(0, ...dependencies.map(({ rows }) => rows)),
+    dependencyColumns: Math.max(0, ...dependencies.map(({ columns }) => columns)),
   };
 }

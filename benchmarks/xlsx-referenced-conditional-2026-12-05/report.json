@@ -1,0 +1,347 @@
+{
+  "sourceWriter": "openpyxl 3.1.5",
+  "reader": "LibreOffice 26.8.2.2 9dea406ab7695df6325b11b0e19fdca8db4b7276",
+  "pdfInspection": "PyMuPDF 1.28.0",
+  "baseline": {
+    "commit": "2905283",
+    "rulesOmittedInEachInput": 7
+  },
+  "current": {
+    "rulesRetainedInEachInput": 4,
+    "nativeEntries": 7,
+    "rulesOmittedInEachInput": 3
+  },
+  "artifacts": {
+    "source.xlsx": {
+      "sha256": "e5fcad90a273d6e262fd895abf33ffa653e6dc79c027983d5d09022dd57cdc69",
+      "rules": [
+        {
+          "ranges": "A2:A4 C5:C7",
+          "type": "cellIs",
+          "operator": "greaterThan",
+          "priority": 1,
+          "stopIfTrue": true,
+          "formulas": [
+            "$H$1"
+          ]
+        },
+        {
+          "ranges": "E2:E3 G2:G3",
+          "type": "cellIs",
+          "operator": "between",
+          "priority": 2,
+          "stopIfTrue": false,
+          "formulas": [
+            "$H2",
+            "$I2"
+          ]
+        },
+        {
+          "ranges": "J2:J3 J5:J6",
+          "type": "cellIs",
+          "operator": "notBetween",
+          "priority": 3,
+          "stopIfTrue": false,
+          "formulas": [
+            "-2",
+            "K$1"
+          ]
+        },
+        {
+          "ranges": "O2",
+          "type": "cellIs",
+          "operator": "greaterThan",
+          "priority": 4,
+          "stopIfTrue": false,
+          "formulas": [
+            "$H$4"
+          ]
+        },
+        {
+          "ranges": "L2 L5",
+          "type": "cellIs",
+          "operator": "greaterThan",
+          "priority": 5,
+          "stopIfTrue": false,
+          "formulas": [
+            "$H2"
+          ]
+        },
+        {
+          "ranges": "M2",
+          "type": "cellIs",
+          "operator": "greaterThan",
+          "priority": 6,
+          "stopIfTrue": false,
+          "formulas": [
+            "$XFD$1"
+          ]
+        },
+        {
+          "ranges": "N2",
+          "type": "cellIs",
+          "operator": "greaterThan",
+          "priority": 7,
+          "stopIfTrue": false,
+          "formulas": [
+            "'Other'!$A$1"
+          ]
+        }
+      ],
+      "printedCellFills": {
+        "A2": "#f09999",
+        "C5": "#f09999",
+        "E2": "#9ad4a1",
+        "E3": "#9ad4a1",
+        "G3": "#9ad4a1",
+        "J2": "#a5bff3",
+        "J5": "#a5bff3"
+      }
+    },
+    "calc-saved.xlsx": {
+      "sha256": "bbd001e615c9011608802f2a4a010a01d4169dd7a305a6df6577893ca922ac43",
+      "rules": [
+        {
+          "ranges": "A2:A4 C5:C7",
+          "type": "cellIs",
+          "operator": "greaterThan",
+          "priority": 2,
+          "stopIfTrue": false,
+          "formulas": [
+            "$H$1"
+          ]
+        },
+        {
+          "ranges": "E2:E3 G2:G3",
+          "type": "cellIs",
+          "operator": "between",
+          "priority": 3,
+          "stopIfTrue": false,
+          "formulas": [
+            "$H2",
+            "$I2"
+          ]
+        },
+        {
+          "ranges": "J2:J3 J5:J6",
+          "type": "cellIs",
+          "operator": "notBetween",
+          "priority": 4,
+          "stopIfTrue": false,
+          "formulas": [
+            "-2",
+            "K$1"
+          ]
+        },
+        {
+          "ranges": "O2",
+          "type": "cellIs",
+          "operator": "greaterThan",
+          "priority": 5,
+          "stopIfTrue": false,
+          "formulas": [
+            "$H$4"
+          ]
+        },
+        {
+          "ranges": "L2 L5",
+          "type": "cellIs",
+          "operator": "greaterThan",
+          "priority": 6,
+          "stopIfTrue": false,
+          "formulas": [
+            "$H2"
+          ]
+        },
+        {
+          "ranges": "M2",
+          "type": "cellIs",
+          "operator": "greaterThan",
+          "priority": 7,
+          "stopIfTrue": false,
+          "formulas": [
+            "$XFD$1"
+          ]
+        },
+        {
+          "ranges": "N2",
+          "type": "cellIs",
+          "operator": "greaterThan",
+          "priority": 8,
+          "stopIfTrue": false,
+          "formulas": [
+            "Other!$A$1"
+          ]
+        }
+      ],
+      "printedCellFills": {
+        "A2": "#f09999",
+        "C5": "#f09999",
+        "E2": "#9ad4a1",
+        "E3": "#9ad4a1",
+        "G3": "#9ad4a1",
+        "J2": "#a5bff3",
+        "J5": "#a5bff3"
+      }
+    },
+    "opensheet-export.xlsx": {
+      "sha256": "b5648ea820b64243ed7a77ec243d44df6d06710dd3063ae32e3f86593c37144d",
+      "rules": [
+        {
+          "ranges": "A2:A4",
+          "type": "expression",
+          "priority": 1,
+          "stopIfTrue": true,
+          "formulas": [
+            "IF(AND(ISNUMBER(A2),NOT(ISLOGICAL(A2)),ISNUMBER($H$1),NOT(ISLOGICAL($H$1))),(A2>$H$1),FALSE())"
+          ]
+        },
+        {
+          "ranges": "C5:C7",
+          "type": "expression",
+          "priority": 2,
+          "stopIfTrue": true,
+          "formulas": [
+            "IF(AND(ISNUMBER(C5),NOT(ISLOGICAL(C5)),ISNUMBER($H$1),NOT(ISLOGICAL($H$1))),(C5>$H$1),FALSE())"
+          ]
+        },
+        {
+          "ranges": "E2:E3",
+          "type": "expression",
+          "priority": 3,
+          "stopIfTrue": false,
+          "formulas": [
+            "IF(AND(ISNUMBER(E2),NOT(ISLOGICAL(E2)),ISNUMBER($H2),NOT(ISLOGICAL($H2)),ISNUMBER($I2),NOT(ISLOGICAL($I2))),AND((E2>=MIN($H2,$I2)),(E2<=MAX($H2,$I2))),FALSE())"
+          ]
+        },
+        {
+          "ranges": "G2:G3",
+          "type": "expression",
+          "priority": 4,
+          "stopIfTrue": false,
+          "formulas": [
+            "IF(AND(ISNUMBER(G2),NOT(ISLOGICAL(G2)),ISNUMBER($H2),NOT(ISLOGICAL($H2)),ISNUMBER($I2),NOT(ISLOGICAL($I2))),AND((G2>=MIN($H2,$I2)),(G2<=MAX($H2,$I2))),FALSE())"
+          ]
+        },
+        {
+          "ranges": "J2:J3",
+          "type": "expression",
+          "priority": 5,
+          "stopIfTrue": false,
+          "formulas": [
+            "IF(AND(ISNUMBER(J2),NOT(ISLOGICAL(J2)),ISNUMBER(K$1),NOT(ISLOGICAL(K$1))),OR((J2<MIN((-(2)),K$1)),(J2>MAX((-(2)),K$1))),FALSE())"
+          ]
+        },
+        {
+          "ranges": "J5:J6",
+          "type": "expression",
+          "priority": 6,
+          "stopIfTrue": false,
+          "formulas": [
+            "IF(AND(ISNUMBER(J5),NOT(ISLOGICAL(J5)),ISNUMBER(K$1),NOT(ISLOGICAL(K$1))),OR((J5<MIN((-(2)),K$1)),(J5>MAX((-(2)),K$1))),FALSE())"
+          ]
+        },
+        {
+          "ranges": "O2",
+          "type": "expression",
+          "priority": 7,
+          "stopIfTrue": false,
+          "formulas": [
+            "IF(AND(ISNUMBER(O2),NOT(ISLOGICAL(O2)),ISNUMBER($H$4),NOT(ISLOGICAL($H$4))),(O2>$H$4),FALSE())"
+          ]
+        }
+      ],
+      "printedCellFills": {
+        "A2": "#f09999",
+        "C5": "#f09999",
+        "E2": "#9ad4a1",
+        "E3": "#9ad4a1",
+        "G3": "#9ad4a1",
+        "J2": "#a5bff3",
+        "J5": "#a5bff3"
+      }
+    },
+    "opensheet-calc-saved.xlsx": {
+      "sha256": "a4c5e9dd4506a269cee2ff4cf73a63a18ba63dcf22519338ecc490be55278587",
+      "rules": [
+        {
+          "ranges": "A2:A4",
+          "type": "expression",
+          "priority": 2,
+          "stopIfTrue": false,
+          "formulas": [
+            "IF(AND(ISNUMBER(A2),NOT(ISLOGICAL(A2)),ISNUMBER($H$1),NOT(ISLOGICAL($H$1))),(A2>$H$1),FALSE())"
+          ]
+        },
+        {
+          "ranges": "C5:C7",
+          "type": "expression",
+          "priority": 3,
+          "stopIfTrue": false,
+          "formulas": [
+            "IF(AND(ISNUMBER(C5),NOT(ISLOGICAL(C5)),ISNUMBER($H$1),NOT(ISLOGICAL($H$1))),(C5>$H$1),FALSE())"
+          ]
+        },
+        {
+          "ranges": "E2:E3",
+          "type": "expression",
+          "priority": 4,
+          "stopIfTrue": false,
+          "formulas": [
+            "IF(AND(ISNUMBER(E2),NOT(ISLOGICAL(E2)),ISNUMBER($H2),NOT(ISLOGICAL($H2)),ISNUMBER($I2),NOT(ISLOGICAL($I2))),AND((E2>=MIN($H2,$I2)),(E2<=MAX($H2,$I2))),FALSE())"
+          ]
+        },
+        {
+          "ranges": "G2:G3",
+          "type": "expression",
+          "priority": 5,
+          "stopIfTrue": false,
+          "formulas": [
+            "IF(AND(ISNUMBER(G2),NOT(ISLOGICAL(G2)),ISNUMBER($H2),NOT(ISLOGICAL($H2)),ISNUMBER($I2),NOT(ISLOGICAL($I2))),AND((G2>=MIN($H2,$I2)),(G2<=MAX($H2,$I2))),FALSE())"
+          ]
+        },
+        {
+          "ranges": "J2:J3",
+          "type": "expression",
+          "priority": 6,
+          "stopIfTrue": false,
+          "formulas": [
+            "IF(AND(ISNUMBER(J2),NOT(ISLOGICAL(J2)),ISNUMBER(K$1),NOT(ISLOGICAL(K$1))),OR((J2<MIN((-(2)),K$1)),(J2>MAX((-(2)),K$1))),FALSE())"
+          ]
+        },
+        {
+          "ranges": "J5:J6",
+          "type": "expression",
+          "priority": 7,
+          "stopIfTrue": false,
+          "formulas": [
+            "IF(AND(ISNUMBER(J5),NOT(ISLOGICAL(J5)),ISNUMBER(K$1),NOT(ISLOGICAL(K$1))),OR((J5<MIN((-(2)),K$1)),(J5>MAX((-(2)),K$1))),FALSE())"
+          ]
+        },
+        {
+          "ranges": "O2",
+          "type": "expression",
+          "priority": 8,
+          "stopIfTrue": false,
+          "formulas": [
+            "IF(AND(ISNUMBER(O2),NOT(ISLOGICAL(O2)),ISNUMBER($H$4),NOT(ISLOGICAL($H$4))),(O2>$H$4),FALSE())"
+          ]
+        }
+      ],
+      "printedCellFills": {
+        "A2": "#f09999",
+        "C5": "#f09999",
+        "E2": "#9ad4a1",
+        "E3": "#9ad4a1",
+        "G3": "#9ad4a1",
+        "J2": "#a5bff3",
+        "J5": "#a5bff3"
+      }
+    }
+  },
+  "scope": "PDF fills sampled in columns A, C, E, G and J. For the table print, use Calc PDF export with SinglePageSheets=true.",
+  "printLayout": {
+    "clippedExportHeading": "Interval rig",
+    "fullCellG1": "Interval right"
+  }
+}

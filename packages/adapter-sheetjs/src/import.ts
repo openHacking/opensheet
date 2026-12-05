@@ -458,9 +458,18 @@ function convertSheetJS(
         });
     }
     if (conditionalPlan) {
-      const { rules, total, mappedRules, cellIsRules, textRules, formulaRules, fixedColorRules } =
-        conditionalPlan;
-      const guardedNumbers = mappedRules - cellIsRules - textRules - formulaRules;
+      const {
+        rules,
+        total,
+        mappedRules,
+        cellIsRules,
+        textRules,
+        formulaRules,
+        fixedColorRules,
+        referencedComparisons,
+      } = conditionalPlan;
+      const guardedNumbers =
+        mappedRules - cellIsRules - textRules - formulaRules - referencedComparisons;
       if (rules.length) retainedConditional!.set(sh.id, rules);
       if (guardedNumbers)
         add(r, {
@@ -482,6 +491,17 @@ function convertSheetJS(
           message:
             'Cell comparisons imported as numeric rules. Blanks, text and logical values may be highlighted differently.',
           count: cellIsRules,
+        });
+      if (referencedComparisons)
+        add(r, {
+          code: 'XLSX_REFERENCED_CONDITIONAL_IMPORTED',
+          feature: 'conditional-formatting',
+          action: 'approximated',
+          severity: 'warning',
+          sheetId: sh.id,
+          message:
+            'Cell comparisons with worksheet references imported as numeric formulas. Matching for blanks, text, logical values and near-equal numbers may differ.',
+          count: referencedComparisons,
         });
       if (textRules)
         add(r, {

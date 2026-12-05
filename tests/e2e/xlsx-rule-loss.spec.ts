@@ -379,6 +379,82 @@ for (const fixture of ['source.xlsx', 'calc-saved.xlsx']) {
   });
 }
 
+for (const fixture of ['source.xlsx', 'calc-saved.xlsx']) {
+  test(`round-trips referenced conditional thresholds from ${fixture}`, async ({ page }) => {
+    const buffer = readFileSync(
+      new URL(
+        `../../benchmarks/xlsx-referenced-conditional-2026-12-05/${fixture}`,
+        import.meta.url,
+      ),
+    );
+    await page.goto('/#budget');
+    await expect(page.locator('#scene-select')).toBeEnabled();
+    await page
+      .locator('#file')
+      .setInputFiles({ name: fixture, mimeType: 'application/octet-stream', buffer });
+    const review = page.getByRole('dialog', { name: 'Compatibility report' });
+    await expect(review).toContainText(
+      'Cell comparisons with worksheet references imported as numeric formulas',
+    );
+    await expect(review).toContainText('Some conditional formatting rules were omitted');
+    await review.getByRole('button', { name: 'Import converted workbook' }).click();
+    await expect(page.getByRole('tab', { name: 'Thresholds', exact: true })).toBeVisible();
+    const colors = () =>
+      page.evaluate(async () => {
+        const [sheet] = window.opensheet.getWorkbook().getSheets();
+        const cells = ['A2', 'A4', 'C5', 'E2', 'E3', 'G2', 'G3', 'J2', 'J5', 'O2'];
+        return Promise.all(
+          cells.map(async (cell) => (await sheet.getConditionalStyles(cell))[0].background ?? null),
+        );
+      });
+    const original = [
+      '#f09999',
+      null,
+      '#f09999',
+      '#9ad4a1',
+      '#9ad4a1',
+      null,
+      '#9ad4a1',
+      '#a5bff3',
+      '#a5bff3',
+      null,
+    ];
+    expect(await colors()).toEqual(original);
+    const select = page.getByRole('textbox', { name: 'Cell address' });
+    await select.fill('H1');
+    await select.press('Enter');
+    const formula = page.getByRole('combobox', { name: 'Formula bar' });
+    await expect(formula).toHaveValue('5');
+    await formula.fill('6');
+    await formula.press('Enter');
+    await expect.poll(() => readForPoll(page, 'H1')).toEqual([[6]]);
+    const edited = [...original];
+    edited[2] = null;
+    expect(await colors()).toEqual(edited);
+    await page.evaluate(() => window.opensheet.getWorkbook().undo());
+    expect(await colors()).toEqual(original);
+    await page.evaluate(() => window.opensheet.getWorkbook().redo());
+    expect(await colors()).toEqual(edited);
+    await page.locator('#export-xlsx').click();
+    await expect(review).toContainText('Formula conditional formatting written to XLSX');
+    const download = page.waitForEvent('download');
+    await review.getByRole('button', { name: 'Download converted XLSX' }).click();
+    const saved = await download;
+    const prior = await page.evaluate(() => window.opensheet.getWorkbook().id);
+    await page.locator('#file').setInputFiles({
+      name: 'referenced-thresholds-roundtrip.xlsx',
+      mimeType: 'application/octet-stream',
+      buffer: readFileSync((await saved.path())!),
+    });
+    await expect(review).toContainText('Formula conditional formatting imported');
+    await review.getByRole('button', { name: 'Import converted workbook' }).click();
+    await page.waitForFunction((id) => window.opensheet.getWorkbook().id !== id, prior);
+    await page.reload();
+    await expect(page.getByRole('tab', { name: 'Thresholds', exact: true })).toBeVisible();
+    expect(await colors()).toEqual(edited);
+  });
+}
+
 test('imports delimited text with empty fields after enabling worksheet stubs', async ({
   page,
 }) => {
