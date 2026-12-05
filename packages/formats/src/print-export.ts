@@ -3,9 +3,11 @@ import {
   assert,
   FileReader,
   LIMITS,
+  matchesFilter,
+  type CellValue,
   type NativeWorkbookFile,
-  type Rect,
   type PrintLayout,
+  type Rect,
 } from '@opensheetjs/core';
 import { escapeHTML } from './escape.js';
 import {
@@ -33,6 +35,66 @@ export type PrintReport = {
 };
 
 const maxPrintCharacters = 16 * 1024 * 1024;
+
+function printRowVisibility(book: FileReader<NativeWorkbookFile>, sheetId: string) {
+  const { filter, rowOrder } = book.sheetData(sheetId);
+  if (!filter) return () => true;
+  let comparisons = 0;
+  let textUnits = 0;
+  const read = (row: number, column: number) => {
+    const value = book.value(sheetId, row, column);
+    assert(
+      value === null || typeof value !== 'object' || value.error !== '#LIMIT!',
+      'LIMIT_EXCEEDED',
+      'Cannot print an incomplete filter calculation',
+    );
+    return value;
+  };
+  const charge = (value: CellValue) => {
+    if (typeof value === 'string') textUnits += value.length;
+    assert(
+      ++comparisons <= LIMITS.rangeCells && textUnits <= maxPrintCharacters,
+      'LIMIT_EXCEEDED',
+      'The print area exceeds the filter evaluation budget',
+    );
+  };
+  if ('column' in filter) {
+    const query = filter.query.toLowerCase();
+    return (row: number) => {
+      if (row === 0) return true;
+      const value = read(row, filter.column);
+      const display = book.format(sheetId, row, filter.column, value);
+      charge(display);
+      return display.toLowerCase().includes(query);
+    };
+  }
+
+  // Scoped filters hide entire rows after the headers, even when the output
+  // selects cells outside the filter columns. Read only rows in the print plan.
+  const first = (filter.range?.startRow ?? 0) + filter.headerRows;
+  const end = filter.range?.endRow ?? rowOrder.length;
+  const criteria = filter.criteria.map((criterion) => ({
+    criterion,
+    foldedQuery:
+      'value' in criterion && typeof criterion.value === 'string'
+        ? criterion.value.toLowerCase()
+        : undefined,
+  }));
+  return (row: number) => {
+    if (row < first || row >= end) return true;
+    const values = new Map<number, CellValue>();
+    const match = ({ criterion, foldedQuery }: (typeof criteria)[number]) => {
+      let value = values.get(criterion.column);
+      if (value === undefined) {
+        value = read(row, criterion.column);
+        values.set(criterion.column, value);
+      }
+      charge(value);
+      return matchesFilter(value, criterion, foldedQuery);
+    };
+    return filter.mode === 'all' ? criteria.every(match) : criteria.some(match);
+  };
+}
 
 function sizes(tracks: readonly PrintTrack[], scale: number) {
   return tracks.map(({ size }) => `${size * scale}px`).join(' ');
@@ -93,7 +155,6 @@ export function exportPrint(file: NativeWorkbookFile, options: PrintOptions) {
     assert(sheet, 'INVALID_ARGUMENT', 'Unknown print sheet');
     const data = book.sheetData(sheetId);
     assert(!data.hidden, 'INVALID_ARGUMENT', 'Unhide the worksheet before printing');
-    assert(!data.filter, 'UNSUPPORTED_FEATURE', 'Clear the worksheet filter before printing');
     const saved = data.printSettings;
     const target = range === undefined ? saved?.range : range;
     const { paper, orientation, scale: savedScale } = saved ?? {};
@@ -110,6 +171,7 @@ export function exportPrint(file: NativeWorkbookFile, options: PrintOptions) {
       'INVALID_ARGUMENT',
       'Print scale must be from 60 to 150 percent, or fit-width',
     );
+    const rowVisible = printRowVisibility(book, sheetId);
     const rowAxis = printAxis(
       bounds.startRow,
       bounds.endRow,
@@ -117,7 +179,8 @@ export function exportPrint(file: NativeWorkbookFile, options: PrintOptions) {
       layout.rowBreaks,
       (i) => {
         const meta = data.rows[data.rowOrder[i]];
-        return meta?.hidden ? 0 : (meta?.size ?? 24);
+        const size = meta?.size ?? 24;
+        return !meta?.hidden && size > 0 && rowVisible(i) ? size : 0;
       },
     );
     const colAxis = printAxis(

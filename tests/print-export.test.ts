@@ -81,11 +81,83 @@ describe('paginated print export', () => {
     ).toThrow(/between cells/);
   });
 
-  it('requires an explicit decision to print the full content of a filtered worksheet', () => {
+  it('uses the saved legacy filter against formatted values', async () => {
+    const book = await createWorkbook({ sheets: [{ name: 'Orders', rows: 5, columns: 4 }] });
+    try {
+      const [sheet] = book.getSheets();
+      await sheet.range('A1:B3').setValues([
+        ['Unit price', 'Label'],
+        [2, 'Matching invoice'],
+        ['2', 'Excluded invoice'],
+      ]);
+      await sheet.range('A2').setStyle({ numberFormat: '0.00' });
+      await sheet.setFilter({ column: 0, query: '2.00' });
+      const file = await book.toNativeJSON();
+      expect(book.filteredRows(sheet.id)).toEqual([2, 3, 4]);
+      const { text } = exportPrint(file, { sheetId: sheet.id, range: 'B1:B3' });
+      expect(text).toContain('Label');
+      expect(text).toContain('Matching invoice');
+      expect(text).not.toContain('Excluded invoice');
+      expect(() => exportPrint(file, { sheetId: sheet.id, range: 'B3' })).toThrow(
+        /no visible cells/,
+      );
+      file.sheets[0].merges = [sheet.range('B2:B3').bounds];
+      expect(() => exportPrint(file, { sheetId: sheet.id, range: 'B1:B3' })).toThrow(
+        /splits the merge at B2/,
+      );
+    } finally {
+      await book.deleteStorage();
+      await book.close();
+    }
+  });
+
+  it('preserves typed OR matching and fails on incomplete filter results', async () => {
+    const book = await createWorkbook({ sheets: [{ name: 'Orders', rows: 5, columns: 4 }] });
+    try {
+      const [sheet] = book.getSheets();
+      await sheet.range('A1:B4').setValues([
+        ['Check', 'Label'],
+        [true, 'Boolean match'],
+        ['PASS', 'Text match'],
+        ['true', 'Filtered row'],
+      ]);
+      await sheet.range('A5').setFormulas([['#LIMIT!']]);
+      const file = await book.toNativeJSON();
+      file.sheets[0].filter = {
+        mode: 'any',
+        headerRows: 1,
+        criteria: [
+          { column: 0, operator: 'eq', value: true },
+          { column: 0, operator: 'eq', value: 'pass' },
+        ],
+      };
+      const { text } = exportPrint(file, { sheetId: sheet.id, range: 'B1:B4' });
+      expect(text).toContain('Boolean match');
+      expect(text).toContain('Text match');
+      expect(text).not.toContain('Filtered row');
+      expect(() => exportPrint(file, { sheetId: sheet.id, range: 'B1:B5' })).toThrow(
+        expect.objectContaining({
+          code: 'LIMIT_EXCEEDED',
+          message: 'Cannot print an incomplete filter calculation',
+        }),
+      );
+    } finally {
+      await book.deleteStorage();
+      await book.close();
+    }
+  });
+
+  it('bounds work when a narrow print area has many filter comparisons', () => {
     const file = createWorkbookFile({ sheets: [{ name: 'Data', rows: 8, columns: 4 }] });
-    file.sheets[0].filter = { column: 0, query: 'example' };
-    expect(() => exportPrint(file, { sheetId: file.sheets[0].id })).toThrow(
-      /Clear the worksheet filter/,
+    const [sheet] = file.sheets;
+    sheet.filter = {
+      mode: 'all',
+      headerRows: 0,
+      criteria: Array.from({ length: 64 }, () => ({ column: 0, operator: 'isBlank' })),
+    };
+    sheet.rows = { nextId: 4000, order: [[0, 4000, 1]] };
+    expect(() => exportPrint(file, { sheetId: sheet.id, range: 'A1:A4000' })).toThrow(
+      /filter evaluation budget/,
     );
   });
 });

@@ -1,0 +1,53 @@
+{
+  "fixture": "../tests/e2e/print-export.spec.ts",
+  "case": "prints only visible order rows after applying a saved filter",
+  "printRange": "A1:A9",
+  "filterRange": "A1:C8",
+  "filter": "Status equals ready and Amount is at least 10, with one header row",
+  "filteredRows": [
+    3,
+    6,
+    7
+  ],
+  "manuallyHiddenRows": [
+    4
+  ],
+  "repeatRows": [
+    1
+  ],
+  "breakBeforeRows": [
+    5
+  ],
+  "pdfSha256": "be78ec29b679fb3dc7a03edd762ff3b807cd93c26ca2bb484c3c2dad2434f79e",
+  "renderer": "Chromium",
+  "pdfTextReader": "PyMuPDF 1.28.0",
+  "visualReview": "Both Poppler page renderings inspected for repeated titles, visible values and page numbers",
+  "pages": [
+    {
+      "sizePt": [
+        594.96,
+        841.92
+      ],
+      "text": [
+        "Order summary",
+        "Order",
+        "Order 10",
+        "1 / 2"
+      ]
+    },
+    {
+      "sizePt": [
+        594.96,
+        841.92
+      ],
+      "text": [
+        "Order summary",
+        "Order",
+        "Order 21",
+        "Order 30",
+        "Outside filter",
+        "2 / 2"
+      ]
+    }
+  ]
+}

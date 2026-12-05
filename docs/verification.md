@@ -1,5 +1,11 @@
 # Verification
 
+## Filtered worksheet printouts (2026-12-05)
+
+The print exporter evaluates saved filters on the worksheet snapshot before pagination. It uses typed values for scoped filters and formatted text for legacy search filters. The browser test prints just order labels while filtering by status and a formula-backed amount outside the print area. It verifies omitted rows in the HTML, preserves a manual hide and keeps headers and page breaks. Editing the formula dependency and a status changes the printout after reopening while the download itself preserves the workbook revision. [Browser tests](../tests/e2e/print-export.spec.ts).
+
+PyMuPDF confirms that the two Chromium PDF pages contain exactly the expected order labels, repeated heading and page numbers. Both Poppler renderings were inspected. Unit tests cover typed OR conditions, a formatted numeric match, an empty visible area, a merge split by filtered rows, and rejection of excessive or incomplete filter evaluation. [PDF observations](../benchmarks/filtered-print-orders-2026-12-05.json), [adapter tests](../tests/print-export.test.ts).
+
 ## XLSX print settings round trip (2026-12-05)
 
 An openpyxl workbook and its LibreOffice 26.8.2.2 save import the same A5 landscape paper, 75% scale, area, row and column titles, and two manual breaks. OpenSheet exports those fields, and independent openpyxl readback verifies them in the candidate files and their Calc saves. Calc prints four A5 landscape pages for the register in the OpenSheet page order. They contain all 105 expected values with the repeated titles. The two other worksheets still print, but the source's fit-to-one-page settings are reported as omitted. The exported register omits its source header, footer, gridlines and centering. The excluded worksheet value remains intact. [Workbooks and PDF observations](../benchmarks/xlsx-print-layout-2026-12-05/xlsx-roundtrip.json).

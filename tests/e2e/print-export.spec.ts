@@ -3,12 +3,112 @@ import { readFileSync } from 'node:fs';
 import { pathToFileURL } from 'node:url';
 import * as XLSX from 'xlsx';
 import { fromSheetJSWithRules } from '@opensheetjs/adapter-sheetjs';
+import { createWorkbookFile } from '@opensheetjs/core';
 import { exportPrint } from '@opensheetjs/formats';
 
 const fixture = new URL(
   '../../benchmarks/xlsx-print-layout-2026-12-05/source.xlsx',
   import.meta.url,
 );
+
+test('prints only visible order rows after applying a saved filter', async ({
+  page,
+  browserName,
+}, info) => {
+  await page.goto('/#budget');
+  await expect(page.locator('#scene-title')).toHaveText('Budget Simulator');
+  const file = createWorkbookFile({ sheets: [{ name: 'Order summary', rows: 15, columns: 4 }] });
+  const fixtureState = await page.evaluate(async (snapshot) => {
+    const app = window.opensheet;
+    await app.loadJSON(snapshot);
+    const book = app.getWorkbook();
+    const [sheet] = book.getSheets();
+    await sheet.range('A1:C9').setValues([
+      ['Order', 'Status', 'Amount'],
+      ['Order 10', 'READY', 10],
+      ['Pending order', 'pending', 12],
+      ['Manually hidden', 'ready', 15],
+      ['Order 21', 'ready', null],
+      ['Numeric text', 'ready', '30'],
+      ['Error amount', 'ready', null],
+      ['Order 30', 'ready', 30],
+      ['Outside filter', 'pending', 99],
+    ]);
+    await sheet.range('D5').setValues([[7]]);
+    await sheet.range('C5').setFormulas([['D5*3']]);
+    await sheet.range('C7').setFormulas([['1/0']]);
+    await sheet.setRowHidden(3, true);
+    await sheet.setFilter({
+      mode: 'all',
+      headerRows: 1,
+      criteria: [
+        { column: 1, operator: 'eq', value: 'ready' },
+        { column: 2, operator: 'gte', value: 10 },
+      ],
+      range: sheet.range('A1:C8').bounds,
+    });
+    await sheet.setPrintSettings({
+      range: sheet.range('A1:A9').bounds,
+      repeatRows: [0, 1],
+      rowBreaks: [4],
+    });
+    return { id: book.id, revision: book.revision, excluded: book.filteredRows(sheet.id) };
+  }, JSON.stringify(file));
+  expect(fixtureState.excluded).toEqual([2, 5, 6]);
+  const downloadLayout = async (label: string) => {
+    await page.getByRole('tab', { name: 'Code export' }).click();
+    await page.getByRole('button', { name: 'Print layout', exact: true }).click();
+    const ready = page.waitForEvent('download');
+    await page.getByRole('button', { name: 'Download print layout' }).click();
+    const path = info.outputPath(`${label}.html`);
+    await (await ready).saveAs(path);
+    const markup = readFileSync(path, 'utf8');
+    expect(markup).not.toMatch(/Manually hidden|Numeric text|Error amount/);
+    const preview = await page.context().newPage();
+    await preview.goto(pathToFileURL(path).href);
+    await expect(preview.locator('#overflow')).toHaveAttribute('data-count', '0');
+    return { preview, markup };
+  };
+  const { preview, markup } = await downloadLayout('filtered-orders');
+  expect(markup).not.toContain('Pending order');
+  const pages = preview.locator('.page');
+  await expect(pages).toHaveCount(2);
+  await expect(pages.nth(0).locator('[data-cell]')).toHaveText(['Order', 'Order 10']);
+  await expect(pages.nth(1).locator('[data-cell]')).toHaveText([
+    'Order',
+    'Order 21',
+    'Order 30',
+    'Outside filter',
+  ]);
+  if (browserName === 'chromium')
+    await preview.pdf({
+      path: info.outputPath('filtered-orders.pdf'),
+      preferCSSPageSize: true,
+      printBackground: true,
+    });
+  await preview.close();
+  await page.evaluate(async ({ id, revision }) => {
+    const app = window.opensheet;
+    const book = app.getWorkbook();
+    if (book.revision !== revision) throw new Error('Printing changed the workbook revision');
+    const [sheet] = book.getSheets();
+    await sheet.range('D5').setValues([[0]]);
+    await sheet.range('B3').setValues([['ready']]);
+    await app.open(id);
+  }, fixtureState);
+  const restored = await downloadLayout('reopened-orders');
+  expect(restored.markup).not.toContain('Order 21');
+  await expect(restored.preview.locator('.page').nth(0).locator('[data-cell]')).toHaveText([
+    'Order',
+    'Order 10',
+    'Pending order',
+  ]);
+  await expect(restored.preview.locator('.page').nth(1).locator('[data-cell]')).toHaveText([
+    'Order',
+    'Order 30',
+    'Outside filter',
+  ]);
+});
 
 test('prints four pages with repeated titles and both manual break axes', async ({
   page,
