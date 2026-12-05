@@ -1583,6 +1583,83 @@ for (const fixture of ['source.xlsx', 'calc-saved.xlsx']) {
   });
 }
 
+for (const fixture of ['source.xlsx', 'calc-saved.xlsx']) {
+  test(`round-trips referenced decimal validation from ${fixture}`, async ({ page }) => {
+    const buffer = readFileSync(
+      new URL(`../../benchmarks/xlsx-referenced-decimal-2026-12-05/${fixture}`, import.meta.url),
+    );
+    await page.goto('/#budget');
+    await expect(page.locator('#scene-select')).toBeEnabled();
+    await page
+      .locator('#file')
+      .setInputFiles({ name: fixture, mimeType: 'application/octet-stream', buffer });
+    const review = page.getByRole('dialog', { name: 'Compatibility report' });
+    await expect(review).toContainText(
+      'Decimal validation with cell references imported as formulas',
+    );
+    await expect(review).toContainText('Some data validation rules are not imported');
+    await review.getByRole('button', { name: 'Import converted workbook' }).click();
+    await expect(page.getByRole('tab', { name: 'Limits', exact: true })).toBeVisible();
+    const exercise = () =>
+      page.evaluate(async () => {
+        const book = window.opensheet.getWorkbook();
+        const [sheet] = book.getSheets();
+        const before = book.revision;
+        const attempt = (cell: string, value: number) =>
+          sheet
+            .range(cell)
+            .setValues([[value]])
+            .then(
+              () => 'accepted',
+              (error: { code: string }) => error.code,
+            );
+        const failures = [await attempt('H1', 5), await attempt('K1', 9), await attempt('H3', 6)];
+        return { failures, unchanged: book.revision === before };
+      });
+    const rejected = {
+      failures: ['VALIDATION_REJECTED', 'VALIDATION_REJECTED', 'VALIDATION_WARNING'],
+      unchanged: true,
+    };
+    expect(await exercise()).toEqual(rejected);
+    expect(await readForPoll(page, 'H1')).toEqual([[8]]);
+    await page.evaluate(async () => {
+      const book = window.opensheet.getWorkbook();
+      await book.transaction({}, async (transaction) => {
+        const [sheet] = transaction.getSheets();
+        await sheet.range('H1').setValues([[6]]);
+        await sheet.range('A2').setValues([[6]]);
+      });
+    });
+    expect(await readForPoll(page, 'A2')).toEqual([[6]]);
+    expect(await readForPoll(page, 'H1')).toEqual([[6]]);
+    await page.evaluate(() => window.opensheet.getWorkbook().undo());
+    expect(await readForPoll(page, 'A2')).toEqual([[7]]);
+    expect(await readForPoll(page, 'H1')).toEqual([[8]]);
+    await page.evaluate(() => window.opensheet.getWorkbook().redo());
+    await page.locator('#export-xlsx').click();
+    await expect(review).toContainText('Referenced decimal validation retains cell references');
+    const download = page.waitForEvent('download');
+    await review.getByRole('button', { name: 'Download converted XLSX' }).click();
+    const saved = await download;
+    const prior = await page.evaluate(() => window.opensheet.getWorkbook().id);
+    await page.locator('#file').setInputFiles({
+      name: 'referenced-validation-roundtrip.xlsx',
+      mimeType: 'application/octet-stream',
+      buffer: readFileSync((await saved.path())!),
+    });
+    await expect(review).toContainText(
+      'Decimal validation with cell references imported as formulas',
+    );
+    await review.getByRole('button', { name: 'Import converted workbook' }).click();
+    await page.waitForFunction((id) => window.opensheet.getWorkbook().id !== id, prior);
+    await page.reload();
+    await expect(page.getByRole('tab', { name: 'Limits', exact: true })).toBeVisible();
+    expect(await readForPoll(page, 'A2')).toEqual([[6]]);
+    expect(await readForPoll(page, 'H1')).toEqual([[6]]);
+    expect(await exercise()).toEqual(rejected);
+  });
+}
+
 test('round-trips Calc custom validation through both XLSX workers', async ({ page }) => {
   const buffer = readFileSync(
     new URL(

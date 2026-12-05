@@ -1,9 +1,9 @@
-import { LIMITS, address, parseAddress, type ConditionalRule, type Rect } from '@opensheetjs/core';
+import { LIMITS, address, type ConditionalRule, type Rect } from '@opensheetjs/core';
 import { decimalOperators, parseXlsxDecimalLiteral } from './validation-decimal.js';
 import { directXmlChildren, xmlAttribute } from './worksheet-losses.js';
 import { conditionalFormula } from './conditional-formula.js';
 import { resolveStyleColor, type StyleColors } from './xlsx-style-colors.js';
-import { parseXlsxTargets, xlsxFormulaTarget } from './xlsx-targets.js';
+import { parseXlsxTargets, xlsxCellDependency, xlsxFormulaTarget } from './xlsx-targets.js';
 import {
   isPresenceConditional,
   presenceConditionalFormula,
@@ -186,18 +186,14 @@ function cellIs(condition: string | undefined, formulas: string[], ranges: Rect[
     if (number !== undefined) return number < 0 ? `(-(${-number}))` : String(number);
     const cell = operand.toUpperCase();
     if (!/^\$?[A-Z]{1,3}\$?[1-9]\d{0,6}$/.test(cell)) return;
-    const fixedRow = /\$\d/.test(cell);
-    const fixedColumn = cell.startsWith('$');
-    if ((!fixedRow && !target.sharedStartRow) || (!fixedColumn && !target.sharedStartColumn))
-      return;
-    const { row, column } = parseAddress(cell);
-    rows = Math.max(rows, row + (fixedRow ? 1 : target.endRow - target.startRow));
-    columns = Math.max(columns, column + (fixedColumn ? 1 : target.endColumn - target.startColumn));
+    const dependency = xlsxCellDependency(cell, target);
+    if (!dependency) return;
+    rows = Math.max(rows, dependency.range.endRow);
+    columns = Math.max(columns, dependency.range.endColumn);
     references.push(cell);
     return cell;
   });
-  if (values.some((value) => value === undefined) || rows > LIMITS.rows || columns > LIMITS.columns)
-    return;
+  if (values.some((value) => value === undefined)) return;
   const symbol = (Object.keys(operators) as Array<keyof typeof operators>).find(
     (key) => operators[key] === operator,
   );

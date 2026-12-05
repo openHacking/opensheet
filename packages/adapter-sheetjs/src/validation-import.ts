@@ -24,6 +24,7 @@ import {
   type ListValue,
 } from './validation-list.js';
 import { constantBooleanCall, validationFormula } from './validation-formula.js';
+import { importReferencedDecimal } from './validation-referenced.js';
 import {
   isXlsxWholeBound,
   numericValidationFormula,
@@ -31,7 +32,7 @@ import {
   type NumericValidationDomain,
 } from './validation-numeric-formula.js';
 import { xmlAttribute } from './worksheet-losses.js';
-import { parseXlsxTargets, xlsxFormulaTarget } from './xlsx-targets.js';
+import { parseXlsxTargets, xlsxCellDependency, xlsxFormulaTarget } from './xlsx-targets.js';
 
 export type XlsxValidationSource = { fields: Map<string, string>; body?: string };
 export type XlsxValidationSheet = {
@@ -47,6 +48,7 @@ type MappedRule = {
   numericDomain?: NumericValidationDomain;
   listSource?: 'inline' | 'range';
   predicate?: NonNullable<ReturnType<typeof validationFormula>>;
+  referenced?: NonNullable<ReturnType<typeof importReferencedDecimal>>;
 };
 type Candidate = MappedRule & {
   ranges: Rect[];
@@ -56,6 +58,7 @@ type Candidate = MappedRule & {
   ruleWork: number;
   choices?: Set<ListValue>;
   incompatible: boolean;
+  dependencies: NonNullable<ReturnType<typeof xlsxCellDependency>>[];
   presentation: {
     customMessages: boolean;
     hiddenDropdown: boolean;
@@ -182,11 +185,34 @@ function parseRule(
     type === 'textLength' ? isXlsxTextLengthBound : type === 'whole' ? isXlsxWholeBound : undefined;
   // Calc writes a zero placeholder for the unused operand of one-sided rules.
   if (
+    needSecond ? formulas[2] === undefined : formulas[2] !== undefined && formulas[2].trim() !== '0'
+  )
+    return;
+  if (type === 'decimal' && (first === undefined || (needSecond && second === undefined))) {
+    const referenced = importReferencedDecimal(
+      operator,
+      xmlAttribute(formulas[1]),
+      needSecond ? xmlAttribute(formulas[2]) : undefined,
+      xlsxFormulaTarget(targets),
+    );
+    if (referenced) {
+      const origin = targets[0];
+      return {
+        rule: {
+          kind: 'formula',
+          expression: referenced.expression(address(origin.startRow, origin.startColumn)),
+          allowBlank,
+          policy,
+        },
+        referenced,
+      };
+    }
+    return;
+  }
+  if (
     first === undefined ||
     (fits && (!fits(first) || (second !== undefined && !fits(second)))) ||
-    (needSecond
-      ? second === undefined || first > second
-      : formulas[2] !== undefined && formulas[2].trim() !== '0')
+    (needSecond && (second === undefined || first > second))
   )
     return;
   return {
@@ -267,13 +293,14 @@ export function planValidationImport(
       );
       if (!mapped) continue;
       const { rule } = mapped;
-      const dependency = mapped.predicate?.dependency?.range;
+      const dependency = mapped.predicate?.dependency;
+      const dependencies = mapped.referenced?.dependencies ?? (dependency ? [dependency] : []);
       if (
-        (mapped.predicate || mapped.numericDomain) &&
+        (mapped.predicate || mapped.numericDomain || mapped.referenced) &&
         merges.some(
           (merge) =>
             ranges.some((range) => intersects(merge, range)) ||
-            (dependency && intersects(merge, dependency)),
+            dependencies.some(({ range }) => intersects(merge, range)),
         )
       )
         continue;
@@ -285,27 +312,27 @@ export function planValidationImport(
       const cells = byCell.size + area;
       const count = rangeCount + ranges.length;
       const domain = mapped.numericDomain;
-      const weight =
-        domain && rule.kind === 'number'
-          ? ranges.reduce((total, range) => {
-              const length = numericValidationFormula(
-                domain,
-                address(range.startRow, range.startColumn),
-                rule,
-              ).length;
-              const cells = (range.endRow - range.startRow) * (range.endColumn - range.startColumn);
-              return total + (cells + 1) * length;
-            }, 0)
-          : rule.kind === 'formula'
-            ? (area + ranges.length) * rule.expression.length
-            : ranges.length *
-              (rule.kind === 'list'
-                ? rule.values.reduce(
-                    (sum: number, value) =>
-                      sum + (typeof value === 'string' ? value.length + 1 : 1),
-                    0,
-                  )
-                : 1);
+      const referenced = mapped.referenced;
+      const expressionAt =
+        referenced?.expression ??
+        (domain && rule.kind === 'number'
+          ? (origin: string) => numericValidationFormula(domain, origin, rule)
+          : undefined);
+      const weight = expressionAt
+        ? ranges.reduce((total, range) => {
+            const origin = address(range.startRow, range.startColumn);
+            const cells = (range.endRow - range.startRow) * (range.endColumn - range.startColumn);
+            return total + (cells + 1) * expressionAt(origin).length;
+          }, 0)
+        : rule.kind === 'formula'
+          ? (area + ranges.length) * rule.expression.length
+          : ranges.length *
+            (rule.kind === 'list'
+              ? rule.values.reduce(
+                  (sum: number, value) => sum + (typeof value === 'string' ? value.length + 1 : 1),
+                  0,
+                )
+              : 1);
       // Native restore checks every target including blank cells, against every
       // entry. Reserve both that work and the range-intersection work.
       if (cells > 65536 || count * (cells + count) + ruleWork + weight > 1_000_000) continue;
@@ -318,6 +345,7 @@ export function planValidationImport(
         nonblank: 0,
         choices: rule.kind === 'list' ? new Set(rule.values) : undefined,
         incompatible: false,
+        dependencies,
         presentation: {
           customMessages:
             trueSetting(source.fields.get('showInputMessage')) ||
@@ -335,11 +363,11 @@ export function planValidationImport(
         for (let row = range.startRow; row < range.endRow; row++)
           for (let column = range.startColumn; column < range.endColumn; column++) {
             byCell.set(key(row, column), candidate);
-            if (mapped.predicate) formulaInputs.set(key(row, column), null);
+            if (mapped.predicate || referenced) formulaInputs.set(key(row, column), null);
           }
-      if (dependency)
-        for (let row = dependency.startRow; row < dependency.endRow; row++)
-          for (let column = dependency.startColumn; column < dependency.endColumn; column++)
+      for (const { range } of dependencies)
+        for (let row = range.startRow; row < range.endRow; row++)
+          for (let column = range.startColumn; column < range.endColumn; column++)
             formulaInputs.set(key(row, column), null);
     }
   }
@@ -362,13 +390,12 @@ export function planValidationImport(
   }
   for (const ranges of local.formulaAreas) {
     for (const candidate of candidates) {
-      const dependency = candidate.predicate?.dependency?.range;
       if (
         !ranges ||
         ranges.some(
           (range) =>
             candidate.ranges.some((target) => intersects(target, range)) ||
-            (dependency && intersects(dependency, range)),
+            candidate.dependencies.some((dependency) => intersects(dependency.range, range)),
         )
       )
         candidate.incompatible = true;
@@ -407,7 +434,7 @@ export function planValidationImport(
           return;
         }
       }
-      if (candidate.predicate || candidate.rule.policy === 'warn') return;
+      if (candidate.predicate || candidate.referenced || candidate.rule.policy === 'warn') return;
       const matched =
         candidate.choices && value !== null && value !== ''
           ? typeof value !== 'object' && candidate.choices.has(value)
@@ -430,6 +457,7 @@ export function planValidationImport(
       let dates = 0;
       let textLengths = 0;
       let formulas = 0;
+      let referencedDecimals = 0;
       let inlineLists = 0;
       let rangeLists = 0;
       const presentation = { customMessages: 0, hiddenDropdown: 0, informationAlert: 0 };
@@ -448,6 +476,8 @@ export function planValidationImport(
         textWork,
         listSource,
         predicate,
+        referenced,
+        dependencies,
         presentation: sourcePresentation,
       } of candidates) {
         if (incompatible || (rule.policy === 'reject' && !rule.allowBlank && area !== nonblank))
@@ -456,32 +486,39 @@ export function planValidationImport(
         let candidateWork = ruleWork + textWork;
         const budget = 1_000_000 - count * (cells + area + count) - work;
         if (candidateWork > budget) continue;
-        if (predicate) {
-          const dependency = predicate.dependency;
+        if (predicate || referenced) {
           let safe = true;
           for (const target of ranges) {
             for (let row = target.startRow; safe && row < target.endRow; row++)
               for (let column = target.startColumn; safe && column < target.endColumn; column++) {
-                const position = dependency?.position(row, column);
-                const value = position
-                  ? formulaInputs.get(key(position.row, position.column))!
-                  : null;
-                if (typeof value === 'string') candidateWork += value.length;
-                if (value === unverifiable || candidateWork > budget) safe = false;
-                else if (rule.policy === 'reject') {
+                const read = (dependency: (typeof dependencies)[number]) => {
+                  const position = dependency.position(row, column);
+                  return formulaInputs.get(key(position.row, position.column))!;
+                };
+                for (const dependency of dependencies) {
+                  const value = read(dependency);
+                  if (typeof value === 'string') candidateWork += value.length;
+                  if (value === unverifiable || candidateWork > budget) safe = false;
+                }
+                if (safe && rule.policy === 'reject') {
                   const input = formulaInputs.get(key(row, column))!;
                   if (input !== null && input !== '')
-                    safe = typeof input !== 'object' && predicate.matches(value);
+                    safe =
+                      typeof input !== 'object' &&
+                      (referenced
+                        ? referenced.matches(input, read)
+                        : predicate!.matches(dependencies.length ? read(dependencies[0]) : null));
                 }
               }
             if (!safe) break;
           }
           if (!safe) continue;
-          if (dependency) {
-            rows = Math.max(rows, dependency.range.endRow);
-            columns = Math.max(columns, dependency.range.endColumn);
+          for (const { range } of dependencies) {
+            rows = Math.max(rows, range.endRow);
+            columns = Math.max(columns, range.endColumn);
           }
-          formulas++;
+          if (referenced) referencedDecimals++;
+          else formulas++;
         }
         cells += area;
         work += candidateWork;
@@ -498,7 +535,16 @@ export function planValidationImport(
         for (const range of ranges) {
           rows = Math.max(rows, range.endRow);
           columns = Math.max(columns, range.endColumn);
-          if (numericDomain && rule.kind === 'number') {
+          if (referenced && rule.kind === 'formula') {
+            entries.push({
+              id: `xlsx-referenced-decimal-${entries.length + 1}`,
+              range,
+              rule: {
+                ...rule,
+                expression: referenced.expression(address(range.startRow, range.startColumn)),
+              },
+            });
+          } else if (numericDomain && rule.kind === 'number') {
             entries.push({
               id: `xlsx-${numericDomain}-${entries.length + 1}`,
               range,
@@ -527,6 +573,7 @@ export function planValidationImport(
         dates,
         textLengths,
         formulas,
+        referencedDecimals,
         inlineLists,
         rangeLists,
         presentation,

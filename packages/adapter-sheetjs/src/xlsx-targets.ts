@@ -1,4 +1,4 @@
-import { parseAddress, type Rect } from '@opensheetjs/core';
+import { LIMITS, parseAddress, type Rect } from '@opensheetjs/core';
 
 export type XlsxFormulaTarget = Rect & {
   sharedStartRow?: boolean;
@@ -16,6 +16,28 @@ export function xlsxFormulaTarget(ranges: readonly Rect[]): XlsxFormulaTarget {
     target.endColumn = Math.max(target.endColumn, range.endColumn);
   }
   return target;
+}
+
+export function xlsxCellDependency(cell: string, target: XlsxFormulaTarget) {
+  const start = parseAddress(cell);
+  const fixedColumn = cell.startsWith('$');
+  const fixedRow = /\$\d/.test(cell);
+  if (
+    (!fixedRow && target.sharedStartRow === false) ||
+    (!fixedColumn && target.sharedStartColumn === false)
+  )
+    return;
+  const endRow = start.row + (fixedRow ? 1 : target.endRow - target.startRow);
+  const endColumn = start.column + (fixedColumn ? 1 : target.endColumn - target.startColumn);
+  if (endRow > LIMITS.rows || endColumn > LIMITS.columns) return;
+  return {
+    address: cell,
+    range: { startRow: start.row, startColumn: start.column, endRow, endColumn },
+    position: (row: number, column: number) => ({
+      row: start.row + (fixedRow ? 0 : row - target.startRow),
+      column: start.column + (fixedColumn ? 0 : column - target.startColumn),
+    }),
+  };
 }
 
 export function parseXlsxTargets(sqref: string | undefined): Rect[] | undefined {

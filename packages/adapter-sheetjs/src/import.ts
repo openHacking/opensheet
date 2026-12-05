@@ -850,6 +850,7 @@ function convertSheetJS(
       const decimals =
         plan.preserved -
         plan.wholeRules -
+        plan.referencedDecimals -
         plan.timeRules -
         plan.dates -
         plan.inlineLists -
@@ -865,6 +866,17 @@ function convertSheetJS(
           sheetId: sh.id,
           message: 'Numeric validation rules imported from XLSX decimal rules',
           count: decimals,
+        });
+      if (plan.referencedDecimals)
+        add(r, {
+          code: 'XLSX_REFERENCED_DECIMAL_IMPORTED',
+          feature: 'data-validation',
+          action: 'approximated',
+          severity: 'warning',
+          sheetId: sh.id,
+          message:
+            'Decimal validation with cell references imported as formulas. Editing a threshold can trigger validation of dependent cells.',
+          count: plan.referencedDecimals,
         });
       if (plan.wholeRules)
         add(r, {

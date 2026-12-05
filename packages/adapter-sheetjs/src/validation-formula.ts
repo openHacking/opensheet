@@ -1,16 +1,12 @@
-import { LIMITS, parseAddress, type CellValue, type Rect } from '@opensheetjs/core';
+import type { CellValue } from '@opensheetjs/core';
 import { evaluateFormula, functionDefinition, parseFormula } from '@opensheetjs/formula';
 import { parseXlsxDecimalLiteral } from './validation-decimal.js';
-import type { XlsxFormulaTarget } from './xlsx-targets.js';
+import { xlsxCellDependency, type XlsxFormulaTarget } from './xlsx-targets.js';
 
 type Comparison = '=' | '<>' | '<' | '<=' | '>' | '>=';
 type Predicate = {
   expression: string;
-  dependency?: {
-    address: string;
-    range: Rect;
-    position: (row: number, column: number) => { row: number; column: number };
-  };
+  dependency?: ReturnType<typeof xlsxCellDependency>;
   matches: (value: CellValue) => boolean;
 };
 
@@ -91,25 +87,8 @@ function parsePredicate(expression: string, target: XlsxFormulaTarget): Predicat
   const supported = name && functionDefinition(name)?.evaluation === 'predicate';
   const cell = (supported ? predicate?.[2] : comparison?.[1])?.toUpperCase();
   if (!cell) return;
-  const start = parseAddress(cell);
-  const fixedColumn = cell.startsWith('$');
-  const fixedRow = /\$\d/.test(cell);
-  if (
-    (!fixedRow && target.sharedStartRow === false) ||
-    (!fixedColumn && target.sharedStartColumn === false)
-  )
-    return;
-  const endRow = start.row + (fixedRow ? 1 : target.endRow - target.startRow);
-  const endColumn = start.column + (fixedColumn ? 1 : target.endColumn - target.startColumn);
-  if (endRow > LIMITS.rows || endColumn > LIMITS.columns) return;
-  const dependency: NonNullable<Predicate['dependency']> = {
-    address: cell,
-    range: { startRow: start.row, startColumn: start.column, endRow, endColumn },
-    position: (row, column) => ({
-      row: start.row + (fixedRow ? 0 : row - target.startRow),
-      column: start.column + (fixedColumn ? 0 : column - target.startColumn),
-    }),
-  };
+  const dependency = xlsxCellDependency(cell, target);
+  if (!dependency) return;
   if (supported)
     return {
       expression: `${name}(${cell})`,

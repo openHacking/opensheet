@@ -5644,6 +5644,103 @@ it.each(['source', 'calc-saved'])('round-trips time validation from %s', async (
   }
 });
 
+it.each(['source', 'calc-saved'])(
+  'round-trips referenced decimal validation from %s',
+  async (fixture) => {
+    const options = { bookFiles: true, cellFormula: true, sheetStubs: true };
+    const bytes = readFileSync(`benchmarks/xlsx-referenced-decimal-2026-12-05/${fixture}.xlsx`);
+    const parsed = XLSX.read(bytes, options);
+    const { file, report } = fromSheetJSWithRules(parsed);
+    if (file.schemaVersion !== 4) throw new Error('Expected referenced decimal rules');
+    expect(file.sheets[0].validation).toHaveLength(6);
+    expect(report.issues.filter(({ feature }) => feature === 'data-validation')).toEqual([
+      expect.objectContaining({ code: 'XLSX_REFERENCED_DECIMAL_IMPORTED', count: 3 }),
+      expect.objectContaining({ code: 'DATA_VALIDATION_UNSUPPORTED', count: 7 }),
+    ]);
+    const withoutFormulaParsing = fromSheetJSWithRules(
+      XLSX.read(bytes, { ...options, cellFormula: false }),
+    ).report;
+    expect(withoutFormulaParsing.issues).toContainEqual(
+      expect.objectContaining({ code: 'DATA_VALIDATION_UNSUPPORTED', count: 7 }),
+    );
+    expect(() => fromSheetJSWithRules(parsed, { unsupported: 'strict' })).toThrow(
+      'Strict compatibility check failed',
+    );
+    const book = await createWorkbook();
+    try {
+      await book.importJSON(file);
+      const [sheet] = book.getSheets();
+      const revision = book.revision;
+      await expect(sheet.range('H1').setValues([[6]])).rejects.toMatchObject({
+        code: 'VALIDATION_REJECTED',
+      });
+      expect(book.revision).toBe(revision);
+      expect(await sheet.range('H1').getValues()).toEqual([[8]]);
+      await book.transaction({}, async (transaction) => {
+        const [target] = transaction.getSheets();
+        await target.range('H1').setValues([[6]]);
+        await target.range('A2').setValues([[6]]);
+      });
+      expect(await sheet.range('H1').getValues()).toEqual([[6]]);
+      await expect(sheet.range('C6').setValues([[6.25]])).rejects.toMatchObject({
+        code: 'VALIDATION_REJECTED',
+      });
+      await expect(sheet.range('A2').setValues([['5']])).rejects.toMatchObject({
+        code: 'VALIDATION_REJECTED',
+      });
+      await expect(sheet.range('H1').setValues([[true]])).rejects.toMatchObject({
+        code: 'VALIDATION_REJECTED',
+      });
+      await expect(sheet.range('H3').setValues([[6]])).rejects.toMatchObject({
+        code: 'VALIDATION_WARNING',
+      });
+      await expect(sheet.range('K1').setValues([[9]])).rejects.toMatchObject({
+        code: 'VALIDATION_REJECTED',
+      });
+      const snapshot = await book.toNativeJSON();
+      if (snapshot.schemaVersion !== 4) throw new Error('Expected snapshot rules');
+      const mismatched = structuredClone(snapshot);
+      const rule = mismatched.sheets[0].validation[0].rule;
+      if (rule.kind !== 'formula') throw new Error('Expected referenced predicate');
+      rule.expression = rule.expression.replace('ISNUMBER($H$1)', 'ISNUMBER($H$2)');
+      expect(writeXlsx(mismatched, XLSX).report.issues).toContainEqual(
+        expect.objectContaining({ code: 'XLSX_VALIDATION_NOT_EXPORTED', count: 1 }),
+      );
+      expect(() => writeXlsx(snapshot, XLSX, { unsupported: 'strict' })).toThrow(
+        'Strict compatibility check failed',
+      );
+      const exported = writeXlsx(snapshot, XLSX);
+      expect(exported.report.issues).toContainEqual(
+        expect.objectContaining({ code: 'XLSX_REFERENCED_DECIMAL_EXPORTED', count: 6 }),
+      );
+      const workbook: SheetJSWorkbook = XLSX.read(exported.bytes, options);
+      const xml = new TextDecoder().decode(workbook.files!['xl/worksheets/sheet1.xml'].content);
+      expect(xml).toContain(
+        'operator="lessThanOrEqual" allowBlank="0" showErrorMessage="1" errorStyle="stop" sqref="C5:C6"><formula1>$H$1</formula1>',
+      );
+      expect(xml).toContain('sqref="G2:G3"><formula1>$H2</formula1><formula2>$I2</formula2>');
+      expect(xml).toContain('sqref="J5:J6"><formula1>-2</formula1><formula2>K$1</formula2>');
+      const restored = fromSheetJSWithRules(workbook).file;
+      if (restored.schemaVersion !== 4) throw new Error('Expected restored referenced validation');
+      expect(restored.sheets[0].validation.map(({ range, rule }) => ({ range, rule }))).toEqual(
+        file.sheets[0].validation.map(({ range, rule }) => ({ range, rule })),
+      );
+      await sheet.insertRows(0);
+      const shifted = writeXlsx(await book.toNativeJSON(), XLSX);
+      const shiftedWorkbook: SheetJSWorkbook = XLSX.read(shifted.bytes, options);
+      const shiftedXml = new TextDecoder().decode(
+        shiftedWorkbook.files!['xl/worksheets/sheet1.xml'].content,
+      );
+      expect(shiftedXml).toContain('sqref="C6:C7"><formula1>$H$2</formula1>');
+      expect(shiftedXml).toContain(
+        'sqref="G3:G4"><formula1>$H3</formula1><formula2>$I3</formula2>',
+      );
+    } finally {
+      await book.deleteStorage();
+    }
+  },
+);
+
 it('reserves formula work for all areas of an imported whole-number rule', () => {
   const plan = planValidationImport(
     {
