@@ -1,5 +1,11 @@
 # Performance Lab protocol
 
+## Packed pages in native binary export (2026-12-05)
+
+Binary export reuses validated encoded pages when their style references and formula caches match the backup. For eligible pages that need a style ID remap or stale-cache removal, it rewrites the metadata header and copies the packed column sections unchanged. Pages with inline columns, noncanonical padding or unmappable style tables keep the existing materialization path.
+
+Chromium, Firefox and WebKit exported the same three-page workbook at its imported revision and after an edit. Each export builds zero complete cell maps instead of three at `bd66c7b`. The probe compares the encoded sections across style remapping and cache removal, then reimports both files to verify formulas, cached negative zero, style and note properties. The source retains its cached value. [Browser probe](../tests/e2e/native-export-page-work.spec.ts).
+
 ## Active page reuse for formula projections (2026-12-05)
 
 Formula evaluation for a range read or occupied-cell scan can read inputs and parsed expressions directly from the currently decoded page. Cross-page references continue through the normal page reader. This reuse lasts for the current request. Range diagnostics count a reused active page as a nested cache hit.

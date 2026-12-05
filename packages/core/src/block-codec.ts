@@ -6,6 +6,7 @@ const encoder = new TextEncoder();
 const decoder = new TextDecoder('utf-8', { fatal: true });
 // String columns contain independent values, not UTF-8 files with a BOM.
 const valueDecoder = new TextDecoder('utf-8', { fatal: true, ignoreBOM: true });
+const MAX_PAGE_BYTES = 32 * 1024 * 1024;
 function decodeText(bytes: Uint8Array, preserveBOM = false): string {
   try {
     return (preserveBOM ? valueDecoder : decoder).decode(bytes);
@@ -37,6 +38,10 @@ type Section = {
   bytes: number;
 };
 const align = (n: number) => Math.ceil(n / 8) * 8;
+function zeroPadding(buffer: Uint8Array, start: number, end: number) {
+  for (let i = start; i < end; i++) if (buffer[i] !== 0) return false;
+  return true;
+}
 const bitmap = (indices: number[], length: number) => {
   const bytes = new Uint8Array(Math.ceil(length / 8));
   for (const i of indices) bytes[i >> 3] |= 1 << (i & 7);
@@ -177,7 +182,7 @@ export function encodeBlock(
   delete data.negativeZero;
   const meta = encoder.encode(JSON.stringify({ row, column, styles, data, sections }));
   assert(
-    align(8 + meta.length) + offset <= 32 * 1024 * 1024,
+    align(8 + meta.length) + offset <= MAX_PAGE_BYTES,
     'LIMIT_EXCEEDED',
     'Page exceeds 32 MiB working budget',
   );
@@ -199,6 +204,8 @@ export class ColumnPage {
   readonly row: number;
   readonly column: number;
   readonly styles: string[];
+  readonly hasCachedValues: boolean;
+  readonly reusableExportPayload: boolean;
   private extra: Record<string, CellRecord>;
   private columns: Array<{
     name: Kind;
@@ -254,6 +261,8 @@ export class ColumnPage {
     this.styles = meta.styles;
     const data: FileBlockData = meta.data;
     const inlineKinds = new Set(kinds.filter((name) => Object.hasOwn(data, name)));
+    this.hasCachedValues = data.cached !== undefined || data.cachedNegativeZero !== undefined;
+    let reusable = inlineKinds.size === 0 && zeroPadding(buffer, 8 + size, base);
     let previousEnd = 0;
     let sectionTextBytes = 0;
     for (const section of meta.sections as Section[]) {
@@ -285,6 +294,8 @@ export class ColumnPage {
           'CORRUPT_STORAGE',
           'Invalid page offsets',
         );
+        reusable &&=
+          offset === align(previousEnd) && zeroPadding(buffer, base + previousEnd, base + offset);
         previousEnd = offset + bytes;
       };
       bounds(section.positions.offset, section.positions.bytes);
@@ -433,6 +444,10 @@ export class ColumnPage {
       }
       (data as any)[section.name] = { positions: list, values: decodedValues };
     }
+    this.reusableExportPayload =
+      reusable &&
+      buffer.length === base + align(previousEnd) &&
+      zeroPadding(buffer, base + previousEnd, buffer.length);
     this.extra = decodeFileCells(
       { row: this.row, column: this.column, data },
       this.styles,
@@ -539,6 +554,40 @@ export function encodeNativeExportPage(
   styles: ReadonlyMap<string, string>,
   keepCached: boolean,
 ): EncodedBlock {
+  if (page.reusableExportPayload) {
+    const exportedStyles = page.styles.map((id) => styles.get(id));
+    if (exportedStyles.every((id) => id !== undefined)) {
+      const stripCached = !keepCached && page.hasCachedValues;
+      const { buffer } = page;
+      const remapStyles = exportedStyles.some((id, i) => id !== page.styles[i]);
+      if (!stripCached && !remapStyles && buffer.length <= MAX_PAGE_BYTES) return buffer;
+      if (stripCached || remapStyles) {
+        const view = new DataView(buffer.buffer, buffer.byteOffset, buffer.byteLength);
+        const size = view.getUint32(4, true);
+        const header = JSON.parse(decodeText(buffer.subarray(8, 8 + size))) as {
+          styles: string[];
+          data: FileBlockData;
+        };
+        header.styles = exportedStyles;
+        if (stripCached) {
+          delete header.data.cached;
+          delete header.data.cachedNegativeZero;
+        }
+        const metadata = encoder.encode(JSON.stringify(header));
+        const payload = buffer.subarray(align(8 + size));
+        const base = align(8 + metadata.length);
+        if (base + payload.length <= MAX_PAGE_BYTES) {
+          // Section offsets are relative to the payload, so metadata can change size.
+          const output = new Uint8Array(base + payload.length);
+          output.set(buffer.subarray(0, 4));
+          new DataView(output.buffer).setUint32(4, metadata.length, true);
+          output.set(metadata, 8);
+          output.set(payload, base);
+          return output;
+        }
+      }
+    }
+  }
   const cells = page.cells;
   for (const cell of Object.values(cells)) {
     if (cell.styleId !== undefined) {

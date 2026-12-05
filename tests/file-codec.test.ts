@@ -19,7 +19,11 @@ import {
   type WorkbookFile,
 } from '@opensheetjs/core';
 import { encodeAxis } from '../packages/core/src/file-codec.js';
-import { encodeBlock, decodeBlock } from '../packages/core/src/block-codec.js';
+import {
+  encodeBlock,
+  decodeBlock,
+  encodeNativeExportPage,
+} from '../packages/core/src/block-codec.js';
 import {
   BinaryDirectoryBudget,
   BinaryReader,
@@ -1274,6 +1278,9 @@ describe('native column files and binary pages', () => {
     expect(expected.map((_, index) => page.cell(index)?.input)).toEqual(expected);
     expect([...page.records()].map((cell) => cell.input)).toEqual(expected);
     expect(page.dependencies['0:3']).toBeTruthy();
+    const normalized = encodeNativeExportPage(page, new Map(), false);
+    expect(normalized).not.toBe(inline);
+    expect(decodeBlock(normalized).cells).toEqual(page.cells);
     const mixedBytes = encodeBlock(
       {
         '0:0': { rowId: 0, columnId: 0, input: { type: 'number', value: 4 } },
@@ -1301,6 +1308,31 @@ describe('native column files and binary pages', () => {
     expect(mixedPage.cell(0)?.input).toEqual(expected[0]);
     expect(mixedPage.cell(1)?.input).toEqual(expected[1]);
     expect([...mixedPage.records()].map((cell) => cell.input)).toEqual([expected[1], expected[0]]);
+  });
+  it('reuses native payloads and normalizes pages with noncanonical padding', () => {
+    const cells = {
+      '0:0': {
+        rowId: 0,
+        columnId: 0,
+        input: { type: 'number' as const, value: -0 },
+        styleId: 'source-long-style-name-before-remap',
+      },
+    };
+    const raw = encodeBlock(cells, [], [], {});
+    const identity = new Map([[cells['0:0'].styleId, cells['0:0'].styleId]]);
+    expect(encodeNativeExportPage(decodeBlock(raw), identity, false)).toBe(raw);
+    const remapped = encodeNativeExportPage(
+      decodeBlock(raw),
+      new Map([[cells['0:0'].styleId, 's0']]),
+      false,
+    );
+    expect(remapped.length).toBeLessThan(raw.length);
+    expect(decodeBlock(remapped).cell(0)).toEqual({ ...cells['0:0'], styleId: 's0' });
+
+    const padded = new Uint8Array(raw.length + 1);
+    padded.set(raw);
+    padded[raw.length] = 0xff;
+    expect(encodeNativeExportPage(decodeBlock(padded), identity, false)).toEqual(raw);
   });
   it('rejects a position run before it exceeds its declared bounded count', () => {
     const cells: Record<string, import('@opensheetjs/core').CellRecord> = {};
