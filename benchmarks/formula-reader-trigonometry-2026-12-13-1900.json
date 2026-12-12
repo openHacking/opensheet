@@ -1,0 +1,346 @@
+{
+  "schemaVersion": 1,
+  "dateSystem": "1900",
+  "tags": [
+    "trigonometry"
+  ],
+  "date": "2026-12-12T21:52:45.581Z",
+  "reader": "LibreOffice 26.8.2.2 9dea406ab7695df6325b11b0e19fdca8db4b7276",
+  "sourceCommit": "5896e5bec5b6395911897b554816db40e4b45283",
+  "sourceDirty": true,
+  "provenance": "Synthetic public formula corpus; expected results hand-authored, cached actual results produced by LibreOffice conversion, decoded by SheetJS. No OpenSheet-generated expected values.",
+  "fixtureSha256": "5714973132e6d38556f0ea183880acc3e6953579bb205805ee0bce2b9a96a348",
+  "sourceWorkbook": "formula-reader-trigonometry-2026-12-13-1900.source.xlsx",
+  "sourceSha256": "6e17cba1ce2005c975231d3b57efa716344c89227381fb988aa171bfc43a23a8",
+  "recalculatedWorkbook": "formula-reader-trigonometry-2026-12-13-1900.recalculated.xlsx",
+  "recalculatedSha256": "2f60265df7010d0493dba7d16946f812ca06e90be877ebe62014a1ee6e78ac85",
+  "conversionLog": "convert /var/folders/t4/5jpgr2kj5ygcf_9jq59b0ykm0000gn/T/opensheet-reader-aSH5E8/semantics.xlsx as a Calc document -> /private/var/folders/t4/5jpgr2kj5ygcf_9jq59b0ykm0000gn/T/opensheet-reader-aSH5E8/recalculated/semantics.xlsx using filter : Calc MS Excel 2007 XML",
+  "observations": [
+    {
+      "expression": "PI()",
+      "tag": "trigonometry",
+      "expected": 3.141592653589793,
+      "actual": 3.14159265358979,
+      "agrees": false,
+      "readerFormula": "PI()"
+    },
+    {
+      "expression": "RADIANS(0)",
+      "tag": "trigonometry",
+      "expected": 0,
+      "actual": 0,
+      "agrees": true,
+      "readerFormula": "RADIANS(0)"
+    },
+    {
+      "expression": "DEGREES(0)",
+      "tag": "trigonometry",
+      "expected": 0,
+      "actual": 0,
+      "agrees": true,
+      "readerFormula": "DEGREES(0)"
+    },
+    {
+      "expression": "TAN(0)",
+      "tag": "trigonometry",
+      "expected": 0,
+      "actual": 0,
+      "agrees": true,
+      "readerFormula": "TAN(0)"
+    },
+    {
+      "expression": "ASIN(0)",
+      "tag": "trigonometry",
+      "expected": 0,
+      "actual": 0,
+      "agrees": true,
+      "readerFormula": "ASIN(0)"
+    },
+    {
+      "expression": "ACOS(1)",
+      "tag": "trigonometry",
+      "expected": 0,
+      "actual": 0,
+      "agrees": true,
+      "readerFormula": "ACOS(1)"
+    },
+    {
+      "expression": "ATAN(0)",
+      "tag": "trigonometry",
+      "expected": 0,
+      "actual": 0,
+      "agrees": true,
+      "readerFormula": "ATAN(0)"
+    },
+    {
+      "expression": "ROUND(PI(),14)",
+      "tag": "trigonometry",
+      "expected": 3.14159265358979,
+      "actual": 3.14159265358979,
+      "agrees": true,
+      "readerFormula": "ROUND(PI(),14)"
+    },
+    {
+      "expression": "ROUND(RADIANS(180),12)",
+      "tag": "trigonometry",
+      "expected": 3.14159265359,
+      "actual": 3.14159265359,
+      "agrees": true,
+      "readerFormula": "ROUND(RADIANS(180),12)"
+    },
+    {
+      "expression": "ROUND(DEGREES(PI()/2),12)",
+      "tag": "trigonometry",
+      "expected": 90,
+      "actual": 90,
+      "agrees": true,
+      "readerFormula": "ROUND(DEGREES(PI()/2),12)"
+    },
+    {
+      "expression": "ROUND(DEGREES(RADIANS(-270)),12)",
+      "tag": "trigonometry",
+      "expected": -270,
+      "actual": -270,
+      "agrees": true,
+      "readerFormula": "ROUND(DEGREES(RADIANS(-270)),12)"
+    },
+    {
+      "expression": "ROUND(SIN(RADIANS(30)),12)",
+      "tag": "trigonometry",
+      "expected": 0.5,
+      "actual": 0.5,
+      "agrees": true,
+      "readerFormula": "ROUND(SIN(RADIANS(30)),12)"
+    },
+    {
+      "expression": "ROUND(COS(RADIANS(120)),12)",
+      "tag": "trigonometry",
+      "expected": -0.5,
+      "actual": -0.5,
+      "agrees": true,
+      "readerFormula": "ROUND(COS(RADIANS(120)),12)"
+    },
+    {
+      "expression": "ROUND(TAN(RADIANS(-45)),12)",
+      "tag": "trigonometry",
+      "expected": -1,
+      "actual": -1,
+      "agrees": true,
+      "readerFormula": "ROUND(TAN(RADIANS(-45)),12)"
+    },
+    {
+      "expression": "ABS(TAN(PI()/2))>1e15",
+      "tag": "trigonometry",
+      "expected": true,
+      "actual": true,
+      "agrees": true,
+      "readerFormula": "ABS(TAN(PI()/2))>1000000000000000"
+    },
+    {
+      "expression": "ROUND(DEGREES(ASIN(-1)),12)",
+      "tag": "trigonometry",
+      "expected": -90,
+      "actual": -90,
+      "agrees": true,
+      "readerFormula": "ROUND(DEGREES(ASIN(-1)),12)"
+    },
+    {
+      "expression": "ROUND(DEGREES(ACOS(-1)),12)",
+      "tag": "trigonometry",
+      "expected": 180,
+      "actual": 180,
+      "agrees": true,
+      "readerFormula": "ROUND(DEGREES(ACOS(-1)),12)"
+    },
+    {
+      "expression": "ROUND(DEGREES(ATAN(1)),12)",
+      "tag": "trigonometry",
+      "expected": 45,
+      "actual": 45,
+      "agrees": true,
+      "readerFormula": "ROUND(DEGREES(ATAN(1)),12)"
+    },
+    {
+      "expression": "ROUND(DEGREES(ATAN2(1,2)),12)",
+      "tag": "trigonometry",
+      "expected": 63.434948822922,
+      "actual": 63.434948822922,
+      "agrees": true,
+      "readerFormula": "ROUND(DEGREES(ATAN2(1,2)),12)"
+    },
+    {
+      "expression": "ROUND(DEGREES(ATAN2(-1,1)),12)",
+      "tag": "trigonometry",
+      "expected": 135,
+      "actual": 135,
+      "agrees": true,
+      "readerFormula": "ROUND(DEGREES(ATAN2(-1,1)),12)"
+    },
+    {
+      "expression": "ROUND(DEGREES(ATAN2(-1,-1)),12)",
+      "tag": "trigonometry",
+      "expected": -135,
+      "actual": -135,
+      "agrees": true,
+      "readerFormula": "ROUND(DEGREES(ATAN2(-1,-1)),12)"
+    },
+    {
+      "expression": "ROUND(DEGREES(ATAN2(1,-1)),12)",
+      "tag": "trigonometry",
+      "expected": -45,
+      "actual": -45,
+      "agrees": true,
+      "readerFormula": "ROUND(DEGREES(ATAN2(1,-1)),12)"
+    },
+    {
+      "expression": "ROUND(DEGREES(ATAN2(0,2)),12)",
+      "tag": "trigonometry",
+      "expected": 90,
+      "actual": 90,
+      "agrees": true,
+      "readerFormula": "ROUND(DEGREES(ATAN2(0,2)),12)"
+    },
+    {
+      "expression": "ROUND(DEGREES(ATAN2(0,-2)),12)",
+      "tag": "trigonometry",
+      "expected": -90,
+      "actual": -90,
+      "agrees": true,
+      "readerFormula": "ROUND(DEGREES(ATAN2(0,-2)),12)"
+    },
+    {
+      "expression": "ROUND(DEGREES(ATAN2(-1,-0)),12)",
+      "tag": "trigonometry",
+      "expected": 180,
+      "actual": -180,
+      "agrees": false,
+      "readerFormula": "ROUND(DEGREES(ATAN2(-1,-0)),12)"
+    },
+    {
+      "expression": "ATAN2(0,0)",
+      "tag": "trigonometry",
+      "expected": {
+        "error": "#DIV/0!"
+      },
+      "actual": 0,
+      "agrees": false,
+      "readerFormula": "ATAN2(0,0)"
+    },
+    {
+      "expression": "ASIN(1.00001)",
+      "tag": "trigonometry",
+      "expected": {
+        "error": "#NUM!"
+      },
+      "actual": {
+        "error": "#NUM!"
+      },
+      "agrees": true,
+      "readerFormula": "ASIN(1.00001)"
+    },
+    {
+      "expression": "ACOS(-1.00001)",
+      "tag": "trigonometry",
+      "expected": {
+        "error": "#NUM!"
+      },
+      "actual": {
+        "error": "#NUM!"
+      },
+      "agrees": true,
+      "readerFormula": "ACOS(-1.00001)"
+    },
+    {
+      "expression": "DEGREES(1e308)",
+      "tag": "trigonometry",
+      "expected": {
+        "error": "#NUM!"
+      },
+      "actual": {
+        "error": "#NUM!"
+      },
+      "agrees": true,
+      "readerFormula": "DEGREES(1E+308)"
+    },
+    {
+      "expression": "RADIANS(1e308)>1e306",
+      "tag": "trigonometry",
+      "expected": true,
+      "actual": true,
+      "agrees": true,
+      "readerFormula": "RADIANS(1E+308)>1E+306"
+    },
+    {
+      "expression": "SIN(-0)",
+      "tag": "trigonometry",
+      "expected": 0,
+      "actual": 0,
+      "agrees": true,
+      "readerFormula": "SIN(-0)"
+    },
+    {
+      "expression": "COS(A4)",
+      "tag": "trigonometry",
+      "expected": 1,
+      "actual": 1,
+      "agrees": true,
+      "readerFormula": "COS(A4)"
+    },
+    {
+      "expression": "ROUND(DEGREES(ATAN(TRUE)),12)",
+      "tag": "trigonometry",
+      "expected": 45,
+      "actual": 45,
+      "agrees": true,
+      "readerFormula": "ROUND(DEGREES(ATAN(TRUE())),12)"
+    },
+    {
+      "expression": "ROUND(SIN(RADIANS(A2*30)),12)",
+      "tag": "trigonometry",
+      "expected": -0.5,
+      "actual": -0.5,
+      "agrees": true,
+      "readerFormula": "ROUND(SIN(RADIANS(A2*30)),12)"
+    },
+    {
+      "expression": "ATAN2(\"0x10\",1)",
+      "tag": "trigonometry",
+      "expected": {
+        "error": "#VALUE!"
+      },
+      "actual": {
+        "error": "#VALUE!"
+      },
+      "agrees": true,
+      "readerFormula": "ATAN2(\"0x10\",1)"
+    },
+    {
+      "expression": "COS(A6)",
+      "tag": "trigonometry",
+      "expected": {
+        "error": "#DIV/0!"
+      },
+      "actual": {
+        "error": "#DIV/0!"
+      },
+      "agrees": true,
+      "readerFormula": "COS(A6)"
+    },
+    {
+      "expression": "IFERROR(ATAN2(0,0),9)",
+      "tag": "trigonometry",
+      "expected": 9,
+      "actual": 0,
+      "agrees": false,
+      "readerFormula": "IFERROR(ATAN2(0,0),9)"
+    },
+    {
+      "expression": "IF(FALSE,ASIN(2),42)",
+      "tag": "trigonometry",
+      "expected": 42,
+      "actual": 42,
+      "agrees": true,
+      "readerFormula": "IF(FALSE(),ASIN(2),42)"
+    }
+  ]
+}

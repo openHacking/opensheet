@@ -292,6 +292,26 @@ export function evaluateFormula(
       const digits = Math.trunc(number(vals[1]));
       return nearestRound(number(vals[0]), digits);
     }
+    if (n.name === 'PI') return Math.PI;
+    if (n.name === 'RADIANS') return number(vals[0]) * (Math.PI / 180) || 0;
+    if (n.name === 'DEGREES') {
+      const degrees = number(vals[0]) * (180 / Math.PI);
+      return Number.isFinite(degrees) ? degrees || 0 : fail('#NUM!');
+    }
+    if (n.name === 'SIN') return Math.sin(number(vals[0])) || 0;
+    if (n.name === 'COS') return Math.cos(number(vals[0]));
+    if (n.name === 'TAN') return Math.tan(number(vals[0])) || 0;
+    if (n.name === 'ASIN' || n.name === 'ACOS') {
+      const value = number(vals[0]);
+      if (Math.abs(value) > 1) return fail('#NUM!');
+      return n.name === 'ASIN' ? Math.asin(value) || 0 : Math.acos(value);
+    }
+    if (n.name === 'ATAN') return Math.atan(number(vals[0])) || 0;
+    if (n.name === 'ATAN2') {
+      const x = number(vals[0]) || 0;
+      const y = number(vals[1]) || 0;
+      return x === 0 && y === 0 ? fail('#DIV/0!') : Math.atan2(y, x) || 0;
+    }
     return fail('#NAME?');
   }
   try {

@@ -1,5 +1,13 @@
 # Independent formula reader findings
 
+## Angle conversion and trigonometry (2026-12-13)
+
+The corpus covers radian and degree conversions, all four quadrants, both y-axis directions, signed zero on the negative x-axis, and the undefined angle at the origin. It also exercises inverse domains, conversion overflow, numeric coercion, error fallback and lazy branches. The browser regression checks cross-sheet edits, history, reopen, preserved XLSX formula names and recalculation after reimport. [Evaluator fixtures](../tests/fixtures/formula-corpus.ts), [browser test](../tests/e2e/xlsx-trigonometry.spec.ts).
+
+LibreOffice 26.8.2.2 matches 34 of 38 values in the JSON comparison, which counts signed zero as zero. Its XLSX cache retains negative zero for `SIN(-0)` and stores `PI()` to 15 significant digits. For `ATAN2(-1,-0)`, Calc returns −180° and OpenSheet returns +180°. At the origin Calc returns zero, which also bypasses the `IFERROR` fallback. OpenSheet follows the documented `ATAN2` range and origin error. Excel execution remains unverified. [Microsoft ATAN2](https://support.microsoft.com/en-us/excel/functions/atan2-function), [report](../benchmarks/formula-reader-trigonometry-2026-12-13-1900.json), [source XLSX](../benchmarks/formula-reader-trigonometry-2026-12-13-1900.source.xlsx), [Calc save](../benchmarks/formula-reader-trigonometry-2026-12-13-1900.recalculated.xlsx).
+
+After building, reproduce with `node scripts/formula-reader.mjs --tag=trigonometry --soffice=/path/to/soffice --output=NEW.json`.
+
 ## Complete corpus in LibreOffice (2026-12-13)
 
 LibreOffice 26.8.2.2 (`9dea406ab7695df6325b11b0e19fdca8db4b7276`) recalculated 1,144 hand-authored expectations from commit `9590011` and six unscored probes per date system. Direct OOXML readback verified both date-system flags, all source and recalculated formulas, all 1,156 cached results and the input and output SHA-256 digests. Results use exact comparisons, including for floating-point outputs. Chromium, Firefox and WebKit passed the full OpenSheet corpus in both date systems through Worker calculation and reopen. [Worker corpus](../tests/e2e/formula.spec.ts).

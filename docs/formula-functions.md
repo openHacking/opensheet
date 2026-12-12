@@ -19,6 +19,16 @@ Generated from the runtime function registry by `pnpm formula:docs` after buildi
 | EXP | `EXP(number)` | 1–1 | scalar | Raise e to the specified exponent. |
 | LN | `LN(number)` | 1–1 | scalar | Return the natural logarithm of a positive number. |
 | LOG10 | `LOG10(number)` | 1–1 | scalar | Return the base-10 logarithm of a positive number. |
+| PI | `PI()` | 0–0 | scalar | Return the constant pi. |
+| RADIANS | `RADIANS(angle)` | 1–1 | scalar | Convert degrees to radians. |
+| DEGREES | `DEGREES(angle)` | 1–1 | scalar | Convert radians to degrees. |
+| SIN | `SIN(angle)` | 1–1 | scalar | Return the sine of an angle in radians. |
+| COS | `COS(angle)` | 1–1 | scalar | Return the cosine of an angle in radians. |
+| TAN | `TAN(angle)` | 1–1 | scalar | Return the tangent of an angle in radians. |
+| ASIN | `ASIN(number)` | 1–1 | scalar | Return the arcsine in radians for a number from -1 to 1. |
+| ACOS | `ACOS(number)` | 1–1 | scalar | Return the arccosine in radians for a number from -1 to 1. |
+| ATAN | `ATAN(number)` | 1–1 | scalar | Return the arctangent in radians. |
+| ATAN2 | `ATAN2(x_num, y_num)` | 2–2 | scalar | Return the angle in radians from the positive x-axis to (x, y). |
 | LOG | `LOG(number, [base])` | 1–2 | scalar | Return the logarithm in a positive base other than 1. The base defaults to 10 when absent. |
 | FLOOR | `FLOOR(number, significance)` | 2–2 | scalar | Round to a multiple using legacy sign rules for negative numbers and significance. |
 | FLOOR.PRECISE | `FLOOR.PRECISE(number, [significance])` | 1–2 | scalar | Round down to a multiple of the absolute significance, which defaults to 1. |
