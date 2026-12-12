@@ -1,5 +1,5 @@
 import { test } from 'node:test';
-import { deepStrictEqual, equal } from 'node:assert/strict';
+import { deepStrictEqual, equal, rejects } from 'node:assert/strict';
 import { EventEmitter } from 'node:events';
 import { createWorkerHeapSampler, startWorkerHeapSampling } from './worker-heap-sampler.mjs';
 
@@ -76,6 +76,21 @@ test('the lifecycle sampler still selects the added Worker and collects garbage'
   deepStrictEqual(commands, [
     ['replacement', 'Runtime.getIsolateId'],
     ['replacement', 'HeapProfiler.collectGarbage'],
+    ['replacement', 'Runtime.getHeapUsage'],
+    ['replacement', 'detach'],
+  ]);
+});
+
+test('lifecycle phase samples can skip forced GC and require the original Worker', async () => {
+  const { session, commands, setTargets } = fakeSession();
+  const sampler = await createWorkerHeapSampler(session, engineUrl);
+  setTargets('replacement');
+  await rejects(sampler.sample({ collectGarbage: false }), /original playground engine Worker/);
+  setTargets('initial', 'replacement');
+  const sample = await sampler.sample({ collectGarbage: false });
+  equal(sample.targetId, 'replacement');
+  deepStrictEqual(commands, [
+    ['replacement', 'Runtime.getIsolateId'],
     ['replacement', 'Runtime.getHeapUsage'],
     ['replacement', 'detach'],
   ]);

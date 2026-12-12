@@ -56,11 +56,14 @@ export async function createWorkerHeapSampler(cdp, engineUrl) {
     }
   }
 
-  async function sample() {
-    const added = (await targets()).filter((id) => !baselineTargets.includes(id));
+  async function sample({ collectGarbage = true } = {}) {
+    const current = await targets();
+    const added = current.filter((id) => !baselineTargets.includes(id));
+    if (baselineTargets.some((id) => !current.includes(id)))
+      throw new Error('The original playground engine Worker is missing');
     if (added.length !== 1)
       throw new Error(`Expected one lifecycle engine Worker, got ${added.length}`);
-    return sampleTarget(added[0], { collectGarbage: true });
+    return sampleTarget(added[0], { collectGarbage });
   }
 
   return { pageIsolateId, baselineTargets, targets, sample, sampleTarget };

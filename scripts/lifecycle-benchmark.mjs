@@ -41,7 +41,7 @@ const report = {
   scope:
     'Fresh isolated browser contexts. Each cycle creates, edits, reattaches twice, replaces, reopens and disposes an editor; owned storage is deleted. Tracks newly constructed Workers/BroadcastChannels/ResizeObservers and workbook data/commit/dispose subscriptions. Counts measure explicit terminate/close/disconnect/unsubscribe calls, not physical process retention. Chromium main-target heap/DOM samples follow requested GC every 10 cycles. ' +
     (workerMemory
-      ? 'The current lifecycle engine Worker is sampled after requested Worker GC before deletion at checkpoints. Engine targets are enumerated again after disposal. Instrumented cycle durations include sampling. '
+      ? 'Page and lifecycle Worker heaps are sampled without requested GC after selected operations on checkpoint cycles. The final live Worker is sampled again after requested Worker GC. Engine targets are enumerated after disposal. Instrumented cycle durations include sampling. '
       : 'Worker heap is unavailable. ') +
     (processMemory
       ? 'Browser process RSS is sampled and checkpointed after requested main-target GC; shared pages can be counted repeatedly and Worker memory is not isolated. '
@@ -163,6 +163,7 @@ try {
                 : await editor.createWorkbook({
                     sheets: [{ name: 'Cycle', rows: 100, columns: 8 }],
                   });
+              if (sampleWorker) await window.__lifecycleSampleWorker('initial-open');
               await book
                 .getSheets()[0]
                 .range('A1')
@@ -203,13 +204,16 @@ try {
                 for (let i = 0; i < 5; i++) await book.redo();
                 if ((await book.getSheets()[0].range('H1').getValues())[0][0] !== 20)
                   throw new Error('Lifecycle redo mismatch');
+                if (sampleWorker) await window.__lifecycleSampleWorker('history-redo');
               }
               const file = await book.toJSON();
+              if (sampleWorker) await window.__lifecycleSampleWorker('json-snapshot');
               await book.deleteStorage();
               if (fixture === 'history')
                 await new Promise((resolve) => requestAnimationFrame(() => resolve()));
               await editor.load(file);
               book = editor.getWorkbook();
+              if (sampleWorker) await window.__lifecycleSampleWorker('replacement-load');
               await editor.open(book.id);
               book = editor.getWorkbook();
               if ((await book.getSheets()[0].range('A1').getValues())[0][0] !== cycle)
@@ -261,7 +265,7 @@ try {
                 (await book.getSheets()[0].range('H1').getValues())[0][0] !== 20
               )
                 throw new Error('Lifecycle replacement history value mismatch');
-              if (sampleWorker) await window.__lifecycleSampleWorker();
+              if (sampleWorker) await window.__lifecycleSampleWorker('replacement-reopen');
               await book.deleteStorage();
             } finally {
               editor.dispose();
@@ -298,15 +302,25 @@ try {
               ).href,
             )
           : undefined;
-      let workerSample;
+      let workerSample, phaseSamples;
       if (workerHeap) {
         result.workerHeap = {
           pageIsolateId: workerHeap.pageIsolateId,
           baselineTargets: workerHeap.baselineTargets,
           checkpoints: [],
         };
-        await page.exposeFunction('__lifecycleSampleWorker', async () => {
-          workerSample = await workerHeap.sample();
+        await page.exposeFunction('__lifecycleSampleWorker', async (phase) => {
+          const pageHeap = await cdp.send('Runtime.getHeapUsage');
+          const worker = await workerHeap.sample({ collectGarbage: false });
+          phaseSamples.push({ phase, pageHeap, worker });
+          if (phase === 'replacement-reopen') {
+            workerSample = await workerHeap.sample();
+            if (
+              workerSample.targetId !== worker.targetId ||
+              workerSample.isolateId !== worker.isolateId
+            )
+              throw new Error('Lifecycle Worker changed between natural and requested-GC samples');
+          }
         });
       }
       const sample = async (cycle) => {
@@ -365,6 +379,7 @@ try {
         const checkpoint = cycle % 10 === 0 || cycle === cycles;
         const sampleWorker = !!workerHeap && checkpoint;
         workerSample = undefined;
+        phaseSamples = [];
         result.cycles.push(
           await page.evaluate(
             ({ cycle, sampleWorker }) => window.__lifecycleCycle(cycle, sampleWorker),
@@ -379,6 +394,7 @@ try {
             const afterDispose = await workerHeap.targets();
             result.workerHeap.checkpoints.push({
               cycle,
+              phases: phaseSamples,
               beforeDispose: workerSample,
               afterDispose,
             });

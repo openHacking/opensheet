@@ -1341,7 +1341,25 @@ Chromium's optional `--worker-memory` flag samples the reopened workbook's engin
 
 Headless Chromium 153 on a 16 GiB Apple M4 completed 100 cycles with the same 25,000-row metadata and history fixture. The 10 live checkpoints each sampled a newly opened Worker and measured 3.35–3.36 MiB of used JavaScript heap after requested GC. Each post-disposal checkpoint found only the original playground engine Worker. All four tracked registration counts returned to zero across all 100 cycles, and the database was deleted at the end. Main-target JavaScript heap ranged from 5.55 to 5.58 MiB after requested GC from cycles 10 through 100. Aggregate process RSS peaked at 519.5 MiB across 95 samples and can count shared pages repeatedly. The checkpoint readings cover live Workers after GC. Transient Worker peaks, physical memory retained by the renderer after target removal, and reference-device memory remain unmeasured. [Raw measurements](../benchmarks/lifecycle-worker-heap-2026-12-03-chromium.json).
 
+## Page and Worker heap by lifecycle phase (2026-12-13)
+
+With `--worker-memory`, every tenth cycle and the final cycle now samples the page and the test-owned engine Worker after the initial open, history redo, JSON snapshot, replacement load and replacement reopen. No GC is requested for those phase samples. The final live Worker is sampled again after requested Worker GC, then the harness checks that only the original playground Worker remains after disposal. The two readings around requested Worker GC must come from the same target and isolate.
+
 Build with `pnpm build` and serve with `pnpm preview --port 5197 --strictPort`, then run `node scripts/lifecycle-benchmark.mjs --url=http://127.0.0.1:5197/ --fixture=history --metadata-rows=25000 --cycles=100 --engines=chromium --worker-memory --process-memory --output=NEW_REPORT`.
+
+Chromium 153.0.8010.12 on the 16 GiB Apple M4 completed all 100 cycles against the verified production assets. Each cycle checked 25,000 row metadata entries, values, styles, merges and history. All four tracked resource counts returned to zero after every cycle, and IndexedDB deletion succeeded. Each of the 10 checkpoints sampled four distinct lifecycle Worker targets. Redo and snapshot shared the same target, and only the original playground Worker remained after disposal. [Raw measurements](../benchmarks/lifecycle-worker-phases-2026-12-13-chromium.json).
+
+| Operation completed | Page used JS heap (MiB) | Worker used JS heap (MiB) |
+| --- | ---: | ---: |
+| Initial open | 23.47–26.25 | 19.83–26.13 |
+| History redo | 38.92–41.87 | 15.53–17.55 |
+| JSON snapshot | 42.14–45.66 | 15.73–17.78 |
+| Replacement load | 50.11–52.87 | 23.86–28.98 |
+| Replacement reopen | 12.07–12.51 | 11.71–17.47 |
+
+The reopened Worker measured 3.44 MiB after requested GC. Page heap after disposal and requested page GC stayed at 5.78–5.82 MiB from cycles 10 through 100, with one original editor, workbook and grid. The highest aggregate process RSS in 102 samples was 683.97 MiB. Checkpoint RSS fell from 482.19 MiB at startup to 289.66 MiB at the last checkpoint.
+
+Phase measurements occur after the named operation returns. They include allocations still live at those points, including the snapshot held by the harness during replacement. Page and Worker heap readings are sequential. They do not capture in-operation peaks or describe the total process footprint. Process RSS is reported separately and can count shared pages repeatedly.
 
 # Playground XLSX round trip at the file-size boundary (2026-12-03)
 

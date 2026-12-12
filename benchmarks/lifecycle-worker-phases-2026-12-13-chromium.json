@@ -1,0 +1,4952 @@
+{
+  "startedAt": "2026-12-12T16:32:10.479Z",
+  "cycles": 100,
+  "fixture": "history",
+  "metadataRows": 25000,
+  "url": "http://127.0.0.1:5197/",
+  "source": {
+    "algorithm": "sha256-path-length-content-v1",
+    "files": 513,
+    "sha256": "d1e203d1f2c81456a4eb18932774e4cf1b49705afd3abf3c411ef351971b48ed"
+  },
+  "build": {
+    "algorithm": "sha256-path-length-content-v1",
+    "files": 12,
+    "sha256": "0184a10cc070084e4e63e7f0e7f3b6612793ada32db6d119a3425ad36ae20e4d"
+  },
+  "host": {
+    "node": "v22.19.0",
+    "cpu": "Apple M4",
+    "memoryBytes": 17179869184
+  },
+  "scope": "Fresh isolated browser contexts. Each cycle creates, edits, reattaches twice, replaces, reopens and disposes an editor; owned storage is deleted. Tracks newly constructed Workers/BroadcastChannels/ResizeObservers and workbook data/commit/dispose subscriptions. Counts measure explicit terminate/close/disconnect/unsubscribe calls, not physical process retention. Chromium main-target heap/DOM samples follow requested GC every 10 cycles. Page and lifecycle Worker heaps are sampled without requested GC after selected operations on checkpoint cycles. The final live Worker is sampled again after requested Worker GC. Engine targets are enumerated after disposal. Instrumented cycle durations include sampling. Browser process RSS is sampled and checkpointed after requested main-target GC; shared pages can be counted repeatedly and Worker memory is not isolated. No hard heap threshold or universal leak-free certification.",
+  "results": [
+    {
+      "engine": "chromium",
+      "browserVersion": "153.0.8010.12",
+      "cycles": [
+        {
+          "cycle": 1,
+          "durationMs": 679.2000007629395,
+          "counts": {
+            "workers": 0,
+            "channels": 0,
+            "observers": 0,
+            "subscriptions": 0
+          }
+        },
+        {
+          "cycle": 2,
+          "durationMs": 762.5,
+          "counts": {
+            "workers": 0,
+            "channels": 0,
+            "observers": 0,
+            "subscriptions": 0
+          }
+        },
+        {
+          "cycle": 3,
+          "durationMs": 716.8000001907349,
+          "counts": {
+            "workers": 0,
+            "channels": 0,
+            "observers": 0,
+            "subscriptions": 0
+          }
+        },
+        {
+          "cycle": 4,
+          "durationMs": 664.6999998092651,
+          "counts": {
+            "workers": 0,
+            "channels": 0,
+            "observers": 0,
+            "subscriptions": 0
+          }
+        },
+        {
+          "cycle": 5,
+          "durationMs": 713,
+          "counts": {
+            "workers": 0,
+            "channels": 0,
+            "observers": 0,
+            "subscriptions": 0
+          }
+        },
+        {
+          "cycle": 6,
+          "durationMs": 599.9000005722046,
+          "counts": {
+            "workers": 0,
+            "channels": 0,
+            "observers": 0,
+            "subscriptions": 0
+          }
+        },
+        {
+          "cycle": 7,
+          "durationMs": 598.4000005722046,
+          "counts": {
+            "workers": 0,
+            "channels": 0,
+            "observers": 0,
+            "subscriptions": 0
+          }
+        },
+        {
+          "cycle": 8,
+          "durationMs": 629.8000001907349,
+          "counts": {
+            "workers": 0,
+            "channels": 0,
+            "observers": 0,
+            "subscriptions": 0
+          }
+        },
+        {
+          "cycle": 9,
+          "durationMs": 664.5,
+          "counts": {
+            "workers": 0,
+            "channels": 0,
+            "observers": 0,
+            "subscriptions": 0
+          }
+        },
+        {
+          "cycle": 10,
+          "durationMs": 682.5,
+          "counts": {
+            "workers": 0,
+            "channels": 0,
+            "observers": 0,
+            "subscriptions": 0
+          }
+        },
+        {
+          "cycle": 11,
+          "durationMs": 667.5,
+          "counts": {
+            "workers": 0,
+            "channels": 0,
+            "observers": 0,
+            "subscriptions": 0
+          }
+        },
+        {
+          "cycle": 12,
+          "durationMs": 632.0999994277954,
+          "counts": {
+            "workers": 0,
+            "channels": 0,
+            "observers": 0,
+            "subscriptions": 0
+          }
+        },
+        {
+          "cycle": 13,
+          "durationMs": 615.0999994277954,
+          "counts": {
+            "workers": 0,
+            "channels": 0,
+            "observers": 0,
+            "subscriptions": 0
+          }
+        },
+        {
+          "cycle": 14,
+          "durationMs": 647.3999996185303,
+          "counts": {
+            "workers": 0,
+            "channels": 0,
+            "observers": 0,
+            "subscriptions": 0
+          }
+        },
+        {
+          "cycle": 15,
+          "durationMs": 647.1999998092651,
+          "counts": {
+            "workers": 0,
+            "channels": 0,
+            "observers": 0,
+            "subscriptions": 0
+          }
+        },
+        {
+          "cycle": 16,
+          "durationMs": 632.1000003814697,
+          "counts": {
+            "workers": 0,
+            "channels": 0,
+            "observers": 0,
+            "subscriptions": 0
+          }
+        },
+        {
+          "cycle": 17,
+          "durationMs": 600.1000003814697,
+          "counts": {
+            "workers": 0,
+            "channels": 0,
+            "observers": 0,
+            "subscriptions": 0
+          }
+        },
+        {
+          "cycle": 18,
+          "durationMs": 615.4000005722046,
+          "counts": {
+            "workers": 0,
+            "channels": 0,
+            "observers": 0,
+            "subscriptions": 0
+          }
+        },
+        {
+          "cycle": 19,
+          "durationMs": 647.1000003814697,
+          "counts": {
+            "workers": 0,
+            "channels": 0,
+            "observers": 0,
+            "subscriptions": 0
+          }
+        },
+        {
+          "cycle": 20,
+          "durationMs": 883.2999992370605,
+          "counts": {
+            "workers": 0,
+            "channels": 0,
+            "observers": 0,
+            "subscriptions": 0
+          }
+        },
+        {
+          "cycle": 21,
+          "durationMs": 675.9000005722046,
+          "counts": {
+            "workers": 0,
+            "channels": 0,
+            "observers": 0,
+            "subscriptions": 0
+          }
+        },
+        {
+          "cycle": 22,
+          "durationMs": 632.3000001907349,
+          "counts": {
+            "workers": 0,
+            "channels": 0,
+            "observers": 0,
+            "subscriptions": 0
+          }
+        },
+        {
+          "cycle": 23,
+          "durationMs": 648.6000003814697,
+          "counts": {
+            "workers": 0,
+            "channels": 0,
+            "observers": 0,
+            "subscriptions": 0
+          }
+        },
+        {
+          "cycle": 24,
+          "durationMs": 641.9000005722046,
+          "counts": {
+            "workers": 0,
+            "channels": 0,
+            "observers": 0,
+            "subscriptions": 0
+          }
+        },
+        {
+          "cycle": 25,
+          "durationMs": 666.5999994277954,
+          "counts": {
+            "workers": 0,
+            "channels": 0,
+            "observers": 0,
+            "subscriptions": 0
+          }
+        },
+        {
+          "cycle": 26,
+          "durationMs": 648.0999994277954,
+          "counts": {
+            "workers": 0,
+            "channels": 0,
+            "observers": 0,
+            "subscriptions": 0
+          }
+        },
+        {
+          "cycle": 27,
+          "durationMs": 631.1999998092651,
+          "counts": {
+            "workers": 0,
+            "channels": 0,
+            "observers": 0,
+            "subscriptions": 0
+          }
+        },
+        {
+          "cycle": 28,
+          "durationMs": 632.1000003814697,
+          "counts": {
+            "workers": 0,
+            "channels": 0,
+            "observers": 0,
+            "subscriptions": 0
+          }
+        },
+        {
+          "cycle": 29,
+          "durationMs": 681.6999998092651,
+          "counts": {
+            "workers": 0,
+            "channels": 0,
+            "observers": 0,
+            "subscriptions": 0
+          }
+        },
+        {
+          "cycle": 30,
+          "durationMs": 665,
+          "counts": {
+            "workers": 0,
+            "channels": 0,
+            "observers": 0,
+            "subscriptions": 0
+          }
+        },
+        {
+          "cycle": 31,
+          "durationMs": 699.6000003814697,
+          "counts": {
+            "workers": 0,
+            "channels": 0,
+            "observers": 0,
+            "subscriptions": 0
+          }
+        },
+        {
+          "cycle": 32,
+          "durationMs": 697.2000007629395,
+          "counts": {
+            "workers": 0,
+            "channels": 0,
+            "observers": 0,
+            "subscriptions": 0
+          }
+        },
+        {
+          "cycle": 33,
+          "durationMs": 699.4000005722046,
+          "counts": {
+            "workers": 0,
+            "channels": 0,
+            "observers": 0,
+            "subscriptions": 0
+          }
+        },
+        {
+          "cycle": 34,
+          "durationMs": 796.7999992370605,
+          "counts": {
+            "workers": 0,
+            "channels": 0,
+            "observers": 0,
+            "subscriptions": 0
+          }
+        },
+        {
+          "cycle": 35,
+          "durationMs": 697.6999998092651,
+          "counts": {
+            "workers": 0,
+            "channels": 0,
+            "observers": 0,
+            "subscriptions": 0
+          }
+        },
+        {
+          "cycle": 36,
+          "durationMs": 634.1000003814697,
+          "counts": {
+            "workers": 0,
+            "channels": 0,
+            "observers": 0,
+            "subscriptions": 0
+          }
+        },
+        {
+          "cycle": 37,
+          "durationMs": 647.2000007629395,
+          "counts": {
+            "workers": 0,
+            "channels": 0,
+            "observers": 0,
+            "subscriptions": 0
+          }
+        },
+        {
+          "cycle": 38,
+          "durationMs": 646.8000001907349,
+          "counts": {
+            "workers": 0,
+            "channels": 0,
+            "observers": 0,
+            "subscriptions": 0
+          }
+        },
+        {
+          "cycle": 39,
+          "durationMs": 699.4000005722046,
+          "counts": {
+            "workers": 0,
+            "channels": 0,
+            "observers": 0,
+            "subscriptions": 0
+          }
+        },
+        {
+          "cycle": 40,
+          "durationMs": 681.1000003814697,
+          "counts": {
+            "workers": 0,
+            "channels": 0,
+            "observers": 0,
+            "subscriptions": 0
+          }
+        },
+        {
+          "cycle": 41,
+          "durationMs": 693.3000001907349,
+          "counts": {
+            "workers": 0,
+            "channels": 0,
+            "observers": 0,
+            "subscriptions": 0
+          }
+        },
+        {
+          "cycle": 42,
+          "durationMs": 632.1999998092651,
+          "counts": {
+            "workers": 0,
+            "channels": 0,
+            "observers": 0,
+            "subscriptions": 0
+          }
+        },
+        {
+          "cycle": 43,
+          "durationMs": 682.5,
+          "counts": {
+            "workers": 0,
+            "channels": 0,
+            "observers": 0,
+            "subscriptions": 0
+          }
+        },
+        {
+          "cycle": 44,
+          "durationMs": 632.0999994277954,
+          "counts": {
+            "workers": 0,
+            "channels": 0,
+            "observers": 0,
+            "subscriptions": 0
+          }
+        },
+        {
+          "cycle": 45,
+          "durationMs": 665,
+          "counts": {
+            "workers": 0,
+            "channels": 0,
+            "observers": 0,
+            "subscriptions": 0
+          }
+        },
+        {
+          "cycle": 46,
+          "durationMs": 697,
+          "counts": {
+            "workers": 0,
+            "channels": 0,
+            "observers": 0,
+            "subscriptions": 0
+          }
+        },
+        {
+          "cycle": 47,
+          "durationMs": 698,
+          "counts": {
+            "workers": 0,
+            "channels": 0,
+            "observers": 0,
+            "subscriptions": 0
+          }
+        },
+        {
+          "cycle": 48,
+          "durationMs": 680.5,
+          "counts": {
+            "workers": 0,
+            "channels": 0,
+            "observers": 0,
+            "subscriptions": 0
+          }
+        },
+        {
+          "cycle": 49,
+          "durationMs": 665.8999996185303,
+          "counts": {
+            "workers": 0,
+            "channels": 0,
+            "observers": 0,
+            "subscriptions": 0
+          }
+        },
+        {
+          "cycle": 50,
+          "durationMs": 865.0999994277954,
+          "counts": {
+            "workers": 0,
+            "channels": 0,
+            "observers": 0,
+            "subscriptions": 0
+          }
+        },
+        {
+          "cycle": 51,
+          "durationMs": 825.3000001907349,
+          "counts": {
+            "workers": 0,
+            "channels": 0,
+            "observers": 0,
+            "subscriptions": 0
+          }
+        },
+        {
+          "cycle": 52,
+          "durationMs": 1282.8999996185303,
+          "counts": {
+            "workers": 0,
+            "channels": 0,
+            "observers": 0,
+            "subscriptions": 0
+          }
+        },
+        {
+          "cycle": 53,
+          "durationMs": 778.0999994277954,
+          "counts": {
+            "workers": 0,
+            "channels": 0,
+            "observers": 0,
+            "subscriptions": 0
+          }
+        },
+        {
+          "cycle": 54,
+          "durationMs": 747,
+          "counts": {
+            "workers": 0,
+            "channels": 0,
+            "observers": 0,
+            "subscriptions": 0
+          }
+        },
+        {
+          "cycle": 55,
+          "durationMs": 616.1000003814697,
+          "counts": {
+            "workers": 0,
+            "channels": 0,
+            "observers": 0,
+            "subscriptions": 0
+          }
+        },
+        {
+          "cycle": 56,
+          "durationMs": 714.2000007629395,
+          "counts": {
+            "workers": 0,
+            "channels": 0,
+            "observers": 0,
+            "subscriptions": 0
+          }
+        },
+        {
+          "cycle": 57,
+          "durationMs": 682.5,
+          "counts": {
+            "workers": 0,
+            "channels": 0,
+            "observers": 0,
+            "subscriptions": 0
+          }
+        },
+        {
+          "cycle": 58,
+          "durationMs": 649,
+          "counts": {
+            "workers": 0,
+            "channels": 0,
+            "observers": 0,
+            "subscriptions": 0
+          }
+        },
+        {
+          "cycle": 59,
+          "durationMs": 646.6000003814697,
+          "counts": {
+            "workers": 0,
+            "channels": 0,
+            "observers": 0,
+            "subscriptions": 0
+          }
+        },
+        {
+          "cycle": 60,
+          "durationMs": 665.0999994277954,
+          "counts": {
+            "workers": 0,
+            "channels": 0,
+            "observers": 0,
+            "subscriptions": 0
+          }
+        },
+        {
+          "cycle": 61,
+          "durationMs": 667,
+          "counts": {
+            "workers": 0,
+            "channels": 0,
+            "observers": 0,
+            "subscriptions": 0
+          }
+        },
+        {
+          "cycle": 62,
+          "durationMs": 617.3000001907349,
+          "counts": {
+            "workers": 0,
+            "channels": 0,
+            "observers": 0,
+            "subscriptions": 0
+          }
+        },
+        {
+          "cycle": 63,
+          "durationMs": 681.3999996185303,
+          "counts": {
+            "workers": 0,
+            "channels": 0,
+            "observers": 0,
+            "subscriptions": 0
+          }
+        },
+        {
+          "cycle": 64,
+          "durationMs": 682.1999998092651,
+          "counts": {
+            "workers": 0,
+            "channels": 0,
+            "observers": 0,
+            "subscriptions": 0
+          }
+        },
+        {
+          "cycle": 65,
+          "durationMs": 662.5999994277954,
+          "counts": {
+            "workers": 0,
+            "channels": 0,
+            "observers": 0,
+            "subscriptions": 0
+          }
+        },
+        {
+          "cycle": 66,
+          "durationMs": 681.7999992370605,
+          "counts": {
+            "workers": 0,
+            "channels": 0,
+            "observers": 0,
+            "subscriptions": 0
+          }
+        },
+        {
+          "cycle": 67,
+          "durationMs": 715.6999998092651,
+          "counts": {
+            "workers": 0,
+            "channels": 0,
+            "observers": 0,
+            "subscriptions": 0
+          }
+        },
+        {
+          "cycle": 68,
+          "durationMs": 631.6999998092651,
+          "counts": {
+            "workers": 0,
+            "channels": 0,
+            "observers": 0,
+            "subscriptions": 0
+          }
+        },
+        {
+          "cycle": 69,
+          "durationMs": 597.1000003814697,
+          "counts": {
+            "workers": 0,
+            "channels": 0,
+            "observers": 0,
+            "subscriptions": 0
+          }
+        },
+        {
+          "cycle": 70,
+          "durationMs": 682.1999998092651,
+          "counts": {
+            "workers": 0,
+            "channels": 0,
+            "observers": 0,
+            "subscriptions": 0
+          }
+        },
+        {
+          "cycle": 71,
+          "durationMs": 692.3000001907349,
+          "counts": {
+            "workers": 0,
+            "channels": 0,
+            "observers": 0,
+            "subscriptions": 0
+          }
+        },
+        {
+          "cycle": 72,
+          "durationMs": 647.5,
+          "counts": {
+            "workers": 0,
+            "channels": 0,
+            "observers": 0,
+            "subscriptions": 0
+          }
+        },
+        {
+          "cycle": 73,
+          "durationMs": 630.3000001907349,
+          "counts": {
+            "workers": 0,
+            "channels": 0,
+            "observers": 0,
+            "subscriptions": 0
+          }
+        },
+        {
+          "cycle": 74,
+          "durationMs": 614.6000003814697,
+          "counts": {
+            "workers": 0,
+            "channels": 0,
+            "observers": 0,
+            "subscriptions": 0
+          }
+        },
+        {
+          "cycle": 75,
+          "durationMs": 598.3000001907349,
+          "counts": {
+            "workers": 0,
+            "channels": 0,
+            "observers": 0,
+            "subscriptions": 0
+          }
+        },
+        {
+          "cycle": 76,
+          "durationMs": 650.5,
+          "counts": {
+            "workers": 0,
+            "channels": 0,
+            "observers": 0,
+            "subscriptions": 0
+          }
+        },
+        {
+          "cycle": 77,
+          "durationMs": 647.5,
+          "counts": {
+            "workers": 0,
+            "channels": 0,
+            "observers": 0,
+            "subscriptions": 0
+          }
+        },
+        {
+          "cycle": 78,
+          "durationMs": 682.0999994277954,
+          "counts": {
+            "workers": 0,
+            "channels": 0,
+            "observers": 0,
+            "subscriptions": 0
+          }
+        },
+        {
+          "cycle": 79,
+          "durationMs": 614.1000003814697,
+          "counts": {
+            "workers": 0,
+            "channels": 0,
+            "observers": 0,
+            "subscriptions": 0
+          }
+        },
+        {
+          "cycle": 80,
+          "durationMs": 632.5,
+          "counts": {
+            "workers": 0,
+            "channels": 0,
+            "observers": 0,
+            "subscriptions": 0
+          }
+        },
+        {
+          "cycle": 81,
+          "durationMs": 2871.5,
+          "counts": {
+            "workers": 0,
+            "channels": 0,
+            "observers": 0,
+            "subscriptions": 0
+          }
+        },
+        {
+          "cycle": 82,
+          "durationMs": 946.7000007629395,
+          "counts": {
+            "workers": 0,
+            "channels": 0,
+            "observers": 0,
+            "subscriptions": 0
+          }
+        },
+        {
+          "cycle": 83,
+          "durationMs": 812.1000003814697,
+          "counts": {
+            "workers": 0,
+            "channels": 0,
+            "observers": 0,
+            "subscriptions": 0
+          }
+        },
+        {
+          "cycle": 84,
+          "durationMs": 700.0999994277954,
+          "counts": {
+            "workers": 0,
+            "channels": 0,
+            "observers": 0,
+            "subscriptions": 0
+          }
+        },
+        {
+          "cycle": 85,
+          "durationMs": 714.6000003814697,
+          "counts": {
+            "workers": 0,
+            "channels": 0,
+            "observers": 0,
+            "subscriptions": 0
+          }
+        },
+        {
+          "cycle": 86,
+          "durationMs": 1424.6999998092651,
+          "counts": {
+            "workers": 0,
+            "channels": 0,
+            "observers": 0,
+            "subscriptions": 0
+          }
+        },
+        {
+          "cycle": 87,
+          "durationMs": 881.6000003814697,
+          "counts": {
+            "workers": 0,
+            "channels": 0,
+            "observers": 0,
+            "subscriptions": 0
+          }
+        },
+        {
+          "cycle": 88,
+          "durationMs": 1598.1000003814697,
+          "counts": {
+            "workers": 0,
+            "channels": 0,
+            "observers": 0,
+            "subscriptions": 0
+          }
+        },
+        {
+          "cycle": 89,
+          "durationMs": 880.0999994277954,
+          "counts": {
+            "workers": 0,
+            "channels": 0,
+            "observers": 0,
+            "subscriptions": 0
+          }
+        },
+        {
+          "cycle": 90,
+          "durationMs": 864.5,
+          "counts": {
+            "workers": 0,
+            "channels": 0,
+            "observers": 0,
+            "subscriptions": 0
+          }
+        },
+        {
+          "cycle": 91,
+          "durationMs": 1425.2000007629395,
+          "counts": {
+            "workers": 0,
+            "channels": 0,
+            "observers": 0,
+            "subscriptions": 0
+          }
+        },
+        {
+          "cycle": 92,
+          "durationMs": 1137,
+          "counts": {
+            "workers": 0,
+            "channels": 0,
+            "observers": 0,
+            "subscriptions": 0
+          }
+        },
+        {
+          "cycle": 93,
+          "durationMs": 778.4000005722046,
+          "counts": {
+            "workers": 0,
+            "channels": 0,
+            "observers": 0,
+            "subscriptions": 0
+          }
+        },
+        {
+          "cycle": 94,
+          "durationMs": 2796.300000190735,
+          "counts": {
+            "workers": 0,
+            "channels": 0,
+            "observers": 0,
+            "subscriptions": 0
+          }
+        },
+        {
+          "cycle": 95,
+          "durationMs": 962,
+          "counts": {
+            "workers": 0,
+            "channels": 0,
+            "observers": 0,
+            "subscriptions": 0
+          }
+        },
+        {
+          "cycle": 96,
+          "durationMs": 781.5,
+          "counts": {
+            "workers": 0,
+            "channels": 0,
+            "observers": 0,
+            "subscriptions": 0
+          }
+        },
+        {
+          "cycle": 97,
+          "durationMs": 814.1999998092651,
+          "counts": {
+            "workers": 0,
+            "channels": 0,
+            "observers": 0,
+            "subscriptions": 0
+          }
+        },
+        {
+          "cycle": 98,
+          "durationMs": 712.8999996185303,
+          "counts": {
+            "workers": 0,
+            "channels": 0,
+            "observers": 0,
+            "subscriptions": 0
+          }
+        },
+        {
+          "cycle": 99,
+          "durationMs": 715.6999998092651,
+          "counts": {
+            "workers": 0,
+            "channels": 0,
+            "observers": 0,
+            "subscriptions": 0
+          }
+        },
+        {
+          "cycle": 100,
+          "durationMs": 831.5,
+          "counts": {
+            "workers": 0,
+            "channels": 0,
+            "observers": 0,
+            "subscriptions": 0
+          }
+        }
+      ],
+      "memorySamples": [
+        {
+          "cycle": 0,
+          "instances": {
+            "editor": 1,
+            "workbook": 1,
+            "grid": 1
+          },
+          "heap": {
+            "usedSize": 4663272,
+            "totalSize": 5455872,
+            "embedderHeapUsedSize": 1911120,
+            "backingStorageSize": 619055
+          },
+          "dom": {
+            "documents": 2,
+            "nodes": 1081,
+            "jsEventListeners": 247
+          }
+        },
+        {
+          "cycle": 10,
+          "instances": {
+            "editor": 1,
+            "workbook": 1,
+            "grid": 1
+          },
+          "heap": {
+            "usedSize": 6056960,
+            "totalSize": 7028736,
+            "embedderHeapUsedSize": 1856216,
+            "backingStorageSize": 619097
+          },
+          "dom": {
+            "documents": 2,
+            "nodes": 1081,
+            "jsEventListeners": 247
+          }
+        },
+        {
+          "cycle": 20,
+          "instances": {
+            "editor": 1,
+            "workbook": 1,
+            "grid": 1
+          },
+          "heap": {
+            "usedSize": 6082860,
+            "totalSize": 7290880,
+            "embedderHeapUsedSize": 1836520,
+            "backingStorageSize": 619097
+          },
+          "dom": {
+            "documents": 2,
+            "nodes": 1081,
+            "jsEventListeners": 247
+          }
+        },
+        {
+          "cycle": 30,
+          "instances": {
+            "editor": 1,
+            "workbook": 1,
+            "grid": 1
+          },
+          "heap": {
+            "usedSize": 6092296,
+            "totalSize": 7290880,
+            "embedderHeapUsedSize": 1842080,
+            "backingStorageSize": 619097
+          },
+          "dom": {
+            "documents": 2,
+            "nodes": 1081,
+            "jsEventListeners": 247
+          }
+        },
+        {
+          "cycle": 40,
+          "instances": {
+            "editor": 1,
+            "workbook": 1,
+            "grid": 1
+          },
+          "heap": {
+            "usedSize": 6092408,
+            "totalSize": 7290880,
+            "embedderHeapUsedSize": 1847664,
+            "backingStorageSize": 619097
+          },
+          "dom": {
+            "documents": 2,
+            "nodes": 1081,
+            "jsEventListeners": 247
+          }
+        },
+        {
+          "cycle": 50,
+          "instances": {
+            "editor": 1,
+            "workbook": 1,
+            "grid": 1
+          },
+          "heap": {
+            "usedSize": 6091808,
+            "totalSize": 7290880,
+            "embedderHeapUsedSize": 1853088,
+            "backingStorageSize": 619097
+          },
+          "dom": {
+            "documents": 2,
+            "nodes": 1081,
+            "jsEventListeners": 247
+          }
+        },
+        {
+          "cycle": 60,
+          "instances": {
+            "editor": 1,
+            "workbook": 1,
+            "grid": 1
+          },
+          "heap": {
+            "usedSize": 6094340,
+            "totalSize": 7290880,
+            "embedderHeapUsedSize": 1860336,
+            "backingStorageSize": 619097
+          },
+          "dom": {
+            "documents": 2,
+            "nodes": 1081,
+            "jsEventListeners": 247
+          }
+        },
+        {
+          "cycle": 70,
+          "instances": {
+            "editor": 1,
+            "workbook": 1,
+            "grid": 1
+          },
+          "heap": {
+            "usedSize": 6093556,
+            "totalSize": 7290880,
+            "embedderHeapUsedSize": 1861000,
+            "backingStorageSize": 619097
+          },
+          "dom": {
+            "documents": 2,
+            "nodes": 1081,
+            "jsEventListeners": 247
+          }
+        },
+        {
+          "cycle": 80,
+          "instances": {
+            "editor": 1,
+            "workbook": 1,
+            "grid": 1
+          },
+          "heap": {
+            "usedSize": 6093492,
+            "totalSize": 7290880,
+            "embedderHeapUsedSize": 1861136,
+            "backingStorageSize": 619097
+          },
+          "dom": {
+            "documents": 2,
+            "nodes": 1081,
+            "jsEventListeners": 247
+          }
+        },
+        {
+          "cycle": 90,
+          "instances": {
+            "editor": 1,
+            "workbook": 1,
+            "grid": 1
+          },
+          "heap": {
+            "usedSize": 6098048,
+            "totalSize": 7290880,
+            "embedderHeapUsedSize": 1864600,
+            "backingStorageSize": 619097
+          },
+          "dom": {
+            "documents": 2,
+            "nodes": 1081,
+            "jsEventListeners": 247
+          }
+        },
+        {
+          "cycle": 100,
+          "instances": {
+            "editor": 1,
+            "workbook": 1,
+            "grid": 1
+          },
+          "heap": {
+            "usedSize": 6096928,
+            "totalSize": 7290880,
+            "embedderHeapUsedSize": 1867968,
+            "backingStorageSize": 619097
+          },
+          "dom": {
+            "documents": 2,
+            "nodes": 1081,
+            "jsEventListeners": 247
+          }
+        }
+      ],
+      "processMemoryCheckpoints": [
+        {
+          "cycle": 0,
+          "sample": {
+            "elapsedMs": 1052,
+            "roles": {
+              "browser": {
+                "count": 1,
+                "rssBytes": 96075776
+              },
+              "gpu": {
+                "count": 1,
+                "rssBytes": 68812800
+              },
+              "utility": {
+                "count": 1,
+                "rssBytes": 46153728
+              },
+              "renderer": {
+                "count": 1,
+                "rssBytes": 294567936
+              }
+            },
+            "totalRssBytes": 505610240
+          }
+        },
+        {
+          "cycle": 10,
+          "sample": {
+            "elapsedMs": 8013,
+            "roles": {
+              "browser": {
+                "count": 1,
+                "rssBytes": 109215744
+              },
+              "gpu": {
+                "count": 1,
+                "rssBytes": 65388544
+              },
+              "utility": {
+                "count": 1,
+                "rssBytes": 46940160
+              },
+              "renderer": {
+                "count": 1,
+                "rssBytes": 351272960
+              }
+            },
+            "totalRssBytes": 572817408
+          }
+        },
+        {
+          "cycle": 20,
+          "sample": {
+            "elapsedMs": 14887,
+            "roles": {
+              "browser": {
+                "count": 1,
+                "rssBytes": 98729984
+              },
+              "gpu": {
+                "count": 1,
+                "rssBytes": 53559296
+              },
+              "utility": {
+                "count": 1,
+                "rssBytes": 43139072
+              },
+              "renderer": {
+                "count": 1,
+                "rssBytes": 204275712
+              }
+            },
+            "totalRssBytes": 399704064
+          }
+        },
+        {
+          "cycle": 30,
+          "sample": {
+            "elapsedMs": 21647,
+            "roles": {
+              "browser": {
+                "count": 1,
+                "rssBytes": 110444544
+              },
+              "gpu": {
+                "count": 1,
+                "rssBytes": 53559296
+              },
+              "utility": {
+                "count": 1,
+                "rssBytes": 43352064
+              },
+              "renderer": {
+                "count": 1,
+                "rssBytes": 217841664
+              }
+            },
+            "totalRssBytes": 425197568
+          }
+        },
+        {
+          "cycle": 40,
+          "sample": {
+            "elapsedMs": 28819,
+            "roles": {
+              "browser": {
+                "count": 1,
+                "rssBytes": 105627648
+              },
+              "gpu": {
+                "count": 1,
+                "rssBytes": 53575680
+              },
+              "utility": {
+                "count": 1,
+                "rssBytes": 43384832
+              },
+              "renderer": {
+                "count": 1,
+                "rssBytes": 206340096
+              }
+            },
+            "totalRssBytes": 408928256
+          }
+        },
+        {
+          "cycle": 50,
+          "sample": {
+            "elapsedMs": 36019,
+            "roles": {
+              "browser": {
+                "count": 1,
+                "rssBytes": 99270656
+              },
+              "gpu": {
+                "count": 1,
+                "rssBytes": 47333376
+              },
+              "utility": {
+                "count": 1,
+                "rssBytes": 42221568
+              },
+              "renderer": {
+                "count": 1,
+                "rssBytes": 208175104
+              }
+            },
+            "totalRssBytes": 397000704
+          }
+        },
+        {
+          "cycle": 60,
+          "sample": {
+            "elapsedMs": 43876,
+            "roles": {
+              "browser": {
+                "count": 1,
+                "rssBytes": 98811904
+              },
+              "gpu": {
+                "count": 1,
+                "rssBytes": 47054848
+              },
+              "utility": {
+                "count": 1,
+                "rssBytes": 42270720
+              },
+              "renderer": {
+                "count": 1,
+                "rssBytes": 203063296
+              }
+            },
+            "totalRssBytes": 391200768
+          }
+        },
+        {
+          "cycle": 70,
+          "sample": {
+            "elapsedMs": 50751,
+            "roles": {
+              "browser": {
+                "count": 1,
+                "rssBytes": 106070016
+              },
+              "gpu": {
+                "count": 1,
+                "rssBytes": 47120384
+              },
+              "utility": {
+                "count": 1,
+                "rssBytes": 42369024
+              },
+              "renderer": {
+                "count": 1,
+                "rssBytes": 209600512
+              }
+            },
+            "totalRssBytes": 405159936
+          }
+        },
+        {
+          "cycle": 80,
+          "sample": {
+            "elapsedMs": 57438,
+            "roles": {
+              "browser": {
+                "count": 1,
+                "rssBytes": 109723648
+              },
+              "gpu": {
+                "count": 1,
+                "rssBytes": 47120384
+              },
+              "utility": {
+                "count": 1,
+                "rssBytes": 42434560
+              },
+              "renderer": {
+                "count": 1,
+                "rssBytes": 210829312
+              }
+            },
+            "totalRssBytes": 410107904
+          }
+        },
+        {
+          "cycle": 90,
+          "sample": {
+            "elapsedMs": 69537,
+            "roles": {
+              "browser": {
+                "count": 1,
+                "rssBytes": 77037568
+              },
+              "gpu": {
+                "count": 1,
+                "rssBytes": 21479424
+              },
+              "utility": {
+                "count": 1,
+                "rssBytes": 29097984
+              },
+              "renderer": {
+                "count": 1,
+                "rssBytes": 182763520
+              }
+            },
+            "totalRssBytes": 310378496
+          }
+        },
+        {
+          "cycle": 100,
+          "sample": {
+            "elapsedMs": 80800,
+            "roles": {
+              "browser": {
+                "count": 1,
+                "rssBytes": 73334784
+              },
+              "gpu": {
+                "count": 1,
+                "rssBytes": 20938752
+              },
+              "utility": {
+                "count": 1,
+                "rssBytes": 28803072
+              },
+              "renderer": {
+                "count": 1,
+                "rssBytes": 180649984
+              }
+            },
+            "totalRssBytes": 303726592
+          }
+        }
+      ],
+      "workerHeap": {
+        "pageIsolateId": "1b9ba18e807f8750",
+        "baselineTargets": [
+          "C7D71970A27FD1ACA494125B8E1B07DA"
+        ],
+        "checkpoints": [
+          {
+            "cycle": 10,
+            "phases": [
+              {
+                "phase": "initial-open",
+                "pageHeap": {
+                  "usedSize": 24620044,
+                  "totalSize": 103661568,
+                  "embedderHeapUsedSize": 3704800,
+                  "backingStorageSize": 645767
+                },
+                "worker": {
+                  "targetId": "40FECF99B03639AFAA096CFF01566F4A",
+                  "isolateId": "3aa1aabdb631282f",
+                  "heap": {
+                    "usedSize": 24670676,
+                    "totalSize": 43188224,
+                    "embedderHeapUsedSize": 773712,
+                    "backingStorageSize": 4032471
+                  }
+                }
+              },
+              {
+                "phase": "history-redo",
+                "pageHeap": {
+                  "usedSize": 41016340,
+                  "totalSize": 109379584,
+                  "embedderHeapUsedSize": 5589520,
+                  "backingStorageSize": 676382
+                },
+                "worker": {
+                  "targetId": "A7CCFCD950878D5F076E0E7FC0028597",
+                  "isolateId": "3e9e0a43afe4ca1d",
+                  "heap": {
+                    "usedSize": 16320704,
+                    "totalSize": 32276480,
+                    "embedderHeapUsedSize": 866688,
+                    "backingStorageSize": 6878791
+                  }
+                }
+              },
+              {
+                "phase": "json-snapshot",
+                "pageHeap": {
+                  "usedSize": 44964372,
+                  "totalSize": 110034944,
+                  "embedderHeapUsedSize": 5743256,
+                  "backingStorageSize": 695375
+                },
+                "worker": {
+                  "targetId": "A7CCFCD950878D5F076E0E7FC0028597",
+                  "isolateId": "3e9e0a43afe4ca1d",
+                  "heap": {
+                    "usedSize": 16567096,
+                    "totalSize": 32276480,
+                    "embedderHeapUsedSize": 866688,
+                    "backingStorageSize": 6879824
+                  }
+                }
+              },
+              {
+                "phase": "replacement-load",
+                "pageHeap": {
+                  "usedSize": 52953672,
+                  "totalSize": 110854144,
+                  "embedderHeapUsedSize": 6422576,
+                  "backingStorageSize": 710471
+                },
+                "worker": {
+                  "targetId": "9ABBEBE3BB841164CAB46F3FC5D3A1C6",
+                  "isolateId": "e0bd247ef59214e6",
+                  "heap": {
+                    "usedSize": 25845848,
+                    "totalSize": 43286528,
+                    "embedderHeapUsedSize": 773712,
+                    "backingStorageSize": 4047491
+                  }
+                }
+              },
+              {
+                "phase": "replacement-reopen",
+                "pageHeap": {
+                  "usedSize": 13106636,
+                  "totalSize": 103366656,
+                  "embedderHeapUsedSize": 3188832,
+                  "backingStorageSize": 634103
+                },
+                "worker": {
+                  "targetId": "64EEB276F62CDBCBECD0E12B46AD2ADF",
+                  "isolateId": "3172c0825350fe0c",
+                  "heap": {
+                    "usedSize": 12921100,
+                    "totalSize": 29949952,
+                    "embedderHeapUsedSize": 773712,
+                    "backingStorageSize": 3176846
+                  }
+                }
+              }
+            ],
+            "beforeDispose": {
+              "targetId": "64EEB276F62CDBCBECD0E12B46AD2ADF",
+              "isolateId": "3172c0825350fe0c",
+              "heap": {
+                "usedSize": 3609904,
+                "totalSize": 4866048,
+                "embedderHeapUsedSize": 26816,
+                "backingStorageSize": 577636
+              }
+            },
+            "afterDispose": [
+              "C7D71970A27FD1ACA494125B8E1B07DA"
+            ]
+          },
+          {
+            "cycle": 20,
+            "phases": [
+              {
+                "phase": "initial-open",
+                "pageHeap": {
+                  "usedSize": 27522368,
+                  "totalSize": 102432768,
+                  "embedderHeapUsedSize": 3980112,
+                  "backingStorageSize": 645822
+                },
+                "worker": {
+                  "targetId": "6ED1F16F48627611C9B2F62E7F04B0C6",
+                  "isolateId": "d4ebbe1fe0610c92",
+                  "heap": {
+                    "usedSize": 21339232,
+                    "totalSize": 39469056,
+                    "embedderHeapUsedSize": 773712,
+                    "backingStorageSize": 3169653
+                  }
+                }
+              },
+              {
+                "phase": "history-redo",
+                "pageHeap": {
+                  "usedSize": 43908736,
+                  "totalSize": 107020288,
+                  "embedderHeapUsedSize": 5952488,
+                  "backingStorageSize": 676440
+                },
+                "worker": {
+                  "targetId": "71F49ED1557921D90BF7BC591FA74D10",
+                  "isolateId": "acc3d20ffc680abc",
+                  "heap": {
+                    "usedSize": 16937448,
+                    "totalSize": 32276480,
+                    "embedderHeapUsedSize": 865136,
+                    "backingStorageSize": 6878791
+                  }
+                }
+              },
+              {
+                "phase": "json-snapshot",
+                "pageHeap": {
+                  "usedSize": 47875920,
+                  "totalSize": 107839488,
+                  "embedderHeapUsedSize": 6124848,
+                  "backingStorageSize": 695362
+                },
+                "worker": {
+                  "targetId": "71F49ED1557921D90BF7BC591FA74D10",
+                  "isolateId": "acc3d20ffc680abc",
+                  "heap": {
+                    "usedSize": 17184372,
+                    "totalSize": 32276480,
+                    "embedderHeapUsedSize": 865136,
+                    "backingStorageSize": 6879824
+                  }
+                }
+              },
+              {
+                "phase": "replacement-load",
+                "pageHeap": {
+                  "usedSize": 55437540,
+                  "totalSize": 108134400,
+                  "embedderHeapUsedSize": 6641400,
+                  "backingStorageSize": 710459
+                },
+                "worker": {
+                  "targetId": "E58B5AF658CC22A844DB54142910DD57",
+                  "isolateId": "dab09a5ce29b465b",
+                  "heap": {
+                    "usedSize": 26244412,
+                    "totalSize": 42369024,
+                    "embedderHeapUsedSize": 773712,
+                    "backingStorageSize": 4047491
+                  }
+                }
+              },
+              {
+                "phase": "replacement-reopen",
+                "pageHeap": {
+                  "usedSize": 13089520,
+                  "totalSize": 99958784,
+                  "embedderHeapUsedSize": 3211280,
+                  "backingStorageSize": 634103
+                },
+                "worker": {
+                  "targetId": "A27D77869E7C81221D5DEEFF5CD0D864",
+                  "isolateId": "95e9798ddf892c99",
+                  "heap": {
+                    "usedSize": 16395744,
+                    "totalSize": 26656768,
+                    "embedderHeapUsedSize": 773712,
+                    "backingStorageSize": 3176846
+                  }
+                }
+              }
+            ],
+            "beforeDispose": {
+              "targetId": "A27D77869E7C81221D5DEEFF5CD0D864",
+              "isolateId": "95e9798ddf892c99",
+              "heap": {
+                "usedSize": 3608628,
+                "totalSize": 4603904,
+                "embedderHeapUsedSize": 26816,
+                "backingStorageSize": 577636
+              }
+            },
+            "afterDispose": [
+              "C7D71970A27FD1ACA494125B8E1B07DA"
+            ]
+          },
+          {
+            "cycle": 30,
+            "phases": [
+              {
+                "phase": "initial-open",
+                "pageHeap": {
+                  "usedSize": 25135612,
+                  "totalSize": 100712448,
+                  "embedderHeapUsedSize": 3710880,
+                  "backingStorageSize": 645779
+                },
+                "worker": {
+                  "targetId": "7D6D58D7AE8D6355CF248D9918BA7842",
+                  "isolateId": "2837189209d481de",
+                  "heap": {
+                    "usedSize": 20788040,
+                    "totalSize": 39206912,
+                    "embedderHeapUsedSize": 773712,
+                    "backingStorageSize": 3169653
+                  }
+                }
+              },
+              {
+                "phase": "history-redo",
+                "pageHeap": {
+                  "usedSize": 41258172,
+                  "totalSize": 105119744,
+                  "embedderHeapUsedSize": 5692688,
+                  "backingStorageSize": 676397
+                },
+                "worker": {
+                  "targetId": "C5B21C59D3857316781DCC70E178EC5B",
+                  "isolateId": "ca9a7c38dd6f9c05",
+                  "heap": {
+                    "usedSize": 18283964,
+                    "totalSize": 33701888,
+                    "embedderHeapUsedSize": 866464,
+                    "backingStorageSize": 6878791
+                  }
+                }
+              },
+              {
+                "phase": "json-snapshot",
+                "pageHeap": {
+                  "usedSize": 45265164,
+                  "totalSize": 106037248,
+                  "embedderHeapUsedSize": 5835032,
+                  "backingStorageSize": 695390
+                },
+                "worker": {
+                  "targetId": "C5B21C59D3857316781DCC70E178EC5B",
+                  "isolateId": "ca9a7c38dd6f9c05",
+                  "heap": {
+                    "usedSize": 18530884,
+                    "totalSize": 33701888,
+                    "embedderHeapUsedSize": 866464,
+                    "backingStorageSize": 6879824
+                  }
+                }
+              },
+              {
+                "phase": "replacement-load",
+                "pageHeap": {
+                  "usedSize": 53177520,
+                  "totalSize": 107642880,
+                  "embedderHeapUsedSize": 6324592,
+                  "backingStorageSize": 710487
+                },
+                "worker": {
+                  "targetId": "66585293898EF41B71F6B6A364FB0CB8",
+                  "isolateId": "85393fbe72d1847a",
+                  "heap": {
+                    "usedSize": 27063016,
+                    "totalSize": 43515904,
+                    "embedderHeapUsedSize": 773712,
+                    "backingStorageSize": 4047491
+                  }
+                }
+              },
+              {
+                "phase": "replacement-reopen",
+                "pageHeap": {
+                  "usedSize": 12663992,
+                  "totalSize": 99434496,
+                  "embedderHeapUsedSize": 2950336,
+                  "backingStorageSize": 723318
+                },
+                "worker": {
+                  "targetId": "3A15E6E32502FEAC1A7350EE284497EC",
+                  "isolateId": "ee0047cfca26f77a",
+                  "heap": {
+                    "usedSize": 17985980,
+                    "totalSize": 28491776,
+                    "embedderHeapUsedSize": 773712,
+                    "backingStorageSize": 3176846
+                  }
+                }
+              }
+            ],
+            "beforeDispose": {
+              "targetId": "3A15E6E32502FEAC1A7350EE284497EC",
+              "isolateId": "ee0047cfca26f77a",
+              "heap": {
+                "usedSize": 3608980,
+                "totalSize": 4866048,
+                "embedderHeapUsedSize": 26816,
+                "backingStorageSize": 577636
+              }
+            },
+            "afterDispose": [
+              "C7D71970A27FD1ACA494125B8E1B07DA"
+            ]
+          },
+          {
+            "cycle": 40,
+            "phases": [
+              {
+                "phase": "initial-open",
+                "pageHeap": {
+                  "usedSize": 26948044,
+                  "totalSize": 99352576,
+                  "embedderHeapUsedSize": 3817488,
+                  "backingStorageSize": 645832
+                },
+                "worker": {
+                  "targetId": "703784E02DF3A0FFE4AC7532CB2FD283",
+                  "isolateId": "9a35ddb51b93b1fd",
+                  "heap": {
+                    "usedSize": 24078568,
+                    "totalSize": 42287104,
+                    "embedderHeapUsedSize": 773712,
+                    "backingStorageSize": 4032471
+                  }
+                }
+              },
+              {
+                "phase": "history-redo",
+                "pageHeap": {
+                  "usedSize": 43764372,
+                  "totalSize": 104529920,
+                  "embedderHeapUsedSize": 5716136,
+                  "backingStorageSize": 676474
+                },
+                "worker": {
+                  "targetId": "4CC1573ECC38C63AC61CB6BA82CA14DE",
+                  "isolateId": "c561cfeb1512e235",
+                  "heap": {
+                    "usedSize": 16289508,
+                    "totalSize": 32538624,
+                    "embedderHeapUsedSize": 866056,
+                    "backingStorageSize": 6877685
+                  }
+                }
+              },
+              {
+                "phase": "json-snapshot",
+                "pageHeap": {
+                  "usedSize": 47673996,
+                  "totalSize": 105185280,
+                  "embedderHeapUsedSize": 5876864,
+                  "backingStorageSize": 695408
+                },
+                "worker": {
+                  "targetId": "4CC1573ECC38C63AC61CB6BA82CA14DE",
+                  "isolateId": "c561cfeb1512e235",
+                  "heap": {
+                    "usedSize": 16535912,
+                    "totalSize": 32538624,
+                    "embedderHeapUsedSize": 866056,
+                    "backingStorageSize": 6878718
+                  }
+                }
+              },
+              {
+                "phase": "replacement-load",
+                "pageHeap": {
+                  "usedSize": 55173036,
+                  "totalSize": 107577344,
+                  "embedderHeapUsedSize": 6389040,
+                  "backingStorageSize": 710517
+                },
+                "worker": {
+                  "targetId": "5354B57842533E2C30FB64D273786189",
+                  "isolateId": "16b8c2159bd637bf",
+                  "heap": {
+                    "usedSize": 26992016,
+                    "totalSize": 42467328,
+                    "embedderHeapUsedSize": 773712,
+                    "backingStorageSize": 4047491
+                  }
+                }
+              },
+              {
+                "phase": "replacement-reopen",
+                "pageHeap": {
+                  "usedSize": 13096236,
+                  "totalSize": 97599488,
+                  "embedderHeapUsedSize": 3351960,
+                  "backingStorageSize": 634115
+                },
+                "worker": {
+                  "targetId": "D08832263C2DF08FC570BE5C66316386",
+                  "isolateId": "5662510e10081e20",
+                  "heap": {
+                    "usedSize": 13780756,
+                    "totalSize": 31113216,
+                    "embedderHeapUsedSize": 773712,
+                    "backingStorageSize": 3176675
+                  }
+                }
+              }
+            ],
+            "beforeDispose": {
+              "targetId": "D08832263C2DF08FC570BE5C66316386",
+              "isolateId": "5662510e10081e20",
+              "heap": {
+                "usedSize": 3610544,
+                "totalSize": 5128192,
+                "embedderHeapUsedSize": 26816,
+                "backingStorageSize": 577636
+              }
+            },
+            "afterDispose": [
+              "C7D71970A27FD1ACA494125B8E1B07DA"
+            ]
+          },
+          {
+            "cycle": 50,
+            "phases": [
+              {
+                "phase": "initial-open",
+                "pageHeap": {
+                  "usedSize": 26222556,
+                  "totalSize": 101974016,
+                  "embedderHeapUsedSize": 3893040,
+                  "backingStorageSize": 645852
+                },
+                "worker": {
+                  "targetId": "71C1AEF27FECD26DA0AF9DCFEA6D45F3",
+                  "isolateId": "797926787e93ccfd",
+                  "heap": {
+                    "usedSize": 24094644,
+                    "totalSize": 42549248,
+                    "embedderHeapUsedSize": 773712,
+                    "backingStorageSize": 4032471
+                  }
+                }
+              },
+              {
+                "phase": "history-redo",
+                "pageHeap": {
+                  "usedSize": 42403132,
+                  "totalSize": 106708992,
+                  "embedderHeapUsedSize": 5905992,
+                  "backingStorageSize": 676534
+                },
+                "worker": {
+                  "targetId": "CD9BACAA330D9EAA6C9AB4B4DE083253",
+                  "isolateId": "e6e4af93074db56d",
+                  "heap": {
+                    "usedSize": 18398188,
+                    "totalSize": 33964032,
+                    "embedderHeapUsedSize": 865256,
+                    "backingStorageSize": 6878791
+                  }
+                }
+              },
+              {
+                "phase": "json-snapshot",
+                "pageHeap": {
+                  "usedSize": 46342248,
+                  "totalSize": 107364352,
+                  "embedderHeapUsedSize": 6030104,
+                  "backingStorageSize": 695488
+                },
+                "worker": {
+                  "targetId": "CD9BACAA330D9EAA6C9AB4B4DE083253",
+                  "isolateId": "e6e4af93074db56d",
+                  "heap": {
+                    "usedSize": 18645764,
+                    "totalSize": 33964032,
+                    "embedderHeapUsedSize": 865256,
+                    "backingStorageSize": 6879824
+                  }
+                }
+              },
+              {
+                "phase": "replacement-load",
+                "pageHeap": {
+                  "usedSize": 54336192,
+                  "totalSize": 108183552,
+                  "embedderHeapUsedSize": 6606760,
+                  "backingStorageSize": 710617
+                },
+                "worker": {
+                  "targetId": "942EE8A28ACCF71E10FE829F2B1485FC",
+                  "isolateId": "1378e0e6bd8eabb7",
+                  "heap": {
+                    "usedSize": 28022864,
+                    "totalSize": 43302912,
+                    "embedderHeapUsedSize": 773712,
+                    "backingStorageSize": 4047491
+                  }
+                }
+              },
+              {
+                "phase": "replacement-reopen",
+                "pageHeap": {
+                  "usedSize": 13095596,
+                  "totalSize": 98910208,
+                  "embedderHeapUsedSize": 3336616,
+                  "backingStorageSize": 634135
+                },
+                "worker": {
+                  "targetId": "CB5C33BE5867134112FD32EF591AD6E1",
+                  "isolateId": "2a9e1da1aad163f6",
+                  "heap": {
+                    "usedSize": 12275784,
+                    "totalSize": 28835840,
+                    "embedderHeapUsedSize": 773712,
+                    "backingStorageSize": 3176846
+                  }
+                }
+              }
+            ],
+            "beforeDispose": {
+              "targetId": "CB5C33BE5867134112FD32EF591AD6E1",
+              "isolateId": "2a9e1da1aad163f6",
+              "heap": {
+                "usedSize": 3608676,
+                "totalSize": 5390336,
+                "embedderHeapUsedSize": 26816,
+                "backingStorageSize": 577636
+              }
+            },
+            "afterDispose": [
+              "C7D71970A27FD1ACA494125B8E1B07DA"
+            ]
+          },
+          {
+            "cycle": 60,
+            "phases": [
+              {
+                "phase": "initial-open",
+                "pageHeap": {
+                  "usedSize": 25723316,
+                  "totalSize": 101974016,
+                  "embedderHeapUsedSize": 3780320,
+                  "backingStorageSize": 645888
+                },
+                "worker": {
+                  "targetId": "02F2D29274054ACE26469120A16A2958",
+                  "isolateId": "79f72f089cc40f6b",
+                  "heap": {
+                    "usedSize": 24121416,
+                    "totalSize": 42549248,
+                    "embedderHeapUsedSize": 773712,
+                    "backingStorageSize": 4032471
+                  }
+                }
+              },
+              {
+                "phase": "history-redo",
+                "pageHeap": {
+                  "usedSize": 41895808,
+                  "totalSize": 106971136,
+                  "embedderHeapUsedSize": 5607768,
+                  "backingStorageSize": 676570
+                },
+                "worker": {
+                  "targetId": "CF484E82C889A50F94243C7791926A94",
+                  "isolateId": "73aec96a58fa4c17",
+                  "heap": {
+                    "usedSize": 16280324,
+                    "totalSize": 33783808,
+                    "embedderHeapUsedSize": 866464,
+                    "backingStorageSize": 6874965
+                  }
+                }
+              },
+              {
+                "phase": "json-snapshot",
+                "pageHeap": {
+                  "usedSize": 45268264,
+                  "totalSize": 107446272,
+                  "embedderHeapUsedSize": 5607768,
+                  "backingStorageSize": 680433
+                },
+                "worker": {
+                  "targetId": "CF484E82C889A50F94243C7791926A94",
+                  "isolateId": "73aec96a58fa4c17",
+                  "heap": {
+                    "usedSize": 16489852,
+                    "totalSize": 33783808,
+                    "embedderHeapUsedSize": 866464,
+                    "backingStorageSize": 6875998
+                  }
+                }
+              },
+              {
+                "phase": "replacement-load",
+                "pageHeap": {
+                  "usedSize": 53581068,
+                  "totalSize": 108445696,
+                  "embedderHeapUsedSize": 6272304,
+                  "backingStorageSize": 710653
+                },
+                "worker": {
+                  "targetId": "BDBDFBF9F800DFAD8F166F3DF68EA7D6",
+                  "isolateId": "641193747d506397",
+                  "heap": {
+                    "usedSize": 30114492,
+                    "totalSize": 44269568,
+                    "embedderHeapUsedSize": 773712,
+                    "backingStorageSize": 4047491
+                  }
+                }
+              },
+              {
+                "phase": "replacement-reopen",
+                "pageHeap": {
+                  "usedSize": 12665152,
+                  "totalSize": 100745216,
+                  "embedderHeapUsedSize": 3025960,
+                  "backingStorageSize": 723516
+                },
+                "worker": {
+                  "targetId": "2A55F006BD2ED9AF87F8884B2DDD311F",
+                  "isolateId": "1c39a3b722547b15",
+                  "heap": {
+                    "usedSize": 13048008,
+                    "totalSize": 29687808,
+                    "embedderHeapUsedSize": 773712,
+                    "backingStorageSize": 3176846
+                  }
+                }
+              }
+            ],
+            "beforeDispose": {
+              "targetId": "2A55F006BD2ED9AF87F8884B2DDD311F",
+              "isolateId": "1c39a3b722547b15",
+              "heap": {
+                "usedSize": 3608432,
+                "totalSize": 4866048,
+                "embedderHeapUsedSize": 26816,
+                "backingStorageSize": 577636
+              }
+            },
+            "afterDispose": [
+              "C7D71970A27FD1ACA494125B8E1B07DA"
+            ]
+          },
+          {
+            "cycle": 70,
+            "phases": [
+              {
+                "phase": "initial-open",
+                "pageHeap": {
+                  "usedSize": 25654404,
+                  "totalSize": 101384192,
+                  "embedderHeapUsedSize": 3664256,
+                  "backingStorageSize": 645888
+                },
+                "worker": {
+                  "targetId": "B17509ACE09C6EF9DF917E577903C0BB",
+                  "isolateId": "f780d0a059924ffb",
+                  "heap": {
+                    "usedSize": 20851092,
+                    "totalSize": 38944768,
+                    "embedderHeapUsedSize": 773712,
+                    "backingStorageSize": 3169653
+                  }
+                }
+              },
+              {
+                "phase": "history-redo",
+                "pageHeap": {
+                  "usedSize": 41935728,
+                  "totalSize": 105791488,
+                  "embedderHeapUsedSize": 5658616,
+                  "backingStorageSize": 676570
+                },
+                "worker": {
+                  "targetId": "67B5443A5CA850E2C50C811BE04276E8",
+                  "isolateId": "37c5beae1b601da5",
+                  "heap": {
+                    "usedSize": 16933672,
+                    "totalSize": 32800768,
+                    "embedderHeapUsedSize": 865672,
+                    "backingStorageSize": 6878791
+                  }
+                }
+              },
+              {
+                "phase": "json-snapshot",
+                "pageHeap": {
+                  "usedSize": 45967692,
+                  "totalSize": 106446848,
+                  "embedderHeapUsedSize": 5822208,
+                  "backingStorageSize": 680433
+                },
+                "worker": {
+                  "targetId": "67B5443A5CA850E2C50C811BE04276E8",
+                  "isolateId": "37c5beae1b601da5",
+                  "heap": {
+                    "usedSize": 17183084,
+                    "totalSize": 32800768,
+                    "embedderHeapUsedSize": 865672,
+                    "backingStorageSize": 6879824
+                  }
+                }
+              },
+              {
+                "phase": "replacement-load",
+                "pageHeap": {
+                  "usedSize": 53765776,
+                  "totalSize": 108314624,
+                  "embedderHeapUsedSize": 6341736,
+                  "backingStorageSize": 710653
+                },
+                "worker": {
+                  "targetId": "3C5477DB19C30C2F1A884775C3E1BE2F",
+                  "isolateId": "677a585733328695",
+                  "heap": {
+                    "usedSize": 30110112,
+                    "totalSize": 43745280,
+                    "embedderHeapUsedSize": 773712,
+                    "backingStorageSize": 4047491
+                  }
+                }
+              },
+              {
+                "phase": "replacement-reopen",
+                "pageHeap": {
+                  "usedSize": 12657944,
+                  "totalSize": 99696640,
+                  "embedderHeapUsedSize": 2985472,
+                  "backingStorageSize": 723516
+                },
+                "worker": {
+                  "targetId": "1521BC3FA78E417355ADD50E134D1574",
+                  "isolateId": "937099326031efcf",
+                  "heap": {
+                    "usedSize": 17935396,
+                    "totalSize": 28753920,
+                    "embedderHeapUsedSize": 773712,
+                    "backingStorageSize": 3176846
+                  }
+                }
+              }
+            ],
+            "beforeDispose": {
+              "targetId": "1521BC3FA78E417355ADD50E134D1574",
+              "isolateId": "937099326031efcf",
+              "heap": {
+                "usedSize": 3610384,
+                "totalSize": 5390336,
+                "embedderHeapUsedSize": 26816,
+                "backingStorageSize": 577636
+              }
+            },
+            "afterDispose": [
+              "C7D71970A27FD1ACA494125B8E1B07DA"
+            ]
+          },
+          {
+            "cycle": 80,
+            "phases": [
+              {
+                "phase": "initial-open",
+                "pageHeap": {
+                  "usedSize": 24614304,
+                  "totalSize": 99467264,
+                  "embedderHeapUsedSize": 3822976,
+                  "backingStorageSize": 645817
+                },
+                "worker": {
+                  "targetId": "AE3A21C6DC1AAB5F8F288BB6FB8C4F12",
+                  "isolateId": "79f83cbfee1d3d74",
+                  "heap": {
+                    "usedSize": 27397892,
+                    "totalSize": 43483136,
+                    "embedderHeapUsedSize": 773712,
+                    "backingStorageSize": 4032471
+                  }
+                }
+              },
+              {
+                "phase": "history-redo",
+                "pageHeap": {
+                  "usedSize": 40812824,
+                  "totalSize": 104103936,
+                  "embedderHeapUsedSize": 5598232,
+                  "backingStorageSize": 676499
+                },
+                "worker": {
+                  "targetId": "D4E68C9B9DCD39785DA4B955873B8B4C",
+                  "isolateId": "f37811bef3f5f664",
+                  "heap": {
+                    "usedSize": 17910068,
+                    "totalSize": 34226176,
+                    "embedderHeapUsedSize": 866856,
+                    "backingStorageSize": 6878791
+                  }
+                }
+              },
+              {
+                "phase": "json-snapshot",
+                "pageHeap": {
+                  "usedSize": 44186080,
+                  "totalSize": 104579072,
+                  "embedderHeapUsedSize": 5598232,
+                  "backingStorageSize": 680433
+                },
+                "worker": {
+                  "targetId": "D4E68C9B9DCD39785DA4B955873B8B4C",
+                  "isolateId": "f37811bef3f5f664",
+                  "heap": {
+                    "usedSize": 17921160,
+                    "totalSize": 34226176,
+                    "embedderHeapUsedSize": 866856,
+                    "backingStorageSize": 6879824
+                  }
+                }
+              },
+              {
+                "phase": "replacement-load",
+                "pageHeap": {
+                  "usedSize": 52540492,
+                  "totalSize": 107675648,
+                  "embedderHeapUsedSize": 6405552,
+                  "backingStorageSize": 710653
+                },
+                "worker": {
+                  "targetId": "F2AA68CB9DA160981084982312DDBC5B",
+                  "isolateId": "83a8817fd109e7a8",
+                  "heap": {
+                    "usedSize": 30385472,
+                    "totalSize": 43483136,
+                    "embedderHeapUsedSize": 773712,
+                    "backingStorageSize": 4047491
+                  }
+                }
+              },
+              {
+                "phase": "replacement-reopen",
+                "pageHeap": {
+                  "usedSize": 13095520,
+                  "totalSize": 98648064,
+                  "embedderHeapUsedSize": 3292160,
+                  "backingStorageSize": 634135
+                },
+                "worker": {
+                  "targetId": "12A8D99029F64DD7BE7514DE4933B4C4",
+                  "isolateId": "2cca82479a0a61f5",
+                  "heap": {
+                    "usedSize": 18323392,
+                    "totalSize": 28491776,
+                    "embedderHeapUsedSize": 773712,
+                    "backingStorageSize": 3176846
+                  }
+                }
+              }
+            ],
+            "beforeDispose": {
+              "targetId": "12A8D99029F64DD7BE7514DE4933B4C4",
+              "isolateId": "2cca82479a0a61f5",
+              "heap": {
+                "usedSize": 3608484,
+                "totalSize": 4603904,
+                "embedderHeapUsedSize": 26816,
+                "backingStorageSize": 577636
+              }
+            },
+            "afterDispose": [
+              "C7D71970A27FD1ACA494125B8E1B07DA"
+            ]
+          },
+          {
+            "cycle": 90,
+            "phases": [
+              {
+                "phase": "initial-open",
+                "pageHeap": {
+                  "usedSize": 25983140,
+                  "totalSize": 100139008,
+                  "embedderHeapUsedSize": 3905632,
+                  "backingStorageSize": 645869
+                },
+                "worker": {
+                  "targetId": "A0C02BF352DFD69E9B9A5C71CFE2FA0C",
+                  "isolateId": "52ad37104e783d31",
+                  "heap": {
+                    "usedSize": 24054156,
+                    "totalSize": 42811392,
+                    "embedderHeapUsedSize": 773712,
+                    "backingStorageSize": 4032471
+                  }
+                }
+              },
+              {
+                "phase": "history-redo",
+                "pageHeap": {
+                  "usedSize": 42190140,
+                  "totalSize": 105136128,
+                  "embedderHeapUsedSize": 6042816,
+                  "backingStorageSize": 676587
+                },
+                "worker": {
+                  "targetId": "11397180030D698A4A696399AF55CCE3",
+                  "isolateId": "5c19c16b2bc224",
+                  "heap": {
+                    "usedSize": 17410108,
+                    "totalSize": 34078720,
+                    "embedderHeapUsedSize": 865192,
+                    "backingStorageSize": 6878791
+                  }
+                }
+              },
+              {
+                "phase": "json-snapshot",
+                "pageHeap": {
+                  "usedSize": 46220776,
+                  "totalSize": 105791488,
+                  "embedderHeapUsedSize": 6175432,
+                  "backingStorageSize": 695559
+                },
+                "worker": {
+                  "targetId": "11397180030D698A4A696399AF55CCE3",
+                  "isolateId": "5c19c16b2bc224",
+                  "heap": {
+                    "usedSize": 17657048,
+                    "totalSize": 34078720,
+                    "embedderHeapUsedSize": 865192,
+                    "backingStorageSize": 6879824
+                  }
+                }
+              },
+              {
+                "phase": "replacement-load",
+                "pageHeap": {
+                  "usedSize": 53992256,
+                  "totalSize": 108183552,
+                  "embedderHeapUsedSize": 6682824,
+                  "backingStorageSize": 710706
+                },
+                "worker": {
+                  "targetId": "7AE6F5A48FA2A47CD7F6FE2E84ADD6F1",
+                  "isolateId": "76e7e59cf4edd2ba",
+                  "heap": {
+                    "usedSize": 28530248,
+                    "totalSize": 42958848,
+                    "embedderHeapUsedSize": 773712,
+                    "backingStorageSize": 4047521
+                  }
+                }
+              },
+              {
+                "phase": "replacement-reopen",
+                "pageHeap": {
+                  "usedSize": 13099040,
+                  "totalSize": 98385920,
+                  "embedderHeapUsedSize": 3447400,
+                  "backingStorageSize": 634153
+                },
+                "worker": {
+                  "targetId": "00B471B264C25DC03BD7DFA6F8FF74CD",
+                  "isolateId": "951e1fc3735209d2",
+                  "heap": {
+                    "usedSize": 12911564,
+                    "totalSize": 28901376,
+                    "embedderHeapUsedSize": 773712,
+                    "backingStorageSize": 3176846
+                  }
+                }
+              }
+            ],
+            "beforeDispose": {
+              "targetId": "00B471B264C25DC03BD7DFA6F8FF74CD",
+              "isolateId": "951e1fc3735209d2",
+              "heap": {
+                "usedSize": 3609096,
+                "totalSize": 5390336,
+                "embedderHeapUsedSize": 26816,
+                "backingStorageSize": 577636
+              }
+            },
+            "afterDispose": [
+              "C7D71970A27FD1ACA494125B8E1B07DA"
+            ]
+          },
+          {
+            "cycle": 100,
+            "phases": [
+              {
+                "phase": "initial-open",
+                "pageHeap": {
+                  "usedSize": 25925620,
+                  "totalSize": 99991552,
+                  "embedderHeapUsedSize": 3849648,
+                  "backingStorageSize": 645830
+                },
+                "worker": {
+                  "targetId": "0075B6CB45D8DF3F186D386AB01DEB1E",
+                  "isolateId": "a879037573a5c914",
+                  "heap": {
+                    "usedSize": 25796336,
+                    "totalSize": 42467328,
+                    "embedderHeapUsedSize": 773712,
+                    "backingStorageSize": 4032471
+                  }
+                }
+              },
+              {
+                "phase": "history-redo",
+                "pageHeap": {
+                  "usedSize": 42083644,
+                  "totalSize": 104398848,
+                  "embedderHeapUsedSize": 6146672,
+                  "backingStorageSize": 676614
+                },
+                "worker": {
+                  "targetId": "E23A44A8B9E171D64547D239C6757A6A",
+                  "isolateId": "a7423808d3929c3",
+                  "heap": {
+                    "usedSize": 16857124,
+                    "totalSize": 33325056,
+                    "embedderHeapUsedSize": 865928,
+                    "backingStorageSize": 6878791
+                  }
+                }
+              },
+              {
+                "phase": "json-snapshot",
+                "pageHeap": {
+                  "usedSize": 46073668,
+                  "totalSize": 105054208,
+                  "embedderHeapUsedSize": 6258632,
+                  "backingStorageSize": 695690
+                },
+                "worker": {
+                  "targetId": "E23A44A8B9E171D64547D239C6757A6A",
+                  "isolateId": "a7423808d3929c3",
+                  "heap": {
+                    "usedSize": 17104052,
+                    "totalSize": 33325056,
+                    "embedderHeapUsedSize": 865928,
+                    "backingStorageSize": 6879824
+                  }
+                }
+              },
+              {
+                "phase": "replacement-load",
+                "pageHeap": {
+                  "usedSize": 54210520,
+                  "totalSize": 106659840,
+                  "embedderHeapUsedSize": 6842272,
+                  "backingStorageSize": 710870
+                },
+                "worker": {
+                  "targetId": "0D36D19BB5EA030DC00EEAAB7A240CF9",
+                  "isolateId": "1c690423fa8eeca6",
+                  "heap": {
+                    "usedSize": 25021828,
+                    "totalSize": 42401792,
+                    "embedderHeapUsedSize": 773712,
+                    "backingStorageSize": 4047576
+                  }
+                }
+              },
+              {
+                "phase": "replacement-reopen",
+                "pageHeap": {
+                  "usedSize": 13114240,
+                  "totalSize": 98910208,
+                  "embedderHeapUsedSize": 3397128,
+                  "backingStorageSize": 634186
+                },
+                "worker": {
+                  "targetId": "635D667AD8DC35A8CE1401EBC0A14AE3",
+                  "isolateId": "62712ec876432c0a",
+                  "heap": {
+                    "usedSize": 12964252,
+                    "totalSize": 28901376,
+                    "embedderHeapUsedSize": 773712,
+                    "backingStorageSize": 3176846
+                  }
+                }
+              }
+            ],
+            "beforeDispose": {
+              "targetId": "635D667AD8DC35A8CE1401EBC0A14AE3",
+              "isolateId": "62712ec876432c0a",
+              "heap": {
+                "usedSize": 3608536,
+                "totalSize": 5128192,
+                "embedderHeapUsedSize": 26816,
+                "backingStorageSize": 577636
+              }
+            },
+            "afterDispose": [
+              "C7D71970A27FD1ACA494125B8E1B07DA"
+            ]
+          }
+        ]
+      },
+      "databaseCleanup": "deleted",
+      "processMemory": {
+        "intervalMs": 1000,
+        "rssSemantics": "Sum of browser process RSS; shared pages may be counted multiple times. Renderer processes may contain both page and Worker; separate attribution is unavailable.",
+        "samples": [
+          {
+            "elapsedMs": 996,
+            "roles": {
+              "browser": {
+                "count": 1,
+                "rssBytes": 96043008
+              },
+              "gpu": {
+                "count": 1,
+                "rssBytes": 68812800
+              },
+              "utility": {
+                "count": 1,
+                "rssBytes": 46153728
+              },
+              "renderer": {
+                "count": 1,
+                "rssBytes": 294567936
+              }
+            },
+            "totalRssBytes": 505577472
+          },
+          {
+            "elapsedMs": 1052,
+            "roles": {
+              "browser": {
+                "count": 1,
+                "rssBytes": 96075776
+              },
+              "gpu": {
+                "count": 1,
+                "rssBytes": 68812800
+              },
+              "utility": {
+                "count": 1,
+                "rssBytes": 46153728
+              },
+              "renderer": {
+                "count": 1,
+                "rssBytes": 294567936
+              }
+            },
+            "totalRssBytes": 505610240
+          },
+          {
+            "elapsedMs": 2240,
+            "roles": {
+              "browser": {
+                "count": 1,
+                "rssBytes": 102531072
+              },
+              "gpu": {
+                "count": 1,
+                "rssBytes": 68829184
+              },
+              "utility": {
+                "count": 1,
+                "rssBytes": 46743552
+              },
+              "renderer": {
+                "count": 1,
+                "rssBytes": 468975616
+              }
+            },
+            "totalRssBytes": 687079424
+          },
+          {
+            "elapsedMs": 3119,
+            "roles": {
+              "browser": {
+                "count": 1,
+                "rssBytes": 103366656
+              },
+              "gpu": {
+                "count": 1,
+                "rssBytes": 68829184
+              },
+              "utility": {
+                "count": 1,
+                "rssBytes": 46809088
+              },
+              "renderer": {
+                "count": 1,
+                "rssBytes": 493764608
+              }
+            },
+            "totalRssBytes": 712769536
+          },
+          {
+            "elapsedMs": 4102,
+            "roles": {
+              "browser": {
+                "count": 1,
+                "rssBytes": 104316928
+              },
+              "gpu": {
+                "count": 1,
+                "rssBytes": 68845568
+              },
+              "utility": {
+                "count": 1,
+                "rssBytes": 46841856
+              },
+              "renderer": {
+                "count": 1,
+                "rssBytes": 494731264
+              }
+            },
+            "totalRssBytes": 714735616
+          },
+          {
+            "elapsedMs": 5070,
+            "roles": {
+              "browser": {
+                "count": 1,
+                "rssBytes": 105824256
+              },
+              "gpu": {
+                "count": 1,
+                "rssBytes": 68845568
+              },
+              "utility": {
+                "count": 1,
+                "rssBytes": 46891008
+              },
+              "renderer": {
+                "count": 1,
+                "rssBytes": 495632384
+              }
+            },
+            "totalRssBytes": 717193216
+          },
+          {
+            "elapsedMs": 6091,
+            "roles": {
+              "browser": {
+                "count": 1,
+                "rssBytes": 106905600
+              },
+              "gpu": {
+                "count": 1,
+                "rssBytes": 68829184
+              },
+              "utility": {
+                "count": 1,
+                "rssBytes": 46891008
+              },
+              "renderer": {
+                "count": 1,
+                "rssBytes": 494485504
+              }
+            },
+            "totalRssBytes": 717111296
+          },
+          {
+            "elapsedMs": 7077,
+            "roles": {
+              "browser": {
+                "count": 1,
+                "rssBytes": 108232704
+              },
+              "gpu": {
+                "count": 1,
+                "rssBytes": 65388544
+              },
+              "utility": {
+                "count": 1,
+                "rssBytes": 46923776
+              },
+              "renderer": {
+                "count": 1,
+                "rssBytes": 494469120
+              }
+            },
+            "totalRssBytes": 715014144
+          },
+          {
+            "elapsedMs": 7959,
+            "roles": {
+              "browser": {
+                "count": 1,
+                "rssBytes": 109215744
+              },
+              "gpu": {
+                "count": 1,
+                "rssBytes": 65388544
+              },
+              "utility": {
+                "count": 1,
+                "rssBytes": 46940160
+              },
+              "renderer": {
+                "count": 1,
+                "rssBytes": 351272960
+              }
+            },
+            "totalRssBytes": 572817408
+          },
+          {
+            "elapsedMs": 8013,
+            "roles": {
+              "browser": {
+                "count": 1,
+                "rssBytes": 109215744
+              },
+              "gpu": {
+                "count": 1,
+                "rssBytes": 65388544
+              },
+              "utility": {
+                "count": 1,
+                "rssBytes": 46940160
+              },
+              "renderer": {
+                "count": 1,
+                "rssBytes": 351272960
+              }
+            },
+            "totalRssBytes": 572817408
+          },
+          {
+            "elapsedMs": 8093,
+            "roles": {
+              "browser": {
+                "count": 1,
+                "rssBytes": 109215744
+              },
+              "gpu": {
+                "count": 1,
+                "rssBytes": 65388544
+              },
+              "utility": {
+                "count": 1,
+                "rssBytes": 46956544
+              },
+              "renderer": {
+                "count": 1,
+                "rssBytes": 352862208
+              }
+            },
+            "totalRssBytes": 574423040
+          },
+          {
+            "elapsedMs": 9102,
+            "roles": {
+              "browser": {
+                "count": 1,
+                "rssBytes": 107593728
+              },
+              "gpu": {
+                "count": 1,
+                "rssBytes": 63012864
+              },
+              "utility": {
+                "count": 1,
+                "rssBytes": 45301760
+              },
+              "renderer": {
+                "count": 1,
+                "rssBytes": 482607104
+              }
+            },
+            "totalRssBytes": 698515456
+          },
+          {
+            "elapsedMs": 10107,
+            "roles": {
+              "browser": {
+                "count": 1,
+                "rssBytes": 102678528
+              },
+              "gpu": {
+                "count": 1,
+                "rssBytes": 62013440
+              },
+              "utility": {
+                "count": 1,
+                "rssBytes": 44711936
+              },
+              "renderer": {
+                "count": 1,
+                "rssBytes": 425312256
+              }
+            },
+            "totalRssBytes": 634716160
+          },
+          {
+            "elapsedMs": 11094,
+            "roles": {
+              "browser": {
+                "count": 1,
+                "rssBytes": 104071168
+              },
+              "gpu": {
+                "count": 1,
+                "rssBytes": 62013440
+              },
+              "utility": {
+                "count": 1,
+                "rssBytes": 44728320
+              },
+              "renderer": {
+                "count": 1,
+                "rssBytes": 433766400
+              }
+            },
+            "totalRssBytes": 644579328
+          },
+          {
+            "elapsedMs": 12078,
+            "roles": {
+              "browser": {
+                "count": 1,
+                "rssBytes": 105103360
+              },
+              "gpu": {
+                "count": 1,
+                "rssBytes": 62013440
+              },
+              "utility": {
+                "count": 1,
+                "rssBytes": 44711936
+              },
+              "renderer": {
+                "count": 1,
+                "rssBytes": 417677312
+              }
+            },
+            "totalRssBytes": 629506048
+          },
+          {
+            "elapsedMs": 13086,
+            "roles": {
+              "browser": {
+                "count": 1,
+                "rssBytes": 102875136
+              },
+              "gpu": {
+                "count": 1,
+                "rssBytes": 53592064
+              },
+              "utility": {
+                "count": 1,
+                "rssBytes": 43204608
+              },
+              "renderer": {
+                "count": 1,
+                "rssBytes": 349454336
+              }
+            },
+            "totalRssBytes": 549126144
+          },
+          {
+            "elapsedMs": 14231,
+            "roles": {
+              "browser": {
+                "count": 1,
+                "rssBytes": 102907904
+              },
+              "gpu": {
+                "count": 1,
+                "rssBytes": 53592064
+              },
+              "utility": {
+                "count": 1,
+                "rssBytes": 43204608
+              },
+              "renderer": {
+                "count": 1,
+                "rssBytes": 349388800
+              }
+            },
+            "totalRssBytes": 549093376
+          },
+          {
+            "elapsedMs": 14840,
+            "roles": {
+              "browser": {
+                "count": 1,
+                "rssBytes": 98729984
+              },
+              "gpu": {
+                "count": 1,
+                "rssBytes": 53559296
+              },
+              "utility": {
+                "count": 1,
+                "rssBytes": 43139072
+              },
+              "renderer": {
+                "count": 1,
+                "rssBytes": 204275712
+              }
+            },
+            "totalRssBytes": 399704064
+          },
+          {
+            "elapsedMs": 14887,
+            "roles": {
+              "browser": {
+                "count": 1,
+                "rssBytes": 98729984
+              },
+              "gpu": {
+                "count": 1,
+                "rssBytes": 53559296
+              },
+              "utility": {
+                "count": 1,
+                "rssBytes": 43139072
+              },
+              "renderer": {
+                "count": 1,
+                "rssBytes": 204275712
+              }
+            },
+            "totalRssBytes": 399704064
+          },
+          {
+            "elapsedMs": 15084,
+            "roles": {
+              "browser": {
+                "count": 1,
+                "rssBytes": 98828288
+              },
+              "gpu": {
+                "count": 1,
+                "rssBytes": 53559296
+              },
+              "utility": {
+                "count": 1,
+                "rssBytes": 43220992
+              },
+              "renderer": {
+                "count": 1,
+                "rssBytes": 263176192
+              }
+            },
+            "totalRssBytes": 458784768
+          },
+          {
+            "elapsedMs": 16088,
+            "roles": {
+              "browser": {
+                "count": 1,
+                "rssBytes": 102531072
+              },
+              "gpu": {
+                "count": 1,
+                "rssBytes": 53559296
+              },
+              "utility": {
+                "count": 1,
+                "rssBytes": 43237376
+              },
+              "renderer": {
+                "count": 1,
+                "rssBytes": 340836352
+              }
+            },
+            "totalRssBytes": 540164096
+          },
+          {
+            "elapsedMs": 17106,
+            "roles": {
+              "browser": {
+                "count": 1,
+                "rssBytes": 103579648
+              },
+              "gpu": {
+                "count": 1,
+                "rssBytes": 53559296
+              },
+              "utility": {
+                "count": 1,
+                "rssBytes": 43286528
+              },
+              "renderer": {
+                "count": 1,
+                "rssBytes": 367689728
+              }
+            },
+            "totalRssBytes": 568115200
+          },
+          {
+            "elapsedMs": 18116,
+            "roles": {
+              "browser": {
+                "count": 1,
+                "rssBytes": 110247936
+              },
+              "gpu": {
+                "count": 1,
+                "rssBytes": 53559296
+              },
+              "utility": {
+                "count": 1,
+                "rssBytes": 43286528
+              },
+              "renderer": {
+                "count": 1,
+                "rssBytes": 353222656
+              }
+            },
+            "totalRssBytes": 560316416
+          },
+          {
+            "elapsedMs": 19120,
+            "roles": {
+              "browser": {
+                "count": 1,
+                "rssBytes": 110280704
+              },
+              "gpu": {
+                "count": 1,
+                "rssBytes": 53559296
+              },
+              "utility": {
+                "count": 1,
+                "rssBytes": 43302912
+              },
+              "renderer": {
+                "count": 1,
+                "rssBytes": 362545152
+              }
+            },
+            "totalRssBytes": 569688064
+          },
+          {
+            "elapsedMs": 20095,
+            "roles": {
+              "browser": {
+                "count": 1,
+                "rssBytes": 110395392
+              },
+              "gpu": {
+                "count": 1,
+                "rssBytes": 53559296
+              },
+              "utility": {
+                "count": 1,
+                "rssBytes": 43319296
+              },
+              "renderer": {
+                "count": 1,
+                "rssBytes": 353452032
+              }
+            },
+            "totalRssBytes": 560726016
+          },
+          {
+            "elapsedMs": 21108,
+            "roles": {
+              "browser": {
+                "count": 1,
+                "rssBytes": 110411776
+              },
+              "gpu": {
+                "count": 1,
+                "rssBytes": 53559296
+              },
+              "utility": {
+                "count": 1,
+                "rssBytes": 43352064
+              },
+              "renderer": {
+                "count": 1,
+                "rssBytes": 353878016
+              }
+            },
+            "totalRssBytes": 561201152
+          },
+          {
+            "elapsedMs": 21601,
+            "roles": {
+              "browser": {
+                "count": 1,
+                "rssBytes": 110444544
+              },
+              "gpu": {
+                "count": 1,
+                "rssBytes": 53559296
+              },
+              "utility": {
+                "count": 1,
+                "rssBytes": 43352064
+              },
+              "renderer": {
+                "count": 1,
+                "rssBytes": 217841664
+              }
+            },
+            "totalRssBytes": 425197568
+          },
+          {
+            "elapsedMs": 21647,
+            "roles": {
+              "browser": {
+                "count": 1,
+                "rssBytes": 110444544
+              },
+              "gpu": {
+                "count": 1,
+                "rssBytes": 53559296
+              },
+              "utility": {
+                "count": 1,
+                "rssBytes": 43352064
+              },
+              "renderer": {
+                "count": 1,
+                "rssBytes": 217841664
+              }
+            },
+            "totalRssBytes": 425197568
+          },
+          {
+            "elapsedMs": 22125,
+            "roles": {
+              "browser": {
+                "count": 1,
+                "rssBytes": 110870528
+              },
+              "gpu": {
+                "count": 1,
+                "rssBytes": 53559296
+              },
+              "utility": {
+                "count": 1,
+                "rssBytes": 43352064
+              },
+              "renderer": {
+                "count": 1,
+                "rssBytes": 298139648
+              }
+            },
+            "totalRssBytes": 505921536
+          },
+          {
+            "elapsedMs": 23137,
+            "roles": {
+              "browser": {
+                "count": 1,
+                "rssBytes": 111394816
+              },
+              "gpu": {
+                "count": 1,
+                "rssBytes": 53559296
+              },
+              "utility": {
+                "count": 1,
+                "rssBytes": 43368448
+              },
+              "renderer": {
+                "count": 1,
+                "rssBytes": 334577664
+              }
+            },
+            "totalRssBytes": 542900224
+          },
+          {
+            "elapsedMs": 24134,
+            "roles": {
+              "browser": {
+                "count": 1,
+                "rssBytes": 111624192
+              },
+              "gpu": {
+                "count": 1,
+                "rssBytes": 53559296
+              },
+              "utility": {
+                "count": 1,
+                "rssBytes": 43368448
+              },
+              "renderer": {
+                "count": 1,
+                "rssBytes": 343769088
+              }
+            },
+            "totalRssBytes": 552321024
+          },
+          {
+            "elapsedMs": 25122,
+            "roles": {
+              "browser": {
+                "count": 1,
+                "rssBytes": 111640576
+              },
+              "gpu": {
+                "count": 1,
+                "rssBytes": 53559296
+              },
+              "utility": {
+                "count": 1,
+                "rssBytes": 43368448
+              },
+              "renderer": {
+                "count": 1,
+                "rssBytes": 342196224
+              }
+            },
+            "totalRssBytes": 550764544
+          },
+          {
+            "elapsedMs": 26120,
+            "roles": {
+              "browser": {
+                "count": 1,
+                "rssBytes": 111640576
+              },
+              "gpu": {
+                "count": 1,
+                "rssBytes": 53559296
+              },
+              "utility": {
+                "count": 1,
+                "rssBytes": 43368448
+              },
+              "renderer": {
+                "count": 1,
+                "rssBytes": 350863360
+              }
+            },
+            "totalRssBytes": 559431680
+          },
+          {
+            "elapsedMs": 27151,
+            "roles": {
+              "browser": {
+                "count": 1,
+                "rssBytes": 111640576
+              },
+              "gpu": {
+                "count": 1,
+                "rssBytes": 53575680
+              },
+              "utility": {
+                "count": 1,
+                "rssBytes": 43384832
+              },
+              "renderer": {
+                "count": 1,
+                "rssBytes": 348028928
+              }
+            },
+            "totalRssBytes": 556630016
+          },
+          {
+            "elapsedMs": 28161,
+            "roles": {
+              "browser": {
+                "count": 1,
+                "rssBytes": 106020864
+              },
+              "gpu": {
+                "count": 1,
+                "rssBytes": 53575680
+              },
+              "utility": {
+                "count": 1,
+                "rssBytes": 43384832
+              },
+              "renderer": {
+                "count": 1,
+                "rssBytes": 344031232
+              }
+            },
+            "totalRssBytes": 547012608
+          },
+          {
+            "elapsedMs": 28749,
+            "roles": {
+              "browser": {
+                "count": 1,
+                "rssBytes": 105627648
+              },
+              "gpu": {
+                "count": 1,
+                "rssBytes": 53575680
+              },
+              "utility": {
+                "count": 1,
+                "rssBytes": 43384832
+              },
+              "renderer": {
+                "count": 1,
+                "rssBytes": 206340096
+              }
+            },
+            "totalRssBytes": 408928256
+          },
+          {
+            "elapsedMs": 28819,
+            "roles": {
+              "browser": {
+                "count": 1,
+                "rssBytes": 105627648
+              },
+              "gpu": {
+                "count": 1,
+                "rssBytes": 53575680
+              },
+              "utility": {
+                "count": 1,
+                "rssBytes": 43384832
+              },
+              "renderer": {
+                "count": 1,
+                "rssBytes": 206340096
+              }
+            },
+            "totalRssBytes": 408928256
+          },
+          {
+            "elapsedMs": 29138,
+            "roles": {
+              "browser": {
+                "count": 1,
+                "rssBytes": 105627648
+              },
+              "gpu": {
+                "count": 1,
+                "rssBytes": 53575680
+              },
+              "utility": {
+                "count": 1,
+                "rssBytes": 43384832
+              },
+              "renderer": {
+                "count": 1,
+                "rssBytes": 285851648
+              }
+            },
+            "totalRssBytes": 488439808
+          },
+          {
+            "elapsedMs": 30127,
+            "roles": {
+              "browser": {
+                "count": 1,
+                "rssBytes": 105824256
+              },
+              "gpu": {
+                "count": 1,
+                "rssBytes": 53575680
+              },
+              "utility": {
+                "count": 1,
+                "rssBytes": 43614208
+              },
+              "renderer": {
+                "count": 1,
+                "rssBytes": 339083264
+              }
+            },
+            "totalRssBytes": 542097408
+          },
+          {
+            "elapsedMs": 31135,
+            "roles": {
+              "browser": {
+                "count": 1,
+                "rssBytes": 111788032
+              },
+              "gpu": {
+                "count": 1,
+                "rssBytes": 53592064
+              },
+              "utility": {
+                "count": 1,
+                "rssBytes": 43630592
+              },
+              "renderer": {
+                "count": 1,
+                "rssBytes": 350748672
+              }
+            },
+            "totalRssBytes": 559759360
+          },
+          {
+            "elapsedMs": 32136,
+            "roles": {
+              "browser": {
+                "count": 1,
+                "rssBytes": 111755264
+              },
+              "gpu": {
+                "count": 1,
+                "rssBytes": 53526528
+              },
+              "utility": {
+                "count": 1,
+                "rssBytes": 43630592
+              },
+              "renderer": {
+                "count": 1,
+                "rssBytes": 359694336
+              }
+            },
+            "totalRssBytes": 568606720
+          },
+          {
+            "elapsedMs": 33169,
+            "roles": {
+              "browser": {
+                "count": 1,
+                "rssBytes": 101318656
+              },
+              "gpu": {
+                "count": 1,
+                "rssBytes": 47693824
+              },
+              "utility": {
+                "count": 1,
+                "rssBytes": 42549248
+              },
+              "renderer": {
+                "count": 1,
+                "rssBytes": 348749824
+              }
+            },
+            "totalRssBytes": 540311552
+          },
+          {
+            "elapsedMs": 34157,
+            "roles": {
+              "browser": {
+                "count": 1,
+                "rssBytes": 96223232
+              },
+              "gpu": {
+                "count": 1,
+                "rssBytes": 47333376
+              },
+              "utility": {
+                "count": 1,
+                "rssBytes": 42221568
+              },
+              "renderer": {
+                "count": 1,
+                "rssBytes": 349913088
+              }
+            },
+            "totalRssBytes": 535691264
+          },
+          {
+            "elapsedMs": 35240,
+            "roles": {
+              "browser": {
+                "count": 1,
+                "rssBytes": 96845824
+              },
+              "gpu": {
+                "count": 1,
+                "rssBytes": 47333376
+              },
+              "utility": {
+                "count": 1,
+                "rssBytes": 42221568
+              },
+              "renderer": {
+                "count": 1,
+                "rssBytes": 345030656
+              }
+            },
+            "totalRssBytes": 531431424
+          },
+          {
+            "elapsedMs": 35960,
+            "roles": {
+              "browser": {
+                "count": 1,
+                "rssBytes": 99270656
+              },
+              "gpu": {
+                "count": 1,
+                "rssBytes": 47333376
+              },
+              "utility": {
+                "count": 1,
+                "rssBytes": 42221568
+              },
+              "renderer": {
+                "count": 1,
+                "rssBytes": 208175104
+              }
+            },
+            "totalRssBytes": 397000704
+          },
+          {
+            "elapsedMs": 36019,
+            "roles": {
+              "browser": {
+                "count": 1,
+                "rssBytes": 99270656
+              },
+              "gpu": {
+                "count": 1,
+                "rssBytes": 47333376
+              },
+              "utility": {
+                "count": 1,
+                "rssBytes": 42221568
+              },
+              "renderer": {
+                "count": 1,
+                "rssBytes": 208175104
+              }
+            },
+            "totalRssBytes": 397000704
+          },
+          {
+            "elapsedMs": 36147,
+            "roles": {
+              "browser": {
+                "count": 1,
+                "rssBytes": 99270656
+              },
+              "gpu": {
+                "count": 1,
+                "rssBytes": 47333376
+              },
+              "utility": {
+                "count": 1,
+                "rssBytes": 42287104
+              },
+              "renderer": {
+                "count": 1,
+                "rssBytes": 222986240
+              }
+            },
+            "totalRssBytes": 411877376
+          },
+          {
+            "elapsedMs": 37781,
+            "roles": {
+              "browser": {
+                "count": 1,
+                "rssBytes": 90832896
+              },
+              "gpu": {
+                "count": 1,
+                "rssBytes": 47398912
+              },
+              "utility": {
+                "count": 1,
+                "rssBytes": 42172416
+              },
+              "renderer": {
+                "count": 1,
+                "rssBytes": 301842432
+              }
+            },
+            "totalRssBytes": 482246656
+          },
+          {
+            "elapsedMs": 38181,
+            "roles": {
+              "browser": {
+                "count": 1,
+                "rssBytes": 87506944
+              },
+              "gpu": {
+                "count": 1,
+                "rssBytes": 46989312
+              },
+              "utility": {
+                "count": 1,
+                "rssBytes": 42123264
+              },
+              "renderer": {
+                "count": 1,
+                "rssBytes": 300302336
+              }
+            },
+            "totalRssBytes": 476921856
+          },
+          {
+            "elapsedMs": 39177,
+            "roles": {
+              "browser": {
+                "count": 1,
+                "rssBytes": 90079232
+              },
+              "gpu": {
+                "count": 1,
+                "rssBytes": 47038464
+              },
+              "utility": {
+                "count": 1,
+                "rssBytes": 42221568
+              },
+              "renderer": {
+                "count": 1,
+                "rssBytes": 338165760
+              }
+            },
+            "totalRssBytes": 517505024
+          },
+          {
+            "elapsedMs": 40152,
+            "roles": {
+              "browser": {
+                "count": 1,
+                "rssBytes": 92274688
+              },
+              "gpu": {
+                "count": 1,
+                "rssBytes": 47054848
+              },
+              "utility": {
+                "count": 1,
+                "rssBytes": 42237952
+              },
+              "renderer": {
+                "count": 1,
+                "rssBytes": 334364672
+              }
+            },
+            "totalRssBytes": 515932160
+          },
+          {
+            "elapsedMs": 41173,
+            "roles": {
+              "browser": {
+                "count": 1,
+                "rssBytes": 96141312
+              },
+              "gpu": {
+                "count": 1,
+                "rssBytes": 47054848
+              },
+              "utility": {
+                "count": 1,
+                "rssBytes": 42270720
+              },
+              "renderer": {
+                "count": 1,
+                "rssBytes": 330383360
+              }
+            },
+            "totalRssBytes": 515850240
+          },
+          {
+            "elapsedMs": 42170,
+            "roles": {
+              "browser": {
+                "count": 1,
+                "rssBytes": 97107968
+              },
+              "gpu": {
+                "count": 1,
+                "rssBytes": 47054848
+              },
+              "utility": {
+                "count": 1,
+                "rssBytes": 42270720
+              },
+              "renderer": {
+                "count": 1,
+                "rssBytes": 336756736
+              }
+            },
+            "totalRssBytes": 523190272
+          },
+          {
+            "elapsedMs": 43176,
+            "roles": {
+              "browser": {
+                "count": 1,
+                "rssBytes": 98041856
+              },
+              "gpu": {
+                "count": 1,
+                "rssBytes": 47054848
+              },
+              "utility": {
+                "count": 1,
+                "rssBytes": 42270720
+              },
+              "renderer": {
+                "count": 1,
+                "rssBytes": 337936384
+              }
+            },
+            "totalRssBytes": 525303808
+          },
+          {
+            "elapsedMs": 43819,
+            "roles": {
+              "browser": {
+                "count": 1,
+                "rssBytes": 98811904
+              },
+              "gpu": {
+                "count": 1,
+                "rssBytes": 47054848
+              },
+              "utility": {
+                "count": 1,
+                "rssBytes": 42270720
+              },
+              "renderer": {
+                "count": 1,
+                "rssBytes": 203063296
+              }
+            },
+            "totalRssBytes": 391200768
+          },
+          {
+            "elapsedMs": 43876,
+            "roles": {
+              "browser": {
+                "count": 1,
+                "rssBytes": 98811904
+              },
+              "gpu": {
+                "count": 1,
+                "rssBytes": 47054848
+              },
+              "utility": {
+                "count": 1,
+                "rssBytes": 42270720
+              },
+              "renderer": {
+                "count": 1,
+                "rssBytes": 203063296
+              }
+            },
+            "totalRssBytes": 391200768
+          },
+          {
+            "elapsedMs": 44142,
+            "roles": {
+              "browser": {
+                "count": 1,
+                "rssBytes": 98942976
+              },
+              "gpu": {
+                "count": 1,
+                "rssBytes": 47054848
+              },
+              "utility": {
+                "count": 1,
+                "rssBytes": 42303488
+              },
+              "renderer": {
+                "count": 1,
+                "rssBytes": 278216704
+              }
+            },
+            "totalRssBytes": 466518016
+          },
+          {
+            "elapsedMs": 45154,
+            "roles": {
+              "browser": {
+                "count": 1,
+                "rssBytes": 100646912
+              },
+              "gpu": {
+                "count": 1,
+                "rssBytes": 47071232
+              },
+              "utility": {
+                "count": 1,
+                "rssBytes": 42303488
+              },
+              "renderer": {
+                "count": 1,
+                "rssBytes": 333561856
+              }
+            },
+            "totalRssBytes": 523583488
+          },
+          {
+            "elapsedMs": 46203,
+            "roles": {
+              "browser": {
+                "count": 1,
+                "rssBytes": 101826560
+              },
+              "gpu": {
+                "count": 1,
+                "rssBytes": 47071232
+              },
+              "utility": {
+                "count": 1,
+                "rssBytes": 42631168
+              },
+              "renderer": {
+                "count": 1,
+                "rssBytes": 336183296
+              }
+            },
+            "totalRssBytes": 527712256
+          },
+          {
+            "elapsedMs": 47177,
+            "roles": {
+              "browser": {
+                "count": 1,
+                "rssBytes": 101826560
+              },
+              "gpu": {
+                "count": 1,
+                "rssBytes": 47071232
+              },
+              "utility": {
+                "count": 1,
+                "rssBytes": 42352640
+              },
+              "renderer": {
+                "count": 1,
+                "rssBytes": 345997312
+              }
+            },
+            "totalRssBytes": 537247744
+          },
+          {
+            "elapsedMs": 48182,
+            "roles": {
+              "browser": {
+                "count": 1,
+                "rssBytes": 101826560
+              },
+              "gpu": {
+                "count": 1,
+                "rssBytes": 47071232
+              },
+              "utility": {
+                "count": 1,
+                "rssBytes": 42352640
+              },
+              "renderer": {
+                "count": 1,
+                "rssBytes": 352174080
+              }
+            },
+            "totalRssBytes": 543424512
+          },
+          {
+            "elapsedMs": 49164,
+            "roles": {
+              "browser": {
+                "count": 1,
+                "rssBytes": 102137856
+              },
+              "gpu": {
+                "count": 1,
+                "rssBytes": 47120384
+              },
+              "utility": {
+                "count": 1,
+                "rssBytes": 42369024
+              },
+              "renderer": {
+                "count": 1,
+                "rssBytes": 356089856
+              }
+            },
+            "totalRssBytes": 547717120
+          },
+          {
+            "elapsedMs": 50182,
+            "roles": {
+              "browser": {
+                "count": 1,
+                "rssBytes": 102285312
+              },
+              "gpu": {
+                "count": 1,
+                "rssBytes": 47120384
+              },
+              "utility": {
+                "count": 1,
+                "rssBytes": 42369024
+              },
+              "renderer": {
+                "count": 1,
+                "rssBytes": 344768512
+              }
+            },
+            "totalRssBytes": 536543232
+          },
+          {
+            "elapsedMs": 50699,
+            "roles": {
+              "browser": {
+                "count": 1,
+                "rssBytes": 106070016
+              },
+              "gpu": {
+                "count": 1,
+                "rssBytes": 47120384
+              },
+              "utility": {
+                "count": 1,
+                "rssBytes": 42369024
+              },
+              "renderer": {
+                "count": 1,
+                "rssBytes": 209600512
+              }
+            },
+            "totalRssBytes": 405159936
+          },
+          {
+            "elapsedMs": 50751,
+            "roles": {
+              "browser": {
+                "count": 1,
+                "rssBytes": 106070016
+              },
+              "gpu": {
+                "count": 1,
+                "rssBytes": 47120384
+              },
+              "utility": {
+                "count": 1,
+                "rssBytes": 42369024
+              },
+              "renderer": {
+                "count": 1,
+                "rssBytes": 209600512
+              }
+            },
+            "totalRssBytes": 405159936
+          },
+          {
+            "elapsedMs": 51180,
+            "roles": {
+              "browser": {
+                "count": 1,
+                "rssBytes": 106070016
+              },
+              "gpu": {
+                "count": 1,
+                "rssBytes": 47120384
+              },
+              "utility": {
+                "count": 1,
+                "rssBytes": 42369024
+              },
+              "renderer": {
+                "count": 1,
+                "rssBytes": 274726912
+              }
+            },
+            "totalRssBytes": 470286336
+          },
+          {
+            "elapsedMs": 52169,
+            "roles": {
+              "browser": {
+                "count": 1,
+                "rssBytes": 106086400
+              },
+              "gpu": {
+                "count": 1,
+                "rssBytes": 47120384
+              },
+              "utility": {
+                "count": 1,
+                "rssBytes": 42369024
+              },
+              "renderer": {
+                "count": 1,
+                "rssBytes": 334938112
+              }
+            },
+            "totalRssBytes": 530513920
+          },
+          {
+            "elapsedMs": 53162,
+            "roles": {
+              "browser": {
+                "count": 1,
+                "rssBytes": 106102784
+              },
+              "gpu": {
+                "count": 1,
+                "rssBytes": 47120384
+              },
+              "utility": {
+                "count": 1,
+                "rssBytes": 42385408
+              },
+              "renderer": {
+                "count": 1,
+                "rssBytes": 343228416
+              }
+            },
+            "totalRssBytes": 538836992
+          },
+          {
+            "elapsedMs": 54167,
+            "roles": {
+              "browser": {
+                "count": 1,
+                "rssBytes": 106135552
+              },
+              "gpu": {
+                "count": 1,
+                "rssBytes": 47120384
+              },
+              "utility": {
+                "count": 1,
+                "rssBytes": 42385408
+              },
+              "renderer": {
+                "count": 1,
+                "rssBytes": 354172928
+              }
+            },
+            "totalRssBytes": 549814272
+          },
+          {
+            "elapsedMs": 55205,
+            "roles": {
+              "browser": {
+                "count": 1,
+                "rssBytes": 106201088
+              },
+              "gpu": {
+                "count": 1,
+                "rssBytes": 47120384
+              },
+              "utility": {
+                "count": 1,
+                "rssBytes": 42385408
+              },
+              "renderer": {
+                "count": 1,
+                "rssBytes": 348160000
+              }
+            },
+            "totalRssBytes": 543866880
+          },
+          {
+            "elapsedMs": 56189,
+            "roles": {
+              "browser": {
+                "count": 1,
+                "rssBytes": 108625920
+              },
+              "gpu": {
+                "count": 1,
+                "rssBytes": 47120384
+              },
+              "utility": {
+                "count": 1,
+                "rssBytes": 42418176
+              },
+              "renderer": {
+                "count": 1,
+                "rssBytes": 354533376
+              }
+            },
+            "totalRssBytes": 552697856
+          },
+          {
+            "elapsedMs": 57183,
+            "roles": {
+              "browser": {
+                "count": 1,
+                "rssBytes": 109723648
+              },
+              "gpu": {
+                "count": 1,
+                "rssBytes": 47120384
+              },
+              "utility": {
+                "count": 1,
+                "rssBytes": 42434560
+              },
+              "renderer": {
+                "count": 1,
+                "rssBytes": 353173504
+              }
+            },
+            "totalRssBytes": 552452096
+          },
+          {
+            "elapsedMs": 57380,
+            "roles": {
+              "browser": {
+                "count": 1,
+                "rssBytes": 109723648
+              },
+              "gpu": {
+                "count": 1,
+                "rssBytes": 47120384
+              },
+              "utility": {
+                "count": 1,
+                "rssBytes": 42434560
+              },
+              "renderer": {
+                "count": 1,
+                "rssBytes": 210829312
+              }
+            },
+            "totalRssBytes": 410107904
+          },
+          {
+            "elapsedMs": 57438,
+            "roles": {
+              "browser": {
+                "count": 1,
+                "rssBytes": 109723648
+              },
+              "gpu": {
+                "count": 1,
+                "rssBytes": 47120384
+              },
+              "utility": {
+                "count": 1,
+                "rssBytes": 42434560
+              },
+              "renderer": {
+                "count": 1,
+                "rssBytes": 210829312
+              }
+            },
+            "totalRssBytes": 410107904
+          },
+          {
+            "elapsedMs": 58675,
+            "roles": {
+              "browser": {
+                "count": 1,
+                "rssBytes": 101138432
+              },
+              "gpu": {
+                "count": 1,
+                "rssBytes": 47005696
+              },
+              "utility": {
+                "count": 1,
+                "rssBytes": 42401792
+              },
+              "renderer": {
+                "count": 1,
+                "rssBytes": 191447040
+              }
+            },
+            "totalRssBytes": 381992960
+          },
+          {
+            "elapsedMs": 59863,
+            "roles": {
+              "browser": {
+                "count": 1,
+                "rssBytes": 42074112
+              },
+              "gpu": {
+                "count": 1,
+                "rssBytes": 18055168
+              },
+              "utility": {
+                "count": 1,
+                "rssBytes": 15974400
+              },
+              "renderer": {
+                "count": 1,
+                "rssBytes": 155254784
+              }
+            },
+            "totalRssBytes": 231358464
+          },
+          {
+            "elapsedMs": 60310,
+            "roles": {
+              "browser": {
+                "count": 1,
+                "rssBytes": 63995904
+              },
+              "gpu": {
+                "count": 1,
+                "rssBytes": 20168704
+              },
+              "utility": {
+                "count": 1,
+                "rssBytes": 28966912
+              },
+              "renderer": {
+                "count": 1,
+                "rssBytes": 192987136
+              }
+            },
+            "totalRssBytes": 306118656
+          },
+          {
+            "elapsedMs": 61206,
+            "roles": {
+              "browser": {
+                "count": 1,
+                "rssBytes": 81362944
+              },
+              "gpu": {
+                "count": 1,
+                "rssBytes": 21807104
+              },
+              "utility": {
+                "count": 1,
+                "rssBytes": 29474816
+              },
+              "renderer": {
+                "count": 1,
+                "rssBytes": 313769984
+              }
+            },
+            "totalRssBytes": 446414848
+          },
+          {
+            "elapsedMs": 62217,
+            "roles": {
+              "browser": {
+                "count": 1,
+                "rssBytes": 81805312
+              },
+              "gpu": {
+                "count": 1,
+                "rssBytes": 21823488
+              },
+              "utility": {
+                "count": 1,
+                "rssBytes": 29589504
+              },
+              "renderer": {
+                "count": 1,
+                "rssBytes": 309084160
+              }
+            },
+            "totalRssBytes": 442302464
+          },
+          {
+            "elapsedMs": 63236,
+            "roles": {
+              "browser": {
+                "count": 1,
+                "rssBytes": 82034688
+              },
+              "gpu": {
+                "count": 1,
+                "rssBytes": 22102016
+              },
+              "utility": {
+                "count": 1,
+                "rssBytes": 29933568
+              },
+              "renderer": {
+                "count": 1,
+                "rssBytes": 322158592
+              }
+            },
+            "totalRssBytes": 456228864
+          },
+          {
+            "elapsedMs": 64708,
+            "roles": {
+              "browser": {
+                "count": 1,
+                "rssBytes": 76447744
+              },
+              "gpu": {
+                "count": 1,
+                "rssBytes": 22315008
+              },
+              "utility": {
+                "count": 1,
+                "rssBytes": 29491200
+              },
+              "renderer": {
+                "count": 1,
+                "rssBytes": 295714816
+              }
+            },
+            "totalRssBytes": 423968768
+          },
+          {
+            "elapsedMs": 65219,
+            "roles": {
+              "browser": {
+                "count": 1,
+                "rssBytes": 66174976
+              },
+              "gpu": {
+                "count": 1,
+                "rssBytes": 21069824
+              },
+              "utility": {
+                "count": 1,
+                "rssBytes": 28803072
+              },
+              "renderer": {
+                "count": 1,
+                "rssBytes": 300204032
+              }
+            },
+            "totalRssBytes": 416251904
+          },
+          {
+            "elapsedMs": 66303,
+            "roles": {
+              "browser": {
+                "count": 1,
+                "rssBytes": 77201408
+              },
+              "gpu": {
+                "count": 1,
+                "rssBytes": 21086208
+              },
+              "utility": {
+                "count": 1,
+                "rssBytes": 28786688
+              },
+              "renderer": {
+                "count": 1,
+                "rssBytes": 316620800
+              }
+            },
+            "totalRssBytes": 443695104
+          },
+          {
+            "elapsedMs": 67456,
+            "roles": {
+              "browser": {
+                "count": 1,
+                "rssBytes": 73531392
+              },
+              "gpu": {
+                "count": 1,
+                "rssBytes": 21331968
+              },
+              "utility": {
+                "count": 1,
+                "rssBytes": 28786688
+              },
+              "renderer": {
+                "count": 1,
+                "rssBytes": 294633472
+              }
+            },
+            "totalRssBytes": 418283520
+          },
+          {
+            "elapsedMs": 68248,
+            "roles": {
+              "browser": {
+                "count": 1,
+                "rssBytes": 76562432
+              },
+              "gpu": {
+                "count": 1,
+                "rssBytes": 21413888
+              },
+              "utility": {
+                "count": 1,
+                "rssBytes": 29097984
+              },
+              "renderer": {
+                "count": 1,
+                "rssBytes": 321290240
+              }
+            },
+            "totalRssBytes": 448364544
+          },
+          {
+            "elapsedMs": 69292,
+            "roles": {
+              "browser": {
+                "count": 1,
+                "rssBytes": 77004800
+              },
+              "gpu": {
+                "count": 1,
+                "rssBytes": 21479424
+              },
+              "utility": {
+                "count": 1,
+                "rssBytes": 29097984
+              },
+              "renderer": {
+                "count": 1,
+                "rssBytes": 314884096
+              }
+            },
+            "totalRssBytes": 442466304
+          },
+          {
+            "elapsedMs": 69474,
+            "roles": {
+              "browser": {
+                "count": 1,
+                "rssBytes": 77037568
+              },
+              "gpu": {
+                "count": 1,
+                "rssBytes": 21479424
+              },
+              "utility": {
+                "count": 1,
+                "rssBytes": 29097984
+              },
+              "renderer": {
+                "count": 1,
+                "rssBytes": 182763520
+              }
+            },
+            "totalRssBytes": 310378496
+          },
+          {
+            "elapsedMs": 69537,
+            "roles": {
+              "browser": {
+                "count": 1,
+                "rssBytes": 77037568
+              },
+              "gpu": {
+                "count": 1,
+                "rssBytes": 21479424
+              },
+              "utility": {
+                "count": 1,
+                "rssBytes": 29097984
+              },
+              "renderer": {
+                "count": 1,
+                "rssBytes": 182763520
+              }
+            },
+            "totalRssBytes": 310378496
+          },
+          {
+            "elapsedMs": 70269,
+            "roles": {
+              "browser": {
+                "count": 1,
+                "rssBytes": 77103104
+              },
+              "gpu": {
+                "count": 1,
+                "rssBytes": 21479424
+              },
+              "utility": {
+                "count": 1,
+                "rssBytes": 29097984
+              },
+              "renderer": {
+                "count": 1,
+                "rssBytes": 260227072
+              }
+            },
+            "totalRssBytes": 387907584
+          },
+          {
+            "elapsedMs": 71657,
+            "roles": {
+              "browser": {
+                "count": 1,
+                "rssBytes": 63520768
+              },
+              "gpu": {
+                "count": 1,
+                "rssBytes": 21430272
+              },
+              "utility": {
+                "count": 1,
+                "rssBytes": 29081600
+              },
+              "renderer": {
+                "count": 1,
+                "rssBytes": 242483200
+              }
+            },
+            "totalRssBytes": 356515840
+          },
+          {
+            "elapsedMs": 72224,
+            "roles": {
+              "browser": {
+                "count": 1,
+                "rssBytes": 70746112
+              },
+              "gpu": {
+                "count": 1,
+                "rssBytes": 21053440
+              },
+              "utility": {
+                "count": 1,
+                "rssBytes": 29081600
+              },
+              "renderer": {
+                "count": 1,
+                "rssBytes": 289619968
+              }
+            },
+            "totalRssBytes": 410501120
+          },
+          {
+            "elapsedMs": 74105,
+            "roles": {
+              "browser": {
+                "count": 1,
+                "rssBytes": 71221248
+              },
+              "gpu": {
+                "count": 1,
+                "rssBytes": 21364736
+              },
+              "utility": {
+                "count": 1,
+                "rssBytes": 29097984
+              },
+              "renderer": {
+                "count": 1,
+                "rssBytes": 307281920
+              }
+            },
+            "totalRssBytes": 428965888
+          },
+          {
+            "elapsedMs": 74281,
+            "roles": {
+              "browser": {
+                "count": 1,
+                "rssBytes": 40599552
+              },
+              "gpu": {
+                "count": 1,
+                "rssBytes": 19709952
+              },
+              "utility": {
+                "count": 1,
+                "rssBytes": 17940480
+              },
+              "renderer": {
+                "count": 1,
+                "rssBytes": 60850176
+              }
+            },
+            "totalRssBytes": 139100160
+          },
+          {
+            "elapsedMs": 75269,
+            "roles": {
+              "browser": {
+                "count": 1,
+                "rssBytes": 50593792
+              },
+              "gpu": {
+                "count": 1,
+                "rssBytes": 20316160
+              },
+              "utility": {
+                "count": 1,
+                "rssBytes": 24428544
+              },
+              "renderer": {
+                "count": 1,
+                "rssBytes": 112852992
+              }
+            },
+            "totalRssBytes": 208191488
+          },
+          {
+            "elapsedMs": 76403,
+            "roles": {
+              "browser": {
+                "count": 1,
+                "rssBytes": 65994752
+              },
+              "gpu": {
+                "count": 1,
+                "rssBytes": 20545536
+              },
+              "utility": {
+                "count": 1,
+                "rssBytes": 28770304
+              },
+              "renderer": {
+                "count": 1,
+                "rssBytes": 299499520
+              }
+            },
+            "totalRssBytes": 414810112
+          },
+          {
+            "elapsedMs": 77283,
+            "roles": {
+              "browser": {
+                "count": 1,
+                "rssBytes": 67469312
+              },
+              "gpu": {
+                "count": 1,
+                "rssBytes": 20545536
+              },
+              "utility": {
+                "count": 1,
+                "rssBytes": 28770304
+              },
+              "renderer": {
+                "count": 1,
+                "rssBytes": 312688640
+              }
+            },
+            "totalRssBytes": 429473792
+          },
+          {
+            "elapsedMs": 78359,
+            "roles": {
+              "browser": {
+                "count": 1,
+                "rssBytes": 68337664
+              },
+              "gpu": {
+                "count": 1,
+                "rssBytes": 20512768
+              },
+              "utility": {
+                "count": 1,
+                "rssBytes": 28786688
+              },
+              "renderer": {
+                "count": 1,
+                "rssBytes": 319389696
+              }
+            },
+            "totalRssBytes": 437026816
+          },
+          {
+            "elapsedMs": 79278,
+            "roles": {
+              "browser": {
+                "count": 1,
+                "rssBytes": 69287936
+              },
+              "gpu": {
+                "count": 1,
+                "rssBytes": 20938752
+              },
+              "utility": {
+                "count": 1,
+                "rssBytes": 28803072
+              },
+              "renderer": {
+                "count": 1,
+                "rssBytes": 317472768
+              }
+            },
+            "totalRssBytes": 436502528
+          },
+          {
+            "elapsedMs": 80288,
+            "roles": {
+              "browser": {
+                "count": 1,
+                "rssBytes": 70959104
+              },
+              "gpu": {
+                "count": 1,
+                "rssBytes": 20938752
+              },
+              "utility": {
+                "count": 1,
+                "rssBytes": 28803072
+              },
+              "renderer": {
+                "count": 1,
+                "rssBytes": 319848448
+              }
+            },
+            "totalRssBytes": 440549376
+          },
+          {
+            "elapsedMs": 80722,
+            "roles": {
+              "browser": {
+                "count": 1,
+                "rssBytes": 73334784
+              },
+              "gpu": {
+                "count": 1,
+                "rssBytes": 20938752
+              },
+              "utility": {
+                "count": 1,
+                "rssBytes": 28803072
+              },
+              "renderer": {
+                "count": 1,
+                "rssBytes": 180649984
+              }
+            },
+            "totalRssBytes": 303726592
+          },
+          {
+            "elapsedMs": 80800,
+            "roles": {
+              "browser": {
+                "count": 1,
+                "rssBytes": 73334784
+              },
+              "gpu": {
+                "count": 1,
+                "rssBytes": 20938752
+              },
+              "utility": {
+                "count": 1,
+                "rssBytes": 28803072
+              },
+              "renderer": {
+                "count": 1,
+                "rssBytes": 180649984
+              }
+            },
+            "totalRssBytes": 303726592
+          },
+          {
+            "elapsedMs": 80943,
+            "roles": {
+              "browser": {
+                "count": 1,
+                "rssBytes": 82952192
+              },
+              "gpu": {
+                "count": 1,
+                "rssBytes": 31686656
+              },
+              "utility": {
+                "count": 1,
+                "rssBytes": 32505856
+              }
+            },
+            "totalRssBytes": 147144704
+          }
+        ],
+        "errors": []
+      }
+    }
+  ],
+  "artifacts": [
+    {
+      "file": "index.html",
+      "sha256": "df803a043d5203e3503649dfbe7b373569f273c5af860bc838286b8a545f6f2f"
+    },
+    {
+      "file": "assets/backup-verifier.worker-BkZ1t7tg.js",
+      "sha256": "d104e4c68e5317d6da75ea13cdd64aa6d381fc9594a98636ec02dd6e309f41b7"
+    },
+    {
+      "file": "assets/engine.worker-DpUGKA1M.js",
+      "sha256": "2e299e3999eef71be83cebdfd75efd3a885b134d20cba880f6baab95f2705f00"
+    },
+    {
+      "file": "assets/file.worker-BA47DdkX.js",
+      "sha256": "e1a684fa9baea4a5186bbce4d41fa2cc7bc10db841e767e8adee5c6ec470bf71"
+    },
+    {
+      "file": "assets/icon.svg",
+      "sha256": "97b531f11fbbcbb9139eb2466a7d00a8c837fbb48652a2aca9feafa4efb62c8b"
+    },
+    {
+      "file": "assets/index-5V-YnKOl.js",
+      "sha256": "c89d6ef4a10c23a76b10a89b0d8e19ec0fe7941ed3ceeb55d1872d2f46a3fb62"
+    },
+    {
+      "file": "assets/index-BG3Gl5mf.css",
+      "sha256": "7c8ab57c0071b3c09ee8cce16917bb5c01c17da94b689e8712a6da979450f33c"
+    },
+    {
+      "file": "assets/logo-dark.svg",
+      "sha256": "6f5d7e96d0f013b451d6a086a259c1c331c54f66d0589f2bcde4d975deab15b6"
+    },
+    {
+      "file": "assets/logo.svg",
+      "sha256": "4af3263647bce5596c22e7d3a8dc1a9c58defc9b68473fb2c209ae4360988b09"
+    },
+    {
+      "file": "assets/social-preview.png",
+      "sha256": "6388166dcd8d1b496d3217fd4b78371e5f8631120465d383a76d52e8abb61c06"
+    },
+    {
+      "file": "assets/xlsx-export.worker-B_kYGaFj.js",
+      "sha256": "4f832a8763bdc90ac2b57d9f24781fd18bec1281ad7dbfa53947075a5c0a9abb"
+    }
+  ],
+  "finishedAt": "2026-12-12T16:33:32.465Z"
+}
