@@ -259,6 +259,7 @@ export function serveWorker(scope: {
                 args[5],
                 args[6],
                 args[7],
+                args[8],
               );
               break;
             case 'previewReplaceText':

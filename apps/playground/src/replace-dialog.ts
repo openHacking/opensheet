@@ -23,7 +23,12 @@ export function showReplaceDialog(
     watchWorkbook: (listener: () => void) => () => void;
     executeWithValidationReview: OpenSheet['commands']['executeWithValidationReview'];
   },
-  initialOptions: { withinSelection: boolean; wholeCell: boolean; caseSensitive: boolean },
+  initialOptions: {
+    withinSelection: boolean;
+    wholeCell: boolean;
+    caseSensitive: boolean;
+    visibleFind: boolean;
+  },
 ) {
   const baseRevision = book.revision;
   const form = document.createElement('form');
@@ -232,10 +237,18 @@ export function showReplaceDialog(
     field(`Within selection (${rangeAddress(range)})`, scope),
     field('Match whole cell', wholeCell),
     field('Match case', matchCase),
-    status,
-    preview,
-    save,
   );
+  if (initialOptions.visibleFind) {
+    const sheet = book.sheetData(sheetId);
+    const hidden = (axis: Record<string, { hidden?: boolean; size?: number }>) =>
+      Object.values(axis).some((entry) => entry.hidden || entry.size === 0);
+    if (book.filteredRows(sheetId).length || hidden(sheet.rows) || hidden(sheet.columns)) {
+      const scopeNote = document.createElement('p');
+      scopeNote.textContent = 'Replace includes hidden and filtered cells in the chosen range.';
+      form.append(scopeNote);
+    }
+  }
+  form.append(status, preview, save);
   modal('Replace text', form);
   if (!book.isReadOnly) (query.value ? replacement : query).focus();
 }

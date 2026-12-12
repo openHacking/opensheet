@@ -1736,6 +1736,7 @@ export class Workbook {
       range?: Rect;
       caseSensitive?: boolean;
       wholeCell?: boolean;
+      visibleOnly?: boolean;
     } = {},
   ) {
     assert(
@@ -1745,8 +1746,8 @@ export class Workbook {
     );
     const signal = options.signal;
     validateAbortSignal(signal, 'Invalid search abort signal');
-    const { direction, caseSensitive, wholeCell } = options;
-    validateSearchArguments(sheet, query, after, direction, caseSensitive, wholeCell);
+    const { direction, caseSensitive, wholeCell, visibleOnly } = options;
+    validateSearchArguments(sheet, query, after, direction, caseSensitive, wholeCell, visibleOnly);
     const range = validateSearchRange(options.range);
     if (range) {
       const target = this.getSheetById(sheet);
@@ -1755,7 +1756,7 @@ export class Workbook {
     }
     return this.rpc(
       'search',
-      [sheet, query, after, !!signal, direction, range, caseSensitive, wholeCell],
+      [sheet, query, after, !!signal, direction, range, caseSensitive, wholeCell, visibleOnly],
       [],
       signal,
     ) as Promise<{ match?: { row: number; column: number }; count: number }>;

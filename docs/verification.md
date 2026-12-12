@@ -1,5 +1,11 @@
 # Verification
 
+## Find in visible worksheet cells (2026-12-13)
+
+Playground Find now skips hidden and filtered rows, hidden columns and zero-size axes. A merged cell can still match when part of the merged rectangle is visible. **Include hidden cells** restores the full-sheet search behavior and resets the current result. The public search API keeps its existing default and accepts `visibleOnly: true` for this view. Replace covers all cells in its chosen scope and explains that distinction when opened from a visible search on a sheet with hidden cells.
+
+The baseline selected hidden A2. Chromium, Firefox and WebKit now reach visible C5, the partly visible D6:E7 merge and A9. Tests cover forward and reverse wrapping, the inclusive toggle, a scoped merge-anchor match, and visibility changes after an edit, undo and reopen. The keyboard test uses a 390-pixel viewport. [Browser regression](../tests/e2e/find-visibility.spec.ts).
+
 ## Keyboard paging in Table view (2026-12-13)
 
 The playground's read-only Table view opens on the page containing the current cell. Pages expose the worksheet's row and column headers and read up to 50 rows by 20 columns of formatted display values. Previous and next controls page independently along each axis and retain focus at either boundary. A pending read is canceled on close or supersession. If the workbook changes while focus is inside the table, the view clears the page and returns focus to Close.

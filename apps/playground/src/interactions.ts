@@ -70,7 +70,7 @@ export function createInteractions(
     | undefined;
   const findInput = $<HTMLInputElement>('find');
   let composingSearch = false;
-  const matching = { caseSensitive: false, wholeCell: false };
+  const matching = { caseSensitive: false, wholeCell: false, includeHidden: false };
   const scopeButton = $<HTMLButtonElement>('find-scope');
   const searchRegion = findInput.parentElement!;
   const pendingMessage = 'Searching… Press Escape to cancel.';
@@ -184,7 +184,14 @@ export function createInteractions(
         selection.sheetId,
         query,
         continuation ? state.foundIndex : -1,
-        { signal: controller.signal, direction, range: searchScope?.range, ...matching },
+        {
+          signal: controller.signal,
+          direction,
+          range: searchScope?.range,
+          caseSensitive: matching.caseSensitive,
+          wholeCell: matching.wholeCell,
+          visibleOnly: !matching.includeHidden,
+        },
       );
       if (!current()) return;
       if (!result.match) {
@@ -239,6 +246,7 @@ export function createInteractions(
   for (const [id, option] of [
     ['find-match-case', 'caseSensitive'],
     ['find-whole-cell', 'wholeCell'],
+    ['find-include-hidden', 'includeHidden'],
   ] as const) {
     const button = $<HTMLButtonElement>(id);
     bindings.on(button, 'click', () => {
@@ -338,6 +346,7 @@ export function createInteractions(
         withinSelection: !!scope,
         wholeCell: matching.wholeCell,
         caseSensitive: findInput.value ? matching.caseSensitive : true,
+        visibleFind: !!findInput.value && !matching.includeHidden,
       },
     );
   });

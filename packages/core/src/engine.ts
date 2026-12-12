@@ -3,6 +3,7 @@ import { setSheetPrintSettings } from './print-settings.js';
 import type { PrintSettings } from './print-settings-schema.js';
 import { yieldToTask } from './task-yield.js';
 import { validateSearchArguments, validateSearchRange } from './search-validation.js';
+import { searchVisibility } from './search-visibility.js';
 import {
   sameScanRange,
   scanPageBands,
@@ -358,6 +359,7 @@ export class Engine {
       scope: string;
       caseSensitive: boolean;
       wholeCell: boolean;
+      visibleOnly: boolean;
       positions: Uint32Array;
     }
   >();
@@ -5368,9 +5370,18 @@ export class Engine {
     rangeInput?: Rect,
     caseSensitive = false,
     wholeCell = false,
+    visibleOnly = false,
   ) {
     this.check();
-    validateSearchArguments(sheetId, query, after, direction, caseSensitive, wholeCell);
+    validateSearchArguments(
+      sheetId,
+      query,
+      after,
+      direction,
+      caseSensitive,
+      wholeCell,
+      visibleOnly,
+    );
     assert(
       typeof cooperative === 'boolean',
       'INVALID_ARGUMENT',
@@ -5402,7 +5413,8 @@ export class Engine {
       cached.query === q &&
       cached.scope === scope &&
       cached.caseSensitive === caseSensitive &&
-      cached.wholeCell === wholeCell
+      cached.wholeCell === wholeCell &&
+      cached.visibleOnly === visibleOnly
     ) {
       const { positions } = cached;
       let low = 0,
@@ -5418,6 +5430,12 @@ export class Engine {
       );
     }
     let positions: number[] | undefined = q.length <= 1024 ? [] : undefined;
+    const isVisible = visibleOnly
+      ? searchVisibility(
+          sh,
+          Object.hasOwn(metadata.filtered, sheetId) ? metadata.filtered[sheetId] : [],
+        )
+      : undefined;
     // A zero-cache search would otherwise reread the same page for every
     // reference and persisted AST in a formula chain. Keep at most one
     // bounded page for this operation; it never enters the persistent cache.
@@ -5491,6 +5509,7 @@ export class Engine {
               column >= range.endColumn)
           )
             continue;
+          if (isVisible && !isVisible(row, column)) continue;
           const value =
             cell.input.type === 'formula'
               ? await calculate(sheetId, row, column)
@@ -5549,6 +5568,7 @@ export class Engine {
         scope,
         caseSensitive,
         wholeCell,
+        visibleOnly,
         positions: Uint32Array.from(positions).sort(),
       });
     return toResult(next ?? wrap, count);
