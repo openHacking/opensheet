@@ -1,5 +1,15 @@
 # Performance Lab protocol
 
+## Shared grid painting for readiness (2026-12-13)
+
+Grid readiness and ordinary invalidations now share one scheduled canvas draw. Each readiness caller still checks the workbook revision, sheet, zoom, scroll offsets and viewport size after the frame, and retries when its snapshot changed. Disposal settles callers waiting on a canceled frame. Readiness also reports the time spent waiting for the shared draw and the duration of that draw.
+
+A scheduled invalidation followed by two concurrent readiness calls produced three draws in the production build at `98f26b8` and one in the candidate build. Chromium 153, Firefox 155 and WebKit 26.6 all reproduced those counts. The browser regression verifies that both calls settle and report the shared paint duration. [Readiness tests](../tests/e2e/grid-ready-scroll-race.spec.ts).
+
+In a sequential million-cell Firefox comparison on one AC-powered Apple M4, the clean baseline ended on round one at 37.6 ms scroll P95. The working-tree candidate passed round one at 31.9 ms and ended on round two at 34.1 ms, above the 33 ms threshold. All measured rounds verified every generated value after reopen, dispersed edit undo/redo and 28,009 viewport checks. Edit P95 and reopen met their thresholds in both runs. Served assets were verified, and the Worker bundles matched byte for byte. The shared host's one-minute load average was 28.17 before the baseline and 18.76 before the candidate. The canvas draw count was reproducible across browsers. The Firefox capacity result still needs investigation. [Baseline samples](../benchmarks/capacity-shared-paint-2026-12-13-firefox-1m-baseline.json), [candidate samples](../benchmarks/capacity-shared-paint-2026-12-13-firefox-1m-candidate.json).
+
+A preliminary Firefox baseline ended after one round at 209 ms edit P95 and 244.3 ms scroll P95. The run overlapped a build and browser tests started for a disposal guard, so it is recorded separately from the sequential comparison. [Preliminary raw report](../benchmarks/capacity-shared-paint-2026-12-13-firefox-1m-baseline-preliminary.json).
+
 ## Production capacity on a shared Mac (2026-12-13)
 
 The clean `efc3eb7` worktree supplied one production build for all runs. The harness matched the served HTML and ten assets to the local build before and after each run. The tests ran serially in headless Chromium 153, Firefox 155 and WebKit 26.6 on one Apple M4 with 16 GiB RAM, AC power and a 256 MiB application storage budget. Operation tracing and CPU profiling were off for the capacity runs in the table. Chromium also sampled aggregate process RSS.

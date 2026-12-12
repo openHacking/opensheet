@@ -28,6 +28,14 @@ import {
   type ValidationReviewOptions,
 } from './validation-review.js';
 import { ValidationCellControl, type ValidationCellTarget } from './validation-cell-control.js';
+
+type PaintTiming = { start: number; end: number };
+type PaintWait = {
+  pending: Promise<PaintTiming | undefined>;
+  resolve: (timing?: PaintTiming) => void;
+  reject: (error: unknown) => void;
+};
+
 export class CanvasGrid {
   readonly element: HTMLDivElement;
   readonly scroller: HTMLDivElement;
@@ -53,6 +61,7 @@ export class CanvasGrid {
   private layoutState = new GridLayout();
   private conditionalStyles = new GridConditionalStyles();
   private raf = 0;
+  private paintWait?: PaintWait;
   private abort = new AbortController();
   private resize: ResizeObserver;
   private stop: () => void;
@@ -887,8 +896,33 @@ export class CanvasGrid {
     if (this.raf || this.disposed) return;
     this.raf = requestAnimationFrame(() => {
       this.raf = 0;
-      this.draw();
+      const wait = this.paintWait;
+      this.paintWait = undefined;
+      if (!wait) {
+        this.draw();
+        return;
+      }
+      try {
+        const start = performance.now();
+        this.draw();
+        wait.resolve({ start, end: performance.now() });
+      } catch (error) {
+        wait.reject(error);
+      }
     });
+  }
+  private waitForPaint() {
+    if (this.disposed) return Promise.resolve();
+    if (this.paintWait) return this.paintWait.pending;
+    let resolve!: PaintWait['resolve'];
+    let reject!: PaintWait['reject'];
+    const pending = new Promise<PaintTiming | undefined>((done, fail) => {
+      resolve = done;
+      reject = fail;
+    });
+    this.paintWait = { pending, resolve, reject };
+    this.schedule();
+    return pending;
   }
   private draw() {
     if (this.disposed) return;
@@ -1140,9 +1174,7 @@ export class CanvasGrid {
         timing.drawMs =
           0;
     }
-    const record = (
-      key: 'layoutMs' | 'previousFetchMs' | 'viewportFetchMs' | 'frameWaitMs' | 'drawMs',
-    ) => {
+    const record = (key: 'layoutMs' | 'previousFetchMs' | 'viewportFetchMs') => {
       if (!timing) return;
       const now = performance.now();
       timing[key] = timing[key]! + now - phaseStart;
@@ -1178,27 +1210,24 @@ export class CanvasGrid {
       const conditional = this.prepareConditionalViewport();
       if (conditional) await this.waitForFetch(conditional.request.pending);
       record('viewportFetchMs');
-      const painted = await new Promise<boolean>((resolve) =>
-        requestAnimationFrame(() => {
-          record('frameWaitMs');
-          if (this.disposed) return resolve(true);
-          if (
-            this.layoutState.dirty ||
-            this.sheetId !== sheet ||
-            this.book.revision !== revision ||
-            this.zoom !== zoom ||
-            this.scroller.scrollTop !== top ||
-            this.scroller.scrollLeft !== left ||
-            this.scroller.clientWidth !== width ||
-            this.scroller.clientHeight !== height
-          )
-            return resolve(false);
-          this.draw();
-          record('drawMs');
-          resolve(true);
-        }),
-      );
-      if (painted) return;
+      const painted = await this.waitForPaint();
+      if (this.disposed) return;
+      if (timing && painted) {
+        timing.frameWaitMs! += painted.start - phaseStart;
+        timing.drawMs! += painted.end - painted.start;
+        phaseStart = painted.end;
+      }
+      if (
+        !this.layoutState.dirty &&
+        this.sheetId === sheet &&
+        this.book.revision === revision &&
+        this.zoom === zoom &&
+        this.scroller.scrollTop === top &&
+        this.scroller.scrollLeft === left &&
+        this.scroller.clientWidth === width &&
+        this.scroller.clientHeight === height
+      )
+        return;
     }
   }
   startEditing(text?: string) {
@@ -1534,6 +1563,8 @@ export class CanvasGrid {
     this.stopDispose();
     this.resize.disconnect();
     cancelAnimationFrame(this.raf);
+    this.paintWait?.resolve();
+    this.paintWait = undefined;
     this.element.remove();
   }
 }

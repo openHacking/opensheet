@@ -1,5 +1,35 @@
 import { expect, test } from '@playwright/test';
 
+test('scheduled painting and concurrent readiness share one grid draw', async ({ page }) => {
+  await page.goto('/#budget');
+  await expect(page.locator('#scene-title')).toHaveText('Budget Simulator');
+  const result = await page.evaluate(async () => {
+    const grid = window.opensheet.getGrid()!;
+    await grid.ready();
+    const painter = grid as unknown as { draw(): void };
+    const draw = painter.draw;
+    let draws = 0;
+    painter.draw = function () {
+      draws++;
+      draw.call(this);
+    };
+    try {
+      const first: { frameWaitMs?: number; drawMs?: number } = {};
+      const second: typeof first = {};
+      grid.setReadOnly(true);
+      await Promise.all([grid.ready(first), grid.ready(second)]);
+      return { draws, first, second };
+    } finally {
+      painter.draw = draw;
+    }
+  });
+  expect(result.draws).toBe(1);
+  expect(result.first.frameWaitMs).toBeGreaterThanOrEqual(0);
+  expect(result.second.frameWaitMs).toBeGreaterThanOrEqual(0);
+  expect(result.first.drawMs).toBeGreaterThanOrEqual(0);
+  expect(result.second.drawMs).toBe(result.first.drawMs);
+});
+
 test('viewport loading skips an offscreen page and fetches a visible merge anchor', async ({
   page,
 }) => {
@@ -204,6 +234,36 @@ test('disposing a grid during the paint wait settles readiness', async ({ page }
     }
   });
   expect(result).toBe(true);
+});
+
+test('disposing a grid during a conditional style wait settles readiness', async ({ page }) => {
+  await page.goto('/#budget');
+  await expect(page.locator('#scene-title')).toHaveText('Budget Simulator');
+  const result = await page.evaluate(async () => {
+    const grid = window.opensheet.getGrid()!;
+    await grid.ready();
+    const internal = grid as unknown as {
+      prepareConditionalViewport(): { request: { pending: Promise<void> } } | undefined;
+      waitForFetch(fetch: Promise<void>): Promise<void>;
+    };
+    let enter!: () => void;
+    const entered = new Promise<void>((resolve) => {
+      enter = resolve;
+    });
+    const stalled = new Promise<void>(() => {});
+    const waitForFetch = internal.waitForFetch.bind(grid);
+    internal.prepareConditionalViewport = () => ({ request: { pending: stalled } });
+    internal.waitForFetch = (fetch) => {
+      if (fetch === stalled) enter();
+      return waitForFetch(fetch);
+    };
+    const ready = grid.ready();
+    await entered;
+    grid.dispose();
+    await ready;
+    return grid.element.isConnected;
+  });
+  expect(result).toBe(false);
 });
 
 for (const existing of [false, true])
