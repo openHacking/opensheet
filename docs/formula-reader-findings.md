@@ -1,5 +1,20 @@
 # Independent formula reader findings
 
+## Complete corpus in LibreOffice (2026-12-13)
+
+LibreOffice 26.8.2.2 (`9dea406ab7695df6325b11b0e19fdca8db4b7276`) recalculated 1,144 hand-authored expectations from commit `9590011` and six unscored probes per date system. Direct OOXML readback verified both date-system flags, all source and recalculated formulas, all 1,156 cached results and the input and output SHA-256 digests. Results use exact comparisons, including for floating-point outputs. Chromium, Firefox and WebKit passed the full OpenSheet corpus in both date systems through Worker calculation and reopen. [Worker corpus](../tests/e2e/formula.spec.ts).
+
+| Date system | Cases | Exact agreements | Differences | Evidence |
+| --- | ---: | ---: | ---: | --- |
+| 1900 | 967 | 772 | 195 | [Report](../benchmarks/formula-reader-stable-2026-12-13-1900.json), [source](../benchmarks/formula-reader-stable-2026-12-13-1900.source.xlsx), [Calc save](../benchmarks/formula-reader-stable-2026-12-13-1900.recalculated.xlsx) |
+| 1904 | 177 | 140 | 37 | [Report](../benchmarks/formula-reader-stable-2026-12-13-1904.json), [source](../benchmarks/formula-reader-stable-2026-12-13-1904.source.xlsx), [Calc save](../benchmarks/formula-reader-stable-2026-12-13-1904.recalculated.xlsx) |
+
+All 874 scored cases from the December 5 run remain in the corpus with the same expectations. Twelve shared 1900 cases now agree because the XLSX exporter preserves seven overflow results, supplies default `NUMBERVALUE` separators in four cases and normalizes one trailing empty `XMATCH` argument. The only other changed result among the original cases is the volatile `NOW()-NOW()` case. The 270 new cases add date differences, scalar math, legacy lookup options, text conversion and rounding comparisons, among others.
+
+A repeat run reproduced both source workbook hashes and 1,155 of the 1,156 observations, including every nonvolatile result. `NOW()-NOW()` in 1900 mode returned zero on the first run and about −1 microsecond on the repeat. The recalculated XLSX archives had different byte hashes. Excel execution remains open.
+
+After `pnpm build`, run `node scripts/formula-reader.mjs --date-system=1900 --soffice=/path/to/soffice --output=NEW.json`. Repeat with `--date-system=1904` and a fresh output path. The macOS arm64 release image used for these runs matches the publisher's SHA-256 `9f24fe83ab1ed5c95eb3df580119f32932f713e577feeac02bf619fb00749b55`. [The Document Foundation release metadata](https://download.documentfoundation.org/libreoffice/stable/26.8.2/mac/aarch64/LibreOffice_26.8.2_MacOS_aarch64.dmg.meta4).
+
 ## Legacy and precise rounding to multiples (2026-12-13)
 
 LibreOfficeDev 26.8.0.0.alpha0 agreed with 32 of 38 cases for `CEILING`, `FLOOR`, `CEILING.PRECISE`, `FLOOR.PRECISE` and `ISO.CEILING`. Both readers use the default significance of 1 for a missing or empty optional argument and treat a reference to a blank significance cell as zero. This includes `FLOOR.PRECISE` with a blank reference. Legacy sign changes, error propagation and an overflowing ceiling are also covered. [Report](../benchmarks/formula-reader-legacy-precise-rounding-2026-12-13.json), [source XLSX](../benchmarks/formula-reader-legacy-precise-rounding-2026-12-13.source.xlsx), [Calc save](../benchmarks/formula-reader-legacy-precise-rounding-2026-12-13.recalculated.xlsx).
