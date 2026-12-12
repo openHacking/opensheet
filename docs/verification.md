@@ -1,5 +1,11 @@
 # Verification
 
+## Keyboard paging in Table view (2026-12-13)
+
+The playground's read-only Table view opens on the page containing the current cell. Pages expose the worksheet's row and column headers and read up to 50 rows by 20 columns of formatted display values. Previous and next controls page independently along each axis and retain focus at either boundary. A pending read is canceled on close or supersession. If the workbook changes while focus is inside the table, the view clears the page and returns focus to Close.
+
+Chromium, Firefox and WebKit exercise CC201 on a 390-pixel viewport at 200% grid zoom, advance first to CC251 and then to CW251, and restore focus to the opener on Escape. The original implementation missed CC201 because it stopped at the first 200 rows and 80 columns. A separate test releases a delayed read after closing and reopening the dialog, verifies that the old value stays out of the new table, and checks that a subsequent commit invalidates the displayed page. Manual screen-reader verification remains open. [Browser tests](../tests/e2e/accessible-table.spec.ts).
+
 ## Calc print review of COUNTBLANK rules (2026-12-13)
 
 LibreOfficeDev 26.8.0.0.alpha0 printed four workbooks from the same completion fixture. The independent source, OpenSheet export and Calc-saved export printed **Line 1**, **Batch 1** and **Batch 2** in bold. After filling B2, clearing B3 and filling A8, only **Line 2** printed in bold. The 257-cell control printed bold in the independent source and regular after the OpenSheet export, where its unsupported rule was omitted. The scalar control remained regular. [Four print renders](../benchmarks/xlsx-countblank-visual-2026-12-13/print.png).

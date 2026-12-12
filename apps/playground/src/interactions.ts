@@ -11,6 +11,7 @@ import { createBindings } from './bindings.js';
 import { $ } from './dom.js';
 import type { Feedback } from './feedback.js';
 import type { PlaygroundState } from './state.js';
+import { showTableView } from './table-view.js';
 
 function sameSelection(current: Selection | null, expected: Selection) {
   return (
@@ -357,32 +358,18 @@ export function createInteractions(
       notice(error instanceof Error ? error.message : String(error));
     }
   });
-  bindings.on($('accessible'), 'click', async () => {
-    const s = app.selection.get()!,
-      sheet = app.getWorkbook().getSheetById(s.sheetId)!,
-      range = sheet.getUsedRange(),
-      box = document.createElement('div'),
-      table = document.createElement('table'),
-      caption = document.createElement('caption');
-    caption.textContent = `${sheet.name} — first 200 rows (read-only accessible view)`;
-    table.append(caption);
-    for (const row of await sheet
-      .range({
-        ...range.bounds,
-        endRow: Math.min(200, range.bounds.endRow),
-        endColumn: Math.min(80, range.bounds.endColumn),
-      })
-      .getDisplayValues()) {
-      const tr = document.createElement('tr');
-      for (const v of row) {
-        const td = document.createElement('td');
-        td.textContent = v;
-        tr.append(td);
-      }
-      table.append(tr);
+  let stopTableView: (() => void) | undefined;
+  bindings.on($('accessible'), 'click', () => {
+    const selection = app.selection.get();
+    if (!selection) return;
+    stopTableView?.();
+    try {
+      stopTableView = showTableView(app, selection, modal, () => {
+        stopTableView = undefined;
+      });
+    } catch (error) {
+      notice(error instanceof Error ? error.message : String(error));
     }
-    box.append(table);
-    modal('Accessible table view', box);
   });
   bindings.on($('help'), 'click', () =>
     textModal(
@@ -392,6 +379,7 @@ export function createInteractions(
   );
   return {
     dispose() {
+      stopTableView?.();
       resetSearchContext();
       stopSelection();
       stopCommit();
