@@ -1,4 +1,4 @@
-import { checked, number, truth } from './coercion.js';
+import { checked, compareTypedScalars as compare, number, truth } from './coercion.js';
 import { wildcard } from './criteria.js';
 import { fail } from './errors.js';
 import { area, cell, type Area } from './ranges.js';
@@ -10,24 +10,6 @@ const vectorCell = (range: Area, index: number) =>
   cell(range, range.rows === 1 ? 0 : index, range.rows === 1 ? index : 0);
 const optionalArgument = (arg: AST | undefined) =>
   arg?.kind === 'literal' && arg.value === null ? undefined : arg;
-function compare(
-  a: FormulaValue,
-  b: FormulaValue,
-  work: { remaining: number },
-): number | undefined {
-  checked(a);
-  checked(b);
-  if (a === null) a = 0;
-  if (b === null) b = 0;
-  if (typeof a !== typeof b) return undefined;
-  if (typeof a === 'string' && typeof b === 'string') {
-    work.remaining -= a.length + b.length;
-    if (work.remaining < 0) fail('#LIMIT!');
-    a = a.toLowerCase();
-    b = b.toLowerCase();
-  }
-  return a === b ? 0 : a! < b! ? -1 : 1;
-}
 
 /** Scalar lookup profile. Iteration retains only the current best candidate. */
 export function* lookup(

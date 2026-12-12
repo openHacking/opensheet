@@ -128,6 +128,15 @@ function lookupInteropRisk(expression: string): boolean {
 const lookupInteropMessage =
   'MATCH, VLOOKUP, HLOOKUP, XLOOKUP and XMATCH may handle mixed types, duplicate keys, lookup errors, blanks or wildcards differently across spreadsheet applications';
 
+function switchInteropRisk(expression: string): boolean {
+  if (!/SWITCH\s*\(/i.test(expression)) return false;
+  for (const { name, start } of functionNames(expression))
+    if (name === 'SWITCH' && isStandaloneFunction(expression, start)) return true;
+  return false;
+}
+const switchInteropMessage =
+  'SWITCH may compare mixed types and blanks or handle errors in case values differently across spreadsheet applications';
+
 function textDelimiterInteropRisk(expression: string): boolean {
   if (!/TEXT(?:BEFORE|AFTER)\s*\(/i.test(expression)) return false;
   for (const { name, start } of functionNames(expression)) {
@@ -435,6 +444,14 @@ export function importCell(
       'approximated',
       address(row, col),
     );
+  if (formula && switchInteropRisk(formula))
+    issue(
+      'XLSX_SWITCH_IMPORT_INTEROP',
+      'switch-semantics',
+      switchInteropMessage,
+      'approximated',
+      address(row, col),
+    );
   if (formula && textDelimiterInteropRisk(formula))
     issue(
       'XLSX_TEXT_DELIMITER_IMPORT_INTEROP',
@@ -595,6 +612,16 @@ export function exportCell(
         code: 'XLSX_LOOKUP_EXPORT_INTEROP',
         feature: 'lookup-semantics',
         message: lookupInteropMessage,
+        action: 'approximated',
+        severity: 'warning',
+        sheetId: id,
+        address: address(row, col),
+      });
+    if (switchInteropRisk(v.expression))
+      add(r, {
+        code: 'XLSX_SWITCH_EXPORT_INTEROP',
+        feature: 'switch-semantics',
+        message: switchInteropMessage,
         action: 'approximated',
         severity: 'warning',
         sheetId: id,

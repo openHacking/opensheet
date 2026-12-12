@@ -1,5 +1,11 @@
 # Independent formula reader findings
 
+## SWITCH value matching (2026-12-13)
+
+LibreOfficeDev 26.8.0.0.alpha0 agreed with 20 of 27 hand-authored cases. Both engines choose the first duplicate match, ignore wildcard syntax, fold text case, use the optional default and skip results for cases they do not choose. Calc matches a number with its numeric text and a logical `TRUE` with numeric 1 in the tested cases. Three blank comparisons differ. Calc also skips an error in a tested case value and continues to the next case or default. OpenSheet uses the same typed comparison as its lookup functions and propagates errors in tested case values. [Report](../benchmarks/formula-reader-switch-2026-12-13.json), [source XLSX](../benchmarks/formula-reader-switch-2026-12-13.source.xlsx), [Calc save](../benchmarks/formula-reader-switch-2026-12-13.recalculated.xlsx).
+
+Reproduce after building with `node scripts/formula-reader.mjs --tag=logical-switch --output=NEW.json`. Both OpenSheet evaluators run the same bounded scalar selection and comparisons. Browser tests verify cross-sheet reference changes after insertion, undo, redo, reopen and recalculation after reimport. The adapter preserves `_xlfn.SWITCH` and discloses compatibility differences on import and export. Excel execution remains open. [Browser regression](../tests/e2e/xlsx-switch.spec.ts), [evaluator fixtures](../tests/formula-corpus.test.ts), [XLSX tests](../tests/interop.test.ts).
+
 ## Blank cell counts (2026-12-13)
 
 `COUNTBLANK` counts blank cells and empty text from a single cell, a rectangular reference or a defined name. LibreOfficeDev 26.8.0.0.alpha0 agreed on eight of nine cases, including reversed bounds, ordinary cell errors and rejecting a numeric argument. OpenSheet propagated the literal `#REF!` in the ninth case. Calc rewrote the formula to `COUNTBLANK(#ref!)` and returned `#NAME?`. OpenSheet now recognizes lowercase error literals, so both XLSX files recalculate that cell to `#REF!` after their caches expire. Excel execution remains open. [Results](../benchmarks/formula-reader-countblank-2026-12-13.json), [source XLSX](../benchmarks/formula-reader-countblank-2026-12-13.source.xlsx), [Calc save](../benchmarks/formula-reader-countblank-2026-12-13.recalculated.xlsx).

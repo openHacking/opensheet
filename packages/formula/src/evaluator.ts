@@ -5,6 +5,7 @@ import { checked, number, truth } from './coercion.js';
 import { acceptsFunctionArity, functionDefinition } from './functions.js';
 import { Aggregate } from './aggregate.js';
 import { lookup } from './lookup.js';
+import { switchValue } from './switch.js';
 import { conditional } from './conditional.js';
 import { calendar, evaluateDate, type DateSystem } from './dates.js';
 import {
@@ -127,6 +128,7 @@ export function evaluateFormula(
     if (
       definition.evaluation === 'conditional' ||
       definition.evaluation === 'lookup' ||
+      definition.evaluation === 'switch' ||
       definition.evaluation === 'delimiter' ||
       definition.evaluation === 'calendar'
     ) {
@@ -135,9 +137,11 @@ export function evaluateFormula(
           ? calendar(n.name, n.args, dateSystem)
           : (definition.evaluation === 'lookup'
               ? lookup
-              : definition.evaluation === 'delimiter'
-                ? extractText
-                : conditional)(n.name, n.args, (textWork ??= { remaining: 1_000_000 }));
+              : definition.evaluation === 'switch'
+                ? switchValue
+                : definition.evaluation === 'delimiter'
+                  ? extractText
+                  : conditional)(n.name, n.args, (textWork ??= { remaining: 1_000_000 }));
       let step = iterator.next();
       while (!step.done) step = iterator.next(single(run(step.value)));
       return step.value;

@@ -24,6 +24,19 @@ it('finds a name completion token without changing its worksheet qualifier or su
 });
 
 describe('incomplete formula help', () => {
+  it('repeats SWITCH value and result hints with an optional final default', () => {
+    expect(formulaHelp('=SWI').completion?.functions.map(({ name }) => name)).toEqual(['SWITCH']);
+    for (const [expression, parameter] of [
+      ['=SWITCH(A1,1,"first",', 'value'],
+      ['=SWITCH(A1,1,"first",2,', 'result'],
+    ]) {
+      const call = formulaHelp(expression).call!;
+      expect(call.definition.signature.slice(call.parameter!.start, call.parameter!.end)).toBe(
+        parameter,
+      );
+      expect(call.definition.description).toContain('optional final default');
+    }
+  });
   it('completes a token at the cursor using the evaluator registry', () => {
     const help = formulaHelp('=suMM(1)', 3);
     expect(help.completion?.start).toBe(1);

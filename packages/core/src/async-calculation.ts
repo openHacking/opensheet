@@ -10,6 +10,7 @@ import {
   calendar,
   conditional,
   lookup,
+  switchValue,
   conditionalPlan,
   FormulaError,
   type AST,
@@ -419,6 +420,7 @@ export class AsyncCalculation {
       if (
         definition.evaluation === 'conditional' ||
         definition.evaluation === 'lookup' ||
+        definition.evaluation === 'switch' ||
         definition.evaluation === 'delimiter' ||
         definition.evaluation === 'calendar'
       ) {
@@ -428,9 +430,11 @@ export class AsyncCalculation {
               ? calendar(ast.name, ast.args, this.dateSystem())
               : (definition.evaluation === 'lookup'
                   ? lookup
-                  : definition.evaluation === 'delimiter'
-                    ? extractText
-                    : conditional)(ast.name, ast.args, (textWork ??= { remaining: 1_000_000 }));
+                  : definition.evaluation === 'switch'
+                    ? switchValue
+                    : definition.evaluation === 'delimiter'
+                      ? extractText
+                      : conditional)(ast.name, ast.args, (textWork ??= { remaining: 1_000_000 }));
           let step = iterator.next();
           while (!step.done) {
             if (work.remaining <= 0) return { error: '#LIMIT!' };

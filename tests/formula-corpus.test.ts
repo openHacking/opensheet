@@ -21,6 +21,71 @@ import {
 } from './fixtures/formula-corpus.js';
 
 describe('independent formula contract corpus', () => {
+  it('reads only the selector, tested keys and selected result in SWITCH', async () => {
+    const expression = 'SWITCH(A1,B1,C1,D1,E1,F1)';
+    const inputs = [2, 1, { error: '#CYCLE!' }, 2, 'Paid', { error: '#LIMIT!' }];
+    const read = vi.fn(({ column }) => inputs[column]);
+    expect(evaluateFormula(parseFormula(expression), read)).toBe('Paid');
+    expect(read.mock.calls.map(([{ column }]) => column)).toEqual([0, 1, 3, 4]);
+    const readAsync = vi.fn(async (_sheet: string, row: number, column: number) => {
+      const value = inputs[column];
+      return {
+        rowId: row,
+        columnId: column,
+        input:
+          column === 6
+            ? { type: 'formula' as const, expression }
+            : typeof value === 'number'
+              ? { type: 'number' as const, value }
+              : typeof value === 'string'
+                ? { type: 'string' as const, value }
+                : { type: 'formula' as const, expression: '1/0' },
+      };
+    });
+    const calculation = new AsyncCalculation(readAsync, () => undefined);
+    expect(await calculation.value('sheet', 0, 6)).toBe('Paid');
+    expect(readAsync.mock.calls.map(([, , column]) => column)).toEqual([6, 0, 1, 3, 4]);
+
+    const pairs = Array(126).fill('0,1').join(',');
+    const invalid = vi.fn(() => 2);
+    expect(evaluateFormula(parseFormula(`SWITCH(2,${pairs},5)`), invalid)).toBe(5);
+    expect(evaluateFormula(parseFormula(`SWITCH(A1,${pairs},2,3)`), invalid)).toEqual({
+      error: '#VALUE!',
+    });
+    expect(invalid).not.toHaveBeenCalled();
+  });
+
+  it('shares text work between SWITCH expressions and propagates exhaustion in both evaluators', async () => {
+    const text = 'X'.repeat(32767);
+    const branch = (count: number) => `SWITCH(A1,${Array(count).fill('B1,1').join(',')},2)`;
+    const expressions = [
+      `SUM(${branch(7)},${branch(8)})`,
+      `IFERROR(SUM(${branch(8)},${branch(8)}),99)`,
+    ];
+    const expected = [4, { error: '#LIMIT!' }];
+    expect(
+      expressions.map((expression) =>
+        evaluateFormula(parseFormula(expression), ({ column }) =>
+          column === 0 ? text : 'Y' + text.slice(1),
+        ),
+      ),
+    ).toEqual(expected);
+    const calculation = new AsyncCalculation(
+      async (_sheet, row, column) => ({
+        rowId: row,
+        columnId: column,
+        input:
+          column < 2
+            ? { type: 'string', value: column === 0 ? text : 'Y' + text.slice(1) }
+            : { type: 'formula', expression: expressions[column - 2] },
+      }),
+      () => undefined,
+    );
+    expect(
+      await Promise.all([2, 3].map((column) => calculation.value('sheet', 0, column))),
+    ).toEqual(expected);
+  });
+
   it('validates COUNTBLANK references and exposes exhausted formula work', () => {
     const read = vi.fn(() => null);
     expect(evaluateFormula(parseFormula('COUNTBLANK(A1+1)'), read)).toEqual({ error: '#VALUE!' });

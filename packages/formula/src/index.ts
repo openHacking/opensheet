@@ -34,3 +34,4 @@ export type { DateSystem } from './dates.js';
 export { conditional, conditionalPlan } from './conditional.js';
 
 export { lookup } from './lookup.js';
+export { switchValue } from './switch.js';

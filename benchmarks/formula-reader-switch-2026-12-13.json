@@ -1,0 +1,260 @@
+{
+  "schemaVersion": 1,
+  "dateSystem": "1900",
+  "tags": [
+    "logical-switch"
+  ],
+  "date": "2026-12-12T19:05:56.900Z",
+  "reader": "LibreOfficeDev 26.8.0.0.alpha0 2c87e51eeaa2b413ff4ae097b2705eea1995d8e5",
+  "sourceCommit": "72df99d36164c1ac028a4449f0ce152eb2ffa8fb",
+  "sourceDirty": true,
+  "provenance": "Synthetic public formula corpus; expected results hand-authored, cached actual results produced by LibreOffice conversion, decoded by SheetJS. No OpenSheet-generated expected values.",
+  "fixtureSha256": "1be7f087fdbd5e4662c4af2a503407125e3efd1009e49b900d92808a5e2a0311",
+  "sourceWorkbook": "formula-reader-switch-2026-12-13.source.xlsx",
+  "sourceSha256": "81ddac0611364695fd5bdad19f594028f2bebaa8ca35901db8ed2ab24a19cb7b",
+  "recalculatedWorkbook": "formula-reader-switch-2026-12-13.recalculated.xlsx",
+  "recalculatedSha256": "336b0f73564d6a0525e63031a71660a4b8ebcda94ebb4e2a9c2083cfbd51c625",
+  "conversionLog": "convert /var/folders/t4/5jpgr2kj5ygcf_9jq59b0ykm0000gn/T/opensheet-reader-U5Okg1/semantics.xlsx as a Calc document -> /private/var/folders/t4/5jpgr2kj5ygcf_9jq59b0ykm0000gn/T/opensheet-reader-U5Okg1/recalculated/semantics.xlsx using filter : Calc MS Excel 2007 XML",
+  "observations": [
+    {
+      "expression": "SWITCH(2,1,\"Draft\",2,\"Paid\",\"Unknown\")",
+      "tag": "logical-switch",
+      "expected": "Paid",
+      "actual": "Paid",
+      "agrees": true,
+      "readerFormula": "SWITCH(2,1,\"Draft\",2,\"Paid\",\"Unknown\")"
+    },
+    {
+      "expression": "SWITCH(7,1,\"Draft\",2,\"Paid\",\"Unknown\")",
+      "tag": "logical-switch",
+      "expected": "Unknown",
+      "actual": "Unknown",
+      "agrees": true,
+      "readerFormula": "SWITCH(7,1,\"Draft\",2,\"Paid\",\"Unknown\")"
+    },
+    {
+      "expression": "SWITCH(7,1,\"Draft\",2,\"Paid\")",
+      "tag": "logical-switch",
+      "expected": {
+        "error": "#N/A"
+      },
+      "actual": {
+        "error": "#N/A"
+      },
+      "agrees": true,
+      "readerFormula": "SWITCH(7,1,\"Draft\",2,\"Paid\")"
+    },
+    {
+      "expression": "SWITCH(1,1,\"first\",1,\"second\",\"default\")",
+      "tag": "logical-switch",
+      "expected": "first",
+      "actual": "first",
+      "agrees": true,
+      "readerFormula": "SWITCH(1,1,\"first\",1,\"second\",\"default\")"
+    },
+    {
+      "expression": "SWITCH(\"Paid\",\"PAID\",\"first\",\"default\")",
+      "tag": "logical-switch",
+      "expected": "first",
+      "actual": "first",
+      "agrees": true,
+      "readerFormula": "SWITCH(\"Paid\",\"PAID\",\"first\",\"default\")"
+    },
+    {
+      "expression": "SWITCH(\"ß\",\"SS\",\"first\",\"default\")",
+      "tag": "logical-switch",
+      "expected": "default",
+      "actual": "default",
+      "agrees": true,
+      "readerFormula": "SWITCH(\"ß\",\"SS\",\"first\",\"default\")"
+    },
+    {
+      "expression": "SWITCH(\"Active\",\"A*\",\"wildcard\",\"literal\")",
+      "tag": "logical-switch",
+      "expected": "literal",
+      "actual": "literal",
+      "agrees": true,
+      "readerFormula": "SWITCH(\"Active\",\"A*\",\"wildcard\",\"literal\")"
+    },
+    {
+      "expression": "SWITCH(\"A*\",\"A*\",\"literal\",\"miss\")",
+      "tag": "logical-switch",
+      "expected": "literal",
+      "actual": "literal",
+      "agrees": true,
+      "readerFormula": "SWITCH(\"A*\",\"A*\",\"literal\",\"miss\")"
+    },
+    {
+      "expression": "SWITCH(1,\"1\",\"text\",\"default\")",
+      "tag": "logical-switch",
+      "expected": "default",
+      "actual": "text",
+      "agrees": false,
+      "readerFormula": "SWITCH(1,\"1\",\"text\",\"default\")"
+    },
+    {
+      "expression": "SWITCH(TRUE,1,\"number\",TRUE,\"logical\",\"default\")",
+      "tag": "logical-switch",
+      "expected": "logical",
+      "actual": "number",
+      "agrees": false,
+      "readerFormula": "SWITCH(TRUE(),1,\"number\",TRUE(),\"logical\",\"default\")"
+    },
+    {
+      "expression": "SWITCH(A4,0,\"zero\",\"default\")",
+      "tag": "logical-switch",
+      "expected": "zero",
+      "actual": "default",
+      "agrees": false,
+      "readerFormula": "SWITCH(A4,0,\"zero\",\"default\")"
+    },
+    {
+      "expression": "SWITCH(0,A4,\"blank\",\"default\")",
+      "tag": "logical-switch",
+      "expected": "blank",
+      "actual": "blank",
+      "agrees": true,
+      "readerFormula": "SWITCH(0,A4,\"blank\",\"default\")"
+    },
+    {
+      "expression": "SWITCH(A4,\"\",\"empty text\",0,\"zero\",\"default\")",
+      "tag": "logical-switch",
+      "expected": "zero",
+      "actual": "empty text",
+      "agrees": false,
+      "readerFormula": "SWITCH(A4,\"\",\"empty text\",0,\"zero\",\"default\")"
+    },
+    {
+      "expression": "SWITCH(A5,A4,\"blank\",\"default\")",
+      "tag": "logical-switch",
+      "expected": "default",
+      "actual": "blank",
+      "agrees": false,
+      "readerFormula": "SWITCH(A5,A4,\"blank\",\"default\")"
+    },
+    {
+      "expression": "SWITCH(1,1,A4)",
+      "tag": "logical-switch",
+      "expected": 0,
+      "actual": 0,
+      "agrees": true,
+      "readerFormula": "SWITCH(1,1,A4)"
+    },
+    {
+      "expression": "SWITCH(1,2,7,A4)",
+      "tag": "logical-switch",
+      "expected": 0,
+      "actual": 0,
+      "agrees": true,
+      "readerFormula": "SWITCH(1,2,7,A4)"
+    },
+    {
+      "expression": "SWITCH(1,1,42,2,1/0)",
+      "tag": "logical-switch",
+      "expected": 42,
+      "actual": 42,
+      "agrees": true,
+      "readerFormula": "SWITCH(1,1,42,2,1/0)"
+    },
+    {
+      "expression": "SWITCH(1,1,42,1/0,2)",
+      "tag": "logical-switch",
+      "expected": 42,
+      "actual": 42,
+      "agrees": true,
+      "readerFormula": "SWITCH(1,1,42,1/0,2)"
+    },
+    {
+      "expression": "SWITCH(1,1,42,1/0)",
+      "tag": "logical-switch",
+      "expected": 42,
+      "actual": 42,
+      "agrees": true,
+      "readerFormula": "SWITCH(1,1,42,1/0)"
+    },
+    {
+      "expression": "SWITCH(2,1,1/0,99)",
+      "tag": "logical-switch",
+      "expected": 99,
+      "actual": 99,
+      "agrees": true,
+      "readerFormula": "SWITCH(2,1,1/0,99)"
+    },
+    {
+      "expression": "SWITCH(2,1/0,5,2,42)",
+      "tag": "logical-switch",
+      "expected": {
+        "error": "#DIV/0!"
+      },
+      "actual": 42,
+      "agrees": false,
+      "readerFormula": "SWITCH(2,1/0,5,2,42)"
+    },
+    {
+      "expression": "SWITCH(2,2,1/0,99)",
+      "tag": "logical-switch",
+      "expected": {
+        "error": "#DIV/0!"
+      },
+      "actual": {
+        "error": "#DIV/0!"
+      },
+      "agrees": true,
+      "readerFormula": "SWITCH(2,2,1/0,99)"
+    },
+    {
+      "expression": "SWITCH(A6,1,42,99)",
+      "tag": "logical-switch",
+      "expected": {
+        "error": "#DIV/0!"
+      },
+      "actual": {
+        "error": "#DIV/0!"
+      },
+      "agrees": true,
+      "readerFormula": "SWITCH(A6,1,42,99)"
+    },
+    {
+      "expression": "SWITCH(1,#N/A,3,4)",
+      "tag": "logical-switch",
+      "expected": {
+        "error": "#N/A"
+      },
+      "actual": 4,
+      "agrees": false,
+      "readerFormula": "SWITCH(1,#N/A,3,4)"
+    },
+    {
+      "expression": "SWITCH(1,1,#N/A)",
+      "tag": "logical-switch",
+      "expected": {
+        "error": "#N/A"
+      },
+      "actual": {
+        "error": "#N/A"
+      },
+      "agrees": true,
+      "readerFormula": "SWITCH(1,1,#N/A)"
+    },
+    {
+      "expression": "SWITCH(1,1)",
+      "tag": "logical-switch",
+      "expected": {
+        "error": "#VALUE!"
+      },
+      "actual": {
+        "error": "#VALUE!"
+      },
+      "agrees": true,
+      "readerFormula": "SWITCH(1,1)"
+    },
+    {
+      "expression": "SWITCH(1,1,\"one\",A1:A2)",
+      "tag": "logical-switch",
+      "expected": "one",
+      "actual": "one",
+      "agrees": true,
+      "readerFormula": "SWITCH(1,1,\"one\",A1:A2)"
+    }
+  ]
+}

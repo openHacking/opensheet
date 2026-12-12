@@ -2823,6 +2823,27 @@ describe('SheetJS', () => {
     expect(toXlsxFormula(exported)).toBe(exported);
   });
 
+  it('reports SWITCH comparison differences without changing the XLSX formula', () => {
+    const source = XLSX.utils.book_new();
+    const sheet = XLSX.utils.aoa_to_sheet([['Paid']]);
+    sheet.B1 = { t: 's', f: '_xlfn.SWITCH(A1,"Paid","Complete","Open")', v: 'Complete' };
+    sheet.B2 = { t: 's', f: '"SWITCH("', v: 'SWITCH(' };
+    sheet['!ref'] = 'A1:B2';
+    XLSX.utils.book_append_sheet(source, sheet, 'Statuses');
+    const { file, report: imported } = fromSheetJS(source);
+    expect(imported.issues.filter(({ code }) => code === 'XLSX_SWITCH_IMPORT_INTEROP')).toEqual([
+      expect.objectContaining({ count: 1, address: 'B1' }),
+    ]);
+    expect(() => fromSheetJS(source, { unsupported: 'strict' })).toThrow(OpenSheetError);
+    const { bytes, report: exported } = writeXlsx(file, XLSX);
+    expect(exported.issues.filter(({ code }) => code === 'XLSX_SWITCH_EXPORT_INTEROP')).toEqual([
+      expect.objectContaining({ count: 1, address: 'B1' }),
+    ]);
+    expect(() => writeXlsx(file, XLSX, { unsupported: 'strict' })).toThrow(OpenSheetError);
+    const saved = XLSX.read(bytes, { xlfn: true }).Sheets.Statuses;
+    expect([saved.B1.f, saved.B2.f]).toEqual([sheet.B1.f, sheet.B2.f]);
+  });
+
   it('preserves XOR in XLSX round trips with the future-function prefix', async () => {
     const source = XLSX.utils.book_new();
     const sheet = XLSX.utils.aoa_to_sheet([[1], [0], ['ignored']]);

@@ -13,6 +13,7 @@ export interface FunctionDefinition {
     | 'text'
     | 'conditional'
     | 'lookup'
+    | 'switch'
     | 'delimiter'
     | 'calendar';
   readonly description: string;
@@ -27,7 +28,7 @@ const definitionsInput: ReadonlyArray<
     signature: string,
     evaluation: FunctionDefinition['evaluation'],
     description: string,
-    options?: { allowEmptyOptionalArguments?: true; repeatPair?: true },
+    options?: { allowEmptyOptionalArguments?: true; repeatPair?: true; repeatParameters?: 2 },
   ]
 > = [
   [
@@ -105,6 +106,15 @@ const definitionsInput: ReadonlyArray<
     'lazy',
     'Evaluate pairs in order and return the first matching scalar value; no match returns NA.',
     { repeatPair: true },
+  ],
+  [
+    'SWITCH',
+    3,
+    254,
+    'SWITCH(expression, value, result, ...)',
+    'switch',
+    'Return the first matching result or an optional final default. No match without a default returns NA.',
+    { repeatParameters: 2 },
   ],
   [
     'DATE',
@@ -643,7 +653,8 @@ export function signatureParameter(definition: FunctionDefinition, argument: num
   const spans = [...definition.signature.slice(offset, -1).matchAll(/[^,\s][^,]*/g)];
   if (spans.at(-1)?.[0] === '...') {
     spans.pop();
-    const repeat = definition.argumentStep ?? 1;
+    const repeat =
+      functionOptions.get(definition.name)?.repeatParameters ?? definition.argumentStep ?? 1;
     if (argument >= spans.length)
       argument = spans.length - repeat + ((argument - spans.length) % repeat);
   }
