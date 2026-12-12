@@ -1,5 +1,13 @@
 # Verification
 
+## Accessible focus during grid navigation (2026-12-13)
+
+The canvas grid keeps DOM focus on the grid during arrow-key navigation. When the active cell or worksheet changes, `aria-activedescendant` points to a new gridcell with the current row, column and value. Updating the value at the same address updates the existing node. The accessibility row reports its one-based position within the worksheet. [W3C keyboard interface guidance](https://www.w3.org/WAI/ARIA/apg/practices/keyboard-interface/).
+
+Chromium, Firefox and WebKit verify keyboard navigation, a committed value change in the active cell and a keyboard sheet switch to the same address. The tests check the accessible name, row and column indices, grid dimensions, the owned focus target and the absence of stale gridcell nodes. Related tests cover annotation labels, pending viewport reads and grid readiness. Manual VoiceOver/Safari and NVDA/Chrome task reports remain open. [Browser regression](../tests/e2e/grid-accessible-focus.spec.ts).
+
+In the production Budget Simulator, Chromium 153 exposed the same accessibility node for A1, B1 and B2 at `4455084`. The updated production build exposed three different accessibility nodes with the expected names, while DOM focus stayed on the grid in both runs.
+
 ## Browser process termination under a formula filter (2026-12-05)
 
 A 130-row filter includes rows whose Boolean formulas compare their units with a threshold on another worksheet. One transaction changes three data pages and the threshold page. The fixture checks all 129 formula inputs and results, the scoped filter definition, every filtered row, and an independent manually hidden row. The old and new committed heads reference the same metadata record. [Crash fixture](../tests/e2e/filter-browser-crash.spec.ts).

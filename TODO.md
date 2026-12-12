@@ -404,6 +404,7 @@ All unchecked items are **planned**, not implemented or verified by this documen
   - Blur ordering: a composition that ends after the cell editor loses focus now defers its commit to allow the final input event, while refocusing retains the draft. Synthetic tests exercise both paths in three browsers; native IME event ordering remains unverified.
 
 - [ ] **UX-02 — Complete real assistive-technology workflows.** P0 / M1 / L / Accessibility + renderer / deps: UX-01.
+  - [x] Expose a new accessible focus target when keyboard navigation changes cells (2026-12-13). Three browsers verify focus, cell coordinates and values, stable identity while a value changes, and switching to the same address on another worksheet. [Verification](docs/verification.md#accessible-focus-during-grid-navigation-2026-12-13).
   - Deliver: NVDA + Chrome/Windows and VoiceOver + Safari/macOS task reports covering navigation, selection, editing, errors, menus, sheet switching and status announcements.
   - Accept: users complete core tasks without mouse dependence, focus traps or missing cell/value context; address zoom/contrast/focus visibility. Automated ARIA checks supplement manual evidence and never establish certification alone.
   - Progress (2026-10-30): shared dialogs now expose their visible title as the accessible name, and replace/close controls have explicit tab stops. Three-browser tests verify keyboard navigation, Escape and focus restoration. Actual NVDA/VoiceOver task reports and full accessibility acceptance remain open.

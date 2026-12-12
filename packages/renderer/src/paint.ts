@@ -1,10 +1,4 @@
-import {
-  address,
-  columnName,
-  type CellStyle,
-  type Selection,
-  type Workbook,
-} from '@opensheetjs/core';
+import { columnName, type CellStyle, type Selection, type Workbook } from '@opensheetjs/core';
 import { CELL_LINE_HEIGHT, CELL_TEXT_PADDING, cellFont, wrapCellText } from './cell-text.js';
 import { gridCellKey } from './grid-conditional-styles.js';
 import { LEFT, TOP } from './geometry.js';
@@ -18,9 +12,7 @@ export function paintGrid(
   zoom: number,
   layout: GridLayout,
   selection: GridSelection,
-  element: HTMLElement,
   canvas: HTMLCanvasElement,
-  ariaCell: HTMLElement,
   scroll: HTMLElement,
   references: readonly Selection[] = [],
   conditional?: {
@@ -275,10 +267,4 @@ export function paintGrid(
     ctx.lineTo(LEFT + layout.columnOffsets[f.columns], h);
     ctx.stroke();
   }
-  element.setAttribute('aria-rowcount', String(sh.rowOrder.length));
-  element.setAttribute('aria-colcount', String(sh.columnOrder.length));
-  ariaCell.setAttribute('aria-rowindex', String(s.startRow + 1));
-  ariaCell.setAttribute('aria-colindex', String(s.startColumn + 1));
-  const selectedCell = book.peekCell(sheetId, s.startRow, s.startColumn);
-  ariaCell.textContent = `${address(s.startRow, s.startColumn)}: ${book.peekDisplay(sheetId, s.startRow, s.startColumn)}${selectedCell?.note !== undefined ? '. Has note' : ''}${selectedCell?.link ? '. Has link' : ''}`;
 }

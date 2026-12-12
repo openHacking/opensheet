@@ -1,6 +1,7 @@
 import {
   LIMITS,
   OpenSheetError,
+  address,
   toInput,
   Workbook,
   type Rect,
@@ -49,7 +50,9 @@ export class CanvasGrid {
   private formulaAssist: FormulaAssist;
   private input: GridInput;
   private fillHandle: FillHandle;
-  private ariaCell: HTMLDivElement;
+  private ariaRow = document.createElement('div');
+  private ariaCell?: HTMLDivElement;
+  private ariaPosition?: string;
   private sheetId: string;
   private selectionState: GridSelection;
   private get selected() {
@@ -154,14 +157,9 @@ export class CanvasGrid {
     this.cellReferenceMirror.className = 'os-cell-reference-mirror';
     this.cellReferenceMirror.setAttribute('aria-hidden', 'true');
     this.cellReferenceMirror.hidden = true;
-    this.ariaCell = document.createElement('div');
-    this.ariaCell.id = `os-active-${crypto.randomUUID()}`;
-    const ariaRow = document.createElement('div');
-    ariaRow.className = 'os-sr-only';
-    ariaRow.setAttribute('role', 'row');
-    ariaRow.append(this.ariaCell);
-    this.ariaCell.setAttribute('role', 'gridcell');
-    this.element.setAttribute('aria-activedescendant', this.ariaCell.id);
+    this.ariaRow.className = 'os-sr-only';
+    this.ariaRow.setAttribute('role', 'row');
+    this.updateAccessibleCell();
     this.element.append(
       this.scroller,
       this.canvas,
@@ -170,7 +168,7 @@ export class CanvasGrid {
       this.validationControl.element,
       this.cellReferenceMirror,
       this.formulaAssist.element,
-      ariaRow,
+      this.ariaRow,
     );
     this.element.setAttribute('aria-readonly', String(!!this.options.readOnly));
     container.append(this.element);
@@ -937,16 +935,45 @@ export class CanvasGrid {
       this.zoom,
       this.layoutState,
       this.selectionState,
-      this.element,
       this.canvas,
-      this.ariaCell,
       this.scroller,
       this.formulaReferences,
       conditional && { axes: conditional.axes, styles: conditional.request.styles },
       this.fillHandle.preview,
     );
+    this.updateAccessibleCell();
     this.fillHandle.place(this.canDragFill() ? this.fillCorner() : undefined);
     this.updateValidationControl();
+  }
+  private updateAccessibleCell() {
+    const { sheetId, startRow: row, startColumn: column } = this.selected;
+    const sheet = this.book.sheetData(sheetId);
+    const rows = String(sheet.rowOrder.length);
+    const columns = String(sheet.columnOrder.length);
+    if (this.element.getAttribute('aria-rowcount') !== rows)
+      this.element.setAttribute('aria-rowcount', rows);
+    if (this.element.getAttribute('aria-colcount') !== columns)
+      this.element.setAttribute('aria-colcount', columns);
+    const selectedCell = this.book.peekCell(sheetId, row, column);
+    const display = this.book.peekDisplay(sheetId, row, column);
+    const text = `${address(row, column)}: ${display}${selectedCell?.note !== undefined ? '. Has note' : ''}${selectedCell?.link ? '. Has link' : ''}`;
+    const position = `${sheetId}:${row}:${column}`;
+    if (this.ariaCell && this.ariaPosition === position) {
+      if (this.ariaCell.textContent !== text) this.ariaCell.textContent = text;
+      return;
+    }
+    // Give distinct cells distinct focus targets, even at the same address on another sheet.
+    const next = document.createElement('div');
+    next.id = `os-active-${crypto.randomUUID()}`;
+    next.setAttribute('role', 'gridcell');
+    next.setAttribute('aria-colindex', String(column + 1));
+    next.textContent = text;
+    this.ariaRow.setAttribute('aria-rowindex', String(row + 1));
+    this.ariaRow.append(next);
+    this.element.setAttribute('aria-activedescendant', next.id);
+    this.ariaCell?.remove();
+    this.ariaCell = next;
+    this.ariaPosition = position;
   }
   private prepareConditionalViewport() {
     if (!this.book.hasConditionalFormats(this.sheetId)) {
