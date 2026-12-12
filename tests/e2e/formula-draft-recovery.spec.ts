@@ -1,8 +1,13 @@
 import { expect, test } from '@playwright/test';
 import { createWorkbookFile } from '@opensheetjs/core';
 
-for (const pending of ['format', 'cell edit'] as const) {
-  test(`submits an unloaded blank formula-bar cell behind a pending ${pending}`, async ({
+for (const [surface, pending] of [
+  ['formula bar', 'format'],
+  ['formula bar', 'cell edit'],
+  ['cell editor', 'format'],
+  ['cell editor', 'cell edit'],
+] as const) {
+  test(`${surface} handles an unloaded blank cell behind a pending ${pending}`, async ({
     page,
   }) => {
     await page.goto('/#budget');
@@ -60,14 +65,25 @@ for (const pending of ['format', 'cell edit'] as const) {
     await address.fill('G1');
     await address.press('Enter');
     await expect(page.getByRole('grid', { name: 'Spreadsheet' })).toBeFocused();
-    const formula = page.getByRole('combobox', { name: 'Formula bar' });
-    await formula.fill('Order summary');
-    await formula.press('Enter');
+    if (surface === 'cell editor') {
+      await page.keyboard.press('O');
+      const editor = page.getByRole('textbox', { name: 'Edit cell', exact: true });
+      await expect(editor).toHaveValue('O');
+      await editor.pressSequentially('rder summary');
+      await editor.press('Enter');
+    } else {
+      const formula = page.getByRole('combobox', { name: 'Formula bar' });
+      await formula.fill('Order summary');
+      await formula.press('Enter');
+    }
     await page.evaluate(() =>
       (window as typeof window & { releasePendingEdit: () => void }).releasePendingEdit(),
     );
 
-    const recovery = page.getByRole('region', { name: 'Unconfirmed formula bar drafts' });
+    const recovery = page.getByRole('region', {
+      name:
+        surface === 'cell editor' ? 'Unconfirmed cell drafts' : 'Unconfirmed formula bar drafts',
+    });
     const read = () =>
       page.evaluate(async () => {
         const [sheet] = window.opensheet.getWorkbook().getSheets();
@@ -86,7 +102,21 @@ for (const pending of ['format', 'cell edit'] as const) {
       );
       await expect(page.locator('.os-toast')).toContainText('Cell content changed');
       expect(await read()).toEqual({ price: '12', title: 'Other title' });
+      if (surface === 'formula bar')
+        await page.getByRole('combobox', { name: 'Formula bar' }).press('Escape');
+      await recovery.getByRole('button', { name: 'Dismiss draft from Orders!G1' }).click();
+      await expect(recovery).toBeHidden();
+      await expect.poll(() => page.evaluate(() => window.opensheet.hasDraft)).toBe(false);
     }
+    await page.evaluate(async () => {
+      const app = window.opensheet;
+      await app.open(app.getWorkbook().id);
+    });
+    expect(await read()).toEqual(
+      pending === 'format'
+        ? { price: '12.00', title: 'Order summary' }
+        : { price: '12', title: 'Other title' },
+    );
   });
 }
 

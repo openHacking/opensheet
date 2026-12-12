@@ -881,6 +881,12 @@ The function registry defines argument count limits and the two-argument step us
 
 The XLSX precedence normalizer retains the original expression when a call has invalid arity. Tests verify the compatibility warning and strict import rejection for an incomplete `IFS` with exponentiation, and successful normalization after completing the pair. Chromium, Firefox and WebKit verify formula evaluation and reopen, both editors' argument hints, and existing XLSX formula-rule round trips. [Formula corpus](../tests/formula-corpus.test.ts), [precedence tests](../tests/formula-interchange.test.ts), [XLSX tests](../tests/interop.test.ts).
 
+## Direct typing into an unloaded blank cell (2026-12-13)
+
+When typing opens the cell editor outside the committed used range, the draft records the stable row and column IDs and the expected absence of a cell record. The Worker checks those preconditions against the staged write. A cold cell whose original input cannot be verified still requires the starting revision.
+
+The regression holds a real Worker acknowledgement and forces the target page to appear unloaded. Before the fix, a formatting change on another cell made the new draft fail with `Workbook changed`. In the corrected run, both edits persist. If the pending write instead fills the target, the competing value survives and the application retains the rejected draft with `Cell content changed`. Chromium, Firefox and WebKit verify both outcomes in the grid and formula bar. After checking the rejected draft, the test closes any active edit and dismisses the recovery copy before reopening the workbook and verifying the retained values. [Draft regression](../tests/e2e/formula-draft-recovery.spec.ts), [identity and revision regressions](../tests/e2e/edit-identity-race.spec.ts).
+
 ## Modified keys during formula completion (2026-12-13)
 
 Shift+Tab leaves the formula bar for the address box without publishing the draft. In the cell editor it saves the existing formula and moves the selection one column left. Shift+Up and Shift+Down extend native text selections in multiline drafts. Selecting text hides function and name suggestions, and the next caret movement can offer them again. The new Chromium checks first reproduced intercepted Tab and arrow behavior on the previous code.

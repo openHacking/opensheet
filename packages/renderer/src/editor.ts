@@ -70,6 +70,14 @@ export class CellEditor {
       };
       const revision = this.book.revision;
       const loaded = this.book.isLoaded(s.sheetId, position.row, position.column);
+      const used = text !== undefined && !loaded ? this.book.usedRange(s.sheetId) : undefined;
+      // A cell outside the committed bounds has no input even before its page loads.
+      const outsideUsed =
+        used &&
+        (position.row < used.startRow ||
+          position.row >= used.endRow ||
+          position.column < used.startColumn ||
+          position.column >= used.endColumn);
       if (text === undefined) this.pending = { generation, selection: { ...s } };
       const c =
         text === undefined
@@ -90,7 +98,7 @@ export class CellEditor {
       this.origin = { ...s };
       this.editPosition = position;
       this.editIdentity =
-        text === undefined || loaded
+        text === undefined || loaded || outsideUsed
           ? { ...identity, input: structuredClone(c?.input ?? null) }
           : identity;
       this.editRevision = revision;
