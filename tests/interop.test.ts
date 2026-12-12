@@ -201,16 +201,21 @@ it('omits the logical-text issue for joins that cannot stringify a logical argum
   ]);
 });
 
-it.each(['source', 'recalculated'])(
-  'recalculates and round-trips horizontal lookups in the %s XLSX workbook',
-  async (kind) => {
-    const prefix = 'benchmarks/formula-reader-hlookup-2026-12-03';
+it.each([
+  ['source', 'lookup-hlookup', 'formula-reader-hlookup-2026-12-03'],
+  ['recalculated', 'lookup-hlookup', 'formula-reader-hlookup-2026-12-03'],
+  ['source', 'lookup-empty-legacy-mode', 'opensheet-legacy-lookup-probe-2026-12-13'],
+  ['recalculated', 'lookup-empty-legacy-mode', 'opensheet-legacy-lookup-probe-2026-12-13'],
+] as const)(
+  'recalculates and round-trips the %s XLSX workbook for %s',
+  async (kind, caseTag, artifact) => {
+    const prefix = `benchmarks/${artifact}`;
     const evidence = JSON.parse(readFileSync(`${prefix}.json`, 'utf8'));
     const bytes = readFileSync(`${prefix}.${kind}.xlsx`);
     expect(createHash('sha256').update(bytes).digest('hex')).toBe(
       kind === 'source' ? evidence.sourceSha256 : evidence.recalculatedSha256,
     );
-    const cases = formulaCorpus.filter(([, , tag]) => tag === 'lookup-hlookup');
+    const cases = formulaCorpus.filter(([, , tag]) => tag === caseTag);
     const source = XLSX.read(bytes);
     const { file, report } = fromSheetJS(source);
     expect(report.issues).toContainEqual(
@@ -230,10 +235,10 @@ it.each(['source', 'recalculated'])(
       const saved = XLSX.read(exported.bytes, { xlfn: true }).Sheets.Semantics;
       for (let row = 1; row <= cases.length; row++) {
         const ref = `B${row}`;
-        expect(saved[ref].f, ref).toMatch(/^HLOOKUP\(/);
-        expect(parseFormula(saved[ref].f), ref).toEqual(
-          parseFormula(source.Sheets.Semantics[ref].f),
-        );
+        const original = source.Sheets.Semantics[ref].f;
+        expect(parseFormula(saved[ref].f), ref).toEqual(parseFormula(original));
+        if (caseTag === 'lookup-empty-legacy-mode')
+          expect(saved[ref].f, ref).toBe(cases[row - 1][0]);
       }
     } finally {
       await book.deleteStorage();

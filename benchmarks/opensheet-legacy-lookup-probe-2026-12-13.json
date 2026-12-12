@@ -1,0 +1,76 @@
+{
+  "schemaVersion": 1,
+  "dateSystem": "1900",
+  "tags": [
+    "lookup-empty-legacy-mode"
+  ],
+  "date": "2026-12-12T16:41:52.679Z",
+  "reader": "LibreOfficeDev 26.8.0.0.alpha0 2c87e51eeaa2b413ff4ae097b2705eea1995d8e5",
+  "sourceCommit": "d37c22c73da536e07e1598019394a2c0372f83d1",
+  "sourceDirty": true,
+  "provenance": "Synthetic public formula corpus; expected results hand-authored, cached actual results produced by LibreOffice conversion, decoded by SheetJS. No OpenSheet-generated expected values.",
+  "fixtureSha256": "b3e49ce57f9d2c1b088d4d5d0174eae5a5e4cffaafad20417dd73a6ee12f2255",
+  "sourceWorkbook": "opensheet-legacy-lookup-probe-2026-12-13.source.xlsx",
+  "sourceSha256": "0694c269b6c67791e85af6e11b218589d574ea3deb53407127818e94287e19ff",
+  "recalculatedWorkbook": "opensheet-legacy-lookup-probe-2026-12-13.recalculated.xlsx",
+  "recalculatedSha256": "3cc8bdb8042ad21898a70e64462fbb625ed674cd8bdb9bf9d74f6ae0a9dbb3a8",
+  "conversionLog": "convert /var/folders/t4/5jpgr2kj5ygcf_9jq59b0ykm0000gn/T/opensheet-reader-rSZeKv/semantics.xlsx as a Calc document -> /private/var/folders/t4/5jpgr2kj5ygcf_9jq59b0ykm0000gn/T/opensheet-reader-rSZeKv/recalculated/semantics.xlsx using filter : Calc MS Excel 2007 XML",
+  "observations": [
+    {
+      "expression": "MATCH(2,G1:G5,)",
+      "tag": "lookup-empty-legacy-mode",
+      "expected": 2,
+      "actual": 2,
+      "agrees": true,
+      "readerFormula": "MATCH(2,G1:G5,)"
+    },
+    {
+      "expression": "MATCH(3,G1:G5,)",
+      "tag": "lookup-empty-legacy-mode",
+      "expected": {
+        "error": "#N/A"
+      },
+      "actual": {
+        "error": "#N/A"
+      },
+      "agrees": true,
+      "readerFormula": "MATCH(3,G1:G5,)"
+    },
+    {
+      "expression": "MATCH(3,G1:G5)",
+      "tag": "lookup-empty-legacy-mode",
+      "expected": 3,
+      "actual": 3,
+      "agrees": true,
+      "readerFormula": "MATCH(3,G1:G5)"
+    },
+    {
+      "expression": "VLOOKUP(2,G1:H5,2,)",
+      "tag": "lookup-empty-legacy-mode",
+      "expected": 20,
+      "actual": 20,
+      "agrees": true,
+      "readerFormula": "VLOOKUP(2,G1:H5,2,)"
+    },
+    {
+      "expression": "VLOOKUP(3,G1:H5,2,)",
+      "tag": "lookup-empty-legacy-mode",
+      "expected": {
+        "error": "#N/A"
+      },
+      "actual": {
+        "error": "#N/A"
+      },
+      "agrees": true,
+      "readerFormula": "VLOOKUP(3,G1:H5,2,)"
+    },
+    {
+      "expression": "VLOOKUP(3,G1:H5,2)",
+      "tag": "lookup-empty-legacy-mode",
+      "expected": 21,
+      "actual": 21,
+      "agrees": true,
+      "readerFormula": "VLOOKUP(3,G1:H5,2)"
+    }
+  ]
+}

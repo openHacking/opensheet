@@ -14,12 +14,18 @@ import { AsyncCalculation } from '../packages/core/src/async-calculation.js';
 
 describe('lookup bounds and dependencies', () => {
   it('preserves omitted lookup options through formula rewrites', () => {
-    for (const expression of ['XLOOKUP(2,A1:A3,B1:B3,,,-1)', 'XLOOKUP(2,A1:A3,B1:B3,,,)']) {
+    for (const expression of [
+      'MATCH(2,A1:A3,)',
+      'VLOOKUP(2,A1:B3,2,)',
+      'XLOOKUP(2,A1:A3,B1:B3,,,-1)',
+      'XLOOKUP(2,A1:A3,B1:B3,,,)',
+    ]) {
       const parsed = parseFormula(expression);
       expect(parseFormula(printFormula(parsed))).toEqual(parsed);
       expect(parseFormula(printFormulaExplicit(parsed))).toEqual(parsed);
     }
-    expect(() => parseFormula('XLOOKUP(2,A1:A3,,,-1)')).toThrow();
+    for (const expression of ['MATCH(2,,0)', 'VLOOKUP(2,A1:B3,,0)', 'XLOOKUP(2,A1:A3,,,-1)'])
+      expect(() => parseFormula(expression)).toThrow();
   });
   it('bounds repeated long text normalization for literal, wildcard and binary lookups', async () => {
     const text = 'x'.repeat(32_767);

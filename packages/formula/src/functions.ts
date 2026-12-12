@@ -336,7 +336,8 @@ const definitionsInput: ReadonlyArray<
     3,
     'MATCH(value, vector, [matchType])',
     'lookup',
-    'Exact/wildcard or ordered approximate match; default match type is 1.',
+    'Exact/wildcard or ordered approximate match. A missing match type defaults to 1; an empty slot uses 0.',
+    { allowEmptyOptionalArguments: true },
   ],
   [
     'VLOOKUP',
@@ -344,7 +345,8 @@ const definitionsInput: ReadonlyArray<
     4,
     'VLOOKUP(value, table, column, [approximate])',
     'lookup',
-    'Exact/wildcard or ordered approximate match; approximate is the default.',
+    'Exact/wildcard or ordered approximate match. A missing option defaults to approximate; an empty slot uses exact.',
+    { allowEmptyOptionalArguments: true },
   ],
   [
     'HLOOKUP',
