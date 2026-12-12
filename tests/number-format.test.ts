@@ -125,9 +125,40 @@ describe('number format support profile', () => {
       expect(isSupportedNumberFormat(format), format).toBe(true);
       expect(formatValue(value, format), `${value} ${format}`).toBe(text);
     }
-    for (const code of ['0;[Red](0)', '0;(0);0;@', '0;(0', '0;(0);"bad\\"', '0;(0);0\n', '0;(0);'])
+    for (const code of ['0;[Red](0)', '0;(0', '0;(0);"bad\\"', '0;(0);0\n', '0;(0);'])
       expect(isSupportedNumberFormat(code), code).toBe(false);
     expect(formatValue(-1234.56, '$#,##0.00;[Red]($#,##0.00)')).toBe('-$1,234.56');
+  });
+
+  it('uses the fourth section for text and preserves all numeric sections', () => {
+    const code = '0.00;(0.0);"None; yet";"Ref; "@" status"';
+    for (const [value, display] of [
+      [12.5, '12.50'],
+      [-12.5, '(12.5)'],
+      [0, 'None; yet'],
+      ['0042', 'Ref; 0042 status'],
+      ['Items; "@quoted"', 'Ref; Items; "@quoted" status'],
+      [true, 'TRUE'],
+      [null, ''],
+      [{ error: '#N/A' }, '#N/A'],
+    ] as const) {
+      expect(isSupportedNumberFormat(code)).toBe(true);
+      expect(formatValue(value, code)).toBe(display);
+    }
+    expect(formatValue('0042', '0;(0);0;@')).toBe('0042');
+    expect(formatValue(12.5, '@')).toBe('12.5');
+    expect(isSupportedNumberFormat('@')).toBe(true);
+    for (const unsupported of [
+      '0;(0);0;',
+      '0;(0);0;@@',
+      '0;(0);0;"@"',
+      '0;(0);0;@;0',
+      '0;(0);0;"unterminated@',
+      '0;[Red](0);0;@',
+    ]) {
+      expect(isSupportedNumberFormat(unsupported), unsupported).toBe(false);
+      expect(formatValue('0042', unsupported), unsupported).toBe('0042');
+    }
   });
 
   it('formats finite percentage values even when multiplying by 100 would overflow', async () => {

@@ -74,6 +74,7 @@ const exponentialCases = [
   { value: 1200, format: '0.00e+00' },
 ];
 const weight = '"Mass; "#,##0.00" kg";("Mass; "#,##0.00" kg");"No; mass"';
+const textSections = '0.00;(0.0);"None; yet";"Ref; "@" status"';
 const affixCases = [
   { value: 1234.5, format: weight },
   { value: -1234.5, format: weight },
@@ -143,6 +144,15 @@ const profiles = new Map([
     ],
   ],
 ]);
+profiles.set('text-sections', [
+  ...[12.5, -12.5, 0, '0042', 'Items; "quoted"'].map((value) => ({
+    value,
+    format: textSections,
+  })),
+  { value: '0042', format: '0;(0);0;@' },
+  { value: '0042', format: '@' },
+  { value: 12.5, format: '@' },
+]);
 const cases = profiles.get(profile);
 if (!cases) throw new Error(`Unknown numeric profile: ${profile}`);
 try {
@@ -162,7 +172,10 @@ try {
           cases.map((item, row) => ({
             rowId: row,
             columnId: 0,
-            input: { type: 'number', value: item.value },
+            input: {
+              type: typeof item.value === 'string' ? 'string' : 'number',
+              value: item.value,
+            },
             numberFormat: item.format,
           })),
           new Map(),

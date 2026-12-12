@@ -300,6 +300,12 @@ The custom-format editor, Worker and XLSX adapter recognize up to twelve fractio
 
 LibreOfficeDev 26.8.0.0.alpha0 matches 22 of 24 displays across both date systems. In each system, `-0.004` with `0.##` displays as `-0` in OpenSheet and `0` in Calc. Direct OOXML readback verifies each numeric value, format code and workbook date system. The comparison covers Calc CSV display in one locale. Excel display remains unverified. Reproduce after `pnpm build` with `node scripts/numeric-format-reader.mjs --profile=optional-decimals --output=NEW.json`. [Browser test](../tests/e2e/number-format-toolbar.spec.ts), [reader report and hashes](../benchmarks/numeric-format-optional-decimals-2026-12-05.json).
 
+## Text sections in custom number formats (2026-12-13)
+
+A fourth section with one `@` and optional quoted affixes renders text while the first three sections still format positive, negative and zero values. Quoted semicolons remain literal. The editor previews a selected text cell with the same formatter used by Worker display reads. Three browsers verify formatting and preview, undo and redo, reopen, text and numeric formula results, and strict XLSX conversion. The text ID `0042` stays a string in the XLSX file and returns from import with the original typed value and format. [Browser tests](../tests/e2e/number-format-toolbar.spec.ts).
+
+LibreOfficeDev 26.8.0.0.alpha0 exported eight formatted displays for each date system. All 16 match OpenSheet, covering text affixes, numbers in the first three sections and standalone `@`. The earlier formatter agreed on six displays. openpyxl 3.1.5 independently verified both source files' date systems, cell types, values and exact format codes. Run `node scripts/numeric-format-reader.mjs --profile=text-sections --output=NEW.json` after building with `soffice` on the path. Excel and stable Calc execution remain open. [Reader report and artifact hashes](../benchmarks/numeric-format-text-sections-2026-12-13.json).
+
 ## Quoted literals in decimal formats (2026-12-05)
 
 The decimal formatter accepts a quoted prefix and suffix in each numeric section. Literal punctuation, including semicolons, percent signs and currency symbols, stays separate from numeric formatting. Unit tests cover grouping, percentages, sign placement, signed and parenthesized negative sections, zero labels, and malformed quotes. Chromium, Firefox and WebKit verify the editor preview, undo and redo, native reopen, a sum over formatted numeric cells, and strict XLSX round-trip of the numeric and format data.

@@ -259,6 +259,74 @@ test('quoted units and optional decimals survive preview, native reopen and stri
   }
 });
 
+test('previews and round-trips a custom text section without changing the values', async ({
+  page,
+}) => {
+  const values = [['0042', -12.5, 0, 12.5]];
+  const format = '0.00;(0.0);"None; yet";"Ref; "@" status"';
+  await page.evaluate(async (values) => {
+    const [sheet] = window.opensheet.getWorkbook().getSheets();
+    await sheet.range('A1:D1').setValues(values);
+    await sheet.range('A1:D1').clearFormats();
+    await sheet.range('A2:B2').setFormulas([['A1&"!"', 'SUM(B1:D1)']]);
+  }, values);
+  await select(page, 'A1:D1');
+  await picker(page).selectOption({ label: 'Custom format…' });
+  const dialog = page.getByRole('dialog', { name: 'Custom number format — A1:D1' });
+  await dialog.getByLabel('Format code').fill(format);
+  await dialog.getByRole('button', { name: 'Apply' }).click();
+  await expect(dialog).toBeHidden();
+
+  await select(page, 'A1');
+  await picker(page).selectOption({ label: 'Custom format…' });
+  const single = page.getByRole('dialog', { name: 'Custom number format — A1' });
+  await expect(single.getByLabel('Format preview')).toHaveText('Preview: Ref; 0042 status');
+  await page.keyboard.press('Escape');
+  await expect(single).toBeHidden();
+
+  const observed = await page.evaluate(async (format) => {
+    const app = window.opensheet;
+    let book = app.getWorkbook();
+    await book.undo();
+    const undo = await book.getSheets()[0].range('A1:D1').getDisplayValues();
+    await book.redo();
+    await book.getSheets()[0].range('A2').setStyle({ numberFormat: format });
+    await app.open(book.id);
+    book = app.getWorkbook();
+    const [sheet] = book.getSheets();
+    const formulas = await sheet.range('A2:B2').getValues();
+    const textFormulaDisplay = await sheet.range('A2').getDisplayValues();
+    await sheet.range('A2:B2').clear({ all: true });
+    return {
+      undo,
+      formulas,
+      textFormulaDisplay,
+      display: await sheet.range('A1:D1').getDisplayValues(),
+      values: await sheet.range('A1:D1').getValues(),
+      snapshot: await book.toNativeJSON(),
+    };
+  }, format);
+  const display = [['Ref; 0042 status', '(12.5)', 'None; yet', '12.50']];
+  expect(observed.undo).toEqual([['0042', '-12.5', '0', '12.5']]);
+  expect(observed.formulas).toEqual([['0042!', 0]]);
+  expect(observed.textFormulaDisplay).toEqual([['Ref; 0042! status']]);
+  expect(observed.display).toEqual(display);
+  expect(observed.values).toEqual(values);
+
+  const { bytes } = writeXlsx(observed.snapshot, XLSX, { unsupported: 'strict' });
+  const parsed = XLSX.read(bytes, { bookFiles: true, sheetStubs: true, cellNF: true });
+  expect(parsed.Sheets.Formats.A1).toMatchObject({ t: 's', v: '0042', z: format });
+  const { file } = fromSheetJSWithRules(parsed, { unsupported: 'strict' });
+  const reader = new FileReader(file);
+  try {
+    const range = reader.getSheetById(file.sheets[0].id)!.range('A1:D1');
+    expect(range.getDisplayValues()).toEqual(display);
+    expect(range.getValues()).toEqual(values);
+  } finally {
+    reader.dispose();
+  }
+});
+
 test('keeps padded numeric order IDs distinct from text through formatting and XLSX', async ({
   page,
 }, info) => {

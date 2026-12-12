@@ -1,0 +1,160 @@
+{
+  "date": "2026-12-12T17:04:19.013Z",
+  "profile": "text-sections",
+  "reader": "LibreOfficeDev 26.8.0.0.alpha0 2c87e51eeaa2b413ff4ae097b2705eea1995d8e5",
+  "provenance": "CC0 synthetic numeric-format cells exported through OpenSheet and SheetJS; display text independently produced by LibreOffice CSV conversion. Excel and visual layout not tested.",
+  "source": {
+    "algorithm": "sha256-path-length-content-v1",
+    "files": 513,
+    "sha256": "5ed3b5347e20bb676290fa024433a220705b9abd59636878a212cd971601bad6"
+  },
+  "build": {
+    "algorithm": "sha256-path-length-content-v1",
+    "files": 12,
+    "sha256": "215c9c4eae9d075b2193d82ee94f90ef18610244a5644eae6a37688086fe8bc9"
+  },
+  "results": [
+    {
+      "system": "1900",
+      "comparisons": [
+        {
+          "value": 12.5,
+          "format": "0.00;(0.0);\"None; yet\";\"Ref; \"@\" status\"",
+          "opensheet": "12.50",
+          "reader": "12.50",
+          "agrees": true
+        },
+        {
+          "value": -12.5,
+          "format": "0.00;(0.0);\"None; yet\";\"Ref; \"@\" status\"",
+          "opensheet": "(12.5)",
+          "reader": "(12.5)",
+          "agrees": true
+        },
+        {
+          "value": 0,
+          "format": "0.00;(0.0);\"None; yet\";\"Ref; \"@\" status\"",
+          "opensheet": "None; yet",
+          "reader": "None; yet",
+          "agrees": true
+        },
+        {
+          "value": "0042",
+          "format": "0.00;(0.0);\"None; yet\";\"Ref; \"@\" status\"",
+          "opensheet": "Ref; 0042 status",
+          "reader": "Ref; 0042 status",
+          "agrees": true
+        },
+        {
+          "value": "Items; \"quoted\"",
+          "format": "0.00;(0.0);\"None; yet\";\"Ref; \"@\" status\"",
+          "opensheet": "Ref; Items; \"quoted\" status",
+          "reader": "Ref; Items; \"quoted\" status",
+          "agrees": true
+        },
+        {
+          "value": "0042",
+          "format": "0;(0);0;@",
+          "opensheet": "0042",
+          "reader": "0042",
+          "agrees": true
+        },
+        {
+          "value": "0042",
+          "format": "@",
+          "opensheet": "0042",
+          "reader": "0042",
+          "agrees": true
+        },
+        {
+          "value": 12.5,
+          "format": "@",
+          "opensheet": "12.5",
+          "reader": "12.5",
+          "agrees": true
+        }
+      ],
+      "log": "convert /var/folders/t4/5jpgr2kj5ygcf_9jq59b0ykm0000gn/T/opensheet-numeric-otomWZ/1900/source.xlsx as a Calc document -> /private/var/folders/t4/5jpgr2kj5ygcf_9jq59b0ykm0000gn/T/opensheet-numeric-otomWZ/1900/source.csv using filter : Text - txt - csv (StarCalc):44,34,76,1"
+    },
+    {
+      "system": "1904",
+      "comparisons": [
+        {
+          "value": 12.5,
+          "format": "0.00;(0.0);\"None; yet\";\"Ref; \"@\" status\"",
+          "opensheet": "12.50",
+          "reader": "12.50",
+          "agrees": true
+        },
+        {
+          "value": -12.5,
+          "format": "0.00;(0.0);\"None; yet\";\"Ref; \"@\" status\"",
+          "opensheet": "(12.5)",
+          "reader": "(12.5)",
+          "agrees": true
+        },
+        {
+          "value": 0,
+          "format": "0.00;(0.0);\"None; yet\";\"Ref; \"@\" status\"",
+          "opensheet": "None; yet",
+          "reader": "None; yet",
+          "agrees": true
+        },
+        {
+          "value": "0042",
+          "format": "0.00;(0.0);\"None; yet\";\"Ref; \"@\" status\"",
+          "opensheet": "Ref; 0042 status",
+          "reader": "Ref; 0042 status",
+          "agrees": true
+        },
+        {
+          "value": "Items; \"quoted\"",
+          "format": "0.00;(0.0);\"None; yet\";\"Ref; \"@\" status\"",
+          "opensheet": "Ref; Items; \"quoted\" status",
+          "reader": "Ref; Items; \"quoted\" status",
+          "agrees": true
+        },
+        {
+          "value": "0042",
+          "format": "0;(0);0;@",
+          "opensheet": "0042",
+          "reader": "0042",
+          "agrees": true
+        },
+        {
+          "value": "0042",
+          "format": "@",
+          "opensheet": "0042",
+          "reader": "0042",
+          "agrees": true
+        },
+        {
+          "value": 12.5,
+          "format": "@",
+          "opensheet": "12.5",
+          "reader": "12.5",
+          "agrees": true
+        }
+      ],
+      "log": "convert /var/folders/t4/5jpgr2kj5ygcf_9jq59b0ykm0000gn/T/opensheet-numeric-otomWZ/1904/source.xlsx as a Calc document -> /private/var/folders/t4/5jpgr2kj5ygcf_9jq59b0ykm0000gn/T/opensheet-numeric-otomWZ/1904/source.csv using filter : Text - txt - csv (StarCalc):44,34,76,1"
+    }
+  ],
+  "artifacts": {
+    "1900xlsx": {
+      "file": "numeric-format-text-sections-2026-12-13.1900.xlsx",
+      "sha256": "8898e762d608fa3871f858111fe93a0c3c617aa0f447fb329ad383f297845ef8"
+    },
+    "1900csv": {
+      "file": "numeric-format-text-sections-2026-12-13.1900.csv",
+      "sha256": "45d0c0c403a0c523f5f37d0009677556f2836cd07953b22f2d406132b9716c36"
+    },
+    "1904xlsx": {
+      "file": "numeric-format-text-sections-2026-12-13.1904.xlsx",
+      "sha256": "f85ea339fdd800b0fd8852d3734be463016eb4b370a075c518682db7fb08fc0b"
+    },
+    "1904csv": {
+      "file": "numeric-format-text-sections-2026-12-13.1904.csv",
+      "sha256": "45d0c0c403a0c523f5f37d0009677556f2836cd07953b22f2d406132b9716c36"
+    }
+  }
+}

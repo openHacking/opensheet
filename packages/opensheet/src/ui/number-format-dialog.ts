@@ -47,7 +47,7 @@ export async function showNumberFormatDialog(
   apply.textContent = 'Apply';
   form.append(label, preview, status, apply);
   let original: string | undefined;
-  let example = 1234.56;
+  let example: number | string = 1234.56;
   const disable = (disabled: boolean) => (input.disabled = apply.disabled = disabled);
   const updatePreview = () => {
     const format = input.value.trim();
@@ -118,7 +118,7 @@ export async function showNumberFormatDialog(
     checkWrite();
     const [cell] = cells;
     original = cell?.numberFormat ?? 'General';
-    if (typeof cell?.value === 'number') example = cell.value;
+    if (typeof cell?.value === 'number' || typeof cell?.value === 'string') example = cell.value;
     input.value = original;
     status.textContent = '';
     updatePreview();

@@ -682,6 +682,12 @@
 .os-appearance-form p:empty {
   display: none;
 }
+.os-appearance-form output {
+  max-height: 8em;
+  overflow: auto;
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+}
 .os-named-range-controls output {
   overflow-wrap: anywhere;
 }

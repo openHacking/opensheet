@@ -19,6 +19,7 @@ const decimalPattern = new RegExp(
 const quotedLiteral = String.raw`"([^"\\\r\n]*)"`;
 const affixedDecimal = new RegExp(`^(?:${quotedLiteral})?(${decimalTokens})(?:${quotedLiteral})?$`);
 const quotedZero = new RegExp(`^${quotedLiteral}$`);
+const textPattern = new RegExp(`^(?:${quotedLiteral})?@(?:${quotedLiteral})?$`);
 const exponentialPattern = /^(##)?0(?:\.(0{1,12}))?([Ee])([+-])(0{1,3})$/;
 const numberFormatters = new Map<number, Intl.NumberFormat>();
 
@@ -102,13 +103,13 @@ function decimalSections(format: string, first = format.indexOf(';')) {
     if (format[index] === '"') quoted = !quoted;
     else if (format[index] === ';' && !quoted) {
       parts.push(format.slice(start, index));
-      if (parts.length === 3) return;
+      if (parts.length === 4) return;
       start = index + 1;
     }
   }
   if (quoted) return;
   parts.push(format.slice(start));
-  const [positive, negative, zero] = parts;
+  const [positive, negative, zero, text] = parts;
   const positiveSection = decimalSection(positive);
   if (!positiveSection) return;
   if (negative === undefined) return { positive: positiveSection };
@@ -120,6 +121,8 @@ function decimalSections(format: string, first = format.indexOf(';')) {
   const zeroSection = zero === undefined ? positiveSection : decimalSection(zero);
   const zeroText = zero === undefined ? undefined : quotedZero.exec(zero)?.[1];
   if (!zeroSection && zeroText === undefined) return;
+  const textSection = text === undefined ? undefined : textPattern.exec(text);
+  if (text !== undefined && !textSection) return;
   return {
     positive: positiveSection,
     negative: negativeSection,
@@ -128,6 +131,7 @@ function decimalSections(format: string, first = format.indexOf(';')) {
     dollarMinus: negative.startsWith('$-'),
     zero: zeroSection,
     zeroText,
+    textSection,
   };
 }
 
@@ -203,6 +207,7 @@ export function isSupportedNumberFormat(format: string): boolean {
   const code = normalizeFormat(format);
   return (
     /^general$/i.test(code) ||
+    code === '@' ||
     decimalPattern.test(code) ||
     exponentialPattern.test(format) ||
     !!decimalSections(format) ||
@@ -220,7 +225,11 @@ export function formatValue(
   if (value === null) return '';
   if (typeof value === 'object') return value.error;
   if (typeof value === 'boolean') return value ? 'TRUE' : 'FALSE';
-  if (typeof value !== 'number' || !format || /^general$/i.test(format)) return String(value);
+  if (!format || format === '@' || /^general$/i.test(format)) return String(value);
+  if (typeof value === 'string') {
+    const section = format.includes('@') ? decimalSections(format)?.textSection : undefined;
+    return section ? (section[1] ?? '') + value + (section[2] ?? '') : value;
+  }
   const exponential = exponentialPattern.exec(format);
   if (exponential) return formatExponential(value, exponential);
   const separator = format.indexOf(';');
