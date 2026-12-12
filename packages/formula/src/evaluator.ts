@@ -256,6 +256,24 @@ export function evaluateFormula(
     if (n.name === 'MOD') return modulo(number(vals[0]), number(vals[1]));
     if (n.name === 'NOT') return !truth(vals[0]);
     if (n.name === 'ABS') return Math.abs(number(vals[0]));
+    if (n.name === 'SIGN') return Math.sign(number(vals[0])) || 0;
+    if (n.name === 'SQRT') {
+      const value = number(vals[0]);
+      return value < 0 ? fail('#NUM!') : Math.sqrt(value) || 0;
+    }
+    if (n.name === 'EXP') {
+      const value = Math.exp(number(vals[0]));
+      return Number.isFinite(value) ? value : fail('#NUM!');
+    }
+    if (n.name === 'LN' || n.name === 'LOG10' || n.name === 'LOG') {
+      const value = number(vals[0]);
+      const base = vals.length === 2 ? number(vals[1]) : 10;
+      if (value <= 0 || base <= 0 || base === 1) fail('#NUM!');
+      if (n.name === 'LN') return Math.log(value);
+      if (base === 10) return Math.log10(value);
+      if (base === 2) return Math.log2(value);
+      return Math.log(value) / Math.log(base) || 0;
+    }
     if (n.name === 'ROUND') {
       const digits = Math.trunc(number(vals[1]));
       return nearestRound(number(vals[0]), digits);

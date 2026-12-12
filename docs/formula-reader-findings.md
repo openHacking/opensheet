@@ -1,5 +1,11 @@
 # Independent formula reader findings
 
+## Scalar math (2026-12-13)
+
+LibreOfficeDev 26.8.0.0.alpha0 agreed with 34 of 42 hand-authored expectations for `SIGN`, `SQRT`, `EXP`, `LN`, `LOG10` and `LOG`. The agreements cover numeric text, sign normalization, a base below 1, exponential overflow and subnormal underflow, and error fallback. The eight differences are error codes for invalid square-root and logarithm domains, including an empty base slot and a blank base reference. OpenSheet returns `#NUM!` in those cases, and this Calc version exports `#VALUE!`. XLSX keeps the six standard function names and the empty argument slot. Excel execution remains open. [Report](../benchmarks/formula-reader-scalar-math-2026-12-13.json), [source XLSX](../benchmarks/formula-reader-scalar-math-2026-12-13.source.xlsx), [Calc save](../benchmarks/formula-reader-scalar-math-2026-12-13.recalculated.xlsx).
+
+Reproduce after building with `node scripts/formula-reader.mjs --tag=scalar-math --output=NEW.json`. The runtime corpus exercises the same 42 cases in the pure evaluator and workbook evaluator, with and without the calculation cache. The browser regression reads cross-sheet results, changes the input to trigger domain errors, verifies history and reopen, and recalculates the exported formulas after reimport. [Browser regression](../tests/e2e/xlsx-scalar-math.spec.ts), [evaluator fixtures](../tests/formula-corpus.test.ts).
+
 ## SWITCH value matching (2026-12-13)
 
 LibreOfficeDev 26.8.0.0.alpha0 agreed with 20 of 27 hand-authored cases. Both engines choose the first duplicate match, ignore wildcard syntax, fold text case, use the optional default and skip results for cases they do not choose. Calc matches a number with its numeric text and a logical `TRUE` with numeric 1 in the tested cases. Three blank comparisons differ. Calc also skips an error in a tested case value and continues to the next case or default. OpenSheet uses the same typed comparison as its lookup functions and propagates errors in tested case values. [Report](../benchmarks/formula-reader-switch-2026-12-13.json), [source XLSX](../benchmarks/formula-reader-switch-2026-12-13.source.xlsx), [Calc save](../benchmarks/formula-reader-switch-2026-12-13.recalculated.xlsx).

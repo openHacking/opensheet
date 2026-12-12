@@ -1,0 +1,412 @@
+{
+  "schemaVersion": 1,
+  "dateSystem": "1900",
+  "tags": [
+    "scalar-math"
+  ],
+  "date": "2026-12-12T20:06:23.488Z",
+  "reader": "LibreOfficeDev 26.8.0.0.alpha0 2c87e51eeaa2b413ff4ae097b2705eea1995d8e5",
+  "sourceCommit": "2b27709035a7eff9b75f3f40cf6aed02c15dd0b4",
+  "sourceDirty": true,
+  "provenance": "Synthetic public formula corpus; expected results hand-authored, cached actual results produced by LibreOffice conversion, decoded by SheetJS. No OpenSheet-generated expected values.",
+  "fixtureSha256": "d8bf59313ce7f1daadbafe3fe27868f6f17b5052a1f37582b86f462037f1f266",
+  "sourceWorkbook": "formula-reader-scalar-math-2026-12-13.source.xlsx",
+  "sourceSha256": "c1411d191077218d09c3d3806e1a14cf43fb8a623a976e3ccf340f0964591955",
+  "recalculatedWorkbook": "formula-reader-scalar-math-2026-12-13.recalculated.xlsx",
+  "recalculatedSha256": "592bbd1e1226824f9ba0a5da5f768cfc2c9143a21cef2d49ff2f6e681415b337",
+  "conversionLog": "convert /var/folders/t4/5jpgr2kj5ygcf_9jq59b0ykm0000gn/T/opensheet-reader-heXizO/semantics.xlsx as a Calc document -> /private/var/folders/t4/5jpgr2kj5ygcf_9jq59b0ykm0000gn/T/opensheet-reader-heXizO/recalculated/semantics.xlsx using filter : Calc MS Excel 2007 XML",
+  "observations": [
+    {
+      "expression": "SIGN(-2.5)",
+      "tag": "scalar-math",
+      "expected": -1,
+      "actual": -1,
+      "agrees": true,
+      "readerFormula": "SIGN(-2.5)"
+    },
+    {
+      "expression": "SIGN(-0)",
+      "tag": "scalar-math",
+      "expected": 0,
+      "actual": 0,
+      "agrees": true,
+      "readerFormula": "SIGN(-0)"
+    },
+    {
+      "expression": "SIGN(A4)",
+      "tag": "scalar-math",
+      "expected": 0,
+      "actual": 0,
+      "agrees": true,
+      "readerFormula": "SIGN(A4)"
+    },
+    {
+      "expression": "SIGN(\" -2 \")",
+      "tag": "scalar-math",
+      "expected": -1,
+      "actual": -1,
+      "agrees": true,
+      "readerFormula": "SIGN(\" -2 \")"
+    },
+    {
+      "expression": "SIGN(TRUE)",
+      "tag": "scalar-math",
+      "expected": 1,
+      "actual": 1,
+      "agrees": true,
+      "readerFormula": "SIGN(TRUE())"
+    },
+    {
+      "expression": "SIGN(\"0x2\")",
+      "tag": "scalar-math",
+      "expected": {
+        "error": "#VALUE!"
+      },
+      "actual": {
+        "error": "#VALUE!"
+      },
+      "agrees": true,
+      "readerFormula": "SIGN(\"0x2\")"
+    },
+    {
+      "expression": "SIGN(A6)",
+      "tag": "scalar-math",
+      "expected": {
+        "error": "#DIV/0!"
+      },
+      "actual": {
+        "error": "#DIV/0!"
+      },
+      "agrees": true,
+      "readerFormula": "SIGN(A6)"
+    },
+    {
+      "expression": "SQRT(81)",
+      "tag": "scalar-math",
+      "expected": 9,
+      "actual": 9,
+      "agrees": true,
+      "readerFormula": "SQRT(81)"
+    },
+    {
+      "expression": "SQRT(0.0625)",
+      "tag": "scalar-math",
+      "expected": 0.25,
+      "actual": 0.25,
+      "agrees": true,
+      "readerFormula": "SQRT(0.0625)"
+    },
+    {
+      "expression": "SQRT(A5)",
+      "tag": "scalar-math",
+      "expected": 0,
+      "actual": 0,
+      "agrees": true,
+      "readerFormula": "SQRT(A5)"
+    },
+    {
+      "expression": "SQRT(-0)",
+      "tag": "scalar-math",
+      "expected": 0,
+      "actual": 0,
+      "agrees": true,
+      "readerFormula": "SQRT(-0)"
+    },
+    {
+      "expression": "SQRT(TRUE)",
+      "tag": "scalar-math",
+      "expected": 1,
+      "actual": 1,
+      "agrees": true,
+      "readerFormula": "SQRT(TRUE())"
+    },
+    {
+      "expression": "SQRT(\"16\")",
+      "tag": "scalar-math",
+      "expected": 4,
+      "actual": 4,
+      "agrees": true,
+      "readerFormula": "SQRT(\"16\")"
+    },
+    {
+      "expression": "SQRT(-16)",
+      "tag": "scalar-math",
+      "expected": {
+        "error": "#NUM!"
+      },
+      "actual": {
+        "error": "#VALUE!"
+      },
+      "agrees": false,
+      "readerFormula": "SQRT(-16)"
+    },
+    {
+      "expression": "SQRT(A6)",
+      "tag": "scalar-math",
+      "expected": {
+        "error": "#DIV/0!"
+      },
+      "actual": {
+        "error": "#DIV/0!"
+      },
+      "agrees": true,
+      "readerFormula": "SQRT(A6)"
+    },
+    {
+      "expression": "EXP(0)",
+      "tag": "scalar-math",
+      "expected": 1,
+      "actual": 1,
+      "agrees": true,
+      "readerFormula": "EXP(0)"
+    },
+    {
+      "expression": "ROUND(EXP(1),12)",
+      "tag": "scalar-math",
+      "expected": 2.718281828459,
+      "actual": 2.718281828459,
+      "agrees": true,
+      "readerFormula": "ROUND(EXP(1),12)"
+    },
+    {
+      "expression": "EXP(-745)",
+      "tag": "scalar-math",
+      "expected": 5e-324,
+      "actual": 5e-324,
+      "agrees": true,
+      "readerFormula": "EXP(-745)"
+    },
+    {
+      "expression": "EXP(-1000)",
+      "tag": "scalar-math",
+      "expected": 0,
+      "actual": 0,
+      "agrees": true,
+      "readerFormula": "EXP(-1000)"
+    },
+    {
+      "expression": "EXP(710)",
+      "tag": "scalar-math",
+      "expected": {
+        "error": "#NUM!"
+      },
+      "actual": {
+        "error": "#NUM!"
+      },
+      "agrees": true,
+      "readerFormula": "EXP(710)"
+    },
+    {
+      "expression": "IFERROR(EXP(710),42)",
+      "tag": "scalar-math",
+      "expected": 42,
+      "actual": 42,
+      "agrees": true,
+      "readerFormula": "IFERROR(EXP(710),42)"
+    },
+    {
+      "expression": "IF(FALSE,EXP(710),5)",
+      "tag": "scalar-math",
+      "expected": 5,
+      "actual": 5,
+      "agrees": true,
+      "readerFormula": "IF(FALSE(),EXP(710),5)"
+    },
+    {
+      "expression": "LN(1)",
+      "tag": "scalar-math",
+      "expected": 0,
+      "actual": 0,
+      "agrees": true,
+      "readerFormula": "LN(1)"
+    },
+    {
+      "expression": "ROUND(LN(EXP(3)),12)",
+      "tag": "scalar-math",
+      "expected": 3,
+      "actual": 3,
+      "agrees": true,
+      "readerFormula": "ROUND(LN(EXP(3)),12)"
+    },
+    {
+      "expression": "LN(0)",
+      "tag": "scalar-math",
+      "expected": {
+        "error": "#NUM!"
+      },
+      "actual": {
+        "error": "#VALUE!"
+      },
+      "agrees": false,
+      "readerFormula": "LN(0)"
+    },
+    {
+      "expression": "LOG10(100000)",
+      "tag": "scalar-math",
+      "expected": 5,
+      "actual": 5,
+      "agrees": true,
+      "readerFormula": "LOG10(100000)"
+    },
+    {
+      "expression": "LOG10(0.001)",
+      "tag": "scalar-math",
+      "expected": -3,
+      "actual": -3,
+      "agrees": true,
+      "readerFormula": "LOG10(0.001)"
+    },
+    {
+      "expression": "LOG10(-10)",
+      "tag": "scalar-math",
+      "expected": {
+        "error": "#NUM!"
+      },
+      "actual": {
+        "error": "#VALUE!"
+      },
+      "agrees": false,
+      "readerFormula": "LOG10(-10)"
+    },
+    {
+      "expression": "LOG(1000)",
+      "tag": "scalar-math",
+      "expected": 3,
+      "actual": 3,
+      "agrees": true,
+      "readerFormula": "LOG(1000)"
+    },
+    {
+      "expression": "LOG(1000,)",
+      "tag": "scalar-math",
+      "expected": {
+        "error": "#NUM!"
+      },
+      "actual": {
+        "error": "#VALUE!"
+      },
+      "agrees": false,
+      "readerFormula": "LOG(1000,)"
+    },
+    {
+      "expression": "LOG(1000,A4)",
+      "tag": "scalar-math",
+      "expected": {
+        "error": "#NUM!"
+      },
+      "actual": {
+        "error": "#VALUE!"
+      },
+      "agrees": false,
+      "readerFormula": "LOG(1000,A4)"
+    },
+    {
+      "expression": "LOG(64,2)",
+      "tag": "scalar-math",
+      "expected": 6,
+      "actual": 6,
+      "agrees": true,
+      "readerFormula": "LOG(64,2)"
+    },
+    {
+      "expression": "LOG(0.25,0.5)",
+      "tag": "scalar-math",
+      "expected": 2,
+      "actual": 2,
+      "agrees": true,
+      "readerFormula": "LOG(0.25,0.5)"
+    },
+    {
+      "expression": "LOG(1,0.5)",
+      "tag": "scalar-math",
+      "expected": 0,
+      "actual": 0,
+      "agrees": true,
+      "readerFormula": "LOG(1,0.5)"
+    },
+    {
+      "expression": "ROUND(LOG(81,3),12)",
+      "tag": "scalar-math",
+      "expected": 4,
+      "actual": 4,
+      "agrees": true,
+      "readerFormula": "ROUND(LOG(81,3),12)"
+    },
+    {
+      "expression": "LOG(1.0000000000000002,1.0000000000000002)",
+      "tag": "scalar-math",
+      "expected": 1,
+      "actual": 1,
+      "agrees": true,
+      "readerFormula": "LOG(1,1)"
+    },
+    {
+      "expression": "LOG(10,0)",
+      "tag": "scalar-math",
+      "expected": {
+        "error": "#NUM!"
+      },
+      "actual": {
+        "error": "#VALUE!"
+      },
+      "agrees": false,
+      "readerFormula": "LOG(10,0)"
+    },
+    {
+      "expression": "LOG(10,1)",
+      "tag": "scalar-math",
+      "expected": {
+        "error": "#NUM!"
+      },
+      "actual": {
+        "error": "#VALUE!"
+      },
+      "agrees": false,
+      "readerFormula": "LOG(10,1)"
+    },
+    {
+      "expression": "LOG(10,-2)",
+      "tag": "scalar-math",
+      "expected": {
+        "error": "#NUM!"
+      },
+      "actual": {
+        "error": "#VALUE!"
+      },
+      "agrees": false,
+      "readerFormula": "LOG(10,-2)"
+    },
+    {
+      "expression": "LOG(10,\"bad\")",
+      "tag": "scalar-math",
+      "expected": {
+        "error": "#VALUE!"
+      },
+      "actual": {
+        "error": "#VALUE!"
+      },
+      "agrees": true,
+      "readerFormula": "LOG(10,\"bad\")"
+    },
+    {
+      "expression": "LOG(10,A6)",
+      "tag": "scalar-math",
+      "expected": {
+        "error": "#DIV/0!"
+      },
+      "actual": {
+        "error": "#DIV/0!"
+      },
+      "agrees": true,
+      "readerFormula": "LOG(10,A6)"
+    },
+    {
+      "expression": "IFERROR(LN(0)+SQRT(-1),9)",
+      "tag": "scalar-math",
+      "expected": 9,
+      "actual": 9,
+      "agrees": true,
+      "readerFormula": "IFERROR(LN(0)+SQRT(-1),9)"
+    }
+  ]
+}

@@ -23,7 +23,7 @@ Unreleased 0.2.0-dev.0 development candidate. The [generated function reference]
 
 ## Text and boolean function profile
 
-The registry now contains 97 functions, including zero-argument `TRUE()`/`FALSE()` and `LEFT`, `RIGHT`, `MID`, `LEN`, `TRIM`, `UPPER`, `LOWER`, `EXACT`, `NUMBERVALUE`, `UNICODE`, `UNICHAR`, `CLEAN`, `SUBSTITUTE`, `REPLACE`, `REPT`, `FIND`, `SEARCH`, `TEXTBEFORE`, `TEXTAFTER`, `CONCAT`, `TEXTJOIN`.
+The registry now contains 103 functions, including zero-argument `TRUE()`/`FALSE()` and `LEFT`, `RIGHT`, `MID`, `LEN`, `TRIM`, `UPPER`, `LOWER`, `EXACT`, `NUMBERVALUE`, `UNICODE`, `UNICHAR`, `CLEAN`, `SUBSTITUTE`, `REPLACE`, `REPT`, `FIND`, `SEARCH`, `TEXTBEFORE`, `TEXTAFTER`, `CONCAT`, `TEXTJOIN`.
 
 - Character positions and lengths count Unicode code points, not UTF-16 units or grapheme clusters. Supplementary emoji count once; combining marks and variation selectors count separately. Legacy Excel compatibility modes may differ.
 - Text-producing functions cap output at 32,767 UTF-16 code units and return `#VALUE!` above that limit. `LEN` can inspect longer input. Range joins stream without retaining an item array, including empty ranges; work budgets still apply.
@@ -41,6 +41,12 @@ The registry now contains 97 functions, including zero-argument `TRUE()`/`FALSE(
 - XLSX export adds `_xlfn.` to CONCAT/TEXTJOIN function tokens while preserving quoted strings and sheet names. Import evaluation accepts `_xlfn.` and `_xlfn._xlws.` prefixes; unknown functions still yield `#NAME?`.
 
 Boundary tests cover output overflow, Unicode, empty ranges, error fallback, Worker edits/undo and independently recalculated XLSX imports after cache expiry/reopen. The 81-case reader run and its remaining differences are recorded in [reader findings](formula-reader-findings.md).
+
+## Scalar math
+
+`SIGN` returns −1, 0 or 1, and `SQRT` returns the nonnegative square root. `EXP` raises e to its argument and `LN` takes a natural logarithm. `LOG10` uses base 10. `LOG` accepts an explicit positive base other than 1, including bases between 0 and 1. A one-argument `LOG` call uses base 10. An explicit empty base slot or a reference to a blank base is coerced to zero and fails the domain check. [Microsoft LOG](https://support.microsoft.com/en-us/excel/functions/log-function), [LN](https://support.microsoft.com/en-us/excel/functions/ln-function), [LOG10](https://support.microsoft.com/en-us/excel/functions/log10-function), [EXP](https://support.microsoft.com/en-us/excel/functions/exp-function), [SIGN](https://support.microsoft.com/en-us/excel/functions/sign-function), [SQRT](https://support.microsoft.com/en-us/excel/functions/sqrt-function).
+
+These functions use the existing scalar numeric coercion. They propagate input errors and return `#NUM!` for invalid real domains or exponential overflow. Exponential underflow follows binary64 and can return a subnormal value or zero. Results normalize negative zero. Both evaluators use the same implementation, and XLSX preserves standard function spellings and explicit empty argument slots. [Reader findings](formula-reader-findings.md#scalar-math-2026-12-13).
 
 ## Rounding and conditional profile
 

@@ -11,6 +11,12 @@ Generated from the runtime function registry by `pnpm formula:docs` after buildi
 | MROUND | `MROUND(number, multiple)` | 2–2 | scalar | Round to the nearest multiple of the same sign, with ties away from zero. |
 | EVEN | `EVEN(number)` | 1–1 | scalar | Round away from zero to an even integer. |
 | ODD | `ODD(number)` | 1–1 | scalar | Round away from zero to an odd integer. |
+| SIGN | `SIGN(number)` | 1–1 | scalar | Return -1, 0 or 1 according to the sign. |
+| SQRT | `SQRT(number)` | 1–1 | scalar | Return the nonnegative square root. |
+| EXP | `EXP(number)` | 1–1 | scalar | Raise e to the specified exponent. |
+| LN | `LN(number)` | 1–1 | scalar | Return the natural logarithm of a positive number. |
+| LOG10 | `LOG10(number)` | 1–1 | scalar | Return the base-10 logarithm of a positive number. |
+| LOG | `LOG(number, [base])` | 1–2 | scalar | Return the logarithm in a positive base other than 1. The base defaults to 10 when absent. |
 | FLOOR.MATH | `FLOOR.MATH(number, [significance], [mode])` | 1–3 | scalar | Round down to a multiple. Nonzero mode reverses the direction for negative numbers. |
 | INT | `INT(number)` | 1–1 | scalar | Floor to the nearest integer, including negative numbers. |
 | MOD | `MOD(number, divisor)` | 2–2 | scalar | Remainder with divisor sign; zero divisor returns DIV/0. |
