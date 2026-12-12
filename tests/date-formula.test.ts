@@ -2,7 +2,7 @@ import { describe, expect, it, vi } from 'vitest';
 import { evaluateFormula, parseFormula } from '@opensheetjs/formula';
 import { createWorkbookFile, Workbook, openWorkbook, FileReader } from '@opensheetjs/core';
 import { fromSheetJS, toSheetJS } from '@opensheetjs/adapter-sheetjs';
-import { date1904Corpus } from './fixtures/formula-corpus.js';
+import { date1904Corpus, formulaInputs } from './fixtures/formula-corpus.js';
 import { readFileSync } from 'node:fs';
 import * as XLSX from 'xlsx';
 import { AsyncCalculation } from '../packages/core/src/async-calculation.js';
@@ -182,24 +182,33 @@ describe('workbook date system', () => {
     }
   });
   it.each(date1904Corpus)('evaluates %s in 1904 mode', (expression, expected) => {
-    expect(evaluateFormula(parseFormula(expression), () => null, undefined, '1904')).toEqual(
-      expected,
+    const value = evaluateFormula(
+      parseFormula(expression),
+      ({ row, column }) => (column === 0 ? (formulaInputs[row] ?? null) : null),
+      undefined,
+      '1904',
     );
+    expect(value).toEqual(expected);
   });
 
   it('preserves 1904 semantics across Worker, export reader, edit/undo and reopen', async () => {
+    const corpusRange = `D1:D${date1904Corpus.length}`;
     const file = createWorkbookFile({
-      sheets: [{ name: 'Semantics', rows: date1904Corpus.length, columns: 3 }],
+      sheets: [{ name: 'Semantics', rows: date1904Corpus.length, columns: 4 }],
     });
     file.dateSystem = '1904';
     let book = await new Workbook(file).ready();
     try {
       const sheet = book.getSheets()[0];
       await sheet
-        .range(`A1:A${date1904Corpus.length}`)
+        .range('A1:A7')
+        .setValues(formulaInputs.map((input) => [typeof input === 'object' ? null : input]));
+      await sheet.range('A6').setFormulas([['1/0']]);
+      await sheet
+        .range(corpusRange)
         .setFormulas(date1904Corpus.map(([expression]) => [expression]));
       const expected = date1904Corpus.map(([, value]) => [value]);
-      expect(await sheet.range(`A1:A${expected.length}`).getValues()).toEqual(expected);
+      expect(await sheet.range(corpusRange).getValues()).toEqual(expected);
       await sheet.range('B1').setValues([[2024]]);
       await sheet.range('C1').setFormulas([['DATE(B1,2,29)']]);
       await sheet.range('C1').setStyle({ numberFormat: 'yyyy-mm-dd' });
@@ -210,9 +219,7 @@ describe('workbook date system', () => {
       const saved = await book.toJSON();
       const reader = new FileReader(saved);
       try {
-        expect(reader.getSheetById(sheet.id)!.range(`A1:A${expected.length}`).getValues()).toEqual(
-          expected,
-        );
+        expect(reader.getSheetById(sheet.id)!.range(corpusRange).getValues()).toEqual(expected);
         expect(reader.getSheetById(sheet.id)!.range('C1').getDisplayValues()).toEqual([
           ['2024-02-29'],
         ]);
@@ -225,9 +232,7 @@ describe('workbook date system', () => {
       const id = book.id;
       await book.close();
       book = await openWorkbook(id);
-      expect(await book.getSheets()[0].range(`A1:A${expected.length}`).getValues()).toEqual(
-        expected,
-      );
+      expect(await book.getSheets()[0].range(corpusRange).getValues()).toEqual(expected);
       expect(await book.getSheets()[0].range('C1').getValues()).toEqual([[43889]]);
     } finally {
       await book.close();
