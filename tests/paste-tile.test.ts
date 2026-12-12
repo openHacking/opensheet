@@ -150,6 +150,8 @@ it('rejects invalid or overlapping tile merges and hidden covered values before 
       { ...tile, merges: [{ ...merge, endColumn: 3 }] },
       { ...tile, merges: [{ ...merge, endColumn: 1 }] },
       { ...tile, cells: [anchor, anchor] },
+      { ...tile, cells: [null, blank] },
+      { ...tile, cells: [anchor, null] },
       { ...tile, cells: [anchor, { style: {} }] },
     ]) {
       await expect(book.execute({ type: 'core.cells.pasteTile', payload })).rejects.toThrow();

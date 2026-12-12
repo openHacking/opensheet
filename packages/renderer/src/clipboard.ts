@@ -20,6 +20,7 @@ export type PasteOptions = ValidationReviewOptions & {
   mode?: 'all' | 'values' | 'formulas' | 'formats';
   baseRevision?: number;
   transpose?: boolean;
+  skipBlanks?: boolean;
 };
 function pasteInput(input: CellInput, options: PasteOptions): CellInput {
   return options.mode === 'values' && input.type === 'formula'
@@ -153,15 +154,44 @@ export async function pasteHTML(
   const dimensions = options.transpose
     ? pasteDimensions(target, sourceColumns, sourceRows)
     : pasteDimensions(target, sourceRows, sourceColumns);
-  let units = 0;
-  for (const row of source) for (const cell of row) units += JSON.stringify(cell).length + 32;
-  guardPasteExpansion(dimensions, sourceRows, sourceColumns, units);
+  if (!options.skipBlanks) {
+    let units = 0;
+    for (const row of source) for (const cell of row) units += JSON.stringify(cell).length + 32;
+    guardPasteExpansion(dimensions, sourceRows, sourceColumns, units);
+  }
   const rows = options.transpose
     ? transposeRows(sourceRows, sourceColumns, (row, column) => source[row][column])
     : source;
-  if (keepMerges || dimensions.rows !== rows.length || dimensions.columns !== rows[0].length) {
-    const cells = rows.flatMap((row) =>
-      row.map((cell) => {
+  const width = rows[0].length;
+  if (
+    keepMerges ||
+    options.skipBlanks ||
+    dimensions.rows !== rows.length ||
+    dimensions.columns !== width
+  ) {
+    const pastedMerges =
+      options.transpose && keepMerges
+        ? merges.map((merge) => ({
+            startRow: merge.startColumn,
+            endRow: merge.endColumn,
+            startColumn: merge.startRow,
+            endColumn: merge.endRow,
+          }))
+        : merges;
+    const merged =
+      options.skipBlanks && keepMerges ? new Uint8Array(rows.length * width) : undefined;
+    if (merged)
+      for (const merge of pastedMerges)
+        for (let row = merge.startRow; row < merge.endRow; row++)
+          merged.fill(1, row * width + merge.startColumn, row * width + merge.endColumn);
+    const cells = rows.flatMap((row, rowIndex) =>
+      row.map((cell, column) => {
+        if (
+          options.skipBlanks &&
+          cell.input.type === 'blank' &&
+          !merged?.[rowIndex * width + column]
+        )
+          return null;
         const input = inputFor(cell);
         return {
           ...(options.mode !== 'formats' ? { input } : {}),
@@ -175,21 +205,16 @@ export async function pasteHTML(
         };
       }),
     );
+    if (options.skipBlanks) {
+      const units = cells.reduce((total, cell) => total + JSON.stringify(cell).length + 32, 0);
+      guardPasteExpansion(dimensions, rows.length, width, units);
+    }
     const range = {
       startRow: target.startRow,
       endRow: target.startRow + dimensions.rows,
       startColumn: target.startColumn,
       endColumn: target.startColumn + dimensions.columns,
     };
-    const pastedMerges =
-      options.transpose && keepMerges
-        ? merges.map((merge) => ({
-            startRow: merge.startColumn,
-            endRow: merge.endColumn,
-            startColumn: merge.startRow,
-            endColumn: merge.endRow,
-          }))
-        : merges;
     await executePaste(
       book,
       {
@@ -198,7 +223,7 @@ export async function pasteHTML(
           sheetId: target.sheetId,
           range,
           rows: rows.length,
-          columns: rows[0].length,
+          columns: width,
           cells,
           ...(keepMerges ? { merges: pastedMerges } : {}),
         },
@@ -428,11 +453,12 @@ export async function pasteText(
   const rows = options.transpose
     ? transposeRows(source.length, sourceColumns, (row, column) => source[row][column] ?? '')
     : source;
-  if (dimensions.rows !== rows.length || dimensions.columns !== width) {
+  if (options.skipBlanks || dimensions.rows !== rows.length || dimensions.columns !== width) {
     const cells = rows.flatMap((row) =>
-      Array.from({ length: width }, (_, column) => ({
-        input: pasteTextInput(row[column] ?? '', options),
-      })),
+      Array.from({ length: width }, (_, column) => {
+        const input = pasteTextInput(row[column] ?? '', options);
+        return options.skipBlanks && input.type === 'blank' ? null : { input };
+      }),
     );
     const range = {
       startRow: target.startRow,

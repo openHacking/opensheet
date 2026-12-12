@@ -7,6 +7,16 @@ import {
   type WorkbookDialogFeedback,
 } from './workbook-dialog.js';
 
+function pasteOption(text: string) {
+  const input = document.createElement('input');
+  input.type = 'checkbox';
+  input.tabIndex = 0;
+  const label = document.createElement('label');
+  label.className = 'os-paste-option';
+  label.append(input, text);
+  return { input, label };
+}
+
 export function showPasteDialog(
   book: Workbook,
   selection: Selection,
@@ -51,12 +61,11 @@ export function showPasteDialog(
   };
   mode.value = initialMode;
   mode.onchange(new Event('change'));
-  const transpose = document.createElement('input');
-  transpose.type = 'checkbox';
-  transpose.tabIndex = 0;
-  const transposeLabel = document.createElement('label');
-  transposeLabel.className = 'os-paste-transpose';
-  transposeLabel.append(transpose, 'Transpose rows and columns');
+  const skipBlanks = pasteOption('Skip blanks');
+  const transpose = pasteOption('Transpose rows and columns');
+  const options = document.createElement('div');
+  options.className = 'os-paste-options';
+  options.append(skipBlanks.label, transpose.label);
   const box = document.createElement('textarea');
   box.setAttribute('aria-label', 'Paste clipboard here');
   box.rows = 5;
@@ -108,7 +117,8 @@ export function showPasteDialog(
     try {
       const result = await pasteClipboard(book, target, data, {
         mode: mode.value as PasteOptions['mode'],
-        transpose: transpose.checked,
+        transpose: transpose.input.checked,
+        skipBlanks: skipBlanks.input.checked,
         baseRevision,
         signal: operation.signal,
         reviewValidationWarning: dialogWarningReviewer(
@@ -121,7 +131,7 @@ export function showPasteDialog(
       if (!currentWorkbookDialog(form, status, isCurrent)) return;
       select(result);
       form.closest('dialog')?.close();
-      notice('Clipboard pasted');
+      notice(book.revision === baseRevision ? 'No cells pasted' : 'Clipboard pasted');
     } catch (reason) {
       if (!currentWorkbookDialog(form, status, isCurrent)) return;
       if (reason instanceof OpenSheetError && reason.code === 'REVISION_CONFLICT') {
@@ -145,10 +155,10 @@ export function showPasteDialog(
     }
   };
   if (book.isReadOnly) {
-    box.disabled = mode.disabled = transpose.disabled = true;
+    box.disabled = mode.disabled = transpose.input.disabled = skipBlanks.input.disabled = true;
     status.textContent = 'Read only. Pasting is disabled.';
   }
-  form.append(info, mode, description, transposeLabel, box, status, apply);
+  form.append(info, mode, description, options, box, status, apply);
   modal('Paste special', form);
   if (!book.isReadOnly) box.focus();
 }

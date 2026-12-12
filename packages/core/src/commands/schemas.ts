@@ -77,7 +77,8 @@ export const commandSchemas = {
                   cell.link !== undefined) &&
                 (cell.source === undefined || cell.input?.type === 'formula'),
               'Invalid paste tile cell',
-            ),
+            )
+            .nullable(),
         )
         .min(1)
         .max(LIMITS.rangeCells),

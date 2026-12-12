@@ -149,8 +149,8 @@ function changesStyles(command: Command): boolean {
   return (
     command.type === 'core.cells.style' ||
     ((command.type === 'core.cells.paste' || command.type === 'core.cells.pasteTile') &&
-      (command.payload as { cells: { style?: unknown }[] }).cells.some(
-        (cell) => cell.style !== undefined,
+      (command.payload as { cells: ({ style?: unknown } | null)[] }).cells.some(
+        (cell) => cell?.style !== undefined,
       ))
   );
 }
@@ -3733,6 +3733,8 @@ export class Engine {
           (command) =>
             command.type === 'core.cells.replace' ||
             command.type === 'core.cells.clearFormats' ||
+            (command.type === 'core.cells.pasteTile' &&
+              (command.payload as PasteTile).cells.every((cell) => cell === null)) ||
             ((command.type === 'core.workbook.renameNamedRange' ||
               command.type === 'core.sheet.move' ||
               command.type === 'core.sheet.visibility' ||
@@ -3888,20 +3890,19 @@ export class Engine {
       for (const columns of columnGroups.values()) {
         this.check();
         const address = blockAddress(tile.sheetId, rows[0].id, columns[0].id);
-        const cells = structuredClone((await this.block(address, next)).cells);
+        let cells: Block['cells'] | undefined;
         for (const row of rows)
           for (const column of columns) {
+            const item = tileCell(tile, row.index, column.index, charge, offset);
+            if (!item) continue;
+            cells ??= structuredClone((await this.block(address, next)).cells);
             const position = key(row.id, column.id);
             const target =
               cells[position] ??
               (cells[position] = { rowId: row.id, columnId: column.id, input: { type: 'blank' } });
-            applyPastedCell(
-              metadata.snapshot,
-              target,
-              tileCell(tile, row.index, column.index, charge, offset),
-            );
+            applyPastedCell(metadata.snapshot, target, item);
           }
-        await this.storeBlock(address, cells, next, metadata);
+        if (cells) await this.storeBlock(address, cells, next, metadata);
       }
     if (merges) sh.merges = merges;
   }

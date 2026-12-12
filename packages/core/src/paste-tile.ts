@@ -12,7 +12,7 @@ export type PasteTile = {
   range: Rect;
   rows: number;
   columns: number;
-  cells: PasteTileCell[];
+  cells: (PasteTileCell | null)[];
   merges?: Rect[];
 };
 
@@ -28,11 +28,31 @@ export function validatePasteTile(sheet: SheetSnapshot, tile: PasteTile): number
     'INVALID_ARGUMENT',
     'Paste tile dimensions do not match',
   );
-  assert(
-    !sheet.merges.some((merge) => intersects(merge, range)),
-    'INVALID_RANGE',
-    'Unmerge before pasting cell inputs or formats',
-  );
+  const overlaps = sheet.merges.filter((merge) => intersects(merge, range));
+  // Dense tiles reject any overlap. For sparse tiles, existing merges may occupy skipped slots.
+  if (overlaps.length) {
+    assert(
+      cells.some((cell) => cell === null),
+      'INVALID_RANGE',
+      'Unmerge before pasting cell inputs or formats',
+    );
+    for (const merge of overlaps)
+      for (
+        let row = Math.max(range.startRow, merge.startRow);
+        row < Math.min(range.endRow, merge.endRow);
+        row++
+      )
+        for (
+          let column = Math.max(range.startColumn, merge.startColumn);
+          column < Math.min(range.endColumn, merge.endColumn);
+          column++
+        )
+          assert(
+            tileSourceCell(tile, row, column) === null,
+            'INVALID_RANGE',
+            'Unmerge before pasting cell inputs or formats',
+          );
+  }
   let units = 0;
   for (const cell of cells) units += JSON.stringify(cell).length + 32;
   const total = units * ((height * width) / cells.length);
@@ -69,9 +89,10 @@ export function pasteTileMerges(sheet: SheetSnapshot, tile: PasteTile): Rect[] |
         const index = row * columns + column;
         assert(!occupied[index], 'INVALID_RANGE', 'Overlapping paste merges');
         occupied[index] = 1;
+        const cell = cells[index];
+        assert(cell !== null, 'INVALID_ARGUMENT', 'Merged paste cells cannot be skipped');
         assert(
-          (row === merge.startRow && column === merge.startColumn) ||
-            cells[index].input?.type === 'blank',
+          (row === merge.startRow && column === merge.startColumn) || cell.input?.type === 'blank',
           'INVALID_ARGUMENT',
           'Covered paste cells must have blank inputs',
         );
@@ -108,18 +129,22 @@ export function createTileOffsetter(names = false) {
   };
 }
 
+function tileSourceCell(tile: PasteTile, row: number, column: number) {
+  return tile.cells[
+    ((row - tile.range.startRow) % tile.rows) * tile.columns +
+      ((column - tile.range.startColumn) % tile.columns)
+  ];
+}
+
 export function tileCell(
   tile: PasteTile,
   row: number,
   column: number,
   charge: (extra: number) => void,
   offset: (expression: string, rows: number, columns: number) => string = offsetFormula,
-): PasteCell {
-  const sourceCell =
-    tile.cells[
-      ((row - tile.range.startRow) % tile.rows) * tile.columns +
-        ((column - tile.range.startColumn) % tile.columns)
-    ];
+): PasteCell | null {
+  const sourceCell = tileSourceCell(tile, row, column);
+  if (sourceCell === null) return null;
   const { source, ...properties } = sourceCell;
   if (source && properties.input?.type === 'formula') {
     const expression = offset(

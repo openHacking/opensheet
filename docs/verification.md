@@ -1,5 +1,11 @@
 # Verification
 
+## Skipping blank clipboard cells (2026-12-13)
+
+Paste special can keep destination contents and formatting wherever the source is blank. The option works together with transpose and tiling. A fully skipped paste makes no commit and preserves redo. Merges already at the destination survive when all overlapping slots are skipped. All-content paste writes source merges and their covered slots together. Values-only paste still writes intentional empty strings, including captured empty formula results.
+
+[Browser tests](../tests/e2e/paste-skip-blanks.spec.ts) exercise keyboard navigation at 390 CSS pixels, blank runs, zero, false, whitespace, literal formula text, styles, links, notes, stale revisions, undo, redo and reopen. They verify that a pasted merge and a skipped destination merge coexist and that writing into an existing merge fails without a revision change. A 1,100-slot tile stays within the expanded payload limit when it skips a blank source with a long annotation. The [cancellation regression](../tests/e2e/paste-cancel.spec.ts) holds the real IndexedDB head transaction, cancels it and retries from the same clipboard and options.
+
 ## Transposing clipboard pastes (2026-12-13)
 
 Paste special offers a keyboard-operable transpose option for plain text and HTML. The same parsed rectangle supplies every paste mode. A 3-by-2 result can tile a 3-by-4 selection, including blank slots from an uneven text row. All-content HTML paste swaps merge spans, retains covered cell metadata, and relocates copied formulas from their original cells to each tiled destination. Values-only paste uses captured scalar values and keeps destination formatting. Formats-only paste keeps destination contents and annotations.

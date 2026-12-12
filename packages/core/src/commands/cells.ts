@@ -112,13 +112,13 @@ export function cellsCommand(s: WorkbookSnapshot, command: Command, names = fals
       const offset = createTileOffsetter();
       // Relocation can grow a formula or exceed the total clipboard budget.
       // Check every destination before creating or changing any cell.
-      if (tile.cells.some((item) => item.source && item.input?.type === 'formula'))
+      if (tile.cells.some((item) => item?.source && item.input?.type === 'formula'))
         iterate(sh, tile.range, (row, column) => {
           tileCell(tile, row, column, charge, offset);
         });
       iterate(sh, tile.range, (row, column) => {
         const item = tileCell(tile, row, column, () => {}, offset);
-        applyPastedCell(s, cell(sh, row, column), item);
+        if (item) applyPastedCell(s, cell(sh, row, column), item);
       });
       if (merges) sh.merges = merges;
       break;

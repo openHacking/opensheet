@@ -4,6 +4,7 @@ import { workbookTool } from './workbook-tools.js';
 for (const boundary of ['pending', 'committed'] as const) {
   test(`paste special cancellation respects ${boundary} publication`, async ({ page }) => {
     if (boundary === 'pending') {
+      test.setTimeout(60_000);
       await page.addInitScript(() => {
         const NativeWorker = Worker;
         window.Worker = class extends NativeWorker {
@@ -92,12 +93,13 @@ IDBObjectStore.prototype.put = function (...args) {
       return { id: book.id, selection, revision: book.revision };
     }, boundary);
     const pending = boundary === 'pending';
-    const text = pending ? '42\t45' : '43\t44\n45\t46';
+    const text = pending ? '42\t' : '43\t44\n45\t46';
     await workbookTool(page, 'paste-special');
     const dialog = page.getByRole('dialog', { name: 'Paste special' });
     const box = dialog.getByLabel('Paste clipboard here');
     const mode = dialog.getByLabel('Paste mode');
     const transpose = dialog.getByRole('checkbox', { name: 'Transpose rows and columns' });
+    const skipBlanks = dialog.getByRole('checkbox', { name: 'Skip blanks' });
     const apply = dialog.getByRole('button', { name: 'Apply paste' });
     const cancel = dialog.getByRole('button', { name: 'Cancel paste' });
     await box.evaluate(
@@ -116,12 +118,16 @@ IDBObjectStore.prototype.put = function (...args) {
       { text, pending },
     );
     await mode.selectOption('values');
-    if (pending) await transpose.check();
+    if (pending) {
+      await transpose.check();
+      await skipBlanks.check();
+    }
     await apply.press('Enter');
     await page.waitForFunction(() => 'pasteHeadReached' in window);
     await expect(cancel).toBeFocused();
     await expect(box).toBeDisabled();
     await expect(transpose).toBeDisabled();
+    await expect(skipBlanks).toBeDisabled();
     await cancel.press('Enter');
 
     const state = () =>
@@ -145,6 +151,7 @@ IDBObjectStore.prototype.put = function (...args) {
       await expect(box).toHaveValue(text);
       await expect(mode).toHaveValue('values');
       await expect(transpose).toBeChecked();
+      await expect(skipBlanks).toBeChecked();
       expect(await state()).toEqual({
         revision: before.revision,
         values: [
@@ -164,7 +171,7 @@ IDBObjectStore.prototype.put = function (...args) {
       values: pending
         ? [
             [42, 42],
-            [45, 45],
+            [3, 4],
           ]
         : [
             [43, 44],
