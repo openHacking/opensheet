@@ -45,12 +45,14 @@ class CalcClipboardFixture {
 
   public static void main(String[] args) throws Exception {
     if (args.length != 2 && args.length != 3)
-      throw new IllegalArgumentException("Pass soffice, a new output prefix and optional HTML to paste or --iso-dates");
+      throw new IllegalArgumentException(
+          "Pass soffice, a new output prefix and optional HTML to paste, --iso-dates or --custom-numbers");
     var html = Path.of(args[1] + ".html");
     var text = Path.of(args[1] + ".tsv");
     var report = Path.of(args[1] + ".readback.tsv");
     var isoDates = args.length == 3 && args[2].equals("--iso-dates");
-    var input = args.length == 3 && !isoDates ? Path.of(args[2]) : null;
+    var customNumbers = args.length == 3 && args[2].equals("--custom-numbers");
+    var input = args.length == 3 && !isoDates && !customNumbers ? Path.of(args[2]) : null;
     if (Files.exists(html) || Files.exists(text) || Files.exists(report))
       throw new IllegalArgumentException("Refusing to overwrite clipboard evidence");
     var temporary = Files.createTempDirectory("opensheet-calc-clipboard-");
@@ -66,7 +68,7 @@ class CalcClipboardFixture {
           .redirectErrorStream(true).redirectOutput(temporary.resolve("soffice.log").toFile())
           .start();
       try {
-        verify(process, address, html, text, input, report, isoDates);
+        verify(process, address, html, text, input, report, isoDates, customNumbers);
       } finally {
         if (!process.waitFor(5, TimeUnit.SECONDS)) process.destroyForcibly().waitFor();
       }
@@ -78,7 +80,7 @@ class CalcClipboardFixture {
   }
 
   private static void verify(Process process, String address, Path html, Path text,
-      Path input, Path report, boolean isoDates)
+      Path input, Path report, boolean isoDates, boolean customNumbers)
       throws Exception {
     var resolver = UnoUrlResolver.create(Bootstrap.createInitialComponentContext(null));
     XComponentContext remote = null;
@@ -108,7 +110,7 @@ class CalcClipboardFixture {
       }
       var formats = iface(XNumberFormatsSupplier.class, document).getNumberFormats();
       var locale = new Locale("en", "US", "");
-      var range = sheet.getCellRangeByName(isoDates ? "A1:B5" : "A1:C5");
+      var range = sheet.getCellRangeByName(isoDates || customNumbers ? "A1:B5" : "A1:C5");
       if (isoDates) {
         iface(XCellRangeData.class, range).setDataArray(new Object[][] {
           {60.0, "Before March 1900"},
@@ -118,6 +120,18 @@ class CalcClipboardFixture {
           {2958465.0, "Last supported day"},
         });
         setFormat(formats, locale, sheet, "A1:A5", "YYYY-MM-DD");
+      } else if (customNumbers) {
+        iface(XCellRangeData.class, range).setDataArray(new Object[][] {
+          {1234.56, "Unit label"},
+          {-12.54, "Negative section"},
+          {0.0, "Zero section"},
+          {1234500.0, "Scaled number"},
+          {0.125, "Fourth text section"},
+        });
+        setFormat(formats, locale, sheet, "A1", "#,##0.00\" kg & net\"");
+        setFormat(formats, locale, sheet, "A2:A3", "0.00;(0.0);\"None; yet\"");
+        setFormat(formats, locale, sheet, "A4", "0.0,\" K\"");
+        setFormat(formats, locale, sheet, "A5", "0.0%;(0.0%);0%;\"Ref \"@");
       } else {
         iface(XCellRangeData.class, range).setDataArray(new Object[][] {
           {"Region & stock", "", "Units"},

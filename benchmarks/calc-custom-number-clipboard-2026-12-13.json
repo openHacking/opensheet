@@ -1,0 +1,65 @@
+{
+  "reader": "LibreOfficeDev 26.8.0.0.alpha0 2c87e51eeaa2b413ff4ae097b2705eea1995d8e5",
+  "source": "Synthetic Calc selection from CalcClipboardFixture.java --custom-numbers, captured through UNO XTransferableSupplier.",
+  "html": {
+    "sha256": "182676db0a05e30b48e6495953485dbc7c079e09fe38d67585a85c973d665d15",
+    "text": "<!DOCTYPE html>\n\n<html>\n<head>\n\t\n\t<meta http-equiv=\"content-type\" content=\"text/html; charset=utf-8\"/>\n\t<title></title>\n\t<meta name=\"generator\" content=\"LibreOfficeDev 26.8.0.0.alpha0 (MacOSX)\"/>\n\t<style type=\"text/css\">\n\t\tbody,div,table,thead,tbody,tfoot,tr,th,td,p { font-family:\"Linux Libertine G\"; font-size:x-small }\n\t\ta.comment-indicator:hover + comment { background:#ffd; position:absolute; display:block; border:1px solid black; padding:0.5em;  } \n\t\ta.comment-indicator { background:red; display:inline-block; border:1px solid black; width:0.5em; height:0.5em;  } \n\t\tcomment { display:none;  } \n\t</style>\n\t\n</head>\n\n<body>\n<table cellspacing=\"0\" border=\"0\">\n\t<colgroup span=\"2\" width=\"85\"></colgroup>\n\t<tr>\n\t\t<td height=\"17\" align=\"right\" sdval=\"1234.56\" sdnum=\"2052;1033;#,##0.00&quot; kg &amp; net&quot;\" data-sheets-value=\"{ &quot;1&quot;: 3, &quot;3&quot;: 1234}\" data-sheets-numberformat=\"{ &quot;1&quot;: 2, &quot;2&quot;: &quot;#,##0.00\\&quot; kg &amp; net\\&quot;&quot;, &quot;3&quot;: 1}\"><font face=\"Liberation Sans\">1,234.56 kg &amp; net</font></td>\n\t\t<td align=\"left\" data-sheets-value=\"{ &quot;1&quot;: 2, &quot;2&quot;: &quot;Unit label&quot;}\"><font face=\"Liberation Sans\">Unit label</font></td>\n\t</tr>\n\t<tr>\n\t\t<td height=\"17\" align=\"right\" sdval=\"-12.54\" sdnum=\"2052;1033;0.00;(0.0);&quot;None; yet&quot;\" data-sheets-value=\"{ &quot;1&quot;: 3, &quot;3&quot;: -12}\" data-sheets-numberformat=\"{ &quot;1&quot;: 2, &quot;2&quot;: &quot;0.00;(0.0);\\&quot;None; yet\\&quot;&quot;, &quot;3&quot;: 1}\"><font face=\"Liberation Sans\">(12.5)</font></td>\n\t\t<td align=\"left\" data-sheets-value=\"{ &quot;1&quot;: 2, &quot;2&quot;: &quot;Negative section&quot;}\"><font face=\"Liberation Sans\">Negative section</font></td>\n\t</tr>\n\t<tr>\n\t\t<td height=\"17\" align=\"right\" sdval=\"0\" sdnum=\"2052;1033;0.00;(0.0);&quot;None; yet&quot;\" data-sheets-value=\"{ &quot;1&quot;: 3, &quot;3&quot;: 0}\" data-sheets-numberformat=\"{ &quot;1&quot;: 2, &quot;2&quot;: &quot;0.00;(0.0);\\&quot;None; yet\\&quot;&quot;, &quot;3&quot;: 1}\"><font face=\"Liberation Sans\">None; yet</font></td>\n\t\t<td align=\"left\" data-sheets-value=\"{ &quot;1&quot;: 2, &quot;2&quot;: &quot;Zero section&quot;}\"><font face=\"Liberation Sans\">Zero section</font></td>\n\t</tr>\n\t<tr>\n\t\t<td height=\"17\" align=\"right\" sdval=\"1234500\" sdnum=\"2052;1033;0.0,&quot; K&quot;\" data-sheets-value=\"{ &quot;1&quot;: 3, &quot;3&quot;: 1234500}\" data-sheets-numberformat=\"{ &quot;1&quot;: 2, &quot;2&quot;: &quot;0.0,\\&quot; K\\&quot;&quot;, &quot;3&quot;: 1}\"><font face=\"Liberation Sans\">1234.5 K</font></td>\n\t\t<td align=\"left\" data-sheets-value=\"{ &quot;1&quot;: 2, &quot;2&quot;: &quot;Scaled number&quot;}\"><font face=\"Liberation Sans\">Scaled number</font></td>\n\t</tr>\n\t<tr>\n\t\t<td height=\"17\" align=\"right\" sdval=\"0.125\" sdnum=\"2052;1033;0.0%;(0.0%);0%;&quot;Ref &quot;@\" data-sheets-value=\"{ &quot;1&quot;: 3, &quot;3&quot;: 0}\" data-sheets-numberformat=\"{ &quot;1&quot;: 2, &quot;2&quot;: &quot;0.0%;(0.0%);0%;\\&quot;Ref \\&quot;@&quot;, &quot;3&quot;: 1}\"><font face=\"Liberation Sans\">12.5%</font></td>\n\t\t<td align=\"left\" data-sheets-value=\"{ &quot;1&quot;: 2, &quot;2&quot;: &quot;Fourth text section&quot;}\"><font face=\"Liberation Sans\">Fourth text section</font></td>\n\t</tr>\n</table>\n</body>\n\n</html>\n"
+  },
+  "text": {
+    "sha256": "d3cb7fa5f2ec9dd52ed8890e0a51990dbe39f821d380913f11087510c6ded53d",
+    "text": "1,234.56 kg & net\tUnit label\n(12.5)\tNegative section\nNone; yet\tZero section\n1234.5 K\tScaled number\n12.5%\tFourth text section\n"
+  },
+  "repeatedCaptureMatched": true,
+  "reverse": {
+    "mode": "OpenSheet grid HTML copied after reopen and inserted through the Calc UNO spreadsheet controller.",
+    "browsers": {
+      "chromium": {
+        "htmlSha256": "3033720bb8bdcf5b31d3a1a86bb5918536ac1c97b72b44008b63df5566855210",
+        "calcReadbackSha256": "e2dec9c65c5b8b6ada6bb8ac024cbca2f1f11759ad61f6535b87ce96eac1da95"
+      },
+      "firefox": {
+        "htmlSha256": "3033720bb8bdcf5b31d3a1a86bb5918536ac1c97b72b44008b63df5566855210",
+        "calcReadbackSha256": "e2dec9c65c5b8b6ada6bb8ac024cbca2f1f11759ad61f6535b87ce96eac1da95"
+      },
+      "webkit": {
+        "htmlSha256": "3033720bb8bdcf5b31d3a1a86bb5918536ac1c97b72b44008b63df5566855210",
+        "calcReadbackSha256": "e2dec9c65c5b8b6ada6bb8ac024cbca2f1f11759ad61f6535b87ce96eac1da95"
+      }
+    },
+    "html": {
+      "text": "<table data-opensheet-clipboard=\"1\" data-row=\"0\" data-column=\"0\" data-opensheet-date-system=\"1900\"><tr><td sdval=\"1234.56\" sdnum=\"1033;1033;#,##0.00&quot; kg &amp; net&quot;\" data-opensheet-cell=\"{&quot;input&quot;:{&quot;type&quot;:&quot;number&quot;,&quot;value&quot;:1234.56},&quot;value&quot;:{&quot;type&quot;:&quot;number&quot;,&quot;value&quot;:1234.56},&quot;style&quot;:{&quot;align&quot;:&quot;right&quot;,&quot;numberFormat&quot;:&quot;#,##0.00\\&quot; kg &amp; net\\&quot;&quot;},&quot;note&quot;:null,&quot;link&quot;:null}\" style=\"text-align:right;white-space:pre\">1,234.56 kg &amp; net</td><td sdnum=\"1033;0;@\" data-opensheet-cell=\"{&quot;input&quot;:{&quot;type&quot;:&quot;string&quot;,&quot;value&quot;:&quot;Unit label&quot;},&quot;value&quot;:{&quot;type&quot;:&quot;string&quot;,&quot;value&quot;:&quot;Unit label&quot;},&quot;style&quot;:{&quot;align&quot;:&quot;left&quot;},&quot;note&quot;:null,&quot;link&quot;:null}\" style=\"text-align:left;white-space:pre\">Unit label</td></tr><tr><td sdval=\"-12.54\" sdnum=\"1033;1033;0.00;(0.0);&quot;None; yet&quot;\" data-opensheet-cell=\"{&quot;input&quot;:{&quot;type&quot;:&quot;number&quot;,&quot;value&quot;:-12.54},&quot;value&quot;:{&quot;type&quot;:&quot;number&quot;,&quot;value&quot;:-12.54},&quot;style&quot;:{&quot;align&quot;:&quot;right&quot;,&quot;numberFormat&quot;:&quot;0.00;(0.0);\\&quot;None; yet\\&quot;&quot;},&quot;note&quot;:null,&quot;link&quot;:null}\" style=\"text-align:right;white-space:pre\">(12.5)</td><td sdnum=\"1033;0;@\" data-opensheet-cell=\"{&quot;input&quot;:{&quot;type&quot;:&quot;string&quot;,&quot;value&quot;:&quot;Negative section&quot;},&quot;value&quot;:{&quot;type&quot;:&quot;string&quot;,&quot;value&quot;:&quot;Negative section&quot;},&quot;style&quot;:{&quot;align&quot;:&quot;left&quot;},&quot;note&quot;:null,&quot;link&quot;:null}\" style=\"text-align:left;white-space:pre\">Negative section</td></tr><tr><td sdval=\"0\" sdnum=\"1033;1033;0.00;(0.0);&quot;None; yet&quot;\" data-opensheet-cell=\"{&quot;input&quot;:{&quot;type&quot;:&quot;number&quot;,&quot;value&quot;:0},&quot;value&quot;:{&quot;type&quot;:&quot;number&quot;,&quot;value&quot;:0},&quot;style&quot;:{&quot;align&quot;:&quot;right&quot;,&quot;numberFormat&quot;:&quot;0.00;(0.0);\\&quot;None; yet\\&quot;&quot;},&quot;note&quot;:null,&quot;link&quot;:null}\" style=\"text-align:right;white-space:pre\">None; yet</td><td sdnum=\"1033;0;@\" data-opensheet-cell=\"{&quot;input&quot;:{&quot;type&quot;:&quot;string&quot;,&quot;value&quot;:&quot;Zero section&quot;},&quot;value&quot;:{&quot;type&quot;:&quot;string&quot;,&quot;value&quot;:&quot;Zero section&quot;},&quot;style&quot;:{&quot;align&quot;:&quot;left&quot;},&quot;note&quot;:null,&quot;link&quot;:null}\" style=\"text-align:left;white-space:pre\">Zero section</td></tr><tr><td sdval=\"1234500\" sdnum=\"1033;1033;0.0,&quot; K&quot;\" data-opensheet-cell=\"{&quot;input&quot;:{&quot;type&quot;:&quot;number&quot;,&quot;value&quot;:1234500},&quot;value&quot;:{&quot;type&quot;:&quot;number&quot;,&quot;value&quot;:1234500},&quot;style&quot;:{&quot;align&quot;:&quot;right&quot;,&quot;numberFormat&quot;:&quot;0.0,\\&quot; K\\&quot;&quot;},&quot;note&quot;:null,&quot;link&quot;:null}\" style=\"text-align:right;white-space:pre\">1234.5 K</td><td sdnum=\"1033;0;@\" data-opensheet-cell=\"{&quot;input&quot;:{&quot;type&quot;:&quot;string&quot;,&quot;value&quot;:&quot;Scaled number&quot;},&quot;value&quot;:{&quot;type&quot;:&quot;string&quot;,&quot;value&quot;:&quot;Scaled number&quot;},&quot;style&quot;:{&quot;align&quot;:&quot;left&quot;},&quot;note&quot;:null,&quot;link&quot;:null}\" style=\"text-align:left;white-space:pre\">Scaled number</td></tr><tr><td sdval=\"0.125\" sdnum=\"1033;1033;0.0%;(0.0%);0%;&quot;Ref &quot;@\" data-opensheet-cell=\"{&quot;input&quot;:{&quot;type&quot;:&quot;number&quot;,&quot;value&quot;:0.125},&quot;value&quot;:{&quot;type&quot;:&quot;number&quot;,&quot;value&quot;:0.125},&quot;style&quot;:{&quot;align&quot;:&quot;right&quot;,&quot;numberFormat&quot;:&quot;0.0%;(0.0%);0%;\\&quot;Ref \\&quot;@&quot;},&quot;note&quot;:null,&quot;link&quot;:null}\" style=\"text-align:right;white-space:pre\">12.5%</td><td sdnum=\"1033;0;@\" data-opensheet-cell=\"{&quot;input&quot;:{&quot;type&quot;:&quot;string&quot;,&quot;value&quot;:&quot;Fourth text section&quot;},&quot;value&quot;:{&quot;type&quot;:&quot;string&quot;,&quot;value&quot;:&quot;Fourth text section&quot;},&quot;style&quot;:{&quot;align&quot;:&quot;left&quot;},&quot;note&quot;:null,&quot;link&quot;:null}\" style=\"text-align:left;white-space:pre\">Fourth text section</td></tr></table>",
+      "sha256": "3033720bb8bdcf5b31d3a1a86bb5918536ac1c97b72b44008b63df5566855210"
+    },
+    "readback": {
+      "text": "address\ttype\tvalue\tformat\nA1\t1\tMTIzNC41Ng==\t#,##0.00\" kg & net\"\nB1\t2\tVW5pdCBsYWJlbA==\t@\nC1\t0\t\t常规\nA2\t1\tLTEyLjU0\t0.00;(0.0);\"None; yet\"\nB2\t2\tTmVnYXRpdmUgc2VjdGlvbg==\t@\nC2\t0\t\t常规\nA3\t1\tMC4w\t0.00;(0.0);\"None; yet\"\nB3\t2\tWmVybyBzZWN0aW9u\t@\nC3\t0\t\t常规\nA4\t1\tMTIzNDUwMC4w\t0.0,\" K\"\nB4\t2\tU2NhbGVkIG51bWJlcg==\t@\nC4\t0\t\t常规\nA5\t1\tMC4xMjU=\t0.0%;(0.0%);0%;\"Ref \"@\nB5\t2\tRm91cnRoIHRleHQgc2VjdGlvbg==\t@\nC5\t0\t\t常规\nA1\tmerge\t0,1,0,1\nA2\tmerge\t1,2,0,1\n",
+      "sha256": "e2dec9c65c5b8b6ada6bb8ac024cbca2f1f11759ad61f6535b87ce96eac1da95"
+    },
+    "valuesAndFormats": [
+      {
+        "address": "A1",
+        "value": 1234.56,
+        "format": "#,##0.00\" kg & net\""
+      },
+      {
+        "address": "A2",
+        "value": -12.54,
+        "format": "0.00;(0.0);\"None; yet\""
+      },
+      {
+        "address": "A3",
+        "value": 0,
+        "format": "0.00;(0.0);\"None; yet\""
+      },
+      {
+        "address": "A4",
+        "value": 1234500,
+        "format": "0.0,\" K\""
+      },
+      {
+        "address": "A5",
+        "value": 0.125,
+        "format": "0.0%;(0.0%);0%;\"Ref \"@"
+      }
+    ]
+  }
+}

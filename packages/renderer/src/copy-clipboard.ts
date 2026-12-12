@@ -153,7 +153,7 @@ async function captureClipboard(
             typeAttributes =
               date === undefined ? calcTextFormat : ` sdval="${date}" sdnum="1033;1033;YYYY-MM-DD"`;
           } else if (isClipboardNumberFormat(format))
-            typeAttributes = ` sdval="${scalar.value}" sdnum="1033;1033;${format}"`;
+            typeAttributes = ` sdval="${scalar.value}" sdnum="1033;1033;${escape(format)}"`;
         }
         html += `<td${span}${typeAttributes} data-opensheet-cell="${escape(JSON.stringify(payload))}" style="${escape(css(style))}">${body}</td>`;
       }

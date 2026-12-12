@@ -218,7 +218,14 @@ function styleOf(cell: HTMLElement): CellStyle {
 }
 
 export function isClipboardNumberFormat(code: string): boolean {
-  return /^[#0.,$%Ee+\-]{1,100}$/.test(code) && isSupportedNumberFormat(code);
+  // Check the numeric display grammar. Date and text metadata use dedicated paths.
+  return (
+    code.length <= 100 &&
+    code !== '@' &&
+    !/[\r\n]/.test(code) &&
+    /^(?:[#0.,$%Ee+();@-]|"[^"\\\r\n]*")+$/.test(code) &&
+    isSupportedNumberFormat(code)
+  );
 }
 
 function clipboardScalar(
@@ -237,7 +244,7 @@ function clipboardScalar(
       // Malformed external metadata leaves the ordinary HTML text path available.
     }
   }
-  const code = /^\d{1,5};\d{1,5};([^;]{1,100})$/.exec(cell.getAttribute('sdnum') ?? '')?.[1];
+  const code = /^\d{1,5};\d{1,5};([^\r\n]{1,100})$/.exec(cell.getAttribute('sdnum') ?? '')?.[1];
   if (code === '@') return { type: 'string', value: text };
   const raw = cell.getAttribute('sdval');
   if (!raw || !/^[+-]?(?:\d+(?:\.\d*)?|\.\d+)(?:e[+-]?\d+)?$/i.test(raw)) return;
