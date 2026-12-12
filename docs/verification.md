@@ -1,5 +1,11 @@
 # Verification
 
+## Browser process termination during transactional values copy (2026-12-13)
+
+The fixture primes the source formula cache, then changes a shared dependency and copies all 129 results as values to a second worksheet in one transaction. The copy spans three destination pages. The destination keeps a pre-existing style and note, its original formula becomes a literal result, and a total on the control sheet recalculates. The fixture checks every source formula and every source and destination value against independently constructed expectations. [Browser tests](../tests/e2e/selective-copy-browser-crash.spec.ts).
+
+Chromium, Firefox and WebKit relaunch the same temporary profile after two staged page writes, before publication, after publication with cleanup held, with the Worker reply withheld, and after acknowledgement. A crash before publication preserves the original head, records, size ledger, scratch and redo branch. A crash after publication recovers all four updated pages and one undo step. Reopen reconciles the charged bytes and reclaims obsolete records after interrupted cleanup. The tests terminate POSIX browser process groups and pause background compaction in the instrumented writer.
+
 ## Browser process termination during sparse paste (2026-12-13)
 
 The [crash fixture](../tests/e2e/sparse-paste-browser-crash.spec.ts) transposes a structured clipboard range into three destination data pages with **Skip blanks** enabled. The paste writes the first and last pages and preserves an existing merge, formula, style, note and link on the middle page. The untouched formula recalculates from a pasted cell, and a cross-sheet sum follows the resulting values. The fixture checks every target value and verifies that the source clipboard stays byte-for-byte identical after reopen, undo and redo.
