@@ -1,5 +1,28 @@
 # Performance Lab protocol
 
+## Production capacity on a shared Mac (2026-12-13)
+
+The clean `efc3eb7` worktree supplied one production build for all runs. The harness matched the served HTML and ten assets to the local build before and after each run. The tests ran serially in headless Chromium 153, Firefox 155 and WebKit 26.6 on one Apple M4 with 16 GiB RAM, AC power and a 256 MiB application storage budget. Operation tracing and CPU profiling were off for the capacity runs in the table. Chromium also sampled aggregate process RSS.
+
+| Browser and cells | Rounds within thresholds | Edit P95 | Scroll P95 | Reopen | Scroll samples over 33 ms | Raw report |
+| --- | ---: | ---: | ---: | ---: | ---: | --- |
+| Chromium, 1m | 2 / 3 | 49.0–59.3 ms | 25.5–68.4 ms | 297.2–1,180.0 ms | 51 / 900 | [Initial](../benchmarks/capacity-efc3eb7-2026-12-13-1m.json) |
+| Firefox, 1m | 0 / 1 | 107 ms | 56.5 ms | 920 ms | 87 / 300 | [Initial](../benchmarks/capacity-efc3eb7-2026-12-13-firefox-1m.json) |
+| WebKit, 1m | 3 / 3 | 41–48 ms | 18–27 ms | 413–451 ms | 2 / 900 | [Initial](../benchmarks/capacity-efc3eb7-2026-12-13-webkit-1m.json) |
+| Chromium, 10m | 3 / 3 | 33.8–34.8 ms | 20.4–21.0 ms | 962.5–1,332.0 ms | 20 / 900 | [Initial](../benchmarks/capacity-efc3eb7-2026-12-13-10m.json) |
+| Chromium, 1m | 3 / 3 | 34.0–38.7 ms | 19.9–20.6 ms | 183.6–333.4 ms | 3 / 900 | [Repeat](../benchmarks/capacity-efc3eb7-2026-12-13-1m-repeat.json) |
+| Firefox, 1m | 0 / 1 | 69 ms | 34.7 ms | 490 ms | 19 / 300 | [Repeat](../benchmarks/capacity-efc3eb7-2026-12-13-firefox-1m-repeat.json) |
+
+The first Chromium 1m candidate failed on round three. The first Firefox candidate ended after round one crossed both the 100 ms edit and 33 ms scroll thresholds. Every measured round verified the full fixture after reopen, checked dispersed edits and undo/redo, and reached the ends of both scroll axes. The renderer cache checks covered 28,009 values and display strings per 1m round in Chromium and Firefox, 26,571 in WebKit, and 28,036 per 10m round in Chromium.
+
+The one-minute host load average was 220.32 immediately after the first Chromium 1m run, reached 244.55 in snapshots during the first Firefox run, and fell to 11.61 and 10.21 before the Chromium and Firefox repeats. Other applications were active on the host. Chromium passed on repeat. Firefox still missed the scroll threshold in its first round. These are sequential observations with an uncontrolled host workload. The cause of the threshold failures remains open.
+
+A separate Firefox 1m run with `?trace-ops=1` ended after its first round at 113 ms edit P95 and 63.9 ms scroll P95. Its 89 slow scroll samples averaged 29.7 ms in viewport fetch and 10.2 ms waiting for a frame. The 211 samples at or below 33 ms averaged 15.0 ms and 4.5 ms in those phases. All 300 samples had zero recorded Worker page misses or storage time. The results identify where this instrumented run spent time. The untraced failures have no per-frame phase data. [Raw Firefox trace](../benchmarks/capacity-efc3eb7-2026-12-13-firefox-1m-traced.json).
+
+The largest sampled aggregate Chromium RSS was 758.8 MiB in the initial 1m run, 911.5 MiB in its repeat and 1,859.2 MiB at 10m. These observations came from 68, 64 and 164 samples with zero sampler errors. Shared pages may be counted in multiple processes, sampling can miss brief peaks, and the renderer process can include its Worker. Windows reference-device and Worker-specific memory acceptance remain open.
+
+To repeat one case, build from the recorded commit, start the production preview, and run `pnpm benchmark:capacity --url=http://127.0.0.1:5197/ --browser=chromium --cells=1000000 --verify-build --power-mode=AC --process-memory --output=NEW.json`. Set the browser and cell count for the case, record the observed power mode, and drop `--process-memory` for Firefox and WebKit.
+
 ## Sparse cell objects during packed page decode (2026-12-05)
 
 Packed pages already hold scalar values in typed columns. The decoder now validates all positions using slot flags and allocates cell objects for formulas, blanks and positions with metadata or negative-zero markers. It preserves the existing duplicate, axis, orphan-property and negative-zero checks.
