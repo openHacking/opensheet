@@ -232,6 +232,7 @@ export function* extractText(
 }
 
 export function evaluateText(name: string, values: FormulaValue[]): FormulaValue | undefined {
+  if (name === 'T') return typeof values[0] === 'string' ? bounded(values[0]) : '';
   if (name === 'UNICHAR') {
     const point = Math.trunc(number(values[0]));
     if (point < 1 || point > 0x10ffff) fail();
@@ -247,6 +248,7 @@ export function evaluateText(name: string, values: FormulaValue[]): FormulaValue
       'TRIM',
       'UPPER',
       'LOWER',
+      'PROPER',
       'EXACT',
       'UNICODE',
       'CLEAN',
@@ -266,6 +268,14 @@ export function evaluateText(name: string, values: FormulaValue[]): FormulaValue
   if (name === 'TRIM') return bounded(value.replace(/ +/g, ' ').replace(/^ | $/g, ''));
   if (name === 'UPPER') return bounded(value.toUpperCase());
   if (name === 'LOWER') return bounded(value.toLowerCase());
+  if (name === 'PROPER') {
+    return bounded(
+      bounded(value).replace(/(\p{L})[\p{L}\p{M}]*/gu, (word, initial: string) => {
+        // Lowercase the word together to retain context-sensitive mappings such as final sigma.
+        return initial.toUpperCase() + word.toLowerCase().slice(initial.toLowerCase().length);
+      }),
+    );
+  }
   if (name === 'CLEAN') return bounded(value.replace(/[\x00-\x1f]/g, ''));
   if (name === 'SUBSTITUTE') return substitute(value, values);
   if (name === 'REPT') {

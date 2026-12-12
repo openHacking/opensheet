@@ -1,5 +1,11 @@
 # Independent formula reader findings
 
+## Scalar text cleanup (2026-12-13)
+
+LibreOfficeDev 26.8.0.0.alpha0 agreed with 24 of 30 cases for `PROPER`, `T` and `N`. The six differences all involve `PROPER`. Calc starts a new word after a combining mark, capitalizes sharp S and ligatures differently, and leaves a tested noninitial supplementary letter uppercase. Its Boolean input becomes the text `1`. Two output-length differences follow from Calc using one character for uppercase sharp S. OpenSheet preserves combining marks within words, applies locale-independent Unicode case conversion and converts logical input to text before capitalizing. The XLSX adapter retains the formula and reports possible reader differences. Excel execution remains open. [Report](../benchmarks/formula-reader-text-scalar-2026-12-13.json), [source XLSX](../benchmarks/formula-reader-text-scalar-2026-12-13.source.xlsx), [Calc save](../benchmarks/formula-reader-text-scalar-2026-12-13.recalculated.xlsx).
+
+Reproduce after building with `node scripts/formula-reader.mjs --tag=text-scalar-cleanup --output=NEW.json`. The evaluator corpus checks literal and referenced scalars, errors, Unicode case expansion at the cell limit and date serials in both date systems. The browser regression verifies cross-sheet changes, undo, redo, reopen and recalculation after XLSX import. [Browser regression](../tests/e2e/xlsx-text-scalars.spec.ts), [evaluator fixtures](../tests/formula-corpus.test.ts).
+
 ## Date differences (2026-12-13)
 
 LibreOfficeDev 26.8.0.0.alpha0 agreed with 27 of 32 `DATEDIF` cases in 1900 mode and 26 of 30 in 1904 mode. Agreements cover all six units, including negative `MD` results after short months, leap-day anniversaries and discarding the time fraction. For both date systems, Calc returns zero for identical dates with an invalid unit, uses `#VALUE!` for reversed dates and accepts serials below zero or above the workbook's maximum. In 1900 mode it also rejects `1900-02-29` as date text. OpenSheet validates the unit and date bounds and accepts the 1900 compatibility day in that system. The XLSX adapter retains each formula and reports that other readers may differ. Excel execution remains open. [1900 report](../benchmarks/formula-reader-datedif-2026-12-13.json), [1904 report](../benchmarks/formula-reader-datedif-1904-2026-12-13.json).

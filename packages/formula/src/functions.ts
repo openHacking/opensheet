@@ -474,6 +474,16 @@ const definitionsInput: ReadonlyArray<
   ],
   ['UPPER', 1, 1, 'UPPER(text)', 'scalar', 'Locale-independent Unicode uppercase.'],
   ['LOWER', 1, 1, 'LOWER(text)', 'scalar', 'Locale-independent Unicode lowercase.'],
+  ['PROPER', 1, 1, 'PROPER(text)', 'scalar', 'Capitalize the start of each Unicode word.'],
+  ['T', 1, 1, 'T(value)', 'scalar', 'Keep text and return empty text for other scalar values.'],
+  [
+    'N',
+    1,
+    1,
+    'N(value)',
+    'scalar',
+    'Keep numbers, convert logical values to 1 or 0, and return 0 for text or blanks.',
+  ],
   ['EXACT', 2, 2, 'EXACT(text1, text2)', 'scalar', 'Compare text with case and spacing preserved.'],
   [
     'NUMBERVALUE',

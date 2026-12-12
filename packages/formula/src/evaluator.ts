@@ -256,6 +256,7 @@ export function evaluateFormula(
     if (n.name === 'MOD') return modulo(number(vals[0]), number(vals[1]));
     if (n.name === 'NOT') return !truth(vals[0]);
     if (n.name === 'ABS') return Math.abs(number(vals[0]));
+    if (n.name === 'N') return typeof vals[0] === 'number' ? vals[0] : Number(vals[0] === true);
     if (n.name === 'SIGN') return Math.sign(number(vals[0])) || 0;
     if (n.name === 'SQRT') {
       const value = number(vals[0]);

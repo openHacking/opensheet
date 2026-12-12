@@ -148,6 +148,15 @@ function textDelimiterInteropRisk(expression: string): boolean {
 const textDelimiterInteropMessage =
   'TEXTBEFORE and TEXTAFTER may handle empty delimiters, end matching or fallback values differently across spreadsheet applications';
 
+function properInteropRisk(expression: string): boolean {
+  if (!/PROPER\s*\(/i.test(expression)) return false;
+  for (const { name, start } of functionNames(expression))
+    if (name === 'PROPER' && isStandaloneFunction(expression, start)) return true;
+  return false;
+}
+const properInteropMessage =
+  'Other readers can capitalize or convert logical input differently in PROPER.';
+
 function numberValueInteropRisk(expression: string): boolean {
   if (!/NUMBERVALUE\s*\(/i.test(expression)) return false;
   for (const { name, start } of functionNames(expression))
@@ -477,6 +486,14 @@ export function importCell(
       'approximated',
       address(row, col),
     );
+  if (formula && properInteropRisk(formula))
+    issue(
+      'XLSX_PROPER_IMPORT_INTEROP',
+      'text-case-semantics',
+      properInteropMessage,
+      'approximated',
+      address(row, col),
+    );
   if (formula && numberValueInteropRisk(formula))
     issue(
       'XLSX_NUMBERVALUE_IMPORT_INTEROP',
@@ -659,6 +676,16 @@ export function exportCell(
         code: 'XLSX_TEXT_JOIN_EXPORT_INTEROP',
         feature: 'text-join-semantics',
         message: textJoinInteropMessage,
+        action: 'approximated',
+        severity: 'warning',
+        sheetId: id,
+        address: address(row, col),
+      });
+    if (properInteropRisk(v.expression))
+      add(r, {
+        code: 'XLSX_PROPER_EXPORT_INTEROP',
+        feature: 'text-case-semantics',
+        message: properInteropMessage,
         action: 'approximated',
         severity: 'warning',
         sheetId: id,

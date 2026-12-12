@@ -80,6 +80,9 @@ Generated from the runtime function registry by `pnpm formula:docs` after buildi
 | TRIM | `TRIM(text)` | 1–1 | scalar | Remove leading/trailing ASCII spaces and collapse repeated ASCII spaces. |
 | UPPER | `UPPER(text)` | 1–1 | scalar | Locale-independent Unicode uppercase. |
 | LOWER | `LOWER(text)` | 1–1 | scalar | Locale-independent Unicode lowercase. |
+| PROPER | `PROPER(text)` | 1–1 | scalar | Capitalize the start of each Unicode word. |
+| T | `T(value)` | 1–1 | scalar | Keep text and return empty text for other scalar values. |
+| N | `N(value)` | 1–1 | scalar | Keep numbers, convert logical values to 1 or 0, and return 0 for text or blanks. |
 | EXACT | `EXACT(text1, text2)` | 2–2 | scalar | Compare text with case and spacing preserved. |
 | NUMBERVALUE | `NUMBERVALUE(text, [decimal_separator], [group_separator])` | 1–3 | scalar | Convert numeric text with explicit separators. Defaults to a decimal point and comma grouping. |
 | UNICODE | `UNICODE(text)` | 1–1 | scalar | Return the code point of the first character. |

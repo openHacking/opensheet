@@ -1,0 +1,274 @@
+{
+  "schemaVersion": 1,
+  "dateSystem": "1900",
+  "tags": [
+    "text-scalar-cleanup"
+  ],
+  "date": "2026-12-12T20:25:33.484Z",
+  "reader": "LibreOfficeDev 26.8.0.0.alpha0 2c87e51eeaa2b413ff4ae097b2705eea1995d8e5",
+  "sourceCommit": "625b91472f20435261a0ae674cdbd2fcd2510640",
+  "sourceDirty": true,
+  "provenance": "Synthetic public formula corpus; expected results hand-authored, cached actual results produced by LibreOffice conversion, decoded by SheetJS. No OpenSheet-generated expected values.",
+  "fixtureSha256": "1cbfb758cb72282852173d9cca8d0e380dbc98c300b7b7723c9be691b3e73570",
+  "sourceWorkbook": "formula-reader-text-scalar-2026-12-13.source.xlsx",
+  "sourceSha256": "2e431a3b520eb629ca37eb9ca5aae1306f9e04bd05bbdff2758d66a8a5cb6447",
+  "recalculatedWorkbook": "formula-reader-text-scalar-2026-12-13.recalculated.xlsx",
+  "recalculatedSha256": "d19ec4667301a6b853c18810c097b221ef5145979895112175bc20b58577b4fc",
+  "conversionLog": "convert /var/folders/t4/5jpgr2kj5ygcf_9jq59b0ykm0000gn/T/opensheet-reader-WBUgU3/semantics.xlsx as a Calc document -> /private/var/folders/t4/5jpgr2kj5ygcf_9jq59b0ykm0000gn/T/opensheet-reader-WBUgU3/recalculated/semantics.xlsx using filter : Calc MS Excel 2007 XML",
+  "observations": [
+    {
+      "expression": "PROPER(\"this is a TITLE\")",
+      "tag": "text-scalar-cleanup",
+      "expected": "This Is A Title",
+      "actual": "This Is A Title",
+      "agrees": true,
+      "readerFormula": "PROPER(\"this is a TITLE\")"
+    },
+    {
+      "expression": "PROPER(\"2-way street / 76BudGet\")",
+      "tag": "text-scalar-cleanup",
+      "expected": "2-Way Street / 76Budget",
+      "actual": "2-Way Street / 76Budget",
+      "agrees": true,
+      "readerFormula": "PROPER(\"2-way street / 76BudGet\")"
+    },
+    {
+      "expression": "PROPER(\"  o’NEILL  \")",
+      "tag": "text-scalar-cleanup",
+      "expected": "  O’Neill  ",
+      "actual": "  O’Neill  ",
+      "agrees": true,
+      "readerFormula": "PROPER(\"  o’NEILL  \")"
+    },
+    {
+      "expression": "PROPER(\"éCOLE éCOLE\")",
+      "tag": "text-scalar-cleanup",
+      "expected": "École École",
+      "actual": "École ÉCole",
+      "agrees": false,
+      "readerFormula": "PROPER(\"éCOLE éCOLE\")"
+    },
+    {
+      "expression": "PROPER(\"ΟΣ οΣ\")",
+      "tag": "text-scalar-cleanup",
+      "expected": "Ος Ος",
+      "actual": "Ος Ος",
+      "agrees": true,
+      "readerFormula": "PROPER(\"ΟΣ οΣ\")"
+    },
+    {
+      "expression": "PROPER(\"ßETA ﬂOWER\")",
+      "tag": "text-scalar-cleanup",
+      "expected": "SSeta FLower",
+      "actual": "ẞeta Fower",
+      "agrees": false,
+      "readerFormula": "PROPER(\"ßETA ﬂOWER\")"
+    },
+    {
+      "expression": "PROPER(\"𐐨𐐀🙂élAN\")",
+      "tag": "text-scalar-cleanup",
+      "expected": "𐐀𐐨🙂Élan",
+      "actual": "𐐀𐐀🙂Élan",
+      "agrees": false,
+      "readerFormula": "PROPER(\"𐐨𐐀🙂élAN\")"
+    },
+    {
+      "expression": "PROPER(\"中文aBC — a١BC\")",
+      "tag": "text-scalar-cleanup",
+      "expected": "中文abc — A١Bc",
+      "actual": "中文abc — A١Bc",
+      "agrees": true,
+      "readerFormula": "PROPER(\"中文aBC — a١BC\")"
+    },
+    {
+      "expression": "PROPER(TRUE)",
+      "tag": "text-scalar-cleanup",
+      "expected": "True",
+      "actual": "1",
+      "agrees": false,
+      "readerFormula": "PROPER(TRUE())"
+    },
+    {
+      "expression": "PROPER(A4)",
+      "tag": "text-scalar-cleanup",
+      "expected": "",
+      "actual": "",
+      "agrees": true,
+      "readerFormula": "PROPER(A4)"
+    },
+    {
+      "expression": "PROPER(1/0)",
+      "tag": "text-scalar-cleanup",
+      "expected": {
+        "error": "#DIV/0!"
+      },
+      "actual": {
+        "error": "#DIV/0!"
+      },
+      "agrees": true,
+      "readerFormula": "PROPER(1/0)"
+    },
+    {
+      "expression": "LEN(PROPER(REPT(\"ß-\",10922)&\"x\"))",
+      "tag": "text-scalar-cleanup",
+      "expected": 32767,
+      "actual": 21845,
+      "agrees": false,
+      "readerFormula": "LEN(PROPER(REPT(\"ß-\",10922)&\"x\"))"
+    },
+    {
+      "expression": "LEN(PROPER(REPT(\"ß-\",10923)))",
+      "tag": "text-scalar-cleanup",
+      "expected": {
+        "error": "#VALUE!"
+      },
+      "actual": 21846,
+      "agrees": false,
+      "readerFormula": "LEN(PROPER(REPT(\"ß-\",10923)))"
+    },
+    {
+      "expression": "T(\" 007 \")",
+      "tag": "text-scalar-cleanup",
+      "expected": " 007 ",
+      "actual": " 007 ",
+      "agrees": true,
+      "readerFormula": "T(\" 007 \")"
+    },
+    {
+      "expression": "T(A2)",
+      "tag": "text-scalar-cleanup",
+      "expected": "7",
+      "actual": "7",
+      "agrees": true,
+      "readerFormula": "T(A2)"
+    },
+    {
+      "expression": "T(A4)",
+      "tag": "text-scalar-cleanup",
+      "expected": "",
+      "actual": "",
+      "agrees": true,
+      "readerFormula": "T(A4)"
+    },
+    {
+      "expression": "T(A5)",
+      "tag": "text-scalar-cleanup",
+      "expected": "",
+      "actual": "",
+      "agrees": true,
+      "readerFormula": "T(A5)"
+    },
+    {
+      "expression": "T(TRUE)",
+      "tag": "text-scalar-cleanup",
+      "expected": "",
+      "actual": "",
+      "agrees": true,
+      "readerFormula": "T(TRUE())"
+    },
+    {
+      "expression": "T(12.5)",
+      "tag": "text-scalar-cleanup",
+      "expected": "",
+      "actual": "",
+      "agrees": true,
+      "readerFormula": "T(12.5)"
+    },
+    {
+      "expression": "T(A6)",
+      "tag": "text-scalar-cleanup",
+      "expected": {
+        "error": "#DIV/0!"
+      },
+      "actual": {
+        "error": "#DIV/0!"
+      },
+      "agrees": true,
+      "readerFormula": "T(A6)"
+    },
+    {
+      "expression": "ISTEXT(T(0))",
+      "tag": "text-scalar-cleanup",
+      "expected": true,
+      "actual": true,
+      "agrees": true,
+      "readerFormula": "ISTEXT(T(0))"
+    },
+    {
+      "expression": "ISBLANK(T(0))",
+      "tag": "text-scalar-cleanup",
+      "expected": false,
+      "actual": false,
+      "agrees": true,
+      "readerFormula": "ISBLANK(T(0))"
+    },
+    {
+      "expression": "N(12.5)",
+      "tag": "text-scalar-cleanup",
+      "expected": 12.5,
+      "actual": 12.5,
+      "agrees": true,
+      "readerFormula": "N(12.5)"
+    },
+    {
+      "expression": "N(A1)",
+      "tag": "text-scalar-cleanup",
+      "expected": 1,
+      "actual": 1,
+      "agrees": true,
+      "readerFormula": "N(A1)"
+    },
+    {
+      "expression": "N(FALSE())",
+      "tag": "text-scalar-cleanup",
+      "expected": 0,
+      "actual": 0,
+      "agrees": true,
+      "readerFormula": "N(FALSE())"
+    },
+    {
+      "expression": "N(\"7\")",
+      "tag": "text-scalar-cleanup",
+      "expected": 0,
+      "actual": 0,
+      "agrees": true,
+      "readerFormula": "N(\"7\")"
+    },
+    {
+      "expression": "N(A4)+N(A5)",
+      "tag": "text-scalar-cleanup",
+      "expected": 0,
+      "actual": 0,
+      "agrees": true,
+      "readerFormula": "N(A4)+N(A5)"
+    },
+    {
+      "expression": "N(DATE(2024,2,29))",
+      "tag": "text-scalar-cleanup",
+      "expected": 45351,
+      "actual": 45351,
+      "agrees": true,
+      "readerFormula": "N(DATE(2024,2,29))"
+    },
+    {
+      "expression": "N(A6)",
+      "tag": "text-scalar-cleanup",
+      "expected": {
+        "error": "#DIV/0!"
+      },
+      "actual": {
+        "error": "#DIV/0!"
+      },
+      "agrees": true,
+      "readerFormula": "N(A6)"
+    },
+    {
+      "expression": "IFERROR(PROPER(T(N(1/0))),\"caught\")",
+      "tag": "text-scalar-cleanup",
+      "expected": "caught",
+      "actual": "caught",
+      "agrees": true,
+      "readerFormula": "IFERROR(PROPER(T(N(1/0))),\"caught\")"
+    }
+  ]
+}
