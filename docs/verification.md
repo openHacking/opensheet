@@ -1,5 +1,11 @@
 # Verification
 
+## Find in stored formulas (2026-12-13)
+
+Find can search formula expressions, including the leading `=`, by turning on Search formulas beside the matching controls. Enter and Shift+Enter navigate results inside the current scope. Formula searches include only stored formulas and can locate formulas whose results are empty or exceed the calculation budget. Text replacement and filtering by the search query are available in displayed-value mode.
+
+Browser tests use a 390 CSS pixel read-only viewport and combine formula search with a captured range, hidden rows, whole-cell and case matching, and forward and reverse navigation. A held response from the previous mode is discarded after switching. Worker tests verify that searching stored formula text succeeds when a displayed-value search reports a calculation limit, while invalid modes fail at the API and Worker boundaries. [Matching tests](../tests/e2e/search-matching.spec.ts), [calculation limit](../tests/e2e/search-limit.spec.ts), [argument validation](../tests/e2e/search-arguments.spec.ts).
+
 ## Browser process termination during transactional values copy (2026-12-13)
 
 The fixture primes the source formula cache, then changes a shared dependency and copies all 129 results as values to a second worksheet in one transaction. The copy spans three destination pages. The destination keeps a pre-existing style and note, its original formula becomes a literal result, and a total on the control sheet recalculates. The fixture checks every source formula and every source and destination value against independently constructed expectations. [Browser tests](../tests/e2e/selective-copy-browser-crash.spec.ts).

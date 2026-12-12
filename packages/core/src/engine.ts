@@ -360,6 +360,7 @@ export class Engine {
       caseSensitive: boolean;
       wholeCell: boolean;
       visibleOnly: boolean;
+      formulasOnly: boolean;
       positions: Uint32Array;
     }
   >();
@@ -5372,6 +5373,7 @@ export class Engine {
     caseSensitive = false,
     wholeCell = false,
     visibleOnly = false,
+    formulasOnly = false,
   ) {
     this.check();
     validateSearchArguments(
@@ -5382,6 +5384,7 @@ export class Engine {
       caseSensitive,
       wholeCell,
       visibleOnly,
+      formulasOnly,
     );
     assert(
       typeof cooperative === 'boolean',
@@ -5415,7 +5418,8 @@ export class Engine {
       cached.scope === scope &&
       cached.caseSensitive === caseSensitive &&
       cached.wholeCell === wholeCell &&
-      cached.visibleOnly === visibleOnly
+      cached.visibleOnly === visibleOnly &&
+      cached.formulasOnly === formulasOnly
     ) {
       const { positions } = cached;
       let low = 0,
@@ -5441,27 +5445,30 @@ export class Engine {
     // reference and persisted AST in a formula chain. Keep at most one
     // bounded page for this operation; it never enters the persistent cache.
     const page: StagedReadPage = {};
-    const calculator = this.calculator.cacheBudget
-      ? this.calculator
-      : new AsyncCalculation(
-          (id, row, column) => this.stagedCell(id, row, column, head, metadata, page),
-          (name) =>
-            metadata.snapshot.sheets.find((item) => item.name.toLowerCase() === name.toLowerCase())
-              ?.id,
-          0,
-          async (id, row, column) => {
-            const sheet = metadata.snapshot.sheets.find((item) => item.id === id)!;
-            const rowId = sheet.rowOrder[row],
-              columnId = sheet.columnOrder[column];
-            return (await this.stagedPage(blockAddress(id, rowId, columnId), head, page))
-              .dependencies[key(rowId, columnId)] as AST | null | undefined;
-          },
-          () => metadata.snapshot.dateSystem,
-          () => this.check(),
-          undefined,
-          nameBinder(metadata),
-        );
-    const calculate = calculator.readSession(this.calculator.cacheBudget ? 0 : 16 * 1024);
+    const calculator = formulasOnly
+      ? undefined
+      : this.calculator.cacheBudget
+        ? this.calculator
+        : new AsyncCalculation(
+            (id, row, column) => this.stagedCell(id, row, column, head, metadata, page),
+            (name) =>
+              metadata.snapshot.sheets.find(
+                (item) => item.name.toLowerCase() === name.toLowerCase(),
+              )?.id,
+            0,
+            async (id, row, column) => {
+              const sheet = metadata.snapshot.sheets.find((item) => item.id === id)!;
+              const rowId = sheet.rowOrder[row],
+                columnId = sheet.columnOrder[column];
+              return (await this.stagedPage(blockAddress(id, rowId, columnId), head, page))
+                .dependencies[key(rowId, columnId)] as AST | null | undefined;
+            },
+            () => metadata.snapshot.dateSystem,
+            () => this.check(),
+            undefined,
+            nameBinder(metadata),
+          );
+    const calculate = calculator?.readSession(this.calculator.cacheBudget ? 0 : 16 * 1024);
     let wrap: number | undefined,
       next: number | undefined,
       count = 0;
@@ -5511,42 +5518,48 @@ export class Engine {
           )
             continue;
           if (isVisible && !isVisible(row, column)) continue;
-          const value =
-            cell.input.type === 'formula'
-              ? await calculate(sheetId, row, column)
-              : scalarValue(cell.input);
-          assert(
-            !(value && typeof value === 'object' && value.error === '#LIMIT!'),
-            'LIMIT_EXCEEDED',
-            'Search calculation exceeded its work budget',
-          );
-          const display =
-            value &&
-            typeof value === 'object' &&
-            cell.cached &&
-            this.head.revision === this.metadata.importRevision
-              ? formatValue(
-                  scalarValue(cell.cached),
-                  cell.numberFormat,
-                  this.metadata.snapshot.dateSystem,
-                ) + ' †'
-              : formatValue(
-                  value,
-                  cell.numberFormat ??
-                    this.metadata.snapshot.styles[cell.styleId ?? '']?.numberFormat,
-                  this.metadata.snapshot.dateSystem,
-                );
+          let candidate: string;
+          if (!calculate) {
+            if (cell.input.type !== 'formula') continue;
+            candidate = `=${cell.input.expression}`;
+          } else {
+            const value =
+              cell.input.type === 'formula'
+                ? await calculate(sheetId, row, column)
+                : scalarValue(cell.input);
+            assert(
+              !(value && typeof value === 'object' && value.error === '#LIMIT!'),
+              'LIMIT_EXCEEDED',
+              'Search calculation exceeded its work budget',
+            );
+            candidate =
+              value &&
+              typeof value === 'object' &&
+              cell.cached &&
+              this.head.revision === this.metadata.importRevision
+                ? formatValue(
+                    scalarValue(cell.cached),
+                    cell.numberFormat,
+                    this.metadata.snapshot.dateSystem,
+                  ) + ' †'
+                : formatValue(
+                    value,
+                    cell.numberFormat ??
+                      this.metadata.snapshot.styles[cell.styleId ?? '']?.numberFormat,
+                    this.metadata.snapshot.dateSystem,
+                  );
+          }
           // Long strings can monopolize a Worker even when fewer than 16,384
           // records are scanned. Yield before normalizing the next large batch.
           if (cooperative) {
-            textUnits += display.length;
+            textUnits += candidate.length;
             if (textUnits >= SCAN_YIELD_TEXT_UNITS) {
               textUnits = 0;
               await new Promise<void>((resolve) => setTimeout(resolve, 0));
               this.check();
             }
           }
-          const text = caseSensitive ? display : display.toLowerCase();
+          const text = caseSensitive ? candidate : candidate.toLowerCase();
           if (wholeCell ? text !== q : !text.includes(q)) continue;
           count++;
           const position = row * width + column;
@@ -5562,7 +5575,7 @@ export class Engine {
     }
     this.check();
     // Row-major positions fit uint32 under the workbook dimension limits.
-    if (positions && this.head === head && !calculate.usedClock())
+    if (positions && this.head === head && !calculate?.usedClock())
       this.searchResults.set(head, {
         sheetId,
         query: q,
@@ -5570,6 +5583,7 @@ export class Engine {
         caseSensitive,
         wholeCell,
         visibleOnly,
+        formulasOnly,
         positions: Uint32Array.from(positions).sort(),
       });
     return toResult(next ?? wrap, count);

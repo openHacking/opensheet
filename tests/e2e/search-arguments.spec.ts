@@ -44,6 +44,7 @@ test('invalid search arguments fail predictably without affecting data or later 
       await code(() => book.search(sheet.id, 'needle', -1, { caseSensitive: 'true' as any })),
       await code(() => book.search(sheet.id, 'needle', -1, { wholeCell: null as any })),
       await code(() => book.search(sheet.id, 'needle', -1, { visibleOnly: 'false' as any })),
+      await code(() => book.search(sheet.id, 'needle', -1, { formulasOnly: 1 as any })),
     ];
     const localRequests = requests;
     const unknownSheet = await code(() => book.search('missing-sheet', 'needle'));
@@ -90,6 +91,7 @@ test('invalid search arguments fail predictably without affecting data or later 
     'INVALID_ARGUMENT',
     'INVALID_ARGUMENT',
     'INVALID_ARGUMENT',
+    'INVALID_ARGUMENT',
   ]);
   expect(result.localRequests).toBe(0);
   expect(result.unknownSheet).toBe('INVALID_ARGUMENT');
@@ -124,6 +126,7 @@ test('Worker independently rejects malformed search requests', async ({ page }) 
         invalid.push(await code([sheet.id,'x',-1,false,'next',undefined,'true']));
         invalid.push(await code([sheet.id,'x',-1,false,'next',undefined,false,null]));
         invalid.push(await code([sheet.id,'x',-1,false,'next',undefined,false,false,0]));
+        invalid.push(await code([sheet.id,'x',-1,false,'next',undefined,false,false,false,'true']));
         const found=await engine.search(sheet.id,'x');
         const after=engine.view().revision;
         await engine.clear(); engine.close();
@@ -162,6 +165,7 @@ test('Worker independently rejects malformed search requests', async ({ page }) 
     'INVALID_ARGUMENT',
     'INVALID_RANGE',
     'INVALID_RANGE',
+    'INVALID_ARGUMENT',
     'INVALID_ARGUMENT',
     'INVALID_ARGUMENT',
     'INVALID_ARGUMENT',

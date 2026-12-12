@@ -20,6 +20,7 @@ export function validateSearchArguments(
   caseSensitive?: unknown,
   wholeCell?: unknown,
   visibleOnly?: unknown,
+  formulasOnly?: unknown,
 ) {
   assert(typeof sheet === 'string' && sheet.length > 0, 'INVALID_ARGUMENT', 'Invalid search sheet');
   assert(typeof query === 'string', 'INVALID_ARGUMENT', 'Search query must be text');
@@ -37,7 +38,8 @@ export function validateSearchArguments(
   assert(
     (caseSensitive === undefined || typeof caseSensitive === 'boolean') &&
       (wholeCell === undefined || typeof wholeCell === 'boolean') &&
-      (visibleOnly === undefined || typeof visibleOnly === 'boolean'),
+      (visibleOnly === undefined || typeof visibleOnly === 'boolean') &&
+      (formulasOnly === undefined || typeof formulasOnly === 'boolean'),
     'INVALID_ARGUMENT',
     'Invalid search matching options',
   );

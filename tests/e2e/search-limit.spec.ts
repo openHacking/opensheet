@@ -36,6 +36,7 @@ test('search rejects exhausted calculation without caching partial results', asy
     await app.open(book.id);
     book = app.getWorkbook();
     sheet = book.getSheetByName('Search limit')!;
+    const byFormula = await book.search(sheet.id, '#LIMIT!', -1, { formulasOnly: true });
     const codes: string[] = [];
     for (const direction of ['next', 'previous'] as const)
       codes.push(
@@ -57,9 +58,10 @@ test('search rejects exhausted calculation without caching partial results', asy
       () => 'success',
       (error: { code: string }) => error.code,
     );
-    return { codes, scoped, differentScope, complete, afterUndo };
+    return { byFormula, codes, scoped, differentScope, complete, afterUndo };
   });
   expect(result).toEqual({
+    byFormula: { count: 1, match: { row: 0, column: 0 } },
     codes: ['LIMIT_EXCEEDED', 'LIMIT_EXCEEDED'],
     scoped: { count: 1, match: { row: 0, column: 1 } },
     differentScope: { count: 0, match: undefined },

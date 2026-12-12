@@ -70,8 +70,15 @@ export function createInteractions(
     | undefined;
   const findInput = $<HTMLInputElement>('find');
   let composingSearch = false;
-  const matching = { caseSensitive: false, wholeCell: false, includeHidden: false };
+  const matching = {
+    caseSensitive: false,
+    wholeCell: false,
+    includeHidden: false,
+    formulasOnly: false,
+  };
   const scopeButton = $<HTMLButtonElement>('find-scope');
+  const replaceButton = $<HTMLButtonElement>('replace-text');
+  const filterButton = $<HTMLButtonElement>('filter-search');
   const searchRegion = findInput.parentElement!;
   const pendingMessage = 'Searching… Press Escape to cancel.';
   let searchTimer: ReturnType<typeof setTimeout> | undefined;
@@ -191,6 +198,7 @@ export function createInteractions(
           caseSensitive: matching.caseSensitive,
           wholeCell: matching.wholeCell,
           visibleOnly: !matching.includeHidden,
+          formulasOnly: matching.formulasOnly,
         },
       );
       if (!current()) return;
@@ -247,11 +255,17 @@ export function createInteractions(
     ['find-match-case', 'caseSensitive'],
     ['find-whole-cell', 'wholeCell'],
     ['find-include-hidden', 'includeHidden'],
+    ['find-formulas', 'formulasOnly'],
   ] as const) {
     const button = $<HTMLButtonElement>(id);
     bindings.on(button, 'click', () => {
       matching[option] = !matching[option];
       button.setAttribute('aria-pressed', String(matching[option]));
+      if (option === 'formulasOnly') {
+        findInput.placeholder = matching.formulasOnly ? 'Find in formulas…' : 'Find in this sheet…';
+        replaceButton.disabled = matching.formulasOnly;
+        filterButton.disabled = matching.formulasOnly;
+      }
       if (!activeSearch) searchEpoch++;
       cancelStaleSearch();
       clearSearchResult();
@@ -307,7 +321,7 @@ export function createInteractions(
     clearSearchResult();
     state.foundIndex = -1;
   });
-  bindings.on($('replace-text'), 'click', () => {
+  bindings.on(replaceButton, 'click', () => {
     const selection = app.selection.get();
     const grid = app.getGrid();
     if (!selection || !grid) return;
@@ -350,7 +364,7 @@ export function createInteractions(
       },
     );
   });
-  bindings.on($('filter-search'), 'click', async () => {
+  bindings.on(filterButton, 'click', async () => {
     const selection = app.selection.get();
     if (!selection) return;
     try {
