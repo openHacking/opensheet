@@ -1,5 +1,11 @@
 # Verification
 
+## Find across visible worksheets (2026-12-13)
+
+Search workbook scans visible sheets in tab order using the existing sheet-level Worker search. Enter navigates forward and Shift+Enter backward, including across empty tabs and workbook ends. The match count covers all visible sheets, and the search field retains focus when the editor reveals a result on another sheet. Formula, case, whole-cell and row and column visibility options apply to each sheet. The workbook scope clears any captured range and leaves literal replacement and column filtering available in single-sheet value mode.
+
+Browser tests check a 390 CSS pixel read-only view with visible sheets of different widths, an empty tab, a hidden sheet, a hidden row and formulas whose displayed results do not match. They exercise both directions, scope changes, all-sheets matching totals and unchanged workbook revision. An injected delay holds the first Worker reply and then switches scope, verifying the request is aborted and later sheets are never scanned. [Browser tests](../tests/e2e/search-workbook.spec.ts).
+
 ## Find in stored formulas (2026-12-13)
 
 Find can search formula expressions, including the leading `=`, by turning on Search formulas beside the matching controls. Enter and Shift+Enter navigate results inside the current scope. Formula searches include only stored formulas and can locate formulas whose results are empty or exceed the calculation budget. Text replacement and filtering by the search query are available in displayed-value mode.

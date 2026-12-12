@@ -37,6 +37,36 @@ function isFindShortcut(event: KeyboardEvent) {
   );
 }
 
+async function findAcrossSheets(
+  book: Workbook,
+  query: string,
+  options: NonNullable<Parameters<Workbook['search']>[3]>,
+  cursor?: { sheetId: string; position: number },
+) {
+  const sheets = book.getSheets().filter((sheet) => !book.sheetData(sheet.id).hidden);
+  const reverse = options.direction === 'previous';
+  if (reverse) sheets.reverse();
+  const start = cursor ? sheets.findIndex((sheet) => sheet.id === cursor.sheetId) : -1;
+  const ordered = start > 0 ? [...sheets.slice(start), ...sheets.slice(0, start)] : sheets;
+  let count = 0;
+  let next: { sheetId: string; row: number; column: number } | undefined;
+  let wrapped: typeof next;
+  for (const sheet of ordered) {
+    if (options.signal?.aborted) return;
+    const after = cursor?.sheetId === sheet.id ? cursor.position : -1;
+    const result = await book.search(sheet.id, query, after, options);
+    if (options.signal?.aborted) return;
+    count += result.count;
+    if (!result.match) continue;
+    const match = { ...result.match, sheetId: sheet.id };
+    const position = match.row * sheet.columnCount + match.column;
+    // A wrap on the current sheet comes after all the other sheets.
+    if (after >= 0 && (reverse ? position >= after : position <= after)) wrapped = match;
+    else next ??= match;
+  }
+  return { count, match: next ?? wrapped };
+}
+
 export function createInteractions(
   app: OpenSheet,
   state: PlaygroundState,
@@ -75,6 +105,7 @@ export function createInteractions(
     wholeCell: false,
     includeHidden: false,
     formulasOnly: false,
+    allSheets: false,
   };
   const scopeButton = $<HTMLButtonElement>('find-scope');
   const replaceButton = $<HTMLButtonElement>('replace-text');
@@ -187,31 +218,37 @@ export function createInteractions(
           return false;
         }
       };
-      const result = await book.search(
-        selection.sheetId,
-        query,
-        continuation ? state.foundIndex : -1,
-        {
-          signal: controller.signal,
-          direction,
-          range: searchScope?.range,
-          caseSensitive: matching.caseSensitive,
-          wholeCell: matching.wholeCell,
-          visibleOnly: !matching.includeHidden,
-          formulasOnly: matching.formulasOnly,
-        },
-      );
-      if (!current()) return;
+      const options = {
+        signal: controller.signal,
+        direction,
+        range: searchScope?.range,
+        caseSensitive: matching.caseSensitive,
+        wholeCell: matching.wholeCell,
+        visibleOnly: !matching.includeHidden,
+        formulasOnly: matching.formulasOnly,
+      };
+      const position = continuation ? state.foundIndex : -1;
+      const result:
+        | { count: number; match?: { sheetId?: string; row: number; column: number } }
+        | undefined = matching.allSheets
+        ? await findAcrossSheets(
+            book,
+            query,
+            options,
+            continuation ? { sheetId: selection.sheetId, position } : undefined,
+          )
+        : await book.search(selection.sheetId, query, position, options);
+      if (!result || !current()) return;
       if (!result.match) {
         previousSearch = undefined;
         dismissSearchResult = notice('No matching cells');
         return;
       }
-      const { row, column } = result.match;
-      const cursor = row * book.sheetData(selection.sheetId).columnOrder.length + column;
+      const { sheetId = selection.sheetId, row, column } = result.match;
+      const cursor = row * book.sheetData(sheetId).columnOrder.length + column;
       clearSearch();
       app.selection.set({
-        sheetId: selection.sheetId,
+        sheetId,
         startRow: row,
         endRow: row + 1,
         startColumn: column,
@@ -223,7 +260,7 @@ export function createInteractions(
         app.getGrid() === grid &&
         app.getWorkbook() === book &&
         book.revision === revision &&
-        selected?.sheetId === selection.sheetId &&
+        selected?.sheetId === sheetId &&
         selected.startRow === row &&
         selected.startColumn === column
       ) {
@@ -256,15 +293,22 @@ export function createInteractions(
     ['find-whole-cell', 'wholeCell'],
     ['find-include-hidden', 'includeHidden'],
     ['find-formulas', 'formulasOnly'],
+    ['find-workbook', 'allSheets'],
   ] as const) {
     const button = $<HTMLButtonElement>(id);
     bindings.on(button, 'click', () => {
       matching[option] = !matching[option];
       button.setAttribute('aria-pressed', String(matching[option]));
-      if (option === 'formulasOnly') {
-        findInput.placeholder = matching.formulasOnly ? 'Find in formulas…' : 'Find in this sheet…';
-        replaceButton.disabled = matching.formulasOnly;
-        filterButton.disabled = matching.formulasOnly;
+      if (option === 'formulasOnly' || option === 'allSheets') {
+        if (matching.allSheets) setSearchScope();
+        scopeButton.disabled = matching.allSheets;
+        findInput.placeholder = matching.allSheets
+          ? 'Find in workbook…'
+          : matching.formulasOnly
+            ? 'Find in formulas…'
+            : 'Find in this sheet…';
+        replaceButton.disabled = matching.formulasOnly || matching.allSheets;
+        filterButton.disabled = matching.formulasOnly || matching.allSheets;
       }
       if (!activeSearch) searchEpoch++;
       cancelStaleSearch();
