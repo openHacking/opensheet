@@ -5,7 +5,10 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
 export const test = base.extend<{
-  crashableBrowser: { launch(): Promise<BrowserContext>; crash(): Promise<void> };
+  crashableBrowser: {
+    launch(options?: { timeout?: number }): Promise<BrowserContext>;
+    crash(): Promise<void>;
+  };
 }>({
   crashableBrowser: async ({ browserName, baseURL }, use) => {
     base.skip(
@@ -26,13 +29,13 @@ export const test = base.extend<{
         { mode: 0o700 },
       );
       await use({
-        async launch() {
+        async launch({ timeout = 10_000 } = {}) {
           await rm(pidFile, { force: true });
           context = await browser.launchPersistentContext(profile, {
             baseURL,
             executablePath: launcher,
             headless: true,
-            timeout: 10000,
+            timeout,
             env: {
               ...process.env,
               OPENSHEET_TEST_BROWSER: browser.executablePath(),

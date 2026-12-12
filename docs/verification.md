@@ -1,5 +1,11 @@
 # Verification
 
+## Browser process termination during sparse paste (2026-12-13)
+
+The [crash fixture](../tests/e2e/sparse-paste-browser-crash.spec.ts) transposes a structured clipboard range into three destination data pages with **Skip blanks** enabled. The paste writes the first and last pages and preserves an existing merge, formula, style, note and link on the middle page. The untouched formula recalculates from a pasted cell, and a cross-sheet sum follows the resulting values. The fixture checks every target value and verifies that the source clipboard stays byte-for-byte identical after reopen, undo and redo.
+
+Chromium, Firefox and WebKit restart the same temporary browser profile after the first staged page commits, before the head commits, after the head commits and before cleanup, with the reply withheld, and after acknowledgement. There is one new data page at the first staged boundary and exactly two at each later boundary. Before publication, reopen restores the prior head, records, ledger, scratch and redo branch. After publication, both changed pages and the new merge recover together. The fixture reconciles the byte ledger and confirms that obsolete records are reclaimed after interruption between publication and cleanup. The tests terminate browser process groups on POSIX and pause background compaction in the instrumented writer so it cannot contribute page records.
+
 ## Skipping blank clipboard cells (2026-12-13)
 
 Paste special can keep destination contents and formatting wherever the source is blank. The option works together with transpose and tiling. A fully skipped paste makes no commit and preserves redo. Merges already at the destination survive when all overlapping slots are skipped. All-content paste writes source merges and their covered slots together. Values-only paste still writes intentional empty strings, including captured empty formula results.
