@@ -497,7 +497,22 @@
   flex-shrink: 0;
   background: #fafcfb;
 }
+.os-sheet-navigation {
+  display: flex;
+  align-items: center;
+  min-width: 0;
+  height: 100%;
+}
+.opensheet .os-sheet-switcher {
+  flex: 0 0 auto;
+  padding: 8px;
+  margin-inline-start: 4px;
+}
+.opensheet .os-sheet-switcher[hidden] {
+  display: none;
+}
 .os-tabs {
+  position: relative;
   display: flex;
   align-items: center;
   gap: 4px;
@@ -517,6 +532,13 @@
   background: #edf5f0;
   border-bottom-color: #168462;
   font-weight: 600;
+}
+.os-tabs button[role='tab'] {
+  max-width: min(16rem, 55vw);
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  display: block;
 }
 .os-status {
   font-size: 11px;
@@ -611,6 +633,10 @@
 .os-toolbar button:disabled {
   opacity: 0.48;
   cursor: default;
+}
+.os-action-menu button[aria-checked='true'] {
+  color: #086447;
+  font-weight: 600;
 }
 .os-toolbar button.os-filter-active {
   color: #086447;

@@ -372,6 +372,29 @@ export class WorkbookActions {
     this.gridMenu(target, grid.contextPoint(target), trigger);
   }
 
+  sheetSwitcher(trigger: HTMLElement, activate: (id: string) => void, restoreFocus: () => void) {
+    const book = this.host.book();
+    const grid = this.host.grid();
+    if (!book || !grid || this.host.preserveFocus()) return;
+    const sheets = book.getSheets().filter(({ id }) => !book.sheetData(id).hidden);
+    if (sheets.length < 2) return;
+    const { left, top } = trigger.getBoundingClientRect();
+    this.menu.open(
+      'Switch sheet',
+      sheets.map(({ id, name }) => ({
+        label: name,
+        checked: id === grid.activeSheetId,
+        action: () => {
+          if (this.host.book() === book && this.host.grid() === grid && !this.host.preserveFocus())
+            activate(id);
+        },
+      })),
+      { x: left, y: top },
+      restoreFocus,
+      trigger,
+    );
+  }
+
   sheetMenu(id: string, trigger: HTMLElement, restoreFocus: () => void) {
     const ctx = this.context();
     const sheet = ctx?.book.getSheetById(id);

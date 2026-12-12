@@ -1,5 +1,11 @@
 # Verification
 
+## Direct worksheet switching (2026-12-13)
+
+The Switch sheet button sits before the scrolling tab strip when at least two worksheets are visible. It opens with focus on the active sheet, uses the workbook's visible order, and returns focus to the button on Escape or activation. Switching to another sheet reveals its tab and opens A1 through the same path as clicking the tab. A renamed, hidden, moved or removed sheet invalidates the open list. Ordinary cell edits keep its current focus.
+
+[Browser coverage](../tests/e2e/sheet-tab-keyboard.spec.ts) starts with a 20-sheet workbook at 390 CSS pixels and 200% grid zoom in read-only mode. It reaches an initially offscreen worksheet, checks the destination value and unchanged revision, and verifies keyboard traversal, current-sheet focus, pointer selection, dismissal when choices change, and preservation of an open formula draft. Real VoiceOver and NVDA task reports remain open.
+
 ## Find in visible worksheet cells (2026-12-13)
 
 Playground Find now skips hidden and filtered rows, hidden columns and zero-size axes. A merged cell can still match when part of the merged rectangle is visible. **Include hidden cells** restores the full-sheet search behavior and resets the current result. The public search API keeps its existing default and accepts `visibleOnly: true` for this view. Replace covers all cells in its chosen scope and explains that distinction when opened from a visible search on a sheet with hidden cells.

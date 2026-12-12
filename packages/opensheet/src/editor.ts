@@ -62,8 +62,7 @@ export class OpenSheet {
         grid: () => (this.disposed ? undefined : this.grid),
         select: (selection) => this.selection.set(selection),
         canEdit: () => !this.importing && this.options.mode !== 'read',
-        preserveFocus: () =>
-          !!this.grid?.isComposing || this.hasDraft || this.formulaBar.canPickReference(),
+        preserveFocus: () => this.preserveDraftFocus(),
         run: (fn) => this.run(fn),
         notice: (message) => this.notify(message),
       });
@@ -107,8 +106,11 @@ export class OpenSheet {
         setSheet: (id) => this.grid!.setSheet(id),
         openMenu: (id, trigger, restoreFocus) =>
           this.workbookActions.sheetMenu(id, trigger, restoreFocus),
+        openSwitcher: (trigger, activate, restoreFocus) =>
+          this.workbookActions.sheetSwitcher(trigger, activate, restoreFocus),
         replaceMenuTrigger: (previous, next) =>
           this.workbookActions.replaceMenuTrigger(previous, next),
+        preserveDraftFocus: () => this.preserveDraftFocus(),
         preserveFormulaFocus: () =>
           !!this.grid?.isComposing ||
           this.formulaBar.canPickReference() ||
@@ -154,6 +156,9 @@ export class OpenSheet {
   }
   private active() {
     if (this.disposed) throw new OpenSheetError('DISPOSED', 'OpenSheet has been disposed');
+  }
+  private preserveDraftFocus() {
+    return !!this.grid?.isComposing || this.hasDraft || this.formulaBar.canPickReference();
   }
   get hasDraft() {
     return this.formulaDraft || this.cellDraft;

@@ -1,6 +1,7 @@
 export type MenuItem = {
   label: string;
   disabled?: boolean;
+  checked?: boolean;
   action?: () => unknown;
   items?: MenuItem[];
 };
@@ -92,7 +93,8 @@ export class ActionMenu {
       const button = document.createElement('button');
       button.type = 'button';
       button.tabIndex = -1;
-      button.setAttribute('role', 'menuitem');
+      button.setAttribute('role', item.checked === undefined ? 'menuitem' : 'menuitemradio');
+      if (item.checked !== undefined) button.setAttribute('aria-checked', String(item.checked));
       button.disabled = !!item.disabled;
       button.textContent = item.label;
       if (item.items) {
@@ -121,9 +123,15 @@ export class ActionMenu {
     items.forEach(add);
     this.position();
     const buttons = this.buttons();
-    (buttons[this.stack.length > 1 && buttons.length > 1 ? 1 : 0] ?? this.element).focus({
-      preventScroll: true,
-    });
+    const checked = buttons.find((button) => button.getAttribute('aria-checked') === 'true');
+    const initial = checked ?? buttons[this.stack.length > 1 && buttons.length > 1 ? 1 : 0];
+    (initial ?? this.element).focus({ preventScroll: true });
+    if (checked) {
+      this.element.scrollTop = Math.max(
+        0,
+        checked.offsetTop + checked.offsetHeight - this.element.clientHeight,
+      );
+    }
   }
 
   private position() {
