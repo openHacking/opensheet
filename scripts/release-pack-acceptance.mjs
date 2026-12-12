@@ -188,7 +188,48 @@ const styledPrint=exportPrint(ruleFile,{sheetId:sheet.id});
 if(!styledPrint.text.includes('background:#55aa77'))throw Error('Missing conditional style in print output');
 const printName=toSheetJS(file).workbook.Workbook.Names.find((name)=>name.Name==='_xlnm.Print_Area');
 if(printName?.Sheet!==0||printName.Ref!=="'Data'!$A$1:$A$1")throw Error('Missing scoped print name');
-console.log(JSON.stringify({imported:names.length,values,printPages:printed.report.pages}));`;
+
+const lookupFile = createWorkbookFile({ sheets: [{ name: 'Lookup', rows: 6, columns: 3 }] });
+const lookupFormulas = [
+  'MATCH(7,A1:A3,)',
+  'MATCH(8,A1:A3,)',
+  'MATCH(8,A1:A3)',
+  'VLOOKUP(7,A1:B3,2,)',
+  'VLOOKUP(8,A1:B3,2,)',
+  'VLOOKUP(8,A1:B3,2)',
+];
+const lookupCells = [[7, 70], [7, 71], [9, 90]].flatMap((row, rowId) =>
+  row.map((value, columnId) => ({ rowId, columnId, input: { type: 'number', value } })),
+);
+lookupCells.push(...lookupFormulas.map((expression, rowId) => ({
+  rowId,
+  columnId: 2,
+  input: { type: 'formula', expression },
+})));
+lookupFile.sheets[0].blocks = [{ row: 0, column: 0, data: encodeFileCells(lookupCells, new Map()) }];
+function readLookups(snapshot) {
+  const reader = new FileReader(snapshot);
+  try {
+    return reader.getSheetById(snapshot.sheets[0].id).range('C1:C6').getValues().flat();
+  } finally {
+    reader.dispose();
+  }
+}
+const lookupValues = readLookups(lookupFile);
+const lookupOutput = toSheetJS(lookupFile).workbook;
+for (const [row, expression] of lookupFormulas.entries()) {
+  const address = 'C' + (row + 1);
+  if (lookupOutput.Sheets.Lookup[address]?.f !== expression)
+    throw Error('Lookup export changed option at ' + address);
+}
+const roundTrippedLookupValues = readLookups(fromSheetJS(lookupOutput).file);
+console.log(JSON.stringify({
+  imported: names.length,
+  values,
+  printPages: printed.report.pages,
+  lookupValues,
+  roundTrippedLookupValues,
+}));`;
   writeFileSync(join(consumer, 'check.mjs'), script);
   const result = JSON.parse(
     execFileSync(process.execPath, [join(consumer, 'check.mjs')], {
@@ -196,7 +237,14 @@ console.log(JSON.stringify({imported:names.length,values,printPages:printed.repo
       encoding: 'utf8',
     }),
   );
-  assert.deepEqual(result, { imported: directories.length, values: [[7, 8]], printPages: 1 });
+  const lookupValues = [1, { error: '#N/A' }, 2, 70, { error: '#N/A' }, 71];
+  assert.deepEqual(result, {
+    imported: directories.length,
+    values: [[7, 8]],
+    printPages: 1,
+    lookupValues,
+    roundTrippedLookupValues: lookupValues,
+  });
   for (const file of [
     'contract-schemas.mjs',
     'preview-contract.mjs',
