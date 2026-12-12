@@ -1,5 +1,11 @@
 # Verification
 
+## Transposing clipboard pastes (2026-12-13)
+
+Paste special offers a keyboard-operable transpose option for plain text and HTML. The same parsed rectangle supplies every paste mode. A 3-by-2 result can tile a 3-by-4 selection, including blank slots from an uneven text row. All-content HTML paste swaps merge spans, retains covered cell metadata, and relocates copied formulas from their original cells to each tiled destination. Values-only paste uses captured scalar values and keeps destination formatting. Formats-only paste keeps destination contents and annotations.
+
+[Browser tests](../tests/e2e/paste-transpose.spec.ts) cover keyboard traversal at 390 CSS pixels, one-revision paste, undo, redo, reopen, metadata under a merge, mixed references and exact-multiple tiling. They also verify that an out-of-bounds transpose leaves the revision unchanged and the same clipboard data can be pasted in its original orientation. The [cancellation test](../tests/e2e/paste-cancel.spec.ts) aborts a transposed tile while publication is pending and retries with the retained clipboard and transpose setting. The fixtures use browser clipboard events with test-provided payloads.
+
 ## Direct worksheet switching (2026-12-13)
 
 The Switch sheet button sits before the scrolling tab strip when at least two worksheets are visible. It opens with focus on the active sheet, uses the workbook's visible order, and returns focus to the button on Escape or activation. Switching to another sheet reveals its tab and opens A1 through the same path as clicking the tab. A renamed, hidden, moved or removed sheet invalidates the open list. Ordinary cell edits keep its current focus.

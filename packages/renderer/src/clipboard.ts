@@ -19,6 +19,7 @@ import { writeWithValidationReview, type ValidationReviewOptions } from './valid
 export type PasteOptions = ValidationReviewOptions & {
   mode?: 'all' | 'values' | 'formulas' | 'formats';
   baseRevision?: number;
+  transpose?: boolean;
 };
 function pasteInput(input: CellInput, options: PasteOptions): CellInput {
   return options.mode === 'values' && input.type === 'formula'
@@ -102,6 +103,12 @@ function guardPasteExpansion(
     throw new OpenSheetError('LIMIT_EXCEEDED', 'Expanded clipboard content is too large');
 }
 
+function transposeRows<T>(rows: number, columns: number, read: (row: number, column: number) => T) {
+  return Array.from({ length: columns }, (_, column) =>
+    Array.from({ length: rows }, (_, row) => read(row, column)),
+  );
+}
+
 export async function pasteHTML(
   book: Workbook,
   selected: Selection,
@@ -114,7 +121,7 @@ export async function pasteHTML(
   const dateSystem = book.metadata.dateSystem;
   const parsed = parseClipboardHTML(html, dateSystem);
   if (!parsed) return pasteText(book, target, fallbackText, options);
-  const { rows, merges, sourceDateSystem } = parsed;
+  const { rows: source, merges, sourceDateSystem } = parsed;
   const inputFor = (cell: HtmlClipboardCell): CellInput => {
     const input =
       options.mode === 'values' && cell.value
@@ -141,10 +148,17 @@ export async function pasteHTML(
     return input;
   };
   const keepMerges = merges.length > 0 && (options.mode === undefined || options.mode === 'all');
-  const dimensions = pasteDimensions(target, rows.length, rows[0].length);
+  const sourceRows = source.length;
+  const sourceColumns = source[0].length;
+  const dimensions = options.transpose
+    ? pasteDimensions(target, sourceColumns, sourceRows)
+    : pasteDimensions(target, sourceRows, sourceColumns);
   let units = 0;
-  for (const row of rows) for (const cell of row) units += JSON.stringify(cell).length + 32;
-  guardPasteExpansion(dimensions, rows.length, rows[0].length, units);
+  for (const row of source) for (const cell of row) units += JSON.stringify(cell).length + 32;
+  guardPasteExpansion(dimensions, sourceRows, sourceColumns, units);
+  const rows = options.transpose
+    ? transposeRows(sourceRows, sourceColumns, (row, column) => source[row][column])
+    : source;
   if (keepMerges || dimensions.rows !== rows.length || dimensions.columns !== rows[0].length) {
     const cells = rows.flatMap((row) =>
       row.map((cell) => {
@@ -167,6 +181,15 @@ export async function pasteHTML(
       startColumn: target.startColumn,
       endColumn: target.startColumn + dimensions.columns,
     };
+    const pastedMerges =
+      options.transpose && keepMerges
+        ? merges.map((merge) => ({
+            startRow: merge.startColumn,
+            endRow: merge.endColumn,
+            startColumn: merge.startRow,
+            endColumn: merge.endRow,
+          }))
+        : merges;
     await executePaste(
       book,
       {
@@ -177,7 +200,7 @@ export async function pasteHTML(
           rows: rows.length,
           columns: rows[0].length,
           cells,
-          ...(keepMerges ? { merges } : {}),
+          ...(keepMerges ? { merges: pastedMerges } : {}),
         },
       },
       options,
@@ -394,12 +417,17 @@ export async function pasteText(
       'UNSUPPORTED_FEATURE',
       'Formats require an HTML table on the clipboard',
     );
-  const rows = parseClipboardText(text);
-  const width = rows.reduce((width, row) => Math.max(width, row.length), 0);
-  const dimensions = pasteDimensions(target, rows.length, width);
-  let units = rows.length * width * 32;
-  for (const row of rows) for (const cell of row) units += JSON.stringify(cell).length;
-  guardPasteExpansion(dimensions, rows.length, width, units);
+  const source = parseClipboardText(text);
+  const sourceColumns = source.reduce((width, row) => Math.max(width, row.length), 0);
+  const width = options.transpose ? source.length : sourceColumns;
+  const height = options.transpose ? sourceColumns : source.length;
+  const dimensions = pasteDimensions(target, height, width);
+  let units = source.length * sourceColumns * 32;
+  for (const row of source) for (const cell of row) units += JSON.stringify(cell).length;
+  guardPasteExpansion(dimensions, source.length, sourceColumns, units);
+  const rows = options.transpose
+    ? transposeRows(source.length, sourceColumns, (row, column) => source[row][column] ?? '')
+    : source;
   if (dimensions.rows !== rows.length || dimensions.columns !== width) {
     const cells = rows.flatMap((row) =>
       Array.from({ length: width }, (_, column) => ({

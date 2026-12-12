@@ -51,6 +51,12 @@ export function showPasteDialog(
   };
   mode.value = initialMode;
   mode.onchange(new Event('change'));
+  const transpose = document.createElement('input');
+  transpose.type = 'checkbox';
+  transpose.tabIndex = 0;
+  const transposeLabel = document.createElement('label');
+  transposeLabel.className = 'os-paste-transpose';
+  transposeLabel.append(transpose, 'Transpose rows and columns');
   const box = document.createElement('textarea');
   box.setAttribute('aria-label', 'Paste clipboard here');
   box.rows = 5;
@@ -102,6 +108,7 @@ export function showPasteDialog(
     try {
       const result = await pasteClipboard(book, target, data, {
         mode: mode.value as PasteOptions['mode'],
+        transpose: transpose.checked,
         baseRevision,
         signal: operation.signal,
         reviewValidationWarning: dialogWarningReviewer(
@@ -138,10 +145,10 @@ export function showPasteDialog(
     }
   };
   if (book.isReadOnly) {
-    box.disabled = mode.disabled = true;
+    box.disabled = mode.disabled = transpose.disabled = true;
     status.textContent = 'Read only. Pasting is disabled.';
   }
-  form.append(info, mode, description, box, status, apply);
+  form.append(info, mode, description, transposeLabel, box, status, apply);
   modal('Paste special', form);
   if (!book.isReadOnly) box.focus();
 }

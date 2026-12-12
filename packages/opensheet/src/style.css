@@ -703,6 +703,17 @@
   display: grid;
   gap: 8px;
 }
+.os-workbook-dialog .os-paste-transpose {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.os-workbook-dialog .os-paste-transpose input {
+  flex: 0 0 auto;
+  width: auto;
+  margin: 0;
+  padding: 0;
+}
 .os-workbook-dialog .os-named-range-form [hidden],
 .os-named-range-form p:empty,
 .os-appearance-form p:empty {
