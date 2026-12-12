@@ -1,5 +1,6 @@
 import { OpenSheetError, type CellCursor, type Selection, type Workbook } from '@opensheetjs/core';
 import { CELL_LINE_HEIGHT, CELL_TEXT_PADDING, cellFont, wrapCellText } from './cell-text.js';
+import { gridCellKey } from './grid-conditional-styles.js';
 import { GridSelection } from './selection.js';
 
 type MeasureOptions = { signal: AbortSignal; isCurrent: () => boolean };
@@ -23,6 +24,8 @@ async function measureSizes(
   if (!context)
     throw new OpenSheetError('INVALID_ARGUMENT', 'Canvas text measurement is unavailable.');
   const sheet = book.sheetData(sheetId);
+  const revision = book.revision;
+  const hasConditionalFormats = book.hasConditionalFormats(sheetId);
   const rectangles = sheet.merges;
   const merges = rectangles.length ? new GridSelection(selection, () => rectangles) : undefined;
   const sizes = new Map<number, number>();
@@ -42,7 +45,7 @@ async function measureSizes(
   };
   const assertCurrent = () => {
     signal.throwIfAborted();
-    if (!isCurrent())
+    if (revision !== book.revision || !isCurrent())
       throw new OpenSheetError('REVISION_CONFLICT', 'Workbook changed. Select the range again.');
   };
   assertCurrent();
@@ -58,15 +61,33 @@ async function measureSizes(
     cursor = result.cursor;
     scannedCells += result.cells.length;
     if (scannedCells > 20_000) throw limitError();
-    for (const { row, column, display, style = {} } of result.cells) {
+    const cells = result.cells.filter(({ row, column, display }) => {
+      if (!display || merges?.mergeAt(row, column)) return false;
+      if (!fittingRows) return true;
+      const metadata = sheet.columns[sheet.columnOrder[column]];
+      return !metadata?.hidden && (metadata?.size ?? 128) > 0;
+    });
+    const conditional =
+      hasConditionalFormats && cells.length
+        ? await book.readViewportConditionalStyles(
+            sheetId,
+            cells.map(({ row, column }) => ({ row, column })),
+            revision,
+            signal,
+          )
+        : [];
+    assertCurrent();
+    const effectiveStyles = new Map(
+      conditional.map(({ row, column, style }) => [gridCellKey(row, column), style]),
+    );
+    for (const { row, column, display, style: directStyle } of cells) {
       const index = fittingRows ? row : column;
       const current = sizes.get(index);
-      if (!display || current === 2000 || merges?.mergeAt(row, column)) continue;
+      if (!display || current === 2000) continue;
+      const style = effectiveStyles.get(gridCellKey(row, column)) ?? directStyle ?? {};
       const fontSize = style.fontSize ?? 13;
       if (fittingRows) {
-        const metadata = sheet.columns[sheet.columnOrder[column]];
-        const width = metadata?.size ?? 128;
-        if (metadata?.hidden || width <= 0) continue;
+        const width = sheet.columns[sheet.columnOrder[column]]?.size ?? 128;
         const lineHeight = fontSize * CELL_LINE_HEIGHT;
         let lines = 1;
         if (style.wrap) {

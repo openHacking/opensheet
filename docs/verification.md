@@ -582,11 +582,17 @@ Double-click the bottom of a row header or the right edge of a column header to 
 
 Chromium, Firefox and WebKit check the pointer gesture at 125% zoom on a scrolled sheet with frozen axes and hidden neighbors. The column fit includes a value below the viewport. Both dimensions preserve selection, visibility and undo/redo history after reopen. A held scan verifies cancellation when the selection changes, and read-only access prevents a fit. A geometry unit test checks clipped panes, hidden neighbors and clicks outside the headers. [Browser tests](../tests/e2e/fit-header.spec.ts), [geometry cases](../tests/grid-visible-index.test.ts).
 
+## Fit rows and columns with conditional text styles (2026-12-13)
+
+The fit commands now use the same effective style as grid painting. For each batch of at most 256 stored cells, measurement requests conditional styles only for cells it can measure. The existing rule evaluator keeps rule order and stopping behavior, and preserves direct properties such as wrapping. Sheets without conditional formatting skip the extra read. The measurement shares the original revision and cancellation signal across the cell scan and the style read.
+
+Chromium, Firefox and WebKit verify that a cross-sheet formula rule makes wrapped bold text use the same height as directly formatted text. The tests also fit an offscreen conditional cell, compare it with direct formatting and an unmatched rule, and check undo, redo and reopen. A held style result cannot save a new width after cancellation or a dependency edit. A cancelled fit can be retried. [Browser tests](../tests/e2e/fit-conditional-styles.spec.ts).
+
 ## Fit row heights from the selection (2026-12-04)
 
 Row actions uses the grid's wrap algorithm with base column widths and direct formatting. A browser fixture checks two width-driven lines and a hard CRLF line break through canvas text positions. Other cases check large font sizing, cells outside the scope, hidden columns, merged cells, implicit default heights, read-only mode, and hidden row flags. Repeating a fit leaves the revision unchanged, and undo, redo and reopen retain the expected dimensions. openpyxl 3.1.5 confirmed 54-point and 40.5-point heights in the downloads from all three browsers, including the second row's hidden flag, the original 27.75-point height on row four, and wrapping on A1. [Browser tests](../tests/e2e/fit-row-heights.spec.ts).
 
-A delayed scan followed by a column resize is discarded before measurement. Long wrapped text and excessive resize ranges fail before any row changes. A 513-row selection with the same measured height succeeds as one contiguous range. Row measurement uses direct styles at 100% zoom. Conditional font changes, alternate zoom levels and Excel editing-grid appearance remain unverified.
+A delayed scan followed by a column resize is discarded before measurement. Long wrapped text and excessive resize ranges fail before any row changes. A 513-row selection with the same measured height succeeds as one contiguous range. This fixture uses direct styles at 100% zoom. Excel editing-grid appearance remains unverified. [Conditional style coverage](#fit-rows-and-columns-with-conditional-text-styles-2026-12-13).
 
 ## Fit column widths from the selection (2026-12-04)
 
