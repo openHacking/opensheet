@@ -358,6 +358,14 @@ The [multi-tab fixture](../tests/e2e/import-lock-handover.spec.ts) leaves a JSON
 
 After the writer tab closes, exactly one reader gains write access. In the scratch case, recovery restores the exact prior stores, clears scratch and preserves the redo branch. In the published case, recovery reclaims the prior records and keeps all three imported values, their cross-sheet total and the note. In all 12 cases the winner's charged bytes agree with the ledger, the other reader rejects a write and adopts the winner's subsequent revision, and a second handover preserves that edit.
 
+### Browser process termination during populated worksheet creation (2026-12-13)
+
+A single transaction seeds three pages on a new worksheet and replaces a scalar on an existing worksheet with a dependent formula. The new sheet sums 4, 7 and 10 across its pages. The existing sheet doubles the result to 42. The [crash fixture](../tests/e2e/sheet-add-browser-crash.spec.ts) relaunches the same profile after forcing the Chromium, Firefox or WebKit process group to exit on macOS.
+
+The five cases per browser stop after two page writes, during the head transaction, immediately after the head commits, after commit with the reply withheld, and after acknowledgement. Before head commit, reopen restores the identical prior head, records and ledger. The old redo branch still works and the same transaction can be retried. After head commit, both sheets and both formulas are present in the new revision. Reopen after interrupted cleanup reclaims obsolete records. Undo and redo move both worksheets together and the superseded redo entry is absent.
+
+The assertions check every cell in the seeded rectangle, both formulas, the old and new revisions, expected staged-page counts, scratch cleanup and exact agreement between the storage ledger and the workbook's reported bytes. Reproduce with `pnpm test:e2e tests/e2e/sheet-add-browser-crash.spec.ts --workers=1`. This is local process-termination evidence. Physical power loss and Windows remain outside the exercised environment.
+
 ### Read-only recovery after an aborted lock handover (2026-12-05)
 
 Six additional cases in Chromium, Firefox and WebKit keep a reader on the prior revision of a workbook with a published JSON or binary import. After the original writer closes, the stale reader acquires the lock, reloads the imported head and aborts cleanup after an obsolete ledger deletion succeeds. Before the fix the Worker held the imported sheet IDs while the caller still used the original ones, so an immediate cell read failed.
