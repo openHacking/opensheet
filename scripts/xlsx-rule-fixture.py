@@ -98,17 +98,46 @@ def logical_fixture(book):
     return "xlsx-logical-rules.openpyxl.xlsx"
 
 
+BLANK_COUNT_RULES = (
+    ("D2:D4", "COUNTBLANK($A2:$C2)>0"),
+    ("G2:G3", "COUNTBLANK($A$8:$B$8)=1"),
+    ("H1", "COUNTBLANK(A1:A257)>0"),
+    ("H2", "COUNTBLANK(0)>0"),
+)
+
+
+def countblank_fixture(book):
+    sheet = book.active
+    sheet.title = "Completion rules"
+    sheet.append(["Item", "Status", "Quantity", "Review"])
+    sheet.append(["First", '=""', 0, "review"])
+    sheet.append(["Second", False, 7, "review"])
+    sheet.append(["Third", " ", "#DIV/0!", "review"])
+    sheet["B8"] = 0
+    for target, expression in BLANK_COUNT_RULES:
+        sheet.conditional_formatting.add(target, FormulaRule(formula=[expression], font=Font(b=True)))
+    return "xlsx-countblank-rules.openpyxl.xlsx"
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     profiles = parser.add_mutually_exclusive_group()
     profiles.add_argument("--decimal", action="store_true", help="Generate the decimal validation import fixture")
     profiles.add_argument("--predicates", action="store_true", help="Generate the scalar predicate rules fixture")
     profiles.add_argument("--logical", action="store_true", help="Generate the XOR and IFNA rules fixture")
+    profiles.add_argument(
+        "--countblank", action="store_true", help="Generate the COUNTBLANK rules fixture"
+    )
     args = parser.parse_args()
     book = Workbook()
     book.properties.created = datetime(2026, 11, 10, tzinfo=timezone.utc)
-    fixture = (logical_fixture if args.logical else predicate_fixture if args.predicates
-               else decimal_fixture if args.decimal else loss_fixture)
+    fixture = (
+        countblank_fixture if args.countblank
+        else logical_fixture if args.logical
+        else predicate_fixture if args.predicates
+        else decimal_fixture if args.decimal
+        else loss_fixture
+    )
     filename = fixture(book)
     raw = BytesIO()
     book.save(raw)
@@ -122,7 +151,13 @@ def main():
 
     with output.open("rb") as stream:
         restored = load_workbook(stream)
-        if args.logical:
+        if args.countblank:
+            sheet = restored["Completion rules"]
+            assert [sheet[cell].data_type for cell in ("B2", "B3", "B4", "C4")] == ["f", "b", "s", "e"]
+            for target, expression in BLANK_COUNT_RULES:
+                rule = sheet.conditional_formatting[target][0]
+                assert rule.formula == [expression] and rule.dxf.font.b
+        elif args.logical:
             sheet = restored["Logic rules"]
             assert [sheet[cell].data_type for cell in ("A1", "B1", "D1", "D2")] == ["n", "s", "e", "n"]
             assert [sheet.conditional_formatting[target][0].formula[0] for target in ("C1:C2", "E1:E2", "F1")] == [

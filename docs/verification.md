@@ -1,5 +1,13 @@
 # Verification
 
+## COUNTBLANK conditional formatting in XLSX (2026-12-13)
+
+Rules such as `COUNTBLANK($A2:$C2)>0` can highlight incomplete rows after XLSX import and export. The mapping supports a same-sheet cell or rectangle through the existing formula checks. It verifies the relative axes of the rule targets and limits each formula to 256 referenced positions. The independent fixture includes a row-relative rule, a fixed shared reference, and two controls using a scalar operand or 257 cells. Report mode lists both omissions, and strict import rejects them. [Openpyxl workbook](../benchmarks/xlsx-countblank-rules.openpyxl.xlsx), [Calc save](../benchmarks/xlsx-countblank-rules.calc.xlsx), [Excel formula rules](https://support.microsoft.com/en-us/excel/use-conditional-formatting-to-highlight-information-in-excel).
+
+Openpyxl 3.1.5 and LibreOfficeDev 26.8 alpha retain all four input rules and the bold font in their files. Chromium, Firefox and WebKit use both XLSX Workers to import each file, edit the dependent cells, verify undo and redo, export, reimport and reopen. The browser checks cover an empty string returned by a formula, true blanks, zero, Boolean values, whitespace and ordinary cell errors. Excel execution and Calc's rendered formatting remain unverified. [Fixture generator](../scripts/xlsx-rule-fixture.py), [browser tests](../tests/e2e/xlsx-rule-loss.spec.ts).
+
+Calc also reopened and saved the OpenSheet export. An openpyxl readback confirmed that the two supported target rectangles, their formulas and bold styles, and the cell formula that returns empty text survived that save. The two omitted controls stayed absent.
+
 ## Accessible focus during grid navigation (2026-12-13)
 
 The canvas grid keeps DOM focus on the grid during arrow-key navigation. When the active cell or worksheet changes, `aria-activedescendant` points to a new gridcell with the current row, column and value. Updating the value at the same address updates the existing node. The accessibility row reports its one-based position within the worksheet. [W3C keyboard interface guidance](https://www.w3.org/WAI/ARIA/apg/practices/keyboard-interface/).

@@ -26,6 +26,7 @@ import { exportRange, parseDelimited, stringifyDelimited } from '@opensheetjs/fo
 import { FormulaCalculation } from '../packages/core/src/calculation.js';
 import { mayDifferInPowerPrecedence } from '../packages/adapter-sheetjs/src/formula.js';
 import { buildSheetJS } from '../packages/adapter-sheetjs/src/export.js';
+import { conditionalFormula } from '../packages/adapter-sheetjs/src/conditional-formula.js';
 import { planConditionalImport } from '../packages/adapter-sheetjs/src/conditional-import.js';
 import { planValidationImport } from '../packages/adapter-sheetjs/src/validation-import.js';
 import { evaluateFormula, parseFormula } from '@opensheetjs/formula';
@@ -5492,6 +5493,53 @@ it.each([
     }
   },
 );
+
+it.each([
+  ['openpyxl', 'a43946831928c52d645f215562d5c63ce1567b5e1f8e17f39b3d74b1a3596d3d'],
+  ['calc', '639724faa33b06b18b6541fe0215cc2d31780be9ab63cfabd0cabc69417201f7'],
+])('round-trips COUNTBLANK conditional rules from %s', async (reader, hash) => {
+  const bytes = readFileSync(`benchmarks/xlsx-countblank-rules.${reader}.xlsx`);
+  expect(createHash('sha256').update(bytes).digest('hex')).toBe(hash);
+  const source: SheetJSWorkbook = XLSX.read(bytes, { bookFiles: true, sheetStubs: true });
+  const { file, report } = fromSheetJSWithRules(source);
+  expect(report.issues).toEqual(
+    expect.arrayContaining([
+      expect.objectContaining({ code: 'XLSX_FORMULA_CONDITIONAL_IMPORTED', count: 2 }),
+      expect.objectContaining({ code: 'CONDITIONAL_FORMATTING_UNSUPPORTED', count: 2 }),
+    ]),
+  );
+  expect(() => fromSheetJSWithRules(source, { unsupported: 'strict' })).toThrow(
+    'Strict compatibility check failed',
+  );
+  if (file.schemaVersion !== 5) throw new Error('Expected conditional formats');
+  const conditions = file.sheets[0].conditionalFormats;
+  expect(conditions.map(({ condition }) => condition)).toEqual([
+    { kind: 'formula', expression: '(COUNTBLANK($A2:$C2)>0)' },
+    { kind: 'formula', expression: '(COUNTBLANK($A$8:$B$8)=1)' },
+  ]);
+  const output = writeXlsx(file, XLSX);
+  const exported = XLSX.read(output.bytes, { bookFiles: true, sheetStubs: true });
+  expect(exported.Sheets['Completion rules'].B2.f).toBe('""');
+  const restored = fromSheetJSWithRules(exported).file;
+  if (restored.schemaVersion !== 5) throw new Error('Expected conditional formats');
+  const semanticRules = (rules: typeof conditions) => rules.map(({ id: _id, ...rule }) => rule);
+  expect(semanticRules(restored.sheets[0].conditionalFormats)).toEqual(semanticRules(conditions));
+});
+
+it('keeps the same dependency boundaries for COUNTBLANK conditional formulas', () => {
+  const target = { startRow: 0, endRow: 1, startColumn: 3, endColumn: 4 };
+  expect(conditionalFormula('COUNTBLANK($A$1:$A$256)>0', 'spreadsheet', target)).toMatchObject({
+    rows: 256,
+  });
+  for (const expression of [
+    'COUNTBLANK($A$1:$A$257)>0',
+    'COUNTBLANK(A$1:A3)>0',
+    'COUNTBLANK(Other!A1)>0',
+    'COUNTBLANK(A1+1)>0',
+  ]) {
+    expect(conditionalFormula(expression, 'spreadsheet', target)).toBeUndefined();
+  }
+});
 
 it.each([
   ['openpyxl', '2ef9c250d267e4137863da9b56299e0f2587b1ef475558d4b631757092afc833'],

@@ -4,6 +4,79 @@ import * as XLSX from 'xlsx';
 import { fromSheetJSWithRules } from '@opensheetjs/adapter-sheetjs';
 import { readForPoll } from './read-for-poll.js';
 
+for (const reader of ['openpyxl', 'calc']) {
+  test(`round-trips ${reader} COUNTBLANK formatting through both XLSX workers`, async ({
+    page,
+  }) => {
+    const fixture = readFileSync(
+      new URL(`../../benchmarks/xlsx-countblank-rules.${reader}.xlsx`, import.meta.url),
+    );
+    await page.goto('/#budget');
+    await expect(page.locator('#scene-select')).toBeEnabled();
+    const review = page.getByRole('dialog', { name: 'Compatibility report' });
+    await page.locator('#file').setInputFiles({
+      name: 'completion.xlsx',
+      mimeType: 'application/octet-stream',
+      buffer: fixture,
+    });
+    await expect(review).toContainText('Formula conditional formatting imported');
+    await expect(review).toContainText('Some conditional formatting rules were omitted');
+    await review.getByRole('button', { name: 'Import converted workbook' }).click();
+    await expect(page.getByRole('tab', { name: 'Completion rules', exact: true })).toBeVisible();
+
+    const history = await page.evaluate(async () => {
+      const book = window.opensheet.getWorkbook();
+      const [sheet] = book.getSheets();
+      const rowStyles = () => sheet.getConditionalStyles('D2:D4');
+      const fixedStyles = () => sheet.getConditionalStyles('G2:G3');
+      const initial = { rows: await rowStyles(), fixed: await fixedStyles() };
+      await sheet.range('B2:B3').setValues([['complete'], [null]]);
+      const edited = await rowStyles();
+      await book.undo();
+      const undone = await rowStyles();
+      await book.redo();
+      await sheet.range('A8').setValues([['complete']]);
+      const fixedAfterEdit = await fixedStyles();
+      return { initial, edited, undone, fixedAfterEdit };
+    });
+    const initial = [{ bold: true }, {}, {}];
+    const edited = [{}, { bold: true }, {}];
+    expect(history).toEqual({
+      initial: { rows: initial, fixed: [{ bold: true }, { bold: true }] },
+      edited,
+      undone: initial,
+      fixedAfterEdit: [{}, {}],
+    });
+
+    await page.locator('#export-xlsx').click();
+    await expect(review).toContainText('Formula conditional formatting written to XLSX');
+    const download = page.waitForEvent('download');
+    await review.getByRole('button', { name: 'Download converted XLSX' }).click();
+    const converted = await download;
+    const prior = await page.evaluate(() => window.opensheet.getWorkbook().id);
+    await page.locator('#file').setInputFiles({
+      name: 'completion-roundtrip.xlsx',
+      mimeType: 'application/octet-stream',
+      buffer: readFileSync((await converted.path())!),
+    });
+    await expect(review).toContainText('Formula conditional formatting imported');
+    await review.getByRole('button', { name: 'Import converted workbook' }).click();
+    await page.waitForFunction((id) => window.opensheet.getWorkbook().id !== id, prior);
+    await page.reload();
+    await expect(page.getByRole('tab', { name: 'Completion rules', exact: true })).toBeVisible();
+    expect(
+      await page.evaluate(async () => {
+        const [sheet] = window.opensheet.getWorkbook().getSheets();
+        return {
+          rows: await sheet.getConditionalStyles('D2:D4'),
+          fixed: await sheet.getConditionalStyles('G2:G3'),
+          ruleCount: (await sheet.getConditionalFormats()).length,
+        };
+      }),
+    ).toEqual({ rows: edited, fixed: [{}, {}], ruleCount: 2 });
+  });
+}
+
 test('numeric conditional XLSX rules keep booleans unstyled through history', async ({ page }) => {
   const workbook = XLSX.read(
     readFileSync(

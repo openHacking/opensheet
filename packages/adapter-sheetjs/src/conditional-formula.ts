@@ -12,7 +12,16 @@ import type { XlsxFormulaTarget } from './xlsx-targets.js';
 
 const comparisons = new Set(['=', '<>', '<', '<=', '>', '>=']);
 const logic = new Set(['TRUE', 'FALSE', 'AND', 'OR', 'XOR', 'NOT']);
-const aggregates = new Set(['SUM', 'AVERAGE', 'MIN', 'MAX', 'COUNT', 'COUNTA', 'COUNTIF']);
+const aggregates = new Set([
+  'SUM',
+  'AVERAGE',
+  'MIN',
+  'MAX',
+  'COUNT',
+  'COUNTA',
+  'COUNTIF',
+  'COUNTBLANK',
+]);
 const numeric = new Set(['ABS', 'INT', 'ROUND', 'MOD', 'LEN', ...aggregates]);
 const choices = new Set(['IF', 'IFERROR', 'IFNA']);
 const arithmetic = new Set(['+', '-', '*', '/', '^']);
@@ -130,7 +139,12 @@ export function conditionalFormula(
           if (args[0].kind !== 'ref') return;
         } else if (!logic.has(name) && !numeric.has(name) && !choices.has(name)) return;
         if (name === 'IF' && args.length !== 3) return;
-        if (name === 'COUNTIF' && args[0].kind !== 'range' && args[0].kind !== 'ref') return;
+        if (
+          (name === 'COUNTIF' || name === 'COUNTBLANK') &&
+          args[0].kind !== 'range' &&
+          args[0].kind !== 'ref'
+        )
+          return;
         for (const [index, argument] of args.entries())
           nodes.push({
             node: argument,
