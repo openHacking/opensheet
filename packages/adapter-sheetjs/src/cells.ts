@@ -175,6 +175,15 @@ function yearFractionInteropRisk(expression: string): boolean {
 const yearFractionInteropMessage =
   'YEARFRAC uses OpenFormula day-count rules and the workbook date system. Other readers can differ on month-end adjustments, leap years or date text.';
 
+function dateDifferenceInteropRisk(expression: string): boolean {
+  if (!/DATEDIF\s*\(/i.test(expression)) return false;
+  for (const { name, start } of functionNames(expression))
+    if (name === 'DATEDIF' && isStandaloneFunction(expression, start)) return true;
+  return false;
+}
+const dateDifferenceInteropMessage =
+  'Other readers can calculate DATEDIF differently for date text, leap days or partial months and years.';
+
 function dateValueInteropRisk(expression: string): boolean {
   if (!/DATEVALUE\s*\(/i.test(expression)) return false;
   for (const { name, start } of functionNames(expression)) {
@@ -492,6 +501,14 @@ export function importCell(
       'approximated',
       address(row, col),
     );
+  if (formula && dateDifferenceInteropRisk(formula))
+    issue(
+      'XLSX_DATEDIF_IMPORT_INTEROP',
+      'day-count-semantics',
+      dateDifferenceInteropMessage,
+      'approximated',
+      address(row, col),
+    );
   if (formula && dateValueInteropRisk(formula))
     issue(
       'XLSX_DATEVALUE_IMPORT_INTEROP',
@@ -673,6 +690,16 @@ export function exportCell(
         code: 'XLSX_YEARFRAC_EXPORT_INTEROP',
         feature: 'day-count-semantics',
         message: yearFractionInteropMessage,
+        action: 'approximated',
+        severity: 'warning',
+        sheetId: id,
+        address: address(row, col),
+      });
+    if (dateDifferenceInteropRisk(v.expression))
+      add(r, {
+        code: 'XLSX_DATEDIF_EXPORT_INTEROP',
+        feature: 'day-count-semantics',
+        message: dateDifferenceInteropMessage,
         action: 'approximated',
         severity: 'warning',
         sheetId: id,

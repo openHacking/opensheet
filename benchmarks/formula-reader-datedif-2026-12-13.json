@@ -1,0 +1,304 @@
+{
+  "schemaVersion": 1,
+  "dateSystem": "1900",
+  "tags": [
+    "date-difference"
+  ],
+  "date": "2026-12-12T20:20:22.267Z",
+  "reader": "LibreOfficeDev 26.8.0.0.alpha0 2c87e51eeaa2b413ff4ae097b2705eea1995d8e5",
+  "sourceCommit": "941c9a8aba250619755f9c07e2f7e1a23fe9765b",
+  "sourceDirty": true,
+  "provenance": "Synthetic public formula corpus; expected results hand-authored, cached actual results produced by LibreOffice conversion, decoded by SheetJS. No OpenSheet-generated expected values.",
+  "fixtureSha256": "497473b06040f451e9acf2f258f4be67226e031b856d6eb900faff4c847f2c90",
+  "sourceWorkbook": "formula-reader-datedif-2026-12-13.source.xlsx",
+  "sourceSha256": "927e0f2005b477635aa14e7a597c9dcb0129fd1971e749fec00773e4e655bfff",
+  "recalculatedWorkbook": "formula-reader-datedif-2026-12-13.recalculated.xlsx",
+  "recalculatedSha256": "c684f74c9875beba0533d051f4e487514837d9ecbaf516c5ef8fedd12af4a5c5",
+  "conversionLog": "convert /var/folders/t4/5jpgr2kj5ygcf_9jq59b0ykm0000gn/T/opensheet-reader-c5nGDx/semantics.xlsx as a Calc document -> /private/var/folders/t4/5jpgr2kj5ygcf_9jq59b0ykm0000gn/T/opensheet-reader-c5nGDx/recalculated/semantics.xlsx using filter : Calc MS Excel 2007 XML",
+  "observations": [
+    {
+      "expression": "DATEDIF(DATE(2001,6,1),DATE(2002,8,15),\"D\")",
+      "tag": "date-difference",
+      "expected": 440,
+      "actual": 440,
+      "agrees": true,
+      "readerFormula": "DATEDIF(DATE(2001,6,1),DATE(2002,8,15),\"D\")"
+    },
+    {
+      "expression": "DATEDIF(DATE(2001,6,1),DATE(2002,8,15),\"yd\")",
+      "tag": "date-difference",
+      "expected": 75,
+      "actual": 75,
+      "agrees": true,
+      "readerFormula": "DATEDIF(DATE(2001,6,1),DATE(2002,8,15),\"yd\")"
+    },
+    {
+      "expression": "DATEDIF(\"2020-01-15\",\"2023-04-20\",\"Y\")",
+      "tag": "date-difference",
+      "expected": 3,
+      "actual": 3,
+      "agrees": true,
+      "readerFormula": "DATEDIF(\"2020-01-15\",\"2023-04-20\",\"Y\")"
+    },
+    {
+      "expression": "DATEDIF(\"2020-01-15\",\"2023-04-20\",\"M\")",
+      "tag": "date-difference",
+      "expected": 39,
+      "actual": 39,
+      "agrees": true,
+      "readerFormula": "DATEDIF(\"2020-01-15\",\"2023-04-20\",\"M\")"
+    },
+    {
+      "expression": "DATEDIF(\"2020-01-15\",\"2023-04-20\",\"YM\")",
+      "tag": "date-difference",
+      "expected": 3,
+      "actual": 3,
+      "agrees": true,
+      "readerFormula": "DATEDIF(\"2020-01-15\",\"2023-04-20\",\"YM\")"
+    },
+    {
+      "expression": "DATEDIF(\"2020-01-15\",\"2023-04-20\",\"MD\")",
+      "tag": "date-difference",
+      "expected": 5,
+      "actual": 5,
+      "agrees": true,
+      "readerFormula": "DATEDIF(\"2020-01-15\",\"2023-04-20\",\"MD\")"
+    },
+    {
+      "expression": "DATEDIF(\"2024-01-31\",\"2024-02-29\",\"M\")",
+      "tag": "date-difference",
+      "expected": 0,
+      "actual": 0,
+      "agrees": true,
+      "readerFormula": "DATEDIF(\"2024-01-31\",\"2024-02-29\",\"M\")"
+    },
+    {
+      "expression": "DATEDIF(\"2024-01-31\",\"2024-03-01\",\"MD\")",
+      "tag": "date-difference",
+      "expected": -1,
+      "actual": -1,
+      "agrees": true,
+      "readerFormula": "DATEDIF(\"2024-01-31\",\"2024-03-01\",\"MD\")"
+    },
+    {
+      "expression": "DATEDIF(\"2023-01-31\",\"2023-03-01\",\"MD\")",
+      "tag": "date-difference",
+      "expected": -2,
+      "actual": -2,
+      "agrees": true,
+      "readerFormula": "DATEDIF(\"2023-01-31\",\"2023-03-01\",\"MD\")"
+    },
+    {
+      "expression": "DATEDIF(\"2023-12-30\",\"2024-01-12\",\"MD\")",
+      "tag": "date-difference",
+      "expected": 13,
+      "actual": 13,
+      "agrees": true,
+      "readerFormula": "DATEDIF(\"2023-12-30\",\"2024-01-12\",\"MD\")"
+    },
+    {
+      "expression": "DATEDIF(\"2020-02-29\",\"2021-02-28\",\"Y\")",
+      "tag": "date-difference",
+      "expected": 0,
+      "actual": 0,
+      "agrees": true,
+      "readerFormula": "DATEDIF(\"2020-02-29\",\"2021-02-28\",\"Y\")"
+    },
+    {
+      "expression": "DATEDIF(\"2020-02-29\",\"2021-02-28\",\"YM\")",
+      "tag": "date-difference",
+      "expected": 11,
+      "actual": 11,
+      "agrees": true,
+      "readerFormula": "DATEDIF(\"2020-02-29\",\"2021-02-28\",\"YM\")"
+    },
+    {
+      "expression": "DATEDIF(\"2020-02-29\",\"2021-02-28\",\"YD\")",
+      "tag": "date-difference",
+      "expected": 365,
+      "actual": 365,
+      "agrees": true,
+      "readerFormula": "DATEDIF(\"2020-02-29\",\"2021-02-28\",\"YD\")"
+    },
+    {
+      "expression": "DATEDIF(\"2020-02-29\",\"2021-03-01\",\"YD\")",
+      "tag": "date-difference",
+      "expected": 0,
+      "actual": 0,
+      "agrees": true,
+      "readerFormula": "DATEDIF(\"2020-02-29\",\"2021-03-01\",\"YD\")"
+    },
+    {
+      "expression": "DATEDIF(\"1988-06-22\",\"2012-05-11\",\"YD\")",
+      "tag": "date-difference",
+      "expected": 324,
+      "actual": 324,
+      "agrees": true,
+      "readerFormula": "DATEDIF(\"1988-06-22\",\"2012-05-11\",\"YD\")"
+    },
+    {
+      "expression": "DATEDIF(\"2099-03-01\",\"2100-03-01\",\"Y\")",
+      "tag": "date-difference",
+      "expected": 1,
+      "actual": 1,
+      "agrees": true,
+      "readerFormula": "DATEDIF(\"2099-03-01\",\"2100-03-01\",\"Y\")"
+    },
+    {
+      "expression": "DATEDIF(1.9,2.1,\"d\")",
+      "tag": "date-difference",
+      "expected": 1,
+      "actual": 1,
+      "agrees": true,
+      "readerFormula": "DATEDIF(1.9,2.1,\"d\")"
+    },
+    {
+      "expression": "DATEDIF(2.9,2.1,\"D\")",
+      "tag": "date-difference",
+      "expected": 0,
+      "actual": 0,
+      "agrees": true,
+      "readerFormula": "DATEDIF(2.9,2.1,\"D\")"
+    },
+    {
+      "expression": "DATEDIF(1,2,\"Y \")",
+      "tag": "date-difference",
+      "expected": {
+        "error": "#VALUE!"
+      },
+      "actual": {
+        "error": "#VALUE!"
+      },
+      "agrees": true,
+      "readerFormula": "DATEDIF(1,2,\"Y \")"
+    },
+    {
+      "expression": "DATEDIF(2,2,\"invalid\")",
+      "tag": "date-difference",
+      "expected": {
+        "error": "#VALUE!"
+      },
+      "actual": 0,
+      "agrees": false,
+      "readerFormula": "DATEDIF(2,2,\"invalid\")"
+    },
+    {
+      "expression": "DATEDIF(1,2,TRUE)",
+      "tag": "date-difference",
+      "expected": {
+        "error": "#VALUE!"
+      },
+      "actual": {
+        "error": "#VALUE!"
+      },
+      "agrees": true,
+      "readerFormula": "DATEDIF(1,2,TRUE())"
+    },
+    {
+      "expression": "DATEDIF(2,1,\"D\")",
+      "tag": "date-difference",
+      "expected": {
+        "error": "#NUM!"
+      },
+      "actual": {
+        "error": "#VALUE!"
+      },
+      "agrees": false,
+      "readerFormula": "DATEDIF(2,1,\"D\")"
+    },
+    {
+      "expression": "DATEDIF(-1,1,\"D\")",
+      "tag": "date-difference",
+      "expected": {
+        "error": "#NUM!"
+      },
+      "actual": 2,
+      "agrees": false,
+      "readerFormula": "DATEDIF(-1,1,\"D\")"
+    },
+    {
+      "expression": "DATEDIF(\"2023-02-29\",2,\"D\")",
+      "tag": "date-difference",
+      "expected": {
+        "error": "#VALUE!"
+      },
+      "actual": {
+        "error": "#VALUE!"
+      },
+      "agrees": true,
+      "readerFormula": "DATEDIF(\"2023-02-29\",2,\"D\")"
+    },
+    {
+      "expression": "DATEDIF(1,2,A6)",
+      "tag": "date-difference",
+      "expected": {
+        "error": "#DIV/0!"
+      },
+      "actual": {
+        "error": "#DIV/0!"
+      },
+      "agrees": true,
+      "readerFormula": "DATEDIF(1,2,A6)"
+    },
+    {
+      "expression": "IFERROR(DATEDIF(2,1,\"M\"),42)",
+      "tag": "date-difference",
+      "expected": 42,
+      "actual": 42,
+      "agrees": true,
+      "readerFormula": "IFERROR(DATEDIF(2,1,\"M\"),42)"
+    },
+    {
+      "expression": "DATEDIF(0,31,\"M\")",
+      "tag": "date-difference",
+      "expected": 1,
+      "actual": 1,
+      "agrees": true,
+      "readerFormula": "DATEDIF(0,31,\"M\")"
+    },
+    {
+      "expression": "DATEDIF(59,61,\"D\")",
+      "tag": "date-difference",
+      "expected": 2,
+      "actual": 2,
+      "agrees": true,
+      "readerFormula": "DATEDIF(59,61,\"D\")"
+    },
+    {
+      "expression": "DATEDIF(59,61,\"MD\")",
+      "tag": "date-difference",
+      "expected": 2,
+      "actual": 2,
+      "agrees": true,
+      "readerFormula": "DATEDIF(59,61,\"MD\")"
+    },
+    {
+      "expression": "DATEDIF(\"1900-02-29\",61,\"YD\")",
+      "tag": "date-difference",
+      "expected": 1,
+      "actual": {
+        "error": "#VALUE!"
+      },
+      "agrees": false,
+      "readerFormula": "DATEDIF(\"1900-02-29\",61,\"YD\")"
+    },
+    {
+      "expression": "DATEDIF(2958464,2958465.9,\"D\")",
+      "tag": "date-difference",
+      "expected": 1,
+      "actual": 1,
+      "agrees": true,
+      "readerFormula": "DATEDIF(2958464,2958465.9,\"D\")"
+    },
+    {
+      "expression": "DATEDIF(2958465,2958466,\"D\")",
+      "tag": "date-difference",
+      "expected": {
+        "error": "#NUM!"
+      },
+      "actual": 1,
+      "agrees": false,
+      "readerFormula": "DATEDIF(2958465,2958466,\"D\")"
+    }
+  ]
+}

@@ -35,6 +35,7 @@ Generated from the runtime function registry by `pnpm formula:docs` after buildi
 | WORKDAY.INTL | `WORKDAY.INTL(start_date, days, [weekend], [holidays])` | 2–4 | calendar | Shift by whole working days with a custom weekend and optional holidays. |
 | NETWORKDAYS.INTL | `NETWORKDAYS.INTL(start_date, end_date, [weekend], [holidays])` | 2–4 | calendar | Count working days inclusive with a custom weekend and optional holidays. |
 | DAYS | `DAYS(end, start)` | 2–2 | scalar | Subtract date serials; ISO date text is supported, ambiguous locale text is not. |
+| DATEDIF | `DATEDIF(start_date, end_date, unit)` | 3–3 | scalar | Count complete days, months or years with D, M or Y, or return the remainder with MD, YM or YD. |
 | DAYS360 | `DAYS360(start_date, end_date, [method])` | 2–3 | scalar | Count days on a 360-day calendar. FALSE uses the US method; TRUE uses the European method. |
 | YEARFRAC | `YEARFRAC(start_date, end_date, [basis])` | 2–3 | scalar | Return the whole-day interval as a fraction of a year. Bases 0–4 are US 30/360, actual/actual, actual/360, actual/365 and European 30/360. |
 | EDATE | `EDATE(start_date, months)` | 2–2 | scalar | Shift by calendar months and clamp to the last day of shorter months. |

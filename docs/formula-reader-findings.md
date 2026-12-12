@@ -1,5 +1,11 @@
 # Independent formula reader findings
 
+## Date differences (2026-12-13)
+
+LibreOfficeDev 26.8.0.0.alpha0 agreed with 27 of 32 `DATEDIF` cases in 1900 mode and 26 of 30 in 1904 mode. Agreements cover all six units, including negative `MD` results after short months, leap-day anniversaries and discarding the time fraction. For both date systems, Calc returns zero for identical dates with an invalid unit, uses `#VALUE!` for reversed dates and accepts serials below zero or above the workbook's maximum. In 1900 mode it also rejects `1900-02-29` as date text. OpenSheet validates the unit and date bounds and accepts the 1900 compatibility day in that system. The XLSX adapter retains each formula and reports that other readers may differ. Excel execution remains open. [1900 report](../benchmarks/formula-reader-datedif-2026-12-13.json), [1904 report](../benchmarks/formula-reader-datedif-1904-2026-12-13.json).
+
+After building, run `node scripts/formula-reader.mjs --tag=date-difference --output=NEW.json`. Add `--date-system=1904` and use a separate output path to reproduce the second run. Each report links its source workbook and Calc save by filename and hash. The shared corpus checks cached and uncached Worker evaluation, and the browser test checks cross-sheet edits, undo, redo, reopen and XLSX import and export for both date systems. [Browser regression](../tests/e2e/xlsx-datedif.spec.ts), [evaluator fixtures](../tests/formula-corpus.test.ts).
+
 ## Scalar math (2026-12-13)
 
 LibreOfficeDev 26.8.0.0.alpha0 agreed with 34 of 42 hand-authored expectations for `SIGN`, `SQRT`, `EXP`, `LN`, `LOG10` and `LOG`. The agreements cover numeric text, sign normalization, a base below 1, exponential overflow and subnormal underflow, and error fallback. The eight differences are error codes for invalid square-root and logarithm domains, including an empty base slot and a blank base reference. OpenSheet returns `#NUM!` in those cases, and this Calc version exports `#VALUE!`. XLSX keeps the six standard function names and the empty argument slot. Excel execution remains open. [Report](../benchmarks/formula-reader-scalar-math-2026-12-13.json), [source XLSX](../benchmarks/formula-reader-scalar-math-2026-12-13.source.xlsx), [Calc save](../benchmarks/formula-reader-scalar-math-2026-12-13.recalculated.xlsx).

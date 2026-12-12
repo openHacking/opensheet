@@ -24,6 +24,34 @@ export const horizontalLookupInputs = [
   ['alpha', 'beta', 'ALPHA', 'star*', 'starfish'],
   [100, 200, 300, 400, 500],
 ];
+const dateDifferenceCases = [
+  ['DATEDIF(DATE(2001,6,1),DATE(2002,8,15),"D")', 440, 'date-difference'],
+  ['DATEDIF(DATE(2001,6,1),DATE(2002,8,15),"yd")', 75, 'date-difference'],
+  ['DATEDIF("2020-01-15","2023-04-20","Y")', 3, 'date-difference'],
+  ['DATEDIF("2020-01-15","2023-04-20","M")', 39, 'date-difference'],
+  ['DATEDIF("2020-01-15","2023-04-20","YM")', 3, 'date-difference'],
+  ['DATEDIF("2020-01-15","2023-04-20","MD")', 5, 'date-difference'],
+  ['DATEDIF("2024-01-31","2024-02-29","M")', 0, 'date-difference'],
+  ['DATEDIF("2024-01-31","2024-03-01","MD")', -1, 'date-difference'],
+  ['DATEDIF("2023-01-31","2023-03-01","MD")', -2, 'date-difference'],
+  ['DATEDIF("2023-12-30","2024-01-12","MD")', 13, 'date-difference'],
+  ['DATEDIF("2020-02-29","2021-02-28","Y")', 0, 'date-difference'],
+  ['DATEDIF("2020-02-29","2021-02-28","YM")', 11, 'date-difference'],
+  ['DATEDIF("2020-02-29","2021-02-28","YD")', 365, 'date-difference'],
+  ['DATEDIF("2020-02-29","2021-03-01","YD")', 0, 'date-difference'],
+  ['DATEDIF("1988-06-22","2012-05-11","YD")', 324, 'date-difference'],
+  ['DATEDIF("2099-03-01","2100-03-01","Y")', 1, 'date-difference'],
+  ['DATEDIF(1.9,2.1,"d")', 1, 'date-difference'],
+  ['DATEDIF(2.9,2.1,"D")', 0, 'date-difference'],
+  ['DATEDIF(1,2,"Y ")', { error: '#VALUE!' }, 'date-difference'],
+  ['DATEDIF(2,2,"invalid")', { error: '#VALUE!' }, 'date-difference'],
+  ['DATEDIF(1,2,TRUE)', { error: '#VALUE!' }, 'date-difference'],
+  ['DATEDIF(2,1,"D")', { error: '#NUM!' }, 'date-difference'],
+  ['DATEDIF(-1,1,"D")', { error: '#NUM!' }, 'date-difference'],
+  ['DATEDIF("2023-02-29",2,"D")', { error: '#VALUE!' }, 'date-difference'],
+  ['DATEDIF(1,2,A6)', { error: '#DIV/0!' }, 'date-difference'],
+  ['IFERROR(DATEDIF(2,1,"M"),42)', 42, 'date-difference'],
+] satisfies Array<[string, FormulaValue, string]>;
 const dateValueCases = [
   ['DAY(DATEVALUE("2024-02-29"))', 29, 'date-value'],
   ['DATEVALUE(" 2024-03-01T23:59:59.999 ")-DATEVALUE("2024-02-29 12:30")', 1, 'date-value'],
@@ -87,6 +115,13 @@ const yearFractionCases = [
   ['YEARFRAC(1/0,2,3)', { error: '#DIV/0!' }, 'date-yearfrac'],
 ] as const;
 export const formulaCorpus: ReadonlyArray<readonly [string, FormulaValue, string]> = [
+  ...dateDifferenceCases,
+  ['DATEDIF(0,31,"M")', 1, 'date-difference'],
+  ['DATEDIF(59,61,"D")', 2, 'date-difference'],
+  ['DATEDIF(59,61,"MD")', 2, 'date-difference'],
+  ['DATEDIF("1900-02-29",61,"YD")', 1, 'date-difference'],
+  ['DATEDIF(2958464,2958465.9,"D")', 1, 'date-difference'],
+  ['DATEDIF(2958465,2958466,"D")', { error: '#NUM!' }, 'date-difference'],
   ['SIGN(-2.5)', -1, 'scalar-math'],
   ['SIGN(-0)', 0, 'scalar-math'],
   ['SIGN(A4)', 0, 'scalar-math'],
@@ -904,6 +939,11 @@ export const formulaCorpus: ReadonlyArray<readonly [string, FormulaValue, string
 ];
 
 export const date1904Corpus: ReadonlyArray<readonly [string, FormulaValue, string]> = [
+  ...dateDifferenceCases,
+  ['DATEDIF(0,31,"M")', 1, 'date-difference'],
+  ['DATEDIF("1904-02-29",61,"MD")', 2, 'date-difference'],
+  ['DATEDIF(2957002,2957003.9,"D")', 1, 'date-difference'],
+  ['DATEDIF(2957003,2957004,"D")', { error: '#NUM!' }, 'date-difference'],
   ...yearFractionCases,
   ['YEARFRAC(59,61,1)', 2 / 366, 'date-yearfrac'],
   ['YEARFRAC(2957002,2957003,1)', 1 / 365, 'date-yearfrac'],

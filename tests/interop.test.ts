@@ -2594,6 +2594,28 @@ describe('SheetJS', () => {
     }
   });
 
+  it('reports DATEDIF compatibility only for formula calls and rejects them in strict mode', () => {
+    const source = XLSX.utils.book_new();
+    const sheet = XLSX.utils.aoa_to_sheet([[1], [2]]);
+    sheet.B1 = { t: 'n', f: 'IFERROR(DATEDIF(A1,A2,"D"),0)', v: 1 };
+    sheet.B2 = { t: 's', f: '"DATEDIF("', v: 'DATEDIF(' };
+    sheet['!ref'] = 'A1:B2';
+    XLSX.utils.book_append_sheet(source, sheet, 'Periods');
+    const imported = fromSheetJS(source);
+    expect(imported.report.issues).toContainEqual(
+      expect.objectContaining({ code: 'XLSX_DATEDIF_IMPORT_INTEROP', address: 'B1', count: 1 }),
+    );
+    expect(() => fromSheetJS(source, { unsupported: 'strict' })).toThrow(OpenSheetError);
+    const output = writeXlsx(imported.file, XLSX);
+    expect(output.report.issues).toContainEqual(
+      expect.objectContaining({ code: 'XLSX_DATEDIF_EXPORT_INTEROP', address: 'B1', count: 1 }),
+    );
+    expect(() => writeXlsx(imported.file, XLSX, { unsupported: 'strict' })).toThrow(OpenSheetError);
+    const exported = XLSX.read(output.bytes, { xlfn: true });
+    expect(exported.Sheets.Periods.B1.f).toBe(sheet.B1.f);
+    expect(exported.Sheets.Periods.B2.f).toBe(sheet.B2.f);
+  });
+
   it.each(['1900', '1904'] as const)(
     'retains YEARFRAC with compatibility reporting in the %s date system',
     async (dateSystem) => {

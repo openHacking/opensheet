@@ -53,6 +53,37 @@ function daysInMonth(year: number, month: number, system: DateSystem): number {
     : new Date(Date.UTC(year, month, 0)).getUTCDate();
 }
 
+function dateDifference(values: FormulaValue[], system: DateSystem): number {
+  const start = Math.floor(serial(values[0], system));
+  const end = Math.floor(serial(values[1], system));
+  const interval = values[2];
+  if (typeof interval !== 'string' || interval.length > 2) return fail();
+  const unit = interval.toUpperCase();
+  if (!['D', 'M', 'Y', 'MD', 'YM', 'YD'].includes(unit)) return fail();
+  if (start > end) return fail('#NUM!');
+  if (unit === 'D' || start === end) return end - start;
+
+  // Use the real epoch for month arithmetic at serial zero, as in EDATE.
+  const [startYear, startMonth, startDay] =
+    system === '1900' && start === 0 ? [1899, 12, 31] : parts(start, system);
+  const [endYear, endMonth, endDay] = parts(end, system);
+  const earlierDay = endDay < startDay;
+  const months = (endYear - startYear) * 12 + endMonth - startMonth - Number(earlierDay);
+  if (unit === 'M') return months;
+  if (unit === 'YM') return months % 12;
+  const years = Math.floor(months / 12);
+  if (unit === 'Y') return years;
+  if (unit === 'MD') {
+    if (!earlierDay) return endDay - startDay;
+    const previousYear = endMonth === 1 ? endYear - 1 : endYear;
+    const previousMonth = endMonth === 1 ? 12 : endMonth - 1;
+    return daysInMonth(previousYear, previousMonth, system) + endDay - startDay;
+  }
+  // Keep the original day offset, including roll-over for a missing anniversary day.
+  const anniversaryMonth = fromUTC(Date.UTC(startYear + years, startMonth - 1, 1), system);
+  return end - (anniversaryMonth + startDay - 1);
+}
+
 function days360(values: FormulaValue[], system: DateSystem): number {
   const [startYear, startMonth, startDay] = parts(serial(values[0], system), system);
   const [endYear, endMonth, endDay] = parts(serial(values[1], system), system);
@@ -285,6 +316,7 @@ export function evaluateDate(
   }
   if (name === 'DATEVALUE') return dateValue(values[0], system);
   if (name === 'DAYS') return serial(values[0], system) - serial(values[1], system);
+  if (name === 'DATEDIF') return dateDifference(values, system);
   if (name === 'DAYS360') return days360(values, system);
   if (name === 'YEARFRAC') return yearFraction(values, system);
   if (name === 'EDATE' || name === 'EOMONTH') return shiftMonth(values, system, name === 'EOMONTH');

@@ -201,6 +201,14 @@ const definitionsInput: ReadonlyArray<
     'Subtract date serials; ISO date text is supported, ambiguous locale text is not.',
   ],
   [
+    'DATEDIF',
+    3,
+    3,
+    'DATEDIF(start_date, end_date, unit)',
+    'scalar',
+    'Count complete days, months or years with D, M or Y, or return the remainder with MD, YM or YD.',
+  ],
+  [
     'DAYS360',
     2,
     3,
