@@ -6,6 +6,9 @@ Generated from the runtime function registry by `pnpm formula:docs` after buildi
 | --- | --- | --- | --- | --- |
 | ROUNDUP | `ROUNDUP(number, digits)` | 2–2 | scalar | Round away from zero on the shortest decimal representation; digits truncate toward zero. |
 | ROUNDDOWN | `ROUNDDOWN(number, digits)` | 2–2 | scalar | Round toward zero on the shortest decimal representation; digits truncate toward zero. |
+| CEILING | `CEILING(number, significance)` | 2–2 | scalar | Round to a multiple using legacy sign rules for negative numbers and significance. |
+| CEILING.PRECISE | `CEILING.PRECISE(number, [significance])` | 1–2 | scalar | Round up to a multiple of the absolute significance, which defaults to 1. |
+| ISO.CEILING | `ISO.CEILING(number, [significance])` | 1–2 | scalar | Round up to a multiple of the absolute significance, which defaults to 1. |
 | CEILING.MATH | `CEILING.MATH(number, [significance], [mode])` | 1–3 | scalar | Round up to a multiple. Nonzero mode reverses the direction for negative numbers. |
 | TRUNC | `TRUNC(number, [digits])` | 1–2 | scalar | Drop digits toward zero. Defaults to an integer. |
 | MROUND | `MROUND(number, multiple)` | 2–2 | scalar | Round to the nearest multiple of the same sign, with ties away from zero. |
@@ -17,6 +20,8 @@ Generated from the runtime function registry by `pnpm formula:docs` after buildi
 | LN | `LN(number)` | 1–1 | scalar | Return the natural logarithm of a positive number. |
 | LOG10 | `LOG10(number)` | 1–1 | scalar | Return the base-10 logarithm of a positive number. |
 | LOG | `LOG(number, [base])` | 1–2 | scalar | Return the logarithm in a positive base other than 1. The base defaults to 10 when absent. |
+| FLOOR | `FLOOR(number, significance)` | 2–2 | scalar | Round to a multiple using legacy sign rules for negative numbers and significance. |
+| FLOOR.PRECISE | `FLOOR.PRECISE(number, [significance])` | 1–2 | scalar | Round down to a multiple of the absolute significance, which defaults to 1. |
 | FLOOR.MATH | `FLOOR.MATH(number, [significance], [mode])` | 1–3 | scalar | Round down to a multiple. Nonzero mode reverses the direction for negative numbers. |
 | INT | `INT(number)` | 1–1 | scalar | Floor to the nearest integer, including negative numbers. |
 | MOD | `MOD(number, divisor)` | 2–2 | scalar | Remainder with divisor sign; zero divisor returns DIV/0. |

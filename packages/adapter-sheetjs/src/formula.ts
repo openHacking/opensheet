@@ -108,11 +108,15 @@ function encodeOverflowingLiterals(expression: string): string {
   return expression;
 }
 
-/** OOXML requires the future-function prefix for these supported modern functions. */
+/** Write the OOXML spelling of supported modern functions. */
 export function toXlsxFormula(expression: string): string {
   return encodeOptionalArguments(encodeOverflowingLiterals(expression)).replace(
-    /"(?:[^"]|"")*"|'(?:[^']|'')*'|(?<![\w.])(?:_xlfn\.)?(CONCAT|TEXTJOIN|TEXTBEFORE|TEXTAFTER|IFNA|IFS|SWITCH|DAYS|XLOOKUP|XMATCH|CEILING\.MATH|FLOOR\.MATH|ISOWEEKNUM|UNICHAR|UNICODE|MINIFS|MAXIFS|XOR|NUMBERVALUE)(?=\s*\()/gi,
-    (token, name: string | undefined) => (name ? `_xlfn.${name.toUpperCase()}` : token),
+    /"(?:[^"]|"")*"|'(?:[^']|'')*'|(?<![\w.])(?:_xlfn\.)?(CONCAT|TEXTJOIN|TEXTBEFORE|TEXTAFTER|IFNA|IFS|SWITCH|DAYS|XLOOKUP|XMATCH|(?:CEILING|FLOOR)\.(?:MATH|PRECISE)|ISO\.CEILING|ISOWEEKNUM|UNICHAR|UNICODE|MINIFS|MAXIFS|XOR|NUMBERVALUE)(?=\s*\()/gi,
+    (token, name: string | undefined) => {
+      if (!name) return token;
+      const normalized = name.toUpperCase();
+      return normalized === 'ISO.CEILING' ? normalized : `_xlfn.${normalized}`;
+    },
   );
 }
 

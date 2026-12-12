@@ -103,6 +103,11 @@ describe('formulas', () => {
     expect(offsetFormula('SUM(XFC1:XFD1)', 0, 1)).toBe('SUM(#REF!)');
     expect(offsetFormula('A1', -1, 0)).toBe('#REF!');
   });
+  it('preserves the precise rounding default when relocating formula references', () => {
+    const shifted = offsetFormula('CEILING.PRECISE(A1,)', 1, 1);
+    expect(shifted).toBe('CEILING.PRECISE(B2,1)');
+    expect(evaluateFormula(parseFormula(shifted), () => 4.3)).toBe(5);
+  });
   it('persists parseable reference errors after structural insertion', async () => {
     const book = await createWorkbook();
     try {

@@ -28,7 +28,12 @@ const definitionsInput: ReadonlyArray<
     signature: string,
     evaluation: FunctionDefinition['evaluation'],
     description: string,
-    options?: { allowEmptyOptionalArguments?: true; repeatPair?: true; repeatParameters?: 2 },
+    options?: {
+      allowEmptyOptionalArguments?: true;
+      emptyOptionalArgumentDefault?: number;
+      repeatPair?: true;
+      repeatParameters?: 2;
+    },
   ]
 > = [
   [
@@ -46,6 +51,32 @@ const definitionsInput: ReadonlyArray<
     'ROUNDDOWN(number, digits)',
     'scalar',
     'Round toward zero on the shortest decimal representation; digits truncate toward zero.',
+  ],
+  [
+    'CEILING',
+    2,
+    2,
+    'CEILING(number, significance)',
+    'scalar',
+    'Round to a multiple using legacy sign rules for negative numbers and significance.',
+  ],
+  [
+    'CEILING.PRECISE',
+    1,
+    2,
+    'CEILING.PRECISE(number, [significance])',
+    'scalar',
+    'Round up to a multiple of the absolute significance, which defaults to 1.',
+    { allowEmptyOptionalArguments: true, emptyOptionalArgumentDefault: 1 },
+  ],
+  [
+    'ISO.CEILING',
+    1,
+    2,
+    'ISO.CEILING(number, [significance])',
+    'scalar',
+    'Round up to a multiple of the absolute significance, which defaults to 1.',
+    { allowEmptyOptionalArguments: true, emptyOptionalArgumentDefault: 1 },
   ],
   [
     'CEILING.MATH',
@@ -86,6 +117,23 @@ const definitionsInput: ReadonlyArray<
     'scalar',
     'Return the logarithm in a positive base other than 1. The base defaults to 10 when absent.',
     { allowEmptyOptionalArguments: true },
+  ],
+  [
+    'FLOOR',
+    2,
+    2,
+    'FLOOR(number, significance)',
+    'scalar',
+    'Round to a multiple using legacy sign rules for negative numbers and significance.',
+  ],
+  [
+    'FLOOR.PRECISE',
+    1,
+    2,
+    'FLOOR.PRECISE(number, [significance])',
+    'scalar',
+    'Round down to a multiple of the absolute significance, which defaults to 1.',
+    { allowEmptyOptionalArguments: true, emptyOptionalArgumentDefault: 1 },
   ],
   [
     'FLOOR.MATH',
@@ -653,6 +701,9 @@ const definitions = new Map(functionDefinitions.map((definition) => [definition.
 const functionOptions = new Map(
   definitionsInput.map(([name, , , , , , options]) => [name, options]),
 );
+export function emptyOptionalArgumentValue(name: string): number | null {
+  return functionOptions.get(name)?.emptyOptionalArgumentDefault ?? null;
+}
 export function acceptsOmittedArgument(name: string, index: number): boolean {
   const definition = definitions.get(name);
   return (

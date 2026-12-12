@@ -1,6 +1,6 @@
 import { columnIndex } from './address.js';
 import { fail } from './errors.js';
-import { acceptsOmittedArgument } from './functions.js';
+import { acceptsOmittedArgument, emptyOptionalArgumentValue } from './functions.js';
 import type { AST, Reference } from './types.js';
 import { FORMULA_COLUMNS, FORMULA_ROWS } from './reference-bounds.js';
 
@@ -104,7 +104,7 @@ function parse(expression: string, spreadsheet: boolean, allowNames = false): AS
       if (peek() !== ')') {
         do {
           if (acceptsOmittedArgument(name, args.length) && (peek() === ',' || peek() === ')'))
-            args.push({ kind: 'literal', value: null });
+            args.push({ kind: 'literal', value: emptyOptionalArgumentValue(name) });
           else args.push(expr(0));
           if (peek() !== ',') break;
           next();

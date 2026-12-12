@@ -1,5 +1,13 @@
 # Independent formula reader findings
 
+## Legacy and precise rounding to multiples (2026-12-13)
+
+LibreOfficeDev 26.8.0.0.alpha0 agreed with 32 of 38 cases for `CEILING`, `FLOOR`, `CEILING.PRECISE`, `FLOOR.PRECISE` and `ISO.CEILING`. Both readers use the default significance of 1 for a missing or empty optional argument and treat a reference to a blank significance cell as zero. This includes `FLOOR.PRECISE` with a blank reference. Legacy sign changes, error propagation and an overflowing ceiling are also covered. [Report](../benchmarks/formula-reader-legacy-precise-rounding-2026-12-13.json), [source XLSX](../benchmarks/formula-reader-legacy-precise-rounding-2026-12-13.source.xlsx), [Calc save](../benchmarks/formula-reader-legacy-precise-rounding-2026-12-13.recalculated.xlsx).
+
+Four differences are error codes for legacy `CEILING` and `FLOOR`. Calc returns `#VALUE!` for a positive number with negative significance and for nonzero `FLOOR` with zero or blank significance. OpenSheet uses `#NUM!` for the sign error and `#DIV/0!` for the zero divisor. Calc also returns 0.3 for `ISO.CEILING(0.1+0.2,0.1)` and `#NUM!` for `FLOOR.PRECISE(1E300,1E-300)`. OpenSheet's decimal implementation returns 0.4 and `1E300` respectively. The latter calculation avoids forming a binary64 quotient. Excel execution remains open.
+
+Reproduce after building with `node scripts/formula-reader.mjs --tag=round-legacy-precise --output=NEW.json`. XLSX uses `_xlfn.` for the `.PRECISE` names and writes `ISO.CEILING` without it. Browser tests exercise the exported names and the omitted slot, then reimport and recalculate after editing the significance. [Browser regression](../tests/e2e/xlsx-multiple-rounding.spec.ts), [evaluator fixtures](../tests/formula-corpus.test.ts).
+
 ## Scalar text cleanup (2026-12-13)
 
 LibreOfficeDev 26.8.0.0.alpha0 agreed with 24 of 30 cases for `PROPER`, `T` and `N`. The six differences all involve `PROPER`. Calc starts a new word after a combining mark, capitalizes sharp S and ligatures differently, and leaves a tested noninitial supplementary letter uppercase. Its Boolean input becomes the text `1`. Two output-length differences follow from Calc using one character for uppercase sharp S. OpenSheet preserves combining marks within words, applies locale-independent Unicode case conversion and converts logical input to text before capitalizing. The XLSX adapter retains the formula and reports possible reader differences. Excel execution remains open. [Report](../benchmarks/formula-reader-text-scalar-2026-12-13.json), [source XLSX](../benchmarks/formula-reader-text-scalar-2026-12-13.source.xlsx), [Calc save](../benchmarks/formula-reader-text-scalar-2026-12-13.recalculated.xlsx).

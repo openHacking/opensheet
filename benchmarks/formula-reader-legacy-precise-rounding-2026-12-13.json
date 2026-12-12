@@ -1,0 +1,354 @@
+{
+  "schemaVersion": 1,
+  "dateSystem": "1900",
+  "tags": [
+    "round-legacy-precise"
+  ],
+  "date": "2026-12-12T21:02:36.552Z",
+  "reader": "LibreOfficeDev 26.8.0.0.alpha0 2c87e51eeaa2b413ff4ae097b2705eea1995d8e5",
+  "sourceCommit": "d1f0dd44589e0fafc17f2bc9f471e1be2366b52b",
+  "sourceDirty": true,
+  "provenance": "Synthetic public formula corpus; expected results hand-authored, cached actual results produced by LibreOffice conversion, decoded by SheetJS. No OpenSheet-generated expected values.",
+  "fixtureSha256": "4c1bf035ab53b15512b3fd410b6189fd3fb3837f9893572c50cbb9ee29e65815",
+  "sourceWorkbook": "formula-reader-legacy-precise-rounding-2026-12-13.source.xlsx",
+  "sourceSha256": "6b72e6b2e65268b131def1513fa413a2b599c074c66115b89e9f9d58959a400b",
+  "recalculatedWorkbook": "formula-reader-legacy-precise-rounding-2026-12-13.recalculated.xlsx",
+  "recalculatedSha256": "5dfbbf060b492f451ab3eddef41b6aa9719692060c6e98f41bceb49f081fed38",
+  "conversionLog": "convert /var/folders/t4/5jpgr2kj5ygcf_9jq59b0ykm0000gn/T/opensheet-reader-ssTDne/semantics.xlsx as a Calc document -> /private/var/folders/t4/5jpgr2kj5ygcf_9jq59b0ykm0000gn/T/opensheet-reader-ssTDne/recalculated/semantics.xlsx using filter : Calc MS Excel 2007 XML",
+  "observations": [
+    {
+      "expression": "CEILING(2.5,1)",
+      "tag": "round-legacy-precise",
+      "expected": 3,
+      "actual": 3,
+      "agrees": true,
+      "readerFormula": "CEILING(2.5,1)"
+    },
+    {
+      "expression": "CEILING(-2.5,-2)",
+      "tag": "round-legacy-precise",
+      "expected": -4,
+      "actual": -4,
+      "agrees": true,
+      "readerFormula": "CEILING(-2.5,-2)"
+    },
+    {
+      "expression": "CEILING(-2.5,2)",
+      "tag": "round-legacy-precise",
+      "expected": -2,
+      "actual": -2,
+      "agrees": true,
+      "readerFormula": "CEILING(-2.5,2)"
+    },
+    {
+      "expression": "CEILING(2.5,-2)",
+      "tag": "round-legacy-precise",
+      "expected": {
+        "error": "#NUM!"
+      },
+      "actual": {
+        "error": "#VALUE!"
+      },
+      "agrees": false,
+      "readerFormula": "CEILING(2.5,-2)"
+    },
+    {
+      "expression": "CEILING(0,-2)",
+      "tag": "round-legacy-precise",
+      "expected": 0,
+      "actual": 0,
+      "agrees": true,
+      "readerFormula": "CEILING(0,-2)"
+    },
+    {
+      "expression": "CEILING(2.5,0)",
+      "tag": "round-legacy-precise",
+      "expected": 0,
+      "actual": 0,
+      "agrees": true,
+      "readerFormula": "CEILING(2.5,0)"
+    },
+    {
+      "expression": "CEILING(1.5,0.1)",
+      "tag": "round-legacy-precise",
+      "expected": 1.5,
+      "actual": 1.5,
+      "agrees": true,
+      "readerFormula": "CEILING(1.5,0.1)"
+    },
+    {
+      "expression": "CEILING(\"0.234\",\"0.01\")",
+      "tag": "round-legacy-precise",
+      "expected": 0.24,
+      "actual": 0.24,
+      "agrees": true,
+      "readerFormula": "CEILING(\"0.234\",\"0.01\")"
+    },
+    {
+      "expression": "FLOOR(3.7,2)",
+      "tag": "round-legacy-precise",
+      "expected": 2,
+      "actual": 2,
+      "agrees": true,
+      "readerFormula": "FLOOR(3.7,2)"
+    },
+    {
+      "expression": "FLOOR(-2.5,-2)",
+      "tag": "round-legacy-precise",
+      "expected": -2,
+      "actual": -2,
+      "agrees": true,
+      "readerFormula": "FLOOR(-2.5,-2)"
+    },
+    {
+      "expression": "FLOOR(-2.5,2)",
+      "tag": "round-legacy-precise",
+      "expected": -4,
+      "actual": -4,
+      "agrees": true,
+      "readerFormula": "FLOOR(-2.5,2)"
+    },
+    {
+      "expression": "FLOOR(2.5,-2)",
+      "tag": "round-legacy-precise",
+      "expected": {
+        "error": "#NUM!"
+      },
+      "actual": {
+        "error": "#VALUE!"
+      },
+      "agrees": false,
+      "readerFormula": "FLOOR(2.5,-2)"
+    },
+    {
+      "expression": "FLOOR(0,0)",
+      "tag": "round-legacy-precise",
+      "expected": 0,
+      "actual": 0,
+      "agrees": true,
+      "readerFormula": "FLOOR(0,0)"
+    },
+    {
+      "expression": "FLOOR(2.5,0)",
+      "tag": "round-legacy-precise",
+      "expected": {
+        "error": "#DIV/0!"
+      },
+      "actual": {
+        "error": "#VALUE!"
+      },
+      "agrees": false,
+      "readerFormula": "FLOOR(2.5,0)"
+    },
+    {
+      "expression": "FLOOR(2.5,A4)",
+      "tag": "round-legacy-precise",
+      "expected": {
+        "error": "#DIV/0!"
+      },
+      "actual": {
+        "error": "#VALUE!"
+      },
+      "agrees": false,
+      "readerFormula": "FLOOR(2.5,A4)"
+    },
+    {
+      "expression": "FLOOR(0.29,0.01)",
+      "tag": "round-legacy-precise",
+      "expected": 0.29,
+      "actual": 0.29,
+      "agrees": true,
+      "readerFormula": "FLOOR(0.29,0.01)"
+    },
+    {
+      "expression": "IFERROR(FLOOR(5,0),99)",
+      "tag": "round-legacy-precise",
+      "expected": 99,
+      "actual": 99,
+      "agrees": true,
+      "readerFormula": "IFERROR(FLOOR(5,0),99)"
+    },
+    {
+      "expression": "CEILING.PRECISE(4.3)",
+      "tag": "round-legacy-precise",
+      "expected": 5,
+      "actual": 5,
+      "agrees": true,
+      "readerFormula": "CEILING.PRECISE(4.3)"
+    },
+    {
+      "expression": "CEILING.PRECISE(-4.3,-2)",
+      "tag": "round-legacy-precise",
+      "expected": -4,
+      "actual": -4,
+      "agrees": true,
+      "readerFormula": "CEILING.PRECISE(-4.3,-2)"
+    },
+    {
+      "expression": "CEILING.PRECISE(4.3,-2)",
+      "tag": "round-legacy-precise",
+      "expected": 6,
+      "actual": 6,
+      "agrees": true,
+      "readerFormula": "CEILING.PRECISE(4.3,-2)"
+    },
+    {
+      "expression": "CEILING.PRECISE(-4.3,0)",
+      "tag": "round-legacy-precise",
+      "expected": 0,
+      "actual": 0,
+      "agrees": true,
+      "readerFormula": "CEILING.PRECISE(-4.3,0)"
+    },
+    {
+      "expression": "CEILING.PRECISE(4.3,)",
+      "tag": "round-legacy-precise",
+      "expected": 5,
+      "actual": 5,
+      "agrees": true,
+      "readerFormula": "CEILING.PRECISE(4.3,)"
+    },
+    {
+      "expression": "FLOOR.PRECISE(-3.2,-1)",
+      "tag": "round-legacy-precise",
+      "expected": -4,
+      "actual": -4,
+      "agrees": true,
+      "readerFormula": "FLOOR.PRECISE(-3.2,-1)"
+    },
+    {
+      "expression": "FLOOR.PRECISE(3.2,-1)",
+      "tag": "round-legacy-precise",
+      "expected": 3,
+      "actual": 3,
+      "agrees": true,
+      "readerFormula": "FLOOR.PRECISE(3.2,-1)"
+    },
+    {
+      "expression": "FLOOR.PRECISE(3.2)",
+      "tag": "round-legacy-precise",
+      "expected": 3,
+      "actual": 3,
+      "agrees": true,
+      "readerFormula": "FLOOR.PRECISE(3.2)"
+    },
+    {
+      "expression": "FLOOR.PRECISE(3.2,)",
+      "tag": "round-legacy-precise",
+      "expected": 3,
+      "actual": 3,
+      "agrees": true,
+      "readerFormula": "FLOOR.PRECISE(3.2,)"
+    },
+    {
+      "expression": "FLOOR.PRECISE(3.2,A4)",
+      "tag": "round-legacy-precise",
+      "expected": 0,
+      "actual": 0,
+      "agrees": true,
+      "readerFormula": "FLOOR.PRECISE(3.2,A4)"
+    },
+    {
+      "expression": "FLOOR.PRECISE(-0.1,-2)",
+      "tag": "round-legacy-precise",
+      "expected": -2,
+      "actual": -2,
+      "agrees": true,
+      "readerFormula": "FLOOR.PRECISE(-0.1,-2)"
+    },
+    {
+      "expression": "ISO.CEILING(-4.3,-2)",
+      "tag": "round-legacy-precise",
+      "expected": -4,
+      "actual": -4,
+      "agrees": true,
+      "readerFormula": "ISO.CEILING(-4.3,-2)"
+    },
+    {
+      "expression": "_xlfn.ISO.CEILING(4.3,-2)",
+      "tag": "round-legacy-precise",
+      "expected": 6,
+      "actual": 6,
+      "agrees": true,
+      "readerFormula": "ISO.CEILING(4.3,-2)"
+    },
+    {
+      "expression": "ISO.CEILING(-4.3)",
+      "tag": "round-legacy-precise",
+      "expected": -4,
+      "actual": -4,
+      "agrees": true,
+      "readerFormula": "ISO.CEILING(-4.3)"
+    },
+    {
+      "expression": "ISO.CEILING(-4.3,)",
+      "tag": "round-legacy-precise",
+      "expected": -4,
+      "actual": -4,
+      "agrees": true,
+      "readerFormula": "ISO.CEILING(-4.3,)"
+    },
+    {
+      "expression": "ISO.CEILING(-0.1,2)",
+      "tag": "round-legacy-precise",
+      "expected": 0,
+      "actual": 0,
+      "agrees": true,
+      "readerFormula": "ISO.CEILING(-0.1,2)"
+    },
+    {
+      "expression": "ISO.CEILING(0.1+0.2,0.1)",
+      "tag": "round-legacy-precise",
+      "expected": 0.4,
+      "actual": 0.3,
+      "agrees": false,
+      "readerFormula": "ISO.CEILING(0.1+0.2,0.1)"
+    },
+    {
+      "expression": "CEILING.PRECISE(1.79E308,1E308)",
+      "tag": "round-legacy-precise",
+      "expected": {
+        "error": "#NUM!"
+      },
+      "actual": {
+        "error": "#NUM!"
+      },
+      "agrees": true,
+      "readerFormula": "CEILING.PRECISE(1.79E+308,1E+308)"
+    },
+    {
+      "expression": "FLOOR.PRECISE(1E300,1E-300)",
+      "tag": "round-legacy-precise",
+      "expected": 1e+300,
+      "actual": {
+        "error": "#NUM!"
+      },
+      "agrees": false,
+      "readerFormula": "FLOOR.PRECISE(1E+300,1E-300)"
+    },
+    {
+      "expression": "CEILING.PRECISE(A6,2)",
+      "tag": "round-legacy-precise",
+      "expected": {
+        "error": "#DIV/0!"
+      },
+      "actual": {
+        "error": "#DIV/0!"
+      },
+      "agrees": true,
+      "readerFormula": "CEILING.PRECISE(A6,2)"
+    },
+    {
+      "expression": "CEILING(1,\"bad\")",
+      "tag": "round-legacy-precise",
+      "expected": {
+        "error": "#VALUE!"
+      },
+      "actual": {
+        "error": "#VALUE!"
+      },
+      "agrees": true,
+      "readerFormula": "CEILING(1,\"bad\")"
+    }
+  ]
+}

@@ -245,11 +245,24 @@ export function evaluateFormula(
     if (n.name === 'MROUND') return nearestMultiple(number(vals[0]), number(vals[1]));
     if (n.name === 'EVEN' || n.name === 'ODD')
       return roundToParity(number(vals[0]), n.name === 'ODD');
-    if (n.name === 'CEILING.MATH' || n.name === 'FLOOR.MATH')
+    if (n.name === 'CEILING' || n.name === 'FLOOR') {
+      const value = number(vals[0]);
+      const significance = number(vals[1]);
+      if (value > 0 && significance < 0) fail('#NUM!');
+      if (n.name === 'FLOOR' && value !== 0 && significance === 0) fail('#DIV/0!');
+      return roundMultiple(value, significance, n.name === 'CEILING', Number(significance < 0));
+    }
+    if (
+      n.name === 'CEILING.MATH' ||
+      n.name === 'FLOOR.MATH' ||
+      n.name === 'CEILING.PRECISE' ||
+      n.name === 'FLOOR.PRECISE' ||
+      n.name === 'ISO.CEILING'
+    )
       return roundMultiple(
         number(vals[0]),
         vals.length > 1 ? number(vals[1]) : 1,
-        n.name === 'CEILING.MATH',
+        n.name === 'CEILING.MATH' || n.name === 'CEILING.PRECISE' || n.name === 'ISO.CEILING',
         vals.length > 2 ? number(vals[2]) : 0,
       );
     if (n.name === 'INT') return Math.floor(number(vals[0])) || 0;
