@@ -1,5 +1,11 @@
 # Verification
 
+## Cancellation on plugin revocation (2026-12-13)
+
+The SDK gives each installation an abort signal. Removal, setup rollback and workbook replacement revoke that signal before cleanup. Waiting range reads and snapshots reject with `PLUGIN_CONFLICT` even if the underlying host operation is stalled. The SDK requests cancellation of the targeted range read and stops snapshot export between pages. Late responses and rejections are handled after the plugin's promise has settled.
+
+Browser tests inspect the `cancelRequest` ID for a real Worker read and verify that a separate host read completes, the revision is unchanged and reinstall can read normally. Another case keeps a snapshot pending across workbook replacement and checks that the new installation can read before releasing the failed old snapshot. Unit tests hold both successful and failing host responses until after revocation. [Browser lifecycle tests](../tests/e2e/plugin-lifecycle.spec.ts), [SDK unit tests](../tests/plugins.test.ts).
+
 ## Find across visible worksheets (2026-12-13)
 
 Search workbook scans visible sheets in tab order using the existing sheet-level Worker search. Enter navigates forward and Shift+Enter backward, including across empty tabs and workbook ends. The match count covers all visible sheets, and the search field retains focus when the editor reveals a result on another sheet. Formula, case, whole-cell and row and column visibility options apply to each sheet. The workbook scope clears any captured range and leaves literal replacement and column filtering available in single-sheet value mode.

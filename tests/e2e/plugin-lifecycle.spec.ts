@@ -1,6 +1,122 @@
 import { expect, test } from '@playwright/test';
 import type { Plugin } from '@opensheetjs/plugin-sdk';
 
+test('removing a plugin cancels its Worker read without cancelling a host read', async ({
+  page,
+}) => {
+  await page.goto('/#budget');
+  await expect(page.locator('#scene-title')).toHaveText('Budget Simulator', { timeout: 15_000 });
+  const result = await page.evaluate(async () => {
+    const app = window.opensheet;
+    const book = app.getWorkbook();
+    const [sheet] = book.getSheets();
+    await sheet.range('A1:B1').setValues([[42, 19]]);
+    const revision = book.revision;
+    const plugin: Plugin<{ read(): Promise<{ values: unknown[][] }> }> = {
+      id: 'example.worker-read',
+      version: '0.1.0',
+      apiVersion: '^0.1.0',
+      capabilities: ['workbook.read'],
+      setup(ctx) {
+        return {
+          api: {
+            read: () => ctx.workbook.readRange({ sheetId: sheet.id, ...sheet.range('A1').bounds }),
+          },
+        };
+      },
+    };
+    app.use(plugin);
+    const worker = (book as unknown as { worker: Worker }).worker;
+    const send = worker.postMessage;
+    const reads: number[] = [];
+    const cancelled: number[] = [];
+    worker.postMessage = (...args: [unknown, (Transferable[] | StructuredSerializeOptions)?]) => {
+      const request = args[0] as { method: string; id: number; args: unknown[] };
+      if (request.method === 'read') reads.push(request.id);
+      if (request.method === 'cancelRequest') cancelled.push(request.args[0] as number);
+      Reflect.apply(send, worker, args);
+    };
+    try {
+      const api = app.plugins.get<{ read(): Promise<unknown> }>(plugin.id)!;
+      const pluginRead = api.read().then(
+        () => 'resolved',
+        (error: { code: string }) => error.code,
+      );
+      const hostRead = sheet.range('B1').getValues();
+      app.plugins.remove(plugin.id);
+      const result = {
+        pluginCode: await pluginRead,
+        host: await hostRead,
+        targeted: cancelled.length === 1 && cancelled[0] === reads[0] && reads[0] !== reads[1],
+      };
+      app.use(plugin);
+      const next = await app.plugins.get<{ read(): Promise<unknown> }>(plugin.id)!.read();
+      return { ...result, next, revisionUnchanged: book.revision === revision };
+    } finally {
+      worker.postMessage = send;
+    }
+  });
+  expect(result).toEqual({
+    pluginCode: 'PLUGIN_CONFLICT',
+    host: [[19]],
+    targeted: true,
+    next: { values: [[42]] },
+    revisionUnchanged: true,
+  });
+});
+
+test('workbook replacement revokes a stalled snapshot before the new plugin reads', async ({
+  page,
+}) => {
+  await page.goto('/#budget');
+  await expect(page.locator('#scene-title')).toHaveText('Budget Simulator', { timeout: 15_000 });
+  const result = await page.evaluate(async () => {
+    const app = window.opensheet;
+    const book = app.getWorkbook();
+    const file = await book.toJSON();
+    const plugin: Plugin<{ snapshot(): ReturnType<typeof book.toJSON> }> = {
+      id: 'example.pending-snapshot',
+      version: '0.1.0',
+      apiVersion: '^0.1.0',
+      capabilities: ['workbook.read'],
+      setup(ctx) {
+        return { api: { snapshot: ctx.workbook.toJSON } };
+      },
+    };
+    app.use(plugin);
+    let release!: () => void;
+    const gate = new Promise<void>((resolve) => {
+      release = resolve;
+    });
+    let signal: AbortSignal | undefined;
+    book.toJSON = async (options) => {
+      signal = options?.signal;
+      await gate;
+      throw new Error('late snapshot failure');
+    };
+    try {
+      const previous = app.plugins.get<{ snapshot(): ReturnType<typeof book.toJSON> }>(plugin.id)!;
+      const outcome = previous.snapshot().then(
+        () => 'resolved',
+        (error: { code: string }) => error.code,
+      );
+      await app.load(file);
+      const next = app.plugins.get<{ snapshot(): ReturnType<typeof book.toJSON> }>(plugin.id)!;
+      const snapshot = await next.snapshot();
+      return {
+        cancelled: await outcome,
+        aborted: signal?.aborted,
+        reinstated: previous !== next,
+        sheets: snapshot.sheets.map((sheet) => sheet.name),
+      };
+    } finally {
+      release();
+    }
+  });
+  expect(result).toMatchObject({ cancelled: 'PLUGIN_CONFLICT', aborted: true, reinstated: true });
+  expect(result.sheets.length).toBeGreaterThan(0);
+});
+
 test('rejecting error observers preserve plugin rollback, toolbar actions and removal', async ({
   page,
 }) => {

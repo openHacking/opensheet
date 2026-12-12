@@ -47,7 +47,7 @@ Toolbar and commit registrations belong to the plugin and are cleaned in reverse
 
 The registry releases registered cleanup callbacks after rollback or removal. It reports setup, cleanup and toolbar action failures to the host's error callback. A thrown error or rejected promise from that callback cannot interrupt cleanup or replace the original setup failure. Removal completes synchronously, and a cleanup that returns a promise may settle later.
 
-A pending `ctx.workbook.readRange()` or `ctx.workbook.toJSON()` rejects with `PLUGIN_CONFLICT` if its installation is revoked before the result is returned. The underlying workbook operation can still finish. Use `ctx.addCleanup` to stop plugin-owned effects that follow an asynchronous action.
+A pending `ctx.workbook.readRange()` or `ctx.workbook.toJSON()` rejects with `PLUGIN_CONFLICT` as soon as its installation is revoked. The SDK requests cancellation of the specific range read and passes the same installation signal to snapshot export so it stops fetching later pages. An underlying request may still finish, and its late result is discarded. Other plugin installations and host requests keep their own lifecycles. Use `ctx.addCleanup` to stop plugin-owned effects that follow an asynchronous action.
 
 Each installation owns its commit listeners, including when two plugins use the same callback. Registering the same callback again in one installation for the same workbook keeps one subscription. A listener added during delivery starts with the next commit. Removing a plugin before its turn skips that delivery. A revoked listener stops invoking plugin code even if host unsubscribe fails.
 

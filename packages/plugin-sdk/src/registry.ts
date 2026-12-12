@@ -26,7 +26,7 @@ export class PluginRegistry {
       requires: string[];
       api: unknown;
       cleanups: Array<() => void>;
-      active: { value: boolean };
+      lifetime: AbortController;
     }
   >();
   constructor(private host: PluginHost) {}
@@ -54,6 +54,10 @@ export class PluginRegistry {
   }
   private release(cleanups: Array<() => void>) {
     while (cleanups.length) this.cleanup(cleanups.pop()!);
+  }
+  private revoke(id: string, lifetime: AbortController, cleanups: Array<() => void>) {
+    lifetime.abort(new OpenSheetError('PLUGIN_CONFLICT', `Plugin ${id} is no longer active`));
+    this.release(cleanups);
   }
   has(id: string) {
     return this.installed.has(id);
@@ -101,9 +105,9 @@ export class PluginRegistry {
       capabilities: [...plugin.capabilities],
     };
     const cleanups: Array<() => void> = [];
-    const active = { value: true };
+    const lifetime = new AbortController();
     const host = this.host;
-    const context = createPluginContext(plugin, host, cleanups, active);
+    const context = createPluginContext(plugin, host, cleanups, lifetime.signal);
     try {
       const result = plugin.setup(context);
       const pending = result as unknown as PromiseLike<{ dispose?(): void } | void>;
@@ -116,10 +120,9 @@ export class PluginRegistry {
       }
       const dispose = result?.dispose;
       if (dispose) cleanups.push(() => dispose.call(result));
-      this.installed.set(id, { definition, requires, api: result?.api, cleanups, active });
+      this.installed.set(id, { definition, requires, api: result?.api, cleanups, lifetime });
     } catch (e) {
-      active.value = false;
-      this.release(cleanups);
+      this.revoke(id, lifetime, cleanups);
       reportPluginError(host, e);
       throw e;
     }
@@ -136,8 +139,7 @@ export class PluginRegistry {
     const item = this.installed.get(id);
     if (!item) return;
     this.installed.delete(id);
-    item.active.value = false;
-    this.release(item.cleanups);
+    this.revoke(id, item.lifetime, item.cleanups);
   }
   dispose() {
     return this.transaction(() => {

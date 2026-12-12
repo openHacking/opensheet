@@ -30,17 +30,18 @@ export class Range {
   private async read<T>(
     fn: (data: Awaited<ReturnType<typeof this.sheet.workbook.readRange>>, k: string) => T,
     values = true,
+    signal?: AbortSignal,
   ) {
     const book = this.sheet.workbook;
     const revision = book.revision;
     const sh = book.sheetData(this.sheet.id);
     const bounds = { ...this.bounds };
-    const data = await book.readRange(this.sheet.id, bounds, values);
+    const data = await book.readRange(this.sheet.id, bounds, values, { signal });
     assert(data.revision === revision, 'REVISION_CONFLICT', 'Workbook changed during read');
     return this.matrix((r, c) => fn(data, `${sh.rowOrder[r]}:${sh.columnOrder[c]}`), bounds);
   }
-  getValues() {
-    return this.read((data, k) => data.calculated[k] ?? null);
+  getValues({ signal }: { signal?: AbortSignal } = {}) {
+    return this.read((data, k) => data.calculated[k] ?? null, true, signal);
   }
   getDisplayValues() {
     return this.read((data, k) => data.display[k] ?? '');

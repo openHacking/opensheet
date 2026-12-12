@@ -14,20 +14,36 @@ export function createPluginContext(
   plugin: Plugin,
   host: PluginHost,
   cleanups: Array<() => void>,
-  active: { value: boolean },
+  signal: AbortSignal,
 ): PluginContext {
   const id = plugin.id;
   const capabilities = new Set(plugin.capabilities);
   const commitListeners = new WeakMap<Workbook, WeakSet<(commit: Commit) => void>>();
-  const assertActive = () => {
-    if (!active.value)
-      throw new OpenSheetError('PLUGIN_CONFLICT', `Plugin ${id} is no longer active`);
-  };
+  const assertActive = () => signal.throwIfAborted();
   const require = (cap: Capability) => {
     assertActive();
     if (!capabilities.has(cap))
       throw new OpenSheetError('PLUGIN_CONFLICT', `Plugin ${id} did not declare ${cap}`);
   };
+  const readWhileActive = <T>(operation: Promise<T>) =>
+    new Promise<T>((resolve, reject) => {
+      const revoked = () => reject(signal.reason);
+      signal.addEventListener('abort', revoked, { once: true });
+      void operation.then(
+        (value) => {
+          signal.removeEventListener('abort', revoked);
+          resolve(value);
+        },
+        (error) => {
+          signal.removeEventListener('abort', revoked);
+          reject(error);
+        },
+      );
+      if (signal.aborted) {
+        signal.removeEventListener('abort', revoked);
+        revoked();
+      }
+    });
   const context: PluginContext = {
     selection: {
       get() {
@@ -42,19 +58,13 @@ export function createPluginContext(
       },
       toJSON() {
         require('workbook.read');
-        return host
-          .getWorkbook()
-          .toJSON()
-          .then((file) => {
-            assertActive();
-            return file;
-          });
+        return readWhileActive(host.getWorkbook().toJSON({ signal }));
       },
       async readRange(s) {
         require('workbook.read');
         const sheet = host.getWorkbook().getSheetById(s.sheetId);
         if (!sheet) throw new OpenSheetError('INVALID_RANGE', 'Unknown sheet');
-        const values = await sheet.range(s).getValues();
+        const values = await readWhileActive(sheet.range(s).getValues({ signal }));
         assertActive();
         return { values };
       },
@@ -71,7 +81,7 @@ export function createPluginContext(
             host.addToolbar({
               ...action,
               run() {
-                if (!active.value) return;
+                if (signal.aborted) return;
                 try {
                   void Promise.resolve(action.run()).catch((error) =>
                     reportPluginError(host, error),
@@ -100,7 +110,7 @@ export function createPluginContext(
       if (listeners.has(fn)) return;
       cleanups.push(
         workbook.onCommit((commit) => {
-          if (active.value) return fn(commit);
+          if (!signal.aborted) return fn(commit);
         }),
       );
       listeners.add(fn);

@@ -139,6 +139,8 @@ await book.undo();
 await book.redo();
 ```
 
+Pass `{ signal }` to `range.getValues()` to cancel that matrix read. Cancellation uses the same Worker request and abort reason as `Workbook.readRange`. Range identity and revision checks still apply.
+
 `setValues` and `setFormulas` require a dense rectangular array matching the target dimensions; sparse rows or cells are rejected before submission. Use explicit `null` in `setValues` to clear a cell.
 
 In the editor, select **Custom format…** in the **Number format** menu to preview and apply a supported format code. The preview uses the numeric or text value of a single selected cell when available and a sample number for other selections. It follows the workbook's date system. Apply changes only the number format for the selection. Unsupported codes imported from existing files stay in place until replaced with a supported code.

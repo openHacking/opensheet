@@ -574,7 +574,7 @@ describe('plugins', () => {
     await book.close();
   });
 
-  it('rejects pending reads and snapshots from an installation that was removed', async () => {
+  it('rejects pending reads and snapshots before a removed installation receives its results', async () => {
     const { registry, book } = await host();
     const [sheet] = book.getSheets();
     await sheet.range('A1').setValues([[42]]);
@@ -593,7 +593,7 @@ describe('plugins', () => {
     });
     const delayedSnapshot = vi.spyOn(book, 'toJSON').mockImplementation(async () => {
       await gate;
-      return snapshot;
+      throw new Error('late host snapshot error');
     });
     let context!: PluginContext;
     const plugin = definePlugin({
@@ -615,9 +615,16 @@ describe('plugins', () => {
       });
       expect(delayedRange).toHaveBeenCalledTimes(1);
       expect(delayedSnapshot).toHaveBeenCalledTimes(1);
+      const rangeSignal = delayedRange.mock.calls[0][3]?.signal;
+      const snapshotSignal = delayedSnapshot.mock.calls[0][0]?.signal;
+      expect(rangeSignal?.aborted).toBe(false);
+      expect(snapshotSignal?.aborted).toBe(false);
       registry.remove(plugin.id);
-      complete();
       await Promise.all([rangeResult, snapshotResult]);
+      expect(rangeSignal?.aborted).toBe(true);
+      expect(snapshotSignal?.aborted).toBe(true);
+      delayedRange.mockRestore();
+      delayedSnapshot.mockRestore();
       registry.use([plugin]);
       expect(await context.workbook.readRange(selection)).toEqual({ values: [[42]] });
       expect(await context.workbook.toJSON()).toEqual(snapshot);
