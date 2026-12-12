@@ -57,6 +57,18 @@ Explain any new dependency's necessity, size, license and maintenance. Record br
 
 For a plugin or example, start with [examples/plugin.ts](examples/plugin.ts) and the [plugin SDK guide](packages/plugin-sdk/README.md). Use public entry points, declare capabilities and dependencies, clean up registered resources on removal, and describe any required host permissions. Plugins are trusted JavaScript, not a sandbox for untrusted code. Add focused lifecycle or behavior tests and keep examples synthetic; explain setup and any external service requirements in the pull request.
 
+## Reproducing and triaging bugs
+
+Start from an empty workbook or identify the exact demo scene. Include the OpenSheet version or commit, the environment, the smallest set of inputs and operations, and the expected and observed result. If the bug requires a saved workbook, create a synthetic example and include the edit, save and reopen steps. Use the **Bug report** form. See the [security policy](SECURITY.md) for private vulnerability reports.
+
+For example, a keyboard navigation report can identify the page, selection, key sequence and resulting selection. [The focused browser spec](tests/e2e/keyboard-page.spec.ts) starts a fresh browser context, arranges frozen and hidden rows, presses Page Down, and checks the active range and viewport. Use the documented browser command to run it from the repository root. For a pure layout report, use the focused unit command above and assert the visible index directly.
+
+In a regression test, assert the observable failure and run the focused command against the affected revision when possible. Then run the same command with the fix. Use a browser spec for focus, clipboard, real Worker or persistence behavior. For an interrupted write, check the saved revision and data after reopening as well as the immediate result.
+
+When triaging, record the revision and environment tested, the outcome of the reproduction, and the impact on the affected workflow. Prioritize data loss and blocked supported workflows ahead of issues with a reliable workaround or cosmetic impact. If reproduction needs more information, name the missing step or artifact. Close with a concrete resolution, such as a verified fix, a linked duplicate, or the reason the behavior is outside the supported scope. An old report can still provide a valid reproduction.
+
+For a first contribution, look for an open issue labeled `good first issue`. A suitable issue has a reproducible example or a clear documentation gap, a bounded change, and a check that a contributor can run locally. If none is open, look for a focused change in the [backlog](TODO.md) and discuss its scope before starting a larger change. Link the issue from the pull request so the reproduction and review stay connected.
+
 ## Pull requests
 
 Describe the concrete problem, resulting behavior, validation and remaining limits. Avoid unrelated refactors. Keep sample data synthetic or explicitly redistributable. Follow the issue and PR templates.

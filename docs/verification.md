@@ -358,6 +358,12 @@ The [multi-tab fixture](../tests/e2e/import-lock-handover.spec.ts) leaves a JSON
 
 After the writer tab closes, exactly one reader gains write access. In the scratch case, recovery restores the exact prior stores, clears scratch and preserves the redo branch. In the published case, recovery reclaims the prior records and keeps all three imported values, their cross-sheet total and the note. In all 12 cases the winner's charged bytes agree with the ledger, the other reader rejects a write and adopts the winner's subsequent revision, and a second handover preserves that edit.
 
+### Contributor regression rehearsal (2026-12-13)
+
+In a fresh detached worktree at `2dd88b1` with the template and guide changes applied, Node 22.19.0 and pnpm 10.22.0 installed the workspace with `pnpm install --frozen-lockfile`. The checkout started without `node_modules` or generated build artifacts. The install reused the local pnpm store. The documented focused layout check passed all five cases. The keyboard Page Up and Page Down spec passed 27 cases across Chromium, Firefox and WebKit. The documentation consistency suite passed eight cases.
+
+Both issue forms parsed as YAML. The bug form's required fields capture the exact version, environment, ordered reproduction and expected versus observed behavior. Its required confirmation keeps private workbook data, secrets and vulnerability details out of the issue. The [contributor guide](../CONTRIBUTING.md) connects these fields to a runnable regression and a triage outcome, and the pull request template asks reviewers to record the commands and observations. The repository had no open issues labeled `good first issue` when checked. Independent contributor rehearsal remains open.
+
 ### Browser process termination during populated worksheet creation (2026-12-13)
 
 A single transaction seeds three pages on a new worksheet and replaces a scalar on an existing worksheet with a dependent formula. The new sheet sums 4, 7 and 10 across its pages. The existing sheet doubles the result to 42. The [crash fixture](../tests/e2e/sheet-add-browser-crash.spec.ts) relaunches the same profile after forcing the Chromium, Firefox or WebKit process group to exit on macOS.

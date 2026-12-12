@@ -1061,6 +1061,7 @@ All unchecked items are **planned**, not implemented or verified by this documen
   - Accept: two named maintainers can review critical changes; decision records link user impact, alternatives and migration; ownership reflects actual availability rather than aspirational names.
 
 - [ ] **OSS-02 — Make contributions easy to reproduce and review.** P1 / M3 / M / Community + QA / deps: DOC-01.
+  - [x] Rehearse the bug reproduction and regression-review path from a fresh checkout (2026-12-13). The bug form captures version, environment, steps and observed behavior. The contributor guide and PR template connect the original reproduction, focused checks and triage outcome. A frozen install and the documented tests pass in a separate checkout. [Verification](docs/verification.md#contributor-regression-rehearsal-2026-12-13).
   - Contributor entry points (2026-11-12): added a task-oriented feature request form and documented focused unit/browser commands, Firefox setup, and plugin/example contribution expectations. The form parses locally and the documented focused commands run; GitHub form rendering, labeled good-first issues and an independent contributor rehearsal remain open.
   - Deliver: minimal repro template, feature request template with target task, labeled good-first issues and plugin/example contribution guidance.
   - Accept: a contributor can install, run focused checks and submit a regression without private context; triage records severity and reproduction rather than closing solely for inactivity.
