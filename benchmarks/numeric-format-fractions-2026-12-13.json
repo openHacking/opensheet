@@ -1,0 +1,440 @@
+{
+  "date": "2026-12-12T21:39:10.564Z",
+  "profile": "fractions",
+  "reader": "LibreOffice 26.8.2.2 9dea406ab7695df6325b11b0e19fdca8db4b7276",
+  "provenance": "CC0 synthetic numeric-format cells exported through OpenSheet and SheetJS; display text independently produced by LibreOffice CSV conversion. Excel and visual layout not tested.",
+  "source": {
+    "algorithm": "sha256-path-length-content-v1",
+    "files": 517,
+    "sha256": "64892e062b4a4cd84a3ebb615fb80f2d5cfce2079c7ec1389bbf016c5e530c4c"
+  },
+  "build": {
+    "algorithm": "sha256-path-length-content-v1",
+    "files": 12,
+    "sha256": "6bf01971c231267d80408726e7a86d4fbe07facb8debcb25666c2eaeaf13c34e"
+  },
+  "results": [
+    {
+      "system": "1900",
+      "comparisons": [
+        {
+          "value": 0,
+          "format": "# ?/?",
+          "opensheet": "0    ",
+          "reader": "0    ",
+          "agrees": true
+        },
+        {
+          "value": -0.25,
+          "format": "# ?/?",
+          "opensheet": "- 1/4",
+          "reader": "- 1/4",
+          "agrees": true
+        },
+        {
+          "value": 1.33,
+          "format": "# ?/?",
+          "opensheet": "1 1/3",
+          "reader": "1 1/3",
+          "agrees": true
+        },
+        {
+          "value": 0.99,
+          "format": "# ?/?",
+          "opensheet": "1    ",
+          "reader": "1    ",
+          "agrees": true
+        },
+        {
+          "value": 3.141592653589793,
+          "format": "# ?/?",
+          "opensheet": "3 1/7",
+          "reader": "3 1/7",
+          "agrees": true
+        },
+        {
+          "value": 0.0625,
+          "format": "# ?/?",
+          "opensheet": " 1/9",
+          "reader": " 1/9",
+          "agrees": true
+        },
+        {
+          "value": 0.99999,
+          "format": "# ?/?",
+          "opensheet": "1    ",
+          "reader": "1    ",
+          "agrees": true
+        },
+        {
+          "value": 0,
+          "format": "# ??/??",
+          "opensheet": "0      ",
+          "reader": "0      ",
+          "agrees": true
+        },
+        {
+          "value": -0.25,
+          "format": "# ??/??",
+          "opensheet": "-  1/4 ",
+          "reader": "-  1/4 ",
+          "agrees": true
+        },
+        {
+          "value": 1.33,
+          "format": "# ??/??",
+          "opensheet": "1 32/97",
+          "reader": "1 32/97",
+          "agrees": true
+        },
+        {
+          "value": 0.99,
+          "format": "# ??/??",
+          "opensheet": " 98/99",
+          "reader": " 98/99",
+          "agrees": true
+        },
+        {
+          "value": 3.141592653589793,
+          "format": "# ??/??",
+          "opensheet": "3 14/99",
+          "reader": "3 14/99",
+          "agrees": true
+        },
+        {
+          "value": 0.0625,
+          "format": "# ??/??",
+          "opensheet": "  1/16",
+          "reader": "  1/16",
+          "agrees": true
+        },
+        {
+          "value": 0.99999,
+          "format": "# ??/??",
+          "opensheet": "1      ",
+          "reader": "1      ",
+          "agrees": true
+        },
+        {
+          "value": 0,
+          "format": "# ???/???",
+          "opensheet": "0        ",
+          "reader": "0        ",
+          "agrees": true
+        },
+        {
+          "value": -0.25,
+          "format": "# ???/???",
+          "opensheet": "-   1/4  ",
+          "reader": "-   1/4  ",
+          "agrees": true
+        },
+        {
+          "value": 1.33,
+          "format": "# ???/???",
+          "opensheet": "1  33/100",
+          "reader": "1  33/100",
+          "agrees": true
+        },
+        {
+          "value": 0.99,
+          "format": "# ???/???",
+          "opensheet": "  99/100",
+          "reader": "  99/100",
+          "agrees": true
+        },
+        {
+          "value": 3.141592653589793,
+          "format": "# ???/???",
+          "opensheet": "3  16/113",
+          "reader": "3  16/113",
+          "agrees": true
+        },
+        {
+          "value": 0.0625,
+          "format": "# ???/???",
+          "opensheet": "   1/16 ",
+          "reader": "   1/16 ",
+          "agrees": true
+        },
+        {
+          "value": 0.99999,
+          "format": "# ???/???",
+          "opensheet": "1        ",
+          "reader": "1        ",
+          "agrees": true
+        },
+        {
+          "value": 0,
+          "format": "# ?/16",
+          "opensheet": "0     ",
+          "reader": "0   ",
+          "agrees": false
+        },
+        {
+          "value": -1.25,
+          "format": "# ?/16",
+          "opensheet": "-1 4/16",
+          "reader": "-1 4/16",
+          "agrees": true
+        },
+        {
+          "value": 0.03125,
+          "format": "# ?/16",
+          "opensheet": " 1/16",
+          "reader": "0   ",
+          "agrees": false
+        },
+        {
+          "value": 0.98,
+          "format": "# ?/16",
+          "opensheet": "1     ",
+          "reader": "1   ",
+          "agrees": false
+        },
+        {
+          "value": 0.5,
+          "format": "# ?/16",
+          "opensheet": " 8/16",
+          "reader": " 8/16",
+          "agrees": true
+        },
+        {
+          "value": 0.25,
+          "format": "# ?/10",
+          "opensheet": " 3/10",
+          "reader": " 2/10",
+          "agrees": false
+        },
+        {
+          "value": 0.125,
+          "format": "# ?/999",
+          "opensheet": " 125/999",
+          "reader": " 125/999",
+          "agrees": true
+        }
+      ],
+      "log": "convert /var/folders/t4/5jpgr2kj5ygcf_9jq59b0ykm0000gn/T/opensheet-numeric-yH4KRR/1900/source.xlsx as a Calc document -> /private/var/folders/t4/5jpgr2kj5ygcf_9jq59b0ykm0000gn/T/opensheet-numeric-yH4KRR/1900/source.csv using filter : Text - txt - csv (StarCalc):44,34,76,1"
+    },
+    {
+      "system": "1904",
+      "comparisons": [
+        {
+          "value": 0,
+          "format": "# ?/?",
+          "opensheet": "0    ",
+          "reader": "0    ",
+          "agrees": true
+        },
+        {
+          "value": -0.25,
+          "format": "# ?/?",
+          "opensheet": "- 1/4",
+          "reader": "- 1/4",
+          "agrees": true
+        },
+        {
+          "value": 1.33,
+          "format": "# ?/?",
+          "opensheet": "1 1/3",
+          "reader": "1 1/3",
+          "agrees": true
+        },
+        {
+          "value": 0.99,
+          "format": "# ?/?",
+          "opensheet": "1    ",
+          "reader": "1    ",
+          "agrees": true
+        },
+        {
+          "value": 3.141592653589793,
+          "format": "# ?/?",
+          "opensheet": "3 1/7",
+          "reader": "3 1/7",
+          "agrees": true
+        },
+        {
+          "value": 0.0625,
+          "format": "# ?/?",
+          "opensheet": " 1/9",
+          "reader": " 1/9",
+          "agrees": true
+        },
+        {
+          "value": 0.99999,
+          "format": "# ?/?",
+          "opensheet": "1    ",
+          "reader": "1    ",
+          "agrees": true
+        },
+        {
+          "value": 0,
+          "format": "# ??/??",
+          "opensheet": "0      ",
+          "reader": "0      ",
+          "agrees": true
+        },
+        {
+          "value": -0.25,
+          "format": "# ??/??",
+          "opensheet": "-  1/4 ",
+          "reader": "-  1/4 ",
+          "agrees": true
+        },
+        {
+          "value": 1.33,
+          "format": "# ??/??",
+          "opensheet": "1 32/97",
+          "reader": "1 32/97",
+          "agrees": true
+        },
+        {
+          "value": 0.99,
+          "format": "# ??/??",
+          "opensheet": " 98/99",
+          "reader": " 98/99",
+          "agrees": true
+        },
+        {
+          "value": 3.141592653589793,
+          "format": "# ??/??",
+          "opensheet": "3 14/99",
+          "reader": "3 14/99",
+          "agrees": true
+        },
+        {
+          "value": 0.0625,
+          "format": "# ??/??",
+          "opensheet": "  1/16",
+          "reader": "  1/16",
+          "agrees": true
+        },
+        {
+          "value": 0.99999,
+          "format": "# ??/??",
+          "opensheet": "1      ",
+          "reader": "1      ",
+          "agrees": true
+        },
+        {
+          "value": 0,
+          "format": "# ???/???",
+          "opensheet": "0        ",
+          "reader": "0        ",
+          "agrees": true
+        },
+        {
+          "value": -0.25,
+          "format": "# ???/???",
+          "opensheet": "-   1/4  ",
+          "reader": "-   1/4  ",
+          "agrees": true
+        },
+        {
+          "value": 1.33,
+          "format": "# ???/???",
+          "opensheet": "1  33/100",
+          "reader": "1  33/100",
+          "agrees": true
+        },
+        {
+          "value": 0.99,
+          "format": "# ???/???",
+          "opensheet": "  99/100",
+          "reader": "  99/100",
+          "agrees": true
+        },
+        {
+          "value": 3.141592653589793,
+          "format": "# ???/???",
+          "opensheet": "3  16/113",
+          "reader": "3  16/113",
+          "agrees": true
+        },
+        {
+          "value": 0.0625,
+          "format": "# ???/???",
+          "opensheet": "   1/16 ",
+          "reader": "   1/16 ",
+          "agrees": true
+        },
+        {
+          "value": 0.99999,
+          "format": "# ???/???",
+          "opensheet": "1        ",
+          "reader": "1        ",
+          "agrees": true
+        },
+        {
+          "value": 0,
+          "format": "# ?/16",
+          "opensheet": "0     ",
+          "reader": "0   ",
+          "agrees": false
+        },
+        {
+          "value": -1.25,
+          "format": "# ?/16",
+          "opensheet": "-1 4/16",
+          "reader": "-1 4/16",
+          "agrees": true
+        },
+        {
+          "value": 0.03125,
+          "format": "# ?/16",
+          "opensheet": " 1/16",
+          "reader": "0   ",
+          "agrees": false
+        },
+        {
+          "value": 0.98,
+          "format": "# ?/16",
+          "opensheet": "1     ",
+          "reader": "1   ",
+          "agrees": false
+        },
+        {
+          "value": 0.5,
+          "format": "# ?/16",
+          "opensheet": " 8/16",
+          "reader": " 8/16",
+          "agrees": true
+        },
+        {
+          "value": 0.25,
+          "format": "# ?/10",
+          "opensheet": " 3/10",
+          "reader": " 2/10",
+          "agrees": false
+        },
+        {
+          "value": 0.125,
+          "format": "# ?/999",
+          "opensheet": " 125/999",
+          "reader": " 125/999",
+          "agrees": true
+        }
+      ],
+      "log": "convert /var/folders/t4/5jpgr2kj5ygcf_9jq59b0ykm0000gn/T/opensheet-numeric-yH4KRR/1904/source.xlsx as a Calc document -> /private/var/folders/t4/5jpgr2kj5ygcf_9jq59b0ykm0000gn/T/opensheet-numeric-yH4KRR/1904/source.csv using filter : Text - txt - csv (StarCalc):44,34,76,1"
+    }
+  ],
+  "artifacts": {
+    "1900xlsx": {
+      "file": "numeric-format-fractions-2026-12-13.1900.xlsx",
+      "sha256": "f313adc7a66a709a254a196ba57f88176f741f7d8a9ba65e7259f053a564c537"
+    },
+    "1900csv": {
+      "file": "numeric-format-fractions-2026-12-13.1900.csv",
+      "sha256": "2762d29975ad671d9c3f500314f69f22a9299db824ea4591aa0b25de1d350f9e"
+    },
+    "1904xlsx": {
+      "file": "numeric-format-fractions-2026-12-13.1904.xlsx",
+      "sha256": "e021d69ce7f3c00340b69ebbda27106c1ef92796f2b5fe4f2af6ed0977655ffb"
+    },
+    "1904csv": {
+      "file": "numeric-format-fractions-2026-12-13.1904.csv",
+      "sha256": "2762d29975ad671d9c3f500314f69f22a9299db824ea4591aa0b25de1d350f9e"
+    }
+  }
+}

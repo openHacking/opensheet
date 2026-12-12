@@ -8,6 +8,55 @@ import {
 import { copyText } from '../packages/renderer/src/clipboard.js';
 
 describe('number format support profile', () => {
+  it('formats mixed fractions with alignment, a fixed denominator, and whole number carry', () => {
+    const space = '\u2007';
+    for (const [value, code, display] of [
+      [0.25, '# ?/?', ' 1/4'],
+      [-0.25, '# ?/?', '- 1/4'],
+      [1.33, '# ??/??', '1 32/97'],
+      [0.99, '# ??/??', ' 98/99'],
+      [Math.PI, '# ???/???', `3 ${space}16/113`],
+      [1.33, '# ???/???', `1 ${space}33/100`],
+      [1 / 999, '# ???/???', ` ${space.repeat(2)}1/999`],
+      [-1.25, '# ?/16', '-1 4/16'],
+      [0.03125, '# ?/16', ' 1/16'],
+      [0.98, '# ?/16', `1 ${space} ${space.repeat(2)}`],
+      [-0.99, '# ?/?', `-1 ${space} ${space}`],
+      [-Number.MIN_VALUE, '# ???/???', `0 ${space.repeat(3)} ${space.repeat(3)}`],
+      [0, '# ?/2', `0 ${space} ${space}`],
+      [1e21, '# ?/?', `1000000000000000000000 ${space} ${space}`],
+      ['1/4', '# ?/?', '1/4'],
+      [true, '# ?/?', 'TRUE'],
+      [null, '# ?/?', ''],
+    ] as const) {
+      expect(isSupportedNumberFormat(code), code).toBe(true);
+      expect(formatValue(value, code), `${value} ${code}`).toBe(display);
+    }
+    for (const code of ['?/?', '# ?/??', '# ????/????', '# ?/1', '# ?/1000', '# ?/16;@'])
+      expect(isSupportedNumberFormat(code), code).toBe(false);
+  });
+
+  it('finds a nearest fraction within each denominator limit', () => {
+    for (const width of [1, 2, 3]) {
+      const placeholder = '?'.repeat(width);
+      const code = `# ${placeholder}/${placeholder}`;
+      const limit = 10 ** width - 1;
+      for (let sample = 0; sample < 250; sample++) {
+        const value = ((sample * 36_761) % 100_003) / 100_003;
+        const display = formatValue(value, code);
+        const [numerator, denominator] = display.split('/').map(Number);
+        expect(denominator ?? 1).toBeLessThanOrEqual(limit);
+        const approximate = denominator ? numerator / denominator : numerator;
+        let nearestError = Infinity;
+        for (let candidate = 1; candidate <= limit; candidate++) {
+          const candidateValue = Math.round(value * candidate) / candidate;
+          nearestError = Math.min(nearestError, Math.abs(candidateValue - value));
+        }
+        expect(Math.abs(approximate - value)).toBeLessThanOrEqual(nearestError + Number.EPSILON);
+      }
+    }
+  });
+
   it('pads mandatory integer digits without counting grouping or fractional placeholders', () => {
     for (const [value, code, display] of [
       [42, '000000', '000042'],
@@ -471,6 +520,10 @@ it.each([
   ['numeric-format-sections-2026-12-03.json', Array<boolean>(12).fill(true)],
   ['datetime-format-elapsed-2026-12-03.json', Array<boolean>(14).fill(true)],
   ['numeric-format-exponential-2026-12-03.json', Array<boolean>(13).fill(true)],
+  [
+    'numeric-format-fractions-2026-12-13.json',
+    Array.from({ length: 28 }, (_, index) => ![21, 23, 24, 26].includes(index)),
+  ],
 ] as const)('pins independent display observations in %s', async (name, agreement) => {
   const { readFileSync } = await import('node:fs');
   const { createHash } = await import('node:crypto');

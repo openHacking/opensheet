@@ -114,6 +114,64 @@ test('ignores an old format response after selecting a different cell', async ({
   await expect(format).toHaveValue('$#,##0.00');
 });
 
+test('round-trips mixed fractions and keeps the values used by formulas', async ({ page }) => {
+  const values = [[-1.33, 0.25, 1.33]];
+  await page.evaluate(async (values) => {
+    const [sheet] = window.opensheet.getWorkbook().getSheets();
+    await sheet.range('A1:C1').setValues(values);
+    await sheet.range('D1').setFormulas([['A1+B1+C1']]);
+  }, values);
+
+  await picker(page).selectOption({ label: 'Fraction' });
+  await expect(picker(page)).toHaveValue('# ?/?');
+  for (const [address, code, preview] of [
+    ['B1', '# ?/16', '4/16'],
+    ['C1', '# ??/??', '1 32/97'],
+  ]) {
+    await select(page, address);
+    await picker(page).selectOption({ label: 'Custom format…' });
+    const dialog = page.getByRole('dialog', { name: `Custom number format — ${address}` });
+    await dialog.getByLabel('Format code').fill(code);
+    await expect(dialog.getByLabel('Format preview')).toContainText(preview);
+    await dialog.getByRole('button', { name: 'Apply' }).click();
+    await expect(dialog).toBeHidden();
+  }
+
+  const result = await page.evaluate(async () => {
+    const app = window.opensheet;
+    const book = app.getWorkbook();
+    await book.undo();
+    const undone = await book.getSheets()[0].range('C1').getDisplayValues();
+    await book.redo();
+    await app.open(book.id);
+    const reopened = app.getWorkbook();
+    const [sheet] = reopened.getSheets();
+    const display = await sheet.range('A1:C1').getDisplayValues();
+    const value = await sheet.range('D1').getValues();
+    await sheet.range('D1').setValues([[null]]);
+    return { undone, display, value, snapshot: await reopened.toNativeJSON() };
+  });
+  const display = [['-1 1/3', ' 4/16', '1 32/97']];
+  expect(result.undone).toEqual([['1.33']]);
+  expect(result.display).toEqual(display);
+  expect(result.value).toEqual([[0.25]]);
+
+  const { bytes } = writeXlsx(result.snapshot, XLSX, { unsupported: 'strict' });
+  const parsed = XLSX.read(bytes, { bookFiles: true, cellNF: true, sheetStubs: true });
+  const exported = parsed.Sheets.Formats;
+  expect([exported.A1.z, exported.B1.z, exported.C1.z]).toEqual(['# ?/?', '# ?/16', '# ??/??']);
+  expect([exported.A1.v, exported.B1.v, exported.C1.v]).toEqual(values[0]);
+  const { file } = fromSheetJSWithRules(parsed, { unsupported: 'strict' });
+  const reader = new FileReader(file);
+  try {
+    const sheet = reader.getSheetById(file.sheets[0].id)!;
+    expect(sheet.range('A1:C1').getDisplayValues()).toEqual(display);
+    expect(sheet.range('A1:C1').getValues()).toEqual(values);
+  } finally {
+    reader.dispose();
+  }
+});
+
 test('previews and applies a custom number format without changing values or other styles', async ({
   page,
 }) => {

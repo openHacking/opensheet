@@ -153,6 +153,14 @@ profiles.set('text-sections', [
   { value: '0042', format: '@' },
   { value: 12.5, format: '@' },
 ]);
+profiles.set('fractions', [
+  ...['# ?/?', '# ??/??', '# ???/???'].flatMap((format) =>
+    [0, -0.25, 1.33, 0.99, Math.PI, 0.0625, 0.99999].map((value) => ({ value, format })),
+  ),
+  ...[0, -1.25, 0.03125, 0.98, 0.5].map((value) => ({ value, format: '# ?/16' })),
+  { value: 0.25, format: '# ?/10' },
+  { value: 0.125, format: '# ?/999' },
+]);
 const cases = profiles.get(profile);
 if (!cases) throw new Error(`Unknown numeric profile: ${profile}`);
 try {

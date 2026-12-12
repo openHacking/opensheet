@@ -40,6 +40,7 @@ const numberFormats = new Map([
   ['$#,##0.00;($#,##0.00);"—"', 'Currency (parentheses)'],
   ['0.0%', 'Percent'],
   ['0.00E+00', 'Scientific'],
+  ['# ?/?', 'Fraction'],
   ['yyyy-mm-dd', 'Date'],
   ['hh:mm:ss', 'Time'],
   ['[h]:mm:ss', 'Duration'],

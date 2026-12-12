@@ -1,5 +1,13 @@
 # Verification
 
+## Mixed fraction number formats (2026-12-13)
+
+The Fraction preset uses `# ?/?`. Custom formats can request up to two or three denominator digits, or use a fixed denominator such as `# ?/16`. Variable formats use the nearest bounded fraction and figure spaces align the digit positions. Fixed formats keep the requested denominator. When rounding produces a whole number, the fraction positions are blank.
+
+The unit tests compare 750 variable-denominator displays against an exhaustive denominator search. They also check rounding across a whole number, negative values close to zero, a fixed halfway case, text, and unsupported format patterns. The browser test applies the preset and two custom formats, checks that formulas use the original numbers, and verifies undo, redo and native reopen. Strict XLSX export and import preserve the numeric cells and their format codes. [Unit tests](../tests/number-format.test.ts), [browser test](../tests/e2e/number-format-toolbar.spec.ts).
+
+LibreOffice 26.8.2.2 agrees on 48 of 56 exported displays across the two workbook date systems, including all 42 variable-denominator cases. For each date system, two whole-number displays differ in trailing alignment spaces. At the tested fixed-denominator midpoints, OpenSheet shows `1/16` for `0.03125` and `3/10` for `0.25`. Calc shows zero and `2/10` respectively. The comparison uses formatted CSV text. Excel execution and visual alignment remain unverified. [Reader report and artifact hashes](../benchmarks/numeric-format-fractions-2026-12-13.json).
+
 ## Cancellation on plugin revocation (2026-12-13)
 
 The SDK gives each installation an abort signal. Removal, setup rollback and workbook replacement revoke that signal before cleanup. Waiting range reads and snapshots reject with `PLUGIN_CONFLICT` even if the underlying host operation is stalled. The SDK requests cancellation of the targeted range read and stops snapshot export between pages. Late responses and rejections are handled after the plugin's promise has settled.

@@ -21,6 +21,7 @@ const affixedDecimal = new RegExp(`^(?:${quotedLiteral})?(${decimalTokens})(?:${
 const quotedZero = new RegExp(`^${quotedLiteral}$`);
 const textPattern = new RegExp(`^(?:${quotedLiteral})?@(?:${quotedLiteral})?$`);
 const exponentialPattern = /^(##)?0(?:\.(0{1,12}))?([Ee])([+-])(0{1,3})$/;
+const fractionPattern = /^# (?:(\?{1,3})\/\1|\?\/([2-9]|[1-9][0-9]{1,2}))$/;
 const numberFormatters = new Map<number, Intl.NumberFormat>();
 
 function numberFormatter(
@@ -65,6 +66,64 @@ function formatExponential(value: number, match: RegExpExecArray): string {
   const sign = negative ? '-' : exponentSign === '+' ? '+' : '';
   const digits = (negative ? exponent.slice(1) : exponent).padStart(exponentDigits.length, '0');
   return `${mantissa}${marker}${sign}${digits}`;
+}
+
+function nearestFraction(value: number, limit: number): [number, number] {
+  let previousNumerator = 0;
+  let previousDenominator = 1;
+  let numerator = 1;
+  let denominator = 0;
+  let remainder = value;
+
+  // Keep consecutive continued-fraction convergents until the next would exceed the limit.
+  for (;;) {
+    const quotient = Math.floor(remainder);
+    if (previousDenominator + quotient * denominator > limit) break;
+    [previousNumerator, numerator] = [numerator, previousNumerator + quotient * numerator];
+    [previousDenominator, denominator] = [
+      denominator,
+      previousDenominator + quotient * denominator,
+    ];
+    const fractionalPart = remainder - quotient;
+    if (fractionalPart === 0) return [numerator, denominator];
+    remainder = 1 / fractionalPart;
+  }
+
+  // The last admissible intermediate fraction is the only other nearest candidate.
+  const steps = Math.floor((limit - previousDenominator) / denominator);
+  const candidateNumerator = previousNumerator + steps * numerator;
+  const candidateDenominator = previousDenominator + steps * denominator;
+  return Math.abs(value - candidateNumerator / candidateDenominator) <
+    Math.abs(value - numerator / denominator)
+    ? [candidateNumerator, candidateDenominator]
+    : [numerator, denominator];
+}
+
+function formatFraction(value: number, match: RegExpExecArray): string {
+  if (!Number.isFinite(value)) return String(value);
+  const [, placeholders, fixedDenominator] = match;
+  const numeratorWidth = placeholders?.length ?? 1;
+  const denominatorWidth = fixedDenominator?.length ?? numeratorWidth;
+  const magnitude = Math.abs(value);
+  let whole = Math.floor(magnitude);
+  const fraction = magnitude - whole;
+  const fixed = Number(fixedDenominator);
+  const [numerator, denominator] = fixed
+    ? [Math.round(fraction * fixed), fixed]
+    : nearestFraction(fraction, 10 ** denominatorWidth - 1);
+  const carried = numerator === denominator;
+  if (carried) whole++;
+
+  const figureSpace = '\u2007';
+  const sign = value < 0 && (whole !== 0 || numerator !== 0) ? '-' : '';
+  const isWhole = numerator === 0 || carried;
+  const integer = whole || isWhole ? numberFormatter(0, false).format(whole) : '';
+  if (isWhole) {
+    return `${sign}${integer} ${figureSpace.repeat(numeratorWidth)} ${figureSpace.repeat(denominatorWidth)}`;
+  }
+  const numeratorText = String(numerator).padStart(numeratorWidth, figureSpace);
+  const denominatorText = String(denominator).padEnd(denominatorWidth, figureSpace);
+  return `${sign}${integer} ${numeratorText}/${denominatorText}`;
 }
 
 function calendarDate(day: number, format: string, system: '1900' | '1904'): string {
@@ -210,6 +269,7 @@ export function isSupportedNumberFormat(format: string): boolean {
     code === '@' ||
     decimalPattern.test(code) ||
     exponentialPattern.test(format) ||
+    fractionPattern.test(format) ||
     !!decimalSections(format) ||
     dateOnly.test(code) ||
     dateAndTime.test(code) ||
@@ -232,6 +292,8 @@ export function formatValue(
   }
   const exponential = exponentialPattern.exec(format);
   if (exponential) return formatExponential(value, exponential);
+  const fraction = fractionPattern.exec(format);
+  if (fraction) return formatFraction(value, fraction);
   const separator = format.indexOf(';');
   const sections = decimalSections(format, separator);
   if (sections) {
