@@ -110,6 +110,26 @@ test('formula editing recovers when composition is interrupted by blur', async (
   expect(await page.evaluate(() => window.opensheet.getWorkbook().revision)).toBe(revision);
 });
 
+test('Shift+Tab leaves the formula bar without accepting a suggestion or saving the draft', async ({
+  page,
+}) => {
+  const input = page.getByRole('combobox', { name: 'Formula bar', exact: true });
+  const before = await page.evaluate(() => window.opensheet.getWorkbook().revision);
+  await input.fill('=SU');
+  await expect(input).toHaveAttribute('aria-expanded', 'true');
+  await input.press('ControlOrMeta+a');
+  await expect(input).toHaveAttribute('aria-expanded', 'false');
+  expect(
+    await input.evaluate((field: HTMLInputElement) => [field.selectionStart, field.selectionEnd]),
+  ).toEqual([0, 3]);
+  await input.press('ArrowRight');
+  await expect(input).toHaveAttribute('aria-expanded', 'true');
+  await input.press('Shift+Tab');
+  await expect(page.getByRole('textbox', { name: 'Cell address', exact: true })).toBeFocused();
+  await expect(input).toHaveAttribute('aria-expanded', 'false');
+  expect(await page.evaluate(() => window.opensheet.getWorkbook().revision)).toBe(before);
+});
+
 test('dragging a reference keeps the edit target and writes only on explicit commit', async ({
   page,
 }) => {

@@ -881,6 +881,12 @@ The function registry defines argument count limits and the two-argument step us
 
 The XLSX precedence normalizer retains the original expression when a call has invalid arity. Tests verify the compatibility warning and strict import rejection for an incomplete `IFS` with exponentiation, and successful normalization after completing the pair. Chromium, Firefox and WebKit verify formula evaluation and reopen, both editors' argument hints, and existing XLSX formula-rule round trips. [Formula corpus](../tests/formula-corpus.test.ts), [precedence tests](../tests/formula-interchange.test.ts), [XLSX tests](../tests/interop.test.ts).
 
+## Modified keys during formula completion (2026-12-13)
+
+Shift+Tab leaves the formula bar for the address box without publishing the draft. In the cell editor it saves the existing formula and moves the selection one column left. Shift+Up and Shift+Down extend native text selections in multiline drafts. Selecting text hides function and name suggestions, and the next caret movement can offer them again. The new Chromium checks first reproduced intercepted Tab and arrow behavior on the previous code.
+
+The regressions check the destination focus, original formula, revision, and active suggestion state. Plain Tab still inserts a suggestion into the draft without saving it. Native assistive-technology and IME trials remain open. [Formula bar](../tests/e2e/formula-help.spec.ts), [cell editor](../tests/e2e/cell-formula-help.spec.ts).
+
 ## Active formula arguments (2026-12-05)
 
 `formulaHelp` identifies the active parameter in the shared signature, including optional slots, single repeating parameters and alternating pairs. Unit tests cover nested calls, quoted commas, zero-argument calls and the supported arity limit. Chromium, Firefox and WebKit exercise both editors, including horizontal movement across empty XLOOKUP slots, vertical movement in a multiline SUMIFS draft and cancelling edits without a workbook revision. The status region carries the active parameter’s name and number. Native screen-reader output and IME input remain to be verified. [Unit cases](../tests/formula-help.test.ts), [formula bar](../tests/e2e/formula-help.spec.ts), [cell editor](../tests/e2e/cell-formula-help.spec.ts).

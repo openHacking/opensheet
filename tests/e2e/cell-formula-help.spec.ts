@@ -230,6 +230,69 @@ test('mouse completion, IME and multiline input do not accidentally commit', asy
   expect(await page.evaluate(() => window.opensheet.getWorkbook().revision)).toBe(before);
 });
 
+test('Shift+ArrowUp selects multiline draft text instead of moving the suggestion', async ({
+  page,
+}) => {
+  const input = page.getByRole('textbox', { name: 'Edit cell', exact: true });
+  const options = page.locator('.os-grid [role="listbox"]');
+  const before = await page.evaluate(() => window.opensheet.getWorkbook().revision);
+  await input.fill('=1+\nSU');
+  await expect(options).toBeVisible();
+  await input.press('Shift+ArrowUp');
+  await expect
+    .poll(() =>
+      input.evaluate((field: HTMLTextAreaElement) => field.selectionEnd - field.selectionStart),
+    )
+    .toBeGreaterThan(0);
+  await expect(options).toBeHidden();
+  await expect(input).not.toHaveAttribute('aria-activedescendant', /.+/);
+  await expect(input).toHaveValue('=1+\nSU');
+  await input.press('ArrowRight');
+  await expect(options).toBeVisible();
+  await input.press('Tab');
+  await expect(input).toHaveValue('=1+\nSUBSTITUTE(');
+  expect(await page.evaluate(() => window.opensheet.getWorkbook().revision)).toBe(before);
+});
+
+test('Shift+Tab commits the current formula and moves left even with suggestions open', async ({
+  page,
+}) => {
+  const input = page.getByRole('textbox', { name: 'Edit cell', exact: true });
+  const grid = page.getByRole('grid', { name: 'Spreadsheet' });
+  await input.press('Escape');
+  const before = await page.evaluate(() => {
+    const app = window.opensheet;
+    const book = app.getWorkbook();
+    const [sheet] = book.getSheets();
+    app.selection.set({ sheetId: sheet.id, ...sheet.range('B2').bounds });
+    return book.revision;
+  });
+  await grid.press('F2');
+  await input.fill('=SUM(1,2)');
+  await input.evaluate((field: HTMLTextAreaElement) => {
+    field.setSelectionRange(3, 3);
+    field.dispatchEvent(new Event('input', { bubbles: true }));
+  });
+  await expect(page.locator('.os-grid [role="listbox"]')).toBeVisible();
+  await input.press('Shift+Tab');
+  await expect(input).toBeHidden();
+  await expect(grid).toBeFocused();
+  await expect
+    .poll(() => page.evaluate(() => window.opensheet.getWorkbook().revision))
+    .toBe(before + 1);
+  expect(
+    await page.evaluate(() => {
+      const app = window.opensheet;
+      const [sheet] = app.getWorkbook().getSheets();
+      return sheet.range('B2').getFormulas();
+    }),
+  ).toEqual([['SUM(1,2)']]);
+  expect(await page.evaluate(() => window.opensheet.selection.get())).toMatchObject({
+    startRow: 1,
+    startColumn: 0,
+  });
+});
+
 test('multiline drafts highlight repeated arguments as the caret moves', async ({ page }) => {
   const input = page.getByRole('textbox', { name: 'Edit cell', exact: true });
   const hint = page.locator('.os-grid .os-formula-assist [role="status"]');

@@ -57,12 +57,19 @@ export class FormulaAssist {
     input.addEventListener('focus', () => this.refresh(), { signal });
     input.addEventListener('click', () => this.refresh(), { signal });
     input.addEventListener(
+      'select',
+      () => {
+        if (input.selectionStart !== input.selectionEnd) this.refresh();
+      },
+      { signal },
+    );
+    input.addEventListener(
       'keyup',
       (e) => {
-        const key = (e as KeyboardEvent).key;
+        const { key, shiftKey } = e as KeyboardEvent;
         if (
           ['ArrowLeft', 'ArrowRight', 'Home', 'End'].includes(key) ||
-          (!this.choices.length && ['ArrowUp', 'ArrowDown'].includes(key))
+          ((!this.choices.length || shiftKey) && ['ArrowUp', 'ArrowDown'].includes(key))
         )
           this.refresh();
       },
@@ -120,11 +127,11 @@ export class FormulaAssist {
         }
         const count = this.choices.length;
         if (!count) return;
-        if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
+        if (!e.shiftKey && (e.key === 'ArrowDown' || e.key === 'ArrowUp')) {
           e.preventDefault();
           this.selected = (this.selected + (e.key === 'ArrowDown' ? 1 : -1) + count) % count;
           this.renderOptions();
-        } else if (e.key === 'Enter' || e.key === 'Tab') {
+        } else if (e.key === 'Enter' || (e.key === 'Tab' && !e.shiftKey)) {
           e.preventDefault();
           this.accept();
         } else if (e.key === 'Escape') {
@@ -172,16 +179,18 @@ export class FormulaAssist {
     const chosen = keepChoice ? this.choices[this.selected]?.label : undefined;
     const source = this.input.value;
     const cursor = this.input.selectionStart ?? source.length;
+    const hasSelection = (this.input.selectionEnd ?? cursor) !== cursor;
     const { completion, call } = formulaHelp(source, cursor);
-    this.choices = completion
-      ? completion.functions.map(({ name, signature }) => ({
-          start: completion.start,
-          end: completion.end,
-          text: name,
-          label: signature,
-        }))
-      : [];
-    this.addNameChoices(source, cursor);
+    this.choices =
+      completion && !hasSelection
+        ? completion.functions.map(({ name, signature }) => ({
+            start: completion.start,
+            end: completion.end,
+            text: name,
+            label: signature,
+          }))
+        : [];
+    if (!hasSelection) this.addNameChoices(source, cursor);
     this.selected = Math.max(
       0,
       this.choices.findIndex(({ label }) => label === chosen),
