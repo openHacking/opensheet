@@ -1,0 +1,241 @@
+{
+  "reader": "LibreOfficeDev 26.8.0.0.alpha0 2c87e51eeaa2b413ff4ae097b2705eea1995d8e5",
+  "openpyxl": "3.1.5",
+  "pymupdf": "1.28.0",
+  "sourceCommit": "e0a80df8d0de9bec637e01f165376a90eab8e453",
+  "fixtureSha256": "a43946831928c52d645f215562d5c63ce1567b5e1f8e17f39b3d74b1a3596d3d",
+  "observations": {
+    "source": {
+      "file": "source.xlsx",
+      "sha256": "b50a4db7b90844a22be3a7a62d862aea891bce0e3504b29ecfaab18a9ddfd67d",
+      "rules": [
+        [
+          "D2:D4",
+          "COUNTBLANK($A2:$C2)>0"
+        ],
+        [
+          "G2:G3",
+          "COUNTBLANK($A$8:$B$8)=1"
+        ],
+        [
+          "H1",
+          "COUNTBLANK(A1:A257)>0"
+        ],
+        [
+          "H2",
+          "COUNTBLANK(0)>0"
+        ]
+      ],
+      "inputs": [
+        "=\"\"",
+        false,
+        null
+      ],
+      "print": {
+        "D2": {
+          "text": "Line 1",
+          "font": "Carlito-Bold",
+          "bold": true
+        },
+        "D3": {
+          "text": "Line 2",
+          "font": "Carlito",
+          "bold": false
+        },
+        "D4": {
+          "text": "Line 3",
+          "font": "Carlito",
+          "bold": false
+        },
+        "G2": {
+          "text": "Batch 1",
+          "font": "Carlito-Bold",
+          "bold": true
+        },
+        "G3": {
+          "text": "Batch 2",
+          "font": "Carlito-Bold",
+          "bold": true
+        },
+        "H1": {
+          "text": "Wide",
+          "font": "Carlito-Bold",
+          "bold": true
+        },
+        "H2": {
+          "text": "Scalar",
+          "font": "Carlito",
+          "bold": false
+        }
+      }
+    },
+    "exported": {
+      "file": "exported.xlsx",
+      "sha256": "e5dd71c1f79bb551d8e649d1d81c86cda5439310b81f13a9fc6df9bed1776115",
+      "rules": [
+        [
+          "D2:D4",
+          "COUNTBLANK($A2:$C2)>0"
+        ],
+        [
+          "G2:G3",
+          "COUNTBLANK($A$8:$B$8)=1"
+        ]
+      ],
+      "inputs": [
+        "=\"\"",
+        false,
+        null
+      ],
+      "print": {
+        "D2": {
+          "text": "Line 1",
+          "font": "Carlito-Bold",
+          "bold": true
+        },
+        "D3": {
+          "text": "Line 2",
+          "font": "Carlito",
+          "bold": false
+        },
+        "D4": {
+          "text": "Line 3",
+          "font": "Carlito",
+          "bold": false
+        },
+        "G2": {
+          "text": "Batch 1",
+          "font": "Carlito-Bold",
+          "bold": true
+        },
+        "G3": {
+          "text": "Batch 2",
+          "font": "Carlito-Bold",
+          "bold": true
+        },
+        "H1": {
+          "text": "Wide",
+          "font": "Carlito",
+          "bold": false
+        },
+        "H2": {
+          "text": "Scalar",
+          "font": "Carlito",
+          "bold": false
+        }
+      }
+    },
+    "calc-saved": {
+      "file": "calc-saved.xlsx",
+      "sha256": "1f14353395ffaa02af004f0fa6ea08ca14d9bd1e1578fcb793f3db83e4238a14",
+      "rules": [
+        [
+          "D2:D4",
+          "COUNTBLANK($A2:$C2)>0"
+        ],
+        [
+          "G2:G3",
+          "COUNTBLANK($A$8:$B$8)=1"
+        ]
+      ],
+      "inputs": [
+        "=\"\"",
+        "=FALSE()",
+        null
+      ],
+      "print": {
+        "D2": {
+          "text": "Line 1",
+          "font": "Carlito-Bold",
+          "bold": true
+        },
+        "D3": {
+          "text": "Line 2",
+          "font": "Carlito",
+          "bold": false
+        },
+        "D4": {
+          "text": "Line 3",
+          "font": "Carlito",
+          "bold": false
+        },
+        "G2": {
+          "text": "Batch 1",
+          "font": "Carlito-Bold",
+          "bold": true
+        },
+        "G3": {
+          "text": "Batch 2",
+          "font": "Carlito-Bold",
+          "bold": true
+        },
+        "H1": {
+          "text": "Wide",
+          "font": "Carlito",
+          "bold": false
+        },
+        "H2": {
+          "text": "Scalar",
+          "font": "Carlito",
+          "bold": false
+        }
+      }
+    },
+    "edited": {
+      "file": "edited.xlsx",
+      "sha256": "fe7ed32fc9f6c8ecf7cc7e6539a881137d1fb060537dac53dabe6c77d282436d",
+      "rules": [
+        [
+          "D2:D4",
+          "COUNTBLANK($A2:$C2)>0"
+        ],
+        [
+          "G2:G3",
+          "COUNTBLANK($A$8:$B$8)=1"
+        ]
+      ],
+      "inputs": [
+        "complete",
+        null,
+        "complete"
+      ],
+      "print": {
+        "D2": {
+          "text": "Line 1",
+          "font": "Carlito",
+          "bold": false
+        },
+        "D3": {
+          "text": "Line 2",
+          "font": "Carlito-Bold",
+          "bold": true
+        },
+        "D4": {
+          "text": "Line 3",
+          "font": "Carlito",
+          "bold": false
+        },
+        "G2": {
+          "text": "Batch 1",
+          "font": "Carlito",
+          "bold": false
+        },
+        "G3": {
+          "text": "Batch 2",
+          "font": "Carlito",
+          "bold": false
+        },
+        "H1": {
+          "text": "Wide",
+          "font": "Carlito",
+          "bold": false
+        },
+        "H2": {
+          "text": "Scalar",
+          "font": "Carlito",
+          "bold": false
+        }
+      }
+    }
+  }
+}

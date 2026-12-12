@@ -1,10 +1,16 @@
 # Verification
 
+## Calc print review of COUNTBLANK rules (2026-12-13)
+
+LibreOfficeDev 26.8.0.0.alpha0 printed four workbooks from the same completion fixture. The independent source, OpenSheet export and Calc-saved export printed **Line 1**, **Batch 1** and **Batch 2** in bold. After filling B2, clearing B3 and filling A8, only **Line 2** printed in bold. The 257-cell control printed bold in the independent source and regular after the OpenSheet export, where its unsupported rule was omitted. The scalar control remained regular. [Four print renders](../benchmarks/xlsx-countblank-visual-2026-12-13/print.png).
+
+The script verifies all seven label weights in each Calc PDF and checks the XLSX rules and inputs independently with openpyxl. The labels have no direct bold style. The retained workbooks and SHA-256 digests identify the actual files printed. Use `pnpm build` and `python3 scripts/xlsx-countblank-visual.py --output NEW_DIRECTORY` with Calc, openpyxl, PyMuPDF and Pillow available. The evidence covers Calc print rendering. Calc's editing grid and desktop Excel remain unverified. [Workbooks and recorded checks](../benchmarks/xlsx-countblank-visual-2026-12-13/report.json), [verification script](../scripts/xlsx-countblank-visual.py).
+
 ## COUNTBLANK conditional formatting in XLSX (2026-12-13)
 
 Rules such as `COUNTBLANK($A2:$C2)>0` can highlight incomplete rows after XLSX import and export. The mapping supports a same-sheet cell or rectangle through the existing formula checks. It verifies the relative axes of the rule targets and limits each formula to 256 referenced positions. The independent fixture includes a row-relative rule, a fixed shared reference, and two controls using a scalar operand or 257 cells. Report mode lists both omissions, and strict import rejects them. [Openpyxl workbook](../benchmarks/xlsx-countblank-rules.openpyxl.xlsx), [Calc save](../benchmarks/xlsx-countblank-rules.calc.xlsx), [Excel formula rules](https://support.microsoft.com/en-us/excel/use-conditional-formatting-to-highlight-information-in-excel).
 
-Openpyxl 3.1.5 and LibreOfficeDev 26.8 alpha retain all four input rules and the bold font in their files. Chromium, Firefox and WebKit use both XLSX Workers to import each file, edit the dependent cells, verify undo and redo, export, reimport and reopen. The browser checks cover an empty string returned by a formula, true blanks, zero, Boolean values, whitespace and ordinary cell errors. Excel execution and Calc's rendered formatting remain unverified. [Fixture generator](../scripts/xlsx-rule-fixture.py), [browser tests](../tests/e2e/xlsx-rule-loss.spec.ts).
+Openpyxl 3.1.5 and LibreOfficeDev 26.8 alpha retain all four input rules and the bold font in their files. Chromium, Firefox and WebKit use both XLSX Workers to import each file, edit the dependent cells, verify undo and redo, export, reimport and reopen. The browser checks cover an empty string returned by a formula, true blanks, zero, Boolean values, whitespace and ordinary cell errors. [Calc print review](#calc-print-review-of-countblank-rules-2026-12-13), [fixture generator](../scripts/xlsx-rule-fixture.py), [browser tests](../tests/e2e/xlsx-rule-loss.spec.ts).
 
 Calc also reopened and saved the OpenSheet export. An openpyxl readback confirmed that the two supported target rectangles, their formulas and bold styles, and the cell formula that returns empty text survived that save. The two omitted controls stayed absent.
 
