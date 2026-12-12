@@ -8,6 +8,63 @@ import {
 } from '../fixtures/formula-corpus.js';
 import { createWorkbookFile } from '@opensheetjs/core';
 
+test('COUNTBLANK tracks an edited cross-sheet range and its defined name through row insertion', async ({
+  page,
+}) => {
+  await page.goto('/');
+  await expect(page.locator('#scene-select')).toBeEnabled();
+  const result = await page.evaluate(
+    async (fileJSON) => {
+      const app = window.opensheet;
+      await app.load(JSON.parse(fileJSON));
+      const book = app.getWorkbook();
+      const [summary, data] = book.getSheets();
+      const inputs = data.range('A62:A67');
+      await inputs.setValues([[null], [null], [0], [false], [' '], [null]]);
+      await data.range('A63').setFormulas([['IF(B63=0,"",7)']]);
+      await data.range('A67').setFormulas([['1/0']]);
+      await book.setNamedRanges([
+        {
+          id: 'blank-inputs',
+          name: 'InputRows',
+          scopeSheetId: null,
+          target: { sheetId: data.id, range: inputs.bounds },
+        },
+      ]);
+      await summary
+        .range('A1:A3')
+        .setFormulas([
+          ['COUNTBLANK(Data!A62:A67)'],
+          ['COUNTBLANK(InputRows)'],
+          ['IFERROR(COUNTBLANK(A3),99)'],
+        ]);
+      const read = () => summary.range('A1:A3').getValues();
+      const before = await read();
+      await data.range('B63').setValues([[1]]);
+      const edited = await read();
+      await data.insertRows(63);
+      const inserted = await read();
+      await book.undo();
+      const undone = await read();
+      await book.redo();
+      await app.open(book.id);
+      const reopened = await app.getWorkbook().getSheets()[0].range('A1:A3').getValues();
+      return { before, edited, inserted, undone, reopened };
+    },
+    JSON.stringify(
+      createWorkbookFile({ sheets: [{ name: 'Summary' }, { name: 'Data', rows: 100 }] }),
+    ),
+  );
+  const expected = (count: number) => [[count], [count], [{ error: '#CYCLE!' }]];
+  expect(result).toEqual({
+    before: expected(2),
+    edited: expected(1),
+    inserted: expected(2),
+    undone: expected(1),
+    reopened: expected(2),
+  });
+});
+
 test('NUMBERVALUE recalculates currency and percentage text through history and reopen', async ({
   page,
 }) => {

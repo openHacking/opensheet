@@ -1,0 +1,100 @@
+{
+  "schemaVersion": 1,
+  "dateSystem": "1900",
+  "tags": [
+    "count-blank"
+  ],
+  "date": "2026-12-12T18:08:28.906Z",
+  "reader": "LibreOfficeDev 26.8.0.0.alpha0 2c87e51eeaa2b413ff4ae097b2705eea1995d8e5",
+  "sourceCommit": "5708df9f16452144eda4a524ac6b7a520e465639",
+  "sourceDirty": true,
+  "provenance": "Synthetic public formula corpus; expected results hand-authored, cached actual results produced by LibreOffice conversion, decoded by SheetJS. No OpenSheet-generated expected values.",
+  "fixtureSha256": "6858d226a8b13896af9eef86decedca8e73565a5a880e80ee468b236dcf65f40",
+  "sourceWorkbook": "formula-reader-countblank-2026-12-13.source.xlsx",
+  "sourceSha256": "371bde9d40e092d009139462eebc17da135b681514a6f3766fb42b2204d81756",
+  "recalculatedWorkbook": "formula-reader-countblank-2026-12-13.recalculated.xlsx",
+  "recalculatedSha256": "feb7e7fef1566a662fdd04ca82225b42fe12e2a2ffbe3d589d6d998c65eb36d1",
+  "conversionLog": "convert /var/folders/t4/5jpgr2kj5ygcf_9jq59b0ykm0000gn/T/opensheet-reader-jdUHBM/semantics.xlsx as a Calc document -> /private/var/folders/t4/5jpgr2kj5ygcf_9jq59b0ykm0000gn/T/opensheet-reader-jdUHBM/recalculated/semantics.xlsx using filter : Calc MS Excel 2007 XML",
+  "observations": [
+    {
+      "expression": "COUNTBLANK(A1:A7)",
+      "tag": "count-blank",
+      "expected": 2,
+      "actual": 2,
+      "agrees": true,
+      "readerFormula": "COUNTBLANK(A1:A7)"
+    },
+    {
+      "expression": "COUNTBLANK(A6:A4)",
+      "tag": "count-blank",
+      "expected": 2,
+      "actual": 2,
+      "agrees": true,
+      "readerFormula": "COUNTBLANK(A6:A4)"
+    },
+    {
+      "expression": "COUNTBLANK(A4)",
+      "tag": "count-blank",
+      "expected": 1,
+      "actual": 1,
+      "agrees": true,
+      "readerFormula": "COUNTBLANK(A4)"
+    },
+    {
+      "expression": "COUNTBLANK(A5)",
+      "tag": "count-blank",
+      "expected": 1,
+      "actual": 1,
+      "agrees": true,
+      "readerFormula": "COUNTBLANK(A5)"
+    },
+    {
+      "expression": "COUNTBLANK(A6)",
+      "tag": "count-blank",
+      "expected": 0,
+      "actual": 0,
+      "agrees": true,
+      "readerFormula": "COUNTBLANK(A6)"
+    },
+    {
+      "expression": "COUNTBLANK(D1:E5)",
+      "tag": "count-blank",
+      "expected": 1,
+      "actual": 1,
+      "agrees": true,
+      "readerFormula": "COUNTBLANK(D1:E5)"
+    },
+    {
+      "expression": "COUNTBLANK(G1:G5)",
+      "tag": "count-blank",
+      "expected": 0,
+      "actual": 0,
+      "agrees": true,
+      "readerFormula": "COUNTBLANK(G1:G5)"
+    },
+    {
+      "expression": "COUNTBLANK(0)",
+      "tag": "count-blank",
+      "expected": {
+        "error": "#VALUE!"
+      },
+      "actual": {
+        "error": "#VALUE!"
+      },
+      "agrees": true,
+      "readerFormula": "COUNTBLANK(0)"
+    },
+    {
+      "expression": "COUNTBLANK(#REF!)",
+      "tag": "count-blank",
+      "expected": {
+        "error": "#REF!"
+      },
+      "actual": {
+        "error": "#NAME?"
+      },
+      "agrees": false,
+      "readerFormula": "COUNTBLANK(#ref!)"
+    }
+  ]
+}

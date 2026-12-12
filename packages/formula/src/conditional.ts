@@ -9,6 +9,11 @@ export function conditionalPlan(name: string, args: AST[]) {
   const definition = functionDefinition(name);
   if (definition?.evaluation === 'conditional' && !acceptsFunctionArity(definition, args.length))
     fail();
+  if (name === 'COUNTBLANK') {
+    const [argument] = args;
+    if (argument.kind === 'literal') checked(argument.value);
+    return { ranges: [area(argument)], tests: [], values: undefined, count: true, average: false };
+  }
   const count = name.startsWith('COUNT');
   const multiple = name.endsWith('IFS');
   const ranges: Area[] = [],
@@ -41,7 +46,17 @@ export function* conditional(
   work = { remaining: 1_000_000 },
 ): Generator<AST, FormulaValue, FormulaValue> {
   const plan = conditionalPlan(name, args);
-  const predicates = [];
+  const predicates: Array<(value: FormulaValue) => boolean> = [];
+  if (name === 'COUNTBLANK')
+    predicates.push((value) => {
+      if (
+        value &&
+        typeof value === 'object' &&
+        (value.error === '#LIMIT!' || value.error === '#CYCLE!')
+      )
+        fail(value.error);
+      return value === null || value === '';
+    });
   for (const test of plan.tests) predicates.push(criterion(yield test, work));
   const extremum = name === 'MINIFS' ? Math.min : name === 'MAXIFS' ? Math.max : undefined;
   let aggregate: number | undefined;

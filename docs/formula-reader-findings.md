@@ -1,5 +1,11 @@
 # Independent formula reader findings
 
+## Blank cell counts (2026-12-13)
+
+`COUNTBLANK` counts blank cells and empty text from a single cell, a rectangular reference or a defined name. LibreOfficeDev 26.8.0.0.alpha0 agreed on eight of nine cases, including reversed bounds, ordinary cell errors and rejecting a numeric argument. OpenSheet propagated the literal `#REF!` in the ninth case. Calc rewrote the formula to `COUNTBLANK(#ref!)` and returned `#NAME?`. OpenSheet now recognizes lowercase error literals, so both XLSX files recalculate that cell to `#REF!` after their caches expire. Excel execution remains open. [Results](../benchmarks/formula-reader-countblank-2026-12-13.json), [source XLSX](../benchmarks/formula-reader-countblank-2026-12-13.source.xlsx), [Calc save](../benchmarks/formula-reader-countblank-2026-12-13.recalculated.xlsx).
+
+The browser fixture counts a formula that returns empty text, follows its dependencies across worksheets, and checks both a direct reference and a defined name after inserting a row, undoing, redoing and reopening. It also checks that a cycle cannot become a successful count. Reproduce the reader comparison after building with `node scripts/formula-reader.mjs --tag=count-blank --output=NEW.json`. [Browser regression](../tests/e2e/formula.spec.ts).
+
 Run on 2026-10-23 (Asia/Shanghai), using `LibreOfficeDev 26.8.0.0.alpha0 2c87e51eeaa2b413ff4ae097b2705eea1995d8e5`. This is a development build, not evidence for a stable Excel/LibreOffice release support claim.
 
 Evidence: [result JSON](../benchmarks/formula-reader-2026-10-23.json), [synthetic source XLSX](../benchmarks/formula-reader-2026-10-23.source.xlsx), [recalculated XLSX](../benchmarks/formula-reader-2026-10-23.recalculated.xlsx). The JSON records reader version, corpus checksum, input/output SHA-256, conversion log, formulas and cached actual values. Expected values come from the hand-authored corpus; LibreOffice independently produces actual values. SheetJS only constructs the input and decodes the reader output.

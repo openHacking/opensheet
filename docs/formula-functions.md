@@ -42,6 +42,7 @@ Generated from the runtime function registry by `pnpm formula:docs` after buildi
 | SECOND | `SECOND(serial)` | 1–1 | scalar | Second of the time rounded to the nearest second. |
 | SUMIF | `SUMIF(range, criterion, [sumRange])` | 2–3 | conditional | Sum matching numeric cells; optional value range extends from its top-left. |
 | SUMIFS | `SUMIFS(sumRange, criteriaRange, criterion, ...)` | 3–255 (additional pairs) | conditional | Sum numeric cells matching every criterion; shapes must agree. |
+| COUNTBLANK | `COUNTBLANK(range)` | 1–1 | conditional | Count blanks and empty text in a referenced range. |
 | COUNTIF | `COUNTIF(range, criterion)` | 2–2 | conditional | Count matching cells with case-insensitive criteria and escaped wildcards. |
 | COUNTIFS | `COUNTIFS(criteriaRange, criterion, ...)` | 2–254 (additional pairs) | conditional | Count cells matching every criterion; shapes must agree. |
 | AVERAGEIF | `AVERAGEIF(range, criterion, [averageRange])` | 2–3 | conditional | Average matching numeric cells; no numeric matches returns DIV/0. |

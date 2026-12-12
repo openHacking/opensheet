@@ -5,7 +5,7 @@ import type { AST, Reference } from './types.js';
 import { FORMULA_COLUMNS, FORMULA_ROWS } from './reference-bounds.js';
 
 const tokenRE =
-  /\s*("(?:[^"]|"")*"|'(?:[^']|'')*'|#(?:REF!|DIV\/0!|VALUE!|NAME\?|N\/A|NUM!|CYCLE!|LIMIT!)|\$?[A-Za-z]+\$?[1-9]\d*|(?:\d+(?:\.\d*)?|\.\d+)(?:[eE][+-]?\d+)?|[A-Za-z_][A-Za-z_0-9.]*|<=|>=|<>|[+\-*/^&=<>%(),:!])/gy;
+  /\s*("(?:[^"]|"")*"|'(?:[^']|'')*'|#(?:REF!|DIV\/0!|VALUE!|NAME\?|N\/A|NUM!|CYCLE!|LIMIT!)|\$?[A-Za-z]+\$?[1-9]\d*|(?:\d+(?:\.\d*)?|\.\d+)(?:[eE][+-]?\d+)?|[A-Za-z_][A-Za-z_0-9.]*|<=|>=|<>|[+\-*/^&=<>%(),:!])/giy;
 
 export function isFormulaName(name: unknown): name is string {
   return (
@@ -88,7 +88,7 @@ function parse(expression: string, spreadsheet: boolean, allowNames = false): AS
     } else if (t === '+' || t === '-')
       n = { kind: 'unary', op: t, value: expr(spreadsheet ? 6 : 5) };
     else if (t.startsWith('"')) n = { kind: 'literal', value: t.slice(1, -1).replace(/""/g, '"') };
-    else if (t.startsWith('#')) n = { kind: 'literal', value: { error: t } };
+    else if (t.startsWith('#')) n = { kind: 'literal', value: { error: t.toUpperCase() } };
     else if (peek() === '!') {
       next();
       const sheet = t.startsWith("'") ? t.slice(1, -1).replace(/''/g, "'") : t;

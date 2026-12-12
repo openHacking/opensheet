@@ -21,6 +21,18 @@ import {
 } from './fixtures/formula-corpus.js';
 
 describe('independent formula contract corpus', () => {
+  it('validates COUNTBLANK references and exposes exhausted formula work', () => {
+    const read = vi.fn(() => null);
+    expect(evaluateFormula(parseFormula('COUNTBLANK(A1+1)'), read)).toEqual({ error: '#VALUE!' });
+    expect(read).not.toHaveBeenCalled();
+    const formula = parseFormula('IFERROR(COUNTBLANK(A1:A12),99)');
+    expect(evaluateFormula(formula, read, 5)).toEqual({ error: '#LIMIT!' });
+    expect(evaluateFormula(formula, () => ({ error: '#CYCLE!' }))).toEqual({ error: '#CYCLE!' });
+    expect(evaluateFormula(formula, () => ({ error: '#DIV/0!' }))).toBe(0);
+    expect(evaluateFormula(parseFormula('COUNTBLANK(#ref!)'), read)).toEqual({ error: '#REF!' });
+    expect(evaluateFormula(parseFormula('IFNA(#n/a,"#ref!")'), read)).toBe('#ref!');
+  });
+
   it('charges repeated numeric text scans to one budget in both evaluators', async () => {
     const text = '0'.repeat(32767);
     const formula = (count: number) =>

@@ -32,6 +32,38 @@ import { evaluateFormula, parseFormula } from '@opensheetjs/formula';
 import { parseSpreadsheetFormula } from '../packages/formula/src/parser.js';
 import { formulaCorpus } from './fixtures/formula-corpus.js';
 
+it('recalculates and exports COUNTBLANK from independent XLSX files', async () => {
+  const prefix = 'benchmarks/formula-reader-countblank-2026-12-13';
+  const evidence = JSON.parse(readFileSync(`${prefix}.json`, 'utf8'));
+  const cases = formulaCorpus.filter(([, , tag]) => tag === 'count-blank');
+  const expected = cases.map(([, value]) => [value]);
+  expect(evidence.observations.map(({ expression }: { expression: string }) => expression)).toEqual(
+    cases.map(([expression]) => expression),
+  );
+  for (const kind of ['source', 'recalculated'] as const) {
+    const bytes = readFileSync(`${prefix}.${kind}.xlsx`);
+    expect(createHash('sha256').update(bytes).digest('hex')).toBe(evidence[`${kind}Sha256`]);
+    const input = XLSX.read(bytes, { sheetStubs: true });
+    const imported = fromSheetJS(input);
+    expect(imported.report.issues.map(({ code }) => code)).not.toContain(
+      'UNSUPPORTED_FORMULA_FUNCTION',
+    );
+    const book = await new Workbook(imported.file).ready();
+    try {
+      const [sheet] = book.getSheets();
+      await sheet.range('D8').setValues([['Expire reader caches']]);
+      expect(await sheet.range(`B1:B${cases.length}`).getValues()).toEqual(expected);
+      const output = writeXlsx(await book.toNativeJSON(), XLSX);
+      const saved = XLSX.read(output.bytes).Sheets.Semantics;
+      expect(cases.map((_, index) => saved[`B${index + 1}`].f)).toEqual(
+        cases.map((_, index) => input.Sheets.Semantics[`B${index + 1}`].f),
+      );
+    } finally {
+      await book.deleteStorage();
+    }
+  }
+});
+
 it('recalculates and exports all scalar predicates from independent XLSX evidence', async () => {
   const prefix = 'benchmarks/formula-reader-predicates-2026-12-05';
   const evidence = JSON.parse(readFileSync(`${prefix}.json`, 'utf8'));

@@ -823,6 +823,15 @@ export const formulaCorpus: ReadonlyArray<readonly [string, FormulaValue, string
   ['IF(TRUE)', { error: '#VALUE!' }, 'arity'],
   ['ABS(1,2)', { error: '#VALUE!' }, 'arity'],
   ['UNSUPPORTED(A1:A7)', { error: '#NAME?' }, 'unsupported'],
+  ['COUNTBLANK(A1:A7)', 2, 'count-blank'],
+  ['COUNTBLANK(A6:A4)', 2, 'count-blank'],
+  ['COUNTBLANK(A4)', 1, 'count-blank'],
+  ['COUNTBLANK(A5)', 1, 'count-blank'],
+  ['COUNTBLANK(A6)', 0, 'count-blank'],
+  ['COUNTBLANK(D1:E5)', 1, 'count-blank'],
+  ['COUNTBLANK(G1:G5)', 0, 'count-blank'],
+  ['COUNTBLANK(0)', { error: '#VALUE!' }, 'count-blank'],
+  ['COUNTBLANK(#REF!)', { error: '#REF!' }, 'count-blank'],
 ];
 
 export const date1904Corpus: ReadonlyArray<readonly [string, FormulaValue, string]> = [

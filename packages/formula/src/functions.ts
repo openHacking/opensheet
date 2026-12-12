@@ -271,6 +271,14 @@ const definitionsInput: ReadonlyArray<
     { repeatPair: true },
   ],
   [
+    'COUNTBLANK',
+    1,
+    1,
+    'COUNTBLANK(range)',
+    'conditional',
+    'Count blanks and empty text in a referenced range.',
+  ],
+  [
     'COUNTIF',
     2,
     2,
