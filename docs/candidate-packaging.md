@@ -73,13 +73,15 @@ The December 20 review records 155 added names and 43 changed declarations again
 
 The very-hidden worksheet review adds a visibility getter and extends the hide command to preserve the third state. The published archive pins, package versions, export paths and peer ranges match the worksheet view review. The installed consumer checks the two sheet methods and generated workbook schemas. The historical fixture verifies old-reader rejection and successful reexport after clearing the state. [Very hidden worksheet review](../benchmarks/api-surface-0.1.1-to-0.2.0-dev.0-2026-12-20-very-hidden.json) · [Local rehearsal](../benchmarks/release-very-hidden-2026-12-20.json).
 
-The screen heading review adds the two worksheet heading methods, their command and the native view field. Candidate exports and peer dependencies retain the existing paths and requirements. The historical gate verifies old-reader rejection for hidden headings and successful imports of fresh backups after restoring them. [Current reviewed report](../benchmarks/api-surface-0.1.1-to-0.2.0-dev.0-2026-12-20-screen-headings.json) · [Local rehearsal](../benchmarks/release-screen-headings-2026-12-20.json).
+The screen heading review adds the two worksheet heading methods, their command and the native view field. Candidate exports and peer dependencies retain the existing paths and requirements. The historical gate verifies old-reader rejection for hidden headings and successful imports of fresh backups after restoring them. [Screen headings review](../benchmarks/api-surface-0.1.1-to-0.2.0-dev.0-2026-12-20-screen-headings.json) · [Local rehearsal](../benchmarks/release-screen-headings-2026-12-20.json).
+
+The worksheet zoom review adds the two worksheet zoom methods, an optional renderer session zoom and its getter, and the native zoom field and command. The installed consumer also verifies the applied zoom after XLSX reimport. [Current reviewed report](../benchmarks/api-surface-0.1.1-to-0.2.0-dev.0-2026-12-20-sheet-zoom.json) · [Local rehearsal](../benchmarks/release-sheet-zoom-2026-12-20.json).
 
 Run the same gate after building from the repository root.
 
 ```sh
 node scripts/release-pack-acceptance.mjs benchmarks/NEW_RELEASE.json \
-  --api-review=benchmarks/api-surface-0.1.1-to-0.2.0-dev.0-2026-12-20-screen-headings.json
+  --api-review=benchmarks/api-surface-0.1.1-to-0.2.0-dev.0-2026-12-20-sheet-zoom.json
 ```
 
 To review intentional changes, pack the new candidate into a fresh archive directory. Record the comparison to a new file using the existing report's published digest pins.
@@ -118,7 +120,7 @@ The workspace CI job runs the historical workbook rehearsal against the same can
 
 Chromium, Firefox and WebKit exercise one historical workbook per engine. The checks cover values, cross-sheet formulas, formatting and history on upgrade, guarded copy to schema 6, transactional aborts, rejection of schema-6 JSON and OSB6 by the old reader, and rollback by reopening the retained source with undo and redo. Physical crashes and in-place downgrades remain outside this gate. [Fixture and assertions](../scripts/historical-upgrade-acceptance.mjs).
 
-The worksheet metadata cases cover saved print settings and, independently, a tab color, hidden gridlines, formula display, hidden zero values, hidden row and column headings and very hidden visibility. The candidate verifies each schema-3 JSON and OSB3 backup. Published 0.1.1 rejects each import with `INVALID_ARGUMENT` and preserves the target's IndexedDB records, revision, value and redo. Clearing the tested property in the candidate and exporting fresh backups lets 0.1.1 import the data again from both formats. Keep the original backup to retain the worksheet settings. [Native format policy](adr/0001-native-format-versions.md).
+The worksheet metadata cases cover saved print settings and, independently, a tab color, hidden gridlines, formula display, hidden zero values, hidden row and column headings, a saved worksheet zoom and very hidden visibility. The candidate verifies each schema-3 JSON and OSB3 backup. Published 0.1.1 rejects each import with `INVALID_ARGUMENT` and preserves the target's IndexedDB records, revision, value and redo. Clearing the tested property in the candidate and exporting fresh backups lets 0.1.1 import the data again from both formats. Keep the original backup to retain the worksheet settings. [Native format policy](adr/0001-native-format-versions.md).
 
 From the repository root, build the workspace and install the Playwright browsers before running the gate with a fresh report path.
 
@@ -126,7 +128,7 @@ From the repository root, build the workspace and install the Playwright browser
 pnpm build
 pnpm exec playwright install chromium firefox webkit
 node scripts/release-pack-acceptance.mjs benchmarks/NEW_RELEASE.json \
-  --api-review=benchmarks/api-surface-0.1.1-to-0.2.0-dev.0-2026-12-20-screen-headings.json \
+  --api-review=benchmarks/api-surface-0.1.1-to-0.2.0-dev.0-2026-12-20-sheet-zoom.json \
   --historical-upgrade
 ```
 
@@ -141,7 +143,7 @@ The workspace CI job installs the staged candidate archives through these consum
 | React and Vue with Vite | Development, production and hydration for each framework in Chromium, Firefox and WebKit. |
 | Plain Vite | Production build under a subpath with strict CSP, keyboard edits, reload, native JSON backup and restore, and recovery from a missing workbook ID in all three browsers. |
 | esbuild | Editor with CSS and strict CSP, the headless example with an explicit Worker URL, and the installed workbook command contract in all three browsers. |
-| esbuild lazy XLSX | Both the adapter and SheetJS remain outside the initial graph. The three browsers check request timing, strict CSP and two byte-level XLSX round trips with integer formulas, hidden row and column headings, and frozen panes. |
+| esbuild lazy XLSX | Both the adapter and SheetJS remain outside the initial graph. The three browsers check request timing, strict CSP and two byte-level XLSX round trips with integer formulas, hidden row and column headings, frozen panes and saved zoom. |
 
 Each browser fixture installs into a separate consumer and checks its input archive SHA-256 digests before installation. The release report records the fixture report digests after checking the archive inventories and the complete result matrix. CI retains the reports and lockfiles in the `release-consumer` artifact. The separate Node utility acceptance job step exercises native reads and frozen reinstall. [CI workflow](../.github/workflows/ci.yml), [Node utility scenarios](node-usage.md#verify-installed-packages).
 
@@ -176,7 +178,7 @@ Use `--release-evidence` to carry the named build report, installed consumer rep
 pnpm build
 node scripts/clean-build-acceptance.mjs benchmarks/NEW_CLEAN.json --commit=REF
 node scripts/release-pack-acceptance.mjs benchmarks/NEW_CONSUMER.json \
-  --api-review=benchmarks/api-surface-0.1.1-to-0.2.0-dev.0-2026-12-20-screen-headings.json \
+  --api-review=benchmarks/api-surface-0.1.1-to-0.2.0-dev.0-2026-12-20-sheet-zoom.json \
   --historical-upgrade --browser-consumers
 node scripts/create-candidate-artifacts.mjs artifacts/NEW_CANDIDATE \
   benchmarks/NEW_CLEAN.json benchmarks/NEW_CONSUMER.json --release-evidence

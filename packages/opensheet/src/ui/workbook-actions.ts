@@ -463,6 +463,56 @@ export class WorkbookActions {
             payload: { sheetId: id, visible: !headers },
           }),
         ),
+        ctx.item('Worksheet zoom…', () => {
+          const form = document.createElement('form');
+          form.className = 'sort-form os-appearance-form';
+          const label = document.createElement('label');
+          label.textContent = 'Zoom (%)';
+          const field = document.createElement('input');
+          field.type = 'number';
+          field.min = '50';
+          field.max = '200';
+          field.step = '1';
+          field.required = true;
+          const current =
+            ctx.grid.selection.sheetId === id ? ctx.grid.getZoom() : ctx.grid.getSessionZoom();
+          field.value = String(sheet.getViewZoom() ?? Math.round(current * 100));
+          label.append(field);
+          const status = document.createElement('p');
+          status.setAttribute('role', 'alert');
+          const save = document.createElement('button');
+          save.type = 'submit';
+          save.textContent = 'Save';
+          const clear = document.createElement('button');
+          clear.type = 'submit';
+          clear.formNoValidate = true;
+          clear.textContent = 'Clear saved zoom';
+          form.append(label, status, save, clear);
+          form.onsubmit = async (event) => {
+            event.preventDefault();
+            try {
+              ctx.check(true);
+              save.disabled = clear.disabled = field.disabled = true;
+              await ctx.book.execute({
+                protocolVersion: 1,
+                commandId: crypto.randomUUID(),
+                workbookId: ctx.book.id,
+                baseRevision: ctx.revision,
+                type: 'core.sheet.viewZoom',
+                payload: {
+                  sheetId: id,
+                  percent: event.submitter === clear ? null : field.valueAsNumber,
+                },
+              });
+              form.closest('dialog')?.close();
+            } catch (error) {
+              status.textContent = error instanceof Error ? error.message : String(error);
+              save.disabled = clear.disabled = field.disabled = false;
+            }
+          };
+          ctx.feedback.modal(`Worksheet zoom — ${sheet.name}`, form);
+          field.focus();
+        }),
         ctx.item('Tab color…', () => {
           const form = document.createElement('form');
           form.className = 'sort-form os-appearance-form';

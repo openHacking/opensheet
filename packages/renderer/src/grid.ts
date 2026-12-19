@@ -38,6 +38,11 @@ type PaintWait = {
   reject: (error: unknown) => void;
 };
 
+function checkedZoom(value: number) {
+  if (!Number.isFinite(value)) throw new OpenSheetError('INVALID_ARGUMENT', 'Zoom must be finite');
+  return Math.max(0.5, Math.min(2, value));
+}
+
 export class CanvasGrid {
   readonly element: HTMLDivElement;
   readonly scroller: HTMLDivElement;
@@ -85,7 +90,9 @@ export class CanvasGrid {
     anchor: { row: number; column: number };
     focus: { row: number; column: number };
   };
-  private zoom = 1;
+  private zoom: number;
+  private sessionZoom: number;
+  private savedZoom?: number;
   private headerAnchor?: Exclude<GridTarget, { kind: 'cell' }>;
   private headerFit?: AbortController;
   private headerResize: HeaderResize;
@@ -96,6 +103,9 @@ export class CanvasGrid {
     private options: GridOptions = {},
   ) {
     this.sheetId = book.getSheets().find((s) => !book.sheetData(s.id).hidden)!.id;
+    this.sessionZoom = checkedZoom(options.initialZoom ?? 1);
+    this.savedZoom = book.sheetData(this.sheetId).zoomScale;
+    this.zoom = this.savedZoom === undefined ? this.sessionZoom : this.savedZoom / 100;
     this.selectionState = new GridSelection(
       { sheetId: this.sheetId, startRow: 0, startColumn: 0, endRow: 1, endColumn: 1 },
       (id) => book.sheetData(id).merges,
@@ -387,6 +397,7 @@ export class CanvasGrid {
         if (restoreFocus) this.focus();
       }
       const sh = book.sheetData(this.sheetId);
+      if (sh.zoomScale !== this.savedZoom) this.adoptSheetZoom(sh.zoomScale);
       if (
         !commit.commands.length ||
         sh.filter ||
@@ -472,16 +483,24 @@ export class CanvasGrid {
     this.schedule();
   }
   setZoom(value: number) {
-    if (!Number.isFinite(value))
-      throw new OpenSheetError('INVALID_ARGUMENT', 'Zoom must be finite');
+    const zoom = checkedZoom(value);
     this.headerResize.cancel();
-    this.zoom = Math.max(0.5, Math.min(2, value));
+    this.sessionZoom = zoom;
+    this.zoom = zoom;
     this.layoutState.dirty = true;
     if (this.cellEditor.isEditing) this.positionEditor();
     this.schedule();
   }
   getZoom() {
     return this.zoom;
+  }
+  getSessionZoom() {
+    return this.sessionZoom;
+  }
+  private adoptSheetZoom(percent: number | undefined) {
+    this.savedZoom = percent;
+    this.zoom = percent === undefined ? this.sessionZoom : percent / 100;
+    this.layoutState.dirty = true;
   }
   setSheet(id: string) {
     if (this.activateSheet(id))
@@ -493,6 +512,7 @@ export class CanvasGrid {
     if (this.book.sheetData(id).hidden)
       throw new OpenSheetError('INVALID_ARGUMENT', 'Show the hidden sheet before opening it');
     if (this.cellEditor.isEditing && !this.finishEditing()) return false;
+    if (id !== this.sheetId) this.adoptSheetZoom(this.book.sheetData(id).zoomScale);
     this.sheetId = id;
     this.selectionState.resetMerges();
     this.scroller.scrollTop = 0;

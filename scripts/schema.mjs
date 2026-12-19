@@ -105,6 +105,8 @@ writeFileSync(
       'setZerosVisible',
       'getHeadersVisible',
       'setHeadersVisible',
+      'getViewZoom',
+      'setViewZoom',
     ],
     commands: Object.keys(core.commandSchemas),
     errors: documentedErrorCodes(),

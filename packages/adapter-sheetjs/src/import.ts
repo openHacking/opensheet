@@ -467,6 +467,7 @@ function convertSheetJS(
     if (structure?.showFormulas === true) sh.showFormulas = true;
     if (structure?.showZeros === false) sh.showZeros = false;
     if (structure?.showRowColHeaders === false) sh.showRowColHeaders = false;
+    if (typeof structure?.zoomScale === 'number') sh.zoomScale = structure.zoomScale;
     if (Object.keys(print).length) {
       sh.printSettings = print;
       add(r, {

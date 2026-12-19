@@ -743,6 +743,11 @@
           "showRowColHeaders": {
             "type": "boolean"
           },
+          "zoomScale": {
+            "type": "integer",
+            "minimum": 50,
+            "maximum": 200
+          },
           "tabColor": {
             "type": "string",
             "minLength": 7,

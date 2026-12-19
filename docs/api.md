@@ -175,6 +175,8 @@ Use `sheet.setTabColor('#105b98')` to set the worksheet tab accent and `sheet.se
 
 Use `sheet.setZerosVisible(false)` to hide numeric zero values in the worksheet grid and `sheet.getZerosVisible()` to read the setting. The worksheet tab menu exposes the same undoable setting. Text, nonzero values formatted as zero, and formulas in formula view remain visible. Print uses the formatted cell values.
 
+Use `sheet.setViewZoom(percent)` to save a worksheet zoom from 50% to 200% in whole percentages. Read the saved percentage with `sheet.getViewZoom()` or pass `null` to clear it. The worksheet tab menu offers the same setting. It is restored when a worksheet opens, and native backups and XLSX retain it. `CanvasGrid.setZoom(scale)` changes the current view and the editor session’s fallback without creating a workbook edit. Worksheets with a saved zoom use it when activated again.
+
 Use `sheet.setHeadersVisible(false)` to hide row and column headings for a worksheet and `sheet.getHeadersVisible()` to read the setting. The worksheet tab menu applies the same undoable change. The grid reclaims the heading space, and cell addresses remain available through the address box and the active cell’s accessible text. Printed headings follow the separately saved print settings.
 
 Use `sheet.setGridLinesVisible(false)` to hide screen gridlines on one worksheet and `sheet.getGridLinesVisible()` to read the setting. Gridlines are visible by default. The tab menu exposes the same undoable setting. Cell borders and frozen dividers remain visible, and printed gridlines follow the worksheet's print settings.

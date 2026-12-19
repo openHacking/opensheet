@@ -183,6 +183,12 @@ export function writeXlsx(
       .map(({ name }) => name),
   );
   const patchedHeaders = new Set<string>();
+  const zoomViews = new Map(
+    input.sheets.flatMap(({ zoomScale, name }) =>
+      zoomScale === undefined ? [] : [[name, zoomScale] as const],
+    ),
+  );
+  const patchedZoomViews = new Set<string>();
   const conditionals = new Map<
     string,
     { id: string; plan: ReturnType<typeof planConditionalExport> }
@@ -261,6 +267,20 @@ export function writeXlsx(
         message: available
           ? 'Worksheet row and column headings written to XLSX'
           : 'Worksheet row and column headings could not be written to XLSX',
+        sheetId: sheet.id,
+      });
+    }
+    for (const sheet of input.sheets) {
+      if (!zoomViews.has(sheet.name)) continue;
+      const available = status === 'preflight' || patchedZoomViews.has(sheet.name);
+      add(report, {
+        code: available ? 'XLSX_VIEW_ZOOM_EXPORTED' : 'XLSX_VIEW_ZOOM_NOT_EXPORTED',
+        feature: 'worksheet-view-zoom',
+        action: available ? 'preserved' : 'dropped',
+        severity: available ? 'info' : 'warning',
+        message: available
+          ? 'Worksheet zoom written to XLSX'
+          : 'Worksheet zoom could not be written to XLSX',
         sheetId: sheet.id,
       });
     }
@@ -435,6 +455,7 @@ export function writeXlsx(
     !formulaViews.size &&
     !hiddenZeros.size &&
     !hiddenHeaders.size &&
+    !zoomViews.size &&
     !printSettings.size &&
     !baseStyles.hasTargets()
   )
@@ -496,6 +517,7 @@ export function writeXlsx(
     !formulaViews.size &&
     !hiddenZeros.size &&
     !hiddenHeaders.size &&
+    !zoomViews.size &&
     !printSettings.size
   )
     return { bytes: original, report: complete(prepared.report, 'skipped') };
@@ -534,6 +556,7 @@ export function writeXlsx(
     const showFormulas = formulaViews.has(name);
     const hideZeros = hiddenZeros.has(name);
     const hideHeaders = hiddenHeaders.has(name);
+    const zoom = zoomViews.get(name);
     if (
       !freeze &&
       !validation &&
@@ -545,11 +568,12 @@ export function writeXlsx(
       !hideGridLines &&
       !showFormulas &&
       !hideZeros &&
-      !hideHeaders
+      !hideHeaders &&
+      zoom === undefined
     )
       continue;
     let xml = styled ?? generatedXml(files, path);
-    if (freeze || hideGridLines || showFormulas || hideZeros || hideHeaders) {
+    if (freeze || hideGridLines || showFormulas || hideZeros || hideHeaders || zoom !== undefined) {
       const index = xml.indexOf(needle);
       const available = index >= 0 && xml.indexOf(needle, index + needle.length) < 0;
       if (freeze && !available)
@@ -559,7 +583,8 @@ export function writeXlsx(
           (hideGridLines ? ' showGridLines="0"' : '') +
           (showFormulas ? ' showFormulas="1"' : '') +
           (hideZeros ? ' showZeros="0"' : '') +
-          (hideHeaders ? ' showRowColHeaders="0"' : '');
+          (hideHeaders ? ' showRowColHeaders="0"' : '') +
+          (zoom === undefined ? '' : ` zoomScale="${zoom}" zoomScaleNormal="${zoom}"`);
         xml =
           xml.slice(0, index) +
           (freeze
@@ -571,6 +596,7 @@ export function writeXlsx(
         if (showFormulas) patchedFormulaViews.add(name);
         if (hideZeros) patchedZeroViews.add(name);
         if (hideHeaders) patchedHeaders.add(name);
+        if (zoom !== undefined) patchedZoomViews.add(name);
       }
     }
     if (validation || conditional) {

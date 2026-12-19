@@ -84,6 +84,14 @@ export function setSheetHeaders(snapshot: WorkbookSnapshot, id: string, visible:
   return true;
 }
 
+export function setSheetViewZoom(snapshot: WorkbookSnapshot, id: string, percent: number | null) {
+  const sheet = sheetFor(snapshot, id);
+  if ((sheet.zoomScale ?? null) === percent) return false;
+  if (percent === null) delete sheet.zoomScale;
+  else sheet.zoomScale = percent;
+  return true;
+}
+
 export function sheetsCommand(s: WorkbookSnapshot, command: Command): void {
   const p = command.payload as any; // Validated before dispatch.
   if (command.type === 'core.sheet.add') {
@@ -139,6 +147,9 @@ export function sheetsCommand(s: WorkbookSnapshot, command: Command): void {
       break;
     case 'core.sheet.headers':
       setSheetHeaders(s, sh.id, p.visible);
+      break;
+    case 'core.sheet.viewZoom':
+      setSheetViewZoom(s, sh.id, p.percent);
       break;
     case 'core.sheet.tabColor':
       setSheetTabColor(s, sh.id, p.color);

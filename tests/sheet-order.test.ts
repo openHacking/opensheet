@@ -83,6 +83,37 @@ it('stores the formula view independently of calculated values and skips no-op w
   }
 });
 
+it('persists exact worksheet zoom through history and native backups', async () => {
+  const book = await createWorkbook({ sheets: [{ name: 'Summary' }, { name: 'Rates' }] });
+  try {
+    const [summary, rates] = book.getSheets();
+    await summary.setViewZoom(135);
+    expect(summary.getViewZoom()).toBe(135);
+    expect(rates.getViewZoom()).toBeUndefined();
+    expect(await book.undo()).toBe(true);
+    const revision = book.revision;
+    await expect(summary.setViewZoom(null)).resolves.toBeUndefined();
+    for (const value of [49, 201, 125.5])
+      await expect(summary.setViewZoom(value)).rejects.toMatchObject({ code: 'INVALID_ARGUMENT' });
+    expect(book.revision).toBe(revision);
+    expect(await book.redo()).toBe(true);
+    await rates.setViewZoom(100);
+    const parts: BlobPart[] = [];
+    for await (const part of book.streamBinary()) parts.push(part as BlobPart);
+    const restored = await createWorkbook();
+    try {
+      await restored.importBinary(new Blob(parts));
+      expect(restored.getSheets().map((sheet) => sheet.getViewZoom())).toEqual([135, 100]);
+      await restored.importJSON(await book.toNativeJSON());
+      expect(restored.getSheets().map((sheet) => sheet.getViewZoom())).toEqual([135, 100]);
+    } finally {
+      await restored.deleteStorage();
+    }
+  } finally {
+    await book.deleteStorage();
+  }
+});
+
 it('persists screen headings independently of print settings and preserves redo on a no-op', async () => {
   const book = await createWorkbook({ sheets: [{ name: 'Summary' }, { name: 'Rates' }] });
   try {

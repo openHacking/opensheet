@@ -126,7 +126,7 @@ it('does not import panes with invalid scroll positions, namespaces or multiple 
 it('imports LibreOffice freeze and gridline settings while reporting selected tabs', () => {
   const base = frozen(2, 3, 'C4');
   const view =
-    'workbookViewId="0" showFormulas="false" showGridLines="false" showRowColHeaders="true" showZeros="true" rightToLeft="false" tabSelected="true" showOutlineSymbols="true" defaultGridColor="true" view="normal" topLeftCell="A1" colorId="64" zoomScale="100" zoomScaleNormal="100" zoomScalePageLayoutView="100"';
+    'workbookViewId="0" showFormulas="false" showGridLines="false" showRowColHeaders="true" showZeros="true" rightToLeft="false" tabSelected="true" showOutlineSymbols="true" defaultGridColor="true" view="normal" topLeftCell="A1" colorId="64" zoomScale="125" zoomScaleNormal="100" zoomScalePageLayoutView="100"';
   const input = workbook(
     base.replace('workbookViewId="0"', view),
     '<worksheet xmlns="' + main + '"><sheetData/></worksheet>',
@@ -134,6 +134,7 @@ it('imports LibreOffice freeze and gridline settings while reporting selected ta
   const result = fromSheetJS(input);
   expect(result.file.sheets[1].freeze).toEqual({ rows: 3, columns: 2 });
   expect(result.file.sheets[1].showGridLines).toBe(false);
+  expect(result.file.sheets[1].zoomScale).toBe(125);
   expect(result.report.issues).not.toContainEqual(
     expect.objectContaining({ code: 'WORKSHEET_PANE_UNSUPPORTED' }),
   );
@@ -146,7 +147,7 @@ it('imports LibreOffice freeze and gridline settings while reporting selected ta
   for (const [before, after] of [
     ['showGridLines="false"', 'showGridLines="no"'],
     ['rightToLeft="false"', 'rightToLeft="true"'],
-    ['zoomScale="100"', 'zoomScale="125"'],
+    ['zoomScale="125"', 'zoomScale="401"'],
     ['topLeftCell="A1"', 'topLeftCell="B2"'],
     ['workbookViewId="0"', 'workbookViewId="0" constructor="x"'],
   ]) {

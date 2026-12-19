@@ -6,6 +6,7 @@ import {
   address,
   parseAddress,
   parseRange,
+  sheetSchema,
   type CellStyle,
   type FilterCriterion,
   type Rect,
@@ -1686,6 +1687,11 @@ function importableFreeze(tag: string): { freeze: Freeze; scrolled: boolean } | 
   };
 }
 
+function worksheetZoom(value: string | undefined) {
+  if (value === undefined || !/^\+?\d{1,10}$/.test(value)) return;
+  return Number(value);
+}
+
 /** Neutral view settings seen in independently saved files do not change pane geometry. */
 function neutralSheetView(view: Map<string, string>): boolean {
   const neutral: Record<string, readonly string[]> = {
@@ -1700,14 +1706,22 @@ function neutralSheetView(view: Map<string, string>): boolean {
     view: ['normal'],
     topLeftCell: ['A1'],
     colorId: ['64'],
-    zoomScale: ['100'],
-    zoomScaleNormal: ['100'],
-    zoomScalePageLayoutView: ['100'],
     tabSelected: ['true', 'false', '0', '1'],
   };
   return (
     view.get('workbookViewId') === '0' &&
-    [...view].every(([key, value]) => Object.hasOwn(neutral, key) && neutral[key].includes(value))
+    [...view].every(([key, value]) => {
+      if (
+        key === 'zoomScale' ||
+        key === 'zoomScaleNormal' ||
+        key === 'zoomScalePageLayoutView' ||
+        key === 'zoomScaleSheetLayoutView'
+      ) {
+        const zoom = worksheetZoom(value);
+        return zoom === 0 ? key !== 'zoomScale' : zoom !== undefined && zoom >= 10 && zoom <= 400;
+      }
+      return Object.hasOwn(neutral, key) && neutral[key].includes(value);
+    })
   );
 }
 
@@ -1725,19 +1739,21 @@ export type WorksheetStructure = {
   showFormulas?: boolean | null;
   showZeros?: boolean | null;
   showRowColHeaders?: boolean | null;
+  zoomScale?: number | null;
 };
 
 function inspectWorksheetViewFlags(xml: string) {
   const keys = ['showGridLines', 'showFormulas', 'showZeros', 'showRowColHeaders'] as const;
-  const flags: Pick<WorksheetStructure, (typeof keys)[number]> = {};
+  const flags: Pick<WorksheetStructure, (typeof keys)[number] | 'zoomScale'> = {};
   for (const match of xml.matchAll(/<(?:[\w.-]+:)?sheetView(?=[\s/>])[^<>]*/g)) {
+    if (/\szoomScale\s*=/.test(match[0])) flags.zoomScale = null;
     for (const attribute of match[0].matchAll(
       /\s(showGridLines|showFormulas|showZeros|showRowColHeaders)\s*=/g,
     )) {
       flags[attribute[1] as (typeof keys)[number]] = null;
     }
   }
-  if (keys.every((key) => flags[key] === undefined)) return;
+  if (flags.zoomScale === undefined && keys.every((key) => flags[key] === undefined)) return;
   const root = directXmlChildren(
     xml,
     'worksheet',
@@ -1763,6 +1779,12 @@ function inspectWorksheetViewFlags(xml: string) {
     (fields.get('view') ?? 'normal') !== 'normal'
   )
     return flags;
+  if (flags.zoomScale === null) {
+    const parsed = sheetSchema.shape.zoomScale
+      .unwrap()
+      .safeParse(worksheetZoom(fields.get('zoomScale')));
+    if (parsed.success) flags.zoomScale = parsed.data;
+  }
   for (const key of keys) {
     if (flags[key] === undefined) continue;
     const value = fields.get(key);
@@ -2093,6 +2115,19 @@ export function reportWorksheetStructure(
       message: mapped
         ? 'Worksheet row and column headings imported'
         : 'Worksheet row and column headings could not be imported',
+      sheetId,
+    });
+  }
+  if (structure.zoomScale !== undefined && structure.zoomScale !== 100) {
+    const mapped = !!sheetId && typeof structure.zoomScale === 'number';
+    add(report, {
+      code: mapped ? 'XLSX_VIEW_ZOOM_IMPORTED' : 'XLSX_VIEW_ZOOM_DROPPED',
+      feature: 'worksheet-view-zoom',
+      action: mapped ? 'preserved' : 'dropped',
+      severity: mapped ? 'info' : 'warning',
+      message: mapped
+        ? 'Worksheet zoom imported'
+        : 'Worksheet zoom requires a verified normal view and a percentage from 50 to 200',
       sheetId,
     });
   }

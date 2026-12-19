@@ -41,9 +41,15 @@ test('screen headings move the grid origin and round-trip independently of print
     expect(rect.y).toBeCloseTo(origin.y, 0);
     await editor.press('Escape');
   };
-  const toggle = async (item: string) => {
+  const toggle = async (visible: boolean) => {
+    const name = visible ? 'Show row and column headings' : 'Hide row and column headings';
     await tabs.getByRole('button', { name: 'Options for Summary' }).click();
-    await page.getByRole('menuitem', { name: item, exact: true }).click();
+    await page.getByRole('menuitem', { name, exact: true }).click();
+    await page.waitForFunction(
+      (visible) =>
+        window.opensheet.getWorkbook().getSheetByName('Summary')!.getHeadersVisible() === visible,
+      visible,
+    );
     await ready();
   };
 
@@ -72,7 +78,7 @@ test('screen headings move the grid origin and round-trip independently of print
   await click(135, 43);
   await expect(active).toHaveText('B2: 30');
   if (browserName === 'chromium') await canvas.screenshot({ path: info.outputPath('hidden.png') });
-  await toggle('Show row and column headings');
+  await toggle(true);
   await click(60, 42);
   await expect(active).toHaveText('A1: 10');
   await measureEditor(48, 30);
@@ -88,7 +94,7 @@ test('screen headings move the grid origin and round-trip independently of print
     return [undone, summary.getHeadersVisible(), rates.getHeadersVisible()];
   });
   expect(states).toEqual([false, true, true]);
-  await toggle('Hide row and column headings');
+  await toggle(false);
   await tabs.getByRole('tab', { name: 'Rates' }).click();
   await click(60, 42);
   await expect(active).toHaveText('A1: 3');

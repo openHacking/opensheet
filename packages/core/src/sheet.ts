@@ -174,6 +174,15 @@ export class Sheet {
       payload: { sheetId: this.id, visible },
     });
   }
+  getViewZoom(): number | undefined {
+    return this.workbook.sheetData(this.id).zoomScale;
+  }
+  setViewZoom(percent: number | null) {
+    return this.workbook.execute({
+      type: 'core.sheet.viewZoom',
+      payload: { sheetId: this.id, percent },
+    });
+  }
   setGridLinesVisible(visible: boolean) {
     return this.workbook.execute({
       type: 'core.sheet.gridLines',

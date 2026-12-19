@@ -6,6 +6,7 @@ export type GridTarget =
 
 export type GridOptions = {
   readOnly?: boolean;
+  initialZoom?: number;
   onContextMenu?: (target: GridTarget, point: { x: number; y: number }) => void;
   preserveContextFocus?: () => boolean;
   onSelection?: (selection: Selection) => void;

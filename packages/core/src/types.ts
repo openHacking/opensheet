@@ -103,6 +103,7 @@ export const sheetSchema = z.object({
   showFormulas: z.boolean().optional(),
   showZeros: z.boolean().optional(),
   showRowColHeaders: z.boolean().optional(),
+  zoomScale: z.number().int().min(50).max(200).optional(),
   tabColor: z
     .string()
     .length(7)

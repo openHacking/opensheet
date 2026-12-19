@@ -3620,6 +3620,11 @@
                 "showRowColHeaders": {
                   "type": "boolean"
                 },
+                "zoomScale": {
+                  "type": "integer",
+                  "minimum": 50,
+                  "maximum": 200
+                },
                 "tabColor": {
                   "type": "string",
                   "minLength": 7,
@@ -3870,6 +3875,45 @@
           "required": [
             "sheetId",
             "visible"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "additionalProperties": false
+    },
+    {
+      "type": "object",
+      "required": [
+        "type",
+        "payload"
+      ],
+      "properties": {
+        "type": {
+          "const": "core.sheet.viewZoom"
+        },
+        "payload": {
+          "$schema": "https://json-schema.org/draft/2020-12/schema",
+          "type": "object",
+          "properties": {
+            "sheetId": {
+              "type": "string"
+            },
+            "percent": {
+              "anyOf": [
+                {
+                  "type": "integer",
+                  "minimum": 50,
+                  "maximum": 200
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            }
+          },
+          "required": [
+            "sheetId",
+            "percent"
           ],
           "additionalProperties": false
         }

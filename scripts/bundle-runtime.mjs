@@ -26,13 +26,19 @@ try {
   await sheet.range('A2:B2').setFormulas([['GCD(A1:B1)','LCM(A1:B1)']]);
   await sheet.setHeadersVisible(false);
   await sheet.setFreeze(1,1);
+  await sheet.setViewZoom(135);
   await app.ready();
   window.demo = {app,book};
   const readState = async (book) => {
     const sheet = book.getSheets()[0];
     return {
       values: await sheet.range('A1:D2').getValues(),
-      view: { headersVisible: sheet.getHeadersVisible(), freeze: book.sheetData(sheet.id).freeze },
+      view: {
+        headersVisible: sheet.getHeadersVisible(),
+        freeze: book.sheetData(sheet.id).freeze,
+        savedZoom: sheet.getViewZoom(),
+        gridZoom: app.getGrid().getZoom(),
+      },
     };
   };
   document.querySelector('#convert').onclick = async () => {
@@ -198,7 +204,15 @@ try {
           [6, 8, 14, 3],
           [2, 24, null, null],
         ];
-        const state = { values, view: { headersVisible: false, freeze: { rows: 1, columns: 1 } } };
+        const state = {
+          values,
+          view: {
+            headersVisible: false,
+            freeze: { rows: 1, columns: 1 },
+            savedZoom: 135,
+            gridZoom: 1.35,
+          },
+        };
         assert.deepEqual(before.values, values);
         assert.equal(before.height, 500);
         assert.equal(before.stylesheets, 1);

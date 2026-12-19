@@ -116,7 +116,9 @@
     "getZerosVisible",
     "setZerosVisible",
     "getHeadersVisible",
-    "setHeadersVisible"
+    "setHeadersVisible",
+    "getViewZoom",
+    "setViewZoom"
   ],
   "commands": [
     "core.workbook.namedRanges",
@@ -153,6 +155,7 @@
     "core.sheet.formulaView",
     "core.sheet.zeroView",
     "core.sheet.headers",
+    "core.sheet.viewZoom",
     "core.sheet.tabColor",
     "core.sheet.rename",
     "core.sheet.freeze",

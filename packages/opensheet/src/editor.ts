@@ -351,7 +351,7 @@ export class OpenSheet {
     return this.book;
   }
   private attach(book: Workbook) {
-    const zoom = this.grid?.getZoom() ?? 1;
+    const initialZoom = this.grid?.getSessionZoom();
     this.book = book;
     const read =
       this.options.mode === 'read' || book.metadata.extensions['opensheet.readOnly'] === true;
@@ -360,6 +360,7 @@ export class OpenSheet {
     this.formulaBar.setReadOnly(readonly);
     this.workbookActions.dismissMenu();
     this.grid = new CanvasGrid(this.viewport, book, {
+      initialZoom,
       onContextMenu:
         this.options.contextMenu === false
           ? undefined
@@ -402,7 +403,6 @@ export class OpenSheet {
       this.formulaBar.focusAddress();
     };
     grid.element.addEventListener('keydown', goToAddress);
-    if (zoom !== 1) this.grid.setZoom(zoom);
     const stopCommit = book.onCommit((c) => {
       this.tabsView.render();
       this.updateSelection();

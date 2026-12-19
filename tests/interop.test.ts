@@ -225,6 +225,79 @@ it('reports zero visibility loss on object-only and unsupported XLSX export path
   );
 });
 
+it('round-trips the worksheet zoom alongside other view flags and frozen panes', () => {
+  const source = readFileSync('benchmarks/xlsx-worksheet-zoom-2026-12-20/source.xlsx');
+  const options = { bookFiles: true, sheetStubs: true };
+  const input: SheetJSWorkbook = XLSX.read(source, options);
+  const { file, report } = fromSheetJSWithRules(input);
+  const view = {
+    zoomScale: 135,
+    showRowColHeaders: false,
+    showGridLines: false,
+    freeze: { rows: 1, columns: 1 },
+  };
+  expect(file.sheets[0]).toMatchObject(view);
+  expect(file.sheets.map((sheet) => sheet.zoomScale)).toEqual([135, 100, undefined]);
+  expect(report.issues).toContainEqual(
+    expect.objectContaining({ code: 'XLSX_VIEW_ZOOM_IMPORTED', action: 'preserved' }),
+  );
+  const written = writeXlsx(file, XLSX);
+  expect(written.report.issues).toContainEqual(
+    expect.objectContaining({ code: 'XLSX_VIEW_ZOOM_EXPORTED', action: 'preserved' }),
+  );
+  const converted = fromSheetJSWithRules(XLSX.read(written.bytes, options)).file;
+  expect(converted.sheets[0]).toMatchObject(view);
+  expect(converted.sheets.map((sheet) => sheet.zoomScale)).toEqual([135, 100, undefined]);
+
+  const part = input.files!['xl/worksheets/sheet1.xml'];
+  const xml = new TextDecoder().decode(part.content);
+  const outsideEditorRange = xml.replace('zoomScale="135"', 'zoomScale="300"');
+  const malformed = xml.replace('zoomScale="135"', 'zoomScale="1e2"');
+  const ambiguous = xml.replace('</sheetViews>', '<sheetView workbookViewId="1"/></sheetViews>');
+  for (const changed of [outsideEditorRange, malformed, ambiguous]) {
+    expect(changed).not.toBe(xml);
+    part.content = new TextEncoder().encode(changed);
+    const invalid = fromSheetJSWithRules(input);
+    expect(invalid.file.sheets[0].zoomScale).toBeUndefined();
+    if (changed === outsideEditorRange) expect(invalid.file.sheets[0].freeze).toEqual(view.freeze);
+    expect(invalid.report.issues).toContainEqual(
+      expect.objectContaining({ code: 'XLSX_VIEW_ZOOM_DROPPED', action: 'dropped' }),
+    );
+    expect(() => fromSheetJSWithRules(input, { unsupported: 'strict' })).toThrow(
+      expect.objectContaining({ code: 'UNSUPPORTED_FEATURE' }),
+    );
+  }
+  const saved = readFileSync('benchmarks/xlsx-worksheet-zoom-2026-12-20/edited-calc.xlsx');
+  const calc = fromSheetJSWithRules(XLSX.read(saved, options)).file;
+  expect(calc.sheets.map((sheet) => sheet.zoomScale)).toEqual([160, 100, 100]);
+  expect(calc.sheets[0].freeze).toEqual(view.freeze);
+});
+
+it('discloses worksheet zoom loss when the export path cannot write worksheet XML', () => {
+  const file = createWorkbookFile();
+  file.sheets[0].zoomScale = 100;
+  const strict = { unsupported: 'strict' } as const;
+  const written = writeXlsx(file, XLSX, strict);
+  expect(
+    fromSheetJSWithRules(XLSX.read(written.bytes, { bookFiles: true }), strict).file.sheets[0]
+      .zoomScale,
+  ).toBe(100);
+  const lost = expect.objectContaining({ code: 'XLSX_VIEW_ZOOM_NOT_EXPORTED', action: 'dropped' });
+  expect(toSheetJS(file).report.issues).toContainEqual(lost);
+  expect(() => toSheetJS(file, strict)).toThrow(
+    expect.objectContaining({ code: 'UNSUPPORTED_FEATURE' }),
+  );
+  const compressed = {
+    ...XLSX,
+    write: (workbook: XLSX.WorkBook) =>
+      XLSX.write(workbook, { type: 'array', bookType: 'xlsx', compression: true }),
+  };
+  expect(writeXlsx(file, compressed).report.issues).toContainEqual(lost);
+  expect(() => writeXlsx(file, compressed, strict)).toThrow(
+    expect.objectContaining({ code: 'UNSUPPORTED_FEATURE' }),
+  );
+});
+
 it('round-trips worksheet screen headings with frozen panes and separate print headings', () => {
   const source = readFileSync('benchmarks/xlsx-worksheet-headings-2026-12-20/source.xlsx');
   const options = { bookFiles: true, sheetStubs: true };

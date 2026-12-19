@@ -1,0 +1,217 @@
+{
+  "scope": "Local macOS arm64 release compatibility rehearsal for saved worksheet zoom",
+  "startedAt": "2026-12-19T21:28:34.390Z",
+  "node": "v22.19.0",
+  "source": {
+    "algorithm": "sha256-path-length-content-v1",
+    "files": 519,
+    "sha256": "08b769578f650c21e6d3ec3d857ac6d080aa97971be097348f4c8a3d11b493ed"
+  },
+  "archives": [
+    {
+      "file": "adapter-sheetjs.tgz",
+      "version": "0.2.0-dev.0",
+      "sha256": "e1c73d3ec306831026c5fd7793514205dd6028b85611c869cc2f4a9e343efa47"
+    },
+    {
+      "file": "core.tgz",
+      "version": "0.2.0-dev.0",
+      "sha256": "46f9b43a72174530e56205ee30fc818a79d2245cb060b2405915c8c94a5ccffa"
+    },
+    {
+      "file": "formats.tgz",
+      "version": "0.2.0-dev.0",
+      "sha256": "1136947aa72042d0396aea6a9e8af98ba4e49e0f56e5384f3df552db9abe560b"
+    },
+    {
+      "file": "formula.tgz",
+      "version": "0.2.0-dev.0",
+      "sha256": "48b2591cf12cb8df14aee4481e35217e25b386300cb112e8c71bd4fceda31279"
+    },
+    {
+      "file": "opensheet.tgz",
+      "version": "0.2.0-dev.0",
+      "sha256": "bd71c289ec5ead9cb5de278aff91c8488ad1762e585635c786f94c40d3b9b0f2"
+    },
+    {
+      "file": "plugin-sdk.tgz",
+      "version": "0.2.0-dev.0",
+      "sha256": "81b04bf874e866cf1627a5a1c0a1b7156e04d94ed0b740ec220314b32803440f"
+    },
+    {
+      "file": "react.tgz",
+      "version": "0.2.0-dev.0",
+      "sha256": "3b319e6605fe7673a9e03fbfd20219ad89753f1553f6af82429e771a02909668"
+    },
+    {
+      "file": "renderer.tgz",
+      "version": "0.2.0-dev.0",
+      "sha256": "8041f99b261b870bad0fd1136811b925051d0bd7b7b2ed32992258486dc8d164"
+    },
+    {
+      "file": "testing.tgz",
+      "version": "0.2.0-dev.0",
+      "sha256": "09e06f1fd124af364f8a09cfa000a91faf49996f060ba3a6620742eabd126d5d"
+    },
+    {
+      "file": "vue.tgz",
+      "version": "0.2.0-dev.0",
+      "sha256": "22b4a292879d9a7f0a5cfc88b24b140646c7da2e741cbe7b0077980b46b8e1d2"
+    }
+  ],
+  "reviewedAPI": {
+    "file": "api-surface-0.1.1-to-0.2.0-dev.0-2026-12-20-sheet-zoom.json",
+    "sha256": "10368d87fee31b27653629c0213d35b0f6e600c1e14ead964fe140a7e6b4b2db"
+  },
+  "installedContract": {
+    "manifestSha256": "b6961276764e2426b88f1bd34d5c15a9e24a22520855b85e9cb7c03a0ba325cd",
+    "schemaHashes": {
+      "schemas/workbook.schema.json": "821680dfb9e825324becc6aab71254ef9c3f4c38d9c09a420d62b60f37a685ee",
+      "schemas/workbook-validation.schema.json": "f66b427c8d35459afa105c8d80a7572b99a03ce6e75f0296a01c09b07c934679",
+      "schemas/workbook-conditional.schema.json": "d126af41dd02564cf82f0f45a921e8817a3874f70746b7c656ba668642228b5f",
+      "schemas/workbook-named-ranges.schema.json": "5b0232742ecdd42bfafd4bf51087ed1a520e0c8a191a35980d0e54b56445a018",
+      "schemas/commands.schema.json": "388955e8ed122b6e328afc8f0a331583d3c852377d4cd3507ea7b83dd442f44f"
+    },
+    "commands": 43,
+    "sheetMethods": 21,
+    "importedPackages": 10,
+    "typescript": "passed"
+  },
+  "historical": {
+    "publishedVersion": "0.1.1",
+    "publishedCoreSha256": "335770053ca5be85497d7fa1373d7e2e0e195009a9aa9aeba2dfc5f070e8bf3a",
+    "candidate": {
+      "coreSha256": "46f9b43a72174530e56205ee30fc818a79d2245cb060b2405915c8c94a5ccffa",
+      "formulaSha256": "48b2591cf12cb8df14aee4481e35217e25b386300cb112e8c71bd4fceda31279"
+    },
+    "reportSha256": "3ff1466e2e3e05f3794e1ba318743397274f8416584690b72ba963a8ed5d75bd",
+    "results": [
+      {
+        "engine": "chromium",
+        "browser": "153.0.8010.12",
+        "zoomScale": {
+          "schema": 3,
+          "osb": "OSB\u0003",
+          "settings": 135,
+          "rejected": {
+            "json": "INVALID_ARGUMENT",
+            "binary": "INVALID_ARGUMENT"
+          },
+          "storesUnchanged": true,
+          "revisionUnchanged": true,
+          "value": "before",
+          "redo": true,
+          "redone": "after",
+          "afterClearing": {
+            "json": [
+              [
+                7,
+                5,
+                12
+              ]
+            ],
+            "binary": [
+              [
+                7,
+                5,
+                12
+              ]
+            ]
+          }
+        }
+      },
+      {
+        "engine": "firefox",
+        "browser": "155.0",
+        "zoomScale": {
+          "schema": 3,
+          "osb": "OSB\u0003",
+          "settings": 135,
+          "rejected": {
+            "json": "INVALID_ARGUMENT",
+            "binary": "INVALID_ARGUMENT"
+          },
+          "storesUnchanged": true,
+          "revisionUnchanged": true,
+          "value": "before",
+          "redo": true,
+          "redone": "after",
+          "afterClearing": {
+            "json": [
+              [
+                7,
+                5,
+                12
+              ]
+            ],
+            "binary": [
+              [
+                7,
+                5,
+                12
+              ]
+            ]
+          }
+        }
+      },
+      {
+        "engine": "webkit",
+        "browser": "26.6",
+        "zoomScale": {
+          "schema": 3,
+          "osb": "OSB\u0003",
+          "settings": 135,
+          "rejected": {
+            "json": "INVALID_ARGUMENT",
+            "binary": "INVALID_ARGUMENT"
+          },
+          "storesUnchanged": true,
+          "revisionUnchanged": true,
+          "value": "before",
+          "redo": true,
+          "redone": "after",
+          "afterClearing": {
+            "json": [
+              [
+                7,
+                5,
+                12
+              ]
+            ],
+            "binary": [
+              [
+                7,
+                5,
+                12
+              ]
+            ]
+          }
+        }
+      }
+    ]
+  },
+  "browserConsumers": {
+    "framework": {
+      "passed": true,
+      "cases": 18,
+      "reportSha256": "e8b7e77a8eff2168cd067d76cc3fb68ee4265ca9a84fb7372eb6b557639d913d"
+    },
+    "esbuild": {
+      "passed": true,
+      "cases": 3,
+      "reportSha256": "e8736c3e28fa780bb4834aab7f22209bca6978589c7491fa09a4f1826cd32474"
+    },
+    "vite": {
+      "passed": true,
+      "cases": 3,
+      "reportSha256": "ce234553752199beb53e7cc050c1d97e249d42523d713d86fc5abf0ae60426ff"
+    },
+    "lazy-xlsx": {
+      "passed": true,
+      "cases": 3,
+      "reportSha256": "8dfd7853669bafe661066ee256a293a5409817542f11515bd3794358d6267806",
+      "reopenedZoomPercent": 135
+    }
+  },
+  "finishedAt": "2026-12-19T21:32:52.943Z"
+}

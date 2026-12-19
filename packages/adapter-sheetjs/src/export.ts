@@ -394,6 +394,15 @@ export function buildSheetJS(
         message: 'Worksheet row and column headings requires XLSX byte export',
         sheetId: id,
       });
+    if (!preserveWorksheetXml && sh.zoomScale !== undefined)
+      add(r, {
+        code: 'XLSX_VIEW_ZOOM_NOT_EXPORTED',
+        feature: 'worksheet-view-zoom',
+        action: 'dropped',
+        severity: 'warning',
+        message: 'Worksheet zoom requires XLSX byte export',
+        sheetId: id,
+      });
     const hasFreeze = sh.freeze.rows > 0 || sh.freeze.columns > 0;
     const freezeDropped =
       hasFreeze &&

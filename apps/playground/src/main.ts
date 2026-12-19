@@ -28,7 +28,24 @@ const app = createOpenSheet({
 app.use(sumPlugin);
 const workbench = createWorkbench();
 const stopFeatureGuide = bindFeatureGuide(app, feedback.notice);
+const refreshZoom = () => {
+  const zoom = app.getGrid()?.getZoom();
+  if (zoom === undefined) return;
+  const select = $<HTMLSelectElement>('zoom');
+  const current = select.querySelector('option[data-current-zoom]');
+  const match = Array.from(select.options).find((option) => Number(option.value) === zoom);
+  if (match) {
+    if (current !== match) current?.remove();
+    select.value = match.value;
+  } else {
+    current?.remove();
+    const option = new Option(`${Number((zoom * 100).toFixed(2))}%`, String(zoom), false, true);
+    option.dataset.currentZoom = '';
+    select.add(option);
+  }
+};
 const refresh = () => {
+  refreshZoom();
   const showGuide = state.currentScene === 'features' && !state.importedWorkbook;
   $('feature-guide').hidden = !showGuide;
   $('scene-insights').hidden = showGuide;
@@ -82,6 +99,7 @@ const stopDraft = app.on('editor:draft', () => {
 });
 const stopPersistence = app.on('workbook:persistence', (value) => {
   pendingWrites = value.pending;
+  refreshZoom();
   showPersistence(value, state, app.hasDraft, app.getWorkbook().canRequestWriteLock);
 });
 const stopSelection = app.on('selection:changed', refresh);
