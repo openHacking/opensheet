@@ -21,6 +21,28 @@ import {
 } from './fixtures/formula-corpus.js';
 
 describe('independent formula contract corpus', () => {
+  it('stops ranking a large reference at the calculation budget in both evaluators', async () => {
+    const expression = 'RANK.AVG(2,A1:Z100000)';
+    const read = vi.fn(() => 2);
+    expect(evaluateFormula(parseFormula(expression), read, 10)).toEqual({ error: '#LIMIT!' });
+    expect(read).toHaveBeenCalledTimes(8);
+
+    const readAsync = vi.fn(async (_sheet: string, rowId: number, columnId: number) => ({
+      rowId,
+      columnId,
+      input:
+        columnId === 26
+          ? { type: 'formula' as const, expression }
+          : { type: 'number' as const, value: 2 },
+    }));
+    const calculation = new AsyncCalculation(readAsync, () => undefined);
+    expect(await calculation.value('sheet', 0, 26, undefined, { remaining: 16 })).toEqual({
+      error: '#LIMIT!',
+    });
+    expect(readAsync.mock.calls.length).toBeGreaterThan(1);
+    expect(readAsync.mock.calls.length).toBeLessThanOrEqual(16);
+  });
+
   it('keeps generated A1 qualifiers parseable when a sheet name starts with a cell address', () => {
     const names = ['Q1.Overview', 'Sheet2X', 'XFD1048576', 'Sheet2', "O'Brien"];
     for (const sheet of names) {

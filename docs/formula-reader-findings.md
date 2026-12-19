@@ -1,5 +1,13 @@
 # Independent formula reader findings
 
+## Numeric ranking and ties (2026-12-20)
+
+The ranking corpus covers ties at both ends of the order, rectangular and reversed references, omitted and nonzero order, numeric coercion, missing matches and errors. Chromium, Firefox and WebKit exercise a named range, scores on both sides of a storage page boundary, cross-sheet updates, undo, redo, reopen and XLSX round trips. All 21 related browser cases passed. [Formula corpus](../tests/fixtures/formula-corpus.ts) · [Browser test](../tests/e2e/xlsx-rank.spec.ts).
+
+LibreOfficeDev 26.8.0.0.alpha0 agrees in 24 of 27 cases. It treats logical true as 1 in both a scalar list and a referenced list, and returns `#VALUE!` for the tested list consisting of one numeric-text cell. OpenSheet skips logical values and text in all three cases and returns `#N/A`. Calc preserved the `_xlfn.RANK.EQ` and `_xlfn.RANK.AVG` spellings, the legacy function's unprefixed spelling and the tested empty order slot. Excel desktop remains untested. [Comparison report](../benchmarks/formula-reader-rank-2026-12-20-1900.json) · [Source workbook](../benchmarks/formula-reader-rank-2026-12-20-1900.source.xlsx) · [Calc save](../benchmarks/formula-reader-rank-2026-12-20-1900.recalculated.xlsx).
+
+After building, reproduce with `node scripts/formula-reader.mjs --tag=rank --soffice=/path/to/soffice --output=NEW.json`.
+
 ## Cell address text (2026-12-20)
 
 The `ADDRESS` corpus checks A1 and R1C1 anchors, column boundaries, signed relative offsets, numeric coercion, optional arguments and sheet qualifiers. Chromium, Firefox and WebKit verify recalculation from a cross-sheet edit, history, reopen, and XLSX export and import. All 51 related browser cases passed. [Formula corpus](../tests/fixtures/formula-corpus.ts) · [Browser test](../tests/e2e/xlsx-address.spec.ts).

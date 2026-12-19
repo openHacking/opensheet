@@ -80,6 +80,9 @@ Generated from the runtime function registry by `pnpm formula:docs` after buildi
 | MINIFS | `MINIFS(minRange, criteriaRange, criterion, ...)` | 3–253 (additional pairs) | conditional | Find the smallest numeric cell matching every criterion. Returns zero without numeric matches. |
 | MAXIFS | `MAXIFS(maxRange, criteriaRange, criterion, ...)` | 3–253 (additional pairs) | conditional | Find the largest numeric cell matching every criterion. Returns zero without numeric matches. |
 | ADDRESS | `ADDRESS(row_num, column_num, [abs_num], [a1], [sheet_text])` | 2–5 | scalar | Return A1 or R1C1 address text with optional anchors and a sheet qualifier. |
+| RANK | `RANK(number, ref, [order])` | 2–3 | lookup | Return the first rank in a numerical list. Nonzero order ranks ascending. |
+| RANK.EQ | `RANK.EQ(number, ref, [order])` | 2–3 | lookup | Return the first rank occupied by equal values. |
+| RANK.AVG | `RANK.AVG(number, ref, [order])` | 2–3 | lookup | Return the average of the ranks occupied by equal values. |
 | INDEX | `INDEX(range, row, [column])` | 2–3 | lookup | Return one cell; positive scalar indices only. |
 | MATCH | `MATCH(value, vector, [matchType])` | 2–3 | lookup | Exact/wildcard or ordered approximate match. A missing match type defaults to 1; an empty slot uses 0. |
 | VLOOKUP | `VLOOKUP(value, table, column, [approximate])` | 3–4 | lookup | Exact/wildcard or ordered approximate match. A missing option defaults to approximate; an empty slot uses exact. |

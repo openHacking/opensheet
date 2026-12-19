@@ -228,12 +228,12 @@ const switchInteropMessage =
 
 function callInteropRisk(
   expression: string,
-  functionName: string,
+  names: readonly string[],
   risky: (args: AST[]) => boolean,
 ): boolean {
   if (
     ![...functionNames(expression)].some(
-      ({ name, start }) => name === functionName && isStandaloneFunction(expression, start),
+      ({ name, start }) => names.includes(name) && isStandaloneFunction(expression, start),
     )
   )
     return false;
@@ -247,7 +247,7 @@ function callInteropRisk(
   while (pending.length) {
     const node = pending.pop()!;
     if (node.kind === 'call') {
-      if (node.name === functionName && risky(node.args)) return true;
+      if (names.includes(node.name) && risky(node.args)) return true;
       pending.push(...node.args);
     } else if (node.kind === 'binary') pending.push(node.left, node.right);
     else if (node.kind === 'unary') pending.push(node.value);
@@ -258,7 +258,7 @@ function callInteropRisk(
 function chooseInteropRisk(expression: string): boolean {
   return (
     /CHOOSE\s*\(/i.test(expression) &&
-    callInteropRisk(expression, 'CHOOSE', (args) => args.some(mayYieldArray))
+    callInteropRisk(expression, ['CHOOSE'], (args) => args.some(mayYieldArray))
   );
 }
 const chooseInteropMessage =
@@ -267,7 +267,7 @@ const chooseInteropMessage =
 function addressInteropRisk(expression: string): boolean {
   return (
     /ADDRESS\s*\(/i.test(expression) &&
-    callInteropRisk(expression, 'ADDRESS', ([row, column, mode, style, sheet]) => {
+    callInteropRisk(expression, ['ADDRESS'], ([row, column, mode, style, sheet]) => {
       if ((row && mayYieldArray(row)) || (column && mayYieldArray(column))) return true;
       if (sheet && (sheet.kind !== 'literal' || (sheet.value !== null && sheet.value !== '')))
         return true;
@@ -290,6 +290,22 @@ function addressInteropRisk(expression: string): boolean {
 }
 const addressInteropMessage =
   'Spreadsheet applications may differ on ADDRESS qualifiers, relative R1C1 offsets, anchor modes, blank options or range arguments.';
+
+function rankInteropRisk(expression: string): boolean {
+  return (
+    /RANK(?:\.(?:EQ|AVG))?\s*\(/i.test(expression) &&
+    callInteropRisk(expression, ['RANK', 'RANK.EQ', 'RANK.AVG'], ([, source]) => {
+      if (!source || ['range', 'ref', 'name'].includes(source.kind)) return false;
+      return (
+        (source.kind === 'literal' && typeof source.value === 'boolean') ||
+        (source.kind === 'call' && ['TRUE', 'FALSE'].includes(source.name)) ||
+        mayYieldArray(source)
+      );
+    })
+  );
+}
+const rankInteropMessage =
+  'Spreadsheet applications may rank logical values or evaluate array operands differently.';
 
 function textDelimiterInteropRisk(expression: string): boolean {
   if (!/TEXT(?:BEFORE|AFTER)\s*\(/i.test(expression)) return false;
@@ -664,6 +680,14 @@ export function importCell(
       'approximated',
       address(row, col),
     );
+  if (formula && rankInteropRisk(formula))
+    issue(
+      'XLSX_RANK_IMPORT_INTEROP',
+      'numeric-ranking-semantics',
+      rankInteropMessage,
+      'approximated',
+      address(row, col),
+    );
   if (formula && textDelimiterInteropRisk(formula))
     issue(
       'XLSX_TEXT_DELIMITER_IMPORT_INTEROP',
@@ -900,6 +924,16 @@ export function exportCell(
         code: 'XLSX_ADDRESS_EXPORT_INTEROP',
         feature: 'address-text-semantics',
         message: addressInteropMessage,
+        action: 'approximated',
+        severity: 'warning',
+        sheetId: id,
+        address: address(row, col),
+      });
+    if (rankInteropRisk(v.expression))
+      add(r, {
+        code: 'XLSX_RANK_EXPORT_INTEROP',
+        feature: 'numeric-ranking-semantics',
+        message: rankInteropMessage,
         action: 'approximated',
         severity: 'warning',
         sheetId: id,

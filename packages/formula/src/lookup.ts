@@ -11,12 +11,35 @@ const vectorCell = (range: Area, index: number) =>
 const optionalArgument = (arg: AST | undefined) =>
   arg?.kind === 'literal' && arg.value === null ? undefined : arg;
 
+function* rank(average: boolean, args: AST[]): Generator<AST, FormulaValue, FormulaValue> {
+  const target = number(yield args[0]);
+  const source = args[1];
+  const range = source.kind === 'range' ? area(source) : undefined;
+  const ascending = args[2] !== undefined && number(yield args[2]) !== 0;
+  let before = 0;
+  let ties = 0;
+  const count = (value: FormulaValue) => {
+    checked(value);
+    if (typeof value !== 'number') return;
+    if (value === target) ties++;
+    else if (ascending ? value < target : value > target) before++;
+  };
+  if (range) {
+    for (let row = 0; row < range.rows; row++)
+      for (let column = 0; column < range.columns; column++) count(yield cell(range, row, column));
+  } else count(yield source);
+  if (ties === 0) return fail('#N/A');
+  return before + 1 + (average ? (ties - 1) / 2 : 0);
+}
+
 /** Scalar lookup profile. Iteration retains only the current best candidate. */
 export function* lookup(
   name: string,
   args: AST[],
   work = { remaining: 1_000_000 },
 ): Generator<AST, FormulaValue, FormulaValue> {
+  if (name === 'RANK' || name === 'RANK.EQ' || name === 'RANK.AVG')
+    return yield* rank(name === 'RANK.AVG', args);
   if (name === 'INDEX') {
     const range = area(args[0]);
     let row = Math.trunc(number(yield args[1])),

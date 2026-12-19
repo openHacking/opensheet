@@ -23,7 +23,7 @@ Unreleased 0.2.0-dev.0 development candidate. The [generated function reference]
 
 ## Text and boolean function profile
 
-The registry now contains 136 functions, including zero-argument `TRUE()`/`FALSE()` and `LEFT`, `RIGHT`, `MID`, `LEN`, `TRIM`, `UPPER`, `LOWER`, `PROPER`, `T`, `N`, `EXACT`, `NUMBERVALUE`, `UNICODE`, `UNICHAR`, `CLEAN`, `SUBSTITUTE`, `REPLACE`, `REPT`, `FIND`, `SEARCH`, `TEXTBEFORE`, `TEXTAFTER`, `CONCAT`, `TEXTJOIN`.
+The registry now contains 139 functions, including zero-argument `TRUE()`/`FALSE()` and `LEFT`, `RIGHT`, `MID`, `LEN`, `TRIM`, `UPPER`, `LOWER`, `PROPER`, `T`, `N`, `EXACT`, `NUMBERVALUE`, `UNICODE`, `UNICHAR`, `CLEAN`, `SUBSTITUTE`, `REPLACE`, `REPT`, `FIND`, `SEARCH`, `TEXTBEFORE`, `TEXTAFTER`, `CONCAT`, `TEXTJOIN`.
 
 - Character positions and lengths count Unicode code points, not UTF-16 units or grapheme clusters. Supplementary emoji count once; combining marks and variation selectors count separately. Legacy Excel compatibility modes may differ.
 - Text-producing functions cap output at 32,767 UTF-16 code units and return `#VALUE!` above that limit. `LEN` can inspect longer input. Range joins stream without retaining an item array, including empty ranges; work budgets still apply.
@@ -136,6 +136,12 @@ SUMIF/SUMIFS, COUNTIF/COUNTIFS, AVERAGEIF/AVERAGEIFS and MINIFS/MAXIFS share a s
 - Criteria length is limited to 32,767 UTF-16 units. Conditional aggregates and lookups within one formula expression share a one-million-unit text budget: criterion and compared string lengths are charged in UTF-16 units, including wildcard compilation and normalization, and wildcard traversal consumes additional steps. Exhaustion returns `#LIMIT!`, including for nested calls and non-wildcard comparisons over enough long strings; this is a resource limit, not an Excel compatibility rule. Separately evaluated referenced cells have their own budget, so this is not a total workbook CPU bound. The matcher does not compile user text into a regular expression. Existing evaluator reference-work limits also apply. Range values are not materialized into an array.
 
 This is the explicit supported coercion/error profile; per-reader differences remain tracked. Tests cover mixed inputs, no match, escaped wildcards, invalid shapes, bounded work, projected dependency edits, undo/redo, row insertion and persistence reopen. Microsoft [SUMIF](https://support.microsoft.com/en-us/excel/functions/sumif-function) and [AVERAGEIFS](https://support.microsoft.com/en-us/excel/functions/averageifs-function) were consulted on 2026-10-23; their broader reader-specific coercion details are not assumed identical to this profile.
+
+## Numeric ranking
+
+`RANK` and `RANK.EQ` return the first rank occupied by a value. `RANK.AVG` averages the positions occupied by equal values. With scores of 10, 5, 5 and 2, the fives rank 2 or 2.5 respectively. Omitted or zero order ranks the largest value first. Any nonzero order ranks the smallest value first. [Microsoft RANK.EQ](https://support.microsoft.com/en-us/excel/functions/rank-eq-function) · [Microsoft RANK.AVG](https://support.microsoft.com/en-us/excel/functions/rank-avg-function).
+
+Both evaluators stream a rectangular reference or evaluate a scalar list input. Ranks compare numeric values exactly and skip blanks, logical values and text in the list, including numeric text. The target and order use ordinary scalar numeric coercion. A missing numeric match returns `#N/A`. Errors in arguments or referenced cells propagate, and scans consume the existing calculation budget. XLSX writes `RANK.EQ` and `RANK.AVG` with `_xlfn.` prefixes and reports detectable logical or array operands. [Reader findings](formula-reader-findings.md#numeric-ranking-and-ties-2026-12-20).
 
 ## Address text
 

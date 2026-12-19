@@ -15,6 +15,7 @@ This candidate is not a stable release and has not been published to npm. Review
 - Classify scalar values and spreadsheet errors with `TYPE` and `ERROR.TYPE`. The local file review recalculates the type of a formula result after import.
 - Select a scalar result by position with `CHOOSE`. Only the selected choice is evaluated, and XLSX conversion flags potentially range-valued arguments.
 - Generate A1 or R1C1 address text with `ADDRESS`, including absolute and mixed anchors and optional sheet qualifiers.
+- Rank numeric values with `RANK`, `RANK.EQ` and `RANK.AVG`, including ascending order and average ranks for ties.
 - Add native file verification, binary and JSON streaming, safer import boundaries, compatibility reporting and additional XLSX metadata handling.
 - Preserve very hidden worksheets through native backups and XLSX round trips. The editor’s show menu lists ordinary hidden worksheets.
 - Save worksheet zoom independently of the editor session’s temporary scale. Native backups and supported XLSX views retain the setting.

@@ -1,0 +1,280 @@
+{
+  "schemaVersion": 1,
+  "dateSystem": "1900",
+  "tags": [
+    "rank"
+  ],
+  "date": "2026-12-19T23:19:04.770Z",
+  "reader": "LibreOfficeDev 26.8.0.0.alpha0 2c87e51eeaa2b413ff4ae097b2705eea1995d8e5",
+  "sourceCommit": "6b49b7e39ee5202744d0550a49c571294041d311",
+  "sourceDirty": true,
+  "provenance": "Synthetic public formula corpus; expected results hand-authored, cached actual results produced by LibreOffice conversion, decoded by SheetJS. No OpenSheet-generated expected values.",
+  "fixtureSha256": "ac611ac4cd205800b4847fb5f773ec2b3cf63783cf2796f2fb466f59d2d643dd",
+  "sourceWorkbook": "formula-reader-rank-2026-12-20-1900.source.xlsx",
+  "sourceSha256": "98bbe0e091fc26acaa7e3ba17abd47b447320654a97adfad128597fad3415388",
+  "recalculatedWorkbook": "formula-reader-rank-2026-12-20-1900.recalculated.xlsx",
+  "recalculatedSha256": "9faa937bfc49ee86ba6fd99e4b7e5098a26d0627e771698295ebc33c68ff7fcc",
+  "conversionLog": "convert /var/folders/t4/5jpgr2kj5ygcf_9jq59b0ykm0000gn/T/opensheet-reader-T68SdH/semantics.xlsx as a Calc document -> /private/var/folders/t4/5jpgr2kj5ygcf_9jq59b0ykm0000gn/T/opensheet-reader-T68SdH/recalculated/semantics.xlsx using filter : Calc MS Excel 2007 XML",
+  "observations": [
+    {
+      "expression": "RANK(2,G1:G5)",
+      "tag": "rank",
+      "expected": 3,
+      "actual": 3,
+      "agrees": true,
+      "readerFormula": "RANK(2,G1:G5)"
+    },
+    {
+      "expression": "RANK.EQ(2,G1:G5)",
+      "tag": "rank",
+      "expected": 3,
+      "actual": 3,
+      "agrees": true,
+      "readerFormula": "RANK.EQ(2,G1:G5)"
+    },
+    {
+      "expression": "RANK.AVG(2,G1:G5)",
+      "tag": "rank",
+      "expected": 3.5,
+      "actual": 3.5,
+      "agrees": true,
+      "readerFormula": "RANK.AVG(2,G1:G5)"
+    },
+    {
+      "expression": "RANK.EQ(2,G1:G5,-2)",
+      "tag": "rank",
+      "expected": 2,
+      "actual": 2,
+      "agrees": true,
+      "readerFormula": "RANK.EQ(2,G1:G5,-2)"
+    },
+    {
+      "expression": "RANK.AVG(2,G1:G5,0.25)",
+      "tag": "rank",
+      "expected": 2.5,
+      "actual": 2.5,
+      "agrees": true,
+      "readerFormula": "RANK.AVG(2,G1:G5,0.25)"
+    },
+    {
+      "expression": "RANK(2,G1:G5,)",
+      "tag": "rank",
+      "expected": 3,
+      "actual": 3,
+      "agrees": true,
+      "readerFormula": "RANK(2,G1:G5,)"
+    },
+    {
+      "expression": "RANK.EQ(2,G1:G5,TRUE)",
+      "tag": "rank",
+      "expected": 2,
+      "actual": 2,
+      "agrees": true,
+      "readerFormula": "RANK.EQ(2,G1:G5,TRUE())"
+    },
+    {
+      "expression": "RANK.AVG(2,G5:G1,\"1\")",
+      "tag": "rank",
+      "expected": 2.5,
+      "actual": 2.5,
+      "agrees": true,
+      "readerFormula": "RANK.AVG(2,G5:G1,\"1\")"
+    },
+    {
+      "expression": "RANK(\"2\",G1:G5)",
+      "tag": "rank",
+      "expected": 3,
+      "actual": 3,
+      "agrees": true,
+      "readerFormula": "RANK(\"2\",G1:G5)"
+    },
+    {
+      "expression": "RANK.AVG(A3,G1:G5,A4)",
+      "tag": "rank",
+      "expected": 3.5,
+      "actual": 3.5,
+      "agrees": true,
+      "readerFormula": "RANK.AVG(A3,G1:G5,A4)"
+    },
+    {
+      "expression": "RANK(A4,G1:G5)",
+      "tag": "rank",
+      "expected": {
+        "error": "#N/A"
+      },
+      "actual": {
+        "error": "#N/A"
+      },
+      "agrees": true,
+      "readerFormula": "RANK(A4,G1:G5)"
+    },
+    {
+      "expression": "RANK.AVG(3,G1:G5)",
+      "tag": "rank",
+      "expected": {
+        "error": "#N/A"
+      },
+      "actual": {
+        "error": "#N/A"
+      },
+      "agrees": true,
+      "readerFormula": "RANK.AVG(3,G1:G5)"
+    },
+    {
+      "expression": "RANK.EQ(9,G1:G5)",
+      "tag": "rank",
+      "expected": {
+        "error": "#N/A"
+      },
+      "actual": {
+        "error": "#N/A"
+      },
+      "agrees": true,
+      "readerFormula": "RANK.EQ(9,G1:G5)"
+    },
+    {
+      "expression": "RANK.EQ(2,G1:I5)",
+      "tag": "rank",
+      "expected": 10,
+      "actual": 10,
+      "agrees": true,
+      "readerFormula": "RANK.EQ(2,G1:I5)"
+    },
+    {
+      "expression": "RANK.AVG(2,I5:G1)",
+      "tag": "rank",
+      "expected": 11.5,
+      "actual": 11.5,
+      "agrees": true,
+      "readerFormula": "RANK.AVG(2,I5:G1)"
+    },
+    {
+      "expression": "RANK.AVG(2,G1:I5,1)",
+      "tag": "rank",
+      "expected": 4.5,
+      "actual": 4.5,
+      "agrees": true,
+      "readerFormula": "RANK.AVG(2,G1:I5,1)"
+    },
+    {
+      "expression": "RANK.AVG(5,5)",
+      "tag": "rank",
+      "expected": 1,
+      "actual": 1,
+      "agrees": true,
+      "readerFormula": "RANK.AVG(5,5)"
+    },
+    {
+      "expression": "RANK(2,A3)",
+      "tag": "rank",
+      "expected": 1,
+      "actual": 1,
+      "agrees": true,
+      "readerFormula": "RANK(2,A3)"
+    },
+    {
+      "expression": "RANK(7,A2)",
+      "tag": "rank",
+      "expected": {
+        "error": "#N/A"
+      },
+      "actual": {
+        "error": "#VALUE!"
+      },
+      "agrees": false,
+      "readerFormula": "RANK(7,A2)"
+    },
+    {
+      "expression": "RANK.EQ(7,A1:A5)",
+      "tag": "rank",
+      "expected": {
+        "error": "#N/A"
+      },
+      "actual": {
+        "error": "#N/A"
+      },
+      "agrees": true,
+      "readerFormula": "RANK.EQ(7,A1:A5)"
+    },
+    {
+      "expression": "RANK(1,A1:A5)",
+      "tag": "rank",
+      "expected": {
+        "error": "#N/A"
+      },
+      "actual": 2,
+      "agrees": false,
+      "readerFormula": "RANK(1,A1:A5)"
+    },
+    {
+      "expression": "RANK(1,TRUE)",
+      "tag": "rank",
+      "expected": {
+        "error": "#N/A"
+      },
+      "actual": 1,
+      "agrees": false,
+      "readerFormula": "RANK(1,TRUE())"
+    },
+    {
+      "expression": "RANK.EQ(2,A1:A7)",
+      "tag": "rank",
+      "expected": {
+        "error": "#DIV/0!"
+      },
+      "actual": {
+        "error": "#DIV/0!"
+      },
+      "agrees": true,
+      "readerFormula": "RANK.EQ(2,A1:A7)"
+    },
+    {
+      "expression": "RANK.AVG(2,A6)",
+      "tag": "rank",
+      "expected": {
+        "error": "#DIV/0!"
+      },
+      "actual": {
+        "error": "#DIV/0!"
+      },
+      "agrees": true,
+      "readerFormula": "RANK.AVG(2,A6)"
+    },
+    {
+      "expression": "RANK(A6,G1:G5)",
+      "tag": "rank",
+      "expected": {
+        "error": "#DIV/0!"
+      },
+      "actual": {
+        "error": "#DIV/0!"
+      },
+      "agrees": true,
+      "readerFormula": "RANK(A6,G1:G5)"
+    },
+    {
+      "expression": "RANK.EQ(2,G1:G5,A6)",
+      "tag": "rank",
+      "expected": {
+        "error": "#DIV/0!"
+      },
+      "actual": {
+        "error": "#DIV/0!"
+      },
+      "agrees": true,
+      "readerFormula": "RANK.EQ(2,G1:G5,A6)"
+    },
+    {
+      "expression": "RANK(2,G1:G5,\"bad\")",
+      "tag": "rank",
+      "expected": {
+        "error": "#VALUE!"
+      },
+      "actual": {
+        "error": "#VALUE!"
+      },
+      "agrees": true,
+      "readerFormula": "RANK(2,G1:G5,\"bad\")"
+    }
+  ]
+}
