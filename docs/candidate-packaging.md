@@ -65,13 +65,15 @@ The print settings review keeps the same ten historical archive pins. It records
 
 The print conditional styles review adds a `FileReader` method for bounded style reads and a protected `RangeReader` helper. These two declarations are also visible through the umbrella package. Existing signatures, export paths, peer ranges and historical archive pins match the print settings review. The installed consumer checks a formula-based fill in the standalone print output. [Print conditional styles review](../benchmarks/api-surface-0.1.1-to-0.2.0-dev.0-2026-12-05-print-conditional-styles.json).
 
-The named-range lookup review adds `Workbook.resolveNamedRange` and records the previously shipped `wholeCell` and `caseSensitive` options on the replacement methods and command schema. The core and umbrella entrypoints expose the same changes. The published archive pins, export paths and peer ranges match the print conditional styles review. [Current reviewed report](../benchmarks/api-surface-0.1.1-to-0.2.0-dev.0-2026-12-05-named-range-lookup.json).
+The named-range lookup review adds `Workbook.resolveNamedRange` and records the previously shipped `wholeCell` and `caseSensitive` options on the replacement methods and command schema. The core and umbrella entrypoints expose the same changes. The published archive pins, export paths and peer ranges match the print conditional styles review. [Named-range lookup review](../benchmarks/api-surface-0.1.1-to-0.2.0-dev.0-2026-12-05-named-range-lookup.json).
+
+The current review at `420937c` records the optional range read signal, search visibility and formula-text options, and Paste Special transpose and skip-blanks options. It also records the formula package’s SWITCH export and evaluation metadata. The published baseline, package versions, export paths and peer ranges are unchanged from the named-range lookup review. [Current reviewed report](../benchmarks/api-surface-0.1.1-to-0.2.0-dev.0-420937c.json).
 
 Run the same gate after building from the repository root.
 
 ```sh
 node scripts/release-pack-acceptance.mjs benchmarks/NEW_RELEASE.json \
-  --api-review=benchmarks/api-surface-0.1.1-to-0.2.0-dev.0-2026-12-05-named-range-lookup.json
+  --api-review=benchmarks/api-surface-0.1.1-to-0.2.0-dev.0-420937c.json
 ```
 
 To review intentional changes, pack the new candidate into a fresh archive directory. Record the comparison to a new file using the existing report's published digest pins.
@@ -112,7 +114,7 @@ From the repository root, build the workspace and install the Playwright browser
 pnpm build
 pnpm exec playwright install chromium firefox webkit
 node scripts/release-pack-acceptance.mjs benchmarks/NEW_RELEASE.json \
-  --api-review=benchmarks/api-surface-0.1.1-to-0.2.0-dev.0-2026-12-05-named-range-lookup.json \
+  --api-review=benchmarks/api-surface-0.1.1-to-0.2.0-dev.0-420937c.json \
   --historical-upgrade
 ```
 
@@ -162,7 +164,7 @@ Use `--release-evidence` to carry the named build report, installed consumer rep
 pnpm build
 node scripts/clean-build-acceptance.mjs benchmarks/NEW_CLEAN.json --commit=REF
 node scripts/release-pack-acceptance.mjs benchmarks/NEW_CONSUMER.json \
-  --api-review=benchmarks/api-surface-0.1.1-to-0.2.0-dev.0-2026-12-05-named-range-lookup.json \
+  --api-review=benchmarks/api-surface-0.1.1-to-0.2.0-dev.0-420937c.json \
   --historical-upgrade --browser-consumers
 node scripts/create-candidate-artifacts.mjs artifacts/NEW_CANDIDATE \
   benchmarks/NEW_CLEAN.json benchmarks/NEW_CONSUMER.json --release-evidence

@@ -24,16 +24,19 @@ test('fits conditional fonts like direct styles and keeps the dimensions in hist
     const [data, rates] = app.getWorkbook().getSheets();
     await rates.range('A1').setValues([[1]]);
     await document.fonts.ready;
-    const context = document.createElement('canvas').getContext('2d')!;
-    const width = (text: string, bold = false) => {
-      context.font = `${bold ? '600 ' : ''}13px Inter, -apple-system, sans-serif`;
-      return Math.ceil(20 + context.measureText(text).width);
+    // Give the fixture stable metrics even if the fallback font has equal widths at both weights.
+    const canvas = CanvasRenderingContext2D.prototype;
+    const measure = canvas.measureText;
+    canvas.measureText = function (text) {
+      const metrics = measure.call(this, text);
+      if (/^W+$/.test(text)) {
+        const bold = /^(?:600|bold)\s/.test(this.font);
+        Object.defineProperty(metrics, 'width', { value: text.length * (bold ? 12 : 10) });
+      }
+      return metrics;
     };
-    const text = ['m', 'o', 'W', 'a', 'Q']
-      .map((letter) => letter.repeat(30))
-      .find((sample) => width(sample, true) > width(sample) + 2);
-    if (!text) throw new Error('Expected bold text wider than normal text');
-    await data.setColumnWidth(0, width(text));
+    const text = 'W'.repeat(30);
+    await data.setColumnWidth(0, 320);
     await data.setRowsHeight(0, 3, 35);
     await data.setColumnsWidth(2, 3, 35);
     const wrapped = { wrap: true } as const;
