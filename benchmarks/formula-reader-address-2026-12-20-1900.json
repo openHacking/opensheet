@@ -1,0 +1,376 @@
+{
+  "schemaVersion": 1,
+  "dateSystem": "1900",
+  "tags": [
+    "address"
+  ],
+  "date": "2026-12-19T22:52:03.592Z",
+  "reader": "LibreOfficeDev 26.8.0.0.alpha0 2c87e51eeaa2b413ff4ae097b2705eea1995d8e5",
+  "sourceCommit": "04f895a82be4914ba147799fa84a815bef5cc4a1",
+  "sourceDirty": true,
+  "provenance": "Synthetic public formula corpus; expected results hand-authored, cached actual results produced by LibreOffice conversion, decoded by SheetJS. No OpenSheet-generated expected values.",
+  "fixtureSha256": "f360e62eed435971bcfd28773f13b9f97d13a4a71f34bb3cec4bc3416f95724e",
+  "sourceWorkbook": "formula-reader-address-2026-12-20-1900.source.xlsx",
+  "sourceSha256": "15b8c17fe1fa29da5376c7966f4465022e614053e579c53b68bc99e60ccce388",
+  "recalculatedWorkbook": "formula-reader-address-2026-12-20-1900.recalculated.xlsx",
+  "recalculatedSha256": "d43ff7c1df09ef9ae9afd2465bcdcda2dcf7436bdb7c1e6b059ad145e32a806e",
+  "conversionLog": "convert /var/folders/t4/5jpgr2kj5ygcf_9jq59b0ykm0000gn/T/opensheet-reader-DytkLe/semantics.xlsx as a Calc document -> /private/var/folders/t4/5jpgr2kj5ygcf_9jq59b0ykm0000gn/T/opensheet-reader-DytkLe/recalculated/semantics.xlsx using filter : Calc MS Excel 2007 XML",
+  "observations": [
+    {
+      "expression": "ADDRESS(2,3)",
+      "tag": "address",
+      "expected": "$C$2",
+      "actual": "$C$2",
+      "agrees": true,
+      "readerFormula": "ADDRESS(2,3)"
+    },
+    {
+      "expression": "ADDRESS(2,3,2)",
+      "tag": "address",
+      "expected": "C$2",
+      "actual": "C$2",
+      "agrees": true,
+      "readerFormula": "ADDRESS(2,3,2)"
+    },
+    {
+      "expression": "ADDRESS(2,3,3)",
+      "tag": "address",
+      "expected": "$C2",
+      "actual": "$C2",
+      "agrees": true,
+      "readerFormula": "ADDRESS(2,3,3)"
+    },
+    {
+      "expression": "ADDRESS(2,3,4)",
+      "tag": "address",
+      "expected": "C2",
+      "actual": "C2",
+      "agrees": true,
+      "readerFormula": "ADDRESS(2,3,4)"
+    },
+    {
+      "expression": "ADDRESS(40,26)",
+      "tag": "address",
+      "expected": "$Z$40",
+      "actual": "$Z$40",
+      "agrees": true,
+      "readerFormula": "ADDRESS(40,26)"
+    },
+    {
+      "expression": "ADDRESS(40,27)",
+      "tag": "address",
+      "expected": "$AA$40",
+      "actual": "$AA$40",
+      "agrees": true,
+      "readerFormula": "ADDRESS(40,27)"
+    },
+    {
+      "expression": "ADDRESS(\"7\",2.9,2.9)",
+      "tag": "address",
+      "expected": "B$7",
+      "actual": "B$7",
+      "agrees": true,
+      "readerFormula": "ADDRESS(\"7\",2.9,2.9)"
+    },
+    {
+      "expression": "ADDRESS(A3,TRUE)",
+      "tag": "address",
+      "expected": "$A$2",
+      "actual": "$A$2",
+      "agrees": true,
+      "readerFormula": "ADDRESS(A3,TRUE())"
+    },
+    {
+      "expression": "ADDRESS(1048576,16384)",
+      "tag": "address",
+      "expected": "$XFD$1048576",
+      "actual": "$XFD$1048576",
+      "agrees": true,
+      "readerFormula": "ADDRESS(1048576,16384)"
+    },
+    {
+      "expression": "ADDRESS(1048577,16384)",
+      "tag": "address",
+      "expected": {
+        "error": "#VALUE!"
+      },
+      "actual": {
+        "error": "#VALUE!"
+      },
+      "agrees": true,
+      "readerFormula": "ADDRESS(1048577,16384)"
+    },
+    {
+      "expression": "ADDRESS(1,16385)",
+      "tag": "address",
+      "expected": {
+        "error": "#VALUE!"
+      },
+      "actual": {
+        "error": "#VALUE!"
+      },
+      "agrees": true,
+      "readerFormula": "ADDRESS(1,16385)"
+    },
+    {
+      "expression": "ADDRESS(0,2)",
+      "tag": "address",
+      "expected": {
+        "error": "#VALUE!"
+      },
+      "actual": {
+        "error": "#VALUE!"
+      },
+      "agrees": true,
+      "readerFormula": "ADDRESS(0,2)"
+    },
+    {
+      "expression": "ADDRESS(2,3,0)",
+      "tag": "address",
+      "expected": {
+        "error": "#VALUE!"
+      },
+      "actual": {
+        "error": "#VALUE!"
+      },
+      "agrees": true,
+      "readerFormula": "ADDRESS(2,3,0)"
+    },
+    {
+      "expression": "ADDRESS(2,3,5)",
+      "tag": "address",
+      "expected": {
+        "error": "#VALUE!"
+      },
+      "actual": "$C$2",
+      "agrees": false,
+      "readerFormula": "ADDRESS(2,3,5)"
+    },
+    {
+      "expression": "ADDRESS(2,3,,FALSE)",
+      "tag": "address",
+      "expected": "R2C3",
+      "actual": "R2C3",
+      "agrees": true,
+      "readerFormula": "ADDRESS(2,3,,FALSE())"
+    },
+    {
+      "expression": "ADDRESS(2,3,2,FALSE)",
+      "tag": "address",
+      "expected": "R2C[3]",
+      "actual": "R2C[3]",
+      "agrees": true,
+      "readerFormula": "ADDRESS(2,3,2,FALSE())"
+    },
+    {
+      "expression": "ADDRESS(-2,3,3,FALSE)",
+      "tag": "address",
+      "expected": "R[-2]C3",
+      "actual": "R[-2]C3",
+      "agrees": true,
+      "readerFormula": "ADDRESS(-2,3,3,FALSE())"
+    },
+    {
+      "expression": "ADDRESS(0,0,4,FALSE)",
+      "tag": "address",
+      "expected": "RC",
+      "actual": "RC",
+      "agrees": true,
+      "readerFormula": "ADDRESS(0,0,4,FALSE())"
+    },
+    {
+      "expression": "ADDRESS(0,-2,4,FALSE)",
+      "tag": "address",
+      "expected": "RC[-2]",
+      "actual": {
+        "error": "#VALUE!"
+      },
+      "agrees": false,
+      "readerFormula": "ADDRESS(0,-2,4,FALSE())"
+    },
+    {
+      "expression": "ADDRESS(0,2,2,FALSE)",
+      "tag": "address",
+      "expected": {
+        "error": "#VALUE!"
+      },
+      "actual": {
+        "error": "#VALUE!"
+      },
+      "agrees": true,
+      "readerFormula": "ADDRESS(0,2,2,FALSE())"
+    },
+    {
+      "expression": "ADDRESS(2,0,3,FALSE)",
+      "tag": "address",
+      "expected": {
+        "error": "#VALUE!"
+      },
+      "actual": {
+        "error": "#VALUE!"
+      },
+      "agrees": true,
+      "readerFormula": "ADDRESS(2,0,3,FALSE())"
+    },
+    {
+      "expression": "ADDRESS(1048575,16383,4,FALSE)",
+      "tag": "address",
+      "expected": "R[1048575]C[16383]",
+      "actual": {
+        "error": "#VALUE!"
+      },
+      "agrees": false,
+      "readerFormula": "ADDRESS(1048575,16383,4,FALSE())"
+    },
+    {
+      "expression": "ADDRESS(1048576,16384,4,FALSE)",
+      "tag": "address",
+      "expected": {
+        "error": "#VALUE!"
+      },
+      "actual": {
+        "error": "#VALUE!"
+      },
+      "agrees": true,
+      "readerFormula": "ADDRESS(1048576,16384,4,FALSE())"
+    },
+    {
+      "expression": "ADDRESS(2,3,,,\"Sheet2\")",
+      "tag": "address",
+      "expected": "Sheet2!$C$2",
+      "actual": "Sheet2.$C$2",
+      "agrees": false,
+      "readerFormula": "ADDRESS(2,3,,,\"Sheet2\")"
+    },
+    {
+      "expression": "ADDRESS(2,3,1,FALSE,\"O'Brien\")",
+      "tag": "address",
+      "expected": "'O''Brien'!R2C3",
+      "actual": "'O''Brien'!R2C3",
+      "agrees": true,
+      "readerFormula": "ADDRESS(2,3,1,FALSE(),\"O'Brien\")"
+    },
+    {
+      "expression": "ADDRESS(2,3,1,TRUE,\"Q1\")",
+      "tag": "address",
+      "expected": "'Q1'!$C$2",
+      "actual": "'Q1'.$C$2",
+      "agrees": false,
+      "readerFormula": "ADDRESS(2,3,1,TRUE(),\"Q1\")"
+    },
+    {
+      "expression": "ADDRESS(2,3,1,TRUE,\"R1C1\")",
+      "tag": "address",
+      "expected": "'R1C1'!$C$2",
+      "actual": "'R1C1'.$C$2",
+      "agrees": false,
+      "readerFormula": "ADDRESS(2,3,1,TRUE(),\"R1C1\")"
+    },
+    {
+      "expression": "ADDRESS(2,3,1,TRUE,\"中文\")",
+      "tag": "address",
+      "expected": "'中文'!$C$2",
+      "actual": "中文.$C$2",
+      "agrees": false,
+      "readerFormula": "ADDRESS(2,3,1,TRUE(),\"中文\")"
+    },
+    {
+      "expression": "ADDRESS(2,3,1,TRUE,\"[Book1]Sheet1\")",
+      "tag": "address",
+      "expected": "'[Book1]Sheet1'!$C$2",
+      "actual": "'[Book1]Sheet1'.$C$2",
+      "agrees": false,
+      "readerFormula": "ADDRESS(2,3,1,TRUE(),\"[Book1]Sheet1\")"
+    },
+    {
+      "expression": "ADDRESS(2,3,1,TRUE,25)",
+      "tag": "address",
+      "expected": "'25'!$C$2",
+      "actual": "'25'.$C$2",
+      "agrees": false,
+      "readerFormula": "ADDRESS(2,3,1,TRUE(),25)"
+    },
+    {
+      "expression": "ADDRESS(2,3,1,TRUE,\"\")",
+      "tag": "address",
+      "expected": "$C$2",
+      "actual": "$C$2",
+      "agrees": true,
+      "readerFormula": "ADDRESS(2,3,1,TRUE(),\"\")"
+    },
+    {
+      "expression": "ADDRESS(2,3,A4,A4,A4)",
+      "tag": "address",
+      "expected": "$C$2",
+      "actual": {
+        "error": "#VALUE!"
+      },
+      "agrees": false,
+      "readerFormula": "ADDRESS(2,3,A4,A4,A4)"
+    },
+    {
+      "expression": "ADDRESS(2,3,1,\"FALSE\")",
+      "tag": "address",
+      "expected": "R2C3",
+      "actual": "R2C3",
+      "agrees": true,
+      "readerFormula": "ADDRESS(2,3,1,\"FALSE\")"
+    },
+    {
+      "expression": "ADDRESS(2,3,1,\"\")",
+      "tag": "address",
+      "expected": {
+        "error": "#VALUE!"
+      },
+      "actual": {
+        "error": "#VALUE!"
+      },
+      "agrees": true,
+      "readerFormula": "ADDRESS(2,3,1,\"\")"
+    },
+    {
+      "expression": "ADDRESS(A6,3)",
+      "tag": "address",
+      "expected": {
+        "error": "#DIV/0!"
+      },
+      "actual": {
+        "error": "#DIV/0!"
+      },
+      "agrees": true,
+      "readerFormula": "ADDRESS(A6,3)"
+    },
+    {
+      "expression": "ADDRESS(2,3,1,TRUE,A6)",
+      "tag": "address",
+      "expected": {
+        "error": "#DIV/0!"
+      },
+      "actual": {
+        "error": "#DIV/0!"
+      },
+      "agrees": true,
+      "readerFormula": "ADDRESS(2,3,1,TRUE(),A6)"
+    },
+    {
+      "expression": "ADDRESS(A3:A4,3)",
+      "tag": "address",
+      "expected": {
+        "error": "#VALUE!"
+      },
+      "actual": {
+        "error": "#VALUE!"
+      },
+      "agrees": true,
+      "readerFormula": "ADDRESS(A3:A4,3)"
+    },
+    {
+      "expression": "LEN(ADDRESS(2,3))",
+      "tag": "address",
+      "expected": 4,
+      "actual": 4,
+      "agrees": true,
+      "readerFormula": "LEN(ADDRESS(2,3))"
+    }
+  ]
+}

@@ -806,6 +806,57 @@ it('preserves CHOOSE selections and omitted slots in independent XLSX files', as
   }
 });
 
+it('recalculates ADDRESS and preserves formula text in independent XLSX files', async () => {
+  const prefix = 'benchmarks/formula-reader-address-2026-12-20-1900';
+  const evidence = JSON.parse(readFileSync(`${prefix}.json`, 'utf8'));
+  const cases = formulaCorpus.filter(([, , tag]) => tag === 'address');
+  const addresses = cases.map((_, index) => `B${index + 1}`);
+  expect(evidence.observations.map(({ expression }: { expression: string }) => expression)).toEqual(
+    cases.map(([expression]) => expression),
+  );
+  for (const kind of ['source', 'recalculated'] as const) {
+    const bytes = readFileSync(`${prefix}.${kind}.xlsx`);
+    expect(createHash('sha256').update(bytes).digest('hex')).toBe(evidence[`${kind}Sha256`]);
+    const source = XLSX.read(bytes, { xlfn: true, sheetStubs: true, bookFiles: true });
+    const sheet = source.Sheets.Semantics;
+    if (kind === 'recalculated') {
+      expect(
+        addresses.map((address) => {
+          const cell = sheet[address];
+          return cell.t === 'e' ? { error: cell.w } : cell.v;
+        }),
+      ).toEqual(evidence.observations.map(({ actual }: { actual: unknown }) => actual));
+    }
+    const imported = fromSheetJS(source);
+    expect(imported.report.issues).not.toContainEqual(
+      expect.objectContaining({ code: 'UNSUPPORTED_FORMULA_FUNCTION' }),
+    );
+    expect(imported.report.issues).toContainEqual(
+      expect.objectContaining({ code: 'XLSX_ADDRESS_IMPORT_INTEROP', count: 20 }),
+    );
+    expect(() => fromSheetJS(source, { unsupported: 'strict' })).toThrow(
+      'Strict compatibility check failed',
+    );
+    const book = await new Workbook(imported.file).ready();
+    try {
+      const [data] = book.getSheets();
+      expect(await data.range(`B1:B${cases.length}`).getValues()).toEqual(
+        cases.map(([, value]) => [value]),
+      );
+      const exported = writeXlsx(await book.toNativeJSON(), XLSX);
+      expect(exported.report.issues).toContainEqual(
+        expect.objectContaining({ code: 'XLSX_ADDRESS_EXPORT_INTEROP', count: 20 }),
+      );
+      const saved = XLSX.read(exported.bytes, { xlfn: true, sheetStubs: true }).Sheets.Semantics;
+      expect(addresses.map((address) => saved[address].f)).toEqual(
+        addresses.map((address) => sheet[address].f),
+      );
+    } finally {
+      await book.deleteStorage();
+    }
+  }
+});
+
 it('recalculates and exports COUNTBLANK from independent XLSX files', async () => {
   const prefix = 'benchmarks/formula-reader-countblank-2026-12-13';
   const evidence = JSON.parse(readFileSync(`${prefix}.json`, 'utf8'));

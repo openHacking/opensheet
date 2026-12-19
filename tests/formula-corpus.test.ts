@@ -21,6 +21,21 @@ import {
 } from './fixtures/formula-corpus.js';
 
 describe('independent formula contract corpus', () => {
+  it('keeps generated A1 qualifiers parseable when a sheet name starts with a cell address', () => {
+    const names = ['Q1.Overview', 'Sheet2X', 'XFD1048576', 'Sheet2', "O'Brien"];
+    for (const sheet of names) {
+      const expression = `ADDRESS(2,3,,,${JSON.stringify(sheet)})`;
+      const address = evaluateFormula(parseFormula(expression), () => null);
+      expect(typeof address).toBe('string');
+      expect(parseFormula(String(address))).toMatchObject({
+        kind: 'ref',
+        sheet,
+        row: 1,
+        column: 2,
+      });
+    }
+  });
+
   it('reads only the index and selected CHOOSE option in both evaluators', async () => {
     const expression = 'CHOOSE(A1,B1,C1,D1)';
     const read = vi.fn(({ column }) => {

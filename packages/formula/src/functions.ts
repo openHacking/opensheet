@@ -494,6 +494,15 @@ const definitionsInput: ReadonlyArray<
     { repeatPair: true },
   ],
   [
+    'ADDRESS',
+    2,
+    5,
+    'ADDRESS(row_num, column_num, [abs_num], [a1], [sheet_text])',
+    'scalar',
+    'Return A1 or R1C1 address text with optional anchors and a sheet qualifier.',
+    { allowEmptyOptionalArguments: true },
+  ],
+  [
     'INDEX',
     2,
     3,

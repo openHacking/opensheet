@@ -1,6 +1,8 @@
 import { checked, number, truth } from './coercion.js';
+import { columnIndex, columnName } from './address.js';
 import { wildcardTokens } from './criteria.js';
 import { fail, FormulaError } from './errors.js';
+import { FORMULA_COLUMNS, FORMULA_ROWS } from './reference-bounds.js';
 import type { AST, FormulaValue } from './types.js';
 
 export const FORMULA_TEXT_LIMIT = 32767;
@@ -55,6 +57,45 @@ export function parseNumberText(values: FormulaValue[], work: { remaining: numbe
 }
 
 const bounded = (value: string) => (value.length <= FORMULA_TEXT_LIMIT ? value : fail());
+function addressAxis(index: number, limit: number, relative: boolean) {
+  if (relative ? Math.abs(index) >= limit : index < 1 || index > limit) fail();
+  return relative ? (index === 0 ? '' : `[${index}]`) : String(index);
+}
+
+function addressQualifier(sheet: string) {
+  if (!sheet) return '';
+  if (sheet.length > FORMULA_TEXT_LIMIT) fail();
+  const a1 = /^([A-Z]{1,3})([1-9]\d{0,6})$/i.exec(sheet);
+  const looksLikeA1 = a1 && columnIndex(a1[1]) < FORMULA_COLUMNS && Number(a1[2]) <= FORMULA_ROWS;
+  const looksLikeR1C1 = /^(?:R|C|R\d*C\d*)$/i.test(sheet);
+  // The tokenizer would split a cell-shaped prefix from the rest of an unquoted name.
+  const splitsAtA1Prefix = /^[A-Za-z]+[1-9]\d*\D/.test(sheet);
+  return !looksLikeA1 &&
+    !looksLikeR1C1 &&
+    !splitsAtA1Prefix &&
+    /^[A-Za-z_][A-Za-z0-9_.]*$/.test(sheet)
+    ? `${sheet}!`
+    : `'${sheet.replace(/'/g, "''")}'!`;
+}
+
+function addressText(values: FormulaValue[]): string {
+  const [rowInput, columnInput, modeInput = null, styleInput = null, sheetInput = null] = values;
+  const row = Math.trunc(number(rowInput));
+  const column = Math.trunc(number(columnInput));
+  const mode = modeInput === null ? 1 : Math.trunc(number(modeInput));
+  if (mode < 1 || mode > 4) fail();
+  const absoluteRow = mode <= 2;
+  const absoluteColumn = mode % 2 === 1;
+  let address: string;
+  if (styleInput === null || truth(styleInput)) {
+    if (row < 1 || row > FORMULA_ROWS || column < 1 || column > FORMULA_COLUMNS) fail();
+    address = `${absoluteColumn ? '$' : ''}${columnName(column - 1)}${absoluteRow ? '$' : ''}${row}`;
+  } else {
+    address = `R${addressAxis(row, FORMULA_ROWS, !absoluteRow)}C${addressAxis(column, FORMULA_COLUMNS, !absoluteColumn)}`;
+  }
+  return bounded(addressQualifier(formulaText(sheetInput)) + address);
+}
+
 function length(value: string) {
   let count = 0;
   for (const _point of value) count++;
@@ -232,6 +273,7 @@ export function* extractText(
 }
 
 export function evaluateText(name: string, values: FormulaValue[]): FormulaValue | undefined {
+  if (name === 'ADDRESS') return addressText(values);
   if (name === 'T') return typeof values[0] === 'string' ? bounded(values[0]) : '';
   if (name === 'UNICHAR') {
     const point = Math.trunc(number(values[0]));

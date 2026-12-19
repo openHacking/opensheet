@@ -23,7 +23,7 @@ Unreleased 0.2.0-dev.0 development candidate. The [generated function reference]
 
 ## Text and boolean function profile
 
-The registry now contains 135 functions, including zero-argument `TRUE()`/`FALSE()` and `LEFT`, `RIGHT`, `MID`, `LEN`, `TRIM`, `UPPER`, `LOWER`, `PROPER`, `T`, `N`, `EXACT`, `NUMBERVALUE`, `UNICODE`, `UNICHAR`, `CLEAN`, `SUBSTITUTE`, `REPLACE`, `REPT`, `FIND`, `SEARCH`, `TEXTBEFORE`, `TEXTAFTER`, `CONCAT`, `TEXTJOIN`.
+The registry now contains 136 functions, including zero-argument `TRUE()`/`FALSE()` and `LEFT`, `RIGHT`, `MID`, `LEN`, `TRIM`, `UPPER`, `LOWER`, `PROPER`, `T`, `N`, `EXACT`, `NUMBERVALUE`, `UNICODE`, `UNICHAR`, `CLEAN`, `SUBSTITUTE`, `REPLACE`, `REPT`, `FIND`, `SEARCH`, `TEXTBEFORE`, `TEXTAFTER`, `CONCAT`, `TEXTJOIN`.
 
 - Character positions and lengths count Unicode code points, not UTF-16 units or grapheme clusters. Supplementary emoji count once; combining marks and variation selectors count separately. Legacy Excel compatibility modes may differ.
 - Text-producing functions cap output at 32,767 UTF-16 code units and return `#VALUE!` above that limit. `LEN` can inspect longer input. Range joins stream without retaining an item array, including empty ranges; work budgets still apply.
@@ -136,6 +136,12 @@ SUMIF/SUMIFS, COUNTIF/COUNTIFS, AVERAGEIF/AVERAGEIFS and MINIFS/MAXIFS share a s
 - Criteria length is limited to 32,767 UTF-16 units. Conditional aggregates and lookups within one formula expression share a one-million-unit text budget: criterion and compared string lengths are charged in UTF-16 units, including wildcard compilation and normalization, and wildcard traversal consumes additional steps. Exhaustion returns `#LIMIT!`, including for nested calls and non-wildcard comparisons over enough long strings; this is a resource limit, not an Excel compatibility rule. Separately evaluated referenced cells have their own budget, so this is not a total workbook CPU bound. The matcher does not compile user text into a regular expression. Existing evaluator reference-work limits also apply. Range values are not materialized into an array.
 
 This is the explicit supported coercion/error profile; per-reader differences remain tracked. Tests cover mixed inputs, no match, escaped wildcards, invalid shapes, bounded work, projected dependency edits, undo/redo, row insertion and persistence reopen. Microsoft [SUMIF](https://support.microsoft.com/en-us/excel/functions/sumif-function) and [AVERAGEIFS](https://support.microsoft.com/en-us/excel/functions/averageifs-function) were consulted on 2026-10-23; their broader reader-specific coercion details are not assumed identical to this profile.
+
+## Address text
+
+`ADDRESS(row_num, column_num, [abs_num], [a1], [sheet_text])` takes scalar arguments and returns the address as text. It coerces numeric arguments and truncates them toward zero. Anchor mode 1 fixes both axes, 2 fixes the row, 3 fixes the column and 4 leaves both relative. Omitted or blank options default to mode 1, A1 style and no qualifier.
+
+A1 coordinates and absolute R1C1 axes use the formula grid limits of 1,048,576 rows and 16,384 columns. Relative R1C1 axes take signed offsets bounded by one less than the corresponding grid limit in either direction. Zero offsets render as bare `R` or `C`. A sheet qualifier uses `!` and quotes names that look like references or contain characters outside OpenSheet's bare sheet-name syntax. Embedded apostrophes are doubled. Invalid arguments and text that exceeds 32,767 UTF-16 units return `#VALUE!`. XLSX keeps the expression and reports detectable reader differences. [Microsoft ADDRESS](https://support.microsoft.com/en-gb/excel/functions/address-function) · [Reader findings](formula-reader-findings.md#cell-address-text-2026-12-20).
 
 ## Lookup profile
 

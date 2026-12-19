@@ -1,5 +1,13 @@
 # Independent formula reader findings
 
+## Cell address text (2026-12-20)
+
+The `ADDRESS` corpus checks A1 and R1C1 anchors, column boundaries, signed relative offsets, numeric coercion, optional arguments and sheet qualifiers. Chromium, Firefox and WebKit verify recalculation from a cross-sheet edit, history, reopen, and XLSX export and import. All 51 related browser cases passed. [Formula corpus](../tests/fixtures/formula-corpus.ts) · [Browser test](../tests/e2e/xlsx-address.spec.ts).
+
+LibreOfficeDev 26.8.0.0.alpha0 agrees exactly in 28 of 38 cases. Six differences are sheet-qualified A1 strings. Calc uses `.` in those strings and leaves the tested Chinese name unquoted. Calc rejects two relative R1C1 offsets that OpenSheet formats, maps anchor mode 5 to an absolute address, and returns `#VALUE!` for the tested blank option references. The source and Calc save preserve explicit omitted argument slots. Excel desktop remains untested. [Comparison report](../benchmarks/formula-reader-address-2026-12-20-1900.json) · [Source workbook](../benchmarks/formula-reader-address-2026-12-20-1900.source.xlsx) · [Calc save](../benchmarks/formula-reader-address-2026-12-20-1900.recalculated.xlsx).
+
+After building, reproduce with `node scripts/formula-reader.mjs --tag=address --soffice=/path/to/soffice --output=NEW.json`.
+
 ## Indexed scalar choices (2026-12-20)
 
 The `CHOOSE` corpus covers index coercion and truncation, invalid indexes, omitted choices, selected errors, references and skipped errors. Chromium, Firefox and WebKit verify recalculation after a cross-sheet edit, history, reopen and XLSX conversion, including compatibility review and recalculation after reimport. [Formula corpus](../tests/fixtures/formula-corpus.ts) · [Browser test](../tests/e2e/xlsx-choose.spec.ts).

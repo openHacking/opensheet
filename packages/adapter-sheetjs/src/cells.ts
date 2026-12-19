@@ -226,11 +226,14 @@ function switchInteropRisk(expression: string): boolean {
 const switchInteropMessage =
   'SWITCH may compare mixed types and blanks or handle errors in case values differently across spreadsheet applications';
 
-function chooseInteropRisk(expression: string): boolean {
-  if (!/CHOOSE\s*\(/i.test(expression)) return false;
+function callInteropRisk(
+  expression: string,
+  functionName: string,
+  risky: (args: AST[]) => boolean,
+): boolean {
   if (
     ![...functionNames(expression)].some(
-      ({ name, start }) => name === 'CHOOSE' && isStandaloneFunction(expression, start),
+      ({ name, start }) => name === functionName && isStandaloneFunction(expression, start),
     )
   )
     return false;
@@ -244,15 +247,49 @@ function chooseInteropRisk(expression: string): boolean {
   while (pending.length) {
     const node = pending.pop()!;
     if (node.kind === 'call') {
-      if (node.name === 'CHOOSE' && node.args.some(mayYieldArray)) return true;
+      if (node.name === functionName && risky(node.args)) return true;
       pending.push(...node.args);
     } else if (node.kind === 'binary') pending.push(node.left, node.right);
     else if (node.kind === 'unary') pending.push(node.value);
   }
   return false;
 }
+
+function chooseInteropRisk(expression: string): boolean {
+  return (
+    /CHOOSE\s*\(/i.test(expression) &&
+    callInteropRisk(expression, 'CHOOSE', (args) => args.some(mayYieldArray))
+  );
+}
 const chooseInteropMessage =
   'OpenSheet CHOOSE requires a scalar index and returns a scalar. This formula may select or use a range.';
+
+function addressInteropRisk(expression: string): boolean {
+  return (
+    /ADDRESS\s*\(/i.test(expression) &&
+    callInteropRisk(expression, 'ADDRESS', ([row, column, mode, style, sheet]) => {
+      if ((row && mayYieldArray(row)) || (column && mayYieldArray(column))) return true;
+      if (sheet && (sheet.kind !== 'literal' || (sheet.value !== null && sheet.value !== '')))
+        return true;
+      if (mode && mode.kind !== 'literal') return true;
+      const anchoring = mode?.value == null ? 1 : Math.trunc(Number(mode.value));
+      if (anchoring < 1 || anchoring > 4) return true;
+      if (style?.kind === 'call' && style.args.length === 0) {
+        if (style.name === 'TRUE') return false;
+        if (style.name === 'FALSE') return anchoring > 1;
+      }
+      if (style && style.kind !== 'literal') return true;
+      return (
+        anchoring > 1 &&
+        (style?.value === false ||
+          style?.value === 0 ||
+          (typeof style?.value === 'string' && style.value.toUpperCase() === 'FALSE'))
+      );
+    })
+  );
+}
+const addressInteropMessage =
+  'Spreadsheet applications may differ on ADDRESS qualifiers, relative R1C1 offsets, anchor modes, blank options or range arguments.';
 
 function textDelimiterInteropRisk(expression: string): boolean {
   if (!/TEXT(?:BEFORE|AFTER)\s*\(/i.test(expression)) return false;
@@ -619,6 +656,14 @@ export function importCell(
       'approximated',
       address(row, col),
     );
+  if (formula && addressInteropRisk(formula))
+    issue(
+      'XLSX_ADDRESS_IMPORT_INTEROP',
+      'address-text-semantics',
+      addressInteropMessage,
+      'approximated',
+      address(row, col),
+    );
   if (formula && textDelimiterInteropRisk(formula))
     issue(
       'XLSX_TEXT_DELIMITER_IMPORT_INTEROP',
@@ -845,6 +890,16 @@ export function exportCell(
         code: 'XLSX_CHOOSE_EXPORT_INTEROP',
         feature: 'scalar-choice-semantics',
         message: chooseInteropMessage,
+        action: 'approximated',
+        severity: 'warning',
+        sheetId: id,
+        address: address(row, col),
+      });
+    if (addressInteropRisk(v.expression))
+      add(r, {
+        code: 'XLSX_ADDRESS_EXPORT_INTEROP',
+        feature: 'address-text-semantics',
+        message: addressInteropMessage,
         action: 'approximated',
         severity: 'warning',
         sheetId: id,
