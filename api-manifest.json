@@ -104,7 +104,15 @@
     "setPrintSettings",
     "getConditionalFormats",
     "setConditionalFormats",
-    "getConditionalStyles"
+    "getConditionalStyles",
+    "getTabColor",
+    "setTabColor",
+    "getGridLinesVisible",
+    "setGridLinesVisible",
+    "getFormulasVisible",
+    "setFormulasVisible",
+    "getZerosVisible",
+    "setZerosVisible"
   ],
   "commands": [
     "core.workbook.namedRanges",

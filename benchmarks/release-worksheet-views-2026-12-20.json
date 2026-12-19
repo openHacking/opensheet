@@ -1,0 +1,633 @@
+{
+  "scope": "Local macOS arm64 release rehearsal from the workspace. Staged archive reproducibility, installed contracts, the reviewed API comparison and browser compatibility.",
+  "toolchain": {
+    "node": "v22.19.0",
+    "pnpm": "10.22.0"
+  },
+  "startedAt": "2026-12-19T20:36:54.455Z",
+  "finishedAt": "2026-12-19T20:40:20.246Z",
+  "source": {
+    "algorithm": "sha256-path-length-content-v1",
+    "files": 519,
+    "sha256": "5d06be6cbeeab2826e8b6b514f6239b7f8d0b59b52525bc3216e94cdb021b58d"
+  },
+  "packages": [
+    {
+      "name": "@opensheetjs/adapter-sheetjs",
+      "version": "0.2.0-dev.0",
+      "file": "adapter-sheetjs.tgz",
+      "sha256": "d5193244e3f917896df8d2d2c850b8fbe0909f481c572f64c2a89e1f4f7d279d",
+      "repeatSha256": "d5193244e3f917896df8d2d2c850b8fbe0909f481c572f64c2a89e1f4f7d279d",
+      "identical": true,
+      "files": 39,
+      "bytes": 247358
+    },
+    {
+      "name": "@opensheetjs/core",
+      "version": "0.2.0-dev.0",
+      "file": "core.tgz",
+      "sha256": "9be3d8dd75ec4d4bc307a43a10f88292d04850d8bef71984c6136b98224acbb7",
+      "repeatSha256": "9be3d8dd75ec4d4bc307a43a10f88292d04850d8bef71984c6136b98224acbb7",
+      "identical": true,
+      "files": 74,
+      "bytes": 384399
+    },
+    {
+      "name": "@opensheetjs/formats",
+      "version": "0.2.0-dev.0",
+      "file": "formats.tgz",
+      "sha256": "b89ed7f595b341f955410fe16974d42c72794ae3c4fd15364fde35b47a5dbd78",
+      "repeatSha256": "b89ed7f595b341f955410fe16974d42c72794ae3c4fd15364fde35b47a5dbd78",
+      "identical": true,
+      "files": 19,
+      "bytes": 42082
+    },
+    {
+      "name": "@opensheetjs/formula",
+      "version": "0.2.0-dev.0",
+      "file": "formula.tgz",
+      "sha256": "00c4a1e6fc324921bd9a332aa5c2c35eca883a3a3be4bc641f634c6543a96275",
+      "repeatSha256": "00c4a1e6fc324921bd9a332aa5c2c35eca883a3a3be4bc641f634c6543a96275",
+      "identical": true,
+      "files": 29,
+      "bytes": 77140
+    },
+    {
+      "name": "opensheet",
+      "version": "0.2.0-dev.0",
+      "file": "opensheet.tgz",
+      "sha256": "b70c9507e5b461d336e279f23a887b81941445a5be39db86d291eda19ddbc954",
+      "repeatSha256": "b70c9507e5b461d336e279f23a887b81941445a5be39db86d291eda19ddbc954",
+      "identical": true,
+      "files": 35,
+      "bytes": 125623
+    },
+    {
+      "name": "@opensheetjs/plugin-sdk",
+      "version": "0.2.0-dev.0",
+      "file": "plugin-sdk.tgz",
+      "sha256": "81b04bf874e866cf1627a5a1c0a1b7156e04d94ed0b740ec220314b32803440f",
+      "repeatSha256": "81b04bf874e866cf1627a5a1c0a1b7156e04d94ed0b740ec220314b32803440f",
+      "identical": true,
+      "files": 11,
+      "bytes": 17004
+    },
+    {
+      "name": "@opensheetjs/react",
+      "version": "0.2.0-dev.0",
+      "file": "react.tgz",
+      "sha256": "3b319e6605fe7673a9e03fbfd20219ad89753f1553f6af82429e771a02909668",
+      "repeatSha256": "3b319e6605fe7673a9e03fbfd20219ad89753f1553f6af82429e771a02909668",
+      "identical": true,
+      "files": 6,
+      "bytes": 6682
+    },
+    {
+      "name": "@opensheetjs/renderer",
+      "version": "0.2.0-dev.0",
+      "file": "renderer.tgz",
+      "sha256": "ca62a43c8bd330742901b97e4613937eda1f94d2b6cb87ec961d83b0e91d892f",
+      "repeatSha256": "ca62a43c8bd330742901b97e4613937eda1f94d2b6cb87ec961d83b0e91d892f",
+      "identical": true,
+      "files": 30,
+      "bytes": 132473
+    },
+    {
+      "name": "@opensheetjs/testing",
+      "version": "0.2.0-dev.0",
+      "file": "testing.tgz",
+      "sha256": "010b927a54755fb11eb74467e1b28a3c76d825eac9f00127d7da215ee8762c80",
+      "repeatSha256": "010b927a54755fb11eb74467e1b28a3c76d825eac9f00127d7da215ee8762c80",
+      "identical": true,
+      "files": 6,
+      "bytes": 7048
+    },
+    {
+      "name": "@opensheetjs/vue",
+      "version": "0.2.0-dev.0",
+      "file": "vue.tgz",
+      "sha256": "22b4a292879d9a7f0a5cfc88b24b140646c7da2e741cbe7b0077980b46b8e1d2",
+      "repeatSha256": "22b4a292879d9a7f0a5cfc88b24b140646c7da2e741cbe7b0077980b46b8e1d2",
+      "identical": true,
+      "files": 6,
+      "bytes": 6309
+    }
+  ],
+  "apiReview": {
+    "previousReview": "api-surface-0.1.1-to-0.2.0-dev.0-420937c.json",
+    "previousReviewResult": "Package API changes differ from the reviewed report",
+    "review": "api-surface-0.1.1-to-0.2.0-dev.0-2026-12-20-worksheet-views.json",
+    "verifiedReviewSha256": "8955d95db6331b1ee206269e3a63c69830e03d9e0c1e828f4eae520b54abe396"
+  },
+  "installedConsumer": {
+    "imported": 10,
+    "values": [
+      [
+        7,
+        8
+      ]
+    ],
+    "printPages": 1,
+    "lookupValues": [
+      1,
+      {
+        "error": "#N/A"
+      },
+      2,
+      70,
+      {
+        "error": "#N/A"
+      },
+      71
+    ],
+    "roundTrippedLookupValues": [
+      1,
+      {
+        "error": "#N/A"
+      },
+      2,
+      70,
+      {
+        "error": "#N/A"
+      },
+      71
+    ],
+    "types": "passed"
+  },
+  "installedContract": {
+    "manifestSha256": "c86c719e2553bedd0a8fccc577c357fc577ada62796de0c0d2b4c886bdacbc0c",
+    "schemaHashes": {
+      "schemas/workbook.schema.json": "6c30b9d3473c01902bae27eed58752db2a7bea311564f9b69ec1846e59bcf24a",
+      "schemas/workbook-validation.schema.json": "fdf9440a9d31e1c5ad889f1db0dab084abccb4112345db18898e7ab68de9002c",
+      "schemas/workbook-conditional.schema.json": "c3cea8292330d043a7d1c1639f0e53bb14f7a1ca36a7dbd6e210167145546932",
+      "schemas/workbook-named-ranges.schema.json": "f88c9689e9f4660878945e7a00435e66da236209353b53c8a1bfc86c69554bbb",
+      "schemas/commands.schema.json": "922090e5f33bd5df5940f1cb83e9715ee4945c93a94adf5aab8a04ab4421cfda"
+    },
+    "schemaVersions": [
+      3,
+      4,
+      5,
+      6
+    ],
+    "commandCount": 41,
+    "runtimeExports": 37,
+    "workbookMethods": 20,
+    "preview": [
+      {
+        "entrypoint": "@opensheetjs/plugin-sdk",
+        "name": "PluginConformanceResult",
+        "kind": "type"
+      },
+      {
+        "entrypoint": "@opensheetjs/plugin-sdk",
+        "name": "PluginRegistry.definitions",
+        "kind": "member"
+      },
+      {
+        "entrypoint": "@opensheetjs/plugin-sdk",
+        "name": "checkPluginConformance",
+        "kind": "export"
+      }
+    ],
+    "negativeControls": [
+      "omitted named-ranges schema",
+      "claimed Workbook method missing from package",
+      "invented preview declaration",
+      "changed command schema"
+    ],
+    "sheetMethods": 15
+  },
+  "installedConsumerLockSha256": "1fab96fd929986b0c9a40227f3b68db5d3e2999927798cf8a72bc260b676110e",
+  "historical": {
+    "publishedCoreVersion": "0.1.1",
+    "publishedCoreSha256": "335770053ca5be85497d7fa1373d7e2e0e195009a9aa9aeba2dfc5f070e8bf3a",
+    "candidate": {
+      "coreSha256": "9be3d8dd75ec4d4bc307a43a10f88292d04850d8bef71984c6136b98224acbb7",
+      "formulaSha256": "00c4a1e6fc324921bd9a332aa5c2c35eca883a3a3be4bc641f634c6543a96275"
+    },
+    "reportSha256": "e9cf78c67a4c608af13086b2439696e451274e7d4b456bd7132f56c463ae38df",
+    "schema6UpgradeAndRollbackPassed": true,
+    "results": [
+      {
+        "engine": "chromium",
+        "browser": "153.0.8010.12",
+        "viewCompatibility": {
+          "tabColor": {
+            "schema": 3,
+            "osb": "OSB\u0003",
+            "settings": "#306090",
+            "rejected": {
+              "json": "INVALID_ARGUMENT",
+              "binary": "INVALID_ARGUMENT"
+            },
+            "storesUnchanged": true,
+            "revisionUnchanged": true,
+            "value": "before",
+            "redo": true,
+            "redone": "after",
+            "afterClearing": {
+              "json": [
+                [
+                  7,
+                  5,
+                  12
+                ]
+              ],
+              "binary": [
+                [
+                  7,
+                  5,
+                  12
+                ]
+              ]
+            }
+          },
+          "showGridLines": {
+            "schema": 3,
+            "osb": "OSB\u0003",
+            "settings": false,
+            "rejected": {
+              "json": "INVALID_ARGUMENT",
+              "binary": "INVALID_ARGUMENT"
+            },
+            "storesUnchanged": true,
+            "revisionUnchanged": true,
+            "value": "before",
+            "redo": true,
+            "redone": "after",
+            "afterClearing": {
+              "json": [
+                [
+                  7,
+                  5,
+                  12
+                ]
+              ],
+              "binary": [
+                [
+                  7,
+                  5,
+                  12
+                ]
+              ]
+            }
+          },
+          "showFormulas": {
+            "schema": 3,
+            "osb": "OSB\u0003",
+            "settings": true,
+            "rejected": {
+              "json": "INVALID_ARGUMENT",
+              "binary": "INVALID_ARGUMENT"
+            },
+            "storesUnchanged": true,
+            "revisionUnchanged": true,
+            "value": "before",
+            "redo": true,
+            "redone": "after",
+            "afterClearing": {
+              "json": [
+                [
+                  7,
+                  5,
+                  12
+                ]
+              ],
+              "binary": [
+                [
+                  7,
+                  5,
+                  12
+                ]
+              ]
+            }
+          },
+          "showZeros": {
+            "schema": 3,
+            "osb": "OSB\u0003",
+            "settings": false,
+            "rejected": {
+              "json": "INVALID_ARGUMENT",
+              "binary": "INVALID_ARGUMENT"
+            },
+            "storesUnchanged": true,
+            "revisionUnchanged": true,
+            "value": "before",
+            "redo": true,
+            "redone": "after",
+            "afterClearing": {
+              "json": [
+                [
+                  7,
+                  5,
+                  12
+                ]
+              ],
+              "binary": [
+                [
+                  7,
+                  5,
+                  12
+                ]
+              ]
+            }
+          }
+        }
+      },
+      {
+        "engine": "firefox",
+        "browser": "155.0",
+        "viewCompatibility": {
+          "tabColor": {
+            "schema": 3,
+            "osb": "OSB\u0003",
+            "settings": "#306090",
+            "rejected": {
+              "json": "INVALID_ARGUMENT",
+              "binary": "INVALID_ARGUMENT"
+            },
+            "storesUnchanged": true,
+            "revisionUnchanged": true,
+            "value": "before",
+            "redo": true,
+            "redone": "after",
+            "afterClearing": {
+              "json": [
+                [
+                  7,
+                  5,
+                  12
+                ]
+              ],
+              "binary": [
+                [
+                  7,
+                  5,
+                  12
+                ]
+              ]
+            }
+          },
+          "showGridLines": {
+            "schema": 3,
+            "osb": "OSB\u0003",
+            "settings": false,
+            "rejected": {
+              "json": "INVALID_ARGUMENT",
+              "binary": "INVALID_ARGUMENT"
+            },
+            "storesUnchanged": true,
+            "revisionUnchanged": true,
+            "value": "before",
+            "redo": true,
+            "redone": "after",
+            "afterClearing": {
+              "json": [
+                [
+                  7,
+                  5,
+                  12
+                ]
+              ],
+              "binary": [
+                [
+                  7,
+                  5,
+                  12
+                ]
+              ]
+            }
+          },
+          "showFormulas": {
+            "schema": 3,
+            "osb": "OSB\u0003",
+            "settings": true,
+            "rejected": {
+              "json": "INVALID_ARGUMENT",
+              "binary": "INVALID_ARGUMENT"
+            },
+            "storesUnchanged": true,
+            "revisionUnchanged": true,
+            "value": "before",
+            "redo": true,
+            "redone": "after",
+            "afterClearing": {
+              "json": [
+                [
+                  7,
+                  5,
+                  12
+                ]
+              ],
+              "binary": [
+                [
+                  7,
+                  5,
+                  12
+                ]
+              ]
+            }
+          },
+          "showZeros": {
+            "schema": 3,
+            "osb": "OSB\u0003",
+            "settings": false,
+            "rejected": {
+              "json": "INVALID_ARGUMENT",
+              "binary": "INVALID_ARGUMENT"
+            },
+            "storesUnchanged": true,
+            "revisionUnchanged": true,
+            "value": "before",
+            "redo": true,
+            "redone": "after",
+            "afterClearing": {
+              "json": [
+                [
+                  7,
+                  5,
+                  12
+                ]
+              ],
+              "binary": [
+                [
+                  7,
+                  5,
+                  12
+                ]
+              ]
+            }
+          }
+        }
+      },
+      {
+        "engine": "webkit",
+        "browser": "26.6",
+        "viewCompatibility": {
+          "tabColor": {
+            "schema": 3,
+            "osb": "OSB\u0003",
+            "settings": "#306090",
+            "rejected": {
+              "json": "INVALID_ARGUMENT",
+              "binary": "INVALID_ARGUMENT"
+            },
+            "storesUnchanged": true,
+            "revisionUnchanged": true,
+            "value": "before",
+            "redo": true,
+            "redone": "after",
+            "afterClearing": {
+              "json": [
+                [
+                  7,
+                  5,
+                  12
+                ]
+              ],
+              "binary": [
+                [
+                  7,
+                  5,
+                  12
+                ]
+              ]
+            }
+          },
+          "showGridLines": {
+            "schema": 3,
+            "osb": "OSB\u0003",
+            "settings": false,
+            "rejected": {
+              "json": "INVALID_ARGUMENT",
+              "binary": "INVALID_ARGUMENT"
+            },
+            "storesUnchanged": true,
+            "revisionUnchanged": true,
+            "value": "before",
+            "redo": true,
+            "redone": "after",
+            "afterClearing": {
+              "json": [
+                [
+                  7,
+                  5,
+                  12
+                ]
+              ],
+              "binary": [
+                [
+                  7,
+                  5,
+                  12
+                ]
+              ]
+            }
+          },
+          "showFormulas": {
+            "schema": 3,
+            "osb": "OSB\u0003",
+            "settings": true,
+            "rejected": {
+              "json": "INVALID_ARGUMENT",
+              "binary": "INVALID_ARGUMENT"
+            },
+            "storesUnchanged": true,
+            "revisionUnchanged": true,
+            "value": "before",
+            "redo": true,
+            "redone": "after",
+            "afterClearing": {
+              "json": [
+                [
+                  7,
+                  5,
+                  12
+                ]
+              ],
+              "binary": [
+                [
+                  7,
+                  5,
+                  12
+                ]
+              ]
+            }
+          },
+          "showZeros": {
+            "schema": 3,
+            "osb": "OSB\u0003",
+            "settings": false,
+            "rejected": {
+              "json": "INVALID_ARGUMENT",
+              "binary": "INVALID_ARGUMENT"
+            },
+            "storesUnchanged": true,
+            "revisionUnchanged": true,
+            "value": "before",
+            "redo": true,
+            "redone": "after",
+            "afterClearing": {
+              "json": [
+                [
+                  7,
+                  5,
+                  12
+                ]
+              ],
+              "binary": [
+                [
+                  7,
+                  5,
+                  12
+                ]
+              ]
+            }
+          }
+        }
+      }
+    ]
+  },
+  "browserConsumers": {
+    "framework": {
+      "casesPassed": 18,
+      "browsers": [
+        "chromium",
+        "firefox",
+        "webkit"
+      ],
+      "reportSha256": "0def59143c76440337e080f9da55f99d3cb923a4f91ccbf40382d7b3d2750338",
+      "consumerLockSha256": "e46ebecffce87ed18ad677b6603f34d6b2137d21b3d6c90fb06649fcc0fd04ba"
+    },
+    "esbuild": {
+      "casesPassed": 3,
+      "browsers": [
+        "chromium",
+        "firefox",
+        "webkit"
+      ],
+      "reportSha256": "cac965361b469a722cf6c8e2ea1e133d6bd6d2e07a4e719610198f3d6710311e",
+      "consumerLockSha256": "9f66044446907ea7af709502d4ca2a93204ce8f6f7bc5b51aa05387451dd49e3"
+    },
+    "vite": {
+      "casesPassed": 3,
+      "browsers": [
+        "chromium",
+        "firefox",
+        "webkit"
+      ],
+      "reportSha256": "5ce9e3e7d276317c95c0794b9176b557a3f80b93ec6ae8c02f52256d4e2fed15",
+      "consumerLockSha256": "40800eec6218decf1ef52bd50eddd5d4537ef3a681f8a35accfa0b4302f4df7d"
+    },
+    "lazy-xlsx": {
+      "casesPassed": 3,
+      "browsers": [
+        "chromium",
+        "firefox",
+        "webkit"
+      ],
+      "reportSha256": "b2e7d84cd880e4aab0bcca2bc292bdeeb864dd7f1d5ba6e7060ed02f68ea412a",
+      "consumerLockSha256": "2fc3ec49a0b08c537452da13b7955ea0c7f665091e6b95db33b6ae75774f9b2a"
+    }
+  }
+}
