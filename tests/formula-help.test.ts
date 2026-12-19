@@ -46,6 +46,7 @@ describe('incomplete formula help', () => {
       'SUM',
       'SUMIF',
       'SUMIFS',
+      'SUMPRODUCT',
       'SUMSQ',
     ]);
     expect(help.completion?.functions[0]).toBe(
@@ -67,6 +68,7 @@ describe('incomplete formula help', () => {
   it.each([
     ['=XLOOKUP(2,A1:A3,B1:B3,,,', '[searchMode]'],
     ['=SUM(1,2,3,', 'value'],
+    ['=SUMPRODUCT(A1:A2,B1:B2,', '[array2]'],
     ['=IFS(FALSE,1,', 'test'],
     ['=SUMIFS(A1,B1,"a,b",', 'criteriaRange'],
     ['=SUMIFS(A1,B1,"a,b",C1,', 'criterion'],

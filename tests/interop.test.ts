@@ -33,6 +33,76 @@ import { evaluateFormula, parseFormula } from '@opensheetjs/formula';
 import { parseSpreadsheetFormula } from '../packages/formula/src/parser.js';
 import { formulaCorpus } from './fixtures/formula-corpus.js';
 
+it('preserves supported SUMPRODUCT formulas without an array-expression warning', () => {
+  const formulas = [
+    'SUMPRODUCT(B1:B2,C1:C2)',
+    'SUMPRODUCT(SUM(B1:B2),2)',
+    '"SUMPRODUCT(B1:B2*C1:C2)"',
+  ];
+  const input = {
+    SheetNames: ['Sheet'],
+    Sheets: {
+      Sheet: {
+        '!ref': 'A1:C2',
+        A1: { t: 'n', v: 6, f: formulas[0] },
+        A2: { t: 'n', v: 4, f: formulas[1] },
+        B1: { t: 's', v: 'SUMPRODUCT(B1:B2*C1:C2)', f: formulas[2] },
+        B2: { t: 'n', v: 2 },
+        C1: { t: 'n', v: 5 },
+        C2: { t: 'n', v: 3 },
+      },
+    },
+  };
+  const { file } = fromSheetJS(input, { unsupported: 'strict' });
+  const exported = writeXlsx(file, XLSX);
+  expect(exported.report.issues.map(({ code }) => code)).toEqual(['RECALC_REQUIRED']);
+  const { Sheet } = XLSX.read(exported.bytes, { sheetStubs: true }).Sheets;
+  expect([Sheet.A1.f, Sheet.A2.f, Sheet.B1.f]).toEqual(formulas);
+});
+
+it('recalculates the independent SUMPRODUCT fixture and reports array expressions', async () => {
+  const prefix = 'benchmarks/formula-reader-sumproduct-2026-12-20-1900';
+  const evidence = JSON.parse(readFileSync(`${prefix}.json`, 'utf8'));
+  const cases = formulaCorpus.filter(([, , tag]) => tag === 'sumproduct');
+  expect(evidence.observations.map(({ expression }: { expression: string }) => expression)).toEqual(
+    cases.map(([expression]) => expression),
+  );
+  const arrayIndex = cases.findIndex(([formula]) => formula === 'SUMPRODUCT(G1:G3*H1:H3)');
+  const arrayAddress = `B${arrayIndex + 1}`;
+  for (const kind of ['source', 'recalculated'] as const) {
+    const bytes = readFileSync(`${prefix}.${kind}.xlsx`);
+    expect(createHash('sha256').update(bytes).digest('hex')).toBe(evidence[`${kind}Sha256`]);
+    const source = XLSX.read(bytes, { sheetStubs: true });
+    const imported = fromSheetJS(source);
+    expect(
+      imported.report.issues.filter(({ code }) => code === 'XLSX_SUMPRODUCT_IMPORT_INTEROP'),
+    ).toMatchObject([{ address: arrayAddress, action: 'approximated' }]);
+    expect(imported.report.issues.map(({ code }) => code)).not.toContain(
+      'UNSUPPORTED_FORMULA_FUNCTION',
+    );
+    expect(() => fromSheetJS(source, { unsupported: 'strict' })).toThrow(OpenSheetError);
+
+    const book = await new Workbook(imported.file).ready();
+    try {
+      const [sheet] = book.getSheets();
+      await sheet.range('D8').setValues([['Expire reader caches']]);
+      expect(await sheet.range(`B1:B${cases.length}`).getValues()).toEqual(
+        cases.map(([, value]) => [value]),
+      );
+      const exported = writeXlsx(await book.toNativeJSON(), XLSX);
+      expect(
+        exported.report.issues.filter(({ code }) => code === 'XLSX_SUMPRODUCT_EXPORT_INTEROP'),
+      ).toMatchObject([{ address: arrayAddress, action: 'approximated' }]);
+      const saved = XLSX.read(exported.bytes, { sheetStubs: true }).Sheets.Semantics;
+      expect(cases.map((_, index) => saved[`B${index + 1}`].f)).toEqual(
+        cases.map((_, index) => source.Sheets.Semantics[`B${index + 1}`].f),
+      );
+    } finally {
+      await book.deleteStorage();
+    }
+  }
+});
+
 it('recalculates and exports COUNTBLANK from independent XLSX files', async () => {
   const prefix = 'benchmarks/formula-reader-countblank-2026-12-13';
   const evidence = JSON.parse(readFileSync(`${prefix}.json`, 'utf8'));

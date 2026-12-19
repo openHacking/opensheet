@@ -39,6 +39,34 @@ export function conditionalPlan(name: string, args: AST[]) {
   }
   return { ranges, tests, values, count, average: name.startsWith('AVERAGE') };
 }
+export function* sumProduct(args: AST[]): Generator<AST, FormulaValue, FormulaValue> {
+  if (!acceptsFunctionArity(functionDefinition('SUMPRODUCT')!, args.length)) return fail();
+  const operands = args.map((arg) => ({
+    arg,
+    range: arg.kind === 'range' ? area(arg) : undefined,
+  }));
+  const rows = operands[0].range?.rows ?? 1;
+  const columns = operands[0].range?.columns ?? 1;
+  if (
+    operands.some(({ range }) => (range?.rows ?? 1) !== rows || (range?.columns ?? 1) !== columns)
+  )
+    return fail();
+
+  let total = 0;
+  for (let row = 0; row < rows; row++) {
+    for (let column = 0; column < columns; column++) {
+      let product = 1;
+      for (const { arg, range } of operands) {
+        const value = checked(yield range ? cell(range, row, column) : arg);
+        // Zero absorbs the product, but every operand can still return an error.
+        product = typeof value === 'number' && value !== 0 && product !== 0 ? product * value : 0;
+      }
+      total += product;
+    }
+  }
+  return Number.isFinite(total) ? total : { error: '#NUM!' };
+}
+
 /** Shared synchronous/asynchronous execution plan: only one cell result is retained. */
 export function* conditional(
   name: string,

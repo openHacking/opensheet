@@ -1,5 +1,13 @@
 # Independent formula reader findings
 
+## Paired range products (2026-12-20)
+
+`SUMPRODUCT` pairs corresponding cells in equally shaped ranges and streams the products into a total. Chromium, Firefox and WebKit verify a cross-sheet total and a named quantity range through edits to both inputs, undo, redo, native reopen and XLSX conversion. The adapter reports array expressions such as `SUMPRODUCT(G1:G3*H1:H3)` while retaining the original formula.
+
+LibreOffice 26.8.2.2 agrees on 17 of 20 hand-authored comparisons. It counts a referenced TRUE and a direct TRUE as one where OpenSheet uses zero. Calc also evaluates the array-expression case to 92. OpenSheet returns `#VALUE!` for that expression. The cases agree on aligned rectangular ranges, shape errors, text, blank cells and the tested referenced error. Excel execution remains open. [Microsoft documentation](https://support.microsoft.com/en-us/excel/functions/sumproduct-function), [comparison report](../benchmarks/formula-reader-sumproduct-2026-12-20-1900.json), [source XLSX](../benchmarks/formula-reader-sumproduct-2026-12-20-1900.source.xlsx), [Calc save](../benchmarks/formula-reader-sumproduct-2026-12-20-1900.recalculated.xlsx).
+
+After building, reproduce with `node scripts/formula-reader.mjs --tag=sumproduct --soffice=/path/to/soffice --output=NEW.json`.
+
 ## Products and sums of squares (2026-12-20)
 
 The OpenSheet corpus checks scalar and range coercion, referenced errors, zero factors, final overflow and products whose intermediate values fall outside binary64. Browser tests exercise cross-sheet edits, undo, redo, reopen and XLSX export and reimport. [Formula fixtures](../tests/fixtures/formula-corpus.ts), [browser test](../tests/e2e/xlsx-numeric-aggregation.spec.ts).

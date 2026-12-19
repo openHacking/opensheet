@@ -3,6 +3,98 @@ import { expect, test } from '@playwright/test';
 import { createWorkbookFile } from '@opensheetjs/core';
 import * as XLSX from 'xlsx';
 
+test('SUMPRODUCT totals aligned cross-sheet ranges and a named range through history and XLSX', async ({
+  page,
+}) => {
+  const file = JSON.stringify(
+    createWorkbookFile({
+      sheets: [
+        { name: 'Inputs', rows: 100, columns: 2 },
+        { name: 'Totals', rows: 2, columns: 1 },
+      ],
+    }),
+  );
+  const formulas = [
+    'SUMPRODUCT(Inputs!A63:A66,Inputs!B63:B66)',
+    'SUMPRODUCT(Quantity,Inputs!B63:B66)',
+  ];
+  await page.goto('/#budget');
+  await expect(page.locator('#scene-title')).toHaveText('Budget Simulator', { timeout: 15_000 });
+  const history = await page.evaluate(
+    async ({ file, formulas }) => {
+      const app = window.opensheet;
+      await app.loadJSON(file);
+      const book = app.getWorkbook();
+      const [inputs, totals] = book.getSheets();
+      await inputs.range('A63:B66').setValues([
+        [3, 8],
+        [2, 4],
+        ['7', 9],
+        [-2, 5],
+      ]);
+      await book.setNamedRanges([
+        {
+          id: 'quantity',
+          name: 'Quantity',
+          scopeSheetId: null,
+          target: { sheetId: inputs.id, range: inputs.range('A63:A66').bounds },
+        },
+      ]);
+      const results = totals.range('A1:A2');
+      const read = async () => (await results.getValues()).flat();
+      await results.setFormulas(formulas.map((formula) => [formula]));
+      const initial = await read();
+      await inputs.range('A65').setValues([[4]]);
+      const quantity = await read();
+      await inputs.range('B66').setValues([[3]]);
+      const price = await read();
+      await book.undo();
+      const undonePrice = await read();
+      await book.undo();
+      const undoneQuantity = await read();
+      await book.redo();
+      await book.redo();
+      await app.open(book.id);
+      const reopened = await app.getWorkbook().getSheets()[1].range('A1:A2').getValues();
+      return { id: book.id, initial, quantity, price, undonePrice, undoneQuantity, reopened };
+    },
+    { file, formulas },
+  );
+  expect(history).toEqual({
+    id: expect.any(String),
+    initial: [22, 22],
+    quantity: [58, 58],
+    price: [62, 62],
+    undonePrice: [58, 58],
+    undoneQuantity: [22, 22],
+    reopened: [[62], [62]],
+  });
+
+  const report = page.getByRole('dialog', { name: 'Compatibility report' });
+  await page.locator('#export-xlsx').click();
+  const downloaded = page.waitForEvent('download');
+  await report.getByRole('button', { name: 'Download converted XLSX' }).click();
+  const bytes = readFileSync(await (await downloaded).path());
+  const xlsx = XLSX.read(bytes, { xlfn: true, sheetStubs: true });
+  expect([xlsx.Sheets.Totals.A1.f, xlsx.Sheets.Totals.A2.f]).toEqual(formulas);
+  expect(xlsx.Workbook?.Names?.some(({ Name }) => Name === 'Quantity')).toBe(true);
+
+  await page.locator('#file').setInputFiles({
+    name: 'sumproduct.xlsx',
+    mimeType: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+    buffer: bytes,
+  });
+  await page.waitForFunction((id) => window.opensheet.getWorkbook().id !== id, history.id);
+  const roundTrip = await page.evaluate(async () => {
+    const [inputs, totals] = window.opensheet.getWorkbook().getSheets();
+    const totalsRange = totals.range('A1:A2');
+    const imported = await totalsRange.getValues();
+    await inputs.range('B63').setValues([[10]]);
+    return { imported, recalculated: await totalsRange.getValues() };
+  });
+  expect(roundTrip).toEqual({ imported: [[62], [62]], recalculated: [[68], [68]] });
+});
+
 test('PRODUCT and SUMSQ recalculate across sheets, history and XLSX', async ({ page }) => {
   const formulas = ['PRODUCT(Inputs!A63:A66,2)', 'SUMSQ(Inputs!A63:A66)'];
   const snapshot = JSON.stringify(

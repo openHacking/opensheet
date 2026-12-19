@@ -31,7 +31,7 @@ export type { AST, FormulaName, FormulaValue, Reference } from './types.js';
 export { calendar } from './dates.js';
 export type { DateSystem } from './dates.js';
 
-export { conditional, conditionalPlan } from './conditional.js';
+export { conditional, conditionalPlan, sumProduct } from './conditional.js';
 
 export { lookup } from './lookup.js';
 export { switchValue } from './switch.js';

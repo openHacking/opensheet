@@ -388,6 +388,43 @@ describe('independent formula contract corpus', () => {
       expect(read).not.toHaveBeenCalled();
     },
   );
+  it('checks SUMPRODUCT shapes before reading cells and charges each operand to the work budget', () => {
+    const read = vi.fn(() => 2);
+    const wrongShape = parseFormula('SUMPRODUCT(A1:B2,C1:C4)');
+    expect(evaluateFormula(wrongShape, read)).toEqual({ error: '#VALUE!' });
+    expect(read).not.toHaveBeenCalled();
+
+    const paired = parseFormula('SUMPRODUCT(A1:A3,B1:B3)');
+    expect(evaluateFormula(paired, read, 7)).toBe(12);
+    expect(read).toHaveBeenCalledTimes(6);
+    read.mockClear();
+    expect(evaluateFormula(paired, read, 6)).toEqual({ error: '#LIMIT!' });
+    expect(read).toHaveBeenCalledTimes(5);
+  });
+
+  it.each(['#LIMIT!', '#CYCLE!'])(
+    'propagates %s from a SUMPRODUCT operand after a zero',
+    async (code) => {
+      const expression = 'IFERROR(SUMPRODUCT(A1,B1),99)';
+      expect(
+        evaluateFormula(parseFormula(expression), ({ column }) => (column ? { error: code } : 0)),
+      ).toEqual({ error: code });
+      const calculation = new AsyncCalculation(
+        async (_sheet, _row, column) => ({
+          rowId: 0,
+          columnId: column,
+          input:
+            column === 2
+              ? { type: 'formula', expression }
+              : column === 1
+                ? { type: 'error', code }
+                : { type: 'number', value: 0 },
+        }),
+        () => undefined,
+      );
+      expect(await calculation.value('sheet', 0, 2)).toEqual({ error: code });
+    },
+  );
   it.each(['AVERAGE', 'PRODUCT', 'SUMSQ'])(
     'propagates a later calculation limit in %s with invalid text',
     async (name) => {

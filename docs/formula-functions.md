@@ -63,6 +63,7 @@ Generated from the runtime function registry by `pnpm formula:docs` after buildi
 | HOUR | `HOUR(serial)` | 1–1 | scalar | Hour of the time rounded to the nearest second. |
 | MINUTE | `MINUTE(serial)` | 1–1 | scalar | Minute of the time rounded to the nearest second. |
 | SECOND | `SECOND(serial)` | 1–1 | scalar | Second of the time rounded to the nearest second. |
+| SUMPRODUCT | `SUMPRODUCT(array1, [array2], ...)` | 1–255 | sumproduct | Sum products of corresponding entries in equally shaped ranges. |
 | SUMIF | `SUMIF(range, criterion, [sumRange])` | 2–3 | conditional | Sum matching numeric cells; optional value range extends from its top-left. |
 | SUMIFS | `SUMIFS(sumRange, criteriaRange, criterion, ...)` | 3–255 (additional pairs) | conditional | Sum numeric cells matching every criterion; shapes must agree. |
 | COUNTBLANK | `COUNTBLANK(range)` | 1–1 | conditional | Count blanks and empty text in a referenced range. |

@@ -12,6 +12,7 @@ export interface FunctionDefinition {
     | 'lazy'
     | 'text'
     | 'conditional'
+    | 'sumproduct'
     | 'lookup'
     | 'switch'
     | 'delimiter'
@@ -364,6 +365,14 @@ const definitionsInput: ReadonlyArray<
   ['HOUR', 1, 1, 'HOUR(serial)', 'scalar', 'Hour of the time rounded to the nearest second.'],
   ['MINUTE', 1, 1, 'MINUTE(serial)', 'scalar', 'Minute of the time rounded to the nearest second.'],
   ['SECOND', 1, 1, 'SECOND(serial)', 'scalar', 'Second of the time rounded to the nearest second.'],
+  [
+    'SUMPRODUCT',
+    1,
+    255,
+    'SUMPRODUCT(array1, [array2], ...)',
+    'sumproduct',
+    'Sum products of corresponding entries in equally shaped ranges.',
+  ],
   [
     'SUMIF',
     2,

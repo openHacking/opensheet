@@ -128,6 +128,47 @@ function lookupInteropRisk(expression: string): boolean {
 const lookupInteropMessage =
   'MATCH, VLOOKUP, HLOOKUP, XLOOKUP and XMATCH may handle mixed types, duplicate keys, lookup errors, blanks or wildcards differently across spreadsheet applications';
 
+function mayYieldArray(node: AST): boolean {
+  if (node.kind === 'range' || node.kind === 'name') return true;
+  if (node.kind === 'binary') return mayYieldArray(node.left) || mayYieldArray(node.right);
+  if (node.kind === 'unary') return mayYieldArray(node.value);
+  return (
+    node.kind === 'call' &&
+    ['IF', 'IFS', 'IFERROR', 'IFNA', 'SWITCH'].includes(node.name) &&
+    node.args.some(mayYieldArray)
+  );
+}
+
+function sumProductInteropRisk(expression: string): boolean {
+  if (!/SUMPRODUCT\s*\(/i.test(expression)) return false;
+  for (const { name, start } of functionNames(expression)) {
+    if (name !== 'SUMPRODUCT' || !isStandaloneFunction(expression, start)) continue;
+    let root: AST;
+    try {
+      root = parseNamedFormula(expression);
+    } catch {
+      return true;
+    }
+    const pending = [root];
+    while (pending.length) {
+      const node = pending.pop()!;
+      if (node.kind === 'call') {
+        if (
+          node.name === 'SUMPRODUCT' &&
+          node.args.some((arg) => arg.kind !== 'range' && arg.kind !== 'name' && mayYieldArray(arg))
+        )
+          return true;
+        pending.push(...node.args);
+      } else if (node.kind === 'binary') pending.push(node.left, node.right);
+      else if (node.kind === 'unary') pending.push(node.value);
+    }
+    return false;
+  }
+  return false;
+}
+const sumProductInteropMessage =
+  'OpenSheet SUMPRODUCT accepts direct ranges and scalar calculations. This formula may require array expressions.';
+
 function switchInteropRisk(expression: string): boolean {
   if (!/SWITCH\s*\(/i.test(expression)) return false;
   for (const { name, start } of functionNames(expression))
@@ -462,6 +503,14 @@ export function importCell(
       'approximated',
       address(row, col),
     );
+  if (formula && sumProductInteropRisk(formula))
+    issue(
+      'XLSX_SUMPRODUCT_IMPORT_INTEROP',
+      'array-expressions',
+      sumProductInteropMessage,
+      'approximated',
+      address(row, col),
+    );
   if (formula && switchInteropRisk(formula))
     issue(
       'XLSX_SWITCH_IMPORT_INTEROP',
@@ -646,6 +695,16 @@ export function exportCell(
         code: 'XLSX_LOOKUP_EXPORT_INTEROP',
         feature: 'lookup-semantics',
         message: lookupInteropMessage,
+        action: 'approximated',
+        severity: 'warning',
+        sheetId: id,
+        address: address(row, col),
+      });
+    if (sumProductInteropRisk(v.expression))
+      add(r, {
+        code: 'XLSX_SUMPRODUCT_EXPORT_INTEROP',
+        feature: 'array-expressions',
+        message: sumProductInteropMessage,
         action: 'approximated',
         severity: 'warning',
         sheetId: id,

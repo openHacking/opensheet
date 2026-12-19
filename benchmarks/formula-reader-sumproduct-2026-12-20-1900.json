@@ -1,0 +1,206 @@
+{
+  "schemaVersion": 1,
+  "dateSystem": "1900",
+  "tags": [
+    "sumproduct"
+  ],
+  "date": "2026-12-19T18:15:34.285Z",
+  "reader": "LibreOffice 26.8.2.2 9dea406ab7695df6325b11b0e19fdca8db4b7276",
+  "sourceCommit": "e648abafa78ea6e33967c63ebb781446834858a3",
+  "sourceDirty": true,
+  "provenance": "Synthetic public formula corpus; expected results hand-authored, cached actual results produced by LibreOffice conversion, decoded by SheetJS. No OpenSheet-generated expected values.",
+  "fixtureSha256": "96e194c1ba6b93507e4b51f7c49a0e6e68a34aa1813d02929ad132d7101e202e",
+  "sourceWorkbook": "formula-reader-sumproduct-2026-12-20-1900.source.xlsx",
+  "sourceSha256": "ad807edabad40d079bf987fd94bc3bb6707c9f8116b0424007b4d1f8652f3ea0",
+  "recalculatedWorkbook": "formula-reader-sumproduct-2026-12-20-1900.recalculated.xlsx",
+  "recalculatedSha256": "d8abbc0a7d72b0549de864e78cbb7e25eb7837efd1155ba6fb6bd4e5455eb82c",
+  "conversionLog": "convert /var/folders/t4/5jpgr2kj5ygcf_9jq59b0ykm0000gn/T/opensheet-reader-z4uSuL/semantics.xlsx as a Calc document -> /private/var/folders/t4/5jpgr2kj5ygcf_9jq59b0ykm0000gn/T/opensheet-reader-z4uSuL/recalculated/semantics.xlsx using filter : Calc MS Excel 2007 XML",
+  "observations": [
+    {
+      "expression": "SUMPRODUCT(G1:G5,H1:H5)",
+      "tag": "sumproduct",
+      "expected": 892,
+      "actual": 892,
+      "agrees": true,
+      "readerFormula": "SUMPRODUCT(G1:G5,H1:H5)"
+    },
+    {
+      "expression": "SUMPRODUCT(G5:G1,H5:H1,I1:I5)",
+      "tag": "sumproduct",
+      "expected": 1284,
+      "actual": 1284,
+      "agrees": true,
+      "readerFormula": "SUMPRODUCT(G5:G1,H5:H1,I1:I5)"
+    },
+    {
+      "expression": "SUMPRODUCT(G1:H2,G3:H4)",
+      "tag": "sumproduct",
+      "expected": 1020,
+      "actual": 1020,
+      "agrees": true,
+      "readerFormula": "SUMPRODUCT(G1:H2,G3:H4)"
+    },
+    {
+      "expression": "SUMPRODUCT(D1:E5)",
+      "tag": "sumproduct",
+      "expected": 150,
+      "actual": 150,
+      "agrees": true,
+      "readerFormula": "SUMPRODUCT(D1:E5)"
+    },
+    {
+      "expression": "SUMPRODUCT(A1:A5,G1:G5)",
+      "tag": "sumproduct",
+      "expected": 4,
+      "actual": 5,
+      "agrees": false,
+      "readerFormula": "SUMPRODUCT(A1:A5,G1:G5)"
+    },
+    {
+      "expression": "SUMPRODUCT(A4:A5,G4:G5)",
+      "tag": "sumproduct",
+      "expected": 0,
+      "actual": 0,
+      "agrees": true,
+      "readerFormula": "SUMPRODUCT(A4:A5,G4:G5)"
+    },
+    {
+      "expression": "SUMPRODUCT(2,3,4)",
+      "tag": "sumproduct",
+      "expected": 24,
+      "actual": 24,
+      "agrees": true,
+      "readerFormula": "SUMPRODUCT(2,3,4)"
+    },
+    {
+      "expression": "SUMPRODUCT(1+2,4)",
+      "tag": "sumproduct",
+      "expected": 12,
+      "actual": 12,
+      "agrees": true,
+      "readerFormula": "SUMPRODUCT(1+2,4)"
+    },
+    {
+      "expression": "SUMPRODUCT(A3,4)",
+      "tag": "sumproduct",
+      "expected": 8,
+      "actual": 8,
+      "agrees": true,
+      "readerFormula": "SUMPRODUCT(A3,4)"
+    },
+    {
+      "expression": "SUMPRODUCT(TRUE,3)",
+      "tag": "sumproduct",
+      "expected": 0,
+      "actual": 3,
+      "agrees": false,
+      "readerFormula": "SUMPRODUCT(TRUE(),3)"
+    },
+    {
+      "expression": "SUMPRODUCT(\"7\",3)",
+      "tag": "sumproduct",
+      "expected": 0,
+      "actual": 0,
+      "agrees": true,
+      "readerFormula": "SUMPRODUCT(\"7\",3)"
+    },
+    {
+      "expression": "SUMPRODUCT(G1:G5,2)",
+      "tag": "sumproduct",
+      "expected": {
+        "error": "#VALUE!"
+      },
+      "actual": {
+        "error": "#VALUE!"
+      },
+      "agrees": true,
+      "readerFormula": "SUMPRODUCT(G1:G5,2)"
+    },
+    {
+      "expression": "SUMPRODUCT(G1:H2,I1:I4)",
+      "tag": "sumproduct",
+      "expected": {
+        "error": "#VALUE!"
+      },
+      "actual": {
+        "error": "#VALUE!"
+      },
+      "agrees": true,
+      "readerFormula": "SUMPRODUCT(G1:H2,I1:I4)"
+    },
+    {
+      "expression": "SUMPRODUCT(0,A6)",
+      "tag": "sumproduct",
+      "expected": {
+        "error": "#DIV/0!"
+      },
+      "actual": {
+        "error": "#DIV/0!"
+      },
+      "agrees": true,
+      "readerFormula": "SUMPRODUCT(0,A6)"
+    },
+    {
+      "expression": "SUMPRODUCT(G1:G2,A5:A6)",
+      "tag": "sumproduct",
+      "expected": {
+        "error": "#DIV/0!"
+      },
+      "actual": {
+        "error": "#DIV/0!"
+      },
+      "agrees": true,
+      "readerFormula": "SUMPRODUCT(G1:G2,A5:A6)"
+    },
+    {
+      "expression": "SUMPRODUCT()",
+      "tag": "sumproduct",
+      "expected": {
+        "error": "#VALUE!"
+      },
+      "actual": {
+        "error": "#VALUE!"
+      },
+      "agrees": true,
+      "readerFormula": "SUMPRODUCT()"
+    },
+    {
+      "expression": "SUMPRODUCT(1e200,1e200)",
+      "tag": "sumproduct",
+      "expected": {
+        "error": "#NUM!"
+      },
+      "actual": {
+        "error": "#NUM!"
+      },
+      "agrees": true,
+      "readerFormula": "SUMPRODUCT(1E+200,1E+200)"
+    },
+    {
+      "expression": "SUMPRODUCT(1e200,1e200,0)",
+      "tag": "sumproduct",
+      "expected": 0,
+      "actual": 0,
+      "agrees": true,
+      "readerFormula": "SUMPRODUCT(1E+200,1E+200,0)"
+    },
+    {
+      "expression": "SUMPRODUCT(G1:G3*H1:H3)",
+      "tag": "sumproduct",
+      "expected": {
+        "error": "#VALUE!"
+      },
+      "actual": 92,
+      "agrees": false,
+      "readerFormula": "SUMPRODUCT(G1:G3*H1:H3)"
+    },
+    {
+      "expression": "IF(FALSE,SUMPRODUCT(1e200,1e200),42)",
+      "tag": "sumproduct",
+      "expected": 42,
+      "actual": 42,
+      "agrees": true,
+      "readerFormula": "IF(FALSE(),SUMPRODUCT(1E+200,1E+200),42)"
+    }
+  ]
+}

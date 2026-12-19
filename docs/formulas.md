@@ -23,7 +23,7 @@ Unreleased 0.2.0-dev.0 development candidate. The [generated function reference]
 
 ## Text and boolean function profile
 
-The registry now contains 124 functions, including zero-argument `TRUE()`/`FALSE()` and `LEFT`, `RIGHT`, `MID`, `LEN`, `TRIM`, `UPPER`, `LOWER`, `PROPER`, `T`, `N`, `EXACT`, `NUMBERVALUE`, `UNICODE`, `UNICHAR`, `CLEAN`, `SUBSTITUTE`, `REPLACE`, `REPT`, `FIND`, `SEARCH`, `TEXTBEFORE`, `TEXTAFTER`, `CONCAT`, `TEXTJOIN`.
+The registry now contains 125 functions, including zero-argument `TRUE()`/`FALSE()` and `LEFT`, `RIGHT`, `MID`, `LEN`, `TRIM`, `UPPER`, `LOWER`, `PROPER`, `T`, `N`, `EXACT`, `NUMBERVALUE`, `UNICODE`, `UNICHAR`, `CLEAN`, `SUBSTITUTE`, `REPLACE`, `REPT`, `FIND`, `SEARCH`, `TEXTBEFORE`, `TEXTAFTER`, `CONCAT`, `TEXTJOIN`.
 
 - Character positions and lengths count Unicode code points, not UTF-16 units or grapheme clusters. Supplementary emoji count once; combining marks and variation selectors count separately. Legacy Excel compatibility modes may differ.
 - Text-producing functions cap output at 32,767 UTF-16 code units and return `#VALUE!` above that limit. `LEN` can inspect longer input. Range joins stream without retaining an item array, including empty ranges; work budgets still apply.
@@ -110,6 +110,8 @@ Sources consulted on 2026-10-23: [ROUNDUP](https://support.microsoft.com/en-us/e
 Sources: Microsoft [DATE](https://support.microsoft.com/en-us/excel/functions/date-function), [DAYS](https://support.microsoft.com/en-us/excel/functions/days-function), and [YEAR](https://support.microsoft.com/en-us/excel/functions/year-function), consulted 2026-10-23. Independent reader results are recorded separately; implementation of this profile does not establish complete Excel compatibility.
 
 ## Conditional aggregate profile
+
+Use `SUMPRODUCT(quantityRange, priceRange)` to sum the products of corresponding cells. All arguments must have the same row and column dimensions. A cell or scalar calculation is a 1 × 1 argument. Blanks, text and logical values contribute zero, and errors propagate even when another operand is zero. Both evaluators stream the operands within their calculation budgets. Arithmetic uses binary64 and a nonfinite result returns `#NUM!`. Calc can count logical values as numbers. Array literals and arithmetic between ranges such as `SUMPRODUCT(A1:A3*B1:B3)` require array evaluation, which remains outside the OpenSheet profile. XLSX compatibility reports flag detectable uses of these expressions. [Microsoft SUMPRODUCT](https://support.microsoft.com/en-us/excel/functions/sumproduct-function).
 
 SUMIF/SUMIFS, COUNTIF/COUNTIFS, AVERAGEIF/AVERAGEIFS and MINIFS/MAXIFS share a streaming execution plan across pure and Worker evaluation. Criteria are compiled once. Multi-criteria ranges must have equal row and column counts and complete pairs. MINIFS and MAXIFS allow up to 126 pairs. The other functions allow up to 127. Invalid shapes fail before reading cells. Single-criterion SUMIF/AVERAGEIF project the optional value range from its top-left over the criteria range's dimensions, including when only one value-cell reference is supplied. Worker dependencies include this projected range so changes outside the literal reference still invalidate results.
 

@@ -9,6 +9,7 @@ import {
   extractText,
   calendar,
   conditional,
+  sumProduct,
   lookup,
   switchValue,
   conditionalPlan,
@@ -419,6 +420,7 @@ export class AsyncCalculation {
       if (!acceptsFunctionArity(definition, ast.args.length)) return { error: '#VALUE!' };
       if (
         definition.evaluation === 'conditional' ||
+        definition.evaluation === 'sumproduct' ||
         definition.evaluation === 'lookup' ||
         definition.evaluation === 'switch' ||
         definition.evaluation === 'delimiter' ||
@@ -428,13 +430,15 @@ export class AsyncCalculation {
           const iterator =
             definition.evaluation === 'calendar'
               ? calendar(ast.name, ast.args, this.dateSystem())
-              : (definition.evaluation === 'lookup'
-                  ? lookup
-                  : definition.evaluation === 'switch'
-                    ? switchValue
-                    : definition.evaluation === 'delimiter'
-                      ? extractText
-                      : conditional)(ast.name, ast.args, (textWork ??= { remaining: 1_000_000 }));
+              : definition.evaluation === 'sumproduct'
+                ? sumProduct(ast.args)
+                : (definition.evaluation === 'lookup'
+                    ? lookup
+                    : definition.evaluation === 'switch'
+                      ? switchValue
+                      : definition.evaluation === 'delimiter'
+                        ? extractText
+                        : conditional)(ast.name, ast.args, (textWork ??= { remaining: 1_000_000 }));
           let step = iterator.next();
           while (!step.done) {
             if (work.remaining <= 0) return { error: '#LIMIT!' };

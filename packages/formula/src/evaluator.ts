@@ -6,7 +6,7 @@ import { acceptsFunctionArity, functionDefinition } from './functions.js';
 import { Aggregate } from './aggregate.js';
 import { lookup } from './lookup.js';
 import { switchValue } from './switch.js';
-import { conditional } from './conditional.js';
+import { conditional, sumProduct } from './conditional.js';
 import { calendar, evaluateDate, type DateSystem } from './dates.js';
 import {
   directedRound,
@@ -127,6 +127,7 @@ export function evaluateFormula(
     if (!acceptsFunctionArity(definition, n.args.length)) fail();
     if (
       definition.evaluation === 'conditional' ||
+      definition.evaluation === 'sumproduct' ||
       definition.evaluation === 'lookup' ||
       definition.evaluation === 'switch' ||
       definition.evaluation === 'delimiter' ||
@@ -135,13 +136,15 @@ export function evaluateFormula(
       const iterator =
         definition.evaluation === 'calendar'
           ? calendar(n.name, n.args, dateSystem)
-          : (definition.evaluation === 'lookup'
-              ? lookup
-              : definition.evaluation === 'switch'
-                ? switchValue
-                : definition.evaluation === 'delimiter'
-                  ? extractText
-                  : conditional)(n.name, n.args, (textWork ??= { remaining: 1_000_000 }));
+          : definition.evaluation === 'sumproduct'
+            ? sumProduct(n.args)
+            : (definition.evaluation === 'lookup'
+                ? lookup
+                : definition.evaluation === 'switch'
+                  ? switchValue
+                  : definition.evaluation === 'delimiter'
+                    ? extractText
+                    : conditional)(n.name, n.args, (textWork ??= { remaining: 1_000_000 }));
       let step = iterator.next();
       while (!step.done) step = iterator.next(single(run(step.value)));
       return step.value;
