@@ -2773,6 +2773,12 @@ An OpenSheet export of 42-pixel row height and 140-pixel column width was indepe
 
 Recreate the input with `python3 scripts/axis-dimension-fixture.py create NEW.xlsx`; build packages with `node scripts/build.mjs` and create the export with `node scripts/axis-dimension-export.mjs NEW.xlsx`. Inspect either with `python3 scripts/axis-dimension-fixture.py inspect FILE.xlsx`. XLSX timestamps and generated sheet identities can change the hashes. This checks one row and column in openpyxl, not Excel, LibreOffice, visual sizing, different DPI or every writer.
 
+## Printed cell error display (2026-12-20)
+
+An openpyxl 3.1.5 quality-check workbook contains three formulas that evaluate to errors, a literal string that looks like an error, and a manual break. Chromium, Firefox and WebKit verify the substitutions on both pages, including a repeated error in a title row. The preview identifies three unique error locations under each substitution. The saved choice survives undo, redo, reopening and XLSX reimport. Native tests verify all four modes and reject printing an incomplete calculation even when errors are printed blank. [Excel page setup](https://support.microsoft.com/en-us/excel/page-setup).
+
+PyMuPDF checks all 12 A4 pages from the Chromium and LibreOfficeDev Calc 26.8.0.0 alpha outputs. Chromium renders the double dash, blank and `#N/A` choices, with the literal error-looking text intact. Calc prints the original errors for both the source dash setting and the exported blank setting. Calc omits the `errors` attribute on save, while retaining the formulas, repeated title row and manual break. The retained XLSX files and worksheet XML distinguish the setting loss from a change to the workbook values. Excel desktop remains untested. [Workbooks, PDFs, text positions and hashes](../benchmarks/xlsx-print-cell-errors-2026-12-20/report.json).
+
 ## Custom worksheet print page limits (2026-12-20)
 
 An openpyxl 3.1.5 depot schedule uses limits of two pages wide and two tall, repeated row and column titles, and stored manual breaks. Three browsers verify the four source page groups, reject an out-of-range edit, and print two pages after changing the width limit to one. Undo, redo, reopening, native backups and XLSX reimport preserve the configured limits. The renderer fits whole tracks and includes repeated titles on each page. It retains the saved manual breaks for fixed scaling. [Excel fit scaling](https://support.microsoft.com/en-us/excel/scale-a-worksheet).

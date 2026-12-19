@@ -1,6 +1,7 @@
 export * from './address.js';
 export { checkPrintAxisBounds } from './print-settings.js';
 export {
+  printCellErrorsSchema,
   printFirstPageNumberSchema,
   printHeaderFooterSchema,
   printPageLimitsSchema,

@@ -10,6 +10,7 @@ const settings: PrintSettings = {
   pageOrder: 'downThenOver',
   scale: 75,
   firstPageNumber: 0,
+  cellErrors: 'blank',
   headerFooter: { header: { left: 'Sample' }, footer: { right: '&P of &N' } },
   appearance: {
     gridLines: false,
@@ -118,6 +119,7 @@ it('round-trips worksheet print settings through history, reopen and native back
         pageOrder: 'downThenOver',
         scale: 75,
         firstPageNumber: 0,
+        cellErrors: 'blank',
         headerFooter: settings.headerFooter,
         appearance: settings.appearance,
         margins: settings.margins,

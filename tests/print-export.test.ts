@@ -272,6 +272,7 @@ describe('paginated print export', () => {
       ]);
       await sheet.range('A5').setFormulas([['#LIMIT!']]);
       const file = await book.toNativeJSON();
+      const filter = file.sheets[0].filter;
       file.sheets[0].filter = {
         mode: 'any',
         headerRows: 1,
@@ -290,6 +291,44 @@ describe('paginated print export', () => {
           message: 'Cannot print an incomplete filter calculation',
         }),
       );
+      file.sheets[0].filter = filter;
+      expect(() =>
+        exportPrint(file, { sheetId: sheet.id, range: 'A5', layout: { cellErrors: 'blank' } }),
+      ).toThrow(
+        expect.objectContaining({
+          code: 'LIMIT_EXCEEDED',
+          message: 'Cannot print an incomplete calculation',
+        }),
+      );
+    } finally {
+      await book.deleteStorage();
+      await book.close();
+    }
+  });
+
+  it('changes only printed error values and keeps diagnostics with a range override', async () => {
+    const book = await createWorkbook();
+    try {
+      const [sheet] = book.getSheets();
+      await sheet.range('A1:B1').setValues([[null, '#DIV/0!']]);
+      await sheet.range('A1').setFormulas([['1/0']]);
+      await sheet.setPrintSettings({ cellErrors: 'blank' });
+      const file = await book.toNativeJSON();
+      const options = { sheetId: sheet.id, range: 'A1:B1' };
+      const report = exportPrint(file, options);
+      expect(report.text).not.toContain('data-cell="A1"');
+      expect(report.text).toMatch(/data-cell="B1"[^>]*>#DIV\/0!<\/div>/);
+      expect(report.report.errorCells).toBe(1);
+      expect(report.report.warnings).toContain('1 cell contains spreadsheet errors: A1.');
+      for (const [cellErrors, value] of [
+        ['displayed', '#DIV/0!'],
+        ['dash', '--'],
+        ['NA', '#N/A'],
+      ] as const) {
+        const output = exportPrint(file, { ...options, layout: { cellErrors } });
+        expect(output.text).toMatch(new RegExp(`data-cell="A1"[^>]*>${value}</div>`));
+        expect(output.report.errorCells).toBe(1);
+      }
     } finally {
       await book.deleteStorage();
       await book.close();

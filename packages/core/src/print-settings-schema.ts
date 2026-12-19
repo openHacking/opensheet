@@ -6,6 +6,7 @@ const span = z.tuple([position, position]);
 const breaks = z.array(position).max(200);
 const margin = z.number().nonnegative();
 export const printFirstPageNumberSchema = z.number().int().min(0).max(0xffffffff);
+export const printCellErrorsSchema = z.enum(['displayed', 'blank', 'dash', 'NA']);
 const printPageCount = z.number().int().min(0).max(200);
 const multiplePages = printPageCount.min(2);
 export const printPageLimitsSchema = z.union([
@@ -57,6 +58,7 @@ export const printLayoutSchema = z
     orientation: z.enum(['portrait', 'landscape']).optional(),
     pageOrder: z.enum(['overThenDown', 'downThenOver']).optional(),
     firstPageNumber: printFirstPageNumberSchema.optional(),
+    cellErrors: printCellErrorsSchema.optional(),
     scale: z
       .union([
         z.number().min(60).max(150),

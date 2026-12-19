@@ -1,6 +1,7 @@
 import {
   assert,
   columnName,
+  printCellErrorsSchema,
   parseAddress,
   printFirstPageNumberSchema,
   printHeaderFooterSchema,
@@ -94,6 +95,12 @@ export function showPrintDialog(
   pageOrder.value = previous?.pageOrder ?? 'overThenDown';
   const startPage = input(previous?.firstPageNumber?.toString() ?? '', 'Automatic');
   startPage.inputMode = 'numeric';
+  const cellErrors = document.createElement('select');
+  cellErrors.add(new Option('As shown', 'displayed'));
+  cellErrors.add(new Option('Blank', 'blank'));
+  cellErrors.add(new Option('Double dash', 'dash'));
+  cellErrors.add(new Option('#N/A', 'NA'));
+  cellErrors.value = previous?.cellErrors ?? 'displayed';
   const scaling = document.createElement('select');
   scaling.add(new Option('Fixed percentage', 'fixed'));
   scaling.add(new Option('Fit to width', 'fit-width'));
@@ -155,6 +162,7 @@ export function showPrintDialog(
     tallField,
     field('Page order', pageOrder),
     field('First page number', startPage),
+    field('Print cell errors as', cellErrors),
     field('Repeat rows', rows),
     field('Repeat columns', columns),
     field('Break before rows', rowBreaks),
@@ -345,8 +353,12 @@ export function showPrintDialog(
         'INVALID_ARGUMENT',
         'Enter a whole first page number from 0 to 4,294,967,295 or leave it blank',
       );
+      const errorDisplay = printCellErrorsSchema.parse(cellErrors.value);
       const settings: PrintSettings = {
         ...(firstPage.data !== undefined && { firstPageNumber: firstPage.data }),
+        ...((previous?.cellErrors !== undefined || errorDisplay !== 'displayed') && {
+          cellErrors: errorDisplay,
+        }),
         ...(Object.keys(text).length && { headerFooter: headerFooter.data }),
         ...((previous?.paper !== undefined || paper.value !== 'A4') && {
           paper: paper.value as PrintSettings['paper'],

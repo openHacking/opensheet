@@ -11,6 +11,94 @@ const fixture = new URL(
   import.meta.url,
 );
 
+test('changes printed cell errors without changing formulas or error diagnostics', async ({
+  page,
+  browserName,
+}, info) => {
+  await page.goto('/#budget');
+  await expect(page.locator('#scene-title')).toHaveText('Budget Simulator');
+  await page
+    .locator('#file')
+    .setInputFiles('benchmarks/xlsx-print-cell-errors-2026-12-20/source.xlsx');
+  const review = page.getByRole('dialog', { name: 'Compatibility report' });
+  await expect(review).toContainText('Worksheet print settings imported');
+  await review.getByRole('button', { name: 'Import converted workbook' }).click();
+  await expect(page.getByRole('tab', { name: 'Checks', exact: true })).toBeVisible();
+  const dialog = page.getByRole('dialog', { name: 'Print layout' });
+  const mode = dialog.getByRole('combobox', { name: 'Print cell errors as' });
+  const open = async () => {
+    await page.getByRole('tab', { name: 'Code export' }).click();
+    await page.getByRole('button', { name: 'Print layout', exact: true }).click();
+  };
+  const print = async (filename: string, replacement?: string) => {
+    const download = page.waitForEvent('download');
+    await dialog.getByRole('button', { name: 'Download print layout' }).click();
+    const path = info.outputPath(`${filename}.html`);
+    await (await download).saveAs(path);
+    const output = await page.context().newPage();
+    await output.goto(pathToFileURL(path).href);
+    const sheets = output.locator('.page');
+    await expect(sheets).toHaveCount(2);
+    await expect(output.locator('footer')).toHaveText(['Page 1 of 2', 'Page 2 of 2']);
+    await expect(output.locator('.controls')).toContainText(
+      '3 cells contain spreadsheet errors: B1, B2, B5.',
+    );
+    await expect(sheets.nth(0).locator('[data-cell]')).toHaveText(
+      replacement
+        ? ['Check', replacement, 'Feed', replacement, '#DIV/0!']
+        : ['Check', 'Feed', '#DIV/0!'],
+    );
+    await expect(sheets.nth(1).locator('[data-cell]')).toHaveText(
+      replacement
+        ? ['Check', replacement, 'Dispatch', replacement, '13']
+        : ['Check', 'Dispatch', '13'],
+    );
+    if (browserName === 'chromium')
+      await output.pdf({ path: info.outputPath(`${filename}.pdf`), preferCSSPageSize: true });
+    await output.close();
+  };
+  await open();
+  await expect(mode).toHaveValue('dash');
+  await print('dash', '--');
+  await open();
+  await mode.selectOption('blank');
+  await dialog.getByRole('button', { name: 'Save settings' }).click();
+  await expect(dialog).toBeHidden();
+  expect(
+    await page.evaluate(async () => {
+      const app = window.opensheet;
+      const book = app.getWorkbook();
+      await book.undo();
+      const before = book.getSheets()[0].getPrintSettings()?.cellErrors;
+      await book.redo();
+      await app.open(book.id);
+      const sheet = app.getWorkbook().getSheets()[0];
+      return [before, sheet.getPrintSettings()?.cellErrors, await sheet.range('B1:C2').getValues()];
+    }),
+  ).toEqual([
+    'dash',
+    'blank',
+    [
+      [{ error: '#DIV/0!' }, null],
+      [{ error: '#NUM!' }, '#DIV/0!'],
+    ],
+  ]);
+  await open();
+  await expect(mode).toHaveValue('blank');
+  await print('blank');
+  await open();
+  await mode.selectOption('NA');
+  await print('na', '#N/A');
+  const download = page.waitForEvent('download');
+  await page.locator('#export-xlsx').click();
+  await expect(review).toContainText('Worksheet print settings written to XLSX');
+  await review.getByRole('button', { name: 'Download converted XLSX' }).click();
+  const xlsx = info.outputPath('edited.xlsx');
+  await (await download).saveAs(xlsx);
+  const { file } = fromSheetJSWithRules(XLSX.read(readFileSync(xlsx), { bookFiles: true }));
+  expect(file.sheets[0].printSettings?.cellErrors).toBe('blank');
+});
+
 test('edits custom print page limits and round-trips them through XLSX', async ({
   page,
   browserName,

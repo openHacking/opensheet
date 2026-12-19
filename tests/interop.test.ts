@@ -6825,6 +6825,39 @@ it('reimports custom page limits after a Calc save', () => {
   );
 });
 
+it('round-trips printed error options and rejects unrecognized XLSX declarations', () => {
+  const bytes = readFileSync('benchmarks/xlsx-print-cell-errors-2026-12-20/source.xlsx');
+  for (const mode of ['displayed', 'blank', 'dash', 'NA', 'unknown', undefined] as const) {
+    const input: SheetJSWorkbook = XLSX.read(bytes, { bookFiles: true });
+    const part = input.files!['xl/worksheets/sheet1.xml'];
+    part.content = new TextEncoder().encode(
+      new TextDecoder()
+        .decode(part.content)
+        .replace(' errors="dash"', mode ? ` errors="${mode}"` : ''),
+    );
+    const { file, report } = fromSheetJSWithRules(input);
+    expect(file.sheets[0].printSettings?.cellErrors).toBe(mode === 'unknown' ? undefined : mode);
+    expect(report.issues.some(({ code }) => code === 'XLSX_PRINT_PAGE_SETUP_DROPPED')).toBe(
+      mode === 'unknown',
+    );
+  }
+  for (const cellErrors of ['displayed', 'blank', 'dash', 'NA'] as const) {
+    const file = createWorkbookFile();
+    file.sheets[0].printSettings = { cellErrors };
+    const { bytes } = writeXlsx(file, XLSX, { unsupported: 'strict' });
+    const imported = fromSheetJSWithRules(XLSX.read(bytes, { bookFiles: true }), {
+      unsupported: 'strict',
+    });
+    expect(imported.file.sheets[0].printSettings?.cellErrors).toBe(cellErrors);
+  }
+  const calcBytes = readFileSync(
+    'benchmarks/xlsx-print-cell-errors-2026-12-20/blank-calc-saved.xlsx',
+  );
+  const calc = fromSheetJSWithRules(XLSX.read(calcBytes, { bookFiles: true }));
+  expect(calc.file.sheets[0].printSettings).toMatchObject({ repeatRows: [0, 1], rowBreaks: [3] });
+  expect(calc.file.sheets[0].printSettings?.cellErrors).toBeUndefined();
+});
+
 it('keeps qualified print names with punctuation and reports fit-width differences', () => {
   const input = createWorkbookFile({ sheets: [{ name: "A, O'Brien", rows: 20, columns: 10 }] });
   const [sheet] = input.sheets;

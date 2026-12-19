@@ -5,6 +5,7 @@ import {
   FileReader,
   LIMITS,
   matchesFilter,
+  printCellErrorsSchema,
   printFirstPageNumberSchema,
   printHeaderFooterSchema,
   printPageLimitsSchema,
@@ -41,6 +42,7 @@ export type PrintReport = {
 };
 
 const maxPrintCharacters = 16 * 1024 * 1024;
+const printErrorReplacement = { blank: '', dash: '--', NA: '#N/A' } as const;
 const minFitHeightScale = 0.1;
 
 function printRowVisibility(book: FileReader<NativeWorkbookFile>, sheetId: string) {
@@ -192,6 +194,7 @@ export function exportPrint(file: NativeWorkbookFile, options: PrintOptions) {
       orientation,
       pageOrder,
       firstPageNumber,
+      cellErrors: savedCellErrors,
       scale: savedScale,
       margins,
       appearance,
@@ -205,6 +208,7 @@ export function exportPrint(file: NativeWorkbookFile, options: PrintOptions) {
             orientation,
             pageOrder,
             firstPageNumber,
+            cellErrors: savedCellErrors,
             scale: savedScale,
             margins,
             appearance,
@@ -227,6 +231,12 @@ export function exportPrint(file: NativeWorkbookFile, options: PrintOptions) {
       'INVALID_ARGUMENT',
       'First page number must be an integer from 0 to 4,294,967,295',
     );
+    const cellErrors = printCellErrorsSchema.optional().safeParse(layout.cellErrors);
+    assert(cellErrors.success, 'INVALID_ARGUMENT', 'Unknown printed cell error display');
+    const replacement =
+      cellErrors.data === undefined || cellErrors.data === 'displayed'
+        ? undefined
+        : printErrorReplacement[cellErrors.data];
     const bounds = (target ? sheet.range(target) : sheet.getUsedRange()).bounds;
     const { width, height } = printPaper(layout);
     const scaleOption = layout.scale ?? 100;
@@ -472,7 +482,10 @@ export function exportPrint(file: NativeWorkbookFile, options: PrintOptions) {
           const styles = readConditionalStyles?.(batch);
           for (const [index, entry] of batch.entries()) {
             const { row, column, value, anchor, rowIndex, colIndex } = entry;
-            const printable = book.format(sheetId, row, column, value);
+            const printable =
+              replacement !== undefined && value !== null && typeof value === 'object'
+                ? replacement
+                : book.format(sheetId, row, column, value);
             const style = styles?.[index] ?? entry.base;
             const merge = mergedCells.get(rowIndex * columns.length + colIndex);
             const css = [
@@ -548,7 +561,7 @@ ${pageLabels ? `<footer>${defaultFooter}</footer>` : printBand('footer', pageTex
     };
     if (errors.size)
       report.warnings.push(
-        `${errors.size} cells display spreadsheet errors: ${[...errors].slice(0, 8).join(', ')}${errors.size > 8 ? ', …' : ''}.`,
+        `${errors.size} ${errors.size === 1 ? 'cell contains' : 'cells contain'} spreadsheet errors: ${[...errors].slice(0, 8).join(', ')}${errors.size > 8 ? ', …' : ''}.`,
       );
     if (scale < 0.8)
       report.warnings.push('Small print scale. Check text legibility before printing.');
