@@ -150,11 +150,11 @@ try {
     'editor.js':
       "import { createOpenSheet } from 'opensheet'; import 'opensheet/style.css'; window.api = { createOpenSheet };",
     'adapter.js':
-      "import { fromSheetJS, toSheetJS } from '@opensheetjs/adapter-sheetjs'; import * as XLSX from 'xlsx'; window.api = { fromSheetJS, toSheetJS, XLSX };",
+      "import { fromSheetJSWithRules, writeXlsx } from '@opensheetjs/adapter-sheetjs'; import * as XLSX from 'xlsx'; window.api = { fromSheetJSWithRules, writeXlsx, XLSX };",
     'lazy.js':
       "import { createOpenSheet } from 'opensheet'; import 'opensheet/style.css'; window.api = { createOpenSheet, loadXlsx: () => import('./xlsx-optional.js') };",
     'xlsx-optional.js':
-      "import { fromSheetJS, toSheetJS } from '@opensheetjs/adapter-sheetjs'; import * as XLSX from 'xlsx'; export { fromSheetJS, toSheetJS, XLSX };",
+      "import { fromSheetJSWithRules, writeXlsx } from '@opensheetjs/adapter-sheetjs'; import * as XLSX from 'xlsx'; export { fromSheetJSWithRules, writeXlsx, XLSX };",
   };
   for (const [name, source] of Object.entries(entries)) writeFileSync(join(temp, name), source);
   report.entryHashes = Object.fromEntries(

@@ -20,27 +20,44 @@ import './lazy.js';
 try {
   const app = window.api.createOpenSheet({container:'#root'});
   const book = await app.createWorkbook({sheets:[{name:'Data',rows:5,columns:4}]});
-  await book.getSheets()[0].range('A1:B1').setValues([[6,7]]);
-  await book.getSheets()[0].range('C1').setFormulas([['A1+B1']]);
+  const sheet = book.getSheets()[0];
+  await sheet.range('A1:B1').setValues([[6,8]]);
+  await sheet.range('C1:D1').setFormulas([['A1+B1','QUOTIENT(0.3,0.1)']]);
+  await sheet.range('A2:B2').setFormulas([['GCD(A1:B1)','LCM(A1:B1)']]);
+  await sheet.setHeadersVisible(false);
+  await sheet.setFreeze(1,1);
   await app.ready();
   window.demo = {app,book};
+  const readState = async (book) => {
+    const sheet = book.getSheets()[0];
+    return {
+      values: await sheet.range('A1:D2').getValues(),
+      view: { headersVisible: sheet.getHeadersVisible(), freeze: book.sheetData(sheet.id).freeze },
+    };
+  };
   document.querySelector('#convert').onclick = async () => {
     try {
-      const {fromSheetJS,toSheetJS,XLSX} = await window.api.loadXlsx();
-      const source = await window.demo.book.toJSON();
-      const converted = toSheetJS(source);
-      const bytes = XLSX.write(converted.workbook,{type:'array',bookType:'xlsx'});
+      const {fromSheetJSWithRules,writeXlsx,XLSX} = await window.api.loadXlsx();
+      const {bytes, report} = writeXlsx(await window.demo.book.toNativeJSON(), XLSX);
+      if (!report.issues.some(({code}) => code === 'XLSX_SCREEN_HEADERS_EXPORTED') ||
+          report.summary.dropped || report.summary.blocked)
+        throw Error('The XLSX writer did not preserve the worksheet view');
       const parsed = XLSX.read(bytes,{type:'array',sheetStubs:true,bookFiles:true});
-      const imported = fromSheetJS(parsed);
+      const formulas = ['C1','D1','A2','B2'].map(address => parsed.Sheets.Data[address]?.f);
+      const imported = fromSheetJSWithRules(parsed,{unsupported:'strict'});
       await app.load(imported.file);
-      let next = app.getWorkbook();
-      const values = await next.getSheets()[0].range('A1:C1').getValues();
-      const id = next.id;
-      await app.open(id);
-      next = app.getWorkbook();
-      const reopened = await next.getSheets()[0].range('A1:C1').getValues();
-      window.demo.book = next;
-      window.demo.result = {values,reopened,bytes:bytes.byteLength,readOnly:next.isReadOnly};
+      const next = app.getWorkbook();
+      const restored = await readState(next);
+      await app.open(next.id);
+      const reopened = app.getWorkbook();
+      window.demo.book = reopened;
+      window.demo.result = {
+        restored,
+        reopened: await readState(reopened),
+        formulas,
+        bytes: bytes.byteLength,
+        readOnly: reopened.isReadOnly,
+      };
       window.demo.runs = (window.demo.runs || 0) + 1;
     } catch (error) { document.body.dataset.error = String(error?.stack ?? error); }
   };
@@ -142,7 +159,7 @@ try {
         const before = await page.evaluate(async () => {
           if (document.body.dataset.error) throw Error(document.body.dataset.error);
           return {
-            values: await window.demo.book.getSheets()[0].range('A1:C1').getValues(),
+            values: await window.demo.book.getSheets()[0].range('A1:D2').getValues(),
             height: document.querySelector('.opensheet').getBoundingClientRect().height,
             stylesheets: document.querySelectorAll('link[rel=stylesheet]').length,
           };
@@ -177,7 +194,12 @@ try {
         }
         const beforeRequests = [...requests];
         const xlsxPaths = xlsxOutputs.map((file) => prefix + basename(file));
-        assert.deepEqual(before.values, [[6, 7, 13]]);
+        const values = [
+          [6, 8, 14, 3],
+          [2, 24, null, null],
+        ];
+        const state = { values, view: { headersVisible: false, freeze: { rows: 1, columns: 1 } } };
+        assert.deepEqual(before.values, values);
         assert.equal(before.height, 500);
         assert.equal(before.stylesheets, 1);
         assert.ok(beforeRequests.includes(prefix + 'engine.worker.js'));
@@ -196,8 +218,14 @@ try {
             if (document.body.dataset.error) throw Error(document.body.dataset.error);
             return window.demo.result;
           });
-          assert.deepEqual(converted.values, [[6, 7, 13]]);
-          assert.deepEqual(converted.reopened, converted.values);
+          assert.deepEqual(converted.formulas, [
+            'A1+B1',
+            'QUOTIENT(0.3,0.1)',
+            'GCD(A1:B1)',
+            'LCM(A1:B1)',
+          ]);
+          assert.deepEqual(converted.restored, state);
+          assert.deepEqual(converted.reopened, state);
           assert.equal(converted.readOnly, false);
           assert.ok(converted.bytes > 0);
         }

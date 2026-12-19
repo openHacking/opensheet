@@ -141,7 +141,7 @@ The workspace CI job installs the staged candidate archives through these consum
 | React and Vue with Vite | Development, production and hydration for each framework in Chromium, Firefox and WebKit. |
 | Plain Vite | Production build under a subpath with strict CSP, keyboard edits, reload, native JSON backup and restore, and recovery from a missing workbook ID in all three browsers. |
 | esbuild | Editor with CSS and strict CSP, the headless example with an explicit Worker URL, and the installed workbook command contract in all three browsers. |
-| esbuild lazy XLSX | Both the adapter and SheetJS remain outside the initial graph. The three browsers check request timing, strict CSP and two XLSX round trips. |
+| esbuild lazy XLSX | Both the adapter and SheetJS remain outside the initial graph. The three browsers check request timing, strict CSP and two byte-level XLSX round trips with integer formulas, hidden row and column headings, and frozen panes. |
 
 Each browser fixture installs into a separate consumer and checks its input archive SHA-256 digests before installation. The release report records the fixture report digests after checking the archive inventories and the complete result matrix. CI retains the reports and lockfiles in the `release-consumer` artifact. The separate Node utility acceptance job step exercises native reads and frozen reinstall. [CI workflow](../.github/workflows/ci.yml), [Node utility scenarios](node-usage.md#verify-installed-packages).
 
@@ -189,6 +189,12 @@ On `685d4db`, the two macOS arm64 builds matched all ten installed archives. The
 Bundling and rehearsal verify the archives named inside each report. The API report must contain the SHA-512 integrity of each actual tarball. The historical report must match the candidate core and formula archives and the reviewed 0.1.1 baseline. Each browser report must match its required package inventory and show the expected browser coverage. A matching report file digest alone cannot establish that the report tested the tarballs in the bundle.
 
 Signing, cross-platform comparison of this commit and release approval are separate release steps.
+
+## Release rehearsal with worksheet views (2026-12-20)
+
+Two fresh macOS arm64 builds from package source commit `7a77d07` matched all ten installed archives. The updated lazy XLSX browser fixture passed twice per engine under strict CSP, retaining the saved formulas, calculated integers, hidden headings and frozen panes through import and reopen. The installed API comparison, historical upgrades and all 27 installed browser consumer cases passed.
+
+The relocated bundle kept 15 evidence files. All ten archives passed the offline npm dry run. A read-only registry baseline and the later tag recheck both found the candidate versions absent and no tag conflicts. A copy with one changed byte in the adapter archive was rejected at the checksum gate before any dry run. These results cover the named commit on one host. [Archive hashes and results](../benchmarks/release-evidence-7a77d07-2026-12-20.json) · [Reproduction](#bundled-release-evidence-2026-12-05).
 
 ## Cross-checking reports in relocated release bundles (2026-12-05)
 
