@@ -139,6 +139,15 @@ export class Sheet {
   getTabColor(): string | undefined {
     return this.workbook.sheetData(this.id).tabColor;
   }
+  getGridLinesVisible(): boolean {
+    return this.workbook.sheetData(this.id).showGridLines ?? true;
+  }
+  setGridLinesVisible(visible: boolean) {
+    return this.workbook.execute({
+      type: 'core.sheet.gridLines',
+      payload: { sheetId: this.id, visible },
+    });
+  }
   setTabColor(color: string | null) {
     return this.workbook.execute({
       type: 'core.sheet.tabColor',

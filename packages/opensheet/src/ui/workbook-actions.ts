@@ -405,6 +405,7 @@ export class WorkbookActions {
       ctx.book.sheetData(sheet.id).hidden ? [] : [{ id: sheet.id, index }],
     );
     const position = visible.findIndex((sheet) => sheet.id === id);
+    const gridLines = sheet.getGridLinesVisible();
     const move = (label: string, target: (typeof visible)[number] | undefined) =>
       ctx.item(label, () => ctx.book.moveSheet(id, target!.index), true, target === undefined);
     const rect = trigger.getBoundingClientRect();
@@ -419,6 +420,16 @@ export class WorkbookActions {
         }),
         move('Move sheet left', visible[position - 1]),
         move('Move sheet right', visible[position + 1]),
+        ctx.item(gridLines ? 'Hide gridlines' : 'Show gridlines', () =>
+          ctx.book.execute({
+            protocolVersion: 1,
+            commandId: crypto.randomUUID(),
+            workbookId: ctx.book.id,
+            baseRevision: ctx.revision,
+            type: 'core.sheet.gridLines',
+            payload: { sheetId: id, visible: !gridLines },
+          }),
+        ),
         ctx.item('Tab color…', () => {
           const form = document.createElement('form');
           form.className = 'sort-form os-appearance-form';

@@ -137,6 +137,7 @@
     "core.sheet.remove",
     "core.sheet.move",
     "core.sheet.visibility",
+    "core.sheet.gridLines",
     "core.sheet.tabColor",
     "core.sheet.rename",
     "core.sheet.freeze",

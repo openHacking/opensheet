@@ -731,6 +731,9 @@
             },
             "additionalProperties": false
           },
+          "showGridLines": {
+            "type": "boolean"
+          },
           "tabColor": {
             "type": "string",
             "minLength": 7,

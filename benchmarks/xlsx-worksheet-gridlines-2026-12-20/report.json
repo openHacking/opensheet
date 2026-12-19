@@ -1,0 +1,352 @@
+{
+  "source": "Synthetic order and rates worksheets authored in openpyxl",
+  "openpyxl": "3.1.5",
+  "calc": "LibreOfficeDev 26.8.0.0.alpha0 2c87e51eeaa2b413ff4ae097b2705eea1995d8e5",
+  "pymupdf": "1.28.0",
+  "files": {
+    "source.xlsx": {
+      "sheets": [
+        {
+          "name": "Orders",
+          "view": {
+            "showGridLines": "0",
+            "workbookViewId": "0"
+          },
+          "pane": {
+            "xSplit": "1",
+            "ySplit": "1",
+            "topLeftCell": "B2",
+            "activePane": "bottomRight",
+            "state": "frozen"
+          },
+          "printOptions": {
+            "gridLines": "1",
+            "gridLinesSet": "1"
+          }
+        },
+        {
+          "name": "Rates",
+          "view": {
+            "showGridLines": "1",
+            "workbookViewId": "0"
+          },
+          "pane": null,
+          "printOptions": null
+        }
+      ],
+      "ordersB2": 8,
+      "ratesB2": "=Orders!B2+2",
+      "ordersB3Border": "FFC34C4C",
+      "sha256": "da079e3451ef00c8bfb8ad8be46fe4a792109d5ce90e33054d707c0cef8efe69"
+    },
+    "source-calc.xlsx": {
+      "sheets": [
+        {
+          "name": "Orders",
+          "view": {
+            "showFormulas": "false",
+            "showGridLines": "false",
+            "showRowColHeaders": "true",
+            "showZeros": "true",
+            "rightToLeft": "false",
+            "tabSelected": "true",
+            "showOutlineSymbols": "true",
+            "defaultGridColor": "true",
+            "view": "normal",
+            "topLeftCell": "A1",
+            "colorId": "64",
+            "zoomScale": "100",
+            "zoomScaleNormal": "100",
+            "zoomScalePageLayoutView": "100",
+            "workbookViewId": "0"
+          },
+          "pane": {
+            "xSplit": "1",
+            "ySplit": "1",
+            "topLeftCell": "B2",
+            "activePane": "bottomRight",
+            "state": "frozen"
+          },
+          "printOptions": {
+            "headings": "false",
+            "gridLines": "true",
+            "gridLinesSet": "true",
+            "horizontalCentered": "false",
+            "verticalCentered": "false"
+          }
+        },
+        {
+          "name": "Rates",
+          "view": {
+            "showFormulas": "false",
+            "showGridLines": "true",
+            "showRowColHeaders": "true",
+            "showZeros": "true",
+            "rightToLeft": "false",
+            "tabSelected": "false",
+            "showOutlineSymbols": "true",
+            "defaultGridColor": "true",
+            "view": "normal",
+            "topLeftCell": "A1",
+            "colorId": "64",
+            "zoomScale": "100",
+            "zoomScaleNormal": "100",
+            "zoomScalePageLayoutView": "100",
+            "workbookViewId": "0"
+          },
+          "pane": null,
+          "printOptions": {
+            "headings": "false",
+            "gridLines": "false",
+            "gridLinesSet": "true",
+            "horizontalCentered": "false",
+            "verticalCentered": "false"
+          }
+        }
+      ],
+      "ordersB2": 8,
+      "ratesB2": "=Orders!B2+2",
+      "ordersB3Border": "FFC34C4C",
+      "sha256": "09891e507f71a7b5b1bd5ac0f2638a125f5f62d32011709e673e361d9a18837b"
+    },
+    "edited.xlsx": {
+      "sheets": [
+        {
+          "name": "Orders",
+          "view": {
+            "workbookViewId": "0",
+            "showGridLines": "0"
+          },
+          "pane": {
+            "xSplit": "1",
+            "ySplit": "1",
+            "topLeftCell": "B2",
+            "activePane": "bottomRight",
+            "state": "frozen"
+          },
+          "printOptions": {
+            "gridLines": "1",
+            "gridLinesSet": "1",
+            "headings": "0",
+            "horizontalCentered": "0",
+            "verticalCentered": "0"
+          }
+        },
+        {
+          "name": "Rates",
+          "view": {
+            "workbookViewId": "0"
+          },
+          "pane": null,
+          "printOptions": null
+        }
+      ],
+      "ordersB2": 8,
+      "ratesB2": "=Orders!B2+2",
+      "ordersB3Border": "FFC34C4C",
+      "sha256": "cd1b27bc98ccf50e4a07a0fab97b05d1e7f6cfdfdab7e5cce5572c5c01aa04c5"
+    },
+    "edited-calc.xlsx": {
+      "sheets": [
+        {
+          "name": "Orders",
+          "view": {
+            "showFormulas": "false",
+            "showGridLines": "false",
+            "showRowColHeaders": "true",
+            "showZeros": "true",
+            "rightToLeft": "false",
+            "tabSelected": "true",
+            "showOutlineSymbols": "true",
+            "defaultGridColor": "true",
+            "view": "normal",
+            "topLeftCell": "A1",
+            "colorId": "64",
+            "zoomScale": "100",
+            "zoomScaleNormal": "100",
+            "zoomScalePageLayoutView": "100",
+            "workbookViewId": "0"
+          },
+          "pane": {
+            "xSplit": "1",
+            "ySplit": "1",
+            "topLeftCell": "B2",
+            "activePane": "bottomRight",
+            "state": "frozen"
+          },
+          "printOptions": {
+            "headings": "false",
+            "gridLines": "true",
+            "gridLinesSet": "true",
+            "horizontalCentered": "false",
+            "verticalCentered": "false"
+          }
+        },
+        {
+          "name": "Rates",
+          "view": {
+            "showFormulas": "false",
+            "showGridLines": "true",
+            "showRowColHeaders": "true",
+            "showZeros": "true",
+            "rightToLeft": "false",
+            "tabSelected": "false",
+            "showOutlineSymbols": "true",
+            "defaultGridColor": "true",
+            "view": "normal",
+            "topLeftCell": "A1",
+            "colorId": "64",
+            "zoomScale": "100",
+            "zoomScaleNormal": "100",
+            "zoomScalePageLayoutView": "100",
+            "workbookViewId": "0"
+          },
+          "pane": null,
+          "printOptions": {
+            "headings": "false",
+            "gridLines": "false",
+            "gridLinesSet": "true",
+            "horizontalCentered": "false",
+            "verticalCentered": "false"
+          }
+        }
+      ],
+      "ordersB2": 8,
+      "ratesB2": "=Orders!B2+2",
+      "ordersB3Border": "FFC34C4C",
+      "sha256": "f8343ebb2ec228d5cef770b9ba61d03b9c1b41e7183e0a56637f633c33b98966"
+    },
+    "gridlines-hidden.png": {
+      "producer": "Chromium editor",
+      "worksheet": "Orders",
+      "sha256": "38f3893c7fb54c6b3e9ceb3adc1ab4f102023fda9856e57ce638eab0995d182a"
+    },
+    "gridlines-shown.png": {
+      "producer": "Chromium editor",
+      "worksheet": "Orders",
+      "sha256": "b981258867aca0d3eacf9769915c7ef1a9b378cb31d8ea8edeeb1817ee3ac356"
+    },
+    "edited-calc.pdf": {
+      "pages": 2,
+      "printedGridlineRects": [
+        [
+          105.73,
+          87.0,
+          105.73,
+          101.88
+        ],
+        [
+          105.73,
+          101.99,
+          105.73,
+          116.87
+        ],
+        [
+          105.73,
+          116.99,
+          105.73,
+          129.66
+        ],
+        [
+          105.73,
+          129.77,
+          105.73,
+          142.44
+        ],
+        [
+          105.73,
+          142.55,
+          105.73,
+          155.23
+        ],
+        [
+          157.58,
+          72.0,
+          157.58,
+          155.23
+        ],
+        [
+          209.42,
+          72.0,
+          209.42,
+          155.23
+        ],
+        [
+          261.27,
+          72.0,
+          261.27,
+          155.23
+        ],
+        [
+          54.0,
+          86.88,
+          261.27,
+          86.88
+        ],
+        [
+          54.0,
+          101.88,
+          261.27,
+          101.88
+        ],
+        [
+          54.0,
+          116.87,
+          261.27,
+          116.87
+        ],
+        [
+          54.0,
+          129.66,
+          261.27,
+          129.66
+        ],
+        [
+          54.0,
+          142.44,
+          261.27,
+          142.44
+        ],
+        [
+          54.0,
+          155.23,
+          261.27,
+          155.23
+        ],
+        [
+          53.89,
+          71.89,
+          261.3,
+          155.25
+        ]
+      ],
+      "explicitBorderRects": [
+        [
+          105.45,
+          101.96,
+          158.03,
+          101.96
+        ],
+        [
+          105.82,
+          101.59,
+          105.82,
+          117.33
+        ],
+        [
+          157.66,
+          101.59,
+          157.66,
+          117.33
+        ],
+        [
+          105.45,
+          116.96,
+          158.03,
+          116.96
+        ]
+      ],
+      "sha256": "e938d576615c4d3340e229362ef3a6259250fed98711fa6b31187e13ba394ea9"
+    }
+  }
+}

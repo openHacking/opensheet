@@ -2773,6 +2773,12 @@ An OpenSheet export of 42-pixel row height and 140-pixel column width was indepe
 
 Recreate the input with `python3 scripts/axis-dimension-fixture.py create NEW.xlsx`; build packages with `node scripts/build.mjs` and create the export with `node scripts/axis-dimension-export.mjs NEW.xlsx`. Inspect either with `python3 scripts/axis-dimension-fixture.py inspect FILE.xlsx`. XLSX timestamps and generated sheet identities can change the hashes. This checks one row and column in openpyxl, not Excel, LibreOffice, visual sizing, different DPI or every writer.
 
+## Worksheet screen gridline visibility (2026-12-20)
+
+An openpyxl 3.1.5 workbook contains a sheet with hidden screen gridlines, a red cell border, frozen panes and enabled print gridlines, plus a second sheet with visible screen gridlines. Chromium, Firefox and WebKit verify the rendered pixels, per-sheet tab actions, history, reopening and XLSX reimport. Native tests cover JSON and binary restore and unchanged commands that preserve redo. [Worksheet gridlines in Excel](https://support.microsoft.com/en-us/excel/show-or-hide-gridlines-on-a-worksheet).
+
+Independent openpyxl and worksheet XML checks verify four XLSX files, including the Chromium download and the LibreOfficeDev Calc 26.8.0.0 alpha save. Both retain the hidden screen gridlines, frozen panes, red border and enabled print gridlines. PyMuPDF finds the black printed gridlines and four red explicit border strokes on the first page. Calc preserves the formula result on the second worksheet. Excel desktop remains untested. [Workbooks, browser captures, PDF and hashes](../benchmarks/xlsx-worksheet-gridlines-2026-12-20/report.json).
+
 ## Worksheet tab colors (2026-12-20)
 
 An openpyxl 3.1.5 workbook contains a direct opaque RGB tab color, a tinted theme color and an uncolored sheet. Chromium, Firefox and WebKit verify the visual accents, color editing and removal, history, reopening, and the downloaded XLSX. A rename and move take the new color with the sheet and preserve the cross-sheet calculation. Native tests cover JSON and binary restore and an unchanged edit that leaves redo available. An invalid XLSX color declaration and skipped byte patch are reported. [SpreadsheetML tab colors](https://learn.microsoft.com/en-us/dotnet/api/documentformat.openxml.spreadsheet.tabcolor?view=openxml-2.9.1).

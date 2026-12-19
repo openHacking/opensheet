@@ -173,6 +173,8 @@ The public `addSheet` helper creates an empty sheet. A validated `core.sheet.add
 
 Use `sheet.setTabColor('#105b98')` to set the worksheet tab accent and `sheet.setTabColor(null)` to clear it. Read the saved value with `sheet.getTabColor()`. The color uses six-digit opaque RGB and is stored with the sheet in native JSON and binary backups. Setting the same color again preserves redo. The worksheet data and cell styles are independent of the tab color.
 
+Use `sheet.setGridLinesVisible(false)` to hide screen gridlines on one worksheet and `sheet.getGridLinesVisible()` to read the setting. Gridlines are visible by default. The tab menu exposes the same undoable setting. Cell borders and frozen dividers remain visible, and printed gridlines follow the worksheet's print settings.
+
 `sheet.setHidden(hidden)` changes worksheet visibility in one undoable command. The equivalent command is `{ type: 'core.sheet.visibility', payload: { sheetId, hidden } }`. The Worker checks that at least one sheet is visible at every step of a transaction. An unchanged visibility setting preserves the revision and redo history. Hidden sheets remain accessible through the workbook API and can still be referenced in formulas. Show the sheet before navigating to it in the editor. The tab menu can hide a sheet or restore one by name. If the active sheet is hidden, the editor opens the first visible sheet in workbook order.
 
 Subscriptions registered through the scoped workbook are removed when its transaction finishes, including on failure. Register on the parent workbook for notifications that must outlive the transaction.

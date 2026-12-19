@@ -33,6 +33,78 @@ import { evaluateFormula, parseFormula } from '@opensheetjs/formula';
 import { parseSpreadsheetFormula } from '../packages/formula/src/parser.js';
 import { formulaCorpus } from './fixtures/formula-corpus.js';
 
+it('round-trips worksheet gridline visibility alongside frozen panes and print gridlines', () => {
+  const bytes = readFileSync('benchmarks/xlsx-worksheet-gridlines-2026-12-20/source.xlsx');
+  const input: SheetJSWorkbook = XLSX.read(bytes, { bookFiles: true });
+  const { file, report } = fromSheetJSWithRules(input);
+  expect(file.sheets[0]).toMatchObject({
+    showGridLines: false,
+    freeze: { rows: 1, columns: 1 },
+    printSettings: { appearance: { gridLines: true } },
+  });
+  expect(file.sheets[1].showGridLines).toBeUndefined();
+  expect(report.issues).toContainEqual(
+    expect.objectContaining({
+      code: 'XLSX_GRIDLINES_IMPORTED',
+      action: 'preserved',
+    }),
+  );
+  const exported = writeXlsx(file, XLSX);
+  const restored = fromSheetJSWithRules(XLSX.read(exported.bytes, { bookFiles: true })).file;
+  expect(restored.sheets[0]).toMatchObject({
+    showGridLines: false,
+    freeze: { rows: 1, columns: 1 },
+    printSettings: { appearance: { gridLines: true } },
+  });
+  const calcBytes = readFileSync('benchmarks/xlsx-worksheet-gridlines-2026-12-20/edited-calc.xlsx');
+  const calc = fromSheetJSWithRules(XLSX.read(calcBytes, { bookFiles: true }));
+  expect(calc.file.sheets[0]).toMatchObject({
+    showGridLines: false,
+    freeze: { rows: 1, columns: 1 },
+    printSettings: { appearance: { gridLines: true } },
+  });
+  const part = input.files!['xl/worksheets/sheet1.xml'];
+  part.content = new TextEncoder().encode(
+    new TextDecoder().decode(part.content).replace('showGridLines="0"', 'showGridLines="no"'),
+  );
+  const invalid = fromSheetJSWithRules(input);
+  expect(invalid.file.sheets[0].showGridLines).toBeUndefined();
+  expect(invalid.report.issues).toContainEqual(
+    expect.objectContaining({
+      code: 'XLSX_GRIDLINES_DROPPED',
+      action: 'dropped',
+    }),
+  );
+});
+
+it('reports worksheet gridline visibility loss on object-only and compressed exports', () => {
+  const file = createWorkbookFile();
+  file.sheets[0].showGridLines = false;
+  const strict = { unsupported: 'strict' } as const;
+  const xlsx = writeXlsx(file, XLSX, strict);
+  expect(
+    fromSheetJSWithRules(XLSX.read(xlsx.bytes, { bookFiles: true }), strict).file.sheets[0]
+      .showGridLines,
+  ).toBe(false);
+  expect(() => toSheetJS(file, strict)).toThrow(
+    expect.objectContaining({ code: 'UNSUPPORTED_FEATURE' }),
+  );
+  const compressed = {
+    ...XLSX,
+    write: (workbook: XLSX.WorkBook) =>
+      XLSX.write(workbook, { type: 'array', bookType: 'xlsx', compression: true }),
+  };
+  expect(writeXlsx(file, compressed).report.issues).toContainEqual(
+    expect.objectContaining({
+      code: 'XLSX_GRIDLINES_NOT_EXPORTED',
+      action: 'dropped',
+    }),
+  );
+  expect(() => writeXlsx(file, compressed, strict)).toThrow(
+    expect.objectContaining({ code: 'UNSUPPORTED_FEATURE' }),
+  );
+});
+
 it('imports worksheet tab colors and preserves their coexistence with print setup', () => {
   const bytes = readFileSync('benchmarks/xlsx-sheet-tab-color-2026-12-20/source.xlsx');
   const input: SheetJSWorkbook = XLSX.read(bytes, { bookFiles: true });

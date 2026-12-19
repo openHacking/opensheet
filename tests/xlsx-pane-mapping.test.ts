@@ -123,16 +123,17 @@ it('does not import panes with invalid scroll positions, namespaces or multiple 
   }
 });
 
-it('imports neutral LibreOffice view attributes while reporting selected tabs', () => {
+it('imports LibreOffice freeze and gridline settings while reporting selected tabs', () => {
   const base = frozen(2, 3, 'C4');
   const view =
-    'workbookViewId="0" showFormulas="false" showGridLines="true" showRowColHeaders="true" showZeros="true" rightToLeft="false" tabSelected="true" showOutlineSymbols="true" defaultGridColor="true" view="normal" topLeftCell="A1" colorId="64" zoomScale="100" zoomScaleNormal="100" zoomScalePageLayoutView="100"';
+    'workbookViewId="0" showFormulas="false" showGridLines="false" showRowColHeaders="true" showZeros="true" rightToLeft="false" tabSelected="true" showOutlineSymbols="true" defaultGridColor="true" view="normal" topLeftCell="A1" colorId="64" zoomScale="100" zoomScaleNormal="100" zoomScalePageLayoutView="100"';
   const input = workbook(
     base.replace('workbookViewId="0"', view),
     '<worksheet xmlns="' + main + '"><sheetData/></worksheet>',
   );
   const result = fromSheetJS(input);
   expect(result.file.sheets[1].freeze).toEqual({ rows: 3, columns: 2 });
+  expect(result.file.sheets[1].showGridLines).toBe(false);
   expect(result.report.issues).not.toContainEqual(
     expect.objectContaining({ code: 'WORKSHEET_PANE_UNSUPPORTED' }),
   );
@@ -143,7 +144,7 @@ it('imports neutral LibreOffice view attributes while reporting selected tabs', 
     'Strict compatibility check failed',
   );
   for (const [before, after] of [
-    ['showGridLines="true"', 'showGridLines="false"'],
+    ['showGridLines="false"', 'showGridLines="no"'],
     ['rightToLeft="false"', 'rightToLeft="true"'],
     ['zoomScale="100"', 'zoomScale="125"'],
     ['topLeftCell="A1"', 'topLeftCell="B2"'],

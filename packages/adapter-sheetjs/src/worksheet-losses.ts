@@ -1691,7 +1691,7 @@ function neutralSheetView(view: Map<string, string>): boolean {
   const neutral: Record<string, readonly string[]> = {
     workbookViewId: ['0'],
     showFormulas: ['false', '0'],
-    showGridLines: ['true', '1'],
+    showGridLines: ['true', '1', 'false', '0'],
     showRowColHeaders: ['true', '1'],
     showZeros: ['true', '1'],
     rightToLeft: ['false', '0'],
@@ -1721,7 +1721,41 @@ export type WorksheetStructure = {
   incomplete?: boolean;
   print?: { settings: Set<PrintSetting>; incomplete: boolean; source: WorksheetPrintSource };
   tabColor?: ReturnType<typeof resolveStyleColor> | null;
+  showGridLines?: boolean | null;
 };
+
+function inspectWorksheetGridLines(xml: string) {
+  if (!/<(?:[\w.-]+:)?sheetView(?=[\s/>])[^<>]*\sshowGridLines\s*=/.test(xml)) return;
+  const root = directXmlChildren(
+    xml,
+    'worksheet',
+    1,
+    (name) => name === 'sheetViews' || name.endsWith(':sheetViews'),
+  );
+  const group = root?.children[0];
+  if (
+    root?.fields.get('xmlns') !== mainNamespace ||
+    group?.name !== 'sheetViews' ||
+    !group.fields ||
+    group.fields.has('xmlns')
+  )
+    return null;
+  const views = directXmlChildren(group.xml, 'sheetViews', 1);
+  const view = views?.children[0];
+  const fields = view?.fields;
+  if (
+    view?.name !== 'sheetView' ||
+    !fields ||
+    fields.has('xmlns') ||
+    fields.get('workbookViewId') !== '0' ||
+    (fields.get('view') ?? 'normal') !== 'normal'
+  )
+    return null;
+  const value = fields.get('showGridLines');
+  if (value === '1' || value === 'true') return true;
+  if (value === '0' || value === 'false') return false;
+  return null;
+}
 
 function inspectWorksheetTabColor(xml: string, colors: StyleColors) {
   if (!/<(?:[\w.-]+:)?tabColor(?=[\s/>])/.test(xml)) return;
@@ -2008,6 +2042,19 @@ export function reportWorksheetStructure(
   structure: WorksheetStructure,
   sheetId?: string,
 ) {
+  if (structure.showGridLines !== undefined) {
+    const mapped = !!sheetId && structure.showGridLines !== null;
+    add(report, {
+      code: mapped ? 'XLSX_GRIDLINES_IMPORTED' : 'XLSX_GRIDLINES_DROPPED',
+      feature: 'worksheet-gridlines',
+      action: mapped ? 'preserved' : 'dropped',
+      severity: mapped ? 'info' : 'warning',
+      message: mapped
+        ? 'Worksheet gridline visibility imported'
+        : 'Worksheet gridline visibility could not be imported',
+      sheetId,
+    });
+  }
   if (structure.tabColor !== undefined) {
     const color = sheetId ? structure.tabColor : null;
     add(report, {
@@ -2308,12 +2355,14 @@ export function reportWorksheetLosses(
     if (validationParts && sheetName) validationParts.set(sheetName, content);
     const print = inspectWorksheetPrint(xml);
     const tabColor = inspectWorksheetTabColor(xml, colors);
+    const showGridLines = inspectWorksheetGridLines(xml);
     const structure =
       inspectWorksheetStructure(xml) ??
-      (print || tabColor !== undefined ? { sorts: [] } : undefined);
+      (print || tabColor !== undefined || showGridLines !== undefined ? { sorts: [] } : undefined);
     if (structure) {
       structure.print = print;
       structure.tabColor = tabColor;
+      structure.showGridLines = showGridLines;
     }
     if (structure) {
       if (sheetName && worksheetStructures) worksheetStructures.set(sheetName, structure);

@@ -99,6 +99,7 @@ export const sheetSchema = z.object({
   freeze: z.object({ rows: z.number().int().min(0), columns: z.number().int().min(0) }),
   filter: filterSchema,
   printSettings: printSettingsSchema.optional(),
+  showGridLines: z.boolean().optional(),
   tabColor: z
     .string()
     .length(7)

@@ -463,6 +463,7 @@ function convertSheetJS(
     }).sheets[0];
     if (freeze) sh.freeze = freeze;
     if (structure?.tabColor) sh.tabColor = structure.tabColor.rgb;
+    if (structure?.showGridLines === false) sh.showGridLines = false;
     if (Object.keys(print).length) {
       sh.printSettings = print;
       add(r, {

@@ -349,6 +349,15 @@ export function buildSheetJS(
         message: 'Worksheet tab colors require XLSX byte export',
         sheetId: id,
       });
+    if (!preserveWorksheetXml && sh.showGridLines === false)
+      add(r, {
+        code: 'XLSX_GRIDLINES_NOT_EXPORTED',
+        feature: 'worksheet-gridlines',
+        action: 'dropped',
+        severity: 'warning',
+        message: 'Worksheet gridline visibility requires XLSX byte export',
+        sheetId: id,
+      });
     const hasFreeze = sh.freeze.rows > 0 || sh.freeze.columns > 0;
     const freezeDropped =
       hasFreeze &&

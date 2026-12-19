@@ -3,6 +3,43 @@ import * as XLSX from 'xlsx';
 import { writeXlsx } from '@opensheetjs/adapter-sheetjs';
 import { createWorkbook } from '@opensheetjs/core';
 
+it('persists gridline visibility without changing print settings or losing redo', async () => {
+  const book = await createWorkbook({ sheets: [{ name: 'Orders' }, { name: 'Rates' }] });
+  try {
+    const [orders, rates] = book.getSheets();
+    const appearance = {
+      gridLines: true,
+      headings: false,
+      horizontalCentered: false,
+      verticalCentered: false,
+    };
+    await orders.setPrintSettings({ appearance });
+    await orders.setGridLinesVisible(false);
+    expect(orders.getGridLinesVisible()).toBe(false);
+    expect(rates.getGridLinesVisible()).toBe(true);
+    await book.undo();
+    const revision = book.revision;
+    await expect(orders.setGridLinesVisible(true)).resolves.toBeUndefined();
+    expect(book.revision).toBe(revision);
+    expect(await book.redo()).toBe(true);
+    expect(orders.getPrintSettings()?.appearance).toEqual(appearance);
+    const native = await book.toNativeJSON();
+    const parts: BlobPart[] = [];
+    for await (const part of book.streamBinary()) parts.push(part as BlobPart);
+    const restored = await createWorkbook();
+    try {
+      await restored.importBinary(new Blob(parts));
+      expect(restored.getSheetByName('Orders')?.getGridLinesVisible()).toBe(false);
+      await restored.importJSON(native);
+      expect(restored.getSheetByName('Orders')?.getGridLinesVisible()).toBe(false);
+    } finally {
+      await restored.deleteStorage();
+    }
+  } finally {
+    await book.deleteStorage();
+  }
+});
+
 it('keeps a worksheet tab color through staged changes, history and binary restore', async () => {
   const book = await createWorkbook({ sheets: [{ name: 'Orders' }, { name: 'Inventory' }] });
   try {
