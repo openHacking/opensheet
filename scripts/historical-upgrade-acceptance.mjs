@@ -456,6 +456,7 @@ IDBObjectStore.prototype.put = function(...args) {
             ['showGridLines', 'setGridLinesVisible', false, true],
             ['showFormulas', 'setFormulasVisible', true, false],
             ['showZeros', 'setZerosVisible', false, true],
+            ['showRowColHeaders', 'setHeadersVisible', false, true],
             ['veryHidden', 'setHidden', 'veryHidden', false],
           ]) {
             viewCompatibility[field] = await checkMetadataCompatibility(
@@ -818,6 +819,7 @@ IDBObjectStore.prototype.put = function(...args) {
             showGridLines: false,
             showFormulas: true,
             showZeros: false,
+            showRowColHeaders: false,
             veryHidden: true,
           }).map(([field, settings]) => [field, { ...expectedCompatibility, settings }]),
         ),

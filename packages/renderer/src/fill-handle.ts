@@ -1,5 +1,5 @@
 import type { Selection } from '@opensheetjs/core';
-import { LEFT, TOP, type CellPosition } from './geometry.js';
+import type { CellPosition } from './geometry.js';
 
 type Point = Pick<MouseEvent, 'clientX' | 'clientY'>;
 type FillTarget = { selection: Selection; direction: 'Down' | 'Up' | 'Left' | 'Right' };
@@ -45,6 +45,7 @@ export class FillHandle {
     private actions: {
       start(): FillSource | undefined;
       hit(point: Point): CellPosition | null;
+      headerInsets(): { headerWidth: number; headerHeight: number };
       draw(): void;
       fill(source: FillSource, target: FillTarget): void;
       fillFromNeighbor(source: FillSource, signal: AbortSignal): Promise<void>;
@@ -180,11 +181,12 @@ export class FillHandle {
     const horizontal = direction === 'Left' || direction === 'Right';
     const axis = horizontal ? 'scrollLeft' : 'scrollTop';
     const previous = this.scroller[axis];
+    const { headerWidth, headerHeight } = this.actions.headerInsets();
     const distance =
       direction === 'Up'
-        ? drag.point.clientY - rect.top - TOP
+        ? drag.point.clientY - rect.top - headerHeight
         : direction === 'Left'
-          ? drag.point.clientX - rect.left - LEFT
+          ? drag.point.clientX - rect.left - headerWidth
           : direction === 'Down'
             ? rect.top + this.scroller.clientHeight - drag.point.clientY
             : rect.left + this.scroller.clientWidth - drag.point.clientX;

@@ -114,7 +114,9 @@
     "getFormulasVisible",
     "setFormulasVisible",
     "getZerosVisible",
-    "setZerosVisible"
+    "setZerosVisible",
+    "getHeadersVisible",
+    "setHeadersVisible"
   ],
   "commands": [
     "core.workbook.namedRanges",
@@ -150,6 +152,7 @@
     "core.sheet.gridLines",
     "core.sheet.formulaView",
     "core.sheet.zeroView",
+    "core.sheet.headers",
     "core.sheet.tabColor",
     "core.sheet.rename",
     "core.sheet.freeze",

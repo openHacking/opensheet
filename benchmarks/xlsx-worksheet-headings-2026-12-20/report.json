@@ -1,0 +1,211 @@
+{
+  "openpyxlVersion": "3.1.5",
+  "calcVersion": "LibreOfficeDev 26.8.0.0.alpha0 2c87e51eeaa2b413ff4ae097b2705eea1995d8e5",
+  "sha256": {
+    "edited-calc.xlsx": "598ccb147754b9af7c2f1c52b5eb2453ee81c1c35b4a54493acdfea2bf07bb48",
+    "edited.xlsx": "72f751638745affdd9c8764a9af5141d7699d82e60f2f49b6935ecb938af65e6",
+    "hidden.png": "c3483038c60cac53c6ea3e91692be461d9ee9bc241d8c54128b059b34fc4f671",
+    "source-calc.xlsx": "4320a09527d93ecffa883601472599db200d16b1d6799d1af8cf87a2a42e29a7",
+    "source.xlsx": "5e4b56dd3c9c40e0e23746961c17630a44cf3397156c548abcf7aee70b8c6173",
+    "visible.png": "8b7f9c525394dea9ad3884707a8ce933d04dc16256101b5a20eaf3ab5b7a01d5"
+  },
+  "workbooks": {
+    "edited-calc.xlsx": {
+      "sheets": {
+        "Summary": {
+          "sheetView": {
+            "showFormulas": "false",
+            "showGridLines": "false",
+            "showRowColHeaders": "false",
+            "showZeros": "true",
+            "rightToLeft": "false",
+            "tabSelected": "true",
+            "showOutlineSymbols": "true",
+            "defaultGridColor": "true",
+            "view": "normal",
+            "topLeftCell": "A1",
+            "colorId": "64",
+            "zoomScale": "100",
+            "zoomScaleNormal": "100",
+            "zoomScalePageLayoutView": "100",
+            "workbookViewId": "0"
+          },
+          "pane": {
+            "xSplit": "1",
+            "ySplit": "1",
+            "topLeftCell": "B2",
+            "activePane": "bottomRight",
+            "state": "frozen"
+          },
+          "printOptions": {
+            "headings": "true",
+            "gridLines": "false",
+            "gridLinesSet": "true",
+            "horizontalCentered": "false",
+            "verticalCentered": "false"
+          }
+        },
+        "Rates": {
+          "sheetView": {
+            "showFormulas": "false",
+            "showGridLines": "true",
+            "showRowColHeaders": "false",
+            "showZeros": "true",
+            "rightToLeft": "false",
+            "tabSelected": "false",
+            "showOutlineSymbols": "true",
+            "defaultGridColor": "true",
+            "view": "normal",
+            "topLeftCell": "A1",
+            "colorId": "64",
+            "zoomScale": "100",
+            "zoomScaleNormal": "100",
+            "zoomScalePageLayoutView": "100",
+            "workbookViewId": "0"
+          },
+          "pane": null,
+          "printOptions": {
+            "headings": "false",
+            "gridLines": "false",
+            "gridLinesSet": "true",
+            "horizontalCentered": "false",
+            "verticalCentered": "false"
+          }
+        }
+      },
+      "summaryB2Formula": "=A1+A2",
+      "summaryB2Cache": 30
+    },
+    "edited.xlsx": {
+      "sheets": {
+        "Summary": {
+          "sheetView": {
+            "workbookViewId": "0",
+            "showGridLines": "0",
+            "showRowColHeaders": "0"
+          },
+          "pane": {
+            "xSplit": "1",
+            "ySplit": "1",
+            "topLeftCell": "B2",
+            "activePane": "bottomRight",
+            "state": "frozen"
+          },
+          "printOptions": {
+            "gridLines": "0",
+            "gridLinesSet": "1",
+            "headings": "1",
+            "horizontalCentered": "0",
+            "verticalCentered": "0"
+          }
+        },
+        "Rates": {
+          "sheetView": {
+            "workbookViewId": "0"
+          },
+          "pane": null,
+          "printOptions": null
+        }
+      },
+      "summaryB2Formula": "=A1+A2",
+      "summaryB2Cache": null
+    },
+    "source-calc.xlsx": {
+      "sheets": {
+        "Summary": {
+          "sheetView": {
+            "showFormulas": "false",
+            "showGridLines": "false",
+            "showRowColHeaders": "false",
+            "showZeros": "true",
+            "rightToLeft": "false",
+            "tabSelected": "true",
+            "showOutlineSymbols": "true",
+            "defaultGridColor": "true",
+            "view": "normal",
+            "topLeftCell": "A1",
+            "colorId": "64",
+            "zoomScale": "100",
+            "zoomScaleNormal": "100",
+            "zoomScalePageLayoutView": "100",
+            "workbookViewId": "0"
+          },
+          "pane": {
+            "xSplit": "1",
+            "ySplit": "1",
+            "topLeftCell": "B2",
+            "activePane": "bottomRight",
+            "state": "frozen"
+          },
+          "printOptions": {
+            "headings": "true",
+            "gridLines": "false",
+            "gridLinesSet": "true",
+            "horizontalCentered": "false",
+            "verticalCentered": "false"
+          }
+        },
+        "Rates": {
+          "sheetView": {
+            "showFormulas": "false",
+            "showGridLines": "true",
+            "showRowColHeaders": "false",
+            "showZeros": "true",
+            "rightToLeft": "false",
+            "tabSelected": "false",
+            "showOutlineSymbols": "true",
+            "defaultGridColor": "true",
+            "view": "normal",
+            "topLeftCell": "A1",
+            "colorId": "64",
+            "zoomScale": "100",
+            "zoomScaleNormal": "100",
+            "zoomScalePageLayoutView": "100",
+            "workbookViewId": "0"
+          },
+          "pane": null,
+          "printOptions": {
+            "headings": "false",
+            "gridLines": "false",
+            "gridLinesSet": "true",
+            "horizontalCentered": "false",
+            "verticalCentered": "false"
+          }
+        }
+      },
+      "summaryB2Formula": "=A1+A2",
+      "summaryB2Cache": 30
+    },
+    "source.xlsx": {
+      "sheets": {
+        "Summary": {
+          "sheetView": {
+            "showGridLines": "0",
+            "showRowColHeaders": "0",
+            "workbookViewId": "0"
+          },
+          "pane": {
+            "xSplit": "1",
+            "ySplit": "1",
+            "topLeftCell": "B2",
+            "activePane": "bottomRight",
+            "state": "frozen"
+          },
+          "printOptions": {
+            "headings": "1"
+          }
+        },
+        "Rates": {
+          "sheetView": {
+            "showRowColHeaders": "1",
+            "workbookViewId": "0"
+          },
+          "pane": null,
+          "printOptions": null
+        }
+      },
+      "summaryB2Formula": "=A1+A2",
+      "summaryB2Cache": null
+    }
+  }
+}

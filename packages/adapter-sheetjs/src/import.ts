@@ -466,6 +466,7 @@ function convertSheetJS(
     if (structure?.showGridLines === false) sh.showGridLines = false;
     if (structure?.showFormulas === true) sh.showFormulas = true;
     if (structure?.showZeros === false) sh.showZeros = false;
+    if (structure?.showRowColHeaders === false) sh.showRowColHeaders = false;
     if (Object.keys(print).length) {
       sh.printSettings = print;
       add(r, {

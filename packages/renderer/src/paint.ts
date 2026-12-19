@@ -7,7 +7,6 @@ import {
   wrapCellText,
 } from './cell-text.js';
 import { gridCellKey } from './grid-conditional-styles.js';
-import { LEFT, TOP } from './geometry.js';
 import type { GridLayout } from './layout.js';
 import type { GridSelection } from './selection.js';
 import { formulaReferenceColor } from './formula-references.js';
@@ -47,8 +46,9 @@ export function paintGrid(
   ctx.fillRect(0, 0, w, h);
   const sh = book.sheetData(sheetId),
     f = sh.freeze;
-  const freezeX = LEFT + layout.columnOffsets[f.columns],
-    freezeY = TOP + layout.rowOffsets[f.rows];
+  const { headerWidth, headerHeight } = layout;
+  const freezeX = headerWidth + layout.columnOffsets[f.columns],
+    freezeY = headerHeight + layout.rowOffsets[f.rows];
   const { rows, columns: cols } = conditional?.axes ?? layout.visibleAxes(scroll, f);
   const drawCell = (r: number, c: number) => {
     const merge = selection.mergeAt(r, c);
@@ -64,11 +64,11 @@ export function paintGrid(
     for (const scrollX of horizontal)
       for (const scrollY of vertical) {
         const pos = {
-          x: LEFT + layout.columnOffsets[c] - (scrollX ? scroll.scrollLeft : 0),
-          y: TOP + layout.rowOffsets[r] - (scrollY ? scroll.scrollTop : 0),
+          x: headerWidth + layout.columnOffsets[c] - (scrollX ? scroll.scrollLeft : 0),
+          y: headerHeight + layout.rowOffsets[r] - (scrollY ? scroll.scrollTop : 0),
         };
-        const clipX = scrollX ? freezeX : LEFT,
-          clipY = scrollY ? freezeY : TOP,
+        const clipX = scrollX ? freezeX : headerWidth,
+          clipY = scrollY ? freezeY : headerHeight,
           clipRight = scrollX ? w : freezeX,
           clipBottom = scrollY ? h : freezeY;
         if (clipRight <= clipX || clipBottom <= clipY) continue;
@@ -178,17 +178,20 @@ export function paintGrid(
   const s = selected;
   for (const outline of fillPreview ? [s, fillPreview] : [s]) {
     for (const [scrollX, scrollY, x1, y1, x2, y2] of [
-      [0, 0, LEFT, TOP, freezeX, freezeY],
-      [1, 0, freezeX, TOP, w, freezeY],
-      [0, 1, LEFT, freezeY, freezeX, h],
+      [0, 0, headerWidth, headerHeight, freezeX, freezeY],
+      [1, 0, freezeX, headerHeight, w, freezeY],
+      [0, 1, headerWidth, freezeY, freezeX, h],
       [1, 1, freezeX, freezeY, w, h],
     ]) {
       if (x2 <= x1 || y2 <= y1) continue;
       const x =
-          LEFT + layout.columnOffsets[outline.startColumn] - (scrollX ? scroll.scrollLeft : 0),
-        y = TOP + layout.rowOffsets[outline.startRow] - (scrollY ? scroll.scrollTop : 0),
-        endX = LEFT + layout.columnOffsets[outline.endColumn] - (scrollX ? scroll.scrollLeft : 0),
-        endY = TOP + layout.rowOffsets[outline.endRow] - (scrollY ? scroll.scrollTop : 0);
+          headerWidth +
+          layout.columnOffsets[outline.startColumn] -
+          (scrollX ? scroll.scrollLeft : 0),
+        y = headerHeight + layout.rowOffsets[outline.startRow] - (scrollY ? scroll.scrollTop : 0),
+        endX =
+          headerWidth + layout.columnOffsets[outline.endColumn] - (scrollX ? scroll.scrollLeft : 0),
+        endY = headerHeight + layout.rowOffsets[outline.endRow] - (scrollY ? scroll.scrollTop : 0);
       ctx.save();
       ctx.beginPath();
       ctx.rect(x1, y1, x2 - x1, y2 - y1);
@@ -209,16 +212,18 @@ export function paintGrid(
     )
       continue;
     for (const [scrollX, scrollY, x1, y1, x2, y2] of [
-      [0, 0, LEFT, TOP, freezeX, freezeY],
-      [1, 0, freezeX, TOP, w, freezeY],
-      [0, 1, LEFT, freezeY, freezeX, h],
+      [0, 0, headerWidth, headerHeight, freezeX, freezeY],
+      [1, 0, freezeX, headerHeight, w, freezeY],
+      [0, 1, headerWidth, freezeY, freezeX, h],
       [1, 1, freezeX, freezeY, w, h],
     ]) {
       if (x2 <= x1 || y2 <= y1) continue;
-      const x = LEFT + layout.columnOffsets[ref.startColumn] - (scrollX ? scroll.scrollLeft : 0),
-        y = TOP + layout.rowOffsets[ref.startRow] - (scrollY ? scroll.scrollTop : 0),
-        endX = LEFT + layout.columnOffsets[ref.endColumn] - (scrollX ? scroll.scrollLeft : 0),
-        endY = TOP + layout.rowOffsets[ref.endRow] - (scrollY ? scroll.scrollTop : 0);
+      const x =
+          headerWidth + layout.columnOffsets[ref.startColumn] - (scrollX ? scroll.scrollLeft : 0),
+        y = headerHeight + layout.rowOffsets[ref.startRow] - (scrollY ? scroll.scrollTop : 0),
+        endX =
+          headerWidth + layout.columnOffsets[ref.endColumn] - (scrollX ? scroll.scrollLeft : 0),
+        endY = headerHeight + layout.rowOffsets[ref.endRow] - (scrollY ? scroll.scrollTop : 0);
       ctx.save();
       ctx.beginPath();
       ctx.rect(x1, y1, x2 - x1, y2 - y1);
@@ -229,57 +234,59 @@ export function paintGrid(
       ctx.restore();
     }
   }
-  ctx.fillStyle = '#f6f8f6';
-  ctx.fillRect(0, 0, w, TOP);
-  ctx.fillRect(0, 0, LEFT, h);
-  ctx.font = '11px Inter, sans-serif';
-  ctx.textAlign = 'center';
-  ctx.textBaseline = 'middle';
-  ctx.strokeStyle = '#e3e9e5';
-  for (const c of cols) {
-    const { x } = position(0, c),
-      cw = layout.columnOffsets[c + 1] - layout.columnOffsets[c];
-    if (x < LEFT) continue;
-    ctx.save();
-    ctx.beginPath();
-    const headerLeft = c < f.columns ? LEFT : freezeX;
-    ctx.rect(headerLeft, 0, w - headerLeft, TOP);
-    ctx.clip();
-    ctx.fillStyle = c >= s.startColumn && c < s.endColumn ? '#deeee6' : '#f6f8f6';
-    ctx.fillRect(x, 0, cw, TOP);
-    ctx.fillStyle = '#667b6f';
-    ctx.fillText(columnName(c), x + cw / 2, TOP / 2);
-    ctx.strokeRect(x + 0.5, 0.5, cw, TOP);
-    ctx.restore();
-  }
-  for (const r of rows) {
-    const { y } = position(r, 0),
-      rh = layout.rowOffsets[r + 1] - layout.rowOffsets[r];
-    if (y < TOP) continue;
-    ctx.save();
-    ctx.beginPath();
-    const headerTop = r < f.rows ? TOP : freezeY;
-    ctx.rect(0, headerTop, LEFT, h - headerTop);
-    ctx.clip();
-    ctx.fillStyle = r >= s.startRow && r < s.endRow ? '#deeee6' : '#f6f8f6';
-    ctx.fillRect(0, y, LEFT, rh);
-    ctx.fillStyle = '#667b6f';
-    ctx.fillText(String(r + 1), LEFT / 2, y + rh / 2);
-    ctx.strokeRect(0.5, y + 0.5, LEFT, rh);
-    ctx.restore();
+  if (headerWidth && headerHeight) {
+    ctx.fillStyle = '#f6f8f6';
+    ctx.fillRect(0, 0, w, headerHeight);
+    ctx.fillRect(0, 0, headerWidth, h);
+    ctx.font = '11px Inter, sans-serif';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.strokeStyle = '#e3e9e5';
+    for (const c of cols) {
+      const { x } = position(0, c),
+        cw = layout.columnOffsets[c + 1] - layout.columnOffsets[c];
+      if (x < headerWidth) continue;
+      ctx.save();
+      ctx.beginPath();
+      const headerLeft = c < f.columns ? headerWidth : freezeX;
+      ctx.rect(headerLeft, 0, w - headerLeft, headerHeight);
+      ctx.clip();
+      ctx.fillStyle = c >= s.startColumn && c < s.endColumn ? '#deeee6' : '#f6f8f6';
+      ctx.fillRect(x, 0, cw, headerHeight);
+      ctx.fillStyle = '#667b6f';
+      ctx.fillText(columnName(c), x + cw / 2, headerHeight / 2);
+      ctx.strokeRect(x + 0.5, 0.5, cw, headerHeight);
+      ctx.restore();
+    }
+    for (const r of rows) {
+      const { y } = position(r, 0),
+        rh = layout.rowOffsets[r + 1] - layout.rowOffsets[r];
+      if (y < headerHeight) continue;
+      ctx.save();
+      ctx.beginPath();
+      const headerTop = r < f.rows ? headerHeight : freezeY;
+      ctx.rect(0, headerTop, headerWidth, h - headerTop);
+      ctx.clip();
+      ctx.fillStyle = r >= s.startRow && r < s.endRow ? '#deeee6' : '#f6f8f6';
+      ctx.fillRect(0, y, headerWidth, rh);
+      ctx.fillStyle = '#667b6f';
+      ctx.fillText(String(r + 1), headerWidth / 2, y + rh / 2);
+      ctx.strokeRect(0.5, y + 0.5, headerWidth, rh);
+      ctx.restore();
+    }
   }
   if (f.rows) {
     ctx.strokeStyle = '#a7bdb0';
     ctx.beginPath();
-    ctx.moveTo(LEFT, TOP + layout.rowOffsets[f.rows]);
-    ctx.lineTo(w, TOP + layout.rowOffsets[f.rows]);
+    ctx.moveTo(headerWidth, headerHeight + layout.rowOffsets[f.rows]);
+    ctx.lineTo(w, headerHeight + layout.rowOffsets[f.rows]);
     ctx.stroke();
   }
   if (f.columns) {
     ctx.strokeStyle = '#a7bdb0';
     ctx.beginPath();
-    ctx.moveTo(LEFT + layout.columnOffsets[f.columns], TOP);
-    ctx.lineTo(LEFT + layout.columnOffsets[f.columns], h);
+    ctx.moveTo(headerWidth + layout.columnOffsets[f.columns], headerHeight);
+    ctx.lineTo(headerWidth + layout.columnOffsets[f.columns], h);
     ctx.stroke();
   }
 }

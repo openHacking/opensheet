@@ -165,6 +165,15 @@ export class Sheet {
       payload: { sheetId: this.id, visible },
     });
   }
+  getHeadersVisible(): boolean {
+    return this.workbook.sheetData(this.id).showRowColHeaders ?? true;
+  }
+  setHeadersVisible(visible: boolean) {
+    return this.workbook.execute({
+      type: 'core.sheet.headers',
+      payload: { sheetId: this.id, visible },
+    });
+  }
   setGridLinesVisible(visible: boolean) {
     return this.workbook.execute({
       type: 'core.sheet.gridLines',

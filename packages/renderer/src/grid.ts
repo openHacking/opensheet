@@ -14,7 +14,7 @@ import { FormulaAssist } from './formula-assist.js';
 import { FillHandle, type FillSource } from './fill-handle.js';
 import { measureColumnWidths, measureRowHeights } from './fit-axis-sizes.js';
 import { formulaReferenceColor, FormulaReferencePreview } from './formula-references.js';
-import { LEFT, TOP, type CellPosition } from './geometry.js';
+import type { CellPosition } from './geometry.js';
 import { GridInput } from './input.js';
 import { GridConditionalStyles } from './grid-conditional-styles.js';
 import { HeaderResize, type AxisHeader } from './header-resize.js';
@@ -198,6 +198,7 @@ export class CanvasGrid {
           return source;
         },
         hit: (point) => this.fillHit(point),
+        headerInsets: () => this.layoutState,
         draw: () => this.schedule(),
         fill: (source, target) =>
           this.run(() => this.dragFill(source, target.selection, target.direction)),
@@ -398,6 +399,7 @@ export class CanvasGrid {
             'core.axis.visibilityAll',
             'core.axis.resize',
             'core.sheet.freeze',
+            'core.sheet.headers',
             'core.sheet.filter',
           ].includes(command.type),
         )
@@ -627,9 +629,10 @@ export class CanvasGrid {
     const column =
       target.kind === 'cell' ? target.column : target.kind === 'column' ? target.index : 0;
     const point = this.position(row, column);
+    const { headerWidth, headerHeight } = this.layoutState;
     return {
-      x: rect.left + (target.kind === 'row' ? LEFT : Math.max(LEFT, point.x)),
-      y: rect.top + (target.kind === 'column' ? TOP : Math.max(TOP, point.y)),
+      x: rect.left + (target.kind === 'row' ? headerWidth : Math.max(headerWidth, point.x)),
+      y: rect.top + (target.kind === 'column' ? headerHeight : Math.max(headerHeight, point.y)),
     };
   }
   private hit(e: MouseEvent) {
@@ -773,11 +776,12 @@ export class CanvasGrid {
     const column = selection.endColumn - 1;
     const { freeze, merges } = this.book.sheetData(this.sheetId);
     const point = this.position(row, column);
-    const { columnOffsets, rowOffsets } = this.layoutState;
+    const { columnOffsets, rowOffsets, headerWidth, headerHeight } = this.layoutState;
     const x = point.x + columnOffsets[column + 1] - columnOffsets[column];
     const y = point.y + rowOffsets[row + 1] - rowOffsets[row];
-    const left = column >= freeze.columns ? LEFT + columnOffsets[freeze.columns] : LEFT;
-    const top = row >= freeze.rows ? TOP + rowOffsets[freeze.rows] : TOP;
+    const left =
+      column >= freeze.columns ? headerWidth + columnOffsets[freeze.columns] : headerWidth;
+    const top = row >= freeze.rows ? headerHeight + rowOffsets[freeze.rows] : headerHeight;
     if (
       x < left + 10 ||
       y < top + 10 ||
@@ -798,7 +802,7 @@ export class CanvasGrid {
   }
   private fillHit(point: Pick<MouseEvent, 'clientX' | 'clientY'>) {
     if (this.layoutState.dirty) this.layout();
-    const { columnOffsets, rowOffsets } = this.layoutState;
+    const { columnOffsets, rowOffsets, headerWidth, headerHeight } = this.layoutState;
     const lastRow = rowOffsets.length - 2;
     const lastColumn = columnOffsets.length - 2;
     const last = this.position(lastRow, lastColumn);
@@ -810,12 +814,12 @@ export class CanvasGrid {
       this.scroller.clientHeight,
       last.y + rowOffsets[lastRow + 1] - rowOffsets[lastRow],
     );
-    if (right <= LEFT || bottom <= TOP) return null;
+    if (right <= headerWidth || bottom <= headerHeight) return null;
     const { left, top } = this.element.getBoundingClientRect();
     return this.layoutState.hit(
       {
-        clientX: Math.max(left + LEFT, Math.min(point.clientX, left + right - 0.5)),
-        clientY: Math.max(top + TOP, Math.min(point.clientY, top + bottom - 0.5)),
+        clientX: Math.max(left + headerWidth, Math.min(point.clientX, left + right - 0.5)),
+        clientY: Math.max(top + headerHeight, Math.min(point.clientY, top + bottom - 0.5)),
       },
       this.element,
       this.book.sheetData(this.sheetId).freeze,
@@ -1017,9 +1021,15 @@ export class CanvasGrid {
     }
     const freeze = this.book.sheetData(sheetId).freeze;
     const { x, y } = this.position(row, column);
-    const { rowOffsets, columnOffsets } = this.layoutState;
-    const left = Math.max(x, column < freeze.columns ? LEFT : LEFT + columnOffsets[freeze.columns]);
-    const top = Math.max(y, row < freeze.rows ? TOP : TOP + rowOffsets[freeze.rows]);
+    const { rowOffsets, columnOffsets, headerWidth, headerHeight } = this.layoutState;
+    const left = Math.max(
+      x,
+      column < freeze.columns ? headerWidth : headerWidth + columnOffsets[freeze.columns],
+    );
+    const top = Math.max(
+      y,
+      row < freeze.rows ? headerHeight : headerHeight + rowOffsets[freeze.rows],
+    );
     const right = Math.min(
       this.scroller.clientWidth,
       x + columnOffsets[column + 1] - columnOffsets[column],
@@ -1424,7 +1434,9 @@ export class CanvasGrid {
       const frozen = this.book.sheetData(this.sheetId).freeze.rows;
       const viewport = Math.max(
         1,
-        this.scroller.clientHeight - TOP - this.layoutState.rowOffsets[frozen],
+        this.scroller.clientHeight -
+          this.layoutState.headerHeight -
+          this.layoutState.rowOffsets[frozen],
       );
       const target = this.layoutState.index(
         this.layoutState.rowOffsets,
@@ -1450,23 +1462,24 @@ export class CanvasGrid {
     row = merge?.startRow ?? row;
     column = merge?.startColumn ?? column;
     const p = this.position(row, column);
+    const { headerWidth, headerHeight } = this.layoutState;
     const frozen = this.book.sheetData(this.sheetId).freeze;
     const frozenHeight = this.layoutState.rowOffsets[frozen.rows];
     const frozenWidth = this.layoutState.columnOffsets[frozen.columns];
     const rowHeight = Math.min(
       this.layoutState.rowOffsets[merge?.endRow ?? row + 1] - this.layoutState.rowOffsets[row],
-      Math.max(0, this.scroller.clientHeight - TOP - frozenHeight),
+      Math.max(0, this.scroller.clientHeight - headerHeight - frozenHeight),
     );
     const columnWidth = Math.min(
       this.layoutState.columnOffsets[merge?.endColumn ?? column + 1] -
         this.layoutState.columnOffsets[column],
-      Math.max(0, this.scroller.clientWidth - LEFT - frozenWidth),
+      Math.max(0, this.scroller.clientWidth - headerWidth - frozenWidth),
     );
     if (merge && row < frozen.rows && merge.endRow > frozen.rows) {
       // The scrollable part starts at the freeze line, so any scroll hides part of it.
       this.scroller.scrollTop = 0;
     } else if (row >= frozen.rows) {
-      if (p.y < TOP + frozenHeight)
+      if (p.y < headerHeight + frozenHeight)
         this.scroller.scrollTop = Math.max(0, this.layoutState.rowOffsets[row] - frozenHeight);
       else if (p.y + rowHeight > this.scroller.clientHeight)
         this.scroller.scrollTop += p.y + rowHeight - this.scroller.clientHeight;
@@ -1474,7 +1487,7 @@ export class CanvasGrid {
     if (merge && column < frozen.columns && merge.endColumn > frozen.columns) {
       this.scroller.scrollLeft = 0;
     } else if (column >= frozen.columns) {
-      if (p.x < LEFT + frozenWidth)
+      if (p.x < headerWidth + frozenWidth)
         this.scroller.scrollLeft = Math.max(
           0,
           this.layoutState.columnOffsets[column] - frozenWidth,

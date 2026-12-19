@@ -1692,7 +1692,7 @@ function neutralSheetView(view: Map<string, string>): boolean {
     workbookViewId: ['0'],
     showFormulas: ['true', '1', 'false', '0'],
     showGridLines: ['true', '1', 'false', '0'],
-    showRowColHeaders: ['true', '1'],
+    showRowColHeaders: ['true', '1', 'false', '0'],
     showZeros: ['true', '1', 'false', '0'],
     rightToLeft: ['false', '0'],
     showOutlineSymbols: ['true', '1'],
@@ -1724,13 +1724,16 @@ export type WorksheetStructure = {
   showGridLines?: boolean | null;
   showFormulas?: boolean | null;
   showZeros?: boolean | null;
+  showRowColHeaders?: boolean | null;
 };
 
 function inspectWorksheetViewFlags(xml: string) {
-  const keys = ['showGridLines', 'showFormulas', 'showZeros'] as const;
+  const keys = ['showGridLines', 'showFormulas', 'showZeros', 'showRowColHeaders'] as const;
   const flags: Pick<WorksheetStructure, (typeof keys)[number]> = {};
   for (const match of xml.matchAll(/<(?:[\w.-]+:)?sheetView(?=[\s/>])[^<>]*/g)) {
-    for (const attribute of match[0].matchAll(/\s(showGridLines|showFormulas|showZeros)\s*=/g)) {
+    for (const attribute of match[0].matchAll(
+      /\s(showGridLines|showFormulas|showZeros|showRowColHeaders)\s*=/g,
+    )) {
       flags[attribute[1] as (typeof keys)[number]] = null;
     }
   }
@@ -2077,6 +2080,19 @@ export function reportWorksheetStructure(
       message: mapped
         ? 'Worksheet zero-value visibility imported'
         : 'Worksheet zero-value visibility could not be imported',
+      sheetId,
+    });
+  }
+  if (structure.showRowColHeaders !== undefined && structure.showRowColHeaders !== true) {
+    const mapped = !!sheetId && structure.showRowColHeaders === false;
+    add(report, {
+      code: mapped ? 'XLSX_SCREEN_HEADERS_IMPORTED' : 'XLSX_SCREEN_HEADERS_DROPPED',
+      feature: 'worksheet-screen-headers',
+      action: mapped ? 'preserved' : 'dropped',
+      severity: mapped ? 'info' : 'warning',
+      message: mapped
+        ? 'Worksheet row and column headings imported'
+        : 'Worksheet row and column headings could not be imported',
       sheetId,
     });
   }

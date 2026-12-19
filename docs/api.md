@@ -175,6 +175,8 @@ Use `sheet.setTabColor('#105b98')` to set the worksheet tab accent and `sheet.se
 
 Use `sheet.setZerosVisible(false)` to hide numeric zero values in the worksheet grid and `sheet.getZerosVisible()` to read the setting. The worksheet tab menu exposes the same undoable setting. Text, nonzero values formatted as zero, and formulas in formula view remain visible. Print uses the formatted cell values.
 
+Use `sheet.setHeadersVisible(false)` to hide row and column headings for a worksheet and `sheet.getHeadersVisible()` to read the setting. The worksheet tab menu applies the same undoable change. The grid reclaims the heading space, and cell addresses remain available through the address box and the active cell’s accessible text. Printed headings follow the separately saved print settings.
+
 Use `sheet.setGridLinesVisible(false)` to hide screen gridlines on one worksheet and `sheet.getGridLinesVisible()` to read the setting. Gridlines are visible by default. The tab menu exposes the same undoable setting. Cell borders and frozen dividers remain visible, and printed gridlines follow the worksheet's print settings.
 
 Use `sheet.setFormulasVisible(true)` to display formula text on the canvas and in the active cell's accessible label. Use `sheet.getFormulasVisible()` to read the setting. The worksheet tab menu toggles the same undoable view. The canvas uses the saved column widths. Calculation, the preview table and OpenSheet print output continue to use calculated results.

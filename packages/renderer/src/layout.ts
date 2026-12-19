@@ -4,9 +4,13 @@ import { LEFT, TOP } from './geometry.js';
 export class GridLayout {
   rowOffsets: number[] = [];
   columnOffsets: number[] = [];
+  headerWidth = LEFT;
+  headerHeight = TOP;
   dirty = true;
   rebuild(book: Workbook, sheetId: string, zoom: number, spacer: HTMLElement) {
     const sh = book.sheetData(sheetId);
+    this.headerWidth = sh.showRowColHeaders === false ? 0 : LEFT;
+    this.headerHeight = sh.showRowColHeaders === false ? 0 : TOP;
     const filteredRows = new Set(book.filteredRows(sheetId));
     this.rowOffsets = [0];
     this.columnOffsets = [0];
@@ -21,8 +25,8 @@ export class GridLayout {
       const m = sh.columns[sh.columnOrder[i]];
       this.columnOffsets.push(this.columnOffsets[i] + (m?.hidden ? 0 : (m?.size ?? 128) * zoom));
     }
-    spacer.style.width = `${LEFT + this.columnOffsets.at(-1)!}px`;
-    spacer.style.height = `${TOP + this.rowOffsets.at(-1)!}px`;
+    spacer.style.width = `${this.headerWidth + this.columnOffsets.at(-1)!}px`;
+    spacer.style.height = `${this.headerHeight + this.rowOffsets.at(-1)!}px`;
     this.dirty = false;
   }
   position(
@@ -32,8 +36,11 @@ export class GridLayout {
     scroll: { scrollLeft: number; scrollTop: number },
   ) {
     return {
-      x: LEFT + this.columnOffsets[column] - (column >= freeze.columns ? scroll.scrollLeft : 0),
-      y: TOP + this.rowOffsets[row] - (row >= freeze.rows ? scroll.scrollTop : 0),
+      x:
+        this.headerWidth +
+        this.columnOffsets[column] -
+        (column >= freeze.columns ? scroll.scrollLeft : 0),
+      y: this.headerHeight + this.rowOffsets[row] - (row >= freeze.rows ? scroll.scrollTop : 0),
     };
   }
   index(offsets: number[], value: number) {
@@ -75,13 +82,13 @@ export class GridLayout {
       rows: this.visiblePositions(
         this.rowOffsets,
         scroll.scrollTop,
-        scroll.clientHeight - TOP,
+        scroll.clientHeight - this.headerHeight,
         freeze.rows,
       ),
       columns: this.visiblePositions(
         this.columnOffsets,
         scroll.scrollLeft,
-        scroll.clientWidth - LEFT,
+        scroll.clientWidth - this.headerWidth,
         freeze.columns,
       ),
     };
@@ -130,12 +137,14 @@ export class GridLayout {
     const x = event.clientX - rect.left;
     const y = event.clientY - rect.top;
     if (x < 0 || y < 0 || x >= scroll.clientWidth || y >= scroll.clientHeight) return;
-    const column = y < TOP && x >= LEFT;
-    const row = x < LEFT && y >= TOP;
+    const column = y < this.headerHeight && x >= this.headerWidth;
+    const row = x < this.headerWidth && y >= this.headerHeight;
     if (!row && !column) return;
     const offsets = row ? this.rowOffsets : this.columnOffsets;
-    const coordinate = row ? y - TOP : x - LEFT;
-    const extent = row ? scroll.clientHeight - TOP : scroll.clientWidth - LEFT;
+    const coordinate = row ? y - this.headerHeight : x - this.headerWidth;
+    const extent = row
+      ? scroll.clientHeight - this.headerHeight
+      : scroll.clientWidth - this.headerWidth;
     const frozen = row ? freeze.rows : freeze.columns;
     const seam = offsets[frozen];
     let nearest = -1;
@@ -170,9 +179,14 @@ export class GridLayout {
     scroll: { scrollLeft: number; scrollTop: number; clientWidth: number; clientHeight: number },
   ): GridTarget | null {
     const rect = element.getBoundingClientRect();
-    const x = e.clientX - rect.left - LEFT;
-    const y = e.clientY - rect.top - TOP;
-    if (x < -LEFT || y < -TOP || x >= scroll.clientWidth - LEFT || y >= scroll.clientHeight - TOP)
+    const x = e.clientX - rect.left - this.headerWidth;
+    const y = e.clientY - rect.top - this.headerHeight;
+    if (
+      x < -this.headerWidth ||
+      y < -this.headerHeight ||
+      x >= scroll.clientWidth - this.headerWidth ||
+      y >= scroll.clientHeight - this.headerHeight
+    )
       return null;
     const coordinate = (value: number, offsets: number[], frozen: number, scrollOffset: number) => {
       const position = value + (value >= offsets[frozen] ? scrollOffset : 0);

@@ -103,6 +103,8 @@ writeFileSync(
       'setFormulasVisible',
       'getZerosVisible',
       'setZerosVisible',
+      'getHeadersVisible',
+      'setHeadersVisible',
     ],
     commands: Object.keys(core.commandSchemas),
     errors: documentedErrorCodes(),

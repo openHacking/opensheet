@@ -3617,6 +3617,9 @@
                 "showZeros": {
                   "type": "boolean"
                 },
+                "showRowColHeaders": {
+                  "type": "boolean"
+                },
                 "tabColor": {
                   "type": "string",
                   "minLength": 7,
@@ -3822,6 +3825,36 @@
       "properties": {
         "type": {
           "const": "core.sheet.zeroView"
+        },
+        "payload": {
+          "$schema": "https://json-schema.org/draft/2020-12/schema",
+          "type": "object",
+          "properties": {
+            "sheetId": {
+              "type": "string"
+            },
+            "visible": {
+              "type": "boolean"
+            }
+          },
+          "required": [
+            "sheetId",
+            "visible"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "additionalProperties": false
+    },
+    {
+      "type": "object",
+      "required": [
+        "type",
+        "payload"
+      ],
+      "properties": {
+        "type": {
+          "const": "core.sheet.headers"
         },
         "payload": {
           "$schema": "https://json-schema.org/draft/2020-12/schema",

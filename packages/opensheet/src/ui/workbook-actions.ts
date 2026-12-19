@@ -408,6 +408,7 @@ export class WorkbookActions {
     const gridLines = sheet.getGridLinesVisible();
     const formulas = sheet.getFormulasVisible();
     const zeros = sheet.getZerosVisible();
+    const headers = sheet.getHeadersVisible();
     const move = (label: string, target: (typeof visible)[number] | undefined) =>
       ctx.item(label, () => ctx.book.moveSheet(id, target!.index), true, target === undefined);
     const rect = trigger.getBoundingClientRect();
@@ -450,6 +451,16 @@ export class WorkbookActions {
             baseRevision: ctx.revision,
             type: 'core.sheet.zeroView',
             payload: { sheetId: id, visible: !zeros },
+          }),
+        ),
+        ctx.item(headers ? 'Hide row and column headings' : 'Show row and column headings', () =>
+          ctx.book.execute({
+            protocolVersion: 1,
+            commandId: crypto.randomUUID(),
+            workbookId: ctx.book.id,
+            baseRevision: ctx.revision,
+            type: 'core.sheet.headers',
+            payload: { sheetId: id, visible: !headers },
           }),
         ),
         ctx.item('Tab color…', () => {

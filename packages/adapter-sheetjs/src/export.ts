@@ -385,6 +385,15 @@ export function buildSheetJS(
         message: 'Worksheet zero-value visibility requires XLSX byte export',
         sheetId: id,
       });
+    if (!preserveWorksheetXml && sh.showRowColHeaders === false)
+      add(r, {
+        code: 'XLSX_SCREEN_HEADERS_NOT_EXPORTED',
+        feature: 'worksheet-screen-headers',
+        action: 'dropped',
+        severity: 'warning',
+        message: 'Worksheet row and column headings requires XLSX byte export',
+        sheetId: id,
+      });
     const hasFreeze = sh.freeze.rows > 0 || sh.freeze.columns > 0;
     const freezeDropped =
       hasFreeze &&

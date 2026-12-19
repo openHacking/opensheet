@@ -83,6 +83,44 @@ it('stores the formula view independently of calculated values and skips no-op w
   }
 });
 
+it('persists screen headings independently of print settings and preserves redo on a no-op', async () => {
+  const book = await createWorkbook({ sheets: [{ name: 'Summary' }, { name: 'Rates' }] });
+  try {
+    const [summary, rates] = book.getSheets();
+    const appearance = {
+      headings: true,
+      gridLines: false,
+      horizontalCentered: false,
+      verticalCentered: false,
+    };
+    await summary.setPrintSettings({ appearance });
+    await summary.setHeadersVisible(false);
+    expect(summary.getHeadersVisible()).toBe(false);
+    expect(rates.getHeadersVisible()).toBe(true);
+    expect(await book.undo()).toBe(true);
+    const revision = book.revision;
+    await expect(summary.setHeadersVisible(true)).resolves.toBeUndefined();
+    expect(book.revision).toBe(revision);
+    expect(await book.redo()).toBe(true);
+    const parts: BlobPart[] = [];
+    for await (const part of book.streamBinary()) parts.push(part as BlobPart);
+    const restored = await createWorkbook();
+    try {
+      await restored.importBinary(new Blob(parts));
+      expect(restored.getSheetByName('Summary')?.getHeadersVisible()).toBe(false);
+      await restored.importJSON(await book.toNativeJSON());
+      expect(restored.getSheetByName('Summary')?.getHeadersVisible()).toBe(false);
+      expect(restored.getSheetByName('Summary')?.getPrintSettings()?.appearance).toEqual(
+        appearance,
+      );
+    } finally {
+      await restored.deleteStorage();
+    }
+  } finally {
+    await book.deleteStorage();
+  }
+});
+
 it('persists numeric zero visibility through history and native backups', async () => {
   const book = await createWorkbook({ sheets: [{ name: 'Summary' }, { name: 'Rates' }] });
   try {

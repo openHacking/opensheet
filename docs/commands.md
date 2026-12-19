@@ -67,6 +67,7 @@ Directional fill keeps the source stripe intact, copies inputs, direct styles an
 | `core.sheet.visibility` | Sets worksheet visibility with `{ sheetId, hidden }`. Use `false` to show, `true` to hide, or `'veryHidden'` to omit the sheet from the tab menu’s show list. Hiding the last visible sheet gives `INVALID_ARGUMENT`. An unchanged state produces no commit. |
 | `core.sheet.tabColor` | Sets a worksheet tab accent using `{ sheetId, color }`. Set `color` to a six-digit RGB hex string or `null` to clear it. An unchanged color produces no commit. |
 | `core.sheet.gridLines` | Sets screen gridline visibility using `{ sheetId, visible }`. The default is visible. An unchanged setting produces no commit. |
+| `core.sheet.headers` | Sets visibility of row and column headings in the worksheet view using `{ sheetId, visible }`. Headings are visible by default. An unchanged setting produces no commit. |
 | `core.sheet.zeroView` | Sets numeric zero visibility in the worksheet view using `{ sheetId, visible }`. Zeros are visible by default. An unchanged setting produces no commit. |
 | `core.sheet.formulaView` | Sets formula display in the worksheet view using `{ sheetId, visible }`. The default displays calculated results. An unchanged setting produces no commit. |
 | `core.sheet.printSettings` | Replaces one worksheet's print settings. Use `settings: null` to clear them. Title spans and page breaks require a print area and valid boundaries. Equivalent settings produce no commit. |

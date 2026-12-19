@@ -245,6 +245,7 @@ export const commandSchemas = {
   'core.sheet.gridLines': z.object({ ...base, visible: z.boolean() }).strict(),
   'core.sheet.formulaView': z.object({ ...base, visible: z.boolean() }).strict(),
   'core.sheet.zeroView': z.object({ ...base, visible: z.boolean() }).strict(),
+  'core.sheet.headers': z.object({ ...base, visible: z.boolean() }).strict(),
   'core.sheet.tabColor': z
     .object({ ...base, color: sheetSchema.shape.tabColor.unwrap().nullable() })
     .strict(),

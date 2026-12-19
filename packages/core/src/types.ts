@@ -102,6 +102,7 @@ export const sheetSchema = z.object({
   showGridLines: z.boolean().optional(),
   showFormulas: z.boolean().optional(),
   showZeros: z.boolean().optional(),
+  showRowColHeaders: z.boolean().optional(),
   tabColor: z
     .string()
     .length(7)

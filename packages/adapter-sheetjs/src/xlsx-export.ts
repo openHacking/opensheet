@@ -177,6 +177,12 @@ export function writeXlsx(
     input.sheets.filter(({ showZeros }) => showZeros === false).map(({ name }) => name),
   );
   const patchedZeroViews = new Set<string>();
+  const hiddenHeaders = new Set(
+    input.sheets
+      .filter(({ showRowColHeaders }) => showRowColHeaders === false)
+      .map(({ name }) => name),
+  );
+  const patchedHeaders = new Set<string>();
   const conditionals = new Map<
     string,
     { id: string; plan: ReturnType<typeof planConditionalExport> }
@@ -241,6 +247,20 @@ export function writeXlsx(
         message: available
           ? 'Worksheet zero-value visibility written to XLSX'
           : 'Worksheet zero-value visibility could not be written to XLSX',
+        sheetId: sheet.id,
+      });
+    }
+    for (const sheet of input.sheets) {
+      if (!hiddenHeaders.has(sheet.name)) continue;
+      const available = status === 'preflight' || patchedHeaders.has(sheet.name);
+      add(report, {
+        code: available ? 'XLSX_SCREEN_HEADERS_EXPORTED' : 'XLSX_SCREEN_HEADERS_NOT_EXPORTED',
+        feature: 'worksheet-screen-headers',
+        action: available ? 'preserved' : 'dropped',
+        severity: available ? 'info' : 'warning',
+        message: available
+          ? 'Worksheet row and column headings written to XLSX'
+          : 'Worksheet row and column headings could not be written to XLSX',
         sheetId: sheet.id,
       });
     }
@@ -414,6 +434,7 @@ export function writeXlsx(
     !hiddenGridLines.size &&
     !formulaViews.size &&
     !hiddenZeros.size &&
+    !hiddenHeaders.size &&
     !printSettings.size &&
     !baseStyles.hasTargets()
   )
@@ -474,6 +495,7 @@ export function writeXlsx(
     !hiddenGridLines.size &&
     !formulaViews.size &&
     !hiddenZeros.size &&
+    !hiddenHeaders.size &&
     !printSettings.size
   )
     return { bytes: original, report: complete(prepared.report, 'skipped') };
@@ -511,6 +533,7 @@ export function writeXlsx(
     const hideGridLines = hiddenGridLines.has(name);
     const showFormulas = formulaViews.has(name);
     const hideZeros = hiddenZeros.has(name);
+    const hideHeaders = hiddenHeaders.has(name);
     if (
       !freeze &&
       !validation &&
@@ -521,11 +544,12 @@ export function writeXlsx(
       !tabColor &&
       !hideGridLines &&
       !showFormulas &&
-      !hideZeros
+      !hideZeros &&
+      !hideHeaders
     )
       continue;
     let xml = styled ?? generatedXml(files, path);
-    if (freeze || hideGridLines || showFormulas || hideZeros) {
+    if (freeze || hideGridLines || showFormulas || hideZeros || hideHeaders) {
       const index = xml.indexOf(needle);
       const available = index >= 0 && xml.indexOf(needle, index + needle.length) < 0;
       if (freeze && !available)
@@ -534,7 +558,8 @@ export function writeXlsx(
         const attributes =
           (hideGridLines ? ' showGridLines="0"' : '') +
           (showFormulas ? ' showFormulas="1"' : '') +
-          (hideZeros ? ' showZeros="0"' : '');
+          (hideZeros ? ' showZeros="0"' : '') +
+          (hideHeaders ? ' showRowColHeaders="0"' : '');
         xml =
           xml.slice(0, index) +
           (freeze
@@ -545,6 +570,7 @@ export function writeXlsx(
         if (hideGridLines) patchedGridLines.add(name);
         if (showFormulas) patchedFormulaViews.add(name);
         if (hideZeros) patchedZeroViews.add(name);
+        if (hideHeaders) patchedHeaders.add(name);
       }
     }
     if (validation || conditional) {

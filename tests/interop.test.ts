@@ -225,6 +225,86 @@ it('reports zero visibility loss on object-only and unsupported XLSX export path
   );
 });
 
+it('round-trips worksheet screen headings with frozen panes and separate print headings', () => {
+  const source = readFileSync('benchmarks/xlsx-worksheet-headings-2026-12-20/source.xlsx');
+  const options = { bookFiles: true, sheetStubs: true };
+  const input: SheetJSWorkbook = XLSX.read(source, options);
+  const { file, report } = fromSheetJSWithRules(input);
+  const view = { showRowColHeaders: false, showGridLines: false, freeze: { rows: 1, columns: 1 } };
+  expect(file.sheets[0]).toMatchObject({
+    ...view,
+    printSettings: { appearance: { headings: true } },
+  });
+  expect(file.sheets[1].showRowColHeaders).toBeUndefined();
+  expect(report.issues).toContainEqual(
+    expect.objectContaining({ code: 'XLSX_SCREEN_HEADERS_IMPORTED', action: 'preserved' }),
+  );
+  const printed = exportPrint(file, { sheetId: file.sheets[0].id }).text;
+  expect(printed).toContain('data-print-heading="row"');
+  expect(printed).toContain('data-print-heading="column"');
+  file.sheets[0].showFormulas = true;
+  file.sheets[0].showZeros = false;
+  const written = writeXlsx(file, XLSX);
+  expect(written.report.issues).toContainEqual(
+    expect.objectContaining({ code: 'XLSX_SCREEN_HEADERS_EXPORTED', action: 'preserved' }),
+  );
+  const converted = fromSheetJSWithRules(XLSX.read(written.bytes, options)).file;
+  expect(converted.sheets[0]).toMatchObject({ ...view, showFormulas: true, showZeros: false });
+  expect(converted.sheets[1].showRowColHeaders).toBeUndefined();
+  const part = input.files!['xl/worksheets/sheet1.xml'];
+  const xml = new TextDecoder().decode(part.content);
+  for (const changed of [
+    xml.replace('showRowColHeaders="0"', 'showRowColHeaders="no"'),
+    xml.replace('</sheetViews>', '<sheetView workbookViewId="1"/></sheetViews>'),
+  ]) {
+    expect(changed).not.toBe(xml);
+    part.content = new TextEncoder().encode(changed);
+    const invalid = fromSheetJSWithRules(input);
+    expect(invalid.file.sheets[0].showRowColHeaders).toBeUndefined();
+    expect(invalid.report.issues).toContainEqual(
+      expect.objectContaining({ code: 'XLSX_SCREEN_HEADERS_DROPPED', action: 'dropped' }),
+    );
+    expect(() => fromSheetJSWithRules(input, { unsupported: 'strict' })).toThrow(
+      expect.objectContaining({ code: 'UNSUPPORTED_FEATURE' }),
+    );
+  }
+  const saved = readFileSync('benchmarks/xlsx-worksheet-headings-2026-12-20/edited-calc.xlsx');
+  const calc = fromSheetJSWithRules(XLSX.read(saved, options)).file;
+  expect(calc.sheets[0]).toMatchObject({
+    ...view,
+    printSettings: { appearance: { headings: true } },
+  });
+  expect(calc.sheets[1].showRowColHeaders).toBe(false);
+});
+
+it('reports screen heading loss when the export path cannot write worksheet XML', () => {
+  const file = createWorkbookFile();
+  file.sheets[0].showRowColHeaders = false;
+  const strict = { unsupported: 'strict' } as const;
+  const exported = writeXlsx(file, XLSX, strict);
+  expect(
+    fromSheetJSWithRules(XLSX.read(exported.bytes, { bookFiles: true }), strict).file.sheets[0]
+      .showRowColHeaders,
+  ).toBe(false);
+  const lost = expect.objectContaining({
+    code: 'XLSX_SCREEN_HEADERS_NOT_EXPORTED',
+    action: 'dropped',
+  });
+  expect(toSheetJS(file).report.issues).toContainEqual(lost);
+  expect(() => toSheetJS(file, strict)).toThrow(
+    expect.objectContaining({ code: 'UNSUPPORTED_FEATURE' }),
+  );
+  const compressed = {
+    ...XLSX,
+    write: (workbook: XLSX.WorkBook) =>
+      XLSX.write(workbook, { type: 'array', bookType: 'xlsx', compression: true }),
+  };
+  expect(writeXlsx(file, compressed).report.issues).toContainEqual(lost);
+  expect(() => writeXlsx(file, compressed, strict)).toThrow(
+    expect.objectContaining({ code: 'UNSUPPORTED_FEATURE' }),
+  );
+});
+
 it('round-trips worksheet gridline visibility alongside frozen panes and print gridlines', () => {
   const bytes = readFileSync('benchmarks/xlsx-worksheet-gridlines-2026-12-20/source.xlsx');
   const input: SheetJSWorkbook = XLSX.read(bytes, { bookFiles: true });

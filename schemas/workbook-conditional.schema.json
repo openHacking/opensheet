@@ -740,6 +740,9 @@
           "showZeros": {
             "type": "boolean"
           },
+          "showRowColHeaders": {
+            "type": "boolean"
+          },
           "tabColor": {
             "type": "string",
             "minLength": 7,

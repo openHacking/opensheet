@@ -95,6 +95,7 @@ import {
   setSheetFormulaView,
   setSheetZeroView,
   setSheetGridLines,
+  setSheetHeaders,
   setSheetTabColor,
   setSheetVisibility,
 } from './commands/sheets.js';
@@ -3637,6 +3638,11 @@ export class Engine {
           if (setSheetZeroView(metadata.snapshot, sheetId, visible)) metadataDirty = true;
           continue;
         }
+        if (command.type === 'core.sheet.headers') {
+          const { sheetId, visible } = command.payload as { sheetId: string; visible: boolean };
+          if (setSheetHeaders(metadata.snapshot, sheetId, visible)) metadataDirty = true;
+          continue;
+        }
         if (command.type === 'core.sheet.printSettings') {
           const { sheetId, settings } = command.payload as {
             sheetId: string;
@@ -3785,6 +3791,7 @@ export class Engine {
               command.type === 'core.sheet.gridLines' ||
               command.type === 'core.sheet.formulaView' ||
               command.type === 'core.sheet.zeroView' ||
+              command.type === 'core.sheet.headers' ||
               command.type === 'core.sheet.printSettings') &&
               !metadataDirty) ||
             fillDirection(command.type),
@@ -3803,6 +3810,7 @@ export class Engine {
             type !== 'core.sheet.gridLines' &&
             type !== 'core.sheet.formulaView' &&
             type !== 'core.sheet.zeroView' &&
+            type !== 'core.sheet.headers' &&
             type !== 'core.sheet.printSettings' &&
             type !== 'core.cells.clearFormats',
         )
