@@ -359,6 +359,9 @@
                   "NA"
                 ]
               },
+              "blackAndWhite": {
+                "type": "boolean"
+              },
               "scale": {
                 "anyOf": [
                   {

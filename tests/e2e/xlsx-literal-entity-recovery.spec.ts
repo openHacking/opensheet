@@ -2,7 +2,7 @@ import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import { expect, test } from '@playwright/test';
 
-test('recovers literal entity text from a foreign XLSX before publishing and reopening', async ({
+test('publishes recovered literal entity text from a foreign XLSX and reopens it', async ({
   page,
 }) => {
   const fixture = new URL(
@@ -25,9 +25,10 @@ test('recovers literal entity text from a foreign XLSX before publishing and reo
   });
   const report = page.getByRole('dialog', { name: 'Compatibility report' });
   await expect(report).toContainText('Literal entity text recovered from a verified XLSX cell');
-  expect(await page.evaluate(() => window.opensheet.getWorkbook().id)).toBe(original);
-  await report.getByRole('button', { name: 'Import converted workbook' }).click();
+  await expect(report.getByRole('button', { name: 'Import converted workbook' })).toHaveCount(0);
   await expect(page.locator('#save-state')).toContainText('Imported locally · Saved');
+  expect(await page.evaluate(() => window.opensheet.getWorkbook().id)).not.toBe(original);
+  await report.getByRole('button', { name: 'Close dialog' }).click();
   const values = () =>
     page.evaluate(() => {
       const book = window.opensheet.getWorkbook();

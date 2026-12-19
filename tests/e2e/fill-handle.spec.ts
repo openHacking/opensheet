@@ -51,10 +51,15 @@ async function useNeighborFillMenu(page: Page) {
   await page.keyboard.press('Shift+F10');
   const menu = page.getByRole('menu', { name: 'Cell actions' });
   await expect(menu).toBeVisible();
+  const action = menu.getByRole('menuitem', { name: 'Fill down using adjacent data' });
+  await expect(action).toBeEnabled();
   await page.keyboard.press('End');
-  await page.keyboard.press('ArrowUp');
-  await page.keyboard.press('ArrowUp');
-  await expect(menu.getByRole('menuitem', { name: 'Fill down using adjacent data' })).toBeFocused();
+  const items = await menu.getByRole('menuitem').count();
+  for (let i = 0; i < items; i++) {
+    if (await action.evaluate((element) => element === document.activeElement)) break;
+    await page.keyboard.press('ArrowUp');
+  }
+  await expect(action).toBeFocused();
   await page.keyboard.press('Enter');
   await expect(menu).toBeHidden();
   await expect(grid).toBeFocused();

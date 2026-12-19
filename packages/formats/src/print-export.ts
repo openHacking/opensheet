@@ -195,6 +195,7 @@ export function exportPrint(file: NativeWorkbookFile, options: PrintOptions) {
       pageOrder,
       firstPageNumber,
       cellErrors: savedCellErrors,
+      blackAndWhite: savedBlackAndWhite,
       scale: savedScale,
       margins,
       appearance,
@@ -209,6 +210,7 @@ export function exportPrint(file: NativeWorkbookFile, options: PrintOptions) {
             pageOrder,
             firstPageNumber,
             cellErrors: savedCellErrors,
+            blackAndWhite: savedBlackAndWhite,
             scale: savedScale,
             margins,
             appearance,
@@ -233,6 +235,12 @@ export function exportPrint(file: NativeWorkbookFile, options: PrintOptions) {
     );
     const cellErrors = printCellErrorsSchema.optional().safeParse(layout.cellErrors);
     assert(cellErrors.success, 'INVALID_ARGUMENT', 'Unknown printed cell error display');
+    assert(
+      layout.blackAndWhite === undefined || typeof layout.blackAndWhite === 'boolean',
+      'INVALID_ARGUMENT',
+      'Black and white printing requires a boolean',
+    );
+    const blackAndWhite = layout.blackAndWhite === true;
     const replacement =
       cellErrors.data === undefined || cellErrors.data === 'displayed'
         ? undefined
@@ -494,9 +502,10 @@ export function exportPrint(file: NativeWorkbookFile, options: PrintOptions) {
               style.italic && 'font-style:italic',
               (style.underline || style.strike) &&
                 `text-decoration-line:${style.underline ? 'underline ' : ''}${style.strike ? 'line-through' : ''}`,
-              style.color && `color:${style.color}`,
-              style.background && `background:${style.background}`,
-              style.border && `border:1px solid ${style.borderColor ?? '#687381'}`,
+              !blackAndWhite && style.color && `color:${style.color}`,
+              !blackAndWhite && style.background && `background:${style.background}`,
+              style.border &&
+                `border:1px solid ${blackAndWhite ? 'black' : (style.borderColor ?? '#687381')}`,
               style.align || typeof value === 'number'
                 ? `text-align:${style.align ?? 'right'}`
                 : false,
@@ -582,9 +591,9 @@ body { margin: 0; font-family: system-ui, sans-serif }
 .controls { background: #f8fafc; padding: 16px; border-bottom: 1px solid #b8c2cc }
 .controls button { font: inherit; font-weight: 600; padding: 6px 14px }
 .controls p:empty { display: none }
-.page { position: relative; width: ${Math.floor(width) - 1}px; height: ${Math.floor(height) - 1}px; padding: ${padding.map((value) => `${value}px`).join(' ')}; background: white; color: #192635 }
+.page { position: relative; width: ${Math.floor(width) - 1}px; height: ${Math.floor(height) - 1}px; padding: ${padding.map((value) => `${value}px`).join(' ')}; background: white; color: ${blackAndWhite ? 'black' : '#192635'}; --print-rule: ${blackAndWhite ? '#aaa' : '#abb5bf'}; --print-grid: ${blackAndWhite ? '#ccc' : '#d0d7de'} }
 .page header { height: ${printHeaderHeight}px; font-size: 14px; font-weight: 600 }
-.page footer { position: absolute; left: ${printMargin}px; right: ${printMargin}px; bottom: ${printMargin}px; padding-top: 6px; border-top: 1px solid #abb5bf; text-align: right; font-size: 10px }
+.page footer { position: absolute; left: ${printMargin}px; right: ${printMargin}px; bottom: ${printMargin}px; padding-top: 6px; border-top: 1px solid var(--print-rule); text-align: right; font-size: 10px }
 .page .print-band { position: absolute; left: ${bands.data.alignWithMargins === false ? 0 : left}px; right: ${bands.data.alignWithMargins === false ? 0 : right}px; height: ${bandHeight}px; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 4px; align-items: center; font-size: ${(40 / 3) * bandScale}px; font-weight: normal; white-space: pre; border: 0; padding: 0; text-align: left }
 header.print-band { top: ${headerOffset}px }
 .page footer.print-band { bottom: ${footerOffset}px }
@@ -592,8 +601,8 @@ header.print-band { top: ${headerOffset}px }
 .print-band span:nth-child(2) { text-align: center }
 .print-band span:nth-child(3) { text-align: right }
 .page-body { display: flex; height: ${bodyHeight}px; align-items: ${layout.appearance?.verticalCentered ? 'center' : 'flex-start'}; justify-content: ${layout.appearance?.horizontalCentered ? 'center' : 'flex-start'} }
-.grid { display: grid; flex: none; width: max-content; ${gridLines ? 'border: solid #abb5bf; border-width: 1px 0 0 1px' : ''} }
-.cell { overflow: hidden; align-content: safe center; white-space: pre; ${gridLines ? 'border: solid #d0d7de; border-width: 0 1px 1px 0;' : ''} padding-inline: ${4 * scale}px; font-size: ${12 * scale}px; line-height: 1.25 }
+.grid { display: grid; flex: none; width: max-content; ${gridLines ? 'border: solid var(--print-rule); border-width: 1px 0 0 1px' : ''} }
+.cell { overflow: hidden; align-content: safe center; white-space: pre; ${gridLines ? 'border: solid var(--print-grid); border-width: 0 1px 1px 0;' : ''} padding-inline: ${4 * scale}px; font-size: ${12 * scale}px; line-height: 1.25 }
 .heading { overflow: hidden; align-content: safe center; text-align: center; font-size: 10px; white-space: nowrap }
 @media screen { body { background: #e8edf1 } .page { margin: 16px auto; box-shadow: 0 1px 4px #9ca8b3 } }
 @media print { .controls { display: none } .page { break-inside: avoid; print-color-adjust: exact } .page + .page { break-before: page } }

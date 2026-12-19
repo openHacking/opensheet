@@ -1,0 +1,54 @@
+{
+  "writer": "openpyxl 3.1.5",
+  "reader": "LibreOfficeDev 26.8.0.0.alpha0 2c87e51eeaa2b413ff4ae097b2705eea1995d8e5",
+  "files": {
+    "source.xlsx": {
+      "sha256": "0d74fe93db338214e607e653056b3634cd83d8d29ce2c4e042f1a7b097c55026",
+      "pageSetup": {
+        "Report": {
+          "orientation": "landscape",
+          "paperSize": "11",
+          "blackAndWhite": "1"
+        },
+        "Notes": {
+          "blackAndWhite": "0"
+        }
+      },
+      "totalCache": null
+    },
+    "calc-saved.xlsx": {
+      "sha256": "2473e97f4b4f50bfe1eb10f7899eaac6d69c7354eaede8c562f5c566bbb70aea",
+      "pageSetup": {
+        "Report": {
+          "paperSize": "11",
+          "scale": "100",
+          "fitToWidth": "1",
+          "fitToHeight": "1",
+          "pageOrder": "downThenOver",
+          "orientation": "landscape",
+          "blackAndWhite": "false",
+          "draft": "false",
+          "cellComments": "none",
+          "horizontalDpi": "300",
+          "verticalDpi": "300",
+          "copies": "1"
+        },
+        "Notes": {
+          "paperSize": "1",
+          "scale": "100",
+          "fitToWidth": "1",
+          "fitToHeight": "1",
+          "pageOrder": "downThenOver",
+          "orientation": "portrait",
+          "blackAndWhite": "false",
+          "draft": "false",
+          "cellComments": "none",
+          "horizontalDpi": "300",
+          "verticalDpi": "300",
+          "copies": "1"
+        }
+      },
+      "totalCache": 30
+    }
+  }
+}

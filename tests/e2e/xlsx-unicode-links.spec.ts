@@ -137,7 +137,13 @@ for (const suffix of ['', '.saved']) {
     await expect(dialog).toContainText(
       'Unicode link target restored from a verified XLSX relationship',
     );
-    await dialog.getByRole('button', { name: 'Import converted workbook' }).click();
+    if (suffix) await dialog.getByRole('button', { name: 'Import converted workbook' }).click();
+    else {
+      await expect(dialog.getByRole('button', { name: 'Import converted workbook' })).toHaveCount(
+        0,
+      );
+      await dialog.getByRole('button', { name: 'Close dialog' }).click();
+    }
     await expect(page.getByRole('tab', { name: 'Range', exact: true })).toBeVisible();
     const result = await page.evaluate(async () => {
       const app = window.opensheet;

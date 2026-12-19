@@ -7532,6 +7532,7 @@ it.each(['source', 'calc-saved'])(
       orientation: 'landscape',
       pageOrder: 'downThenOver',
       scale: 75,
+      ...(!source && { blackAndWhite: false }),
       headerFooter: { header: { center: 'ORDER REGISTER' }, footer: { center: 'Page &P' } },
       appearance: {
         gridLines: true,
@@ -7732,6 +7733,63 @@ it('round-trips printed error options and rejects unrecognized XLSX declarations
   const calc = fromSheetJSWithRules(XLSX.read(calcBytes, { bookFiles: true }));
   expect(calc.file.sheets[0].printSettings).toMatchObject({ repeatRows: [0, 1], rowBreaks: [3] });
   expect(calc.file.sheets[0].printSettings?.cellErrors).toBeUndefined();
+});
+
+it('round-trips black-and-white print settings and exposes an independent reader difference', () => {
+  const directory = 'benchmarks/xlsx-print-black-white-2026-12-20';
+  const evidence = JSON.parse(readFileSync(`${directory}/comparison.json`, 'utf8'));
+  const source = readFileSync(`${directory}/source.xlsx`);
+  const calc = readFileSync(`${directory}/calc-saved.xlsx`);
+  for (const [name, bytes] of [
+    ['source.xlsx', source],
+    ['calc-saved.xlsx', calc],
+  ] as const) {
+    expect(createHash('sha256').update(bytes).digest('hex')).toBe(evidence.files[name].sha256);
+    const parsed: SheetJSWorkbook = XLSX.read(bytes, { bookFiles: true, sheetStubs: true });
+    const part = new TextDecoder().decode(parsed.files!['xl/worksheets/sheet1.xml'].content);
+    const rawCache = part.match(/<c r="B1"[^>]*><f[^>]*>SUM\(A2:A3\)<\/f><v>(\d*)<\/v>/)?.[1];
+    expect(rawCache).toBe(evidence.files[name].totalCache?.toString() ?? '');
+    const mapped = fromSheetJSWithRules(parsed);
+    expect(mapped.file.sheets.map(({ printSettings }) => printSettings?.blackAndWhite)).toEqual([
+      name === 'source.xlsx',
+      false,
+    ]);
+    expect(mapped.file.sheets[0].printSettings).toMatchObject({
+      paper: 'A5',
+      orientation: 'landscape',
+      repeatRows: [0, 1],
+    });
+  }
+  for (const value of ['1', 'true', '0', 'false', 'invalid', undefined] as const) {
+    const input: SheetJSWorkbook = XLSX.read(source, { bookFiles: true });
+    const part = input.files!['xl/worksheets/sheet1.xml'];
+    part.content = new TextEncoder().encode(
+      new TextDecoder()
+        .decode(part.content)
+        .replace(' blackAndWhite="1"', value === undefined ? '' : ` blackAndWhite="${value}"`),
+    );
+    const mapped = fromSheetJSWithRules(input);
+    expect(mapped.file.sheets[0].printSettings?.blackAndWhite).toBe(
+      value === undefined || value === 'invalid' ? undefined : value === '1' || value === 'true',
+    );
+    expect(mapped.report.issues.some(({ code }) => code === 'XLSX_PRINT_PAGE_SETUP_DROPPED')).toBe(
+      value === 'invalid',
+    );
+  }
+  const native = createWorkbookFile({
+    sheets: [{ name: 'Mono' }, { name: 'Color' }, { name: 'Default' }],
+  });
+  native.sheets[0].printSettings = { blackAndWhite: true };
+  native.sheets[1].printSettings = { blackAndWhite: false };
+  const { bytes } = writeXlsx(native, XLSX, { unsupported: 'strict' });
+  const result = fromSheetJSWithRules(XLSX.read(bytes, { bookFiles: true }), {
+    unsupported: 'strict',
+  });
+  expect(result.file.sheets.map(({ printSettings }) => printSettings?.blackAndWhite)).toEqual([
+    true,
+    false,
+    undefined,
+  ]);
 });
 
 it('keeps qualified print names with punctuation and reports fit-width differences', () => {

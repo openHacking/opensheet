@@ -23,6 +23,7 @@ This candidate is not a stable release and has not been published to npm. Review
 - Toggle row and column headings per worksheet. The editor reclaims the heading space, and native and XLSX backups retain the setting.
 - Set tab colors and per-worksheet visibility of gridlines, formulas and numeric zeros. Native backups and the supported XLSX worksheet views preserve these settings. [Worksheet API](docs/api.md#atomic-transactions-and-events).
 - Save worksheet print layouts, download standalone browser print layouts, and round-trip the supported XLSX print settings. [Print API and limitations](docs/api.md#print-and-pdf).
+- Print worksheets in black and white while preserving their on-screen colors and conditional formatting.
 - Add worksheet validation with warning and rejection policies, plus conditional formatting in the grid. Native backups preserve both rule collections. Add bounded inspection and revision-aware mutation APIs.
 - Improve Worker recovery, transaction fault handling, cancellation, browser support and keyboard navigation; add installed-package React, Vue, Vite and esbuild integration fixtures.
 - From the worksheet grid, Tab and Shift+Tab follow the page focus order. During a cell edit, they still save and move to the next or previous cell. [Keyboard verification](docs/verification.md#keyboard-focus-through-the-worksheet-grid-2026-12-20).

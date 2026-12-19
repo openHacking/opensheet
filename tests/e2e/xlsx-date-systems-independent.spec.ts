@@ -17,7 +17,8 @@ for (const system of ['1900', '1904'] as const) {
     });
     const dialog = page.getByRole('dialog', { name: 'Compatibility report' });
     await expect(dialog).toBeVisible();
-    await dialog.getByRole('button', { name: 'Import converted workbook' }).click();
+    await expect(dialog.getByRole('button', { name: 'Import converted workbook' })).toHaveCount(0);
+    await dialog.getByRole('button', { name: 'Close dialog' }).click();
     await expect(page.getByRole('tab', { name: 'Dates', exact: true })).toBeVisible();
     const result = await page.evaluate(async () => {
       const app = window.opensheet;

@@ -77,13 +77,15 @@ The screen heading review adds the two worksheet heading methods, their command 
 
 The worksheet zoom review adds the two worksheet zoom methods, an optional renderer session zoom and its getter, and the native zoom field and command. The installed consumer also verifies the applied zoom after XLSX reimport. [Worksheet zoom review](../benchmarks/api-surface-0.1.1-to-0.2.0-dev.0-2026-12-20-sheet-zoom.json) · [Local rehearsal](../benchmarks/release-sheet-zoom-2026-12-20.json).
 
-The visible replacement review adds optional `visibleOnly` to `Workbook.replaceText`, `Workbook.previewReplaceText` and the `core.cells.replace` command. Existing callers continue to include hidden cells unless they opt in. The editor inherits the Find setting when a query is present. Published archive pins, export paths and peer ranges match the worksheet zoom review. [Current reviewed report](../benchmarks/api-surface-0.1.1-to-0.2.0-dev.0-2026-12-20-visible-replace.json).
+The visible replacement review adds optional `visibleOnly` to `Workbook.replaceText`, `Workbook.previewReplaceText` and the `core.cells.replace` command. Existing callers continue to include hidden cells unless they opt in. The editor inherits the Find setting when a query is present. Published archive pins, export paths and peer ranges match the worksheet zoom review. [Visible replacement review](../benchmarks/api-surface-0.1.1-to-0.2.0-dev.0-2026-12-20-visible-replace.json).
+
+The black-and-white print review adds an optional Boolean to print layout, worksheet metadata and the worksheet print command. The candidate still reads backups and commands that omit the flag. Published archive pins, export paths and peer ranges are unchanged. [Current reviewed report](../benchmarks/api-surface-0.1.1-to-0.2.0-dev.0-2026-12-20-black-white-print.json).
 
 Run the same gate after building from the repository root.
 
 ```sh
 node scripts/release-pack-acceptance.mjs benchmarks/NEW_RELEASE.json \
-  --api-review=benchmarks/api-surface-0.1.1-to-0.2.0-dev.0-2026-12-20-visible-replace.json
+  --api-review=benchmarks/api-surface-0.1.1-to-0.2.0-dev.0-2026-12-20-black-white-print.json
 ```
 
 To review intentional changes, pack the new candidate into a fresh archive directory. Record the comparison to a new file using the existing report's published digest pins.
@@ -130,7 +132,7 @@ From the repository root, build the workspace and install the Playwright browser
 pnpm build
 pnpm exec playwright install chromium firefox webkit
 node scripts/release-pack-acceptance.mjs benchmarks/NEW_RELEASE.json \
-  --api-review=benchmarks/api-surface-0.1.1-to-0.2.0-dev.0-2026-12-20-visible-replace.json \
+  --api-review=benchmarks/api-surface-0.1.1-to-0.2.0-dev.0-2026-12-20-black-white-print.json \
   --historical-upgrade
 ```
 
@@ -180,7 +182,7 @@ Use `--release-evidence` to carry the named build report, installed consumer rep
 pnpm build
 node scripts/clean-build-acceptance.mjs benchmarks/NEW_CLEAN.json --commit=REF
 node scripts/release-pack-acceptance.mjs benchmarks/NEW_CONSUMER.json \
-  --api-review=benchmarks/api-surface-0.1.1-to-0.2.0-dev.0-2026-12-20-visible-replace.json \
+  --api-review=benchmarks/api-surface-0.1.1-to-0.2.0-dev.0-2026-12-20-black-white-print.json \
   --historical-upgrade --browser-consumers
 node scripts/create-candidate-artifacts.mjs artifacts/NEW_CANDIDATE \
   benchmarks/NEW_CLEAN.json benchmarks/NEW_CONSUMER.json --release-evidence

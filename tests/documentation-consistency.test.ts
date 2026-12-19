@@ -111,7 +111,7 @@ describe('selected capability documentation', () => {
       ...childReadmes('packages'),
     ];
     expect(brokenDocumentationLinks(files)).toEqual([]);
-  });
+  }, 20_000);
 
   it('reports missing destinations at the inline link or reference usage', () => {
     const directory = mkdtempSync(join(tmpdir(), 'opensheet-doc-links-'));

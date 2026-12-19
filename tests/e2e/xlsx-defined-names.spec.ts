@@ -21,7 +21,8 @@ test('preserves independently authored defined names after import and reopen', a
   });
   const report = page.getByRole('dialog', { name: 'Compatibility report' });
   await expect(report).toContainText('Named ranges imported (3 occurrences)');
-  await report.getByRole('button', { name: 'Import converted workbook' }).click();
+  await expect(report.getByRole('button', { name: 'Import converted workbook' })).toHaveCount(0);
+  await report.getByRole('button', { name: 'Close dialog' }).click();
   await expect(page.getByRole('tab', { name: 'Named data', exact: true })).toBeVisible();
   const values = await page.evaluate(async () => {
     const app = window.opensheet;
@@ -84,7 +85,8 @@ test('calculates imported named-range formulas before and after reopening', asyn
   });
   const report = page.getByRole('dialog', { name: 'Compatibility report' });
   await expect(report).toContainText('Named ranges imported (3 occurrences)');
-  await report.getByRole('button', { name: 'Import converted workbook' }).click();
+  await expect(report.getByRole('button', { name: 'Import converted workbook' })).toHaveCount(0);
+  await report.getByRole('button', { name: 'Close dialog' }).click();
   await expect(page.getByRole('tab', { name: 'Named data', exact: true })).toBeVisible();
   const observed = await page.evaluate(async () => {
     const app = window.opensheet;

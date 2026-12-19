@@ -216,6 +216,9 @@ export function importPrintSetup(source: WorksheetPrintSource, settings: PrintSe
   if (pageOrder === 'overThenDown' || pageOrder === 'downThenOver') settings.pageOrder = pageOrder;
   const cellErrors = printCellErrorsSchema.optional().safeParse(fields.get('errors')?.trim());
   if (cellErrors.success && cellErrors.data !== undefined) settings.cellErrors = cellErrors.data;
+  const blackAndWhite = fields.get('blackAndWhite')?.trim();
+  if (isTrue(blackAndWhite) || isFalse(blackAndWhite))
+    settings.blackAndWhite = isTrue(blackAndWhite);
   const useFirstPageNumber = fields.get('useFirstPageNumber')?.trim();
   const rawFirstPage = fields.get('firstPageNumber')?.trim();
   const firstPage = printFirstPageNumberSchema.safeParse(
@@ -265,6 +268,7 @@ export function importPrintSetup(source: WorksheetPrintSource, settings: PrintSe
       settings.orientation !== undefined) &&
     firstPage.success &&
     cellErrors.success &&
+    (blackAndWhite === undefined || settings.blackAndWhite !== undefined) &&
     (useFirstPageNumber === undefined ||
       isTrue(useFirstPageNumber) ||
       isFalse(useFirstPageNumber)) &&
@@ -278,6 +282,7 @@ export function importPrintSetup(source: WorksheetPrintSource, settings: PrintSe
           'paperSize',
           'orientation',
           'errors',
+          'blackAndWhite',
           'scale',
           'fitToWidth',
           'fitToHeight',
@@ -344,6 +349,7 @@ export function hasPrintWorksheetSettings(settings: PrintSettings) {
     settings.pageOrder !== undefined ||
     settings.firstPageNumber !== undefined ||
     settings.cellErrors !== undefined ||
+    settings.blackAndWhite !== undefined ||
     settings.appearance !== undefined ||
     settings.headerFooter !== undefined ||
     settings.scale !== undefined ||
@@ -358,6 +364,7 @@ export function patchWorksheetPrint(xml: string, settings: PrintSettings) {
     pageOrder = 'overThenDown',
     firstPageNumber,
     cellErrors,
+    blackAndWhite,
     appearance,
     headerFooter,
     scale,
@@ -372,6 +379,7 @@ export function patchWorksheetPrint(xml: string, settings: PrintSettings) {
     orientation && `orientation="${orientation}"`,
     firstPageNumber !== undefined && `firstPageNumber="${firstPageNumber}" useFirstPageNumber="1"`,
     cellErrors !== undefined && `errors="${cellErrors}"`,
+    blackAndWhite !== undefined && `blackAndWhite="${Number(blackAndWhite)}"`,
     fit
       ? `fitToWidth="${pagesWide}" fitToHeight="${pagesTall}"`
       : typeof scale === 'number' && `scale="${Math.round(scale)}"`,

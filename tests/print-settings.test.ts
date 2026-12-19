@@ -11,6 +11,7 @@ const settings: PrintSettings = {
   scale: 75,
   firstPageNumber: 0,
   cellErrors: 'blank',
+  blackAndWhite: true,
   headerFooter: { header: { left: 'Sample' }, footer: { right: '&P of &N' } },
   appearance: {
     gridLines: false,
@@ -45,6 +46,9 @@ it('round-trips worksheet print settings through history, reopen and native back
     await expect(sheet.setPrintSettings({ repeatColumns: [0, 1] })).rejects.toMatchObject({
       code: 'INVALID_RANGE',
     });
+    await expect(
+      sheet.setPrintSettings({ blackAndWhite: 'false' } as unknown as PrintSettings),
+    ).rejects.toMatchObject({ code: 'INVALID_ARGUMENT' });
     expect(control.getPrintSettings()).toBeUndefined();
 
     await book.transaction({}, async (tx) => {
@@ -120,6 +124,7 @@ it('round-trips worksheet print settings through history, reopen and native back
         scale: 75,
         firstPageNumber: 0,
         cellErrors: 'blank',
+        blackAndWhite: true,
         headerFooter: settings.headerFooter,
         appearance: settings.appearance,
         margins: settings.margins,

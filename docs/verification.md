@@ -1,5 +1,11 @@
 # Verification
 
+## Black-and-white worksheet printing (2026-12-20)
+
+The saved setting uses black text and explicit borders on printed pages, omits cell fills, and preserves neutral gridlines, bold and italics. The fixture has a red fill, a colored outline and a numeric conditional format that applies when its formula total reaches 30. Chromium, Firefox and WebKit verify both appearances, download without saving, undo, redo, reopen and XLSX reimport. All 45 related browser cases passed. Rasterized Chromium PDFs show black text and an outline in the same position as the color output. The black-and-white page contains zero colored pixels. [Browser test](../tests/e2e/print-black-white.spec.ts) · [Excel Page Setup](https://support.microsoft.com/en-us/excel/page-setup).
+
+The openpyxl 3.1.5 source uses `blackAndWhite="1"` on Report and `"0"` on Notes. OpenSheet retains both flags, and tests also cover the Boolean spellings, absence and invalid values. LibreOfficeDev 26.8.0.0.alpha0 writes `blackAndWhite="false"` for both tabs when saving the source, and calculates a cached 30 for `Report!B1`. OpenSheet imports the flags present in each file. Desktop Excel and physical printers remain untested. [Comparison](../benchmarks/xlsx-print-black-white-2026-12-20/comparison.json) · [Source](../benchmarks/xlsx-print-black-white-2026-12-20/source.xlsx) · [Calc save](../benchmarks/xlsx-print-black-white-2026-12-20/calc-saved.xlsx).
+
 ## Browser process termination during worksheet rule updates (2026-12-20)
 
 One transaction writes values on two storage pages, raises a rejecting validation threshold, and replaces a numeric conditional format with one that reads a cross-sheet total. Reopening checks the complete data range, the total and its formula, both rule records and the effective styles at the edited cells. The new threshold rejects a value that the restored rule accepts after undo. [Browser test](../tests/e2e/worksheet-rules-browser-crash.spec.ts).

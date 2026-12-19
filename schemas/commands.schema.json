@@ -3239,6 +3239,9 @@
                         "NA"
                       ]
                     },
+                    "blackAndWhite": {
+                      "type": "boolean"
+                    },
                     "scale": {
                       "anyOf": [
                         {
@@ -4330,6 +4333,9 @@
                         "dash",
                         "NA"
                       ]
+                    },
+                    "blackAndWhite": {
+                      "type": "boolean"
                     },
                     "scale": {
                       "anyOf": [

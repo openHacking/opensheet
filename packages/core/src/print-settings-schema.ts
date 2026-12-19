@@ -59,6 +59,7 @@ export const printLayoutSchema = z
     pageOrder: z.enum(['overThenDown', 'downThenOver']).optional(),
     firstPageNumber: printFirstPageNumberSchema.optional(),
     cellErrors: printCellErrorsSchema.optional(),
+    blackAndWhite: z.boolean().optional(),
     scale: z
       .union([
         z.number().min(60).max(150),

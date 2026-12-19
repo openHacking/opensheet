@@ -140,6 +140,7 @@ export function showPrintDialog(
     return { control, label };
   });
   const gridLines = checkbox(previous?.appearance?.gridLines ?? true);
+  const blackAndWhite = checkbox(previous?.blackAndWhite ?? false);
   const headings = checkbox(previous?.appearance?.headings ?? false);
   const horizontalCentered = checkbox(previous?.appearance?.horizontalCentered ?? false);
   const verticalCentered = checkbox(previous?.appearance?.verticalCentered ?? false);
@@ -173,6 +174,7 @@ export function showPrintDialog(
   appearanceFields.className = 'print-appearance-fields';
   appearanceFields.append(
     field('Gridlines', gridLines),
+    field('Black and white', blackAndWhite),
     field('Row and column headings', headings),
     field('Center horizontally', horizontalCentered),
     field('Center vertically', verticalCentered),
@@ -358,6 +360,9 @@ export function showPrintDialog(
         ...(firstPage.data !== undefined && { firstPageNumber: firstPage.data }),
         ...((previous?.cellErrors !== undefined || errorDisplay !== 'displayed') && {
           cellErrors: errorDisplay,
+        }),
+        ...((previous?.blackAndWhite !== undefined || blackAndWhite.checked) && {
+          blackAndWhite: blackAndWhite.checked,
         }),
         ...(Object.keys(text).length && { headerFooter: headerFooter.data }),
         ...((previous?.paper !== undefined || paper.value !== 'A4') && {
