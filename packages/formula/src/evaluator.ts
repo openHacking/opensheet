@@ -9,7 +9,9 @@ import { switchValue } from './switch.js';
 import { conditional, sumProduct } from './conditional.js';
 import { calendar, evaluateDate, type DateSystem } from './dates.js';
 import {
+  combinations,
   directedRound,
+  factorial,
   integerQuotient,
   modulo,
   nearestMultiple,
@@ -272,6 +274,10 @@ export function evaluateFormula(
     if (n.name === 'INT') return Math.floor(number(vals[0])) || 0;
     if (n.name === 'MOD') return modulo(number(vals[0]), number(vals[1]));
     if (n.name === 'QUOTIENT') return integerQuotient(number(vals[0]), number(vals[1]));
+    if (n.name === 'FACT' || n.name === 'FACTDOUBLE')
+      return factorial(number(vals[0]), n.name === 'FACT' ? 1n : 2n);
+    if (n.name === 'COMBIN' || n.name === 'COMBINA')
+      return combinations(number(vals[0]), number(vals[1]), n.name === 'COMBINA');
     if (n.name === 'NOT') return !truth(vals[0]);
     if (n.name === 'ABS') return Math.abs(number(vals[0]));
     if (n.name === 'N') return typeof vals[0] === 'number' ? vals[0] : Number(vals[0] === true);

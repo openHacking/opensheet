@@ -1,5 +1,13 @@
 # Independent formula reader findings
 
+## Factorials and combinations (2026-12-20)
+
+`FACT`, `FACTDOUBLE`, `COMBIN` and `COMBINA` share scalar coercion and round their exact integer results to binary64. The corpus includes finite results near overflow and results that overflow. Chromium, Firefox and WebKit verify updates across a page boundary, undo, redo, reopen and recalculation after XLSX import. [Formula corpus](../tests/fixtures/formula-corpus.ts) · [Browser tests](../tests/e2e/xlsx-numeric-aggregation.spec.ts).
+
+LibreOfficeDev 26.8.0.0.alpha0 agrees exactly in 16 of 27 cases. Three further values near the binary64 limit differ by less than 4 × 10⁻¹⁵ relative to the OpenSheet values. Calc returns `#VALUE!` on several invalid or overflowing inputs where OpenSheet returns `#NUM!`. Calc returns zero for `COMBINA(0,0)` and `#VALUE!` for `COMBINA(2,5)`, where OpenSheet calculates 1 and 6. Import and export flag potential `COMBINA` differences while retaining the formulas. Four extreme-input cases are covered separately by the OpenSheet corpus after the combined Calc run did not finish within the observation window. Excel desktop remains untested. [Comparison report](../benchmarks/formula-reader-combinatorics-2026-12-20-1900.json) · [Source workbook](../benchmarks/formula-reader-combinatorics-2026-12-20-1900.source.xlsx) · [Calc save](../benchmarks/formula-reader-combinatorics-2026-12-20-1900.recalculated.xlsx).
+
+After building, reproduce with `node scripts/formula-reader.mjs --tag=combinatorics --soffice=/path/to/soffice --output=NEW.json`.
+
 ## Integer division and common divisors and multiples (2026-12-20)
 
 `QUOTIENT`, `GCD` and `LCM` share the function registry across both evaluators, formula help and XLSX conversion. The workbook fixtures verify decimal truncation near an integer boundary, mixed ranges, errors, the safe-integer bound and zero after an overflowing multiple. Three browser Workers verify updates across a page boundary, undo, redo, reopening and recalculation after reimport. [Formula corpus](../tests/fixtures/formula-corpus.ts) · [Browser tests](../tests/e2e/xlsx-numeric-aggregation.spec.ts).

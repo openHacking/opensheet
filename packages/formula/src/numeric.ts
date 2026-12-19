@@ -90,6 +90,40 @@ export function integerQuotient(value: number, divisor: number): number {
   return Number.isFinite(result) ? result : fail('#NUM!');
 }
 
+const binary64IntegerLimit = 1n << 1024n;
+
+export function factorial(value: number, step: 1n | 2n): number {
+  if (value < 0) fail('#NUM!');
+  let product = 1n;
+  for (let factor = BigInt(Math.trunc(value)); factor > 1n; factor -= step) {
+    product *= factor;
+    if (product >= binary64IntegerLimit) fail('#NUM!');
+  }
+  const result = Number(product);
+  return Number.isFinite(result) ? result : fail('#NUM!');
+}
+
+export function combinations(items: number, chosen: number, repeated: boolean): number {
+  if (items < 0 || chosen < 0) fail('#NUM!');
+  let total = BigInt(Math.trunc(items));
+  const count = BigInt(Math.trunc(chosen));
+  if (count === 0n) return 1;
+  if (repeated) total += count - 1n;
+  if (count > total) fail('#NUM!');
+  const complement = total - count;
+  const smaller = count < complement ? count : complement;
+  // Each step is an exact binomial coefficient. With the smaller side, each
+  // factor is at least two, so 1024 steps would exceed binary64.
+  if (smaller >= 1024n) fail('#NUM!');
+  let ways = 1n;
+  for (let index = 1n; index <= smaller; index++) {
+    ways = (ways * (total - smaller + index)) / index;
+    if (ways >= binary64IntegerLimit) fail('#NUM!');
+  }
+  const result = Number(ways);
+  return Number.isFinite(result) ? result : fail('#NUM!');
+}
+
 export function modulo(value: number, divisor: number): number {
   if (!divisor) return fail('#DIV/0!');
   const { numerator, denominator, exponent } = commonDecimals(value, divisor);

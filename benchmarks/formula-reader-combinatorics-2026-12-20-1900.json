@@ -1,0 +1,274 @@
+{
+  "schemaVersion": 1,
+  "dateSystem": "1900",
+  "tags": [
+    "combinatorics"
+  ],
+  "date": "2026-12-19T21:37:15.957Z",
+  "reader": "LibreOfficeDev 26.8.0.0.alpha0 2c87e51eeaa2b413ff4ae097b2705eea1995d8e5",
+  "sourceCommit": "177bab7440ea89a791aaf5fff686c351dc04ae88",
+  "sourceDirty": true,
+  "provenance": "Synthetic public formula corpus; expected results hand-authored, cached actual results produced by LibreOffice conversion, decoded by SheetJS. No OpenSheet-generated expected values.",
+  "fixtureSha256": "2611da93ff938a061a01dbad2534238a7e439e05228abce375b9a80d5fa5b2a7",
+  "sourceWorkbook": "formula-reader-combinatorics-2026-12-20-1900.source.xlsx",
+  "sourceSha256": "e2c04ef9b9a729673b4aa653599f953aacb4ff48a5a2bce8fa1763b3b61c1d2b",
+  "recalculatedWorkbook": "formula-reader-combinatorics-2026-12-20-1900.recalculated.xlsx",
+  "recalculatedSha256": "8325cc25462b1af4c62fe3131c67e474c48eca073d53c9aaa820799a9e968be1",
+  "conversionLog": "convert /var/folders/t4/5jpgr2kj5ygcf_9jq59b0ykm0000gn/T/opensheet-reader-BusIzK/semantics.xlsx as a Calc document -> /private/var/folders/t4/5jpgr2kj5ygcf_9jq59b0ykm0000gn/T/opensheet-reader-BusIzK/recalculated/semantics.xlsx using filter : Calc MS Excel 2007 XML",
+  "observations": [
+    {
+      "expression": "FACT(0)",
+      "tag": "combinatorics",
+      "expected": 1,
+      "actual": 1,
+      "agrees": true,
+      "readerFormula": "FACT(0)"
+    },
+    {
+      "expression": "FACT(5.9)",
+      "tag": "combinatorics",
+      "expected": 120,
+      "actual": 120,
+      "agrees": true,
+      "readerFormula": "FACT(5.9)"
+    },
+    {
+      "expression": "FACT(A2)",
+      "tag": "combinatorics",
+      "expected": 5040,
+      "actual": 5040,
+      "agrees": true,
+      "readerFormula": "FACT(A2)"
+    },
+    {
+      "expression": "FACT(A4)",
+      "tag": "combinatorics",
+      "expected": 1,
+      "actual": 1,
+      "agrees": true,
+      "readerFormula": "FACT(A4)"
+    },
+    {
+      "expression": "FACT(A6)",
+      "tag": "combinatorics",
+      "expected": {
+        "error": "#DIV/0!"
+      },
+      "actual": {
+        "error": "#DIV/0!"
+      },
+      "agrees": true,
+      "readerFormula": "FACT(A6)"
+    },
+    {
+      "expression": "FACT(-0.5)",
+      "tag": "combinatorics",
+      "expected": {
+        "error": "#NUM!"
+      },
+      "actual": {
+        "error": "#VALUE!"
+      },
+      "agrees": false,
+      "readerFormula": "FACT(-0.5)"
+    },
+    {
+      "expression": "FACT(170)",
+      "tag": "combinatorics",
+      "expected": 7.257415615307999e+306,
+      "actual": 7.257415615308e+306,
+      "agrees": false,
+      "readerFormula": "FACT(170)"
+    },
+    {
+      "expression": "FACT(171)",
+      "tag": "combinatorics",
+      "expected": {
+        "error": "#NUM!"
+      },
+      "actual": {
+        "error": "#VALUE!"
+      },
+      "agrees": false,
+      "readerFormula": "FACT(171)"
+    },
+    {
+      "expression": "FACTDOUBLE(0)",
+      "tag": "combinatorics",
+      "expected": 1,
+      "actual": 1,
+      "agrees": true,
+      "readerFormula": "FACTDOUBLE(0)"
+    },
+    {
+      "expression": "FACTDOUBLE(6)",
+      "tag": "combinatorics",
+      "expected": 48,
+      "actual": 48,
+      "agrees": true,
+      "readerFormula": "FACTDOUBLE(6)"
+    },
+    {
+      "expression": "FACTDOUBLE(7.9)",
+      "tag": "combinatorics",
+      "expected": 105,
+      "actual": 105,
+      "agrees": true,
+      "readerFormula": "FACTDOUBLE(7.9)"
+    },
+    {
+      "expression": "FACTDOUBLE(\"bad\")",
+      "tag": "combinatorics",
+      "expected": {
+        "error": "#VALUE!"
+      },
+      "actual": {
+        "error": "#VALUE!"
+      },
+      "agrees": true,
+      "readerFormula": "FACTDOUBLE(\"bad\")"
+    },
+    {
+      "expression": "FACTDOUBLE(300)",
+      "tag": "combinatorics",
+      "expected": 8.154414069380594e+307,
+      "actual": 8.15441406938059e+307,
+      "agrees": false,
+      "readerFormula": "FACTDOUBLE(300)"
+    },
+    {
+      "expression": "FACTDOUBLE(301)",
+      "tag": "combinatorics",
+      "expected": {
+        "error": "#NUM!"
+      },
+      "actual": {
+        "error": "#VALUE!"
+      },
+      "agrees": false,
+      "readerFormula": "FACTDOUBLE(301)"
+    },
+    {
+      "expression": "COMBIN(8,2)",
+      "tag": "combinatorics",
+      "expected": 28,
+      "actual": 28,
+      "agrees": true,
+      "readerFormula": "COMBIN(8,2)"
+    },
+    {
+      "expression": "COMBIN(8.99,6.99)",
+      "tag": "combinatorics",
+      "expected": 28,
+      "actual": 28,
+      "agrees": true,
+      "readerFormula": "COMBIN(8.99,6.99)"
+    },
+    {
+      "expression": "COMBIN(0,0)",
+      "tag": "combinatorics",
+      "expected": 1,
+      "actual": 1,
+      "agrees": true,
+      "readerFormula": "COMBIN(0,0)"
+    },
+    {
+      "expression": "COMBIN(7,8)",
+      "tag": "combinatorics",
+      "expected": {
+        "error": "#NUM!"
+      },
+      "actual": {
+        "error": "#VALUE!"
+      },
+      "agrees": false,
+      "readerFormula": "COMBIN(7,8)"
+    },
+    {
+      "expression": "COMBIN(7,-0.9)",
+      "tag": "combinatorics",
+      "expected": {
+        "error": "#NUM!"
+      },
+      "actual": {
+        "error": "#VALUE!"
+      },
+      "agrees": false,
+      "readerFormula": "COMBIN(7,-0.9)"
+    },
+    {
+      "expression": "COMBIN(8,A1)",
+      "tag": "combinatorics",
+      "expected": 8,
+      "actual": 8,
+      "agrees": true,
+      "readerFormula": "COMBIN(8,A1)"
+    },
+    {
+      "expression": "COMBIN(1029,514)",
+      "tag": "combinatorics",
+      "expected": 1.429820686498904e+308,
+      "actual": 1.4298206864989e+308,
+      "agrees": false,
+      "readerFormula": "COMBIN(1029,514)"
+    },
+    {
+      "expression": "COMBIN(1030,515)",
+      "tag": "combinatorics",
+      "expected": {
+        "error": "#NUM!"
+      },
+      "actual": {
+        "error": "#NUM!"
+      },
+      "agrees": true,
+      "readerFormula": "COMBIN(1030,515)"
+    },
+    {
+      "expression": "COMBINA(4,3)",
+      "tag": "combinatorics",
+      "expected": 20,
+      "actual": 20,
+      "agrees": true,
+      "readerFormula": "COMBINA(4,3)"
+    },
+    {
+      "expression": "COMBINA(2,5)",
+      "tag": "combinatorics",
+      "expected": 6,
+      "actual": {
+        "error": "#VALUE!"
+      },
+      "agrees": false,
+      "readerFormula": "COMBINA(2,5)"
+    },
+    {
+      "expression": "COMBINA(0,0)",
+      "tag": "combinatorics",
+      "expected": 1,
+      "actual": 0,
+      "agrees": false,
+      "readerFormula": "COMBINA(0,0)"
+    },
+    {
+      "expression": "COMBINA(0,1)",
+      "tag": "combinatorics",
+      "expected": {
+        "error": "#NUM!"
+      },
+      "actual": {
+        "error": "#VALUE!"
+      },
+      "agrees": false,
+      "readerFormula": "COMBINA(0,1)"
+    },
+    {
+      "expression": "IF(FALSE,FACT(-1),42)",
+      "tag": "combinatorics",
+      "expected": 42,
+      "actual": 42,
+      "agrees": true,
+      "readerFormula": "IF(FALSE(),FACT(-1),42)"
+    }
+  ]
+}

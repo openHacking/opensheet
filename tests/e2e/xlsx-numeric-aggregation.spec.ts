@@ -236,3 +236,90 @@ test('integer formulas follow cross-sheet edits, history and XLSX reimport', asy
     changed: [36, 0, { error: '#DIV/0!' }],
   });
 });
+
+test('factorials and combinations recalculate after edits, reopen and XLSX conversion', async ({
+  page,
+}) => {
+  const formulas = [
+    'FACT(Inputs!A63)',
+    'FACTDOUBLE(Inputs!A63)',
+    'COMBIN(Inputs!A63,3)',
+    'COMBINA(2,Inputs!A63)',
+  ];
+  const file = JSON.stringify(
+    createWorkbookFile({
+      sheets: [
+        { name: 'Inputs', rows: 100 },
+        { name: 'Totals', rows: formulas.length, columns: 1 },
+      ],
+    }),
+  );
+  await page.goto('/#budget');
+  await expect(page.locator('#scene-title')).toHaveText('Budget Simulator', { timeout: 15_000 });
+  const history = await page.evaluate(
+    async ({ file, formulas }) => {
+      const app = window.opensheet;
+      await app.loadJSON(file);
+      const book = app.getWorkbook();
+      const [inputs, totals] = book.getSheets();
+      const results = totals.range('A1:A4');
+      await inputs.range('A63').setValues([[5.5]]);
+      await results.setFormulas(formulas.map((formula) => [formula]));
+      const initial = (await results.getValues()).flat();
+      await inputs.range('A63').setValues([[7]]);
+      const edited = (await results.getValues()).flat();
+      await book.undo();
+      const undone = (await results.getValues()).flat();
+      await book.redo();
+      await app.open(book.id);
+      return {
+        id: book.id,
+        initial,
+        edited,
+        undone,
+        reopened: (await app.getWorkbook().getSheets()[1].range('A1:A4').getValues()).flat(),
+      };
+    },
+    { file, formulas },
+  );
+  expect(history).toEqual({
+    id: expect.any(String),
+    initial: [120, 15, 10, 6],
+    edited: [5040, 105, 35, 8],
+    undone: [120, 15, 10, 6],
+    reopened: [5040, 105, 35, 8],
+  });
+
+  const report = page.getByRole('dialog', { name: 'Compatibility report' });
+  const warning = report.getByText(/Totals: A4: Some spreadsheet applications calculate COMBINA/);
+  await page.locator('#export-xlsx').click();
+  await expect(warning).toBeVisible();
+  const download = page.waitForEvent('download');
+  await report.getByRole('button', { name: 'Download converted XLSX' }).click();
+  const bytes = readFileSync(await (await download).path());
+  const totals = XLSX.read(bytes, { xlfn: true }).Sheets.Totals;
+  expect([totals.A1.f, totals.A2.f, totals.A3.f, totals.A4.f]).toEqual([
+    ...formulas.slice(0, 3),
+    '_xlfn.COMBINA(2,Inputs!A63)',
+  ]);
+
+  await page.locator('#file').setInputFiles({
+    name: 'combinatorics.xlsx',
+    mimeType: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+    buffer: bytes,
+  });
+  await expect(warning).toBeVisible();
+  await report.getByRole('button', { name: 'Import converted workbook' }).click();
+  await page.waitForFunction((id) => window.opensheet.getWorkbook().id !== id, history.id);
+  const roundTrip = await page.evaluate(async () => {
+    const [inputs, totals] = window.opensheet.getWorkbook().getSheets();
+    const results = totals.range('A1:A4');
+    const imported = (await results.getValues()).flat();
+    await inputs.range('A63').setValues([[2]]);
+    return { imported, changed: (await results.getValues()).flat() };
+  });
+  expect(roundTrip).toEqual({
+    imported: [5040, 105, 35, 8],
+    changed: [2, 2, { error: '#NUM!' }, 3],
+  });
+});

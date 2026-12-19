@@ -23,7 +23,7 @@ Unreleased 0.2.0-dev.0 development candidate. The [generated function reference]
 
 ## Text and boolean function profile
 
-The registry now contains 128 functions, including zero-argument `TRUE()`/`FALSE()` and `LEFT`, `RIGHT`, `MID`, `LEN`, `TRIM`, `UPPER`, `LOWER`, `PROPER`, `T`, `N`, `EXACT`, `NUMBERVALUE`, `UNICODE`, `UNICHAR`, `CLEAN`, `SUBSTITUTE`, `REPLACE`, `REPT`, `FIND`, `SEARCH`, `TEXTBEFORE`, `TEXTAFTER`, `CONCAT`, `TEXTJOIN`.
+The registry now contains 132 functions, including zero-argument `TRUE()`/`FALSE()` and `LEFT`, `RIGHT`, `MID`, `LEN`, `TRIM`, `UPPER`, `LOWER`, `PROPER`, `T`, `N`, `EXACT`, `NUMBERVALUE`, `UNICODE`, `UNICHAR`, `CLEAN`, `SUBSTITUTE`, `REPLACE`, `REPT`, `FIND`, `SEARCH`, `TEXTBEFORE`, `TEXTAFTER`, `CONCAT`, `TEXTJOIN`.
 
 - Character positions and lengths count Unicode code points, not UTF-16 units or grapheme clusters. Supplementary emoji count once; combining marks and variation selectors count separately. Legacy Excel compatibility modes may differ.
 - Text-producing functions cap output at 32,767 UTF-16 code units and return `#VALUE!` above that limit. `LEN` can inspect longer input. Range joins stream without retaining an item array, including empty ranges; work budgets still apply.
@@ -51,6 +51,12 @@ Boundary tests cover output overflow, Unicode, empty ranges, error fallback, Wor
 `PI()` returns binary64 π. `RADIANS` converts degrees to radians, and `DEGREES` converts back. `SIN`, `COS` and `TAN` take radians. `ASIN`, `ACOS`, `ATAN` and `ATAN2` return radians. The inverse sine and cosine accept inputs in the closed interval from −1 to 1 and return `#NUM!` outside it. `ATAN2(x,y)` takes the x-coordinate first and returns `#DIV/0!` at the origin. OpenSheet computes finite angles at binary64 precision and reports `#NUM!` if the conversion to degrees overflows. [Microsoft SIN](https://support.microsoft.com/en-us/excel/functions/sin-function), [ASIN](https://support.microsoft.com/en-us/excel/functions/asin-function), [ATAN2](https://support.microsoft.com/en-us/excel/functions/atan2-function).
 
 These functions use the existing scalar numeric coercion. They propagate input errors and return `#NUM!` for invalid real domains or exponential overflow. Exponential underflow follows binary64 and can return a subnormal value or zero. Results normalize negative zero. Both evaluators use the same implementation, and XLSX preserves standard function spellings and explicit empty argument slots. [Reader findings](formula-reader-findings.md#scalar-math-2026-12-13).
+
+## Factorials and combinations
+
+`FACT` multiplies the positive integers up to its argument. `FACTDOUBLE` steps down by two and multiplies only integers of the argument's parity. Both return 1 for zero. `COMBIN` counts unordered selections of distinct items and `COMBINA` permits repetitions, so `COMBIN(2,5)` returns `#NUM!` and `COMBINA(2,5)` returns 6. Choosing zero items returns 1, including when the item count is zero. Choosing a positive number from zero items returns `#NUM!`. [Excel FACT](https://support.microsoft.com/en-us/excel/functions/fact-function), [FACTDOUBLE](https://support.microsoft.com/en-us/excel/functions/factdouble-function), [COMBIN](https://support.microsoft.com/en-us/excel/functions/combin-function), [COMBINA worksheet examples](https://trumpexcel.com/excel-functions/combina/).
+
+These functions use scalar numeric coercion, reject negative inputs and truncate fractional parts. OpenSheet uses exact integer arithmetic on the truncated inputs and rounds the result once to binary64. Results that overflow return `#NUM!`. XLSX stores `COMBINA` with the `_xlfn.` prefix. [XLSX extensions](https://officeprotocoldoc.z19.web.core.windows.net/files/MS-XLSX/%5BMS-XLSX%5D-250218.pdf#page=65).
 
 ## Numeric aggregation
 

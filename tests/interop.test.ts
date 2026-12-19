@@ -643,6 +643,65 @@ it('preserves integer formulas and recalculates the original and Calc-saved XLSX
   }
 });
 
+it('recalculates factorials and combinations from source and independently saved XLSX files', async () => {
+  const prefix = 'benchmarks/formula-reader-combinatorics-2026-12-20-1900';
+  const evidence = JSON.parse(readFileSync(`${prefix}.json`, 'utf8'));
+  const cases = formulaCorpus.filter(([, , tag]) => tag === 'combinatorics');
+  expect(evidence.observations.map(({ expression }: { expression: string }) => expression)).toEqual(
+    cases.map(([expression]) => expression),
+  );
+  const addresses = cases.map((_, index) => `B${index + 1}`);
+  const expected = cases.map(([, value]) => [value]);
+  const flagged = addresses.filter((_, index) => cases[index][0].startsWith('COMBINA('));
+  for (const kind of ['source', 'recalculated'] as const) {
+    const bytes = readFileSync(`${prefix}.${kind}.xlsx`);
+    expect(createHash('sha256').update(bytes).digest('hex')).toBe(evidence[`${kind}Sha256`]);
+    const workbook = XLSX.read(bytes, { xlfn: true, sheetStubs: true, bookFiles: true });
+    const source = workbook.Sheets.Semantics;
+    const expressions = addresses.map((address) => source[address].f);
+    if (kind === 'recalculated') {
+      expect(
+        addresses.map((address) => {
+          const cell = source[address];
+          return cell.t === 'e' ? { error: cell.w } : cell.v;
+        }),
+      ).toEqual(evidence.observations.map(({ actual }: { actual: unknown }) => actual));
+    }
+    const imported = fromSheetJS(workbook);
+    expect(imported.report.issues.map(({ code }) => code)).not.toContain(
+      'UNSUPPORTED_FORMULA_FUNCTION',
+    );
+    expect(
+      imported.report.issues.filter(({ code }) => code === 'XLSX_COMBINA_IMPORT_INTEROP'),
+    ).toMatchObject([{ address: flagged[0], count: flagged.length, action: 'approximated' }]);
+    expect(() => fromSheetJS(workbook, { unsupported: 'strict' })).toThrow(
+      'Strict compatibility check failed',
+    );
+    const book = await new Workbook(imported.file).ready();
+    try {
+      const [sheet] = book.getSheets();
+      const output = sheet.range(`B1:B${cases.length}`);
+      expect(await output.getValues()).toEqual(expected);
+      await sheet.range('A2').setValues([['8']]);
+      const updated = [...expected];
+      updated[cases.findIndex(([expression]) => expression === 'FACT(A2)')] = [40320];
+      expect(await output.getValues()).toEqual(updated);
+      const native = await book.toNativeJSON();
+      const exported = writeXlsx(native, XLSX);
+      expect(
+        exported.report.issues.filter(({ code }) => code === 'XLSX_COMBINA_EXPORT_INTEROP'),
+      ).toMatchObject([{ address: flagged[0], count: flagged.length, action: 'approximated' }]);
+      expect(() => writeXlsx(native, XLSX, { unsupported: 'strict' })).toThrow(
+        'Strict compatibility check failed',
+      );
+      const saved = XLSX.read(exported.bytes, { xlfn: true, sheetStubs: true }).Sheets.Semantics;
+      expect(addresses.map((address) => saved[address].f)).toEqual(expressions);
+    } finally {
+      await book.deleteStorage();
+    }
+  }
+});
+
 it('recalculates and exports COUNTBLANK from independent XLSX files', async () => {
   const prefix = 'benchmarks/formula-reader-countblank-2026-12-13';
   const evidence = JSON.parse(readFileSync(`${prefix}.json`, 'utf8'));

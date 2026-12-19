@@ -36,6 +36,10 @@ Generated from the runtime function registry by `pnpm formula:docs` after buildi
 | INT | `INT(number)` | 1–1 | scalar | Floor to the nearest integer, including negative numbers. |
 | MOD | `MOD(number, divisor)` | 2–2 | scalar | Remainder with divisor sign; zero divisor returns DIV/0. |
 | QUOTIENT | `QUOTIENT(numerator, denominator)` | 2–2 | scalar | Return the integer part of decimal division, truncated toward zero. |
+| FACT | `FACT(number)` | 1–1 | scalar | Return the factorial of a nonnegative integer. |
+| FACTDOUBLE | `FACTDOUBLE(number)` | 1–1 | scalar | Return the product of positive integers of the same parity up to the given integer. |
+| COMBIN | `COMBIN(number, number_chosen)` | 2–2 | scalar | Count unordered selections without repetition. |
+| COMBINA | `COMBINA(number, number_chosen)` | 2–2 | scalar | Count unordered selections with repetition. |
 | IFNA | `IFNA(value, fallback)` | 2–2 | lazy | Evaluate fallback only for the NA error. |
 | IFS | `IFS(test, value, ...)` | 2–254 (additional pairs) | lazy | Evaluate pairs in order and return the first matching scalar value; no match returns NA. |
 | SWITCH | `SWITCH(expression, value, result, ...)` | 3–254 | switch | Return the first matching result or an optional final default. No match without a default returns NA. |

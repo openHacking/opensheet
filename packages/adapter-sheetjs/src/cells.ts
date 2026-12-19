@@ -128,6 +128,15 @@ function lookupInteropRisk(expression: string): boolean {
 const lookupInteropMessage =
   'MATCH, VLOOKUP, HLOOKUP, XLOOKUP and XMATCH may handle mixed types, duplicate keys, lookup errors, blanks or wildcards differently across spreadsheet applications';
 
+function combinaInteropRisk(expression: string): boolean {
+  if (!/COMBINA\s*\(/i.test(expression)) return false;
+  for (const { name, start } of functionNames(expression))
+    if (name === 'COMBINA' && isStandaloneFunction(expression, start)) return true;
+  return false;
+}
+const combinaInteropMessage =
+  'Some spreadsheet applications calculate COMBINA differently when choosing from zero items or choosing more items than there are types.';
+
 function mayYieldArray(node: AST): boolean {
   if (node.kind === 'range' || node.kind === 'name') return true;
   if (node.kind === 'binary') return mayYieldArray(node.left) || mayYieldArray(node.right);
@@ -511,6 +520,14 @@ export function importCell(
       'approximated',
       address(row, col),
     );
+  if (formula && combinaInteropRisk(formula))
+    issue(
+      'XLSX_COMBINA_IMPORT_INTEROP',
+      'combinations-with-repetition',
+      combinaInteropMessage,
+      'approximated',
+      address(row, col),
+    );
   if (formula && switchInteropRisk(formula))
     issue(
       'XLSX_SWITCH_IMPORT_INTEROP',
@@ -705,6 +722,16 @@ export function exportCell(
         code: 'XLSX_SUMPRODUCT_EXPORT_INTEROP',
         feature: 'array-expressions',
         message: sumProductInteropMessage,
+        action: 'approximated',
+        severity: 'warning',
+        sheetId: id,
+        address: address(row, col),
+      });
+    if (combinaInteropRisk(v.expression))
+      add(r, {
+        code: 'XLSX_COMBINA_EXPORT_INTEROP',
+        feature: 'combinations-with-repetition',
+        message: combinaInteropMessage,
         action: 'approximated',
         severity: 'warning',
         sheetId: id,
