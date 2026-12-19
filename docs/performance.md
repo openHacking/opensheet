@@ -1,5 +1,13 @@
 # Performance Lab protocol
 
+## Absent pages in split viewport tiles (2026-12-20)
+
+A 64 × 32 viewport tile can span four physical pages after row and column insertion. The Worker checks the directory when it reaches a new page. If an absent page intersects the tile, it skips the run of columns whose stable IDs belong to that page. It keeps the last populated page pinned across that run. The existing revision check and cancellation checkpoints still apply, and a public range read returns blank entries for every empty position.
+
+The Chromium baseline made 2,048 cell probes in each split scenario. Chromium, Firefox and WebKit now make 1,024 probes with one populated half, 512 with one populated quadrant, and zero when all four pages are absent. The test verifies all 2,048 viewport positions are loaded, a note on a blank input follows row insertion and survives undo, and formula values and complete public range output stay correct. [Worker test](../tests/e2e/empty-viewport-page-work.spec.ts).
+
+The local runs count Worker cell probes, including formula dependencies. Paired scroll latency and million-cell capacity acceptance remain open. [Paired probe counts](../benchmarks/split-viewport-page-work-2026-12-20.json).
+
 ## Empty viewport pages (2026-12-20)
 
 When the requested viewport tile maps entirely into one absent physical page, the Worker returns empty cell, value and display maps directly. It checks all involved stable row and column IDs because inserting an axis can spread one logical tile across physical pages. The viewport still receives an acknowledged reply at the current revision and records one absent page. Ordinary range reads continue to return explicit blank values and displays.

@@ -1,0 +1,245 @@
+{
+  "scope": "Local Vite development build and real browser Workers. Each read covers one 64 by 32 logical tile. Probes count ColumnPage.cell calls, including formula dependencies. The run measures read work rather than scrolling latency.",
+  "platform": {
+    "os": "macOS 26.5",
+    "architecture": "arm64"
+  },
+  "fixtureSha256": "3471b08f957ed606048e644dbc7a9f1022eeaecae2705b8ee0ad61b977fec55c",
+  "baseline": {
+    "commit": "1440c4a68a81fd180cb4f3ecdfafaf6afb952e48",
+    "engineSha256": "5767d3ebe4e5172e553ca334436666a24ac2aa426f07df5d6f1378ce526deb75",
+    "runs": {
+      "chromium": {
+        "empty": {
+          "cellProbes": 0,
+          "absentPages": 1,
+          "cacheHits": 0,
+          "cacheMisses": 0
+        },
+        "ordinary": {
+          "cellProbes": 2048,
+          "absentPages": 1,
+          "cacheHits": 0,
+          "cacheMisses": 0
+        },
+        "split": {
+          "cellProbes": 2050,
+          "absentPages": 0,
+          "cacheHits": 2,
+          "cacheMisses": 0
+        },
+        "undone": {
+          "cellProbes": 0,
+          "absentPages": 1,
+          "cacheHits": 0,
+          "cacheMisses": 0
+        },
+        "firstPageAbsent": {
+          "cellProbes": 2048,
+          "absentPages": 1,
+          "cacheHits": 1,
+          "cacheMisses": 0
+        },
+        "splitBothAxes": {
+          "cellProbes": 2048,
+          "absentPages": 3,
+          "cacheHits": 1,
+          "cacheMisses": 0
+        },
+        "ordinarySplit": {
+          "cellProbes": 2048,
+          "absentPages": 3,
+          "cacheHits": 1,
+          "cacheMisses": 0
+        },
+        "allSplitPagesAbsent": {
+          "cellProbes": 2048,
+          "absentPages": 4,
+          "cacheHits": 0,
+          "cacheMisses": 0
+        },
+        "restoredSplit": {
+          "cellProbes": 2048,
+          "absentPages": 3,
+          "cacheHits": 1,
+          "cacheMisses": 0
+        }
+      }
+    },
+    "observation": "Chromium completed the value, annotation, cache coverage and history assertions. The baseline failed the first split-tile probe count assertion."
+  },
+  "candidate": {
+    "engineSha256": "8422a91de2e47589dffa83f53d0d15b49a754ca7745a4bd8be6a65a22102f11c",
+    "runs": {
+      "chromium": {
+        "empty": {
+          "cellProbes": 0,
+          "absentPages": 1,
+          "cacheHits": 0,
+          "cacheMisses": 0
+        },
+        "ordinary": {
+          "cellProbes": 2048,
+          "absentPages": 1,
+          "cacheHits": 0,
+          "cacheMisses": 0
+        },
+        "split": {
+          "cellProbes": 2050,
+          "absentPages": 0,
+          "cacheHits": 2,
+          "cacheMisses": 0
+        },
+        "undone": {
+          "cellProbes": 0,
+          "absentPages": 1,
+          "cacheHits": 0,
+          "cacheMisses": 0
+        },
+        "firstPageAbsent": {
+          "cellProbes": 1024,
+          "absentPages": 1,
+          "cacheHits": 1,
+          "cacheMisses": 0
+        },
+        "splitBothAxes": {
+          "cellProbes": 512,
+          "absentPages": 3,
+          "cacheHits": 1,
+          "cacheMisses": 0
+        },
+        "ordinarySplit": {
+          "cellProbes": 2048,
+          "absentPages": 3,
+          "cacheHits": 1,
+          "cacheMisses": 0
+        },
+        "allSplitPagesAbsent": {
+          "cellProbes": 0,
+          "absentPages": 4,
+          "cacheHits": 0,
+          "cacheMisses": 0
+        },
+        "restoredSplit": {
+          "cellProbes": 512,
+          "absentPages": 3,
+          "cacheHits": 1,
+          "cacheMisses": 0
+        }
+      },
+      "webkit": {
+        "empty": {
+          "cellProbes": 0,
+          "absentPages": 1,
+          "cacheHits": 0,
+          "cacheMisses": 0
+        },
+        "ordinary": {
+          "cellProbes": 2048,
+          "absentPages": 1,
+          "cacheHits": 0,
+          "cacheMisses": 0
+        },
+        "split": {
+          "cellProbes": 2050,
+          "absentPages": 0,
+          "cacheHits": 2,
+          "cacheMisses": 0
+        },
+        "undone": {
+          "cellProbes": 0,
+          "absentPages": 1,
+          "cacheHits": 0,
+          "cacheMisses": 0
+        },
+        "firstPageAbsent": {
+          "cellProbes": 1024,
+          "absentPages": 1,
+          "cacheHits": 1,
+          "cacheMisses": 0
+        },
+        "splitBothAxes": {
+          "cellProbes": 512,
+          "absentPages": 3,
+          "cacheHits": 1,
+          "cacheMisses": 0
+        },
+        "ordinarySplit": {
+          "cellProbes": 2048,
+          "absentPages": 3,
+          "cacheHits": 1,
+          "cacheMisses": 0
+        },
+        "allSplitPagesAbsent": {
+          "cellProbes": 0,
+          "absentPages": 4,
+          "cacheHits": 0,
+          "cacheMisses": 0
+        },
+        "restoredSplit": {
+          "cellProbes": 512,
+          "absentPages": 3,
+          "cacheHits": 1,
+          "cacheMisses": 0
+        }
+      },
+      "firefox": {
+        "empty": {
+          "cellProbes": 0,
+          "absentPages": 1,
+          "cacheHits": 0,
+          "cacheMisses": 0
+        },
+        "ordinary": {
+          "cellProbes": 2048,
+          "absentPages": 1,
+          "cacheHits": 0,
+          "cacheMisses": 0
+        },
+        "split": {
+          "cellProbes": 2050,
+          "absentPages": 0,
+          "cacheHits": 2,
+          "cacheMisses": 0
+        },
+        "undone": {
+          "cellProbes": 0,
+          "absentPages": 1,
+          "cacheHits": 0,
+          "cacheMisses": 0
+        },
+        "firstPageAbsent": {
+          "cellProbes": 1024,
+          "absentPages": 1,
+          "cacheHits": 1,
+          "cacheMisses": 0
+        },
+        "splitBothAxes": {
+          "cellProbes": 512,
+          "absentPages": 3,
+          "cacheHits": 1,
+          "cacheMisses": 0
+        },
+        "ordinarySplit": {
+          "cellProbes": 2048,
+          "absentPages": 3,
+          "cacheHits": 1,
+          "cacheMisses": 0
+        },
+        "allSplitPagesAbsent": {
+          "cellProbes": 0,
+          "absentPages": 4,
+          "cacheHits": 0,
+          "cacheMisses": 0
+        },
+        "restoredSplit": {
+          "cellProbes": 512,
+          "absentPages": 3,
+          "cacheHits": 1,
+          "cacheMisses": 0
+        }
+      }
+    },
+    "observation": "Chromium, Firefox and WebKit passed the same semantic assertions and all split-tile probe budgets."
+  }
+}

@@ -2,7 +2,7 @@ import { expect, test } from '@playwright/test';
 
 const core = `/@fs${process.cwd()}/packages/core/src`;
 
-test('known-empty viewport tiles skip cell probes while split physical pages retain content', async ({
+test('viewport reads skip absent pages within split tiles without losing occupied cells', async ({
   page,
 }, testInfo) => {
   await page.route('**/engine.worker.js*', async (route) => {
@@ -102,9 +102,9 @@ addEventListener('message', ({ data }) => {
       });
       await book.transaction({}, async (tx) => {
         const [data] = tx.getSheets();
-        await data.insertColumns(BLOCK_COLUMNS, 1);
+        await data.insertColumns(BLOCK_COLUMNS, BLOCK_COLUMNS / 2);
         await data.range('AG65').setFormulas([['A1+2']]);
-        await data.range('AH65').setNote('A blank input can still have a note');
+        await data.range('AW65').setNote('A blank input can still have a note');
       });
       const split = await measure(prefetch);
       const edited = inspect();
@@ -114,10 +114,33 @@ addEventListener('message', ({ data }) => {
       const redo = await book.redo();
       await prefetch();
       const redone = inspect();
-      // The new column forms the first physical page. After removing its only
-      // cell, it is absent, but the second physical page still has the note.
+      // The inserted columns form the first physical page. Clearing its only
+      // input leaves the second physical page's note in the viewport.
       await sheet.range('AG65').clear();
       const firstPageAbsent = await measure(prefetch);
+      const noteOnly = inspect();
+      await sheet.insertRows(BLOCK_ROWS, BLOCK_ROWS / 2);
+      const splitBothAxes = await measure(prefetch);
+      const movedNote = inspect();
+      let ordinarySplitFull = false;
+      const ordinarySplit = await measure(async () => {
+        const data = await book.readRange(sheet.id, range);
+        const occupied = Object.values(data.cells);
+        const displays = Object.values(data.display);
+        const values = Object.values(data.calculated);
+        ordinarySplitFull =
+          occupied.length === 1 &&
+          occupied[0]?.note === 'A blank input can still have a note' &&
+          values.length === 2048 &&
+          values.every((value) => value === null) &&
+          displays.length === 2048 &&
+          displays.every((display) => display === '');
+      });
+      await sheet.range('AW97').setNote(null);
+      const allSplitPagesAbsent = await measure(prefetch);
+      const cleared = inspect();
+      const undoClear = await book.undo();
+      const restoredSplit = await measure(prefetch);
       return {
         empty,
         initial,
@@ -131,7 +154,16 @@ addEventListener('message', ({ data }) => {
         redo,
         redone,
         firstPageAbsent,
-        noteOnly: inspect(),
+        noteOnly,
+        splitBothAxes,
+        movedNote,
+        ordinarySplit,
+        ordinarySplitFull,
+        allSplitPagesAbsent,
+        cleared,
+        undoClear,
+        restoredSplit,
+        restoredNote: inspect(),
       };
     } finally {
       await book.deleteStorage();
@@ -154,7 +186,7 @@ addEventListener('message', ({ data }) => {
       },
       {
         row: 64,
-        column: 33,
+        column: 48,
         input: { type: 'blank' },
         note: 'A blank input can still have a note',
         value: null,
@@ -171,8 +203,18 @@ addEventListener('message', ({ data }) => {
   expect(report.restored).toEqual(empty);
   expect(report.redo).toBe(true);
   expect(report.redone).toEqual(edited);
-  expect(report.firstPageAbsent).toMatchObject({ probes: 2048, timings: { absentPages: 1 } });
   expect(report.noteOnly).toEqual({ ...edited, occupied: edited.occupied.slice(1) });
+  const movedNote = { ...edited, occupied: [{ ...edited.occupied[1], row: 96 }] };
+  expect(report.movedNote).toEqual(movedNote);
+  expect(report.ordinarySplitFull).toBe(true);
+  expect(report.cleared).toEqual(empty);
+  expect(report.undoClear).toBe(true);
+  expect(report.restoredNote).toEqual(movedNote);
+  expect(report.firstPageAbsent).toMatchObject({ probes: 1024, timings: { absentPages: 1 } });
+  expect(report.splitBothAxes).toMatchObject({ probes: 512, timings: { absentPages: 3 } });
+  expect(report.ordinarySplit).toMatchObject({ probes: 2048, timings: { absentPages: 3 } });
+  expect(report.allSplitPagesAbsent).toMatchObject({ probes: 0, timings: { absentPages: 4 } });
+  expect(report.restoredSplit).toMatchObject({ probes: 512, timings: { absentPages: 3 } });
   expect(report.empty).toMatchObject({ probes: 0, timings: { absentPages: 1 } });
   expect(report.undone).toMatchObject({ probes: 0, timings: { absentPages: 1 } });
 });

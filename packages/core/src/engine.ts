@@ -2338,13 +2338,16 @@ export class Engine {
         ? new ByteCache<ColumnPage>(RANGE_READ_PAGE_BUDGET)
         : undefined;
     const active: StagedReadPage = { pinned: true };
+    let missingViewportPages: Set<string> | undefined;
     let calculate: ReturnType<AsyncCalculation['readSession']> | undefined;
     let formula: ReadTiming['formula'];
     let visited = 0;
+    let nextYield = 1024;
     for (let row = range.startRow; row < range.endRow; row++)
       for (let column = range.startColumn; column < range.endColumn; column++) {
         this.check();
-        if (++visited % 1024 === 0) {
+        if (++visited >= nextYield) {
+          nextYield += 1024;
           await yieldToTask();
           this.check();
         }
@@ -2352,6 +2355,26 @@ export class Engine {
           columnId = sh.columnOrder[column],
           address = blockAddress(sheetId, rowId, columnId);
         if (address !== active.address) {
+          if (omitPlainDisplay && !this.head.blocks[address]) {
+            if (timing) {
+              missingViewportPages ??= new Set();
+              if (!missingViewportPages.has(address)) {
+                missingViewportPages.add(address);
+                timing.absentPages++;
+              }
+            }
+            // Leave the last populated page pinned. A logical row can cross a
+            // missing physical page and then return to that same stored page.
+            const firstColumnId = columnId - (columnId % BLOCK_COLUMNS);
+            const endColumnId = firstColumnId + BLOCK_COLUMNS;
+            while (column + 1 < range.endColumn) {
+              const nextColumnId = sh.columnOrder[column + 1];
+              if (nextColumnId < firstColumnId || nextColumnId >= endColumnId) break;
+              column++;
+              visited++;
+            }
+            continue;
+          }
           active.page = recentPages?.get(address);
           if (!active.page) {
             active.page = await this.block(address, this.head, timing);
