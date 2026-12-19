@@ -1,0 +1,477 @@
+{
+  "source": "Synthetic terminal schedule authored in openpyxl",
+  "openpyxl": "3.1.5",
+  "calc": "LibreOfficeDev 26.8.0.0.alpha0 2c87e51eeaa2b413ff4ae097b2705eea1995d8e5",
+  "pymupdf": "1.28.0",
+  "files": {
+    "source.xlsx": {
+      "area": "'Schedule'!$A$1:$R$64",
+      "titleColumns": "$A:$A",
+      "cells": {
+        "A1": "Local time",
+        "A64": "End of shift",
+        "B2": "Departures",
+        "R2": "Arrivals",
+        "B64": "Last boarding",
+        "R64": "Last arrival",
+        "S2": "Outside area"
+      },
+      "rowBreaks": [
+        31
+      ],
+      "columnBreaks": [
+        4
+      ],
+      "pageSetup": {
+        "orientation": "portrait",
+        "paperSize": "9",
+        "fitToHeight": "1",
+        "fitToWidth": "0",
+        "usePrinterDefaults": "0"
+      },
+      "pageSetupProperties": {
+        "fitToPage": "1"
+      },
+      "sha256": "4e5517ed3e83c0136debaec1c9e0211bd0681af5a1497d64ed7e6758aa2f4256"
+    },
+    "fit-browser.xlsx": {
+      "area": "'Schedule'!$A$1:$R$64",
+      "titleColumns": "$A:$A",
+      "cells": {
+        "A1": "Local time",
+        "A64": "End of shift",
+        "B2": "Departures",
+        "R2": "Arrivals",
+        "B64": "Last boarding",
+        "R64": "Last arrival",
+        "S2": "Outside area"
+      },
+      "rowBreaks": [
+        31
+      ],
+      "columnBreaks": [
+        4
+      ],
+      "pageSetup": {
+        "pageOrder": "downThenOver",
+        "paperSize": "9",
+        "orientation": "portrait",
+        "fitToWidth": "0",
+        "fitToHeight": "1"
+      },
+      "pageSetupProperties": {
+        "fitToPage": "1"
+      },
+      "sha256": "fc3366420d60aff0552e214b2fd6d046e220567056542a68b71aaced276d4741"
+    },
+    "fit-calc-saved.xlsx": {
+      "area": "'Schedule'!$A$1:$R$64",
+      "titleColumns": "$A:$A",
+      "cells": {
+        "A1": "Local time",
+        "A64": "End of shift",
+        "B2": "Departures",
+        "R2": "Arrivals",
+        "B64": "Last boarding",
+        "R64": "Last arrival",
+        "S2": "Outside area"
+      },
+      "rowBreaks": [
+        31
+      ],
+      "columnBreaks": [
+        4
+      ],
+      "pageSetup": {
+        "paperSize": "9",
+        "scale": "100",
+        "fitToWidth": "0",
+        "fitToHeight": "1",
+        "pageOrder": "downThenOver",
+        "orientation": "portrait",
+        "blackAndWhite": "false",
+        "draft": "false",
+        "cellComments": "none",
+        "horizontalDpi": "300",
+        "verticalDpi": "300",
+        "copies": "1"
+      },
+      "pageSetupProperties": {
+        "fitToPage": "true"
+      },
+      "sha256": "1fe8e352800244b728a6eff0c08460610e7652d4acdce02a5b385f551e98dec6"
+    },
+    "fit-browser.pdf": {
+      "pages": [
+        {
+          "sizePoints": [
+            594.96,
+            841.92
+          ],
+          "textBoxes": {
+            "Local time": [
+              55.63,
+              74.09,
+              80.85,
+              79.93
+            ],
+            "Departures": [
+              94.77,
+              85.34,
+              122.08,
+              91.18
+            ],
+            "End of shift": [
+              55.63,
+              759.59,
+              83.95,
+              765.43
+            ],
+            "Last boarding": [
+              94.77,
+              759.59,
+              128.49,
+              765.43
+            ],
+            "Terminal schedule": [
+              272.31,
+              36.07,
+              321.5,
+              42.56
+            ],
+            "Page 1 of 2": [
+              281.88,
+              798.07,
+              311.91,
+              804.56
+            ]
+          }
+        },
+        {
+          "sizePoints": [
+            594.96,
+            841.92
+          ],
+          "textBoxes": {
+            "Local time": [
+              55.63,
+              74.09,
+              80.85,
+              79.93
+            ],
+            "Arrivals": [
+              290.47,
+              85.34,
+              309.04,
+              91.18
+            ],
+            "End of shift": [
+              55.63,
+              759.59,
+              83.95,
+              765.43
+            ],
+            "Last arrival": [
+              290.47,
+              759.59,
+              317.75,
+              765.43
+            ],
+            "Terminal schedule": [
+              272.31,
+              36.07,
+              321.5,
+              42.56
+            ],
+            "Page 2 of 2": [
+              281.51,
+              798.07,
+              312.29,
+              804.56
+            ]
+          }
+        }
+      ],
+      "sha256": "b5f8c258f98f847c39c19947f1ca1ab16774d8aaf6ed6a9ba9dcba2248e6833d"
+    },
+    "source-calc.pdf": {
+      "pages": [
+        {
+          "sizePoints": [
+            595.3,
+            841.89
+          ],
+          "textBoxes": {
+            "Terminal schedule": [
+              273.9,
+              36.4,
+              321.34,
+              42.81
+            ],
+            "Page 1 of 2": [
+              283.33,
+              798.96,
+              311.95,
+              805.37
+            ],
+            "Local time": [
+              54.57,
+              62.09,
+              81.14,
+              68.48
+            ],
+            "Departures": [
+              106.06,
+              73.38,
+              135.22,
+              79.78
+            ],
+            "End of shift": [
+              54.57,
+              773.67,
+              83.87,
+              780.06
+            ],
+            "Last boarding": [
+              106.06,
+              773.67,
+              141.1,
+              780.06
+            ]
+          }
+        },
+        {
+          "sizePoints": [
+            595.3,
+            841.89
+          ],
+          "textBoxes": {
+            "Terminal schedule": [
+              273.9,
+              36.4,
+              321.34,
+              42.81
+            ],
+            "Page 2 of 2": [
+              283.33,
+              798.96,
+              311.95,
+              805.37
+            ],
+            "Local time": [
+              54.57,
+              62.09,
+              81.14,
+              68.48
+            ],
+            "End of shift": [
+              54.57,
+              773.67,
+              83.87,
+              780.06
+            ],
+            "Arrivals": [
+              363.53,
+              73.38,
+              383.05,
+              79.78
+            ],
+            "Last arrival": [
+              363.53,
+              773.67,
+              391.75,
+              780.06
+            ]
+          }
+        }
+      ],
+      "sha256": "c742f4b5b2c804a40d151cc06bd33c3b5983748036d4b63c2ba3b3a4bbd2fa8d"
+    },
+    "fit-calc.pdf": {
+      "pages": [
+        {
+          "sizePoints": [
+            595.3,
+            841.89
+          ],
+          "textBoxes": {
+            "Terminal schedule": [
+              272.64,
+              36.48,
+              322.43,
+              43.17
+            ],
+            "Page 1 of 2": [
+              282.55,
+              798.67,
+              312.67,
+              805.36
+            ],
+            "Local time": [
+              54.53,
+              61.0,
+              82.36,
+              67.7
+            ],
+            "Departures": [
+              109.18,
+              72.19,
+              139.72,
+              78.89
+            ],
+            "End of shift": [
+              54.53,
+              766.04,
+              85.22,
+              772.74
+            ],
+            "Last boarding": [
+              109.18,
+              766.04,
+              145.88,
+              772.74
+            ]
+          }
+        },
+        {
+          "sizePoints": [
+            595.3,
+            841.89
+          ],
+          "textBoxes": {
+            "Terminal schedule": [
+              272.64,
+              36.48,
+              322.43,
+              43.17
+            ],
+            "Page 2 of 2": [
+              282.55,
+              798.67,
+              312.67,
+              805.36
+            ],
+            "Local time": [
+              54.53,
+              61.0,
+              82.36,
+              67.7
+            ],
+            "End of shift": [
+              54.53,
+              766.04,
+              85.22,
+              772.74
+            ],
+            "Arrivals": [
+              437.11,
+              72.19,
+              457.56,
+              78.89
+            ],
+            "Last arrival": [
+              437.11,
+              766.04,
+              466.67,
+              772.74
+            ]
+          }
+        }
+      ],
+      "sha256": "116c120eaa7ff1d6cbc9d3c93e9c77f097f9d0c2ec7998c6b02938177050791d"
+    },
+    "fit-calc-saved.pdf": {
+      "pages": [
+        {
+          "sizePoints": [
+            595.3,
+            841.89
+          ],
+          "textBoxes": {
+            "Terminal schedule": [
+              272.64,
+              36.48,
+              322.43,
+              43.17
+            ],
+            "Page 1 of 2": [
+              282.55,
+              798.67,
+              312.67,
+              805.36
+            ],
+            "Local time": [
+              54.53,
+              61.0,
+              82.36,
+              67.7
+            ],
+            "Departures": [
+              109.18,
+              72.19,
+              139.72,
+              78.89
+            ],
+            "End of shift": [
+              54.53,
+              766.04,
+              85.22,
+              772.74
+            ],
+            "Last boarding": [
+              109.18,
+              766.04,
+              145.88,
+              772.74
+            ]
+          }
+        },
+        {
+          "sizePoints": [
+            595.3,
+            841.89
+          ],
+          "textBoxes": {
+            "Terminal schedule": [
+              272.64,
+              36.48,
+              322.43,
+              43.17
+            ],
+            "Page 2 of 2": [
+              282.55,
+              798.67,
+              312.67,
+              805.36
+            ],
+            "Local time": [
+              54.53,
+              61.0,
+              82.36,
+              67.7
+            ],
+            "End of shift": [
+              54.53,
+              766.04,
+              85.22,
+              772.74
+            ],
+            "Arrivals": [
+              437.11,
+              72.19,
+              457.56,
+              78.89
+            ],
+            "Last arrival": [
+              437.11,
+              766.04,
+              466.67,
+              772.74
+            ]
+          }
+        }
+      ],
+      "sha256": "008ed8fcb816edeb2a03fc6ed71456830793458e14de5bac7372bc36d4227e29"
+    }
+  }
+}

@@ -6708,12 +6708,14 @@ it.each(['source', 'calc-saved'])(
   },
 );
 
-it('uses XLSX fit-page defaults only when fit scaling is enabled', () => {
+it('uses XLSX fit defaults only when fit scaling is enabled', () => {
   const bytes = readFileSync('benchmarks/xlsx-print-fit-page-2026-12-20/source.xlsx');
   for (const [enabled, bounds, expected] of [
     ['1', '', 'fit-page'],
     ['1', 'fitToHeight="0"', 'fit-width'],
-    ['1', 'fitToWidth="0" fitToHeight="1"', undefined],
+    ['1', 'fitToWidth="0" fitToHeight="1"', 'fit-height'],
+    ['1', 'fitToWidth="0"', 'fit-height'],
+    ['1', 'fitToWidth="0" fitToHeight="0"', undefined],
     ['1', 'fitToWidth="1" fitToHeight="2"', undefined],
     ['1', 'fitToWidth="1" fitToHeight="bad"', undefined],
     ['0', 'fitToWidth="1" fitToHeight="1"', 100],
@@ -6731,7 +6733,15 @@ it('uses XLSX fit-page defaults only when fit scaling is enabled', () => {
     expect(report.issues.some(({ code }) => code === 'XLSX_PRINT_PAGE_SETUP_DROPPED')).toBe(
       expected === undefined,
     );
-    if (expected === 'fit-page') {
+    if (expected === 'fit-page' || expected === 'fit-height') {
+      expect(report.issues).toContainEqual(
+        expect.objectContaining({
+          code:
+            expected === 'fit-page'
+              ? 'XLSX_PRINT_FIT_PAGE_APPROXIMATED'
+              : 'XLSX_PRINT_FIT_HEIGHT_APPROXIMATED',
+        }),
+      );
       expect(() => fromSheetJSWithRules(input, { unsupported: 'strict' })).toThrow(
         expect.objectContaining({ code: 'UNSUPPORTED_FEATURE' }),
       );
@@ -6751,6 +6761,21 @@ it('reimports one-page scaling and inactive manual breaks after a Calc save', ()
     columnBreaks: [4],
     range: { startRow: 0, startColumn: 0, endRow: 55, endColumn: 8 },
   });
+});
+
+it('reimports height-only scaling, repeated columns and stored breaks after a Calc save', () => {
+  const bytes = readFileSync('benchmarks/xlsx-print-fit-height-2026-12-20/fit-calc-saved.xlsx');
+  const { file, report } = fromSheetJSWithRules(XLSX.read(bytes, { bookFiles: true }));
+  expect(file.sheets[0].printSettings).toMatchObject({
+    scale: 'fit-height',
+    repeatColumns: [0, 1],
+    rowBreaks: [31],
+    columnBreaks: [4],
+    range: { startRow: 0, startColumn: 0, endRow: 64, endColumn: 18 },
+  });
+  expect(report.issues.some(({ code }) => code === 'XLSX_PRINT_FIT_HEIGHT_APPROXIMATED')).toBe(
+    true,
+  );
 });
 
 it('keeps qualified print names with punctuation and reports fit-width differences', () => {

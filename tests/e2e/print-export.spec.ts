@@ -11,6 +11,92 @@ const fixture = new URL(
   import.meta.url,
 );
 
+test('fits every row on each horizontal page and round-trips the scaling mode', async ({
+  page,
+  browserName,
+}, info) => {
+  await page.goto('/#budget');
+  await expect(page.locator('#scene-title')).toHaveText('Budget Simulator');
+  await page
+    .locator('#file')
+    .setInputFiles('benchmarks/xlsx-print-fit-height-2026-12-20/source.xlsx');
+  const review = page.getByRole('dialog', { name: 'Compatibility report' });
+  await expect(review).toContainText('Fit to height imported');
+  await review.getByRole('button', { name: 'Import converted workbook' }).click();
+  await expect(page.getByRole('tab', { name: 'Schedule', exact: true })).toBeVisible();
+  const dialog = page.getByRole('dialog', { name: 'Print layout' });
+  const scaling = dialog.getByRole('combobox', { name: 'Scaling', exact: true });
+  const open = async () => {
+    await page.getByRole('tab', { name: 'Code export' }).click();
+    await page.getByRole('button', { name: 'Print layout', exact: true }).click();
+  };
+  const save = async () => {
+    await dialog.getByRole('button', { name: 'Save settings' }).click();
+    await expect(dialog).toBeHidden();
+  };
+  await open();
+  await expect(scaling).toHaveValue('fit-height');
+  await scaling.selectOption('fit-width');
+  await save();
+  await open();
+  await scaling.selectOption('fit-height');
+  await save();
+  expect(
+    await page.evaluate(async () => {
+      const app = window.opensheet;
+      const book = app.getWorkbook();
+      await book.undo();
+      const undone = book.getSheets()[0].getPrintSettings()?.scale;
+      await book.redo();
+      await app.open(book.id);
+      return [undone, app.getWorkbook().getSheets()[0].getPrintSettings()];
+    }),
+  ).toEqual([
+    'fit-width',
+    expect.objectContaining({ scale: 'fit-height', rowBreaks: [31], columnBreaks: [4] }),
+  ]);
+  await open();
+  await expect(scaling).toHaveValue('fit-height');
+  const layoutDownload = page.waitForEvent('download');
+  await dialog.getByRole('button', { name: 'Download print layout' }).click();
+  const html = info.outputPath('fit-height.html');
+  await (await layoutDownload).saveAs(html);
+  const output = await page.context().newPage();
+  await output.goto(pathToFileURL(html).href);
+  const papers = output.locator('.page');
+  await expect(papers).toHaveCount(2);
+  await expect(output.locator('footer')).toHaveText(['Page 1 of 2', 'Page 2 of 2']);
+  await expect(papers.nth(0).locator('[data-cell]')).toHaveText([
+    'Local time',
+    'Departures',
+    'End of shift',
+    'Last boarding',
+  ]);
+  await expect(papers.nth(1).locator('[data-cell]')).toHaveText([
+    'Local time',
+    'Arrivals',
+    'End of shift',
+    'Last arrival',
+  ]);
+  await expect(output.locator('#overflow')).toHaveAttribute('data-count', '0');
+  if (browserName === 'chromium')
+    await output.pdf({ path: info.outputPath('fit-height.pdf'), preferCSSPageSize: true });
+  await output.close();
+  const xlsxDownload = page.waitForEvent('download');
+  await page.locator('#export-xlsx').click();
+  await expect(review).toContainText('XLSX fit to height may scale or paginate differently');
+  await review.getByRole('button', { name: 'Download converted XLSX' }).click();
+  const xlsx = info.outputPath('fit-height.xlsx');
+  await (await xlsxDownload).saveAs(xlsx);
+  const { file } = fromSheetJSWithRules(XLSX.read(readFileSync(xlsx), { bookFiles: true }));
+  expect(file.sheets[0].printSettings).toMatchObject({
+    scale: 'fit-height',
+    repeatColumns: [0, 1],
+    rowBreaks: [31],
+    columnBreaks: [4],
+  });
+});
+
 test('fits a worksheet on one page and preserves the saved manual breaks', async ({
   page,
   browserName,

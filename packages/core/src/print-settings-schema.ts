@@ -51,7 +51,9 @@ export const printLayoutSchema = z
     orientation: z.enum(['portrait', 'landscape']).optional(),
     pageOrder: z.enum(['overThenDown', 'downThenOver']).optional(),
     firstPageNumber: printFirstPageNumberSchema.optional(),
-    scale: z.union([z.number().min(60).max(150), z.enum(['fit-width', 'fit-page'])]).optional(),
+    scale: z
+      .union([z.number().min(60).max(150), z.enum(['fit-width', 'fit-height', 'fit-page'])])
+      .optional(),
     headerFooter: printHeaderFooterSchema.optional(),
     appearance: z
       .object({

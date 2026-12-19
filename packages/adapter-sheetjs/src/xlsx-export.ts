@@ -220,9 +220,11 @@ export function writeXlsx(
             ? 'XLSX fit to width may paginate differently or override manual breaks'
             : scale === 'fit-page'
               ? 'XLSX fit to one page may scale differently in other editors'
-              : approximated
-                ? 'XLSX fixed print scale was rounded to a whole percentage'
-                : 'Worksheet print settings written to XLSX',
+              : scale === 'fit-height'
+                ? 'XLSX fit to height may scale or paginate differently in other editors'
+                : approximated
+                  ? 'XLSX fixed print scale was rounded to a whole percentage'
+                  : 'Worksheet print settings written to XLSX',
         sheetId: sheet.id,
       });
     }

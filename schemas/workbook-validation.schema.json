@@ -361,6 +361,7 @@
                     "type": "string",
                     "enum": [
                       "fit-width",
+                      "fit-height",
                       "fit-page"
                     ]
                   }

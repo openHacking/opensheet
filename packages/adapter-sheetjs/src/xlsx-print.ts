@@ -227,8 +227,12 @@ export function importPrintSetup(source: WorksheetPrintSource, settings: PrintSe
   const height = fields.get('fitToHeight');
   const fitWidth = integer(width?.trim() ?? '1');
   const fitHeight = integer(height?.trim() ?? '1');
-  const fitScale = isTrue(fit) && fitWidth === 1 && (fitHeight === 0 || fitHeight === 1);
-  if (fitScale) settings.scale = fitHeight === 0 ? 'fit-width' : 'fit-page';
+  if (isTrue(fit)) {
+    if (fitWidth === 1 && fitHeight === 1) settings.scale = 'fit-page';
+    else if (fitWidth === 1 && fitHeight === 0) settings.scale = 'fit-width';
+    else if (fitWidth === 0 && fitHeight === 1) settings.scale = 'fit-height';
+  }
+  const fitScale = typeof settings.scale === 'string';
   if (
     (isFalse(fit) || (fit === undefined && width === undefined && height === undefined)) &&
     scale !== undefined &&
@@ -339,13 +343,13 @@ export function patchWorksheetPrint(xml: string, settings: PrintSettings) {
     rowBreaks,
     columnBreaks,
   } = settings;
-  const fit = scale === 'fit-width' || scale === 'fit-page';
+  const fit = typeof scale === 'string';
   const setup = [
     paper && `paperSize="${codeByPaper[paper]}"`,
     orientation && `orientation="${orientation}"`,
     firstPageNumber !== undefined && `firstPageNumber="${firstPageNumber}" useFirstPageNumber="1"`,
     fit
-      ? `fitToWidth="1" fitToHeight="${scale === 'fit-page' ? 1 : 0}"`
+      ? `fitToWidth="${scale === 'fit-height' ? 0 : 1}" fitToHeight="${scale === 'fit-width' ? 0 : 1}"`
       : typeof scale === 'number' && `scale="${Math.round(scale)}"`,
   ]
     .filter(Boolean)

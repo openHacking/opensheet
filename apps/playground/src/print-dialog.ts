@@ -96,6 +96,7 @@ export function showPrintDialog(
   const scaling = document.createElement('select');
   scaling.add(new Option('Fixed percentage', 'fixed'));
   scaling.add(new Option('Fit to width', 'fit-width'));
+  scaling.add(new Option('Fit to height', 'fit-height'));
   scaling.add(new Option('Fit to one page', 'fit-page'));
   scaling.value = typeof previous?.scale === 'string' ? previous.scale : 'fixed';
   const scale = input(typeof previous?.scale === 'number' ? String(previous.scale) : '100', '100');
@@ -247,7 +248,10 @@ export function showPrintDialog(
     try {
       check();
       const mode = scaling.value;
-      const percentage = mode === 'fit-width' || mode === 'fit-page' ? mode : Number(scale.value);
+      const percentage =
+        mode === 'fit-width' || mode === 'fit-height' || mode === 'fit-page'
+          ? mode
+          : Number(scale.value);
       assert(
         typeof percentage === 'string' || (percentage >= 60 && percentage <= 150),
         'INVALID_ARGUMENT',

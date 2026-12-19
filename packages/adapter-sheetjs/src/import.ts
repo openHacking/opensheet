@@ -472,17 +472,16 @@ function convertSheetJS(
         severity: 'info',
         sheetId: sh.id,
       });
-      if (print.scale === 'fit-width' || print.scale === 'fit-page')
+      if (typeof print.scale === 'string')
         add(r, {
-          code:
-            print.scale === 'fit-page'
-              ? 'XLSX_PRINT_FIT_PAGE_APPROXIMATED'
-              : 'XLSX_PRINT_FIT_WIDTH_APPROXIMATED',
+          code: `XLSX_PRINT_${print.scale.toUpperCase().replace('-', '_')}_APPROXIMATED`,
           feature: 'worksheet-print',
           message:
             print.scale === 'fit-page'
               ? 'Fit to one page imported. Other editors may scale differently'
-              : 'Fit to width imported. Other editors may scale or paginate differently',
+              : print.scale === 'fit-height'
+                ? 'Fit to height imported. Other editors may scale or paginate differently'
+                : 'Fit to width imported. Other editors may scale or paginate differently',
           action: 'approximated',
           severity: 'warning',
           sheetId: sh.id,

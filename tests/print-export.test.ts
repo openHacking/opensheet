@@ -166,6 +166,24 @@ describe('paginated print export', () => {
     );
   });
 
+  it('fits the height without shrinking wide data onto a single column group', () => {
+    const file = createWorkbookFile({ sheets: [{ name: 'Schedule', rows: 600, columns: 20 }] });
+    const sheetId = file.sheets[0].id;
+    const layout = {
+      scale: 'fit-height',
+      repeatColumns: [0, 1],
+      rowBreaks: [20],
+      columnBreaks: [4],
+    } as const;
+    const { report } = exportPrint(file, { sheetId, range: 'B1:R55', layout });
+    expect(report.scale).toBeCloseTo((992 / (55 * 24)) * 100);
+    expect(report.pages).toBe(3);
+    expect(exportPrint(file, { sheetId, range: 'B1:R23', layout }).report.scale).toBe(100);
+    expect(() => exportPrint(file, { sheetId, range: 'B1:R600', layout })).toThrow(
+      /Fit to height would make the printout too small/,
+    );
+  });
+
   it('uses the saved legacy filter against formatted values', async () => {
     const book = await createWorkbook({ sheets: [{ name: 'Orders', rows: 5, columns: 4 }] });
     try {

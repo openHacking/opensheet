@@ -39,7 +39,7 @@ export type PrintReport = {
 };
 
 const maxPrintCharacters = 16 * 1024 * 1024;
-const minSinglePageScale = 0.1;
+const minFitHeightScale = 0.1;
 
 function printRowVisibility(book: FileReader<NativeWorkbookFile>, sheetId: string) {
   const { filter, rowOrder } = book.sheetData(sheetId);
@@ -229,12 +229,13 @@ export function exportPrint(file: NativeWorkbookFile, options: PrintOptions) {
     const { width, height } = printPaper(layout);
     const scaleOption = layout.scale ?? 100;
     const fitPage = scaleOption === 'fit-page';
+    const fitHeight = fitPage || scaleOption === 'fit-height';
     assert(
-      fitPage ||
+      fitHeight ||
         scaleOption === 'fit-width' ||
         (typeof scaleOption === 'number' && scaleOption >= 60 && scaleOption <= 150),
       'INVALID_ARGUMENT',
-      'Print scale must be from 60 to 150 percent, fit-width, or fit-page',
+      'Print scale must be from 60 to 150 percent, fit-width, fit-height, or fit-page',
     );
     const rowVisible = printRowVisibility(book, sheetId);
     const rowAxis = printAxis(
@@ -315,13 +316,13 @@ export function exportPrint(file: NativeWorkbookFile, options: PrintOptions) {
         hasFooter ? Math.max(bottom, footerOffset + bandHeight) : bottom,
       ] as const;
     };
-    let scale: number;
+    let scale = 1;
     if (typeof scaleOption === 'number') scale = scaleOption / 100;
-    else {
+    else if (fitPage || scaleOption === 'fit-width') {
       const columnSize = totalPrintSize(colAxis.titles) + totalPrintSize(colAxis.body);
       scale = Math.min(1, contentWidth / Math.max(1, columnSize));
     }
-    if (fitPage) {
+    if (fitHeight) {
       const rowSize = totalPrintSize(rowAxis.titles) + totalPrintSize(rowAxis.body);
       const fits = (candidate: number) => {
         const [above, below] = verticalPadding(candidate);
@@ -330,8 +331,7 @@ export function exportPrint(file: NativeWorkbookFile, options: PrintOptions) {
       // A scaled header or footer can start reserving space as the scale increases.
       // Feasibility is monotonic even across that boundary.
       if (!fits(scale)) {
-        let lower =
-          scale >= minSinglePageScale && fits(minSinglePageScale) ? minSinglePageScale : 0;
+        let lower = scale >= minFitHeightScale && fits(minFitHeightScale) ? minFitHeightScale : 0;
         let upper = scale;
         for (let i = 0; i < 36; i++) {
           const middle = (lower + upper) / 2;
@@ -357,13 +357,15 @@ export function exportPrint(file: NativeWorkbookFile, options: PrintOptions) {
           : 'Print margins leave no space on the selected paper',
     );
     assert(
-      scale >= (fitPage ? minSinglePageScale : 0.6),
+      scale >= (fitHeight ? minFitHeightScale : 0.6),
       'LIMIT_EXCEEDED',
       fitPage
         ? 'Fit to one page would make the printout too small'
-        : 'Fit to width would make the printout too small',
+        : fitHeight
+          ? 'Fit to height would make the printout too small'
+          : 'Fit to width would make the printout too small',
     );
-    if (fitPage) {
+    if (fitHeight) {
       rowAxis.breaks = [];
       colAxis.breaks = [];
     }
