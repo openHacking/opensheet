@@ -1,0 +1,112 @@
+{
+  "openpyxlVersion": "3.1.5",
+  "calcVersion": "LibreOfficeDev 26.8.0.0.alpha0 2c87e51eeaa2b413ff4ae097b2705eea1995d8e5",
+  "sha256": {
+    "edited-calc.xlsx": "5cf42933ff96beac451a414410289c6b8cee40c78830a78f84c7281ed96c13c5",
+    "edited.xlsx": "713266cebc715c7ca37516ceb2c0eddd8fb774a82f91f8de99e58f5b4cb6c6f1",
+    "source-calc.xlsx": "db3865cf8f0712866eb19bd4f8617266a244722137476da68f1646b1ef44c525",
+    "source.xlsx": "092dd91af29540b0f30073aa0ea26d25b0407b3df467855f2684becfbdeb3748",
+    "unhide-menu.png": "57b0baf8272639aaf5b4293d84a75bb01c24b5be596f7c3dff773c82c01bee85"
+  },
+  "workbooks": {
+    "edited-calc.xlsx": {
+      "sheetNames": ["Rates", "Report", "Notes"],
+      "states": {
+        "Rates": "hidden",
+        "Report": "visible",
+        "Notes": "hidden"
+      },
+      "activeSheet": "Report",
+      "bookViews": [
+        {
+          "showHorizontalScroll": "true",
+          "showVerticalScroll": "true",
+          "showSheetTabs": "true",
+          "xWindow": "0",
+          "yWindow": "0",
+          "windowWidth": "16384",
+          "windowHeight": "8192",
+          "tabRatio": "600",
+          "firstSheet": "1",
+          "activeTab": "1"
+        }
+      ],
+      "ratesA1": 17,
+      "reportB2Formula": "=Rates!A1*2",
+      "reportB2CachedValue": 34,
+      "notesA1": "Internal notes"
+    },
+    "edited.xlsx": {
+      "sheetNames": ["Rates", "Report", "Notes"],
+      "states": {
+        "Rates": "veryHidden",
+        "Report": "visible",
+        "Notes": "hidden"
+      },
+      "activeSheet": "Report",
+      "bookViews": [
+        {
+          "firstSheet": "1",
+          "activeTab": "1"
+        }
+      ],
+      "ratesA1": 17,
+      "reportB2Formula": "=Rates!A1*2",
+      "reportB2CachedValue": null,
+      "notesA1": "Internal notes"
+    },
+    "source-calc.xlsx": {
+      "sheetNames": ["Rates", "Report", "Notes"],
+      "states": {
+        "Rates": "hidden",
+        "Report": "visible",
+        "Notes": "hidden"
+      },
+      "activeSheet": "Report",
+      "bookViews": [
+        {
+          "showHorizontalScroll": "true",
+          "showVerticalScroll": "true",
+          "showSheetTabs": "true",
+          "xWindow": "0",
+          "yWindow": "0",
+          "windowWidth": "16384",
+          "windowHeight": "8192",
+          "tabRatio": "600",
+          "firstSheet": "1",
+          "activeTab": "1"
+        }
+      ],
+      "ratesA1": 17,
+      "reportB2Formula": "=Rates!A1*2",
+      "reportB2CachedValue": 34,
+      "notesA1": "Internal notes"
+    },
+    "source.xlsx": {
+      "sheetNames": ["Rates", "Report", "Notes"],
+      "states": {
+        "Rates": "veryHidden",
+        "Report": "visible",
+        "Notes": "hidden"
+      },
+      "activeSheet": "Report",
+      "bookViews": [
+        {
+          "visibility": "visible",
+          "minimized": "0",
+          "showHorizontalScroll": "1",
+          "showVerticalScroll": "1",
+          "showSheetTabs": "1",
+          "tabRatio": "600",
+          "firstSheet": "0",
+          "activeTab": "1",
+          "autoFilterDateGrouping": "1"
+        }
+      ],
+      "ratesA1": 17,
+      "reportB2Formula": "=Rates!A1*2",
+      "reportB2CachedValue": null,
+      "notesA1": "Internal notes"
+    }
+  }
+}

@@ -456,6 +456,7 @@ IDBObjectStore.prototype.put = function(...args) {
             ['showGridLines', 'setGridLinesVisible', false, true],
             ['showFormulas', 'setFormulasVisible', true, false],
             ['showZeros', 'setZerosVisible', false, true],
+            ['veryHidden', 'setHidden', 'veryHidden', false],
           ]) {
             viewCompatibility[field] = await checkMetadataCompatibility(
               field,
@@ -817,6 +818,7 @@ IDBObjectStore.prototype.put = function(...args) {
             showGridLines: false,
             showFormulas: true,
             showZeros: false,
+            veryHidden: true,
           }).map(([field, settings]) => [field, { ...expectedCompatibility, settings }]),
         ),
         `${engine}: saved worksheet views and old-reader rollback`,

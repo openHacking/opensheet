@@ -1,0 +1,213 @@
+{
+  "scope": "Local macOS arm64 release compatibility rehearsal",
+  "node": "v22.19.0",
+  "startedAt": "2026-12-19T20:47:57.799Z",
+  "source": {
+    "algorithm": "sha256-path-length-content-v1",
+    "files": 519,
+    "sha256": "41a263e98aca4669cc77dee127fa35f2f50128617694c166a8f1feb5dfadbb56"
+  },
+  "archives": [
+    {
+      "file": "adapter-sheetjs.tgz",
+      "sha256": "96cf94233bf4787b7d2bf2352ab0c157535d14033b107de2ec47c87128d965af",
+      "version": "0.2.0-dev.0"
+    },
+    {
+      "file": "core.tgz",
+      "sha256": "34b3f8135e7cece4abd5e23004f230a9414f1de91ebcac7fe19f02cec4915522",
+      "version": "0.2.0-dev.0"
+    },
+    {
+      "file": "formats.tgz",
+      "sha256": "62e9ea9fcdd29ecaa3446fc4b79845a9fe6909bb9a6a3d11d10542b9dc2aab56",
+      "version": "0.2.0-dev.0"
+    },
+    {
+      "file": "formula.tgz",
+      "sha256": "00c4a1e6fc324921bd9a332aa5c2c35eca883a3a3be4bc641f634c6543a96275",
+      "version": "0.2.0-dev.0"
+    },
+    {
+      "file": "opensheet.tgz",
+      "sha256": "75c7463c6bc11e7a8f8ada682d29110564692d67db20ffaa77103d3019617615",
+      "version": "0.2.0-dev.0"
+    },
+    {
+      "file": "plugin-sdk.tgz",
+      "sha256": "81b04bf874e866cf1627a5a1c0a1b7156e04d94ed0b740ec220314b32803440f",
+      "version": "0.2.0-dev.0"
+    },
+    {
+      "file": "react.tgz",
+      "sha256": "3b319e6605fe7673a9e03fbfd20219ad89753f1553f6af82429e771a02909668",
+      "version": "0.2.0-dev.0"
+    },
+    {
+      "file": "renderer.tgz",
+      "sha256": "ca62a43c8bd330742901b97e4613937eda1f94d2b6cb87ec961d83b0e91d892f",
+      "version": "0.2.0-dev.0"
+    },
+    {
+      "file": "testing.tgz",
+      "sha256": "7220ceaf0ba33171b2ea2085ec04b510d5ef533a6fbb4ede1c5b19d9ab84bba9",
+      "version": "0.2.0-dev.0"
+    },
+    {
+      "file": "vue.tgz",
+      "sha256": "22b4a292879d9a7f0a5cfc88b24b140646c7da2e741cbe7b0077980b46b8e1d2",
+      "version": "0.2.0-dev.0"
+    }
+  ],
+  "reviewedAPI": {
+    "file": "api-surface-0.1.1-to-0.2.0-dev.0-2026-12-20-very-hidden.json",
+    "sha256": "3a05a370cdb329ff8c4c53cc42b5b63474f102520ceb81279ae8637c30d68fdb"
+  },
+  "installedContract": {
+    "manifestSha256": "1fc4e976fe8e4a2a248b5e43bc382e82fec404a6d1d66ce2466b75b7fb5a5ef0",
+    "schemaHashes": {
+      "schemas/workbook.schema.json": "ad715f59aeda9da503d01865dd6aabcdadacc1a6d812da2e3784ec83d0d72e25",
+      "schemas/workbook-validation.schema.json": "c253ae1719ccc64780fcbdc638f131a22a1ec7387e00df7a413f96d51ec902d6",
+      "schemas/workbook-conditional.schema.json": "a5fd11525c28bc9b9e16fbecd9834963ac40ea4792f24bdff8b3b26fe204317c",
+      "schemas/workbook-named-ranges.schema.json": "9094661968a0f1b6ca70003ec8e037c06609d7a64a29773e643c501df7ebb49d",
+      "schemas/commands.schema.json": "ee40ef209e4f9f529a591a93ac52bc01f7e72b221e66b8cb57a430d2aa2edb15"
+    },
+    "commands": 41,
+    "sheetMethods": 17,
+    "importedPackages": 10,
+    "typescript": "passed"
+  },
+  "historical": {
+    "publishedVersion": "0.1.1",
+    "publishedCoreSha256": "335770053ca5be85497d7fa1373d7e2e0e195009a9aa9aeba2dfc5f070e8bf3a",
+    "candidate": {
+      "coreSha256": "34b3f8135e7cece4abd5e23004f230a9414f1de91ebcac7fe19f02cec4915522",
+      "formulaSha256": "00c4a1e6fc324921bd9a332aa5c2c35eca883a3a3be4bc641f634c6543a96275"
+    },
+    "reportSha256": "ef25d02685469e43d9b54b61b7ccad6c186f16ac7100acfe097a45356b68fe44",
+    "finishedAt": "2026-12-19T20:48:40.279Z",
+    "results": [
+      {
+        "engine": "chromium",
+        "browser": "153.0.8010.12",
+        "veryHidden": {
+          "schema": 3,
+          "osb": "OSB\u0003",
+          "settings": true,
+          "rejected": {
+            "json": "INVALID_ARGUMENT",
+            "binary": "INVALID_ARGUMENT"
+          },
+          "storesUnchanged": true,
+          "revisionUnchanged": true,
+          "value": "before",
+          "redo": true,
+          "redone": "after",
+          "afterClearing": {
+            "json": [
+              [
+                7,
+                5,
+                12
+              ]
+            ],
+            "binary": [
+              [
+                7,
+                5,
+                12
+              ]
+            ]
+          }
+        }
+      },
+      {
+        "engine": "firefox",
+        "browser": "155.0",
+        "veryHidden": {
+          "schema": 3,
+          "osb": "OSB\u0003",
+          "settings": true,
+          "rejected": {
+            "json": "INVALID_ARGUMENT",
+            "binary": "INVALID_ARGUMENT"
+          },
+          "storesUnchanged": true,
+          "revisionUnchanged": true,
+          "value": "before",
+          "redo": true,
+          "redone": "after",
+          "afterClearing": {
+            "json": [
+              [
+                7,
+                5,
+                12
+              ]
+            ],
+            "binary": [
+              [
+                7,
+                5,
+                12
+              ]
+            ]
+          }
+        }
+      },
+      {
+        "engine": "webkit",
+        "browser": "26.6",
+        "veryHidden": {
+          "schema": 3,
+          "osb": "OSB\u0003",
+          "settings": true,
+          "rejected": {
+            "json": "INVALID_ARGUMENT",
+            "binary": "INVALID_ARGUMENT"
+          },
+          "storesUnchanged": true,
+          "revisionUnchanged": true,
+          "value": "before",
+          "redo": true,
+          "redone": "after",
+          "afterClearing": {
+            "json": [
+              [
+                7,
+                5,
+                12
+              ]
+            ],
+            "binary": [
+              [
+                7,
+                5,
+                12
+              ]
+            ]
+          }
+        }
+      }
+    ]
+  },
+  "finishedAt": "2026-12-19T20:51:27.433Z",
+  "browserConsumers": {
+    "framework": {
+      "casesPassed": 18,
+      "reportSha256": "42be4451f9bd4255c25a671f5544fd701efb832537eb80f6041639f25eb4a0a6"
+    },
+    "esbuild": {
+      "casesPassed": 3,
+      "reportSha256": "4872ecfe94e7d0264d4781b8ff80d0dd1482ab892a8b09b54889f0190e4c356e"
+    },
+    "vite": {
+      "casesPassed": 3,
+      "reportSha256": "1f637315172a3dfcacf1aa5cb124ace019cffd17d24afcccf031447fe2ddf5c5"
+    },
+    "lazy-xlsx": {
+      "casesPassed": 3,
+      "reportSha256": "b1f461c3bed9d30e7715c7af894d9543870dc15973c2511ddef6e12791184469"
+    }
+  }
+}

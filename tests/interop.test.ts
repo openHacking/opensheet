@@ -100,6 +100,56 @@ it('reports formula view loss when worksheet XML cannot be written', () => {
   );
 });
 
+it('retains visible, hidden and very hidden sheets through both XLSX export paths', () => {
+  const source = readFileSync('benchmarks/xlsx-worksheet-visibility-2026-12-20/source.xlsx');
+  const options = { sheetStubs: true, bookFiles: true };
+  const strict = { unsupported: 'strict' } as const;
+  const { file, report } = fromSheetJS(XLSX.read(source, options), strict);
+  expect(file.sheets.map(({ name, hidden, veryHidden }) => [name, hidden, veryHidden])).toEqual([
+    ['Rates', true, true],
+    ['Report', false, undefined],
+    ['Notes', true, undefined],
+  ]);
+  expect(report.issues).toContainEqual(
+    expect.objectContaining({ code: 'XLSX_VERY_HIDDEN_SHEET_IMPORTED', action: 'preserved' }),
+  );
+  const object = toSheetJS(file);
+  const binary = writeXlsx(file, XLSX);
+  expect(object.workbook.Workbook.Sheets.map((sheet: { Hidden: number }) => sheet.Hidden)).toEqual([
+    2, 0, 1,
+  ]);
+  for (const converted of [object, binary])
+    expect(converted.report.issues).toContainEqual(
+      expect.objectContaining({ code: 'XLSX_VERY_HIDDEN_SHEET_EXPORTED', action: 'preserved' }),
+    );
+  for (const input of [object.workbook, XLSX.read(binary.bytes, options)]) {
+    const imported = fromSheetJS(input, strict).file;
+    expect(imported.sheets[0]).toMatchObject({ hidden: true, veryHidden: true });
+    const reader = new FileReader(imported);
+    try {
+      expect(reader.getSheetById(imported.sheets[1].id)?.range('B2').getValues()).toEqual([[34]]);
+    } finally {
+      reader.dispose();
+    }
+  }
+  const clean = createWorkbookFile({ sheets: [{ name: 'Rates' }, { name: 'Report' }] });
+  Object.assign(clean.sheets[0], { hidden: true, veryHidden: true });
+  expect(toSheetJS(clean, strict).workbook.Workbook.Sheets[0].Hidden).toBe(2);
+  const strictExport = writeXlsx(clean, XLSX, strict);
+  expect(
+    fromSheetJS(XLSX.read(strictExport.bytes, options), strict).file.sheets[0].veryHidden,
+  ).toBe(true);
+
+  const saved = readFileSync('benchmarks/xlsx-worksheet-visibility-2026-12-20/edited-calc.xlsx');
+  const calc = fromSheetJS(XLSX.read(saved, options)).file;
+  expect(calc.sheets[0].hidden).toBe(true);
+  expect(calc.sheets[0].veryHidden).toBeUndefined();
+
+  const parsed = XLSX.read(source, options);
+  parsed.Workbook!.Sheets![1].Hidden = 2;
+  expect(() => fromSheetJS(parsed, strict)).toThrow('At least one sheet must be visible');
+});
+
 it('round-trips zero visibility with frozen panes, gridlines and formula view', () => {
   const bytes = readFileSync('benchmarks/xlsx-worksheet-zero-view-2026-12-20/source.xlsx');
   const options = { bookFiles: true, sheetStubs: true };

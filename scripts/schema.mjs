@@ -95,6 +95,8 @@ writeFileSync(
       'getConditionalStyles',
       'getTabColor',
       'setTabColor',
+      'getVisibility',
+      'setHidden',
       'getGridLinesVisible',
       'setGridLinesVisible',
       'getFormulasVisible',

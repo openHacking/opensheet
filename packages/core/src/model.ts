@@ -117,13 +117,18 @@ export function validateSnapshot(input: unknown): WorkbookSnapshot {
   return s;
 }
 export function validateSheetCollection(
-  sheets: readonly Pick<SheetSnapshot, 'id' | 'name' | 'hidden'>[],
+  sheets: readonly Pick<SheetSnapshot, 'id' | 'name' | 'hidden' | 'veryHidden'>[],
 ): void {
   assert(
     new Set(sheets.map((sh) => sh.id)).size === sheets.length &&
       new Set(sheets.map((sh) => sh.name.toLowerCase())).size === sheets.length,
     'INVALID_ARGUMENT',
     'Duplicate sheet id/name',
+  );
+  assert(
+    sheets.every((sh) => !sh.veryHidden || sh.hidden),
+    'INVALID_ARGUMENT',
+    'Very hidden sheets must also be marked hidden',
   );
   assert(
     sheets.some((sh) => !sh.hidden),

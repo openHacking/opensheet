@@ -534,7 +534,19 @@ function convertSheetJS(
         });
     }
     if (nativeFilter) sh.filter = nativeFilter;
-    sh.hidden = !!input.Workbook?.Sheets?.[index]?.Hidden;
+    const hidden = input.Workbook?.Sheets?.[index]?.Hidden;
+    sh.hidden = !!hidden;
+    if (hidden === 2) {
+      sh.veryHidden = true;
+      add(r, {
+        code: 'XLSX_VERY_HIDDEN_SHEET_IMPORTED',
+        feature: 'worksheet-visibility',
+        message: 'Very hidden worksheet imported',
+        action: 'preserved',
+        severity: 'info',
+        sheetId: sh.id,
+      });
+    }
     snapshot.sheets.push(sh);
     if (structure) reportWorksheetStructure(r, structure, sh.id);
     const baseStyle = baseStyles.get(name);

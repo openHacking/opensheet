@@ -400,7 +400,7 @@ export class WorkbookActions {
     const sheet = ctx?.book.getSheetById(id);
     if (!ctx || !sheet || this.host.preserveFocus()) return;
     const sheets = ctx.book.getSheets();
-    const hidden = sheets.filter(({ id }) => ctx.book.sheetData(id).hidden);
+    const hidden = sheets.filter((sheet) => sheet.getVisibility() === 'hidden');
     const visible = sheets.flatMap((sheet, index) =>
       ctx.book.sheetData(sheet.id).hidden ? [] : [{ id: sheet.id, index }],
     );

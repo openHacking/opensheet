@@ -69,13 +69,15 @@ The named-range lookup review adds `Workbook.resolveNamedRange` and records the 
 
 The review at `420937c` records the optional range read signal, search visibility and formula-text options, and Paste Special transpose and skip-blanks options. It also records the formula package’s SWITCH export and evaluation metadata. The published baseline, package versions, export paths and peer ranges are unchanged from the named-range lookup review. [Earlier reviewed report](../benchmarks/api-surface-0.1.1-to-0.2.0-dev.0-420937c.json).
 
-The December 20 review records 155 added names and 43 changed declarations against 0.1.1, counting re-exports. Since the `420937c` review, the declarations add worksheet tab and view methods, four print schemas, the default print margin and SUMPRODUCT support. Worksheet metadata and command schemas include the new settings. The public declaration comparison also records an internal worksheet visibility helper and a change in the emitted ordering of the vertical-alignment union. The historical archive pins, export paths and peer ranges match the earlier review. [Current reviewed report](../benchmarks/api-surface-0.1.1-to-0.2.0-dev.0-2026-12-20-worksheet-views.json).
+The December 20 review records 155 added names and 43 changed declarations against 0.1.1, counting re-exports. Since the `420937c` review, the declarations add worksheet tab and view methods, four print schemas, the default print margin and SUMPRODUCT support. Worksheet metadata and command schemas include the new settings. The public declaration comparison also records an internal worksheet visibility helper and a change in the emitted ordering of the vertical-alignment union. The historical archive pins, export paths and peer ranges match the earlier review. [Worksheet view review](../benchmarks/api-surface-0.1.1-to-0.2.0-dev.0-2026-12-20-worksheet-views.json).
+
+The very-hidden worksheet review adds a visibility getter and extends the hide command to preserve the third state. The published archive pins, package versions, export paths and peer ranges match the worksheet view review. The installed consumer checks the two sheet methods and generated workbook schemas. The historical fixture verifies old-reader rejection and successful reexport after clearing the state. [Current reviewed report](../benchmarks/api-surface-0.1.1-to-0.2.0-dev.0-2026-12-20-very-hidden.json) · [Local rehearsal](../benchmarks/release-very-hidden-2026-12-20.json).
 
 Run the same gate after building from the repository root.
 
 ```sh
 node scripts/release-pack-acceptance.mjs benchmarks/NEW_RELEASE.json \
-  --api-review=benchmarks/api-surface-0.1.1-to-0.2.0-dev.0-2026-12-20-worksheet-views.json
+  --api-review=benchmarks/api-surface-0.1.1-to-0.2.0-dev.0-2026-12-20-very-hidden.json
 ```
 
 To review intentional changes, pack the new candidate into a fresh archive directory. Record the comparison to a new file using the existing report's published digest pins.
@@ -114,7 +116,7 @@ The workspace CI job runs the historical workbook rehearsal against the same can
 
 Chromium, Firefox and WebKit exercise one historical workbook per engine. The checks cover values, cross-sheet formulas, formatting and history on upgrade, guarded copy to schema 6, transactional aborts, rejection of schema-6 JSON and OSB6 by the old reader, and rollback by reopening the retained source with undo and redo. Physical crashes and in-place downgrades remain outside this gate. [Fixture and assertions](../scripts/historical-upgrade-acceptance.mjs).
 
-The worksheet metadata cases cover saved print settings and, independently, a tab color, hidden gridlines, formula display and hidden zero values. The candidate verifies each schema-3 JSON and OSB3 backup. Published 0.1.1 rejects each import with `INVALID_ARGUMENT` and preserves the target's IndexedDB records, revision, value and redo. Clearing the tested property in the candidate and exporting fresh backups lets 0.1.1 import the data again from both formats. Keep the original backup to retain the worksheet settings. [Native format policy](adr/0001-native-format-versions.md).
+The worksheet metadata cases cover saved print settings and, independently, a tab color, hidden gridlines, formula display, hidden zero values and very hidden visibility. The candidate verifies each schema-3 JSON and OSB3 backup. Published 0.1.1 rejects each import with `INVALID_ARGUMENT` and preserves the target's IndexedDB records, revision, value and redo. Clearing the tested property in the candidate and exporting fresh backups lets 0.1.1 import the data again from both formats. Keep the original backup to retain the worksheet settings. [Native format policy](adr/0001-native-format-versions.md).
 
 From the repository root, build the workspace and install the Playwright browsers before running the gate with a fresh report path.
 
@@ -122,7 +124,7 @@ From the repository root, build the workspace and install the Playwright browser
 pnpm build
 pnpm exec playwright install chromium firefox webkit
 node scripts/release-pack-acceptance.mjs benchmarks/NEW_RELEASE.json \
-  --api-review=benchmarks/api-surface-0.1.1-to-0.2.0-dev.0-2026-12-20-worksheet-views.json \
+  --api-review=benchmarks/api-surface-0.1.1-to-0.2.0-dev.0-2026-12-20-very-hidden.json \
   --historical-upgrade
 ```
 
@@ -172,7 +174,7 @@ Use `--release-evidence` to carry the named build report, installed consumer rep
 pnpm build
 node scripts/clean-build-acceptance.mjs benchmarks/NEW_CLEAN.json --commit=REF
 node scripts/release-pack-acceptance.mjs benchmarks/NEW_CONSUMER.json \
-  --api-review=benchmarks/api-surface-0.1.1-to-0.2.0-dev.0-2026-12-20-worksheet-views.json \
+  --api-review=benchmarks/api-surface-0.1.1-to-0.2.0-dev.0-2026-12-20-very-hidden.json \
   --historical-upgrade --browser-consumers
 node scripts/create-candidate-artifacts.mjs artifacts/NEW_CANDIDATE \
   benchmarks/NEW_CLEAN.json benchmarks/NEW_CONSUMER.json --release-evidence

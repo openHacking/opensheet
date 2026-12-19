@@ -108,6 +108,7 @@ export const sheetSchema = z.object({
     .regex(/^#[\da-fA-F]{6}$/)
     .optional(),
   hidden: z.boolean(),
+  veryHidden: z.literal(true).optional(),
 });
 export const snapshotSchema = z.object({
   schemaVersion: z.literal(3),

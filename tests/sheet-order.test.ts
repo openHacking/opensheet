@@ -3,6 +3,54 @@ import * as XLSX from 'xlsx';
 import { writeXlsx } from '@opensheetjs/adapter-sheetjs';
 import { createWorkbook } from '@opensheetjs/core';
 
+it('validates and preserves very hidden worksheets through history and native backups', async () => {
+  const book = await createWorkbook({ sheets: [{ name: 'Rates' }, { name: 'Report' }] });
+  try {
+    const [rates, report] = book.getSheets();
+    await rates.range('A1').setValues([[17]]);
+    await report.range('B2').setFormulas([['Rates!A1*2']]);
+    await rates.setHidden(true);
+    await rates.setHidden('veryHidden');
+    expect(rates.getVisibility()).toBe('veryHidden');
+    expect(await report.range('B2').getValues()).toEqual([[34]]);
+    await expect(report.setHidden('veryHidden')).rejects.toThrow(
+      'Cannot hide the last visible sheet',
+    );
+    expect(await book.undo()).toBe(true);
+    expect(rates.getVisibility()).toBe('hidden');
+    const revision = book.revision;
+    await expect(rates.setHidden(true)).resolves.toBeUndefined();
+    expect(book.revision).toBe(revision);
+    expect(await book.redo()).toBe(true);
+
+    const parts: BlobPart[] = [];
+    for await (const part of book.streamBinary()) parts.push(part as BlobPart);
+    const restored = await createWorkbook();
+    try {
+      await restored.importBinary(new Blob(parts));
+      expect(restored.getSheetByName('Rates')?.getVisibility()).toBe('veryHidden');
+      const json = await book.toNativeJSON();
+      await restored.importJSON(json);
+      expect(restored.getSheetByName('Rates')?.getVisibility()).toBe('veryHidden');
+      json.sheets[0].hidden = false;
+      const revision = restored.revision;
+      await expect(restored.importJSON(json)).rejects.toThrow(
+        'Very hidden sheets must also be marked hidden',
+      );
+      expect(restored.revision).toBe(revision);
+      expect(restored.getSheetByName('Rates')?.getVisibility()).toBe('veryHidden');
+    } finally {
+      await restored.deleteStorage();
+    }
+
+    await rates.setHidden(false);
+    expect(rates.getVisibility()).toBe('visible');
+    expect(book.sheetData(rates.id).veryHidden).toBeUndefined();
+  } finally {
+    await book.deleteStorage();
+  }
+});
+
 it('stores the formula view independently of calculated values and skips no-op writes', async () => {
   const book = await createWorkbook({ sheets: [{ name: 'Summary' }, { name: 'Rates' }] });
   try {

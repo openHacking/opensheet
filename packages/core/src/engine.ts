@@ -3610,7 +3610,10 @@ export class Engine {
           continue;
         }
         if (command.type === 'core.sheet.visibility') {
-          const { sheetId, hidden } = command.payload as { sheetId: string; hidden: boolean };
+          const { sheetId, hidden } = command.payload as {
+            sheetId: string;
+            hidden: boolean | 'veryHidden';
+          };
           if (setSheetVisibility(metadata.snapshot, sheetId, hidden)) metadataDirty = true;
           continue;
         }

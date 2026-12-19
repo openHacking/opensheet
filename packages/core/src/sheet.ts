@@ -124,7 +124,12 @@ export class Sheet {
       payload: { sheetId: this.id, axis, index, ...props },
     });
   }
-  setHidden(hidden: boolean) {
+  getVisibility(): 'visible' | 'hidden' | 'veryHidden' {
+    const sheet = this.workbook.sheetData(this.id);
+    if (sheet.veryHidden) return 'veryHidden';
+    return sheet.hidden ? 'hidden' : 'visible';
+  }
+  setHidden(hidden: boolean | 'veryHidden') {
     return this.workbook.execute({
       type: 'core.sheet.visibility',
       payload: { sheetId: this.id, hidden },

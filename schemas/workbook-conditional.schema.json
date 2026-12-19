@@ -749,6 +749,10 @@
           "hidden": {
             "type": "boolean"
           },
+          "veryHidden": {
+            "type": "boolean",
+            "const": true
+          },
           "rows": {
             "type": "object",
             "properties": {

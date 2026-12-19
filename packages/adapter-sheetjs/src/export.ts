@@ -267,7 +267,16 @@ export function buildSheetJS(
       });
     workbook.SheetNames.push(sh.name);
     workbook.Sheets[sh.name] = ws;
-    workbook.Workbook.Sheets.push({ name: sh.name, Hidden: sh.hidden ? 1 : 0 });
+    workbook.Workbook.Sheets.push({ name: sh.name, Hidden: sh.veryHidden ? 2 : sh.hidden ? 1 : 0 });
+    if (sh.veryHidden)
+      add(r, {
+        code: 'XLSX_VERY_HIDDEN_SHEET_EXPORTED',
+        feature: 'worksheet-visibility',
+        message: 'Very hidden worksheet retained in XLSX',
+        action: 'preserved',
+        severity: 'info',
+        sheetId: id,
+      });
     if (unsupportedXlsxSheetName(sh.name))
       add(r, {
         code: 'XLSX_SHEET_NAME_BLOCKED',

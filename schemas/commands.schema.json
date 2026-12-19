@@ -3625,6 +3625,10 @@
                 },
                 "hidden": {
                   "type": "boolean"
+                },
+                "veryHidden": {
+                  "type": "boolean",
+                  "const": true
                 }
               },
               "required": [
@@ -3729,7 +3733,15 @@
               "type": "string"
             },
             "hidden": {
-              "type": "boolean"
+              "anyOf": [
+                {
+                  "type": "boolean"
+                },
+                {
+                  "type": "string",
+                  "const": "veryHidden"
+                }
+              ]
             }
           },
           "required": [

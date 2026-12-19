@@ -181,6 +181,8 @@ Use `sheet.setFormulasVisible(true)` to display formula text on the canvas and i
 
 `sheet.setHidden(hidden)` changes worksheet visibility in one undoable command. The equivalent command is `{ type: 'core.sheet.visibility', payload: { sheetId, hidden } }`. The Worker checks that at least one sheet is visible at every step of a transaction. An unchanged visibility setting preserves the revision and redo history. Hidden sheets remain accessible through the workbook API and can still be referenced in formulas. Show the sheet before navigating to it in the editor. The tab menu can hide a sheet or restore one by name. If the active sheet is hidden, the editor opens the first visible sheet in workbook order.
 
+Use `sheet.getVisibility()` to read `'visible'`, `'hidden'` or `'veryHidden'`. Set `sheet.setHidden('veryHidden')` to keep a worksheet out of the tab menu's list of sheets that can be shown. Calling `setHidden(true)` converts it to ordinary hidden, and `setHidden(false)` makes it visible. Formulas and workbook API reads can still access very hidden sheets. Native JSON and binary backups and XLSX preserve this state.
+
 Subscriptions registered through the scoped workbook are removed when its transaction finishes, including on failure. Register on the parent workbook for notifications that must outlive the transaction.
 
 ```ts

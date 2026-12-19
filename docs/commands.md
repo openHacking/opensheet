@@ -64,7 +64,7 @@ Directional fill keeps the source stripe intact, copies inputs, direct styles an
 | `core.sheet.add` | Appends a sheet. Its ID and case-insensitive name must be unique or the command gives `INVALID_ARGUMENT`. Initial cells use physical IDs and are subject to the command working-set limits. Prefer `addSheet()` for an empty sheet. |
 | `core.sheet.remove` | Removes the sheet and updates references. Removing the last visible sheet gives `INVALID_ARGUMENT`. |
 | `core.sheet.move` | Sets the sheet's final position in the order, counting hidden sheets. An invalid position gives `INVALID_RANGE`. Moving it to its own position produces no commit. |
-| `core.sheet.visibility` | Hides or restores a worksheet while retaining its data and order. Hiding the last visible sheet gives `INVALID_ARGUMENT`. An unchanged flag produces no commit. |
+| `core.sheet.visibility` | Sets worksheet visibility with `{ sheetId, hidden }`. Use `false` to show, `true` to hide, or `'veryHidden'` to omit the sheet from the tab menu’s show list. Hiding the last visible sheet gives `INVALID_ARGUMENT`. An unchanged state produces no commit. |
 | `core.sheet.tabColor` | Sets a worksheet tab accent using `{ sheetId, color }`. Set `color` to a six-digit RGB hex string or `null` to clear it. An unchanged color produces no commit. |
 | `core.sheet.gridLines` | Sets screen gridline visibility using `{ sheetId, visible }`. The default is visible. An unchanged setting produces no commit. |
 | `core.sheet.zeroView` | Sets numeric zero visibility in the worksheet view using `{ sheetId, visible }`. Zeros are visible by default. An unchanged setting produces no commit. |

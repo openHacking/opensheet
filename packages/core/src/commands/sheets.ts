@@ -23,15 +23,23 @@ export function moveSheetInOrder(order: string[], sheetId: string, index: number
   return true;
 }
 
-export function setSheetVisibility(snapshot: WorkbookSnapshot, id: string, hidden: boolean) {
+export function setSheetVisibility(
+  snapshot: WorkbookSnapshot,
+  id: string,
+  visibility: boolean | 'veryHidden',
+) {
   const sheet = sheetFor(snapshot, id);
-  if (sheet.hidden === hidden) return false;
+  const hidden = visibility !== false;
+  const veryHidden = visibility === 'veryHidden';
+  if (sheet.hidden === hidden && !!sheet.veryHidden === veryHidden) return false;
   assert(
     !hidden || snapshot.sheets.some((candidate) => candidate.id !== id && !candidate.hidden),
     'INVALID_ARGUMENT',
     'Cannot hide the last visible sheet',
   );
   sheet.hidden = hidden;
+  if (veryHidden) sheet.veryHidden = true;
+  else delete sheet.veryHidden;
   return true;
 }
 
