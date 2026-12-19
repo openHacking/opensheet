@@ -45,8 +45,10 @@ for (const [folder, name, quantity, total] of [
       buffer,
     });
     const preview = page.getByRole('dialog', { name: 'Compatibility report' });
-    await expect(preview).toContainText('Worksheet metadata !margins is not preserved');
-    await preview.getByRole('button', { name: 'Import converted workbook' }).click();
+    await expect(preview).toContainText('Worksheet print settings imported');
+    const accept = preview.getByRole('button', { name: 'Import converted workbook' });
+    if (await accept.isVisible()) await accept.click();
+    else await preview.press('Escape');
     await expect(page.getByRole('tab', { name: 'Orders', exact: true })).toBeVisible();
     await expect(page.locator('#save-state')).toHaveText('Imported locally · Saved');
     const imported = await readOrders(page);

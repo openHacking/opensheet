@@ -11,6 +11,91 @@ const fixture = new URL(
   import.meta.url,
 );
 
+test('edits imported print margins and keeps pagination and XLSX settings after reopening', async ({
+  page,
+  browserName,
+}, info) => {
+  await page.goto('/#budget');
+  await expect(page.locator('#scene-title')).toHaveText('Budget Simulator');
+  await page.locator('#file').setInputFiles('benchmarks/xlsx-print-margins-2026-12-20/source.xlsx');
+  const compatibility = page.getByRole('dialog', { name: 'Compatibility report' });
+  await expect(compatibility).toContainText('Worksheet print settings imported');
+  await expect(page.getByRole('tab', { name: 'Margins', exact: true })).toBeVisible();
+  await compatibility.press('Escape');
+
+  const openLayout = async () => {
+    await page.getByRole('tab', { name: 'Code export' }).click();
+    await page.getByRole('button', { name: 'Print layout', exact: true }).click();
+  };
+  const dialog = page.getByRole('dialog', { name: 'Print layout' });
+  const previewLayout = async (name: string) => {
+    const pending = page.waitForEvent('download');
+    await dialog.getByRole('button', { name: 'Download print layout' }).click();
+    const html = info.outputPath(`${name}.html`);
+    await (await pending).saveAs(html);
+    const preview = await page.context().newPage();
+    await preview.goto(pathToFileURL(html).href);
+    return preview;
+  };
+  await openLayout();
+  const left = dialog.getByLabel('Left margin (in)');
+  await expect(left).toHaveValue('0.25');
+  await expect(dialog.getByLabel('Right margin (in)')).toHaveValue('0');
+  const original = await previewLayout('original-margins');
+  await expect(original.locator('.page')).toHaveCount(1);
+  await expect(original.locator('.page')).toHaveCSS('padding-left', '24px');
+  await expect(original.locator('.page')).toHaveCSS('padding-top', '12px');
+  await original.close();
+
+  await openLayout();
+  await left.fill('12');
+  await dialog.getByRole('button', { name: 'Download print layout' }).click();
+  await expect(dialog.getByRole('alert')).toHaveText(
+    'Print margins leave no space on the selected paper',
+  );
+  await left.fill('2.625');
+  await dialog.getByRole('button', { name: 'Save settings' }).click();
+  await expect(dialog).toBeHidden();
+  const { undone, redone } = await page.evaluate(async () => {
+    const app = window.opensheet;
+    const book = app.getWorkbook();
+    const [sheet] = book.getSheets();
+    await book.undo();
+    const undone = sheet.getPrintSettings()?.margins?.left;
+    await book.redo();
+    const redone = sheet.getPrintSettings()?.margins?.left;
+    await app.open(book.id);
+    return { undone, redone };
+  });
+  expect({ undone, redone }).toEqual({ undone: 0.25, redone: 2.625 });
+  await openLayout();
+  await expect(left).toHaveValue('2.625');
+  const edited = await previewLayout('edited-margins');
+  const pages = edited.locator('.page');
+  await expect(pages).toHaveCount(2);
+  await expect(pages.nth(0)).toHaveCSS('padding-left', '252px');
+  await expect(pages.nth(0).locator('[data-cell]')).toHaveText(['Order', 'Day', 'Amount', 'Units']);
+  await expect(pages.nth(1).locator('[data-cell]')).toHaveText(['Status', 'Total']);
+  if (browserName === 'chromium')
+    await edited.pdf({ path: info.outputPath('edited-margins.pdf'), preferCSSPageSize: true });
+  await edited.close();
+
+  const pending = page.waitForEvent('download');
+  await page.locator('#export-xlsx').click();
+  await expect(compatibility).toContainText('Worksheet page margins written to XLSX');
+  await compatibility.getByRole('button', { name: 'Download converted XLSX' }).click();
+  const xlsx = info.outputPath('edited-margins.xlsx');
+  await (await pending).saveAs(xlsx);
+  const parsed = XLSX.read(readFileSync(xlsx), { bookFiles: true });
+  expect(fromSheetJSWithRules(parsed).file.sheets[0].printSettings?.margins).toEqual({
+    top: 0.125,
+    right: 0,
+    bottom: 0.25,
+    left: 2.625,
+    header: 0.1,
+  });
+});
+
 test('prints only visible order rows after applying a saved filter', async ({
   page,
   browserName,

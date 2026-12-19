@@ -36,9 +36,7 @@ it.each([
   expect(result.file.dateSystem).toBe(system);
   for (const issue of entry.expectedImportIssues)
     expect(result.report.issues).toContainEqual(expect.objectContaining(issue));
-  expect(() => fromSheetJS(parsed, { unsupported: 'strict' })).toThrow(
-    'Strict compatibility check failed',
-  );
+  expect(() => fromSheetJS(parsed, { unsupported: 'strict' })).not.toThrow();
   const dates = fromSheetJS(
     XLSX.read(bytes, {
       type: 'buffer',

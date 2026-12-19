@@ -2,14 +2,15 @@ import { assert, checkPrintAxisBounds, type PrintLayout } from '@opensheetjs/cor
 
 export type PrintTrack = { index: number; size: number };
 
-const inch = 96;
-const mm = inch / 25.4;
+export const printPixelsPerInch = 96;
+const mm = printPixelsPerInch / 25.4;
 const paperSizes = {
   A4: [210 * mm, 297 * mm],
   A5: [148 * mm, 210 * mm],
-  letter: [8.5 * inch, 11 * inch],
+  letter: [8.5 * printPixelsPerInch, 11 * printPixelsPerInch],
 } as const;
 export const printMargin = 40;
+export const defaultPrintMarginInches = printMargin / printPixelsPerInch;
 export const printHeaderHeight = 24;
 export const maxPrintPages = 200;
 

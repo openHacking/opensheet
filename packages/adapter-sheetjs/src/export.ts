@@ -305,6 +305,18 @@ export function buildSheetJS(
         sheetId: id,
       });
     if (sh.printSettings) {
+      if (sh.printSettings.margins) {
+        const { header = 0, footer = 0, ...edges } = sh.printSettings.margins;
+        ws['!margins'] = { header, footer, ...edges };
+        add(r, {
+          code: 'XLSX_PRINT_MARGINS_EXPORTED',
+          feature: 'worksheet-print',
+          action: 'preserved',
+          severity: 'info',
+          message: 'Worksheet page margins written to XLSX',
+          sheetId: id,
+        });
+      }
       const names = printDefinedNames(sh.printSettings, sh.name, workbook.SheetNames.length - 1);
       if (names.length) {
         (workbook.Workbook.Names ??= []).push(...names);

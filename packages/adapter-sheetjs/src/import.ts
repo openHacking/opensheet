@@ -1,5 +1,6 @@
 import {
   importPrintBreaks,
+  importPrintMargins,
   importPrintSetup,
   printNameKind,
   printNamesForSheet,
@@ -420,6 +421,11 @@ function convertSheetJS(
     }
     const inspection = structure?.print;
     if (inspection && !inspection.incomplete) {
+      const margins = importPrintMargins(inspection.source.pageMargins);
+      if (margins) {
+        print.margins = margins;
+        inspection.settings.delete('XLSX_PRINT_MARGINS_DROPPED');
+      }
       if (importPrintSetup(inspection.source, print))
         inspection.settings.delete('XLSX_PRINT_PAGE_SETUP_DROPPED');
       if (importPrintBreaks(inspection.source, print))
@@ -895,7 +901,11 @@ function convertSheetJS(
       if (
         k.startsWith('!') &&
         !['!ref', '!data', '!merges', '!rows', '!cols'].includes(k) &&
-        !(k === '!autofilter' && structure?.filter)
+        !(k === '!autofilter' && structure?.filter) &&
+        !(
+          k === '!margins' &&
+          (print.margins || inspection?.settings.has('XLSX_PRINT_MARGINS_DROPPED'))
+        )
       )
         issue('UNSUPPORTED_METADATA', k, `Worksheet metadata ${k} is not preserved`);
     if (validation && validationPlan) {

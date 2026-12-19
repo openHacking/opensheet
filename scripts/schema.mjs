@@ -52,6 +52,7 @@ writeFileSync(
       '@opensheetjs/formats': [
         'exportRange',
         'exportPrint',
+        'defaultPrintMarginInches',
         'streamExport',
         'parseDelimited',
         'stringifyDelimited',

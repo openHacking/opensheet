@@ -8,6 +8,7 @@ const settings: PrintSettings = {
   paper: 'A5',
   orientation: 'landscape',
   scale: 75,
+  margins: { top: 0.5, right: 0.25, bottom: 0.25, left: 0, header: 0.1 },
   range: { startRow: 0, endRow: 20, startColumn: 0, endColumn: 4 },
   repeatRows: [0, 1],
   repeatColumns: [0, 1],
@@ -26,6 +27,7 @@ it('round-trips worksheet print settings through history, reopen and native back
     await sheet.setPrintSettings(settings);
     const read = sheet.getPrintSettings()!;
     read.range!.endRow = 22;
+    read.margins!.left = 1.5;
     expect(sheet.getPrintSettings()).toEqual(settings);
     await expect(sheet.setPrintSettings({ ...settings, rowBreaks: [20] })).rejects.toMatchObject({
       code: 'INVALID_RANGE',
@@ -100,6 +102,7 @@ it('round-trips worksheet print settings through history, reopen and native back
         paper: 'A5',
         orientation: 'landscape',
         scale: 75,
+        margins: settings.margins,
       });
       await restored.getSheetById(sheetId)!.setPrintSettings(null);
       expect(restored.getSheetById(sheetId)!.getPrintSettings()).toBeUndefined();

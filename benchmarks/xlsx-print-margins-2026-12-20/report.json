@@ -1,0 +1,120 @@
+{
+  "date": "2026-12-20",
+  "openpyxl": "3.1.5",
+  "calc": {
+    "version": "26.8.2.2",
+    "buildId": "9dea406ab7695df6325b11b0e19fdca8db4b7276"
+  },
+  "pyMuPDF": "1.28.0",
+  "worksheet": "Margins",
+  "values": [
+    "Order",
+    "Day",
+    "Amount",
+    "Units",
+    "Status",
+    "Total"
+  ],
+  "artifacts": {
+    "source.xlsx": {
+      "producer": "openpyxl",
+      "sha256": "91fdfe385eeef11ebfb45029132be438e44001a5560eb5a76a6ecfef2616f5de",
+      "marginsInches": {
+        "top": 0.125,
+        "right": 0,
+        "bottom": 0.25,
+        "left": 0.25,
+        "header": 0.1,
+        "footer": 0
+      }
+    },
+    "edited.xlsx": {
+      "producer": "OpenSheet download in Chromium",
+      "sha256": "8ba9a6545070e575fc56e6f7c6abf3628578354c9fb928d02b100d990f084610",
+      "marginsInches": {
+        "top": 0.125,
+        "right": 0,
+        "bottom": 0.25,
+        "left": 2.625,
+        "header": 0.1,
+        "footer": 0
+      }
+    },
+    "edited-calc.xlsx": {
+      "producer": "Calc save of edited.xlsx",
+      "sha256": "2bae300745c29f289fef23271318a9663f106c658eace8dfca7de9cd7f231fd8",
+      "marginsInches": {
+        "top": 0.125,
+        "right": 0,
+        "bottom": 0.25,
+        "left": 2.625,
+        "header": 0.511811023622047,
+        "footer": 0.511811023622047
+      }
+    },
+    "edited.pdf": {
+      "producer": "Chromium print to PDF from the edited OpenSheet print layout",
+      "sha256": "8c45de54ee60dce161e2402b95d88112b1b138a585c61b3ab8edd64491a58a74",
+      "pages": [
+        {
+          "sizePt": [
+            594.96,
+            841.92
+          ],
+          "words": [
+            {
+              "text": "Order",
+              "startPt": [
+                192.75,
+                13.176
+              ]
+            },
+            {
+              "text": "Day",
+              "startPt": [
+                282.75,
+                13.176
+              ]
+            },
+            {
+              "text": "Amount",
+              "startPt": [
+                372.75,
+                13.176
+              ]
+            },
+            {
+              "text": "Units",
+              "startPt": [
+                462.75,
+                13.176
+              ]
+            }
+          ]
+        },
+        {
+          "sizePt": [
+            594.96,
+            841.92
+          ],
+          "words": [
+            {
+              "text": "Status",
+              "startPt": [
+                192.75,
+                13.176
+              ]
+            },
+            {
+              "text": "Total",
+              "startPt": [
+                282.75,
+                13.176
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  }
+}

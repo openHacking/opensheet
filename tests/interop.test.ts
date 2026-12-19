@@ -1127,7 +1127,7 @@ it('round-trips direct and conditional strikethrough with independently authored
     expect(review.issues.filter(({ code }) => code.startsWith('STYLE_NOT_'))).toEqual([]);
     expect(
       review.issues.filter(({ action }) => action === 'dropped').map(({ code }) => code),
-    ).toEqual(review === reopened.report ? [] : ['UNSUPPORTED_METADATA']);
+    ).toEqual([]);
   }
   const base = fromSheetJS(input).file;
   const html = exportRange(base, { sheetId: base.sheets[0].id, format: 'html' }).text;
@@ -1727,7 +1727,7 @@ it('counts independent workbook- and sheet-scoped defined names as dropped', () 
   expect(imported.report.issues).toContainEqual(
     expect.objectContaining({ code: 'NAMES_UNSUPPORTED', action: 'dropped', count: 3 }),
   );
-  expect(imported.report.summary.dropped).toBe(4);
+  expect(imported.report.summary.dropped).toBe(3);
   expect(toSheetJS(imported.file).report.issues).toContainEqual(
     expect.objectContaining({ code: 'NAMES_UNSUPPORTED', action: 'dropped', count: 3 }),
   );
@@ -3875,7 +3875,8 @@ it('imports independent row-only, column-only and combined frozen panes', () => 
     bookFiles: true,
   });
   const result = fromSheetJS(source);
-  expect(result.report.issues.some((issue) => issue.feature === '!margins')).toBe(true);
+  expect(result.report.issues.some((issue) => issue.feature === '!margins')).toBe(false);
+  expect(result.file.sheets[0].printSettings?.margins).toMatchObject({ left: 0.75, top: 1 });
   expect(result.file.sheets.map((sheet) => sheet.freeze)).toEqual([
     { rows: 4, columns: 0 },
     { rows: 0, columns: 3 },
@@ -6654,6 +6655,14 @@ it.each(['source', 'calc-saved'])(
       paper: 'A5',
       orientation: 'landscape',
       scale: 75,
+      margins: {
+        left: 0.25,
+        right: 0.25,
+        top: source ? 0.52 : 0.520138888888889,
+        bottom: source ? 0.52 : 0.520138888888889,
+        header: source ? 0.18 : 0.179861111111111,
+        footer: source ? 0.18 : 0.179861111111111,
+      },
       rowBreaks: [11],
       columnBreaks: [2],
     });
@@ -6670,7 +6679,7 @@ it.each(['source', 'calc-saved'])(
       'XLSX_PRINT_SETTINGS_IMPORTED',
     ]);
     expect(codes(fit.id)).toContain('XLSX_PRINT_PAGE_SETUP_DROPPED');
-    if (source) expect(codes(defaults.id)).toEqual([]);
+    if (source) expect(codes(defaults.id)).toEqual(['XLSX_PRINT_SETTINGS_IMPORTED']);
     expect(JSON.stringify(report)).not.toContain('ORDER REGISTER');
     expect(() => fromSheetJSWithRules(input, { unsupported: 'strict' })).toThrow(
       expect.objectContaining({ code: 'UNSUPPORTED_FEATURE' }),
@@ -6737,6 +6746,58 @@ it('keeps qualified print names with punctuation and reports fit-width differenc
   );
 });
 
+it('preserves verified asymmetric print margins through the object writer and archive fallback', () => {
+  const bytes = readFileSync('benchmarks/xlsx-print-margins-2026-12-20/source.xlsx');
+  const parsed: SheetJSWorkbook = XLSX.read(bytes, { bookFiles: true });
+  const { file } = fromSheetJSWithRules(parsed, { unsupported: 'strict' });
+  if (file.schemaVersion !== 3) throw new Error('Expected a worksheet-only workbook');
+  const margins = { top: 0.125, right: 0, bottom: 0.25, left: 0.25, header: 0.1 };
+  expect(file.sheets[0].printSettings?.margins).toEqual(margins);
+  expect(fromSheetJS(XLSX.read(bytes)).report.issues).toContainEqual(
+    expect.objectContaining({ feature: '!margins', action: 'dropped' }),
+  );
+  const { workbook } = toSheetJS(file, { unsupported: 'strict' });
+  expect(workbook.Sheets.Margins['!margins']).toEqual({ ...margins, footer: 0 });
+  file.sheets[0].printSettings!.scale = 125;
+  const compressed = {
+    ...XLSX,
+    write: (workbook: XLSX.WorkBook) =>
+      XLSX.write(workbook, { type: 'array', bookType: 'xlsx', compression: true }),
+  };
+  const fallback = writeXlsx(file, compressed);
+  expect(fallback.report.issues).toEqual(
+    expect.arrayContaining([
+      expect.objectContaining({ code: 'XLSX_PRINT_MARGINS_EXPORTED', action: 'preserved' }),
+      expect.objectContaining({ code: 'XLSX_PRINT_SETTINGS_NOT_EXPORTED', action: 'dropped' }),
+    ]),
+  );
+  expect(
+    fromSheetJSWithRules(XLSX.read(fallback.bytes, { bookFiles: true })).file.sheets[0]
+      .printSettings,
+  ).toEqual({ margins });
+
+  const worksheet = parsed.files!['xl/worksheets/sheet1.xml'];
+  const xml = new TextDecoder().decode(worksheet.content);
+  for (const mutation of [
+    xml.replace('right="0"', 'right="-1"'),
+    xml.replace('right="0"', 'right="1bogus"'),
+    xml.replace('right="0"', 'right="1e309"'),
+    xml.replace(' right="0"', ''),
+    xml.replace(/(<pageMargins[^>]*\/>)/, '$1$1'),
+  ]) {
+    expect(mutation).not.toBe(xml);
+    worksheet.content = new TextEncoder().encode(mutation);
+    const mapped = fromSheetJSWithRules(parsed);
+    expect(mapped.file.sheets[0].printSettings?.margins).toBeUndefined();
+    expect(mapped.report.issues).toContainEqual(
+      expect.objectContaining({ code: 'XLSX_PRINT_MARGINS_DROPPED', action: 'dropped' }),
+    );
+    expect(() => fromSheetJSWithRules(parsed, { unsupported: 'strict' })).toThrow(
+      expect.objectContaining({ code: 'UNSUPPORTED_FEATURE' }),
+    );
+  }
+});
+
 it('ignores nested print lookalikes and groups layout losses when worksheet binding is unavailable', () => {
   const bytes = readFileSync('benchmarks/xlsx-print-layout-2026-12-05/source.xlsx');
   const edit = (book: SheetJSWorkbook, part: string, mutate: (xml: string) => string) => {
@@ -6745,10 +6806,12 @@ it('ignores nested print lookalikes and groups layout losses when worksheet bind
   };
   const nested: SheetJSWorkbook = XLSX.read(bytes, { bookFiles: true });
   edit(nested, 'xl/worksheets/sheet3.xml', (xml) =>
-    xml.replace(
-      '</worksheet>',
-      '<customProperties><pageSetup paperSize="9"/><headerFooter><oddHeader>Fake</oddHeader></headerFooter></customProperties></worksheet>',
-    ),
+    xml
+      .replace(/<pageMargins[^>]*\/>/, '')
+      .replace(
+        '</worksheet>',
+        '<customProperties><pageMargins left="1" right="1" top="1" bottom="1" header="0" footer="0"/><pageSetup paperSize="9"/><headerFooter><oddHeader>Fake</oddHeader></headerFooter></customProperties></worksheet>',
+      ),
   );
   const { file, report } = fromSheetJSWithRules(nested);
   expect(
@@ -6756,6 +6819,7 @@ it('ignores nested print lookalikes and groups layout losses when worksheet bind
       (issue) => issue.feature === 'worksheet-print' && issue.sheetId === file.sheets[2].id,
     ),
   ).toBe(false);
+  expect(file.sheets[2].printSettings).toBeUndefined();
 
   const unbound: SheetJSWorkbook = XLSX.read(bytes, { bookFiles: true });
   edit(unbound, 'xl/_rels/workbook.xml.rels', (xml) =>

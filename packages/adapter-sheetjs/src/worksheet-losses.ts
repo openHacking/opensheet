@@ -1723,6 +1723,7 @@ export type WorksheetStructure = {
 
 const printMessages = {
   XLSX_PRINT_PAGE_SETUP_DROPPED: 'Some XLSX page setup settings are not imported',
+  XLSX_PRINT_MARGINS_DROPPED: 'Worksheet page margins could not be imported',
   XLSX_PRINT_OPTIONS_DROPPED:
     'Print options such as gridlines, headings and centering are not imported',
   XLSX_PRINT_HEADER_FOOTER_DROPPED: 'Print headers and footers are not imported',
@@ -1732,13 +1733,14 @@ type PrintSetting = keyof typeof printMessages;
 
 function inspectWorksheetPrint(xml: string): WorksheetStructure['print'] {
   if (
-    !/<(?:(?:pageSetup|printOptions|headerFooter|drawingHF|rowBreaks|colBreaks)(?=[\s/>])|pageSetUpPr\s+[\w:])/.test(
+    !/<(?:(?:pageSetup|pageMargins|printOptions|headerFooter|drawingHF|rowBreaks|colBreaks)(?=[\s/>])|pageSetUpPr\s+[\w:])/.test(
       xml,
     )
   )
     return;
   const groups = new Set([
     'pageSetup',
+    'pageMargins',
     'printOptions',
     'headerFooter',
     'drawingHF',
@@ -1762,6 +1764,11 @@ function inspectWorksheetPrint(xml: string): WorksheetStructure['print'] {
     if (seen.has(child.name)) incomplete = true;
     seen.add(child.name);
     switch (child.name) {
+      case 'pageMargins':
+        settings.add('XLSX_PRINT_MARGINS_DROPPED');
+        if (child.body.trim()) incomplete = true;
+        else source.pageMargins = child.fields;
+        break;
       case 'pageSetup':
         if (child.fields.size) settings.add('XLSX_PRINT_PAGE_SETUP_DROPPED');
         if (child.body.trim()) incomplete = true;

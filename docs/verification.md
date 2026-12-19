@@ -2773,6 +2773,14 @@ An OpenSheet export of 42-pixel row height and 140-pixel column width was indepe
 
 Recreate the input with `python3 scripts/axis-dimension-fixture.py create NEW.xlsx`; build packages with `node scripts/build.mjs` and create the export with `node scripts/axis-dimension-export.mjs NEW.xlsx`. Inspect either with `python3 scripts/axis-dimension-fixture.py inspect FILE.xlsx`. XLSX timestamps and generated sheet identities can change the hashes. This checks one row and column in openpyxl, not Excel, LibreOffice, visual sizing, different DPI or every writer.
 
+## Worksheet print margins (2026-12-20)
+
+The openpyxl 3.1.5 source contains six text cells and nonuniform margins, including a zero right margin. OpenSheet accepts six verified margin values from the worksheet XML, keeps the four editable edges in inches and preserves XLSX header and footer offsets. The standalone layout uses those edges for its grid and omits its generated title and page numbers. Missing, invalid or duplicated settings in a verified worksheet receive a compatibility warning. The SheetJS object writer carries valid margins through even if the byte writer cannot patch other print settings. [SpreadsheetML page margins](https://learn.microsoft.com/pt-br/dotnet/api/documentformat.openxml.spreadsheet.pagemargins?view=openxml-3.0.1).
+
+Chromium, Firefox and WebKit verify that the imported 0.25-inch left margin has all six cells on one page. Changing that margin to 2.625 inches moves the last two cells to the second page after undo, redo and reopening. All three browsers reject a preview with no printable area and preserve the edited edges in an XLSX download. Independent PyMuPDF readback of the Chromium PDF verifies two A4 pages, every word and the same 192.75-point text start on both pages. [Artifacts and measurements](../benchmarks/xlsx-print-margins-2026-12-20/report.json).
+
+LibreOffice Calc 26.8.2.2 retains the four edge margins and all six worksheet values when saving the download. Calc rewrites both header and footer offsets to approximately 0.512 inches in this sheet without header or footer content. Excel execution remains open.
+
 ## Zero-sized axes in XLSX (2026-12-20)
 
 `python3 scripts/xlsx-zero-axes-fixture.py NEW.xlsx` uses openpyxl 3.1.5 to create a filtered sheet and then writes explicit zero heights on rows 2 and 120 and zero widths on columns B and L. Import preserves those four dimensions as zero pixels. Export writes hidden flags and reports that unhiding uses the default dimensions. Strict export rejects the conversion. The XLSX row format stores height and visibility separately. [SpreadsheetML row attributes](https://learn.microsoft.com/en-us/dotnet/api/documentformat.openxml.spreadsheet.row).

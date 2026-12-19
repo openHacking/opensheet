@@ -74,9 +74,11 @@ test('imports three independent frozen-pane variants and retains them after reop
     buffer: readFileSync('benchmarks/xlsx-freeze-openpyxl-2026-11-12.xlsx'),
   });
   const dialog = page.getByRole('dialog', { name: 'Compatibility report' });
-  await expect(dialog).toContainText('Worksheet metadata !margins is not preserved');
+  await expect(dialog).toContainText('Worksheet print settings imported');
   await expect(dialog).not.toContainText('Some frozen or split worksheet panes are not imported');
-  await dialog.getByRole('button', { name: 'Import converted workbook' }).click();
+  const accept = dialog.getByRole('button', { name: 'Import converted workbook' });
+  if (await accept.isVisible()) await accept.click();
+  else await dialog.press('Escape');
   await expect(page.getByRole('tab', { name: 'Rows', exact: true })).toBeVisible();
   const result = await page.evaluate(async () => {
     const app = window.opensheet;

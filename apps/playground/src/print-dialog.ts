@@ -7,7 +7,7 @@ import {
   type Selection,
 } from '@opensheetjs/core';
 import type { OpenSheet } from 'opensheet';
-import { exportPrint } from '@opensheetjs/formats';
+import { defaultPrintMarginInches, exportPrint } from '@opensheetjs/formats';
 import { $ } from './dom.js';
 import type { Feedback } from './feedback.js';
 
@@ -35,6 +35,12 @@ function select<T extends string>(values: readonly T[], initial: T) {
 const rowPosition = (value: string) => parseAddress(`A${value}`).row;
 const columnPosition = (value: string) => parseAddress(`${value}1`).column;
 const rowName = (index: number) => String(index + 1);
+const marginSides = [
+  ['top', 'Top'],
+  ['right', 'Right'],
+  ['bottom', 'Bottom'],
+  ['left', 'Left'],
+] as const;
 
 function repeat(input: HTMLInputElement, position: (value: string) => number) {
   if (!input.value.trim()) return;
@@ -77,6 +83,12 @@ export function showPrintDialog(
   const columns = input(formatRepeat(saved?.repeatColumns, columnName), 'A:B');
   const rowBreaks = input(saved?.rowBreaks?.map(rowName).join(', ') ?? '', '12, 24', 1600);
   const columnBreaks = input(saved?.columnBreaks?.map(columnName).join(', ') ?? '', 'C, F', 1600);
+  const margins = marginSides.map(([side, label]) => {
+    const existing = previous?.margins?.[side];
+    const control = input(existing === undefined ? '' : String(existing), 'Default');
+    control.inputMode = 'decimal';
+    return { control, label };
+  });
   const parseBreaks = (control: HTMLInputElement, position: (value: string) => number) =>
     control.value.trim()
       ? control.value.split(',').map((value) => position(value.trim()))
@@ -95,6 +107,7 @@ export function showPrintDialog(
     field('Repeat columns', columns),
     field('Break before rows', rowBreaks),
     field('Break before columns', columnBreaks),
+    ...margins.map(({ control, label }) => field(`${label} margin (in)`, control)),
   );
 
   const actions = document.createElement('div');
@@ -136,12 +149,24 @@ export function showPrintDialog(
       const afterRows = parseBreaks(rowBreaks, rowPosition);
       const afterColumns = parseBreaks(columnBreaks, columnPosition);
       const range = area.value.trim() ? sheet.range(area.value).bounds : undefined;
+      const marginInputs = margins.map(({ control }) => control.value.trim());
+      const [top, right, bottom, left] = marginInputs.map((value) =>
+        value === '' ? defaultPrintMarginInches : Number(value),
+      );
+      assert(
+        [top, right, bottom, left].every((value) => Number.isFinite(value) && value >= 0),
+        'INVALID_ARGUMENT',
+        'Enter nonnegative margins in inches',
+      );
       const settings: PrintSettings = {
         ...(paper.value !== 'A4' && { paper: paper.value as PrintSettings['paper'] }),
         ...(orientation.value !== 'portrait' && {
           orientation: orientation.value as PrintSettings['orientation'],
         }),
         ...(percentage !== 100 && { scale: percentage }),
+        ...(marginInputs.some(Boolean) && {
+          margins: { ...previous?.margins, top, right, bottom, left },
+        }),
         ...(repeatRows && { repeatRows }),
         ...(repeatColumns && { repeatColumns }),
         ...(afterRows && { rowBreaks: afterRows }),

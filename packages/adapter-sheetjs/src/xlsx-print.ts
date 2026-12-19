@@ -16,9 +16,33 @@ type Fields = ReadonlyMap<string, string>;
 export type WorksheetPrintSource = {
   pageSetup?: Fields;
   pageSetupProperties?: Fields;
+  pageMargins?: Fields;
   rowBreaks?: { fields: Fields; entries: Fields[] };
   colBreaks?: { fields: Fields; entries: Fields[] };
 };
+
+export function importPrintMargins(fields: Fields | undefined): PrintSettings['margins'] {
+  if (!fields || fields.size !== 6) return;
+  const read = (key: string) => {
+    const text = fields.get(key)?.trim();
+    if (!text || !/^[+-]?(?:\d+(?:\.\d*)?|\.\d+)(?:[eE][+-]?\d+)?$/.test(text)) return NaN;
+    const value = Number(text);
+    return value === 0 ? 0 : value;
+  };
+  const top = read('top');
+  const right = read('right');
+  const bottom = read('bottom');
+  const left = read('left');
+  const header = read('header');
+  const footer = read('footer');
+  if (
+    ![top, right, bottom, left, header, footer].every(
+      (value) => Number.isFinite(value) && value >= 0,
+    )
+  )
+    return;
+  return { top, right, bottom, left, ...(header && { header }), ...(footer && { footer }) };
+}
 
 export const printNameKind = (name: string): PrintNameKind | undefined =>
   name.toLowerCase() === areaName.toLowerCase()

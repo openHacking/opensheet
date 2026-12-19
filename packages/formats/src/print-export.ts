@@ -17,6 +17,7 @@ import {
   printHeaderHeight,
   printMargin,
   printPaper,
+  printPixelsPerInch,
   totalPrintSize,
   type PrintTrack,
 } from './print-layout.js';
@@ -157,10 +158,10 @@ export function exportPrint(file: NativeWorkbookFile, options: PrintOptions) {
     assert(!data.hidden, 'INVALID_ARGUMENT', 'Unhide the worksheet before printing');
     const saved = data.printSettings;
     const target = range === undefined ? saved?.range : range;
-    const { paper, orientation, scale: savedScale } = saved ?? {};
+    const { paper, orientation, scale: savedScale, margins } = saved ?? {};
     const layout =
       options.layout ??
-      (range !== undefined ? { paper, orientation, scale: savedScale } : saved) ??
+      (range !== undefined ? { paper, orientation, scale: savedScale, margins } : saved) ??
       {};
     const bounds = (target ? sheet.range(target) : sheet.getUsedRange()).bounds;
     const { width, height } = printPaper(layout);
@@ -193,8 +194,26 @@ export function exportPrint(file: NativeWorkbookFile, options: PrintOptions) {
         return meta?.hidden ? 0 : (meta?.size ?? 120);
       },
     );
-    const contentWidth = Math.floor(width) - printMargin * 2 - 2;
-    const contentHeight = Math.floor(height) - printMargin * 2 - printHeaderHeight * 2 - 2;
+    const pageLabels = layout.margins === undefined;
+    const padding = (['top', 'right', 'bottom', 'left'] as const).map((side) => {
+      if (layout.margins === undefined) return printMargin;
+      const value = layout.margins?.[side];
+      assert(
+        Number.isFinite(value) && value >= 0,
+        'INVALID_ARGUMENT',
+        'Print margins must be finite and nonnegative',
+      );
+      return value * printPixelsPerInch;
+    });
+    const [top, right, bottom, left] = padding;
+    const contentWidth = Math.floor(width) - left - right - 2;
+    const contentHeight =
+      Math.floor(height) - top - bottom - (pageLabels ? 2 * printHeaderHeight : 0) - 2;
+    assert(
+      contentWidth > 0 && contentHeight > 0,
+      'INVALID_ARGUMENT',
+      'Print margins leave no space on the selected paper',
+    );
     const scale =
       scaleOption === 'fit-width'
         ? Math.min(
@@ -312,9 +331,9 @@ export function exportPrint(file: NativeWorkbookFile, options: PrintOptions) {
         }
         if (batch.length) renderBatch();
         pages.push(`<section class="page" aria-label="Page ${pageNumber}">
-<header>${escapedName}</header>
+${pageLabels ? `<header>${escapedName}</header>` : ''}
 <div class="grid" style="grid-template-rows:${sizes(rows, scale)};grid-template-columns:${sizes(columns, scale)}">${cells.join('')}</div>
-<footer>${pageNumber} / ${pageCount}</footer>
+${pageLabels ? `<footer>${pageNumber} / ${pageCount}</footer>` : ''}
 </section>`);
       }
     }
@@ -343,7 +362,7 @@ body { margin: 0; font-family: system-ui, sans-serif }
 .controls { background: #f8fafc; padding: 16px; border-bottom: 1px solid #b8c2cc }
 .controls button { font: inherit; font-weight: 600; padding: 6px 14px }
 .controls p:empty { display: none }
-.page { position: relative; width: ${Math.floor(width) - 1}px; height: ${Math.floor(height) - 1}px; padding: ${printMargin}px; background: white; color: #192635 }
+.page { position: relative; width: ${Math.floor(width) - 1}px; height: ${Math.floor(height) - 1}px; padding: ${padding.map((value) => `${value}px`).join(' ')}; background: white; color: #192635 }
 .page header { height: ${printHeaderHeight}px; font-size: 14px; font-weight: 600 }
 .page footer { position: absolute; left: ${printMargin}px; right: ${printMargin}px; bottom: ${printMargin}px; padding-top: 6px; border-top: 1px solid #abb5bf; text-align: right; font-size: 10px }
 .grid { display: grid; width: max-content; border: solid #abb5bf; border-width: 1px 0 0 1px }

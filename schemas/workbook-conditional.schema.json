@@ -351,6 +351,42 @@
                   }
                 ]
               },
+              "margins": {
+                "type": "object",
+                "properties": {
+                  "top": {
+                    "type": "number",
+                    "minimum": 0
+                  },
+                  "right": {
+                    "type": "number",
+                    "minimum": 0
+                  },
+                  "bottom": {
+                    "type": "number",
+                    "minimum": 0
+                  },
+                  "left": {
+                    "type": "number",
+                    "minimum": 0
+                  },
+                  "header": {
+                    "type": "number",
+                    "minimum": 0
+                  },
+                  "footer": {
+                    "type": "number",
+                    "minimum": 0
+                  }
+                },
+                "required": [
+                  "top",
+                  "right",
+                  "bottom",
+                  "left"
+                ],
+                "additionalProperties": false
+              },
               "repeatRows": {
                 "type": "array",
                 "prefixItems": [
