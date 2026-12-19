@@ -1,5 +1,25 @@
 # Performance Lab protocol
 
+## Strict production capacity repeat (2026-12-20)
+
+One clean production build at `08d4b66` served every run. The harness verified the built HTML and ten assets before and after each run. The runs were serial on one AC-powered Apple M4 with 16 GiB RAM and macOS 26.5, using headless Chromium 153.0.8010.12, Firefox 155.0 and WebKit 26.6. The viewport was 1280 × 800 and the application storage budget was 256 MiB. The edit, scroll and reopen limits were 100 ms P95, 33 ms P95 and 10 seconds.
+
+| Browser and cells | Rounds within thresholds / measured | Edit P95 | Scroll P95 | Reopen | Scroll samples over 33 ms | Raw report |
+| --- | ---: | ---: | ---: | ---: | ---: | --- |
+| Firefox, 1m | 3 / 3 | 34–40 ms | 17.8–31.7 ms | 212–347 ms | 23 / 900 | [Initial](../benchmarks/capacity-08d4b66-2026-12-20-firefox-1m.json) |
+| Chromium, 1m | 3 / 3 | 30.6–31.9 ms | 19.7–20.4 ms | 134–167 ms | 9 / 900 | [Initial](../benchmarks/capacity-08d4b66-2026-12-20-chromium-1m.json) |
+| WebKit, 1m | 1 / 2 | 28–29 ms | 18–37 ms | 335–439 ms | 17 / 600 | [Initial](../benchmarks/capacity-08d4b66-2026-12-20-webkit-1m.json) |
+| Chromium, 10m | 0 / 1 | 34.4 ms | 34.6 ms | 2,388 ms | 19 / 300 | [Initial](../benchmarks/capacity-08d4b66-2026-12-20-chromium-10m.json) |
+| WebKit, 1m | 0 / 1 | 41 ms | 39 ms | 304 ms | 19 / 300 | [Repeat](../benchmarks/capacity-08d4b66-2026-12-20-webkit-1m-repeat.json) |
+
+Every measured round verified all generated cells after reopen, dispersed edits and undo/redo, and the endpoints of both scroll axes. The harness verified 26,635 cached values and displays per Firefox round, 26,571 per WebKit round and 26,768 per Chromium round. The WebKit and Chromium 10m runs stopped after crossing the scroll threshold. All measured rounds met the edit and reopen limits. Chromium aggregate process RSS peaked at 919.6 MiB and 1,372.8 MiB in the 1m and 10m cases, based on 54 and 75 samples with zero sampler errors.
+
+The host's one-minute load averages at the start and end were 9.56 and 7.68 for Firefox, 7.68 and 7.46 for Chromium 1m, 7.46 and 6.92 for the first WebKit run, 6.92 and 16.46 for Chromium 10m, and 16.46 and 13.19 for the WebKit repeat. One sample during the 10m run showed 237 MiB of free space on the browser profile volume. These are observations from a shared machine. The causes of the slow frames and Windows reference-device acceptance remain open.
+
+The separate WebKit 1m run with `?trace-ops=1` completed three rounds at 17 ms scroll P95 each. Two of 900 samples exceeded 33 ms. Their viewport fetch averaged 32.0 ms, and the other 898 samples averaged 6.4 ms. All scroll samples recorded zero Worker page misses and zero storage time. Host load fell from 11.05 to 8.45 during this run. The two slow samples show where this traced run spent time. The failures without tracing have no corresponding phase data. [WebKit timing trace](../benchmarks/capacity-08d4b66-2026-12-20-webkit-1m-traced.json).
+
+Build from `08d4b66`, start `pnpm preview --port 5197 --strictPort`, and run `pnpm benchmark:capacity --url=http://127.0.0.1:5197/ --browser=webkit --cells=1000000 --verify-build --power-mode=AC --output=NEW.json`. Set the browser, cell count and observed power source for each run. Add `--process-memory` to reproduce the Chromium process samples.
+
 ## Shared grid painting for readiness (2026-12-13)
 
 Grid readiness and ordinary invalidations now share one scheduled canvas draw. Each readiness caller still checks the workbook revision, sheet, zoom, scroll offsets and viewport size after the frame, and retries when its snapshot changed. Disposal settles callers waiting on a canceled frame. Readiness also reports the time spent waiting for the shared draw and the duration of that draw.
