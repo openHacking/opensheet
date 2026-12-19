@@ -82,6 +82,14 @@ export function roundToParity(value: number, odd: boolean): number {
   return value < 0 ? -rounded : rounded;
 }
 
+/** Discard the remainder before conversion back to binary64. */
+export function integerQuotient(value: number, divisor: number): number {
+  if (!divisor) return fail('#DIV/0!');
+  const { numerator, denominator } = commonDecimals(value, divisor);
+  const result = Number(numerator / denominator);
+  return Number.isFinite(result) ? result : fail('#NUM!');
+}
+
 export function modulo(value: number, divisor: number): number {
   if (!divisor) return fail('#DIV/0!');
   const { numerator, denominator, exponent } = commonDecimals(value, divisor);

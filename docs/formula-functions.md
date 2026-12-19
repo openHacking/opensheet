@@ -35,6 +35,7 @@ Generated from the runtime function registry by `pnpm formula:docs` after buildi
 | FLOOR.MATH | `FLOOR.MATH(number, [significance], [mode])` | 1–3 | scalar | Round down to a multiple. Nonzero mode reverses the direction for negative numbers. |
 | INT | `INT(number)` | 1–1 | scalar | Floor to the nearest integer, including negative numbers. |
 | MOD | `MOD(number, divisor)` | 2–2 | scalar | Remainder with divisor sign; zero divisor returns DIV/0. |
+| QUOTIENT | `QUOTIENT(numerator, denominator)` | 2–2 | scalar | Return the integer part of decimal division, truncated toward zero. |
 | IFNA | `IFNA(value, fallback)` | 2–2 | lazy | Evaluate fallback only for the NA error. |
 | IFS | `IFS(test, value, ...)` | 2–254 (additional pairs) | lazy | Evaluate pairs in order and return the first matching scalar value; no match returns NA. |
 | SWITCH | `SWITCH(expression, value, result, ...)` | 3–254 | switch | Return the first matching result or an optional final default. No match without a default returns NA. |
@@ -116,6 +117,8 @@ Generated from the runtime function registry by `pnpm formula:docs` after buildi
 | SUM | `SUM(value, ...)` | 1–255 | aggregate | Sum numeric values. |
 | PRODUCT | `PRODUCT(number1, ...)` | 1–255 | aggregate | Multiply numeric values. |
 | SUMSQ | `SUMSQ(number1, ...)` | 1–255 | aggregate | Sum the squares of numeric values. |
+| GCD | `GCD(number, ...)` | 1–255 | aggregate | Find the greatest common divisor of nonnegative values truncated to integers. |
+| LCM | `LCM(number, ...)` | 1–255 | aggregate | Find the least common multiple of nonnegative values truncated to integers. |
 | AVERAGE | `AVERAGE(value, ...)` | 1–255 | aggregate | Mean of numeric values. |
 | MIN | `MIN(value, ...)` | 1–255 | aggregate | Smallest numeric value, or zero. |
 | MAX | `MAX(value, ...)` | 1–255 | aggregate | Largest numeric value, or zero. |

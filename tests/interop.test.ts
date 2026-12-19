@@ -443,6 +443,53 @@ it('recalculates the independent SUMPRODUCT fixture and reports array expression
   }
 });
 
+it('preserves integer formulas and recalculates the original and Calc-saved XLSX workbooks', async () => {
+  const prefix = 'benchmarks/formula-reader-integer-arithmetic-2026-12-20-1900';
+  const evidence = JSON.parse(readFileSync(`${prefix}.json`, 'utf8'));
+  const cases = formulaCorpus.filter(([, , tag]) => tag === 'integer-arithmetic');
+  expect(evidence.observations.map(({ expression }: { expression: string }) => expression)).toEqual(
+    cases.map(([expression]) => expression),
+  );
+  for (const kind of ['source', 'recalculated'] as const) {
+    const bytes = readFileSync(`${prefix}.${kind}.xlsx`);
+    expect(createHash('sha256').update(bytes).digest('hex')).toBe(evidence[`${kind}Sha256`]);
+    const input = XLSX.read(bytes, { sheetStubs: true, bookFiles: true });
+    const source = input.Sheets.Semantics;
+    const addresses = cases.map((_, index) => `B${index + 1}`);
+    const expressions = addresses.map((address) => source[address].f);
+    const imported = fromSheetJS(input, { unsupported: kind === 'source' ? 'strict' : 'report' });
+    expect(imported.report.issues.map(({ code }) => code)).not.toContain(
+      'UNSUPPORTED_FORMULA_FUNCTION',
+    );
+    if (kind === 'recalculated') {
+      const negativeZero = cases.findIndex(([formula]) => formula === 'QUOTIENT(-1,2)');
+      expect(source[addresses[negativeZero]].v).toBe(-0);
+      expect(
+        addresses.map((address) => {
+          const cell = source[address];
+          return cell.t === 'e' ? { error: cell.w } : cell.v === 0 ? 0 : cell.v;
+        }),
+      ).toEqual(evidence.observations.map(({ actual }: { actual: unknown }) => actual));
+    }
+    const book = await new Workbook(imported.file).ready();
+    try {
+      const [sheet] = book.getSheets();
+      const output = sheet.range(`B1:B${cases.length}`);
+      const expected = cases.map(([expression, result]) => [
+        kind === 'recalculated' && expression === 'QUOTIENT(0.29999999999999993,0.1)' ? 3 : result,
+      ]);
+      expect(await output.getValues()).toEqual(expected);
+      await sheet.range('D8').setValues([['Recalculate after an edit']]);
+      expect(await output.getValues()).toEqual(expected);
+      const exported = writeXlsx(await book.toNativeJSON(), XLSX);
+      const saved = XLSX.read(exported.bytes, { sheetStubs: true }).Sheets.Semantics;
+      expect(addresses.map((address) => saved[address].f)).toEqual(expressions);
+    } finally {
+      await book.deleteStorage();
+    }
+  }
+});
+
 it('recalculates and exports COUNTBLANK from independent XLSX files', async () => {
   const prefix = 'benchmarks/formula-reader-countblank-2026-12-13';
   const evidence = JSON.parse(readFileSync(`${prefix}.json`, 'utf8'));

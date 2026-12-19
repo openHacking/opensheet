@@ -152,6 +152,21 @@ describe('independent formula contract corpus', () => {
       expect(readAsync.mock.calls).toEqual([['sheet', 0, 4]]);
     },
   );
+  it('bounds integer aggregates and checks references even after a zero multiple', () => {
+    const inputs = Array(255).fill('8').join(',');
+    const read = vi.fn(() => 8);
+    for (const name of ['GCD', 'LCM']) {
+      expect(evaluateFormula(parseFormula(`${name}(${inputs})`), read)).toBe(8);
+      expect(evaluateFormula(parseFormula(`${name}(${inputs},A1)`), read)).toEqual({
+        error: '#VALUE!',
+      });
+    }
+    expect(read).not.toHaveBeenCalled();
+    expect(evaluateFormula(parseFormula('IFERROR(LCM(0,A1:A9),99)'), read, 5)).toEqual({
+      error: '#LIMIT!',
+    });
+  });
+
   it('bounds XOR arity before worksheet reads in both evaluators', async () => {
     const literalArgs = Array(254).fill('TRUE').join(',');
     const expressions = ['XOR()', `XOR(${literalArgs})`, `XOR(${literalArgs},A1)`];

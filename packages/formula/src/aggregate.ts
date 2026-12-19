@@ -11,11 +11,21 @@ function directNumber(value: string | boolean): number | undefined {
   return Number.isFinite(parsed) ? parsed : undefined;
 }
 
+function greatestCommonDivisor(a: number, b: number): number {
+  while (b !== 0) {
+    const remainder = a % b;
+    a = b;
+    b = remainder;
+  }
+  return a;
+}
+
 /** Constant-space accumulator shared by pure and Worker-backed calculation. */
 export class Aggregate {
   private sum = 0;
   private product = 1;
   private productExponent = 0;
+  private integerResult?: number;
   private count = 0;
   private present = 0;
   private min = Infinity;
@@ -70,10 +80,31 @@ export class Aggregate {
       }
     } else if (this.name === 'SUMSQ') {
       this.sum += value * value;
+    } else if (this.name === 'GCD' || this.name === 'LCM') {
+      this.addInteger(value);
     } else {
       this.sum += value;
       this.min = Math.min(this.min, value);
       this.max = Math.max(this.max, value);
+    }
+  }
+
+  private addInteger(value: number) {
+    const integer = Math.trunc(value);
+    if (value < 0 || !Number.isSafeInteger(integer)) {
+      this.error ??= { error: '#NUM!' };
+      return;
+    }
+    if (this.name === 'GCD') {
+      this.integerResult = greatestCommonDivisor(this.integerResult ?? 0, integer);
+    } else {
+      const multiple = this.integerResult ?? 1;
+      // A later zero resets an overflowing multiple. Still validate each input above.
+      if (integer === 0 || multiple === 0) this.integerResult = 0;
+      else if (Number.isFinite(multiple)) {
+        const next = (multiple / greatestCommonDivisor(multiple, integer)) * integer;
+        this.integerResult = Number.isSafeInteger(next) ? next : Infinity;
+      }
     }
   }
 
@@ -83,7 +114,9 @@ export class Aggregate {
       this.name === 'MIN' ||
       this.name === 'MAX' ||
       this.name === 'PRODUCT' ||
-      this.name === 'SUMSQ'
+      this.name === 'SUMSQ' ||
+      this.name === 'GCD' ||
+      this.name === 'LCM'
     ) {
       const numeric = directNumber(value);
       if (numeric === undefined) this.error ??= { error: '#VALUE!' };
@@ -119,6 +152,8 @@ export class Aggregate {
           : this.product * 2 ** this.productExponent;
       return Number.isFinite(value) ? value || 0 : { error: '#NUM!' };
     }
+    if (this.name === 'GCD' || this.name === 'LCM')
+      return this.integerResult === Infinity ? { error: '#NUM!' } : (this.integerResult ?? 0);
     if (this.name === 'AVERAGE' && !this.count) return { error: '#DIV/0!' };
     const result = this.name === 'AVERAGE' ? this.sum / this.count : this.sum;
     return Number.isFinite(result) ? result : { error: '#NUM!' };

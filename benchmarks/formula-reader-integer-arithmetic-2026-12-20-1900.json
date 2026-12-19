@@ -1,0 +1,394 @@
+{
+  "schemaVersion": 1,
+  "dateSystem": "1900",
+  "tags": [
+    "integer-arithmetic"
+  ],
+  "date": "2026-12-19T20:57:43.843Z",
+  "reader": "LibreOfficeDev 26.8.0.0.alpha0 2c87e51eeaa2b413ff4ae097b2705eea1995d8e5",
+  "sourceCommit": "2528cd7e818d38a17d75bf37ff0c0770cbb9477e",
+  "sourceDirty": true,
+  "provenance": "Synthetic public formula corpus; expected results hand-authored, cached actual results produced by LibreOffice conversion, decoded by SheetJS. No OpenSheet-generated expected values.",
+  "fixtureSha256": "5f46490ab35409e8fe63c814ebc9ececf05ea542d860f3949a680cbbf525e85a",
+  "sourceWorkbook": "formula-reader-integer-arithmetic-2026-12-20-1900.source.xlsx",
+  "sourceSha256": "108ebe6a77aa8028d98ed4edea666d8499c9a233739693902c56bc0ff339617a",
+  "recalculatedWorkbook": "formula-reader-integer-arithmetic-2026-12-20-1900.recalculated.xlsx",
+  "recalculatedSha256": "3398945e3866d2c28c0fe50e7e5723f1573d0f67bed76f2afb69ea41d13ce64c",
+  "conversionLog": "convert /var/folders/t4/5jpgr2kj5ygcf_9jq59b0ykm0000gn/T/opensheet-reader-zIBDop/semantics.xlsx as a Calc document -> /private/var/folders/t4/5jpgr2kj5ygcf_9jq59b0ykm0000gn/T/opensheet-reader-zIBDop/recalculated/semantics.xlsx using filter : Calc MS Excel 2007 XML",
+  "observations": [
+    {
+      "expression": "QUOTIENT(5,2)",
+      "tag": "integer-arithmetic",
+      "expected": 2,
+      "actual": 2,
+      "agrees": true,
+      "readerFormula": "QUOTIENT(5,2)"
+    },
+    {
+      "expression": "QUOTIENT(-10,3)",
+      "tag": "integer-arithmetic",
+      "expected": -3,
+      "actual": -3,
+      "agrees": true,
+      "readerFormula": "QUOTIENT(-10,3)"
+    },
+    {
+      "expression": "QUOTIENT(4.5,-3.1)",
+      "tag": "integer-arithmetic",
+      "expected": -1,
+      "actual": -1,
+      "agrees": true,
+      "readerFormula": "QUOTIENT(4.5,-3.1)"
+    },
+    {
+      "expression": "QUOTIENT(-1,2)",
+      "tag": "integer-arithmetic",
+      "expected": 0,
+      "actual": 0,
+      "agrees": true,
+      "readerFormula": "QUOTIENT(-1,2)"
+    },
+    {
+      "expression": "QUOTIENT(0.3,0.1)",
+      "tag": "integer-arithmetic",
+      "expected": 3,
+      "actual": 3,
+      "agrees": true,
+      "readerFormula": "QUOTIENT(0.3,0.1)"
+    },
+    {
+      "expression": "QUOTIENT(0.29999999999999993,0.1)",
+      "tag": "integer-arithmetic",
+      "expected": 2,
+      "actual": 3,
+      "agrees": false,
+      "readerFormula": "QUOTIENT(0.3,0.1)"
+    },
+    {
+      "expression": "QUOTIENT(A2,A3)",
+      "tag": "integer-arithmetic",
+      "expected": 3,
+      "actual": 3,
+      "agrees": true,
+      "readerFormula": "QUOTIENT(A2,A3)"
+    },
+    {
+      "expression": "QUOTIENT(TRUE,0.5)",
+      "tag": "integer-arithmetic",
+      "expected": 2,
+      "actual": 2,
+      "agrees": true,
+      "readerFormula": "QUOTIENT(TRUE(),0.5)"
+    },
+    {
+      "expression": "QUOTIENT(A4,2)",
+      "tag": "integer-arithmetic",
+      "expected": 0,
+      "actual": 0,
+      "agrees": true,
+      "readerFormula": "QUOTIENT(A4,2)"
+    },
+    {
+      "expression": "QUOTIENT(1,A4)",
+      "tag": "integer-arithmetic",
+      "expected": {
+        "error": "#DIV/0!"
+      },
+      "actual": {
+        "error": "#VALUE!"
+      },
+      "agrees": false,
+      "readerFormula": "QUOTIENT(1,A4)"
+    },
+    {
+      "expression": "QUOTIENT(1,0)",
+      "tag": "integer-arithmetic",
+      "expected": {
+        "error": "#DIV/0!"
+      },
+      "actual": {
+        "error": "#VALUE!"
+      },
+      "agrees": false,
+      "readerFormula": "QUOTIENT(1,0)"
+    },
+    {
+      "expression": "QUOTIENT(\"bad\",2)",
+      "tag": "integer-arithmetic",
+      "expected": {
+        "error": "#VALUE!"
+      },
+      "actual": {
+        "error": "#VALUE!"
+      },
+      "agrees": true,
+      "readerFormula": "QUOTIENT(\"bad\",2)"
+    },
+    {
+      "expression": "QUOTIENT(1,A6)",
+      "tag": "integer-arithmetic",
+      "expected": {
+        "error": "#DIV/0!"
+      },
+      "actual": {
+        "error": "#DIV/0!"
+      },
+      "agrees": true,
+      "readerFormula": "QUOTIENT(1,A6)"
+    },
+    {
+      "expression": "QUOTIENT(1e308,0.01)",
+      "tag": "integer-arithmetic",
+      "expected": {
+        "error": "#NUM!"
+      },
+      "actual": {
+        "error": "#VALUE!"
+      },
+      "agrees": false,
+      "readerFormula": "QUOTIENT(1E+308,0.01)"
+    },
+    {
+      "expression": "GCD(24,36)",
+      "tag": "integer-arithmetic",
+      "expected": 12,
+      "actual": 12,
+      "agrees": true,
+      "readerFormula": "GCD(24,36)"
+    },
+    {
+      "expression": "GCD(6.9,9.9)",
+      "tag": "integer-arithmetic",
+      "expected": 3,
+      "actual": 3,
+      "agrees": true,
+      "readerFormula": "GCD(6.9,9.9)"
+    },
+    {
+      "expression": "GCD(5,0)",
+      "tag": "integer-arithmetic",
+      "expected": 5,
+      "actual": 5,
+      "agrees": true,
+      "readerFormula": "GCD(5,0)"
+    },
+    {
+      "expression": "GCD(0,0)",
+      "tag": "integer-arithmetic",
+      "expected": 0,
+      "actual": 0,
+      "agrees": true,
+      "readerFormula": "GCD(0,0)"
+    },
+    {
+      "expression": "GCD(TRUE,\"6\",9)",
+      "tag": "integer-arithmetic",
+      "expected": 1,
+      "actual": 1,
+      "agrees": true,
+      "readerFormula": "GCD(TRUE(),\"6\",9)"
+    },
+    {
+      "expression": "GCD(A1:A5,8)",
+      "tag": "integer-arithmetic",
+      "expected": 2,
+      "actual": 1,
+      "agrees": false,
+      "readerFormula": "GCD(A1:A5,8)"
+    },
+    {
+      "expression": "GCD(A5:A1,8)",
+      "tag": "integer-arithmetic",
+      "expected": 2,
+      "actual": 1,
+      "agrees": false,
+      "readerFormula": "GCD(A5:A1,8)"
+    },
+    {
+      "expression": "GCD(A2,8)",
+      "tag": "integer-arithmetic",
+      "expected": 8,
+      "actual": 1,
+      "agrees": false,
+      "readerFormula": "GCD(A2,8)"
+    },
+    {
+      "expression": "GCD(A3,A6)",
+      "tag": "integer-arithmetic",
+      "expected": {
+        "error": "#DIV/0!"
+      },
+      "actual": {
+        "error": "#DIV/0!"
+      },
+      "agrees": true,
+      "readerFormula": "GCD(A3,A6)"
+    },
+    {
+      "expression": "GCD(-0.2,6)",
+      "tag": "integer-arithmetic",
+      "expected": {
+        "error": "#NUM!"
+      },
+      "actual": {
+        "error": "#VALUE!"
+      },
+      "agrees": false,
+      "readerFormula": "GCD(-0.2,6)"
+    },
+    {
+      "expression": "GCD(2^53,4)",
+      "tag": "integer-arithmetic",
+      "expected": {
+        "error": "#NUM!"
+      },
+      "actual": 4,
+      "agrees": false,
+      "readerFormula": "GCD(2^53,4)"
+    },
+    {
+      "expression": "GCD(2^53-1,3)",
+      "tag": "integer-arithmetic",
+      "expected": 1,
+      "actual": 1,
+      "agrees": true,
+      "readerFormula": "GCD(2^53-1,3)"
+    },
+    {
+      "expression": "GCD(\"bad\",2)",
+      "tag": "integer-arithmetic",
+      "expected": {
+        "error": "#VALUE!"
+      },
+      "actual": {
+        "error": "#VALUE!"
+      },
+      "agrees": true,
+      "readerFormula": "GCD(\"bad\",2)"
+    },
+    {
+      "expression": "LCM(24,36)",
+      "tag": "integer-arithmetic",
+      "expected": 72,
+      "actual": 72,
+      "agrees": true,
+      "readerFormula": "LCM(24,36)"
+    },
+    {
+      "expression": "LCM(6.9,9.9)",
+      "tag": "integer-arithmetic",
+      "expected": 18,
+      "actual": 18,
+      "agrees": true,
+      "readerFormula": "LCM(6.9,9.9)"
+    },
+    {
+      "expression": "LCM(A1:A5,8)",
+      "tag": "integer-arithmetic",
+      "expected": 8,
+      "actual": 8,
+      "agrees": true,
+      "readerFormula": "LCM(A1:A5,8)"
+    },
+    {
+      "expression": "LCM(A1:A2)",
+      "tag": "integer-arithmetic",
+      "expected": 0,
+      "actual": 1,
+      "agrees": false,
+      "readerFormula": "LCM(A1:A2)"
+    },
+    {
+      "expression": "LCM(A4,8)",
+      "tag": "integer-arithmetic",
+      "expected": 8,
+      "actual": 0,
+      "agrees": false,
+      "readerFormula": "LCM(A4,8)"
+    },
+    {
+      "expression": "LCM(0,17)",
+      "tag": "integer-arithmetic",
+      "expected": 0,
+      "actual": 0,
+      "agrees": true,
+      "readerFormula": "LCM(0,17)"
+    },
+    {
+      "expression": "LCM(0,A6)",
+      "tag": "integer-arithmetic",
+      "expected": {
+        "error": "#DIV/0!"
+      },
+      "actual": {
+        "error": "#DIV/0!"
+      },
+      "agrees": true,
+      "readerFormula": "LCM(0,A6)"
+    },
+    {
+      "expression": "LCM(0,-1)",
+      "tag": "integer-arithmetic",
+      "expected": {
+        "error": "#NUM!"
+      },
+      "actual": {
+        "error": "#VALUE!"
+      },
+      "agrees": false,
+      "readerFormula": "LCM(0,-1)"
+    },
+    {
+      "expression": "LCM(2^53,0)",
+      "tag": "integer-arithmetic",
+      "expected": {
+        "error": "#NUM!"
+      },
+      "actual": 0,
+      "agrees": false,
+      "readerFormula": "LCM(2^53,0)"
+    },
+    {
+      "expression": "LCM(2^26-1,2^26+1)",
+      "tag": "integer-arithmetic",
+      "expected": 4503599627370495,
+      "actual": 4503599627370495,
+      "agrees": true,
+      "readerFormula": "LCM(2^26-1,2^26+1)"
+    },
+    {
+      "expression": "LCM(2^30,2^30-1)",
+      "tag": "integer-arithmetic",
+      "expected": {
+        "error": "#NUM!"
+      },
+      "actual": 1152921503533110000,
+      "agrees": false,
+      "readerFormula": "LCM(2^30,2^30-1)"
+    },
+    {
+      "expression": "LCM(2^30,2^30-1,0)",
+      "tag": "integer-arithmetic",
+      "expected": 0,
+      "actual": 0,
+      "agrees": true,
+      "readerFormula": "LCM(2^30,2^30-1,0)"
+    },
+    {
+      "expression": "LCM(0,2^30,2^30-1)",
+      "tag": "integer-arithmetic",
+      "expected": 0,
+      "actual": 0,
+      "agrees": true,
+      "readerFormula": "LCM(0,2^30,2^30-1)"
+    },
+    {
+      "expression": "IF(FALSE,LCM(-1,2),42)",
+      "tag": "integer-arithmetic",
+      "expected": 42,
+      "actual": 42,
+      "agrees": true,
+      "readerFormula": "IF(FALSE(),LCM(-1,2),42)"
+    }
+  ]
+}

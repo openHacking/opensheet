@@ -10,6 +10,7 @@ import { conditional, sumProduct } from './conditional.js';
 import { calendar, evaluateDate, type DateSystem } from './dates.js';
 import {
   directedRound,
+  integerQuotient,
   modulo,
   nearestMultiple,
   nearestRound,
@@ -270,6 +271,7 @@ export function evaluateFormula(
       );
     if (n.name === 'INT') return Math.floor(number(vals[0])) || 0;
     if (n.name === 'MOD') return modulo(number(vals[0]), number(vals[1]));
+    if (n.name === 'QUOTIENT') return integerQuotient(number(vals[0]), number(vals[1]));
     if (n.name === 'NOT') return !truth(vals[0]);
     if (n.name === 'ABS') return Math.abs(number(vals[0]));
     if (n.name === 'N') return typeof vals[0] === 'number' ? vals[0] : Number(vals[0] === true);

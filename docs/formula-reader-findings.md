@@ -1,5 +1,13 @@
 # Independent formula reader findings
 
+## Integer division and common divisors and multiples (2026-12-20)
+
+`QUOTIENT`, `GCD` and `LCM` share the function registry across both evaluators, formula help and XLSX conversion. The workbook fixtures verify decimal truncation near an integer boundary, mixed ranges, errors, the safe-integer bound and zero after an overflowing multiple. Three browser Workers verify updates across a page boundary, undo, redo, reopening and recalculation after reimport. [Formula corpus](../tests/fixtures/formula-corpus.ts) · [Browser tests](../tests/e2e/xlsx-numeric-aggregation.spec.ts).
+
+LibreOfficeDev 26.8.0.0.alpha0 agrees in 27 of 41 cases, counting signed zero as zero. Calc saves negative zero for `QUOTIENT(-1,2)`. It rewrites a literal immediately below 0.3 to 0.3, returns different errors for zero divisors, negative inputs and some out-of-range inputs, and uses different coercion for referenced text, logical values and blanks. Calc also saves results for tested inputs or multiples at or above 2⁵³ where OpenSheet returns `#NUM!`. The XLSX tests read the Calc caches independently and verify that OpenSheet evaluates the saved expressions using its own rules, both on opening and after an edit. Excel execution remains open. [Comparison report](../benchmarks/formula-reader-integer-arithmetic-2026-12-20-1900.json) · [Source workbook](../benchmarks/formula-reader-integer-arithmetic-2026-12-20-1900.source.xlsx) · [Calc save](../benchmarks/formula-reader-integer-arithmetic-2026-12-20-1900.recalculated.xlsx).
+
+After building, reproduce with `node scripts/formula-reader.mjs --tag=integer-arithmetic --soffice=/path/to/soffice --output=NEW.json`.
+
 ## Paired range products (2026-12-20)
 
 `SUMPRODUCT` pairs corresponding cells in equally shaped ranges and streams the products into a total. Chromium, Firefox and WebKit verify a cross-sheet total and a named quantity range through edits to both inputs, undo, redo, native reopen and XLSX conversion. The adapter reports array expressions such as `SUMPRODUCT(G1:G3*H1:H3)` while retaining the original formula.
