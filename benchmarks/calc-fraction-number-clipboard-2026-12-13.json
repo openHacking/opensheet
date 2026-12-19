@@ -1,0 +1,62 @@
+{
+  "reader": "LibreOffice 26.8.2.2 9dea406ab7695df6325b11b0e19fdca8db4b7276",
+  "source": "Synthetic Calc selection from CalcClipboardFixture.java --fractions, captured through UNO XTransferableSupplier.",
+  "html": {
+    "sha256": "00bbcf16aac9784ed6864ba2d53eee683de120759f0d9e67a45d9bd3666365f8",
+    "text": "<!DOCTYPE html>\n\n<html>\n<head>\n\t\n\t<meta http-equiv=\"content-type\" content=\"text/html; charset=utf-8\"/>\n\t<title></title>\n\t<meta name=\"generator\" content=\"LibreOffice 26.8.2.2 (MacOSX)\"/>\n\t<style type=\"text/css\">\n\t\tbody,div,table,thead,tbody,tfoot,tr,th,td,p { font-family:\"Linux Libertine G\"; font-size:x-small }\n\t\ta.comment-indicator:hover + comment { background:#ffd; position:absolute; display:block; border:1px solid black; padding:0.5em;  } \n\t\ta.comment-indicator { background:red; display:inline-block; border:1px solid black; width:0.5em; height:0.5em;  } \n\t\tcomment { display:none;  } \n\t</style>\n\t\n</head>\n\n<body>\n<table cellspacing=\"0\" border=\"0\">\n\t<colgroup span=\"2\" width=\"85\"></colgroup>\n\t<tr>\n\t\t<td height=\"17\" align=\"right\" sdval=\"1.33\" sdnum=\"2052;1033;# ?/?\" data-sheets-value=\"{ &quot;1&quot;: 3, &quot;3&quot;: 1}\" data-sheets-numberformat=\"{ &quot;1&quot;: 2, &quot;2&quot;: &quot;# ?\\/?&quot;, &quot;3&quot;: 1}\"><font face=\"Liberation Sans\">1 1/3</font></td>\n\t\t<td align=\"left\" data-sheets-value=\"{ &quot;1&quot;: 2, &quot;2&quot;: &quot;One digit&quot;}\"><font face=\"Liberation Sans\">One digit</font></td>\n\t</tr>\n\t<tr>\n\t\t<td height=\"17\" align=\"right\" sdval=\"-0.25\" sdnum=\"2052;1033;# ??/??\" data-sheets-value=\"{ &quot;1&quot;: 3, &quot;3&quot;: 0}\" data-sheets-numberformat=\"{ &quot;1&quot;: 2, &quot;2&quot;: &quot;# ??\\/??&quot;, &quot;3&quot;: 1}\"><font face=\"Liberation Sans\">-  1/4 </font></td>\n\t\t<td align=\"left\" data-sheets-value=\"{ &quot;1&quot;: 2, &quot;2&quot;: &quot;Two digits&quot;}\"><font face=\"Liberation Sans\">Two digits</font></td>\n\t</tr>\n\t<tr>\n\t\t<td height=\"17\" align=\"right\" sdval=\"3.14159\" sdnum=\"2052;1033;# ???/???\" data-sheets-value=\"{ &quot;1&quot;: 3, &quot;3&quot;: 3}\" data-sheets-numberformat=\"{ &quot;1&quot;: 2, &quot;2&quot;: &quot;# ???\\/???&quot;, &quot;3&quot;: 1}\"><font face=\"Liberation Sans\">3  16/113</font></td>\n\t\t<td align=\"left\" data-sheets-value=\"{ &quot;1&quot;: 2, &quot;2&quot;: &quot;Three digits&quot;}\"><font face=\"Liberation Sans\">Three digits</font></td>\n\t</tr>\n\t<tr>\n\t\t<td height=\"17\" align=\"right\" sdval=\"-1.25\" sdnum=\"2052;1033;# ?/16\" data-sheets-value=\"{ &quot;1&quot;: 3, &quot;3&quot;: -1}\" data-sheets-numberformat=\"{ &quot;1&quot;: 2, &quot;2&quot;: &quot;# ?\\/16&quot;, &quot;3&quot;: 1}\"><font face=\"Liberation Sans\">-1 4/16</font></td>\n\t\t<td align=\"left\" data-sheets-value=\"{ &quot;1&quot;: 2, &quot;2&quot;: &quot;Sixteenths&quot;}\"><font face=\"Liberation Sans\">Sixteenths</font></td>\n\t</tr>\n\t<tr>\n\t\t<td height=\"17\" align=\"right\" sdval=\"0.98\" sdnum=\"2052;1033;# ?/16\" data-sheets-value=\"{ &quot;1&quot;: 3, &quot;3&quot;: 0}\" data-sheets-numberformat=\"{ &quot;1&quot;: 2, &quot;2&quot;: &quot;# ?\\/16&quot;, &quot;3&quot;: 1}\"><font face=\"Liberation Sans\">1   </font></td>\n\t\t<td align=\"left\" data-sheets-value=\"{ &quot;1&quot;: 2, &quot;2&quot;: &quot;Rounded whole number&quot;}\"><font face=\"Liberation Sans\">Rounded whole number</font></td>\n\t</tr>\n</table>\n</body>\n\n</html>\n"
+  },
+  "text": {
+    "sha256": "8c6a4dcb00f44f735b2645ddaf2ba3c8030e13e6c1de35d85a61776a2ac35329",
+    "text": "1 1/3\tOne digit\n-  1/4 \tTwo digits\n3  16/113\tThree digits\n-1 4/16\tSixteenths\n1   \tRounded whole number\n"
+  },
+  "repeatedCaptureMatched": true,
+  "reverse": {
+    "mode": "OpenSheet grid HTML copied after reopen and inserted through the Calc UNO spreadsheet controller.",
+    "browsers": {
+      "chromium": {
+        "htmlSha256": "eee214fd02415e892600b2e374d50ab4f73d4126f2c5e2b2b1cf6bfd13f42e39"
+      },
+      "firefox": {
+        "htmlSha256": "eee214fd02415e892600b2e374d50ab4f73d4126f2c5e2b2b1cf6bfd13f42e39"
+      },
+      "webkit": {
+        "htmlSha256": "eee214fd02415e892600b2e374d50ab4f73d4126f2c5e2b2b1cf6bfd13f42e39"
+      }
+    },
+    "html": {
+      "sha256": "eee214fd02415e892600b2e374d50ab4f73d4126f2c5e2b2b1cf6bfd13f42e39",
+      "text": "<table data-opensheet-clipboard=\"1\" data-row=\"0\" data-column=\"0\" data-opensheet-date-system=\"1900\"><tr><td sdval=\"1.33\" sdnum=\"1033;1033;# ?/?\" data-opensheet-cell=\"{&quot;input&quot;:{&quot;type&quot;:&quot;number&quot;,&quot;value&quot;:1.33},&quot;value&quot;:{&quot;type&quot;:&quot;number&quot;,&quot;value&quot;:1.33},&quot;style&quot;:{&quot;align&quot;:&quot;right&quot;,&quot;numberFormat&quot;:&quot;# ?/?&quot;},&quot;note&quot;:null,&quot;link&quot;:null}\" style=\"text-align:right;white-space:pre\">1 1/3</td><td sdnum=\"1033;0;@\" data-opensheet-cell=\"{&quot;input&quot;:{&quot;type&quot;:&quot;string&quot;,&quot;value&quot;:&quot;One digit&quot;},&quot;value&quot;:{&quot;type&quot;:&quot;string&quot;,&quot;value&quot;:&quot;One digit&quot;},&quot;style&quot;:{&quot;align&quot;:&quot;left&quot;},&quot;note&quot;:null,&quot;link&quot;:null}\" style=\"text-align:left;white-space:pre\">One digit</td></tr><tr><td sdval=\"-0.25\" sdnum=\"1033;1033;# ??/??\" data-opensheet-cell=\"{&quot;input&quot;:{&quot;type&quot;:&quot;number&quot;,&quot;value&quot;:-0.25},&quot;value&quot;:{&quot;type&quot;:&quot;number&quot;,&quot;value&quot;:-0.25},&quot;style&quot;:{&quot;align&quot;:&quot;right&quot;,&quot;numberFormat&quot;:&quot;# ??/??&quot;},&quot;note&quot;:null,&quot;link&quot;:null}\" style=\"text-align:right;white-space:pre\">-  1/4 </td><td sdnum=\"1033;0;@\" data-opensheet-cell=\"{&quot;input&quot;:{&quot;type&quot;:&quot;string&quot;,&quot;value&quot;:&quot;Two digits&quot;},&quot;value&quot;:{&quot;type&quot;:&quot;string&quot;,&quot;value&quot;:&quot;Two digits&quot;},&quot;style&quot;:{&quot;align&quot;:&quot;left&quot;},&quot;note&quot;:null,&quot;link&quot;:null}\" style=\"text-align:left;white-space:pre\">Two digits</td></tr><tr><td sdval=\"3.14159\" sdnum=\"1033;1033;# ???/???\" data-opensheet-cell=\"{&quot;input&quot;:{&quot;type&quot;:&quot;number&quot;,&quot;value&quot;:3.14159},&quot;value&quot;:{&quot;type&quot;:&quot;number&quot;,&quot;value&quot;:3.14159},&quot;style&quot;:{&quot;align&quot;:&quot;right&quot;,&quot;numberFormat&quot;:&quot;# ???/???&quot;},&quot;note&quot;:null,&quot;link&quot;:null}\" style=\"text-align:right;white-space:pre\">3  16/113</td><td sdnum=\"1033;0;@\" data-opensheet-cell=\"{&quot;input&quot;:{&quot;type&quot;:&quot;string&quot;,&quot;value&quot;:&quot;Three digits&quot;},&quot;value&quot;:{&quot;type&quot;:&quot;string&quot;,&quot;value&quot;:&quot;Three digits&quot;},&quot;style&quot;:{&quot;align&quot;:&quot;left&quot;},&quot;note&quot;:null,&quot;link&quot;:null}\" style=\"text-align:left;white-space:pre\">Three digits</td></tr><tr><td sdval=\"-1.25\" sdnum=\"1033;1033;# ?/16\" data-opensheet-cell=\"{&quot;input&quot;:{&quot;type&quot;:&quot;number&quot;,&quot;value&quot;:-1.25},&quot;value&quot;:{&quot;type&quot;:&quot;number&quot;,&quot;value&quot;:-1.25},&quot;style&quot;:{&quot;align&quot;:&quot;right&quot;,&quot;numberFormat&quot;:&quot;# ?/16&quot;},&quot;note&quot;:null,&quot;link&quot;:null}\" style=\"text-align:right;white-space:pre\">-1 4/16</td><td sdnum=\"1033;0;@\" data-opensheet-cell=\"{&quot;input&quot;:{&quot;type&quot;:&quot;string&quot;,&quot;value&quot;:&quot;Sixteenths&quot;},&quot;value&quot;:{&quot;type&quot;:&quot;string&quot;,&quot;value&quot;:&quot;Sixteenths&quot;},&quot;style&quot;:{&quot;align&quot;:&quot;left&quot;},&quot;note&quot;:null,&quot;link&quot;:null}\" style=\"text-align:left;white-space:pre\">Sixteenths</td></tr><tr><td sdval=\"0.98\" sdnum=\"1033;1033;# ?/16\" data-opensheet-cell=\"{&quot;input&quot;:{&quot;type&quot;:&quot;number&quot;,&quot;value&quot;:0.98},&quot;value&quot;:{&quot;type&quot;:&quot;number&quot;,&quot;value&quot;:0.98},&quot;style&quot;:{&quot;align&quot;:&quot;right&quot;,&quot;numberFormat&quot;:&quot;# ?/16&quot;},&quot;note&quot;:null,&quot;link&quot;:null}\" style=\"text-align:right;white-space:pre\">1     </td><td sdnum=\"1033;0;@\" data-opensheet-cell=\"{&quot;input&quot;:{&quot;type&quot;:&quot;string&quot;,&quot;value&quot;:&quot;Rounded whole number&quot;},&quot;value&quot;:{&quot;type&quot;:&quot;string&quot;,&quot;value&quot;:&quot;Rounded whole number&quot;},&quot;style&quot;:{&quot;align&quot;:&quot;left&quot;},&quot;note&quot;:null,&quot;link&quot;:null}\" style=\"text-align:left;white-space:pre\">Rounded whole number</td></tr></table>"
+    },
+    "readback": {
+      "sha256": "cbe6999218a64bfbf71979addff65ba5346abdbc541bd48b48de820dfb109c7c",
+      "text": "address\ttype\tvalue\tformat\nA1\t1\tMS4zMw==\t# ?/?\nB1\t2\tT25lIGRpZ2l0\t@\nC1\t0\t\t常规\nA2\t1\tLTAuMjU=\t# ??/??\nB2\t2\tVHdvIGRpZ2l0cw==\t@\nC2\t0\t\t常规\nA3\t1\tMy4xNDE1OQ==\t# ???/???\nB3\t2\tVGhyZWUgZGlnaXRz\t@\nC3\t0\t\t常规\nA4\t1\tLTEuMjU=\t# ?/16\nB4\t2\tU2l4dGVlbnRocw==\t@\nC4\t0\t\t常规\nA5\t1\tMC45OA==\t# ?/16\nB5\t2\tUm91bmRlZCB3aG9sZSBudW1iZXI=\t@\nC5\t0\t\t常规\nA1\tmerge\t0,1,0,1\nA2\tmerge\t1,2,0,1\n"
+    },
+    "numeric": [
+      [
+        "A1",
+        1.33,
+        "# ?/?"
+      ],
+      [
+        "A2",
+        -0.25,
+        "# ??/??"
+      ],
+      [
+        "A3",
+        3.14159,
+        "# ???/???"
+      ],
+      [
+        "A4",
+        -1.25,
+        "# ?/16"
+      ],
+      [
+        "A5",
+        0.98,
+        "# ?/16"
+      ]
+    ]
+  }
+}

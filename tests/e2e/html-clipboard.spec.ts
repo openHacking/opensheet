@@ -103,79 +103,102 @@ test('checks typed clipboard metadata against displayed text and supported forma
           '<td sdnum="1033;0;@">=2+3</td>' +
           '<td sdval="1" sdnum="2052;1033;0.00&quot; kg&quot;">2.00 kg</td>' +
           '<td sdval="-12.54" sdnum="2052;1033;0.00;[Red](0.0);&quot;None&quot;">(12.5)</td>' +
+          '<td sdval="0.25" sdnum="1033;1033;# ??/??">1/3</td>' +
+          '<td sdval="0.25" sdnum="1033;1033;# ????/????">1/4</td>' +
+          '<td sdval="0.25" sdnum="1033;1033;# ??/??">1<br>/4</td>' +
           '</tr></table>',
       ),
   );
   await expect
-    .poll(() => readForPoll(page, 'A1:G1'))
-    .toEqual([['visible', '-12.5%', '1900-02-28', 12, '=2+3', '2.00 kg', '(12.5)']]);
+    .poll(() => readForPoll(page, 'A1:J1'))
+    .toEqual([
+      ['visible', '-12.5%', '1900-02-28', 12, '=2+3', '2.00 kg', '(12.5)', '1/3', '1/4', '1\n/4'],
+    ]);
 });
 
-test('round-trips Calc clipboard numbers with supported custom formats', async ({ page }) => {
-  const fixture = JSON.parse(
-    readFileSync('benchmarks/calc-custom-number-clipboard-2026-12-13.json', 'utf8'),
-  );
-  for (const part of [fixture.html, fixture.text])
-    expect(createHash('sha256').update(part.text).digest('hex')).toBe(part.sha256);
-  const { html, text } = fixture;
-  await page.evaluate(
-    ({ html, text }) => {
-      const clipboard = new DataTransfer();
-      clipboard.setData('text/plain', text);
-      clipboard.setData('text/html', html);
-      const event = new Event('paste', { bubbles: true, cancelable: true });
-      Object.defineProperty(event, 'clipboardData', { value: clipboard });
-      window.opensheet.getGrid()!.element.dispatchEvent(event);
-    },
-    { html: html.text, text: text.text },
-  );
-  const values = [1234.56, -12.54, 0, 1234500, 0.125];
-  const displays = ['1,234.56 kg & net', '(12.5)', 'None; yet', '1234.5 K', '12.5%'];
-  const formats = [
-    '#,##0.00" kg & net"',
-    '0.00;(0.0);"None; yet"',
-    '0.00;(0.0);"None; yet"',
-    '0.0," K"',
-    '0.0%;(0.0%);0%;"Ref "@',
-  ];
-  await expect.poll(() => readForPoll(page, 'A1:A5')).toEqual(values.map((value) => [value]));
-  const result = await page.evaluate(async () => {
-    const app = window.opensheet;
-    const book = app.getWorkbook();
-    const [sheet] = book.getSheets();
-    const undo = await book.undo();
-    const cleared = (await sheet.range('A1:A3').getValues()).flat();
-    const redo = await book.redo();
-    await app.open(book.id);
-    const reopened = app.getWorkbook().getSheets()[0];
-    app.selection.set({ sheetId: reopened.id, ...reopened.range('A1:B5').bounds });
-    const copied = await app.getGrid()!.copyClipboard();
-    const table = new DOMParser().parseFromString(copied.html, 'text/html');
-    const firstColumn = [...table.querySelectorAll('tr > td:first-child')];
-    return {
-      undo,
-      cleared,
-      redo,
-      values: (await reopened.range('A1:A5').getValues()).flat(),
-      displays: (await reopened.range('A1:A5').getDisplayValues()).flat(),
-      metadata: firstColumn.map((cell) => [
-        cell.getAttribute('sdval'),
-        cell.getAttribute('sdnum'),
-        cell.textContent,
-      ]),
-      copied,
-    };
+for (const { label, name, values, displays, formats } of [
+  {
+    label: 'supported custom formats',
+    name: 'custom-number',
+    values: [1234.56, -12.54, 0, 1234500, 0.125],
+    displays: ['1,234.56 kg & net', '(12.5)', 'None; yet', '1234.5 K', '12.5%'],
+    formats: [
+      '#,##0.00" kg & net"',
+      '0.00;(0.0);"None; yet"',
+      '0.00;(0.0);"None; yet"',
+      '0.0," K"',
+      '0.0%;(0.0%);0%;"Ref "@',
+    ],
+  },
+  {
+    label: 'mixed fractions',
+    name: 'fraction-number',
+    values: [1.33, -0.25, 3.14159, -1.25, 0.98],
+    displays: ['1 1/3', '- \u20071/4\u2007', '3 \u200716/113', '-1 4/16', '1 \u2007 \u2007\u2007'],
+    formats: ['# ?/?', '# ??/??', '# ???/???', '# ?/16', '# ?/16'],
+  },
+]) {
+  test(`round-trips Calc clipboard numbers with ${label}`, async ({ page }) => {
+    test.setTimeout(60_000);
+    const fixture = JSON.parse(
+      readFileSync(`benchmarks/calc-${name}-clipboard-2026-12-13.json`, 'utf8'),
+    );
+    for (const part of [fixture.html, fixture.text])
+      expect(createHash('sha256').update(part.text).digest('hex')).toBe(part.sha256);
+    const { html, text } = fixture;
+    const initial = await page.evaluate(() =>
+      window.opensheet.getWorkbook().getSheets()[0].range('A1:A5').getValues(),
+    );
+    await page.evaluate(
+      ({ html, text }) => {
+        const clipboard = new DataTransfer();
+        clipboard.setData('text/plain', text);
+        clipboard.setData('text/html', html);
+        const event = new Event('paste', { bubbles: true, cancelable: true });
+        Object.defineProperty(event, 'clipboardData', { value: clipboard });
+        window.opensheet.getGrid()!.element.dispatchEvent(event);
+      },
+      { html: html.text, text: text.text },
+    );
+    await expect.poll(() => readForPoll(page, 'A1:A5')).toEqual(values.map((value) => [value]));
+    const result = await page.evaluate(async () => {
+      const app = window.opensheet;
+      const book = app.getWorkbook();
+      const [sheet] = book.getSheets();
+      const undo = await book.undo();
+      const cleared = (await sheet.range('A1:A5').getValues()).flat();
+      const redo = await book.redo();
+      await app.open(book.id);
+      const reopened = app.getWorkbook().getSheets()[0];
+      app.selection.set({ sheetId: reopened.id, ...reopened.range('A1:B5').bounds });
+      const copied = await app.getGrid()!.copyClipboard();
+      const table = new DOMParser().parseFromString(copied.html, 'text/html');
+      const firstColumn = [...table.querySelectorAll('tr > td:first-child')];
+      return {
+        undo,
+        cleared,
+        redo,
+        values: (await reopened.range('A1:A5').getValues()).flat(),
+        displays: (await reopened.range('A1:A5').getDisplayValues()).flat(),
+        metadata: firstColumn.map((cell) => [
+          cell.getAttribute('sdval'),
+          cell.getAttribute('sdnum'),
+          cell.textContent,
+        ]),
+        copied,
+      };
+    });
+    expect(result.undo).toBe(true);
+    expect(result.cleared).toEqual(initial.flat());
+    expect(result.redo).toBe(true);
+    expect(result.values).toEqual(values);
+    expect(result.displays).toEqual(displays);
+    expect(result.metadata).toEqual(
+      values.map((value, row) => [String(value), '1033;1033;' + formats[row], displays[row]]),
+    );
+    writeFileSync(test.info().outputPath(`calc-${name}-readback.html`), result.copied.html);
   });
-  expect(result.undo).toBe(true);
-  expect(result.cleared).toEqual([null, null, null]);
-  expect(result.redo).toBe(true);
-  expect(result.values).toEqual(values);
-  expect(result.displays).toEqual(displays);
-  expect(result.metadata).toEqual(
-    values.map((value, row) => [String(value), '1033;1033;' + formats[row], displays[row]]),
-  );
-  writeFileSync(test.info().outputPath('calc-custom-number-readback.html'), result.copied.html);
-});
+}
 
 test('handles deep markup and exact text limits without counting a removed block newline', async ({
   page,

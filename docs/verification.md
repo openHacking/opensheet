@@ -813,6 +813,14 @@ The fill handle repeats the entire selected rectangle along one axis. The previe
 
 Chromium, Firefox and WebKit exercise all four directions, mixed references, styles and notes, Escape, a newer revision and merge rejection. The scrolling case fills past row 64 with frozen panes and checks every resulting cell. The Worker case repeats a source across two storage pages in reverse, including blanks and an invalid source size. History and reopen checks verify the completed fill. Sequence inference and native touch-device acceptance remain open. [Browser tests](../tests/e2e/fill-handle.spec.ts).
 
+## Mixed fractions in Calc clipboard HTML (2026-12-20)
+
+Two captures from LibreOffice 26.8.2.2 produced identical HTML and text. The five cases cover one-, two- and three-digit variable denominators, fixed sixteenths and a fixed fraction that displays as a whole number. OpenSheet checks that the stored number and format reproduce the display, allowing trailing alignment spaces to differ for fractions. Mismatched inputs, unsupported fractions and inputs with line breaks fall back to ordinary text paste. [Captured clipboard flavors and Calc readback](../benchmarks/calc-fraction-number-clipboard-2026-12-13.json).
+
+Chromium, Firefox and WebKit verify paste, undo, redo and reopening. Their exported HTML is byte-identical. Calc's UNO spreadsheet controller reads all five cells as numbers and preserves their formats, including values displayed as approximations, such as `1.33` displayed as `1 1/3`. The checks use browser paste events and Calc's UNO transfer. System clipboard and Excel transfer remain unverified. [Browser tests](../tests/e2e/html-clipboard.spec.ts).
+
+Capture with `java -cp /path/to/libreoffice.jar scripts/CalcClipboardFixture.java /path/to/soffice NEW_PREFIX --fractions`. Run the mixed-fractions browser test, then rerun the Java command with a fresh prefix and `calc-fraction-number-readback.html` in place of `--fractions`.
+
 ## Custom numbers in Calc clipboard HTML (2026-12-13)
 
 Two LibreOfficeDev 26.8.0.0.alpha0 captures returned identical HTML and text. Five numbers cover a quoted unit, a negative in parentheses, a literal zero label, thousands scaling and a four-section percentage format. The earlier clipboard parser treated all five as text. The importer now accepts a supported numeric code when its finite raw value reproduces the displayed text. Mismatched values and unsupported format codes still follow ordinary text paste. Chromium, Firefox and WebKit check these cases, undo, redo and reopen.

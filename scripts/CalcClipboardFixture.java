@@ -46,13 +46,14 @@ class CalcClipboardFixture {
   public static void main(String[] args) throws Exception {
     if (args.length != 2 && args.length != 3)
       throw new IllegalArgumentException(
-          "Pass soffice, a new output prefix and optional HTML to paste, --iso-dates or --custom-numbers");
+          "Pass soffice, a new output prefix and optional HTML to paste, --iso-dates, --custom-numbers or --fractions");
     var html = Path.of(args[1] + ".html");
     var text = Path.of(args[1] + ".tsv");
     var report = Path.of(args[1] + ".readback.tsv");
     var isoDates = args.length == 3 && args[2].equals("--iso-dates");
     var customNumbers = args.length == 3 && args[2].equals("--custom-numbers");
-    var input = args.length == 3 && !isoDates && !customNumbers ? Path.of(args[2]) : null;
+    var fractions = args.length == 3 && args[2].equals("--fractions");
+    var input = args.length == 3 && !isoDates && !customNumbers && !fractions ? Path.of(args[2]) : null;
     if (Files.exists(html) || Files.exists(text) || Files.exists(report))
       throw new IllegalArgumentException("Refusing to overwrite clipboard evidence");
     var temporary = Files.createTempDirectory("opensheet-calc-clipboard-");
@@ -68,7 +69,7 @@ class CalcClipboardFixture {
           .redirectErrorStream(true).redirectOutput(temporary.resolve("soffice.log").toFile())
           .start();
       try {
-        verify(process, address, html, text, input, report, isoDates, customNumbers);
+        verify(process, address, html, text, input, report, isoDates, customNumbers, fractions);
       } finally {
         if (!process.waitFor(5, TimeUnit.SECONDS)) process.destroyForcibly().waitFor();
       }
@@ -80,11 +81,11 @@ class CalcClipboardFixture {
   }
 
   private static void verify(Process process, String address, Path html, Path text,
-      Path input, Path report, boolean isoDates, boolean customNumbers)
+      Path input, Path report, boolean isoDates, boolean customNumbers, boolean fractions)
       throws Exception {
     var resolver = UnoUrlResolver.create(Bootstrap.createInitialComponentContext(null));
     XComponentContext remote = null;
-    for (int attempt = 0; attempt < 50 && process.isAlive(); attempt++) {
+    for (int attempt = 0; attempt < 300 && process.isAlive(); attempt++) {
       try {
         remote = iface(XComponentContext.class,
             resolver.resolve("uno:" + address + "StarOffice.ComponentContext"));
@@ -110,7 +111,7 @@ class CalcClipboardFixture {
       }
       var formats = iface(XNumberFormatsSupplier.class, document).getNumberFormats();
       var locale = new Locale("en", "US", "");
-      var range = sheet.getCellRangeByName(isoDates || customNumbers ? "A1:B5" : "A1:C5");
+      var range = sheet.getCellRangeByName(isoDates || customNumbers || fractions ? "A1:B5" : "A1:C5");
       if (isoDates) {
         iface(XCellRangeData.class, range).setDataArray(new Object[][] {
           {60.0, "Before March 1900"},
@@ -132,6 +133,18 @@ class CalcClipboardFixture {
         setFormat(formats, locale, sheet, "A2:A3", "0.00;(0.0);\"None; yet\"");
         setFormat(formats, locale, sheet, "A4", "0.0,\" K\"");
         setFormat(formats, locale, sheet, "A5", "0.0%;(0.0%);0%;\"Ref \"@");
+      } else if (fractions) {
+        iface(XCellRangeData.class, range).setDataArray(new Object[][] {
+          {1.33, "One digit"},
+          {-0.25, "Two digits"},
+          {3.14159, "Three digits"},
+          {-1.25, "Sixteenths"},
+          {0.98, "Rounded whole number"},
+        });
+        setFormat(formats, locale, sheet, "A1", "# ?/?");
+        setFormat(formats, locale, sheet, "A2", "# ??/??");
+        setFormat(formats, locale, sheet, "A3", "# ???/???");
+        setFormat(formats, locale, sheet, "A4:A5", "# ?/16");
       } else {
         iface(XCellRangeData.class, range).setDataArray(new Object[][] {
           {"Region & stock", "", "Units"},

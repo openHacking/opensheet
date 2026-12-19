@@ -217,15 +217,23 @@ function styleOf(cell: HTMLElement): CellStyle {
   return style;
 }
 
+const fractionFormatPrefix = '# ?';
+
 export function isClipboardNumberFormat(code: string): boolean {
   // Check the numeric display grammar. Date and text metadata use dedicated paths.
   return (
     code.length <= 100 &&
     code !== '@' &&
     !/[\r\n]/.test(code) &&
-    /^(?:[#0.,$%Ee+();@-]|"[^"\\\r\n]*")+$/.test(code) &&
+    (code.startsWith(fractionFormatPrefix) || /^(?:[#0.,$%Ee+();@-]|"[^"\\\r\n]*")+$/.test(code)) &&
     isSupportedNumberFormat(code)
   );
+}
+
+function withoutFractionPadding(text: string): string {
+  let end = text.length;
+  while (text[end - 1] === ' ' || text[end - 1] === '\u2007') end--;
+  return text.slice(0, end);
 }
 
 function clipboardScalar(
@@ -255,8 +263,15 @@ function clipboardScalar(
     !code ||
     (!isoDate && !isClipboardNumberFormat(code)) ||
     value === undefined ||
-    !Number.isFinite(value) ||
-    formatValue(value, code, dateSystem) !== text
+    !Number.isFinite(value)
+  )
+    return;
+  const display = formatValue(value, code, dateSystem);
+  // Calc omits the fixed denominator's digit padding when displaying a whole number.
+  if (
+    display !== text &&
+    (!code.startsWith(fractionFormatPrefix) ||
+      withoutFractionPadding(display) !== withoutFractionPadding(text))
   )
     return;
   style.numberFormat = isoDate ? 'yyyy-mm-dd' : code;
