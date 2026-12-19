@@ -360,16 +360,15 @@ export class GridInput {
       ArrowDown: [1, 0],
       ArrowLeft: [0, -1],
       ArrowRight: [0, 1],
-      Tab: [0, e.shiftKey ? -1 : 1],
     };
-    if (mod && !e.altKey && moves[e.key] && e.key !== 'Tab') {
+    if (mod && !e.altKey && moves[e.key]) {
       e.preventDefault();
       this.actions.dataJump(...moves[e.key], e.shiftKey);
       return;
     }
     if (moves[e.key] && !mod && !e.altKey) {
       e.preventDefault();
-      this.actions.move(...moves[e.key], e.key !== 'Tab' && e.shiftKey);
+      this.actions.move(...moves[e.key], e.shiftKey);
       return;
     }
     if (!mod && !e.altKey && (e.key === 'PageUp' || e.key === 'PageDown')) {

@@ -441,7 +441,7 @@ export function createInteractions(
   bindings.on($('help'), 'click', () =>
     textModal(
       'Keyboard shortcuts',
-      'Enter / F2     Edit selected cell\nTab / Shift+Tab     Next / previous cell\nArrow keys     Move selection\nShift + arrows     Extend selection\nShift+F10 / Menu     Open context menu\nCtrl/Cmd + F     Find in sheet\nCtrl/Cmd + C / V     Copy / paste\nCtrl/Cmd + Z     Undo\nCtrl/Cmd + Shift + Z     Redo\nDelete / Backspace     Clear values\nEscape     Cancel editing\n\nPaste values starting with = as formulas. Use an apostrophe to enter literal formula text.\n\n† after a value indicates an imported formula cache that has not been recalculated.',
+      'Enter / F2     Edit selected cell\nTab / Shift+Tab     Move focus forward / back\nWhile editing, Tab / Shift+Tab     Save and move right / left\nArrow keys     Move selection\nShift + arrows     Extend selection\nShift+F10 / Menu     Open context menu\nCtrl/Cmd + F     Find in sheet\nCtrl/Cmd + C / V     Copy / paste\nCtrl/Cmd + Z     Undo\nCtrl/Cmd + Shift + Z     Redo\nDelete / Backspace     Clear values\nEscape     Cancel editing\n\nPaste values starting with = as formulas. Use an apostrophe to enter literal formula text.\n\n† after a value indicates an imported formula cache that has not been recalculated.',
     ),
   );
   return {

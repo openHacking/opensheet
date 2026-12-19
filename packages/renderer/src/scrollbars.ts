@@ -10,7 +10,7 @@ export class GridScrollbars {
       const thumb = document.createElement('div');
       element.className = `os-scrollbar os-scrollbar-${horizontal ? 'horizontal' : 'vertical'}`;
       thumb.className = 'os-scrollbar-thumb';
-      element.tabIndex = 0;
+      element.tabIndex = -1;
       element.setAttribute('role', 'scrollbar');
       element.setAttribute('aria-label', horizontal ? 'Horizontal scroll' : 'Vertical scroll');
       element.setAttribute('aria-orientation', horizontal ? 'horizontal' : 'vertical');
@@ -105,6 +105,8 @@ export class GridScrollbars {
       const size = Math.min(length, Math.max(24, (length * extent) / total));
       const max = Math.max(0, total - extent);
       const position = max ? (offset / max) * (length - size) : 0;
+      const tabIndex = max > 0 ? 0 : -1;
+      if (element.tabIndex !== tabIndex) element.tabIndex = tabIndex;
       thumb.style[horizontal ? 'width' : 'height'] = `${Math.max(0, size - 4)}px`;
       thumb.style[horizontal ? 'left' : 'top'] = `${position + 2}px`;
       element.setAttribute('aria-valuemin', '0');

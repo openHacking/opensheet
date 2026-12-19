@@ -1,5 +1,13 @@
 # Verification
 
+## Keyboard focus through the worksheet grid (2026-12-20)
+
+Tab and Shift+Tab used to move the cell selection even when no editor was open, trapping sequential focus on the grid. They now follow the page's focus order. The named scrollbars are reachable when the corresponding axis can scroll. On a small sheet, both scrollbars leave the tab order. While a cell editor is open, Tab and Shift+Tab still commit and select the next or previous cell. Arrow keys continue to move the selection when the grid has focus. [W3C keyboard-trap guidance](https://www.w3.org/WAI/WCAG22/Understanding/no-keyboard-trap.html).
+
+Chromium, Firefox and WebKit exercise a 390-pixel viewport in both edit and read-only modes. Focus travels through the two scrollbars to Switch sheet and back past the grid to the formula bar. The saved revision and selected cell are checked after the round trip. A separate small workbook checks that the disabled scrollbars are skipped and that two in-cell edits are saved once each. Automated browser focus and keyboard tests cover these paths. Native screen-reader workflows remain open. [Browser tests](../tests/e2e/grid-accessible-focus.spec.ts).
+
+The broader rerun passed 218 of 219 cases, including all 12 grid-focus cases. An existing Firefox worksheet-tab case timed out while the workbook was still opening. It passed three isolated serial repeats.
+
 ## Browser process termination during range clear (2026-12-20)
 
 The fixture clears contents in `Data!A1:A129` through the public range API. The first page retains a formatted, annotated merge anchor. The middle page has no remaining cells and leaves the live directory. The final page retains a value outside the cleared column. A formula in the cleared range refers to a control sheet, and that sheet's warmed total over the range falls to zero. Recovery checks every value, formula and cached display in the range, the surviving styles, notes and links, the merge geometry and the cross-sheet total. [Browser fixture](../tests/e2e/clear-range-browser-crash.spec.ts).

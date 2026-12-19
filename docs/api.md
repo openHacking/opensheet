@@ -69,6 +69,8 @@ Type a named range such as `Units` to select its target. The box checks the curr
 
 While an input method is composing text in the cell address box or the playground's Find or Replace fields, Enter and Escape go to the input method. Starting composition in Find cancels any outstanding search. In Replace it clears the preview and cancels any outstanding preview request. Confirming a candidate leaves the dialog open for a separate Replace submission. Native input-method and assistive-technology acceptance remain pending.
 
+On the worksheet grid, arrow keys move the selection. Tab and Shift+Tab follow the page's focus order, including scrollbars when the worksheet can scroll. While editing a cell, Tab or Shift+Tab commits the edit and moves the selection one cell right or left. If formula suggestions are open, Tab first accepts the suggestion.
+
 When a worksheet tab has focus, Left and Right switch among visible sheets and wrap at the ends. Home and End switch to the first and last visible sheet. Tab moves to the selected sheet's menu, then to Add sheet. When a workbook edit rebuilds the strip, a focused tab or Add sheet button retains focus, and an open sheet menu stays attached to its sheet. Escape returns focus to the sheet's options button. Rename retains focus on that button, and deletion returns focus to the active tab.
 
 ## Workbook controls

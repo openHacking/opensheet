@@ -107,6 +107,8 @@ export class CanvasGrid {
     this.element.setAttribute('aria-keyshortcuts', 'Shift+Space Control+Space');
     this.scroller = document.createElement('div');
     this.scroller.className = 'os-scroll';
+    // Tab reaches the grid and its named scrollbars through the native focus order.
+    this.scroller.tabIndex = -1;
     this.scroller.id = `os-scroll-${crypto.randomUUID()}`;
     this.spacer = document.createElement('div');
     this.scroller.append(this.spacer);

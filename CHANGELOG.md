@@ -14,6 +14,7 @@ This candidate is not a stable release and has not been published to npm. Review
 - Save worksheet print layouts, download standalone browser print layouts, and round-trip the supported XLSX print settings. [Print API and limitations](docs/api.md#print-and-pdf).
 - Add worksheet validation with warning and rejection policies, plus conditional formatting in the grid. Native backups preserve both rule collections. Add bounded inspection and revision-aware mutation APIs.
 - Improve Worker recovery, transaction fault handling, cancellation, browser support and keyboard navigation; add installed-package React, Vue, Vite and esbuild integration fixtures.
+- From the worksheet grid, Tab and Shift+Tab follow the page focus order. During a cell edit, they still save and move to the next or previous cell. [Keyboard verification](docs/verification.md#keyboard-focus-through-the-worksheet-grid-2026-12-20).
 - Add row-batched snapshot reads and Node JSON reading examples. Batch size bounds the returned matrix, not the complete source file, formula cache or process memory.
 
 ### Upgrade boundaries
