@@ -35,6 +35,15 @@ export function setSheetVisibility(snapshot: WorkbookSnapshot, id: string, hidde
   return true;
 }
 
+export function setSheetTabColor(snapshot: WorkbookSnapshot, id: string, color: string | null) {
+  const sheet = sheetFor(snapshot, id);
+  const next = color?.toLowerCase();
+  if (sheet.tabColor?.toLowerCase() === next) return false;
+  if (next === undefined) delete sheet.tabColor;
+  else sheet.tabColor = next;
+  return true;
+}
+
 export function sheetsCommand(s: WorkbookSnapshot, command: Command): void {
   const p = command.payload as any; // Validated before dispatch.
   if (command.type === 'core.sheet.add') {
@@ -78,6 +87,9 @@ export function sheetsCommand(s: WorkbookSnapshot, command: Command): void {
       break;
     case 'core.sheet.visibility':
       setSheetVisibility(s, sh.id, p.hidden);
+      break;
+    case 'core.sheet.tabColor':
+      setSheetTabColor(s, sh.id, p.color);
       break;
     case 'core.sheet.rename':
       assert(

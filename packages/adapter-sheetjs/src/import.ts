@@ -462,6 +462,7 @@ function convertSheetJS(
       sheets: [{ name, rows: Math.max(100, maxRow), columns: Math.max(26, maxCol) }],
     }).sheets[0];
     if (freeze) sh.freeze = freeze;
+    if (structure?.tabColor) sh.tabColor = structure.tabColor.rgb;
     if (Object.keys(print).length) {
       sh.printSettings = print;
       add(r, {

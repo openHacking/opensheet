@@ -1720,7 +1720,35 @@ export type WorksheetStructure = {
   sorts: { address?: string }[];
   incomplete?: boolean;
   print?: { settings: Set<PrintSetting>; incomplete: boolean; source: WorksheetPrintSource };
+  tabColor?: ReturnType<typeof resolveStyleColor> | null;
 };
+
+function inspectWorksheetTabColor(xml: string, colors: StyleColors) {
+  if (!/<(?:[\w.-]+:)?tabColor(?=[\s/>])/.test(xml)) return;
+  const root = directXmlChildren(
+    xml,
+    'worksheet',
+    1,
+    (name) => name === 'sheetPr' || name.endsWith(':sheetPr'),
+  );
+  const properties = root?.children[0];
+  if (
+    root?.fields.get('xmlns') !== mainNamespace ||
+    properties?.name !== 'sheetPr' ||
+    !properties.fields ||
+    properties.fields.has('xmlns')
+  )
+    return null;
+  const group = directXmlChildren(
+    properties.xml,
+    'sheetPr',
+    1,
+    (name) => name === 'tabColor' || name.endsWith(':tabColor'),
+  );
+  const child = group?.children[0];
+  if (child?.name !== 'tabColor' || child.body.trim()) return null;
+  return resolveStyleColor(child.fields, colors) ?? null;
+}
 
 const printMessages = {
   XLSX_PRINT_PAGE_SETUP_DROPPED: 'Some XLSX page setup settings are not imported',
@@ -1980,6 +2008,25 @@ export function reportWorksheetStructure(
   structure: WorksheetStructure,
   sheetId?: string,
 ) {
+  if (structure.tabColor !== undefined) {
+    const color = sheetId ? structure.tabColor : null;
+    add(report, {
+      code: !color
+        ? 'XLSX_TAB_COLOR_DROPPED'
+        : color.fixed
+          ? 'XLSX_TAB_COLOR_RESOLVED'
+          : 'XLSX_TAB_COLOR_IMPORTED',
+      feature: 'worksheet-tab-color',
+      action: !color ? 'dropped' : color.fixed ? 'approximated' : 'preserved',
+      severity: color && !color.fixed ? 'info' : 'warning',
+      message: !color
+        ? 'Worksheet tab color could not be imported'
+        : color.fixed
+          ? 'Worksheet tab color imported as a fixed RGB color'
+          : 'Worksheet tab color imported',
+      sheetId,
+    });
+  }
   for (const code of structure.print?.settings ?? [])
     add(report, {
       code,
@@ -2260,8 +2307,14 @@ export function reportWorksheetLosses(
     const sheetName = mappings.get(name);
     if (validationParts && sheetName) validationParts.set(sheetName, content);
     const print = inspectWorksheetPrint(xml);
-    const structure = inspectWorksheetStructure(xml) ?? (print ? { sorts: [] } : undefined);
-    if (structure) structure.print = print;
+    const tabColor = inspectWorksheetTabColor(xml, colors);
+    const structure =
+      inspectWorksheetStructure(xml) ??
+      (print || tabColor !== undefined ? { sorts: [] } : undefined);
+    if (structure) {
+      structure.print = print;
+      structure.tabColor = tabColor;
+    }
     if (structure) {
       if (sheetName && worksheetStructures) worksheetStructures.set(sheetName, structure);
       else reportWorksheetStructure(report, structure);

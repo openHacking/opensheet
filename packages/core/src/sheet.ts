@@ -136,6 +136,15 @@ export class Sheet {
       payload: { sheetId: this.id, rows, columns },
     });
   }
+  getTabColor(): string | undefined {
+    return this.workbook.sheetData(this.id).tabColor;
+  }
+  setTabColor(color: string | null) {
+    return this.workbook.execute({
+      type: 'core.sheet.tabColor',
+      payload: { sheetId: this.id, color },
+    });
+  }
   getPrintSettings(): PrintSettings | undefined {
     const settings = this.workbook.sheetData(this.id).printSettings;
     return settings && structuredClone(settings);

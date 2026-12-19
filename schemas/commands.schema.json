@@ -3608,6 +3608,12 @@
                   },
                   "additionalProperties": false
                 },
+                "tabColor": {
+                  "type": "string",
+                  "minLength": 7,
+                  "maxLength": 7,
+                  "pattern": "^#[\\da-fA-F]{6}$"
+                },
                 "hidden": {
                   "type": "boolean"
                 }
@@ -3720,6 +3726,46 @@
           "required": [
             "sheetId",
             "hidden"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "additionalProperties": false
+    },
+    {
+      "type": "object",
+      "required": [
+        "type",
+        "payload"
+      ],
+      "properties": {
+        "type": {
+          "const": "core.sheet.tabColor"
+        },
+        "payload": {
+          "$schema": "https://json-schema.org/draft/2020-12/schema",
+          "type": "object",
+          "properties": {
+            "sheetId": {
+              "type": "string"
+            },
+            "color": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "minLength": 7,
+                  "maxLength": 7,
+                  "pattern": "^#[\\da-fA-F]{6}$"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            }
+          },
+          "required": [
+            "sheetId",
+            "color"
           ],
           "additionalProperties": false
         }

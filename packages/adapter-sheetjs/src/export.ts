@@ -117,7 +117,7 @@ export function buildSheetJS(
   discardCellsOnTextBlock = false,
   captureVisualStyle?: (sheet: string, id: string, ref: string, style: CellStyle) => boolean,
   filters?: Map<string, WorksheetFilterExport>,
-  preservePrintXml = false,
+  preserveWorksheetXml = false,
 ): {
   workbook: SheetJSWorkbook;
   report: CompatibilityReport;
@@ -329,7 +329,7 @@ export function buildSheetJS(
           sheetId: id,
         });
       }
-      if (!preservePrintXml && hasPrintWorksheetSettings(sh.printSettings))
+      if (!preserveWorksheetXml && hasPrintWorksheetSettings(sh.printSettings))
         add(r, {
           code: 'XLSX_PRINT_SETTINGS_NOT_EXPORTED',
           feature: 'worksheet-print',
@@ -340,6 +340,15 @@ export function buildSheetJS(
           sheetId: id,
         });
     }
+    if (!preserveWorksheetXml && sh.tabColor)
+      add(r, {
+        code: 'XLSX_TAB_COLOR_NOT_EXPORTED',
+        feature: 'worksheet-tab-color',
+        action: 'dropped',
+        severity: 'warning',
+        message: 'Worksheet tab colors require XLSX byte export',
+        sheetId: id,
+      });
     const hasFreeze = sh.freeze.rows > 0 || sh.freeze.columns > 0;
     const freezeDropped =
       hasFreeze &&

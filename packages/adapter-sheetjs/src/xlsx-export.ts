@@ -159,6 +159,12 @@ export function writeXlsx(
   );
   const printSettings = new Map(printSheets.map((sheet) => [sheet.name, sheet.printSettings!]));
   const patchedPrints = new Set<string>();
+  const tabs = new Map(
+    input.sheets.flatMap((sheet) =>
+      sheet.tabColor ? [[sheet.name, sheet.tabColor] as const] : [],
+    ),
+  );
+  const patchedTabs = new Set<string>();
   const conditionals = new Map<
     string,
     { id: string; plan: ReturnType<typeof planConditionalExport> }
@@ -184,6 +190,20 @@ export function writeXlsx(
     for (const { id, plan } of conditionals.values())
       reportConditionalExport(report, id, plan, status);
     reportBaseStyleExport(report, baseStyles, baseStatus);
+    for (const sheet of input.sheets) {
+      if (!tabs.has(sheet.name)) continue;
+      const available = status === 'preflight' || patchedTabs.has(sheet.name);
+      add(report, {
+        code: available ? 'XLSX_TAB_COLOR_EXPORTED' : 'XLSX_TAB_COLOR_NOT_EXPORTED',
+        feature: 'worksheet-tab-color',
+        action: available ? 'preserved' : 'dropped',
+        severity: available ? 'info' : 'warning',
+        message: available
+          ? 'Worksheet tab color written to XLSX'
+          : 'Worksheet tab color could not be written to XLSX',
+        sheetId: sheet.id,
+      });
+    }
     for (const sheet of input.sheets) {
       const plan = filters.get(sheet.name);
       if (!plan) continue;
@@ -336,6 +356,7 @@ export function writeXlsx(
     !sheetsWithValidationXml &&
     !sheetsWithConditionalXml &&
     !filters.size &&
+    !tabs.size &&
     !printSettings.size &&
     !baseStyles.hasTargets()
   )
@@ -392,6 +413,7 @@ export function writeXlsx(
     !sheetsWithValidationXml &&
     !sheetsWithConditionalXml &&
     !filters.size &&
+    !tabs.size &&
     !printSettings.size
   )
     return { bytes: original, report: complete(prepared.report, 'skipped') };
@@ -425,7 +447,9 @@ export function writeXlsx(
     const filter = filters.get(name);
     const styled = basePatch?.worksheets.get(path);
     const print = printSettings.get(name);
-    if (!freeze && !validation && !conditional && !styled && !filter && !print) continue;
+    const tabColor = tabs.get(name);
+    if (!freeze && !validation && !conditional && !styled && !filter && !print && !tabColor)
+      continue;
     let xml = styled ?? generatedXml(files, path);
     if (freeze) {
       const index = xml.indexOf(needle);
@@ -463,6 +487,22 @@ export function writeXlsx(
       if (patched) {
         xml = patched;
         patchedPrints.add(name);
+      }
+    }
+    if (tabColor) {
+      const declaration = `<tabColor rgb="FF${tabColor.slice(1).toUpperCase()}"/>`;
+      const properties = xml.indexOf('<sheetPr>');
+      const dimension = xml.indexOf('<dimension ');
+      if (!/<tabColor[\s/>]/.test(xml)) {
+        if (properties >= 0) {
+          const offset = properties + '<sheetPr>'.length;
+          xml = xml.slice(0, offset) + declaration + xml.slice(offset);
+          patchedTabs.add(name);
+        } else if (dimension >= 0 && !/<sheetPr[\s/>]/.test(xml)) {
+          xml =
+            xml.slice(0, dimension) + `<sheetPr>${declaration}</sheetPr>` + xml.slice(dimension);
+          patchedTabs.add(name);
+        }
       }
     }
     writer.CFB.utils.cfb_add(archive, `/${path}`, new TextEncoder().encode(xml));

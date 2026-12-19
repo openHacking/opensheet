@@ -240,6 +240,9 @@ export const commandSchemas = {
   'core.sheet.remove': z.object(base),
   'core.sheet.move': z.object({ ...base, index: z.number().int().nonnegative() }).strict(),
   'core.sheet.visibility': z.object({ ...base, hidden: z.boolean() }).strict(),
+  'core.sheet.tabColor': z
+    .object({ ...base, color: sheetSchema.shape.tabColor.unwrap().nullable() })
+    .strict(),
   'core.sheet.rename': z.object({ ...base, name: sheetSchema.shape.name }),
   'core.sheet.freeze': z.object({
     ...base,

@@ -2773,6 +2773,12 @@ An OpenSheet export of 42-pixel row height and 140-pixel column width was indepe
 
 Recreate the input with `python3 scripts/axis-dimension-fixture.py create NEW.xlsx`; build packages with `node scripts/build.mjs` and create the export with `node scripts/axis-dimension-export.mjs NEW.xlsx`. Inspect either with `python3 scripts/axis-dimension-fixture.py inspect FILE.xlsx`. XLSX timestamps and generated sheet identities can change the hashes. This checks one row and column in openpyxl, not Excel, LibreOffice, visual sizing, different DPI or every writer.
 
+## Worksheet tab colors (2026-12-20)
+
+An openpyxl 3.1.5 workbook contains a direct opaque RGB tab color, a tinted theme color and an uncolored sheet. Chromium, Firefox and WebKit verify the visual accents, color editing and removal, history, reopening, and the downloaded XLSX. A rename and move take the new color with the sheet and preserve the cross-sheet calculation. Native tests cover JSON and binary restore and an unchanged edit that leaves redo available. An invalid XLSX color declaration and skipped byte patch are reported. [SpreadsheetML tab colors](https://learn.microsoft.com/en-us/dotnet/api/documentformat.openxml.spreadsheet.tabcolor?view=openxml-2.9.1).
+
+LibreOfficeDev Calc 26.8.0.0 alpha preserves the two direct RGB values in OpenSheet's download and leaves the third tab uncolored. Both apps resolve the source theme color to fixed RGB, with a one-channel-step difference in green and blue. Independent openpyxl and worksheet XML checks confirm the tab colors, sheet order, values and coexistence with the fit-to-page property before and after the Calc save. Excel desktop remains untested. [Workbooks, browser capture and hashes](../benchmarks/xlsx-sheet-tab-color-2026-12-20/report.json).
+
 ## Printed cell error display (2026-12-20)
 
 An openpyxl 3.1.5 quality-check workbook contains three formulas that evaluate to errors, a literal string that looks like an error, and a manual break. Chromium, Firefox and WebKit verify the substitutions on both pages, including a repeated error in a title row. The preview identifies three unique error locations under each substitution. The saved choice survives undo, redo, reopening and XLSX reimport. Native tests verify all four modes and reject printing an incomplete calculation even when errors are printed blank. [Excel page setup](https://support.microsoft.com/en-us/excel/page-setup).

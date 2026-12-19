@@ -99,6 +99,11 @@ export const sheetSchema = z.object({
   freeze: z.object({ rows: z.number().int().min(0), columns: z.number().int().min(0) }),
   filter: filterSchema,
   printSettings: printSettingsSchema.optional(),
+  tabColor: z
+    .string()
+    .length(7)
+    .regex(/^#[\da-fA-F]{6}$/)
+    .optional(),
   hidden: z.boolean(),
 });
 export const snapshotSchema = z.object({

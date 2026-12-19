@@ -117,6 +117,8 @@ export class SheetTabs {
     for (const sheet of sheets) {
       const b = this.button(sheet.name, () => this.activate(sheet.id));
       b.setAttribute('role', 'tab');
+      const tabColor = sheet.getTabColor();
+      if (tabColor) b.style.boxShadow = `inset 0 -3px ${tabColor}`;
       b.tabIndex = sheet === entry ? 0 : -1;
       if (sheet === entry) entryButton = b;
       b.addEventListener(

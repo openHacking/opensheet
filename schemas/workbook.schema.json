@@ -731,6 +731,12 @@
             },
             "additionalProperties": false
           },
+          "tabColor": {
+            "type": "string",
+            "minLength": 7,
+            "maxLength": 7,
+            "pattern": "^#[\\da-fA-F]{6}$"
+          },
           "hidden": {
             "type": "boolean"
           },

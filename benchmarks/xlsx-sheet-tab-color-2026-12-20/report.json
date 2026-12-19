@@ -1,0 +1,168 @@
+{
+  "source": "Synthetic three-sheet workbook authored in openpyxl",
+  "openpyxl": "3.1.5",
+  "calc": "LibreOfficeDev 26.8.0.0.alpha0 2c87e51eeaa2b413ff4ae097b2705eea1995d8e5",
+  "files": {
+    "source.xlsx": {
+      "sheets": [
+        {
+          "name": "Dispatch",
+          "tabColor": {
+            "rgb": "FF7D2E68"
+          },
+          "cells": {
+            "A1": "Orders",
+            "B1": 12
+          },
+          "fitToPage": true,
+          "printArea": "'Dispatch'!$A$1:$B$2"
+        },
+        {
+          "name": "Stock",
+          "tabColor": {
+            "theme": "4",
+            "tint": "0.25"
+          },
+          "cells": {
+            "A1": "In stock",
+            "B1": "=Dispatch!B1+8"
+          },
+          "fitToPage": null,
+          "printArea": ""
+        },
+        {
+          "name": "Reference",
+          "tabColor": null,
+          "cells": {
+            "A1": "Uncolored",
+            "B1": null
+          },
+          "fitToPage": null,
+          "printArea": ""
+        }
+      ],
+      "sha256": "2420772d8a04cba491de5941b45344312444604b07c4ab44e15c6e9f135f5504"
+    },
+    "source-calc.xlsx": {
+      "sheets": [
+        {
+          "name": "Dispatch",
+          "tabColor": {
+            "rgb": "FF7D2E68"
+          },
+          "cells": {
+            "A1": "Orders",
+            "B1": 12
+          },
+          "fitToPage": true,
+          "printArea": "'Dispatch'!$A$1:$B$2"
+        },
+        {
+          "name": "Stock",
+          "tabColor": {
+            "rgb": "FF7BA0CD"
+          },
+          "cells": {
+            "A1": "In stock",
+            "B1": "=Dispatch!B1+8"
+          },
+          "fitToPage": false,
+          "printArea": ""
+        },
+        {
+          "name": "Reference",
+          "tabColor": null,
+          "cells": {
+            "A1": "Uncolored",
+            "B1": null
+          },
+          "fitToPage": false,
+          "printArea": ""
+        }
+      ],
+      "sha256": "27a770d29a123d2191d379f7f6fdefea088a7c4811a695f7f82da15b22901e4f"
+    },
+    "edited.xlsx": {
+      "sheets": [
+        {
+          "name": "Stock",
+          "tabColor": {
+            "rgb": "FF7BA1CE"
+          },
+          "cells": {
+            "A1": "In stock",
+            "B1": "=('Fulfillment'!B1+8)"
+          },
+          "fitToPage": null,
+          "printArea": ""
+        },
+        {
+          "name": "Reference",
+          "tabColor": null,
+          "cells": {
+            "A1": "Uncolored",
+            "B1": null
+          },
+          "fitToPage": null,
+          "printArea": ""
+        },
+        {
+          "name": "Fulfillment",
+          "tabColor": {
+            "rgb": "FF105B98"
+          },
+          "cells": {
+            "A1": "Orders",
+            "B1": 12
+          },
+          "fitToPage": true,
+          "printArea": "'Fulfillment'!$A$1:$B$2"
+        }
+      ],
+      "sha256": "772ab929e91d478ef78d6b0bde6450721e2862951e83f1ac6a555136697d2e93"
+    },
+    "edited-calc.xlsx": {
+      "sheets": [
+        {
+          "name": "Stock",
+          "tabColor": {
+            "rgb": "FF7BA1CE"
+          },
+          "cells": {
+            "A1": "In stock",
+            "B1": "=(Fulfillment!B1+8)"
+          },
+          "fitToPage": false,
+          "printArea": ""
+        },
+        {
+          "name": "Reference",
+          "tabColor": null,
+          "cells": {
+            "A1": "Uncolored",
+            "B1": null
+          },
+          "fitToPage": false,
+          "printArea": ""
+        },
+        {
+          "name": "Fulfillment",
+          "tabColor": {
+            "rgb": "FF105B98"
+          },
+          "cells": {
+            "A1": "Orders",
+            "B1": 12
+          },
+          "fitToPage": true,
+          "printArea": "'Fulfillment'!$A$1:$B$2"
+        }
+      ],
+      "sha256": "70b9adc5ebd98a9369e161d3da45b53f862a372a44f3cc8ee113bfb1312e5c0c"
+    },
+    "edited-tabs.png": {
+      "producer": "Chromium editor after move, rename and native reopen",
+      "sha256": "3a5fdd3c293c4348734aa07ecd54b661c24392f5a9ddedc12174d492a1571b65"
+    }
+  }
+}

@@ -90,7 +90,7 @@ import { selectiveCopyCell } from './selective-copy.js';
 import { createTextReplacement, type TextReplacement } from './replace-text.js';
 import { reduceCommand, validateCommand } from './commands.js';
 import { commandEnvelopeSignature } from './commands/envelope-signature.js';
-import { moveSheetInOrder, setSheetVisibility } from './commands/sheets.js';
+import { moveSheetInOrder, setSheetTabColor, setSheetVisibility } from './commands/sheets.js';
 import {
   applyPastedCell,
   stylePropertyClearer,
@@ -3607,6 +3607,11 @@ export class Engine {
           if (setSheetVisibility(metadata.snapshot, sheetId, hidden)) metadataDirty = true;
           continue;
         }
+        if (command.type === 'core.sheet.tabColor') {
+          const { sheetId, color } = command.payload as { sheetId: string; color: string | null };
+          if (setSheetTabColor(metadata.snapshot, sheetId, color)) metadataDirty = true;
+          continue;
+        }
         if (command.type === 'core.sheet.printSettings') {
           const { sheetId, settings } = command.payload as {
             sheetId: string;
@@ -3751,6 +3756,7 @@ export class Engine {
             ((command.type === 'core.workbook.renameNamedRange' ||
               command.type === 'core.sheet.move' ||
               command.type === 'core.sheet.visibility' ||
+              command.type === 'core.sheet.tabColor' ||
               command.type === 'core.sheet.printSettings') &&
               !metadataDirty) ||
             fillDirection(command.type),
@@ -3765,6 +3771,7 @@ export class Engine {
           ({ type }) =>
             type !== 'core.sheet.move' &&
             type !== 'core.sheet.visibility' &&
+            type !== 'core.sheet.tabColor' &&
             type !== 'core.sheet.printSettings' &&
             type !== 'core.cells.clearFormats',
         )

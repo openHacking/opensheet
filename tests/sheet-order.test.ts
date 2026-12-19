@@ -3,6 +3,47 @@ import * as XLSX from 'xlsx';
 import { writeXlsx } from '@opensheetjs/adapter-sheetjs';
 import { createWorkbook } from '@opensheetjs/core';
 
+it('keeps a worksheet tab color through staged changes, history and binary restore', async () => {
+  const book = await createWorkbook({ sheets: [{ name: 'Orders' }, { name: 'Inventory' }] });
+  try {
+    const [orders, inventory] = book.getSheets();
+    await book.transaction({}, async (tx) => {
+      const staged = tx.getSheetById(orders.id)!;
+      await staged.setTabColor('#7D2E68');
+      await tx.renameSheet(orders.id, 'Dispatch');
+      await tx.moveSheet(orders.id, 1);
+      expect(orders.getTabColor()).toBeUndefined();
+    });
+    expect(book.getSheets().map(({ name }) => name)).toEqual(['Inventory', 'Dispatch']);
+    expect(orders.getTabColor()).toBe('#7d2e68');
+    await expect(inventory.setTabColor('red')).rejects.toMatchObject({ code: 'INVALID_ARGUMENT' });
+    await orders.setTabColor(null);
+    await book.undo();
+    const revision = book.revision;
+    await expect(orders.setTabColor('#7D2E68')).resolves.toBeUndefined();
+    expect(book.revision).toBe(revision);
+    expect(await book.redo()).toBe(true);
+    expect(orders.getTabColor()).toBeUndefined();
+    await book.undo();
+    const parts: BlobPart[] = [];
+    for await (const part of book.streamBinary()) parts.push(part as BlobPart);
+    const restored = await createWorkbook();
+    try {
+      await restored.importBinary(new Blob(parts));
+      expect(restored.getSheets().map((sheet) => [sheet.name, sheet.getTabColor()])).toEqual([
+        ['Inventory', undefined],
+        ['Dispatch', '#7d2e68'],
+      ]);
+      await restored.importJSON(await book.toNativeJSON());
+      expect(restored.getSheetByName('Dispatch')?.getTabColor()).toBe('#7d2e68');
+    } finally {
+      await restored.deleteStorage();
+    }
+  } finally {
+    await book.deleteStorage();
+  }
+});
+
 it('keeps one sheet visible, skips unchanged hides and persists hidden sheets', async () => {
   const book = await createWorkbook({ sheets: [{ name: 'Report' }, { name: 'Data' }] });
   try {

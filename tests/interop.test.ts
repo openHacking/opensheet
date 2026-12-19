@@ -33,6 +33,82 @@ import { evaluateFormula, parseFormula } from '@opensheetjs/formula';
 import { parseSpreadsheetFormula } from '../packages/formula/src/parser.js';
 import { formulaCorpus } from './fixtures/formula-corpus.js';
 
+it('imports worksheet tab colors and preserves their coexistence with print setup', () => {
+  const bytes = readFileSync('benchmarks/xlsx-sheet-tab-color-2026-12-20/source.xlsx');
+  const input: SheetJSWorkbook = XLSX.read(bytes, { bookFiles: true });
+  const imported = fromSheetJSWithRules(input);
+  expect(imported.file.sheets.map(({ tabColor }) => tabColor)).toEqual([
+    '#7d2e68',
+    '#7ba1ce',
+    undefined,
+  ]);
+  expect(imported.report.issues).toContainEqual(
+    expect.objectContaining({
+      code: 'XLSX_TAB_COLOR_RESOLVED',
+      action: 'approximated',
+    }),
+  );
+  const xlsx = writeXlsx(imported.file, XLSX);
+  expect(xlsx.report.issues).toContainEqual(
+    expect.objectContaining({
+      code: 'XLSX_TAB_COLOR_EXPORTED',
+      action: 'preserved',
+    }),
+  );
+  const output = fromSheetJSWithRules(XLSX.read(xlsx.bytes, { bookFiles: true })).file;
+  expect(output.sheets.map(({ tabColor }) => tabColor)).toEqual(['#7d2e68', '#7ba1ce', undefined]);
+  expect(output.sheets[0].printSettings?.scale).toBe('fit-page');
+  const saved = readFileSync('benchmarks/xlsx-sheet-tab-color-2026-12-20/edited-calc.xlsx');
+  const calc = fromSheetJSWithRules(XLSX.read(saved, { bookFiles: true }));
+  expect(calc.file.sheets.map(({ name, tabColor }) => [name, tabColor])).toEqual([
+    ['Stock', '#7ba1ce'],
+    ['Reference', undefined],
+    ['Fulfillment', '#105b98'],
+  ]);
+  expect(calc.file.sheets[2].printSettings?.scale).toBe('fit-page');
+
+  const part = input.files!['xl/worksheets/sheet1.xml'];
+  part.content = new TextEncoder().encode(
+    new TextDecoder().decode(part.content).replace('rgb="FF7D2E68"', 'rgb="007D2E68" theme="4"'),
+  );
+  const ambiguous = fromSheetJSWithRules(input);
+  expect(ambiguous.file.sheets[0].tabColor).toBeUndefined();
+  expect(ambiguous.report.issues).toContainEqual(
+    expect.objectContaining({
+      code: 'XLSX_TAB_COLOR_DROPPED',
+      action: 'dropped',
+    }),
+  );
+});
+
+it('reports tab color loss through the object-only or compressed XLSX path', () => {
+  const file = createWorkbookFile();
+  file.sheets[0].tabColor = '#105b98';
+  const strict = { unsupported: 'strict' } as const;
+  const xlsx = writeXlsx(file, XLSX, strict);
+  expect(
+    fromSheetJSWithRules(XLSX.read(xlsx.bytes, { bookFiles: true }), strict).file.sheets[0]
+      .tabColor,
+  ).toBe('#105b98');
+  expect(() => toSheetJS(file, strict)).toThrow(
+    expect.objectContaining({ code: 'UNSUPPORTED_FEATURE' }),
+  );
+  const compressed = {
+    ...XLSX,
+    write: (workbook: XLSX.WorkBook) =>
+      XLSX.write(workbook, { type: 'array', bookType: 'xlsx', compression: true }),
+  };
+  expect(writeXlsx(file, compressed).report.issues).toContainEqual(
+    expect.objectContaining({
+      code: 'XLSX_TAB_COLOR_NOT_EXPORTED',
+      action: 'dropped',
+    }),
+  );
+  expect(() => writeXlsx(file, compressed, strict)).toThrow(
+    expect.objectContaining({ code: 'UNSUPPORTED_FEATURE' }),
+  );
+});
+
 it('preserves supported SUMPRODUCT formulas without an array-expression warning', () => {
   const formulas = [
     'SUMPRODUCT(B1:B2,C1:C2)',

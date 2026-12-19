@@ -419,6 +419,52 @@ export class WorkbookActions {
         }),
         move('Move sheet left', visible[position - 1]),
         move('Move sheet right', visible[position + 1]),
+        ctx.item('Tab color…', () => {
+          const form = document.createElement('form');
+          form.className = 'sort-form os-appearance-form';
+          const label = document.createElement('label');
+          label.textContent = 'Tab color';
+          const field = document.createElement('input');
+          field.value = sheet.getTabColor() ?? '';
+          field.pattern = '#[0-9a-fA-F]{6}';
+          field.placeholder = '#RRGGBB';
+          field.spellcheck = false;
+          label.append(field);
+          const status = document.createElement('p');
+          status.setAttribute('role', 'alert');
+          const save = document.createElement('button');
+          save.type = 'submit';
+          save.textContent = 'Save';
+          const clear = document.createElement('button');
+          clear.type = 'button';
+          clear.textContent = 'Remove color';
+          clear.onclick = () => {
+            field.value = '';
+            form.requestSubmit();
+          };
+          form.append(label, status, save, clear);
+          form.onsubmit = async (event) => {
+            event.preventDefault();
+            try {
+              ctx.check(true);
+              save.disabled = clear.disabled = field.disabled = true;
+              await ctx.book.execute({
+                protocolVersion: 1,
+                commandId: crypto.randomUUID(),
+                workbookId: ctx.book.id,
+                baseRevision: ctx.revision,
+                type: 'core.sheet.tabColor',
+                payload: { sheetId: id, color: field.value || null },
+              });
+              form.closest('dialog')?.close();
+            } catch (error) {
+              status.textContent = error instanceof Error ? error.message : String(error);
+              save.disabled = clear.disabled = field.disabled = false;
+            }
+          };
+          ctx.feedback.modal(`Tab color — ${sheet.name}`, form);
+          field.focus();
+        }),
         ctx.item('Hide sheet', () => sheet.setHidden(true), true, visible.length <= 1),
         {
           label: 'Show hidden sheet',
