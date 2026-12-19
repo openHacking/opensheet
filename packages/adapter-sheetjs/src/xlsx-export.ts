@@ -101,14 +101,14 @@ function isStoredZip(data: Uint8Array): boolean {
   return offset === end;
 }
 
-function paneXml(rows: number, columns: number, hideGridLines: boolean): string {
+function paneXml(rows: number, columns: number, viewAttributes: string): string {
   const active = rows && columns ? 'bottomRight' : rows ? 'bottomLeft' : 'topRight';
   const pane = `<pane${columns ? ` xSplit="${columns}"` : ''}${rows ? ` ySplit="${rows}"` : ''} topLeftCell="${address(rows, columns)}" activePane="${active}" state="frozen"/>`;
   const selections =
     rows && columns
       ? '<selection pane="topRight"/><selection pane="bottomLeft"/><selection pane="bottomRight"/>'
       : `<selection pane="${active}"/>`;
-  return `<sheetViews><sheetView workbookViewId="0"${hideGridLines ? ' showGridLines="0"' : ''}>${pane}${selections}</sheetView></sheetViews>`;
+  return `<sheetViews><sheetView workbookViewId="0"${viewAttributes}>${pane}${selections}</sheetView></sheetViews>`;
 }
 
 function generatedXml(files: NonNullable<SheetJSWorkbook['files']>, path: string) {
@@ -169,6 +169,10 @@ export function writeXlsx(
     input.sheets.filter(({ showGridLines }) => showGridLines === false).map(({ name }) => name),
   );
   const patchedGridLines = new Set<string>();
+  const formulaViews = new Set(
+    input.sheets.filter(({ showFormulas }) => showFormulas === true).map(({ name }) => name),
+  );
+  const patchedFormulaViews = new Set<string>();
   const conditionals = new Map<
     string,
     { id: string; plan: ReturnType<typeof planConditionalExport> }
@@ -194,6 +198,20 @@ export function writeXlsx(
     for (const { id, plan } of conditionals.values())
       reportConditionalExport(report, id, plan, status);
     reportBaseStyleExport(report, baseStyles, baseStatus);
+    for (const sheet of input.sheets) {
+      if (!formulaViews.has(sheet.name)) continue;
+      const available = status === 'preflight' || patchedFormulaViews.has(sheet.name);
+      add(report, {
+        code: available ? 'XLSX_FORMULA_VIEW_EXPORTED' : 'XLSX_FORMULA_VIEW_NOT_EXPORTED',
+        feature: 'worksheet-formula-view',
+        action: available ? 'preserved' : 'dropped',
+        severity: available ? 'info' : 'warning',
+        message: available
+          ? 'Worksheet formula view written to XLSX'
+          : 'Worksheet formula view could not be written to XLSX',
+        sheetId: sheet.id,
+      });
+    }
     for (const sheet of input.sheets) {
       if (!hiddenGridLines.has(sheet.name)) continue;
       const available = status === 'preflight' || patchedGridLines.has(sheet.name);
@@ -376,6 +394,7 @@ export function writeXlsx(
     !filters.size &&
     !tabs.size &&
     !hiddenGridLines.size &&
+    !formulaViews.size &&
     !printSettings.size &&
     !baseStyles.hasTargets()
   )
@@ -434,6 +453,7 @@ export function writeXlsx(
     !filters.size &&
     !tabs.size &&
     !hiddenGridLines.size &&
+    !formulaViews.size &&
     !printSettings.size
   )
     return { bytes: original, report: complete(prepared.report, 'skipped') };
@@ -469,6 +489,7 @@ export function writeXlsx(
     const print = printSettings.get(name);
     const tabColor = tabs.get(name);
     const hideGridLines = hiddenGridLines.has(name);
+    const showFormulas = formulaViews.has(name);
     if (
       !freeze &&
       !validation &&
@@ -477,24 +498,28 @@ export function writeXlsx(
       !filter &&
       !print &&
       !tabColor &&
-      !hideGridLines
+      !hideGridLines &&
+      !showFormulas
     )
       continue;
     let xml = styled ?? generatedXml(files, path);
-    if (freeze || hideGridLines) {
+    if (freeze || hideGridLines || showFormulas) {
       const index = xml.indexOf(needle);
       const available = index >= 0 && xml.indexOf(needle, index + needle.length) < 0;
       if (freeze && !available)
         throw new OpenSheetError('INVALID_ARGUMENT', 'Unexpected generated worksheet view');
       if (available) {
+        const attributes =
+          (hideGridLines ? ' showGridLines="0"' : '') + (showFormulas ? ' showFormulas="1"' : '');
         xml =
           xml.slice(0, index) +
           (freeze
-            ? paneXml(freeze.rows, freeze.columns, hideGridLines)
-            : '<sheetViews><sheetView workbookViewId="0" showGridLines="0"/></sheetViews>') +
+            ? paneXml(freeze.rows, freeze.columns, attributes)
+            : `<sheetViews><sheetView workbookViewId="0"${attributes}/></sheetViews>`) +
           xml.slice(index + needle.length);
         if (freeze) patchedFreezes++;
         if (hideGridLines) patchedGridLines.add(name);
+        if (showFormulas) patchedFormulaViews.add(name);
       }
     }
     if (validation || conditional) {

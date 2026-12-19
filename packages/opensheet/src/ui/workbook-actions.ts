@@ -406,6 +406,7 @@ export class WorkbookActions {
     );
     const position = visible.findIndex((sheet) => sheet.id === id);
     const gridLines = sheet.getGridLinesVisible();
+    const formulas = sheet.getFormulasVisible();
     const move = (label: string, target: (typeof visible)[number] | undefined) =>
       ctx.item(label, () => ctx.book.moveSheet(id, target!.index), true, target === undefined);
     const rect = trigger.getBoundingClientRect();
@@ -428,6 +429,16 @@ export class WorkbookActions {
             baseRevision: ctx.revision,
             type: 'core.sheet.gridLines',
             payload: { sheetId: id, visible: !gridLines },
+          }),
+        ),
+        ctx.item(formulas ? 'Show formula results' : 'Show formulas', () =>
+          ctx.book.execute({
+            protocolVersion: 1,
+            commandId: crypto.randomUUID(),
+            workbookId: ctx.book.id,
+            baseRevision: ctx.revision,
+            type: 'core.sheet.formulaView',
+            payload: { sheetId: id, visible: !formulas },
           }),
         ),
         ctx.item('Tab color…', () => {

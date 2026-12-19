@@ -67,6 +67,7 @@ Directional fill keeps the source stripe intact, copies inputs, direct styles an
 | `core.sheet.visibility` | Hides or restores a worksheet while retaining its data and order. Hiding the last visible sheet gives `INVALID_ARGUMENT`. An unchanged flag produces no commit. |
 | `core.sheet.tabColor` | Sets a worksheet tab accent using `{ sheetId, color }`. Set `color` to a six-digit RGB hex string or `null` to clear it. An unchanged color produces no commit. |
 | `core.sheet.gridLines` | Sets screen gridline visibility using `{ sheetId, visible }`. The default is visible. An unchanged setting produces no commit. |
+| `core.sheet.formulaView` | Sets formula display in the worksheet view using `{ sheetId, visible }`. The default displays calculated results. An unchanged setting produces no commit. |
 | `core.sheet.printSettings` | Replaces one worksheet's print settings. Use `settings: null` to clear them. Title spans and page breaks require a print area and valid boundaries. Equivalent settings produce no commit. |
 | `core.sheet.rename` | Changes the sheet name and updates references. A case-insensitive name collision gives `INVALID_ARGUMENT`. |
 | `core.sheet.freeze` | Sets the number of frozen rows and columns. Counts beyond the sheet dimensions give `INVALID_RANGE`. |

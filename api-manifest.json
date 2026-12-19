@@ -138,6 +138,7 @@
     "core.sheet.move",
     "core.sheet.visibility",
     "core.sheet.gridLines",
+    "core.sheet.formulaView",
     "core.sheet.tabColor",
     "core.sheet.rename",
     "core.sheet.freeze",

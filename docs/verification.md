@@ -2773,6 +2773,12 @@ An OpenSheet export of 42-pixel row height and 140-pixel column width was indepe
 
 Recreate the input with `python3 scripts/axis-dimension-fixture.py create NEW.xlsx`; build packages with `node scripts/build.mjs` and create the export with `node scripts/axis-dimension-export.mjs NEW.xlsx`. Inspect either with `python3 scripts/axis-dimension-fixture.py inspect FILE.xlsx`. XLSX timestamps and generated sheet identities can change the hashes. This checks one row and column in openpyxl, not Excel, LibreOffice, visual sizing, different DPI or every writer.
 
+## Worksheet formula view (2026-12-20)
+
+An openpyxl 3.1.5 sample opens with formulas displayed, gridlines hidden and both axes frozen. Chromium, Firefox and WebKit verify the canvas text and accessible active cell in each mode. The formula text, calculated result and literal text beginning with an equals sign remain distinct. The worksheet setting survives undo, redo, reopening, JSON and binary restore. The browser download preserves all three view settings in the same worksheet view. OpenSheet's standalone print output still uses calculated values. [Excel's formula view](https://support.microsoft.com/en-us/excel/display-or-hide-formulas).
+
+Openpyxl and raw worksheet XML verify four workbooks, including the browser download and the LibreOfficeDev Calc 26.8.0.0 alpha saves. Calc resets the formula-view flag on save and retains the formulas, calculated value, hidden gridlines and frozen panes. The captures show the same column widths in both OpenSheet views. Excel desktop remains untested. [Workbooks, screen captures and hashes](../benchmarks/xlsx-worksheet-formula-view-2026-12-20/report.json).
+
 ## Worksheet screen gridline visibility (2026-12-20)
 
 An openpyxl 3.1.5 workbook contains a sheet with hidden screen gridlines, a red cell border, frozen panes and enabled print gridlines, plus a second sheet with visible screen gridlines. Chromium, Firefox and WebKit verify the rendered pixels, per-sheet tab actions, history, reopening and XLSX reimport. Native tests cover JSON and binary restore and unchanged commands that preserve redo. [Worksheet gridlines in Excel](https://support.microsoft.com/en-us/excel/show-or-hide-gridlines-on-a-worksheet).

@@ -52,6 +52,14 @@ export function setSheetGridLines(snapshot: WorkbookSnapshot, id: string, visibl
   return true;
 }
 
+export function setSheetFormulaView(snapshot: WorkbookSnapshot, id: string, visible: boolean) {
+  const sheet = sheetFor(snapshot, id);
+  if ((sheet.showFormulas ?? false) === visible) return false;
+  if (visible) sheet.showFormulas = true;
+  else delete sheet.showFormulas;
+  return true;
+}
+
 export function sheetsCommand(s: WorkbookSnapshot, command: Command): void {
   const p = command.payload as any; // Validated before dispatch.
   if (command.type === 'core.sheet.add') {
@@ -98,6 +106,9 @@ export function sheetsCommand(s: WorkbookSnapshot, command: Command): void {
       break;
     case 'core.sheet.gridLines':
       setSheetGridLines(s, sh.id, p.visible);
+      break;
+    case 'core.sheet.formulaView':
+      setSheetFormulaView(s, sh.id, p.visible);
       break;
     case 'core.sheet.tabColor':
       setSheetTabColor(s, sh.id, p.color);

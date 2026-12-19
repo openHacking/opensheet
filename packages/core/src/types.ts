@@ -100,6 +100,7 @@ export const sheetSchema = z.object({
   filter: filterSchema,
   printSettings: printSettingsSchema.optional(),
   showGridLines: z.boolean().optional(),
+  showFormulas: z.boolean().optional(),
   tabColor: z
     .string()
     .length(7)

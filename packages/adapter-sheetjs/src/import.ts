@@ -464,6 +464,7 @@ function convertSheetJS(
     if (freeze) sh.freeze = freeze;
     if (structure?.tabColor) sh.tabColor = structure.tabColor.rgb;
     if (structure?.showGridLines === false) sh.showGridLines = false;
+    if (structure?.showFormulas === true) sh.showFormulas = true;
     if (Object.keys(print).length) {
       sh.printSettings = print;
       add(r, {

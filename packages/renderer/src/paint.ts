@@ -1,5 +1,11 @@
 import { columnName, type CellStyle, type Selection, type Workbook } from '@opensheetjs/core';
-import { CELL_LINE_HEIGHT, CELL_TEXT_PADDING, cellFont, wrapCellText } from './cell-text.js';
+import {
+  CELL_LINE_HEIGHT,
+  CELL_TEXT_PADDING,
+  cellFont,
+  visibleFormula,
+  wrapCellText,
+} from './cell-text.js';
 import { gridCellKey } from './grid-conditional-styles.js';
 import { LEFT, TOP } from './geometry.js';
 import type { GridLayout } from './layout.js';
@@ -107,8 +113,10 @@ export function paintGrid(
         const fontSize = (style.fontSize ?? 13) * zoom;
         ctx.font = cellFont(style, fontSize);
         ctx.textBaseline = 'middle';
-        const raw = book.peekValue(sheetId, r, c);
-        const align = style.align ?? (typeof raw === 'number' ? 'right' : 'left');
+        const formula = visibleFormula(cell, sh.showFormulas);
+        const align =
+          style.align ??
+          (!formula && typeof book.peekValue(sheetId, r, c) === 'number' ? 'right' : 'left');
         ctx.textAlign = align;
         const x =
           align === 'right'
@@ -116,7 +124,7 @@ export function paintGrid(
             : align === 'center'
               ? pos.x + cw / 2
               : pos.x + CELL_TEXT_PADDING;
-        const text = book.peekDisplay(sheetId, r, c);
+        const text = formula ?? book.peekDisplay(sheetId, r, c);
         const lineHeight = fontSize * CELL_LINE_HEIGHT;
         const lines = style.wrap
           ? wrapCellText(

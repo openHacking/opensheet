@@ -3,6 +3,38 @@ import * as XLSX from 'xlsx';
 import { writeXlsx } from '@opensheetjs/adapter-sheetjs';
 import { createWorkbook } from '@opensheetjs/core';
 
+it('stores the formula view independently of calculated values and skips no-op writes', async () => {
+  const book = await createWorkbook({ sheets: [{ name: 'Summary' }, { name: 'Rates' }] });
+  try {
+    const [summary, rates] = book.getSheets();
+    await rates.range('A1').setValues([[1284]]);
+    await summary.range('B2').setFormulas([['Rates!A1+2']]);
+    await summary.setFormulasVisible(true);
+    expect(summary.getFormulasVisible()).toBe(true);
+    expect(rates.getFormulasVisible()).toBe(false);
+    expect(await summary.range('B2').getValues()).toEqual([[1286]]);
+    await book.undo();
+    const revision = book.revision;
+    await expect(summary.setFormulasVisible(false)).resolves.toBeUndefined();
+    expect(book.revision).toBe(revision);
+    expect(await book.redo()).toBe(true);
+    const parts: BlobPart[] = [];
+    for await (const part of book.streamBinary()) parts.push(part as BlobPart);
+    const restored = await createWorkbook();
+    try {
+      await restored.importBinary(new Blob(parts));
+      expect(restored.getSheetByName('Summary')?.getFormulasVisible()).toBe(true);
+      await restored.importJSON(await book.toNativeJSON());
+      expect(restored.getSheetByName('Summary')?.getFormulasVisible()).toBe(true);
+      expect(await restored.getSheetByName('Summary')?.range('B2').getValues()).toEqual([[1286]]);
+    } finally {
+      await restored.deleteStorage();
+    }
+  } finally {
+    await book.deleteStorage();
+  }
+});
+
 it('persists gridline visibility without changing print settings or losing redo', async () => {
   const book = await createWorkbook({ sheets: [{ name: 'Orders' }, { name: 'Rates' }] });
   try {

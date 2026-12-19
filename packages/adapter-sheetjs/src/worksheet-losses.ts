@@ -1690,7 +1690,7 @@ function importableFreeze(tag: string): { freeze: Freeze; scrolled: boolean } | 
 function neutralSheetView(view: Map<string, string>): boolean {
   const neutral: Record<string, readonly string[]> = {
     workbookViewId: ['0'],
-    showFormulas: ['false', '0'],
+    showFormulas: ['true', '1', 'false', '0'],
     showGridLines: ['true', '1', 'false', '0'],
     showRowColHeaders: ['true', '1'],
     showZeros: ['true', '1'],
@@ -1722,10 +1722,16 @@ export type WorksheetStructure = {
   print?: { settings: Set<PrintSetting>; incomplete: boolean; source: WorksheetPrintSource };
   tabColor?: ReturnType<typeof resolveStyleColor> | null;
   showGridLines?: boolean | null;
+  showFormulas?: boolean | null;
 };
 
-function inspectWorksheetGridLines(xml: string) {
-  if (!/<(?:[\w.-]+:)?sheetView(?=[\s/>])[^<>]*\sshowGridLines\s*=/.test(xml)) return;
+function inspectWorksheetViewFlags(xml: string) {
+  const flags: Pick<WorksheetStructure, 'showGridLines' | 'showFormulas'> = {};
+  if (/<(?:[\w.-]+:)?sheetView(?=[\s/>])[^<>]*\sshowGridLines\s*=/.test(xml))
+    flags.showGridLines = null;
+  if (/<(?:[\w.-]+:)?sheetView(?=[\s/>])[^<>]*\sshowFormulas\s*=/.test(xml))
+    flags.showFormulas = null;
+  if (flags.showGridLines === undefined && flags.showFormulas === undefined) return;
   const root = directXmlChildren(
     xml,
     'worksheet',
@@ -1739,7 +1745,7 @@ function inspectWorksheetGridLines(xml: string) {
     !group.fields ||
     group.fields.has('xmlns')
   )
-    return null;
+    return flags;
   const views = directXmlChildren(group.xml, 'sheetViews', 1);
   const view = views?.children[0];
   const fields = view?.fields;
@@ -1750,11 +1756,14 @@ function inspectWorksheetGridLines(xml: string) {
     fields.get('workbookViewId') !== '0' ||
     (fields.get('view') ?? 'normal') !== 'normal'
   )
-    return null;
-  const value = fields.get('showGridLines');
-  if (value === '1' || value === 'true') return true;
-  if (value === '0' || value === 'false') return false;
-  return null;
+    return flags;
+  for (const key of ['showGridLines', 'showFormulas'] as const) {
+    if (flags[key] === undefined) continue;
+    const value = fields.get(key);
+    if (value === '1' || value === 'true') flags[key] = true;
+    if (value === '0' || value === 'false') flags[key] = false;
+  }
+  return flags;
 }
 
 function inspectWorksheetTabColor(xml: string, colors: StyleColors) {
@@ -2042,6 +2051,19 @@ export function reportWorksheetStructure(
   structure: WorksheetStructure,
   sheetId?: string,
 ) {
+  if (structure.showFormulas !== undefined && structure.showFormulas !== false) {
+    const mapped = !!sheetId && structure.showFormulas === true;
+    add(report, {
+      code: mapped ? 'XLSX_FORMULA_VIEW_IMPORTED' : 'XLSX_FORMULA_VIEW_DROPPED',
+      feature: 'worksheet-formula-view',
+      action: mapped ? 'preserved' : 'dropped',
+      severity: mapped ? 'info' : 'warning',
+      message: mapped
+        ? 'Worksheet formula view imported'
+        : 'Worksheet formula view could not be imported',
+      sheetId,
+    });
+  }
   if (structure.showGridLines !== undefined) {
     const mapped = !!sheetId && structure.showGridLines !== null;
     add(report, {
@@ -2355,14 +2377,14 @@ export function reportWorksheetLosses(
     if (validationParts && sheetName) validationParts.set(sheetName, content);
     const print = inspectWorksheetPrint(xml);
     const tabColor = inspectWorksheetTabColor(xml, colors);
-    const showGridLines = inspectWorksheetGridLines(xml);
+    const viewFlags = inspectWorksheetViewFlags(xml);
     const structure =
       inspectWorksheetStructure(xml) ??
-      (print || tabColor !== undefined || showGridLines !== undefined ? { sorts: [] } : undefined);
+      (print || tabColor !== undefined || viewFlags ? { sorts: [] } : undefined);
     if (structure) {
       structure.print = print;
       structure.tabColor = tabColor;
-      structure.showGridLines = showGridLines;
+      Object.assign(structure, viewFlags);
     }
     if (structure) {
       if (sheetName && worksheetStructures) worksheetStructures.set(sheetName, structure);

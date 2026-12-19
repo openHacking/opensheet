@@ -3611,6 +3611,9 @@
                 "showGridLines": {
                   "type": "boolean"
                 },
+                "showFormulas": {
+                  "type": "boolean"
+                },
                 "tabColor": {
                   "type": "string",
                   "minLength": 7,
@@ -3744,6 +3747,36 @@
       "properties": {
         "type": {
           "const": "core.sheet.gridLines"
+        },
+        "payload": {
+          "$schema": "https://json-schema.org/draft/2020-12/schema",
+          "type": "object",
+          "properties": {
+            "sheetId": {
+              "type": "string"
+            },
+            "visible": {
+              "type": "boolean"
+            }
+          },
+          "required": [
+            "sheetId",
+            "visible"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "additionalProperties": false
+    },
+    {
+      "type": "object",
+      "required": [
+        "type",
+        "payload"
+      ],
+      "properties": {
+        "type": {
+          "const": "core.sheet.formulaView"
         },
         "payload": {
           "$schema": "https://json-schema.org/draft/2020-12/schema",

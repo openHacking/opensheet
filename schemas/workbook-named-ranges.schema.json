@@ -734,6 +734,9 @@
           "showGridLines": {
             "type": "boolean"
           },
+          "showFormulas": {
+            "type": "boolean"
+          },
           "tabColor": {
             "type": "string",
             "minLength": 7,

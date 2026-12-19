@@ -22,7 +22,7 @@ import {
   type ConditionalRule,
   type ValidationEntry,
 } from '@opensheetjs/core';
-import { exportRange, parseDelimited, stringifyDelimited } from '@opensheetjs/formats';
+import { exportPrint, exportRange, parseDelimited, stringifyDelimited } from '@opensheetjs/formats';
 import { FormulaCalculation } from '../packages/core/src/calculation.js';
 import { mayDifferInPowerPrecedence } from '../packages/adapter-sheetjs/src/formula.js';
 import { buildSheetJS } from '../packages/adapter-sheetjs/src/export.js';
@@ -32,6 +32,73 @@ import { planValidationImport } from '../packages/adapter-sheetjs/src/validation
 import { evaluateFormula, parseFormula } from '@opensheetjs/formula';
 import { parseSpreadsheetFormula } from '../packages/formula/src/parser.js';
 import { formulaCorpus } from './fixtures/formula-corpus.js';
+
+it('restores formula view with hidden gridlines and freezes in the same XLSX view', () => {
+  const bytes = readFileSync('benchmarks/xlsx-worksheet-formula-view-2026-12-20/source.xlsx');
+  const input: SheetJSWorkbook = XLSX.read(bytes, { bookFiles: true, sheetStubs: true });
+  const { file, report } = fromSheetJSWithRules(input);
+  expect(file.sheets[0]).toMatchObject({
+    showFormulas: true,
+    showGridLines: false,
+    freeze: { rows: 1, columns: 1 },
+  });
+  expect(file.sheets[1].showFormulas).toBeUndefined();
+  const printed = exportPrint(file, { sheetId: file.sheets[0].id });
+  expect(printed.text).toMatch(/data-cell="B2"[^>]*>1286<\/div>/);
+  expect(printed.text).toMatch(/data-cell="C2"[^>]*>=literal<\/div>/);
+  expect(report.issues).toContainEqual(
+    expect.objectContaining({ code: 'XLSX_FORMULA_VIEW_IMPORTED', action: 'preserved' }),
+  );
+  const output = XLSX.read(writeXlsx(file, XLSX).bytes, { bookFiles: true });
+  expect(fromSheetJSWithRules(output).file.sheets[0]).toMatchObject({
+    showFormulas: true,
+    showGridLines: false,
+    freeze: { rows: 1, columns: 1 },
+  });
+  const part = input.files!['xl/worksheets/sheet1.xml'];
+  part.content = new TextEncoder().encode(
+    new TextDecoder().decode(part.content).replace('showFormulas="1"', 'showFormulas="no"'),
+  );
+  const invalid = fromSheetJSWithRules(input);
+  expect(invalid.file.sheets[0].showFormulas).toBeUndefined();
+  expect(invalid.file.sheets[0].showGridLines).toBe(false);
+  expect(invalid.report.issues).toContainEqual(
+    expect.objectContaining({ code: 'XLSX_FORMULA_VIEW_DROPPED', action: 'dropped' }),
+  );
+  const saved = readFileSync('benchmarks/xlsx-worksheet-formula-view-2026-12-20/edited-calc.xlsx');
+  const calc = fromSheetJSWithRules(XLSX.read(saved, { bookFiles: true })).file;
+  expect(calc.sheets[0]).toMatchObject({ showGridLines: false, freeze: { rows: 1, columns: 1 } });
+  expect(calc.sheets[0].showFormulas).toBeUndefined();
+});
+
+it('reports formula view loss when worksheet XML cannot be written', () => {
+  const file = createWorkbookFile();
+  file.sheets[0].showFormulas = true;
+  const strict = { unsupported: 'strict' } as const;
+  expect(
+    fromSheetJSWithRules(
+      XLSX.read(writeXlsx(file, XLSX, strict).bytes, { bookFiles: true }),
+      strict,
+    ).file.sheets[0].showFormulas,
+  ).toBe(true);
+  expect(() => toSheetJS(file, strict)).toThrow(
+    expect.objectContaining({ code: 'UNSUPPORTED_FEATURE' }),
+  );
+  const compressed = {
+    ...XLSX,
+    write: (workbook: XLSX.WorkBook) =>
+      XLSX.write(workbook, { type: 'array', bookType: 'xlsx', compression: true }),
+  };
+  expect(writeXlsx(file, compressed).report.issues).toContainEqual(
+    expect.objectContaining({
+      code: 'XLSX_FORMULA_VIEW_NOT_EXPORTED',
+      action: 'dropped',
+    }),
+  );
+  expect(() => writeXlsx(file, compressed, strict)).toThrow(
+    expect.objectContaining({ code: 'UNSUPPORTED_FEATURE' }),
+  );
+});
 
 it('round-trips worksheet gridline visibility alongside frozen panes and print gridlines', () => {
   const bytes = readFileSync('benchmarks/xlsx-worksheet-gridlines-2026-12-20/source.xlsx');

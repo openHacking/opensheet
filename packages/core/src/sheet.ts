@@ -142,6 +142,15 @@ export class Sheet {
   getGridLinesVisible(): boolean {
     return this.workbook.sheetData(this.id).showGridLines ?? true;
   }
+  getFormulasVisible(): boolean {
+    return this.workbook.sheetData(this.id).showFormulas ?? false;
+  }
+  setFormulasVisible(visible: boolean) {
+    return this.workbook.execute({
+      type: 'core.sheet.formulaView',
+      payload: { sheetId: this.id, visible },
+    });
+  }
   setGridLinesVisible(visible: boolean) {
     return this.workbook.execute({
       type: 'core.sheet.gridLines',

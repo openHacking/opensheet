@@ -1,0 +1,202 @@
+{
+  "source": "Synthetic formula audit workbook authored in openpyxl",
+  "openpyxl": "3.1.5",
+  "calc": "LibreOfficeDev 26.8.0.0.alpha0 2c87e51eeaa2b413ff4ae097b2705eea1995d8e5",
+  "files": {
+    "source.xlsx": {
+      "sheets": [
+        {
+          "name": "Summary",
+          "view": {
+            "showFormulas": "1",
+            "showGridLines": "0",
+            "workbookViewId": "0"
+          },
+          "pane": {
+            "xSplit": "1",
+            "ySplit": "1",
+            "topLeftCell": "B2",
+            "activePane": "bottomRight",
+            "state": "frozen"
+          }
+        },
+        {
+          "name": "Rates",
+          "view": {
+            "showFormulas": "0",
+            "workbookViewId": "0"
+          },
+          "pane": null
+        }
+      ],
+      "summaryB2": "=Rates!A1+2",
+      "summaryB3": "=1/0",
+      "summaryC2": "=literal",
+      "ratesA1": 1284,
+      "cachedSummaryB2": null,
+      "printArea": "'Summary'!$A$1:$C$4",
+      "sha256": "98719dff60ec3d41e7392dc6d5a2e735c1d9e9bb24d528b3ef9d51f237c05458"
+    },
+    "source-calc.xlsx": {
+      "sheets": [
+        {
+          "name": "Summary",
+          "view": {
+            "showFormulas": "false",
+            "showGridLines": "false",
+            "showRowColHeaders": "true",
+            "showZeros": "true",
+            "rightToLeft": "false",
+            "tabSelected": "true",
+            "showOutlineSymbols": "true",
+            "defaultGridColor": "true",
+            "view": "normal",
+            "topLeftCell": "A1",
+            "colorId": "64",
+            "zoomScale": "100",
+            "zoomScaleNormal": "100",
+            "zoomScalePageLayoutView": "100",
+            "workbookViewId": "0"
+          },
+          "pane": {
+            "xSplit": "1",
+            "ySplit": "1",
+            "topLeftCell": "B2",
+            "activePane": "bottomRight",
+            "state": "frozen"
+          }
+        },
+        {
+          "name": "Rates",
+          "view": {
+            "showFormulas": "false",
+            "showGridLines": "true",
+            "showRowColHeaders": "true",
+            "showZeros": "true",
+            "rightToLeft": "false",
+            "tabSelected": "false",
+            "showOutlineSymbols": "true",
+            "defaultGridColor": "true",
+            "view": "normal",
+            "topLeftCell": "A1",
+            "colorId": "64",
+            "zoomScale": "100",
+            "zoomScaleNormal": "100",
+            "zoomScalePageLayoutView": "100",
+            "workbookViewId": "0"
+          },
+          "pane": null
+        }
+      ],
+      "summaryB2": "=Rates!A1+2",
+      "summaryB3": "=1/0",
+      "summaryC2": "=literal",
+      "ratesA1": 1284,
+      "cachedSummaryB2": 1286,
+      "printArea": "'Summary'!$A$1:$C$4",
+      "sha256": "9ab80f220bdd9f7476138c472edf40b6ea73c39a783948f2baa96cd14a1de696"
+    },
+    "edited.xlsx": {
+      "sheets": [
+        {
+          "name": "Summary",
+          "view": {
+            "workbookViewId": "0",
+            "showGridLines": "0",
+            "showFormulas": "1"
+          },
+          "pane": {
+            "xSplit": "1",
+            "ySplit": "1",
+            "topLeftCell": "B2",
+            "activePane": "bottomRight",
+            "state": "frozen"
+          }
+        },
+        {
+          "name": "Rates",
+          "view": {
+            "workbookViewId": "0"
+          },
+          "pane": null
+        }
+      ],
+      "summaryB2": "=Rates!A1+2",
+      "summaryB3": "=1/0",
+      "summaryC2": "=literal",
+      "ratesA1": 1284,
+      "cachedSummaryB2": null,
+      "printArea": "'Summary'!$A$1:$C$4",
+      "sha256": "5f8171dc779908f81f3c82036cf099065a753056651736bca801a95f23683de6"
+    },
+    "edited-calc.xlsx": {
+      "sheets": [
+        {
+          "name": "Summary",
+          "view": {
+            "showFormulas": "false",
+            "showGridLines": "false",
+            "showRowColHeaders": "true",
+            "showZeros": "true",
+            "rightToLeft": "false",
+            "tabSelected": "true",
+            "showOutlineSymbols": "true",
+            "defaultGridColor": "true",
+            "view": "normal",
+            "topLeftCell": "A1",
+            "colorId": "64",
+            "zoomScale": "100",
+            "zoomScaleNormal": "100",
+            "zoomScalePageLayoutView": "100",
+            "workbookViewId": "0"
+          },
+          "pane": {
+            "xSplit": "1",
+            "ySplit": "1",
+            "topLeftCell": "B2",
+            "activePane": "bottomRight",
+            "state": "frozen"
+          }
+        },
+        {
+          "name": "Rates",
+          "view": {
+            "showFormulas": "false",
+            "showGridLines": "true",
+            "showRowColHeaders": "true",
+            "showZeros": "true",
+            "rightToLeft": "false",
+            "tabSelected": "false",
+            "showOutlineSymbols": "true",
+            "defaultGridColor": "true",
+            "view": "normal",
+            "topLeftCell": "A1",
+            "colorId": "64",
+            "zoomScale": "100",
+            "zoomScaleNormal": "100",
+            "zoomScalePageLayoutView": "100",
+            "workbookViewId": "0"
+          },
+          "pane": null
+        }
+      ],
+      "summaryB2": "=Rates!A1+2",
+      "summaryB3": "=1/0",
+      "summaryC2": "=literal",
+      "ratesA1": 1284,
+      "cachedSummaryB2": 1286,
+      "printArea": "'Summary'!$A$1:$C$4",
+      "sha256": "ea1f9ab4e94773d448c6e2182a44391beb5977de5bb86bd4fee9d5666133b432"
+    },
+    "formulas.png": {
+      "producer": "Chromium editor",
+      "worksheet": "Summary",
+      "sha256": "b58c4da8db5e738352403eb7f7b6443f23aa52cb163369c9f2e7e5363d10d386"
+    },
+    "results.png": {
+      "producer": "Chromium editor",
+      "worksheet": "Summary",
+      "sha256": "f6d0d41899bcbaa816d64d1a964f53b2fca735b505d7b8600a3f85b697acc36c"
+    }
+  }
+}

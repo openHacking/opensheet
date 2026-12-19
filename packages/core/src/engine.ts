@@ -92,6 +92,7 @@ import { reduceCommand, validateCommand } from './commands.js';
 import { commandEnvelopeSignature } from './commands/envelope-signature.js';
 import {
   moveSheetInOrder,
+  setSheetFormulaView,
   setSheetGridLines,
   setSheetTabColor,
   setSheetVisibility,
@@ -3622,6 +3623,11 @@ export class Engine {
           if (setSheetGridLines(metadata.snapshot, sheetId, visible)) metadataDirty = true;
           continue;
         }
+        if (command.type === 'core.sheet.formulaView') {
+          const { sheetId, visible } = command.payload as { sheetId: string; visible: boolean };
+          if (setSheetFormulaView(metadata.snapshot, sheetId, visible)) metadataDirty = true;
+          continue;
+        }
         if (command.type === 'core.sheet.printSettings') {
           const { sheetId, settings } = command.payload as {
             sheetId: string;
@@ -3768,6 +3774,7 @@ export class Engine {
               command.type === 'core.sheet.visibility' ||
               command.type === 'core.sheet.tabColor' ||
               command.type === 'core.sheet.gridLines' ||
+              command.type === 'core.sheet.formulaView' ||
               command.type === 'core.sheet.printSettings') &&
               !metadataDirty) ||
             fillDirection(command.type),
@@ -3784,6 +3791,7 @@ export class Engine {
             type !== 'core.sheet.visibility' &&
             type !== 'core.sheet.tabColor' &&
             type !== 'core.sheet.gridLines' &&
+            type !== 'core.sheet.formulaView' &&
             type !== 'core.sheet.printSettings' &&
             type !== 'core.cells.clearFormats',
         )

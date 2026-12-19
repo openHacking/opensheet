@@ -358,6 +358,15 @@ export function buildSheetJS(
         message: 'Worksheet gridline visibility requires XLSX byte export',
         sheetId: id,
       });
+    if (!preserveWorksheetXml && sh.showFormulas === true)
+      add(r, {
+        code: 'XLSX_FORMULA_VIEW_NOT_EXPORTED',
+        feature: 'worksheet-formula-view',
+        action: 'dropped',
+        severity: 'warning',
+        message: 'Worksheet formula view requires XLSX byte export',
+        sheetId: id,
+      });
     const hasFreeze = sh.freeze.rows > 0 || sh.freeze.columns > 0;
     const freezeDropped =
       hasFreeze &&

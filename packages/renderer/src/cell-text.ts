@@ -1,7 +1,11 @@
-import type { CellStyle } from '@opensheetjs/core';
+import type { CellRecord, CellStyle } from '@opensheetjs/core';
 
 export const CELL_TEXT_PADDING = 10;
 export const CELL_LINE_HEIGHT = 1.35;
+
+export function visibleFormula(cell: CellRecord | undefined, showFormulas: boolean | undefined) {
+  if (showFormulas && cell?.input.type === 'formula') return `=${cell.input.expression}`;
+}
 
 export function cellFont(style: CellStyle, size: number) {
   return `${style.italic ? 'italic ' : ''}${style.bold ? '600 ' : ''}${size}px Inter, -apple-system, sans-serif`;

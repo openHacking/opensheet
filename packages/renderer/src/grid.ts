@@ -20,6 +20,7 @@ import { GridConditionalStyles } from './grid-conditional-styles.js';
 import { HeaderResize, type AxisHeader } from './header-resize.js';
 import { GridLayout } from './layout.js';
 import { paintGrid } from './paint.js';
+import { visibleFormula } from './cell-text.js';
 import { GridSelection } from './selection.js';
 import { GridScrollbars } from './scrollbars.js';
 import type { GridOptions, GridTarget } from './types.js';
@@ -957,7 +958,9 @@ export class CanvasGrid {
     if (this.element.getAttribute('aria-colcount') !== columns)
       this.element.setAttribute('aria-colcount', columns);
     const selectedCell = this.book.peekCell(sheetId, row, column);
-    const display = this.book.peekDisplay(sheetId, row, column);
+    const display =
+      visibleFormula(selectedCell, sheet.showFormulas) ??
+      this.book.peekDisplay(sheetId, row, column);
     const text = `${address(row, column)}: ${display}${selectedCell?.note !== undefined ? '. Has note' : ''}${selectedCell?.link ? '. Has link' : ''}`;
     const position = `${sheetId}:${row}:${column}`;
     if (this.ariaCell && this.ariaPosition === position) {

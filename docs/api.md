@@ -175,6 +175,8 @@ Use `sheet.setTabColor('#105b98')` to set the worksheet tab accent and `sheet.se
 
 Use `sheet.setGridLinesVisible(false)` to hide screen gridlines on one worksheet and `sheet.getGridLinesVisible()` to read the setting. Gridlines are visible by default. The tab menu exposes the same undoable setting. Cell borders and frozen dividers remain visible, and printed gridlines follow the worksheet's print settings.
 
+Use `sheet.setFormulasVisible(true)` to display formula text on the canvas and in the active cell's accessible label. Use `sheet.getFormulasVisible()` to read the setting. The worksheet tab menu toggles the same undoable view. The canvas uses the saved column widths. Calculation, the preview table and OpenSheet print output continue to use calculated results.
+
 `sheet.setHidden(hidden)` changes worksheet visibility in one undoable command. The equivalent command is `{ type: 'core.sheet.visibility', payload: { sheetId, hidden } }`. The Worker checks that at least one sheet is visible at every step of a transaction. An unchanged visibility setting preserves the revision and redo history. Hidden sheets remain accessible through the workbook API and can still be referenced in formulas. Show the sheet before navigating to it in the editor. The tab menu can hide a sheet or restore one by name. If the active sheet is hidden, the editor opens the first visible sheet in workbook order.
 
 Subscriptions registered through the scoped workbook are removed when its transaction finishes, including on failure. Register on the parent workbook for notifications that must outlive the transaction.
