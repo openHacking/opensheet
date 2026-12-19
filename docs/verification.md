@@ -1,5 +1,13 @@
 # Verification
 
+## Accessible selection ranges and merged cells (2026-12-20)
+
+The canvas grid exposes selection state and the bounds of a multi-cell selection through its active descendant. A single merged cell exposes its anchor and logical row and column spans. The same focus target receives a changed value or span when the underlying cell stays in place. When a structural edit puts a different cell at the same address, the grid publishes a fresh active descendant. [ARIA grid pattern](https://www.w3.org/WAI/ARIA/apg/patterns/grid/) · [ARIA cell span guidance](https://www.w3.org/WAI/ARIA/apg/practices/grid-and-table-properties/).
+
+Chromium, Firefox and WebKit verify the accessible name, description and DOM focus when expanding and shrinking a selection with the keyboard, selecting whole rows and columns, selecting a covered cell in a merge, unmerging and inserting a row. The read-only case runs at 200% worksheet zoom with screen headings hidden and leaves the saved revision intact. These tests exercise browser accessibility semantics. Native VoiceOver and NVDA task verification remains open. [Browser tests](../tests/e2e/grid-accessible-focus.spec.ts).
+
+All 189 browser cases passed, including adjacent table-view, keyboard-navigation, annotation, viewport and worksheet-display regressions.
+
 ## Browser process termination during column insertion (2026-12-20)
 
 One workbook transaction inserts two columns before AF and fills them on rows 1 and 65. The transaction rewrites mixed-absolute references on two worksheets, expands a workbook-scoped named range, moves a merge and a filter criterion, and preserves the note, column width and hidden state attached to existing column IDs. The test checks the exact old and new layouts and formulas, including a total that rises from 60 to 78 because the expanded range includes the newly inserted values.

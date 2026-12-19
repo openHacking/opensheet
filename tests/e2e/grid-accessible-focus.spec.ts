@@ -190,3 +190,114 @@ test('grid exposes one named cell as keyboard navigation moves the active descen
   await expect(grid).toHaveAttribute('aria-rowcount', '9');
   await expect(grid).toHaveAttribute('aria-colcount', '5');
 });
+
+test('exposes selection bounds and merged spans without moving DOM focus', async ({ page }) => {
+  await page.goto('/#budget');
+  await expect(page.locator('#scene-title')).toHaveText('Budget Simulator');
+  await page.evaluate(
+    async (file) => {
+      const app = window.opensheet;
+      await app.load(JSON.parse(file));
+      const [sheet] = app.getWorkbook().getSheets();
+      await sheet.range('B2').setValues([['Inventory']]);
+      await sheet.range('D4').setValues([['Merged title']]);
+      await sheet.range('D4:E5').merge();
+      await sheet.setHeadersVisible(false);
+      app.getGrid()!.setZoom(2);
+      app.selection.set({ sheetId: sheet.id, ...sheet.range('C3').bounds });
+      app.setMode('read');
+      await app.ready();
+    },
+    JSON.stringify(createWorkbookFile({ sheets: [{ name: 'Stock', rows: 10, columns: 6 }] })),
+  );
+  const grid = page.getByRole('grid', { name: 'Spreadsheet', exact: true });
+  const cell = grid.getByRole('gridcell');
+  const revision = await page.evaluate(() => window.opensheet.getWorkbook().revision);
+  await grid.focus();
+  await expect(grid).toHaveAttribute('aria-readonly', 'true');
+  await expect(grid).toHaveAttribute('aria-multiselectable', 'true');
+  await expect(cell).toHaveAttribute('aria-selected', 'true');
+  await grid.press('Shift+ArrowLeft');
+  await expect(cell).toHaveAccessibleDescription('Selected B3 through C3');
+  await grid.press('Shift+ArrowUp');
+  await expect(cell).toHaveAccessibleDescription('Selected B2 through C3');
+  await expect(cell).toHaveAccessibleName('B2: Inventory');
+  await grid.press('Shift+ArrowDown');
+  await grid.press('Shift+ArrowRight');
+  await expect(cell).toHaveAccessibleName('C3:');
+  await expect(cell).not.toHaveAttribute('aria-description', /.+/);
+  await grid.press('Shift+Space');
+  await expect(cell).toHaveAccessibleDescription('Selected A3 through F3');
+  await grid.press('ArrowRight');
+  await grid.press('Control+Space');
+  await expect(cell).toHaveAccessibleDescription('Selected B1 through B10');
+  await expect(grid).toBeFocused();
+  expect(await page.evaluate(() => window.opensheet.getWorkbook().revision)).toBe(revision);
+
+  await page.evaluate(async () => {
+    const app = window.opensheet;
+    const [sheet] = app.getWorkbook().getSheets();
+    app.selection.set({ sheetId: sheet.id, ...sheet.range('E5').bounds });
+    await app.ready();
+  });
+  await expect(cell).toHaveAccessibleName('D4: Merged title');
+  await expect(cell).toHaveAttribute('aria-rowspan', '2');
+  await expect(cell).toHaveAttribute('aria-colspan', '2');
+  await expect(grid.getByRole('row')).toHaveAttribute('aria-rowindex', '4');
+  await expect(cell).not.toHaveAttribute('aria-description', /.+/);
+  await expect(grid).toBeFocused();
+});
+
+test('updates geometry in place and replaces the focus target for a new cell at one address', async ({
+  page,
+}) => {
+  await page.goto('/#budget');
+  await expect(page.locator('#scene-title')).toHaveText('Budget Simulator');
+  await page.evaluate(
+    async (file) => {
+      const app = window.opensheet;
+      await app.load(JSON.parse(file));
+      const [sheet] = app.getWorkbook().getSheets();
+      await sheet.range('B2').setValues([['Before insertion']]);
+      await sheet.range('B2:C3').merge();
+      app.selection.set({ sheetId: sheet.id, ...sheet.range('B2').bounds });
+      await app.ready();
+    },
+    JSON.stringify(createWorkbookFile({ sheets: [{ name: 'Stock', rows: 6, columns: 5 }] })),
+  );
+  const grid = page.getByRole('grid', { name: 'Spreadsheet', exact: true });
+  const cell = grid.getByRole('gridcell');
+  await grid.focus();
+  await expect(cell).toHaveAccessibleName('B2: Before insertion');
+  await expect(cell).toHaveAttribute('aria-colspan', '2');
+  const mergedId = await cell.getAttribute('id');
+  await page.evaluate(async () => {
+    const [sheet] = window.opensheet.getWorkbook().getSheets();
+    await sheet.range('B2:C3').unmerge();
+  });
+  await expect(cell).toHaveAttribute('id', mergedId!);
+  await expect(cell).not.toHaveAttribute('aria-rowspan', /.+/);
+  await expect(cell).not.toHaveAttribute('aria-colspan', /.+/);
+  await expect(cell).toHaveAccessibleDescription('Selected B2 through C3');
+
+  await page.evaluate(async () => {
+    const app = window.opensheet;
+    const [sheet] = app.getWorkbook().getSheets();
+    app.selection.set({ sheetId: sheet.id, ...sheet.range('B2').bounds });
+    await sheet.insertRows(1, 1);
+    await app.ready();
+  });
+  await expect(cell).toHaveAccessibleName('B2:');
+  await expect(cell).not.toHaveAttribute('id', mergedId!);
+  await expect(grid).toHaveAttribute('aria-activedescendant', (await cell.getAttribute('id'))!);
+  await expect(grid).toBeFocused();
+
+  await page.evaluate(async () => {
+    const app = window.opensheet;
+    await app.getWorkbook().undo();
+    await app.ready();
+  });
+  await expect(cell).toHaveAccessibleName('B2: Before insertion');
+  await expect(cell).not.toHaveAttribute('aria-description', /.+/);
+  await expect(grid).toBeFocused();
+});

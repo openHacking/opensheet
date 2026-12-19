@@ -43,6 +43,12 @@ function checkedZoom(value: number) {
   return Math.max(0.5, Math.min(2, value));
 }
 
+function updateAttribute(element: HTMLElement, name: string, value?: string) {
+  if (value === undefined) {
+    if (element.hasAttribute(name)) element.removeAttribute(name);
+  } else if (element.getAttribute(name) !== value) element.setAttribute(name, value);
+}
+
 export class CanvasGrid {
   readonly element: HTMLDivElement;
   readonly scroller: HTMLDivElement;
@@ -115,6 +121,7 @@ export class CanvasGrid {
     this.element.tabIndex = 0;
     this.element.setAttribute('role', 'grid');
     this.element.setAttribute('aria-label', 'Spreadsheet');
+    this.element.setAttribute('aria-multiselectable', 'true');
     this.element.setAttribute('aria-keyshortcuts', 'Shift+Space Control+Space');
     this.scroller = document.createElement('div');
     this.scroller.className = 'os-scroll';
@@ -973,14 +980,25 @@ export class CanvasGrid {
     this.updateValidationControl();
   }
   private updateAccessibleCell() {
-    const { sheetId, startRow: row, startColumn: column } = this.selected;
+    const { sheetId, startRow, startColumn, endRow, endColumn } = this.selected;
     const sheet = this.book.sheetData(sheetId);
-    const rows = String(sheet.rowOrder.length);
-    const columns = String(sheet.columnOrder.length);
-    if (this.element.getAttribute('aria-rowcount') !== rows)
-      this.element.setAttribute('aria-rowcount', rows);
-    if (this.element.getAttribute('aria-colcount') !== columns)
-      this.element.setAttribute('aria-colcount', columns);
+    updateAttribute(this.element, 'aria-rowcount', String(sheet.rowOrder.length));
+    updateAttribute(this.element, 'aria-colcount', String(sheet.columnOrder.length));
+    const merge = sheet.merges.length
+      ? this.selectionState.mergeAt(startRow, startColumn, sheetId)
+      : undefined;
+    const row = merge?.startRow ?? startRow;
+    const column = merge?.startColumn ?? startColumn;
+    const rowSpan = merge ? merge.endRow - row : 1;
+    const columnSpan = merge ? merge.endColumn - column : 1;
+    const oneCell =
+      row === startRow &&
+      column === startColumn &&
+      row + rowSpan === endRow &&
+      column + columnSpan === endColumn;
+    const range = oneCell
+      ? undefined
+      : `Selected ${address(startRow, startColumn)} through ${address(endRow - 1, endColumn - 1)}`;
     const selectedCell = this.book.peekCell(sheetId, row, column);
     const display =
       visibleFormula(selectedCell, sheet.showFormulas) ??
@@ -988,23 +1006,29 @@ export class CanvasGrid {
         ? ''
         : this.book.peekDisplay(sheetId, row, column));
     const text = `${address(row, column)}: ${display}${selectedCell?.note !== undefined ? '. Has note' : ''}${selectedCell?.link ? '. Has link' : ''}`;
-    const position = `${sheetId}:${row}:${column}`;
-    if (this.ariaCell && this.ariaPosition === position) {
-      if (this.ariaCell.textContent !== text) this.ariaCell.textContent = text;
-      return;
+    const position = `${sheetId}:${row}:${column}:${sheet.rowOrder[row]}:${sheet.columnOrder[column]}`;
+    const previous = this.ariaCell;
+    let cell = previous;
+    if (!cell || this.ariaPosition !== position) {
+      cell = document.createElement('div');
+      cell.id = `os-active-${crypto.randomUUID()}`;
+      cell.setAttribute('role', 'gridcell');
+      cell.setAttribute('aria-colindex', String(column + 1));
+      cell.setAttribute('aria-selected', 'true');
     }
-    // Give distinct cells distinct focus targets, even at the same address on another sheet.
-    const next = document.createElement('div');
-    next.id = `os-active-${crypto.randomUUID()}`;
-    next.setAttribute('role', 'gridcell');
-    next.setAttribute('aria-colindex', String(column + 1));
-    next.textContent = text;
-    this.ariaRow.setAttribute('aria-rowindex', String(row + 1));
-    this.ariaRow.append(next);
-    this.element.setAttribute('aria-activedescendant', next.id);
-    this.ariaCell?.remove();
-    this.ariaCell = next;
-    this.ariaPosition = position;
+    if (cell.textContent !== text) cell.textContent = text;
+    updateAttribute(cell, 'aria-rowspan', rowSpan > 1 ? String(rowSpan) : undefined);
+    updateAttribute(cell, 'aria-colspan', columnSpan > 1 ? String(columnSpan) : undefined);
+    updateAttribute(cell, 'aria-description', range);
+    if (cell !== previous) {
+      // Set the complete cell state before publishing the new focus target.
+      updateAttribute(this.ariaRow, 'aria-rowindex', String(row + 1));
+      this.ariaRow.append(cell);
+      this.element.setAttribute('aria-activedescendant', cell.id);
+      previous?.remove();
+      this.ariaCell = cell;
+      this.ariaPosition = position;
+    }
   }
   private prepareConditionalViewport() {
     if (!this.book.hasConditionalFormats(this.sheetId)) {
