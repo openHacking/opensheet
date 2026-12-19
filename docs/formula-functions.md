@@ -125,6 +125,8 @@ Generated from the runtime function registry by `pnpm formula:docs` after buildi
 | TEXTAFTER | `TEXTAFTER(text, delimiter, [instance_num], [match_mode], [match_end], [if_not_found])` | 2–6 | delimiter | Return text after the selected literal delimiter. A negative instance searches from the end. |
 | CONCAT | `CONCAT(text, ...)` | 1–253 | text | Concatenate scalars/ranges in row-major order; 32767 UTF-16 code-unit output limit. |
 | TEXTJOIN | `TEXTJOIN(delimiter, ignoreEmpty, text, ...)` | 3–254 | text | Join scalar/range text with a scalar delimiter; at most 252 text arguments. |
+| FIXED | `FIXED(number, [decimals], [no_commas])` | 1–3 | scalar | Round and return decimal text with optional comma grouping. The default is two decimal places. |
+| DOLLAR | `DOLLAR(number, [decimals])` | 1–2 | scalar | Round and return US dollar text with parentheses for negative amounts. The default is two decimal places. |
 | SUM | `SUM(value, ...)` | 1–255 | aggregate | Sum numeric values. |
 | PRODUCT | `PRODUCT(number1, ...)` | 1–255 | aggregate | Multiply numeric values. |
 | SUMSQ | `SUMSQ(number1, ...)` | 1–255 | aggregate | Sum the squares of numeric values. |

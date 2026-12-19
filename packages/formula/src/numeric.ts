@@ -8,6 +8,12 @@ function decimal(value: number) {
   };
 }
 
+function nearestCoefficient(coefficient: bigint, discardedDigits: number): bigint {
+  const divisor = 10n ** BigInt(discardedDigits);
+  const quotient = coefficient / divisor;
+  return (coefficient % divisor) * 2n >= divisor ? quotient + 1n : quotient;
+}
+
 /** Round the shortest round-trippable decimal to nearest, with ties away from zero. */
 export function nearestRound(value: number, digits: number): number {
   if (!value || digits >= 324) return value || 0;
@@ -15,11 +21,33 @@ export function nearestRound(value: number, digits: number): number {
   const { coefficient, exponent } = decimal(Math.abs(value));
   const shift = exponent + digits;
   if (shift >= 0) return value;
-  const divisor = 10n ** BigInt(-shift);
-  let quotient = coefficient / divisor;
-  if ((coefficient % divisor) * 2n >= divisor) quotient++;
-  const result = Math.sign(value) * Number(`${quotient}e${-digits}`);
+  const rounded = nearestCoefficient(coefficient, -shift);
+  const result = Math.sign(value) * Number(`${rounded}e${-digits}`);
   return Number.isFinite(result) ? result || 0 : fail('#NUM!');
+}
+
+/** Render the rounded digits directly so binary conversion cannot undo a decimal carry. */
+export function fixedDecimalParts(value: number, places: number) {
+  const digits = Math.trunc(places);
+  if (digits > 127) fail();
+  const decimals = Math.max(0, digits);
+  const decimalValue = decimal(Math.abs(value));
+  const exponent = Math.max(decimalValue.exponent, -digits);
+  const coefficient =
+    digits < -308
+      ? 0n
+      : nearestCoefficient(decimalValue.coefficient, exponent - decimalValue.exponent);
+  if (coefficient === 0n) return { integer: '0', fraction: '0'.repeat(decimals), negative: false };
+  const padded = (coefficient.toString() + '0'.repeat(exponent + decimals)).padStart(
+    decimals + 1,
+    '0',
+  );
+  const point = padded.length - decimals;
+  return {
+    integer: padded.slice(0, point),
+    fraction: padded.slice(point),
+    negative: value < 0,
+  };
 }
 
 /** Quantize the shortest round-trippable decimal, avoiding binary scale artifacts. */

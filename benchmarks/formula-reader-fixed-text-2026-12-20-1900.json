@@ -1,0 +1,274 @@
+{
+  "schemaVersion": 1,
+  "dateSystem": "1900",
+  "tags": [
+    "fixed-text"
+  ],
+  "date": "2026-12-19T23:27:55.812Z",
+  "reader": "LibreOfficeDev 26.8.0.0.alpha0 2c87e51eeaa2b413ff4ae097b2705eea1995d8e5",
+  "sourceCommit": "2614d46dbbd0caa449ba2d070dd6e1e97ed4db1a",
+  "sourceDirty": true,
+  "provenance": "Synthetic public formula corpus; expected results hand-authored, cached actual results produced by LibreOffice conversion, decoded by SheetJS. No OpenSheet-generated expected values.",
+  "fixtureSha256": "d4bae409c42682f123fe05e14b9c3fb9837917b362d5507a4977a1e7abc9ec24",
+  "sourceWorkbook": "formula-reader-fixed-text-2026-12-20-1900.source.xlsx",
+  "sourceSha256": "b8417dd01271286726aba94ad8eca10de3f6af43c06d2ae9b9e745337aae2dcf",
+  "recalculatedWorkbook": "formula-reader-fixed-text-2026-12-20-1900.recalculated.xlsx",
+  "recalculatedSha256": "3e5fef22a0a505c4934e44d2792edff38c45bd867e77cbf00d9a49080613544d",
+  "conversionLog": "convert /var/folders/t4/5jpgr2kj5ygcf_9jq59b0ykm0000gn/T/opensheet-reader-UHvfoD/semantics.xlsx as a Calc document -> /private/var/folders/t4/5jpgr2kj5ygcf_9jq59b0ykm0000gn/T/opensheet-reader-UHvfoD/recalculated/semantics.xlsx using filter : Calc MS Excel 2007 XML",
+  "observations": [
+    {
+      "expression": "FIXED(1234.567)",
+      "tag": "fixed-text",
+      "expected": "1,234.57",
+      "actual": "1,234.57",
+      "agrees": true,
+      "readerFormula": "FIXED(1234.567)"
+    },
+    {
+      "expression": "FIXED(-1234.567,-1,TRUE)",
+      "tag": "fixed-text",
+      "expected": "-1230",
+      "actual": "-1230",
+      "agrees": true,
+      "readerFormula": "FIXED(-1234.567,-1,TRUE())"
+    },
+    {
+      "expression": "FIXED(1234.567,1.9,FALSE)",
+      "tag": "fixed-text",
+      "expected": "1,234.6",
+      "actual": "1,234.6",
+      "agrees": true,
+      "readerFormula": "FIXED(1234.567,1.9,FALSE())"
+    },
+    {
+      "expression": "FIXED(1234.567,-1.9)",
+      "tag": "fixed-text",
+      "expected": "1,230",
+      "actual": "1,200",
+      "agrees": false,
+      "readerFormula": "FIXED(1234.567,-1.9)"
+    },
+    {
+      "expression": "FIXED(1234.567,,TRUE)",
+      "tag": "fixed-text",
+      "expected": "1235",
+      "actual": "1234.57",
+      "agrees": false,
+      "readerFormula": "FIXED(1234.567,,TRUE())"
+    },
+    {
+      "expression": "FIXED(1234.567,1,)",
+      "tag": "fixed-text",
+      "expected": "1,234.6",
+      "actual": "1,234.6",
+      "agrees": true,
+      "readerFormula": "FIXED(1234.567,1,)"
+    },
+    {
+      "expression": "FIXED(1234.5,A4)",
+      "tag": "fixed-text",
+      "expected": "1,235",
+      "actual": "1,235",
+      "agrees": true,
+      "readerFormula": "FIXED(1234.5,A4)"
+    },
+    {
+      "expression": "FIXED(1234.5,1,2)",
+      "tag": "fixed-text",
+      "expected": "1234.5",
+      "actual": "1234.5",
+      "agrees": true,
+      "readerFormula": "FIXED(1234.5,1,2)"
+    },
+    {
+      "expression": "FIXED(1234.5,1,\"TRUE\")",
+      "tag": "fixed-text",
+      "expected": "1234.5",
+      "actual": "1234.5",
+      "agrees": true,
+      "readerFormula": "FIXED(1234.5,1,\"TRUE\")"
+    },
+    {
+      "expression": "FIXED(1234.5,1,\"1\")",
+      "tag": "fixed-text",
+      "expected": {
+        "error": "#VALUE!"
+      },
+      "actual": "1234.5",
+      "agrees": false,
+      "readerFormula": "FIXED(1234.5,1,\"1\")"
+    },
+    {
+      "expression": "FIXED(A2,\"3\")",
+      "tag": "fixed-text",
+      "expected": "7.000",
+      "actual": "7.000",
+      "agrees": true,
+      "readerFormula": "FIXED(A2,\"3\")"
+    },
+    {
+      "expression": "FIXED(A1,0)",
+      "tag": "fixed-text",
+      "expected": "1",
+      "actual": "1",
+      "agrees": true,
+      "readerFormula": "FIXED(A1,0)"
+    },
+    {
+      "expression": "FIXED(A4)",
+      "tag": "fixed-text",
+      "expected": "0.00",
+      "actual": "0.00",
+      "agrees": true,
+      "readerFormula": "FIXED(A4)"
+    },
+    {
+      "expression": "FIXED(999.995)",
+      "tag": "fixed-text",
+      "expected": "1,000.00",
+      "actual": "1,000.00",
+      "agrees": true,
+      "readerFormula": "FIXED(999.995)"
+    },
+    {
+      "expression": "FIXED(-1.005)",
+      "tag": "fixed-text",
+      "expected": "-1.01",
+      "actual": "-1.00",
+      "agrees": false,
+      "readerFormula": "FIXED(-1.005)"
+    },
+    {
+      "expression": "FIXED(-0.004)",
+      "tag": "fixed-text",
+      "expected": "0.00",
+      "actual": "0.00",
+      "agrees": true,
+      "readerFormula": "FIXED(-0.004)"
+    },
+    {
+      "expression": "FIXED(1E21,2)",
+      "tag": "fixed-text",
+      "expected": "1,000,000,000,000,000,000,000.00",
+      "actual": "1,000,000,000,000,000,000,000.00",
+      "agrees": true,
+      "readerFormula": "FIXED(1E+021,2)"
+    },
+    {
+      "expression": "FIXED(1.005E-8,10)",
+      "tag": "fixed-text",
+      "expected": "0.0000000101",
+      "actual": "0.0000000101",
+      "agrees": true,
+      "readerFormula": "FIXED(0.00000001005,10)"
+    },
+    {
+      "expression": "FIXED(\"bad\")",
+      "tag": "fixed-text",
+      "expected": {
+        "error": "#VALUE!"
+      },
+      "actual": {
+        "error": "#VALUE!"
+      },
+      "agrees": true,
+      "readerFormula": "FIXED(\"bad\")"
+    },
+    {
+      "expression": "FIXED(12,A6)",
+      "tag": "fixed-text",
+      "expected": {
+        "error": "#DIV/0!"
+      },
+      "actual": {
+        "error": "#DIV/0!"
+      },
+      "agrees": true,
+      "readerFormula": "FIXED(12,A6)"
+    },
+    {
+      "expression": "FIXED(12,2,A6)",
+      "tag": "fixed-text",
+      "expected": {
+        "error": "#DIV/0!"
+      },
+      "actual": {
+        "error": "#DIV/0!"
+      },
+      "agrees": true,
+      "readerFormula": "FIXED(12,2,A6)"
+    },
+    {
+      "expression": "DOLLAR(1234.5)",
+      "tag": "fixed-text",
+      "expected": "$1,234.50",
+      "actual": "￥1,234.50",
+      "agrees": false,
+      "readerFormula": "DOLLAR(1234.5)"
+    },
+    {
+      "expression": "DOLLAR(-1234.5)",
+      "tag": "fixed-text",
+      "expected": "($1,234.50)",
+      "actual": "-￥1,234.50",
+      "agrees": false,
+      "readerFormula": "DOLLAR(-1234.5)"
+    },
+    {
+      "expression": "DOLLAR(1234.5,-2)",
+      "tag": "fixed-text",
+      "expected": "$1,200",
+      "actual": "￥1,200",
+      "agrees": false,
+      "readerFormula": "DOLLAR(1234.5,-2)"
+    },
+    {
+      "expression": "DOLLAR(-0.004)",
+      "tag": "fixed-text",
+      "expected": "$0.00",
+      "actual": "￥0.00",
+      "agrees": false,
+      "readerFormula": "DOLLAR(-0.004)"
+    },
+    {
+      "expression": "DOLLAR(A3,)",
+      "tag": "fixed-text",
+      "expected": "$2",
+      "actual": "￥2",
+      "agrees": false,
+      "readerFormula": "DOLLAR(A3,)"
+    },
+    {
+      "expression": "DOLLAR(A6,2)",
+      "tag": "fixed-text",
+      "expected": {
+        "error": "#DIV/0!"
+      },
+      "actual": {
+        "error": "#DIV/0!"
+      },
+      "agrees": true,
+      "readerFormula": "DOLLAR(A6,2)"
+    },
+    {
+      "expression": "LEN(\"FIXED(2) and DOLLAR(2)\")",
+      "tag": "fixed-text",
+      "expected": 22,
+      "actual": 22,
+      "agrees": true,
+      "readerFormula": "LEN(\"FIXED(2) and DOLLAR(2)\")"
+    },
+    {
+      "expression": "SUM(FIXED(A3),DOLLAR(A3),A3)",
+      "tag": "fixed-text",
+      "expected": {
+        "error": "#VALUE!"
+      },
+      "actual": {
+        "error": "#VALUE!"
+      },
+      "agrees": true,
+      "readerFormula": "SUM(FIXED(A3),DOLLAR(A3),A3)"
+    }
+  ]
+}

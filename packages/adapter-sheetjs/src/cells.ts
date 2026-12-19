@@ -307,6 +307,16 @@ function rankInteropRisk(expression: string): boolean {
 const rankInteropMessage =
   'Spreadsheet applications may rank logical values or evaluate array operands differently.';
 
+function fixedTextInteropRisk(expression: string): boolean {
+  if (!/(?:FIXED|DOLLAR)\s*\(/i.test(expression)) return false;
+  for (const { name, start } of functionNames(expression))
+    if ((name === 'FIXED' || name === 'DOLLAR') && isStandaloneFunction(expression, start))
+      return true;
+  return false;
+}
+const fixedTextInteropMessage =
+  'FIXED and DOLLAR produce US-formatted text in OpenSheet. Other spreadsheet applications may use different separators, currency symbols or rounding rules.';
+
 function textDelimiterInteropRisk(expression: string): boolean {
   if (!/TEXT(?:BEFORE|AFTER)\s*\(/i.test(expression)) return false;
   for (const { name, start } of functionNames(expression)) {
@@ -688,6 +698,14 @@ export function importCell(
       'approximated',
       address(row, col),
     );
+  if (formula && fixedTextInteropRisk(formula))
+    issue(
+      'XLSX_FIXED_TEXT_IMPORT_INTEROP',
+      'fixed-decimal-text-semantics',
+      fixedTextInteropMessage,
+      'approximated',
+      address(row, col),
+    );
   if (formula && textDelimiterInteropRisk(formula))
     issue(
       'XLSX_TEXT_DELIMITER_IMPORT_INTEROP',
@@ -934,6 +952,16 @@ export function exportCell(
         code: 'XLSX_RANK_EXPORT_INTEROP',
         feature: 'numeric-ranking-semantics',
         message: rankInteropMessage,
+        action: 'approximated',
+        severity: 'warning',
+        sheetId: id,
+        address: address(row, col),
+      });
+    if (fixedTextInteropRisk(v.expression))
+      add(r, {
+        code: 'XLSX_FIXED_TEXT_EXPORT_INTEROP',
+        feature: 'fixed-decimal-text-semantics',
+        message: fixedTextInteropMessage,
         action: 'approximated',
         severity: 'warning',
         sheetId: id,

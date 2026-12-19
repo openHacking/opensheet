@@ -1,5 +1,13 @@
 # Independent formula reader findings
 
+## Fixed decimal and currency text (2026-12-20)
+
+Both evaluators cover grouping, decimal carries, negative precision, empty argument slots, numeric text and cell errors. All 18 related browser cases passed across Chromium, Firefox and WebKit, including cross-sheet edits, history, reopen and recalculation after XLSX reimport. The XLSX formula spellings remain unprefixed, and the compatibility report flags function calls, including nested calls. [Formula corpus](../tests/fixtures/formula-corpus.ts) · [Browser test](../tests/e2e/xlsx-fixed-text.spec.ts).
+
+LibreOfficeDev 26.8.0.0.alpha0 agrees in 20 of 29 cases. The tested locale used `￥` and a leading minus sign in `DOLLAR` results. For `FIXED`, Calc rounded a negative fractional precision down, used two decimals for the `FIXED(number,,TRUE)` slot, accepted `"1"` as the grouping flag, and rounded `-1.005` to `-1.00`. Both readers carried `999.995` to `1,000.00` and displayed `-0.004` rounded to two places as `0.00`. Excel desktop remains untested. [Comparison report](../benchmarks/formula-reader-fixed-text-2026-12-20-1900.json) · [Source workbook](../benchmarks/formula-reader-fixed-text-2026-12-20-1900.source.xlsx) · [Calc save](../benchmarks/formula-reader-fixed-text-2026-12-20-1900.recalculated.xlsx).
+
+After building, reproduce with `node scripts/formula-reader.mjs --tag=fixed-text --soffice=/path/to/soffice --output=NEW.json`.
+
 ## Numeric ranking and ties (2026-12-20)
 
 The ranking corpus covers ties at both ends of the order, rectangular and reversed references, omitted and nonzero order, numeric coercion, missing matches and errors. Chromium, Firefox and WebKit exercise a named range, scores on both sides of a storage page boundary, cross-sheet updates, undo, redo, reopen and XLSX round trips. All 21 related browser cases passed. [Formula corpus](../tests/fixtures/formula-corpus.ts) · [Browser test](../tests/e2e/xlsx-rank.spec.ts).

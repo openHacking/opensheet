@@ -16,6 +16,7 @@ This candidate is not a stable release and has not been published to npm. Review
 - Select a scalar result by position with `CHOOSE`. Only the selected choice is evaluated, and XLSX conversion flags potentially range-valued arguments.
 - Generate A1 or R1C1 address text with `ADDRESS`, including absolute and mixed anchors and optional sheet qualifiers.
 - Rank numeric values with `RANK`, `RANK.EQ` and `RANK.AVG`, including ascending order and average ranks for ties.
+- Return rounded decimal and US dollar text with `FIXED` and `DOLLAR`. XLSX conversion flags potential differences in locale and rounding.
 - Add native file verification, binary and JSON streaming, safer import boundaries, compatibility reporting and additional XLSX metadata handling.
 - Preserve very hidden worksheets through native backups and XLSX round trips. The editor’s show menu lists ordinary hidden worksheets.
 - Save worksheet zoom independently of the editor session’s temporary scale. Native backups and supported XLSX views retain the setting.

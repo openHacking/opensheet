@@ -2,6 +2,7 @@ import { checked, number, truth } from './coercion.js';
 import { columnIndex, columnName } from './address.js';
 import { wildcardTokens } from './criteria.js';
 import { fail, FormulaError } from './errors.js';
+import { fixedDecimalParts } from './numeric.js';
 import { FORMULA_COLUMNS, FORMULA_ROWS } from './reference-bounds.js';
 import type { AST, FormulaValue } from './types.js';
 
@@ -272,8 +273,18 @@ export function* extractText(
   return typeof fallback === 'string' ? bounded(fallback) : fallback;
 }
 
+function fixedText(values: FormulaValue[], currency: boolean): string {
+  const [input, decimals = 2, noCommas = false] = values;
+  const { integer, fraction, negative } = fixedDecimalParts(number(input), number(decimals));
+  const whole = truth(noCommas) ? integer : integer.replace(/\B(?=(\d{3})+$)/g, ',');
+  const amount = fraction ? `${whole}.${fraction}` : whole;
+  if (currency) return negative ? `($${amount})` : `$${amount}`;
+  return negative ? `-${amount}` : amount;
+}
+
 export function evaluateText(name: string, values: FormulaValue[]): FormulaValue | undefined {
   if (name === 'ADDRESS') return addressText(values);
+  if (name === 'FIXED' || name === 'DOLLAR') return fixedText(values, name === 'DOLLAR');
   if (name === 'T') return typeof values[0] === 'string' ? bounded(values[0]) : '';
   if (name === 'UNICHAR') {
     const point = Math.trunc(number(values[0]));

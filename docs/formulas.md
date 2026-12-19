@@ -23,7 +23,7 @@ Unreleased 0.2.0-dev.0 development candidate. The [generated function reference]
 
 ## Text and boolean function profile
 
-The registry now contains 139 functions, including zero-argument `TRUE()`/`FALSE()` and `LEFT`, `RIGHT`, `MID`, `LEN`, `TRIM`, `UPPER`, `LOWER`, `PROPER`, `T`, `N`, `EXACT`, `NUMBERVALUE`, `UNICODE`, `UNICHAR`, `CLEAN`, `SUBSTITUTE`, `REPLACE`, `REPT`, `FIND`, `SEARCH`, `TEXTBEFORE`, `TEXTAFTER`, `CONCAT`, `TEXTJOIN`.
+The registry now contains 141 functions, including zero-argument `TRUE()`/`FALSE()` and `LEFT`, `RIGHT`, `MID`, `LEN`, `TRIM`, `UPPER`, `LOWER`, `PROPER`, `T`, `N`, `EXACT`, `NUMBERVALUE`, `UNICODE`, `UNICHAR`, `CLEAN`, `SUBSTITUTE`, `REPLACE`, `REPT`, `FIND`, `SEARCH`, `TEXTBEFORE`, `TEXTAFTER`, `CONCAT`, `TEXTJOIN`, `FIXED`, `DOLLAR`.
 
 - Character positions and lengths count Unicode code points, not UTF-16 units or grapheme clusters. Supplementary emoji count once; combining marks and variation selectors count separately. Legacy Excel compatibility modes may differ.
 - Text-producing functions cap output at 32,767 UTF-16 code units and return `#VALUE!` above that limit. `LEN` can inspect longer input. Range joins stream without retaining an item array, including empty ranges; work budgets still apply.
@@ -142,6 +142,12 @@ This is the explicit supported coercion/error profile; per-reader differences re
 `RANK` and `RANK.EQ` return the first rank occupied by a value. `RANK.AVG` averages the positions occupied by equal values. With scores of 10, 5, 5 and 2, the fives rank 2 or 2.5 respectively. Omitted or zero order ranks the largest value first. Any nonzero order ranks the smallest value first. [Microsoft RANK.EQ](https://support.microsoft.com/en-us/excel/functions/rank-eq-function) · [Microsoft RANK.AVG](https://support.microsoft.com/en-us/excel/functions/rank-avg-function).
 
 Both evaluators stream a rectangular reference or evaluate a scalar list input. Ranks compare numeric values exactly and skip blanks, logical values and text in the list, including numeric text. The target and order use ordinary scalar numeric coercion. A missing numeric match returns `#N/A`. Errors in arguments or referenced cells propagate, and scans consume the existing calculation budget. XLSX writes `RANK.EQ` and `RANK.AVG` with `_xlfn.` prefixes and reports detectable logical or array operands. [Reader findings](formula-reader-findings.md#numeric-ranking-and-ties-2026-12-20).
+
+## Fixed decimal and currency text
+
+`FIXED(number, [decimals], [no_commas])` returns text with a period as the decimal point and commas between groups of thousands. A true third argument suppresses grouping. `DOLLAR(number, [decimals])` uses US dollar formatting, such as `$1,234.50` and `($1,234.50)`. Both functions leave their input unchanged. [Microsoft FIXED](https://support.microsoft.com/en-us/excel/functions/fixed-function) · [Microsoft DOLLAR](https://support.microsoft.com/en-us/excel/functions/dollar-function).
+
+Both functions default to two places when the decimal argument is absent. A blank reference or an empty argument slot counts as zero. Fractional decimal counts truncate toward zero, negative counts round to the left of the decimal point, and counts above 127 return `#VALUE!` after truncation. Ties round away from zero on the shortest round-trippable decimal representation. Results that round to zero drop the negative sign. XLSX import and export preserve the original function calls and report reader differences. [Reader evidence](formula-reader-findings.md#fixed-decimal-and-currency-text-2026-12-20).
 
 ## Address text
 
