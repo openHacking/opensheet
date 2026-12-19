@@ -10,6 +10,8 @@ import { calendarSeries } from '../calendar-series.js';
 import { FormulaCalculation } from '../calculation.js';
 import { selectiveCopyCell } from '../selective-copy.js';
 import { createTextReplacement, replaceTextInputs } from '../replace-text.js';
+import { snapshotFilteredRows } from '../filter.js';
+import { searchVisibility } from '../search-visibility.js';
 import { fillBounds, fillDirection, fillSourceIndex } from '../fill-direction.js';
 import { validateCommand } from './schemas.js';
 import { intersects } from '../address.js';
@@ -154,11 +156,22 @@ export function cellsCommand(s: WorkbookSnapshot, command: Command, names = fals
       const columns = range
         ? new Set(sh.columnOrder.slice(range.startColumn, range.endColumn))
         : undefined;
+      const isVisible = p.visibleOnly
+        ? searchVisibility(sh, snapshotFilteredRows(s, sh))
+        : undefined;
+      const rowPositions = isVisible
+        ? new Map(sh.rowOrder.map((id, index) => [id, index]))
+        : undefined;
+      const columnPositions = isVisible
+        ? new Map(sh.columnOrder.map((id, index) => [id, index]))
+        : undefined;
       const matching = Object.values(sh.cells).filter(
         (cell) =>
           cell.input.type === 'string' &&
           (!rows || rows.has(cell.rowId)) &&
           (!columns || columns.has(cell.columnId)) &&
+          (!isVisible ||
+            isVisible(rowPositions!.get(cell.rowId)!, columnPositions!.get(cell.columnId)!)) &&
           replacement.matches(cell.input.value),
       );
       replaceTextInputs(matching, replacement);

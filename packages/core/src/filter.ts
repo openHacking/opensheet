@@ -1,4 +1,6 @@
-import type { CellValue } from './types.js';
+import { FormulaCalculation } from './calculation.js';
+import { formatValue } from './format.js';
+import { assert, key, type CellValue, type SheetSnapshot, type WorkbookSnapshot } from './types.js';
 import type { FilterCriterion, WorksheetFilter } from './filter-schema.js';
 
 export function filterFits(filter: NonNullable<WorksheetFilter>, rows: number, columns: number) {
@@ -65,4 +67,51 @@ export function matchesFilter(
       }
     }
   }
+}
+
+export function snapshotFilteredRows(snapshot: WorkbookSnapshot, sheet: SheetSnapshot): number[] {
+  const filter = sheet.filter;
+  if (!filter) return [];
+  const calculator = new FormulaCalculation(
+    (id) => snapshot.sheets.find((candidate) => candidate.id === id)!,
+    (name) =>
+      snapshot.sheets.find((candidate) => candidate.name.toLowerCase() === name.toLowerCase())?.id,
+    snapshot.dateSystem,
+  );
+  const valueAt = (row: number, column: number) => {
+    const value = calculator.value(sheet.id, row, column);
+    assert(
+      !(value && typeof value === 'object' && value.error === '#LIMIT!'),
+      'LIMIT_EXCEEDED',
+      'Filter calculation exceeded its work budget',
+    );
+    return value;
+  };
+  const hidden: number[] = [];
+  if ('column' in filter) {
+    const { column } = filter;
+    const query = filter.query.toLowerCase();
+    for (let row = 1; row < sheet.rowOrder.length; row++) {
+      const cell = sheet.cells[key(sheet.rowOrder[row], sheet.columnOrder[column])];
+      const format = cell?.numberFormat ?? snapshot.styles[cell?.styleId ?? '']?.numberFormat;
+      if (
+        !formatValue(valueAt(row, column), format, snapshot.dateSystem)
+          .toLowerCase()
+          .includes(query)
+      )
+        hidden.push(row);
+    }
+  } else {
+    const { range, headerRows, criteria, mode } = filter;
+    for (
+      let row = (range?.startRow ?? 0) + headerRows;
+      row < (range?.endRow ?? sheet.rowOrder.length);
+      row++
+    ) {
+      const matches = (criterion: FilterCriterion) =>
+        matchesFilter(valueAt(row, criterion.column), criterion);
+      if (!(mode === 'all' ? criteria.every(matches) : criteria.some(matches))) hidden.push(row);
+    }
+  }
+  return hidden;
 }

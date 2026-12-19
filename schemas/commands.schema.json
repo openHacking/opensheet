@@ -1047,6 +1047,9 @@
             },
             "caseSensitive": {
               "type": "boolean"
+            },
+            "visibleOnly": {
+              "type": "boolean"
             }
           },
           "required": [

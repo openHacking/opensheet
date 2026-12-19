@@ -27,7 +27,7 @@ export function showReplaceDialog(
     withinSelection: boolean;
     wholeCell: boolean;
     caseSensitive: boolean;
-    visibleFind: boolean;
+    visibleOnly: boolean;
   },
 ) {
   const baseRevision = book.revision;
@@ -68,12 +68,16 @@ export function showReplaceDialog(
   matchCase.type = 'checkbox';
   matchCase.tabIndex = 0;
   matchCase.checked = initialOptions.caseSensitive;
+  const includeHidden = document.createElement('input');
+  includeHidden.type = 'checkbox';
+  includeHidden.tabIndex = 0;
+  includeHidden.checked = !initialOptions.visibleOnly;
   const labelAction = () => {
     save.textContent = scope.checked ? 'Replace in selection' : 'Replace all';
   };
   scope.onchange = labelAction;
   labelAction();
-  const controls = [query, replacement, scope, wholeCell, matchCase, preview, save];
+  const controls = [query, replacement, scope, wholeCell, matchCase, includeHidden, preview, save];
   const disable = (disabled: boolean) =>
     controls.forEach((control) => {
       control.disabled = disabled;
@@ -156,6 +160,7 @@ export function showReplaceDialog(
         range: scope.checked ? range : undefined,
         wholeCell: wholeCell.checked,
         caseSensitive: matchCase.checked,
+        visibleOnly: !includeHidden.checked,
         signal: controller.signal,
       });
       if (pendingPreview !== controller || !currentWorkbookDialog(form, status, isCurrent)) return;
@@ -198,6 +203,7 @@ export function showReplaceDialog(
             replacement: replacement.value,
             wholeCell: wholeCell.checked,
             caseSensitive: matchCase.checked,
+            visibleOnly: !includeHidden.checked,
             ...(scope.checked ? { range } : {}),
           },
         },
@@ -237,17 +243,8 @@ export function showReplaceDialog(
     field(`Within selection (${rangeAddress(range)})`, scope),
     field('Match whole cell', wholeCell),
     field('Match case', matchCase),
+    field('Include hidden cells', includeHidden),
   );
-  if (initialOptions.visibleFind) {
-    const sheet = book.sheetData(sheetId);
-    const hidden = (axis: Record<string, { hidden?: boolean; size?: number }>) =>
-      Object.values(axis).some((entry) => entry.hidden || entry.size === 0);
-    if (book.filteredRows(sheetId).length || hidden(sheet.rows) || hidden(sheet.columns)) {
-      const scopeNote = document.createElement('p');
-      scopeNote.textContent = 'Replace includes hidden and filtered cells in the chosen range.';
-      form.append(scopeNote);
-    }
-  }
   form.append(status, preview, save);
   modal('Replace text', form);
   if (!book.isReadOnly) (query.value ? replacement : query).focus();

@@ -404,7 +404,7 @@ export function createInteractions(
         withinSelection: !!scope,
         wholeCell: matching.wholeCell,
         caseSensitive: findInput.value ? matching.caseSensitive : true,
-        visibleFind: !!findInput.value && !matching.includeHidden,
+        visibleOnly: !!findInput.value && !matching.includeHidden,
       },
     );
   });

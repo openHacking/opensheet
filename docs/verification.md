@@ -1,5 +1,13 @@
 # Verification
 
+## Visible-cell replacement from Find (2026-12-20)
+
+Replace inherits Include hidden cells when Find contains a query. A standalone replacement still starts with hidden cells included. Switching the checkbox clears an existing preview. Preview and commit both respect the captured range and apply Find's visibility rules to literal text inputs. A merged anchor can match when its rectangle is partly visible. The fixture verifies that an entirely hidden or filtered cell and a formula result stay untouched.
+
+Chromium, Firefox and WebKit exercise a selection spanning two storage pages, the checkbox handoff and override, preview counts, and the values after commit, undo, redo and reopen. A second test edits a cross-sheet formula dependency earlier in the same transaction and confirms that visible replacement uses the resulting filter before changing any text. The snapshot test also exercises zero-sized rows. [Browser tests](../tests/e2e/replace-visibility.spec.ts) · [Snapshot test](../tests/cell-command-atomicity.test.ts).
+
+All 102 related browser cases passed. The isolated package rehearsal verified the generated command schema and the optional visibility flag in the shipped declarations. [Reviewed API report](../benchmarks/api-surface-0.1.1-to-0.2.0-dev.0-2026-12-20-visible-replace.json).
+
 ## Browser process termination during axis visibility changes (2026-12-20)
 
 One transaction shows all rows and hides all columns. The fixture starts with manually hidden rows on two storage pages, a hidden column, custom row height and column width, an independent filter, and a cross-sheet formula that reads the two hidden rows. It verifies that both axis changes recover together and that the filter results, dimensions, cell values and formula stay correct through undo and redo. [Browser test](../tests/e2e/axis-visibility-browser-crash.spec.ts).

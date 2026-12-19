@@ -62,8 +62,8 @@ test('Find navigates rendered matches and can include hidden and filtered cells'
   await expect(
     page
       .getByRole('dialog', { name: 'Replace text' })
-      .getByText('Replace includes hidden and filtered cells in the chosen range.'),
-  ).toBeVisible();
+      .getByRole('checkbox', { name: 'Include hidden cells' }),
+  ).not.toBeChecked();
   expect(await page.evaluate(() => window.opensheet.getWorkbook().revision)).toBe(revision);
   await page.getByRole('dialog', { name: 'Replace text' }).press('Escape');
   const result = await page.evaluate(async () => {

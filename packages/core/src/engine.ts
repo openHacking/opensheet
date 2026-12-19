@@ -3231,8 +3231,11 @@ export class Engine {
     }
   }
   private async filters(head: Head, metadata: Metadata) {
-    metadata.filtered = {};
-    if (!metadata.snapshot.sheets.some((sheet) => sheet.filter)) return;
+    metadata.filtered = await this.computeFilters(head, metadata, metadata.snapshot.sheets);
+  }
+  private async computeFilters(head: Head, metadata: Metadata, sheets: readonly SheetSnapshot[]) {
+    const filtered: Metadata['filtered'] = {};
+    if (!sheets.some((sheet) => sheet.filter)) return filtered;
     this.calculator.clear();
     const calculator = new AsyncCalculation(
       (sheet, row, column) => this.stagedCell(sheet, row, column, head, metadata),
@@ -3256,7 +3259,7 @@ export class Engine {
       textUnits = 0;
       return true;
     }
-    for (const sh of metadata.snapshot.sheets)
+    for (const sh of sheets)
       if (sh.filter) {
         const hidden: number[] = [];
         const filter = sh.filter;
@@ -3326,8 +3329,9 @@ export class Engine {
         } finally {
           calculator.clear();
         }
-        metadata.filtered[sh.id] = hidden;
+        filtered[sh.id] = hidden;
       }
+    return filtered;
   }
   private addresses(sh: SheetSnapshot, range: Rect) {
     const rows = new Set(
@@ -3757,7 +3761,7 @@ export class Engine {
         else if (command.type === 'core.cells.style' || command.type === 'core.cells.clearFormats')
           await this.applyStyle(command, next, metadata);
         else if (command.type === 'core.cells.replace')
-          await this.replaceText(command, next, metadata);
+          await this.replaceText(command, next, metadata, command !== commands[0]);
         else if (command.type === 'core.sheet.sort') await this.sort(command, next, metadata);
         else if (command.type === 'core.sheet.validation') {
           const sheet = metadata.snapshot.sheets.find(({ id }) => id === p.sheetId);
@@ -4413,6 +4417,7 @@ export class Engine {
     metadata: Metadata,
     replacement: TextReplacement,
     preview = false,
+    staged = false,
   ) {
     const id = String(command.payload.sheetId);
     const sheet = metadata.snapshot.sheets.find((sheet) => sheet.id === id);
@@ -4420,6 +4425,16 @@ export class Engine {
     const range = command.payload.range as Rect | undefined;
     if (range) checkBounds(sheet, range);
     if (replacement.noOp) return;
+    const filtered = command.payload.visibleOnly
+      ? staged
+        ? await this.computeFilters(head, metadata, [sheet])
+        : metadata.filtered
+      : undefined;
+    const isVisible = filtered
+      ? searchVisibility(sheet, Object.hasOwn(filtered, id) ? filtered[id] : [])
+      : undefined;
+    const rowPositions = isVisible ? this.axis(sheet.rowOrder) : undefined;
+    const columnPositions = isVisible ? this.axis(sheet.columnOrder) : undefined;
     const direct = range && this.smallRangePages(sheet, range, head)?.addresses;
     const rows =
       range && this.blockAxisScope(sheet.rowOrder, range.startRow, range.endRow, BLOCK_ROWS);
@@ -4461,7 +4476,9 @@ export class Engine {
           if (
             cell.input.type !== 'string' ||
             (rows && !rows.contains(cell.rowId)) ||
-            (columns && !columns.contains(cell.columnId))
+            (columns && !columns.contains(cell.columnId)) ||
+            (isVisible &&
+              !isVisible(rowPositions!.get(cell.rowId)!, columnPositions!.get(cell.columnId)!))
           )
             continue;
           textUnits += cell.input.value.length;
@@ -4509,13 +4526,15 @@ export class Engine {
     this.check();
     return { revision, cells };
   }
-  private async replaceText(command: Command, next: Head, metadata: Metadata) {
+  private async replaceText(command: Command, next: Head, metadata: Metadata, staged: boolean) {
     const replacement = this.textReplacement(command);
     for await (const { address, cells } of this.scanReplacementPages(
       command,
       next,
       metadata,
       replacement,
+      false,
+      staged,
     ))
       if (cells) await this.storeBlock(address, cells, next, metadata);
   }

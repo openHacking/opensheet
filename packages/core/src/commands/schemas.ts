@@ -123,6 +123,7 @@ export const commandSchemas = {
     range: rectSchema.optional(),
     wholeCell: z.boolean().optional(),
     caseSensitive: z.boolean().optional(),
+    visibleOnly: z.boolean().optional(),
   }),
   'core.cells.set': z.object({
     ...base,
