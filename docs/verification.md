@@ -1,5 +1,13 @@
 # Verification
 
+## Browser process termination during column insertion (2026-12-20)
+
+One workbook transaction inserts two columns before AF and fills them on rows 1 and 65. The transaction rewrites mixed-absolute references on two worksheets, expands a workbook-scoped named range, moves a merge and a filter criterion, and preserves the note, column width and hidden state attached to existing column IDs. The test checks the exact old and new layouts and formulas, including a total that rises from 60 to 78 because the expanded range includes the newly inserted values.
+
+Chromium, Firefox and WebKit terminate a dedicated browser process group after two staged pages commit, while the head transaction is active, after head commit with cleanup held, after head commit with the reply withheld, and after acknowledgement. A fresh process reopens the same profile. Before commit, the old head, prior redo branch and exact storage inventory survive. After commit, the inserted values occupy the same newly allocated column IDs on both page rows. Recovery retains all four staged pages and removes superseded records after interrupted cleanup. All phases verify IndexedDB byte accounting and exercise undo and redo. Physical power loss and Windows process termination remain unverified. [Browser test](../tests/e2e/column-insert-browser-crash.spec.ts).
+
+All 24 cases passed on macOS, including the adjacent column-deletion regression.
+
 ## Visible formula error links (2026-12-20)
 
 The formula bar applies the same cell visibility check as Find when it links to matching errors. Hidden worksheets, hidden or zero-size axes, and filtered rows are omitted. A partly visible merge still links to its anchor. Matches that cannot be shown leave room for visible entries under the eight-link cap. The existing 128-cell reference scan budget applies to all cells read.
