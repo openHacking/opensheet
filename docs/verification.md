@@ -1,5 +1,13 @@
 # Verification
 
+## Inspect references in a saved formula (2026-12-20)
+
+The **Inspect formula references** cell action reads the saved formula and lists distinct destinations on visible worksheets. The list keeps formula order, resolves scoped names through the Worker at the current revision, and excludes reference-like text in string literals. Formulas with structured references or array expressions show an unavailable state. Right-clicking inside an existing selection inspects the clicked formula while preserving the selection until navigation.
+
+Chromium, Firefox and WebKit exercise arrow-key navigation at a narrow viewport width and in read-only mode. Tests verify the full cross-sheet destination range and an unchanged workbook revision. A held name lookup completes after leaving the source cell, a saved edit invalidates an open inspection, and replacing the workbook dismisses it. A separate case reads a formula outside the viewport cache. [Browser tests](../tests/e2e/formula-reference-inspection.spec.ts).
+
+All 144 browser cases passed, including neighbouring formula completion, draft highlighting, error inspection, context menu and dialog regressions.
+
 ## Accessible selection ranges and merged cells (2026-12-20)
 
 The canvas grid exposes selection state and the bounds of a multi-cell selection through its active descendant. A single merged cell exposes its anchor and logical row and column spans. The same focus target receives a changed value or span when the underlying cell stays in place. When a structural edit puts a different cell at the same address, the grid publishes a fresh active descendant. [ARIA grid pattern](https://www.w3.org/WAI/ARIA/apg/patterns/grid/) · [ARIA cell span guidance](https://www.w3.org/WAI/ARIA/apg/practices/grid-and-table-properties/).

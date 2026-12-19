@@ -685,6 +685,15 @@
 .os-workbook-dialog > div {
   padding: 16px;
 }
+.os-formula-reference-list {
+  margin: 0;
+  padding-left: 20px;
+}
+.opensheet .os-formula-reference-list button {
+  text-align: left;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
 .os-workbook-dialog .sort-form,
 .os-workbook-dialog label:has(input:not([type='checkbox'])),
 .os-workbook-dialog label:has(textarea) {

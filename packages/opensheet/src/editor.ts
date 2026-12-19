@@ -586,6 +586,7 @@ export class OpenSheet {
   }
   private updateSelection() {
     if (!this.book) return;
+    this.workbookActions.refreshFormulaInspection();
     const s = this.grid?.selection ?? null;
     this.updateDataTools();
     this.toolbarView.updateNumberFormat(this.book, s, this.grid);

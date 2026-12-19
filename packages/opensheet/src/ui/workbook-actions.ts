@@ -15,6 +15,7 @@ import { readClipboard } from './clipboard-access.js';
 import { showCopyRangeDialog } from './copy-range-dialog.js';
 import { showFilterDialog } from './filter-dialog.js';
 import { showFitAxisSizesDialog } from './fit-axis-sizes-dialog.js';
+import { showFormulaReferenceDialog } from './formula-reference-dialog.js';
 import { showNamedRangeDialog } from './named-range-dialog.js';
 import { showNumberFormatDialog } from './number-format-dialog.js';
 import { showPasteDialog } from './paste-dialog.js';
@@ -42,6 +43,7 @@ export class WorkbookActions {
   private menu: ActionMenu;
   private dialog: WorkbookDialog;
   private validationDialog: ValidationWarningDialog;
+  private formulaInspection?: ReturnType<typeof showFormulaReferenceDialog>;
   constructor(
     container: HTMLElement,
     private host: ActionHost,
@@ -296,6 +298,34 @@ export class WorkbookActions {
         item('Data validation…', () => showValidationDialog(book, selection, feedback)),
         item('Note & link…', () => this.annotation(ctx, target), false),
       ];
+      const { sheetId } = selection;
+      const { row: startRow, column: startColumn } = target;
+      if (
+        book.peekCell(sheetId, startRow, startColumn)?.input.type === 'formula' ||
+        !book.isLoaded(sheetId, startRow, startColumn)
+      ) {
+        items.push(
+          item(
+            'Inspect formula references…',
+            () => {
+              this.formulaInspection?.close();
+              this.formulaInspection = showFormulaReferenceDialog(
+                book,
+                { sheetId, startRow, startColumn },
+                {
+                  modal: feedback.modal,
+                  current: () => ctx.current() && book.revision === ctx.revision,
+                  navigate: (target) => {
+                    this.host.select(target);
+                    grid.focus();
+                  },
+                },
+              );
+            },
+            false,
+          ),
+        );
+      }
     } else {
       items = this.axisItems(ctx, target.kind, target.index);
     }
@@ -614,10 +644,19 @@ export class WorkbookActions {
   dismissMenu() {
     this.menu.close(false);
     this.validationDialog.close();
+    this.formulaInspection?.close();
+    this.formulaInspection = undefined;
+  }
+
+  refreshFormulaInspection() {
+    if (this.formulaInspection && !this.formulaInspection.refresh())
+      this.formulaInspection = undefined;
   }
 
   dispose() {
     this.menu.dispose();
+    this.formulaInspection?.close();
+    this.formulaInspection = undefined;
     this.dialog.element.remove();
     this.validationDialog.close();
   }
