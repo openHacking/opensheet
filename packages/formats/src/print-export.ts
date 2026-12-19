@@ -158,11 +158,20 @@ export function exportPrint(file: NativeWorkbookFile, options: PrintOptions) {
     assert(!data.hidden, 'INVALID_ARGUMENT', 'Unhide the worksheet before printing');
     const saved = data.printSettings;
     const target = range === undefined ? saved?.range : range;
-    const { paper, orientation, scale: savedScale, margins } = saved ?? {};
+    const { paper, orientation, pageOrder, scale: savedScale, margins } = saved ?? {};
     const layout =
       options.layout ??
-      (range !== undefined ? { paper, orientation, scale: savedScale, margins } : saved) ??
+      (range !== undefined
+        ? { paper, orientation, pageOrder, scale: savedScale, margins }
+        : saved) ??
       {};
+    assert(
+      layout.pageOrder === undefined ||
+        layout.pageOrder === 'overThenDown' ||
+        layout.pageOrder === 'downThenOver',
+      'INVALID_ARGUMENT',
+      'Unknown print page order',
+    );
     const bounds = (target ? sheet.range(target) : sheet.getUsedRange()).bounds;
     const { width, height } = printPaper(layout);
     const scaleOption = layout.scale ?? 100;
@@ -237,8 +246,11 @@ export function exportPrint(file: NativeWorkbookFile, options: PrintOptions) {
     const errors = new Set<string>();
     let markupLength = 0;
     const pages: string[] = [];
-    for (const rows of rowPages) {
-      for (const columns of colPages) {
+    const downFirst = layout.pageOrder === 'downThenOver';
+    const [firstAxis, secondAxis] = downFirst ? [colPages, rowPages] : [rowPages, colPages];
+    for (const first of firstAxis) {
+      for (const second of secondAxis) {
+        const [rows, columns] = downFirst ? [second, first] : [first, second];
         const pageNumber = pages.length + 1;
         const mergedCells = new Map<number, { rowSpan: number; colSpan: number } | null>();
         for (const merge of data.merges) {

@@ -1212,7 +1212,7 @@ for (const [system, fixture, first] of [
       await expect(dialog).toBeHidden();
       await expect(page.getByRole('tab', { name: 'Dates', exact: true })).toBeVisible();
     };
-    await restore(fixture, buffer, true);
+    await restore(fixture, buffer, system === '1904');
     const checked = await page.evaluate(
       async ({ day }) => {
         const book = window.opensheet.getWorkbook();

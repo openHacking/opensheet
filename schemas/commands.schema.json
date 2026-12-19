@@ -3215,6 +3215,13 @@
                         "landscape"
                       ]
                     },
+                    "pageOrder": {
+                      "type": "string",
+                      "enum": [
+                        "overThenDown",
+                        "downThenOver"
+                      ]
+                    },
                     "scale": {
                       "anyOf": [
                         {
@@ -3816,6 +3823,13 @@
                       "enum": [
                         "portrait",
                         "landscape"
+                      ]
+                    },
+                    "pageOrder": {
+                      "type": "string",
+                      "enum": [
+                        "overThenDown",
+                        "downThenOver"
                       ]
                     },
                     "scale": {

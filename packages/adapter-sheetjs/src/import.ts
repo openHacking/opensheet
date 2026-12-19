@@ -462,6 +462,7 @@ function convertSheetJS(
       if (
         print.rowBreaks?.length &&
         print.columnBreaks?.length &&
+        !print.pageOrder &&
         !inspection?.source.pageSetup?.has('pageOrder')
       )
         add(r, {

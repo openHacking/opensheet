@@ -6654,6 +6654,7 @@ it.each(['source', 'calc-saved'])(
       repeatColumns: [0, 1],
       paper: 'A5',
       orientation: 'landscape',
+      pageOrder: 'downThenOver',
       scale: 75,
       margins: {
         left: 0.25,
@@ -6675,7 +6676,7 @@ it.each(['source', 'calc-saved'])(
     expect(codes(layout.id)).toEqual([
       'XLSX_PRINT_HEADER_FOOTER_DROPPED',
       'XLSX_PRINT_OPTIONS_DROPPED',
-      ...(source ? ['XLSX_PRINT_PAGE_ORDER_APPROXIMATED'] : ['XLSX_PRINT_PAGE_SETUP_DROPPED']),
+      ...(source ? [] : ['XLSX_PRINT_PAGE_SETUP_DROPPED']),
       'XLSX_PRINT_SETTINGS_IMPORTED',
     ]);
     expect(codes(fit.id)).toContain('XLSX_PRINT_PAGE_SETUP_DROPPED');
@@ -6715,7 +6716,10 @@ it('keeps qualified print names with punctuation and reports fit-width differenc
   );
   const parsed: SheetJSWorkbook = XLSX.read(built.bytes, { bookFiles: true });
   const mapped = fromSheetJSWithRules(parsed);
-  expect(mapped.file.sheets[0].printSettings).toEqual(sheet.printSettings);
+  expect(mapped.file.sheets[0].printSettings).toEqual({
+    ...sheet.printSettings,
+    pageOrder: 'overThenDown',
+  });
   expect(mapped.report.issues).toContainEqual(
     expect.objectContaining({ code: 'XLSX_PRINT_FIT_WIDTH_APPROXIMATED' }),
   );
@@ -6796,6 +6800,58 @@ it('preserves verified asymmetric print margins through the object writer and ar
       expect.objectContaining({ code: 'UNSUPPORTED_FEATURE' }),
     );
   }
+});
+
+it('round-trips both XLSX print orders and the default from verified page setup', () => {
+  const source = readFileSync('benchmarks/xlsx-print-page-order-2026-12-20/source.xlsx');
+  const parsed: SheetJSWorkbook = XLSX.read(source, { bookFiles: true });
+  const importOptions = { unsupported: 'strict' } as const;
+  const { file } = fromSheetJSWithRules(parsed, importOptions);
+  const orders = ['downThenOver', 'overThenDown', 'downThenOver'];
+  expect(file.sheets.map(({ printSettings }) => printSettings?.pageOrder)).toEqual(orders);
+  const saved = writeXlsx(file, XLSX, importOptions);
+  const reopened = fromSheetJSWithRules(XLSX.read(saved.bytes, { bookFiles: true }), importOptions);
+  expect(reopened.file.sheets.map(({ printSettings }) => printSettings)).toEqual(
+    file.sheets.map(({ printSettings }) => printSettings),
+  );
+
+  const worksheet = parsed.files!['xl/worksheets/sheet1.xml'];
+  const xml = new TextDecoder().decode(worksheet.content);
+  const edit = (replacement: string) => {
+    worksheet.content = new TextEncoder().encode(xml.replace(/<pageSetup [^>]*\/>/, replacement));
+    return fromSheetJSWithRules(parsed);
+  };
+  expect(edit('<pageSetup/>').file.sheets[0].printSettings?.pageOrder).toBe('downThenOver');
+  for (const replacement of [
+    '<pageSetup pageOrder="unrecognized"/>',
+    '<pageSetup pageOrder="downThenOver"/><pageSetup pageOrder="overThenDown"/>',
+  ]) {
+    const converted = edit(replacement);
+    expect(converted.file.sheets[0].printSettings?.pageOrder).toBeUndefined();
+    expect(converted.report.issues).toContainEqual(
+      expect.objectContaining({ code: 'XLSX_PRINT_PAGE_SETUP_DROPPED', action: 'dropped' }),
+    );
+    expect(() => fromSheetJSWithRules(parsed, importOptions)).toThrow(
+      expect.objectContaining({ code: 'UNSUPPORTED_FEATURE' }),
+    );
+  }
+
+  const pageOrderOnly = createWorkbookFile({ sheets: [{ name: 'Page order' }] });
+  pageOrderOnly.sheets[0].printSettings = { pageOrder: 'overThenDown' };
+  expect(toSheetJS(pageOrderOnly).report.issues).toContainEqual(
+    expect.objectContaining({ code: 'XLSX_PRINT_SETTINGS_NOT_EXPORTED', action: 'dropped' }),
+  );
+  const compressed = {
+    ...XLSX,
+    write: (workbook: XLSX.WorkBook) =>
+      XLSX.write(workbook, { type: 'array', bookType: 'xlsx', compression: true }),
+  };
+  expect(writeXlsx(pageOrderOnly, compressed).report.issues).toContainEqual(
+    expect.objectContaining({ code: 'XLSX_PRINT_SETTINGS_NOT_EXPORTED', action: 'dropped' }),
+  );
+  expect(() => writeXlsx(pageOrderOnly, compressed, importOptions)).toThrow(
+    expect.objectContaining({ code: 'UNSUPPORTED_FEATURE' }),
+  );
 });
 
 it('ignores nested print lookalikes and groups layout losses when worksheet binding is unavailable', () => {

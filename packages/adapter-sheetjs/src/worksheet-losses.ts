@@ -1841,7 +1841,7 @@ function inspectWorksheetPrint(xml: string): WorksheetStructure['print'] {
       }
     }
   }
-  if (settings.size || incomplete) return { settings, incomplete, source };
+  if (settings.size || incomplete || source.pageSetup) return { settings, incomplete, source };
 }
 
 function readFilterColumn(xml: string, range: Rect) {

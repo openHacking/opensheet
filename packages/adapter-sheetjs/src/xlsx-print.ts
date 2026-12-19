@@ -173,6 +173,8 @@ export function importPrintSetup(source: WorksheetPrintSource, settings: PrintSe
   const fit = properties.get('fitToPage');
   const paper = fields.get('paperSize');
   const orientation = fields.get('orientation');
+  const pageOrder = fields.get('pageOrder');
+  if (pageOrder === 'overThenDown' || pageOrder === 'downThenOver') settings.pageOrder = pageOrder;
   const scale = integer(fields.get('scale'));
   const printerDefaults = fields.get('usePrinterDefaults');
   if (
@@ -183,6 +185,7 @@ export function importPrintSetup(source: WorksheetPrintSource, settings: PrintSe
     fields.has('paperUnits')
   )
     return false;
+  if (source.pageSetup && pageOrder === undefined) settings.pageOrder = 'downThenOver';
   if (paper && Object.hasOwn(paperByCode, paper))
     settings.paper = paperByCode[paper as keyof typeof paperByCode];
   if (orientation === 'landscape' || orientation === 'portrait') settings.orientation = orientation;
@@ -218,7 +221,7 @@ export function importPrintSetup(source: WorksheetPrintSource, settings: PrintSe
           'fitToHeight',
           'usePrinterDefaults',
         ].includes(key) ||
-        (key === 'pageOrder' && fields.get(key) === 'overThenDown'),
+        (key === 'pageOrder' && settings.pageOrder !== undefined),
     )
   );
 }
@@ -274,13 +277,21 @@ export function hasPrintWorksheetSettings(settings: PrintSettings) {
   return (
     settings.paper !== undefined ||
     settings.orientation !== undefined ||
+    settings.pageOrder !== undefined ||
     settings.scale !== undefined ||
     Boolean(settings.rowBreaks?.length || settings.columnBreaks?.length)
   );
 }
 
 export function patchWorksheetPrint(xml: string, settings: PrintSettings) {
-  const { paper, orientation, scale, rowBreaks, columnBreaks } = settings;
+  const {
+    paper,
+    orientation,
+    pageOrder = 'overThenDown',
+    scale,
+    rowBreaks,
+    columnBreaks,
+  } = settings;
   const setup = [
     paper && `paperSize="${codeByPaper[paper]}"`,
     orientation && `orientation="${orientation}"`,
@@ -297,7 +308,7 @@ export function patchWorksheetPrint(xml: string, settings: PrintSettings) {
           .join('')}</${name}>`
       : '';
   const layout =
-    `<pageSetup pageOrder="overThenDown"${setup ? ` ${setup}` : ''}/>` +
+    `<pageSetup pageOrder="${pageOrder}"${setup ? ` ${setup}` : ''}/>` +
     breakXml('rowBreaks', rowBreaks, 16383) +
     breakXml('colBreaks', columnBreaks, 1048575);
   const end = xml.search(/<(?:ignoredErrors>|drawing\s|legacyDrawing\s|\/worksheet>)/);

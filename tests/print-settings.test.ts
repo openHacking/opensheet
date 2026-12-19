@@ -7,6 +7,7 @@ import * as XLSX from 'xlsx';
 const settings: PrintSettings = {
   paper: 'A5',
   orientation: 'landscape',
+  pageOrder: 'downThenOver',
   scale: 75,
   margins: { top: 0.5, right: 0.25, bottom: 0.25, left: 0, header: 0.1 },
   range: { startRow: 0, endRow: 20, startColumn: 0, endColumn: 4 },
@@ -101,6 +102,7 @@ it('round-trips worksheet print settings through history, reopen and native back
       expect(restored.getSheetById(sheetId)!.getPrintSettings()).toEqual({
         paper: 'A5',
         orientation: 'landscape',
+        pageOrder: 'downThenOver',
         scale: 75,
         margins: settings.margins,
       });

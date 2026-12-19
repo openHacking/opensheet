@@ -2773,6 +2773,14 @@ An OpenSheet export of 42-pixel row height and 140-pixel column width was indepe
 
 Recreate the input with `python3 scripts/axis-dimension-fixture.py create NEW.xlsx`; build packages with `node scripts/build.mjs` and create the export with `node scripts/axis-dimension-export.mjs NEW.xlsx`. Inspect either with `python3 scripts/axis-dimension-fixture.py inspect FILE.xlsx`. XLSX timestamps and generated sheet identities can change the hashes. This checks one row and column in openpyxl, not Excel, LibreOffice, visual sizing, different DPI or every writer.
 
+## Worksheet print page order (2026-12-20)
+
+Three synthetic openpyxl sheets have one marker in each quadrant and manual row and column breaks. The first sheet explicitly requests down, then across. The second requests across, then down. The third has verified page setup with the order attribute absent and uses the XLSX default of down, then across. The adapter reports unsupported or ambiguous setup and export paths that cannot write page order. [XLSX page setup schema](https://schemas.liquid-technologies.com/officeopenxml/2006/ct_pagesetup1.html).
+
+Chromium, Firefox and WebKit verify all three four-page sequences. Changing the first sheet to across, then down swaps pages 2 and 3, and that change survives undo, redo, reopen and XLSX export. PyMuPDF checks the marker on every Chromium PDF page. The other two worksheet orders are unchanged by the edit. [Workbooks, PDFs and independent readback](../benchmarks/xlsx-print-page-order-2026-12-20/report.json).
+
+LibreOffice Calc 26.8.2.2 prints twelve A4 pages from the source and twelve from its save of the edited XLSX. The marker sequence matches the requested order on every page. Openpyxl confirms that A4, portrait orientation, 100% scale, the area and both manual breaks survive the edit on all three sheets. Before the dialog retained explicit defaults during edits, the first worksheet switched to Letter after saving. Excel execution remains open.
+
 ## Worksheet print margins (2026-12-20)
 
 The openpyxl 3.1.5 source contains six text cells and nonuniform margins, including a zero right margin. OpenSheet accepts six verified margin values from the worksheet XML, keeps the four editable edges in inches and preserves XLSX header and footer offsets. The standalone layout uses those edges for its grid and omits its generated title and page numbers. Missing, invalid or duplicated settings in a verified worksheet receive a compatibility warning. The SheetJS object writer carries valid margins through even if the byte writer cannot patch other print settings. [SpreadsheetML page margins](https://learn.microsoft.com/pt-br/dotnet/api/documentformat.openxml.spreadsheet.pagemargins?view=openxml-3.0.1).

@@ -1,0 +1,182 @@
+{
+  "date": "2026-12-20",
+  "openpyxl": "3.1.5",
+  "calc": {
+    "version": "26.8.2.2",
+    "buildId": "9dea406ab7695df6325b11b0e19fdca8db4b7276"
+  },
+  "pyMuPDF": "1.28.0",
+  "worksheets": {
+    "Down first": {
+      "markers": {
+        "A1": "D-NW",
+        "C1": "D-NE",
+        "A3": "D-SW",
+        "C3": "D-SE"
+      },
+      "printArea": "A1:D4",
+      "rowBreakBefore": 3,
+      "columnBreakBefore": "C"
+    },
+    "Across first": {
+      "markers": {
+        "A1": "A-NW",
+        "C1": "A-NE",
+        "A3": "A-SW",
+        "C3": "A-SE"
+      },
+      "printArea": "A1:D4",
+      "rowBreakBefore": 3,
+      "columnBreakBefore": "C"
+    },
+    "Default order": {
+      "markers": {
+        "A1": "O-NW",
+        "C1": "O-NE",
+        "A3": "O-SW",
+        "C3": "O-SE"
+      },
+      "printArea": "A1:D4",
+      "rowBreakBefore": 3,
+      "columnBreakBefore": "C"
+    }
+  },
+  "artifacts": {
+    "source.xlsx": {
+      "producer": "openpyxl",
+      "sha256": "6d5b138ab7e80204235d824db0c6498b78ee521a4b7bf81a81b9eebc8a1798b2",
+      "declaredOrder": {
+        "Down first": "downThenOver",
+        "Across first": "overThenDown",
+        "Default order": null
+      },
+      "paper": "A4",
+      "orientation": "portrait",
+      "scalePercent": 100
+    },
+    "edited.xlsx": {
+      "producer": "OpenSheet download in Chromium",
+      "sha256": "746d2cf51dce7623f659f3c338655081ca4ed8cb960aba4ad5fe12bac63c360c",
+      "declaredOrder": {
+        "Down first": "overThenDown",
+        "Across first": "overThenDown",
+        "Default order": "downThenOver"
+      },
+      "paper": "A4",
+      "orientation": "portrait",
+      "scalePercent": 100
+    },
+    "edited-calc.xlsx": {
+      "producer": "Calc save of edited.xlsx",
+      "sha256": "8c034d62bf24412280e49275be8b2a8db9c25a964d6a506034642bf3315f48db",
+      "declaredOrder": {
+        "Down first": "overThenDown",
+        "Across first": "overThenDown",
+        "Default order": "downThenOver"
+      },
+      "paper": "A4",
+      "orientation": "portrait",
+      "scalePercent": 100
+    },
+    "down-first.pdf": {
+      "producer": "Chromium printing Down first from the source",
+      "sha256": "2840aed269460307c8c40c87b15375cb991c138c9b77affb4e3ad23fe24c2653",
+      "pageSizePt": [
+        594.96,
+        841.92
+      ],
+      "pageMarkers": [
+        "D-NW",
+        "D-SW",
+        "D-NE",
+        "D-SE"
+      ]
+    },
+    "across-first.pdf": {
+      "producer": "Chromium printing Across first from the source",
+      "sha256": "bcd99bbca90f8bc97e096d7fc614bbd2820745a732b958b9dcad23f7e0a1beb0",
+      "pageSizePt": [
+        594.96,
+        841.92
+      ],
+      "pageMarkers": [
+        "A-NW",
+        "A-NE",
+        "A-SW",
+        "A-SE"
+      ]
+    },
+    "default-order.pdf": {
+      "producer": "Chromium printing Default order from the source",
+      "sha256": "946a7f12f936f178cf9b9b383dc0dcc7b6e6461435c5bc82e27b7b736225537c",
+      "pageSizePt": [
+        594.96,
+        841.92
+      ],
+      "pageMarkers": [
+        "O-NW",
+        "O-SW",
+        "O-NE",
+        "O-SE"
+      ]
+    },
+    "edited-order.pdf": {
+      "producer": "Chromium printing Down first after editing and reopening",
+      "sha256": "898d4bac888baa31230d112e0a9ff549f3b1c4c1e7142d0b736333a602d33770",
+      "pageSizePt": [
+        594.96,
+        841.92
+      ],
+      "pageMarkers": [
+        "D-NW",
+        "D-NE",
+        "D-SW",
+        "D-SE"
+      ]
+    },
+    "source-calc.pdf": {
+      "producer": "Calc printing source.xlsx",
+      "sha256": "e0ce193db0a87e4d757a1116bca6cad7071b73e783023b257f56c2d5f16ac284",
+      "pageSizePt": [
+        595.3,
+        841.89
+      ],
+      "pageMarkers": [
+        "D-NW",
+        "D-SW",
+        "D-NE",
+        "D-SE",
+        "A-NW",
+        "A-NE",
+        "A-SW",
+        "A-SE",
+        "O-NW",
+        "O-SW",
+        "O-NE",
+        "O-SE"
+      ]
+    },
+    "edited-calc.pdf": {
+      "producer": "Calc printing edited-calc.xlsx",
+      "sha256": "8f4aea28cf0b9bac734941af9c49c7bac40154e80b7334e47f79bb550e91ec20",
+      "pageSizePt": [
+        595.3,
+        841.89
+      ],
+      "pageMarkers": [
+        "D-NW",
+        "D-NE",
+        "D-SW",
+        "D-SE",
+        "A-NW",
+        "A-NE",
+        "A-SW",
+        "A-SE",
+        "O-NW",
+        "O-SW",
+        "O-NE",
+        "O-SE"
+      ]
+    }
+  }
+}

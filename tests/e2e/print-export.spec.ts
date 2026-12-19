@@ -11,6 +11,91 @@ const fixture = new URL(
   import.meta.url,
 );
 
+test('prints both XLSX page orders and restores an edited order after reopening', async ({
+  page,
+  browserName,
+}, info) => {
+  await page.goto('/#budget');
+  await expect(page.locator('#scene-title')).toHaveText('Budget Simulator');
+  await page
+    .locator('#file')
+    .setInputFiles('benchmarks/xlsx-print-page-order-2026-12-20/source.xlsx');
+  const compatibility = page.getByRole('dialog', { name: 'Compatibility report' });
+  await expect(compatibility).toContainText('Worksheet print settings imported');
+  await expect(page.getByRole('tab', { name: 'Down first' })).toBeVisible();
+  await compatibility.press('Escape');
+
+  const dialog = page.getByRole('dialog', { name: 'Print layout' });
+  const openLayout = async (sheet: string) => {
+    await page.getByRole('tab', { name: sheet, exact: true }).click();
+    await page.getByRole('tab', { name: 'Code export' }).click();
+    await page.getByRole('button', { name: 'Print layout', exact: true }).click();
+  };
+  const pageOrder = dialog.getByLabel('Page order');
+  const print = async (label: string, expected: string[]) => {
+    const pending = page.waitForEvent('download');
+    await dialog.getByRole('button', { name: 'Download print layout' }).click();
+    const html = info.outputPath(`${label}.html`);
+    await (await pending).saveAs(html);
+    const preview = await page.context().newPage();
+    await preview.goto(pathToFileURL(html).href);
+    const pages = preview.locator('.page');
+    await expect(pages).toHaveCount(4);
+    for (const [index, marker] of expected.entries())
+      await expect(pages.nth(index).locator('[data-cell]')).toHaveText([marker]);
+    if (browserName === 'chromium')
+      await preview.pdf({ path: info.outputPath(`${label}.pdf`), preferCSSPageSize: true });
+    await preview.close();
+  };
+
+  await openLayout('Down first');
+  await expect(pageOrder).toHaveValue('downThenOver');
+  await print('down-first', ['D-NW', 'D-SW', 'D-NE', 'D-SE']);
+  await openLayout('Across first');
+  await expect(pageOrder).toHaveValue('overThenDown');
+  await print('across-first', ['A-NW', 'A-NE', 'A-SW', 'A-SE']);
+  await openLayout('Default order');
+  await expect(pageOrder).toHaveValue('downThenOver');
+  await print('default-order', ['O-NW', 'O-SW', 'O-NE', 'O-SE']);
+
+  await openLayout('Down first');
+  await pageOrder.selectOption('overThenDown');
+  await dialog.getByRole('button', { name: 'Save settings' }).click();
+  await expect(dialog).toBeHidden();
+  expect(
+    await page.evaluate(async () => {
+      const app = window.opensheet;
+      const book = app.getWorkbook();
+      const [sheet] = book.getSheets();
+      await book.undo();
+      const undone = sheet.getPrintSettings()?.pageOrder;
+      await book.redo();
+      const redone = sheet.getPrintSettings()?.pageOrder;
+      await app.open(book.id);
+      return { undone, redone };
+    }),
+  ).toEqual({ undone: 'downThenOver', redone: 'overThenDown' });
+  await openLayout('Down first');
+  await expect(pageOrder).toHaveValue('overThenDown');
+  await print('edited-order', ['D-NW', 'D-NE', 'D-SW', 'D-SE']);
+
+  const pending = page.waitForEvent('download');
+  await page.locator('#export-xlsx').click();
+  await expect(compatibility).toContainText('Worksheet print settings written to XLSX');
+  await compatibility.getByRole('button', { name: 'Download converted XLSX' }).click();
+  const xlsx = info.outputPath('edited-order.xlsx');
+  await (await pending).saveAs(xlsx);
+  const parsed = XLSX.read(readFileSync(xlsx), { bookFiles: true });
+  const sheets = fromSheetJSWithRules(parsed).file.sheets;
+  expect(sheets.map((sheet) => sheet.printSettings?.pageOrder)).toEqual([
+    'overThenDown',
+    'overThenDown',
+    'downThenOver',
+  ]);
+  for (const sheet of sheets)
+    expect(sheet.printSettings).toMatchObject({ paper: 'A4', orientation: 'portrait', scale: 100 });
+});
+
 test('edits imported print margins and keeps pagination and XLSX settings after reopening', async ({
   page,
   browserName,

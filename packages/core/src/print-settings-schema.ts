@@ -10,6 +10,7 @@ export const printLayoutSchema = z
   .object({
     paper: z.enum(['A4', 'A5', 'letter']).optional(),
     orientation: z.enum(['portrait', 'landscape']).optional(),
+    pageOrder: z.enum(['overThenDown', 'downThenOver']).optional(),
     scale: z.union([z.number().min(60).max(150), z.literal('fit-width')]).optional(),
     margins: z
       .object({

@@ -78,6 +78,10 @@ export function showPrintDialog(
     ['portrait', 'landscape'] as const,
     previous?.orientation ?? 'portrait',
   );
+  const pageOrder = document.createElement('select');
+  pageOrder.add(new Option('Across, then down', 'overThenDown'));
+  pageOrder.add(new Option('Down, then across', 'downThenOver'));
+  pageOrder.value = previous?.pageOrder ?? 'overThenDown';
   const scale = input(String(previous?.scale ?? 100), '100 or fit-width');
   const rows = input(formatRepeat(saved?.repeatRows, rowName), '1:2');
   const columns = input(formatRepeat(saved?.repeatColumns, columnName), 'A:B');
@@ -103,6 +107,7 @@ export function showPrintDialog(
     field('Paper', paper),
     field('Orientation', orientation),
     field('Scale (%) or fit-width', scale),
+    field('Page order', pageOrder),
     field('Repeat rows', rows),
     field('Repeat columns', columns),
     field('Break before rows', rowBreaks),
@@ -159,11 +164,16 @@ export function showPrintDialog(
         'Enter nonnegative margins in inches',
       );
       const settings: PrintSettings = {
-        ...(paper.value !== 'A4' && { paper: paper.value as PrintSettings['paper'] }),
-        ...(orientation.value !== 'portrait' && {
+        ...((previous?.paper !== undefined || paper.value !== 'A4') && {
+          paper: paper.value as PrintSettings['paper'],
+        }),
+        ...((previous?.orientation !== undefined || orientation.value !== 'portrait') && {
           orientation: orientation.value as PrintSettings['orientation'],
         }),
-        ...(percentage !== 100 && { scale: percentage }),
+        ...((previous?.scale !== undefined || percentage !== 100) && { scale: percentage }),
+        ...((previous?.pageOrder || pageOrder.value === 'downThenOver') && {
+          pageOrder: pageOrder.value as PrintSettings['pageOrder'],
+        }),
         ...(marginInputs.some(Boolean) && {
           margins: { ...previous?.margins, top, right, bottom, left },
         }),

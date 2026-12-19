@@ -335,7 +335,7 @@ export function buildSheetJS(
           feature: 'worksheet-print',
           action: 'dropped',
           severity: 'warning',
-          message: 'Worksheet paper, scale and manual breaks require XLSX byte export',
+          message: 'Worksheet paper, scale, page order and manual breaks require XLSX byte export',
           sheetId: id,
         });
     }
