@@ -1,5 +1,13 @@
 # Verification
 
+## Browser process termination during axis visibility changes (2026-12-20)
+
+One transaction shows all rows and hides all columns. The fixture starts with manually hidden rows on two storage pages, a hidden column, custom row height and column width, an independent filter, and a cross-sheet formula that reads the two hidden rows. It verifies that both axis changes recover together and that the filter results, dimensions, cell values and formula stay correct through undo and redo. [Browser test](../tests/e2e/axis-visibility-browser-crash.spec.ts).
+
+Chromium, Firefox and WebKit restart the same macOS profile after immediate process termination at four boundaries. The boundaries cover an active head transaction, a committed head with cleanup held, a committed head with the Worker reply withheld, and a received acknowledgement. Before commit, reopening recovers the exact prior stores and redo branch, then a retry publishes both changes. After commit, reopening recovers the new head and discards the previous redo branch. The visibility edit writes two records for metadata and history, reuses the existing cell pages, and leaves the size ledger consistent with the stored bytes. This run covers browser process termination on macOS. Physical power loss and Windows remain open.
+
+All 45 related browser cases passed, including 12 new process-crash cases. An acknowledged control omitted the column command while still advancing the workbook revision. The reopened-state check rejected the result because only the previously hidden column remained hidden. Run the new cases with `pnpm exec playwright test tests/e2e/axis-visibility-browser-crash.spec.ts --workers=3`.
+
 ## Inspect references in a saved formula (2026-12-20)
 
 The **Inspect formula references** cell action reads the saved formula and lists distinct destinations on visible worksheets. The list keeps formula order, resolves scoped names through the Worker at the current revision, and excludes reference-like text in string literals. Formulas with structured references or array expressions show an unavailable state. Right-clicking inside an existing selection inspects the clicked formula while preserving the selection until navigation.
