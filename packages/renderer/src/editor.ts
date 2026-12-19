@@ -5,6 +5,7 @@ import {
   LIMITS,
   parseInput,
   type CellInput,
+  type CellRecord,
   type Selection,
   type ValidationWarningDetails,
   type Workbook,
@@ -54,11 +55,16 @@ export class CellEditor {
   async start(text?: string) {
     if (this.disposed || this.readOnly() || this.isEditing) return;
     const generation = ++this.generation;
+    const focused = document.activeElement;
+    const current = () =>
+      generation === this.generation &&
+      !this.disposed &&
+      !this.readOnly() &&
+      document.activeElement === focused;
     this.pending = undefined;
     try {
       const s = this.getSelection(),
         m = this.selection.mergeAt(s.startRow, s.startColumn);
-      const focused = document.activeElement;
       const position = {
         row: m?.startRow ?? s.startRow,
         column: m?.startColumn ?? s.startColumn,
@@ -68,7 +74,7 @@ export class CellEditor {
         rowId: sheet.rowOrder[position.row],
         columnId: sheet.columnOrder[position.column],
       };
-      const revision = this.book.revision;
+      let revision = this.book.revision;
       const loaded = this.book.isLoaded(s.sheetId, position.row, position.column);
       const used = text !== undefined && !loaded ? this.book.usedRange(s.sheetId) : undefined;
       // A cell outside the committed bounds has no input even before its page loads.
@@ -78,22 +84,43 @@ export class CellEditor {
           position.row >= used.endRow ||
           position.column < used.startColumn ||
           position.column >= used.endColumn);
-      if (text === undefined) this.pending = { generation, selection: { ...s } };
-      const c =
-        text === undefined
-          ? await this.book.getCell(s.sheetId, position.row, position.column)
-          : loaded
-            ? this.book.peekCell(s.sheetId, position.row, position.column)
-            : undefined;
-      if (
-        generation !== this.generation ||
-        this.disposed ||
-        this.readOnly() ||
-        document.activeElement !== focused
-      ) {
-        if (this.pending?.generation === generation) this.pending = undefined;
-        return;
-      }
+      let c: CellRecord | undefined;
+      if (text === undefined) {
+        this.pending = { generation, selection: { ...s } };
+        const read = () => this.book.getCell(s.sheetId, position.row, position.column);
+        try {
+          c = await read();
+        } catch (error) {
+          if (
+            !(error instanceof OpenSheetError) ||
+            error.code !== 'REVISION_CONFLICT' ||
+            revision === this.book.revision
+          )
+            throw error;
+        }
+        if (!current()) return;
+        // An earlier save may finish while opening the next cell. Retry once against
+        // the adopted revision, provided the edit still targets the same cell.
+        if (revision !== this.book.revision) {
+          const live = this.book.sheetData(s.sheetId);
+          const merge = this.selection.mergeAt(s.startRow, s.startColumn, s.sheetId);
+          if (
+            live.rowOrder[position.row] !== identity.rowId ||
+            live.columnOrder[position.column] !== identity.columnId ||
+            (merge?.startRow ?? s.startRow) !== position.row ||
+            (merge?.startColumn ?? s.startColumn) !== position.column
+          )
+            throw new OpenSheetError(
+              'REVISION_CONFLICT',
+              'The selected cell changed. Try editing again.',
+            );
+          revision = this.book.revision;
+          c = await read();
+          if (current() && revision !== this.book.revision)
+            throw new OpenSheetError('REVISION_CONFLICT', 'Workbook changed during read');
+        }
+      } else if (loaded) c = this.book.peekCell(s.sheetId, position.row, position.column);
+      if (!current()) return;
       this.pending = undefined;
       this.origin = { ...s };
       this.editPosition = position;
@@ -119,10 +146,12 @@ export class CellEditor {
       this.element.focus();
       if (text === undefined) this.element.select();
     } catch (error) {
-      if (generation === this.generation && !this.disposed) {
+      if (current()) {
         this.pending = undefined;
         this.onError(error);
       }
+    } finally {
+      if (this.pending?.generation === generation) this.pending = undefined;
     }
   }
   position() {

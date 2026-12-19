@@ -1,4 +1,72 @@
-import { expect, test } from '@playwright/test';
+import type { Workbook } from '@opensheetjs/core';
+import { expect, test, type Page } from '@playwright/test';
+
+type DraftReadWindow = Window & {
+  originalEditorRead: Workbook['getCell'];
+  draftReads: {
+    requested: number;
+    held: Map<number, MessageEvent>;
+    release(index: number): void;
+  };
+};
+
+async function holdDraftReplies(page: Page, limit: number) {
+  await page.evaluate((limit) => {
+    const state = window as unknown as DraftReadWindow;
+    const app = window.opensheet;
+    const book = app.getWorkbook();
+    const grid = app.getGrid()!.element;
+    const worker = (book as unknown as { worker: Worker }).worker;
+    const send = worker.postMessage;
+    const receive = worker.onmessage!;
+    const intercepted = new Map<number, number>();
+    let editorRead = false;
+    const reads: DraftReadWindow['draftReads'] = {
+      requested: 0,
+      held: new Map(),
+      release(index) {
+        const reply = reads.held.get(index);
+        if (!reply) throw new Error('Missing held editor reply');
+        reads.held.delete(index);
+        receive.call(worker, reply);
+      },
+    };
+    state.draftReads = reads;
+    book.getCell = (...args) => {
+      editorRead = document.activeElement === grid;
+      try {
+        return state.originalEditorRead(...args);
+      } finally {
+        editorRead = false;
+      }
+    };
+    worker.postMessage = (message, ...args: unknown[]) => {
+      if (editorRead && message.method === 'read') {
+        const index = ++reads.requested;
+        if (index <= limit) intercepted.set(message.id, index);
+      }
+      Reflect.apply(send, worker, [message, ...args]);
+    };
+    worker.onmessage = (event) => {
+      const index = intercepted.get(event.data.id);
+      if (index === undefined) receive.call(worker, event);
+      else reads.held.set(index, event);
+    };
+  }, limit);
+  return {
+    wait: (index: number) =>
+      page.waitForFunction(
+        (index) => (window as unknown as DraftReadWindow).draftReads.held.has(index),
+        index,
+      ),
+    release: (index: number) =>
+      page.evaluate(
+        (index) => (window as unknown as DraftReadWindow).draftReads.release(index),
+        index,
+      ),
+    count: () => page.evaluate(() => (window as unknown as DraftReadWindow).draftReads.requested),
+  };
+}
 
 test.beforeEach(async ({ page }) => {
   await page.goto('/');
@@ -22,6 +90,127 @@ test.beforeEach(async ({ page }) => {
     };
   });
 });
+
+for (const cell of ['A1', 'B1']) {
+  test(`F2 reads the current input across a commit to ${cell}`, async ({ page }) => {
+    await page.evaluate(() =>
+      window.opensheet
+        .getWorkbook()
+        .getSheets()[0]
+        .range('A1')
+        .setValues([['Original']]),
+    );
+    const reads = await holdDraftReplies(page, 1);
+    await page.keyboard.press('F2');
+    await reads.wait(1);
+    await page.evaluate(
+      (cell) =>
+        window.opensheet
+          .getWorkbook()
+          .getSheets()[0]
+          .range(cell)
+          .setValues([['Updated']]),
+      cell,
+    );
+    await reads.release(1);
+
+    const editor = page.getByRole('textbox', { name: 'Edit cell', exact: true });
+    await expect(editor).toBeFocused();
+    await expect(editor).toHaveValue(cell === 'A1' ? 'Updated' : 'Original');
+    expect(await reads.count()).toBe(2);
+    await editor.fill('Saved draft');
+    if (cell === 'A1') {
+      await page.evaluate(() =>
+        window.opensheet
+          .getWorkbook()
+          .getSheets()[0]
+          .range('A1')
+          .setValues([['Later edit']]),
+      );
+      await page.keyboard.press('Enter');
+      await expect(
+        page.getByRole('region', { name: 'Unconfirmed cell drafts' }).locator('textarea'),
+      ).toHaveValue('Saved draft');
+      expect(
+        await page.evaluate(() =>
+          window.opensheet.getWorkbook().getSheets()[0].range('A1').getValues(),
+        ),
+      ).toEqual([['Later edit']]);
+      return;
+    }
+    const revision = await page.evaluate(() => window.opensheet.getWorkbook().revision);
+    await page.keyboard.press('Enter');
+    await expect
+      .poll(() => page.evaluate(() => window.opensheet.getWorkbook().revision))
+      .toBe(revision + 1);
+    expect(
+      await page.evaluate(() =>
+        window.opensheet.getWorkbook().getSheets()[0].range('A1').getValues(),
+      ),
+    ).toEqual([['Saved draft']]);
+  });
+}
+
+test('F2 does not retry against a different row at the same address', async ({ page }) => {
+  await page.evaluate(() =>
+    window.opensheet
+      .getWorkbook()
+      .getSheets()[0]
+      .range('A1')
+      .setValues([['Original row']]),
+  );
+  const reads = await holdDraftReplies(page, 1);
+  await page.keyboard.press('F2');
+  await reads.wait(1);
+  await page.evaluate(() => window.opensheet.getWorkbook().getSheets()[0].insertRows(0));
+  await reads.release(1);
+
+  await expect(page.locator('.os-toast')).toHaveText(
+    'The selected cell changed. Try editing again.',
+  );
+  await expect(page.getByRole('textbox', { name: 'Edit cell', exact: true })).toBeHidden();
+  expect(await reads.count()).toBe(1);
+  expect(
+    await page.evaluate(() =>
+      window.opensheet.getWorkbook().getSheets()[0].range('A1:A2').getValues(),
+    ),
+  ).toEqual([[null], ['Original row']]);
+});
+
+for (const cancel of [false, true]) {
+  test(`an F2 retry ${cancel ? 'can be cancelled' : 'stops after a second revision conflict'}`, async ({
+    page,
+  }) => {
+    const reads = await holdDraftReplies(page, 2);
+    const write = (value: number) =>
+      page.evaluate(
+        (value) =>
+          window.opensheet
+            .getWorkbook()
+            .getSheets()[0]
+            .range('B1')
+            .setValues([[value]]),
+        value,
+      );
+    await page.keyboard.press('F2');
+    await reads.wait(1);
+    await write(1);
+    await reads.release(1);
+    await reads.wait(2);
+    if (cancel) {
+      await page.keyboard.press('Shift+Tab');
+      await expect(page.getByRole('combobox', { name: 'Formula bar', exact: true })).toBeFocused();
+    }
+    await write(2);
+    await reads.release(2);
+
+    const toast = page.locator('.os-toast');
+    if (cancel) await expect(toast).toBeHidden();
+    else await expect(toast).toHaveText('Workbook changed during read');
+    await expect(page.getByRole('textbox', { name: 'Edit cell', exact: true })).toBeHidden();
+    expect(await reads.count()).toBe(2);
+  });
+}
 
 test('late cell reads cannot reopen editing after selection changes', async ({ page }) => {
   await page.keyboard.press('F2');

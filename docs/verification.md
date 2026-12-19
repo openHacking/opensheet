@@ -1,5 +1,11 @@
 # Verification
 
+## Opening a cell editor across a workbook save (2026-12-20)
+
+F2 or Enter can request a cell just as the previous save finishes. If the workbook adopts a newer revision during that read, the grid retries once against the new revision, provided the focus, selection, row and column identities, and merged-cell anchor still identify the same target. The retry opens the current committed input. When the user submits a draft, the input it opened with still serves as the write precondition.
+
+The browser tests hold a genuine storage Worker reply while a write commits. They cover edits to the requested cell and its neighbour, a row insertion that changes the identity at the original address, a second revision conflict and tabbing away during the retry. A later write to the same cell preserves the newer saved input and retains the rejected draft. Chromium, Firefox and WebKit exercise these timings. Native IME acceptance remains open. [Browser tests](../tests/e2e/editor-async.spec.ts).
+
 ## Keyboard focus through the worksheet grid (2026-12-20)
 
 Tab and Shift+Tab used to move the cell selection even when no editor was open, trapping sequential focus on the grid. They now follow the page's focus order. The named scrollbars are reachable when the corresponding axis can scroll. On a small sheet, both scrollbars leave the tab order. While a cell editor is open, Tab and Shift+Tab still commit and select the next or previous cell. Arrow keys continue to move the selection when the grid has focus. [W3C keyboard-trap guidance](https://www.w3.org/WAI/WCAG22/Understanding/no-keyboard-trap.html).
