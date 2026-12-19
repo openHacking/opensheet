@@ -15,7 +15,7 @@ the report and generated consumer lock preserve the package hashes and exact
 dependency resolution. Installation needs registry access or a populated cache.
 Ports 5191 and 5192 must be available.
 
-The fixture uses React/react-dom 19.2.0, Vue 3.5.42, Vite 7.3.7 and Zod 4.6.6. React Strict
+The fixture uses React/react-dom 19.2.0, Vue 3.5.42, Vite 7.3.8 and Zod 4.6.6. React Strict
 Mode is enabled in both builds; effect replay is asserted in development, where
 React implements that check. This is not certification of every supported
 framework version or a heap benchmark.

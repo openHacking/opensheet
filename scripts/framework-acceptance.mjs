@@ -94,7 +94,7 @@ try {
       react: '19.2.0',
       'react-dom': '19.2.0',
       vue: '3.5.42',
-      vite: '7.3.7',
+      vite: '7.3.8',
       zod: '4.6.6',
     },
     overrides = {};
