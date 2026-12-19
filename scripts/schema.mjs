@@ -27,6 +27,7 @@ writeFileSync(
         'openWorkbook',
         'Workbook',
         'workbookFileSchema',
+        'printHeaderFooterSchema',
         'validationWorkbookFileSchema',
         'conditionalWorkbookFileSchema',
         'namedRangeWorkbookFileSchema',

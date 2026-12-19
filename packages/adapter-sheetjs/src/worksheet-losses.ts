@@ -1725,14 +1725,14 @@ const printMessages = {
   XLSX_PRINT_PAGE_SETUP_DROPPED: 'Some XLSX page setup settings are not imported',
   XLSX_PRINT_MARGINS_DROPPED: 'Worksheet page margins could not be imported',
   XLSX_PRINT_OPTIONS_DROPPED: 'Worksheet print options could not be imported',
-  XLSX_PRINT_HEADER_FOOTER_DROPPED: 'Print headers and footers are not imported',
+  XLSX_PRINT_HEADER_FOOTER_DROPPED: 'Unsupported worksheet print headers or footers were omitted',
   XLSX_PRINT_PAGE_BREAKS_DROPPED: 'Stored print page breaks are not imported',
 } as const;
 type PrintSetting = keyof typeof printMessages;
 
 function inspectWorksheetPrint(xml: string): WorksheetStructure['print'] {
   if (
-    !/<(?:(?:pageSetup|pageMargins|printOptions|headerFooter|drawingHF|rowBreaks|colBreaks)(?=[\s/>])|pageSetUpPr\s+[\w:])/.test(
+    !/<(?:(?:pageSetup|pageMargins|printOptions|headerFooter|drawingHF|legacyDrawingHF|rowBreaks|colBreaks)(?=[\s/>])|pageSetUpPr\s+[\w:])/.test(
       xml,
     )
   )
@@ -1743,6 +1743,7 @@ function inspectWorksheetPrint(xml: string): WorksheetStructure['print'] {
     'printOptions',
     'headerFooter',
     'drawingHF',
+    'legacyDrawingHF',
     'rowBreaks',
     'colBreaks',
     'sheetPr',
@@ -1791,20 +1792,34 @@ function inspectWorksheetPrint(xml: string): WorksheetStructure['print'] {
         break;
       case 'headerFooter': {
         const content = directXmlChildren(child.xml, 'headerFooter', 6);
-        if (!content) incomplete = true;
-        if (
-          content?.children.some(
-            ({ body, fields, name }) =>
-              /^(?:odd|even|first)(?:Header|Footer)$/.test(name) &&
-              fields &&
-              !fields.has('xmlns') &&
-              body.trim() !== '',
-          )
-        )
+        if (!content) {
           settings.add('XLSX_PRINT_HEADER_FOOTER_DROPPED');
+          incomplete = true;
+          break;
+        }
+        // Empty elements from spreadsheet writers carry no header or footer text.
+        const text = content.children.filter(({ body }) => body !== '');
+        if (!text.length) break;
+        settings.add('XLSX_PRINT_HEADER_FOOTER_DROPPED');
+        if (
+          new Set(content.children.map(({ name }) => name)).size === content.children.length &&
+          text.every(
+            ({ body, fields, name }) =>
+              (name === 'oddHeader' || name === 'oddFooter') &&
+              fields?.size === 0 &&
+              !/[<]|&(?!amp;|lt;|gt;|quot;|apos;|#\d{1,7};|#x[\da-fA-F]{1,6};)/.test(body),
+          )
+        ) {
+          source.headerFooter = {
+            fields: child.fields,
+            header: xmlAttribute(text.find(({ name }) => name === 'oddHeader')?.body ?? ''),
+            footer: xmlAttribute(text.find(({ name }) => name === 'oddFooter')?.body ?? ''),
+          };
+        }
         break;
       }
       case 'drawingHF':
+      case 'legacyDrawingHF':
         settings.add('XLSX_PRINT_HEADER_FOOTER_DROPPED');
         break;
       case 'rowBreaks':
@@ -1829,6 +1844,7 @@ function inspectWorksheetPrint(xml: string): WorksheetStructure['print'] {
       }
     }
   }
+  if (seen.has('drawingHF') || seen.has('legacyDrawingHF')) delete source.headerFooter;
   if (settings.size || incomplete || source.pageSetup) return { settings, incomplete, source };
 }
 

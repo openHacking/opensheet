@@ -335,7 +335,8 @@ export function buildSheetJS(
           feature: 'worksheet-print',
           action: 'dropped',
           severity: 'warning',
-          message: 'Worksheet page setup, print options and manual breaks require XLSX byte export',
+          message:
+            'Worksheet page setup, print options, headers and footers, and manual breaks require XLSX byte export',
           sheetId: id,
         });
     }

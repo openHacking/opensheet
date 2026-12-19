@@ -358,6 +358,60 @@
                   }
                 ]
               },
+              "headerFooter": {
+                "type": "object",
+                "properties": {
+                  "header": {
+                    "type": "object",
+                    "properties": {
+                      "left": {
+                        "type": "string",
+                        "maxLength": 255,
+                        "pattern": "^(?:&&|&[PN](?![+-]\\d)|&A|[^&\\p{Cc}\\p{Cs}\\uFFFE\\uFFFF\\u2028\\u2029])*(?![\\s\\S])"
+                      },
+                      "center": {
+                        "type": "string",
+                        "maxLength": 255,
+                        "pattern": "^(?:&&|&[PN](?![+-]\\d)|&A|[^&\\p{Cc}\\p{Cs}\\uFFFE\\uFFFF\\u2028\\u2029])*(?![\\s\\S])"
+                      },
+                      "right": {
+                        "type": "string",
+                        "maxLength": 255,
+                        "pattern": "^(?:&&|&[PN](?![+-]\\d)|&A|[^&\\p{Cc}\\p{Cs}\\uFFFE\\uFFFF\\u2028\\u2029])*(?![\\s\\S])"
+                      }
+                    },
+                    "additionalProperties": false
+                  },
+                  "footer": {
+                    "type": "object",
+                    "properties": {
+                      "left": {
+                        "type": "string",
+                        "maxLength": 255,
+                        "pattern": "^(?:&&|&[PN](?![+-]\\d)|&A|[^&\\p{Cc}\\p{Cs}\\uFFFE\\uFFFF\\u2028\\u2029])*(?![\\s\\S])"
+                      },
+                      "center": {
+                        "type": "string",
+                        "maxLength": 255,
+                        "pattern": "^(?:&&|&[PN](?![+-]\\d)|&A|[^&\\p{Cc}\\p{Cs}\\uFFFE\\uFFFF\\u2028\\u2029])*(?![\\s\\S])"
+                      },
+                      "right": {
+                        "type": "string",
+                        "maxLength": 255,
+                        "pattern": "^(?:&&|&[PN](?![+-]\\d)|&A|[^&\\p{Cc}\\p{Cs}\\uFFFE\\uFFFF\\u2028\\u2029])*(?![\\s\\S])"
+                      }
+                    },
+                    "additionalProperties": false
+                  },
+                  "alignWithMargins": {
+                    "type": "boolean"
+                  },
+                  "scaleWithDoc": {
+                    "type": "boolean"
+                  }
+                },
+                "additionalProperties": false
+              },
               "appearance": {
                 "type": "object",
                 "properties": {

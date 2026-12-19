@@ -6,12 +6,43 @@ const span = z.tuple([position, position]);
 const breaks = z.array(position).max(200);
 const margin = z.number().nonnegative();
 
+const printSection = z
+  .string()
+  .max(255)
+  .regex(/^(?:&&|&[PN](?![+-]\d)|&A|[^&\p{Cc}\p{Cs}\uFFFE\uFFFF\u2028\u2029])*(?![\s\S])/u, {
+    message: 'Use a single line with &P, &N, &A or && for an ampersand',
+  })
+  .refine((text) => !/_x[\da-f]{4}_/i.test(text), 'Spreadsheet escape sequences are unsupported');
+const printBand = z
+  .object({
+    left: printSection.optional(),
+    center: printSection.optional(),
+    right: printSection.optional(),
+  })
+  .strict()
+  .refine(
+    ({ left, center, right }) =>
+      [left, center, right].reduce((length, text) => length + (text ? text.length + 2 : 0), 0) <=
+      255,
+    'The combined header or footer exceeds 255 characters including alignment codes',
+  );
+
+export const printHeaderFooterSchema = z
+  .object({
+    header: printBand.optional(),
+    footer: printBand.optional(),
+    alignWithMargins: z.boolean().optional(),
+    scaleWithDoc: z.boolean().optional(),
+  })
+  .strict();
+
 export const printLayoutSchema = z
   .object({
     paper: z.enum(['A4', 'A5', 'letter']).optional(),
     orientation: z.enum(['portrait', 'landscape']).optional(),
     pageOrder: z.enum(['overThenDown', 'downThenOver']).optional(),
     scale: z.union([z.number().min(60).max(150), z.literal('fit-width')]).optional(),
+    headerFooter: printHeaderFooterSchema.optional(),
     appearance: z
       .object({
         gridLines: z.boolean(),

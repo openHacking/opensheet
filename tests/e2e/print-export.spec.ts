@@ -11,6 +11,108 @@ const fixture = new URL(
   import.meta.url,
 );
 
+test('edits printable headers and footers and preserves the page fields after reopening', async ({
+  page,
+  browserName,
+}, info) => {
+  await page.goto('/#budget');
+  await expect(page.locator('#scene-title')).toHaveText('Budget Simulator');
+  await page
+    .locator('#file')
+    .setInputFiles('benchmarks/xlsx-print-header-footer-2026-12-20/source.xlsx');
+  const compatibility = page.getByRole('dialog', { name: 'Compatibility report' });
+  await expect(compatibility).toContainText('Worksheet print settings imported');
+  await expect(page.getByRole('tab', { name: 'Register', exact: true })).toBeVisible();
+  await compatibility.press('Escape');
+
+  const dialog = page.getByRole('dialog', { name: 'Print layout' });
+  const open = async () => {
+    await page.getByRole('tab', { name: 'Code export' }).click();
+    await page.getByRole('button', { name: 'Print layout', exact: true }).click();
+  };
+  const preview = async (name: string, right: string) => {
+    const pending = page.waitForEvent('download');
+    await dialog.getByRole('button', { name: 'Download print layout' }).click();
+    const file = info.outputPath(`${name}.html`);
+    await (await pending).saveAs(file);
+    const output = await page.context().newPage();
+    await output.goto(pathToFileURL(file).href);
+    const pages = output.locator('.page');
+    await expect(pages).toHaveCount(2);
+    for (const [index, body] of ['Opening', 'Closing'].entries()) {
+      const printed = pages.nth(index);
+      await expect(printed.locator('header span')).toHaveText([
+        'Sales & Support',
+        'Register',
+        right,
+      ]);
+      await expect(printed.locator('footer span')).toHaveText([
+        'Verified',
+        '',
+        `Page ${index + 1} of 2`,
+      ]);
+      await expect(printed.locator('[data-cell]')).toHaveText([body]);
+      expect(
+        await printed.evaluate((element) => {
+          const header = element.querySelector('header')!.getBoundingClientRect();
+          const grid = element.querySelector('.grid')!.getBoundingClientRect();
+          const footer = element.querySelector('footer')!.getBoundingClientRect();
+          return header.bottom < grid.top && footer.top > grid.bottom;
+        }),
+      ).toBe(true);
+    }
+    if (browserName === 'chromium')
+      await output.pdf({ path: info.outputPath(`${name}.pdf`), preferCSSPageSize: true });
+    await output.close();
+  };
+
+  await open();
+  const right = dialog.getByLabel('Right header');
+  await expect(right).toHaveValue('Internal <Copy>');
+  await expect(dialog.getByLabel('Right footer')).toHaveValue('Page &P of &N');
+  await preview('source', 'Internal <Copy>');
+
+  await open();
+  await right.fill('&F');
+  const save = dialog.getByRole('button', { name: 'Save settings' });
+  await save.click();
+  await expect(dialog.getByRole('alert')).toContainText('Use a single line');
+  await right.fill('Approved <Q4>');
+  await save.click();
+  await expect(dialog).toBeHidden();
+  const history = await page.evaluate(async () => {
+    const app = window.opensheet;
+    const book = app.getWorkbook();
+    const [sheet] = book.getSheets();
+    await book.undo();
+    const undone = sheet.getPrintSettings()?.headerFooter?.header?.right;
+    await book.redo();
+    await app.open(book.id);
+    return { undone, reopened: app.getWorkbook().getSheets()[0].getPrintSettings()?.headerFooter };
+  });
+  expect(history).toEqual({
+    undone: 'Internal <Copy>',
+    reopened: {
+      header: { left: 'Sales && Support', center: '&A', right: 'Approved <Q4>' },
+      footer: { left: 'Verified', right: 'Page &P of &N' },
+      scaleWithDoc: false,
+    },
+  });
+  await open();
+  await preview('edited', 'Approved <Q4>');
+
+  const pending = page.waitForEvent('download');
+  await page.locator('#export-xlsx').click();
+  await expect(compatibility).toContainText('Worksheet print settings written to XLSX');
+  await compatibility.getByRole('button', { name: 'Download converted XLSX' }).click();
+  const file = info.outputPath('edited.xlsx');
+  await (await pending).saveAs(file);
+  const parsed = XLSX.read(readFileSync(file), { bookFiles: true });
+  expect(fromSheetJSWithRules(parsed).file.sheets[0].printSettings?.headerFooter).toEqual(
+    history.reopened,
+  );
+});
+
 test('prints worksheet headings, centering and gridlines after saving and reopening', async ({
   page,
   browserName,

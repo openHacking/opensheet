@@ -215,7 +215,7 @@ export function writeXlsx(
         action: !available ? 'dropped' : approximated ? 'approximated' : 'preserved',
         severity: available && !approximated ? 'info' : 'warning',
         message: !available
-          ? 'Worksheet page setup, print options or manual breaks could not be written to XLSX'
+          ? 'One or more worksheet print settings could not be written to XLSX'
           : scale === 'fit-width'
             ? 'XLSX fit to width may paginate differently or override manual breaks'
             : approximated

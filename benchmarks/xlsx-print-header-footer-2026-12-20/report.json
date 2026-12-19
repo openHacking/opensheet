@@ -1,0 +1,192 @@
+{
+  "date": "2026-12-20",
+  "openpyxl": "3.1.5",
+  "calc": {
+    "version": "26.8.2.2",
+    "buildId": "9dea406ab7695df6325b11b0e19fdca8db4b7276"
+  },
+  "pyMuPDF": "1.28.0",
+  "sheet": "Register",
+  "printArea": "A1:B4",
+  "values": {
+    "A1": "Opening",
+    "A4": "Closing"
+  },
+  "rowBreakBefore": 3,
+  "artifacts": {
+    "source.xlsx": {
+      "producer": "openpyxl",
+      "sha256": "e94c8a7cb75cd50625b867e7d1d0da95aca1c47da72664d687094fa30b4b5890",
+      "headerFooterAttributes": {
+        "scaleWithDoc": "0",
+        "alignWithMargins": "1"
+      },
+      "oddHeader": "&LSales && Support&C&A&RInternal <Copy>",
+      "oddFooter": "&LVerified&RPage &P of &N"
+    },
+    "edited.xlsx": {
+      "producer": "OpenSheet download in Chromium",
+      "sha256": "4799701530935ca66b3c95e8e50e3c90a27cebbf22ee51dca96b65c85fd04b6b",
+      "headerFooterAttributes": {
+        "alignWithMargins": "1",
+        "scaleWithDoc": "0"
+      },
+      "oddHeader": "&LSales && Support&C&A&RApproved <Q4>",
+      "oddFooter": "&LVerified&RPage &P of &N"
+    },
+    "edited-calc.xlsx": {
+      "producer": "Calc save of edited.xlsx",
+      "sha256": "06f266699aad5a679e586b238bf2c8e5fa75bdfb4361edd906abab81b65271af",
+      "headerFooterAttributes": {
+        "differentFirst": "false",
+        "differentOddEven": "false"
+      },
+      "oddHeader": "&L&\"Calibri\"Sales && Support&C&\"Calibri\"&A&R&\"Calibri\"Approved <Q4>",
+      "oddFooter": "&L&\"Calibri\"Verified&R&\"Calibri\"Page &P of &N"
+    },
+    "source.pdf": {
+      "producer": "Chromium printing the imported worksheet",
+      "sha256": "94b09b14a44491f4a7b08731311a36c9055ec21ad2a860fe56441e564c04bd7a",
+      "pages": [
+        {
+          "fields": [
+            "Sales & Support",
+            "Register",
+            "Internal <Copy>",
+            "Verified",
+            "Page 1 of 2",
+            "Opening"
+          ],
+          "textTopPt": {
+            "Sales": 18.23,
+            "Opening": 58.18,
+            "Page": 810.98
+          }
+        },
+        {
+          "fields": [
+            "Sales & Support",
+            "Register",
+            "Internal <Copy>",
+            "Verified",
+            "Page 2 of 2",
+            "Closing"
+          ],
+          "textTopPt": {
+            "Sales": 18.23,
+            "Closing": 76.18,
+            "Page": 810.98
+          }
+        }
+      ]
+    },
+    "edited.pdf": {
+      "producer": "Chromium printing after editing and reopening",
+      "sha256": "986f51eaf21f93d3b88cf7f893d8ef7ee0913bd2a099e767fab539282be5682d",
+      "pages": [
+        {
+          "fields": [
+            "Sales & Support",
+            "Register",
+            "Approved <Q4>",
+            "Verified",
+            "Page 1 of 2",
+            "Opening"
+          ],
+          "textTopPt": {
+            "Sales": 18.23,
+            "Opening": 58.18,
+            "Page": 810.98
+          }
+        },
+        {
+          "fields": [
+            "Sales & Support",
+            "Register",
+            "Approved <Q4>",
+            "Verified",
+            "Page 2 of 2",
+            "Closing"
+          ],
+          "textTopPt": {
+            "Sales": 18.23,
+            "Closing": 76.18,
+            "Page": 810.98
+          }
+        }
+      ]
+    },
+    "source-calc.pdf": {
+      "producer": "Calc printing the independent source",
+      "sha256": "506df3a15678835204063e2207239cf5674cf092a5efe3c839c051acf604daad",
+      "pages": [
+        {
+          "fields": [
+            "Sales & Support",
+            "Register",
+            "Internal <Copy>",
+            "Verified",
+            "Page 1 of 2",
+            "Opening"
+          ],
+          "textTopPt": {
+            "Sales": 18.75,
+            "Opening": 58.48,
+            "Page": 812.05
+          }
+        },
+        {
+          "fields": [
+            "Sales & Support",
+            "Register",
+            "Internal <Copy>",
+            "Verified",
+            "Page 2 of 2",
+            "Closing"
+          ],
+          "textTopPt": {
+            "Sales": 18.75,
+            "Closing": 73.48,
+            "Page": 812.05
+          }
+        }
+      ]
+    },
+    "edited-calc.pdf": {
+      "producer": "Calc printing its save of the edited workbook",
+      "sha256": "b659f4a7ae36074378750586fa188d42165a77cce928a6083c0ab466a0cc77eb",
+      "pages": [
+        {
+          "fields": [
+            "Sales & Support",
+            "Register",
+            "Approved <Q4>",
+            "Verified",
+            "Page 1 of 2",
+            "Opening"
+          ],
+          "textTopPt": {
+            "Sales": 18.85,
+            "Opening": 57.68,
+            "Page": 811.0
+          }
+        },
+        {
+          "fields": [
+            "Sales & Support",
+            "Register",
+            "Approved <Q4>",
+            "Verified",
+            "Page 2 of 2",
+            "Closing"
+          ],
+          "textTopPt": {
+            "Sales": 18.85,
+            "Closing": 72.67,
+            "Page": 811.0
+          }
+        }
+      ]
+    }
+  }
+}

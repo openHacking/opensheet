@@ -6,6 +6,7 @@ import {
   type PrintSettings,
 } from '@opensheetjs/core';
 import type { XlsxName } from './defined-name-mapping.js';
+import { writePrintText } from './xlsx-print-text.js';
 
 const paperByCode = { '1': 'letter', '9': 'A4', '11': 'A5' } as const;
 const codeByPaper = { letter: 1, A4: 9, A5: 11 } as const;
@@ -18,6 +19,7 @@ export type WorksheetPrintSource = {
   pageSetupProperties?: Fields;
   pageMargins?: Fields;
   printOptions?: Fields;
+  headerFooter?: { fields: Fields; header: string; footer: string };
   rowBreaks?: { fields: Fields; entries: Fields[] };
   colBreaks?: { fields: Fields; entries: Fields[] };
 };
@@ -304,6 +306,7 @@ export function hasPrintWorksheetSettings(settings: PrintSettings) {
     settings.orientation !== undefined ||
     settings.pageOrder !== undefined ||
     settings.appearance !== undefined ||
+    settings.headerFooter !== undefined ||
     settings.scale !== undefined ||
     Boolean(settings.rowBreaks?.length || settings.columnBreaks?.length)
   );
@@ -315,6 +318,7 @@ export function patchWorksheetPrint(xml: string, settings: PrintSettings) {
     orientation,
     pageOrder = 'overThenDown',
     appearance,
+    headerFooter,
     scale,
     rowBreaks,
     columnBreaks,
@@ -340,16 +344,17 @@ export function patchWorksheetPrint(xml: string, settings: PrintSettings) {
       : '';
   const layout =
     pageSetup +
+    (headerFooter ? writePrintText(headerFooter) : '') +
     breakXml('rowBreaks', rowBreaks, 16383) +
     breakXml('colBreaks', columnBreaks, 1048575);
   const printOptions = appearance
     ? `<printOptions gridLines="${Number(appearance.gridLines)}" gridLinesSet="1" headings="${Number(appearance.headings)}" horizontalCentered="${Number(appearance.horizontalCentered)}" verticalCentered="${Number(appearance.verticalCentered)}"/>`
     : '';
-  const end = xml.search(/<(?:ignoredErrors>|drawing\s|legacyDrawing\s|\/worksheet>)/);
+  const end = xml.search(/<(?:ignoredErrors>|drawing\s|legacyDrawing(?:HF)?\s|\/worksheet>)/);
   if (
     end < 0 ||
     !xml.endsWith('</worksheet>') ||
-    /<(?:printOptions|pageSetup|rowBreaks|colBreaks)[\s/>]/.test(xml)
+    /<(?:printOptions|pageSetup|headerFooter|rowBreaks|colBreaks)[\s/>]/.test(xml)
   )
     return;
   // Worksheet print options precede page margins and page setup in SpreadsheetML.

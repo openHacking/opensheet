@@ -547,7 +547,6 @@ for (const fixture of ['source.xlsx', 'calc-saved.xlsx']) {
         .locator('#file')
         .setInputFiles({ name: fixture, mimeType: 'application/octet-stream', buffer });
       for (const text of [
-        'Print layout: Print headers and footers are not imported',
         'Print layout: Worksheet print settings imported',
         'Fit report: Some XLSX page setup settings are not imported',
       ])
@@ -575,6 +574,7 @@ for (const fixture of ['source.xlsx', 'calc-saved.xlsx']) {
       scale: 75,
       rowBreaks: [11],
       columnBreaks: [2],
+      headerFooter: { header: { center: 'ORDER REGISTER' }, footer: { center: 'Page &P' } },
       appearance: {
         gridLines: true,
         headings: true,

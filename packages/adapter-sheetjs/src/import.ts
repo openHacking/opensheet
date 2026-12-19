@@ -6,6 +6,7 @@ import {
   printNameKind,
   printNamesForSheet,
 } from './xlsx-print.js';
+import { importPrintText } from './xlsx-print-text.js';
 import {
   createWorkbookFile,
   LIMITS,
@@ -421,6 +422,7 @@ function convertSheetJS(
       maxCol = Math.max(maxCol, print.range.endColumn);
     }
     const inspection = structure?.print;
+    let approximatePrintText = false;
     if (inspection && !inspection.incomplete) {
       const margins = importPrintMargins(inspection.source.pageMargins);
       if (margins) {
@@ -431,6 +433,12 @@ function convertSheetJS(
       if (appearance) {
         print.appearance = appearance;
         inspection.settings.delete('XLSX_PRINT_OPTIONS_DROPPED');
+      }
+      const text = importPrintText(inspection.source.headerFooter);
+      if (text) {
+        if (text.settings.header || text.settings.footer) print.headerFooter = text.settings;
+        approximatePrintText = text.formatted;
+        inspection.settings.delete('XLSX_PRINT_HEADER_FOOTER_DROPPED');
       }
       if (importPrintSetup(inspection.source, print))
         inspection.settings.delete('XLSX_PRINT_PAGE_SETUP_DROPPED');
@@ -461,6 +469,15 @@ function convertSheetJS(
           code: 'XLSX_PRINT_FIT_WIDTH_APPROXIMATED',
           feature: 'worksheet-print',
           message: 'Fit to width imported. Other editors may scale or paginate differently',
+          action: 'approximated',
+          severity: 'warning',
+          sheetId: sh.id,
+        });
+      if (approximatePrintText)
+        add(r, {
+          code: 'XLSX_PRINT_HEADER_FOOTER_FONT_APPROXIMATED',
+          feature: 'worksheet-print',
+          message: 'Print header and footer text was imported without its font formatting',
           action: 'approximated',
           severity: 'warning',
           sheetId: sh.id,

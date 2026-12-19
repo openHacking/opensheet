@@ -6656,6 +6656,7 @@ it.each(['source', 'calc-saved'])(
       orientation: 'landscape',
       pageOrder: 'downThenOver',
       scale: 75,
+      headerFooter: { header: { center: 'ORDER REGISTER' }, footer: { center: 'Page &P' } },
       appearance: {
         gridLines: true,
         headings: true,
@@ -6680,7 +6681,7 @@ it.each(['source', 'calc-saved'])(
         .map(({ code }) => code)
         .sort();
     expect(codes(layout.id)).toEqual([
-      'XLSX_PRINT_HEADER_FOOTER_DROPPED',
+      ...(source ? [] : ['XLSX_PRINT_HEADER_FOOTER_FONT_APPROXIMATED']),
       ...(source ? [] : ['XLSX_PRINT_PAGE_SETUP_DROPPED']),
       'XLSX_PRINT_SETTINGS_IMPORTED',
     ]);
@@ -6931,6 +6932,83 @@ it('maps worksheet print appearance and validates gridline flags before writing'
       }),
   };
   expect(() => writeXlsx(optionsOnly, compressed, { unsupported: 'strict' })).toThrow(
+    expect.objectContaining({ code: 'UNSUPPORTED_FEATURE' }),
+  );
+});
+
+it('maps worksheet print captions and checks the raw header and footer before XLSX round trips', () => {
+  const source = readFileSync('benchmarks/xlsx-print-header-footer-2026-12-20/source.xlsx');
+  const parsed: SheetJSWorkbook = XLSX.read(source, { bookFiles: true });
+  const { file } = fromSheetJSWithRules(parsed, { unsupported: 'strict' });
+  const header = { left: 'Sales && Support', center: '&A', right: 'Internal <Copy>' };
+  const footer = { left: 'Verified', right: 'Page &P of &N' };
+  expect(file.sheets[0].printSettings?.headerFooter).toEqual({
+    header,
+    footer,
+    scaleWithDoc: false,
+  });
+  const saved: SheetJSWorkbook = XLSX.read(writeXlsx(file, XLSX).bytes, { bookFiles: true });
+  const raw = new TextDecoder().decode(saved.files!['xl/worksheets/sheet1.xml'].content);
+  expect(raw).toMatch(/<pageSetup [^>]+\/><headerFooter [^>]+>.*<\/headerFooter><rowBreaks /);
+  expect(raw).toContain('Sales &amp;&amp; Support&amp;C&amp;A&amp;RInternal &lt;Copy&gt;');
+  expect(
+    fromSheetJSWithRules(saved, { unsupported: 'strict' }).file.sheets[0].printSettings
+      ?.headerFooter,
+  ).toEqual({ header, footer, scaleWithDoc: false });
+  const calc = readFileSync('benchmarks/xlsx-print-header-footer-2026-12-20/edited-calc.xlsx');
+  const calcRoundTrip = fromSheetJSWithRules(XLSX.read(calc, { bookFiles: true }));
+  expect(calcRoundTrip.file.sheets[0].printSettings?.headerFooter).toEqual({
+    header: { ...header, right: 'Approved <Q4>' },
+    footer,
+  });
+  expect(calcRoundTrip.report.issues).toContainEqual(
+    expect.objectContaining({
+      code: 'XLSX_PRINT_HEADER_FOOTER_FONT_APPROXIMATED',
+      action: 'approximated',
+    }),
+  );
+
+  const part = parsed.files!['xl/worksheets/sheet1.xml'];
+  const xml = new TextDecoder().decode(part.content);
+  const edit = (changed: string) => {
+    expect(changed).not.toEqual(xml);
+    part.content = new TextEncoder().encode(changed);
+    return fromSheetJSWithRules(parsed);
+  };
+  const styled = edit(xml.replace('Sales ', '&amp;&quot;Calibri&quot;Sales '));
+  expect(styled.file.sheets[0].printSettings?.headerFooter).toEqual({
+    header,
+    footer,
+    scaleWithDoc: false,
+  });
+  expect(styled.report.issues).toContainEqual(
+    expect.objectContaining({
+      code: 'XLSX_PRINT_HEADER_FOOTER_FONT_APPROXIMATED',
+      action: 'approximated',
+    }),
+  );
+  for (const changed of [
+    xml.replace('Internal', '&amp;FInternal'),
+    xml.replace('Page &amp;P', 'Page &amp;P+2'),
+    xml.replace('<headerFooter ', '<headerFooter differentFirst="1" '),
+    xml.replace('</oddFooter>', '</oddFooter><oddFooter/>'),
+    xml.replace('</oddFooter>', '&#10;</oddFooter>'),
+    xml.replace('</headerFooter>', '</headerFooter><legacyDrawingHF/>'),
+    xml.replace('Internal', '&#38;#xG;Internal'),
+  ]) {
+    const mapped = edit(changed);
+    expect(mapped.file.sheets[0].printSettings?.headerFooter).toBeUndefined();
+    expect(mapped.report.issues).toContainEqual(
+      expect.objectContaining({ code: 'XLSX_PRINT_HEADER_FOOTER_DROPPED', action: 'dropped' }),
+    );
+  }
+
+  const compressed = {
+    ...XLSX,
+    write: (workbook: XLSX.WorkBook) =>
+      XLSX.write(workbook, { type: 'array', bookType: 'xlsx', compression: true }),
+  };
+  expect(() => writeXlsx(file, compressed, { unsupported: 'strict' })).toThrow(
     expect.objectContaining({ code: 'UNSUPPORTED_FEATURE' }),
   );
 });

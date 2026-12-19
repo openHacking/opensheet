@@ -5,6 +5,7 @@ import {
   FileReader,
   LIMITS,
   matchesFilter,
+  printHeaderFooterSchema,
   type CellValue,
   type NativeWorkbookFile,
   type PrintLayout,
@@ -119,6 +120,27 @@ function mergeSpan(tracks: readonly PrintTrack[], start: number, end: number) {
   return { first, count: last - first };
 }
 
+function printBand(
+  type: 'header' | 'footer',
+  band: NonNullable<PrintLayout['headerFooter']>['header'],
+  sheet: string,
+  page: number,
+  count: number,
+) {
+  if (!band || !Object.values(band).some(Boolean)) return '';
+  const fields: Record<string, string> = {
+    '&&': '&',
+    '&A': sheet,
+    '&P': String(page),
+    '&N': String(count),
+  };
+  const sections = [band.left, band.center, band.right].map(
+    (text) =>
+      `<span>${escapeHTML((text ?? '').replace(/&[APN&]/g, (field) => fields[field]))}</span>`,
+  );
+  return `<${type} class="print-band">${sections.join('')}</${type}>`;
+}
+
 const measure = `
 const status = document.querySelector('#overflow');
 function checkOverflow() {
@@ -140,6 +162,8 @@ function checkOverflow() {
     ? clipped.size + ' cells clip text: ' + [...clipped].slice(0, 8).join(', ') +
       (clipped.size > 8 ? ', …' : '') + '. Widen columns or increase row heights before printing.'
     : '';
+  if ([...document.querySelectorAll('.print-band span')].some((label) => label.scrollWidth > label.clientWidth))
+    status.textContent += (status.textContent ? ' ' : '') + 'Header or footer text clips. Shorten the text before printing.';
 }
 document.fonts.ready.then(checkOverflow);
 window.addEventListener('beforeprint', checkOverflow);
@@ -159,11 +183,19 @@ export function exportPrint(file: NativeWorkbookFile, options: PrintOptions) {
     assert(!data.hidden, 'INVALID_ARGUMENT', 'Unhide the worksheet before printing');
     const saved = data.printSettings;
     const target = range === undefined ? saved?.range : range;
-    const { paper, orientation, pageOrder, scale: savedScale, margins, appearance } = saved ?? {};
+    const {
+      paper,
+      orientation,
+      pageOrder,
+      scale: savedScale,
+      margins,
+      appearance,
+      headerFooter,
+    } = saved ?? {};
     const layout =
       options.layout ??
       (range !== undefined
-        ? { paper, orientation, pageOrder, scale: savedScale, margins, appearance }
+        ? { paper, orientation, pageOrder, scale: savedScale, margins, appearance, headerFooter }
         : saved) ??
       {};
     assert(
@@ -204,7 +236,15 @@ export function exportPrint(file: NativeWorkbookFile, options: PrintOptions) {
         return meta?.hidden ? 0 : (meta?.size ?? 120);
       },
     );
-    const pageLabels = layout.margins === undefined;
+    const bands = printHeaderFooterSchema.safeParse(layout.headerFooter ?? {});
+    assert(
+      bands.success,
+      'INVALID_ARGUMENT',
+      bands.error?.issues[0]?.message ?? 'Invalid print header or footer',
+    );
+    const hasHeader = Object.values(bands.data.header ?? {}).some(Boolean);
+    const hasFooter = Object.values(bands.data.footer ?? {}).some(Boolean);
+    const pageLabels = layout.margins === undefined && !hasHeader && !hasFooter;
     const padding = (['top', 'right', 'bottom', 'left'] as const).map((side) => {
       if (layout.margins === undefined) return printMargin;
       const value = layout.margins?.[side];
@@ -215,18 +255,15 @@ export function exportPrint(file: NativeWorkbookFile, options: PrintOptions) {
       );
       return value * printPixelsPerInch;
     });
-    const [top, right, bottom, left] = padding;
+    const [, right, , left] = padding;
     const headings = layout.appearance?.headings === true;
     const gridLines = layout.appearance?.gridLines ?? true;
     const headingOffset = headings ? 1 : 0;
     const headingWidth = headings ? 44 : 0;
     const headingHeight = headings ? 22 : 0;
-    const bodyHeight =
-      Math.floor(height) - top - bottom - (pageLabels ? 2 * printHeaderHeight : 0) - 1;
     const contentWidth = Math.floor(width) - left - right - headingWidth - 2;
-    const contentHeight = bodyHeight - headingHeight - 1;
     assert(
-      contentWidth > 0 && contentHeight > 0,
+      contentWidth > 0,
       'INVALID_ARGUMENT',
       headings
         ? 'Print margins and headings leave no space on the selected paper'
@@ -241,6 +278,35 @@ export function exportPrint(file: NativeWorkbookFile, options: PrintOptions) {
           )
         : scaleOption / 100;
     assert(scale >= 0.6, 'LIMIT_EXCEEDED', 'Fit to width would make the printout too small');
+    const bandScale = bands.data.scaleWithDoc === false ? 1 : scale;
+    const bandHeight = 16 * bandScale;
+    const headerOffset =
+      (layout.margins ? (layout.margins.header ?? 0) : 0.25) * printPixelsPerInch;
+    const footerOffset =
+      (layout.margins ? (layout.margins.footer ?? 0) : 0.25) * printPixelsPerInch;
+    assert(
+      (!hasHeader || (Number.isFinite(headerOffset) && headerOffset >= 0)) &&
+        (!hasFooter || (Number.isFinite(footerOffset) && footerOffset >= 0)),
+      'INVALID_ARGUMENT',
+      'Print header and footer offsets must be finite and nonnegative',
+    );
+    const hasExtraSpace =
+      (hasHeader && headerOffset + bandHeight > padding[0]) ||
+      (hasFooter && footerOffset + bandHeight > padding[2]);
+    if (hasHeader) padding[0] = Math.max(padding[0], headerOffset + bandHeight);
+    if (hasFooter) padding[2] = Math.max(padding[2], footerOffset + bandHeight);
+    const bodyHeight =
+      Math.floor(height) - padding[0] - padding[2] - (pageLabels ? 2 * printHeaderHeight : 0) - 1;
+    const contentHeight = bodyHeight - headingHeight - 1;
+    assert(
+      contentHeight > 0,
+      'INVALID_ARGUMENT',
+      hasHeader || hasFooter
+        ? 'Print margins and header or footer leave no space on the selected paper'
+        : headings
+          ? 'Print margins and headings leave no space on the selected paper'
+          : 'Print margins leave no space on the selected paper',
+    );
     // Reserve space for page-box rounding above. Ignore arithmetic drift at an exact fit.
     const rowPages = paginatePrintAxis(rowAxis, contentHeight / scale + 1e-7);
     const colPages = paginatePrintAxis(colAxis, contentWidth / scale + 1e-7);
@@ -370,9 +436,9 @@ export function exportPrint(file: NativeWorkbookFile, options: PrintOptions) {
         const rowTracks = (headings ? `${headingHeight}px ` : '') + sizes(rows, scale);
         const columnTracks = (headings ? `${headingWidth}px ` : '') + sizes(columns, scale);
         pages.push(`<section class="page" aria-label="Page ${pageNumber}">
-${pageLabels ? `<header>${escapedName}</header>` : ''}
+${pageLabels ? `<header>${escapedName}</header>` : printBand('header', bands.data.header, data.name, pageNumber, pageCount)}
 <div class="page-body"><div class="grid" style="grid-template-rows:${rowTracks};grid-template-columns:${columnTracks}">${labels}${cells.join('')}</div></div>
-${pageLabels ? `<footer>${pageNumber} / ${pageCount}</footer>` : ''}
+${pageLabels ? `<footer>${pageNumber} / ${pageCount}</footer>` : printBand('footer', bands.data.footer, data.name, pageNumber, pageCount)}
 </section>`);
       }
     }
@@ -388,6 +454,10 @@ ${pageLabels ? `<footer>${pageNumber} / ${pageCount}</footer>` : ''}
       );
     if (scale < 0.8)
       report.warnings.push('Small print scale. Check text legibility before printing.');
+    if (hasExtraSpace)
+      report.warnings.push(
+        'The layout leaves extra space for the header or footer to avoid covering cells.',
+      );
 
     const text = `<!doctype html>
 <html lang="en"><meta charset="utf-8">
@@ -404,6 +474,12 @@ body { margin: 0; font-family: system-ui, sans-serif }
 .page { position: relative; width: ${Math.floor(width) - 1}px; height: ${Math.floor(height) - 1}px; padding: ${padding.map((value) => `${value}px`).join(' ')}; background: white; color: #192635 }
 .page header { height: ${printHeaderHeight}px; font-size: 14px; font-weight: 600 }
 .page footer { position: absolute; left: ${printMargin}px; right: ${printMargin}px; bottom: ${printMargin}px; padding-top: 6px; border-top: 1px solid #abb5bf; text-align: right; font-size: 10px }
+.page .print-band { position: absolute; left: ${bands.data.alignWithMargins === false ? 0 : left}px; right: ${bands.data.alignWithMargins === false ? 0 : right}px; height: ${bandHeight}px; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 4px; align-items: center; font-size: ${(40 / 3) * bandScale}px; font-weight: normal; white-space: pre; border: 0; padding: 0; text-align: left }
+header.print-band { top: ${headerOffset}px }
+.page footer.print-band { bottom: ${footerOffset}px }
+.print-band span { overflow: hidden; text-overflow: ellipsis }
+.print-band span:nth-child(2) { text-align: center }
+.print-band span:nth-child(3) { text-align: right }
 .page-body { display: flex; height: ${bodyHeight}px; align-items: ${layout.appearance?.verticalCentered ? 'center' : 'flex-start'}; justify-content: ${layout.appearance?.horizontalCentered ? 'center' : 'flex-start'} }
 .grid { display: grid; flex: none; width: max-content; ${gridLines ? 'border: solid #abb5bf; border-width: 1px 0 0 1px' : ''} }
 .cell { overflow: hidden; align-content: safe center; white-space: pre; ${gridLines ? 'border: solid #d0d7de; border-width: 0 1px 1px 0;' : ''} padding-inline: ${4 * scale}px; font-size: ${12 * scale}px; line-height: 1.25 }

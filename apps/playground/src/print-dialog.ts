@@ -2,6 +2,7 @@ import {
   assert,
   columnName,
   parseAddress,
+  printHeaderFooterSchema,
   rangeAddress,
   type PrintSettings,
   type Selection,
@@ -133,6 +134,33 @@ export function showPrintDialog(
     field('Center horizontally', horizontalCentered),
     field('Center vertically', verticalCentered),
   );
+  const printText = document.createElement('details');
+  const printTextTitle = document.createElement('summary');
+  printTextTitle.textContent = 'Header and footer';
+  printText.open = previous?.headerFooter !== undefined;
+  const printTextFields = document.createElement('div');
+  printTextFields.className = 'print-settings-fields';
+  const textControls = (['header', 'footer'] as const).map((band) => {
+    const controls = (['left', 'center', 'right'] as const).map((side) => {
+      const control = input(previous?.headerFooter?.[band]?.[side] ?? '', '', 255);
+      const title = `${side[0].toUpperCase()}${side.slice(1)} ${band}`;
+      printTextFields.append(field(title, control));
+      return [side, control] as const;
+    });
+    return { band, controls };
+  });
+  const help = document.createElement('p');
+  help.textContent =
+    'Use &P for page number, &N for total pages, &A for worksheet name, and && for an ampersand.';
+  const alignWithMargins = checkbox(previous?.headerFooter?.alignWithMargins !== false);
+  const scaleWithDoc = checkbox(previous?.headerFooter?.scaleWithDoc !== false);
+  const textOptions = document.createElement('div');
+  textOptions.className = 'print-appearance-fields';
+  textOptions.append(
+    field('Align with margins', alignWithMargins),
+    field('Scale with sheet', scaleWithDoc),
+  );
+  printText.append(printTextTitle, help, printTextFields, textOptions);
 
   const actions = document.createElement('div');
   actions.className = 'sort-level';
@@ -146,7 +174,7 @@ export function showPrintDialog(
   actions.append(save, exportButton);
   const status = document.createElement('p');
   status.setAttribute('role', 'alert');
-  form.append(grid, appearanceFields, actions, status);
+  form.append(grid, appearanceFields, printText, actions, status);
   const dialog = $<HTMLDialogElement>('dialog');
   const isOpen = () => form.isConnected && dialog.open;
   const check = () => {
@@ -188,7 +216,24 @@ export function showPrintDialog(
         horizontalCentered: horizontalCentered.checked,
         verticalCentered: verticalCentered.checked,
       };
+      const text = textControls.flatMap(({ band, controls }) => {
+        const entries = controls
+          .filter(([, control]) => control.value !== '')
+          .map(([side, control]) => [side, control.value]);
+        return entries.length ? [[band, Object.fromEntries(entries)]] : [];
+      });
+      const headerFooter = printHeaderFooterSchema.safeParse({
+        ...Object.fromEntries(text),
+        ...(!alignWithMargins.checked && { alignWithMargins: false }),
+        ...(!scaleWithDoc.checked && { scaleWithDoc: false }),
+      });
+      assert(
+        headerFooter.success,
+        'INVALID_ARGUMENT',
+        headerFooter.error?.issues[0]?.message ?? 'Invalid print header or footer',
+      );
       const settings: PrintSettings = {
+        ...(text.length && { headerFooter: headerFooter.data }),
         ...((previous?.paper !== undefined || paper.value !== 'A4') && {
           paper: paper.value as PrintSettings['paper'],
         }),
