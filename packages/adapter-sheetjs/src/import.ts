@@ -870,14 +870,19 @@ function convertSheetJS(
     colMeta.forEach((m: any, i: number) => {
       if (m) {
         (sh.columns.meta ??= {})[i] = {
-          ...(typeof m.wpx === 'number'
-            ? { size: m.wpx }
-            : typeof m.wch === 'number'
-              ? { size: m.wch * 7 + 5 }
-              : {}),
+          ...(m.width === 0
+            ? { size: 0 }
+            : typeof m.wpx === 'number'
+              ? { size: m.wpx }
+              : typeof m.wch === 'number'
+                ? { size: m.wch * 7 + 5 }
+                : {}),
           ...(m.hidden ? { hidden: true } : {}),
         };
-        if (typeof m.width === 'number' || (typeof m.wch === 'number' && typeof m.wpx !== 'number'))
+        if (
+          m.width !== 0 &&
+          (typeof m.width === 'number' || (typeof m.wch === 'number' && typeof m.wpx !== 'number'))
+        )
           issue(
             'WIDTH_APPROXIMATED',
             'column-width',

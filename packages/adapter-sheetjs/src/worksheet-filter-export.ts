@@ -89,7 +89,9 @@ export function planWorksheetFilterExport(
   }
   const hidden: number[] = [];
   for (let row = range.startRow + 1; row < range.endRow; row++) {
-    if (sheet.rows[sheet.rowOrder[row]]?.hidden) continue;
+    const meta = sheet.rows[sheet.rowOrder[row]];
+    // The worksheet writer already hides these rows independently of the filter.
+    if (meta?.hidden || meta?.size === 0) continue;
     let match = and;
     for (const criterion of filter.criteria) {
       const value = reader.value(sheet.id, row, criterion.column);

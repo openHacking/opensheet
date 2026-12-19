@@ -1,0 +1,134 @@
+{
+  "date": "2026-12-20",
+  "openpyxl": "3.1.5",
+  "calc": {
+    "version": "26.8.2.2",
+    "buildId": "9dea406ab7695df6325b11b0e19fdca8db4b7276"
+  },
+  "sheet": "Dimensions",
+  "cellValues": [
+    [
+      "Name",
+      "Detail",
+      "Amount",
+      "Status"
+    ],
+    [
+      "Zero height",
+      "Both axes",
+      20,
+      "drop"
+    ],
+    [
+      "Filtered",
+      "Hidden column",
+      30,
+      "drop"
+    ],
+    [
+      "Manual hide",
+      "Hidden column",
+      40,
+      "keep"
+    ],
+    [
+      "Visible",
+      "Hidden column",
+      50,
+      "keep"
+    ],
+    [
+      "Tail",
+      null,
+      60,
+      "keep"
+    ]
+  ],
+  "filter": {
+    "range": "A1:D6",
+    "column": "D",
+    "value": "keep"
+  },
+  "artifacts": {
+    "source.xlsx": {
+      "producer": "openpyxl with explicit zero dimensions",
+      "sha256": "bb64e242867fdffbed01e55e2ea10ed4e2dc81d0c555576e374a90754782c5eb",
+      "hiddenRows": [
+        4
+      ],
+      "hiddenColumns": [],
+      "rowHeightsPt": {
+        "2": 0,
+        "4": 22.5,
+        "120": 0
+      },
+      "columnWidths": {
+        "B": 0,
+        "L": 0
+      }
+    },
+    "source-calc.xlsx": {
+      "producer": "Calc save of source.xlsx",
+      "sha256": "ec1da220cbb688be85989d6c54ce46996eedc632ea484ae70697b23c789b2b71",
+      "hiddenRows": [
+        4
+      ],
+      "hiddenColumns": [],
+      "rowHeightsPt": {
+        "2": 15,
+        "4": 22.5,
+        "120": 12.8
+      },
+      "columnWidths": {
+        "B": 12.55,
+        "L": 12.55
+      }
+    },
+    "exported.xlsx": {
+      "producer": "OpenSheet download in Chromium",
+      "sha256": "2d4a903f51f1ce55b69b0a4dac2a091608d41ee9b7cf85f63cab2dcd90a1e5ec",
+      "hiddenRows": [
+        2,
+        3,
+        4,
+        120
+      ],
+      "hiddenColumns": [
+        2,
+        12
+      ],
+      "rowHeightsPt": {
+        "2": null,
+        "4": 22.5,
+        "120": null
+      },
+      "columnWidths": {
+        "B": null,
+        "L": null
+      }
+    },
+    "exported-calc.xlsx": {
+      "producer": "Calc save of exported.xlsx",
+      "sha256": "198c9bb6cdc275cc614b51994f6d185323783e106e3243071d2154060e08fc6d",
+      "hiddenRows": [
+        2,
+        3,
+        4,
+        120
+      ],
+      "hiddenColumns": [
+        2,
+        12
+      ],
+      "rowHeightsPt": {
+        "2": 15,
+        "4": 22.5,
+        "120": 12.8
+      },
+      "columnWidths": {
+        "B": 11.43,
+        "L": 11.43
+      }
+    }
+  }
+}

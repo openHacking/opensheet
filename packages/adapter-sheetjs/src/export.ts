@@ -216,7 +216,10 @@ export function buildSheetJS(
     let zeroHeightCount = 0;
     ws['!rows'] = sh.rowOrder.map((id) => {
       const m = sh.rows[id];
-      if (m?.size === 0) zeroHeightCount++;
+      if (m?.size === 0) {
+        zeroHeightCount++;
+        return { hidden: true };
+      }
       return m
         ? { hpt: m.size === undefined ? undefined : (m.size * 72) / 96, hidden: m.hidden }
         : undefined;
@@ -225,18 +228,33 @@ export function buildSheetJS(
       add(r, {
         code: 'ZERO_ROW_HEIGHT_NOT_EXPORTED',
         feature: 'row-height',
-        message: 'Zero row height cannot be written by the XLSX writer; use hidden rows instead',
-        action: 'dropped',
+        message: 'Rows with zero height are exported as hidden rows with the default height',
+        action: 'approximated',
         severity: 'warning',
         sheetId: id,
         count: zeroHeightCount,
       });
     let widthCount = 0;
+    let zeroWidthCount = 0;
     ws['!cols'] = sh.columnOrder.map((id) => {
       const m = sh.columns[id];
+      if (m?.size === 0) {
+        zeroWidthCount++;
+        return { hidden: true };
+      }
       if (m?.size !== undefined) widthCount++;
       return m ? { wpx: m.size, hidden: m.hidden } : undefined;
     });
+    if (zeroWidthCount)
+      add(r, {
+        code: 'ZERO_COLUMN_WIDTH_NOT_EXPORTED',
+        feature: 'column-width',
+        message: 'Columns with zero width are exported as hidden columns with the default width',
+        action: 'approximated',
+        severity: 'warning',
+        sheetId: id,
+        count: zeroWidthCount,
+      });
     if (widthCount)
       add(r, {
         code: 'EXPORT_WIDTH_APPROXIMATED',

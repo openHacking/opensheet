@@ -3750,8 +3750,10 @@ it('converts row pixels to XLSX points and reports font-dependent column widths'
     expect(() => toSheetJS(rowOnly, { unsupported: 'strict' })).not.toThrow();
     const zero = structuredClone(rowOnly);
     zero.sheets[0].rows.meta![0] = { size: 0 };
-    expect(toSheetJS(zero).report.issues).toContainEqual(
-      expect.objectContaining({ code: 'ZERO_ROW_HEIGHT_NOT_EXPORTED', action: 'dropped' }),
+    const zeroExport = toSheetJS(zero);
+    expect(zeroExport.workbook.Sheets.Dimensions['!rows'][0]).toEqual({ hidden: true });
+    expect(zeroExport.report.issues).toContainEqual(
+      expect.objectContaining({ code: 'ZERO_ROW_HEIGHT_NOT_EXPORTED', action: 'approximated' }),
     );
     expect(() => toSheetJS(zero, { unsupported: 'strict' })).toThrow(
       'Strict compatibility check failed',
@@ -3759,6 +3761,58 @@ it('converts row pixels to XLSX points and reports font-dependent column widths'
   } finally {
     await book.deleteStorage();
   }
+});
+
+it('imports explicit zero XLSX dimensions and exports them as hidden axes with a filter', () => {
+  const bytes = readFileSync('benchmarks/xlsx-zero-axes-2026-12-20/source.xlsx');
+  const parsed = XLSX.read(bytes, { bookFiles: true, cellStyles: true });
+  const { file, report } = fromSheetJS(parsed);
+  const [sheet] = file.sheets;
+  expect(sheet.rows.meta?.[1]).toEqual({ size: 0 });
+  expect(sheet.rows.meta?.[119]).toEqual({ size: 0 });
+  expect(sheet.rows.meta?.[3]).toEqual({ size: 30, hidden: true });
+  expect(sheet.columns.meta?.[1]).toEqual({ size: 0 });
+  expect(sheet.columns.meta?.[11]).toEqual({ size: 0 });
+  expect(sheet.filter).toMatchObject({
+    criteria: [{ column: 3, operator: 'eq', value: 'keep' }],
+  });
+  expect(report.issues.map(({ code }) => code)).not.toContain('WIDTH_APPROXIMATED');
+
+  const object = toSheetJS(file).workbook.Sheets.Dimensions;
+  expect(object['!rows'][1]).toEqual({ hidden: true });
+  expect(object['!rows'][119]).toEqual({ hidden: true });
+  expect(object['!cols'][1]).toEqual({ hidden: true });
+  expect(object['!cols'][11]).toEqual({ hidden: true });
+
+  const exported = writeXlsx(file, XLSX);
+  expect(exported.report.issues).toEqual(
+    expect.arrayContaining([
+      expect.objectContaining({
+        code: 'ZERO_ROW_HEIGHT_NOT_EXPORTED',
+        action: 'approximated',
+        count: 2,
+      }),
+      expect.objectContaining({
+        code: 'ZERO_COLUMN_WIDTH_NOT_EXPORTED',
+        action: 'approximated',
+        count: 2,
+      }),
+      expect.objectContaining({ code: 'XLSX_WORKSHEET_FILTER_EXPORTED' }),
+    ]),
+  );
+  expect(exported.report.issues.map(({ code }) => code)).not.toContain('EXPORT_WIDTH_APPROXIMATED');
+  const saved = XLSX.read(exported.bytes, { bookFiles: true, cellStyles: true });
+  const hidden = (axes: Array<{ hidden?: boolean } | undefined> = []) =>
+    axes.flatMap((axis, index) => (axis?.hidden ? [index] : []));
+  expect(hidden(saved.Sheets.Dimensions['!rows'])).toEqual([1, 2, 3, 119]);
+  expect(hidden(saved.Sheets.Dimensions['!cols'])).toEqual([1, 11]);
+  expect(saved.Sheets.Dimensions.A2.v).toBe('Zero height');
+  expect(saved.Sheets.Dimensions.B5.v).toBe('Hidden column');
+  expect(saved.Sheets.Dimensions.D6.v).toBe('keep');
+  expect(fromSheetJS(saved).file.sheets[0].filter).toEqual(sheet.filter);
+  expect(() => writeXlsx(file, XLSX, { unsupported: 'strict' })).toThrow(
+    'Strict compatibility check failed',
+  );
 });
 
 it('imports independently authored row heights in points as pixels', () => {
