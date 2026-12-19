@@ -1,5 +1,13 @@
 # Verification
 
+## Browser process termination during range clear (2026-12-20)
+
+The fixture clears contents in `Data!A1:A129` through the public range API. The first page retains a formatted, annotated merge anchor. The middle page has no remaining cells and leaves the live directory. The final page retains a value outside the cleared column. A formula in the cleared range refers to a control sheet, and that sheet's warmed total over the range falls to zero. Recovery checks every value, formula and cached display in the range, the surviving styles, notes and links, the merge geometry and the cross-sheet total. [Browser fixture](../tests/e2e/clear-range-browser-crash.spec.ts).
+
+Chromium, Firefox and WebKit each terminate a separate headless browser process group after the first replacement page commits, during the pending head transaction, after the head commits with cleanup held, after commit with the reply withheld, and after acknowledgement. A fresh process reopens the same disposable profile. Before publication, the original head and redo branch survive and recovery removes staged records. After publication, the live directory points to both replacement pages and omits the emptied middle page while its old record remains available for undo. In every case the test checks the storage ledger, undo and redo. The fixture covers process termination on macOS or Linux and IndexedDB recovery in that profile. Power-loss and device-failure durability require separate evidence.
+
+On macOS, one parallel run reported a Firefox IndexedDB quota error during fixture creation, before the clear. The case passed three serial repeats. The full repeat used a temporary-profile volume with 335 GiB free at startup and passed all 39 cases, including the neighbouring multi-page edit and selective-copy suites.
+
 ## Mixed fraction number formats (2026-12-13)
 
 The Fraction preset uses `# ?/?`. Custom formats can request up to two or three denominator digits, or use a fixed denominator such as `# ?/16`. Variable formats use the nearest bounded fraction and figure spaces align the digit positions. Fixed formats keep the requested denominator. When rounding produces a whole number, the fraction positions are blank.
