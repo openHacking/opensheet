@@ -1,5 +1,11 @@
 # Verification
 
+## Visible formula error links (2026-12-20)
+
+The formula bar applies the same cell visibility check as Find when it links to matching errors. Hidden worksheets, hidden or zero-size axes, and filtered rows are omitted. A partly visible merge still links to its anchor. Matches that cannot be shown leave room for visible entries under the eight-link cap. The existing 128-cell reference scan budget applies to all cells read.
+
+In the browser fixture, ten invisible matching errors precede the first visible match. The disclosure shows the partly visible merge and a regular visible cell. Changing one filter input updates the links after reopening the disclosure. Enter on the merge link focuses the remote grid, selects the complete merge and preserves the saved revision. Chromium, Firefox and WebKit exercise this path. [Browser tests](../tests/e2e/formula-error-help.spec.ts).
+
 ## Opening a cell editor across a workbook save (2026-12-20)
 
 F2 or Enter can request a cell just as the previous save finishes. If the workbook adopts a newer revision during that read, the grid retries once against the new revision, provided the focus, selection, row and column identities, and merged-cell anchor still identify the same target. The retry opens the current committed input. When the user submits a draft, the input it opened with still serves as the write precondition.

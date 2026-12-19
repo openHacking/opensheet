@@ -168,6 +168,80 @@ test('links to matching errors in ranges and named references without writing ce
   });
 });
 
+test('error links skip hidden cells and can reach a partially visible merge', async ({ page }) => {
+  await page.goto('/#budget');
+  await expect(page.locator('#scene-title')).toHaveText('Budget Simulator');
+  const seed = createWorkbookFile({
+    sheets: [
+      { name: 'Report', rows: 4, columns: 4 },
+      { name: 'Errors', rows: 8, columns: 7 },
+    ],
+  });
+  seed.sheets[1].rows.meta = { 3: { size: 0 } };
+  seed.sheets[1].columns.meta = { 3: { size: 0 } };
+  const fixture = await page.evaluate(async (seed) => {
+    const app = window.opensheet;
+    await app.load(JSON.parse(seed));
+    const book = app.getWorkbook();
+    const [origin, remote] = book.getSheets();
+    await book.transaction({}, async (tx) => {
+      const errors = tx.getSheetById(remote.id)!;
+      for (const cell of ['A2', 'B2', 'C2', 'E2', 'F2', 'B3', 'B4', 'A4', 'D5', 'E6', 'B7', 'F8'])
+        await errors.range(cell).setFormulas([['1/0']]);
+      await errors.range('C2:D2').merge();
+      await errors.range('B7:C8').merge();
+      await errors.setRowHidden(1, true);
+      await errors.setRowHidden(6, true);
+      await errors.setColumnHidden(1, true);
+      await errors
+        .range('G2:G8')
+        .setValues([[true], [true], [true], [true], [false], [true], [true]]);
+      await errors.setFilter({
+        mode: 'all',
+        headerRows: 1,
+        criteria: [{ column: 6, operator: 'eq', value: true }],
+      });
+      await tx
+        .getSheetById(origin.id)!
+        .range('A1')
+        .setFormulas([['SUM(Errors!A2:F8)']]);
+    });
+    app.selection.set({ sheetId: origin.id, ...origin.range('A1').bounds });
+    return { remoteId: remote.id, revision: book.revision };
+  }, JSON.stringify(seed));
+  const button = page.getByRole('button', { name: 'Explain formula error #DIV/0!' });
+  const group = page.getByRole('group', { name: 'References with matching errors' });
+  const links = group.getByRole('button');
+  await button.press('Enter');
+  await expect(links).toHaveText(['Errors!B7', 'Errors!F8']);
+  expect(await page.evaluate(() => window.opensheet.getWorkbook().revision)).toBe(fixture.revision);
+
+  const revision = await page.evaluate(async (id) => {
+    const book = window.opensheet.getWorkbook();
+    await book
+      .getSheetById(id)!
+      .range('G6')
+      .setValues([[true]]);
+    return book.revision;
+  }, fixture.remoteId);
+  await expect(group).toBeHidden();
+  await button.press('Enter');
+  await expect(links).toHaveText(['Errors!E6', 'Errors!B7', 'Errors!F8']);
+  await group.getByRole('button', { name: 'Go to Errors!B7', exact: true }).press('Enter');
+  const grid = page.getByRole('grid', { name: 'Spreadsheet' });
+  await expect(grid).toBeFocused();
+  await expect(grid.getByRole('gridcell')).toHaveAccessibleName('B7: #DIV/0!');
+  expect(
+    await page.evaluate(() => ({
+      selection: window.opensheet.selection.get(),
+      revision: window.opensheet.getWorkbook().revision,
+    })),
+  ).toEqual({
+    selection: { sheetId: fixture.remoteId, startRow: 6, endRow: 8, startColumn: 1, endColumn: 3 },
+    revision,
+  });
+});
+
 test('selection change cancels delayed reference reads and prevents late links', async ({
   page,
 }) => {

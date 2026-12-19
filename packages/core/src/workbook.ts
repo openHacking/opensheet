@@ -1,5 +1,6 @@
 import { freeze } from 'immer';
 import { validateSearchArguments, validateSearchRange } from './search-validation.js';
+import { searchVisibility } from './search-visibility.js';
 import { validateScanRange } from './scan-range.js';
 import { validateNavigationArguments } from './navigation-validation.js';
 import { fillDirection } from './fill-direction.js';
@@ -867,6 +868,10 @@ export class Workbook {
   }
   filteredRows(id: string) {
     return Object.hasOwn(this.view.filtered, id) ? this.view.filtered[id] : [];
+  }
+  /** @internal Cell visibility for the adopted view of a worksheet. */
+  cellVisibility(id: string) {
+    return searchVisibility(this.sheetData(id), this.filteredRows(id));
   }
   /** @internal Identifies the committed rule collection for list-backed grid controls. */
   validationListMetadataId(sheetId: string): string | undefined {

@@ -156,6 +156,7 @@ export class FormulaErrorHelp {
     let remaining = MAX_CELLS;
     const seen = new Set<string>();
     const matches = new Map<string, Selection>();
+    const visibility = new Map<string, ReturnType<Workbook['cellVisibility']>>();
     for (const { sheetId, ...bounds } of ranges) {
       const cells = (bounds.endRow - bounds.startRow) * (bounds.endColumn - bounds.startColumn);
       const id = `${sheetId}/${address(bounds.startRow, bounds.startColumn)}/${address(bounds.endRow - 1, bounds.endColumn - 1)}`;
@@ -168,6 +169,8 @@ export class FormulaErrorHelp {
         if (sheetId === context.sheetId && row === context.row && column === context.column)
           continue;
         if (value && typeof value === 'object' && value.error === code) {
+          if (!visibility.has(sheetId)) visibility.set(sheetId, book.cellVisibility(sheetId));
+          if (visibility.get(sheetId)?.(row, column) === false) continue;
           matches.set(`${sheetId}/${row}/${column}`, {
             sheetId,
             startRow: row,
