@@ -1,5 +1,13 @@
 # Performance Lab protocol
 
+## Empty viewport pages (2026-12-20)
+
+When the requested viewport tile maps entirely into one absent physical page, the Worker returns empty cell, value and display maps directly. It checks all involved stable row and column IDs because inserting an axis can spread one logical tile across physical pages. The viewport still receives an acknowledged reply at the current revision and records one absent page. Ordinary range reads continue to return explicit blank values and displays.
+
+A Worker probe counted `ColumnPage.cell` calls for a 64 × 32 tile outside populated data. Baseline Chromium visited 2,048 slots per viewport request. The candidate visited zero in Chromium, Firefox and WebKit, including after undo returned the tile to its empty state. Each engine still visited all 2,048 slots for a public range read and returned the complete blank result. Inserting a column split the tile across physical pages. The browsers retained the formula result and a note on a blank input through undo and redo. Clearing the formula left the first physical page absent, and the note in the adjacent page remained visible to the read. [Worker test](../tests/e2e/empty-viewport-page-work.spec.ts).
+
+The probe measures work inside the Worker on a sparse tile. It does not measure end-to-end scroll latency or establish the dense million-cell capacity threshold. [Probe counts](../benchmarks/empty-viewport-page-work-2026-12-20.json).
+
 ## Plain scalar viewport replies (2026-12-20)
 
 The viewport cache derives ordinary scalar values and display text from the stored cell input. The Worker supplies both fields for formulas, error inputs and cells with an effective number format. Public range reads still return full calculation and display maps. Browser tests check negative zero, false, empty text, blanks with metadata, formatted values, formula errors and cache invalidation after edits. [Worker regression](../tests/e2e/prefetch-queue.spec.ts).

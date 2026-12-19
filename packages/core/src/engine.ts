@@ -154,6 +154,13 @@ function groupAxis(order: number[], start: number, end: number, size: number) {
   }
   return result;
 }
+function insideAxisBlock(order: number[], start: number, end: number, size: number) {
+  const first = Math.floor(order[start] / size) * size;
+  const limit = first + size;
+  for (let index = start + 1; index < end; index++)
+    if (order[index] < first || order[index] >= limit) return false;
+  return true;
+}
 function changesStyles(command: Command): boolean {
   return (
     command.type === 'core.cells.style' ||
@@ -2310,6 +2317,22 @@ export class Engine {
       'LIMIT_EXCEEDED',
       'Read ranges in batches of at most 16384 cells',
     );
+    // Viewport replies omit empty slots. Check stable IDs before treating a
+    // logical tile as one physical page, since axis edits can split a tile.
+    if (
+      omitPlainDisplay &&
+      range.endRow - range.startRow <= BLOCK_ROWS &&
+      range.endColumn - range.startColumn <= BLOCK_COLUMNS &&
+      !this.head.blocks[
+        blockAddress(sheetId, sh.rowOrder[range.startRow], sh.columnOrder[range.startColumn])
+      ] &&
+      insideAxisBlock(sh.rowOrder, range.startRow, range.endRow, BLOCK_ROWS) &&
+      insideAxisBlock(sh.columnOrder, range.startColumn, range.endColumn, BLOCK_COLUMNS)
+    ) {
+      this.check();
+      if (timing) timing.absentPages++;
+      return;
+    }
     const recentPages =
       range.endRow - range.startRow > 1 && range.endColumn - range.startColumn > 1
         ? new ByteCache<ColumnPage>(RANGE_READ_PAGE_BUDGET)

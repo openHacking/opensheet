@@ -1,0 +1,145 @@
+{
+  "scope": "Local Vite development build, real browser Worker, one 64 by 32 logical viewport tile outside populated data. Counts cover ColumnPage.cell calls including formula dependencies.",
+  "platform": {
+    "os": "macOS 26.5",
+    "architecture": "arm64"
+  },
+  "baseline": {
+    "commit": "15a4fb1859290d0dc345cb7674587795e4ac47ad",
+    "engineSha256": "25c5241660a9e0fb95376b0c535123b4ab1c110597a8c8e65a7c56b8bf9f4f71",
+    "chromium": {
+      "empty": {
+        "cellProbes": 2048,
+        "absentPages": 1,
+        "cacheHits": 0,
+        "cacheMisses": 0
+      },
+      "ordinary": {
+        "cellProbes": 2048,
+        "absentPages": 1,
+        "cacheHits": 0,
+        "cacheMisses": 0
+      },
+      "split": {
+        "cellProbes": 2050,
+        "absentPages": 0,
+        "cacheHits": 2,
+        "cacheMisses": 0
+      },
+      "undone": {
+        "cellProbes": 2048,
+        "absentPages": 1,
+        "cacheHits": 0,
+        "cacheMisses": 0
+      }
+    },
+    "observation": "The baseline failed the new zero-probe expectation after passing the output and history assertions."
+  },
+  "candidate": {
+    "engineSha256": "62369cf123cb1b1bc8d91997d1d2f491512f7152a48422cf84dfe2aed6da476d",
+    "fixtureSha256": "7361363be2f068a66f8003af46f205fae949d22338f579611f13c0cda38f06f3",
+    "runs": {
+      "chromium": {
+        "empty": {
+          "cellProbes": 0,
+          "absentPages": 1,
+          "cacheHits": 0,
+          "cacheMisses": 0
+        },
+        "ordinary": {
+          "cellProbes": 2048,
+          "absentPages": 1,
+          "cacheHits": 0,
+          "cacheMisses": 0
+        },
+        "split": {
+          "cellProbes": 2050,
+          "absentPages": 0,
+          "cacheHits": 2,
+          "cacheMisses": 0
+        },
+        "undone": {
+          "cellProbes": 0,
+          "absentPages": 1,
+          "cacheHits": 0,
+          "cacheMisses": 0
+        },
+        "firstPageAbsent": {
+          "cellProbes": 2048,
+          "absentPages": 1,
+          "cacheHits": 1,
+          "cacheMisses": 0
+        }
+      },
+      "webkit": {
+        "empty": {
+          "cellProbes": 0,
+          "absentPages": 1,
+          "cacheHits": 0,
+          "cacheMisses": 0
+        },
+        "ordinary": {
+          "cellProbes": 2048,
+          "absentPages": 1,
+          "cacheHits": 0,
+          "cacheMisses": 0
+        },
+        "split": {
+          "cellProbes": 2050,
+          "absentPages": 0,
+          "cacheHits": 2,
+          "cacheMisses": 0
+        },
+        "undone": {
+          "cellProbes": 0,
+          "absentPages": 1,
+          "cacheHits": 0,
+          "cacheMisses": 0
+        },
+        "firstPageAbsent": {
+          "cellProbes": 2048,
+          "absentPages": 1,
+          "cacheHits": 1,
+          "cacheMisses": 0
+        }
+      },
+      "firefox": {
+        "empty": {
+          "cellProbes": 0,
+          "absentPages": 1,
+          "cacheHits": 0,
+          "cacheMisses": 0
+        },
+        "ordinary": {
+          "cellProbes": 2048,
+          "absentPages": 1,
+          "cacheHits": 0,
+          "cacheMisses": 0
+        },
+        "split": {
+          "cellProbes": 2050,
+          "absentPages": 0,
+          "cacheHits": 2,
+          "cacheMisses": 0
+        },
+        "undone": {
+          "cellProbes": 0,
+          "absentPages": 1,
+          "cacheHits": 0,
+          "cacheMisses": 0
+        },
+        "firstPageAbsent": {
+          "cellProbes": 2048,
+          "absentPages": 1,
+          "cacheHits": 1,
+          "cacheMisses": 0
+        }
+      }
+    },
+    "regressions": {
+      "relatedBrowserCasesPassed": 57,
+      "finalFocusedBrowserCasesPassed": 3
+    }
+  },
+  "reproduce": "pnpm exec playwright test tests/e2e/empty-viewport-page-work.spec.ts --workers=3 --reporter=json"
+}
