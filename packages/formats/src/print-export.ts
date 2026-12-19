@@ -7,6 +7,7 @@ import {
   matchesFilter,
   printFirstPageNumberSchema,
   printHeaderFooterSchema,
+  printPageLimitsSchema,
   type CellValue,
   type NativeWorkbookFile,
   type PrintLayout,
@@ -15,6 +16,7 @@ import {
 import { escapeHTML } from './escape.js';
 import {
   maxPrintPages,
+  fitsPrintAxis,
   paginatePrintAxis,
   printAxis,
   printHeaderHeight,
@@ -228,14 +230,17 @@ export function exportPrint(file: NativeWorkbookFile, options: PrintOptions) {
     const bounds = (target ? sheet.range(target) : sheet.getUsedRange()).bounds;
     const { width, height } = printPaper(layout);
     const scaleOption = layout.scale ?? 100;
+    const pageLimits =
+      typeof scaleOption === 'object' ? printPageLimitsSchema.safeParse(scaleOption) : undefined;
     const fitPage = scaleOption === 'fit-page';
     const fitHeight = fitPage || scaleOption === 'fit-height';
     assert(
-      fitHeight ||
+      pageLimits?.success ||
+        fitHeight ||
         scaleOption === 'fit-width' ||
         (typeof scaleOption === 'number' && scaleOption >= 60 && scaleOption <= 150),
       'INVALID_ARGUMENT',
-      'Print scale must be from 60 to 150 percent, fit-width, fit-height, or fit-page',
+      'Use a scale from 60 to 150 percent, a fit preset, or valid page limits',
     );
     const rowVisible = printRowVisibility(book, sheetId);
     const rowAxis = printAxis(
@@ -258,6 +263,13 @@ export function exportPrint(file: NativeWorkbookFile, options: PrintOptions) {
         const meta = data.columns[data.columnOrder[i]];
         return meta?.hidden ? 0 : (meta?.size ?? 120);
       },
+    );
+    assert(
+      (rowAxis.titles.length + rowAxis.body.length) *
+        (colAxis.titles.length + colAxis.body.length) <=
+        LIMITS.rangeCells,
+      'LIMIT_EXCEEDED',
+      'Too many cells to print',
     );
     const bands = printHeaderFooterSchema.safeParse(layout.headerFooter ?? {});
     assert(
@@ -322,11 +334,26 @@ export function exportPrint(file: NativeWorkbookFile, options: PrintOptions) {
       const columnSize = totalPrintSize(colAxis.titles) + totalPrintSize(colAxis.body);
       scale = Math.min(1, contentWidth / Math.max(1, columnSize));
     }
-    if (fitHeight) {
+    const limits = pageLimits?.data;
+    if (fitHeight || limits) {
       const rowSize = totalPrintSize(rowAxis.titles) + totalPrintSize(rowAxis.body);
+      const rowTitleSize = totalPrintSize(rowAxis.titles);
+      const colTitleSize = totalPrintSize(colAxis.titles);
       const fits = (candidate: number) => {
         const [above, below] = verticalPadding(candidate);
-        return rowSize * candidate <= verticalSpace - above - below - headingHeight - 1;
+        const height = verticalSpace - above - below - headingHeight - 1;
+        if (!limits) return rowSize * candidate <= height;
+        return (
+          (!limits.pagesWide ||
+            fitsPrintAxis(
+              colAxis.body,
+              colTitleSize,
+              contentWidth / candidate,
+              limits.pagesWide,
+            )) &&
+          (!limits.pagesTall ||
+            fitsPrintAxis(rowAxis.body, rowTitleSize, height / candidate, limits.pagesTall))
+        );
       };
       // A scaled header or footer can start reserving space as the scale increases.
       // Feasibility is monotonic even across that boundary.
@@ -357,15 +384,17 @@ export function exportPrint(file: NativeWorkbookFile, options: PrintOptions) {
           : 'Print margins leave no space on the selected paper',
     );
     assert(
-      scale >= (fitHeight ? minFitHeightScale : 0.6),
+      scale >= (fitHeight || limits ? minFitHeightScale : 0.6),
       'LIMIT_EXCEEDED',
-      fitPage
-        ? 'Fit to one page would make the printout too small'
-        : fitHeight
-          ? 'Fit to height would make the printout too small'
-          : 'Fit to width would make the printout too small',
+      limits
+        ? 'Fitting to these page limits would make the printout too small'
+        : fitPage
+          ? 'Fit to one page would make the printout too small'
+          : fitHeight
+            ? 'Fit to height would make the printout too small'
+            : 'Fit to width would make the printout too small',
     );
-    if (fitHeight) {
+    if (fitHeight || limits) {
       rowAxis.breaks = [];
       colAxis.breaks = [];
     }

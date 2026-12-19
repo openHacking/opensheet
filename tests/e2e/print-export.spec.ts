@@ -11,6 +11,113 @@ const fixture = new URL(
   import.meta.url,
 );
 
+test('edits custom print page limits and round-trips them through XLSX', async ({
+  page,
+  browserName,
+}, info) => {
+  await page.goto('/#budget');
+  await expect(page.locator('#scene-title')).toHaveText('Budget Simulator');
+  await page
+    .locator('#file')
+    .setInputFiles('benchmarks/xlsx-print-page-limits-2026-12-20/source.xlsx');
+  const review = page.getByRole('dialog', { name: 'Compatibility report' });
+  await expect(review).toContainText('Print page limits imported');
+  await review.getByRole('button', { name: 'Import converted workbook' }).click();
+  await expect(page.getByRole('tab', { name: 'Depot', exact: true })).toBeVisible();
+  const dialog = page.getByRole('dialog', { name: 'Print layout' });
+  const wide = dialog.getByRole('textbox', { name: 'Pages wide' });
+  const tall = dialog.getByRole('textbox', { name: 'Pages tall' });
+  const open = async () => {
+    await page.getByRole('tab', { name: 'Code export' }).click();
+    await page.getByRole('button', { name: 'Print layout', exact: true }).click();
+  };
+  const print = async (name: string, markers: string[][]) => {
+    const download = page.waitForEvent('download');
+    await dialog.getByRole('button', { name: 'Download print layout' }).click();
+    const path = info.outputPath(`${name}.html`);
+    await (await download).saveAs(path);
+    const output = await page.context().newPage();
+    await output.goto(pathToFileURL(path).href);
+    const papers = output.locator('.page');
+    await expect(papers).toHaveCount(markers.length);
+    for (const [index, values] of markers.entries()) {
+      await expect(papers.nth(index).locator('[data-cell]')).toHaveText(['Depot map', ...values]);
+      await expect(papers.nth(index).locator('footer')).toHaveText(
+        `Page ${index + 1} of ${markers.length}`,
+      );
+    }
+    await expect(output.locator('#overflow')).toHaveAttribute('data-count', '0');
+    if (browserName === 'chromium')
+      await output.pdf({ path: info.outputPath(`${name}.pdf`), preferCSSPageSize: true });
+    await output.close();
+  };
+  await open();
+  await expect(wide).toHaveValue('2');
+  await expect(tall).toHaveValue('2');
+  await print('source', [['Receiving'], ['Packing'], ['Dispatch'], ['Returns']]);
+  await open();
+  await wide.fill('2000');
+  const save = dialog.getByRole('button', { name: 'Save settings' });
+  await save.click();
+  await expect(dialog.getByRole('alert')).toContainText('Enter page limits from 1 to 200');
+  await wide.fill('1');
+  await save.click();
+  await expect(dialog).toBeHidden();
+  expect(
+    await page.evaluate(async () => {
+      const app = window.opensheet;
+      const book = app.getWorkbook();
+      await book.undo();
+      const before = book.getSheets()[0].getPrintSettings()?.scale;
+      await book.redo();
+      await app.open(book.id);
+      return [before, app.getWorkbook().getSheets()[0].getPrintSettings()];
+    }),
+  ).toEqual([
+    { pagesWide: 2, pagesTall: 2 },
+    expect.objectContaining({
+      scale: { pagesWide: 1, pagesTall: 2 },
+      rowBreaks: [25],
+      columnBreaks: [5],
+    }),
+  ]);
+  await open();
+  await expect(wide).toHaveValue('1');
+  await print('edited', [
+    ['Receiving', 'Packing'],
+    ['Dispatch', 'Returns'],
+  ]);
+  const download = page.waitForEvent('download');
+  await page.locator('#export-xlsx').click();
+  await expect(review).toContainText('XLSX print page limits may scale or paginate differently');
+  await review.getByRole('button', { name: 'Download converted XLSX' }).click();
+  const xlsx = info.outputPath('edited.xlsx');
+  await (await download).saveAs(xlsx);
+  const { file } = fromSheetJSWithRules(XLSX.read(readFileSync(xlsx), { bookFiles: true }));
+  expect(file.sheets[0].printSettings).toMatchObject({
+    scale: { pagesWide: 1, pagesTall: 2 },
+    rowBreaks: [25],
+    columnBreaks: [5],
+    repeatRows: [0, 1],
+    repeatColumns: [0, 1],
+  });
+  await page
+    .locator('#file')
+    .setInputFiles('benchmarks/xlsx-print-page-limits-2026-12-20/edited-calc-saved.xlsx');
+  await expect(review).toContainText('Print page limits imported');
+  await review.getByRole('button', { name: 'Import converted workbook' }).click();
+  await expect(page.getByRole('textbox', { name: 'Workbook name' })).toHaveValue(
+    'edited-calc-saved',
+  );
+  expect(
+    await page.evaluate(() => window.opensheet.getWorkbook().getSheets()[0].getPrintSettings()),
+  ).toMatchObject({
+    scale: { pagesWide: 1, pagesTall: 2 },
+    repeatRows: [0, 1],
+    repeatColumns: [0, 1],
+  });
+});
+
 test('fits every row on each horizontal page and round-trips the scaling mode', async ({
   page,
   browserName,
@@ -1044,8 +1151,14 @@ test('saves print settings per worksheet and uses them after reopening', async (
     const app = window.opensheet;
     await app.open(app.getWorkbook().id);
   });
-  await page.getByRole('tab', { name: 'Code export' }).click();
-  await button.click();
+  // Reopening can rebuild the results pane while its tab is being opened.
+  await expect(async () => {
+    if (await dialog.isVisible()) return;
+    if (!(await button.isVisible()))
+      await page.getByRole('tab', { name: 'Code export' }).click({ timeout: 1000 });
+    await button.click({ timeout: 1000 });
+    await expect(dialog).toBeVisible({ timeout: 1000 });
+  }).toPass({ timeout: 10000 });
   await expect(dialog.getByLabel('Print area')).toHaveValue('A1:D20');
   await expect(dialog.getByLabel('Repeat columns')).toHaveValue('A:A');
   await expect(dialog.getByLabel('Break before rows')).toHaveValue('12');

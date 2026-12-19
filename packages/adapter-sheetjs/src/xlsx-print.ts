@@ -4,6 +4,7 @@ import {
   columnName,
   parseRange,
   printFirstPageNumberSchema,
+  printPageLimitsSchema,
   type PrintSettings,
 } from '@opensheetjs/core';
 import type { XlsxName } from './defined-name-mapping.js';
@@ -94,17 +95,28 @@ export function printNamesForSheet(
   parsed: readonly XlsxName[],
   raw: readonly RawName[] | undefined,
 ) {
-  const verified = (kind: PrintNameKind) => {
+  const verified = (kind: PrintNameKind, limit = 1) => {
     const inputs = parsed.filter(
       ({ Name, Sheet }) => Sheet === index && printNameKind(Name) === kind,
     );
     const originals = raw?.filter(
       ({ name, scope }) => scope === index && printNameKind(name) === kind,
     );
-    if (inputs.length !== 1 || originals?.length !== 1 || originals[0].callable) return;
-    const ref = inputs[0].Ref;
-    if (typeof ref === 'string' && ref.length <= 512 && ref === originals[0].ref)
-      return ref.trim().replace(/^=/, '');
+    if (
+      inputs.length === 0 ||
+      inputs.length > limit ||
+      inputs.length !== originals?.length ||
+      originals.some(({ callable }) => callable)
+    )
+      return [];
+    const refs: string[] = [];
+    for (const { Ref } of inputs) {
+      if (typeof Ref !== 'string' || Ref.length > 512) return [];
+      refs.push(Ref);
+    }
+    const expected = originals.map(({ ref }) => ref).sort();
+    if (refs.sort().some((ref, i) => ref !== expected[i])) return [];
+    return refs.map((ref) => ref.trim().replace(/^=/, ''));
   };
   const qualified = (ref: string) => {
     const prefix = /^('(?:[^']|'')+'|[A-Za-z_][\w.]*)!/.exec(ref);
@@ -116,7 +128,7 @@ export function printNamesForSheet(
   };
 
   const settings: PrintSettings = {};
-  const area = verified('area');
+  const [area] = verified('area');
   const target = area && qualified(area);
   if (target && /^\$[A-Z]{1,3}\$[1-9]\d{0,5}(?::\$[A-Z]{1,3}\$[1-9]\d{0,5})?$/i.test(target)) {
     try {
@@ -125,8 +137,9 @@ export function printNamesForSheet(
       // An XLSX may name a larger print rectangle than OpenSheet can store.
     }
   }
-  const titles = verified('titles');
-  if (titles && settings.range) {
+  const range = settings.range;
+  const parseTitles = (titles: string) => {
+    if (!range) return;
     const spans: Pick<PrintSettings, 'repeatRows' | 'repeatColumns'> = {};
     let remaining = titles;
     for (let i = 0; i < 2; i++) {
@@ -137,32 +150,29 @@ export function printNamesForSheet(
       try {
         if (rows && !spans.repeatRows) {
           spans.repeatRows = [Number(rows[1]) - 1, Number(rows[2])];
-          checkPrintAxisBounds(
-            settings.range.startRow,
-            settings.range.endRow,
-            spans.repeatRows,
-            undefined,
-          );
+          checkPrintAxisBounds(range.startRow, range.endRow, spans.repeatRows, undefined);
         } else if (columns && !spans.repeatColumns) {
           spans.repeatColumns = [columnIndex(columns[1]), columnIndex(columns[2]) + 1];
-          checkPrintAxisBounds(
-            settings.range.startColumn,
-            settings.range.endColumn,
-            spans.repeatColumns,
-            undefined,
-          );
+          checkPrintAxisBounds(range.startColumn, range.endColumn, spans.repeatColumns, undefined);
         } else break;
       } catch {
         break;
       }
       const matched = (rows ?? columns)![0];
-      if (span.length === matched.length && !matched.endsWith(',')) {
-        Object.assign(settings, spans);
-        break;
-      }
+      if (span.length === matched.length && !matched.endsWith(',')) return spans;
       remaining = span.slice(matched.length);
     }
-  }
+  };
+  const titleRefs = verified('titles', 2);
+  const [firstTitles, secondTitles] = titleRefs.map(parseTitles);
+  // Calc can emit the same pair twice with the axes reversed.
+  if (
+    firstTitles &&
+    (titleRefs.length === 1 ||
+      (firstTitles.repeatRows?.every((value, i) => value === secondTitles?.repeatRows?.[i]) &&
+        firstTitles.repeatColumns?.every((value, i) => value === secondTitles?.repeatColumns?.[i])))
+  )
+    Object.assign(settings, firstTitles);
   return settings;
 }
 
@@ -231,8 +241,12 @@ export function importPrintSetup(source: WorksheetPrintSource, settings: PrintSe
     if (fitWidth === 1 && fitHeight === 1) settings.scale = 'fit-page';
     else if (fitWidth === 1 && fitHeight === 0) settings.scale = 'fit-width';
     else if (fitWidth === 0 && fitHeight === 1) settings.scale = 'fit-height';
+    else {
+      const limits = printPageLimitsSchema.safeParse({ pagesWide: fitWidth, pagesTall: fitHeight });
+      if (limits.success) settings.scale = limits.data;
+    }
   }
-  const fitScale = typeof settings.scale === 'string';
+  const fitScale = settings.scale !== undefined;
   if (
     (isFalse(fit) || (fit === undefined && width === undefined && height === undefined)) &&
     scale !== undefined &&
@@ -343,13 +357,15 @@ export function patchWorksheetPrint(xml: string, settings: PrintSettings) {
     rowBreaks,
     columnBreaks,
   } = settings;
-  const fit = typeof scale === 'string';
+  const fit = scale !== undefined && typeof scale !== 'number';
+  const pagesWide = typeof scale === 'object' ? scale.pagesWide : Number(scale !== 'fit-height');
+  const pagesTall = typeof scale === 'object' ? scale.pagesTall : Number(scale !== 'fit-width');
   const setup = [
     paper && `paperSize="${codeByPaper[paper]}"`,
     orientation && `orientation="${orientation}"`,
     firstPageNumber !== undefined && `firstPageNumber="${firstPageNumber}" useFirstPageNumber="1"`,
     fit
-      ? `fitToWidth="${scale === 'fit-height' ? 0 : 1}" fitToHeight="${scale === 'fit-width' ? 0 : 1}"`
+      ? `fitToWidth="${pagesWide}" fitToHeight="${pagesTall}"`
       : typeof scale === 'number' && `scale="${Math.round(scale)}"`,
   ]
     .filter(Boolean)

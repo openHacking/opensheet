@@ -472,7 +472,16 @@ function convertSheetJS(
         severity: 'info',
         sheetId: sh.id,
       });
-      if (typeof print.scale === 'string')
+      if (typeof print.scale === 'object')
+        add(r, {
+          code: 'XLSX_PRINT_PAGE_LIMITS_APPROXIMATED',
+          feature: 'worksheet-print',
+          message: 'Print page limits imported. Other editors may scale or paginate differently',
+          action: 'approximated',
+          severity: 'warning',
+          sheetId: sh.id,
+        });
+      else if (typeof print.scale === 'string')
         add(r, {
           code: `XLSX_PRINT_${print.scale.toUpperCase().replace('-', '_')}_APPROXIMATED`,
           feature: 'worksheet-print',

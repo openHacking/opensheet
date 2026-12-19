@@ -6716,7 +6716,9 @@ it('uses XLSX fit defaults only when fit scaling is enabled', () => {
     ['1', 'fitToWidth="0" fitToHeight="1"', 'fit-height'],
     ['1', 'fitToWidth="0"', 'fit-height'],
     ['1', 'fitToWidth="0" fitToHeight="0"', undefined],
-    ['1', 'fitToWidth="1" fitToHeight="2"', undefined],
+    ['1', 'fitToWidth="1" fitToHeight="2"', { pagesWide: 1, pagesTall: 2 }],
+    ['1', 'fitToWidth="2" fitToHeight="0"', { pagesWide: 2, pagesTall: 0 }],
+    ['1', 'fitToWidth="2" fitToHeight="201"', undefined],
     ['1', 'fitToWidth="1" fitToHeight="bad"', undefined],
     ['0', 'fitToWidth="1" fitToHeight="1"', 100],
   ] as const) {
@@ -6729,7 +6731,7 @@ it('uses XLSX fit defaults only when fit scaling is enabled', () => {
         .replace('scale="100"', `scale="100" ${bounds}`),
     );
     const { file, report } = fromSheetJSWithRules(input);
-    expect(file.sheets[0].printSettings?.scale).toBe(expected);
+    expect(file.sheets[0].printSettings?.scale).toEqual(expected);
     expect(report.issues.some(({ code }) => code === 'XLSX_PRINT_PAGE_SETUP_DROPPED')).toBe(
       expected === undefined,
     );
@@ -6748,6 +6750,19 @@ it('uses XLSX fit defaults only when fit scaling is enabled', () => {
       expect(() => writeXlsx(file, XLSX, { unsupported: 'strict' })).toThrow(
         expect.objectContaining({ code: 'UNSUPPORTED_FEATURE' }),
       );
+    }
+    if (typeof expected === 'object') {
+      expect(report.issues).toContainEqual(
+        expect.objectContaining({ code: 'XLSX_PRINT_PAGE_LIMITS_APPROXIMATED' }),
+      );
+      expect(() => writeXlsx(file, XLSX, { unsupported: 'strict' })).toThrow(
+        expect.objectContaining({ code: 'UNSUPPORTED_FEATURE' }),
+      );
+      expect(() => fromSheetJSWithRules(input, { unsupported: 'strict' })).toThrow(
+        expect.objectContaining({ code: 'UNSUPPORTED_FEATURE' }),
+      );
+      const output = XLSX.read(writeXlsx(file, XLSX).bytes, { bookFiles: true });
+      expect(fromSheetJSWithRules(output).file.sheets[0].printSettings?.scale).toEqual(expected);
     }
   }
 });
@@ -6775,6 +6790,38 @@ it('reimports height-only scaling, repeated columns and stored breaks after a Ca
   });
   expect(report.issues.some(({ code }) => code === 'XLSX_PRINT_FIT_HEIGHT_APPROXIMATED')).toBe(
     true,
+  );
+});
+
+it('reimports custom page limits after a Calc save', () => {
+  const bytes = readFileSync('benchmarks/xlsx-print-page-limits-2026-12-20/edited-calc-saved.xlsx');
+  const input: SheetJSWorkbook = XLSX.read(bytes, { bookFiles: true });
+  const { file, report } = fromSheetJSWithRules(input);
+  expect(file.sheets[0].printSettings).toMatchObject({
+    scale: { pagesWide: 1, pagesTall: 2 },
+    repeatRows: [0, 1],
+    repeatColumns: [0, 1],
+    rowBreaks: [25],
+    columnBreaks: [5],
+    range: { startRow: 0, startColumn: 0, endRow: 125, endColumn: 18 },
+  });
+  expect(report.issues).toContainEqual(
+    expect.objectContaining({ code: 'XLSX_PRINT_PAGE_LIMITS_APPROXIMATED' }),
+  );
+  expect(report.issues.some(({ code }) => code === 'XLSX_PRINT_TITLES_DROPPED')).toBe(false);
+
+  const ref = 'Depot!$1:$1,Depot!$A:$A';
+  const changed = 'Depot!$1:$2,Depot!$A:$A';
+  input.Workbook!.Names!.find(({ Ref }: { Ref?: string }) => Ref === ref)!.Ref = changed;
+  const part = input.files!['xl/workbook.xml'];
+  part.content = new TextEncoder().encode(
+    new TextDecoder().decode(part.content).replace(ref, changed),
+  );
+  const conflicting = fromSheetJSWithRules(input);
+  expect(conflicting.file.sheets[0].printSettings?.repeatRows).toBeUndefined();
+  expect(conflicting.file.sheets[0].printSettings?.repeatColumns).toBeUndefined();
+  expect(conflicting.report.issues).toContainEqual(
+    expect.objectContaining({ code: 'XLSX_PRINT_TITLES_DROPPED' }),
   );
 });
 

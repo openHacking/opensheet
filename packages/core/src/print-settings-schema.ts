@@ -6,6 +6,12 @@ const span = z.tuple([position, position]);
 const breaks = z.array(position).max(200);
 const margin = z.number().nonnegative();
 export const printFirstPageNumberSchema = z.number().int().min(0).max(0xffffffff);
+const printPageCount = z.number().int().min(0).max(200);
+const multiplePages = printPageCount.min(2);
+export const printPageLimitsSchema = z.union([
+  z.strictObject({ pagesWide: multiplePages, pagesTall: printPageCount }),
+  z.strictObject({ pagesWide: printPageCount, pagesTall: multiplePages }),
+]);
 
 const printSection = z
   .string()
@@ -52,7 +58,11 @@ export const printLayoutSchema = z
     pageOrder: z.enum(['overThenDown', 'downThenOver']).optional(),
     firstPageNumber: printFirstPageNumberSchema.optional(),
     scale: z
-      .union([z.number().min(60).max(150), z.enum(['fit-width', 'fit-height', 'fit-page'])])
+      .union([
+        z.number().min(60).max(150),
+        z.enum(['fit-width', 'fit-height', 'fit-page']),
+        printPageLimitsSchema,
+      ])
       .optional(),
     headerFooter: printHeaderFooterSchema.optional(),
     appearance: z

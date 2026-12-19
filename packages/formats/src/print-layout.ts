@@ -87,3 +87,23 @@ export function paginatePrintAxis(axis: ReturnType<typeof printAxis>, capacity: 
 export function totalPrintSize(tracks: readonly PrintTrack[]) {
   return tracks.reduce((sum, track) => sum + track.size, 0);
 }
+
+/** Count automatic page breaks without allocating pages during scale search. */
+export function fitsPrintAxis(
+  body: readonly PrintTrack[],
+  titleSize: number,
+  capacity: number,
+  limit: number,
+) {
+  if (titleSize > capacity) return false;
+  let pages = 1;
+  let used = titleSize;
+  for (const track of body) {
+    if (used + track.size > capacity) {
+      if (++pages > limit || titleSize + track.size > capacity) return false;
+      used = titleSize;
+    }
+    used += track.size;
+  }
+  return true;
+}

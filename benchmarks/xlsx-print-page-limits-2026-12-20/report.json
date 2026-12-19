@@ -1,0 +1,585 @@
+{
+  "source": "Synthetic depot schedule authored in openpyxl",
+  "openpyxl": "3.1.5",
+  "calc": "LibreOfficeDev 26.8.0.0.alpha0 2c87e51eeaa2b413ff4ae097b2705eea1995d8e5",
+  "pymupdf": "1.28.0",
+  "files": {
+    "source.xlsx": {
+      "area": "'Depot'!$A$1:$R$125",
+      "repeatRows": "$1:$1",
+      "repeatColumns": "$A:$A",
+      "cells": {
+        "A1": "Depot map",
+        "B2": "Receiving",
+        "R2": "Packing",
+        "B125": "Dispatch",
+        "R125": "Returns",
+        "S2": "Outside area"
+      },
+      "rowBreaks": [
+        25
+      ],
+      "columnBreaks": [
+        5
+      ],
+      "pageSetup": {
+        "orientation": "portrait",
+        "paperSize": "9",
+        "fitToHeight": "2",
+        "fitToWidth": "2",
+        "pageOrder": "overThenDown",
+        "usePrinterDefaults": "0"
+      },
+      "pageSetupProperties": {
+        "fitToPage": "1"
+      },
+      "sha256": "040fca1483b4268cba2e0553d0c5f93e2907fb571e1522c0ae8b57ee6a3b03e6"
+    },
+    "edited-browser.xlsx": {
+      "area": "'Depot'!$A$1:$R$125",
+      "repeatRows": "$1:$1",
+      "repeatColumns": "$A:$A",
+      "cells": {
+        "A1": "Depot map",
+        "B2": "Receiving",
+        "R2": "Packing",
+        "B125": "Dispatch",
+        "R125": "Returns",
+        "S2": "Outside area"
+      },
+      "rowBreaks": [
+        25
+      ],
+      "columnBreaks": [
+        5
+      ],
+      "pageSetup": {
+        "pageOrder": "overThenDown",
+        "paperSize": "9",
+        "orientation": "portrait",
+        "fitToWidth": "1",
+        "fitToHeight": "2"
+      },
+      "pageSetupProperties": {
+        "fitToPage": "1"
+      },
+      "sha256": "a59f846392661707f18baf11aa29f729a57d9afb6425218bc79e871813be77c9"
+    },
+    "edited-calc-saved.xlsx": {
+      "area": "'Depot'!$A$1:$R$125",
+      "repeatRows": "$1:$1",
+      "repeatColumns": "$A:$A",
+      "cells": {
+        "A1": "Depot map",
+        "B2": "Receiving",
+        "R2": "Packing",
+        "B125": "Dispatch",
+        "R125": "Returns",
+        "S2": "Outside area"
+      },
+      "rowBreaks": [
+        25
+      ],
+      "columnBreaks": [
+        5
+      ],
+      "pageSetup": {
+        "paperSize": "9",
+        "scale": "100",
+        "fitToWidth": "1",
+        "fitToHeight": "2",
+        "pageOrder": "overThenDown",
+        "orientation": "portrait",
+        "blackAndWhite": "false",
+        "draft": "false",
+        "cellComments": "none",
+        "horizontalDpi": "300",
+        "verticalDpi": "300",
+        "copies": "1"
+      },
+      "pageSetupProperties": {
+        "fitToPage": "true"
+      },
+      "sha256": "27609c1aad7f1cdb53709e78df1669d438b0d942fdcedf659bb5b9116818c388"
+    },
+    "source-browser.pdf": {
+      "pages": [
+        {
+          "sizePoints": [
+            594.96,
+            841.92
+          ],
+          "textBoxes": {
+            "Depot map": [
+              55.65,
+              74.02,
+              82.76,
+              79.95
+            ],
+            "Receiving": [
+              95.41,
+              85.27,
+              119.51,
+              91.2
+            ],
+            "Depot schedule": [
+              275.37,
+              35.99,
+              318.43,
+              42.58
+            ],
+            "Page 1 of 4": [
+              281.58,
+              797.99,
+              312.24,
+              804.58
+            ]
+          }
+        },
+        {
+          "sizePoints": [
+            594.96,
+            841.92
+          ],
+          "textBoxes": {
+            "Depot map": [
+              55.65,
+              74.02,
+              82.76,
+              79.95
+            ],
+            "Packing": [
+              294.22,
+              85.27,
+              313.7,
+              91.2
+            ],
+            "Depot schedule": [
+              275.37,
+              35.99,
+              318.43,
+              42.58
+            ],
+            "Page 2 of 4": [
+              281.19,
+              797.99,
+              312.62,
+              804.58
+            ]
+          }
+        },
+        {
+          "sizePoints": [
+            594.96,
+            841.92
+          ],
+          "textBoxes": {
+            "Depot map": [
+              55.65,
+              74.02,
+              82.76,
+              79.95
+            ],
+            "Dispatch": [
+              95.41,
+              758.77,
+              117.32,
+              764.7
+            ],
+            "Depot schedule": [
+              275.37,
+              35.99,
+              318.43,
+              42.58
+            ],
+            "Page 3 of 4": [
+              281.12,
+              797.99,
+              312.68,
+              804.58
+            ]
+          }
+        },
+        {
+          "sizePoints": [
+            594.96,
+            841.92
+          ],
+          "textBoxes": {
+            "Depot map": [
+              55.65,
+              74.02,
+              82.76,
+              79.95
+            ],
+            "Returns": [
+              294.22,
+              758.77,
+              313.42,
+              764.7
+            ],
+            "Depot schedule": [
+              275.37,
+              35.99,
+              318.43,
+              42.58
+            ],
+            "Page 4 of 4": [
+              281.07,
+              797.99,
+              312.72,
+              804.58
+            ]
+          }
+        }
+      ],
+      "sha256": "4b4d3b3971a39602890237bdebb137a743470b9811ab91ede0a44f81af637068"
+    },
+    "source-calc.pdf": {
+      "pages": [
+        {
+          "sizePoints": [
+            595.3,
+            841.89
+          ],
+          "textBoxes": {
+            "Depot schedule": [
+              278.8,
+              36.42,
+              316.45,
+              42.33
+            ],
+            "Page 1 of 4": [
+              284.31,
+              799.49,
+              310.93,
+              805.4
+            ],
+            "Depot map": [
+              54.52,
+              60.31,
+              81.2,
+              66.21
+            ],
+            "Receiving": [
+              102.47,
+              70.83,
+              125.22,
+              76.72
+            ]
+          }
+        },
+        {
+          "sizePoints": [
+            595.3,
+            841.89
+          ],
+          "textBoxes": {
+            "Depot schedule": [
+              278.8,
+              36.42,
+              316.45,
+              42.33
+            ],
+            "Page 2 of 4": [
+              284.31,
+              799.49,
+              310.93,
+              805.4
+            ],
+            "Depot map": [
+              54.52,
+              60.31,
+              81.2,
+              66.21
+            ],
+            "Packing": [
+              438.06,
+              70.83,
+              456.3,
+              76.72
+            ]
+          }
+        },
+        {
+          "sizePoints": [
+            595.3,
+            841.89
+          ],
+          "textBoxes": {
+            "Depot schedule": [
+              278.8,
+              36.42,
+              316.45,
+              42.33
+            ],
+            "Page 3 of 4": [
+              284.31,
+              799.49,
+              310.93,
+              805.4
+            ],
+            "Depot map": [
+              54.52,
+              60.31,
+              81.2,
+              66.21
+            ],
+            "Dispatch": [
+              102.47,
+              649.21,
+              123.21,
+              655.1
+            ]
+          }
+        },
+        {
+          "sizePoints": [
+            595.3,
+            841.89
+          ],
+          "textBoxes": {
+            "Depot schedule": [
+              278.8,
+              36.42,
+              316.45,
+              42.33
+            ],
+            "Page 4 of 4": [
+              284.31,
+              799.49,
+              310.93,
+              805.4
+            ],
+            "Depot map": [
+              54.52,
+              60.31,
+              81.2,
+              66.21
+            ],
+            "Returns": [
+              438.06,
+              649.21,
+              456.69,
+              655.1
+            ]
+          }
+        }
+      ],
+      "sha256": "bca0f58b5b1e789c2db7889ac8c0ad25b2107af775c53b0fdd5f71c5428abe5c"
+    },
+    "edited-browser.pdf": {
+      "pages": [
+        {
+          "sizePoints": [
+            594.96,
+            841.92
+          ],
+          "textBoxes": {
+            "Depot map": [
+              55.11,
+              73.29,
+              73.62,
+              77.31
+            ],
+            "Receiving": [
+              82.07,
+              80.79,
+              98.53,
+              84.81
+            ],
+            "Packing": [
+              513.32,
+              80.79,
+              526.62,
+              84.81
+            ],
+            "Depot schedule": [
+              282.08,
+              36.18,
+              311.75,
+              40.65
+            ],
+            "Page 1 of 2": [
+              286.41,
+              800.43,
+              307.41,
+              804.9
+            ]
+          }
+        },
+        {
+          "sizePoints": [
+            594.96,
+            841.92
+          ],
+          "textBoxes": {
+            "Depot map": [
+              55.11,
+              73.29,
+              73.62,
+              77.31
+            ],
+            "Dispatch": [
+              82.07,
+              320.79,
+              97.03,
+              324.81
+            ],
+            "Returns": [
+              513.32,
+              320.79,
+              526.43,
+              324.81
+            ],
+            "Depot schedule": [
+              282.08,
+              36.18,
+              311.75,
+              40.65
+            ],
+            "Page 2 of 2": [
+              286.15,
+              800.43,
+              307.67,
+              804.9
+            ]
+          }
+        }
+      ],
+      "sha256": "b6037d02ee04e5ff1acf1a10c8817f15515c106a4bb164cc5277cf1992fbe6cb"
+    },
+    "edited-calc.pdf": {
+      "pages": [
+        {
+          "sizePoints": [
+            595.3,
+            841.89
+          ],
+          "textBoxes": {
+            "Depot schedule": [
+              287.36,
+              36.25,
+              307.83,
+              39.45
+            ],
+            "Page 1 of 1": [
+              290.36,
+              802.4,
+              304.87,
+              805.6
+            ],
+            "Depot map": [
+              54.26,
+              48.09,
+              68.74,
+              51.29
+            ],
+            "Receiving": [
+              80.61,
+              53.49,
+              92.97,
+              56.69
+            ],
+            "Packing": [
+              502.23,
+              53.49,
+              512.13,
+              56.69
+            ],
+            "Dispatch": [
+              80.61,
+              717.16,
+              91.88,
+              720.36
+            ],
+            "Returns": [
+              502.23,
+              717.16,
+              512.35,
+              720.36
+            ]
+          }
+        }
+      ],
+      "sha256": "ba633e5c004ea462aace9a6384f0501080d05061fb71b1f82fb2857cc85ac553"
+    },
+    "edited-calc-saved.pdf": {
+      "pages": [
+        {
+          "sizePoints": [
+            595.3,
+            841.89
+          ],
+          "textBoxes": {
+            "Depot schedule": [
+              287.36,
+              36.25,
+              307.83,
+              39.45
+            ],
+            "Page 1 of 1": [
+              290.36,
+              802.4,
+              304.87,
+              805.6
+            ],
+            "Depot map": [
+              54.26,
+              48.09,
+              68.74,
+              51.29
+            ],
+            "Receiving": [
+              80.61,
+              53.49,
+              92.97,
+              56.69
+            ],
+            "Packing": [
+              502.23,
+              53.49,
+              512.13,
+              56.69
+            ],
+            "Dispatch": [
+              80.61,
+              717.16,
+              91.88,
+              720.36
+            ],
+            "Returns": [
+              502.23,
+              717.16,
+              512.35,
+              720.36
+            ]
+          }
+        }
+      ],
+      "sha256": "c8d99fcbbcfa78b73487a24498cc4c94af3258b6f7bb1c72c0f99ebf65a26d99"
+    },
+    "width-control.xlsx": {
+      "differenceFromSource": {
+        "fitToWidth": 1
+      },
+      "sha256": "c834ebf3b0c42e6ecb7cdcf238b84055311009a6d37fb2f2b97bae0c9b38e773"
+    },
+    "width-control.pdf": {
+      "pages": [
+        {
+          "text": [
+            "Depot schedule",
+            "Page 1 of 1",
+            "Depot map",
+            "Receiving",
+            "Packing",
+            "Dispatch",
+            "Returns"
+          ]
+        }
+      ],
+      "sha256": "c5e6131567fa0ec363372ea442707b98914860df23283165ce4b9ad677b662c5"
+    }
+  }
+}

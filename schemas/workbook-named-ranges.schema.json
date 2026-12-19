@@ -364,6 +364,50 @@
                       "fit-height",
                       "fit-page"
                     ]
+                  },
+                  {
+                    "anyOf": [
+                      {
+                        "type": "object",
+                        "properties": {
+                          "pagesWide": {
+                            "type": "integer",
+                            "minimum": 2,
+                            "maximum": 200
+                          },
+                          "pagesTall": {
+                            "type": "integer",
+                            "minimum": 0,
+                            "maximum": 200
+                          }
+                        },
+                        "required": [
+                          "pagesWide",
+                          "pagesTall"
+                        ],
+                        "additionalProperties": false
+                      },
+                      {
+                        "type": "object",
+                        "properties": {
+                          "pagesWide": {
+                            "type": "integer",
+                            "minimum": 0,
+                            "maximum": 200
+                          },
+                          "pagesTall": {
+                            "type": "integer",
+                            "minimum": 2,
+                            "maximum": 200
+                          }
+                        },
+                        "required": [
+                          "pagesWide",
+                          "pagesTall"
+                        ],
+                        "additionalProperties": false
+                      }
+                    ]
                   }
                 ]
               },

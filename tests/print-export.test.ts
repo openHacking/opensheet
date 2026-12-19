@@ -184,6 +184,52 @@ describe('paginated print export', () => {
     );
   });
 
+  it('fits the maximum page counts using whole tracks and repeated titles', () => {
+    const file = createWorkbookFile({ sheets: [{ name: 'Depot', rows: 1000, columns: 30 }] });
+    const sheetId = file.sheets[0].id;
+    const layout = {
+      scale: { pagesWide: 2, pagesTall: 3 },
+      repeatRows: [0, 1],
+      repeatColumns: [0, 1],
+      rowBreaks: [20],
+      columnBreaks: [4],
+    } as const;
+    const { report } = exportPrint(file, { sheetId, range: 'B2:N150', layout });
+    expect(report.pages).toBe(6);
+    // Thirteen body columns need groups of seven and six, with a title column on both.
+    expect(report.scale).toBeCloseTo((711 / (8 * 120)) * 100);
+    expect(
+      exportPrint(file, {
+        sheetId,
+        range: 'B2:C4',
+        layout: { ...layout, rowBreaks: [], columnBreaks: [] },
+      }).report,
+    ).toMatchObject({ pages: 1, scale: 100 });
+    expect(
+      exportPrint(file, {
+        sheetId,
+        range: 'B2:N150',
+        layout: { ...layout, scale: { pagesWide: 2, pagesTall: 0 } },
+      }).report.pages,
+    ).toBe(6);
+    expect(() =>
+      exportPrint(file, {
+        sheetId,
+        range: 'B2:N1000',
+        layout: {
+          ...layout,
+          scale: { pagesTall: 2, pagesWide: 0 },
+        },
+      }),
+    ).toThrow(/would make the printout too small/);
+    expect(() =>
+      exportPrint(file, {
+        sheetId,
+        layout: { scale: { pagesWide: 0, pagesTall: 0 } },
+      }),
+    ).toThrow(/valid page limits/);
+  });
+
   it('uses the saved legacy filter against formatted values', async () => {
     const book = await createWorkbook({ sheets: [{ name: 'Orders', rows: 5, columns: 4 }] });
     try {

@@ -29,6 +29,7 @@ writeFileSync(
         'workbookFileSchema',
         'printHeaderFooterSchema',
         'printFirstPageNumberSchema',
+        'printPageLimitsSchema',
         'validationWorkbookFileSchema',
         'conditionalWorkbookFileSchema',
         'namedRangeWorkbookFileSchema',

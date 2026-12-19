@@ -4,6 +4,7 @@ import {
   parseAddress,
   printFirstPageNumberSchema,
   printHeaderFooterSchema,
+  printPageLimitsSchema,
   rangeAddress,
   type PrintSettings,
   type Selection,
@@ -98,13 +99,26 @@ export function showPrintDialog(
   scaling.add(new Option('Fit to width', 'fit-width'));
   scaling.add(new Option('Fit to height', 'fit-height'));
   scaling.add(new Option('Fit to one page', 'fit-page'));
-  scaling.value = typeof previous?.scale === 'string' ? previous.scale : 'fixed';
+  scaling.add(new Option('Fit to page limits', 'limits'));
+  const savedLimits = typeof previous?.scale === 'object' ? previous.scale : undefined;
+  scaling.value = savedLimits
+    ? 'limits'
+    : typeof previous?.scale === 'string'
+      ? previous.scale
+      : 'fixed';
   const scale = input(typeof previous?.scale === 'number' ? String(previous.scale) : '100', '100');
   scale.inputMode = 'decimal';
   const scaleField = field('Scale (%)', scale);
+  const wide = input(savedLimits?.pagesWide ? String(savedLimits.pagesWide) : '', 'Automatic');
+  const tall = input(savedLimits?.pagesTall ? String(savedLimits.pagesTall) : '', 'Automatic');
+  wide.inputMode = tall.inputMode = 'numeric';
+  const wideField = field('Pages wide', wide);
+  const tallField = field('Pages tall', tall);
   const updateScaling = () => {
     scaleField.style.display = scaling.value === 'fixed' ? '' : 'none';
     scale.disabled = scaling.value !== 'fixed';
+    wideField.style.display = tallField.style.display = scaling.value === 'limits' ? '' : 'none';
+    wide.disabled = tall.disabled = scaling.value !== 'limits';
   };
   updateScaling();
   scaling.addEventListener('change', updateScaling);
@@ -137,6 +151,8 @@ export function showPrintDialog(
     field('Orientation', orientation),
     field('Scaling', scaling),
     scaleField,
+    wideField,
+    tallField,
     field('Page order', pageOrder),
     field('First page number', startPage),
     field('Repeat rows', rows),
@@ -248,15 +264,36 @@ export function showPrintDialog(
     try {
       check();
       const mode = scaling.value;
-      const percentage =
-        mode === 'fit-width' || mode === 'fit-height' || mode === 'fit-page'
-          ? mode
-          : Number(scale.value);
-      assert(
-        typeof percentage === 'string' || (percentage >= 60 && percentage <= 150),
-        'INVALID_ARGUMENT',
-        'Enter a scale from 60 to 150 percent',
-      );
+      let printScale: NonNullable<PrintSettings['scale']>;
+      if (mode === 'limits') {
+        const count = (control: HTMLInputElement) => {
+          const value = control.value.trim();
+          return /^\d*$/.test(value) ? Number(value) : NaN;
+        };
+        const pagesWide = count(wide);
+        const pagesTall = count(tall);
+        if (pagesWide === 1 && pagesTall === 1) printScale = 'fit-page';
+        else if (pagesWide === 1 && pagesTall === 0) printScale = 'fit-width';
+        else if (pagesWide === 0 && pagesTall === 1) printScale = 'fit-height';
+        else {
+          const limits = printPageLimitsSchema.safeParse({ pagesWide, pagesTall });
+          assert(
+            limits.success,
+            'INVALID_ARGUMENT',
+            'Enter page limits from 1 to 200. Leave one dimension blank for automatic.',
+          );
+          printScale = limits.data;
+        }
+      } else if (mode === 'fit-width' || mode === 'fit-height' || mode === 'fit-page') {
+        printScale = mode;
+      } else {
+        printScale = Number(scale.value);
+        assert(
+          printScale >= 60 && printScale <= 150,
+          'INVALID_ARGUMENT',
+          'Enter a scale from 60 to 150 percent',
+        );
+      }
       const repeatRows = repeat(rows, rowPosition);
       const repeatColumns = repeat(columns, columnPosition);
       const afterRows = parseBreaks(rowBreaks, rowPosition);
@@ -317,7 +354,7 @@ export function showPrintDialog(
         ...((previous?.orientation !== undefined || orientation.value !== 'portrait') && {
           orientation: orientation.value as PrintSettings['orientation'],
         }),
-        ...((previous?.scale !== undefined || percentage !== 100) && { scale: percentage }),
+        ...((previous?.scale !== undefined || printScale !== 100) && { scale: printScale }),
         ...((previous?.pageOrder || pageOrder.value === 'downThenOver') && {
           pageOrder: pageOrder.value as PrintSettings['pageOrder'],
         }),
