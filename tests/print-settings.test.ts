@@ -91,6 +91,8 @@ it('round-trips worksheet print settings through history, reopen and native back
     );
     expect(() => writeXlsx(native, XLSX, { unsupported: 'strict' })).not.toThrow();
 
+    await book.getSheetById(control.id)!.setPrintSettings({ scale: 'fit-page' });
+    const nativeWithFit = await book.toNativeJSON();
     const parts: BlobPart[] = [];
     for await (const part of book.streamBinary()) parts.push(part as BlobPart);
     const backup = new Blob(parts);
@@ -100,8 +102,10 @@ it('round-trips worksheet print settings through history, reopen and native back
     try {
       await restored.importBinary(backup);
       expect(restored.getSheetById(sheetId)!.getPrintSettings()).toEqual(settings);
-      await restored.importJSON(native);
+      expect(restored.getSheetById(control.id)?.getPrintSettings()).toEqual({ scale: 'fit-page' });
+      await restored.importJSON(nativeWithFit);
       expect(restored.getSheetById(sheetId)!.getPrintSettings()).toEqual(settings);
+      expect(restored.getSheetById(control.id)?.getPrintSettings()).toEqual({ scale: 'fit-page' });
       const corrupt = structuredClone(native);
       corrupt.sheets[0].printSettings!.range!.endRow = 999;
       await expect(restored.importJSON(corrupt)).rejects.toMatchObject({ code: 'INVALID_RANGE' });

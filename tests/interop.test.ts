@@ -6674,7 +6674,7 @@ it.each(['source', 'calc-saved'])(
       rowBreaks: [11],
       columnBreaks: [2],
     });
-    expect(fit.printSettings?.scale).toBeUndefined();
+    expect(fit.printSettings?.scale).toBe('fit-page');
     const codes = (sheetId: string) =>
       report.issues
         .filter((issue) => issue.feature === 'worksheet-print' && issue.sheetId === sheetId)
@@ -6685,7 +6685,8 @@ it.each(['source', 'calc-saved'])(
       ...(source ? [] : ['XLSX_PRINT_PAGE_SETUP_DROPPED']),
       'XLSX_PRINT_SETTINGS_IMPORTED',
     ]);
-    expect(codes(fit.id)).toContain('XLSX_PRINT_PAGE_SETUP_DROPPED');
+    expect(codes(fit.id)).toContain('XLSX_PRINT_FIT_PAGE_APPROXIMATED');
+    expect(codes(fit.id).includes('XLSX_PRINT_PAGE_SETUP_DROPPED')).toBe(!source);
     if (source) expect(codes(defaults.id)).toEqual(['XLSX_PRINT_SETTINGS_IMPORTED']);
     expect(JSON.stringify(report)).not.toContain('ORDER REGISTER');
     expect(() => fromSheetJSWithRules(input, { unsupported: 'strict' })).toThrow(
@@ -6703,8 +6704,54 @@ it.each(['source', 'calc-saved'])(
     expect(output.Sheets['Print layout'].E22.v).toBe('excluded 22');
     expect(output.Sheets['Fit report'].H25.v).toBe('Fit boundary');
     expect(fromSheetJSWithRules(output).file.sheets[0].printSettings).toEqual(layout.printSettings);
+    expect(fromSheetJSWithRules(output).file.sheets[1].printSettings?.scale).toBe('fit-page');
   },
 );
+
+it('uses XLSX fit-page defaults only when fit scaling is enabled', () => {
+  const bytes = readFileSync('benchmarks/xlsx-print-fit-page-2026-12-20/source.xlsx');
+  for (const [enabled, bounds, expected] of [
+    ['1', '', 'fit-page'],
+    ['1', 'fitToHeight="0"', 'fit-width'],
+    ['1', 'fitToWidth="0" fitToHeight="1"', undefined],
+    ['1', 'fitToWidth="1" fitToHeight="2"', undefined],
+    ['1', 'fitToWidth="1" fitToHeight="bad"', undefined],
+    ['0', 'fitToWidth="1" fitToHeight="1"', 100],
+  ] as const) {
+    const input: SheetJSWorkbook = XLSX.read(bytes, { bookFiles: true });
+    const part = input.files!['xl/worksheets/sheet1.xml'];
+    part.content = new TextEncoder().encode(
+      new TextDecoder()
+        .decode(part.content)
+        .replace('fitToPage="0"', `fitToPage="${enabled}"`)
+        .replace('scale="100"', `scale="100" ${bounds}`),
+    );
+    const { file, report } = fromSheetJSWithRules(input);
+    expect(file.sheets[0].printSettings?.scale).toBe(expected);
+    expect(report.issues.some(({ code }) => code === 'XLSX_PRINT_PAGE_SETUP_DROPPED')).toBe(
+      expected === undefined,
+    );
+    if (expected === 'fit-page') {
+      expect(() => fromSheetJSWithRules(input, { unsupported: 'strict' })).toThrow(
+        expect.objectContaining({ code: 'UNSUPPORTED_FEATURE' }),
+      );
+      expect(() => writeXlsx(file, XLSX, { unsupported: 'strict' })).toThrow(
+        expect.objectContaining({ code: 'UNSUPPORTED_FEATURE' }),
+      );
+    }
+  }
+});
+
+it('reimports one-page scaling and inactive manual breaks after a Calc save', () => {
+  const bytes = readFileSync('benchmarks/xlsx-print-fit-page-2026-12-20/fit-calc-saved.xlsx');
+  const { file } = fromSheetJSWithRules(XLSX.read(bytes, { bookFiles: true }));
+  expect(file.sheets[0].printSettings).toMatchObject({
+    scale: 'fit-page',
+    rowBreaks: [29],
+    columnBreaks: [4],
+    range: { startRow: 0, startColumn: 0, endRow: 55, endColumn: 8 },
+  });
+});
 
 it('keeps qualified print names with punctuation and reports fit-width differences', () => {
   const input = createWorkbookFile({ sheets: [{ name: "A, O'Brien", rows: 20, columns: 10 }] });

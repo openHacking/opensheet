@@ -138,6 +138,34 @@ describe('paginated print export', () => {
     ).toThrow(/between cells/);
   });
 
+  it('fits both axes without enlarging or splitting the print area', () => {
+    const file = createWorkbookFile({ sheets: [{ name: 'Data', rows: 600, columns: 25 }] });
+    const sheetId = file.sheets[0].id;
+    const layout = {
+      scale: 'fit-page',
+      margins: { top: 0, right: 0, bottom: 0, left: 0, header: 0.25, footer: 0.25 },
+      headerFooter: { footer: { center: 'Page &P of &N' } },
+      repeatRows: [0, 1],
+      repeatColumns: [0, 1],
+    } as const;
+    const { text, report } = exportPrint(file, {
+      sheetId,
+      range: 'B2:I80',
+      layout: { ...layout, rowBreaks: [30], columnBreaks: [4] },
+    });
+    expect(report.pages).toBe(1);
+    expect(report.scale).toBeCloseTo((1096 / (80 * 24 + 16)) * 100);
+    expect(report.warnings).toContain('Small print scale. Check text legibility before printing.');
+    expect(text).toContain('<span>Page 1 of 1</span>');
+    expect(exportPrint(file, { sheetId, range: 'B2:C3', layout }).report.scale).toBe(100);
+    expect(exportPrint(file, { sheetId, range: 'B2:Y3', layout }).report.scale).toBeCloseTo(
+      (791 / (25 * 120)) * 100,
+    );
+    expect(() => exportPrint(file, { sheetId, range: 'B2:I600', layout })).toThrow(
+      /Fit to one page would make the printout too small/,
+    );
+  });
+
   it('uses the saved legacy filter against formatted values', async () => {
     const book = await createWorkbook({ sheets: [{ name: 'Orders', rows: 5, columns: 4 }] });
     try {

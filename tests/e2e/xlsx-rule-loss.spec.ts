@@ -529,7 +529,7 @@ for (const fixture of ['source.xlsx', 'calc-saved.xlsx']) {
 }
 
 for (const fixture of ['source.xlsx', 'calc-saved.xlsx']) {
-  test(`reports print layout omissions from ${fixture} before replacing the workbook`, async ({
+  test(`reports print layout differences from ${fixture} before replacing the workbook`, async ({
     page,
   }) => {
     const buffer = readFileSync(
@@ -548,9 +548,13 @@ for (const fixture of ['source.xlsx', 'calc-saved.xlsx']) {
         .setInputFiles({ name: fixture, mimeType: 'application/octet-stream', buffer });
       for (const text of [
         'Print layout: Worksheet print settings imported',
-        'Fit report: Some XLSX page setup settings are not imported',
+        'Fit report: Fit to one page imported',
       ])
         await expect(review).toContainText(text);
+      if (fixture === 'calc-saved.xlsx')
+        await expect(review).toContainText(
+          'Fit report: Some XLSX page setup settings are not imported',
+        );
       await expect(review).not.toContainText('ORDER REGISTER');
     };
     await open();

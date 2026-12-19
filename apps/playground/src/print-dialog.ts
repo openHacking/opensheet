@@ -93,7 +93,20 @@ export function showPrintDialog(
   pageOrder.value = previous?.pageOrder ?? 'overThenDown';
   const startPage = input(previous?.firstPageNumber?.toString() ?? '', 'Automatic');
   startPage.inputMode = 'numeric';
-  const scale = input(String(previous?.scale ?? 100), '100 or fit-width');
+  const scaling = document.createElement('select');
+  scaling.add(new Option('Fixed percentage', 'fixed'));
+  scaling.add(new Option('Fit to width', 'fit-width'));
+  scaling.add(new Option('Fit to one page', 'fit-page'));
+  scaling.value = typeof previous?.scale === 'string' ? previous.scale : 'fixed';
+  const scale = input(typeof previous?.scale === 'number' ? String(previous.scale) : '100', '100');
+  scale.inputMode = 'decimal';
+  const scaleField = field('Scale (%)', scale);
+  const updateScaling = () => {
+    scaleField.style.display = scaling.value === 'fixed' ? '' : 'none';
+    scale.disabled = scaling.value !== 'fixed';
+  };
+  updateScaling();
+  scaling.addEventListener('change', updateScaling);
   const rows = input(formatRepeat(saved?.repeatRows, rowName), '1:2');
   const columns = input(formatRepeat(saved?.repeatColumns, columnName), 'A:B');
   const rowBreaks = input(saved?.rowBreaks?.map(rowName).join(', ') ?? '', '12, 24', 1600);
@@ -121,7 +134,8 @@ export function showPrintDialog(
     field('Print area', area),
     field('Paper', paper),
     field('Orientation', orientation),
-    field('Scale (%) or fit-width', scale),
+    field('Scaling', scaling),
+    scaleField,
     field('Page order', pageOrder),
     field('First page number', startPage),
     field('Repeat rows', rows),
@@ -232,12 +246,12 @@ export function showPrintDialog(
   const submit = async (persist: boolean) => {
     try {
       check();
-      const rawScale = scale.value.trim();
-      const percentage = rawScale === 'fit-width' ? rawScale : Number(rawScale);
+      const mode = scaling.value;
+      const percentage = mode === 'fit-width' || mode === 'fit-page' ? mode : Number(scale.value);
       assert(
-        percentage === 'fit-width' || (percentage >= 60 && percentage <= 150),
+        typeof percentage === 'string' || (percentage >= 60 && percentage <= 150),
         'INVALID_ARGUMENT',
-        'Enter a scale from 60 to 150 or fit-width',
+        'Enter a scale from 60 to 150 percent',
       );
       const repeatRows = repeat(rows, rowPosition);
       const repeatColumns = repeat(columns, columnPosition);

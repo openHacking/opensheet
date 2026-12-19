@@ -359,7 +359,10 @@
                   },
                   {
                     "type": "string",
-                    "const": "fit-width"
+                    "enum": [
+                      "fit-width",
+                      "fit-page"
+                    ]
                   }
                 ]
               },

@@ -11,6 +11,96 @@ const fixture = new URL(
   import.meta.url,
 );
 
+test('fits a worksheet on one page and preserves the saved manual breaks', async ({
+  page,
+  browserName,
+}, info) => {
+  await page.goto('/#budget');
+  await expect(page.locator('#scene-title')).toHaveText('Budget Simulator');
+  await page
+    .locator('#file')
+    .setInputFiles('benchmarks/xlsx-print-fit-page-2026-12-20/source.xlsx');
+  const compatibility = page.getByRole('dialog', { name: 'Compatibility report' });
+  await expect(compatibility).toContainText('Worksheet print settings imported');
+  await compatibility.getByRole('button', { name: 'Import converted workbook' }).click();
+  await expect(page.getByRole('tab', { name: 'Inventory', exact: true })).toBeVisible();
+  await expect(compatibility).toBeHidden();
+
+  const dialog = page.getByRole('dialog', { name: 'Print layout' });
+  const scaling = dialog.getByRole('combobox', { name: 'Scaling', exact: true });
+  const open = async () => {
+    await page.getByRole('tab', { name: 'Code export' }).click();
+    await page.getByRole('button', { name: 'Print layout', exact: true }).click();
+  };
+  const print = async (name: string, expectedPages: number) => {
+    const download = page.waitForEvent('download');
+    await dialog.getByRole('button', { name: 'Download print layout' }).click();
+    const path = info.outputPath(`${name}.html`);
+    await (await download).saveAs(path);
+    const output = await page.context().newPage();
+    await output.goto(pathToFileURL(path).href);
+    await expect(output.locator('.page')).toHaveCount(expectedPages);
+    await expect(output.locator('footer')).toHaveText(
+      Array.from({ length: expectedPages }, (_, index) => `Page ${index + 1} of ${expectedPages}`),
+    );
+    for (const marker of ['Inventory', 'Right edge', 'Last row', 'Last cell'])
+      await expect(output.getByText(marker, { exact: true })).toBeVisible();
+    await expect(output.getByText(/Hidden row|Hidden column|Outside area/)).toHaveCount(0);
+    await expect(output.locator('#overflow')).toHaveAttribute('data-count', '0');
+    if (browserName === 'chromium')
+      await output.pdf({ path: info.outputPath(`${name}.pdf`), preferCSSPageSize: true });
+    await output.close();
+  };
+
+  await open();
+  await expect(scaling).toHaveValue('fixed');
+  await print('fixed', 4);
+  await open();
+  await scaling.selectOption('fit-page');
+  await expect(dialog.getByLabel('Scale (%)', { exact: true })).toBeHidden();
+  await dialog.getByRole('button', { name: 'Save settings' }).click();
+  await expect(dialog).toBeHidden();
+  expect(
+    await page.evaluate(async () => {
+      const app = window.opensheet;
+      const book = app.getWorkbook();
+      await book.undo();
+      const original = book.getSheets()[0].getPrintSettings()?.scale;
+      await book.redo();
+      await app.open(book.id);
+      return [original, app.getWorkbook().getSheets()[0].getPrintSettings()];
+    }),
+  ).toEqual([
+    100,
+    expect.objectContaining({ scale: 'fit-page', rowBreaks: [29], columnBreaks: [4] }),
+  ]);
+  await open();
+  await expect(scaling).toHaveValue('fit-page');
+  await print('fit-page', 1);
+
+  const download = page.waitForEvent('download');
+  await page.locator('#export-xlsx').click();
+  await expect(compatibility).toContainText('XLSX fit to one page may scale differently');
+  await compatibility.getByRole('button', { name: 'Download converted XLSX' }).click();
+  const xlsx = info.outputPath('fit-page.xlsx');
+  await (await download).saveAs(xlsx);
+  const parsed = fromSheetJSWithRules(XLSX.read(readFileSync(xlsx), { bookFiles: true }));
+  expect(parsed.file.sheets[0].printSettings).toMatchObject({
+    scale: 'fit-page',
+    rowBreaks: [29],
+    columnBreaks: [4],
+  });
+  await page.locator('#file').setInputFiles(xlsx);
+  await expect(compatibility).toContainText('Fit to one page imported');
+  await compatibility.getByRole('button', { name: 'Import converted workbook' }).click();
+  await expect(compatibility).toBeHidden();
+  await expect(page.getByRole('textbox', { name: 'Workbook name' })).toHaveValue('fit-page');
+  await open();
+  await expect(scaling).toHaveValue('fit-page');
+  await scaling.selectOption('fixed');
+  await print('fixed-again', 4);
+});
+
 test('changes the first page number without changing first-page and even-page placement', async ({
   page,
   browserName,
@@ -853,7 +943,7 @@ test('saves print settings per worksheet and uses them after reopening', async (
   await dialog.getByLabel('Print area').fill('A1:D20');
   await dialog.getByLabel('Paper').selectOption('A5');
   await dialog.getByLabel('Orientation').selectOption('landscape');
-  await dialog.getByLabel('Scale (%) or fit-width', { exact: true }).fill('75');
+  await dialog.getByLabel('Scale (%)', { exact: true }).fill('75');
   await dialog.getByLabel('Repeat rows').fill('1');
   await dialog.getByLabel('Repeat columns').fill('A');
   await dialog.getByLabel('Break before rows').fill('12');

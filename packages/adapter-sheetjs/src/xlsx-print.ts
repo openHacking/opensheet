@@ -225,7 +225,10 @@ export function importPrintSetup(source: WorksheetPrintSource, settings: PrintSe
   if (orientation === 'landscape' || orientation === 'portrait') settings.orientation = orientation;
   const width = fields.get('fitToWidth');
   const height = fields.get('fitToHeight');
-  if (isTrue(fit) && width === '1' && height === '0') settings.scale = 'fit-width';
+  const fitWidth = integer(width?.trim() ?? '1');
+  const fitHeight = integer(height?.trim() ?? '1');
+  const fitScale = isTrue(fit) && fitWidth === 1 && (fitHeight === 0 || fitHeight === 1);
+  if (fitScale) settings.scale = fitHeight === 0 ? 'fit-width' : 'fit-page';
   if (
     (isFalse(fit) || (fit === undefined && width === undefined && height === undefined)) &&
     scale !== undefined &&
@@ -244,10 +247,8 @@ export function importPrintSetup(source: WorksheetPrintSource, settings: PrintSe
       isTrue(useFirstPageNumber) ||
       isFalse(useFirstPageNumber)) &&
     (!fields.has('scale') || settings.scale !== undefined) &&
-    (fit === undefined || isFalse(fit) || settings.scale === 'fit-width') &&
-    ((width === undefined && height === undefined) ||
-      isFalse(fit) ||
-      settings.scale === 'fit-width') &&
+    (fit === undefined || isFalse(fit) || fitScale) &&
+    ((width === undefined && height === undefined) || isFalse(fit) || fitScale) &&
     [...properties.keys()].every((key) => key === 'fitToPage') &&
     [...fields.keys()].every(
       (key) =>
@@ -338,13 +339,14 @@ export function patchWorksheetPrint(xml: string, settings: PrintSettings) {
     rowBreaks,
     columnBreaks,
   } = settings;
+  const fit = scale === 'fit-width' || scale === 'fit-page';
   const setup = [
     paper && `paperSize="${codeByPaper[paper]}"`,
     orientation && `orientation="${orientation}"`,
     firstPageNumber !== undefined && `firstPageNumber="${firstPageNumber}" useFirstPageNumber="1"`,
-    scale === 'fit-width'
-      ? 'fitToWidth="1" fitToHeight="0"'
-      : scale !== undefined && `scale="${Math.round(scale)}"`,
+    fit
+      ? `fitToWidth="1" fitToHeight="${scale === 'fit-page' ? 1 : 0}"`
+      : typeof scale === 'number' && `scale="${Math.round(scale)}"`,
   ]
     .filter(Boolean)
     .join(' ');
@@ -382,7 +384,7 @@ export function patchWorksheetPrint(xml: string, settings: PrintSettings) {
     xml.slice(optionsOffset, end) +
     layout +
     xml.slice(end);
-  if (scale !== 'fit-width') return output;
+  if (!fit) return output;
   const anchor = output.indexOf('<dimension ');
   if (anchor < 0 || /<sheetPr[\s/>]/.test(output)) return;
   return (

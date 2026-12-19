@@ -1,0 +1,600 @@
+{
+  "source": "Synthetic inventory worksheet authored in openpyxl",
+  "openpyxl": "3.1.5",
+  "calc": "LibreOfficeDev 26.8.0.0.alpha0 2c87e51eeaa2b413ff4ae097b2705eea1995d8e5",
+  "pymupdf": "1.28.0",
+  "files": {
+    "source.xlsx": {
+      "sheet": "Inventory",
+      "area": "'Inventory'!$A$1:$H$55",
+      "cells": {
+        "A1": "Inventory",
+        "H1": "Right edge",
+        "A55": "Last row",
+        "H55": "Last cell",
+        "D2": "Hidden column",
+        "B6": "Hidden row",
+        "I55": "Outside area",
+        "A56": "Outside area"
+      },
+      "pageSetupProperties": {
+        "fitToPage": "0"
+      },
+      "pageSetup": {
+        "orientation": "portrait",
+        "paperSize": "9",
+        "scale": "100",
+        "pageOrder": "overThenDown",
+        "usePrinterDefaults": "0"
+      },
+      "rowBreaks": [
+        29
+      ],
+      "columnBreaks": [
+        4
+      ],
+      "hiddenRows": [
+        6
+      ],
+      "hiddenColumns": [
+        "D"
+      ],
+      "sha256": "422ea8a117bf4c96929c6c54363375fc2e07ef14351e620c51e238a2f96ed598"
+    },
+    "fit-browser.xlsx": {
+      "sheet": "Inventory",
+      "area": "'Inventory'!$A$1:$H$55",
+      "cells": {
+        "A1": "Inventory",
+        "H1": "Right edge",
+        "A55": "Last row",
+        "H55": "Last cell",
+        "D2": "Hidden column",
+        "B6": "Hidden row",
+        "I55": "Outside area",
+        "A56": "Outside area"
+      },
+      "pageSetupProperties": {
+        "fitToPage": "1"
+      },
+      "pageSetup": {
+        "pageOrder": "overThenDown",
+        "paperSize": "9",
+        "orientation": "portrait",
+        "fitToWidth": "1",
+        "fitToHeight": "1"
+      },
+      "rowBreaks": [
+        29
+      ],
+      "columnBreaks": [
+        4
+      ],
+      "hiddenRows": [
+        6
+      ],
+      "hiddenColumns": [
+        "D"
+      ],
+      "sha256": "4cc0ed86958b22ccd5500582cbd080d554a44c06d49a1bdfa38179f745f2cf14"
+    },
+    "fit-calc-saved.xlsx": {
+      "sheet": "Inventory",
+      "area": "'Inventory'!$A$1:$H$55",
+      "cells": {
+        "A1": "Inventory",
+        "H1": "Right edge",
+        "A55": "Last row",
+        "H55": "Last cell",
+        "D2": "Hidden column",
+        "B6": "Hidden row",
+        "I55": "Outside area",
+        "A56": "Outside area"
+      },
+      "pageSetupProperties": {
+        "fitToPage": "true"
+      },
+      "pageSetup": {
+        "paperSize": "9",
+        "scale": "100",
+        "fitToWidth": "1",
+        "fitToHeight": "1",
+        "pageOrder": "overThenDown",
+        "orientation": "portrait",
+        "blackAndWhite": "false",
+        "draft": "false",
+        "cellComments": "none",
+        "horizontalDpi": "300",
+        "verticalDpi": "300",
+        "copies": "1"
+      },
+      "rowBreaks": [
+        29
+      ],
+      "columnBreaks": [
+        4
+      ],
+      "hiddenRows": [
+        6
+      ],
+      "hiddenColumns": [
+        "D"
+      ],
+      "sha256": "9c929fdf0fe298654fc501f3862cd5e5e7881b597cd362ac26ccc1fcc5a952e6"
+    },
+    "fixed-browser.pdf": {
+      "pages": [
+        {
+          "sizePoints": [
+            594.96,
+            841.92
+          ],
+          "textBoxes": {
+            "Inventory": [
+              57.75,
+              76.93,
+              97.2,
+              87.68
+            ],
+            "Inventory report": [
+              259.8,
+              36.23,
+              334.24,
+              48.17
+            ],
+            "Page 1 of 4": [
+              271.15,
+              792.98,
+              322.9,
+              804.92
+            ]
+          }
+        },
+        {
+          "sizePoints": [
+            594.96,
+            841.92
+          ],
+          "textBoxes": {
+            "Right edge": [
+              273.75,
+              76.93,
+              319.73,
+              87.68
+            ],
+            "Inventory report": [
+              259.8,
+              36.23,
+              334.24,
+              48.17
+            ],
+            "Page 2 of 4": [
+              270.45,
+              792.98,
+              323.59,
+              804.92
+            ]
+          }
+        },
+        {
+          "sizePoints": [
+            594.96,
+            841.92
+          ],
+          "textBoxes": {
+            "Last row": [
+              57.75,
+              577.18,
+              93.7,
+              587.93
+            ],
+            "Inventory report": [
+              259.8,
+              36.23,
+              334.24,
+              48.17
+            ],
+            "Page 3 of 4": [
+              270.33,
+              792.98,
+              323.71,
+              804.92
+            ]
+          }
+        },
+        {
+          "sizePoints": [
+            594.96,
+            841.92
+          ],
+          "textBoxes": {
+            "Last cell": [
+              273.75,
+              577.18,
+              309.02,
+              587.93
+            ],
+            "Inventory report": [
+              259.8,
+              36.23,
+              334.24,
+              48.17
+            ],
+            "Page 4 of 4": [
+              270.25,
+              792.98,
+              323.79,
+              804.92
+            ]
+          }
+        }
+      ],
+      "sha256": "d5309e9f383505b6f72f1b2597a725d30909c71b6955fb3d0e1640afa3fd7837"
+    },
+    "fit-browser.pdf": {
+      "pages": [
+        {
+          "sizePoints": [
+            594.96,
+            841.92
+          ],
+          "textBoxes": {
+            "Inventory": [
+              56.67,
+              74.73,
+              83.37,
+              81.65
+            ],
+            "Right edge": [
+              335.04,
+              74.73,
+              366.1,
+              81.65
+            ],
+            "Last row": [
+              56.67,
+              757.23,
+              80.95,
+              764.15
+            ],
+            "Last cell": [
+              335.04,
+              757.23,
+              359.04,
+              764.15
+            ],
+            "Inventory report": [
+              271.54,
+              35.86,
+              322.3,
+              43.56
+            ],
+            "Page 1 of 1": [
+              279.89,
+              797.11,
+              313.95,
+              804.81
+            ]
+          }
+        }
+      ],
+      "sha256": "5ab45eaa34e6f161f6e0df74ad44275cab450e225cb11954770435dc0af01bc4"
+    },
+    "fixed-again-browser.pdf": {
+      "pages": [
+        {
+          "sizePoints": [
+            594.96,
+            841.92
+          ],
+          "textBoxes": {
+            "Inventory": [
+              57.75,
+              76.93,
+              97.2,
+              87.68
+            ],
+            "Inventory report": [
+              259.8,
+              36.23,
+              334.24,
+              48.17
+            ],
+            "Page 1 of 4": [
+              271.15,
+              792.98,
+              322.9,
+              804.92
+            ]
+          }
+        },
+        {
+          "sizePoints": [
+            594.96,
+            841.92
+          ],
+          "textBoxes": {
+            "Right edge": [
+              273.75,
+              76.93,
+              319.73,
+              87.68
+            ],
+            "Inventory report": [
+              259.8,
+              36.23,
+              334.24,
+              48.17
+            ],
+            "Page 2 of 4": [
+              270.45,
+              792.98,
+              323.59,
+              804.92
+            ]
+          }
+        },
+        {
+          "sizePoints": [
+            594.96,
+            841.92
+          ],
+          "textBoxes": {
+            "Last row": [
+              57.75,
+              577.18,
+              93.7,
+              587.93
+            ],
+            "Inventory report": [
+              259.8,
+              36.23,
+              334.24,
+              48.17
+            ],
+            "Page 3 of 4": [
+              270.33,
+              792.98,
+              323.71,
+              804.92
+            ]
+          }
+        },
+        {
+          "sizePoints": [
+            594.96,
+            841.92
+          ],
+          "textBoxes": {
+            "Last cell": [
+              273.75,
+              577.18,
+              309.02,
+              587.93
+            ],
+            "Inventory report": [
+              259.8,
+              36.23,
+              334.24,
+              48.17
+            ],
+            "Page 4 of 4": [
+              270.25,
+              792.98,
+              323.79,
+              804.92
+            ]
+          }
+        }
+      ],
+      "sha256": "e60d6b2763b6952b25a1338ff26a22357aa529346bdb7d1a21a4cec55f20d11c"
+    },
+    "fixed-calc.pdf": {
+      "pages": [
+        {
+          "sizePoints": [
+            595.3,
+            841.89
+          ],
+          "textBoxes": {
+            "Inventory report": [
+              260.65,
+              36.75,
+              334.45,
+              47.75
+            ],
+            "Page 1 of 4": [
+              273.0,
+              794.05,
+              322.32,
+              805.05
+            ],
+            "Inventory": [
+              54.99,
+              80.96,
+              97.99,
+              91.96
+            ]
+          }
+        },
+        {
+          "sizePoints": [
+            595.3,
+            841.89
+          ],
+          "textBoxes": {
+            "Inventory report": [
+              260.65,
+              36.75,
+              334.45,
+              47.75
+            ],
+            "Page 2 of 4": [
+              273.0,
+              794.05,
+              322.32,
+              805.05
+            ],
+            "Right edge": [
+              321.33,
+              80.96,
+              368.79,
+              91.96
+            ]
+          }
+        },
+        {
+          "sizePoints": [
+            595.3,
+            841.89
+          ],
+          "textBoxes": {
+            "Inventory report": [
+              260.65,
+              36.75,
+              334.45,
+              47.75
+            ],
+            "Page 3 of 4": [
+              273.0,
+              794.05,
+              322.32,
+              805.05
+            ],
+            "Last row": [
+              54.99,
+              567.81,
+              92.81,
+              578.81
+            ]
+          }
+        },
+        {
+          "sizePoints": [
+            595.3,
+            841.89
+          ],
+          "textBoxes": {
+            "Inventory report": [
+              260.65,
+              36.75,
+              334.45,
+              47.75
+            ],
+            "Page 4 of 4": [
+              273.0,
+              794.05,
+              322.32,
+              805.05
+            ],
+            "Last cell": [
+              321.33,
+              567.81,
+              356.83,
+              578.81
+            ]
+          }
+        }
+      ],
+      "sha256": "67fc912ed696da2e496f54ae66b4b677159153d9e88f9e246512cb06a3b0ccc6"
+    },
+    "fit-calc.pdf": {
+      "pages": [
+        {
+          "sizePoints": [
+            595.3,
+            841.89
+          ],
+          "textBoxes": {
+            "Inventory report": [
+              271.0,
+              36.56,
+              324.04,
+              44.44
+            ],
+            "Page 1 of 1": [
+              279.84,
+              797.37,
+              315.35,
+              805.26
+            ],
+            "Inventory": [
+              54.63,
+              65.45,
+              85.5,
+              73.35
+            ],
+            "Right edge": [
+              441.11,
+              65.45,
+              475.18,
+              73.35
+            ],
+            "Last row": [
+              54.63,
+              764.5,
+              81.78,
+              772.4
+            ],
+            "Last cell": [
+              441.11,
+              764.5,
+              466.59,
+              772.4
+            ]
+          }
+        }
+      ],
+      "sha256": "eaf24b839104cf7c82332a86ef33e0dad553c159ad8d0935df0c4d83edfbb98b"
+    },
+    "fit-calc-saved.pdf": {
+      "pages": [
+        {
+          "sizePoints": [
+            595.3,
+            841.89
+          ],
+          "textBoxes": {
+            "Inventory report": [
+              271.0,
+              36.56,
+              324.04,
+              44.44
+            ],
+            "Page 1 of 1": [
+              279.84,
+              797.37,
+              315.35,
+              805.26
+            ],
+            "Inventory": [
+              54.63,
+              65.45,
+              85.5,
+              73.35
+            ],
+            "Right edge": [
+              441.11,
+              65.45,
+              475.18,
+              73.35
+            ],
+            "Last row": [
+              54.63,
+              764.5,
+              81.78,
+              772.4
+            ],
+            "Last cell": [
+              441.11,
+              764.5,
+              466.59,
+              772.4
+            ]
+          }
+        }
+      ],
+      "sha256": "4a77013c0e5b7aa55aecdf055207640cee7a0a58a88beb2e97c466316151a1ce"
+    }
+  }
+}

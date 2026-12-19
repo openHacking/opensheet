@@ -204,7 +204,7 @@ export function writeXlsx(
       const available = status === 'preflight' || patchedPrints.has(sheet.name);
       const scale = sheet.printSettings?.scale;
       const approximated =
-        scale === 'fit-width' || (typeof scale === 'number' && !Number.isInteger(scale));
+        typeof scale === 'string' || (typeof scale === 'number' && !Number.isInteger(scale));
       add(report, {
         code: !available
           ? 'XLSX_PRINT_SETTINGS_NOT_EXPORTED'
@@ -218,9 +218,11 @@ export function writeXlsx(
           ? 'One or more worksheet print settings could not be written to XLSX'
           : scale === 'fit-width'
             ? 'XLSX fit to width may paginate differently or override manual breaks'
-            : approximated
-              ? 'XLSX fixed print scale was rounded to a whole percentage'
-              : 'Worksheet print settings written to XLSX',
+            : scale === 'fit-page'
+              ? 'XLSX fit to one page may scale differently in other editors'
+              : approximated
+                ? 'XLSX fixed print scale was rounded to a whole percentage'
+                : 'Worksheet print settings written to XLSX',
         sheetId: sheet.id,
       });
     }
@@ -266,7 +268,7 @@ export function writeXlsx(
       filters.size > 0 ||
       printSheets.some(
         ({ printSettings }) =>
-          printSettings?.scale === 'fit-width' ||
+          typeof printSettings?.scale === 'string' ||
           (typeof printSettings?.scale === 'number' && !Number.isInteger(printSettings.scale)),
       ) ||
       Array.from(baseStyles.sheets.values()).some(({ omitted }) => omitted > 0) ||

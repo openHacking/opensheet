@@ -39,6 +39,7 @@ export type PrintReport = {
 };
 
 const maxPrintCharacters = 16 * 1024 * 1024;
+const minSinglePageScale = 0.1;
 
 function printRowVisibility(book: FileReader<NativeWorkbookFile>, sheetId: string) {
   const { filter, rowOrder } = book.sheetData(sheetId);
@@ -227,11 +228,13 @@ export function exportPrint(file: NativeWorkbookFile, options: PrintOptions) {
     const bounds = (target ? sheet.range(target) : sheet.getUsedRange()).bounds;
     const { width, height } = printPaper(layout);
     const scaleOption = layout.scale ?? 100;
+    const fitPage = scaleOption === 'fit-page';
     assert(
-      scaleOption === 'fit-width' ||
+      fitPage ||
+        scaleOption === 'fit-width' ||
         (typeof scaleOption === 'number' && scaleOption >= 60 && scaleOption <= 150),
       'INVALID_ARGUMENT',
-      'Print scale must be from 60 to 150 percent, or fit-width',
+      'Print scale must be from 60 to 150 percent, fit-width, or fit-page',
     );
     const rowVisible = printRowVisibility(book, sheetId);
     const rowAxis = printAxis(
@@ -263,7 +266,7 @@ export function exportPrint(file: NativeWorkbookFile, options: PrintOptions) {
     );
     const firstText = bands.data.first?.enabled ? bands.data.first : undefined;
     const evenText = bands.data.even?.enabled ? bands.data.even : undefined;
-    const activeText = [bands.data, firstText, evenText];
+    const activeText = fitPage ? [firstText ?? bands.data] : [bands.data, firstText, evenText];
     const hasHeader = activeText.some((text) => Object.values(text?.header ?? {}).some(Boolean));
     const hasFooter = activeText.some((text) => Object.values(text?.footer ?? {}).some(Boolean));
     const pageLabels =
@@ -292,17 +295,6 @@ export function exportPrint(file: NativeWorkbookFile, options: PrintOptions) {
         ? 'Print margins and headings leave no space on the selected paper'
         : 'Print margins leave no space on the selected paper',
     );
-    const scale =
-      scaleOption === 'fit-width'
-        ? Math.min(
-            1,
-            contentWidth /
-              Math.max(1, totalPrintSize(colAxis.titles) + totalPrintSize(colAxis.body)),
-          )
-        : scaleOption / 100;
-    assert(scale >= 0.6, 'LIMIT_EXCEEDED', 'Fit to width would make the printout too small');
-    const bandScale = bands.data.scaleWithDoc === false ? 1 : scale;
-    const bandHeight = 16 * bandScale;
     const headerOffset =
       (layout.margins ? (layout.margins.header ?? 0) : 0.25) * printPixelsPerInch;
     const footerOffset =
@@ -313,13 +305,47 @@ export function exportPrint(file: NativeWorkbookFile, options: PrintOptions) {
       'INVALID_ARGUMENT',
       'Print header and footer offsets must be finite and nonnegative',
     );
-    const hasExtraSpace =
-      (hasHeader && headerOffset + bandHeight > padding[0]) ||
-      (hasFooter && footerOffset + bandHeight > padding[2]);
-    if (hasHeader) padding[0] = Math.max(padding[0], headerOffset + bandHeight);
-    if (hasFooter) padding[2] = Math.max(padding[2], footerOffset + bandHeight);
-    const bodyHeight =
-      Math.floor(height) - padding[0] - padding[2] - (pageLabels ? 2 * printHeaderHeight : 0) - 1;
+    const [top, , bottom] = padding;
+    const textScale = (scale: number) => (bands.data.scaleWithDoc === false ? 1 : scale);
+    const verticalSpace = Math.floor(height) - (pageLabels ? 2 * printHeaderHeight : 0) - 1;
+    const verticalPadding = (scale: number) => {
+      const bandHeight = 16 * textScale(scale);
+      return [
+        hasHeader ? Math.max(top, headerOffset + bandHeight) : top,
+        hasFooter ? Math.max(bottom, footerOffset + bandHeight) : bottom,
+      ] as const;
+    };
+    let scale: number;
+    if (typeof scaleOption === 'number') scale = scaleOption / 100;
+    else {
+      const columnSize = totalPrintSize(colAxis.titles) + totalPrintSize(colAxis.body);
+      scale = Math.min(1, contentWidth / Math.max(1, columnSize));
+    }
+    if (fitPage) {
+      const rowSize = totalPrintSize(rowAxis.titles) + totalPrintSize(rowAxis.body);
+      const fits = (candidate: number) => {
+        const [above, below] = verticalPadding(candidate);
+        return rowSize * candidate <= verticalSpace - above - below - headingHeight - 1;
+      };
+      // A scaled header or footer can start reserving space as the scale increases.
+      // Feasibility is monotonic even across that boundary.
+      if (!fits(scale)) {
+        let lower =
+          scale >= minSinglePageScale && fits(minSinglePageScale) ? minSinglePageScale : 0;
+        let upper = scale;
+        for (let i = 0; i < 36; i++) {
+          const middle = (lower + upper) / 2;
+          if (fits(middle)) lower = middle;
+          else upper = middle;
+        }
+        scale = lower;
+      }
+    }
+    const bandScale = textScale(scale);
+    const bandHeight = 16 * bandScale;
+    [padding[0], padding[2]] = verticalPadding(scale);
+    const hasExtraSpace = padding[0] > top || padding[2] > bottom;
+    const bodyHeight = verticalSpace - padding[0] - padding[2];
     const contentHeight = bodyHeight - headingHeight - 1;
     assert(
       contentHeight > 0,
@@ -330,6 +356,17 @@ export function exportPrint(file: NativeWorkbookFile, options: PrintOptions) {
           ? 'Print margins and headings leave no space on the selected paper'
           : 'Print margins leave no space on the selected paper',
     );
+    assert(
+      scale >= (fitPage ? minSinglePageScale : 0.6),
+      'LIMIT_EXCEEDED',
+      fitPage
+        ? 'Fit to one page would make the printout too small'
+        : 'Fit to width would make the printout too small',
+    );
+    if (fitPage) {
+      rowAxis.breaks = [];
+      colAxis.breaks = [];
+    }
     // Reserve space for page-box rounding above. Ignore arithmetic drift at an exact fit.
     const rowPages = paginatePrintAxis(rowAxis, contentHeight / scale + 1e-7);
     const colPages = paginatePrintAxis(colAxis, contentWidth / scale + 1e-7);
