@@ -1,5 +1,24 @@
 # Performance Lab protocol
 
+## Plain scalar viewport replies (2026-12-20)
+
+The viewport cache derives ordinary scalar values and display text from the stored cell input. The Worker supplies both fields for formulas, error inputs and cells with an effective number format. Public range reads still return full calculation and display maps. Browser tests check negative zero, false, empty text, blanks with metadata, formatted values, formula errors and cache invalidation after edits. [Worker regression](../tests/e2e/prefetch-queue.spec.ts).
+
+A separate WebKit production probe wrote one 64 × 32 page. Each row repeated four columns containing `row * 32 + column`, `label-${row}`, `false` and blank, with zero-based indices. The baseline and candidate each returned 1,536 cell records and verified all 2,048 cached values and display strings. The UTF-8 length of `JSON.stringify(reply)` fell from 174,870 to 116,068 bytes (33.6%). Both public range reads remained at 174,870 bytes. This measurement describes the size of a JSON representation. The Worker uses structured clone.
+
+The untraced capacity runs used clean production builds at `683c78f` and `cc041f4`, verified against the served HTML and ten assets before and after each run. They ran serially in the order shown on one AC-powered Apple M4 with 16 GiB RAM, macOS 26.5 and headless WebKit 26.6. Each run used the mixed million-cell fixture, the 256 MiB application budget and the existing 100 ms edit P95, 33 ms scroll P95 and 10-second reopen limits.
+
+| Run | Rounds passed | Edit P95 per round | Scroll P95 per round | Reopen per round | Raw report |
+| --- | ---: | ---: | ---: | ---: | --- |
+| Baseline 1 | 3 / 3 | 26 / 27 / 26 ms | 17 / 17 / 17 ms | 174 / 187 / 186 ms | [Samples](../benchmarks/capacity-viewport-scalars-2026-12-20-webkit-1m-baseline-1.json) |
+| Candidate 1 | 3 / 3 | 27 / 26 / 27 ms | 17 / 16 / 16 ms | 239 / 225 / 213 ms | [Samples](../benchmarks/capacity-viewport-scalars-2026-12-20-webkit-1m-candidate-1.json) |
+| Candidate 2 | 3 / 3 | 28 / 79 / 67 ms | 17 / 17 / 17 ms | 253 / 239 / 305 ms | [Samples](../benchmarks/capacity-viewport-scalars-2026-12-20-webkit-1m-candidate-2.json) |
+| Baseline 2 | 3 / 3 | 38 / 27 / 28 ms | 17 / 17 / 17 ms | 238 / 215 / 241 ms | [Samples](../benchmarks/capacity-viewport-scalars-2026-12-20-webkit-1m-baseline-2.json) |
+
+Every round verified one million cells after reopen, dispersed edit undo/redo, 26,571 cached values and display strings, and both scroll-axis endpoints. Zero of 3,600 timed scrolls exceeded 33 ms. The candidate's longest edits occurred in its second run, with commit P95 at 61 and 54 ms and viewport P95 at 19 and 18 ms in those rounds. One-minute host load at the run boundaries was 8.84, 6.85, 6.89, 9.85 and 8.70. The observed scroll P95 difference was at most 1 ms. The final viewport cache reserved about 7.57 MB at baseline and 7.63 MB with the candidate. Those totals reflect the pages retained under the byte budget. Process memory, the candidate's 10m performance and Windows reference-device acceptance remain unmeasured in this comparison.
+
+To reproduce the capacity runs, build each recorded commit, start `pnpm preview --port 5197 --strictPort` in the baseline worktree and use port 5198 for the candidate. In each corresponding worktree, run `pnpm benchmark:capacity --url=http://127.0.0.1:5197/ --browser=webkit --cells=1000000 --verify-build --power-mode=AC --output=NEW.json` with that build's port and the observed power source.
+
 ## Strict production capacity repeat (2026-12-20)
 
 One clean production build at `08d4b66` served every run. The harness verified the built HTML and ten assets before and after each run. The runs were serial on one AC-powered Apple M4 with 16 GiB RAM and macOS 26.5, using headless Chromium 153.0.8010.12, Firefox 155.0 and WebKit 26.6. The viewport was 1280 × 800 and the application storage budget was 256 MiB. The edit, scroll and reopen limits were 100 ms P95, 33 ms P95 and 10 seconds.
