@@ -16,6 +16,7 @@ All unchecked items are **planned**, not implemented or verified by this documen
 ## A. Evidence, scope and documentation
 
 - [x] **DOC-01 — Make current capabilities a single consistent story.** P0 / M0 / S / Docs + core / deps: none.
+  - [x] Verify documentation heading links and reference destinations (2026-12-20). The consistency suite checks the main guides, package READMEs and examples. It reports broken local links at their usage line and covers encoded fragments, repeated headings, tables and code examples. [Audit](docs/documentation-audit.md#markdown-navigation-2026-12-20).
   - Completed 2026-11-21; owner and adversarial reviewer: Codex (self-review). [Audit](docs/documentation-audit.md) records the reviewed claims, source and registry evidence, failure-path review and limits; [automated checks](tests/documentation-consistency.test.ts) cover version labels, agent paths and selected consistency rules. External release acceptance and independent maintainer review remain separate work.
   - Deliver: a capability inventory linking each claim to source, test or outstanding verification; align README, API, status, package READMEs and agent navigation.
   - Accept: no contradictory sync/async, published/unpublished, runtime or capacity claims; planning pages are labeled future work. Add a documentation consistency check or an explicit review checklist.
