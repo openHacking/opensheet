@@ -388,24 +388,27 @@ describe('independent formula contract corpus', () => {
       expect(read).not.toHaveBeenCalled();
     },
   );
-  it('does not hide a later calculation limit behind AVERAGE invalid text', async () => {
-    const expression = 'IFERROR(AVERAGE("bad",A1),7)';
-    expect(evaluateFormula(parseFormula(expression), () => ({ error: '#LIMIT!' }))).toEqual({
-      error: '#LIMIT!',
-    });
-    const calculation = new AsyncCalculation(
-      async (_sheet, _row, column) => ({
-        rowId: 0,
-        columnId: column,
-        input:
-          column === 0
-            ? { type: 'error' as const, code: '#LIMIT!' }
-            : { type: 'formula' as const, expression },
-      }),
-      () => undefined,
-    );
-    expect(await calculation.value('sheet', 0, 1)).toEqual({ error: '#LIMIT!' });
-  });
+  it.each(['AVERAGE', 'PRODUCT', 'SUMSQ'])(
+    'propagates a later calculation limit in %s with invalid text',
+    async (name) => {
+      const expression = `IFERROR(${name}("bad",A1),7)`;
+      expect(evaluateFormula(parseFormula(expression), () => ({ error: '#LIMIT!' }))).toEqual({
+        error: '#LIMIT!',
+      });
+      const calculation = new AsyncCalculation(
+        async (_sheet, _row, column) => ({
+          rowId: 0,
+          columnId: column,
+          input:
+            column === 0
+              ? { type: 'error' as const, code: '#LIMIT!' }
+              : { type: 'formula' as const, expression },
+        }),
+        () => undefined,
+      );
+      expect(await calculation.value('sheet', 0, 1)).toEqual({ error: '#LIMIT!' });
+    },
+  );
   it.each([
     ['MIN("  +1.25e2  ",200)', 125],
     ['MAX("-3",-7)', -3],

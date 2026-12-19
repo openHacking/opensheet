@@ -113,6 +113,8 @@ Generated from the runtime function registry by `pnpm formula:docs` after buildi
 | CONCAT | `CONCAT(text, ...)` | 1–253 | text | Concatenate scalars/ranges in row-major order; 32767 UTF-16 code-unit output limit. |
 | TEXTJOIN | `TEXTJOIN(delimiter, ignoreEmpty, text, ...)` | 3–254 | text | Join scalar/range text with a scalar delimiter; at most 252 text arguments. |
 | SUM | `SUM(value, ...)` | 1–255 | aggregate | Sum numeric values. |
+| PRODUCT | `PRODUCT(number1, ...)` | 1–255 | aggregate | Multiply numeric values. |
+| SUMSQ | `SUMSQ(number1, ...)` | 1–255 | aggregate | Sum the squares of numeric values. |
 | AVERAGE | `AVERAGE(value, ...)` | 1–255 | aggregate | Mean of numeric values. |
 | MIN | `MIN(value, ...)` | 1–255 | aggregate | Smallest numeric value, or zero. |
 | MAX | `MAX(value, ...)` | 1–255 | aggregate | Largest numeric value, or zero. |

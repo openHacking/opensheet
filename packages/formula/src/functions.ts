@@ -651,6 +651,8 @@ const definitionsInput: ReadonlyArray<
     'Join scalar/range text with a scalar delimiter; at most 252 text arguments.',
   ],
   ['SUM', 1, 255, 'SUM(value, ...)', 'aggregate', 'Sum numeric values.'],
+  ['PRODUCT', 1, 255, 'PRODUCT(number1, ...)', 'aggregate', 'Multiply numeric values.'],
+  ['SUMSQ', 1, 255, 'SUMSQ(number1, ...)', 'aggregate', 'Sum the squares of numeric values.'],
   ['AVERAGE', 1, 255, 'AVERAGE(value, ...)', 'aggregate', 'Mean of numeric values.'],
   ['MIN', 1, 255, 'MIN(value, ...)', 'aggregate', 'Smallest numeric value, or zero.'],
   ['MAX', 1, 255, 'MAX(value, ...)', 'aggregate', 'Largest numeric value, or zero.'],

@@ -46,6 +46,7 @@ describe('incomplete formula help', () => {
       'SUM',
       'SUMIF',
       'SUMIFS',
+      'SUMSQ',
     ]);
     expect(help.completion?.functions[0]).toBe(
       functionDefinitions.find((entry) => entry.name === 'SUBSTITUTE'),

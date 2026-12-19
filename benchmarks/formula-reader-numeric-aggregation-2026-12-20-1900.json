@@ -1,0 +1,274 @@
+{
+  "schemaVersion": 1,
+  "dateSystem": "1900",
+  "tags": [
+    "numeric-aggregation"
+  ],
+  "date": "2026-12-19T17:16:33.587Z",
+  "reader": "LibreOffice 26.8.2.2 9dea406ab7695df6325b11b0e19fdca8db4b7276",
+  "sourceCommit": "419fc19dafef0da199fc2f862821f6c0c1a9ce31",
+  "sourceDirty": true,
+  "provenance": "Synthetic public formula corpus; expected results hand-authored, cached actual results produced by LibreOffice conversion, decoded by SheetJS. No OpenSheet-generated expected values.",
+  "fixtureSha256": "290f2f950e333ef92928358ca74614ec3605e7ce3cf4d457463841bd73435a7f",
+  "sourceWorkbook": "formula-reader-numeric-aggregation-2026-12-20-1900.source.xlsx",
+  "sourceSha256": "dd3677dc0e05f50de9fbcb8215dda82151ac2ea320907552f25acc6aa6937017",
+  "recalculatedWorkbook": "formula-reader-numeric-aggregation-2026-12-20-1900.recalculated.xlsx",
+  "recalculatedSha256": "deae26fbf56b1a5e5e7f5931b327c61ab7dbfae1e1e2b392458843fcf018587c",
+  "conversionLog": "convert /var/folders/t4/5jpgr2kj5ygcf_9jq59b0ykm0000gn/T/opensheet-reader-lEPO8b/semantics.xlsx as a Calc document -> /private/var/folders/t4/5jpgr2kj5ygcf_9jq59b0ykm0000gn/T/opensheet-reader-lEPO8b/recalculated/semantics.xlsx using filter : Calc MS Excel 2007 XML",
+  "observations": [
+    {
+      "expression": "PRODUCT(5,15,30)",
+      "tag": "numeric-aggregation",
+      "expected": 2250,
+      "actual": 2250,
+      "agrees": true,
+      "readerFormula": "PRODUCT(5,15,30)"
+    },
+    {
+      "expression": "PRODUCT(A1:A5)",
+      "tag": "numeric-aggregation",
+      "expected": 2,
+      "actual": 2,
+      "agrees": true,
+      "readerFormula": "PRODUCT(A1:A5)"
+    },
+    {
+      "expression": "PRODUCT(A5:A1,3)",
+      "tag": "numeric-aggregation",
+      "expected": 6,
+      "actual": 6,
+      "agrees": true,
+      "readerFormula": "PRODUCT(A5:A1,3)"
+    },
+    {
+      "expression": "PRODUCT(A1,A2,A4)",
+      "tag": "numeric-aggregation",
+      "expected": 0,
+      "actual": 1,
+      "agrees": false,
+      "readerFormula": "PRODUCT(A1,A2,A4)"
+    },
+    {
+      "expression": "PRODUCT(TRUE,\"3\",-2)",
+      "tag": "numeric-aggregation",
+      "expected": -6,
+      "actual": {
+        "error": "#VALUE!"
+      },
+      "agrees": false,
+      "readerFormula": "PRODUCT(TRUE(),\"3\",-2)"
+    },
+    {
+      "expression": "PRODUCT(FALSE,9)",
+      "tag": "numeric-aggregation",
+      "expected": 0,
+      "actual": 0,
+      "agrees": true,
+      "readerFormula": "PRODUCT(FALSE(),9)"
+    },
+    {
+      "expression": "PRODUCT(\"bad\",2)",
+      "tag": "numeric-aggregation",
+      "expected": {
+        "error": "#VALUE!"
+      },
+      "actual": {
+        "error": "#VALUE!"
+      },
+      "agrees": true,
+      "readerFormula": "PRODUCT(\"bad\",2)"
+    },
+    {
+      "expression": "PRODUCT(A1:A7)",
+      "tag": "numeric-aggregation",
+      "expected": {
+        "error": "#DIV/0!"
+      },
+      "actual": {
+        "error": "#DIV/0!"
+      },
+      "agrees": true,
+      "readerFormula": "PRODUCT(A1:A7)"
+    },
+    {
+      "expression": "PRODUCT(0,A6)",
+      "tag": "numeric-aggregation",
+      "expected": {
+        "error": "#DIV/0!"
+      },
+      "actual": {
+        "error": "#DIV/0!"
+      },
+      "agrees": true,
+      "readerFormula": "PRODUCT(0,A6)"
+    },
+    {
+      "expression": "PRODUCT(1e200,1e200)",
+      "tag": "numeric-aggregation",
+      "expected": {
+        "error": "#NUM!"
+      },
+      "actual": {
+        "error": "#NUM!"
+      },
+      "agrees": true,
+      "readerFormula": "PRODUCT(1E+200,1E+200)"
+    },
+    {
+      "expression": "PRODUCT(1e200,1e200,0)",
+      "tag": "numeric-aggregation",
+      "expected": 0,
+      "actual": 0,
+      "agrees": true,
+      "readerFormula": "PRODUCT(1E+200,1E+200,0)"
+    },
+    {
+      "expression": "PRODUCT(0,1e200,1e200)",
+      "tag": "numeric-aggregation",
+      "expected": 0,
+      "actual": {
+        "error": "#NUM!"
+      },
+      "agrees": false,
+      "readerFormula": "PRODUCT(0,1E+200,1E+200)"
+    },
+    {
+      "expression": "PRODUCT(2^900,2^900,2^-900)=2^900",
+      "tag": "numeric-aggregation",
+      "expected": true,
+      "actual": true,
+      "agrees": true,
+      "readerFormula": "PRODUCT(2^900,2^900,2^-900)=2^900"
+    },
+    {
+      "expression": "PRODUCT(2^-900,2^-900,2^900)=2^-900",
+      "tag": "numeric-aggregation",
+      "expected": true,
+      "actual": true,
+      "agrees": true,
+      "readerFormula": "PRODUCT(2^-900,2^-900,2^900)=2^-900"
+    },
+    {
+      "expression": "PRODUCT(5e-324,0.75)=5e-324",
+      "tag": "numeric-aggregation",
+      "expected": true,
+      "actual": true,
+      "agrees": true,
+      "readerFormula": "PRODUCT(5E-324,0.75)=5E-324"
+    },
+    {
+      "expression": "PRODUCT(5e-324,0.5)",
+      "tag": "numeric-aggregation",
+      "expected": 0,
+      "actual": 0,
+      "agrees": true,
+      "readerFormula": "PRODUCT(5E-324,0.5)"
+    },
+    {
+      "expression": "SUMSQ(3,4)",
+      "tag": "numeric-aggregation",
+      "expected": 25,
+      "actual": 25,
+      "agrees": true,
+      "readerFormula": "SUMSQ(3,4)"
+    },
+    {
+      "expression": "SUMSQ(A1:A5)",
+      "tag": "numeric-aggregation",
+      "expected": 4,
+      "actual": 5,
+      "agrees": false,
+      "readerFormula": "SUMSQ(A1:A5)"
+    },
+    {
+      "expression": "SUMSQ(A5:A1,-3)",
+      "tag": "numeric-aggregation",
+      "expected": 13,
+      "actual": 14,
+      "agrees": false,
+      "readerFormula": "SUMSQ(A5:A1,-3)"
+    },
+    {
+      "expression": "SUMSQ(A1,A2,A4)",
+      "tag": "numeric-aggregation",
+      "expected": 0,
+      "actual": 1,
+      "agrees": false,
+      "readerFormula": "SUMSQ(A1,A2,A4)"
+    },
+    {
+      "expression": "SUMSQ(TRUE,\"3\",2)",
+      "tag": "numeric-aggregation",
+      "expected": 14,
+      "actual": {
+        "error": "#VALUE!"
+      },
+      "agrees": false,
+      "readerFormula": "SUMSQ(TRUE(),\"3\",2)"
+    },
+    {
+      "expression": "SUMSQ(2,\"bad\")",
+      "tag": "numeric-aggregation",
+      "expected": {
+        "error": "#VALUE!"
+      },
+      "actual": {
+        "error": "#VALUE!"
+      },
+      "agrees": true,
+      "readerFormula": "SUMSQ(2,\"bad\")"
+    },
+    {
+      "expression": "SUMSQ(A1:A7)",
+      "tag": "numeric-aggregation",
+      "expected": {
+        "error": "#DIV/0!"
+      },
+      "actual": {
+        "error": "#DIV/0!"
+      },
+      "agrees": true,
+      "readerFormula": "SUMSQ(A1:A7)"
+    },
+    {
+      "expression": "SUMSQ(1/0,2)",
+      "tag": "numeric-aggregation",
+      "expected": {
+        "error": "#DIV/0!"
+      },
+      "actual": {
+        "error": "#DIV/0!"
+      },
+      "agrees": true,
+      "readerFormula": "SUMSQ(1/0,2)"
+    },
+    {
+      "expression": "SUMSQ(1e200)",
+      "tag": "numeric-aggregation",
+      "expected": {
+        "error": "#NUM!"
+      },
+      "actual": {
+        "error": "#NUM!"
+      },
+      "agrees": true,
+      "readerFormula": "SUMSQ(1E+200)"
+    },
+    {
+      "expression": "IFERROR(SUMSQ(1e200),99)",
+      "tag": "numeric-aggregation",
+      "expected": 99,
+      "actual": 99,
+      "agrees": true,
+      "readerFormula": "IFERROR(SUMSQ(1E+200),99)"
+    },
+    {
+      "expression": "IF(FALSE,PRODUCT(1e200,1e200),42)",
+      "tag": "numeric-aggregation",
+      "expected": 42,
+      "actual": 42,
+      "agrees": true,
+      "readerFormula": "IF(FALSE(),PRODUCT(1E+200,1E+200),42)"
+    }
+  ]
+}

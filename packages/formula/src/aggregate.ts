@@ -14,6 +14,8 @@ function directNumber(value: string | boolean): number | undefined {
 /** Constant-space accumulator shared by pure and Worker-backed calculation. */
 export class Aggregate {
   private sum = 0;
+  private product = 1;
+  private productExponent = 0;
   private count = 0;
   private present = 0;
   private min = Infinity;
@@ -31,10 +33,7 @@ export class Aggregate {
     if (value && typeof value === 'object' && ['#LIMIT!', '#CYCLE!'].includes(value.error))
       this.controlError ??= value;
     if (typeof value === 'number') {
-      this.sum += value;
-      this.count++;
-      this.min = Math.min(this.min, value);
-      this.max = Math.max(this.max, value);
+      this.addNumber(value);
     } else if (!referenced && (typeof value === 'string' || typeof value === 'boolean'))
       this.addDirect(value);
     if (this.name === 'AND' || this.name === 'OR' || this.name === 'XOR') {
@@ -49,16 +48,46 @@ export class Aggregate {
       }
     }
   }
+  private addNumber(value: number) {
+    this.count++;
+    if (this.name === 'PRODUCT') {
+      if (value === 0 || this.product === 0) {
+        this.product = 0;
+        return;
+      }
+      // Keep a signed significand and a separate binary exponent so a later factor
+      // can bring an intermediate result back into the representable range.
+      const exponent = Math.min(1023, Math.floor(Math.log2(Math.abs(value))));
+      this.product *= value / 2 ** exponent;
+      this.productExponent += exponent;
+      const magnitude = Math.abs(this.product);
+      if (magnitude >= 2) {
+        this.product /= 2;
+        this.productExponent++;
+      } else if (magnitude < 1) {
+        this.product *= 2;
+        this.productExponent--;
+      }
+    } else if (this.name === 'SUMSQ') {
+      this.sum += value * value;
+    } else {
+      this.sum += value;
+      this.min = Math.min(this.min, value);
+      this.max = Math.max(this.max, value);
+    }
+  }
+
   private addDirect(value: string | boolean) {
-    if (this.name === 'SUM' || this.name === 'MIN' || this.name === 'MAX') {
+    if (
+      this.name === 'SUM' ||
+      this.name === 'MIN' ||
+      this.name === 'MAX' ||
+      this.name === 'PRODUCT' ||
+      this.name === 'SUMSQ'
+    ) {
       const numeric = directNumber(value);
       if (numeric === undefined) this.error ??= { error: '#VALUE!' };
-      else {
-        this.sum += numeric;
-        this.count++;
-        this.min = Math.min(this.min, numeric);
-        this.max = Math.max(this.max, numeric);
-      }
+      else this.addNumber(numeric);
     } else if (
       this.name === 'AVERAGE' &&
       typeof value === 'string' &&
@@ -80,6 +109,16 @@ export class Aggregate {
     }
     if (this.name === 'MIN') return this.count ? this.min : 0;
     if (this.name === 'MAX') return this.count ? this.max : 0;
+    if (this.name === 'PRODUCT') {
+      if (!this.count || this.product === 0 || this.productExponent < -1075) return 0;
+      if (this.productExponent > 1023) return { error: '#NUM!' };
+      // Preserve the final rounding at half the smallest subnormal value.
+      const value =
+        this.productExponent === -1075
+          ? (this.product / 2) * Number.MIN_VALUE
+          : this.product * 2 ** this.productExponent;
+      return Number.isFinite(value) ? value || 0 : { error: '#NUM!' };
+    }
     if (this.name === 'AVERAGE' && !this.count) return { error: '#DIV/0!' };
     const result = this.name === 'AVERAGE' ? this.sum / this.count : this.sum;
     return Number.isFinite(result) ? result : { error: '#NUM!' };

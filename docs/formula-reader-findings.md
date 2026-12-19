@@ -1,5 +1,13 @@
 # Independent formula reader findings
 
+## Products and sums of squares (2026-12-20)
+
+The OpenSheet corpus checks scalar and range coercion, referenced errors, zero factors, final overflow and products whose intermediate values fall outside binary64. Browser tests exercise cross-sheet edits, undo, redo, reopen and XLSX export and reimport. [Formula fixtures](../tests/fixtures/formula-corpus.ts), [browser test](../tests/e2e/xlsx-numeric-aggregation.spec.ts).
+
+LibreOffice 26.8.2.2 matches 20 of 27 comparisons. Calc rejects the two mixed direct-argument cases containing numeric text. Four differences involve referenced logical values. Calc returns `#NUM!` for `PRODUCT(0,1e200,1e200)` and zero when the same zero comes last. Both engines propagate errors from referenced cells in the tested `SUMSQ` range. Microsoft's `SUMSQ` documentation says errors in a referenced range are ignored. Excel execution remains unverified. [Microsoft SUMSQ](https://support.microsoft.com/en-us/excel/functions/sumsq-function), [comparison report](../benchmarks/formula-reader-numeric-aggregation-2026-12-20-1900.json), [source XLSX](../benchmarks/formula-reader-numeric-aggregation-2026-12-20-1900.source.xlsx), [Calc save](../benchmarks/formula-reader-numeric-aggregation-2026-12-20-1900.recalculated.xlsx).
+
+After building, reproduce with `node scripts/formula-reader.mjs --tag=numeric-aggregation --soffice=/path/to/soffice --output=NEW.json`.
+
 ## Angle conversion and trigonometry (2026-12-13)
 
 The corpus covers radian and degree conversions, all four quadrants, both y-axis directions, signed zero on the negative x-axis, and the undefined angle at the origin. It also exercises inverse domains, conversion overflow, numeric coercion, error fallback and lazy branches. The browser regression checks cross-sheet edits, history, reopen, preserved XLSX formula names and recalculation after reimport. [Evaluator fixtures](../tests/fixtures/formula-corpus.ts), [browser test](../tests/e2e/xlsx-trigonometry.spec.ts).

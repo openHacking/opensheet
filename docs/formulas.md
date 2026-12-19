@@ -23,7 +23,7 @@ Unreleased 0.2.0-dev.0 development candidate. The [generated function reference]
 
 ## Text and boolean function profile
 
-The registry now contains 122 functions, including zero-argument `TRUE()`/`FALSE()` and `LEFT`, `RIGHT`, `MID`, `LEN`, `TRIM`, `UPPER`, `LOWER`, `PROPER`, `T`, `N`, `EXACT`, `NUMBERVALUE`, `UNICODE`, `UNICHAR`, `CLEAN`, `SUBSTITUTE`, `REPLACE`, `REPT`, `FIND`, `SEARCH`, `TEXTBEFORE`, `TEXTAFTER`, `CONCAT`, `TEXTJOIN`.
+The registry now contains 124 functions, including zero-argument `TRUE()`/`FALSE()` and `LEFT`, `RIGHT`, `MID`, `LEN`, `TRIM`, `UPPER`, `LOWER`, `PROPER`, `T`, `N`, `EXACT`, `NUMBERVALUE`, `UNICODE`, `UNICHAR`, `CLEAN`, `SUBSTITUTE`, `REPLACE`, `REPT`, `FIND`, `SEARCH`, `TEXTBEFORE`, `TEXTAFTER`, `CONCAT`, `TEXTJOIN`.
 
 - Character positions and lengths count Unicode code points, not UTF-16 units or grapheme clusters. Supplementary emoji count once; combining marks and variation selectors count separately. Legacy Excel compatibility modes may differ.
 - Text-producing functions cap output at 32,767 UTF-16 code units and return `#VALUE!` above that limit. `LEN` can inspect longer input. Range joins stream without retaining an item array, including empty ranges; work budgets still apply.
@@ -51,6 +51,12 @@ Boundary tests cover output overflow, Unicode, empty ranges, error fallback, Wor
 `PI()` returns binary64 π. `RADIANS` converts degrees to radians, and `DEGREES` converts back. `SIN`, `COS` and `TAN` take radians. `ASIN`, `ACOS`, `ATAN` and `ATAN2` return radians. The inverse sine and cosine accept inputs in the closed interval from −1 to 1 and return `#NUM!` outside it. `ATAN2(x,y)` takes the x-coordinate first and returns `#DIV/0!` at the origin. OpenSheet computes finite angles at binary64 precision and reports `#NUM!` if the conversion to degrees overflows. [Microsoft SIN](https://support.microsoft.com/en-us/excel/functions/sin-function), [ASIN](https://support.microsoft.com/en-us/excel/functions/asin-function), [ATAN2](https://support.microsoft.com/en-us/excel/functions/atan2-function).
 
 These functions use the existing scalar numeric coercion. They propagate input errors and return `#NUM!` for invalid real domains or exponential overflow. Exponential underflow follows binary64 and can return a subnormal value or zero. Results normalize negative zero. Both evaluators use the same implementation, and XLSX preserves standard function spellings and explicit empty argument slots. [Reader findings](formula-reader-findings.md#scalar-math-2026-12-13).
+
+## Numeric aggregation
+
+`PRODUCT` multiplies numbers, and `SUMSQ` adds their squares. Both coerce direct logical values and decimal numeric text. In references and ranges, both use numeric cells and skip blanks, text and logical cells. Errors propagate from direct arguments and referenced cells. Both return zero when there are no numeric inputs and `#NUM!` if a numeric result overflows. [Microsoft PRODUCT](https://support.microsoft.com/en-us/excel/functions/product-function), [Microsoft SUMSQ](https://support.microsoft.com/en-us/excel/functions/sumsq-function).
+
+`PRODUCT` keeps a binary64 significand and a separate exponent while streaming factors. A product can recover from intermediate overflow or underflow, and a zero factor returns zero when the inputs contain no errors. The final result rounds into binary64, including subnormal values. Both functions share the existing range traversal budget. [Reader evidence](formula-reader-findings.md#products-and-sums-of-squares-2026-12-20).
 
 ## Rounding and conditional profile
 
