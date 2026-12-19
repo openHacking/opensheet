@@ -1,5 +1,13 @@
 # Independent formula reader findings
 
+## Indexed scalar choices (2026-12-20)
+
+The `CHOOSE` corpus covers index coercion and truncation, invalid indexes, omitted choices, selected errors, references and skipped errors. Chromium, Firefox and WebKit verify recalculation after a cross-sheet edit, history, reopen and XLSX conversion, including compatibility review and recalculation after reimport. [Formula corpus](../tests/fixtures/formula-corpus.ts) · [Browser test](../tests/e2e/xlsx-choose.spec.ts).
+
+LibreOfficeDev 26.8.0.0.alpha0 agrees in 22 of 23 independent cases. For `SUM(CHOOSE(1,A3:A4,8))`, Calc sums the selected range to 2 and OpenSheet returns `#VALUE!`. Calc preserved the omitted argument slots and rewrote Boolean literals as `TRUE()` and `FALSE()`. XLSX import and export preserve the formulas and flag possible range operands. Excel desktop remains untested. [Comparison report](../benchmarks/formula-reader-choose-2026-12-20-1900.json) · [Source workbook](../benchmarks/formula-reader-choose-2026-12-20-1900.source.xlsx) · [Calc save](../benchmarks/formula-reader-choose-2026-12-20-1900.recalculated.xlsx).
+
+After building, reproduce with `node scripts/formula-reader.mjs --tag=choose --soffice=/path/to/soffice --output=NEW.json`.
+
 ## Scalar value and error types (2026-12-20)
 
 `TYPE` classifies evaluated scalar values, including formula results, and `ERROR.TYPE` identifies ordinary spreadsheet errors. Both propagate calculation exhaustion and circular references. The original local file fixture and its LibreOffice 26.8.2.2 save remain hash-pinned. Chromium, Firefox and WebKit calculate 4 for `Data!G1` in both workbooks. The Calc save has a cached 8 after writing the referenced Boolean as `TRUE()`. Browser tests verify the recalculated display, XLSX export and reimport, reload, and cross-sheet recalculation of `ERROR.TYPE` through edits and history. [Browser tests](../tests/e2e/local-file-review.spec.ts) · [Archived local file reader comparison](verification.md#local-file-review-round-trip-in-libreoffice-2026-12-03).

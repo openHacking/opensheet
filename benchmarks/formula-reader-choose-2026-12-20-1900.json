@@ -1,0 +1,234 @@
+{
+  "schemaVersion": 1,
+  "dateSystem": "1900",
+  "tags": [
+    "choose"
+  ],
+  "date": "2026-12-19T22:24:52.689Z",
+  "reader": "LibreOfficeDev 26.8.0.0.alpha0 2c87e51eeaa2b413ff4ae097b2705eea1995d8e5",
+  "sourceCommit": "af1dd937f0f8cc6d75ce1f0602bb6673cca302ca",
+  "sourceDirty": true,
+  "provenance": "Synthetic public formula corpus; expected results hand-authored, cached actual results produced by LibreOffice conversion, decoded by SheetJS. No OpenSheet-generated expected values.",
+  "fixtureSha256": "5d6a0ae3b64ef7fc0e708c5d8dad8ff2c573ad89e0309a9bbc6e4909173d37b3",
+  "sourceWorkbook": "formula-reader-choose-2026-12-20-1900.source.xlsx",
+  "sourceSha256": "a76828a1b3c779fa054dcefb0cc75f5d37edd253936e7831ab2161cbff5a1703",
+  "recalculatedWorkbook": "formula-reader-choose-2026-12-20-1900.recalculated.xlsx",
+  "recalculatedSha256": "eab0b1f261477626f5859bc99eec1a095205858fd077e21d20c1949961085c2a",
+  "conversionLog": "convert /var/folders/t4/5jpgr2kj5ygcf_9jq59b0ykm0000gn/T/opensheet-reader-l7Do5o/semantics.xlsx as a Calc document -> /private/var/folders/t4/5jpgr2kj5ygcf_9jq59b0ykm0000gn/T/opensheet-reader-l7Do5o/recalculated/semantics.xlsx using filter : Calc MS Excel 2007 XML",
+  "observations": [
+    {
+      "expression": "CHOOSE(2,10,20,30)",
+      "tag": "choose",
+      "expected": 20,
+      "actual": 20,
+      "agrees": true,
+      "readerFormula": "CHOOSE(2,10,20,30)"
+    },
+    {
+      "expression": "CHOOSE(2.75,10,20)",
+      "tag": "choose",
+      "expected": 20,
+      "actual": 20,
+      "agrees": true,
+      "readerFormula": "CHOOSE(2.75,10,20)"
+    },
+    {
+      "expression": "CHOOSE(\"2\",10,20)",
+      "tag": "choose",
+      "expected": 20,
+      "actual": 20,
+      "agrees": true,
+      "readerFormula": "CHOOSE(\"2\",10,20)"
+    },
+    {
+      "expression": "CHOOSE(TRUE,10,20)",
+      "tag": "choose",
+      "expected": 10,
+      "actual": 10,
+      "agrees": true,
+      "readerFormula": "CHOOSE(TRUE(),10,20)"
+    },
+    {
+      "expression": "CHOOSE(A3,10,20)",
+      "tag": "choose",
+      "expected": 20,
+      "actual": 20,
+      "agrees": true,
+      "readerFormula": "CHOOSE(A3,10,20)"
+    },
+    {
+      "expression": "CHOOSE(1,A4,\"text\")",
+      "tag": "choose",
+      "expected": 0,
+      "actual": 0,
+      "agrees": true,
+      "readerFormula": "CHOOSE(1,A4,\"text\")"
+    },
+    {
+      "expression": "CHOOSE(2,\"text\",\"\")",
+      "tag": "choose",
+      "expected": "",
+      "actual": "",
+      "agrees": true,
+      "readerFormula": "CHOOSE(2,\"text\",\"\")"
+    },
+    {
+      "expression": "CHOOSE(1,FALSE,2)",
+      "tag": "choose",
+      "expected": false,
+      "actual": false,
+      "agrees": true,
+      "readerFormula": "CHOOSE(1,FALSE(),2)"
+    },
+    {
+      "expression": "CHOOSE(2,10,,30)",
+      "tag": "choose",
+      "expected": 0,
+      "actual": 0,
+      "agrees": true,
+      "readerFormula": "CHOOSE(2,10,,30)"
+    },
+    {
+      "expression": "CHOOSE(3,10,20,)",
+      "tag": "choose",
+      "expected": 0,
+      "actual": 0,
+      "agrees": true,
+      "readerFormula": "CHOOSE(3,10,20,)"
+    },
+    {
+      "expression": "CHOOSE(2,1/0,\"safe\")",
+      "tag": "choose",
+      "expected": "safe",
+      "actual": "safe",
+      "agrees": true,
+      "readerFormula": "CHOOSE(2,1/0,\"safe\")"
+    },
+    {
+      "expression": "CHOOSE(1,1/0,\"safe\")",
+      "tag": "choose",
+      "expected": {
+        "error": "#DIV/0!"
+      },
+      "actual": {
+        "error": "#DIV/0!"
+      },
+      "agrees": true,
+      "readerFormula": "CHOOSE(1,1/0,\"safe\")"
+    },
+    {
+      "expression": "CHOOSE(1,8,A6)",
+      "tag": "choose",
+      "expected": 8,
+      "actual": 8,
+      "agrees": true,
+      "readerFormula": "CHOOSE(1,8,A6)"
+    },
+    {
+      "expression": "CHOOSE(A6,8,9)",
+      "tag": "choose",
+      "expected": {
+        "error": "#DIV/0!"
+      },
+      "actual": {
+        "error": "#DIV/0!"
+      },
+      "agrees": true,
+      "readerFormula": "CHOOSE(A6,8,9)"
+    },
+    {
+      "expression": "CHOOSE(0,10,20)",
+      "tag": "choose",
+      "expected": {
+        "error": "#VALUE!"
+      },
+      "actual": {
+        "error": "#VALUE!"
+      },
+      "agrees": true,
+      "readerFormula": "CHOOSE(0,10,20)"
+    },
+    {
+      "expression": "CHOOSE(-1.2,10,20)",
+      "tag": "choose",
+      "expected": {
+        "error": "#VALUE!"
+      },
+      "actual": {
+        "error": "#VALUE!"
+      },
+      "agrees": true,
+      "readerFormula": "CHOOSE(-1.2,10,20)"
+    },
+    {
+      "expression": "CHOOSE(3,10,20)",
+      "tag": "choose",
+      "expected": {
+        "error": "#VALUE!"
+      },
+      "actual": {
+        "error": "#VALUE!"
+      },
+      "agrees": true,
+      "readerFormula": "CHOOSE(3,10,20)"
+    },
+    {
+      "expression": "CHOOSE(\"bad\",10,20)",
+      "tag": "choose",
+      "expected": {
+        "error": "#VALUE!"
+      },
+      "actual": {
+        "error": "#VALUE!"
+      },
+      "agrees": true,
+      "readerFormula": "CHOOSE(\"bad\",10,20)"
+    },
+    {
+      "expression": "SUM(CHOOSE(2,5,7),3)",
+      "tag": "choose",
+      "expected": 10,
+      "actual": 10,
+      "agrees": true,
+      "readerFormula": "SUM(CHOOSE(2,5,7),3)"
+    },
+    {
+      "expression": "SUM(CHOOSE(1,A3:A4,8))",
+      "tag": "choose",
+      "expected": {
+        "error": "#VALUE!"
+      },
+      "actual": 2,
+      "agrees": false,
+      "readerFormula": "SUM(CHOOSE(1,A3:A4,8))"
+    },
+    {
+      "expression": "CHOOSE(2,A3:A4,8)",
+      "tag": "choose",
+      "expected": 8,
+      "actual": 8,
+      "agrees": true,
+      "readerFormula": "CHOOSE(2,A3:A4,8)"
+    },
+    {
+      "expression": "CHOOSE(1,)",
+      "tag": "choose",
+      "expected": 0,
+      "actual": 0,
+      "agrees": true,
+      "readerFormula": "CHOOSE(1,)"
+    },
+    {
+      "expression": "CHOOSE(,10,20)",
+      "tag": "choose",
+      "expected": {
+        "error": "#VALUE!"
+      },
+      "actual": {
+        "error": "#VALUE!"
+      },
+      "agrees": true,
+      "readerFormula": "CHOOSE(,10,20)"
+    }
+  ]
+}

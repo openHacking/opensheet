@@ -182,7 +182,7 @@ function mayYieldArray(node: AST): boolean {
   if (node.kind === 'unary') return mayYieldArray(node.value);
   return (
     node.kind === 'call' &&
-    ['IF', 'IFS', 'IFERROR', 'IFNA', 'SWITCH'].includes(node.name) &&
+    ['IF', 'IFS', 'IFERROR', 'IFNA', 'SWITCH', 'CHOOSE'].includes(node.name) &&
     node.args.some(mayYieldArray)
   );
 }
@@ -225,6 +225,34 @@ function switchInteropRisk(expression: string): boolean {
 }
 const switchInteropMessage =
   'SWITCH may compare mixed types and blanks or handle errors in case values differently across spreadsheet applications';
+
+function chooseInteropRisk(expression: string): boolean {
+  if (!/CHOOSE\s*\(/i.test(expression)) return false;
+  if (
+    ![...functionNames(expression)].some(
+      ({ name, start }) => name === 'CHOOSE' && isStandaloneFunction(expression, start),
+    )
+  )
+    return false;
+  let root: AST;
+  try {
+    root = parseNamedFormula(expression);
+  } catch {
+    return true;
+  }
+  const pending = [root];
+  while (pending.length) {
+    const node = pending.pop()!;
+    if (node.kind === 'call') {
+      if (node.name === 'CHOOSE' && node.args.some(mayYieldArray)) return true;
+      pending.push(...node.args);
+    } else if (node.kind === 'binary') pending.push(node.left, node.right);
+    else if (node.kind === 'unary') pending.push(node.value);
+  }
+  return false;
+}
+const chooseInteropMessage =
+  'OpenSheet CHOOSE requires a scalar index and returns a scalar. This formula may select or use a range.';
 
 function textDelimiterInteropRisk(expression: string): boolean {
   if (!/TEXT(?:BEFORE|AFTER)\s*\(/i.test(expression)) return false;
@@ -583,6 +611,14 @@ export function importCell(
       'approximated',
       address(row, col),
     );
+  if (formula && chooseInteropRisk(formula))
+    issue(
+      'XLSX_CHOOSE_IMPORT_INTEROP',
+      'scalar-choice-semantics',
+      chooseInteropMessage,
+      'approximated',
+      address(row, col),
+    );
   if (formula && textDelimiterInteropRisk(formula))
     issue(
       'XLSX_TEXT_DELIMITER_IMPORT_INTEROP',
@@ -799,6 +835,16 @@ export function exportCell(
         code: 'XLSX_SWITCH_EXPORT_INTEROP',
         feature: 'switch-semantics',
         message: switchInteropMessage,
+        action: 'approximated',
+        severity: 'warning',
+        sheetId: id,
+        address: address(row, col),
+      });
+    if (chooseInteropRisk(v.expression))
+      add(r, {
+        code: 'XLSX_CHOOSE_EXPORT_INTEROP',
+        feature: 'scalar-choice-semantics',
+        message: chooseInteropMessage,
         action: 'approximated',
         severity: 'warning',
         sheetId: id,

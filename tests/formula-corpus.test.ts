@@ -21,6 +21,37 @@ import {
 } from './fixtures/formula-corpus.js';
 
 describe('independent formula contract corpus', () => {
+  it('reads only the index and selected CHOOSE option in both evaluators', async () => {
+    const expression = 'CHOOSE(A1,B1,C1,D1)';
+    const read = vi.fn(({ column }) => {
+      if (column === 0) return 2.7;
+      if (column === 2) return 'Selected';
+      throw new Error('Unexpected read of an unselected option');
+    });
+    expect(evaluateFormula(parseFormula(expression), read)).toBe('Selected');
+    expect(read.mock.calls.map(([{ column }]) => column)).toEqual([0, 2]);
+
+    const readAsync = vi.fn(async (_sheet: string, rowId: number, columnId: number) => {
+      if (columnId === 4)
+        return { rowId, columnId, input: { type: 'formula' as const, expression } };
+      if (columnId === 0)
+        return { rowId, columnId, input: { type: 'number' as const, value: 2.7 } };
+      if (columnId === 2)
+        return { rowId, columnId, input: { type: 'string' as const, value: 'Selected' } };
+      throw new Error('Unexpected read of an unselected option');
+    });
+    const calculation = new AsyncCalculation(readAsync, () => undefined);
+    expect(await calculation.value('sheet', 0, 4)).toBe('Selected');
+    expect(readAsync.mock.calls.map(([, , column]) => column)).toEqual([4, 0, 2]);
+
+    const choices = Array.from({ length: 254 }, (_, index) => index + 1).join(',');
+    expect(evaluateFormula(parseFormula(`CHOOSE(254,${choices})`), () => null)).toBe(254);
+    expect(evaluateFormula(parseFormula(`CHOOSE(A1,${choices},255)`), read)).toEqual({
+      error: '#VALUE!',
+    });
+    expect(read).toHaveBeenCalledTimes(2);
+  });
+
   it('reads only the selector, tested keys and selected result in SWITCH', async () => {
     const expression = 'SWITCH(A1,B1,C1,D1,E1,F1)';
     const inputs = [2, 1, { error: '#CYCLE!' }, 2, 'Paid', { error: '#LIMIT!' }];

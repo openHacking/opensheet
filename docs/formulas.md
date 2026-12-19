@@ -23,7 +23,7 @@ Unreleased 0.2.0-dev.0 development candidate. The [generated function reference]
 
 ## Text and boolean function profile
 
-The registry now contains 134 functions, including zero-argument `TRUE()`/`FALSE()` and `LEFT`, `RIGHT`, `MID`, `LEN`, `TRIM`, `UPPER`, `LOWER`, `PROPER`, `T`, `N`, `EXACT`, `NUMBERVALUE`, `UNICODE`, `UNICHAR`, `CLEAN`, `SUBSTITUTE`, `REPLACE`, `REPT`, `FIND`, `SEARCH`, `TEXTBEFORE`, `TEXTAFTER`, `CONCAT`, `TEXTJOIN`.
+The registry now contains 135 functions, including zero-argument `TRUE()`/`FALSE()` and `LEFT`, `RIGHT`, `MID`, `LEN`, `TRIM`, `UPPER`, `LOWER`, `PROPER`, `T`, `N`, `EXACT`, `NUMBERVALUE`, `UNICODE`, `UNICHAR`, `CLEAN`, `SUBSTITUTE`, `REPLACE`, `REPT`, `FIND`, `SEARCH`, `TEXTBEFORE`, `TEXTAFTER`, `CONCAT`, `TEXTJOIN`.
 
 - Character positions and lengths count Unicode code points, not UTF-16 units or grapheme clusters. Supplementary emoji count once; combining marks and variation selectors count separately. Legacy Excel compatibility modes may differ.
 - Text-producing functions cap output at 32,767 UTF-16 code units and return `#VALUE!` above that limit. `LEN` can inspect longer input. Range joins stream without retaining an item array, including empty ranges; work budgets still apply.
@@ -93,6 +93,8 @@ These functions use scalar numeric coercion, reject negative inputs and truncate
 `TYPE` returns 1 for numbers and blank cells, 2 for text (including empty text), 4 for logical values and 16 for spreadsheet errors. A reference to a formula uses the calculated result. `ERROR.TYPE` returns 1–8 for `#NULL!`, `#DIV/0!`, `#VALUE!`, `#REF!`, `#NAME?`, `#NUM!`, `#N/A` and `#GETTING_DATA`, respectively. It returns `#N/A` for a non-error or unlisted error. Both functions propagate `#LIMIT!` and `#CYCLE!`, and reject range arguments with `#VALUE!`. Array and compound data types remain outside the current formula profile. [Microsoft TYPE](https://support.microsoft.com/en-au/excel/functions/type-function), [Microsoft ERROR.TYPE](https://support.microsoft.com/en-us/excel/functions/error-type-function).
 
 Sources consulted on 2026-10-23: [ROUNDUP](https://support.microsoft.com/en-us/excel/functions/roundup-function), [ROUNDDOWN](https://support.microsoft.com/en-us/excel/functions/rounddown-function), [MOD](https://support.microsoft.com/en-us/excel/functions/mod-function), [IFNA](https://support.microsoft.com/en-us/excel/functions/ifna-function), and [IFS](https://support.microsoft.com/en-us/excel/functions/ifs-function). The formula corpus includes their basic examples and separate explicit profile/boundary cases. Tests additionally cover subnormal/extreme exponents, signed integer remainder identities, and pure/Worker branch read isolation.
+
+`CHOOSE(index_num, value1, …)` accepts up to 254 scalar choices. It coerces the index to a number and truncates it toward zero. An index outside the one-based list returns `#VALUE!`. Only the selected choice is evaluated. An omitted choice or blank cell reference returns zero when selected. Errors in the index or selected choice propagate. Array selectors and range-valued choices remain outside the calculation profile. XLSX preserves formula text and flags detectable range operands. [Microsoft CHOOSE](https://support.microsoft.com/en-us/excel/functions/choose-function) · [Independent reader findings](formula-reader-findings.md#indexed-scalar-choices-2026-12-20).
 
 ## Date profile
 

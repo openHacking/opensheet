@@ -43,6 +43,7 @@ Generated from the runtime function registry by `pnpm formula:docs` after buildi
 | IFNA | `IFNA(value, fallback)` | 2–2 | lazy | Evaluate fallback only for the NA error. |
 | IFS | `IFS(test, value, ...)` | 2–254 (additional pairs) | lazy | Evaluate pairs in order and return the first matching scalar value; no match returns NA. |
 | SWITCH | `SWITCH(expression, value, result, ...)` | 3–254 | switch | Return the first matching result or an optional final default. No match without a default returns NA. |
+| CHOOSE | `CHOOSE(index_num, value1, [value2], ...)` | 2–255 | switch | Select and evaluate one scalar choice by its one-based, truncated index. |
 | DATE | `DATE(year, month, day)` | 3–3 | scalar | Construct a serial in the workbook date system, normalizing month/day overflow. |
 | DATEVALUE | `DATEVALUE(date_text)` | 1–1 | scalar | Convert an ISO date or local date-time string to a whole workbook date serial. |
 | YEAR | `YEAR(serial)` | 1–1 | scalar | Gregorian year in the workbook date system. |

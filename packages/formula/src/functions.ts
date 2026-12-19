@@ -31,6 +31,7 @@ const definitionsInput: ReadonlyArray<
     description: string,
     options?: {
       allowEmptyOptionalArguments?: true;
+      emptyArgumentStart?: number;
       emptyOptionalArgumentDefault?: number;
       repeatPair?: true;
       repeatParameters?: 2;
@@ -242,6 +243,15 @@ const definitionsInput: ReadonlyArray<
     'switch',
     'Return the first matching result or an optional final default. No match without a default returns NA.',
     { repeatParameters: 2 },
+  ],
+  [
+    'CHOOSE',
+    2,
+    255,
+    'CHOOSE(index_num, value1, [value2], ...)',
+    'switch',
+    'Select and evaluate one scalar choice by its one-based, truncated index.',
+    { allowEmptyOptionalArguments: true, emptyArgumentStart: 0 },
   ],
   [
     'DATE',
@@ -813,10 +823,11 @@ export function emptyOptionalArgumentValue(name: string): number | null {
 }
 export function acceptsOmittedArgument(name: string, index: number): boolean {
   const definition = definitions.get(name);
+  const options = functionOptions.get(name);
   return (
     !!definition &&
-    functionOptions.get(name)?.allowEmptyOptionalArguments === true &&
-    index >= definition.minArgs &&
+    options?.allowEmptyOptionalArguments === true &&
+    index >= (options.emptyArgumentStart ?? definition.minArgs) &&
     index < definition.maxArgs
   );
 }

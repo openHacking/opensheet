@@ -1,4 +1,4 @@
-import { checked, compareTypedScalars } from './coercion.js';
+import { checked, compareTypedScalars, number } from './coercion.js';
 import { fail } from './errors.js';
 import type { AST, FormulaValue } from './types.js';
 
@@ -7,6 +7,11 @@ export function* switchValue(
   args: AST[],
   textWork: { remaining: number },
 ): Generator<AST, FormulaValue, FormulaValue> {
+  if (_name === 'CHOOSE') {
+    const index = Math.trunc(number(yield args[0]));
+    if (index < 1 || index >= args.length) return fail();
+    return (yield args[index]) ?? 0;
+  }
   const expression = checked(yield args[0]);
   for (let index = 1; index + 1 < args.length; index += 2) {
     const candidate = yield args[index];

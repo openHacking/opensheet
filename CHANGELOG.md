@@ -12,6 +12,7 @@ This candidate is not a stable release and has not been published to npm. Review
 - Expand formula functions and documented coercion, error, date, lookup and reference behavior; retain explicit limits and documented differences from other spreadsheet applications.
 - Calculate factorials and unordered selections with `FACT`, `FACTDOUBLE`, `COMBIN` and `COMBINA`. XLSX conversion reports potential differences in how readers evaluate `COMBINA`.
 - Classify scalar values and spreadsheet errors with `TYPE` and `ERROR.TYPE`. The local file review recalculates the type of a formula result after import.
+- Select a scalar result by position with `CHOOSE`. Only the selected choice is evaluated, and XLSX conversion flags potentially range-valued arguments.
 - Add native file verification, binary and JSON streaming, safer import boundaries, compatibility reporting and additional XLSX metadata handling.
 - Preserve very hidden worksheets through native backups and XLSX round trips. The editor’s show menu lists ordinary hidden worksheets.
 - Save worksheet zoom independently of the editor session’s temporary scale. Native backups and supported XLSX views retain the setting.
