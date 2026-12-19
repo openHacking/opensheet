@@ -1,5 +1,13 @@
 # Verification
 
+## Browser process termination during worksheet rule updates (2026-12-20)
+
+One transaction writes values on two storage pages, raises a rejecting validation threshold, and replaces a numeric conditional format with one that reads a cross-sheet total. Reopening checks the complete data range, the total and its formula, both rule records and the effective styles at the edited cells. The new threshold rejects a value that the restored rule accepts after undo. [Browser test](../tests/e2e/worksheet-rules-browser-crash.spec.ts).
+
+Chromium, Firefox and WebKit restart the same macOS profile after the first staged page commits, during head publication, after head commit with obsolete records still present, before the acknowledgement, and after the acknowledgement. Early crashes recover byte-identical stores, including the previous redo branch, and a retry commits the update. Later crashes recover both staged pages and both rule updates, and discard the obsolete redo branch. Recovery verifies the size ledger and reads the old and new values, rules and effective styles again through undo and redo. This covers browser process termination on macOS. Physical power loss and Windows remain open.
+
+All 36 related browser cases passed, including 15 new process-crash cases. An acknowledged control deliberately omitted the validation update while still committing the two pages and the conditional format. The recovered-state assertion detected the old threshold. Reproduce the browser crash suite with `pnpm exec playwright test tests/e2e/worksheet-rules-browser-crash.spec.ts --workers=3`.
+
 ## Visible-cell replacement from Find (2026-12-20)
 
 Replace inherits Include hidden cells when Find contains a query. A standalone replacement still starts with hidden cells included. Switching the checkbox clears an existing preview. Preview and commit both respect the captured range and apply Find's visibility rules to literal text inputs. A merged anchor can match when its rectangle is partly visible. The fixture verifies that an entirely hidden or filtered cell and a formula result stay untouched.
