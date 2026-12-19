@@ -3,6 +3,7 @@ import { validateSearchArguments, validateSearchRange } from './search-validatio
 import { validateScanRange } from './scan-range.js';
 import { validateNavigationArguments } from './navigation-validation.js';
 import { fillDirection } from './fill-direction.js';
+import { formatValue } from './format.js';
 import {
   encodeWorkbookFile,
   encodeFileCells,
@@ -44,6 +45,7 @@ import {
   LIMITS,
   key,
   OpenSheetError,
+  scalarValue,
   uid,
   type CellRecord,
   type CellInput,
@@ -971,14 +973,20 @@ export class Workbook {
   peekValue(sheet: string, row: number, column: number): CellValue {
     const sh = this.sheetData(sheet);
     const data = this.cache.get(blockAddress(sheet, row, column));
-    return data
-      ? (data.calculated[key(sh.rowOrder[row], sh.columnOrder[column])] ?? null)
-      : { error: '#LOADING' };
+    if (!data) return { error: '#LOADING' };
+    const address = key(sh.rowOrder[row], sh.columnOrder[column]);
+    return data.calculated[address] ?? this.plainViewportValue(data.cells[address]);
   }
   peekDisplay(sheet: string, row: number, column: number) {
     const sh = this.sheetData(sheet);
     const data = this.cache.get(blockAddress(sheet, row, column));
-    return data ? (data.display[key(sh.rowOrder[row], sh.columnOrder[column])] ?? '') : '…';
+    if (!data) return '…';
+    const address = key(sh.rowOrder[row], sh.columnOrder[column]);
+    return data.display[address] ?? formatValue(this.plainViewportValue(data.cells[address]));
+  }
+  private plainViewportValue(cell?: CellRecord): CellValue {
+    const input = cell?.input;
+    return input && input.type !== 'formula' && input.type !== 'error' ? scalarValue(input) : null;
   }
   private async readCellData(sheet: string, row: number, column: number, values: boolean) {
     const revision = this.revision;

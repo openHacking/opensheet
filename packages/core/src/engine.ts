@@ -2286,6 +2286,7 @@ export class Engine {
     visit: RangeCellVisitor,
     timing?: ReadTiming,
     expectedRevision?: number,
+    omitPlainDisplay = false,
   ) {
     assert(
       expectedRevision === undefined || expectedRevision === this.head.revision,
@@ -2331,6 +2332,20 @@ export class Engine {
         let value: CellValue | undefined;
         let text: string | undefined;
         if (values) {
+          const format = render
+            ? (cell?.numberFormat ??
+              this.metadata.snapshot.styles[cell?.styleId ?? '']?.numberFormat)
+            : undefined;
+          // The viewport cache can derive plain values and displays from immutable input.
+          if (
+            omitPlainDisplay &&
+            !format &&
+            cell?.input.type !== 'formula' &&
+            cell?.input.type !== 'error'
+          ) {
+            visit(row, column, rowId, columnId, cell, undefined, undefined);
+            continue;
+          }
           if (cell?.input.type === 'formula') {
             if (!calculate) {
               if (timing)
@@ -2356,12 +2371,7 @@ export class Engine {
                     cell.numberFormat,
                     this.metadata.snapshot.dateSystem,
                   ) + ' †'
-                : formatValue(
-                    value,
-                    cell?.numberFormat ??
-                      this.metadata.snapshot.styles[cell?.styleId ?? '']?.numberFormat,
-                    this.metadata.snapshot.dateSystem,
-                  );
+                : formatValue(value, format, this.metadata.snapshot.dateSystem);
         }
         visit(row, column, rowId, columnId, cell, value, text);
       }
@@ -2374,6 +2384,7 @@ export class Engine {
     render = true,
     timing?: ReadTiming,
     expectedRevision?: number,
+    omitPlainDisplay = false,
   ) {
     const cells: Record<string, CellRecord> = {},
       calculated: Record<string, CellValue> = {},
@@ -2397,6 +2408,7 @@ export class Engine {
       },
       timing,
       expectedRevision,
+      omitPlainDisplay,
     );
     return { sheetId, range, cells, calculated, display, revision: this.head.revision };
   }

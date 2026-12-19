@@ -220,6 +220,7 @@ export function serveWorker(scope: {
                 true,
                 readTiming,
                 args[4],
+                args[3] === 'viewport',
               );
               break;
             case 'execute':
