@@ -19,28 +19,59 @@ export async function runLazyRuntime(
 import './lazy.js';
 try {
   const app = window.api.createOpenSheet({container:'#root'});
-  const book = await app.createWorkbook({sheets:[{name:'Data',rows:5,columns:4}]});
+  const book = await app.createWorkbook({sheets:[{name:'Data',rows:96,columns:48}]});
   const sheet = book.getSheets()[0];
+  await sheet.insertRows(64,16);
+  await sheet.insertColumns(32,16);
   await sheet.range('A1:B1').setValues([[6,8]]);
   await sheet.range('C1:D1').setFormulas([['A1+B1','QUOTIENT(0.3,0.1)']]);
-  await sheet.range('A2:B2').setFormulas([['GCD(A1:B1)','LCM(A1:B1)']]);
+  await sheet.range('A2:D2').setFormulas([['GCD(A1:B1)','LCM(A1:B1)','ADDRESS(A1,B1,2)','CHOOSE(2,9,)']]);
+  await sheet.range('A3:A5').setValues([['draft'],['draft'],['draft']]);
+  await sheet.setRowHidden(3,true);
+  const scope = sheet.range('A3:A5').bounds;
+  const preview = {
+    visible: (await book.previewReplaceText(sheet.id,'draft','ready',{range:scope,visibleOnly:true})).cells,
+    all: (await book.previewReplaceText(sheet.id,'draft','ready',{range:scope})).cells,
+  };
+  await book.replaceText(sheet.id,'draft','ready',scope,{visibleOnly:true});
+  await sheet.range('AW81').setFormulas([['C1*2']]);
+  await sheet.range('BL96').setValues([[0]]);
   await sheet.setHeadersVisible(false);
   await sheet.setFreeze(1,1);
   await sheet.setViewZoom(135);
   await app.ready();
-  window.demo = {app,book};
   const readState = async (book) => {
     const sheet = book.getSheets()[0];
+    const data = book.sheetData(sheet.id);
+    const bounds = sheet.range('AG65:BL96').bounds;
+    await book.prefetch(sheet.id,bounds);
+    let loaded = 0;
+    let occupied = 0;
+    for (let row = bounds.startRow; row < bounds.endRow; row++) {
+      for (let column = bounds.startColumn; column < bounds.endColumn; column++) {
+        if (book.isLoaded(sheet.id,row,column)) loaded++;
+        if (book.peekCell(sheet.id,row,column)) occupied++;
+      }
+    }
     return {
       values: await sheet.range('A1:D2').getValues(),
+      replaced: await sheet.range('A3:A5').getValues(),
+      viewport: {
+        loaded, occupied,
+        first: book.peekValue(sheet.id,bounds.startRow,bounds.startColumn),
+        stored: book.peekValue(sheet.id,80,48),
+        last: book.peekValue(sheet.id,bounds.endRow - 1,bounds.endColumn - 1),
+      },
       view: {
         headersVisible: sheet.getHeadersVisible(),
-        freeze: book.sheetData(sheet.id).freeze,
+        freeze: data.freeze,
+        rowHidden: data.rows[data.rowOrder[3]]?.hidden === true,
         savedZoom: sheet.getViewZoom(),
         gridZoom: app.getGrid().getZoom(),
       },
     };
   };
+  window.demo = {app,book,preview,readState};
   document.querySelector('#convert').onclick = async () => {
     try {
       const {fromSheetJSWithRules,writeXlsx,XLSX} = await window.api.loadXlsx();
@@ -48,8 +79,8 @@ try {
       if (!report.issues.some(({code}) => code === 'XLSX_SCREEN_HEADERS_EXPORTED') ||
           report.summary.dropped || report.summary.blocked)
         throw Error('The XLSX writer did not preserve the worksheet view');
-      const parsed = XLSX.read(bytes,{type:'array',sheetStubs:true,bookFiles:true});
-      const formulas = ['C1','D1','A2','B2'].map(address => parsed.Sheets.Data[address]?.f);
+      const parsed = XLSX.read(bytes,{type:'array',sheetStubs:true,cellStyles:true,bookFiles:true});
+      const formulas = ['C1','D1','A2','B2','C2','D2','AW81'].map(address => parsed.Sheets.Data[address]?.f);
       const imported = fromSheetJSWithRules(parsed,{unsupported:'strict'});
       await app.load(imported.file);
       const next = app.getWorkbook();
@@ -165,7 +196,8 @@ try {
         const before = await page.evaluate(async () => {
           if (document.body.dataset.error) throw Error(document.body.dataset.error);
           return {
-            values: await window.demo.book.getSheets()[0].range('A1:D2').getValues(),
+            ...(await window.demo.readState(window.demo.book)),
+            preview: window.demo.preview,
             height: document.querySelector('.opensheet').getBoundingClientRect().height,
             stylesheets: document.querySelectorAll('link[rel=stylesheet]').length,
           };
@@ -202,20 +234,25 @@ try {
         const xlsxPaths = xlsxOutputs.map((file) => prefix + basename(file));
         const values = [
           [6, 8, 14, 3],
-          [2, 24, null, null],
+          [2, 24, 'H$6', 0],
         ];
         const state = {
           values,
+          replaced: [['ready'], ['draft'], ['ready']],
+          viewport: { loaded: 1024, occupied: 2, first: null, stored: 28, last: 0 },
           view: {
             headersVisible: false,
             freeze: { rows: 1, columns: 1 },
+            rowHidden: true,
             savedZoom: 135,
             gridZoom: 1.35,
           },
         };
-        assert.deepEqual(before.values, values);
-        assert.equal(before.height, 500);
-        assert.equal(before.stylesheets, 1);
+        const { height, stylesheets, preview, ...beforeState } = before;
+        assert.deepEqual(beforeState, state);
+        assert.deepEqual(preview, { visible: 2, all: 3 });
+        assert.equal(height, 500);
+        assert.equal(stylesheets, 1);
         assert.ok(beforeRequests.includes(prefix + 'engine.worker.js'));
         assert.ok(
           xlsxPaths.every((path) => !beforeRequests.includes(path)),
@@ -237,6 +274,9 @@ try {
             'QUOTIENT(0.3,0.1)',
             'GCD(A1:B1)',
             'LCM(A1:B1)',
+            'ADDRESS(A1,B1,2)',
+            'CHOOSE(2,9,)',
+            'C1*2',
           ]);
           assert.deepEqual(converted.restored, state);
           assert.deepEqual(converted.reopened, state);

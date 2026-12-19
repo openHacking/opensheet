@@ -194,6 +194,12 @@ Bundling and rehearsal verify the archives named inside each report. The API rep
 
 Signing, cross-platform comparison of this commit and release approval are separate release steps.
 
+## Release rehearsal with scoped replacement (2026-12-20)
+
+Two clean macOS arm64 builds of package source commit `0da9653` matched all ten installed archives. The TypeScript and generated schema checks, reviewed API comparison, 0.1.1 upgrade and rollback, and all 27 installed browser cases passed. The updated strict-CSP consumer checks `ADDRESS` and `CHOOSE` results, two visible replacements with the hidden row preserved, and a sparse viewport with all 1,024 positions loaded. Each browser performs two XLSX round trips and reopens the imported workbook. The consumer reads XLSX row metadata with SheetJS's `cellStyles` option, as the playground does. [Archive hashes and observed results](../benchmarks/release-evidence-0da9653-2026-12-20.json).
+
+The relocated bundle retained 15 evidence files. All ten archives passed the offline npm dry run. Both read-only registry checks found all candidate versions absent and zero tag conflicts. Changing one byte in a temporary copy of the adapter archive triggered a SHA-256 mismatch before the test's npm command could run. The rehearsal covers one host. [Reproduction](#bundled-release-evidence-2026-12-05).
+
 ## Release rehearsal with worksheet views (2026-12-20)
 
 Two fresh macOS arm64 builds from package source commit `7a77d07` matched all ten installed archives. The updated lazy XLSX browser fixture passed twice per engine under strict CSP, retaining the saved formulas, calculated integers, hidden headings and frozen panes through import and reopen. The installed API comparison, historical upgrades and all 27 installed browser consumer cases passed.

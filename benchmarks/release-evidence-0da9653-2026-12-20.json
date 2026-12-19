@@ -1,0 +1,411 @@
+{
+  "packageSourceCommit": "0da96534ef9cc4280fa6c55c2c4234535811ec8d",
+  "candidateVersion": "0.2.0-dev.0",
+  "checkedAt": "2026-12-19T23:12:33.875Z",
+  "platform": "darwin",
+  "arch": "arm64",
+  "node": "v22.19.0",
+  "pnpm": "10.22.0",
+  "builds": {
+    "matchingCleanRuns": 2,
+    "source": {
+      "files": 254,
+      "sha256": "72e730e98eef3a96b31baafc114e95e5fed380ba065bf0a66418f3e8ff204bab"
+    }
+  },
+  "installedContract": {
+    "packages": 10,
+    "typescript": "passed",
+    "schemaVersions": [
+      3,
+      4,
+      5,
+      6
+    ],
+    "commands": 43,
+    "sheetMethods": 21,
+    "manifestSha256": "b6961276764e2426b88f1bd34d5c15a9e24a22520855b85e9cb7c03a0ba325cd"
+  },
+  "reviewedAPI": {
+    "file": "api-surface-0.1.1-to-0.2.0-dev.0-2026-12-20-visible-replace.json",
+    "sha256": "f30490f0dd65df1c39e2a82f3258a0112e8b0ff00e9623152dbf3b0d53568d62",
+    "publishedBaseline": "0.1.1",
+    "matched": true
+  },
+  "historicalUpgradeBrowsers": [
+    "chromium",
+    "firefox",
+    "webkit"
+  ],
+  "browserConsumerCases": {
+    "framework": 18,
+    "esbuild": 3,
+    "vite": 3,
+    "lazy-xlsx": 3
+  },
+  "lazyXlsx": {
+    "strictCsp": true,
+    "roundTripsPerBrowser": 2,
+    "harnessSha256": {
+      "bundle-runtime.mjs": "1f776e8e24f73f3ead474ae412bf7e03894678173f4ad6ce32ee5fa4a5d24fa7",
+      "bundle-breakdown.mjs": "3564373823ee4b4d3f8626aec321694a341a3315cee245a75ecbd8e902b2eb1d"
+    },
+    "runtimeSha256": "b2e8040fe5273a5f0d1f992ac71ec0c23c6a3b34da8c13249b827ce1a46e158e",
+    "results": [
+      {
+        "engine": "chromium",
+        "browser": "153.0.8010.12",
+        "preview": {
+          "visible": 2,
+          "all": 3
+        },
+        "beforeViewport": {
+          "loaded": 1024,
+          "occupied": 2,
+          "first": null,
+          "stored": 28,
+          "last": 0
+        },
+        "reopened": {
+          "values": [
+            [
+              6,
+              8,
+              14,
+              3
+            ],
+            [
+              2,
+              24,
+              "H$6",
+              0
+            ]
+          ],
+          "replaced": [
+            [
+              "ready"
+            ],
+            [
+              "draft"
+            ],
+            [
+              "ready"
+            ]
+          ],
+          "viewport": {
+            "loaded": 1024,
+            "occupied": 2,
+            "first": null,
+            "stored": 28,
+            "last": 0
+          },
+          "view": {
+            "headersVisible": false,
+            "freeze": {
+              "rows": 1,
+              "columns": 1
+            },
+            "rowHidden": true,
+            "savedZoom": 135,
+            "gridZoom": 1.35
+          }
+        },
+        "formulas": [
+          "A1+B1",
+          "QUOTIENT(0.3,0.1)",
+          "GCD(A1:B1)",
+          "LCM(A1:B1)",
+          "ADDRESS(A1,B1,2)",
+          "CHOOSE(2,9,)",
+          "C1*2"
+        ]
+      },
+      {
+        "engine": "firefox",
+        "browser": "155.0",
+        "preview": {
+          "visible": 2,
+          "all": 3
+        },
+        "beforeViewport": {
+          "loaded": 1024,
+          "occupied": 2,
+          "first": null,
+          "stored": 28,
+          "last": 0
+        },
+        "reopened": {
+          "values": [
+            [
+              6,
+              8,
+              14,
+              3
+            ],
+            [
+              2,
+              24,
+              "H$6",
+              0
+            ]
+          ],
+          "replaced": [
+            [
+              "ready"
+            ],
+            [
+              "draft"
+            ],
+            [
+              "ready"
+            ]
+          ],
+          "viewport": {
+            "loaded": 1024,
+            "occupied": 2,
+            "first": null,
+            "stored": 28,
+            "last": 0
+          },
+          "view": {
+            "headersVisible": false,
+            "freeze": {
+              "rows": 1,
+              "columns": 1
+            },
+            "rowHidden": true,
+            "savedZoom": 135,
+            "gridZoom": 1.35
+          }
+        },
+        "formulas": [
+          "A1+B1",
+          "QUOTIENT(0.3,0.1)",
+          "GCD(A1:B1)",
+          "LCM(A1:B1)",
+          "ADDRESS(A1,B1,2)",
+          "CHOOSE(2,9,)",
+          "C1*2"
+        ]
+      },
+      {
+        "engine": "webkit",
+        "browser": "26.6",
+        "preview": {
+          "visible": 2,
+          "all": 3
+        },
+        "beforeViewport": {
+          "loaded": 1024,
+          "occupied": 2,
+          "first": null,
+          "stored": 28,
+          "last": 0
+        },
+        "reopened": {
+          "values": [
+            [
+              6,
+              8,
+              14,
+              3
+            ],
+            [
+              2,
+              24,
+              "H$6",
+              0
+            ]
+          ],
+          "replaced": [
+            [
+              "ready"
+            ],
+            [
+              "draft"
+            ],
+            [
+              "ready"
+            ]
+          ],
+          "viewport": {
+            "loaded": 1024,
+            "occupied": 2,
+            "first": null,
+            "stored": 28,
+            "last": 0
+          },
+          "view": {
+            "headersVisible": false,
+            "freeze": {
+              "rows": 1,
+              "columns": 1
+            },
+            "rowHidden": true,
+            "savedZoom": 135,
+            "gridZoom": 1.35
+          }
+        },
+        "formulas": [
+          "A1+B1",
+          "QUOTIENT(0.3,0.1)",
+          "GCD(A1:B1)",
+          "LCM(A1:B1)",
+          "ADDRESS(A1,B1,2)",
+          "CHOOSE(2,9,)",
+          "C1*2"
+        ]
+      }
+    ]
+  },
+  "relocatedBundle": {
+    "manifestSha256": "712175cda12cee563cf883b9f6cb8d81030da209d616bda197eca219c9a1c54e",
+    "checksumFileSha256": "cba4cd07eff0cb7a05d3a73eb61b7241340125826a627abcd4fcd94ed7a2ecfb",
+    "evidenceSha256": {
+      "api.json": "98b3f20d376f2b5ed4992f762c5762f5de787fc02ee2fbaedb439256e931d3e6",
+      "clean.json": "8faf48ef70cefe43ac05c06556246563e01f770801e01bd6d6f3245e58eefdcc",
+      "consumer-lock.yaml": "d4a5c5b68741a3db9ab6d4f04b03f9f43758c83fbfd0bff79904505d3ef3dba3",
+      "consumer.json": "afb4d3f9258a1a8b3ec73b5ab3377a6be78d236396934622b75900ee5eeba94e",
+      "esbuild.consumer-lock.yaml": "1d9291366ab61fd44c235adcf2f5742113a3288cc10d417397d1ba4e02d8b1bb",
+      "esbuild.json": "fa2d94cc593accdb51f4e66058e9535c1ae568dc68226d4554e2afd3b1909d45",
+      "framework.consumer-lock.yaml": "80f9d051122efaefbfdc85733a75a0c39c6411cb4672ab43756453a7ed4b625c",
+      "framework.json": "4260562dc6baa3e3bdff1dcf3390f3d339a17e4feeaf6e4abddd606625031870",
+      "historical.json": "09343e3fd443d99c52af39af8329a2df19e17ad33099a6f17615e4d99bd0741e",
+      "historical.new-consumer-lock.yaml": "823ccff173afbba2428cf3e1bcb61c261927cb3b3120f01de4bcb99e32f7b56b",
+      "historical.old-consumer-lock.yaml": "873f2e417e59b1be2e55b8f1ed403b94075948190de62c439ec6f84d4b9a83c0",
+      "lazy-xlsx.consumer-lock.yaml": "c1882601e82d594e3af07f950670bf0aa8ae0c6cf60921078e32a002e5480210",
+      "lazy-xlsx.json": "ec62ed49d584d0564af00e8aa54cc074d7a77a63339705a1dce826f1a16c7080",
+      "vite.consumer-lock.yaml": "5ea60ac1d2033ea965d7b09f8aac15a86ff56419503e898b550e61d33c705cd7",
+      "vite.json": "fae4157cdf997e7d5f24c30e253d7e375db6332ed3da1e5eee41b3f209f9c1e2"
+    },
+    "archives": [
+      {
+        "name": "@opensheetjs/adapter-sheetjs",
+        "version": "0.2.0-dev.0",
+        "file": "adapter-sheetjs.tgz",
+        "bytes": 252233,
+        "sha256": "24626b78decb6d2175fbead275857998a8467b7f1bb5138b1408b388cbfe0071"
+      },
+      {
+        "name": "@opensheetjs/core",
+        "version": "0.2.0-dev.0",
+        "file": "core.tgz",
+        "bytes": 389687,
+        "sha256": "b0377a242b4a94b8deb68207baa9b037b612d1290af591ccc38ee66a359a373d"
+      },
+      {
+        "name": "@opensheetjs/formats",
+        "version": "0.2.0-dev.0",
+        "file": "formats.tgz",
+        "bytes": 42112,
+        "sha256": "1136947aa72042d0396aea6a9e8af98ba4e49e0f56e5384f3df552db9abe560b"
+      },
+      {
+        "name": "@opensheetjs/formula",
+        "version": "0.2.0-dev.0",
+        "file": "formula.tgz",
+        "bytes": 82118,
+        "sha256": "dfbe97a99fa9aaa447766b7b275aca14221710021b3fd229d6594557e85a161d"
+      },
+      {
+        "name": "opensheet",
+        "version": "0.2.0-dev.0",
+        "file": "opensheet.tgz",
+        "bytes": 131149,
+        "sha256": "5dc2c4f43e54fb13b81d26c27604916d6f96ebfc5cc5c5e1ccae5d5d6e1b15d8"
+      },
+      {
+        "name": "@opensheetjs/plugin-sdk",
+        "version": "0.2.0-dev.0",
+        "file": "plugin-sdk.tgz",
+        "bytes": 17004,
+        "sha256": "81b04bf874e866cf1627a5a1c0a1b7156e04d94ed0b740ec220314b32803440f"
+      },
+      {
+        "name": "@opensheetjs/react",
+        "version": "0.2.0-dev.0",
+        "file": "react.tgz",
+        "bytes": 6682,
+        "sha256": "3b319e6605fe7673a9e03fbfd20219ad89753f1553f6af82429e771a02909668"
+      },
+      {
+        "name": "@opensheetjs/renderer",
+        "version": "0.2.0-dev.0",
+        "file": "renderer.tgz",
+        "bytes": 134368,
+        "sha256": "14829da074880c549e95c55b32fa22c6a9548f3f208f4107556577fab82fb79f"
+      },
+      {
+        "name": "@opensheetjs/testing",
+        "version": "0.2.0-dev.0",
+        "file": "testing.tgz",
+        "bytes": 7087,
+        "sha256": "09e06f1fd124af364f8a09cfa000a91faf49996f060ba3a6620742eabd126d5d"
+      },
+      {
+        "name": "@opensheetjs/vue",
+        "version": "0.2.0-dev.0",
+        "file": "vue.tgz",
+        "bytes": 6309,
+        "sha256": "22b4a292879d9a7f0a5cfc88b24b140646c7da2e741cbe7b0077980b46b8e1d2"
+      }
+    ]
+  },
+  "registry": {
+    "url": "https://registry.npmjs.org/",
+    "tag": "next",
+    "npm": "11.6.0",
+    "candidateVersionsAbsent": true,
+    "dryRunArchives": 10,
+    "baselineSha256": "22f4393b7bf8f59441ec316d8f39f6d5768c5768b009e0339a7870522c599953",
+    "recheckSha256": "fe6a52df9ef09287b0da6c153211104d7896d51339f74abce161efa1af1a344b",
+    "tagConflicts": [],
+    "observedTags": {
+      "@opensheetjs/formula": {
+        "latest": "0.1.1",
+        "next": null
+      },
+      "@opensheetjs/core": {
+        "latest": "0.1.1",
+        "next": null
+      },
+      "@opensheetjs/adapter-sheetjs": {
+        "latest": "0.1.1",
+        "next": null
+      },
+      "@opensheetjs/formats": {
+        "latest": "0.1.1",
+        "next": null
+      },
+      "@opensheetjs/plugin-sdk": {
+        "latest": "0.1.1",
+        "next": null
+      },
+      "@opensheetjs/renderer": {
+        "latest": "0.1.1",
+        "next": null
+      },
+      "opensheet": {
+        "latest": "0.1.1",
+        "next": null
+      },
+      "@opensheetjs/react": {
+        "latest": "0.1.1",
+        "next": null
+      },
+      "@opensheetjs/testing": {
+        "latest": "0.1.1",
+        "next": null
+      },
+      "@opensheetjs/vue": {
+        "latest": "0.1.1",
+        "next": null
+      }
+    }
+  },
+  "negativeControl": {
+    "alteredArchive": "adapter-sheetjs.tgz",
+    "error": "SHA-256 mismatch",
+    "npmInvoked": false
+  }
+}
