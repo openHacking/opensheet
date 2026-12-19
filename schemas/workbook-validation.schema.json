@@ -737,6 +737,9 @@
           "showFormulas": {
             "type": "boolean"
           },
+          "showZeros": {
+            "type": "boolean"
+          },
           "tabColor": {
             "type": "string",
             "minLength": 7,

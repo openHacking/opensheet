@@ -367,6 +367,15 @@ export function buildSheetJS(
         message: 'Worksheet formula view requires XLSX byte export',
         sheetId: id,
       });
+    if (!preserveWorksheetXml && sh.showZeros === false)
+      add(r, {
+        code: 'XLSX_ZERO_VIEW_NOT_EXPORTED',
+        feature: 'worksheet-zero-view',
+        action: 'dropped',
+        severity: 'warning',
+        message: 'Worksheet zero-value visibility requires XLSX byte export',
+        sheetId: id,
+      });
     const hasFreeze = sh.freeze.rows > 0 || sh.freeze.columns > 0;
     const freezeDropped =
       hasFreeze &&

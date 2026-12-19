@@ -114,9 +114,11 @@ export function paintGrid(
         ctx.font = cellFont(style, fontSize);
         ctx.textBaseline = 'middle';
         const formula = visibleFormula(cell, sh.showFormulas);
-        const align =
-          style.align ??
-          (!formula && typeof book.peekValue(sheetId, r, c) === 'number' ? 'right' : 'left');
+        const value =
+          !formula && (style.align === undefined || sh.showZeros === false)
+            ? book.peekValue(sheetId, r, c)
+            : undefined;
+        const align = style.align ?? (typeof value === 'number' ? 'right' : 'left');
         ctx.textAlign = align;
         const x =
           align === 'right'
@@ -124,7 +126,8 @@ export function paintGrid(
             : align === 'center'
               ? pos.x + cw / 2
               : pos.x + CELL_TEXT_PADDING;
-        const text = formula ?? book.peekDisplay(sheetId, r, c);
+        const text =
+          formula ?? (sh.showZeros === false && value === 0 ? '' : book.peekDisplay(sheetId, r, c));
         const lineHeight = fontSize * CELL_LINE_HEIGHT;
         const lines = style.wrap
           ? wrapCellText(

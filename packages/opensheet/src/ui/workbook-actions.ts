@@ -407,6 +407,7 @@ export class WorkbookActions {
     const position = visible.findIndex((sheet) => sheet.id === id);
     const gridLines = sheet.getGridLinesVisible();
     const formulas = sheet.getFormulasVisible();
+    const zeros = sheet.getZerosVisible();
     const move = (label: string, target: (typeof visible)[number] | undefined) =>
       ctx.item(label, () => ctx.book.moveSheet(id, target!.index), true, target === undefined);
     const rect = trigger.getBoundingClientRect();
@@ -439,6 +440,16 @@ export class WorkbookActions {
             baseRevision: ctx.revision,
             type: 'core.sheet.formulaView',
             payload: { sheetId: id, visible: !formulas },
+          }),
+        ),
+        ctx.item(zeros ? 'Hide zero values' : 'Show zero values', () =>
+          ctx.book.execute({
+            protocolVersion: 1,
+            commandId: crypto.randomUUID(),
+            workbookId: ctx.book.id,
+            baseRevision: ctx.revision,
+            type: 'core.sheet.zeroView',
+            payload: { sheetId: id, visible: !zeros },
           }),
         ),
         ctx.item('Tab color…', () => {

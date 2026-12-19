@@ -173,6 +173,8 @@ The public `addSheet` helper creates an empty sheet. A validated `core.sheet.add
 
 Use `sheet.setTabColor('#105b98')` to set the worksheet tab accent and `sheet.setTabColor(null)` to clear it. Read the saved value with `sheet.getTabColor()`. The color uses six-digit opaque RGB and is stored with the sheet in native JSON and binary backups. Setting the same color again preserves redo. The worksheet data and cell styles are independent of the tab color.
 
+Use `sheet.setZerosVisible(false)` to hide numeric zero values in the worksheet grid and `sheet.getZerosVisible()` to read the setting. The worksheet tab menu exposes the same undoable setting. Text, nonzero values formatted as zero, and formulas in formula view remain visible. Print uses the formatted cell values.
+
 Use `sheet.setGridLinesVisible(false)` to hide screen gridlines on one worksheet and `sheet.getGridLinesVisible()` to read the setting. Gridlines are visible by default. The tab menu exposes the same undoable setting. Cell borders and frozen dividers remain visible, and printed gridlines follow the worksheet's print settings.
 
 Use `sheet.setFormulasVisible(true)` to display formula text on the canvas and in the active cell's accessible label. Use `sheet.getFormulasVisible()` to read the setting. The worksheet tab menu toggles the same undoable view. The canvas uses the saved column widths. Calculation, the preview table and OpenSheet print output continue to use calculated results.

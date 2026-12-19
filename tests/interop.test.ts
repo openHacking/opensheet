@@ -100,6 +100,81 @@ it('reports formula view loss when worksheet XML cannot be written', () => {
   );
 });
 
+it('round-trips zero visibility with frozen panes, gridlines and formula view', () => {
+  const bytes = readFileSync('benchmarks/xlsx-worksheet-zero-view-2026-12-20/source.xlsx');
+  const options = { bookFiles: true, sheetStubs: true };
+  const input: SheetJSWorkbook = XLSX.read(bytes, options);
+  const { file, report } = fromSheetJSWithRules(input);
+  const view = { showZeros: false, showGridLines: false, freeze: { rows: 1, columns: 1 } };
+  expect(file.sheets[0]).toMatchObject(view);
+  expect(file.sheets[1].showZeros).toBeUndefined();
+  expect(report.issues).toContainEqual(
+    expect.objectContaining({ code: 'XLSX_ZERO_VIEW_IMPORTED', action: 'preserved' }),
+  );
+  file.sheets[0].showFormulas = true;
+  const printed = exportPrint(file, { sheetId: file.sheets[0].id });
+  expect(printed.text).toMatch(/data-cell="B2"[^>]*>0<\/div>/);
+  expect(printed.text).toMatch(/data-cell="B3"[^>]*>0<\/div>/);
+  const output = writeXlsx(file, XLSX);
+  expect(output.report.issues).toContainEqual(
+    expect.objectContaining({ code: 'XLSX_ZERO_VIEW_EXPORTED', action: 'preserved' }),
+  );
+  const reopened = fromSheetJSWithRules(XLSX.read(output.bytes, options)).file;
+  expect(reopened.sheets[0]).toMatchObject({ ...view, showFormulas: true });
+  expect(reopened.sheets[1].showZeros).toBeUndefined();
+
+  const part = input.files!['xl/worksheets/sheet1.xml'];
+  const xml = new TextDecoder().decode(part.content);
+  const invalidView = xml.replace('showZeros="0"', 'showZeros="no"');
+  const ambiguousView = xml.replace(
+    '</sheetViews>',
+    '<sheetView workbookViewId="1"/></sheetViews>',
+  );
+  for (const changed of [invalidView, ambiguousView]) {
+    expect(changed).not.toBe(xml);
+    part.content = new TextEncoder().encode(changed);
+    const invalid = fromSheetJSWithRules(input);
+    expect(invalid.file.sheets[0].showZeros).toBeUndefined();
+    expect(invalid.report.issues).toContainEqual(
+      expect.objectContaining({ code: 'XLSX_ZERO_VIEW_DROPPED', action: 'dropped' }),
+    );
+    expect(() => fromSheetJSWithRules(input, { unsupported: 'strict' })).toThrow(
+      expect.objectContaining({ code: 'UNSUPPORTED_FEATURE' }),
+    );
+  }
+
+  const saved = readFileSync('benchmarks/xlsx-worksheet-zero-view-2026-12-20/edited-calc.xlsx');
+  const calc = fromSheetJSWithRules(XLSX.read(saved, options)).file;
+  expect(calc.sheets[0]).toMatchObject(view);
+  expect(calc.sheets[1].showZeros).toBe(false);
+});
+
+it('reports zero visibility loss on object-only and unsupported XLSX export paths', () => {
+  const file = createWorkbookFile();
+  file.sheets[0].showZeros = false;
+  const strict = { unsupported: 'strict' } as const;
+  expect(
+    fromSheetJSWithRules(
+      XLSX.read(writeXlsx(file, XLSX, strict).bytes, { bookFiles: true }),
+      strict,
+    ).file.sheets[0].showZeros,
+  ).toBe(false);
+  expect(() => toSheetJS(file, strict)).toThrow(
+    expect.objectContaining({ code: 'UNSUPPORTED_FEATURE' }),
+  );
+  const compressed = {
+    ...XLSX,
+    write: (workbook: XLSX.WorkBook) =>
+      XLSX.write(workbook, { type: 'array', bookType: 'xlsx', compression: true }),
+  };
+  expect(writeXlsx(file, compressed).report.issues).toContainEqual(
+    expect.objectContaining({ code: 'XLSX_ZERO_VIEW_NOT_EXPORTED', action: 'dropped' }),
+  );
+  expect(() => writeXlsx(file, compressed, strict)).toThrow(
+    expect.objectContaining({ code: 'UNSUPPORTED_FEATURE' }),
+  );
+});
+
 it('round-trips worksheet gridline visibility alongside frozen panes and print gridlines', () => {
   const bytes = readFileSync('benchmarks/xlsx-worksheet-gridlines-2026-12-20/source.xlsx');
   const input: SheetJSWorkbook = XLSX.read(bytes, { bookFiles: true });

@@ -60,6 +60,14 @@ export function setSheetFormulaView(snapshot: WorkbookSnapshot, id: string, visi
   return true;
 }
 
+export function setSheetZeroView(snapshot: WorkbookSnapshot, id: string, visible: boolean) {
+  const sheet = sheetFor(snapshot, id);
+  if ((sheet.showZeros ?? true) === visible) return false;
+  if (visible) delete sheet.showZeros;
+  else sheet.showZeros = false;
+  return true;
+}
+
 export function sheetsCommand(s: WorkbookSnapshot, command: Command): void {
   const p = command.payload as any; // Validated before dispatch.
   if (command.type === 'core.sheet.add') {
@@ -109,6 +117,9 @@ export function sheetsCommand(s: WorkbookSnapshot, command: Command): void {
       break;
     case 'core.sheet.formulaView':
       setSheetFormulaView(s, sh.id, p.visible);
+      break;
+    case 'core.sheet.zeroView':
+      setSheetZeroView(s, sh.id, p.visible);
       break;
     case 'core.sheet.tabColor':
       setSheetTabColor(s, sh.id, p.color);

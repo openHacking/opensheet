@@ -151,6 +151,15 @@ export class Sheet {
       payload: { sheetId: this.id, visible },
     });
   }
+  getZerosVisible(): boolean {
+    return this.workbook.sheetData(this.id).showZeros ?? true;
+  }
+  setZerosVisible(visible: boolean) {
+    return this.workbook.execute({
+      type: 'core.sheet.zeroView',
+      payload: { sheetId: this.id, visible },
+    });
+  }
   setGridLinesVisible(visible: boolean) {
     return this.workbook.execute({
       type: 'core.sheet.gridLines',

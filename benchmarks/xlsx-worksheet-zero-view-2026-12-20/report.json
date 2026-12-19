@@ -1,0 +1,315 @@
+{
+  "openpyxlVersion": "3.1.5",
+  "calcVersion": "LibreOfficeDev 26.8.0.0.alpha0 2c87e51eeaa2b413ff4ae097b2705eea1995d8e5",
+  "sha256": {
+    "edited-calc.xlsx": "50e322123707fb6d340aa83b52002ecdfbc84e1bf8182ec0f08f22685f9f34c6",
+    "edited.xlsx": "27c35a0ec54201585424aac4e10506949abe52a39b20c848065378ac12b4cb54",
+    "hidden.png": "a14a86d60603c4f5974ac1b73c320488a3320dde436cabe7bb97beba156a96ac",
+    "source-calc.xlsx": "382336f412ad92b1bd367a2d74b5498b193ebbcd75ca26708d83771d5a84b3a6",
+    "source.xlsx": "5ec66678ba0e5c1b9d968b81ede6daa49720ad2a01f9e404fb134d5547f49d04",
+    "visible.png": "a052e48562eb63820bcdaa31183c651dbbcec781e6ea9d4bfcfb26b605458d64"
+  },
+  "workbooks": {
+    "edited-calc.xlsx": {
+      "Summary": {
+        "sheetView": {
+          "showFormulas": "false",
+          "showGridLines": "false",
+          "showRowColHeaders": "true",
+          "showZeros": "false",
+          "rightToLeft": "false",
+          "tabSelected": "true",
+          "showOutlineSymbols": "true",
+          "defaultGridColor": "true",
+          "view": "normal",
+          "topLeftCell": "A1",
+          "colorId": "64",
+          "zoomScale": "100",
+          "zoomScaleNormal": "100",
+          "zoomScalePageLayoutView": "100",
+          "workbookViewId": "0"
+        },
+        "pane": {
+          "xSplit": "1",
+          "ySplit": "1",
+          "topLeftCell": "B2",
+          "activePane": "bottomRight",
+          "state": "frozen"
+        },
+        "cells": {
+          "B2": {
+            "value": 0,
+            "type": "n",
+            "numberFormat": "General",
+            "cachedValue": 0
+          },
+          "B3": {
+            "value": "=1-1",
+            "type": "f",
+            "numberFormat": "General",
+            "cachedValue": 0
+          },
+          "C2": {
+            "value": "0",
+            "type": "s",
+            "numberFormat": "General",
+            "cachedValue": "0"
+          },
+          "C3": {
+            "value": 0.4,
+            "type": "n",
+            "numberFormat": "0",
+            "cachedValue": 0.4
+          },
+          "A4": {
+            "value": "=FALSE()",
+            "type": "f",
+            "numberFormat": "General",
+            "cachedValue": false
+          }
+        }
+      },
+      "Rates": {
+        "sheetView": {
+          "showFormulas": "false",
+          "showGridLines": "true",
+          "showRowColHeaders": "true",
+          "showZeros": "false",
+          "rightToLeft": "false",
+          "tabSelected": "false",
+          "showOutlineSymbols": "true",
+          "defaultGridColor": "true",
+          "view": "normal",
+          "topLeftCell": "A1",
+          "colorId": "64",
+          "zoomScale": "100",
+          "zoomScaleNormal": "100",
+          "zoomScalePageLayoutView": "100",
+          "workbookViewId": "0"
+        },
+        "pane": null,
+        "cells": {
+          "B2": {
+            "value": 0,
+            "type": "n",
+            "numberFormat": "General",
+            "cachedValue": 0
+          }
+        }
+      }
+    },
+    "edited.xlsx": {
+      "Summary": {
+        "sheetView": {
+          "workbookViewId": "0",
+          "showGridLines": "0",
+          "showZeros": "0"
+        },
+        "pane": {
+          "xSplit": "1",
+          "ySplit": "1",
+          "topLeftCell": "B2",
+          "activePane": "bottomRight",
+          "state": "frozen"
+        },
+        "cells": {
+          "B2": {
+            "value": 0,
+            "type": "n",
+            "numberFormat": "General",
+            "cachedValue": 0
+          },
+          "B3": {
+            "value": "=1-1",
+            "type": "f",
+            "numberFormat": "General",
+            "cachedValue": null
+          },
+          "C2": {
+            "value": "0",
+            "type": "s",
+            "numberFormat": "General",
+            "cachedValue": "0"
+          },
+          "C3": {
+            "value": 0.4,
+            "type": "n",
+            "numberFormat": "0",
+            "cachedValue": 0.4
+          },
+          "A4": {
+            "value": false,
+            "type": "b",
+            "numberFormat": "General",
+            "cachedValue": false
+          }
+        }
+      },
+      "Rates": {
+        "sheetView": {
+          "workbookViewId": "0"
+        },
+        "pane": null,
+        "cells": {
+          "B2": {
+            "value": 0,
+            "type": "n",
+            "numberFormat": "General",
+            "cachedValue": 0
+          }
+        }
+      }
+    },
+    "source-calc.xlsx": {
+      "Summary": {
+        "sheetView": {
+          "showFormulas": "false",
+          "showGridLines": "false",
+          "showRowColHeaders": "true",
+          "showZeros": "false",
+          "rightToLeft": "false",
+          "tabSelected": "true",
+          "showOutlineSymbols": "true",
+          "defaultGridColor": "true",
+          "view": "normal",
+          "topLeftCell": "A1",
+          "colorId": "64",
+          "zoomScale": "100",
+          "zoomScaleNormal": "100",
+          "zoomScalePageLayoutView": "100",
+          "workbookViewId": "0"
+        },
+        "pane": {
+          "xSplit": "1",
+          "ySplit": "1",
+          "topLeftCell": "B2",
+          "activePane": "bottomRight",
+          "state": "frozen"
+        },
+        "cells": {
+          "B2": {
+            "value": 0,
+            "type": "n",
+            "numberFormat": "General",
+            "cachedValue": 0
+          },
+          "B3": {
+            "value": "=1-1",
+            "type": "f",
+            "numberFormat": "General",
+            "cachedValue": 0
+          },
+          "C2": {
+            "value": "0",
+            "type": "s",
+            "numberFormat": "General",
+            "cachedValue": "0"
+          },
+          "C3": {
+            "value": 0.4,
+            "type": "n",
+            "numberFormat": "0",
+            "cachedValue": 0.4
+          },
+          "A4": {
+            "value": "=FALSE()",
+            "type": "f",
+            "numberFormat": "General",
+            "cachedValue": false
+          }
+        }
+      },
+      "Rates": {
+        "sheetView": {
+          "showFormulas": "false",
+          "showGridLines": "true",
+          "showRowColHeaders": "true",
+          "showZeros": "false",
+          "rightToLeft": "false",
+          "tabSelected": "false",
+          "showOutlineSymbols": "true",
+          "defaultGridColor": "true",
+          "view": "normal",
+          "topLeftCell": "A1",
+          "colorId": "64",
+          "zoomScale": "100",
+          "zoomScaleNormal": "100",
+          "zoomScalePageLayoutView": "100",
+          "workbookViewId": "0"
+        },
+        "pane": null,
+        "cells": {
+          "B2": {
+            "value": 0,
+            "type": "n",
+            "numberFormat": "General",
+            "cachedValue": 0
+          }
+        }
+      }
+    },
+    "source.xlsx": {
+      "Summary": {
+        "sheetView": {
+          "showGridLines": "0",
+          "showZeros": "0",
+          "workbookViewId": "0"
+        },
+        "pane": {
+          "xSplit": "1",
+          "ySplit": "1",
+          "topLeftCell": "B2",
+          "activePane": "bottomRight",
+          "state": "frozen"
+        },
+        "cells": {
+          "B2": {
+            "value": 0,
+            "type": "n",
+            "numberFormat": "General",
+            "cachedValue": 0
+          },
+          "B3": {
+            "value": "=1-1",
+            "type": "f",
+            "numberFormat": "General",
+            "cachedValue": null
+          },
+          "C2": {
+            "value": "0",
+            "type": "s",
+            "numberFormat": "General",
+            "cachedValue": "0"
+          },
+          "C3": {
+            "value": 0.4,
+            "type": "n",
+            "numberFormat": "0",
+            "cachedValue": 0.4
+          },
+          "A4": {
+            "value": false,
+            "type": "b",
+            "numberFormat": "General",
+            "cachedValue": false
+          }
+        }
+      },
+      "Rates": {
+        "sheetView": {
+          "showZeros": "1",
+          "workbookViewId": "0"
+        },
+        "pane": null,
+        "cells": {
+          "B2": {
+            "value": 0,
+            "type": "n",
+            "numberFormat": "General",
+            "cachedValue": 0
+          }
+        }
+      }
+    }
+  }
+}

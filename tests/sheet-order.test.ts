@@ -35,6 +35,41 @@ it('stores the formula view independently of calculated values and skips no-op w
   }
 });
 
+it('persists numeric zero visibility through history and native backups', async () => {
+  const book = await createWorkbook({ sheets: [{ name: 'Summary' }, { name: 'Rates' }] });
+  try {
+    const [summary, rates] = book.getSheets();
+    await summary.range('B2').setValues([[0]]);
+    await summary.range('B3').setFormulas([['1-1']]);
+    await summary.setZerosVisible(false);
+    expect(summary.getZerosVisible()).toBe(false);
+    expect(rates.getZerosVisible()).toBe(true);
+    expect(await summary.range('B2:B3').getValues()).toEqual([[0], [0]]);
+    expect(await book.undo()).toBe(true);
+    const revision = book.revision;
+    await expect(summary.setZerosVisible(true)).resolves.toBeUndefined();
+    expect(book.revision).toBe(revision);
+    expect(await book.redo()).toBe(true);
+    const parts: BlobPart[] = [];
+    for await (const part of book.streamBinary()) parts.push(part as BlobPart);
+    const restored = await createWorkbook();
+    try {
+      await restored.importBinary(new Blob(parts));
+      expect(restored.getSheetByName('Summary')?.getZerosVisible()).toBe(false);
+      await restored.importJSON(await book.toNativeJSON());
+      expect(restored.getSheetByName('Summary')?.getZerosVisible()).toBe(false);
+      expect(await restored.getSheetByName('Summary')?.range('B2:B3').getValues()).toEqual([
+        [0],
+        [0],
+      ]);
+    } finally {
+      await restored.deleteStorage();
+    }
+  } finally {
+    await book.deleteStorage();
+  }
+});
+
 it('persists gridline visibility without changing print settings or losing redo', async () => {
   const book = await createWorkbook({ sheets: [{ name: 'Orders' }, { name: 'Rates' }] });
   try {

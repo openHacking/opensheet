@@ -960,7 +960,9 @@ export class CanvasGrid {
     const selectedCell = this.book.peekCell(sheetId, row, column);
     const display =
       visibleFormula(selectedCell, sheet.showFormulas) ??
-      this.book.peekDisplay(sheetId, row, column);
+      (sheet.showZeros === false && this.book.peekValue(sheetId, row, column) === 0
+        ? ''
+        : this.book.peekDisplay(sheetId, row, column));
     const text = `${address(row, column)}: ${display}${selectedCell?.note !== undefined ? '. Has note' : ''}${selectedCell?.link ? '. Has link' : ''}`;
     const position = `${sheetId}:${row}:${column}`;
     if (this.ariaCell && this.ariaPosition === position) {

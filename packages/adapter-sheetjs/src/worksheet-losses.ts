@@ -1693,7 +1693,7 @@ function neutralSheetView(view: Map<string, string>): boolean {
     showFormulas: ['true', '1', 'false', '0'],
     showGridLines: ['true', '1', 'false', '0'],
     showRowColHeaders: ['true', '1'],
-    showZeros: ['true', '1'],
+    showZeros: ['true', '1', 'false', '0'],
     rightToLeft: ['false', '0'],
     showOutlineSymbols: ['true', '1'],
     defaultGridColor: ['true', '1'],
@@ -1723,15 +1723,18 @@ export type WorksheetStructure = {
   tabColor?: ReturnType<typeof resolveStyleColor> | null;
   showGridLines?: boolean | null;
   showFormulas?: boolean | null;
+  showZeros?: boolean | null;
 };
 
 function inspectWorksheetViewFlags(xml: string) {
-  const flags: Pick<WorksheetStructure, 'showGridLines' | 'showFormulas'> = {};
-  if (/<(?:[\w.-]+:)?sheetView(?=[\s/>])[^<>]*\sshowGridLines\s*=/.test(xml))
-    flags.showGridLines = null;
-  if (/<(?:[\w.-]+:)?sheetView(?=[\s/>])[^<>]*\sshowFormulas\s*=/.test(xml))
-    flags.showFormulas = null;
-  if (flags.showGridLines === undefined && flags.showFormulas === undefined) return;
+  const keys = ['showGridLines', 'showFormulas', 'showZeros'] as const;
+  const flags: Pick<WorksheetStructure, (typeof keys)[number]> = {};
+  for (const match of xml.matchAll(/<(?:[\w.-]+:)?sheetView(?=[\s/>])[^<>]*/g)) {
+    for (const attribute of match[0].matchAll(/\s(showGridLines|showFormulas|showZeros)\s*=/g)) {
+      flags[attribute[1] as (typeof keys)[number]] = null;
+    }
+  }
+  if (keys.every((key) => flags[key] === undefined)) return;
   const root = directXmlChildren(
     xml,
     'worksheet',
@@ -1757,7 +1760,7 @@ function inspectWorksheetViewFlags(xml: string) {
     (fields.get('view') ?? 'normal') !== 'normal'
   )
     return flags;
-  for (const key of ['showGridLines', 'showFormulas'] as const) {
+  for (const key of keys) {
     if (flags[key] === undefined) continue;
     const value = fields.get(key);
     if (value === '1' || value === 'true') flags[key] = true;
@@ -2061,6 +2064,19 @@ export function reportWorksheetStructure(
       message: mapped
         ? 'Worksheet formula view imported'
         : 'Worksheet formula view could not be imported',
+      sheetId,
+    });
+  }
+  if (structure.showZeros !== undefined && structure.showZeros !== true) {
+    const mapped = !!sheetId && structure.showZeros === false;
+    add(report, {
+      code: mapped ? 'XLSX_ZERO_VIEW_IMPORTED' : 'XLSX_ZERO_VIEW_DROPPED',
+      feature: 'worksheet-zero-view',
+      action: mapped ? 'preserved' : 'dropped',
+      severity: mapped ? 'info' : 'warning',
+      message: mapped
+        ? 'Worksheet zero-value visibility imported'
+        : 'Worksheet zero-value visibility could not be imported',
       sheetId,
     });
   }
