@@ -358,6 +358,30 @@
                   }
                 ]
               },
+              "appearance": {
+                "type": "object",
+                "properties": {
+                  "gridLines": {
+                    "type": "boolean"
+                  },
+                  "headings": {
+                    "type": "boolean"
+                  },
+                  "horizontalCentered": {
+                    "type": "boolean"
+                  },
+                  "verticalCentered": {
+                    "type": "boolean"
+                  }
+                },
+                "required": [
+                  "gridLines",
+                  "headings",
+                  "horizontalCentered",
+                  "verticalCentered"
+                ],
+                "additionalProperties": false
+              },
               "margins": {
                 "type": "object",
                 "properties": {

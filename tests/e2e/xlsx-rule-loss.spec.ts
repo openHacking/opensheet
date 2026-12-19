@@ -548,7 +548,7 @@ for (const fixture of ['source.xlsx', 'calc-saved.xlsx']) {
         .setInputFiles({ name: fixture, mimeType: 'application/octet-stream', buffer });
       for (const text of [
         'Print layout: Print headers and footers are not imported',
-        'Print layout: Print options such as gridlines, headings and centering are not imported',
+        'Print layout: Worksheet print settings imported',
         'Fit report: Some XLSX page setup settings are not imported',
       ])
         await expect(review).toContainText(text);
@@ -570,7 +570,18 @@ for (const fixture of ['source.xlsx', 'calc-saved.xlsx']) {
     const settings = await page.evaluate(() =>
       window.opensheet.getWorkbook().getSheets()[0].getPrintSettings(),
     );
-    expect(settings).toMatchObject({ paper: 'A5', scale: 75, rowBreaks: [11], columnBreaks: [2] });
+    expect(settings).toMatchObject({
+      paper: 'A5',
+      scale: 75,
+      rowBreaks: [11],
+      columnBreaks: [2],
+      appearance: {
+        gridLines: true,
+        headings: true,
+        horizontalCentered: true,
+        verticalCentered: false,
+      },
+    });
     await page.locator('#export-xlsx').click();
     const download = page.waitForEvent('download');
     await review.getByRole('button', { name: 'Download converted XLSX' }).click();

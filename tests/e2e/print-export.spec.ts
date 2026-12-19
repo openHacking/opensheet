@@ -11,6 +11,120 @@ const fixture = new URL(
   import.meta.url,
 );
 
+test('prints worksheet headings, centering and gridlines after saving and reopening', async ({
+  page,
+  browserName,
+}, info) => {
+  await page.goto('/#budget');
+  await expect(page.locator('#scene-title')).toHaveText('Budget Simulator');
+  await page
+    .locator('#file')
+    .setInputFiles('benchmarks/xlsx-print-appearance-2026-12-20/source.xlsx');
+  const compatibility = page.getByRole('dialog', { name: 'Compatibility report' });
+  await expect(compatibility).toContainText('Worksheet print settings imported');
+  const accept = compatibility.getByRole('button', { name: 'Import converted workbook' });
+  if (await accept.isVisible()) await accept.click();
+  else await compatibility.press('Escape');
+  await expect(page.getByRole('tab', { name: 'Centered', exact: true })).toBeVisible();
+
+  const options = page.getByRole('dialog', { name: 'Print layout' });
+  const gridLines = options.getByRole('checkbox', { name: 'Gridlines', exact: true });
+  const headings = options.getByRole('checkbox', { name: 'Row and column headings' });
+  const horizontal = options.getByRole('checkbox', { name: 'Center horizontally' });
+  const vertical = options.getByRole('checkbox', { name: 'Center vertically' });
+  const openLayout = async () => {
+    await page.getByRole('tab', { name: 'Code export' }).click();
+    await page.getByRole('button', { name: 'Print layout', exact: true }).click();
+  };
+  const print = async (name: string, withGrid: boolean, centerVertically: boolean) => {
+    const pending = page.waitForEvent('download');
+    await options.getByRole('button', { name: 'Download print layout' }).click();
+    const html = info.outputPath(`${name}.html`);
+    await (await pending).saveAs(html);
+    const preview = await page.context().newPage();
+    await preview.goto(pathToFileURL(html).href);
+    const sheets = preview.locator('.page');
+    await expect(sheets).toHaveCount(2);
+    for (const [index, rows] of [
+      ['2', '3', '5'],
+      ['6', '7', '8'],
+    ].entries()) {
+      const sheet = sheets.nth(index);
+      await expect(sheet.locator('[data-print-heading="column"]')).toHaveText(['B', 'D', 'E']);
+      await expect(sheet.locator('[data-print-heading="row"]')).toHaveText(rows);
+      const positions = await sheet.evaluate((element) => {
+        const body = element.querySelector('.page-body')!.getBoundingClientRect();
+        const grid = element.querySelector('.grid')!.getBoundingClientRect();
+        return {
+          x: grid.left - body.left - (body.width - grid.width) / 2,
+          y: grid.top - body.top,
+          yCenter: (body.height - grid.height) / 2,
+        };
+      });
+      expect(Math.abs(positions.x)).toBeLessThan(1);
+      expect(Math.abs(positions.y - (centerVertically ? positions.yCenter : 0))).toBeLessThan(1);
+    }
+    await expect(preview.getByText('HiddenColumn', { exact: true })).toHaveCount(0);
+    await expect(preview.getByText('HiddenRow', { exact: true })).toHaveCount(0);
+    await expect(preview.locator('[data-cell="B2"]')).toHaveCSS(
+      'border-right-color',
+      'rgb(204, 51, 68)',
+    );
+    await expect(preview.locator('[data-cell="D5"]')).toHaveCSS(
+      'border-right-width',
+      withGrid ? '1px' : '0px',
+    );
+    if (browserName === 'chromium')
+      await preview.pdf({
+        path: info.outputPath(`${name}.pdf`),
+        preferCSSPageSize: true,
+        printBackground: true,
+      });
+    await preview.close();
+  };
+
+  await openLayout();
+  await expect(gridLines).not.toBeChecked();
+  await expect(headings).toBeChecked();
+  await expect(horizontal).toBeChecked();
+  await expect(vertical).toBeChecked();
+  await print('centered', false, true);
+
+  await openLayout();
+  await gridLines.check();
+  await vertical.uncheck();
+  await options.getByRole('button', { name: 'Save settings' }).click();
+  await expect(options).toBeHidden();
+  await page.evaluate(async () => {
+    const app = window.opensheet;
+    const book = app.getWorkbook();
+    const [sheet] = book.getSheets();
+    await book.undo();
+    if (sheet.getPrintSettings()?.appearance?.gridLines !== false)
+      throw new Error('Undo did not restore the disabled gridlines');
+    await book.redo();
+    await app.open(book.id);
+  });
+  await openLayout();
+  await expect(gridLines).toBeChecked();
+  await expect(vertical).not.toBeChecked();
+  await print('edited', true, false);
+
+  const pending = page.waitForEvent('download');
+  await page.locator('#export-xlsx').click();
+  await expect(compatibility).toContainText('Worksheet print settings written to XLSX');
+  await compatibility.getByRole('button', { name: 'Download converted XLSX' }).click();
+  const xlsx = info.outputPath('edited.xlsx');
+  await (await pending).saveAs(xlsx);
+  const parsed = XLSX.read(readFileSync(xlsx), { bookFiles: true });
+  expect(
+    fromSheetJSWithRules(parsed).file.sheets.map(({ printSettings }) => printSettings?.appearance),
+  ).toEqual([
+    { gridLines: true, headings: true, horizontalCentered: true, verticalCentered: false },
+    { gridLines: true, headings: false, horizontalCentered: false, verticalCentered: false },
+  ]);
+});
+
 test('prints both XLSX page orders and restores an edited order after reopening', async ({
   page,
   browserName,

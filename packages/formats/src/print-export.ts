@@ -1,6 +1,7 @@
 import {
   address,
   assert,
+  columnName,
   FileReader,
   LIMITS,
   matchesFilter,
@@ -158,11 +159,11 @@ export function exportPrint(file: NativeWorkbookFile, options: PrintOptions) {
     assert(!data.hidden, 'INVALID_ARGUMENT', 'Unhide the worksheet before printing');
     const saved = data.printSettings;
     const target = range === undefined ? saved?.range : range;
-    const { paper, orientation, pageOrder, scale: savedScale, margins } = saved ?? {};
+    const { paper, orientation, pageOrder, scale: savedScale, margins, appearance } = saved ?? {};
     const layout =
       options.layout ??
       (range !== undefined
-        ? { paper, orientation, pageOrder, scale: savedScale, margins }
+        ? { paper, orientation, pageOrder, scale: savedScale, margins, appearance }
         : saved) ??
       {};
     assert(
@@ -215,13 +216,21 @@ export function exportPrint(file: NativeWorkbookFile, options: PrintOptions) {
       return value * printPixelsPerInch;
     });
     const [top, right, bottom, left] = padding;
-    const contentWidth = Math.floor(width) - left - right - 2;
-    const contentHeight =
-      Math.floor(height) - top - bottom - (pageLabels ? 2 * printHeaderHeight : 0) - 2;
+    const headings = layout.appearance?.headings === true;
+    const gridLines = layout.appearance?.gridLines ?? true;
+    const headingOffset = headings ? 1 : 0;
+    const headingWidth = headings ? 44 : 0;
+    const headingHeight = headings ? 22 : 0;
+    const bodyHeight =
+      Math.floor(height) - top - bottom - (pageLabels ? 2 * printHeaderHeight : 0) - 1;
+    const contentWidth = Math.floor(width) - left - right - headingWidth - 2;
+    const contentHeight = bodyHeight - headingHeight - 1;
     assert(
       contentWidth > 0 && contentHeight > 0,
       'INVALID_ARGUMENT',
-      'Print margins leave no space on the selected paper',
+      headings
+        ? 'Print margins and headings leave no space on the selected paper'
+        : 'Print margins leave no space on the selected paper',
     );
     const scale =
       scaleOption === 'fit-width'
@@ -305,7 +314,7 @@ export function exportPrint(file: NativeWorkbookFile, options: PrintOptions) {
             const style = styles?.[index] ?? entry.base;
             const merge = mergedCells.get(rowIndex * columns.length + colIndex);
             const css = [
-              `grid-area:${rowIndex + 1}/${colIndex + 1}/span ${merge?.rowSpan ?? 1}/span ${merge?.colSpan ?? 1}`,
+              `grid-area:${rowIndex + 1 + headingOffset}/${colIndex + 1 + headingOffset}/span ${merge?.rowSpan ?? 1}/span ${merge?.colSpan ?? 1}`,
               style.bold && 'font-weight:bold',
               style.italic && 'font-style:italic',
               (style.underline || style.strike) &&
@@ -342,9 +351,27 @@ export function exportPrint(file: NativeWorkbookFile, options: PrintOptions) {
           }
         }
         if (batch.length) renderBatch();
+        const labels = headings
+          ? columns
+              .map(
+                ({ index }, position) =>
+                  `<div class="heading" data-print-heading="column" style="grid-area:1/${position + 2}">${columnName(index)}</div>`,
+              )
+              .join('') +
+            rows
+              .map(
+                ({ index }, position) =>
+                  `<div class="heading" data-print-heading="row" style="grid-area:${position + 2}/1">${index + 1}</div>`,
+              )
+              .join('')
+          : '';
+        markupLength += labels.length;
+        assert(markupLength <= maxPrintCharacters, 'LIMIT_EXCEEDED', 'Print document is too large');
+        const rowTracks = (headings ? `${headingHeight}px ` : '') + sizes(rows, scale);
+        const columnTracks = (headings ? `${headingWidth}px ` : '') + sizes(columns, scale);
         pages.push(`<section class="page" aria-label="Page ${pageNumber}">
 ${pageLabels ? `<header>${escapedName}</header>` : ''}
-<div class="grid" style="grid-template-rows:${sizes(rows, scale)};grid-template-columns:${sizes(columns, scale)}">${cells.join('')}</div>
+<div class="page-body"><div class="grid" style="grid-template-rows:${rowTracks};grid-template-columns:${columnTracks}">${labels}${cells.join('')}</div></div>
 ${pageLabels ? `<footer>${pageNumber} / ${pageCount}</footer>` : ''}
 </section>`);
       }
@@ -377,8 +404,10 @@ body { margin: 0; font-family: system-ui, sans-serif }
 .page { position: relative; width: ${Math.floor(width) - 1}px; height: ${Math.floor(height) - 1}px; padding: ${padding.map((value) => `${value}px`).join(' ')}; background: white; color: #192635 }
 .page header { height: ${printHeaderHeight}px; font-size: 14px; font-weight: 600 }
 .page footer { position: absolute; left: ${printMargin}px; right: ${printMargin}px; bottom: ${printMargin}px; padding-top: 6px; border-top: 1px solid #abb5bf; text-align: right; font-size: 10px }
-.grid { display: grid; width: max-content; border: solid #abb5bf; border-width: 1px 0 0 1px }
-.cell { overflow: hidden; align-content: safe center; white-space: pre; border: solid #d0d7de; border-width: 0 1px 1px 0; padding-inline: ${4 * scale}px; font-size: ${12 * scale}px; line-height: 1.25 }
+.page-body { display: flex; height: ${bodyHeight}px; align-items: ${layout.appearance?.verticalCentered ? 'center' : 'flex-start'}; justify-content: ${layout.appearance?.horizontalCentered ? 'center' : 'flex-start'} }
+.grid { display: grid; flex: none; width: max-content; ${gridLines ? 'border: solid #abb5bf; border-width: 1px 0 0 1px' : ''} }
+.cell { overflow: hidden; align-content: safe center; white-space: pre; ${gridLines ? 'border: solid #d0d7de; border-width: 0 1px 1px 0;' : ''} padding-inline: ${4 * scale}px; font-size: ${12 * scale}px; line-height: 1.25 }
+.heading { overflow: hidden; align-content: safe center; text-align: center; font-size: 10px; white-space: nowrap }
 @media screen { body { background: #e8edf1 } .page { margin: 16px auto; box-shadow: 0 1px 4px #9ca8b3 } }
 @media print { .controls { display: none } .page { break-inside: avoid; print-color-adjust: exact } .page + .page { break-before: page } }
 </style>

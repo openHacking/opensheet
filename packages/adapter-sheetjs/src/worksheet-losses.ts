@@ -1724,8 +1724,7 @@ export type WorksheetStructure = {
 const printMessages = {
   XLSX_PRINT_PAGE_SETUP_DROPPED: 'Some XLSX page setup settings are not imported',
   XLSX_PRINT_MARGINS_DROPPED: 'Worksheet page margins could not be imported',
-  XLSX_PRINT_OPTIONS_DROPPED:
-    'Print options such as gridlines, headings and centering are not imported',
+  XLSX_PRINT_OPTIONS_DROPPED: 'Worksheet print options could not be imported',
   XLSX_PRINT_HEADER_FOOTER_DROPPED: 'Print headers and footers are not imported',
   XLSX_PRINT_PAGE_BREAKS_DROPPED: 'Stored print page breaks are not imported',
 } as const;
@@ -1786,20 +1785,9 @@ function inspectWorksheetPrint(xml: string): WorksheetStructure['print'] {
         break;
       }
       case 'printOptions':
-        if (
-          [...child.fields].some(
-            ([name, value]) =>
-              ![
-                'horizontalCentered',
-                'verticalCentered',
-                'headings',
-                'gridLines',
-                'gridLinesSet',
-              ].includes(name) ||
-              (value !== '0' && value !== 'false'),
-          )
-        )
-          settings.add('XLSX_PRINT_OPTIONS_DROPPED');
+        settings.add('XLSX_PRINT_OPTIONS_DROPPED');
+        if (child.body.trim()) incomplete = true;
+        else source.printOptions = child.fields;
         break;
       case 'headerFooter': {
         const content = directXmlChildren(child.xml, 'headerFooter', 6);

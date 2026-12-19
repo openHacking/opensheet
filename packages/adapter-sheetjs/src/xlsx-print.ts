@@ -17,6 +17,7 @@ export type WorksheetPrintSource = {
   pageSetup?: Fields;
   pageSetupProperties?: Fields;
   pageMargins?: Fields;
+  printOptions?: Fields;
   rowBreaks?: { fields: Fields; entries: Fields[] };
   colBreaks?: { fields: Fields; entries: Fields[] };
 };
@@ -164,6 +165,30 @@ export function printNamesForSheet(
 
 const isTrue = (value: string | undefined) => value === '1' || value === 'true';
 const isFalse = (value: string | undefined) => value === '0' || value === 'false';
+const printOptionFields = [
+  'gridLines',
+  'gridLinesSet',
+  'headings',
+  'horizontalCentered',
+  'verticalCentered',
+];
+
+export function importPrintOptions(fields: Fields | undefined): PrintSettings['appearance'] {
+  if (
+    !fields ||
+    [...fields].some(
+      ([name, value]) => !printOptionFields.includes(name) || (!isTrue(value) && !isFalse(value)),
+    )
+  )
+    return;
+  return {
+    gridLines: isTrue(fields.get('gridLines')) && !isFalse(fields.get('gridLinesSet')),
+    headings: isTrue(fields.get('headings')),
+    horizontalCentered: isTrue(fields.get('horizontalCentered')),
+    verticalCentered: isTrue(fields.get('verticalCentered')),
+  };
+}
+
 const integer = (value: string | undefined) =>
   value !== undefined && /^(?:0|[1-9]\d{0,6})$/.test(value) ? Number(value) : undefined;
 
@@ -278,6 +303,7 @@ export function hasPrintWorksheetSettings(settings: PrintSettings) {
     settings.paper !== undefined ||
     settings.orientation !== undefined ||
     settings.pageOrder !== undefined ||
+    settings.appearance !== undefined ||
     settings.scale !== undefined ||
     Boolean(settings.rowBreaks?.length || settings.columnBreaks?.length)
   );
@@ -288,6 +314,7 @@ export function patchWorksheetPrint(xml: string, settings: PrintSettings) {
     paper,
     orientation,
     pageOrder = 'overThenDown',
+    appearance,
     scale,
     rowBreaks,
     columnBreaks,
@@ -307,18 +334,33 @@ export function patchWorksheetPrint(xml: string, settings: PrintSettings) {
           .map((id) => `<brk id="${id}" min="0" max="${max}" man="1"/>`)
           .join('')}</${name}>`
       : '';
+  const pageSetup =
+    setup || settings.pageOrder || rowBreaks?.length || columnBreaks?.length
+      ? `<pageSetup pageOrder="${pageOrder}"${setup ? ` ${setup}` : ''}/>`
+      : '';
   const layout =
-    `<pageSetup pageOrder="${pageOrder}"${setup ? ` ${setup}` : ''}/>` +
+    pageSetup +
     breakXml('rowBreaks', rowBreaks, 16383) +
     breakXml('colBreaks', columnBreaks, 1048575);
+  const printOptions = appearance
+    ? `<printOptions gridLines="${Number(appearance.gridLines)}" gridLinesSet="1" headings="${Number(appearance.headings)}" horizontalCentered="${Number(appearance.horizontalCentered)}" verticalCentered="${Number(appearance.verticalCentered)}"/>`
+    : '';
   const end = xml.search(/<(?:ignoredErrors>|drawing\s|legacyDrawing\s|\/worksheet>)/);
   if (
     end < 0 ||
     !xml.endsWith('</worksheet>') ||
-    /<(?:pageSetup|rowBreaks|colBreaks)[\s/>]/.test(xml)
+    /<(?:printOptions|pageSetup|rowBreaks|colBreaks)[\s/>]/.test(xml)
   )
     return;
-  const output = xml.slice(0, end) + layout + xml.slice(end);
+  // Worksheet print options precede page margins and page setup in SpreadsheetML.
+  const margins = xml.search(/<pageMargins(?=[\s/>])/);
+  const optionsOffset = margins >= 0 ? Math.min(end, margins) : end;
+  const output =
+    xml.slice(0, optionsOffset) +
+    printOptions +
+    xml.slice(optionsOffset, end) +
+    layout +
+    xml.slice(end);
   if (scale !== 'fit-width') return output;
   const anchor = output.indexOf('<dimension ');
   if (anchor < 0 || /<sheetPr[\s/>]/.test(output)) return;

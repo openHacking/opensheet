@@ -1673,6 +1673,23 @@ dialog::backdrop {
   display: grid;
   gap: 6px;
 }
+
+.print-appearance-fields {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 18px;
+}
+
+.print-appearance-fields label {
+  display: inline-flex;
+  align-items: center;
+}
+
+.print-appearance-fields input[type='checkbox'] {
+  width: auto;
+  margin: 0;
+  order: -1;
+}
 .annotation-form input,
 .annotation-form textarea {
   width: 100%;

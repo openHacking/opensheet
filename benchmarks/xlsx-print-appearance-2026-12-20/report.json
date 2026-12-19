@@ -1,0 +1,321 @@
+{
+  "date": "2026-12-20",
+  "openpyxl": "3.1.5",
+  "calc": {
+    "version": "26.8.2.2",
+    "buildId": "9dea406ab7695df6325b11b0e19fdca8db4b7276"
+  },
+  "pyMuPDF": "1.28.0",
+  "worksheets": {
+    "Centered": {
+      "B2": "Top",
+      "C2": "HiddenColumn",
+      "B4": "HiddenRow",
+      "D5": "Middle",
+      "B6": "Next",
+      "E8": "End"
+    },
+    "Gridlines": {
+      "A1": "Plain",
+      "B2": "Below"
+    }
+  },
+  "artifacts": {
+    "source.xlsx": {
+      "producer": "openpyxl",
+      "sha256": "5ed62e7549ac5d1d8a6a07ece2da7ed89a2412484272be43b65f5ffaa35a2764",
+      "sheets": {
+        "Centered": {
+          "rawFlags": {
+            "horizontalCentered": "1",
+            "verticalCentered": "1",
+            "headings": "1",
+            "gridLines": "0",
+            "gridLinesSet": "1"
+          },
+          "effectiveOptions": {
+            "gridLines": false,
+            "headings": true,
+            "horizontalCentered": true,
+            "verticalCentered": true
+          }
+        },
+        "Gridlines": {
+          "rawFlags": {
+            "gridLines": "1"
+          },
+          "effectiveOptions": {
+            "gridLines": true,
+            "headings": false,
+            "horizontalCentered": false,
+            "verticalCentered": false
+          }
+        }
+      }
+    },
+    "edited.xlsx": {
+      "producer": "OpenSheet download in Chromium",
+      "sha256": "d2433ebcd8c34f13649fce00554776f4fc12cb803a107867bd73f69fe298ff47",
+      "sheets": {
+        "Centered": {
+          "rawFlags": {
+            "gridLines": "1",
+            "gridLinesSet": "1",
+            "headings": "1",
+            "horizontalCentered": "1",
+            "verticalCentered": "0"
+          },
+          "effectiveOptions": {
+            "gridLines": true,
+            "headings": true,
+            "horizontalCentered": true,
+            "verticalCentered": false
+          }
+        },
+        "Gridlines": {
+          "rawFlags": {
+            "gridLines": "1",
+            "gridLinesSet": "1",
+            "headings": "0",
+            "horizontalCentered": "0",
+            "verticalCentered": "0"
+          },
+          "effectiveOptions": {
+            "gridLines": true,
+            "headings": false,
+            "horizontalCentered": false,
+            "verticalCentered": false
+          }
+        }
+      }
+    },
+    "edited-calc.xlsx": {
+      "producer": "Calc save of edited.xlsx",
+      "sha256": "0f4a1dc1b387c27ff9ca36dc90ef6ef3c89c7877091872508fd3587a6970902b",
+      "sheets": {
+        "Centered": {
+          "rawFlags": {
+            "headings": "true",
+            "gridLines": "true",
+            "gridLinesSet": "true",
+            "horizontalCentered": "true",
+            "verticalCentered": "false"
+          },
+          "effectiveOptions": {
+            "gridLines": true,
+            "headings": true,
+            "horizontalCentered": true,
+            "verticalCentered": false
+          }
+        },
+        "Gridlines": {
+          "rawFlags": {
+            "headings": "false",
+            "gridLines": "true",
+            "gridLinesSet": "true",
+            "horizontalCentered": "false",
+            "verticalCentered": "false"
+          },
+          "effectiveOptions": {
+            "gridLines": true,
+            "headings": false,
+            "horizontalCentered": false,
+            "verticalCentered": false
+          }
+        }
+      }
+    },
+    "centered.pdf": {
+      "producer": "Chromium printing the imported Centered sheet",
+      "sha256": "a5b030bc094f97f64a8918de56bc2c4b6ad87732d9bc6edbe7de52aad1045a68",
+      "pages": [
+        {
+          "words": [
+            "B",
+            "D",
+            "E",
+            "2",
+            "3",
+            "5",
+            "Top",
+            "Middle"
+          ],
+          "redBorder": true,
+          "drawingPaths": 2,
+          "firstDataWordPt": [
+            182.25,
+            405.43
+          ]
+        },
+        {
+          "words": [
+            "B",
+            "D",
+            "E",
+            "6",
+            "7",
+            "8",
+            "Next",
+            "End"
+          ],
+          "redBorder": false,
+          "drawingPaths": 1,
+          "firstDataWordPt": [
+            181.5,
+            405.43
+          ]
+        }
+      ]
+    },
+    "edited.pdf": {
+      "producer": "Chromium printing Centered after saving and reopening",
+      "sha256": "659cfa096141e626bcd8a88d2afa3564a605e6effcfa0388818b0544eaa7cf8d",
+      "pages": [
+        {
+          "words": [
+            "B",
+            "D",
+            "E",
+            "2",
+            "3",
+            "5",
+            "Top",
+            "Middle"
+          ],
+          "redBorder": true,
+          "drawingPaths": 20,
+          "firstDataWordPt": [
+            182.62,
+            57.43
+          ]
+        },
+        {
+          "words": [
+            "B",
+            "D",
+            "E",
+            "6",
+            "7",
+            "8",
+            "Next",
+            "End"
+          ],
+          "redBorder": false,
+          "drawingPaths": 21,
+          "firstDataWordPt": [
+            181.88,
+            56.68
+          ]
+        }
+      ]
+    },
+    "source-calc.pdf": {
+      "producer": "Calc printing source.xlsx",
+      "sha256": "6267947e9285947c41757bc4f6d4276c6c997b19373a6a77f787d0e5ee202a16",
+      "pages": [
+        {
+          "words": [
+            "Top",
+            "Middle",
+            "B",
+            "D",
+            "E",
+            "2",
+            "3",
+            "5"
+          ],
+          "redBorder": true,
+          "drawingPaths": 11,
+          "firstDataWordPt": [
+            240.58,
+            407.77
+          ]
+        },
+        {
+          "words": [
+            "Next",
+            "End",
+            "B",
+            "D",
+            "E",
+            "6",
+            "7",
+            "8"
+          ],
+          "redBorder": false,
+          "drawingPaths": 7,
+          "firstDataWordPt": [
+            240.58,
+            407.77
+          ]
+        },
+        {
+          "words": [
+            "Plain",
+            "Below"
+          ],
+          "redBorder": false,
+          "drawingPaths": 5,
+          "firstDataWordPt": [
+            36.99,
+            38.95
+          ]
+        }
+      ]
+    },
+    "edited-calc.pdf": {
+      "producer": "Calc printing its save of edited.xlsx",
+      "sha256": "f1c49932ba59d8376c2ad002ed0a474b930a053852370bb08b885a1399f4f37a",
+      "pages": [
+        {
+          "words": [
+            "Top",
+            "Middle",
+            "B",
+            "D",
+            "E",
+            "2",
+            "3",
+            "5"
+          ],
+          "redBorder": true,
+          "drawingPaths": 21,
+          "firstDataWordPt": [
+            235.02,
+            50.79
+          ]
+        },
+        {
+          "words": [
+            "Next",
+            "End",
+            "B",
+            "D",
+            "E",
+            "6",
+            "7",
+            "8"
+          ],
+          "redBorder": false,
+          "drawingPaths": 15,
+          "firstDataWordPt": [
+            235.02,
+            50.79
+          ]
+        },
+        {
+          "words": [
+            "Plain",
+            "Below"
+          ],
+          "redBorder": false,
+          "drawingPaths": 5,
+          "firstDataWordPt": [
+            36.99,
+            38.01
+          ]
+        }
+      ]
+    }
+  }
+}

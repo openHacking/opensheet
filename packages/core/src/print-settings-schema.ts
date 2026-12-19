@@ -12,6 +12,15 @@ export const printLayoutSchema = z
     orientation: z.enum(['portrait', 'landscape']).optional(),
     pageOrder: z.enum(['overThenDown', 'downThenOver']).optional(),
     scale: z.union([z.number().min(60).max(150), z.literal('fit-width')]).optional(),
+    appearance: z
+      .object({
+        gridLines: z.boolean(),
+        headings: z.boolean(),
+        horizontalCentered: z.boolean(),
+        verticalCentered: z.boolean(),
+      })
+      .strict()
+      .optional(),
     margins: z
       .object({
         top: margin,

@@ -9,6 +9,12 @@ const settings: PrintSettings = {
   orientation: 'landscape',
   pageOrder: 'downThenOver',
   scale: 75,
+  appearance: {
+    gridLines: false,
+    headings: true,
+    horizontalCentered: true,
+    verticalCentered: true,
+  },
   margins: { top: 0.5, right: 0.25, bottom: 0.25, left: 0, header: 0.1 },
   range: { startRow: 0, endRow: 20, startColumn: 0, endColumn: 4 },
   repeatRows: [0, 1],
@@ -104,6 +110,7 @@ it('round-trips worksheet print settings through history, reopen and native back
         orientation: 'landscape',
         pageOrder: 'downThenOver',
         scale: 75,
+        appearance: settings.appearance,
         margins: settings.margins,
       });
       await restored.getSheetById(sheetId)!.setPrintSettings(null);

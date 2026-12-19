@@ -86,13 +86,14 @@ export function transformPrintSettings(
   if (!range) return settings;
   const revised = transformValidationRange(range, axis, operation, index, count, oldLength);
   if (!revised) {
-    const { paper, orientation, pageOrder, scale, margins } = settings;
+    const { paper, orientation, pageOrder, scale, margins, appearance } = settings;
     return {
       ...(paper && { paper }),
       ...(orientation && { orientation }),
       ...(pageOrder && { pageOrder }),
       ...(scale !== undefined && { scale }),
       ...(margins && { margins }),
+      ...(appearance && { appearance }),
     };
   }
   const row = axis === 'row';

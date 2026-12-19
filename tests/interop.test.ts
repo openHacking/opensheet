@@ -6656,6 +6656,12 @@ it.each(['source', 'calc-saved'])(
       orientation: 'landscape',
       pageOrder: 'downThenOver',
       scale: 75,
+      appearance: {
+        gridLines: true,
+        headings: true,
+        horizontalCentered: true,
+        verticalCentered: false,
+      },
       margins: {
         left: 0.25,
         right: 0.25,
@@ -6675,7 +6681,6 @@ it.each(['source', 'calc-saved'])(
         .sort();
     expect(codes(layout.id)).toEqual([
       'XLSX_PRINT_HEADER_FOOTER_DROPPED',
-      'XLSX_PRINT_OPTIONS_DROPPED',
       ...(source ? [] : ['XLSX_PRINT_PAGE_SETUP_DROPPED']),
       'XLSX_PRINT_SETTINGS_IMPORTED',
     ]);
@@ -6854,6 +6859,82 @@ it('round-trips both XLSX print orders and the default from verified page setup'
   );
 });
 
+it('maps worksheet print appearance and validates gridline flags before writing', () => {
+  const source = readFileSync('benchmarks/xlsx-print-appearance-2026-12-20/source.xlsx');
+  const parsed: SheetJSWorkbook = XLSX.read(source, { bookFiles: true, cellStyles: true });
+  const { file, report } = fromSheetJSWithRules(parsed);
+  const centered = {
+    gridLines: false,
+    headings: true,
+    horizontalCentered: true,
+    verticalCentered: true,
+  };
+  const grid = {
+    gridLines: true,
+    headings: false,
+    horizontalCentered: false,
+    verticalCentered: false,
+  };
+  expect(file.sheets.map(({ printSettings }) => printSettings?.appearance)).toEqual([
+    centered,
+    grid,
+  ]);
+  expect(report.issues.map(({ code }) => code)).not.toContain('XLSX_PRINT_OPTIONS_DROPPED');
+  const saved: SheetJSWorkbook = XLSX.read(writeXlsx(file, XLSX).bytes, { bookFiles: true });
+  for (const sheet of ['sheet1', 'sheet2']) {
+    const xml = new TextDecoder().decode(saved.files![`xl/worksheets/${sheet}.xml`].content);
+    expect(xml).toMatch(/<printOptions [^>]+\/>\s*<pageMargins [^>]+\/>\s*<pageSetup /);
+  }
+  expect(
+    fromSheetJSWithRules(saved).file.sheets.map(({ printSettings }) => printSettings?.appearance),
+  ).toEqual([centered, grid]);
+
+  const worksheet = parsed.files!['xl/worksheets/sheet2.xml'];
+  const xml = new TextDecoder().decode(worksheet.content);
+  const edit = (replacement: string) => {
+    worksheet.content = new TextEncoder().encode(
+      xml.replace(/<printOptions [^>]*\/>/, replacement),
+    );
+    return fromSheetJSWithRules(parsed);
+  };
+  for (const element of ['<printOptions/>', '<printOptions gridLines="true" gridLinesSet="0"/>'])
+    expect(edit(element).file.sheets[1].printSettings?.appearance).toEqual({
+      ...grid,
+      gridLines: false,
+    });
+  for (const element of [
+    '<printOptions gridLines="yes"/>',
+    '<printOptions unsupported="1"/>',
+    '<printOptions headings="1"/><printOptions headings="0"/>',
+  ]) {
+    const converted = edit(element);
+    expect(converted.file.sheets[1].printSettings?.appearance).toBeUndefined();
+    expect(converted.report.issues).toContainEqual(
+      expect.objectContaining({ code: 'XLSX_PRINT_OPTIONS_DROPPED', action: 'dropped' }),
+    );
+  }
+
+  const optionsOnly = createWorkbookFile({ sheets: [{ name: 'Appearance' }] });
+  optionsOnly.sheets[0].printSettings = { appearance: centered };
+  const output = writeXlsx(optionsOnly, XLSX, { unsupported: 'strict' });
+  const reopened = fromSheetJSWithRules(XLSX.read(output.bytes, { bookFiles: true }), {
+    unsupported: 'strict',
+  });
+  expect(reopened.file.sheets[0].printSettings).toEqual({ appearance: centered });
+  const compressed = {
+    ...XLSX,
+    write: (workbook: XLSX.WorkBook) =>
+      XLSX.write(workbook, {
+        bookType: 'xlsx',
+        type: 'array',
+        compression: true,
+      }),
+  };
+  expect(() => writeXlsx(optionsOnly, compressed, { unsupported: 'strict' })).toThrow(
+    expect.objectContaining({ code: 'UNSUPPORTED_FEATURE' }),
+  );
+});
+
 it('ignores nested print lookalikes and groups layout losses when worksheet binding is unavailable', () => {
   const bytes = readFileSync('benchmarks/xlsx-print-layout-2026-12-05/source.xlsx');
   const edit = (book: SheetJSWorkbook, part: string, mutate: (xml: string) => string) => {
@@ -6864,9 +6945,10 @@ it('ignores nested print lookalikes and groups layout losses when worksheet bind
   edit(nested, 'xl/worksheets/sheet3.xml', (xml) =>
     xml
       .replace(/<pageMargins[^>]*\/>/, '')
+      .replace(/<printOptions[^>]*\/>/, '')
       .replace(
         '</worksheet>',
-        '<customProperties><pageMargins left="1" right="1" top="1" bottom="1" header="0" footer="0"/><pageSetup paperSize="9"/><headerFooter><oddHeader>Fake</oddHeader></headerFooter></customProperties></worksheet>',
+        '<customProperties><pageMargins left="1" right="1" top="1" bottom="1" header="0" footer="0"/><printOptions headings="1"/><pageSetup paperSize="9"/><headerFooter><oddHeader>Fake</oddHeader></headerFooter></customProperties></worksheet>',
       ),
   );
   const { file, report } = fromSheetJSWithRules(nested);

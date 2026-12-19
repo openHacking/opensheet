@@ -25,6 +25,13 @@ function input(value: string, placeholder: string, maxLength = 32) {
   return element;
 }
 
+function checkbox(checked: boolean) {
+  const control = document.createElement('input');
+  control.type = 'checkbox';
+  control.checked = checked;
+  return control;
+}
+
 function select<T extends string>(values: readonly T[], initial: T) {
   const control = document.createElement('select');
   for (const value of values)
@@ -93,6 +100,10 @@ export function showPrintDialog(
     control.inputMode = 'decimal';
     return { control, label };
   });
+  const gridLines = checkbox(previous?.appearance?.gridLines ?? true);
+  const headings = checkbox(previous?.appearance?.headings ?? false);
+  const horizontalCentered = checkbox(previous?.appearance?.horizontalCentered ?? false);
+  const verticalCentered = checkbox(previous?.appearance?.verticalCentered ?? false);
   const parseBreaks = (control: HTMLInputElement, position: (value: string) => number) =>
     control.value.trim()
       ? control.value.split(',').map((value) => position(value.trim()))
@@ -114,6 +125,14 @@ export function showPrintDialog(
     field('Break before columns', columnBreaks),
     ...margins.map(({ control, label }) => field(`${label} margin (in)`, control)),
   );
+  const appearanceFields = document.createElement('div');
+  appearanceFields.className = 'print-appearance-fields';
+  appearanceFields.append(
+    field('Gridlines', gridLines),
+    field('Row and column headings', headings),
+    field('Center horizontally', horizontalCentered),
+    field('Center vertically', verticalCentered),
+  );
 
   const actions = document.createElement('div');
   actions.className = 'sort-level';
@@ -127,7 +146,7 @@ export function showPrintDialog(
   actions.append(save, exportButton);
   const status = document.createElement('p');
   status.setAttribute('role', 'alert');
-  form.append(grid, actions, status);
+  form.append(grid, appearanceFields, actions, status);
   const dialog = $<HTMLDialogElement>('dialog');
   const isOpen = () => form.isConnected && dialog.open;
   const check = () => {
@@ -163,6 +182,12 @@ export function showPrintDialog(
         'INVALID_ARGUMENT',
         'Enter nonnegative margins in inches',
       );
+      const appearance = {
+        gridLines: gridLines.checked,
+        headings: headings.checked,
+        horizontalCentered: horizontalCentered.checked,
+        verticalCentered: verticalCentered.checked,
+      };
       const settings: PrintSettings = {
         ...((previous?.paper !== undefined || paper.value !== 'A4') && {
           paper: paper.value as PrintSettings['paper'],
@@ -174,6 +199,11 @@ export function showPrintDialog(
         ...((previous?.pageOrder || pageOrder.value === 'downThenOver') && {
           pageOrder: pageOrder.value as PrintSettings['pageOrder'],
         }),
+        ...((previous?.appearance ||
+          !appearance.gridLines ||
+          appearance.headings ||
+          appearance.horizontalCentered ||
+          appearance.verticalCentered) && { appearance }),
         ...(marginInputs.some(Boolean) && {
           margins: { ...previous?.margins, top, right, bottom, left },
         }),

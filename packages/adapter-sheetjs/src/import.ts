@@ -1,6 +1,7 @@
 import {
   importPrintBreaks,
   importPrintMargins,
+  importPrintOptions,
   importPrintSetup,
   printNameKind,
   printNamesForSheet,
@@ -425,6 +426,11 @@ function convertSheetJS(
       if (margins) {
         print.margins = margins;
         inspection.settings.delete('XLSX_PRINT_MARGINS_DROPPED');
+      }
+      const appearance = importPrintOptions(inspection.source.printOptions);
+      if (appearance) {
+        print.appearance = appearance;
+        inspection.settings.delete('XLSX_PRINT_OPTIONS_DROPPED');
       }
       if (importPrintSetup(inspection.source, print))
         inspection.settings.delete('XLSX_PRINT_PAGE_SETUP_DROPPED');
