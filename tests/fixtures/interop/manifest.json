@@ -42,10 +42,11 @@
       "expectedImportIssueCodes": [
         "STYLE_NOT_IMPORTED",
         "RICH_TEXT_FLATTENED",
-        "UNSUPPORTED_METADATA"
+        "UNSUPPORTED_METADATA",
+        "XLSX_TYPE_IMPORT_INTEROP"
       ],
-      "externalOnlyProbes": {
-        "Data!G1": "TYPE(C1) detects the reader changing a boolean constant into a formula; TYPE is not currently evaluated by OpenSheet."
+      "readerProbes": {
+        "Data!G1": "TYPE(C1) reports the evaluated boolean in OpenSheet. Calc distinguishes a boolean constant from a cell containing TRUE()."
       },
       "independentProcedure": "Build packages, then run node scripts/interop-reader.mjs --output=benchmarks/new-report.json. Requires soffice. Inspect scalar differences, metadata, loss reports and visual rendering separately.",
       "evidence": "../../../benchmarks/interop-reader-2026-10-23-type-probe.json",

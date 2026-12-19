@@ -73,6 +73,7 @@ function inspectFile(page: Page) {
     return {
       names: book.getSheets().map((sheet) => sheet.name),
       values: await data.range('A1:F2').getValues(),
+      typeResult: await data.range('G1').getValues(),
       crossSheet: await other.range('A1').getValues(),
       formulas: [
         (await data.range('F1:G1').getFormulas())[0],
@@ -102,7 +103,7 @@ test('reviews a local XLSX before replacing the workbook and round-trips support
   await inputSource();
   await expect(report).toContainText('Rich text flattened to plain text');
   await expect(report.locator('li', { hasText: 'Data: G1:' })).toContainText(
-    'Formula uses a function that OpenSheet does not support',
+    'Calc may classify a referenced formula as type 8',
   );
   await expect(confirmImport).toBeVisible();
   expect(await currentWorkbook(page)).toEqual(before);
@@ -123,6 +124,7 @@ test('reviews a local XLSX before replacing the workbook and round-trips support
       ['0001', 42, true, 45293, 0.125, 50],
       ['你好\nsecond line', 8, 'Source', null, null, null],
     ],
+    typeResult: [[4]],
     crossSheet: [[84]],
     formulas: [['SUM(B1:B2)', 'TYPE(C1)'], ['Data!B1*2']],
     merges: [{ startRow: 2, endRow: 3, startColumn: 0, endColumn: 2 }],
@@ -175,12 +177,13 @@ test('reviews a local XLSX before replacing the workbook and round-trips support
   expect(Data.D1).toMatchObject({ t: 'n', v: 45293 });
   expect(Data['!merges']).toEqual([{ s: { r: 2, c: 0 }, e: { r: 2, c: 1 } }]);
   expect(Data.F1.f).toBe('SUM(B1:B2)');
+  expect(Data.G1.f).toBe('TYPE(C1)');
   expect(Other.A1.f).toBe('Data!B1*2');
 
   const editedId = (await currentWorkbook(page)).id;
   await input.setInputFiles({ name: 'reviewed.xlsx', mimeType, buffer: bytes });
   await expect(report.locator('li', { hasText: 'Data: G1:' })).toContainText(
-    'Formula uses a function that OpenSheet does not support',
+    'Calc may classify a referenced formula as type 8',
   );
   await confirmImport.click();
   await expect
@@ -208,13 +211,14 @@ test('reviews and reopens the local XLSX saved by LibreOffice', async ({ page })
   expect(createHash('sha256').update(buffer).digest('hex')).toBe(
     JSON.parse(evidence).artifacts[name].sha256,
   );
+  expect(XLSX.read(buffer).Sheets.Data.G1).toMatchObject({ f: 'TYPE(C1)', v: 8 });
   await page.goto('/#budget');
   await expect(page.locator('#scene-title')).toHaveText('Budget Simulator');
   const before = await currentWorkbook(page);
   await page.locator('#file').setInputFiles({ name, mimeType, buffer });
   const report = page.getByRole('dialog', { name: 'Compatibility report' });
   await expect(report.locator('li', { hasText: 'Data: G1:' })).toContainText(
-    'Formula uses a function that OpenSheet does not support',
+    'Calc may classify a referenced formula as type 8',
   );
   expect(await currentWorkbook(page)).toEqual(before);
   await report.getByRole('button', { name: 'Import converted workbook' }).click();
@@ -228,7 +232,7 @@ test('reviews and reopens the local XLSX saved by LibreOffice', async ({ page })
       const { rows, rowOrder } = book.sheetData(sheet.id);
       return {
         booleanFormula: await sheet.range('C1').getFormulas(),
-        unsupportedDisplay: await sheet.range('G1').getDisplayValues(),
+        typeDisplay: await sheet.range('G1').getDisplayValues(),
         titles: await sheet.range('A3:A4').getValues(),
         hiddenRow: rows[rowOrder[3]]?.hidden,
       };
@@ -240,6 +244,7 @@ test('reviews and reopens the local XLSX saved by LibreOffice', async ({ page })
       ['0001', 43, true, 45293, 0.125, 51],
       ['你好\nsecond line', 8, 'Source', null, null, null],
     ],
+    typeResult: [[4]],
     crossSheet: [[86]],
     formulas: [['SUM(B1:B2)', 'TYPE(C1)'], ['Data!B1*2']],
     merges: [{ startRow: 2, endRow: 3, startColumn: 0, endColumn: 2 }],
@@ -247,7 +252,7 @@ test('reviews and reopens the local XLSX saved by LibreOffice', async ({ page })
     link: 'https://example.com/source',
     details: {
       booleanFormula: [['TRUE()']],
-      unsupportedDisplay: [['8 †']],
+      typeDisplay: [['4']],
       titles: [['Merged title'], ['Hidden row']],
       hiddenRow: true,
     },
@@ -269,11 +274,29 @@ test('reviews and reopens the local XLSX saved by LibreOffice', async ({ page })
   const edited = await inspectCalcSave();
   expect(edited.values[0]).toEqual(['0001', 44, true, 45293, 0.125, 52]);
   expect(edited.crossSheet).toEqual([[88]]);
-  expect(edited.details.unsupportedDisplay).toEqual([['#NAME?']]);
+  expect(edited.details.typeDisplay).toEqual([['4']]);
   await page.evaluate(() => window.opensheet.getWorkbook().undo());
-  expect(await inspectCalcSave()).toEqual({
-    ...expected,
-    details: { ...expected.details, unsupportedDisplay: [['#NAME?']] },
+  expect(await inspectCalcSave()).toEqual(expected);
+
+  const classifications = await page.evaluate(async () => {
+    const book = window.opensheet.getWorkbook();
+    const [data, other] = book.getSheets();
+    const errorType = other.range('A2');
+    await errorType.setFormulas([['ERROR.TYPE(1/(Data!B1-44))']]);
+    const before = await errorType.getValues();
+    await data.range('B1').setValues([[44]]);
+    const edited = await errorType.getValues();
+    await book.undo();
+    const undone = await errorType.getValues();
+    await book.redo();
+    const redone = await errorType.getValues();
+    return { before, edited, undone, redone };
+  });
+  expect(classifications).toEqual({
+    before: [[{ error: '#N/A' }]],
+    edited: [[2]],
+    undone: [[{ error: '#N/A' }]],
+    redone: [[2]],
   });
 });
 

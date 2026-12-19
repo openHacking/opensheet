@@ -1,5 +1,15 @@
 # Independent formula reader findings
 
+## Scalar value and error types (2026-12-20)
+
+`TYPE` classifies evaluated scalar values, including formula results, and `ERROR.TYPE` identifies ordinary spreadsheet errors. Both propagate calculation exhaustion and circular references. The original local file fixture and its LibreOffice 26.8.2.2 save remain hash-pinned. Chromium, Firefox and WebKit calculate 4 for `Data!G1` in both workbooks. The Calc save has a cached 8 after writing the referenced Boolean as `TRUE()`. Browser tests verify the recalculated display, XLSX export and reimport, reload, and cross-sheet recalculation of `ERROR.TYPE` through edits and history. [Browser tests](../tests/e2e/local-file-review.spec.ts) · [Archived local file reader comparison](verification.md#local-file-review-round-trip-in-libreoffice-2026-12-03).
+
+LibreOfficeDev 26.8.0.0.alpha0 agrees in 17 of 22 independent probes. It classifies a referenced Boolean formula as 8 and an inline logical result as 1. Two error expressions map to different error numbers or values, and the tested `ERROR.TYPE` range argument returns 3 where OpenSheet returns `#VALUE!`. XLSX conversion retains the formulas and reports potential differences when an argument could exercise incompatible semantics. Excel desktop remains untested. [Comparison report](../benchmarks/formula-reader-scalar-type-2026-12-20-1900.json) · [Source workbook](../benchmarks/formula-reader-scalar-type-2026-12-20-1900.source.xlsx) · [Calc save](../benchmarks/formula-reader-scalar-type-2026-12-20-1900.recalculated.xlsx) · [Calc TYPE reference](https://help.libreoffice.org/latest/en-GB/text/scalc/01/04060104.html).
+
+The 54-case browser rerun passed on all three engines, including the native export regression. The first run had one WebKit timeout while waiting for the quota test’s import confirmation. That case passed in the full rerun.
+
+After building, reproduce with `node scripts/formula-reader.mjs --tag=scalar-type --soffice=/path/to/soffice --output=NEW.json`.
+
 ## Factorials and combinations (2026-12-20)
 
 `FACT`, `FACTDOUBLE`, `COMBIN` and `COMBINA` share scalar coercion and round their exact integer results to binary64. The corpus includes finite results near overflow and results that overflow. Chromium, Firefox and WebKit verify updates across a page boundary, undo, redo, reopen and recalculation after XLSX import. [Formula corpus](../tests/fixtures/formula-corpus.ts) · [Browser tests](../tests/e2e/xlsx-numeric-aggregation.spec.ts).

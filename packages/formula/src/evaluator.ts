@@ -30,7 +30,18 @@ import {
 } from './text.js';
 export { supportedFunctions } from './functions.js';
 
-function evaluatePredicate(name: string, value: FormulaValue): boolean {
+const errorTypeCodes = new Map([
+  ['#NULL!', 1],
+  ['#DIV/0!', 2],
+  ['#VALUE!', 3],
+  ['#REF!', 4],
+  ['#NAME?', 5],
+  ['#NUM!', 6],
+  ['#N/A', 7],
+  ['#GETTING_DATA', 8],
+]);
+
+function evaluateScalarInspection(name: string, value: FormulaValue): boolean | number {
   const error = value !== null && typeof value === 'object' ? value.error : undefined;
   if (error === '#LIMIT!' || error === '#CYCLE!') fail(error);
   switch (name) {
@@ -50,6 +61,13 @@ function evaluatePredicate(name: string, value: FormulaValue): boolean {
       return error !== undefined && error !== '#N/A';
     case 'ISNA':
       return error === '#N/A';
+    case 'TYPE':
+      if (error !== undefined) return 16;
+      if (typeof value === 'string') return 2;
+      if (typeof value === 'boolean') return 4;
+      return 1;
+    case 'ERROR.TYPE':
+      return errorTypeCodes.get(error ?? '') ?? fail('#N/A');
     default:
       return fail('#NAME?');
   }
@@ -189,7 +207,7 @@ export function evaluateFormula(
         if (!(error instanceof FormulaError)) throw error;
         value = { error: error.code };
       }
-      return evaluatePredicate(n.name, value);
+      return evaluateScalarInspection(n.name, value);
     }
     if (definition.evaluation === 'aggregate' || definition.evaluation === 'text') {
       const argument = (node: AST) => {

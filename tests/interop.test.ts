@@ -702,6 +702,58 @@ it('recalculates factorials and combinations from source and independently saved
   }
 });
 
+it('retains TYPE and ERROR.TYPE formulas and recalculates independently saved caches', async () => {
+  const prefix = 'benchmarks/formula-reader-scalar-type-2026-12-20-1900';
+  const evidence = JSON.parse(readFileSync(`${prefix}.json`, 'utf8'));
+  const cases = formulaCorpus.filter(([, , tag]) => tag === 'scalar-type');
+  const addresses = cases.map((_, index) => `B${index + 1}`);
+  expect(evidence.observations.map(({ expression }: { expression: string }) => expression)).toEqual(
+    cases.map(([expression]) => expression),
+  );
+  for (const kind of ['source', 'recalculated'] as const) {
+    const bytes = readFileSync(`${prefix}.${kind}.xlsx`);
+    expect(createHash('sha256').update(bytes).digest('hex')).toBe(evidence[`${kind}Sha256`]);
+    const source = XLSX.read(bytes, { xlfn: true, sheetStubs: true, bookFiles: true });
+    const sheet = source.Sheets.Semantics;
+    if (kind === 'recalculated') {
+      expect(
+        addresses.map((address) => {
+          const cell = sheet[address];
+          return cell.t === 'e' ? { error: cell.w } : cell.v;
+        }),
+      ).toEqual(evidence.observations.map(({ actual }: { actual: unknown }) => actual));
+    }
+    const imported = fromSheetJS(source);
+    expect(imported.report.issues.map(({ code }) => code)).not.toContain(
+      'UNSUPPORTED_FORMULA_FUNCTION',
+    );
+    expect(imported.report.issues).toContainEqual(
+      expect.objectContaining({ code: 'XLSX_TYPE_IMPORT_INTEROP', address: 'B2', count: 17 }),
+    );
+    expect(() => fromSheetJS(source, { unsupported: 'strict' })).toThrow(
+      'Strict compatibility check failed',
+    );
+    const book = await new Workbook(imported.file).ready();
+    try {
+      const [data] = book.getSheets();
+      const output = data.range(`B1:B${cases.length}`);
+      expect(await output.getValues()).toEqual(cases.map(([, value]) => [value]));
+      await data.range('A1').setValues([['TRUE']]);
+      expect(await data.range('B2').getValues()).toEqual([[2]]);
+      const exported = writeXlsx(await book.toNativeJSON(), XLSX);
+      expect(exported.report.issues).toContainEqual(
+        expect.objectContaining({ code: 'XLSX_TYPE_EXPORT_INTEROP', address: 'B2', count: 17 }),
+      );
+      const saved = XLSX.read(exported.bytes, { xlfn: true, sheetStubs: true }).Sheets.Semantics;
+      expect(addresses.map((address) => saved[address].f)).toEqual(
+        addresses.map((address) => sheet[address].f),
+      );
+    } finally {
+      await book.deleteStorage();
+    }
+  }
+});
+
 it('recalculates and exports COUNTBLANK from independent XLSX files', async () => {
   const prefix = 'benchmarks/formula-reader-countblank-2026-12-13';
   const evidence = JSON.parse(readFileSync(`${prefix}.json`, 'utf8'));

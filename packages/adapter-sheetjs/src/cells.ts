@@ -137,6 +137,45 @@ function combinaInteropRisk(expression: string): boolean {
 const combinaInteropMessage =
   'Some spreadsheet applications calculate COMBINA differently when choosing from zero items or choosing more items than there are types.';
 
+function typeInteropRisk(expression: string): boolean {
+  if (!/TYPE\s*\(/i.test(expression)) return false;
+  if (
+    ![...functionNames(expression)].some(
+      ({ name, start }) =>
+        (name === 'TYPE' || name === 'ERROR.TYPE') && isStandaloneFunction(expression, start),
+    )
+  )
+    return false;
+  let root: AST;
+  try {
+    root = parseNamedFormula(expression);
+  } catch {
+    return true;
+  }
+  const pending = [root];
+  while (pending.length) {
+    const node = pending.pop()!;
+    if (node.kind === 'call') {
+      const [argument] = node.args;
+      if (
+        argument &&
+        (node.name === 'TYPE' || node.name === 'ERROR.TYPE') &&
+        (argument.kind !== 'literal' ||
+          (node.name === 'TYPE' && typeof argument.value === 'boolean') ||
+          (node.name === 'ERROR.TYPE' &&
+            argument.value !== null &&
+            typeof argument.value === 'object'))
+      )
+        return true;
+      pending.push(...node.args);
+    } else if (node.kind === 'binary') pending.push(node.left, node.right);
+    else if (node.kind === 'unary') pending.push(node.value);
+  }
+  return false;
+}
+const typeInteropMessage =
+  'Calc may classify a referenced formula as type 8, treat logical results as numbers, or map error codes differently. OpenSheet evaluates scalar arguments in TYPE and ERROR.TYPE.';
+
 function mayYieldArray(node: AST): boolean {
   if (node.kind === 'range' || node.kind === 'name') return true;
   if (node.kind === 'binary') return mayYieldArray(node.left) || mayYieldArray(node.right);
@@ -528,6 +567,14 @@ export function importCell(
       'approximated',
       address(row, col),
     );
+  if (formula && typeInteropRisk(formula))
+    issue(
+      'XLSX_TYPE_IMPORT_INTEROP',
+      'scalar-type-semantics',
+      typeInteropMessage,
+      'approximated',
+      address(row, col),
+    );
   if (formula && switchInteropRisk(formula))
     issue(
       'XLSX_SWITCH_IMPORT_INTEROP',
@@ -732,6 +779,16 @@ export function exportCell(
         code: 'XLSX_COMBINA_EXPORT_INTEROP',
         feature: 'combinations-with-repetition',
         message: combinaInteropMessage,
+        action: 'approximated',
+        severity: 'warning',
+        sheetId: id,
+        address: address(row, col),
+      });
+    if (typeInteropRisk(v.expression))
+      add(r, {
+        code: 'XLSX_TYPE_EXPORT_INTEROP',
+        feature: 'scalar-type-semantics',
+        message: typeInteropMessage,
         action: 'approximated',
         severity: 'warning',
         sheetId: id,

@@ -561,6 +561,22 @@ const definitionsInput: ReadonlyArray<
   ['ISERR', 1, 1, 'ISERR(value)', 'predicate', 'Test for a spreadsheet error other than #N/A.'],
   ['ISNA', 1, 1, 'ISNA(value)', 'predicate', 'Test for #N/A.'],
   [
+    'TYPE',
+    1,
+    1,
+    'TYPE(value)',
+    'predicate',
+    'Identify the evaluated scalar as a number (1), text (2), logical value (4), or error (16).',
+  ],
+  [
+    'ERROR.TYPE',
+    1,
+    1,
+    'ERROR.TYPE(error_val)',
+    'predicate',
+    'Return the spreadsheet error code number, or #N/A for an unrecognized error or non-error value.',
+  ],
+  [
     'LEFT',
     1,
     2,

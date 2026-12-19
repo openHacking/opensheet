@@ -94,6 +94,8 @@ Generated from the runtime function registry by `pnpm formula:docs` after buildi
 | ISERROR | `ISERROR(value)` | 1–1 | predicate | Test whether the value is a spreadsheet error. |
 | ISERR | `ISERR(value)` | 1–1 | predicate | Test for a spreadsheet error other than #N/A. |
 | ISNA | `ISNA(value)` | 1–1 | predicate | Test for #N/A. |
+| TYPE | `TYPE(value)` | 1–1 | predicate | Identify the evaluated scalar as a number (1), text (2), logical value (4), or error (16). |
+| ERROR.TYPE | `ERROR.TYPE(error_val)` | 1–1 | predicate | Return the spreadsheet error code number, or #N/A for an unrecognized error or non-error value. |
 | LEFT | `LEFT(text, [count])` | 1–2 | scalar | Leading Unicode code points; count defaults to 1. |
 | RIGHT | `RIGHT(text, [count])` | 1–2 | scalar | Trailing Unicode code points; count defaults to 1. |
 | MID | `MID(text, start, count)` | 3–3 | scalar | Unicode code-point substring from a 1-based position. |

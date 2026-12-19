@@ -1,0 +1,212 @@
+{
+  "schemaVersion": 1,
+  "dateSystem": "1900",
+  "tags": [
+    "scalar-type"
+  ],
+  "date": "2026-12-19T21:52:19.541Z",
+  "reader": "LibreOfficeDev 26.8.0.0.alpha0 2c87e51eeaa2b413ff4ae097b2705eea1995d8e5",
+  "sourceCommit": "4b6b9fb3ca731f46c2a7eee1364986e475afef88",
+  "sourceDirty": true,
+  "provenance": "Synthetic public formula corpus; expected results hand-authored, cached actual results produced by LibreOffice conversion, decoded by SheetJS. No OpenSheet-generated expected values.",
+  "fixtureSha256": "58b8846b2eb53ca3563f1b4cf146ba4c875c787964bab76c05e7dc442c5e10fd",
+  "sourceWorkbook": "formula-reader-scalar-type-2026-12-20-1900.source.xlsx",
+  "sourceSha256": "1da11aeb9c0b29036c7ef8f4d958e1eb2e19fe3e1803eeab7158867a1930f214",
+  "recalculatedWorkbook": "formula-reader-scalar-type-2026-12-20-1900.recalculated.xlsx",
+  "recalculatedSha256": "c25f236f31e1ee90241cafa5e7454a514eefe9554370ab5b3990a55bc14f96cc",
+  "conversionLog": "convert /var/folders/t4/5jpgr2kj5ygcf_9jq59b0ykm0000gn/T/opensheet-reader-6ld8yn/semantics.xlsx as a Calc document -> /private/var/folders/t4/5jpgr2kj5ygcf_9jq59b0ykm0000gn/T/opensheet-reader-6ld8yn/recalculated/semantics.xlsx using filter : Calc MS Excel 2007 XML",
+  "observations": [
+    {
+      "expression": "TYPE(0)",
+      "tag": "scalar-type",
+      "expected": 1,
+      "actual": 1,
+      "agrees": true,
+      "readerFormula": "TYPE(0)"
+    },
+    {
+      "expression": "TYPE(A1)",
+      "tag": "scalar-type",
+      "expected": 4,
+      "actual": 8,
+      "agrees": false,
+      "readerFormula": "TYPE(A1)"
+    },
+    {
+      "expression": "TYPE(A2)",
+      "tag": "scalar-type",
+      "expected": 2,
+      "actual": 2,
+      "agrees": true,
+      "readerFormula": "TYPE(A2)"
+    },
+    {
+      "expression": "TYPE(A4)",
+      "tag": "scalar-type",
+      "expected": 1,
+      "actual": 1,
+      "agrees": true,
+      "readerFormula": "TYPE(A4)"
+    },
+    {
+      "expression": "TYPE(A6)",
+      "tag": "scalar-type",
+      "expected": 16,
+      "actual": 16,
+      "agrees": true,
+      "readerFormula": "TYPE(A6)"
+    },
+    {
+      "expression": "TYPE(\"\")",
+      "tag": "scalar-type",
+      "expected": 2,
+      "actual": 2,
+      "agrees": true,
+      "readerFormula": "TYPE(\"\")"
+    },
+    {
+      "expression": "TYPE(TRUE())",
+      "tag": "scalar-type",
+      "expected": 4,
+      "actual": 1,
+      "agrees": false,
+      "readerFormula": "TYPE(TRUE())"
+    },
+    {
+      "expression": "TYPE(IF(TRUE,\"0\",0))",
+      "tag": "scalar-type",
+      "expected": 2,
+      "actual": 2,
+      "agrees": true,
+      "readerFormula": "TYPE(IF(TRUE(),\"0\",0))"
+    },
+    {
+      "expression": "TYPE(1/0)",
+      "tag": "scalar-type",
+      "expected": 16,
+      "actual": 16,
+      "agrees": true,
+      "readerFormula": "TYPE(1/0)"
+    },
+    {
+      "expression": "TYPE(#NAME?)",
+      "tag": "scalar-type",
+      "expected": 16,
+      "actual": 16,
+      "agrees": true,
+      "readerFormula": "TYPE(#NAME?)"
+    },
+    {
+      "expression": "TYPE(A1:A4)",
+      "tag": "scalar-type",
+      "expected": {
+        "error": "#VALUE!"
+      },
+      "actual": {
+        "error": "#VALUE!"
+      },
+      "agrees": true,
+      "readerFormula": "TYPE(A1:A4)"
+    },
+    {
+      "expression": "ERROR.TYPE(#NULL!)",
+      "tag": "scalar-type",
+      "expected": 1,
+      "actual": 1,
+      "agrees": true,
+      "readerFormula": "ERROR.TYPE(#NULL!)"
+    },
+    {
+      "expression": "ERROR.TYPE(A6)",
+      "tag": "scalar-type",
+      "expected": 2,
+      "actual": 2,
+      "agrees": true,
+      "readerFormula": "ERROR.TYPE(A6)"
+    },
+    {
+      "expression": "ERROR.TYPE(\"bad\"+1)",
+      "tag": "scalar-type",
+      "expected": 3,
+      "actual": 3,
+      "agrees": true,
+      "readerFormula": "ERROR.TYPE(\"bad\"+1)"
+    },
+    {
+      "expression": "ERROR.TYPE(#REF!)",
+      "tag": "scalar-type",
+      "expected": 4,
+      "actual": 5,
+      "agrees": false,
+      "readerFormula": "ERROR.TYPE(#ref!)"
+    },
+    {
+      "expression": "ERROR.TYPE(#NAME?)",
+      "tag": "scalar-type",
+      "expected": 5,
+      "actual": 5,
+      "agrees": true,
+      "readerFormula": "ERROR.TYPE(#NAME?)"
+    },
+    {
+      "expression": "ERROR.TYPE(SQRT(-1))",
+      "tag": "scalar-type",
+      "expected": 6,
+      "actual": {
+        "error": "#N/A"
+      },
+      "agrees": false,
+      "readerFormula": "ERROR.TYPE(SQRT(-1))"
+    },
+    {
+      "expression": "ERROR.TYPE(#N/A)",
+      "tag": "scalar-type",
+      "expected": 7,
+      "actual": 7,
+      "agrees": true,
+      "readerFormula": "ERROR.TYPE(#N/A)"
+    },
+    {
+      "expression": "ERROR.TYPE(1)",
+      "tag": "scalar-type",
+      "expected": {
+        "error": "#N/A"
+      },
+      "actual": {
+        "error": "#N/A"
+      },
+      "agrees": true,
+      "readerFormula": "ERROR.TYPE(1)"
+    },
+    {
+      "expression": "ERROR.TYPE(\"#DIV/0!\")",
+      "tag": "scalar-type",
+      "expected": {
+        "error": "#N/A"
+      },
+      "actual": {
+        "error": "#N/A"
+      },
+      "agrees": true,
+      "readerFormula": "ERROR.TYPE(\"#DIV/0!\")"
+    },
+    {
+      "expression": "ERROR.TYPE(A1:A4)",
+      "tag": "scalar-type",
+      "expected": {
+        "error": "#VALUE!"
+      },
+      "actual": 3,
+      "agrees": false,
+      "readerFormula": "ERROR.TYPE(A1:A4)"
+    },
+    {
+      "expression": "IFNA(ERROR.TYPE(A4),99)",
+      "tag": "scalar-type",
+      "expected": 99,
+      "actual": 99,
+      "agrees": true,
+      "readerFormula": "IFNA(ERROR.TYPE(A4),99)"
+    }
+  ]
+}

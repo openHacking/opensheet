@@ -5,7 +5,7 @@ import type { AST, Reference } from './types.js';
 import { FORMULA_COLUMNS, FORMULA_ROWS } from './reference-bounds.js';
 
 const tokenRE =
-  /\s*("(?:[^"]|"")*"|'(?:[^']|'')*'|#(?:REF!|DIV\/0!|VALUE!|NAME\?|N\/A|NUM!|CYCLE!|LIMIT!)|\$?[A-Za-z]+\$?[1-9]\d*|(?:\d+(?:\.\d*)?|\.\d+)(?:[eE][+-]?\d+)?|[A-Za-z_][A-Za-z_0-9.]*|<=|>=|<>|[+\-*/^&=<>%(),:!])/giy;
+  /\s*("(?:[^"]|"")*"|'(?:[^']|'')*'|#(?:NULL!|GETTING_DATA|REF!|DIV\/0!|VALUE!|NAME\?|N\/A|NUM!|CYCLE!|LIMIT!)|\$?[A-Za-z]+\$?[1-9]\d*|(?:\d+(?:\.\d*)?|\.\d+)(?:[eE][+-]?\d+)?|[A-Za-z_][A-Za-z_0-9.]*|<=|>=|<>|[+\-*/^&=<>%(),:!])/giy;
 
 export function isFormulaName(name: unknown): name is string {
   return (

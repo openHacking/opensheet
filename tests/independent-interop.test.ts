@@ -1054,6 +1054,7 @@ it('imports LibreOffice-authored types, notes, formats and recalculates supporte
     expect(await sheet.range('D1:E1').getDisplayValues()).toEqual([['2024-01-02', '12.5%']]);
     expect(await sheet.range('C2').getNotes()).toEqual([['Public note']]);
     expect((await sheet.range('C2').getLinks())[0][0]?.target).toBe('https://example.com/source');
+    expect(await sheet.range('G1').getValues()).toEqual([[4]]);
     await sheet.range('B2').setValues([[9]]);
     expect(await sheet.range('F1').getValues()).toEqual([[51]]);
     expect(await book.getSheets()[1].range('A1').getValues()).toEqual([[84]]);
