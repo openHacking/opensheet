@@ -2,6 +2,7 @@ import {
   assert,
   columnName,
   parseAddress,
+  printFirstPageNumberSchema,
   printHeaderFooterSchema,
   rangeAddress,
   type PrintSettings,
@@ -90,6 +91,8 @@ export function showPrintDialog(
   pageOrder.add(new Option('Across, then down', 'overThenDown'));
   pageOrder.add(new Option('Down, then across', 'downThenOver'));
   pageOrder.value = previous?.pageOrder ?? 'overThenDown';
+  const startPage = input(previous?.firstPageNumber?.toString() ?? '', 'Automatic');
+  startPage.inputMode = 'numeric';
   const scale = input(String(previous?.scale ?? 100), '100 or fit-width');
   const rows = input(formatRepeat(saved?.repeatRows, rowName), '1:2');
   const columns = input(formatRepeat(saved?.repeatColumns, columnName), 'A:B');
@@ -120,6 +123,7 @@ export function showPrintDialog(
     field('Orientation', orientation),
     field('Scale (%) or fit-width', scale),
     field('Page order', pageOrder),
+    field('First page number', startPage),
     field('Repeat rows', rows),
     field('Repeat columns', columns),
     field('Break before rows', rowBreaks),
@@ -271,7 +275,23 @@ export function showPrintDialog(
         'INVALID_ARGUMENT',
         headerFooter.error?.issues[0]?.message ?? 'Invalid print header or footer',
       );
+      const firstPageInput = startPage.value.trim();
+      const firstPage = printFirstPageNumberSchema
+        .optional()
+        .safeParse(
+          firstPageInput === ''
+            ? undefined
+            : /^\d+$/.test(firstPageInput)
+              ? Number(firstPageInput)
+              : NaN,
+        );
+      assert(
+        firstPage.success,
+        'INVALID_ARGUMENT',
+        'Enter a whole first page number from 0 to 4,294,967,295 or leave it blank',
+      );
       const settings: PrintSettings = {
+        ...(firstPage.data !== undefined && { firstPageNumber: firstPage.data }),
         ...(Object.keys(text).length && { headerFooter: headerFooter.data }),
         ...((previous?.paper !== undefined || paper.value !== 'A4') && {
           paper: paper.value as PrintSettings['paper'],

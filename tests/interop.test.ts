@@ -7080,6 +7080,83 @@ it('round-trips first-page and even-page print text including an intentional bla
   );
 });
 
+it('round-trips the explicit first page number and respects automatic numbering', () => {
+  const bytes = readFileSync('benchmarks/xlsx-print-start-number-2026-12-20/source.xlsx');
+  const parsed: SheetJSWorkbook = XLSX.read(bytes, { bookFiles: true });
+  const strict = { unsupported: 'strict' } as const;
+  const { file } = fromSheetJSWithRules(parsed, strict);
+  expect(file.sheets[0].printSettings?.firstPageNumber).toBe(6);
+  const calc = readFileSync('benchmarks/xlsx-print-start-number-2026-12-20/edited-calc.xlsx');
+  expect(
+    fromSheetJSWithRules(XLSX.read(calc, { bookFiles: true })).file.sheets[0].printSettings,
+  ).toMatchObject({ firstPageNumber: 11 });
+
+  const part = parsed.files!['xl/worksheets/sheet1.xml'];
+  const source = new TextDecoder().decode(part.content);
+  const edit = (xml: string) => {
+    expect(xml).not.toEqual(source);
+    part.content = new TextEncoder().encode(xml);
+    return fromSheetJSWithRules(parsed);
+  };
+  for (const value of [0, 4294967295]) {
+    const native = edit(source.replace('firstPageNumber="6"', `firstPageNumber="${value}"`)).file;
+    expect(native.sheets[0].printSettings?.firstPageNumber).toBe(value);
+    const saved: SheetJSWorkbook = XLSX.read(writeXlsx(native, XLSX, strict).bytes, {
+      bookFiles: true,
+    });
+    const xml = new TextDecoder().decode(saved.files!['xl/worksheets/sheet1.xml'].content);
+    expect(xml).toContain(`firstPageNumber="${value}" useFirstPageNumber="1"`);
+    expect(fromSheetJSWithRules(saved, strict).file.sheets[0].printSettings?.firstPageNumber).toBe(
+      value,
+    );
+  }
+  for (const flag of ['useFirstPageNumber="0"', '']) {
+    const automatic = edit(source.replace('useFirstPageNumber="1"', flag));
+    expect(automatic.file.sheets[0].printSettings?.firstPageNumber).toBeUndefined();
+    expect(
+      automatic.report.issues.some(({ code }) => code === 'XLSX_PRINT_PAGE_SETUP_DROPPED'),
+    ).toBe(false);
+  }
+  expect(
+    edit(source.replace('firstPageNumber="6"', '')).file.sheets[0].printSettings?.firstPageNumber,
+  ).toBe(1);
+  for (const change of [
+    source.replace('firstPageNumber="6"', 'firstPageNumber="-1"'),
+    source.replace('firstPageNumber="6"', 'firstPageNumber="1.5"'),
+    source.replace('firstPageNumber="6"', 'firstPageNumber="4294967296"'),
+    source.replace('useFirstPageNumber="1"', 'useFirstPageNumber="maybe"'),
+  ]) {
+    const converted = edit(change);
+    expect(converted.file.sheets[0].printSettings?.firstPageNumber).toBeUndefined();
+    expect(converted.report.issues).toContainEqual(
+      expect.objectContaining({ code: 'XLSX_PRINT_PAGE_SETUP_DROPPED', action: 'dropped' }),
+    );
+  }
+
+  const numberOnly = createWorkbookFile({ sheets: [{ name: 'Start' }] });
+  numberOnly.sheets[0].printSettings = { firstPageNumber: 0 };
+  expect(toSheetJS(numberOnly).report.issues).toContainEqual(
+    expect.objectContaining({ code: 'XLSX_PRINT_SETTINGS_NOT_EXPORTED', action: 'dropped' }),
+  );
+  const saved = writeXlsx(numberOnly, XLSX, strict);
+  expect(
+    fromSheetJSWithRules(XLSX.read(saved.bytes, { bookFiles: true }), strict).file.sheets[0]
+      .printSettings,
+  ).toMatchObject({ firstPageNumber: 0 });
+  const compressed = {
+    ...XLSX,
+    write: (workbook: XLSX.WorkBook) =>
+      XLSX.write(workbook, {
+        type: 'array',
+        bookType: 'xlsx',
+        compression: true,
+      }),
+  };
+  expect(() => writeXlsx(numberOnly, compressed, strict)).toThrow(
+    expect.objectContaining({ code: 'UNSUPPORTED_FEATURE' }),
+  );
+});
+
 it('ignores nested print lookalikes and groups layout losses when worksheet binding is unavailable', () => {
   const bytes = readFileSync('benchmarks/xlsx-print-layout-2026-12-05/source.xlsx');
   const edit = (book: SheetJSWorkbook, part: string, mutate: (xml: string) => string) => {

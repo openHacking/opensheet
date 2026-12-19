@@ -5,6 +5,7 @@ const position = z.number().int().nonnegative();
 const span = z.tuple([position, position]);
 const breaks = z.array(position).max(200);
 const margin = z.number().nonnegative();
+export const printFirstPageNumberSchema = z.number().int().min(0).max(0xffffffff);
 
 const printSection = z
   .string()
@@ -49,6 +50,7 @@ export const printLayoutSchema = z
     paper: z.enum(['A4', 'A5', 'letter']).optional(),
     orientation: z.enum(['portrait', 'landscape']).optional(),
     pageOrder: z.enum(['overThenDown', 'downThenOver']).optional(),
+    firstPageNumber: printFirstPageNumberSchema.optional(),
     scale: z.union([z.number().min(60).max(150), z.literal('fit-width')]).optional(),
     headerFooter: printHeaderFooterSchema.optional(),
     appearance: z

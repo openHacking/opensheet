@@ -1,0 +1,172 @@
+{
+  "date": "2026-12-20",
+  "openpyxl": "3.1.5",
+  "calc": {
+    "version": "26.8.2.2",
+    "buildId": "9dea406ab7695df6325b11b0e19fdca8db4b7276"
+  },
+  "pyMuPDF": "1.28.0",
+  "worksheet": "Dispatch",
+  "printArea": "A1:B8",
+  "rowBreaksBefore": [
+    3,
+    5,
+    7
+  ],
+  "values": {
+    "A1": "Load",
+    "A3": "Transit",
+    "A5": "Arrival",
+    "A7": "Receipt"
+  },
+  "artifacts": {
+    "source.xlsx": {
+      "producer": "openpyxl",
+      "sha256": "b9b9bfed1990ede2c85e75e0749e163cbb87dbab515d47f559fabae60e9fe1f2",
+      "firstPageNumber": 6,
+      "useFirstPageNumber": true
+    },
+    "edited.xlsx": {
+      "producer": "OpenSheet download in Chromium",
+      "sha256": "29be31aac28fdfbfcd1940f41eebea2ce802e559834ee88667c34db4cfeafb29",
+      "firstPageNumber": 11,
+      "useFirstPageNumber": true
+    },
+    "edited-calc.xlsx": {
+      "producer": "Calc save of edited.xlsx",
+      "sha256": "2659785e0019cd499756b9184919db437d9ca0a4d6353a3c91b416470d2104c9",
+      "firstPageNumber": 11,
+      "useFirstPageNumber": true
+    },
+    "source.pdf": {
+      "producer": "Chromium printing the imported worksheet",
+      "sha256": "52d6a6080cd9767ad9866253883edfaebe61bca8d9dc74a7ed52c593554170b6",
+      "pages": [
+        {
+          "body": "Load",
+          "header": "Start & confirm",
+          "footer": "Opening 6 of 4"
+        },
+        {
+          "body": "Transit",
+          "header": "Handoff Dispatch",
+          "footer": null
+        },
+        {
+          "body": "Arrival",
+          "header": "Dispatch report",
+          "footer": "Page 8 of 4"
+        },
+        {
+          "body": "Receipt",
+          "header": "Handoff Dispatch",
+          "footer": null
+        }
+      ]
+    },
+    "edited.pdf": {
+      "producer": "Chromium printing the edited and reopened worksheet",
+      "sha256": "3376d6dd2f613d5fcaca0b790e88405bb28e98f742aaf0a2b79159cfdff76f4c",
+      "pages": [
+        {
+          "body": "Load",
+          "header": "Start & confirm",
+          "footer": "Opening 11 of 4"
+        },
+        {
+          "body": "Transit",
+          "header": "Handoff Dispatch",
+          "footer": null
+        },
+        {
+          "body": "Arrival",
+          "header": "Dispatch report",
+          "footer": "Page 13 of 4"
+        },
+        {
+          "body": "Receipt",
+          "header": "Handoff Dispatch",
+          "footer": null
+        }
+      ]
+    },
+    "automatic.pdf": {
+      "producer": "Chromium printing after clearing the override",
+      "sha256": "2241a6fb27b2743c441194e36e9526310407e2caed5d9335c54ddcb0d4107276",
+      "pages": [
+        {
+          "body": "Load",
+          "header": "Start & confirm",
+          "footer": "Opening 1 of 4"
+        },
+        {
+          "body": "Transit",
+          "header": "Handoff Dispatch",
+          "footer": null
+        },
+        {
+          "body": "Arrival",
+          "header": "Dispatch report",
+          "footer": "Page 3 of 4"
+        },
+        {
+          "body": "Receipt",
+          "header": "Handoff Dispatch",
+          "footer": null
+        }
+      ]
+    },
+    "source-calc.pdf": {
+      "producer": "Calc printing the source XLSX",
+      "sha256": "19cff725129df48c614c7815d50242fd181a416d212fa0d2c6796ced95b75352",
+      "pages": [
+        {
+          "body": "Load",
+          "header": "Start & confirm",
+          "footer": "Opening 6 of 4"
+        },
+        {
+          "body": "Transit",
+          "header": "Handoff Dispatch",
+          "footer": null
+        },
+        {
+          "body": "Arrival",
+          "header": "Dispatch report",
+          "footer": "Page 8 of 4"
+        },
+        {
+          "body": "Receipt",
+          "header": "Handoff Dispatch",
+          "footer": null
+        }
+      ]
+    },
+    "edited-calc.pdf": {
+      "producer": "Calc printing its save of the edited XLSX",
+      "sha256": "80ef12d1bb5b25acc0361d928f5c9e023bcafa32ed8579d1aef41f2075b21d21",
+      "pages": [
+        {
+          "body": "Load",
+          "header": "Start & confirm",
+          "footer": "Opening 11 of 4"
+        },
+        {
+          "body": "Transit",
+          "header": "Handoff Dispatch",
+          "footer": null
+        },
+        {
+          "body": "Arrival",
+          "header": "Dispatch report",
+          "footer": "Page 13 of 4"
+        },
+        {
+          "body": "Receipt",
+          "header": "Handoff Dispatch",
+          "footer": null
+        }
+      ]
+    }
+  }
+}

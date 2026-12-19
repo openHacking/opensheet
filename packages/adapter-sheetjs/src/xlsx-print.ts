@@ -3,6 +3,7 @@ import {
   columnIndex,
   columnName,
   parseRange,
+  printFirstPageNumberSchema,
   type PrintSettings,
 } from '@opensheetjs/core';
 import type { XlsxName } from './defined-name-mapping.js';
@@ -202,6 +203,12 @@ export function importPrintSetup(source: WorksheetPrintSource, settings: PrintSe
   const orientation = fields.get('orientation');
   const pageOrder = fields.get('pageOrder');
   if (pageOrder === 'overThenDown' || pageOrder === 'downThenOver') settings.pageOrder = pageOrder;
+  const useFirstPageNumber = fields.get('useFirstPageNumber')?.trim();
+  const rawFirstPage = fields.get('firstPageNumber')?.trim();
+  const firstPage = printFirstPageNumberSchema.safeParse(
+    rawFirstPage === undefined ? 1 : /^\+?\d+$/.test(rawFirstPage) ? Number(rawFirstPage) : NaN,
+  );
+  if (isTrue(useFirstPageNumber) && firstPage.success) settings.firstPageNumber = firstPage.data;
   const scale = integer(fields.get('scale'));
   const printerDefaults = fields.get('usePrinterDefaults');
   if (
@@ -232,6 +239,10 @@ export function importPrintSetup(source: WorksheetPrintSource, settings: PrintSe
     (orientation === undefined ||
       orientation === 'default' ||
       settings.orientation !== undefined) &&
+    firstPage.success &&
+    (useFirstPageNumber === undefined ||
+      isTrue(useFirstPageNumber) ||
+      isFalse(useFirstPageNumber)) &&
     (!fields.has('scale') || settings.scale !== undefined) &&
     (fit === undefined || isFalse(fit) || settings.scale === 'fit-width') &&
     ((width === undefined && height === undefined) ||
@@ -247,6 +258,8 @@ export function importPrintSetup(source: WorksheetPrintSource, settings: PrintSe
           'fitToWidth',
           'fitToHeight',
           'usePrinterDefaults',
+          'firstPageNumber',
+          'useFirstPageNumber',
         ].includes(key) ||
         (key === 'pageOrder' && settings.pageOrder !== undefined),
     )
@@ -305,6 +318,7 @@ export function hasPrintWorksheetSettings(settings: PrintSettings) {
     settings.paper !== undefined ||
     settings.orientation !== undefined ||
     settings.pageOrder !== undefined ||
+    settings.firstPageNumber !== undefined ||
     settings.appearance !== undefined ||
     settings.headerFooter !== undefined ||
     settings.scale !== undefined ||
@@ -317,6 +331,7 @@ export function patchWorksheetPrint(xml: string, settings: PrintSettings) {
     paper,
     orientation,
     pageOrder = 'overThenDown',
+    firstPageNumber,
     appearance,
     headerFooter,
     scale,
@@ -326,6 +341,7 @@ export function patchWorksheetPrint(xml: string, settings: PrintSettings) {
   const setup = [
     paper && `paperSize="${codeByPaper[paper]}"`,
     orientation && `orientation="${orientation}"`,
+    firstPageNumber !== undefined && `firstPageNumber="${firstPageNumber}" useFirstPageNumber="1"`,
     scale === 'fit-width'
       ? 'fitToWidth="1" fitToHeight="0"'
       : scale !== undefined && `scale="${Math.round(scale)}"`,

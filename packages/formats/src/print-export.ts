@@ -5,6 +5,7 @@ import {
   FileReader,
   LIMITS,
   matchesFilter,
+  printFirstPageNumberSchema,
   printHeaderFooterSchema,
   type CellValue,
   type NativeWorkbookFile,
@@ -187,6 +188,7 @@ export function exportPrint(file: NativeWorkbookFile, options: PrintOptions) {
       paper,
       orientation,
       pageOrder,
+      firstPageNumber,
       scale: savedScale,
       margins,
       appearance,
@@ -195,7 +197,16 @@ export function exportPrint(file: NativeWorkbookFile, options: PrintOptions) {
     const layout =
       options.layout ??
       (range !== undefined
-        ? { paper, orientation, pageOrder, scale: savedScale, margins, appearance, headerFooter }
+        ? {
+            paper,
+            orientation,
+            pageOrder,
+            firstPageNumber,
+            scale: savedScale,
+            margins,
+            appearance,
+            headerFooter,
+          }
         : saved) ??
       {};
     assert(
@@ -204,6 +215,14 @@ export function exportPrint(file: NativeWorkbookFile, options: PrintOptions) {
         layout.pageOrder === 'downThenOver',
       'INVALID_ARGUMENT',
       'Unknown print page order',
+    );
+    const firstNumber = printFirstPageNumberSchema.safeParse(
+      layout.firstPageNumber === undefined ? 1 : layout.firstPageNumber,
+    );
+    assert(
+      firstNumber.success,
+      'INVALID_ARGUMENT',
+      'First page number must be an integer from 0 to 4,294,967,295',
     );
     const bounds = (target ? sheet.range(target) : sheet.getUsedRange()).bounds;
     const { width, height } = printPaper(layout);
@@ -331,6 +350,7 @@ export function exportPrint(file: NativeWorkbookFile, options: PrintOptions) {
       for (const second of secondAxis) {
         const [rows, columns] = downFirst ? [second, first] : [first, second];
         const pageNumber = pages.length + 1;
+        const printedNumber = firstNumber.data + pageNumber - 1;
         const pageText =
           (pageNumber === 1 ? firstText : undefined) ??
           (pageNumber % 2 === 0 ? evenText : undefined) ??
@@ -443,10 +463,12 @@ export function exportPrint(file: NativeWorkbookFile, options: PrintOptions) {
         assert(markupLength <= maxPrintCharacters, 'LIMIT_EXCEEDED', 'Print document is too large');
         const rowTracks = (headings ? `${headingHeight}px ` : '') + sizes(rows, scale);
         const columnTracks = (headings ? `${headingWidth}px ` : '') + sizes(columns, scale);
-        pages.push(`<section class="page" aria-label="Page ${pageNumber}">
-${pageLabels ? `<header>${escapedName}</header>` : printBand('header', pageText.header, data.name, pageNumber, pageCount)}
+        const defaultFooter =
+          firstNumber.data === 1 ? `${printedNumber} / ${pageCount}` : `Page ${printedNumber}`;
+        pages.push(`<section class="page" aria-label="Page ${printedNumber}">
+${pageLabels ? `<header>${escapedName}</header>` : printBand('header', pageText.header, data.name, printedNumber, pageCount)}
 <div class="page-body"><div class="grid" style="grid-template-rows:${rowTracks};grid-template-columns:${columnTracks}">${labels}${cells.join('')}</div></div>
-${pageLabels ? `<footer>${pageNumber} / ${pageCount}</footer>` : printBand('footer', pageText.footer, data.name, pageNumber, pageCount)}
+${pageLabels ? `<footer>${defaultFooter}</footer>` : printBand('footer', pageText.footer, data.name, printedNumber, pageCount)}
 </section>`);
       }
     }

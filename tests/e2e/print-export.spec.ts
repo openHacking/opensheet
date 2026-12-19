@@ -11,6 +11,99 @@ const fixture = new URL(
   import.meta.url,
 );
 
+test('changes the first page number without changing first-page and even-page placement', async ({
+  page,
+  browserName,
+}, info) => {
+  await page.goto('/#budget');
+  await expect(page.locator('#scene-title')).toHaveText('Budget Simulator');
+  await page
+    .locator('#file')
+    .setInputFiles('benchmarks/xlsx-print-start-number-2026-12-20/source.xlsx');
+  const compatibility = page.getByRole('dialog', { name: 'Compatibility report' });
+  await expect(compatibility).toContainText('Worksheet print settings imported');
+  await expect(page.getByRole('tab', { name: 'Dispatch', exact: true })).toBeVisible();
+  await compatibility.press('Escape');
+
+  const dialog = page.getByRole('dialog', { name: 'Print layout' });
+  const firstNumber = dialog.getByLabel('First page number', { exact: true });
+  const save = dialog.getByRole('button', { name: 'Save settings' });
+  const open = async () => {
+    await page.getByRole('tab', { name: 'Code export' }).click();
+    await page.getByRole('button', { name: 'Print layout', exact: true }).click();
+  };
+  const print = async (label: string, start: number) => {
+    const download = page.waitForEvent('download');
+    await dialog.getByRole('button', { name: 'Download print layout' }).click();
+    const path = info.outputPath(`${label}.html`);
+    await (await download).saveAs(path);
+    const output = await page.context().newPage();
+    await output.goto(pathToFileURL(path).href);
+    const printed = output.locator('.page');
+    await expect(printed).toHaveCount(4);
+    for (const [index, marker] of ['Load', 'Transit', 'Arrival', 'Receipt'].entries()) {
+      const paper = output.getByRole('region', { name: `Page ${start + index}`, exact: true });
+      const header = ['Start & confirm', 'Handoff Dispatch', 'Dispatch report', 'Handoff Dispatch'][
+        index
+      ];
+      await expect(paper.locator('[data-cell]')).toHaveText([marker]);
+      await expect(paper.locator('header')).toHaveText(header);
+      if (index === 0) await expect(paper.locator('footer')).toHaveText(`Opening ${start} of 4`);
+      else if (index === 2)
+        await expect(paper.locator('footer')).toHaveText(`Page ${start + 2} of 4`);
+      else await expect(paper.locator('footer')).toHaveCount(0);
+    }
+    if (browserName === 'chromium')
+      await output.pdf({ path: info.outputPath(`${label}.pdf`), preferCSSPageSize: true });
+    await output.close();
+  };
+
+  await open();
+  await expect(firstNumber).toHaveValue('6');
+  await print('source', 6);
+  await open();
+  await firstNumber.fill('6.5');
+  await save.click();
+  await expect(dialog.getByRole('alert')).toContainText('Enter a whole first page number');
+  await firstNumber.fill('11');
+  await save.click();
+  await expect(dialog).toBeHidden();
+  expect(
+    await page.evaluate(async () => {
+      const app = window.opensheet;
+      const book = app.getWorkbook();
+      await book.undo();
+      const old = book.getSheets()[0].getPrintSettings()?.firstPageNumber;
+      await book.redo();
+      await app.open(book.id);
+      return [old, app.getWorkbook().getSheets()[0].getPrintSettings()?.firstPageNumber];
+    }),
+  ).toEqual([6, 11]);
+  await open();
+  await expect(firstNumber).toHaveValue('11');
+  await print('edited', 11);
+
+  await open();
+  await firstNumber.clear();
+  await save.click();
+  await expect(dialog).toBeHidden();
+  await open();
+  await expect(firstNumber).toHaveValue('');
+  await print('automatic', 1);
+  await page.evaluate(() => window.opensheet.getWorkbook().undo());
+
+  const download = page.waitForEvent('download');
+  await page.locator('#export-xlsx').click();
+  await expect(compatibility).toContainText('Worksheet print settings written to XLSX');
+  await compatibility.getByRole('button', { name: 'Download converted XLSX' }).click();
+  const xlsx = info.outputPath('edited.xlsx');
+  await (await download).saveAs(xlsx);
+  const parsed = fromSheetJSWithRules(XLSX.read(readFileSync(xlsx), { bookFiles: true }), {
+    unsupported: 'strict',
+  });
+  expect(parsed.file.sheets[0].printSettings?.firstPageNumber).toBe(11);
+});
+
 test('prints first-page and even-page headers and keeps disabled text for reuse', async ({
   page,
   browserName,
