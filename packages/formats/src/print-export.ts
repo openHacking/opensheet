@@ -242,9 +242,13 @@ export function exportPrint(file: NativeWorkbookFile, options: PrintOptions) {
       'INVALID_ARGUMENT',
       bands.error?.issues[0]?.message ?? 'Invalid print header or footer',
     );
-    const hasHeader = Object.values(bands.data.header ?? {}).some(Boolean);
-    const hasFooter = Object.values(bands.data.footer ?? {}).some(Boolean);
-    const pageLabels = layout.margins === undefined && !hasHeader && !hasFooter;
+    const firstText = bands.data.first?.enabled ? bands.data.first : undefined;
+    const evenText = bands.data.even?.enabled ? bands.data.even : undefined;
+    const activeText = [bands.data, firstText, evenText];
+    const hasHeader = activeText.some((text) => Object.values(text?.header ?? {}).some(Boolean));
+    const hasFooter = activeText.some((text) => Object.values(text?.footer ?? {}).some(Boolean));
+    const pageLabels =
+      layout.margins === undefined && !firstText && !evenText && !hasHeader && !hasFooter;
     const padding = (['top', 'right', 'bottom', 'left'] as const).map((side) => {
       if (layout.margins === undefined) return printMargin;
       const value = layout.margins?.[side];
@@ -327,6 +331,10 @@ export function exportPrint(file: NativeWorkbookFile, options: PrintOptions) {
       for (const second of secondAxis) {
         const [rows, columns] = downFirst ? [second, first] : [first, second];
         const pageNumber = pages.length + 1;
+        const pageText =
+          (pageNumber === 1 ? firstText : undefined) ??
+          (pageNumber % 2 === 0 ? evenText : undefined) ??
+          bands.data;
         const mergedCells = new Map<number, { rowSpan: number; colSpan: number } | null>();
         for (const merge of data.merges) {
           const r = mergeSpan(rows, merge.startRow, merge.endRow);
@@ -436,9 +444,9 @@ export function exportPrint(file: NativeWorkbookFile, options: PrintOptions) {
         const rowTracks = (headings ? `${headingHeight}px ` : '') + sizes(rows, scale);
         const columnTracks = (headings ? `${headingWidth}px ` : '') + sizes(columns, scale);
         pages.push(`<section class="page" aria-label="Page ${pageNumber}">
-${pageLabels ? `<header>${escapedName}</header>` : printBand('header', bands.data.header, data.name, pageNumber, pageCount)}
+${pageLabels ? `<header>${escapedName}</header>` : printBand('header', pageText.header, data.name, pageNumber, pageCount)}
 <div class="page-body"><div class="grid" style="grid-template-rows:${rowTracks};grid-template-columns:${columnTracks}">${labels}${cells.join('')}</div></div>
-${pageLabels ? `<footer>${pageNumber} / ${pageCount}</footer>` : printBand('footer', bands.data.footer, data.name, pageNumber, pageCount)}
+${pageLabels ? `<footer>${pageNumber} / ${pageCount}</footer>` : printBand('footer', pageText.footer, data.name, pageNumber, pageCount)}
 </section>`);
       }
     }

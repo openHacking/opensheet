@@ -3280,6 +3280,114 @@
                           },
                           "additionalProperties": false
                         },
+                        "first": {
+                          "type": "object",
+                          "properties": {
+                            "header": {
+                              "type": "object",
+                              "properties": {
+                                "left": {
+                                  "type": "string",
+                                  "maxLength": 255,
+                                  "pattern": "^(?:&&|&[PN](?![+-]\\d)|&A|[^&\\p{Cc}\\p{Cs}\\uFFFE\\uFFFF\\u2028\\u2029])*(?![\\s\\S])"
+                                },
+                                "center": {
+                                  "type": "string",
+                                  "maxLength": 255,
+                                  "pattern": "^(?:&&|&[PN](?![+-]\\d)|&A|[^&\\p{Cc}\\p{Cs}\\uFFFE\\uFFFF\\u2028\\u2029])*(?![\\s\\S])"
+                                },
+                                "right": {
+                                  "type": "string",
+                                  "maxLength": 255,
+                                  "pattern": "^(?:&&|&[PN](?![+-]\\d)|&A|[^&\\p{Cc}\\p{Cs}\\uFFFE\\uFFFF\\u2028\\u2029])*(?![\\s\\S])"
+                                }
+                              },
+                              "additionalProperties": false
+                            },
+                            "footer": {
+                              "type": "object",
+                              "properties": {
+                                "left": {
+                                  "type": "string",
+                                  "maxLength": 255,
+                                  "pattern": "^(?:&&|&[PN](?![+-]\\d)|&A|[^&\\p{Cc}\\p{Cs}\\uFFFE\\uFFFF\\u2028\\u2029])*(?![\\s\\S])"
+                                },
+                                "center": {
+                                  "type": "string",
+                                  "maxLength": 255,
+                                  "pattern": "^(?:&&|&[PN](?![+-]\\d)|&A|[^&\\p{Cc}\\p{Cs}\\uFFFE\\uFFFF\\u2028\\u2029])*(?![\\s\\S])"
+                                },
+                                "right": {
+                                  "type": "string",
+                                  "maxLength": 255,
+                                  "pattern": "^(?:&&|&[PN](?![+-]\\d)|&A|[^&\\p{Cc}\\p{Cs}\\uFFFE\\uFFFF\\u2028\\u2029])*(?![\\s\\S])"
+                                }
+                              },
+                              "additionalProperties": false
+                            },
+                            "enabled": {
+                              "type": "boolean"
+                            }
+                          },
+                          "required": [
+                            "enabled"
+                          ],
+                          "additionalProperties": false
+                        },
+                        "even": {
+                          "type": "object",
+                          "properties": {
+                            "header": {
+                              "type": "object",
+                              "properties": {
+                                "left": {
+                                  "type": "string",
+                                  "maxLength": 255,
+                                  "pattern": "^(?:&&|&[PN](?![+-]\\d)|&A|[^&\\p{Cc}\\p{Cs}\\uFFFE\\uFFFF\\u2028\\u2029])*(?![\\s\\S])"
+                                },
+                                "center": {
+                                  "type": "string",
+                                  "maxLength": 255,
+                                  "pattern": "^(?:&&|&[PN](?![+-]\\d)|&A|[^&\\p{Cc}\\p{Cs}\\uFFFE\\uFFFF\\u2028\\u2029])*(?![\\s\\S])"
+                                },
+                                "right": {
+                                  "type": "string",
+                                  "maxLength": 255,
+                                  "pattern": "^(?:&&|&[PN](?![+-]\\d)|&A|[^&\\p{Cc}\\p{Cs}\\uFFFE\\uFFFF\\u2028\\u2029])*(?![\\s\\S])"
+                                }
+                              },
+                              "additionalProperties": false
+                            },
+                            "footer": {
+                              "type": "object",
+                              "properties": {
+                                "left": {
+                                  "type": "string",
+                                  "maxLength": 255,
+                                  "pattern": "^(?:&&|&[PN](?![+-]\\d)|&A|[^&\\p{Cc}\\p{Cs}\\uFFFE\\uFFFF\\u2028\\u2029])*(?![\\s\\S])"
+                                },
+                                "center": {
+                                  "type": "string",
+                                  "maxLength": 255,
+                                  "pattern": "^(?:&&|&[PN](?![+-]\\d)|&A|[^&\\p{Cc}\\p{Cs}\\uFFFE\\uFFFF\\u2028\\u2029])*(?![\\s\\S])"
+                                },
+                                "right": {
+                                  "type": "string",
+                                  "maxLength": 255,
+                                  "pattern": "^(?:&&|&[PN](?![+-]\\d)|&A|[^&\\p{Cc}\\p{Cs}\\uFFFE\\uFFFF\\u2028\\u2029])*(?![\\s\\S])"
+                                }
+                              },
+                              "additionalProperties": false
+                            },
+                            "enabled": {
+                              "type": "boolean"
+                            }
+                          },
+                          "required": [
+                            "enabled"
+                          ],
+                          "additionalProperties": false
+                        },
                         "alignWithMargins": {
                           "type": "boolean"
                         },
@@ -3966,6 +4074,114 @@
                               "pattern": "^(?:&&|&[PN](?![+-]\\d)|&A|[^&\\p{Cc}\\p{Cs}\\uFFFE\\uFFFF\\u2028\\u2029])*(?![\\s\\S])"
                             }
                           },
+                          "additionalProperties": false
+                        },
+                        "first": {
+                          "type": "object",
+                          "properties": {
+                            "header": {
+                              "type": "object",
+                              "properties": {
+                                "left": {
+                                  "type": "string",
+                                  "maxLength": 255,
+                                  "pattern": "^(?:&&|&[PN](?![+-]\\d)|&A|[^&\\p{Cc}\\p{Cs}\\uFFFE\\uFFFF\\u2028\\u2029])*(?![\\s\\S])"
+                                },
+                                "center": {
+                                  "type": "string",
+                                  "maxLength": 255,
+                                  "pattern": "^(?:&&|&[PN](?![+-]\\d)|&A|[^&\\p{Cc}\\p{Cs}\\uFFFE\\uFFFF\\u2028\\u2029])*(?![\\s\\S])"
+                                },
+                                "right": {
+                                  "type": "string",
+                                  "maxLength": 255,
+                                  "pattern": "^(?:&&|&[PN](?![+-]\\d)|&A|[^&\\p{Cc}\\p{Cs}\\uFFFE\\uFFFF\\u2028\\u2029])*(?![\\s\\S])"
+                                }
+                              },
+                              "additionalProperties": false
+                            },
+                            "footer": {
+                              "type": "object",
+                              "properties": {
+                                "left": {
+                                  "type": "string",
+                                  "maxLength": 255,
+                                  "pattern": "^(?:&&|&[PN](?![+-]\\d)|&A|[^&\\p{Cc}\\p{Cs}\\uFFFE\\uFFFF\\u2028\\u2029])*(?![\\s\\S])"
+                                },
+                                "center": {
+                                  "type": "string",
+                                  "maxLength": 255,
+                                  "pattern": "^(?:&&|&[PN](?![+-]\\d)|&A|[^&\\p{Cc}\\p{Cs}\\uFFFE\\uFFFF\\u2028\\u2029])*(?![\\s\\S])"
+                                },
+                                "right": {
+                                  "type": "string",
+                                  "maxLength": 255,
+                                  "pattern": "^(?:&&|&[PN](?![+-]\\d)|&A|[^&\\p{Cc}\\p{Cs}\\uFFFE\\uFFFF\\u2028\\u2029])*(?![\\s\\S])"
+                                }
+                              },
+                              "additionalProperties": false
+                            },
+                            "enabled": {
+                              "type": "boolean"
+                            }
+                          },
+                          "required": [
+                            "enabled"
+                          ],
+                          "additionalProperties": false
+                        },
+                        "even": {
+                          "type": "object",
+                          "properties": {
+                            "header": {
+                              "type": "object",
+                              "properties": {
+                                "left": {
+                                  "type": "string",
+                                  "maxLength": 255,
+                                  "pattern": "^(?:&&|&[PN](?![+-]\\d)|&A|[^&\\p{Cc}\\p{Cs}\\uFFFE\\uFFFF\\u2028\\u2029])*(?![\\s\\S])"
+                                },
+                                "center": {
+                                  "type": "string",
+                                  "maxLength": 255,
+                                  "pattern": "^(?:&&|&[PN](?![+-]\\d)|&A|[^&\\p{Cc}\\p{Cs}\\uFFFE\\uFFFF\\u2028\\u2029])*(?![\\s\\S])"
+                                },
+                                "right": {
+                                  "type": "string",
+                                  "maxLength": 255,
+                                  "pattern": "^(?:&&|&[PN](?![+-]\\d)|&A|[^&\\p{Cc}\\p{Cs}\\uFFFE\\uFFFF\\u2028\\u2029])*(?![\\s\\S])"
+                                }
+                              },
+                              "additionalProperties": false
+                            },
+                            "footer": {
+                              "type": "object",
+                              "properties": {
+                                "left": {
+                                  "type": "string",
+                                  "maxLength": 255,
+                                  "pattern": "^(?:&&|&[PN](?![+-]\\d)|&A|[^&\\p{Cc}\\p{Cs}\\uFFFE\\uFFFF\\u2028\\u2029])*(?![\\s\\S])"
+                                },
+                                "center": {
+                                  "type": "string",
+                                  "maxLength": 255,
+                                  "pattern": "^(?:&&|&[PN](?![+-]\\d)|&A|[^&\\p{Cc}\\p{Cs}\\uFFFE\\uFFFF\\u2028\\u2029])*(?![\\s\\S])"
+                                },
+                                "right": {
+                                  "type": "string",
+                                  "maxLength": 255,
+                                  "pattern": "^(?:&&|&[PN](?![+-]\\d)|&A|[^&\\p{Cc}\\p{Cs}\\uFFFE\\uFFFF\\u2028\\u2029])*(?![\\s\\S])"
+                                }
+                              },
+                              "additionalProperties": false
+                            },
+                            "enabled": {
+                              "type": "boolean"
+                            }
+                          },
+                          "required": [
+                            "enabled"
+                          ],
                           "additionalProperties": false
                         },
                         "alignWithMargins": {

@@ -6,7 +6,7 @@ import {
   type PrintSettings,
 } from '@opensheetjs/core';
 import type { XlsxName } from './defined-name-mapping.js';
-import { writePrintText } from './xlsx-print-text.js';
+import { writePrintText, type PrintBandName } from './xlsx-print-text.js';
 
 const paperByCode = { '1': 'letter', '9': 'A4', '11': 'A5' } as const;
 const codeByPaper = { letter: 1, A4: 9, A5: 11 } as const;
@@ -19,7 +19,7 @@ export type WorksheetPrintSource = {
   pageSetupProperties?: Fields;
   pageMargins?: Fields;
   printOptions?: Fields;
-  headerFooter?: { fields: Fields; header: string; footer: string };
+  headerFooter?: { fields: Fields; bands: Partial<Record<PrintBandName, string>> };
   rowBreaks?: { fields: Fields; entries: Fields[] };
   colBreaks?: { fields: Fields; entries: Fields[] };
 };

@@ -1,4 +1,5 @@
 import type { WorksheetPrintSource } from './xlsx-print.js';
+import { printBandNames, type PrintBandName } from './xlsx-print-text.js';
 import {
   LIMITS,
   OpenSheetError,
@@ -1797,23 +1798,26 @@ function inspectWorksheetPrint(xml: string): WorksheetStructure['print'] {
           incomplete = true;
           break;
         }
-        // Empty elements from spreadsheet writers carry no header or footer text.
-        const text = content.children.filter(({ body }) => body !== '');
-        if (!text.length) break;
+        const variants = ['differentFirst', 'differentOddEven'].some((name) => {
+          const flag = child.fields?.get(name);
+          return flag !== undefined && flag !== '0' && flag !== 'false';
+        });
+        if (!variants && !content.children.some(({ body }) => body !== '')) break;
         settings.add('XLSX_PRINT_HEADER_FOOTER_DROPPED');
         if (
           new Set(content.children.map(({ name }) => name)).size === content.children.length &&
-          text.every(
+          content.children.every(
             ({ body, fields, name }) =>
-              (name === 'oddHeader' || name === 'oddFooter') &&
+              printBandNames.includes(name as PrintBandName) &&
               fields?.size === 0 &&
               !/[<]|&(?!amp;|lt;|gt;|quot;|apos;|#\d{1,7};|#x[\da-fA-F]{1,6};)/.test(body),
           )
         ) {
           source.headerFooter = {
             fields: child.fields,
-            header: xmlAttribute(text.find(({ name }) => name === 'oddHeader')?.body ?? ''),
-            footer: xmlAttribute(text.find(({ name }) => name === 'oddFooter')?.body ?? ''),
+            bands: Object.fromEntries(
+              content.children.map(({ name, body }) => [name, xmlAttribute(body)]),
+            ),
           };
         }
         break;

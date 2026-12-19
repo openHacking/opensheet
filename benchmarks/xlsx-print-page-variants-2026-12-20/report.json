@@ -1,0 +1,294 @@
+{
+  "date": "2026-12-20",
+  "openpyxl": "3.1.5",
+  "calc": {
+    "version": "26.8.2.2",
+    "buildId": "9dea406ab7695df6325b11b0e19fdca8db4b7276"
+  },
+  "pyMuPDF": "1.28.0",
+  "worksheet": "Dispatch",
+  "printArea": "A1:B8",
+  "rowBreaksBefore": [
+    3,
+    5,
+    7
+  ],
+  "values": {
+    "A1": "Load",
+    "A3": "Transit",
+    "A5": "Arrival",
+    "A7": "Receipt"
+  },
+  "artifacts": {
+    "source.xlsx": {
+      "producer": "openpyxl",
+      "sha256": "bf20024572fd7dc5f68c7f419a303f8ebf0f21c1550d95317acc14791842b45c",
+      "variantFlags": {
+        "differentFirst": "1",
+        "differentOddEven": "1"
+      },
+      "bands": {
+        "oddHeader": "&CDispatch report",
+        "oddFooter": "&RPage &P of &N",
+        "evenHeader": "&RHandoff &A",
+        "evenFooter": null,
+        "firstHeader": "&LStart && confirm",
+        "firstFooter": "&ROpening &P of &N"
+      }
+    },
+    "edited.xlsx": {
+      "producer": "OpenSheet Chromium download",
+      "sha256": "ba684bf413f479360c7c7c15832ccba3bedf8d7e5f2e3877fa755ff74432a536",
+      "variantFlags": {
+        "differentFirst": "1",
+        "differentOddEven": "1"
+      },
+      "bands": {
+        "oddHeader": "&CDispatch report",
+        "oddFooter": "&RPage &P of &N",
+        "evenHeader": "&RHandoff &A",
+        "evenFooter": null,
+        "firstHeader": "&LRelease &A",
+        "firstFooter": "&ROpening &P of &N"
+      }
+    },
+    "edited-calc.xlsx": {
+      "producer": "Calc save of edited.xlsx",
+      "sha256": "8d9d8c38160833c80cf825baab1428c3dc55d1e2edd47539b59562f9fd9d18d4",
+      "variantFlags": {
+        "differentFirst": "true",
+        "differentOddEven": "true"
+      },
+      "bands": {
+        "oddHeader": "&C&\"Calibri\"Dispatch report",
+        "oddFooter": "&R&\"Calibri\"Page &P of &N",
+        "evenHeader": "&R&\"Calibri\"Handoff &A",
+        "evenFooter": null,
+        "firstHeader": "&L&\"Calibri\"Release &A",
+        "firstFooter": "&R&\"Calibri\"Opening &P of &N"
+      }
+    },
+    "source.pdf": {
+      "producer": "Chromium printing the imported worksheet",
+      "sha256": "2b90f2b7f50922eb948d380e05013f00599823f2e8ad434bb4611acdde28bacc",
+      "pages": [
+        {
+          "header": "Start & confirm",
+          "body": "Load",
+          "footer": "Opening 1 of 4",
+          "textTopPt": [
+            18.23,
+            58.18,
+            810.98
+          ]
+        },
+        {
+          "header": "Handoff Dispatch",
+          "body": "Transit",
+          "footer": null,
+          "textTopPt": [
+            18.23,
+            58.18
+          ]
+        },
+        {
+          "header": "Dispatch report",
+          "body": "Arrival",
+          "footer": "Page 3 of 4",
+          "textTopPt": [
+            18.23,
+            58.18,
+            810.98
+          ]
+        },
+        {
+          "header": "Handoff Dispatch",
+          "body": "Receipt",
+          "footer": null,
+          "textTopPt": [
+            18.23,
+            58.18
+          ]
+        }
+      ]
+    },
+    "disabled.pdf": {
+      "producer": "Chromium printing after disabling the even-page variant and reopening",
+      "sha256": "bd23081d3b77e31197617c4ba8318b7b6f4378357bbeaf0652ffd6f393387f05",
+      "pages": [
+        {
+          "header": "Release Dispatch",
+          "body": "Load",
+          "footer": "Opening 1 of 4",
+          "textTopPt": [
+            18.23,
+            58.18,
+            810.98
+          ]
+        },
+        {
+          "header": "Dispatch report",
+          "body": "Transit",
+          "footer": "Page 2 of 4",
+          "textTopPt": [
+            18.23,
+            58.18,
+            810.98
+          ]
+        },
+        {
+          "header": "Dispatch report",
+          "body": "Arrival",
+          "footer": "Page 3 of 4",
+          "textTopPt": [
+            18.23,
+            58.18,
+            810.98
+          ]
+        },
+        {
+          "header": "Dispatch report",
+          "body": "Receipt",
+          "footer": "Page 4 of 4",
+          "textTopPt": [
+            18.23,
+            58.18,
+            810.98
+          ]
+        }
+      ]
+    },
+    "edited.pdf": {
+      "producer": "Chromium printing after restoring the even-page variant",
+      "sha256": "a392c805c7408b45ba9c76d26eec2e716e45594bf5bfdb518fcf8d34e00b0eab",
+      "pages": [
+        {
+          "header": "Release Dispatch",
+          "body": "Load",
+          "footer": "Opening 1 of 4",
+          "textTopPt": [
+            18.23,
+            58.18,
+            810.98
+          ]
+        },
+        {
+          "header": "Handoff Dispatch",
+          "body": "Transit",
+          "footer": null,
+          "textTopPt": [
+            18.23,
+            58.18
+          ]
+        },
+        {
+          "header": "Dispatch report",
+          "body": "Arrival",
+          "footer": "Page 3 of 4",
+          "textTopPt": [
+            18.23,
+            58.18,
+            810.98
+          ]
+        },
+        {
+          "header": "Handoff Dispatch",
+          "body": "Receipt",
+          "footer": null,
+          "textTopPt": [
+            18.23,
+            58.18
+          ]
+        }
+      ]
+    },
+    "source-calc.pdf": {
+      "producer": "Calc printing the independent openpyxl source",
+      "sha256": "62093c275f9ee79a1fc87bffaa14e3a5b586c124e34b3cc4613b1c969add7711",
+      "pages": [
+        {
+          "header": "Start & confirm",
+          "body": "Load",
+          "footer": "Opening 1 of 4",
+          "textTopPt": [
+            18.75,
+            58.48,
+            812.05
+          ]
+        },
+        {
+          "header": "Handoff Dispatch",
+          "body": "Transit",
+          "footer": null,
+          "textTopPt": [
+            18.75,
+            58.48
+          ]
+        },
+        {
+          "header": "Dispatch report",
+          "body": "Arrival",
+          "footer": "Page 3 of 4",
+          "textTopPt": [
+            18.75,
+            58.48,
+            812.05
+          ]
+        },
+        {
+          "header": "Handoff Dispatch",
+          "body": "Receipt",
+          "footer": null,
+          "textTopPt": [
+            18.75,
+            58.48
+          ]
+        }
+      ]
+    },
+    "edited-calc.pdf": {
+      "producer": "Calc printing its save of the edited workbook",
+      "sha256": "4b87aa56ec898fe1440ec83fd7da9f957d559fced751939f4823be056d2b80a4",
+      "pages": [
+        {
+          "header": "Release Dispatch",
+          "body": "Load",
+          "footer": "Opening 1 of 4",
+          "textTopPt": [
+            18.85,
+            57.68,
+            811.0
+          ]
+        },
+        {
+          "header": "Handoff Dispatch",
+          "body": "Transit",
+          "footer": null,
+          "textTopPt": [
+            18.85,
+            57.68
+          ]
+        },
+        {
+          "header": "Dispatch report",
+          "body": "Arrival",
+          "footer": "Page 3 of 4",
+          "textTopPt": [
+            18.85,
+            57.68,
+            811.0
+          ]
+        },
+        {
+          "header": "Handoff Dispatch",
+          "body": "Receipt",
+          "footer": null,
+          "textTopPt": [
+            18.85,
+            57.68
+          ]
+        }
+      ]
+    }
+  }
+}

@@ -423,6 +423,7 @@ function convertSheetJS(
     }
     const inspection = structure?.print;
     let approximatePrintText = false;
+    let unspecifiedEvenPrintText = false;
     if (inspection && !inspection.incomplete) {
       const margins = importPrintMargins(inspection.source.pageMargins);
       if (margins) {
@@ -436,8 +437,15 @@ function convertSheetJS(
       }
       const text = importPrintText(inspection.source.headerFooter);
       if (text) {
-        if (text.settings.header || text.settings.footer) print.headerFooter = text.settings;
+        if (
+          text.settings.header ||
+          text.settings.footer ||
+          text.settings.first ||
+          text.settings.even
+        )
+          print.headerFooter = text.settings;
         approximatePrintText = text.formatted;
+        unspecifiedEvenPrintText = text.unspecifiedEven;
         inspection.settings.delete('XLSX_PRINT_HEADER_FOOTER_DROPPED');
       }
       if (importPrintSetup(inspection.source, print))
@@ -478,6 +486,16 @@ function convertSheetJS(
           code: 'XLSX_PRINT_HEADER_FOOTER_FONT_APPROXIMATED',
           feature: 'worksheet-print',
           message: 'Print header and footer text was imported without its font formatting',
+          action: 'approximated',
+          severity: 'warning',
+          sheetId: sh.id,
+        });
+      if (unspecifiedEvenPrintText)
+        add(r, {
+          code: 'XLSX_PRINT_EVEN_BAND_APPROXIMATED',
+          feature: 'worksheet-print',
+          message:
+            'An omitted even-page header or footer is imported as blank. Other readers may repeat the ordinary text',
           action: 'approximated',
           severity: 'warning',
           sheetId: sh.id,

@@ -27,10 +27,18 @@ const printBand = z
     'The combined header or footer exceeds 255 characters including alignment codes',
   );
 
-export const printHeaderFooterSchema = z
+const printPageText = z
   .object({
     header: printBand.optional(),
     footer: printBand.optional(),
+  })
+  .strict();
+const printPageVariant = printPageText.extend({ enabled: z.boolean() });
+
+export const printHeaderFooterSchema = printPageText
+  .extend({
+    first: printPageVariant.optional(),
+    even: printPageVariant.optional(),
     alignWithMargins: z.boolean().optional(),
     scaleWithDoc: z.boolean().optional(),
   })

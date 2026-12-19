@@ -6990,7 +6990,7 @@ it('maps worksheet print captions and checks the raw header and footer before XL
   for (const changed of [
     xml.replace('Internal', '&amp;FInternal'),
     xml.replace('Page &amp;P', 'Page &amp;P+2'),
-    xml.replace('<headerFooter ', '<headerFooter differentFirst="1" '),
+    xml.replace('<headerFooter ', '<headerFooter differentFirst="yes" '),
     xml.replace('</oddFooter>', '</oddFooter><oddFooter/>'),
     xml.replace('</oddFooter>', '&#10;</oddFooter>'),
     xml.replace('</headerFooter>', '</headerFooter><legacyDrawingHF/>'),
@@ -7010,6 +7010,73 @@ it('maps worksheet print captions and checks the raw header and footer before XL
   };
   expect(() => writeXlsx(file, compressed, { unsupported: 'strict' })).toThrow(
     expect.objectContaining({ code: 'UNSUPPORTED_FEATURE' }),
+  );
+});
+
+it('round-trips first-page and even-page print text including an intentional blank band', () => {
+  const bytes = readFileSync('benchmarks/xlsx-print-page-variants-2026-12-20/source.xlsx');
+  const parsed: SheetJSWorkbook = XLSX.read(bytes, { bookFiles: true });
+  const strict = { unsupported: 'strict' } as const;
+  const { file } = fromSheetJSWithRules(parsed, strict);
+  const bands = {
+    header: { center: 'Dispatch report' },
+    footer: { right: 'Page &P of &N' },
+    first: {
+      enabled: true,
+      header: { left: 'Start && confirm' },
+      footer: { right: 'Opening &P of &N' },
+    },
+    even: { enabled: true, header: { right: 'Handoff &A' } },
+  };
+  expect(file.sheets[0].printSettings?.headerFooter).toEqual(bands);
+  const saved: SheetJSWorkbook = XLSX.read(writeXlsx(file, XLSX, strict).bytes, {
+    bookFiles: true,
+  });
+  expect(new TextDecoder().decode(saved.files!['xl/worksheets/sheet1.xml'].content)).toMatch(
+    /<evenHeader>[^<]+<\/evenHeader><evenFooter\/><firstHeader>/,
+  );
+  expect(fromSheetJSWithRules(saved, strict).file.sheets[0].printSettings?.headerFooter).toEqual(
+    bands,
+  );
+
+  const part = parsed.files!['xl/worksheets/sheet1.xml'];
+  const source = new TextDecoder().decode(part.content);
+  const edit = (xml: string) => {
+    expect(xml).not.toEqual(source);
+    part.content = new TextEncoder().encode(xml);
+    return fromSheetJSWithRules(parsed);
+  };
+  const inactive = edit(source.replace('differentOddEven="1"', 'differentOddEven="0"'));
+  expect(inactive.file.sheets[0].printSettings?.headerFooter).toEqual({
+    ...bands,
+    even: { ...bands.even, enabled: false },
+  });
+  const inactiveSaved = XLSX.read(writeXlsx(inactive.file, XLSX, strict).bytes, {
+    bookFiles: true,
+  });
+  expect(
+    fromSheetJSWithRules(inactiveSaved, strict).file.sheets[0].printSettings?.headerFooter,
+  ).toEqual(inactive.file.sheets[0].printSettings?.headerFooter);
+
+  const unspecified = edit(source.replace(/<evenFooter(?:\s*\/>|><\/evenFooter>)/, ''));
+  expect(unspecified.file.sheets[0].printSettings?.headerFooter?.even).toEqual(bands.even);
+  expect(unspecified.report.issues).toContainEqual(
+    expect.objectContaining({ code: 'XLSX_PRINT_EVEN_BAND_APPROXIMATED', action: 'approximated' }),
+  );
+  expect(() => fromSheetJSWithRules(parsed, strict)).toThrow(
+    expect.objectContaining({ code: 'UNSUPPORTED_FEATURE' }),
+  );
+  const calc = readFileSync('benchmarks/xlsx-print-page-variants-2026-12-20/edited-calc.xlsx');
+  const converted = fromSheetJSWithRules(XLSX.read(calc, { bookFiles: true }));
+  expect(converted.file.sheets[0].printSettings?.headerFooter).toEqual({
+    ...bands,
+    first: { ...bands.first, header: { left: 'Release &A' } },
+  });
+  expect(converted.report.issues).toContainEqual(
+    expect.objectContaining({
+      code: 'XLSX_PRINT_HEADER_FOOTER_FONT_APPROXIMATED',
+      action: 'approximated',
+    }),
   );
 });
 

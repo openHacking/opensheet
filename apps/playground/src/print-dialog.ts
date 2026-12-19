@@ -138,16 +138,53 @@ export function showPrintDialog(
   const printTextTitle = document.createElement('summary');
   printTextTitle.textContent = 'Header and footer';
   printText.open = previous?.headerFooter !== undefined;
-  const printTextFields = document.createElement('div');
-  printTextFields.className = 'print-settings-fields';
-  const textControls = (['header', 'footer'] as const).map((band) => {
-    const controls = (['left', 'center', 'right'] as const).map((side) => {
-      const control = input(previous?.headerFooter?.[band]?.[side] ?? '', '', 255);
-      const title = `${side[0].toUpperCase()}${side.slice(1)} ${band}`;
-      printTextFields.append(field(title, control));
-      return [side, control] as const;
+  const pageTextFields = (
+    savedText: Pick<NonNullable<PrintSettings['headerFooter']>, 'header' | 'footer'> | undefined,
+    prefix = '',
+  ) => {
+    const fields = document.createElement('div');
+    fields.className = 'print-settings-fields';
+    const bands = (['header', 'footer'] as const).map((band) => {
+      const controls = (['left', 'center', 'right'] as const).map((side) => {
+        const control = input(savedText?.[band]?.[side] ?? '', '', 255);
+        const title = prefix
+          ? `${prefix} ${side} ${band}`
+          : `${side[0].toUpperCase()}${side.slice(1)} ${band}`;
+        fields.append(field(title, control));
+        return [side, control] as const;
+      });
+      return { band, controls };
     });
-    return { band, controls };
+    const read = () =>
+      Object.fromEntries(
+        bands.flatMap(({ band, controls }) => {
+          const entries = controls
+            .filter(([, control]) => control.value !== '')
+            .map(([side, control]) => [side, control.value]);
+          return entries.length ? [[band, Object.fromEntries(entries)]] : [];
+        }),
+      );
+    return { fields, read };
+  };
+  const standardText = pageTextFields(previous?.headerFooter);
+  const variants = (
+    [
+      ['first', 'Different first page', 'First page'],
+      ['even', 'Different even pages', 'Even page'],
+    ] as const
+  ).map(([variant, label, prefix]) => {
+    const savedText = previous?.headerFooter?.[variant];
+    const enabled = checkbox(savedText?.enabled === true);
+    const text = pageTextFields(savedText, prefix);
+    const updateVisibility = () => {
+      text.fields.hidden = !enabled.checked;
+    };
+    updateVisibility();
+    enabled.addEventListener('change', updateVisibility);
+    const toggle = document.createElement('div');
+    toggle.className = 'print-appearance-fields';
+    toggle.append(field(label, enabled));
+    return { variant, enabled, text, toggle };
   });
   const help = document.createElement('p');
   help.textContent =
@@ -160,7 +197,9 @@ export function showPrintDialog(
     field('Align with margins', alignWithMargins),
     field('Scale with sheet', scaleWithDoc),
   );
-  printText.append(printTextTitle, help, printTextFields, textOptions);
+  printText.append(printTextTitle, help, standardText.fields);
+  for (const { toggle, text } of variants) printText.append(toggle, text.fields);
+  printText.append(textOptions);
 
   const actions = document.createElement('div');
   actions.className = 'sort-level';
@@ -216,14 +255,14 @@ export function showPrintDialog(
         horizontalCentered: horizontalCentered.checked,
         verticalCentered: verticalCentered.checked,
       };
-      const text = textControls.flatMap(({ band, controls }) => {
-        const entries = controls
-          .filter(([, control]) => control.value !== '')
-          .map(([side, control]) => [side, control.value]);
-        return entries.length ? [[band, Object.fromEntries(entries)]] : [];
-      });
+      const text = standardText.read();
+      for (const { variant, enabled, text: variantText } of variants) {
+        const page = variantText.read();
+        if (enabled.checked || Object.keys(page).length)
+          text[variant] = { ...page, enabled: enabled.checked };
+      }
       const headerFooter = printHeaderFooterSchema.safeParse({
-        ...Object.fromEntries(text),
+        ...text,
         ...(!alignWithMargins.checked && { alignWithMargins: false }),
         ...(!scaleWithDoc.checked && { scaleWithDoc: false }),
       });
@@ -233,7 +272,7 @@ export function showPrintDialog(
         headerFooter.error?.issues[0]?.message ?? 'Invalid print header or footer',
       );
       const settings: PrintSettings = {
-        ...(text.length && { headerFooter: headerFooter.data }),
+        ...(Object.keys(text).length && { headerFooter: headerFooter.data }),
         ...((previous?.paper !== undefined || paper.value !== 'A4') && {
           paper: paper.value as PrintSettings['paper'],
         }),

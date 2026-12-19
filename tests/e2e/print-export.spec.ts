@@ -11,6 +11,122 @@ const fixture = new URL(
   import.meta.url,
 );
 
+test('prints first-page and even-page headers and keeps disabled text for reuse', async ({
+  page,
+  browserName,
+}, info) => {
+  await page.goto('/#budget');
+  await expect(page.locator('#scene-title')).toHaveText('Budget Simulator');
+  await page
+    .locator('#file')
+    .setInputFiles('benchmarks/xlsx-print-page-variants-2026-12-20/source.xlsx');
+  const compatibility = page.getByRole('dialog', { name: 'Compatibility report' });
+  await expect(compatibility).toContainText('Worksheet print settings imported');
+  await expect(page.getByRole('tab', { name: 'Dispatch', exact: true })).toBeVisible();
+  await compatibility.press('Escape');
+
+  const dialog = page.getByRole('dialog', { name: 'Print layout' });
+  const first = dialog.getByRole('checkbox', { name: 'Different first page' });
+  const even = dialog.getByRole('checkbox', { name: 'Different even pages' });
+  const evenHeader = dialog.getByLabel('Even page right header', { exact: true });
+  const open = async () => {
+    await page.getByRole('tab', { name: 'Code export' }).click();
+    await page.getByRole('button', { name: 'Print layout', exact: true }).click();
+  };
+  const save = async () => {
+    await dialog.getByRole('button', { name: 'Save settings' }).click();
+    await expect(dialog).toBeHidden();
+  };
+  const print = async (label: string, headers: string[], footers: string[]) => {
+    const download = page.waitForEvent('download');
+    await dialog.getByRole('button', { name: 'Download print layout' }).click();
+    const output = info.outputPath(`${label}.html`);
+    await (await download).saveAs(output);
+    const preview = await page.context().newPage();
+    await preview.goto(pathToFileURL(output).href);
+    const pages = preview.locator('.page');
+    await expect(pages).toHaveCount(4);
+    for (const [index, marker] of ['Load', 'Transit', 'Arrival', 'Receipt'].entries()) {
+      const printed = pages.nth(index);
+      await expect(printed.locator('[data-cell]')).toHaveText([marker]);
+      await expect(printed.locator('header')).toHaveText(headers[index]);
+      if (footers[index]) await expect(printed.locator('footer')).toHaveText(footers[index]);
+      else await expect(printed.locator('footer')).toHaveCount(0);
+    }
+    if (browserName === 'chromium')
+      await preview.pdf({ path: info.outputPath(`${label}.pdf`), preferCSSPageSize: true });
+    await preview.close();
+  };
+
+  await open();
+  await expect(first).toBeChecked();
+  await expect(even).toBeChecked();
+  await expect(evenHeader).toHaveValue('Handoff &A');
+  const enabledFooters = ['Opening 1 of 4', '', 'Page 3 of 4', ''];
+  await print(
+    'source',
+    ['Start & confirm', 'Handoff Dispatch', 'Dispatch report', 'Handoff Dispatch'],
+    enabledFooters,
+  );
+
+  await open();
+  await dialog.getByLabel('First page left header', { exact: true }).fill('Release &A');
+  await even.uncheck();
+  await expect(evenHeader).toBeHidden();
+  await save();
+  const history = await page.evaluate(async () => {
+    const app = window.opensheet;
+    const book = app.getWorkbook();
+    const [sheet] = book.getSheets();
+    await book.undo();
+    const undone = sheet.getPrintSettings()?.headerFooter?.even;
+    await book.redo();
+    await app.open(book.id);
+    return {
+      undone,
+      reopened: app.getWorkbook().getSheets()[0].getPrintSettings()?.headerFooter?.even,
+    };
+  });
+  expect(history).toEqual({
+    undone: { enabled: true, header: { right: 'Handoff &A' } },
+    reopened: { enabled: false, header: { right: 'Handoff &A' } },
+  });
+  await open();
+  await print(
+    'disabled',
+    ['Release Dispatch', 'Dispatch report', 'Dispatch report', 'Dispatch report'],
+    ['Opening 1 of 4', 'Page 2 of 4', 'Page 3 of 4', 'Page 4 of 4'],
+  );
+
+  await open();
+  await even.check();
+  await expect(evenHeader).toHaveValue('Handoff &A');
+  await save();
+  await open();
+  await print(
+    'edited',
+    ['Release Dispatch', 'Handoff Dispatch', 'Dispatch report', 'Handoff Dispatch'],
+    enabledFooters,
+  );
+
+  const pending = page.waitForEvent('download');
+  await page.locator('#export-xlsx').click();
+  await expect(compatibility).toContainText('Worksheet print settings written to XLSX');
+  await compatibility.getByRole('button', { name: 'Download converted XLSX' }).click();
+  const file = info.outputPath('edited.xlsx');
+  await (await pending).saveAs(file);
+  const parsed = XLSX.read(readFileSync(file), { bookFiles: true });
+  expect(
+    fromSheetJSWithRules(parsed, { unsupported: 'strict' }).file.sheets[0].printSettings
+      ?.headerFooter,
+  ).toEqual({
+    header: { center: 'Dispatch report' },
+    footer: { right: 'Page &P of &N' },
+    first: { enabled: true, header: { left: 'Release &A' }, footer: { right: 'Opening &P of &N' } },
+    even: { enabled: true, header: { right: 'Handoff &A' } },
+  });
+});
+
 test('edits printable headers and footers and preserves the page fields after reopening', async ({
   page,
   browserName,
@@ -67,9 +183,9 @@ test('edits printable headers and footers and preserves the page fields after re
   };
 
   await open();
-  const right = dialog.getByLabel('Right header');
+  const right = dialog.getByLabel('Right header', { exact: true });
   await expect(right).toHaveValue('Internal <Copy>');
-  await expect(dialog.getByLabel('Right footer')).toHaveValue('Page &P of &N');
+  await expect(dialog.getByLabel('Right footer', { exact: true })).toHaveValue('Page &P of &N');
   await preview('source', 'Internal <Copy>');
 
   await open();

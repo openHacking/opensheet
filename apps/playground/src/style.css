@@ -1669,6 +1669,10 @@ dialog::backdrop {
   gap: 12px;
 }
 
+.print-settings-fields[hidden] {
+  display: none;
+}
+
 .annotation-form label {
   display: grid;
   gap: 6px;
