@@ -9,7 +9,7 @@ import {
 import { calendarSeries } from '../calendar-series.js';
 import { FormulaCalculation } from '../calculation.js';
 import { selectiveCopyCell } from '../selective-copy.js';
-import { createTextReplacement, replaceTextInputs } from '../replace-text.js';
+import { createTextReplacement, replacementSheets, replaceTextInputs } from '../replace-text.js';
 import { snapshotFilteredRows } from '../filter.js';
 import { searchVisibility } from '../search-visibility.js';
 import { fillBounds, fillDirection, fillSourceIndex } from '../fill-direction.js';
@@ -156,24 +156,28 @@ export function cellsCommand(s: WorkbookSnapshot, command: Command, names = fals
       const columns = range
         ? new Set(sh.columnOrder.slice(range.startColumn, range.endColumn))
         : undefined;
-      const isVisible = p.visibleOnly
-        ? searchVisibility(sh, snapshotFilteredRows(s, sh))
-        : undefined;
-      const rowPositions = isVisible
-        ? new Map(sh.rowOrder.map((id, index) => [id, index]))
-        : undefined;
-      const columnPositions = isVisible
-        ? new Map(sh.columnOrder.map((id, index) => [id, index]))
-        : undefined;
-      const matching = Object.values(sh.cells).filter(
-        (cell) =>
-          cell.input.type === 'string' &&
-          (!rows || rows.has(cell.rowId)) &&
-          (!columns || columns.has(cell.columnId)) &&
-          (!isVisible ||
-            isVisible(rowPositions!.get(cell.rowId)!, columnPositions!.get(cell.columnId)!)) &&
-          replacement.matches(cell.input.value),
-      );
+      // Read every visibility mask before applying any replacement. A text edit on
+      // one worksheet can change a formula filter on another worksheet.
+      const matching = replacementSheets(s, sh.id, p.scope).flatMap((sheet) => {
+        const isVisible = p.visibleOnly
+          ? searchVisibility(sheet, snapshotFilteredRows(s, sheet))
+          : undefined;
+        const rowPositions = isVisible
+          ? new Map(sheet.rowOrder.map((id, index) => [id, index]))
+          : undefined;
+        const columnPositions = isVisible
+          ? new Map(sheet.columnOrder.map((id, index) => [id, index]))
+          : undefined;
+        return Object.values(sheet.cells).filter(
+          (cell) =>
+            cell.input.type === 'string' &&
+            (!rows || rows.has(cell.rowId)) &&
+            (!columns || columns.has(cell.columnId)) &&
+            (!isVisible ||
+              isVisible(rowPositions!.get(cell.rowId)!, columnPositions!.get(cell.columnId)!)) &&
+            replacement.matches(cell.input.value),
+        );
+      });
       replaceTextInputs(matching, replacement);
       break;
     }

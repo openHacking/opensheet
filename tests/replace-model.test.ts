@@ -17,6 +17,42 @@ function replaceLiteral(source: string, query: string, replacement: string) {
 }
 
 describe('literal replacement model', () => {
+  it('uses all staged filters for workbook replacement before publishing any replacement', async () => {
+    const book = await createWorkbook({ sheets: [{ name: 'Source' }, { name: 'Filtered' }] });
+    try {
+      const [source, filtered] = book.getSheets();
+      await source.range('A1').setValues([['gate']]);
+      await filtered.range('A1:A2').setValues([['gate'], ['gate']]);
+      await filtered
+        .range('B1:B2')
+        .setFormulas([['IF(Source!A1="old",0,1)'], ['IF(Source!A1="old",1,0)']]);
+      await filtered.setFilter({
+        mode: 'all',
+        headerRows: 0,
+        criteria: [{ column: 1, operator: 'eq', value: 1 }],
+      });
+      const options = { scope: 'visibleWorksheets', visibleOnly: true } as const;
+      expect(await book.previewReplaceText(source.id, 'gate', 'new', options)).toMatchObject({
+        cells: 2,
+      });
+      await book.transaction({}, async (tx) => {
+        await tx
+          .getSheetById(source.id)!
+          .range('A1')
+          .setValues([['old']]);
+        await tx
+          .getSheetById(source.id)!
+          .range('A2')
+          .setValues([['gate']]);
+        await tx.replaceText(source.id, 'gate', 'new', undefined, options);
+      });
+      expect(await source.range('A1:A2').getValues()).toEqual([['old'], ['new']]);
+      expect(await filtered.range('A1:A2').getValues()).toEqual([['gate'], ['new']]);
+    } finally {
+      await book.close();
+    }
+  });
+
   it.each([
     ['aİXY i-Z', 'i', '$&', 'a$&XY $&-Z', false],
     ['aİXY I\u0307Z', '\u0307', '!', 'a!XY I!Z', false],

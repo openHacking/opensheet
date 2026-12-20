@@ -1648,14 +1648,19 @@ export class Workbook {
     query: string,
     replacement: string,
     range?: Rect,
-    options: { wholeCell?: boolean; caseSensitive?: boolean; visibleOnly?: boolean } = {},
+    options: {
+      scope?: 'visibleWorksheets';
+      wholeCell?: boolean;
+      caseSensitive?: boolean;
+      visibleOnly?: boolean;
+    } = {},
   ) {
     assert(
       options && typeof options === 'object' && !Array.isArray(options),
       'INVALID_ARGUMENT',
       'Invalid replacement options',
     );
-    const { wholeCell, caseSensitive, visibleOnly } = options;
+    const { scope, wholeCell, caseSensitive, visibleOnly } = options;
     return this.execute({
       type: 'core.cells.replace',
       payload: {
@@ -1663,6 +1668,7 @@ export class Workbook {
         query,
         replacement,
         ...(range === undefined ? {} : { range }),
+        ...(scope === undefined ? {} : { scope }),
         ...(wholeCell === undefined ? {} : { wholeCell }),
         ...(caseSensitive === undefined ? {} : { caseSensitive }),
         ...(visibleOnly === undefined ? {} : { visibleOnly }),
@@ -1675,6 +1681,7 @@ export class Workbook {
     replacement: string,
     options: {
       range?: Rect;
+      scope?: 'visibleWorksheets';
       signal?: AbortSignal;
       wholeCell?: boolean;
       caseSensitive?: boolean;
@@ -1686,11 +1693,11 @@ export class Workbook {
       'INVALID_ARGUMENT',
       'Invalid replacement preview options',
     );
-    const { range, signal, wholeCell, caseSensitive, visibleOnly } = options;
+    const { range, scope, signal, wholeCell, caseSensitive, visibleOnly } = options;
     validateAbortSignal(signal, 'Invalid replacement preview abort signal');
     const { payload } = validateCommand({
       type: 'core.cells.replace',
-      payload: { sheetId, query, replacement, range, wholeCell, caseSensitive, visibleOnly },
+      payload: { sheetId, query, replacement, range, scope, wholeCell, caseSensitive, visibleOnly },
     });
     const revision = this.revision;
     const result = await this.rpc('previewReplaceText', [payload, revision], [], signal);

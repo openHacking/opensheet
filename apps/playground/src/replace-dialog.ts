@@ -25,6 +25,7 @@ export function showReplaceDialog(
   },
   initialOptions: {
     withinSelection: boolean;
+    acrossVisibleWorksheets: boolean;
     wholeCell: boolean;
     caseSensitive: boolean;
     visibleOnly: boolean;
@@ -35,6 +36,7 @@ export function showReplaceDialog(
   form.className = 'sort-form';
   const { sheetId, startRow, endRow, startColumn, endColumn } = selection;
   const range = { startRow, endRow, startColumn, endColumn };
+  const acrossVisibleWorksheets = initialOptions.acrossVisibleWorksheets;
   const field = (text: string, input: HTMLInputElement) => {
     const label = document.createElement('label');
     label.textContent = text;
@@ -73,7 +75,11 @@ export function showReplaceDialog(
   includeHidden.tabIndex = 0;
   includeHidden.checked = !initialOptions.visibleOnly;
   const labelAction = () => {
-    save.textContent = scope.checked ? 'Replace in selection' : 'Replace all';
+    save.textContent = acrossVisibleWorksheets
+      ? 'Replace in visible worksheets'
+      : scope.checked
+        ? 'Replace in selection'
+        : 'Replace all';
   };
   scope.onchange = labelAction;
   labelAction();
@@ -94,6 +100,16 @@ export function showReplaceDialog(
   let showingPreview = false;
   let composingField: EventTarget | null = null;
   let compositionKey: 'Enter' | 'Escape' | undefined;
+  const replaceOptions = () => ({
+    ...(acrossVisibleWorksheets
+      ? { scope: 'visibleWorksheets' as const }
+      : scope.checked
+        ? { range }
+        : {}),
+    wholeCell: wholeCell.checked,
+    caseSensitive: matchCase.checked,
+    visibleOnly: !includeHidden.checked,
+  });
   const clearPreview = () => {
     stopWatching?.();
     stopWatching = undefined;
@@ -157,10 +173,7 @@ export function showReplaceDialog(
     });
     try {
       const { cells } = await book.previewReplaceText(sheetId, query.value, replacement.value, {
-        range: scope.checked ? range : undefined,
-        wholeCell: wholeCell.checked,
-        caseSensitive: matchCase.checked,
-        visibleOnly: !includeHidden.checked,
+        ...replaceOptions(),
         signal: controller.signal,
       });
       if (pendingPreview !== controller || !currentWorkbookDialog(form, status, isCurrent)) return;
@@ -201,10 +214,7 @@ export function showReplaceDialog(
             sheetId,
             query: query.value,
             replacement: replacement.value,
-            wholeCell: wholeCell.checked,
-            caseSensitive: matchCase.checked,
-            visibleOnly: !includeHidden.checked,
-            ...(scope.checked ? { range } : {}),
+            ...replaceOptions(),
           },
         },
         {
@@ -237,10 +247,10 @@ export function showReplaceDialog(
       pendingReplace = undefined;
     }
   };
+  form.append(field('Find text', query), field('Replace with', replacement));
+  if (!acrossVisibleWorksheets)
+    form.append(field(`Within selection (${rangeAddress(range)})`, scope));
   form.append(
-    field('Find text', query),
-    field('Replace with', replacement),
-    field(`Within selection (${rangeAddress(range)})`, scope),
     field('Match whole cell', wholeCell),
     field('Match case', matchCase),
     field('Include hidden cells', includeHidden),

@@ -63,7 +63,7 @@ test('find wraps across visible sheets in tab order with the query focused', asy
   await expect(workbook).toHaveAttribute('aria-pressed', 'true');
   await expect(scope).toHaveAttribute('aria-pressed', 'false');
   await expect(scope).toBeDisabled();
-  await expect(replace).toBeDisabled();
+  await expect(replace).toBeEnabled();
   await expect(filter).toBeDisabled();
   await search('Enter', 3, seeded.first, 0, 1);
   await search('Enter', 3, seeded.first, 1);

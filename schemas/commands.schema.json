@@ -996,68 +996,115 @@
         },
         "payload": {
           "$schema": "https://json-schema.org/draft/2020-12/schema",
-          "type": "object",
-          "properties": {
-            "sheetId": {
-              "type": "string"
-            },
-            "query": {
-              "type": "string",
-              "minLength": 1,
-              "maxLength": 32768
-            },
-            "replacement": {
-              "type": "string",
-              "maxLength": 32768
-            },
-            "range": {
+          "anyOf": [
+            {
               "type": "object",
               "properties": {
-                "startRow": {
-                  "type": "integer",
-                  "minimum": 0,
-                  "maximum": 9007199254740991
+                "sheetId": {
+                  "type": "string"
                 },
-                "startColumn": {
-                  "type": "integer",
-                  "minimum": 0,
-                  "maximum": 9007199254740991
+                "query": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 32768
                 },
-                "endRow": {
-                  "type": "integer",
-                  "exclusiveMinimum": 0,
-                  "maximum": 9007199254740991
+                "replacement": {
+                  "type": "string",
+                  "maxLength": 32768
                 },
-                "endColumn": {
-                  "type": "integer",
-                  "exclusiveMinimum": 0,
-                  "maximum": 9007199254740991
+                "wholeCell": {
+                  "type": "boolean"
+                },
+                "caseSensitive": {
+                  "type": "boolean"
+                },
+                "visibleOnly": {
+                  "type": "boolean"
+                },
+                "range": {
+                  "type": "object",
+                  "properties": {
+                    "startRow": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 9007199254740991
+                    },
+                    "startColumn": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 9007199254740991
+                    },
+                    "endRow": {
+                      "type": "integer",
+                      "exclusiveMinimum": 0,
+                      "maximum": 9007199254740991
+                    },
+                    "endColumn": {
+                      "type": "integer",
+                      "exclusiveMinimum": 0,
+                      "maximum": 9007199254740991
+                    }
+                  },
+                  "required": [
+                    "startRow",
+                    "startColumn",
+                    "endRow",
+                    "endColumn"
+                  ],
+                  "additionalProperties": false
+                },
+                "scope": {
+                  "not": {}
                 }
               },
               "required": [
-                "startRow",
-                "startColumn",
-                "endRow",
-                "endColumn"
+                "sheetId",
+                "query",
+                "replacement"
               ],
               "additionalProperties": false
             },
-            "wholeCell": {
-              "type": "boolean"
-            },
-            "caseSensitive": {
-              "type": "boolean"
-            },
-            "visibleOnly": {
-              "type": "boolean"
+            {
+              "type": "object",
+              "properties": {
+                "sheetId": {
+                  "type": "string"
+                },
+                "query": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 32768
+                },
+                "replacement": {
+                  "type": "string",
+                  "maxLength": 32768
+                },
+                "wholeCell": {
+                  "type": "boolean"
+                },
+                "caseSensitive": {
+                  "type": "boolean"
+                },
+                "visibleOnly": {
+                  "type": "boolean"
+                },
+                "scope": {
+                  "type": "string",
+                  "const": "visibleWorksheets"
+                },
+                "range": {
+                  "not": {}
+                }
+              },
+              "required": [
+                "sheetId",
+                "query",
+                "replacement",
+                "scope"
+              ],
+              "additionalProperties": false
             }
-          },
-          "required": [
-            "sheetId",
-            "query",
-            "replacement"
-          ],
-          "additionalProperties": false
+          ]
         }
       },
       "additionalProperties": false

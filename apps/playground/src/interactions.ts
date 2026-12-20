@@ -307,7 +307,7 @@ export function createInteractions(
           : matching.formulasOnly
             ? 'Find in formulas…'
             : 'Find in this sheet…';
-        replaceButton.disabled = matching.formulasOnly || matching.allSheets;
+        replaceButton.disabled = matching.formulasOnly;
         filterButton.disabled = matching.formulasOnly || matching.allSheets;
       }
       if (!activeSearch) searchEpoch++;
@@ -402,9 +402,10 @@ export function createInteractions(
       },
       {
         withinSelection: !!scope,
+        acrossVisibleWorksheets: matching.allSheets,
         wholeCell: matching.wholeCell,
         caseSensitive: findInput.value ? matching.caseSensitive : true,
-        visibleOnly: !!findInput.value && !matching.includeHidden,
+        visibleOnly: (matching.allSheets || !!findInput.value) && !matching.includeHidden,
       },
     );
   });

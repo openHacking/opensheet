@@ -1,4 +1,15 @@
-import { assert, LIMITS, type CellRecord } from './types.js';
+import { assert, LIMITS, type CellRecord, type WorkbookSnapshot } from './types.js';
+
+export function replacementSheets(snapshot: WorkbookSnapshot, sheetId: string, scope: unknown) {
+  const sheet = snapshot.sheets.find(({ id }) => id === sheetId);
+  assert(sheet, 'INVALID_ARGUMENT', 'Unknown sheet');
+  if (scope !== 'visibleWorksheets') return [sheet];
+  const byId = new Map(snapshot.sheets.map((item) => [item.id, item]));
+  return snapshot.sheetOrder.flatMap((id) => {
+    const item = byId.get(id);
+    return item && !item.hidden && !item.veryHidden ? [item] : [];
+  });
+}
 
 /** Map offsets in expanded lowercase text to the original UTF-16 offsets. */
 function originalOffsets(value: string, length: number): Uint32Array {

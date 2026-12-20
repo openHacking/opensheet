@@ -7,6 +7,7 @@ This candidate is not a stable release and has not been published to npm. Review
 ### Added and changed
 
 - Replace inherits the Find query’s visibility setting. Preview and commit skip hidden and filtered cells when Include hidden cells is off.
+- Replace literal text across visible worksheets from workbook Find, with one preview and one undo step.
 - Expand spreadsheet workflows with multi-key filtering and sorting, fill and paste options, find/replace, annotations, and row, column and freeze controls.
 - Copy visible cells as formatted text from the editor's Cell actions menu, including in read-only mode.
 - Preview and apply supported custom number format codes from the editor's Number format menu.

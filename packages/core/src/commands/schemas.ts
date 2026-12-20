@@ -20,6 +20,14 @@ import {
   type Command,
 } from '../types.js';
 const base = { sheetId: z.string() };
+const textReplacement = z.object({
+  ...base,
+  query: z.string().min(1).max(LIMITS.text),
+  replacement: z.string().max(LIMITS.text),
+  wholeCell: z.boolean().optional(),
+  caseSensitive: z.boolean().optional(),
+  visibleOnly: z.boolean().optional(),
+});
 const fill = z.object({
   ...base,
   range: rectSchema,
@@ -116,15 +124,10 @@ export const commandSchemas = {
     z.object({ ...annotation, link: annotation.link.optional() }).strict(),
     z.object({ ...annotation, note: annotation.note.optional() }).strict(),
   ]),
-  'core.cells.replace': z.object({
-    ...base,
-    query: z.string().min(1).max(LIMITS.text),
-    replacement: z.string().max(LIMITS.text),
-    range: rectSchema.optional(),
-    wholeCell: z.boolean().optional(),
-    caseSensitive: z.boolean().optional(),
-    visibleOnly: z.boolean().optional(),
-  }),
+  'core.cells.replace': z.union([
+    textReplacement.extend({ range: rectSchema.optional(), scope: z.never().optional() }),
+    textReplacement.extend({ scope: z.literal('visibleWorksheets'), range: z.never().optional() }),
+  ]),
   'core.cells.set': z.object({
     ...base,
     cells: z

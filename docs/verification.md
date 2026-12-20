@@ -28,6 +28,14 @@ Chromium, Firefox and WebKit restart the same macOS profile after the first stag
 
 All 36 related browser cases passed, including 15 new process-crash cases. An acknowledged control deliberately omitted the validation update while still committing the two pages and the conditional format. The recovered-state assertion detected the old threshold. Reproduce the browser crash suite with `pnpm exec playwright test tests/e2e/worksheet-rules-browser-crash.spec.ts --workers=3`.
 
+## Replace across visible worksheets (2026-12-20)
+
+Workbook Find now opens Replace with the visible worksheets as its scope. The preview counts changed string cells across those tabs in one revision. Include hidden cells widens the row and column scope within those tabs. The final action names the scope. Hidden and very hidden tabs are excluded.
+
+The browser fixture replaces text on two sheets. An edit on the first sheet changes a formula filter on the second. Preview and commit both use the second sheet's original visibility, and the recalculated filter takes effect after publication. Declining a validation warning preserves both sheets. Approval publishes both sheets in one revision, with both affected sheet IDs in the commit. Undo, redo and reopen restore the matching data. A later-sheet text overflow also preserves the saved byte count, original values and prior redo entry. [Browser tests](../tests/e2e/replace-workbook.spec.ts).
+
+All 129 related browser cases passed. The snapshot and Worker tests cover fixed visibility across sheets, earlier staged dependency changes, and rejection of requests that combine a range with workbook scope. The package review verifies the command schema and the optional scope on both Workbook methods and their re-exports. Native assistive-technology acceptance remains open. [Snapshot tests](../tests/cell-command-atomicity.test.ts), [Worker tests](../tests/replace-model.test.ts), [Reviewed API report](../benchmarks/api-surface-0.1.1-to-0.2.0-dev.0-2026-12-20-workbook-replace.json).
+
 ## Visible-cell replacement from Find (2026-12-20)
 
 Replace inherits Include hidden cells when Find contains a query. A standalone replacement still starts with hidden cells included. Switching the checkbox clears an existing preview. Preview and commit both respect the captured range and apply Find's visibility rules to literal text inputs. A merged anchor can match when its rectangle is partly visible. The fixture verifies that an entirely hidden or filtered cell and a formula result stay untouched.
