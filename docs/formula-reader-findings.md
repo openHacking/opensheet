@@ -90,6 +90,30 @@ LibreOffice 26.8.2.2 matches 34 of 38 values in the JSON comparison, which count
 
 After building, reproduce with `node scripts/formula-reader.mjs --tag=trigonometry --soffice=/path/to/soffice --output=NEW.json`.
 
+## Expanded corpus in stable LibreOffice (2026-12-20)
+
+LibreOffice 26.8.2.2 (`9dea406ab7695df6325b11b0e19fdca8db4b7276`) returned cached results for 1,498 of 1,499 hand-authored expectations from `db76ce1`. Chromium, Firefox and WebKit passed all 105 formula browser tests, including all 1,499 expected OpenSheet results before and after reopening. The Calc comparison uses exact values and includes OpenSheet-specific error controls. [Worker tests](../tests/e2e/formula.spec.ts).
+
+| Date system | Corpus cases | Scored by Calc | Exact agreements | Differences | Evidence |
+| --- | ---: | ---: | ---: | ---: | --- |
+| 1900 | 1,322 | 1,321 | 1,022 | 299 | [Report](../benchmarks/formula-reader-stable-2026-12-20-1900.json), [source](../benchmarks/formula-reader-stable-2026-12-20-1900.source.xlsx), [Calc save](../benchmarks/formula-reader-stable-2026-12-20-1900.recalculated.xlsx) |
+| 1904 | 177 | 177 | 140 | 37 | [Report](../benchmarks/formula-reader-stable-2026-12-20-1904.json), [source](../benchmarks/formula-reader-stable-2026-12-20-1904.source.xlsx), [Calc save](../benchmarks/formula-reader-stable-2026-12-20-1904.recalculated.xlsx) |
+
+Direct OOXML readback verified both epoch flags, uncached source formulas, Calc's saved formulas, all 1,510 reported caches and the archive hashes. A repeat produced identical source workbook hashes and reproduced every observation except `NOW()-NOW()`, which returned about −1 microsecond on the first 1900 run and zero on the repeat. The volatile case is also the only changed result among the 1,144 previously measured expectations. [Repeat measurements](../benchmarks/formula-reader-stable-2026-12-20-reproducibility.json).
+
+The complete 1900 workbook exceeded the two-minute conversion limit. Isolating the four extreme combinatorics inputs showed that only `COMBIN(1E100,5E99)` exceeded the limit on its own. It has no Calc result and does not enter either outcome count. The other three returned the same results in isolation and in the bundled run. Excel execution remains open. [Isolated timeout input](../benchmarks/formula-reader-stable-2026-12-20-timeout.source.xlsx).
+
+After `pnpm build`, pass the stable reader executable and use a fresh output path for each command. The exclusion is listed in the 1900 report. The isolated command reproduces the bounded timeout.
+
+```sh
+node scripts/formula-reader.mjs --date-system=1900 --soffice=/path/to/soffice \
+  '--exclude-expression=COMBIN(1E100,5E99)' --output=NEW_1900.json
+node scripts/formula-reader.mjs --date-system=1904 --soffice=/path/to/soffice \
+  --output=NEW_1904.json
+node scripts/formula-reader.mjs --date-system=1900 --soffice=/path/to/soffice \
+  '--expression=COMBIN(1E100,5E99)' --output=NEW_TIMEOUT.json
+```
+
 ## Complete corpus in LibreOffice (2026-12-13)
 
 LibreOffice 26.8.2.2 (`9dea406ab7695df6325b11b0e19fdca8db4b7276`) recalculated 1,144 hand-authored expectations from commit `9590011` and six unscored probes per date system. Direct OOXML readback verified both date-system flags, all source and recalculated formulas, all 1,156 cached results and the input and output SHA-256 digests. Results use exact comparisons, including for floating-point outputs. Chromium, Firefox and WebKit passed the full OpenSheet corpus in both date systems through Worker calculation and reopen. [Worker corpus](../tests/e2e/formula.spec.ts).

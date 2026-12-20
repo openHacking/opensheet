@@ -1,0 +1,70 @@
+{
+  "reader": "LibreOffice 26.8.2.2 9dea406ab7695df6325b11b0e19fdca8db4b7276",
+  "sourceCommit": "db76ce1f45737e31db4006a76ab5c4e7b3b767c9",
+  "fixtureSha256": "4eece9d96488ba1fbbf8052a86f9cd414fa7f4643fd342c7763fbf24e6c7bcc6",
+  "repeats": {
+    "1900": {
+      "sourceSha256": "8b9ee3df528ec20b74772208e1703e9e7cce5d26af51d7210b97a065fee1c576",
+      "evidenceReport": "formula-reader-stable-2026-12-20-1900.json",
+      "recalculatedSha256": "8008fbc2e28c181342a80921529257fe02bc74ae0dd2c268dc4a3ae87aeb600c",
+      "matchingObservations": 1326,
+      "changedObservations": [
+        {
+          "expression": "NOW()-NOW()",
+          "first": -1.15740740740741e-11,
+          "repeat": 0
+        }
+      ]
+    },
+    "1904": {
+      "sourceSha256": "560d063d8167f0d7d654cf18e0daf368edea2d8679d487374626525e5dd5e549",
+      "evidenceReport": "formula-reader-stable-2026-12-20-1904.json",
+      "recalculatedSha256": "d0950e3c9d753d76f214591dab5a3197aed70c3e543744b2ce07050196da76fe",
+      "matchingObservations": 183,
+      "changedObservations": []
+    }
+  },
+  "timedOutCase": {
+    "expression": "COMBIN(1E100,5E99)",
+    "expected": {
+      "error": "#NUM!"
+    },
+    "tag": "combinatorics-bounds",
+    "dateSystem": "1900",
+    "timeoutMs": 120000,
+    "fullCorpusOutcome": "ETIMEDOUT",
+    "isolatedOutcome": "ETIMEDOUT",
+    "sourceWorkbook": "formula-reader-stable-2026-12-20-timeout.source.xlsx",
+    "sourceSha256": "5d091b7ec7e635664543e5c7f71c5a3d2504429cd6ee3560aa2bf10af3bfdd3e"
+  },
+  "otherBoundsCasesReproducedInIsolation": [
+    {
+      "expression": "COMBIN(1E100,1)",
+      "tag": "combinatorics-bounds",
+      "expected": 1e+100,
+      "actual": 1e+100,
+      "agrees": true,
+      "readerFormula": "COMBIN(1E+100,1)"
+    },
+    {
+      "expression": "COMBINA(1,1E100)",
+      "tag": "combinatorics-bounds",
+      "expected": 1,
+      "actual": {
+        "error": "#VALUE!"
+      },
+      "agrees": false,
+      "readerFormula": "COMBINA(1,1E+100)"
+    },
+    {
+      "expression": "COMBINA(2,1E100)",
+      "tag": "combinatorics-bounds",
+      "expected": 1e+100,
+      "actual": {
+        "error": "#VALUE!"
+      },
+      "agrees": false,
+      "readerFormula": "COMBINA(2,1E+100)"
+    }
+  ]
+}

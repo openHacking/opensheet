@@ -31,21 +31,40 @@ const corpusModule = await import(
 );
 const dateSystem = process.argv.includes('--date-system=1904') ? '1904' : '1900';
 const corpus = dateSystem === '1904' ? corpusModule.date1904Corpus : corpusModule.formulaCorpus;
-const tags = process.argv.filter((arg) => arg.startsWith('--tag=')).map((arg) => arg.slice(6));
-const formulaCorpus = tags.length ? corpus.filter(([, , tag]) => tags.includes(tag)) : corpus;
+const optionValues = (name) =>
+  process.argv.filter((arg) => arg.startsWith(name + '=')).map((arg) => arg.slice(name.length + 1));
+const tags = optionValues('--tag');
+const selectedExpressions = optionValues('--expression');
+const excludedExpressions = optionValues('--exclude-expression');
+const taggedCorpus = tags.length ? corpus.filter(([, , tag]) => tags.includes(tag)) : corpus;
 for (const tag of tags)
-  if (!formulaCorpus.some(([, , caseTag]) => tag === caseTag))
+  if (!taggedCorpus.some(([, , caseTag]) => tag === caseTag))
     throw new Error(`No cases for formula tag: ${tag}`);
-const probes = tags.length
-  ? []
-  : [
-      'SUM("7",TRUE,2)',
-      'AVERAGE("7",TRUE,2)',
-      'MIN("7",TRUE,2)',
-      'MAX("7",TRUE,2)',
-      'AND("TRUE")',
-      'OR("FALSE")',
-    ];
+for (const expression of selectedExpressions)
+  if (!taggedCorpus.some(([entry]) => entry === expression))
+    throw new Error(`No selected case for formula expression: ${expression}`);
+const selected = selectedExpressions.length
+  ? taggedCorpus.filter(([expression]) => selectedExpressions.includes(expression))
+  : taggedCorpus;
+for (const expression of excludedExpressions)
+  if (!selected.some(([entry]) => entry === expression))
+    throw new Error(`No selected case to exclude for formula expression: ${expression}`);
+const formulaCorpus = selected.filter(([expression]) => !excludedExpressions.includes(expression));
+if (!formulaCorpus.length) throw new Error('No formula cases remain after selection');
+const excludedCases = selected
+  .filter(([expression]) => excludedExpressions.includes(expression))
+  .map(([expression, expected, tag]) => ({ expression, expected, tag }));
+const probes =
+  tags.length || selectedExpressions.length
+    ? []
+    : [
+        'SUM("7",TRUE,2)',
+        'AVERAGE("7",TRUE,2)',
+        'MIN("7",TRUE,2)',
+        'MAX("7",TRUE,2)',
+        'AND("TRUE")',
+        'OR("FALSE")',
+      ];
 const work = mkdtempSync(join(tmpdir(), 'opensheet-reader-'));
 const digest = (bytes) => createHash('sha256').update(bytes).digest('hex');
 try {
@@ -119,6 +138,8 @@ try {
     schemaVersion: 1,
     dateSystem,
     ...(tags.length ? { tags } : {}),
+    ...(selectedExpressions.length ? { expressions: selectedExpressions } : {}),
+    ...(excludedCases.length ? { excludedCases } : {}),
     date: new Date().toISOString(),
     reader: version,
     sourceCommit: execFileSync('git', ['rev-parse', 'HEAD'], { encoding: 'utf8' }).trim(),
