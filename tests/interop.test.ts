@@ -910,6 +910,87 @@ it('recalculates fixed decimal and currency text from both XLSX reader fixtures'
   }
 });
 
+it('recalculates order statistics from both independent XLSX reader fixtures', async () => {
+  const path = 'benchmarks/formula-reader-order-statistics-2026-12-20-1900';
+  const evidence = JSON.parse(readFileSync(`${path}.json`, 'utf8'));
+  const cases = formulaCorpus.filter(([, , tag]) => tag === 'order-statistics');
+  const addresses = cases.map((_, index) => `B${index + 1}`);
+  expect(evidence.observations.map(({ expression }: { expression: string }) => expression)).toEqual(
+    cases.map(([expression]) => expression),
+  );
+  const warningCell =
+    addresses[cases.findIndex(([expression]) => expression === 'MEDIAN("7",TRUE,5)')];
+  for (const kind of ['source', 'recalculated'] as const) {
+    const bytes = readFileSync(`${path}.${kind}.xlsx`);
+    expect(createHash('sha256').update(bytes).digest('hex')).toBe(evidence[`${kind}Sha256`]);
+    const options = { xlfn: true, sheetStubs: true, bookFiles: true };
+    const source = XLSX.read(bytes, options);
+    const sheet = source.Sheets.Semantics;
+    if (kind === 'recalculated') {
+      expect(
+        addresses.map((address) => {
+          const cell = sheet[address];
+          return cell.t === 'e' ? { error: cell.w } : cell.v;
+        }),
+      ).toEqual(evidence.observations.map(({ actual }: { actual: unknown }) => actual));
+    }
+    const imported = fromSheetJS(source);
+    expect(imported.report.issues).not.toContainEqual(
+      expect.objectContaining({ code: 'UNSUPPORTED_FORMULA_FUNCTION' }),
+    );
+    expect(imported.report.issues).toContainEqual(
+      expect.objectContaining({
+        code: 'XLSX_ORDER_STATISTIC_IMPORT_INTEROP',
+        address: warningCell,
+      }),
+    );
+    expect(() => fromSheetJS(source, { unsupported: 'strict' })).toThrow(
+      'Strict compatibility check failed',
+    );
+    const book = await new Workbook(imported.file).ready();
+    try {
+      const [data] = book.getSheets();
+      expect(await data.range(`B1:B${cases.length}`).getValues()).toEqual(
+        cases.map(([, value]) => [value]),
+      );
+      const exported = writeXlsx(await book.toNativeJSON(), XLSX);
+      expect(exported.report.issues).toContainEqual(
+        expect.objectContaining({
+          code: 'XLSX_ORDER_STATISTIC_EXPORT_INTEROP',
+          address: warningCell,
+        }),
+      );
+      const saved = XLSX.read(exported.bytes, options).Sheets.Semantics;
+      expect(addresses.map((address) => saved[address].f)).toEqual(
+        addresses.map((address) => sheet[address].f),
+      );
+    } finally {
+      await book.deleteStorage();
+    }
+  }
+});
+
+it('flags order statistics in nested calls without flagging quoted names or ordinary calls', () => {
+  const source = XLSX.utils.book_new();
+  XLSX.utils.book_append_sheet(
+    source,
+    XLSX.utils.aoa_to_sheet([
+      [{ t: 'n', f: 'LEN("MEDIAN(2) and LARGE(2,1)")' }, 2],
+      [{ t: 'n', f: 'ROUND(SMALL(B1:B3,1.5),0)' }, 4],
+      [{ t: 'n', f: 'MEDIAN(B1:B3)' }, 6],
+    ]),
+    'Inputs',
+  );
+  const imported = fromSheetJS(source);
+  expect(
+    imported.report.issues.filter(({ code }) => code === 'XLSX_ORDER_STATISTIC_IMPORT_INTEROP'),
+  ).toEqual([expect.objectContaining({ address: 'A2', count: 1 })]);
+  const result = writeXlsx(imported.file, XLSX);
+  expect(
+    result.report.issues.filter(({ code }) => code === 'XLSX_ORDER_STATISTIC_EXPORT_INTEROP'),
+  ).toEqual([expect.objectContaining({ address: 'A2', count: 1 })]);
+});
+
 it('flags computed rank arrays without flagging quoted function text', () => {
   const source = XLSX.utils.book_new();
   const sheet = XLSX.utils.aoa_to_sheet([

@@ -23,7 +23,7 @@ Unreleased 0.2.0-dev.0 development candidate. The [generated function reference]
 
 ## Text and boolean function profile
 
-The registry now contains 141 functions, including zero-argument `TRUE()`/`FALSE()` and `LEFT`, `RIGHT`, `MID`, `LEN`, `TRIM`, `UPPER`, `LOWER`, `PROPER`, `T`, `N`, `EXACT`, `NUMBERVALUE`, `UNICODE`, `UNICHAR`, `CLEAN`, `SUBSTITUTE`, `REPLACE`, `REPT`, `FIND`, `SEARCH`, `TEXTBEFORE`, `TEXTAFTER`, `CONCAT`, `TEXTJOIN`, `FIXED`, `DOLLAR`.
+The registry now contains 144 functions, including zero-argument `TRUE()`/`FALSE()` and `LEFT`, `RIGHT`, `MID`, `LEN`, `TRIM`, `UPPER`, `LOWER`, `PROPER`, `T`, `N`, `EXACT`, `NUMBERVALUE`, `UNICODE`, `UNICHAR`, `CLEAN`, `SUBSTITUTE`, `REPLACE`, `REPT`, `FIND`, `SEARCH`, `TEXTBEFORE`, `TEXTAFTER`, `CONCAT`, `TEXTJOIN`, `FIXED`, `DOLLAR`.
 
 - Character positions and lengths count Unicode code points, not UTF-16 units or grapheme clusters. Supplementary emoji count once; combining marks and variation selectors count separately. Legacy Excel compatibility modes may differ.
 - Text-producing functions cap output at 32,767 UTF-16 code units and return `#VALUE!` above that limit. `LEN` can inspect longer input. Range joins stream without retaining an item array, including empty ranges; work budgets still apply.
@@ -142,6 +142,12 @@ This is the explicit supported coercion/error profile; per-reader differences re
 `RANK` and `RANK.EQ` return the first rank occupied by a value. `RANK.AVG` averages the positions occupied by equal values. With scores of 10, 5, 5 and 2, the fives rank 2 or 2.5 respectively. Omitted or zero order ranks the largest value first. Any nonzero order ranks the smallest value first. [Microsoft RANK.EQ](https://support.microsoft.com/en-us/excel/functions/rank-eq-function) · [Microsoft RANK.AVG](https://support.microsoft.com/en-us/excel/functions/rank-avg-function).
 
 Both evaluators stream a rectangular reference or evaluate a scalar list input. Ranks compare numeric values exactly and skip blanks, logical values and text in the list, including numeric text. The target and order use ordinary scalar numeric coercion. A missing numeric match returns `#N/A`. Errors in arguments or referenced cells propagate, and scans consume the existing calculation budget. XLSX writes `RANK.EQ` and `RANK.AVG` with `_xlfn.` prefixes and reports detectable logical or array operands. [Reader findings](formula-reader-findings.md#numeric-ranking-and-ties-2026-12-20).
+
+## Middle and kth values
+
+`MEDIAN` finds the middle value or averages the two middle values in an even-length set. `LARGE` counts from the largest value and `SMALL` counts from the smallest, with the first position numbered 1. Duplicate numbers count separately, and zero is a number. The rank argument uses scalar numeric coercion and truncates toward zero. A rank below 1 or above the numeric count returns `#NUM!`, as does an empty numeric set. [Microsoft MEDIAN](https://support.microsoft.com/en-us/excel/functions/median-function) · [Microsoft LARGE](https://support.microsoft.com/en-us/excel/functions/large-function) · [Microsoft SMALL](https://support.microsoft.com/en-us/excel/functions/small-function).
+
+Each function accepts rectangular references and named ranges. `MEDIAN` accepts up to 255 arguments and coerces direct logical values and numeric text. Direct nonnumeric text returns `#VALUE!`. Referenced text, logicals and blanks are skipped. `LARGE` and `SMALL` skip nonnumeric data values and check the rank before scanning the dataset. Evaluated spreadsheet errors propagate. The evaluators retain up to 100,000 numeric values per call and return `#LIMIT!` if the set or the existing calculation work budget exceeds its limit. XLSX retains the unprefixed function spellings and flags detectable argument differences. [Independent reader findings](formula-reader-findings.md#middle-and-kth-values-2026-12-20).
 
 ## Fixed decimal and currency text
 

@@ -1,5 +1,13 @@
 # Independent formula reader findings
 
+## Middle and kth values (2026-12-20)
+
+The corpus covers even and odd medians, mixed scalar and range inputs, repeated values, reversed rectangles, rank coercion and errors. Both evaluators enforce a 100,000-value limit. All 18 related browser cases passed across Chromium, Firefox and WebKit, including a named range and cross-sheet references spanning two storage pages, edit invalidation, undo, redo, reopen and XLSX round trips. [Formula corpus](../tests/fixtures/formula-corpus.ts) · [Browser test](../tests/e2e/xlsx-order-statistics.spec.ts).
+
+LibreOfficeDev 26.8.0.0.alpha0 agrees in 18 of 29 cases. It counts logical values in the tested `LARGE` and `SMALL` inputs, rejects numeric text in direct `MEDIAN` arguments and rank arguments, and rounds the tested positive fractional ranks upward. It gives `#VALUE!` in several empty or invalid-rank cases and `#NUM!` for the tested median of two large equal numbers, which OpenSheet averages without overflow. Excel desktop remains untested. [Comparison report](../benchmarks/formula-reader-order-statistics-2026-12-20-1900.json) · [Source workbook](../benchmarks/formula-reader-order-statistics-2026-12-20-1900.source.xlsx) · [Calc save](../benchmarks/formula-reader-order-statistics-2026-12-20-1900.recalculated.xlsx).
+
+After building, reproduce with `node scripts/formula-reader.mjs --tag=order-statistics --soffice=/path/to/soffice --output=NEW.json`.
+
 ## Fixed decimal and currency text (2026-12-20)
 
 Both evaluators cover grouping, decimal carries, negative precision, empty argument slots, numeric text and cell errors. All 18 related browser cases passed across Chromium, Firefox and WebKit, including cross-sheet edits, history, reopen and recalculation after XLSX reimport. The XLSX formula spellings remain unprefixed, and the compatibility report flags function calls, including nested calls. [Formula corpus](../tests/fixtures/formula-corpus.ts) · [Browser test](../tests/e2e/xlsx-fixed-text.spec.ts).

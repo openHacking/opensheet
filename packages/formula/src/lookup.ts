@@ -1,6 +1,7 @@
 import { checked, compareTypedScalars as compare, number, truth } from './coercion.js';
 import { wildcard } from './criteria.js';
 import { fail } from './errors.js';
+import { orderStatistic } from './order-statistics.js';
 import { area, cell, type Area } from './ranges.js';
 import type { AST, FormulaValue } from './types.js';
 
@@ -32,7 +33,7 @@ function* rank(average: boolean, args: AST[]): Generator<AST, FormulaValue, Form
   return before + 1 + (average ? (ties - 1) / 2 : 0);
 }
 
-/** Scalar lookup profile. Iteration retains only the current best candidate. */
+/** Shared iterator for scalar lookups, rankings and order statistics. */
 export function* lookup(
   name: string,
   args: AST[],
@@ -40,6 +41,8 @@ export function* lookup(
 ): Generator<AST, FormulaValue, FormulaValue> {
   if (name === 'RANK' || name === 'RANK.EQ' || name === 'RANK.AVG')
     return yield* rank(name === 'RANK.AVG', args);
+  if (name === 'MEDIAN' || name === 'LARGE' || name === 'SMALL')
+    return yield* orderStatistic(name, args);
   if (name === 'INDEX') {
     const range = area(args[0]);
     let row = Math.trunc(number(yield args[1])),

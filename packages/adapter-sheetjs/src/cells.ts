@@ -229,7 +229,7 @@ const switchInteropMessage =
 function callInteropRisk(
   expression: string,
   names: readonly string[],
-  risky: (args: AST[]) => boolean,
+  risky: (args: AST[], name: string) => boolean,
 ): boolean {
   if (
     ![...functionNames(expression)].some(
@@ -247,7 +247,7 @@ function callInteropRisk(
   while (pending.length) {
     const node = pending.pop()!;
     if (node.kind === 'call') {
-      if (names.includes(node.name) && risky(node.args)) return true;
+      if (names.includes(node.name) && risky(node.args, node.name)) return true;
       pending.push(...node.args);
     } else if (node.kind === 'binary') pending.push(node.left, node.right);
     else if (node.kind === 'unary') pending.push(node.value);
@@ -306,6 +306,33 @@ function rankInteropRisk(expression: string): boolean {
 }
 const rankInteropMessage =
   'Spreadsheet applications may rank logical values or evaluate array operands differently.';
+
+function orderStatisticInteropRisk(expression: string): boolean {
+  if (!/(?:MEDIAN|LARGE|SMALL)\s*\(/i.test(expression)) return false;
+  return callInteropRisk(expression, ['MEDIAN', 'LARGE', 'SMALL'], (args, name) => {
+    const inputs = name === 'MEDIAN' ? args : args.slice(0, 1);
+    const rank = args[1];
+    if (
+      name !== 'MEDIAN' &&
+      rank?.kind === 'literal' &&
+      (typeof rank.value === 'string' ||
+        (typeof rank.value === 'number' && (!Number.isInteger(rank.value) || rank.value < 1)))
+    )
+      return true;
+    return inputs.some((input) => {
+      if (input.kind === 'range' || input.kind === 'name') return false;
+      if (input.kind === 'literal')
+        return (
+          typeof input.value === 'string' || (name !== 'MEDIAN' && typeof input.value === 'boolean')
+        );
+      if (name !== 'MEDIAN' && input.kind === 'call' && ['TRUE', 'FALSE'].includes(input.name))
+        return true;
+      return mayYieldArray(input);
+    });
+  });
+}
+const orderStatisticInteropMessage =
+  'Spreadsheet applications may handle text, logical values, rank arguments or array expressions differently in MEDIAN, LARGE and SMALL.';
 
 function fixedTextInteropRisk(expression: string): boolean {
   if (!/(?:FIXED|DOLLAR)\s*\(/i.test(expression)) return false;
@@ -698,6 +725,14 @@ export function importCell(
       'approximated',
       address(row, col),
     );
+  if (formula && orderStatisticInteropRisk(formula))
+    issue(
+      'XLSX_ORDER_STATISTIC_IMPORT_INTEROP',
+      'order-statistic-semantics',
+      orderStatisticInteropMessage,
+      'approximated',
+      address(row, col),
+    );
   if (formula && fixedTextInteropRisk(formula))
     issue(
       'XLSX_FIXED_TEXT_IMPORT_INTEROP',
@@ -952,6 +987,16 @@ export function exportCell(
         code: 'XLSX_RANK_EXPORT_INTEROP',
         feature: 'numeric-ranking-semantics',
         message: rankInteropMessage,
+        action: 'approximated',
+        severity: 'warning',
+        sheetId: id,
+        address: address(row, col),
+      });
+    if (orderStatisticInteropRisk(v.expression))
+      add(r, {
+        code: 'XLSX_ORDER_STATISTIC_EXPORT_INTEROP',
+        feature: 'order-statistic-semantics',
+        message: orderStatisticInteropMessage,
         action: 'approximated',
         severity: 'warning',
         sheetId: id,

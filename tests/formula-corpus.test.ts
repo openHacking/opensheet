@@ -21,6 +21,42 @@ import {
 } from './fixtures/formula-corpus.js';
 
 describe('independent formula contract corpus', () => {
+  it('bounds the number of retained values and respects the caller calculation budget', async () => {
+    const expression = 'MEDIAN(A1:B50001)';
+    const ast = parseFormula(expression);
+    let reads = 0;
+    const read = () => ++reads;
+    expect(evaluateFormula(ast, read, 24)).toEqual({ error: '#LIMIT!' });
+    expect(reads).toBeLessThan(24);
+    reads = 0;
+    expect(evaluateFormula(ast, read)).toEqual({ error: '#LIMIT!' });
+    expect(reads).toBe(100001);
+    reads = 0;
+    expect(evaluateFormula(parseFormula('MEDIAN(A1:B50000)'), read)).toBe(50000.5);
+    expect(reads).toBe(100000);
+
+    let backingReads = 0;
+    const calculation = new AsyncCalculation(
+      async (_sheet, rowId, columnId) => ({
+        rowId,
+        columnId,
+        input:
+          columnId === 2
+            ? { type: 'formula', expression }
+            : { type: 'number', value: ++backingReads },
+      }),
+      () => undefined,
+    );
+    expect(await calculation.value('sheet', 0, 2, undefined, { remaining: 32 })).toEqual({
+      error: '#LIMIT!',
+    });
+    expect(backingReads).toBeGreaterThan(0);
+    expect(backingReads).toBeLessThan(32);
+    backingReads = 0;
+    expect(await calculation.value('sheet', 0, 2)).toEqual({ error: '#LIMIT!' });
+    expect(backingReads).toBe(100001);
+  });
+
   it('stops ranking a large reference at the calculation budget in both evaluators', async () => {
     const expression = 'RANK.AVG(2,A1:Z100000)';
     const read = vi.fn(() => 2);
