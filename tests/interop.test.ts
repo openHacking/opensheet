@@ -7735,6 +7735,44 @@ it('round-trips printed error options and rejects unrecognized XLSX declarations
   expect(calc.file.sheets[0].printSettings?.cellErrors).toBeUndefined();
 });
 
+it('preserves conditional decimal codes and raw values from independently recalculated displays', () => {
+  const prefix = 'benchmarks/numeric-format-thresholds-2026-12-20';
+  const report = JSON.parse(readFileSync(`${prefix}.json`, 'utf8'));
+  for (const system of ['1900', '1904'] as const) {
+    const cases: { value: number | string; format: string; opensheet: string; reader: string }[] =
+      report.results.find((result: { system: string }) => result.system === system).comparisons;
+    const source = readFileSync(`${prefix}.${system}.xlsx`);
+    const csv = readFileSync(`${prefix}.${system}.csv`);
+    expect(createHash('sha256').update(source).digest('hex')).toBe(
+      report.artifacts[`${system}xlsx`].sha256,
+    );
+    expect(createHash('sha256').update(csv).digest('hex')).toBe(
+      report.artifacts[`${system}csv`].sha256,
+    );
+    expect(parseDelimited(csv.toString('utf8'))).toEqual(cases.map(({ reader }) => [reader]));
+    const options = { bookFiles: true, cellNF: true, sheetStubs: true };
+    const input = XLSX.read(source, options);
+    const { file } = fromSheetJSWithRules(input, { unsupported: 'strict' });
+    const { bytes } = writeXlsx(file, XLSX, { unsupported: 'strict' });
+    const reopened = XLSX.read(bytes, options);
+    for (const workbook of [input, reopened]) {
+      const { file } = fromSheetJSWithRules(workbook, { unsupported: 'strict' });
+      expect(file.dateSystem ?? '1900').toBe(system);
+      expect(cases.map((_, i) => workbook.Sheets.Numbers[`A${i + 1}`].z)).toEqual(
+        cases.map(({ format }) => format),
+      );
+      const reader = new FileReader(file);
+      try {
+        const range = reader.getSheetById(file.sheets[0].id)!.range(`A1:A${cases.length}`);
+        expect(range.getValues()).toEqual(cases.map(({ value }) => [value]));
+        expect(range.getDisplayValues()).toEqual(cases.map(({ opensheet }) => [opensheet]));
+      } finally {
+        reader.dispose();
+      }
+    }
+  }
+});
+
 it('round-trips black-and-white print settings and exposes an independent reader difference', () => {
   const directory = 'benchmarks/xlsx-print-black-white-2026-12-20';
   const evidence = JSON.parse(readFileSync(`${directory}/comparison.json`, 'utf8'));

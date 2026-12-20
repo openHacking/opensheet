@@ -1,0 +1,300 @@
+{
+  "date": "2026-12-20T00:34:58.685Z",
+  "profile": "thresholds",
+  "reader": "LibreOfficeDev 26.8.0.0.alpha0 2c87e51eeaa2b413ff4ae097b2705eea1995d8e5",
+  "provenance": "CC0 synthetic numeric-format cells exported through OpenSheet and SheetJS; display text independently produced by LibreOffice CSV conversion. Excel and visual layout not tested.",
+  "source": {
+    "algorithm": "sha256-path-length-content-v1",
+    "files": 520,
+    "sha256": "8e12701862c671c7a25a118289cc893074ad5cd14d2d56ff6cdec77c8e6ed5b8"
+  },
+  "build": {
+    "algorithm": "sha256-path-length-content-v1",
+    "files": 12,
+    "sha256": "61f4e8428f0d753e4b2de93f64cb4e4398f731be465389bff41258c27a21b15d"
+  },
+  "results": [
+    {
+      "system": "1900",
+      "comparisons": [
+        {
+          "value": 0,
+          "format": "[>=1000000]0.0,,\" M\";[>=1000]0.0,\" K\";0.00;\"ID; \"@",
+          "opensheet": "0.00",
+          "reader": "0.00",
+          "agrees": true
+        },
+        {
+          "value": 12.5,
+          "format": "[>=1000000]0.0,,\" M\";[>=1000]0.0,\" K\";0.00;\"ID; \"@",
+          "opensheet": "12.50",
+          "reader": "12.50",
+          "agrees": true
+        },
+        {
+          "value": 999.999,
+          "format": "[>=1000000]0.0,,\" M\";[>=1000]0.0,\" K\";0.00;\"ID; \"@",
+          "opensheet": "1000.00",
+          "reader": "1000.00",
+          "agrees": true
+        },
+        {
+          "value": 1000,
+          "format": "[>=1000000]0.0,,\" M\";[>=1000]0.0,\" K\";0.00;\"ID; \"@",
+          "opensheet": "1.0 K",
+          "reader": "1.0 K",
+          "agrees": true
+        },
+        {
+          "value": 999999.999,
+          "format": "[>=1000000]0.0,,\" M\";[>=1000]0.0,\" K\";0.00;\"ID; \"@",
+          "opensheet": "1000.0 K",
+          "reader": "1000.0 K",
+          "agrees": true
+        },
+        {
+          "value": 1000000,
+          "format": "[>=1000000]0.0,,\" M\";[>=1000]0.0,\" K\";0.00;\"ID; \"@",
+          "opensheet": "1.0 M",
+          "reader": "1.0 M",
+          "agrees": true
+        },
+        {
+          "value": 12345678,
+          "format": "[>=1000000]0.0,,\" M\";[>=1000]0.0,\" K\";0.00;\"ID; \"@",
+          "opensheet": "12.3 M",
+          "reader": "12.3 M",
+          "agrees": true
+        },
+        {
+          "value": -1000,
+          "format": "[>=1000000]0.0,,\" M\";[>=1000]0.0,\" K\";0.00;\"ID; \"@",
+          "opensheet": "1000.00",
+          "reader": "1000.00",
+          "agrees": true
+        },
+        {
+          "value": "0042",
+          "format": "[>=1000000]0.0,,\" M\";[>=1000]0.0,\" K\";0.00;\"ID; \"@",
+          "opensheet": "ID; 0042",
+          "reader": "ID; 0042",
+          "agrees": true
+        },
+        {
+          "value": -1200,
+          "format": "[<0](0.0,\" K\");0.00",
+          "opensheet": "(1.2 K)",
+          "reader": "(1.2 K)",
+          "agrees": true
+        },
+        {
+          "value": -1200,
+          "format": "[<=-1000](0.0,\" K\");[>=1000]0.0,\" K\";0.00",
+          "opensheet": "(1.2 K)",
+          "reader": "-(1.2 K)",
+          "agrees": false
+        },
+        {
+          "value": -0.25,
+          "format": "[<-.1]-0.0%;0%",
+          "opensheet": "-25.0%",
+          "reader": "--25.0%",
+          "agrees": false
+        },
+        {
+          "value": -5,
+          "format": "[<>0]0.0;\"None\"",
+          "opensheet": "5.0",
+          "reader": "-5.0",
+          "agrees": false
+        },
+        {
+          "value": 0,
+          "format": "[=0]\"None; yet\";0.00;@",
+          "opensheet": "None; yet",
+          "reader": "None; yet",
+          "agrees": true
+        },
+        {
+          "value": 5,
+          "format": "[>=1]\"first\";[>3]\"second\";0",
+          "opensheet": "first",
+          "reader": "first",
+          "agrees": true
+        },
+        {
+          "value": 1000,
+          "format": "[>= 1E3]0.0,\" K\";0",
+          "opensheet": "1.0 K",
+          "reader": "1.0 K",
+          "agrees": true
+        },
+        {
+          "value": -5,
+          "format": "[>=1000]0.0,\" K\"",
+          "opensheet": "-5",
+          "reader": "5",
+          "agrees": false
+        },
+        {
+          "value": 3,
+          "format": "[>=1000]0.0,\" K\";[<0](0.0)",
+          "opensheet": "3",
+          "reader": "3",
+          "agrees": true
+        }
+      ],
+      "log": "convert /var/folders/t4/5jpgr2kj5ygcf_9jq59b0ykm0000gn/T/opensheet-numeric-w2RuQl/1900/source.xlsx as a Calc document -> /private/var/folders/t4/5jpgr2kj5ygcf_9jq59b0ykm0000gn/T/opensheet-numeric-w2RuQl/1900/source.csv using filter : Text - txt - csv (StarCalc):44,34,76,1"
+    },
+    {
+      "system": "1904",
+      "comparisons": [
+        {
+          "value": 0,
+          "format": "[>=1000000]0.0,,\" M\";[>=1000]0.0,\" K\";0.00;\"ID; \"@",
+          "opensheet": "0.00",
+          "reader": "0.00",
+          "agrees": true
+        },
+        {
+          "value": 12.5,
+          "format": "[>=1000000]0.0,,\" M\";[>=1000]0.0,\" K\";0.00;\"ID; \"@",
+          "opensheet": "12.50",
+          "reader": "12.50",
+          "agrees": true
+        },
+        {
+          "value": 999.999,
+          "format": "[>=1000000]0.0,,\" M\";[>=1000]0.0,\" K\";0.00;\"ID; \"@",
+          "opensheet": "1000.00",
+          "reader": "1000.00",
+          "agrees": true
+        },
+        {
+          "value": 1000,
+          "format": "[>=1000000]0.0,,\" M\";[>=1000]0.0,\" K\";0.00;\"ID; \"@",
+          "opensheet": "1.0 K",
+          "reader": "1.0 K",
+          "agrees": true
+        },
+        {
+          "value": 999999.999,
+          "format": "[>=1000000]0.0,,\" M\";[>=1000]0.0,\" K\";0.00;\"ID; \"@",
+          "opensheet": "1000.0 K",
+          "reader": "1000.0 K",
+          "agrees": true
+        },
+        {
+          "value": 1000000,
+          "format": "[>=1000000]0.0,,\" M\";[>=1000]0.0,\" K\";0.00;\"ID; \"@",
+          "opensheet": "1.0 M",
+          "reader": "1.0 M",
+          "agrees": true
+        },
+        {
+          "value": 12345678,
+          "format": "[>=1000000]0.0,,\" M\";[>=1000]0.0,\" K\";0.00;\"ID; \"@",
+          "opensheet": "12.3 M",
+          "reader": "12.3 M",
+          "agrees": true
+        },
+        {
+          "value": -1000,
+          "format": "[>=1000000]0.0,,\" M\";[>=1000]0.0,\" K\";0.00;\"ID; \"@",
+          "opensheet": "1000.00",
+          "reader": "1000.00",
+          "agrees": true
+        },
+        {
+          "value": "0042",
+          "format": "[>=1000000]0.0,,\" M\";[>=1000]0.0,\" K\";0.00;\"ID; \"@",
+          "opensheet": "ID; 0042",
+          "reader": "ID; 0042",
+          "agrees": true
+        },
+        {
+          "value": -1200,
+          "format": "[<0](0.0,\" K\");0.00",
+          "opensheet": "(1.2 K)",
+          "reader": "(1.2 K)",
+          "agrees": true
+        },
+        {
+          "value": -1200,
+          "format": "[<=-1000](0.0,\" K\");[>=1000]0.0,\" K\";0.00",
+          "opensheet": "(1.2 K)",
+          "reader": "-(1.2 K)",
+          "agrees": false
+        },
+        {
+          "value": -0.25,
+          "format": "[<-.1]-0.0%;0%",
+          "opensheet": "-25.0%",
+          "reader": "--25.0%",
+          "agrees": false
+        },
+        {
+          "value": -5,
+          "format": "[<>0]0.0;\"None\"",
+          "opensheet": "5.0",
+          "reader": "-5.0",
+          "agrees": false
+        },
+        {
+          "value": 0,
+          "format": "[=0]\"None; yet\";0.00;@",
+          "opensheet": "None; yet",
+          "reader": "None; yet",
+          "agrees": true
+        },
+        {
+          "value": 5,
+          "format": "[>=1]\"first\";[>3]\"second\";0",
+          "opensheet": "first",
+          "reader": "first",
+          "agrees": true
+        },
+        {
+          "value": 1000,
+          "format": "[>= 1E3]0.0,\" K\";0",
+          "opensheet": "1.0 K",
+          "reader": "1.0 K",
+          "agrees": true
+        },
+        {
+          "value": -5,
+          "format": "[>=1000]0.0,\" K\"",
+          "opensheet": "-5",
+          "reader": "5",
+          "agrees": false
+        },
+        {
+          "value": 3,
+          "format": "[>=1000]0.0,\" K\";[<0](0.0)",
+          "opensheet": "3",
+          "reader": "3",
+          "agrees": true
+        }
+      ],
+      "log": "convert /var/folders/t4/5jpgr2kj5ygcf_9jq59b0ykm0000gn/T/opensheet-numeric-w2RuQl/1904/source.xlsx as a Calc document -> /private/var/folders/t4/5jpgr2kj5ygcf_9jq59b0ykm0000gn/T/opensheet-numeric-w2RuQl/1904/source.csv using filter : Text - txt - csv (StarCalc):44,34,76,1"
+    }
+  ],
+  "artifacts": {
+    "1900xlsx": {
+      "file": "numeric-format-thresholds-2026-12-20.1900.xlsx",
+      "sha256": "173a6d6c4ac5b30ac754fd610428ecf7c393c154b42533108ef4a93fe49df476"
+    },
+    "1900csv": {
+      "file": "numeric-format-thresholds-2026-12-20.1900.csv",
+      "sha256": "496f9eb91cf28b8a0471bc15c6f81a40a83018bf5b0abac37ff11cc5de2cf63c"
+    },
+    "1904xlsx": {
+      "file": "numeric-format-thresholds-2026-12-20.1904.xlsx",
+      "sha256": "32ac4bbce055c9510ba69560fff6e4a1229da5dce6bd5a05b5329a38360cb3a0"
+    },
+    "1904csv": {
+      "file": "numeric-format-thresholds-2026-12-20.1904.csv",
+      "sha256": "496f9eb91cf28b8a0471bc15c6f81a40a83018bf5b0abac37ff11cc5de2cf63c"
+    }
+  }
+}

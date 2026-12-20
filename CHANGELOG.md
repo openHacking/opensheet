@@ -10,6 +10,7 @@ This candidate is not a stable release and has not been published to npm. Review
 - Expand spreadsheet workflows with multi-key filtering and sorting, fill and paste options, find/replace, annotations, and row, column and freeze controls.
 - Copy visible cells as formatted text from the editor's Cell actions menu, including in read-only mode.
 - Preview and apply supported custom number format codes from the editor's Number format menu.
+- Use numeric thresholds in custom decimal formats to switch between units such as thousands and millions.
 - Expand formula functions and documented coercion, error, date, lookup and reference behavior; retain explicit limits and documented differences from other spreadsheet applications.
 - Calculate factorials and unordered selections with `FACT`, `FACTDOUBLE`, `COMBIN` and `COMBINA`. XLSX conversion reports potential differences in how readers evaluate `COMBINA`.
 - Classify scalar values and spreadsheet errors with `TYPE` and `ERROR.TYPE`. The local file review recalculates the type of a formula result after import.

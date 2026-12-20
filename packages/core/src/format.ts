@@ -20,6 +20,8 @@ const quotedLiteral = String.raw`"([^"\\\r\n]*)"`;
 const affixedDecimal = new RegExp(`^(?:${quotedLiteral})?(${decimalTokens})(?:${quotedLiteral})?$`);
 const quotedZero = new RegExp(`^${quotedLiteral}$`);
 const textPattern = new RegExp(`^(?:${quotedLiteral})?@(?:${quotedLiteral})?$`);
+const conditionPrefix = /^\[(?:<=|>=|<>|=|<|>)/;
+const numberCondition = /^\[(<=|>=|<>|=|<|>)\s*([+-]?(?:\d+(?:\.\d*)?|\.\d+)(?:e[+-]?\d+)?)\s*\]/i;
 const exponentialPattern = /^(##)?0(?:\.(0{1,12}))?([Ee])([+-])(0{1,3})$/;
 const fractionPattern = /^# (?:(\?{1,3})\/\1|\?\/([2-9]|[1-9][0-9]{1,2}))$/;
 const numberFormatters = new Map<number, Intl.NumberFormat>();
@@ -152,8 +154,7 @@ function decimalSection(format: string) {
   if (match) return { prefix: match[1] ?? '', pattern: match[2], suffix: match[3] ?? '' };
 }
 
-function decimalSections(format: string, first = format.indexOf(';')) {
-  if (first < 0 && !format.includes('"')) return;
+function splitFormatSections(format: string) {
   if (/[\r\n]/.test(format)) return;
   const parts: string[] = [];
   let start = 0;
@@ -168,6 +169,13 @@ function decimalSections(format: string, first = format.indexOf(';')) {
   }
   if (quoted) return;
   parts.push(format.slice(start));
+  return parts;
+}
+
+function decimalSections(format: string, first = format.indexOf(';')) {
+  if (first < 0 && !format.includes('"')) return;
+  const parts = splitFormatSections(format);
+  if (!parts) return;
   const [positive, negative, zero, text] = parts;
   const positiveSection = decimalSection(positive);
   if (!positiveSection) return;
@@ -192,6 +200,43 @@ function decimalSections(format: string, first = format.indexOf(';')) {
     zeroText,
     textSection,
   };
+}
+
+const comparisons = {
+  '<': (value: number, limit: number) => value < limit,
+  '<=': (value: number, limit: number) => value <= limit,
+  '=': (value: number, limit: number) => value === limit,
+  '<>': (value: number, limit: number) => value !== limit,
+  '>=': (value: number, limit: number) => value >= limit,
+  '>': (value: number, limit: number) => value > limit,
+};
+
+function conditionalDecimalSections(format: string) {
+  if (format.length > 200 || !conditionPrefix.test(format)) return;
+  const parts = splitFormatSections(format);
+  if (!parts) return;
+  const text = textPattern.exec(parts[parts.length - 1]);
+  if (text) parts.pop();
+  if (parts.length > 3) return;
+
+  let catchAll = false;
+  const sections = [];
+  for (const [index, part] of parts.entries()) {
+    const condition = numberCondition.exec(part);
+    if (catchAll || (condition && index > 1) || (!condition && index === 0)) return;
+    catchAll = !condition;
+    const threshold = condition ? Number(condition[2]) : 0;
+    if (!Number.isFinite(threshold)) return;
+    if (condition && threshold === 0 && /[1-9]/.test(condition[2].split(/e/i)[0])) return;
+    const compare = condition ? comparisons[condition[1] as keyof typeof comparisons] : undefined;
+    const body = part.slice(condition?.[0].length ?? 0);
+    const literal = quotedZero.exec(body)?.[1];
+    const parentheses = body.startsWith('(') && body.endsWith(')');
+    const decimal = decimalSection(parentheses ? body.slice(1, -1) : body.replace(/^(\$?)-/, '$1'));
+    if (!decimal && literal === undefined) return;
+    sections.push({ compare, threshold, literal, decimal, parentheses, body });
+  }
+  return { sections, text };
 }
 
 function formatDecimal(value: number, format: string): string {
@@ -263,6 +308,7 @@ function formatElapsedTime(value: number, match: RegExpExecArray): string {
 
 /** Conservative display profile; other codes are retained but may render approximately. */
 export function isSupportedNumberFormat(format: string): boolean {
+  if (conditionPrefix.test(format)) return Boolean(conditionalDecimalSections(format));
   const code = normalizeFormat(format);
   return (
     /^general$/i.test(code) ||
@@ -286,6 +332,21 @@ export function formatValue(
   if (typeof value === 'object') return value.error;
   if (typeof value === 'boolean') return value ? 'TRUE' : 'FALSE';
   if (!format || format === '@' || /^general$/i.test(format)) return String(value);
+  if (conditionPrefix.test(format)) {
+    const plan = conditionalDecimalSections(format);
+    if (typeof value === 'string')
+      return plan?.text ? (plan.text[1] ?? '') + value + (plan.text[2] ?? '') : value;
+    const section = plan?.sections.find(
+      ({ compare, threshold }) => !compare || compare(value, threshold),
+    );
+    if (!section) return String(value);
+    if (!section.decimal) return section.literal ?? String(value);
+    const amount = formatDecimalSection(Math.abs(value), section.decimal);
+    if (section.parentheses) return `(${amount})`;
+    if (section.body.startsWith('$-')) return '$-' + amount.slice(1);
+    if (section.body.startsWith('-')) return '-' + amount;
+    return amount;
+  }
   if (typeof value === 'string') {
     const section = format.includes('@') ? decimalSections(format)?.textSection : undefined;
     return section ? (section[1] ?? '') + value + (section[2] ?? '') : value;

@@ -161,6 +161,22 @@ profiles.set('fractions', [
   { value: 0.25, format: '# ?/10' },
   { value: 0.125, format: '# ?/999' },
 ]);
+const thresholds = '[>=1000000]0.0,," M";[>=1000]0.0," K";0.00;"ID; "@';
+profiles.set('thresholds', [
+  ...[0, 12.5, 999.999, 1000, 999999.999, 1_000_000, 12_345_678, -1000, '0042'].map((value) => ({
+    value,
+    format: thresholds,
+  })),
+  { value: -1200, format: '[<0](0.0," K");0.00' },
+  { value: -1200, format: '[<=-1000](0.0," K");[>=1000]0.0," K";0.00' },
+  { value: -0.25, format: '[<-.1]-0.0%;0%' },
+  { value: -5, format: '[<>0]0.0;"None"' },
+  { value: 0, format: '[=0]"None; yet";0.00;@' },
+  { value: 5, format: '[>=1]"first";[>3]"second";0' },
+  { value: 1000, format: '[>= 1E3]0.0," K";0' },
+  { value: -5, format: '[>=1000]0.0," K"' },
+  { value: 3, format: '[>=1000]0.0," K";[<0](0.0)' },
+]);
 const cases = profiles.get(profile);
 if (!cases) throw new Error(`Unknown numeric profile: ${profile}`);
 try {

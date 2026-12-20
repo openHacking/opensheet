@@ -1,5 +1,11 @@
 # Verification
 
+## Conditional decimal number formats (2026-12-20)
+
+The editor previews conditional number formats and rejects an unsupported color directive without writing it. Chromium, Firefox and WebKit exercise a selection crossing a storage page boundary. A value immediately below one million displays as `1000.0 K` because its section is chosen before rounding. A later edit reselects the appropriate section. Undo, redo and reopen retain the expected formats, and print output and reimport reproduce the Worker displays. The XLSX round trip preserves the exact format code, numeric inputs, text and dependent formula. All 75 related browser cases passed. [Browser test](../tests/e2e/number-format-toolbar.spec.ts).
+
+LibreOfficeDev 26.8.0.0.alpha0 agrees on 28 of 36 CSV display observations from the exported XLSX files, with the same differences in both date systems. In Calc, two explicit negative displays acquire an extra minus, a section using `<>` receives a leading minus for a negative value, and an unmatched negative value displays without its sign. OpenSheet follows the stored punctuation in the selected section and keeps the sign when no section matches. Excel desktop remains untested. After building, reproduce with `node scripts/numeric-format-reader.mjs --profile=thresholds --output=NEW.json`. [Reader report and hashes](../benchmarks/numeric-format-thresholds-2026-12-20.json).
+
 ## Black-and-white worksheet printing (2026-12-20)
 
 The saved setting uses black text and explicit borders on printed pages, omits cell fills, and preserves neutral gridlines, bold and italics. The fixture has a red fill, a colored outline and a numeric conditional format that applies when its formula total reaches 30. Chromium, Firefox and WebKit verify both appearances, download without saving, undo, redo, reopen and XLSX reimport. All 45 related browser cases passed. Rasterized Chromium PDFs show black text and an outline in the same position as the color output. The black-and-white page contains zero colored pixels. [Browser test](../tests/e2e/print-black-white.spec.ts) · [Excel Page Setup](https://support.microsoft.com/en-us/excel/page-setup).

@@ -105,6 +105,51 @@ describe('number format support profile', () => {
       expect(isSupportedNumberFormat(code), code).toBe(false);
   });
 
+  it('selects conditional decimal formats by signed value before rounding or scaling', () => {
+    const scaled = '[>=1000000]0.0,," M";[>=1000]0.0," K";0.00;"ID; "@';
+    for (const [value, code, display] of [
+      [999.999, scaled, '1000.00'],
+      [1000, scaled, '1.0 K'],
+      [999999.999, scaled, '1000.0 K'],
+      [1_000_000, scaled, '1.0 M'],
+      [12_345_678, scaled, '12.3 M'],
+      [-1000, scaled, '1000.00'],
+      ['0042', scaled, 'ID; 0042'],
+      [null, scaled, ''],
+      [true, scaled, 'TRUE'],
+      [{ error: '#VALUE!' }, scaled, '#VALUE!'],
+      [-1000, '[<=-1000](0.0," K");0.00', '(1.0 K)'],
+      [-3.25, '[<0]$-0.00;0.00', '$-3.25'],
+      [-0.25, '[<-.1]-0.0%;0%', '-25.0%'],
+      [0, '[=0]"None; yet";0.00;@', 'None; yet'],
+      [-0, '[=0]"None";0.00', 'None'],
+      [4, '[>=1]"first";[>3]"second";0', 'first'],
+      [0, '[<>0]0.0;"none"', 'none'],
+      [1000, '[>= 1E3]0.0," K";0', '1.0 K'],
+      [-5, '[>=1000]0.0," K"', '-5'],
+      [3, '[>=1000]0.0," K";[<0](0)', '3'],
+      ['0042', '[>=1000]0.0," K";0', '0042'],
+    ] as const) {
+      expect(isSupportedNumberFormat(code), code).toBe(true);
+      expect(formatValue(value, code), `${String(value)} ${code}`).toBe(display);
+    }
+    for (const code of [
+      '[>=]0',
+      '[>=1e999]0',
+      '[=1e-999]0',
+      '[>=0x20]0',
+      '[>=1,000]0',
+      '[Blue][>0]0;0',
+      '[>0][Red]0;0',
+      '[>0]0;0;0',
+      '[>0]0;[<0]0;[=0]0',
+      '[>0]0;0;@@',
+      '[>0]0;[<0]0;"unterminated',
+    ])
+      expect(isSupportedNumberFormat(code), code).toBe(false);
+    expect(formatValue(-12, '[>0][Red]0;0')).toBe('-12');
+  });
+
   it('keeps mandatory decimal digits and suppresses trailing optional zeros', () => {
     for (const [value, code, display] of [
       [1, '0.##', '1'],

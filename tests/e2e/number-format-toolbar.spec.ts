@@ -523,6 +523,86 @@ test('prints budget values in thousands and millions without changing stored num
   }
 });
 
+test('applies conditional number formats across pages without changing calculated values', async ({
+  page,
+}) => {
+  const input = [[999.99], [1000], [999999.99], [1000000], [12345678], ['0042']];
+  const code = '[>=1000000]0.0,," M";[>=1000]0.0," K";0.00;"ID "@';
+  const display = [['999.99'], ['1.0 K'], ['1000.0 K'], ['1.0 M'], ['12.3 M'], ['ID 0042']];
+  await page.evaluate(async (input) => {
+    const [sheet] = window.opensheet.getWorkbook().getSheets();
+    await sheet.range('A64:A69').setValues(input);
+    await sheet.range('A64:A69').clearFormats();
+    await sheet.range('B64').setFormulas([['SUM(A64:A69)']]);
+  }, input);
+  await select(page, 'A64:A69');
+  await picker(page).selectOption({ label: 'Custom format…' });
+  const dialog = page.getByRole('dialog', { name: 'Custom number format — A64:A69' });
+  await dialog.getByLabel('Format code').fill('[>=1000][Red]0.0," K";0');
+  await dialog.getByRole('button', { name: 'Apply' }).click();
+  await expect(dialog.getByRole('alert')).toContainText('Enter a supported number format');
+  await dialog.getByLabel('Format code').fill(code);
+  await expect(dialog.getByLabel('Format preview')).toHaveText('Preview: 1.2 K');
+  await dialog.getByRole('button', { name: 'Apply' }).click();
+  await expect(dialog).toBeHidden();
+
+  const result = await page.evaluate(async () => {
+    const app = window.opensheet;
+    const book = app.getWorkbook();
+    const [sheet] = book.getSheets();
+    const initial = await sheet.range('A64:A69').getDisplayValues();
+    await book.undo();
+    const undone = await sheet.range('A64:A69').getDisplayValues();
+    await book.redo();
+    const changedCell = sheet.range('A67');
+    await changedCell.setValues([[999]]);
+    const changed = await changedCell.getDisplayValues();
+    await book.undo();
+    await app.open(book.id);
+    const resumed = app.getWorkbook();
+    const [data] = resumed.getSheets();
+    return {
+      initial,
+      undone,
+      changed,
+      reopened: await data.range('A64:A69').getDisplayValues(),
+      total: await data.range('B64').getValues(),
+      formula: await data.range('B64').getFormulas(),
+      id: data.id,
+      snapshot: await resumed.toNativeJSON(),
+    };
+  });
+  expect(result.initial).toEqual(display);
+  expect(result.reopened).toEqual(display);
+  expect(result.undone).toEqual(input.map(([value]) => [String(value)]));
+  expect(result.changed).toEqual([['999.00']]);
+  expect(result.total[0][0]).toBeCloseTo(14_347_677.98, 6);
+  expect(result.formula).toEqual([['SUM(A64:A69)']]);
+  await page.setContent(
+    exportPrint(result.snapshot, { sheetId: result.id, range: 'A64:A69' }).text,
+  );
+  await expect(page.locator('.cell')).toHaveText(display.flat());
+
+  const { bytes, report } = writeXlsx(result.snapshot, XLSX);
+  expect(report.issues.filter(({ severity }) => severity !== 'info')).toEqual([
+    expect.objectContaining({ code: 'RECALC_REQUIRED', address: 'B64' }),
+  ]);
+  const parsed = XLSX.read(bytes, { bookFiles: true, cellNF: true, sheetStubs: true });
+  expect(parsed.Sheets.Formats.A64.z).toBe(code);
+  expect(parsed.Sheets.Formats.A69.z).toBe(code);
+  expect(parsed.Sheets.Formats.B64.f).toBe('SUM(A64:A69)');
+  const { file } = fromSheetJSWithRules(parsed, { unsupported: 'strict' });
+  const reader = new FileReader(file);
+  try {
+    const sheet = reader.getSheetById(file.sheets[0].id)!;
+    expect(sheet.range('A64:A69').getValues()).toEqual(input);
+    expect(sheet.range('A64:A69').getDisplayValues()).toEqual(display);
+    expect(sheet.range('B64').getValues()[0][0]).toBeCloseTo(14_347_677.98, 6);
+  } finally {
+    reader.dispose();
+  }
+});
+
 test('a late custom-format read and a stale submission cannot edit a newer selection', async ({
   page,
 }) => {
