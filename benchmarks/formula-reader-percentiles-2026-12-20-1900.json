@@ -1,0 +1,408 @@
+{
+  "schemaVersion": 1,
+  "dateSystem": "1900",
+  "tags": [
+    "percentiles"
+  ],
+  "date": "2026-12-20T04:45:54.545Z",
+  "reader": "LibreOffice 26.8.2.2 9dea406ab7695df6325b11b0e19fdca8db4b7276",
+  "sourceCommit": "b1e1d25da088c403f5746874045bca2d4b45a952",
+  "sourceDirty": true,
+  "provenance": "Synthetic public formula corpus; expected results hand-authored, cached actual results produced by LibreOffice conversion, decoded by SheetJS. No OpenSheet-generated expected values.",
+  "fixtureSha256": "cc4ba3675f194a3428c37a173732779681be794434a45893af0e123276cc3bf7",
+  "sourceWorkbook": "formula-reader-percentiles-2026-12-20-1900.source.xlsx",
+  "sourceSha256": "63c5f0c8abfa3b78ff1676ee219a0564cd4c5c1fc2f11198c4e25df8ca958380",
+  "recalculatedWorkbook": "formula-reader-percentiles-2026-12-20-1900.recalculated.xlsx",
+  "recalculatedSha256": "df17f1d265b43baba866b4e2339e2c3bb6c212c28a1be03e3f062d35c7fd2477",
+  "conversionLog": "convert /Volumes/github/opensheet-percentiles.EAtfJz/runtime/opensheet-reader-c1oYva/semantics.xlsx as a Calc document -> /Volumes/github/opensheet-percentiles.EAtfJz/runtime/opensheet-reader-c1oYva/recalculated/semantics.xlsx using filter : Calc MS Excel 2007 XML",
+  "observations": [
+    {
+      "expression": "PERCENTILE.INC(H1:H5,0)",
+      "tag": "percentiles",
+      "expected": 10,
+      "actual": 10,
+      "agrees": true,
+      "readerFormula": "PERCENTILE.INC(H1:H5,0)"
+    },
+    {
+      "expression": "PERCENTILE.INC(H5:H1,1)",
+      "tag": "percentiles",
+      "expected": 80,
+      "actual": 80,
+      "agrees": true,
+      "readerFormula": "PERCENTILE.INC(H5:H1,1)"
+    },
+    {
+      "expression": "PERCENTILE.INC(H1:H5,0.375)",
+      "tag": "percentiles",
+      "expected": 20.5,
+      "actual": 20.5,
+      "agrees": true,
+      "readerFormula": "PERCENTILE.INC(H1:H5,0.375)"
+    },
+    {
+      "expression": "PERCENTILE.EXC(H1:H5,0.375)",
+      "tag": "percentiles",
+      "expected": 20.25,
+      "actual": 20.25,
+      "agrees": true,
+      "readerFormula": "PERCENTILE.EXC(H1:H5,0.375)"
+    },
+    {
+      "expression": "PERCENTILE.EXC(H1:H5,1/6)",
+      "tag": "percentiles",
+      "expected": 10,
+      "actual": 20,
+      "agrees": false,
+      "readerFormula": "PERCENTILE.EXC(H1:H5,1/6)"
+    },
+    {
+      "expression": "PERCENTILE.EXC(H1:H5,5/6)",
+      "tag": "percentiles",
+      "expected": 80,
+      "actual": 80,
+      "agrees": true,
+      "readerFormula": "PERCENTILE.EXC(H1:H5,5/6)"
+    },
+    {
+      "expression": "PERCENTILE.EXC(H1:H5,0.1)",
+      "tag": "percentiles",
+      "expected": {
+        "error": "#NUM!"
+      },
+      "actual": {
+        "error": "#VALUE!"
+      },
+      "agrees": false,
+      "readerFormula": "PERCENTILE.EXC(H1:H5,0.1)"
+    },
+    {
+      "expression": "PERCENTILE.EXC(H1:H5,0.9)",
+      "tag": "percentiles",
+      "expected": {
+        "error": "#NUM!"
+      },
+      "actual": {
+        "error": "#VALUE!"
+      },
+      "agrees": false,
+      "readerFormula": "PERCENTILE.EXC(H1:H5,0.9)"
+    },
+    {
+      "expression": "PERCENTILE.EXC(H1:H5,0)",
+      "tag": "percentiles",
+      "expected": {
+        "error": "#NUM!"
+      },
+      "actual": {
+        "error": "#VALUE!"
+      },
+      "agrees": false,
+      "readerFormula": "PERCENTILE.EXC(H1:H5,0)"
+    },
+    {
+      "expression": "PERCENTILE.EXC(H1:H5,1)",
+      "tag": "percentiles",
+      "expected": {
+        "error": "#NUM!"
+      },
+      "actual": {
+        "error": "#VALUE!"
+      },
+      "agrees": false,
+      "readerFormula": "PERCENTILE.EXC(H1:H5,1)"
+    },
+    {
+      "expression": "PERCENTILE.INC(H1:H5,1.01)",
+      "tag": "percentiles",
+      "expected": {
+        "error": "#NUM!"
+      },
+      "actual": {
+        "error": "#VALUE!"
+      },
+      "agrees": false,
+      "readerFormula": "PERCENTILE.INC(H1:H5,1.01)"
+    },
+    {
+      "expression": "PERCENTILE.INC(H1:H5,-0.01)",
+      "tag": "percentiles",
+      "expected": {
+        "error": "#NUM!"
+      },
+      "actual": {
+        "error": "#VALUE!"
+      },
+      "agrees": false,
+      "readerFormula": "PERCENTILE.INC(H1:H5,-0.01)"
+    },
+    {
+      "expression": "PERCENTILE.EXC(G1:G5,0.4)",
+      "tag": "percentiles",
+      "expected": 2,
+      "actual": 2,
+      "agrees": true,
+      "readerFormula": "PERCENTILE.EXC(G1:G5,0.4)"
+    },
+    {
+      "expression": "PERCENTILE(G1:H2,0.5)",
+      "tag": "percentiles",
+      "expected": 6,
+      "actual": 6,
+      "agrees": true,
+      "readerFormula": "PERCENTILE(G1:H2,0.5)"
+    },
+    {
+      "expression": "PERCENTILE.INC(A1:A5,0.75)",
+      "tag": "percentiles",
+      "expected": 2,
+      "actual": 1.75,
+      "agrees": false,
+      "readerFormula": "PERCENTILE.INC(A1:A5,0.75)"
+    },
+    {
+      "expression": "PERCENTILE.EXC(A1:A5,0.5)",
+      "tag": "percentiles",
+      "expected": 2,
+      "actual": 1.5,
+      "agrees": false,
+      "readerFormula": "PERCENTILE.EXC(A1:A5,0.5)"
+    },
+    {
+      "expression": "PERCENTILE.EXC(A3,0.25)",
+      "tag": "percentiles",
+      "expected": {
+        "error": "#NUM!"
+      },
+      "actual": {
+        "error": "#VALUE!"
+      },
+      "agrees": false,
+      "readerFormula": "PERCENTILE.EXC(A3,0.25)"
+    },
+    {
+      "expression": "PERCENTILE.INC(A4:A5,0.5)",
+      "tag": "percentiles",
+      "expected": {
+        "error": "#NUM!"
+      },
+      "actual": {
+        "error": "#VALUE!"
+      },
+      "agrees": false,
+      "readerFormula": "PERCENTILE.INC(A4:A5,0.5)"
+    },
+    {
+      "expression": "PERCENTILE.INC(TRUE,0.5)",
+      "tag": "percentiles",
+      "expected": {
+        "error": "#NUM!"
+      },
+      "actual": 1,
+      "agrees": false,
+      "readerFormula": "PERCENTILE.INC(TRUE(),0.5)"
+    },
+    {
+      "expression": "PERCENTILE.INC(\"7\",0.5)",
+      "tag": "percentiles",
+      "expected": {
+        "error": "#NUM!"
+      },
+      "actual": {
+        "error": "#VALUE!"
+      },
+      "agrees": false,
+      "readerFormula": "PERCENTILE.INC(\"7\",0.5)"
+    },
+    {
+      "expression": "PERCENTILE.INC(A3:A6,0.5)",
+      "tag": "percentiles",
+      "expected": {
+        "error": "#DIV/0!"
+      },
+      "actual": {
+        "error": "#DIV/0!"
+      },
+      "agrees": true,
+      "readerFormula": "PERCENTILE.INC(A3:A6,0.5)"
+    },
+    {
+      "expression": "PERCENTILE.INC(G1:G5,A6)",
+      "tag": "percentiles",
+      "expected": {
+        "error": "#DIV/0!"
+      },
+      "actual": {
+        "error": "#DIV/0!"
+      },
+      "agrees": true,
+      "readerFormula": "PERCENTILE.INC(G1:G5,A6)"
+    },
+    {
+      "expression": "PERCENTILE.INC(H1:H5,\"0.375\")",
+      "tag": "percentiles",
+      "expected": 20.5,
+      "actual": 20.5,
+      "agrees": true,
+      "readerFormula": "PERCENTILE.INC(H1:H5,\"0.375\")"
+    },
+    {
+      "expression": "PERCENTILE.INC(H1:H5,TRUE)",
+      "tag": "percentiles",
+      "expected": 80,
+      "actual": 80,
+      "agrees": true,
+      "readerFormula": "PERCENTILE.INC(H1:H5,TRUE())"
+    },
+    {
+      "expression": "PERCENTILE.INC(H1:H5,A4)",
+      "tag": "percentiles",
+      "expected": 10,
+      "actual": 10,
+      "agrees": true,
+      "readerFormula": "PERCENTILE.INC(H1:H5,A4)"
+    },
+    {
+      "expression": "PERCENTILE.INC(H1:H5,\"bad\")",
+      "tag": "percentiles",
+      "expected": {
+        "error": "#VALUE!"
+      },
+      "actual": {
+        "error": "#VALUE!"
+      },
+      "agrees": true,
+      "readerFormula": "PERCENTILE.INC(H1:H5,\"bad\")"
+    },
+    {
+      "expression": "QUARTILE.INC(G1:G5,0)",
+      "tag": "percentiles",
+      "expected": 1,
+      "actual": 1,
+      "agrees": true,
+      "readerFormula": "QUARTILE.INC(G1:G5,0)"
+    },
+    {
+      "expression": "QUARTILE.INC(G1:G5,1.9)",
+      "tag": "percentiles",
+      "expected": 2,
+      "actual": 2,
+      "agrees": true,
+      "readerFormula": "QUARTILE.INC(G1:G5,1.9)"
+    },
+    {
+      "expression": "QUARTILE(G1:G5,2)",
+      "tag": "percentiles",
+      "expected": 2,
+      "actual": 2,
+      "agrees": true,
+      "readerFormula": "QUARTILE(G1:G5,2)"
+    },
+    {
+      "expression": "QUARTILE.INC(G1:G5,4)",
+      "tag": "percentiles",
+      "expected": 8,
+      "actual": 8,
+      "agrees": true,
+      "readerFormula": "QUARTILE.INC(G1:G5,4)"
+    },
+    {
+      "expression": "QUARTILE.EXC(G1:G5,1)",
+      "tag": "percentiles",
+      "expected": 1.5,
+      "actual": 1.5,
+      "agrees": true,
+      "readerFormula": "QUARTILE.EXC(G1:G5,1)"
+    },
+    {
+      "expression": "QUARTILE.EXC(G1:G5,3)",
+      "tag": "percentiles",
+      "expected": 6,
+      "actual": 6,
+      "agrees": true,
+      "readerFormula": "QUARTILE.EXC(G1:G5,3)"
+    },
+    {
+      "expression": "QUARTILE.EXC(G1:G5,4)",
+      "tag": "percentiles",
+      "expected": {
+        "error": "#NUM!"
+      },
+      "actual": {
+        "error": "#VALUE!"
+      },
+      "agrees": false,
+      "readerFormula": "QUARTILE.EXC(G1:G5,4)"
+    },
+    {
+      "expression": "QUARTILE.EXC(G1:G5,0)",
+      "tag": "percentiles",
+      "expected": {
+        "error": "#NUM!"
+      },
+      "actual": {
+        "error": "#VALUE!"
+      },
+      "agrees": false,
+      "readerFormula": "QUARTILE.EXC(G1:G5,0)"
+    },
+    {
+      "expression": "QUARTILE.EXC(G1:G2,1)",
+      "tag": "percentiles",
+      "expected": {
+        "error": "#NUM!"
+      },
+      "actual": {
+        "error": "#VALUE!"
+      },
+      "agrees": false,
+      "readerFormula": "QUARTILE.EXC(G1:G2,1)"
+    },
+    {
+      "expression": "QUARTILE.EXC(G1:G3,1)",
+      "tag": "percentiles",
+      "expected": 1,
+      "actual": 1,
+      "agrees": true,
+      "readerFormula": "QUARTILE.EXC(G1:G3,1)"
+    },
+    {
+      "expression": "QUARTILE.EXC(G1:G3,3)",
+      "tag": "percentiles",
+      "expected": 2,
+      "actual": 2,
+      "agrees": true,
+      "readerFormula": "QUARTILE.EXC(G1:G3,3)"
+    },
+    {
+      "expression": "QUARTILE.INC(G1:G5,5)",
+      "tag": "percentiles",
+      "expected": {
+        "error": "#NUM!"
+      },
+      "actual": {
+        "error": "#VALUE!"
+      },
+      "agrees": false,
+      "readerFormula": "QUARTILE.INC(G1:G5,5)"
+    },
+    {
+      "expression": "QUARTILE(G1:G5,-0.25)",
+      "tag": "percentiles",
+      "expected": 1,
+      "actual": {
+        "error": "#VALUE!"
+      },
+      "agrees": false,
+      "readerFormula": "QUARTILE(G1:G5,-0.25)"
+    },
+    {
+      "expression": "IF(FALSE,QUARTILE.EXC(G1:G2,1),QUARTILE.INC(G1:G2,1))",
+      "tag": "percentiles",
+      "expected": 1.25,
+      "actual": 1.25,
+      "agrees": true,
+      "readerFormula": "IF(FALSE(),QUARTILE.EXC(G1:G2,1),QUARTILE.INC(G1:G2,1))"
+    }
+  ]
+}

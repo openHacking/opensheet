@@ -334,6 +334,40 @@ function orderStatisticInteropRisk(expression: string): boolean {
 const orderStatisticInteropMessage =
   'Spreadsheet applications may handle text, logical values, rank arguments or array expressions differently in MEDIAN, LARGE and SMALL.';
 
+const percentileNames = [
+  'PERCENTILE',
+  'PERCENTILE.INC',
+  'PERCENTILE.EXC',
+  'QUARTILE',
+  'QUARTILE.INC',
+  'QUARTILE.EXC',
+];
+function percentileInteropRisk(expression: string): boolean {
+  if (!/(?:PERCENTILE|QUARTILE)(?:\.(?:INC|EXC))?\s*\(/i.test(expression)) return false;
+  return callInteropRisk(expression, percentileNames, ([source, position], name) => {
+    // The exclusive endpoints depend on the number of numeric observations,
+    // which can change when a referenced value changes type.
+    if (name.endsWith('.EXC')) return true;
+    if (source && !['range', 'ref', 'name'].includes(source.kind)) {
+      if (
+        (source.kind === 'literal' &&
+          (typeof source.value === 'boolean' || typeof source.value === 'string')) ||
+        (source.kind === 'call' && (source.name === 'TRUE' || source.name === 'FALSE')) ||
+        mayYieldArray(source)
+      )
+        return true;
+    }
+    const literal = position?.kind === 'unary' ? position.value : position;
+    if (literal?.kind !== 'literal' || typeof literal.value !== 'number')
+      return position !== undefined && mayYieldArray(position);
+    const value =
+      position?.kind === 'unary' && position.op === '-' ? -literal.value : literal.value;
+    return value < 0 || value > (name.startsWith('QUARTILE') ? 4 : 1);
+  });
+}
+const percentileInteropMessage =
+  'Spreadsheet applications may handle exclusive endpoints, logical values, text inputs, invalid positions or array expressions differently in percentile and quartile formulas.';
+
 const dispersionNames = ['VAR.P', 'VAR.S', 'VARP', 'VAR', 'STDEV.P', 'STDEV.S', 'STDEVP', 'STDEV'];
 function dispersionInteropRisk(expression: string): boolean {
   if (!/(?:VAR(?:\.[PS]|P)?|STDEV(?:\.[PS]|P)?)\s*\(/i.test(expression)) return false;
@@ -757,6 +791,14 @@ export function importCell(
       'approximated',
       address(row, col),
     );
+  if (formula && percentileInteropRisk(formula))
+    issue(
+      'XLSX_PERCENTILE_IMPORT_INTEROP',
+      'percentile-and-quartile-semantics',
+      percentileInteropMessage,
+      'approximated',
+      address(row, col),
+    );
   if (formula && dispersionInteropRisk(formula))
     issue(
       'XLSX_DISPERSION_IMPORT_INTEROP',
@@ -1029,6 +1071,16 @@ export function exportCell(
         code: 'XLSX_ORDER_STATISTIC_EXPORT_INTEROP',
         feature: 'order-statistic-semantics',
         message: orderStatisticInteropMessage,
+        action: 'approximated',
+        severity: 'warning',
+        sheetId: id,
+        address: address(row, col),
+      });
+    if (percentileInteropRisk(v.expression))
+      add(r, {
+        code: 'XLSX_PERCENTILE_EXPORT_INTEROP',
+        feature: 'percentile-and-quartile-semantics',
+        message: percentileInteropMessage,
         action: 'approximated',
         severity: 'warning',
         sheetId: id,

@@ -970,6 +970,90 @@ it('recalculates order statistics from both independent XLSX reader fixtures', a
   }
 });
 
+it('keeps percentile formulas and independently measured XLSX caches through conversion', async () => {
+  const path = 'benchmarks/formula-reader-percentiles-2026-12-20-1900';
+  const evidence = JSON.parse(readFileSync(`${path}.json`, 'utf8'));
+  const cases = formulaCorpus.filter(([, , tag]) => tag === 'percentiles');
+  const addresses = cases.map((_, index) => `B${index + 1}`);
+  expect(evidence.observations.map(({ expression }: { expression: string }) => expression)).toEqual(
+    cases.map(([expression]) => expression),
+  );
+  const options = { xlfn: true, sheetStubs: true };
+  for (const kind of ['source', 'recalculated'] as const) {
+    const bytes = readFileSync(`${path}.${kind}.xlsx`);
+    expect(createHash('sha256').update(bytes).digest('hex')).toBe(evidence[`${kind}Sha256`]);
+    const source = XLSX.read(bytes, options);
+    const sheet = source.Sheets.Semantics;
+    if (kind === 'recalculated') {
+      expect(
+        addresses.map((address) => {
+          const cell = sheet[address];
+          return cell.t === 'e' ? { error: cell.w } : cell.v;
+        }),
+      ).toEqual(evidence.observations.map(({ actual }: { actual: unknown }) => actual));
+    }
+    const imported = fromSheetJS(source);
+    expect(imported.report.issues).not.toContainEqual(
+      expect.objectContaining({ code: 'UNSUPPORTED_FORMULA_FUNCTION' }),
+    );
+    expect(imported.report.issues).toContainEqual(
+      expect.objectContaining({ code: 'XLSX_PERCENTILE_IMPORT_INTEROP', address: 'B4' }),
+    );
+    expect(() => fromSheetJS(source, { unsupported: 'strict' })).toThrow(
+      'Strict compatibility check failed',
+    );
+    const book = await new Workbook(imported.file).ready();
+    try {
+      const [data] = book.getSheets();
+      expect(await data.range(`B1:B${cases.length}`).getValues()).toEqual(
+        cases.map(([, value]) => [value]),
+      );
+      const exported = writeXlsx(await book.toNativeJSON(), XLSX);
+      expect(exported.report.issues).toContainEqual(
+        expect.objectContaining({ code: 'XLSX_PERCENTILE_EXPORT_INTEROP', address: 'B4' }),
+      );
+      const saved = XLSX.read(exported.bytes, options).Sheets.Semantics;
+      expect(addresses.map((address) => saved[address].f)).toEqual(
+        addresses.map((address) => sheet[address].f),
+      );
+    } finally {
+      await book.deleteStorage();
+    }
+  }
+});
+
+it.each([
+  ['LEN("PERCENTILE.EXC(B1:B4,0.25)")', false],
+  ['_xlfn.PERCENTILE.INC(B1:B4,0.25)', false],
+  ['_xlfn.QUARTILE.EXC(B1:B4,1)', true],
+  ['QUARTILE(B1:B4,-0.25)', true],
+  ['PERCENTILE(TRUE,0.5)', true],
+  ['_xlfn.QUARTILE.INC(B1:B4*B1:B4,2)', true],
+])('classifies percentile compatibility for %s', (formula, warned) => {
+  const workbook = XLSX.utils.book_new();
+  XLSX.utils.book_append_sheet(
+    workbook,
+    XLSX.utils.aoa_to_sheet([
+      [{ t: 'n', f: formula }, 2],
+      [null, 4],
+      [null, 6],
+      [null, 8],
+    ]),
+    'Inputs',
+  );
+  const options = { unsupported: warned ? 'report' : 'strict' } as const;
+  const imported = fromSheetJS(workbook, options);
+  const expected = warned ? [expect.objectContaining({ address: 'A1', count: 1 })] : [];
+  expect(
+    imported.report.issues.filter(({ code }) => code === 'XLSX_PERCENTILE_IMPORT_INTEROP'),
+  ).toEqual(expected);
+  expect(
+    writeXlsx(imported.file, XLSX).report.issues.filter(
+      ({ code }) => code === 'XLSX_PERCENTILE_EXPORT_INTEROP',
+    ),
+  ).toEqual(expected);
+});
+
 it('keeps dispersion formulas and independently measured XLSX caches through conversion', async () => {
   const path = 'benchmarks/formula-reader-dispersion-2026-12-20-1900';
   const evidence = JSON.parse(readFileSync(`${path}.json`, 'utf8'));

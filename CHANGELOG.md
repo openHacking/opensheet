@@ -19,6 +19,7 @@ This candidate is not a stable release and has not been published to npm. Review
 - Generate A1 or R1C1 address text with `ADDRESS`, including absolute and mixed anchors and optional sheet qualifiers.
 - Rank numeric values with `RANK`, `RANK.EQ` and `RANK.AVG`, including ascending order and average ranks for ties.
 - Calculate middle and kth values with `MEDIAN`, `LARGE` and `SMALL`, counting duplicate numeric values separately.
+- Calculate inclusive and exclusive percentiles and quartiles, including the legacy `PERCENTILE` and `QUARTILE` formulas.
 - Calculate population and sample variance and standard deviation with `VAR.P`, `VAR.S`, `STDEV.P` and `STDEV.S`, including their legacy names.
 - Return rounded decimal and US dollar text with `FIXED` and `DOLLAR`. XLSX conversion flags potential differences in locale and rounding.
 - Add native file verification, binary and JSON streaming, safer import boundaries, compatibility reporting and additional XLSX metadata handling.

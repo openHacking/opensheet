@@ -23,7 +23,7 @@ Unreleased 0.2.0-dev.0 development candidate. The [generated function reference]
 
 ## Text and boolean function profile
 
-The registry now contains 152 functions, including zero-argument `TRUE()`/`FALSE()` and `LEFT`, `RIGHT`, `MID`, `LEN`, `TRIM`, `UPPER`, `LOWER`, `PROPER`, `T`, `N`, `EXACT`, `NUMBERVALUE`, `UNICODE`, `UNICHAR`, `CLEAN`, `SUBSTITUTE`, `REPLACE`, `REPT`, `FIND`, `SEARCH`, `TEXTBEFORE`, `TEXTAFTER`, `CONCAT`, `TEXTJOIN`, `FIXED`, `DOLLAR`.
+The registry now contains 158 functions, including zero-argument `TRUE()`/`FALSE()` and `LEFT`, `RIGHT`, `MID`, `LEN`, `TRIM`, `UPPER`, `LOWER`, `PROPER`, `T`, `N`, `EXACT`, `NUMBERVALUE`, `UNICODE`, `UNICHAR`, `CLEAN`, `SUBSTITUTE`, `REPLACE`, `REPT`, `FIND`, `SEARCH`, `TEXTBEFORE`, `TEXTAFTER`, `CONCAT`, `TEXTJOIN`, `FIXED`, `DOLLAR`.
 
 - Character positions and lengths count Unicode code points, not UTF-16 units or grapheme clusters. Supplementary emoji count once; combining marks and variation selectors count separately. Legacy Excel compatibility modes may differ.
 - Text-producing functions cap output at 32,767 UTF-16 code units and return `#VALUE!` above that limit. `LEN` can inspect longer input. Range joins stream without retaining an item array, including empty ranges; work budgets still apply.
@@ -67,6 +67,12 @@ These functions use scalar numeric coercion, reject negative inputs and truncate
 `GCD` and `LCM` truncate nonnegative numeric inputs to integers below 2⁵³. They coerce direct logical values and numeric text. References and ranges contribute only numeric cells, with errors propagated and text, logical and blank cells skipped. Both return zero when there are no numeric inputs. A zero input resets an overflowing least common multiple to zero, while an invalid argument still returns an error. Without a zero input, a least common multiple at or above 2⁵³ returns `#NUM!`. [Microsoft QUOTIENT](https://support.microsoft.com/en-us/excel/functions/quotient-function) · [Microsoft GCD](https://support.microsoft.com/en-us/excel/functions/gcd-function) · [Microsoft LCM](https://support.microsoft.com/en-us/excel/functions/lcm-function).
 
 `PRODUCT` keeps a binary64 significand and a separate exponent while streaming factors. A product can recover from intermediate overflow or underflow, and a zero factor returns zero when the inputs contain no errors. The final result rounds into binary64, including subnormal values. Both functions share the existing range traversal budget. [Reader evidence](formula-reader-findings.md#products-and-sums-of-squares-2026-12-20).
+
+### Percentiles and quartiles
+
+`PERCENTILE.INC` linearly interpolates at position `k × (n − 1)` in an ascending list indexed from zero. It accepts `k` from 0 to 1. `PERCENTILE.EXC` uses position `k × (n + 1) − 1` and returns `#NUM!` when the position falls outside the available values. `QUARTILE.INC` and `QUARTILE.EXC` truncate the quartile argument toward zero, then divide it by four. The legacy `PERCENTILE` and `QUARTILE` names use the inclusive calculations. [Microsoft PERCENTILE.INC](https://support.microsoft.com/en-us/excel/functions/percentile-inc-function), [Microsoft PERCENTILE.EXC](https://support.microsoft.com/en-us/excel/functions/percentile-exc-function), [Microsoft QUARTILE.INC](https://support.microsoft.com/en-us/excel/functions/quartile-inc-function), [Microsoft QUARTILE.EXC](https://support.microsoft.com/en-us/excel/functions/quartile-exc-function).
+
+A numeric cell, rectangular range or defined name can supply the observations. Blanks, text and logical values are skipped, duplicates are retained and input errors propagate. A series with no numeric observations returns `#NUM!`. The position uses the shared scalar numeric coercion. These functions stop at 100,000 collected numbers and use the existing formula work budget. XLSX prefixes the modern names with `_xlfn.` and preserves legacy spellings. Compatibility reports flag exclusive formulas and detectable differences from text, logical values, invalid positions or array expressions. [SpreadsheetML formula grammar](https://learn.microsoft.com/en-us/openspecs/office_standards/ms-xlsx/3d025add-118d-4413-9856-ab65712ec1b0), [independent reader findings](formula-reader-findings.md#percentiles-and-quartiles-2026-12-20).
 
 ### Variance and standard deviation
 

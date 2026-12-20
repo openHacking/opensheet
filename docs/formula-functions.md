@@ -91,6 +91,12 @@ Generated from the runtime function registry by `pnpm formula:docs` after buildi
 | MEDIAN | `MEDIAN(number1, ...)` | 1–255 | lookup | Return the middle value, averaging the two middle values when the numerical list has an even length. |
 | LARGE | `LARGE(array, k)` | 2–2 | lookup | Return the kth largest value, counting duplicates. |
 | SMALL | `SMALL(array, k)` | 2–2 | lookup | Return the kth smallest value, counting duplicates. |
+| PERCENTILE.INC | `PERCENTILE.INC(array, k)` | 2–2 | lookup | Interpolate a percentile between the minimum and maximum. |
+| PERCENTILE.EXC | `PERCENTILE.EXC(array, k)` | 2–2 | lookup | Interpolate a percentile using the exclusive rank positions. |
+| PERCENTILE | `PERCENTILE(array, k)` | 2–2 | lookup | Compatibility name for PERCENTILE.INC. |
+| QUARTILE.INC | `QUARTILE.INC(array, quart)` | 2–2 | lookup | Interpolate a quartile from minimum through maximum. |
+| QUARTILE.EXC | `QUARTILE.EXC(array, quart)` | 2–2 | lookup | Interpolate a quartile using the exclusive rank positions. |
+| QUARTILE | `QUARTILE(array, quart)` | 2–2 | lookup | Compatibility name for QUARTILE.INC. |
 | RANK | `RANK(number, ref, [order])` | 2–3 | lookup | Return the first rank in a numerical list. Nonzero order ranks ascending. |
 | RANK.EQ | `RANK.EQ(number, ref, [order])` | 2–3 | lookup | Return the first rank occupied by equal values. |
 | RANK.AVG | `RANK.AVG(number, ref, [order])` | 2–3 | lookup | Return the average of the ranks occupied by equal values. |

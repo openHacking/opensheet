@@ -41,7 +41,17 @@ export function* lookup(
 ): Generator<AST, FormulaValue, FormulaValue> {
   if (name === 'RANK' || name === 'RANK.EQ' || name === 'RANK.AVG')
     return yield* rank(name === 'RANK.AVG', args);
-  if (name === 'MEDIAN' || name === 'LARGE' || name === 'SMALL')
+  if (
+    name === 'MEDIAN' ||
+    name === 'LARGE' ||
+    name === 'SMALL' ||
+    name === 'PERCENTILE' ||
+    name === 'PERCENTILE.INC' ||
+    name === 'PERCENTILE.EXC' ||
+    name === 'QUARTILE' ||
+    name === 'QUARTILE.INC' ||
+    name === 'QUARTILE.EXC'
+  )
     return yield* orderStatistic(name, args);
   if (name === 'INDEX') {
     const range = area(args[0]);

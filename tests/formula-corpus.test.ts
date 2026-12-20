@@ -21,6 +21,32 @@ import {
 } from './fixtures/formula-corpus.js';
 
 describe('independent formula contract corpus', () => {
+  it('preserves percentile interpolation across extreme inputs and binary64 endpoint rounding', () => {
+    const read = vi.fn(({ row }: { row: number }) => row + 1);
+    expect(evaluateFormula(parseFormula('PERCENTILE.EXC(A1:A48,1/49)'), read)).toBe(1);
+    expect(evaluateFormula(parseFormula('PERCENTILE.EXC(A1:A48,48/49)'), read)).toBe(48);
+    expect(evaluateFormula(parseFormula('PERCENTILE.EXC(A1:A48,1/49-1e-16)'), read)).toEqual({
+      error: '#NUM!',
+    });
+    read.mockClear();
+    expect(evaluateFormula(parseFormula('QUARTILE.EXC(A1:A100000,4)'), read)).toEqual({
+      error: '#NUM!',
+    });
+    expect(read).not.toHaveBeenCalled();
+
+    const acrossZero = parseFormula('PERCENTILE.INC(A1:A2,0.75)');
+    expect(evaluateFormula(acrossZero, ({ row }) => (row === 0 ? -1e308 : 1e308))).toBe(5e307);
+    const midpoint = parseFormula('QUARTILE(A1:A2,2)');
+    expect(evaluateFormula(midpoint, () => Number.MIN_VALUE)).toBe(Number.MIN_VALUE);
+
+    const oversized = parseFormula('PERCENTILE.INC(A1:B50001,0.5)');
+    expect(evaluateFormula(oversized, read, 64)).toEqual({ error: '#LIMIT!' });
+    expect(read.mock.calls.length).toBeLessThan(64);
+    read.mockClear();
+    expect(evaluateFormula(oversized, read)).toEqual({ error: '#LIMIT!' });
+    expect(read).toHaveBeenCalledTimes(100001);
+  });
+
   it('checks dispersion arity before reading inputs and shares the range read budget', async () => {
     const read = vi.fn(() => 4);
     const argumentsList = ['A1', ...Array<string>(254).fill('4')].join(',');

@@ -111,7 +111,7 @@ function encodeOverflowingLiterals(expression: string): string {
 /** Write the OOXML spelling of supported modern functions. */
 export function toXlsxFormula(expression: string): string {
   return encodeOptionalArguments(encodeOverflowingLiterals(expression)).replace(
-    /"(?:[^"]|"")*"|'(?:[^']|'')*'|(?<![\w.])(?:_xlfn\.)?(CONCAT|TEXTJOIN|TEXTBEFORE|TEXTAFTER|IFNA|IFS|SWITCH|DAYS|XLOOKUP|XMATCH|RANK\.(?:EQ|AVG)|(?:VAR|STDEV)\.[PS]|(?:CEILING|FLOOR)\.(?:MATH|PRECISE)|ISO\.CEILING|ISOWEEKNUM|UNICHAR|UNICODE|MINIFS|MAXIFS|XOR|NUMBERVALUE|COMBINA)(?=\s*\()/gi,
+    /"(?:[^"]|"")*"|'(?:[^']|'')*'|(?<![\w.])(?:_xlfn\.)?(CONCAT|TEXTJOIN|TEXTBEFORE|TEXTAFTER|IFNA|IFS|SWITCH|DAYS|XLOOKUP|XMATCH|RANK\.(?:EQ|AVG)|(?:PERCENTILE|QUARTILE)\.(?:INC|EXC)|(?:VAR|STDEV)\.[PS]|(?:CEILING|FLOOR)\.(?:MATH|PRECISE)|ISO\.CEILING|ISOWEEKNUM|UNICHAR|UNICODE|MINIFS|MAXIFS|XOR|NUMBERVALUE|COMBINA)(?=\s*\()/gi,
     (token, name: string | undefined) => {
       if (!name) return token;
       const normalized = name.toUpperCase();

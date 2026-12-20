@@ -1,5 +1,13 @@
 # Independent formula reader findings
 
+## Percentiles and quartiles (2026-12-20)
+
+The corpus checks all six names, interpolation between distinct and duplicate values, mixed numeric and nonnumeric inputs, invalid positions and small samples. An exclusive test covers the representable fraction `1/49`, whose product with 49 rounds just below 1. Chromium, Firefox and WebKit check a named range and cross-sheet references across two stored pages through an edit, undo, redo, reopen and XLSX reimport. The XLSX tests check modern and legacy spellings and the compatibility warnings. [Browser test](../tests/e2e/xlsx-percentiles.spec.ts), [formula profile](formulas.md#percentiles-and-quartiles).
+
+LibreOffice 26.8.2.2 agrees exactly on 22 of 40 cases. At `k = 1/6` for the five measurements `10, 20, 21, 40, 80`, Calc returns 20 and OpenSheet returns 10. Calc counts logical input values in three measured cases and reports `#VALUE!` in the tested empty or out-of-range cases where OpenSheet returns `#NUM!`. Both readers preserve the tested ordinary input errors and agree on the upper exclusive endpoint. Desktop Excel remains unverified. [Comparison report](../benchmarks/formula-reader-percentiles-2026-12-20-1900.json), [source workbook](../benchmarks/formula-reader-percentiles-2026-12-20-1900.source.xlsx), [Calc save](../benchmarks/formula-reader-percentiles-2026-12-20-1900.recalculated.xlsx).
+
+After building, reproduce with `node scripts/formula-reader.mjs --tag=percentiles --soffice=/path/to/soffice --output=NEW.json`.
+
 ## Variance and standard deviation (2026-12-20)
 
 The eight current and legacy formulas use a shared constant-space accumulator. Hand-authored cases cover one or no numeric values, duplicates, referenced blanks and logicals, direct decimal text, ordinary errors, large offsets and extreme magnitudes. Pure and Worker tests check the shared range budget. Chromium, Firefox and WebKit edit a range crossing a stored page, recalculate cross-sheet and named inputs, and verify history, reopening and XLSX reimport. The XLSX test checks all eight spellings and the modern names' `_xlfn.` prefixes. [Worker and XLSX browser test](../tests/e2e/xlsx-dispersion.spec.ts), [formula profile](formulas.md#variance-and-standard-deviation).
