@@ -80,6 +80,14 @@ Generated from the runtime function registry by `pnpm formula:docs` after buildi
 | MINIFS | `MINIFS(minRange, criteriaRange, criterion, ...)` | 3–253 (additional pairs) | conditional | Find the smallest numeric cell matching every criterion. Returns zero without numeric matches. |
 | MAXIFS | `MAXIFS(maxRange, criteriaRange, criterion, ...)` | 3–253 (additional pairs) | conditional | Find the largest numeric cell matching every criterion. Returns zero without numeric matches. |
 | ADDRESS | `ADDRESS(row_num, column_num, [abs_num], [a1], [sheet_text])` | 2–5 | scalar | Return A1 or R1C1 address text with optional anchors and a sheet qualifier. |
+| VAR.P | `VAR.P(number1, ...)` | 1–254 | aggregate | Calculate the population variance of numeric values. |
+| VAR.S | `VAR.S(number1, ...)` | 1–254 | aggregate | Calculate the sample variance of numeric values. |
+| STDEV.P | `STDEV.P(number1, ...)` | 1–254 | aggregate | Calculate the population standard deviation of numeric values. |
+| STDEV.S | `STDEV.S(number1, ...)` | 1–254 | aggregate | Calculate the sample standard deviation of numeric values. |
+| VARP | `VARP(number1, ...)` | 1–255 | aggregate | Compatibility name for VAR.P. |
+| VAR | `VAR(number1, ...)` | 1–255 | aggregate | Compatibility name for VAR.S. |
+| STDEVP | `STDEVP(number1, ...)` | 1–255 | aggregate | Compatibility name for STDEV.P. |
+| STDEV | `STDEV(number1, ...)` | 1–255 | aggregate | Compatibility name for STDEV.S. |
 | MEDIAN | `MEDIAN(number1, ...)` | 1–255 | lookup | Return the middle value, averaging the two middle values when the numerical list has an even length. |
 | LARGE | `LARGE(array, k)` | 2–2 | lookup | Return the kth largest value, counting duplicates. |
 | SMALL | `SMALL(array, k)` | 2–2 | lookup | Return the kth smallest value, counting duplicates. |

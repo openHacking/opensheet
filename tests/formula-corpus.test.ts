@@ -21,6 +21,36 @@ import {
 } from './fixtures/formula-corpus.js';
 
 describe('independent formula contract corpus', () => {
+  it('checks dispersion arity before reading inputs and shares the range read budget', async () => {
+    const read = vi.fn(() => 4);
+    const argumentsList = ['A1', ...Array<string>(254).fill('4')].join(',');
+    expect(evaluateFormula(parseFormula(`VAR.P(${argumentsList})`), read)).toEqual({
+      error: '#VALUE!',
+    });
+    expect(read).not.toHaveBeenCalled();
+    expect(evaluateFormula(parseFormula(`VARP(${argumentsList})`), read)).toBe(0);
+    expect(read).toHaveBeenCalledOnce();
+    read.mockClear();
+    expect(evaluateFormula(parseFormula('STDEV.P(A1:A100000)'), read, 64)).toEqual({
+      error: '#LIMIT!',
+    });
+    expect(read.mock.calls.length).toBeLessThan(64);
+
+    const asyncRead = vi.fn(async (_sheet, rowId, columnId) => ({
+      rowId,
+      columnId,
+      input:
+        columnId === 0
+          ? { type: 'formula' as const, expression: 'VAR.P(B1:B100000)' }
+          : { type: 'number' as const, value: 4 },
+    }));
+    const calculation = new AsyncCalculation(asyncRead, () => undefined);
+    expect(await calculation.value('sheet', 0, 0, undefined, { remaining: 64 })).toEqual({
+      error: '#LIMIT!',
+    });
+    expect(asyncRead.mock.calls.length).toBeLessThan(64);
+  });
+
   it('bounds the number of retained values and respects the caller calculation budget', async () => {
     const expression = 'MEDIAN(A1:B50001)';
     const ast = parseFormula(expression);

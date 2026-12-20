@@ -1,4 +1,5 @@
 import { truth } from './coercion.js';
+import { dispersionFor } from './dispersion.js';
 import { FormulaError } from './errors.js';
 import { functionDefinition } from './functions.js';
 import type { FormulaValue } from './types.js';
@@ -34,8 +35,10 @@ export class Aggregate {
   private trueCount = 0;
   private error?: { error: string };
   private controlError?: { error: string };
+  private readonly dispersion;
   constructor(private readonly name: string) {
     if (functionDefinition(name)?.evaluation !== 'aggregate') throw new FormulaError('#NAME?');
+    this.dispersion = dispersionFor(name);
   }
   add(value: FormulaValue, referenced: boolean) {
     if (value !== null) this.present++;
@@ -59,6 +62,10 @@ export class Aggregate {
     }
   }
   private addNumber(value: number) {
+    if (this.dispersion) {
+      this.dispersion.add(value);
+      return;
+    }
     this.count++;
     if (this.name === 'PRODUCT') {
       if (value === 0 || this.product === 0) {
@@ -116,7 +123,8 @@ export class Aggregate {
       this.name === 'PRODUCT' ||
       this.name === 'SUMSQ' ||
       this.name === 'GCD' ||
-      this.name === 'LCM'
+      this.name === 'LCM' ||
+      this.dispersion
     ) {
       const numeric = directNumber(value);
       if (numeric === undefined) this.error ??= { error: '#VALUE!' };
@@ -134,6 +142,7 @@ export class Aggregate {
     if (this.name === 'COUNT') return this.count;
     if (this.name === 'COUNTA') return this.present;
     if (this.error) return this.error;
+    if (this.dispersion) return this.dispersion.result();
     if (this.name === 'AND' || this.name === 'OR' || this.name === 'XOR') {
       if (!this.logicalCount) return { error: '#VALUE!' };
       if (this.name === 'AND') return this.trueCount === this.logicalCount;

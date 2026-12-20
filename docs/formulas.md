@@ -23,7 +23,7 @@ Unreleased 0.2.0-dev.0 development candidate. The [generated function reference]
 
 ## Text and boolean function profile
 
-The registry now contains 144 functions, including zero-argument `TRUE()`/`FALSE()` and `LEFT`, `RIGHT`, `MID`, `LEN`, `TRIM`, `UPPER`, `LOWER`, `PROPER`, `T`, `N`, `EXACT`, `NUMBERVALUE`, `UNICODE`, `UNICHAR`, `CLEAN`, `SUBSTITUTE`, `REPLACE`, `REPT`, `FIND`, `SEARCH`, `TEXTBEFORE`, `TEXTAFTER`, `CONCAT`, `TEXTJOIN`, `FIXED`, `DOLLAR`.
+The registry now contains 152 functions, including zero-argument `TRUE()`/`FALSE()` and `LEFT`, `RIGHT`, `MID`, `LEN`, `TRIM`, `UPPER`, `LOWER`, `PROPER`, `T`, `N`, `EXACT`, `NUMBERVALUE`, `UNICODE`, `UNICHAR`, `CLEAN`, `SUBSTITUTE`, `REPLACE`, `REPT`, `FIND`, `SEARCH`, `TEXTBEFORE`, `TEXTAFTER`, `CONCAT`, `TEXTJOIN`, `FIXED`, `DOLLAR`.
 
 - Character positions and lengths count Unicode code points, not UTF-16 units or grapheme clusters. Supplementary emoji count once; combining marks and variation selectors count separately. Legacy Excel compatibility modes may differ.
 - Text-producing functions cap output at 32,767 UTF-16 code units and return `#VALUE!` above that limit. `LEN` can inspect longer input. Range joins stream without retaining an item array, including empty ranges; work budgets still apply.
@@ -67,6 +67,12 @@ These functions use scalar numeric coercion, reject negative inputs and truncate
 `GCD` and `LCM` truncate nonnegative numeric inputs to integers below 2⁵³. They coerce direct logical values and numeric text. References and ranges contribute only numeric cells, with errors propagated and text, logical and blank cells skipped. Both return zero when there are no numeric inputs. A zero input resets an overflowing least common multiple to zero, while an invalid argument still returns an error. Without a zero input, a least common multiple at or above 2⁵³ returns `#NUM!`. [Microsoft QUOTIENT](https://support.microsoft.com/en-us/excel/functions/quotient-function) · [Microsoft GCD](https://support.microsoft.com/en-us/excel/functions/gcd-function) · [Microsoft LCM](https://support.microsoft.com/en-us/excel/functions/lcm-function).
 
 `PRODUCT` keeps a binary64 significand and a separate exponent while streaming factors. A product can recover from intermediate overflow or underflow, and a zero factor returns zero when the inputs contain no errors. The final result rounds into binary64, including subnormal values. Both functions share the existing range traversal budget. [Reader evidence](formula-reader-findings.md#products-and-sums-of-squares-2026-12-20).
+
+### Variance and standard deviation
+
+`VAR.P` and `STDEV.P` divide by the number of numeric observations. `VAR.S` and `STDEV.S` divide by that count minus one. The standard deviation is the square root of the variance. The legacy names `VARP`, `VAR`, `STDEVP` and `STDEV` calculate the corresponding population or sample result. For example, `VAR.P(2,4)` is 1 and `VAR.S(2,4)` is 2. The population functions require at least one numeric observation and the sample functions require two. Too few observations give `#DIV/0!`. [Microsoft VAR.P](https://support.microsoft.com/en-gb/excel/functions/var-p-function?nochrome=true), [Microsoft VAR.S](https://support.microsoft.com/en-us/excel/functions/var-s-function).
+
+Direct logical arguments and decimal numeric text are converted to numbers. References and ranges skip blanks, text and logical cells. OpenSheet propagates referenced errors, including calculation limits. Numeric inputs stream through the shared calculation budget. A running calculation centered on the first observation and scaled by a power of two preserves small spreads around large offsets. Standard deviation can remain finite even when the corresponding variance overflows. Out-of-range results give `#NUM!`. XLSX writes modern names with the `_xlfn.` prefix and keeps the original legacy spelling. Compatibility reports flag detectable issues with text, logical values, array expressions and extreme magnitudes. [SpreadsheetML formula grammar](https://learn.microsoft.com/en-us/openspecs/office_standards/ms-xlsx/3d025add-118d-4413-9856-ab65712ec1b0), [reader evidence](formula-reader-findings.md#variance-and-standard-deviation-2026-12-20).
 
 ## Rounding and conditional profile
 

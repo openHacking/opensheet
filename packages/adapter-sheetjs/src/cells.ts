@@ -334,6 +334,30 @@ function orderStatisticInteropRisk(expression: string): boolean {
 const orderStatisticInteropMessage =
   'Spreadsheet applications may handle text, logical values, rank arguments or array expressions differently in MEDIAN, LARGE and SMALL.';
 
+const dispersionNames = ['VAR.P', 'VAR.S', 'VARP', 'VAR', 'STDEV.P', 'STDEV.S', 'STDEVP', 'STDEV'];
+function dispersionInteropRisk(expression: string): boolean {
+  if (!/(?:VAR(?:\.[PS]|P)?|STDEV(?:\.[PS]|P)?)\s*\(/i.test(expression)) return false;
+  return callInteropRisk(expression, dispersionNames, (args, name) =>
+    args.some((argument) => {
+      if (argument.kind === 'range' || argument.kind === 'name') return false;
+      const arg = argument.kind === 'unary' ? argument.value : argument;
+      if (arg.kind === 'literal') {
+        if (typeof arg.value === 'string' || typeof arg.value === 'boolean') return true;
+        if (!name.startsWith('STDEV') || typeof arg.value !== 'number') return false;
+        const magnitude = Math.abs(arg.value);
+        return (
+          magnitude > Math.sqrt(Number.MAX_VALUE) ||
+          (magnitude > 0 && magnitude < Math.sqrt(Number.MIN_VALUE))
+        );
+      }
+      if (arg.kind === 'call' && (arg.name === 'TRUE' || arg.name === 'FALSE')) return true;
+      return mayYieldArray(argument);
+    }),
+  );
+}
+const dispersionInteropMessage =
+  'Spreadsheet applications may handle text, logical values, array expressions or extreme magnitudes differently in variance and standard deviation formulas.';
+
 function fixedTextInteropRisk(expression: string): boolean {
   if (!/(?:FIXED|DOLLAR)\s*\(/i.test(expression)) return false;
   for (const { name, start } of functionNames(expression))
@@ -733,6 +757,14 @@ export function importCell(
       'approximated',
       address(row, col),
     );
+  if (formula && dispersionInteropRisk(formula))
+    issue(
+      'XLSX_DISPERSION_IMPORT_INTEROP',
+      'statistical-dispersion-semantics',
+      dispersionInteropMessage,
+      'approximated',
+      address(row, col),
+    );
   if (formula && fixedTextInteropRisk(formula))
     issue(
       'XLSX_FIXED_TEXT_IMPORT_INTEROP',
@@ -997,6 +1029,16 @@ export function exportCell(
         code: 'XLSX_ORDER_STATISTIC_EXPORT_INTEROP',
         feature: 'order-statistic-semantics',
         message: orderStatisticInteropMessage,
+        action: 'approximated',
+        severity: 'warning',
+        sheetId: id,
+        address: address(row, col),
+      });
+    if (dispersionInteropRisk(v.expression))
+      add(r, {
+        code: 'XLSX_DISPERSION_EXPORT_INTEROP',
+        feature: 'statistical-dispersion-semantics',
+        message: dispersionInteropMessage,
         action: 'approximated',
         severity: 'warning',
         sheetId: id,

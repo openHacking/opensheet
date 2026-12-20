@@ -1,5 +1,13 @@
 # Independent formula reader findings
 
+## Variance and standard deviation (2026-12-20)
+
+The eight current and legacy formulas use a shared constant-space accumulator. Hand-authored cases cover one or no numeric values, duplicates, referenced blanks and logicals, direct decimal text, ordinary errors, large offsets and extreme magnitudes. Pure and Worker tests check the shared range budget. Chromium, Firefox and WebKit edit a range crossing a stored page, recalculate cross-sheet and named inputs, and verify history, reopening and XLSX reimport. The XLSX test checks all eight spellings and the modern names' `_xlfn.` prefixes. [Worker and XLSX browser test](../tests/e2e/xlsx-dispersion.spec.ts), [formula profile](formulas.md#variance-and-standard-deviation).
+
+LibreOffice 26.8.2.2 agrees exactly on 23 of 30 cases. One additional result, `STDEV.S(2,4)`, differs only in decimal precision of the saved cache. Calc counts the referenced logical value in two mixed-range cases and rejects two direct numeric-text cases with `#VALUE!`. Calc returns `#NUM!` for the tested large standard deviation and rounds the tested very small standard deviation to zero. Both engines propagate the tested referenced errors. Desktop Excel remains unverified. [Comparison report](../benchmarks/formula-reader-dispersion-2026-12-20-1900.json), [source workbook](../benchmarks/formula-reader-dispersion-2026-12-20-1900.source.xlsx), [Calc save](../benchmarks/formula-reader-dispersion-2026-12-20-1900.recalculated.xlsx), [Microsoft STDEV.P](https://support.microsoft.com/en-us/excel/functions/stdev-p-function), [Microsoft STDEV.S](https://support.microsoft.com/en-us/excel/functions/stdev-s-function).
+
+After building, reproduce with `node scripts/formula-reader.mjs --tag=dispersion --soffice=/path/to/soffice --output=NEW.json`.
+
 ## Middle and kth values (2026-12-20)
 
 The corpus covers even and odd medians, mixed scalar and range inputs, repeated values, reversed rectangles, rank coercion and errors. Both evaluators enforce a 100,000-value limit. All 18 related browser cases passed across Chromium, Firefox and WebKit, including a named range and cross-sheet references spanning two storage pages, edit invalidation, undo, redo, reopen and XLSX round trips. [Formula corpus](../tests/fixtures/formula-corpus.ts) · [Browser test](../tests/e2e/xlsx-order-statistics.spec.ts).
