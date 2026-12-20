@@ -12,6 +12,14 @@ The saved setting uses black text and explicit borders on printed pages, omits c
 
 The openpyxl 3.1.5 source uses `blackAndWhite="1"` on Report and `"0"` on Notes. OpenSheet retains both flags, and tests also cover the Boolean spellings, absence and invalid values. LibreOfficeDev 26.8.0.0.alpha0 writes `blackAndWhite="false"` for both tabs when saving the source, and calculates a cached 30 for `Report!B1`. OpenSheet imports the flags present in each file. Desktop Excel and physical printers remain untested. [Comparison](../benchmarks/xlsx-print-black-white-2026-12-20/comparison.json) · [Source](../benchmarks/xlsx-print-black-white-2026-12-20/source.xlsx) · [Calc save](../benchmarks/xlsx-print-black-white-2026-12-20/calc-saved.xlsx).
 
+## Browser process termination during report publication (2026-12-20)
+
+One transaction edits two stored pages on Data, shows Report, hides Data, moves Report to the first tab and saves the report's landscape print layout with repeated titles, a manual page break and black-and-white printing. The earlier layout is portrait. The cross-sheet formula changes from 12 to 50, and the very hidden Archive retains its value, position and sheet ID. [Browser fixture](../tests/e2e/sheet-layout-crash-workload.ts).
+
+Chromium, Firefox and WebKit kill and relaunch the same macOS browser profile after the first staged page, during head publication, after the durable commit, before acknowledgement and after acknowledgement. Early crashes restore byte-identical stores and the former redo branch. A retry publishes the update. Later crashes recover both staged pages and the complete worksheet metadata in one revision. History restores the matching layout, sheet order, visibility and values in both directions. The test also reconciles the raw record and size ledger with the reported storage bytes and checks that recovery removes obsolete records. [Browser tests](../tests/e2e/sheet-layout-browser-crash.spec.ts).
+
+An acknowledged Chromium control retained the old print settings while publishing the other changes. The recovered-state assertion caught the resulting mismatch. Run `pnpm exec playwright test tests/e2e/sheet-layout-browser-crash.spec.ts --workers=3` to reproduce the 15 cases. Physical power loss and Windows remain unverified.
+
 ## Browser process termination during worksheet rule updates (2026-12-20)
 
 One transaction writes values on two storage pages, raises a rejecting validation threshold, and replaces a numeric conditional format with one that reads a cross-sheet total. Reopening checks the complete data range, the total and its formula, both rule records and the effective styles at the edited cells. The new threshold rejects a value that the restored rule accepts after undo. [Browser test](../tests/e2e/worksheet-rules-browser-crash.spec.ts).
