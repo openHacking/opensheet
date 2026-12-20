@@ -1,0 +1,103 @@
+{
+  "reader": "LibreOfficeDev 26.8.0.0.alpha0 2c87e51eeaa2b413ff4ae097b2705eea1995d8e5",
+  "source": "Synthetic Calc selection from CalcClipboardFixture.java --thresholds, captured through UNO XTransferableSupplier.",
+  "html": {
+    "sha256": "b8e3ec7cd8226a103f73c5ce791538288285d1bec4c629c55d769126e697f254",
+    "text": "<!DOCTYPE html>\n\n<html>\n<head>\n\t\n\t<meta http-equiv=\"content-type\" content=\"text/html; charset=utf-8\"/>\n\t<title></title>\n\t<meta name=\"generator\" content=\"LibreOfficeDev 26.8.0.0.alpha0 (MacOSX)\"/>\n\t<style type=\"text/css\">\n\t\tbody,div,table,thead,tbody,tfoot,tr,th,td,p { font-family:\"Linux Libertine G\"; font-size:x-small }\n\t\ta.comment-indicator:hover + comment { background:#ffd; position:absolute; display:block; border:1px solid black; padding:0.5em;  } \n\t\ta.comment-indicator { background:red; display:inline-block; border:1px solid black; width:0.5em; height:0.5em;  } \n\t\tcomment { display:none;  } \n\t</style>\n\t\n</head>\n\n<body>\n<table cellspacing=\"0\" border=\"0\">\n\t<colgroup span=\"2\" width=\"85\"></colgroup>\n\t<tr>\n\t\t<td height=\"17\" align=\"right\" sdval=\"999.999\" sdnum=\"2052;1033;[&gt;=1000000]0.0,,&quot; M&quot;;[&gt;=1000]0.0,&quot; K&quot;;0.00\" data-sheets-value=\"{ &quot;1&quot;: 3, &quot;3&quot;: 999}\" data-sheets-numberformat=\"{ &quot;1&quot;: 2, &quot;2&quot;: &quot;[&gt;=1000000]0.0,,\\&quot; M\\&quot;;[&gt;=1000]0.0,\\&quot; K\\&quot;;0.00&quot;, &quot;3&quot;: 1}\"><font face=\"Liberation Sans\">1000.00</font></td>\n\t\t<td align=\"left\" data-sheets-value=\"{ &quot;1&quot;: 2, &quot;2&quot;: &quot;Below threshold&quot;}\"><font face=\"Liberation Sans\">Below threshold</font></td>\n\t</tr>\n\t<tr>\n\t\t<td height=\"17\" align=\"right\" sdval=\"1000\" sdnum=\"2052;1033;[&gt;=1000000]0.0,,&quot; M&quot;;[&gt;=1000]0.0,&quot; K&quot;;0.00\" data-sheets-value=\"{ &quot;1&quot;: 3, &quot;3&quot;: 1000}\" data-sheets-numberformat=\"{ &quot;1&quot;: 2, &quot;2&quot;: &quot;[&gt;=1000000]0.0,,\\&quot; M\\&quot;;[&gt;=1000]0.0,\\&quot; K\\&quot;;0.00&quot;, &quot;3&quot;: 1}\"><font face=\"Liberation Sans\">1.0 K</font></td>\n\t\t<td align=\"left\" data-sheets-value=\"{ &quot;1&quot;: 2, &quot;2&quot;: &quot;Thousands&quot;}\"><font face=\"Liberation Sans\">Thousands</font></td>\n\t</tr>\n\t<tr>\n\t\t<td height=\"17\" align=\"right\" sdval=\"999999.999\" sdnum=\"2052;1033;[&gt;=1000000]0.0,,&quot; M&quot;;[&gt;=1000]0.0,&quot; K&quot;;0.00\" data-sheets-value=\"{ &quot;1&quot;: 3, &quot;3&quot;: 999999}\" data-sheets-numberformat=\"{ &quot;1&quot;: 2, &quot;2&quot;: &quot;[&gt;=1000000]0.0,,\\&quot; M\\&quot;;[&gt;=1000]0.0,\\&quot; K\\&quot;;0.00&quot;, &quot;3&quot;: 1}\"><font face=\"Liberation Sans\">1000.0 K</font></td>\n\t\t<td align=\"left\" data-sheets-value=\"{ &quot;1&quot;: 2, &quot;2&quot;: &quot;Rounds up within thousands&quot;}\"><font face=\"Liberation Sans\">Rounds up within thousands</font></td>\n\t</tr>\n\t<tr>\n\t\t<td height=\"17\" align=\"right\" sdval=\"1000000\" sdnum=\"2052;1033;[&gt;=1000000]0.0,,&quot; M&quot;;[&gt;=1000]0.0,&quot; K&quot;;0.00\" data-sheets-value=\"{ &quot;1&quot;: 3, &quot;3&quot;: 1000000}\" data-sheets-numberformat=\"{ &quot;1&quot;: 2, &quot;2&quot;: &quot;[&gt;=1000000]0.0,,\\&quot; M\\&quot;;[&gt;=1000]0.0,\\&quot; K\\&quot;;0.00&quot;, &quot;3&quot;: 1}\"><font face=\"Liberation Sans\">1.0 M</font></td>\n\t\t<td align=\"left\" data-sheets-value=\"{ &quot;1&quot;: 2, &quot;2&quot;: &quot;Millions&quot;}\"><font face=\"Liberation Sans\">Millions</font></td>\n\t</tr>\n\t<tr>\n\t\t<td height=\"17\" align=\"right\" sdval=\"-1250.25\" sdnum=\"2052;1033;[&lt;0]($#,##0.00);$#,##0.00\" data-sheets-value=\"{ &quot;1&quot;: 3, &quot;3&quot;: -1250}\" data-sheets-numberformat=\"{ &quot;1&quot;: 2, &quot;2&quot;: &quot;[&lt;0]($#,##0.00);$#,##0.00&quot;, &quot;3&quot;: 1}\"><font face=\"Liberation Sans\">($1,250.25)</font></td>\n\t\t<td align=\"left\" data-sheets-value=\"{ &quot;1&quot;: 2, &quot;2&quot;: &quot;Negative amount&quot;}\"><font face=\"Liberation Sans\">Negative amount</font></td>\n\t</tr>\n</table>\n</body>\n\n</html>\n"
+  },
+  "text": {
+    "sha256": "7751011fe2b3b52781b35e3e1da1cacf20ebc87d4b75cb367f62f9984b5b8902",
+    "text": "1000.00\tBelow threshold\n1.0 K\tThousands\n1000.0 K\tRounds up within thousands\n1.0 M\tMillions\n($1,250.25)\tNegative amount\n"
+  },
+  "repeatedCaptureMatched": true,
+  "reverse": {
+    "mode": "OpenSheet grid HTML copied after reopen and inserted through the Calc UNO spreadsheet controller.",
+    "browsers": {
+      "chromium": {
+        "htmlSha256": "6aa06d1f47dd72efb95a084098095258eacb139a65e88bf4a5115e6081e255bd",
+        "calcReadbackSha256": "3cd1eadcb123cc9fd7698be4f4f9b28040c39eee1d041d9f7f142365505529fb"
+      },
+      "firefox": {
+        "htmlSha256": "6aa06d1f47dd72efb95a084098095258eacb139a65e88bf4a5115e6081e255bd",
+        "calcReadbackSha256": "3cd1eadcb123cc9fd7698be4f4f9b28040c39eee1d041d9f7f142365505529fb"
+      },
+      "webkit": {
+        "htmlSha256": "6aa06d1f47dd72efb95a084098095258eacb139a65e88bf4a5115e6081e255bd",
+        "calcReadbackSha256": "3cd1eadcb123cc9fd7698be4f4f9b28040c39eee1d041d9f7f142365505529fb"
+      }
+    },
+    "html": {
+      "text": "<table data-opensheet-clipboard=\"1\" data-row=\"0\" data-column=\"0\" data-opensheet-date-system=\"1900\"><tr><td sdval=\"999.999\" sdnum=\"1033;1033;[&gt;=1000000]0.0,,&quot; M&quot;;[&gt;=1000]0.0,&quot; K&quot;;0.00\" data-opensheet-cell=\"{&quot;input&quot;:{&quot;type&quot;:&quot;number&quot;,&quot;value&quot;:999.999},&quot;value&quot;:{&quot;type&quot;:&quot;number&quot;,&quot;value&quot;:999.999},&quot;style&quot;:{&quot;align&quot;:&quot;right&quot;,&quot;numberFormat&quot;:&quot;[&gt;=1000000]0.0,,\\&quot; M\\&quot;;[&gt;=1000]0.0,\\&quot; K\\&quot;;0.00&quot;},&quot;note&quot;:null,&quot;link&quot;:null}\" style=\"text-align:right;white-space:pre\">1000.00</td><td sdnum=\"1033;0;@\" data-opensheet-cell=\"{&quot;input&quot;:{&quot;type&quot;:&quot;string&quot;,&quot;value&quot;:&quot;Below threshold&quot;},&quot;value&quot;:{&quot;type&quot;:&quot;string&quot;,&quot;value&quot;:&quot;Below threshold&quot;},&quot;style&quot;:{&quot;align&quot;:&quot;left&quot;},&quot;note&quot;:null,&quot;link&quot;:null}\" style=\"text-align:left;white-space:pre\">Below threshold</td></tr><tr><td sdval=\"1000\" sdnum=\"1033;1033;[&gt;=1000000]0.0,,&quot; M&quot;;[&gt;=1000]0.0,&quot; K&quot;;0.00\" data-opensheet-cell=\"{&quot;input&quot;:{&quot;type&quot;:&quot;number&quot;,&quot;value&quot;:1000},&quot;value&quot;:{&quot;type&quot;:&quot;number&quot;,&quot;value&quot;:1000},&quot;style&quot;:{&quot;align&quot;:&quot;right&quot;,&quot;numberFormat&quot;:&quot;[&gt;=1000000]0.0,,\\&quot; M\\&quot;;[&gt;=1000]0.0,\\&quot; K\\&quot;;0.00&quot;},&quot;note&quot;:null,&quot;link&quot;:null}\" style=\"text-align:right;white-space:pre\">1.0 K</td><td sdnum=\"1033;0;@\" data-opensheet-cell=\"{&quot;input&quot;:{&quot;type&quot;:&quot;string&quot;,&quot;value&quot;:&quot;Thousands&quot;},&quot;value&quot;:{&quot;type&quot;:&quot;string&quot;,&quot;value&quot;:&quot;Thousands&quot;},&quot;style&quot;:{&quot;align&quot;:&quot;left&quot;},&quot;note&quot;:null,&quot;link&quot;:null}\" style=\"text-align:left;white-space:pre\">Thousands</td></tr><tr><td sdval=\"999999.999\" sdnum=\"1033;1033;[&gt;=1000000]0.0,,&quot; M&quot;;[&gt;=1000]0.0,&quot; K&quot;;0.00\" data-opensheet-cell=\"{&quot;input&quot;:{&quot;type&quot;:&quot;number&quot;,&quot;value&quot;:999999.999},&quot;value&quot;:{&quot;type&quot;:&quot;number&quot;,&quot;value&quot;:999999.999},&quot;style&quot;:{&quot;align&quot;:&quot;right&quot;,&quot;numberFormat&quot;:&quot;[&gt;=1000000]0.0,,\\&quot; M\\&quot;;[&gt;=1000]0.0,\\&quot; K\\&quot;;0.00&quot;},&quot;note&quot;:null,&quot;link&quot;:null}\" style=\"text-align:right;white-space:pre\">1000.0 K</td><td sdnum=\"1033;0;@\" data-opensheet-cell=\"{&quot;input&quot;:{&quot;type&quot;:&quot;string&quot;,&quot;value&quot;:&quot;Rounds up within thousands&quot;},&quot;value&quot;:{&quot;type&quot;:&quot;string&quot;,&quot;value&quot;:&quot;Rounds up within thousands&quot;},&quot;style&quot;:{&quot;align&quot;:&quot;left&quot;},&quot;note&quot;:null,&quot;link&quot;:null}\" style=\"text-align:left;white-space:pre\">Rounds up within thousands</td></tr><tr><td sdval=\"1000000\" sdnum=\"1033;1033;[&gt;=1000000]0.0,,&quot; M&quot;;[&gt;=1000]0.0,&quot; K&quot;;0.00\" data-opensheet-cell=\"{&quot;input&quot;:{&quot;type&quot;:&quot;number&quot;,&quot;value&quot;:1000000},&quot;value&quot;:{&quot;type&quot;:&quot;number&quot;,&quot;value&quot;:1000000},&quot;style&quot;:{&quot;align&quot;:&quot;right&quot;,&quot;numberFormat&quot;:&quot;[&gt;=1000000]0.0,,\\&quot; M\\&quot;;[&gt;=1000]0.0,\\&quot; K\\&quot;;0.00&quot;},&quot;note&quot;:null,&quot;link&quot;:null}\" style=\"text-align:right;white-space:pre\">1.0 M</td><td sdnum=\"1033;0;@\" data-opensheet-cell=\"{&quot;input&quot;:{&quot;type&quot;:&quot;string&quot;,&quot;value&quot;:&quot;Millions&quot;},&quot;value&quot;:{&quot;type&quot;:&quot;string&quot;,&quot;value&quot;:&quot;Millions&quot;},&quot;style&quot;:{&quot;align&quot;:&quot;left&quot;},&quot;note&quot;:null,&quot;link&quot;:null}\" style=\"text-align:left;white-space:pre\">Millions</td></tr><tr><td sdval=\"-1250.25\" sdnum=\"1033;1033;[&lt;0]($#,##0.00);$#,##0.00\" data-opensheet-cell=\"{&quot;input&quot;:{&quot;type&quot;:&quot;number&quot;,&quot;value&quot;:-1250.25},&quot;value&quot;:{&quot;type&quot;:&quot;number&quot;,&quot;value&quot;:-1250.25},&quot;style&quot;:{&quot;align&quot;:&quot;right&quot;,&quot;numberFormat&quot;:&quot;[&lt;0]($#,##0.00);$#,##0.00&quot;},&quot;note&quot;:null,&quot;link&quot;:null}\" style=\"text-align:right;white-space:pre\">($1,250.25)</td><td sdnum=\"1033;0;@\" data-opensheet-cell=\"{&quot;input&quot;:{&quot;type&quot;:&quot;string&quot;,&quot;value&quot;:&quot;Negative amount&quot;},&quot;value&quot;:{&quot;type&quot;:&quot;string&quot;,&quot;value&quot;:&quot;Negative amount&quot;},&quot;style&quot;:{&quot;align&quot;:&quot;left&quot;},&quot;note&quot;:null,&quot;link&quot;:null}\" style=\"text-align:left;white-space:pre\">Negative amount</td></tr></table>",
+      "sha256": "6aa06d1f47dd72efb95a084098095258eacb139a65e88bf4a5115e6081e255bd"
+    },
+    "readback": {
+      "text": "address\ttype\tvalue\tformat\nA1\t1\tOTk5Ljk5OQ==\t[>=1000000]0.0,,\" M\";[>=1000]0.0,\" K\";0.00\nB1\t2\tQmVsb3cgdGhyZXNob2xk\t@\nC1\t0\t\t常规\nA2\t1\tMTAwMC4w\t[>=1000000]0.0,,\" M\";[>=1000]0.0,\" K\";0.00\nB2\t2\tVGhvdXNhbmRz\t@\nC2\t0\t\t常规\nA3\t1\tOTk5OTk5Ljk5OQ==\t[>=1000000]0.0,,\" M\";[>=1000]0.0,\" K\";0.00\nB3\t2\tUm91bmRzIHVwIHdpdGhpbiB0aG91c2FuZHM=\t@\nC3\t0\t\t常规\nA4\t1\tMTAwMDAwMC4w\t[>=1000000]0.0,,\" M\";[>=1000]0.0,\" K\";0.00\nB4\t2\tTWlsbGlvbnM=\t@\nC4\t0\t\t常规\nA5\t1\tLTEyNTAuMjU=\t[<0]($#,##0.00);$#,##0.00\nB5\t2\tTmVnYXRpdmUgYW1vdW50\t@\nC5\t0\t\t常规\nA1\tmerge\t0,1,0,1\nA2\tmerge\t1,2,0,1\n",
+      "sha256": "3cd1eadcb123cc9fd7698be4f4f9b28040c39eee1d041d9f7f142365505529fb"
+    },
+    "valuesAndFormats": [
+      {
+        "address": "A1",
+        "value": 999.999,
+        "format": "[>=1000000]0.0,,\" M\";[>=1000]0.0,\" K\";0.00"
+      },
+      {
+        "address": "A2",
+        "value": 1000.0,
+        "format": "[>=1000000]0.0,,\" M\";[>=1000]0.0,\" K\";0.00"
+      },
+      {
+        "address": "A3",
+        "value": 999999.999,
+        "format": "[>=1000000]0.0,,\" M\";[>=1000]0.0,\" K\";0.00"
+      },
+      {
+        "address": "A4",
+        "value": 1000000.0,
+        "format": "[>=1000000]0.0,,\" M\";[>=1000]0.0,\" K\";0.00"
+      },
+      {
+        "address": "A5",
+        "value": -1250.25,
+        "format": "[<0]($#,##0.00);$#,##0.00"
+      }
+    ],
+    "control": {
+      "mode": "The same HTML with only sdval and sdnum attributes removed.",
+      "html": {
+        "text": "<table data-opensheet-clipboard=\"1\" data-row=\"0\" data-column=\"0\" data-opensheet-date-system=\"1900\"><tr><td data-opensheet-cell=\"{&quot;input&quot;:{&quot;type&quot;:&quot;number&quot;,&quot;value&quot;:999.999},&quot;value&quot;:{&quot;type&quot;:&quot;number&quot;,&quot;value&quot;:999.999},&quot;style&quot;:{&quot;align&quot;:&quot;right&quot;,&quot;numberFormat&quot;:&quot;[&gt;=1000000]0.0,,\\&quot; M\\&quot;;[&gt;=1000]0.0,\\&quot; K\\&quot;;0.00&quot;},&quot;note&quot;:null,&quot;link&quot;:null}\" style=\"text-align:right;white-space:pre\">1000.00</td><td data-opensheet-cell=\"{&quot;input&quot;:{&quot;type&quot;:&quot;string&quot;,&quot;value&quot;:&quot;Below threshold&quot;},&quot;value&quot;:{&quot;type&quot;:&quot;string&quot;,&quot;value&quot;:&quot;Below threshold&quot;},&quot;style&quot;:{&quot;align&quot;:&quot;left&quot;},&quot;note&quot;:null,&quot;link&quot;:null}\" style=\"text-align:left;white-space:pre\">Below threshold</td></tr><tr><td data-opensheet-cell=\"{&quot;input&quot;:{&quot;type&quot;:&quot;number&quot;,&quot;value&quot;:1000},&quot;value&quot;:{&quot;type&quot;:&quot;number&quot;,&quot;value&quot;:1000},&quot;style&quot;:{&quot;align&quot;:&quot;right&quot;,&quot;numberFormat&quot;:&quot;[&gt;=1000000]0.0,,\\&quot; M\\&quot;;[&gt;=1000]0.0,\\&quot; K\\&quot;;0.00&quot;},&quot;note&quot;:null,&quot;link&quot;:null}\" style=\"text-align:right;white-space:pre\">1.0 K</td><td data-opensheet-cell=\"{&quot;input&quot;:{&quot;type&quot;:&quot;string&quot;,&quot;value&quot;:&quot;Thousands&quot;},&quot;value&quot;:{&quot;type&quot;:&quot;string&quot;,&quot;value&quot;:&quot;Thousands&quot;},&quot;style&quot;:{&quot;align&quot;:&quot;left&quot;},&quot;note&quot;:null,&quot;link&quot;:null}\" style=\"text-align:left;white-space:pre\">Thousands</td></tr><tr><td data-opensheet-cell=\"{&quot;input&quot;:{&quot;type&quot;:&quot;number&quot;,&quot;value&quot;:999999.999},&quot;value&quot;:{&quot;type&quot;:&quot;number&quot;,&quot;value&quot;:999999.999},&quot;style&quot;:{&quot;align&quot;:&quot;right&quot;,&quot;numberFormat&quot;:&quot;[&gt;=1000000]0.0,,\\&quot; M\\&quot;;[&gt;=1000]0.0,\\&quot; K\\&quot;;0.00&quot;},&quot;note&quot;:null,&quot;link&quot;:null}\" style=\"text-align:right;white-space:pre\">1000.0 K</td><td data-opensheet-cell=\"{&quot;input&quot;:{&quot;type&quot;:&quot;string&quot;,&quot;value&quot;:&quot;Rounds up within thousands&quot;},&quot;value&quot;:{&quot;type&quot;:&quot;string&quot;,&quot;value&quot;:&quot;Rounds up within thousands&quot;},&quot;style&quot;:{&quot;align&quot;:&quot;left&quot;},&quot;note&quot;:null,&quot;link&quot;:null}\" style=\"text-align:left;white-space:pre\">Rounds up within thousands</td></tr><tr><td data-opensheet-cell=\"{&quot;input&quot;:{&quot;type&quot;:&quot;number&quot;,&quot;value&quot;:1000000},&quot;value&quot;:{&quot;type&quot;:&quot;number&quot;,&quot;value&quot;:1000000},&quot;style&quot;:{&quot;align&quot;:&quot;right&quot;,&quot;numberFormat&quot;:&quot;[&gt;=1000000]0.0,,\\&quot; M\\&quot;;[&gt;=1000]0.0,\\&quot; K\\&quot;;0.00&quot;},&quot;note&quot;:null,&quot;link&quot;:null}\" style=\"text-align:right;white-space:pre\">1.0 M</td><td data-opensheet-cell=\"{&quot;input&quot;:{&quot;type&quot;:&quot;string&quot;,&quot;value&quot;:&quot;Millions&quot;},&quot;value&quot;:{&quot;type&quot;:&quot;string&quot;,&quot;value&quot;:&quot;Millions&quot;},&quot;style&quot;:{&quot;align&quot;:&quot;left&quot;},&quot;note&quot;:null,&quot;link&quot;:null}\" style=\"text-align:left;white-space:pre\">Millions</td></tr><tr><td data-opensheet-cell=\"{&quot;input&quot;:{&quot;type&quot;:&quot;number&quot;,&quot;value&quot;:-1250.25},&quot;value&quot;:{&quot;type&quot;:&quot;number&quot;,&quot;value&quot;:-1250.25},&quot;style&quot;:{&quot;align&quot;:&quot;right&quot;,&quot;numberFormat&quot;:&quot;[&lt;0]($#,##0.00);$#,##0.00&quot;},&quot;note&quot;:null,&quot;link&quot;:null}\" style=\"text-align:right;white-space:pre\">($1,250.25)</td><td data-opensheet-cell=\"{&quot;input&quot;:{&quot;type&quot;:&quot;string&quot;,&quot;value&quot;:&quot;Negative amount&quot;},&quot;value&quot;:{&quot;type&quot;:&quot;string&quot;,&quot;value&quot;:&quot;Negative amount&quot;},&quot;style&quot;:{&quot;align&quot;:&quot;left&quot;},&quot;note&quot;:null,&quot;link&quot;:null}\" style=\"text-align:left;white-space:pre\">Negative amount</td></tr></table>",
+        "sha256": "3dd1abe7932415a74fa840e2c71522d343ae6b8c75ba52127d5d29e8e501a8aa"
+      },
+      "readback": {
+        "text": "address\ttype\tvalue\tformat\nA1\t1\tMTAwMC4w\t常规\nB1\t2\tQmVsb3cgdGhyZXNob2xk\t常规\nC1\t0\t\t常规\nA2\t2\tMS4wIEs=\t常规\nB2\t2\tVGhvdXNhbmRz\t常规\nC2\t0\t\t常规\nA3\t2\tMTAwMC4wIEs=\t常规\nB3\t2\tUm91bmRzIHVwIHdpdGhpbiB0aG91c2FuZHM=\t常规\nC3\t0\t\t常规\nA4\t2\tMS4wIE0=\t常规\nB4\t2\tTWlsbGlvbnM=\t常规\nC4\t0\t\t常规\nA5\t2\tKCQxLDI1MC4yNSk=\t常规\nB5\t2\tTmVnYXRpdmUgYW1vdW50\t常规\nC5\t0\t\t常规\nA1\tmerge\t0,1,0,1\nA2\tmerge\t1,2,0,1\n",
+        "sha256": "995cc6029e262dca91c39a32b0be091777f25f762ddb10942c2b8d7f3b9cc335"
+      },
+      "values": [
+        {
+          "address": "A1",
+          "type": "number",
+          "value": 1000.0
+        },
+        {
+          "address": "A2",
+          "type": "text",
+          "value": "1.0 K"
+        },
+        {
+          "address": "A3",
+          "type": "text",
+          "value": "1000.0 K"
+        },
+        {
+          "address": "A4",
+          "type": "text",
+          "value": "1.0 M"
+        },
+        {
+          "address": "A5",
+          "type": "text",
+          "value": "($1,250.25)"
+        }
+      ]
+    }
+  }
+}

@@ -225,7 +225,9 @@ export function isClipboardNumberFormat(code: string): boolean {
     code.length <= 100 &&
     code !== '@' &&
     !/[\r\n]/.test(code) &&
-    (code.startsWith(fractionFormatPrefix) || /^(?:[#0.,$%Ee+();@-]|"[^"\\\r\n]*")+$/.test(code)) &&
+    (code.startsWith(fractionFormatPrefix) ||
+      /^\[[<>=]/.test(code) ||
+      /^(?:[#0.,$%Ee+();@-]|"[^"\\\r\n]*")+$/.test(code)) &&
     isSupportedNumberFormat(code)
   );
 }

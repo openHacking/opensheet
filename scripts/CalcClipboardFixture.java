@@ -46,14 +46,16 @@ class CalcClipboardFixture {
   public static void main(String[] args) throws Exception {
     if (args.length != 2 && args.length != 3)
       throw new IllegalArgumentException(
-          "Pass soffice, a new output prefix and optional HTML to paste, --iso-dates, --custom-numbers or --fractions");
+          "Pass soffice, a new output prefix and optional HTML to paste, --iso-dates, --custom-numbers, --fractions or --thresholds");
     var html = Path.of(args[1] + ".html");
     var text = Path.of(args[1] + ".tsv");
     var report = Path.of(args[1] + ".readback.tsv");
     var isoDates = args.length == 3 && args[2].equals("--iso-dates");
     var customNumbers = args.length == 3 && args[2].equals("--custom-numbers");
     var fractions = args.length == 3 && args[2].equals("--fractions");
-    var input = args.length == 3 && !isoDates && !customNumbers && !fractions ? Path.of(args[2]) : null;
+    var thresholds = args.length == 3 && args[2].equals("--thresholds");
+    var input = args.length == 3 && !isoDates && !customNumbers && !fractions && !thresholds
+        ? Path.of(args[2]) : null;
     if (Files.exists(html) || Files.exists(text) || Files.exists(report))
       throw new IllegalArgumentException("Refusing to overwrite clipboard evidence");
     var temporary = Files.createTempDirectory("opensheet-calc-clipboard-");
@@ -69,7 +71,7 @@ class CalcClipboardFixture {
           .redirectErrorStream(true).redirectOutput(temporary.resolve("soffice.log").toFile())
           .start();
       try {
-        verify(process, address, html, text, input, report, isoDates, customNumbers, fractions);
+        verify(process, address, html, text, input, report, isoDates, customNumbers, fractions, thresholds);
       } finally {
         if (!process.waitFor(5, TimeUnit.SECONDS)) process.destroyForcibly().waitFor();
       }
@@ -81,7 +83,8 @@ class CalcClipboardFixture {
   }
 
   private static void verify(Process process, String address, Path html, Path text,
-      Path input, Path report, boolean isoDates, boolean customNumbers, boolean fractions)
+      Path input, Path report, boolean isoDates, boolean customNumbers, boolean fractions,
+      boolean thresholds)
       throws Exception {
     var resolver = UnoUrlResolver.create(Bootstrap.createInitialComponentContext(null));
     XComponentContext remote = null;
@@ -111,7 +114,8 @@ class CalcClipboardFixture {
       }
       var formats = iface(XNumberFormatsSupplier.class, document).getNumberFormats();
       var locale = new Locale("en", "US", "");
-      var range = sheet.getCellRangeByName(isoDates || customNumbers || fractions ? "A1:B5" : "A1:C5");
+      var range = sheet.getCellRangeByName(isoDates || customNumbers || fractions || thresholds
+          ? "A1:B5" : "A1:C5");
       if (isoDates) {
         iface(XCellRangeData.class, range).setDataArray(new Object[][] {
           {60.0, "Before March 1900"},
@@ -145,6 +149,16 @@ class CalcClipboardFixture {
         setFormat(formats, locale, sheet, "A2", "# ??/??");
         setFormat(formats, locale, sheet, "A3", "# ???/???");
         setFormat(formats, locale, sheet, "A4:A5", "# ?/16");
+      } else if (thresholds) {
+        iface(XCellRangeData.class, range).setDataArray(new Object[][] {
+          {999.999, "Below threshold"},
+          {1000.0, "Thousands"},
+          {999999.999, "Rounds up within thousands"},
+          {1000000.0, "Millions"},
+          {-1250.25, "Negative amount"},
+        });
+        setFormat(formats, locale, sheet, "A1:A4", "[>=1000000]0.0,,\" M\";[>=1000]0.0,\" K\";0.00");
+        setFormat(formats, locale, sheet, "A5", "[<0]($#,##0.00);$#,##0.00");
       } else {
         iface(XCellRangeData.class, range).setDataArray(new Object[][] {
           {"Region & stock", "", "Units"},

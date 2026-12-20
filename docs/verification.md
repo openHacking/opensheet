@@ -901,6 +901,14 @@ The fill handle repeats the entire selected rectangle along one axis. The previe
 
 Chromium, Firefox and WebKit exercise all four directions, mixed references, styles and notes, Escape, a newer revision and merge rejection. The scrolling case fills past row 64 with frozen panes and checks every resulting cell. The Worker case repeats a source across two storage pages in reverse, including blanks and an invalid source size. History and reopen checks verify the completed fill. Sequence inference and native touch-device acceptance remain open. [Browser tests](../tests/e2e/fill-handle.spec.ts).
 
+## Conditional decimal formats in Calc clipboard HTML (2026-12-20)
+
+Two LibreOfficeDev 26.8.0.0.alpha0 captures produced identical HTML and TSV. The five cells display `1000.00`, `1.0 K`, `1000.0 K`, `1.0 M` and `($1,250.25)`. Calc chooses the format section before rounding, so `999.999` and `999999.999` retain their original values and display units.
+
+Chromium, Firefox and WebKit verify paste as one history entry, undo, redo and reopening. Paste accepts a supported 100-character code and falls back to ordinary text when the code exceeds that limit, the format is unsupported, the raw value is nonfinite or the metadata cannot reproduce the visible text. The copied HTML is byte-identical across three browsers. Calc's UNO controller reads all five raw numbers and format codes. Removing only the `sdval` and `sdnum` attributes changes the first cell to the rounded number 1000 and leaves the other four as text. [Captured clipboard flavors and Calc readback](../benchmarks/calc-threshold-number-clipboard-2026-12-20.json), [browser tests](../tests/e2e/html-clipboard.spec.ts).
+
+Capture with `java -cp /path/to/libreoffice.jar scripts/CalcClipboardFixture.java /path/to/soffice NEW_PREFIX --thresholds`. Run the threshold browser test, then rerun the Java command with a fresh prefix and `calc-threshold-number-readback.html` in place of `--thresholds`. System clipboard and Excel transfer remain unverified.
+
 ## Mixed fractions in Calc clipboard HTML (2026-12-20)
 
 Two captures from LibreOffice 26.8.2.2 produced identical HTML and text. The five cases cover one-, two- and three-digit variable denominators, fixed sixteenths and a fixed fraction that displays as a whole number. OpenSheet checks that the stored number and format reproduce the display, allowing trailing alignment spaces to differ for fractions. Mismatched inputs, unsupported fractions and inputs with line breaks fall back to ordinary text paste. [Captured clipboard flavors and Calc readback](../benchmarks/calc-fraction-number-clipboard-2026-12-13.json).

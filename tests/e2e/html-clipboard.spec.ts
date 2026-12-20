@@ -116,7 +116,7 @@ test('checks typed clipboard metadata against displayed text and supported forma
     ]);
 });
 
-for (const { label, name, values, displays, formats } of [
+for (const { label, name, date = '2026-12-13', values, displays, formats } of [
   {
     label: 'supported custom formats',
     name: 'custom-number',
@@ -137,11 +137,22 @@ for (const { label, name, values, displays, formats } of [
     displays: ['1 1/3', '- \u20071/4\u2007', '3 \u200716/113', '-1 4/16', '1 \u2007 \u2007\u2007'],
     formats: ['# ?/?', '# ??/??', '# ???/???', '# ?/16', '# ?/16'],
   },
+  {
+    label: 'threshold formats',
+    name: 'threshold-number',
+    date: '2026-12-20',
+    values: [999.999, 1000, 999999.999, 1000000, -1250.25],
+    displays: ['1000.00', '1.0 K', '1000.0 K', '1.0 M', '($1,250.25)'],
+    formats: [
+      ...Array<string>(4).fill('[>=1000000]0.0,," M";[>=1000]0.0," K";0.00'),
+      '[<0]($#,##0.00);$#,##0.00',
+    ],
+  },
 ]) {
   test(`round-trips Calc clipboard numbers with ${label}`, async ({ page }) => {
     test.setTimeout(60_000);
     const fixture = JSON.parse(
-      readFileSync(`benchmarks/calc-${name}-clipboard-2026-12-13.json`, 'utf8'),
+      readFileSync(`benchmarks/calc-${name}-clipboard-${date}.json`, 'utf8'),
     );
     for (const part of [fixture.html, fixture.text])
       expect(createHash('sha256').update(part.text).digest('hex')).toBe(part.sha256);
@@ -199,6 +210,61 @@ for (const { label, name, values, displays, formats } of [
     writeFileSync(test.info().outputPath(`calc-${name}-readback.html`), result.copied.html);
   });
 }
+
+test('checks threshold clipboard display, grammar, and metadata length before restoring numbers', async ({
+  page,
+}) => {
+  const scaled = '[>=1000]0.0," K";0.00';
+  const prefix = '[>=1000]"';
+  const suffix = '";0';
+  const label = 'a'.repeat(100 - prefix.length - suffix.length);
+  const exact = prefix + label + suffix;
+  const longer = prefix + label + 'b' + suffix;
+  const inputs = [
+    [1000.25, scaled, '1.0 K'],
+    [999.95, scaled, '1.0 K'],
+    [1000.25, '[=>1000]0.0," K";0.00', '1.0 K'],
+    [1000.25, '[>=1000][Red]0.0," K";0.00', '1.0 K'],
+    [1.5, '[h]:mm', '36:00'],
+    [1234.5, exact, label],
+    [1234.5, longer, label + 'b'],
+    ['1e999', scaled, '1.0 K'],
+  ];
+  const revision = await page.evaluate((inputs) => {
+    const app = window.opensheet;
+    const book = app.getWorkbook();
+    const table = document.createElement('table');
+    const row = table.insertRow();
+    for (const [value, format, display] of inputs) {
+      const cell = row.insertCell();
+      cell.setAttribute('sdval', String(value));
+      cell.setAttribute('sdnum', '1033;1033;' + format);
+      cell.textContent = String(display);
+    }
+    const revision = book.revision;
+    app.getGrid()!.pasteHTML(table.outerHTML);
+    return revision;
+  }, inputs);
+  await expect
+    .poll(() => page.evaluate(() => window.opensheet.getWorkbook().revision))
+    .toBe(revision + 1);
+  const result = await page.evaluate(async () => {
+    const book = window.opensheet.getWorkbook();
+    const [sheet] = book.getSheets();
+    return {
+      values: await sheet.range('A1:H1').getValues(),
+      formats: (
+        await book.readCells(sheet.id, sheet.range('A1:H1').bounds, {
+          fields: ['numberFormat'],
+        })
+      ).cells.map(({ numberFormat }) => numberFormat ?? null),
+    };
+  });
+  expect(result).toEqual({
+    values: [[1000.25, '1.0 K', '1.0 K', '1.0 K', '36:00', 1234.5, label + 'b', '1.0 K']],
+    formats: [scaled, null, null, null, null, exact, null, null],
+  });
+});
 
 test('handles deep markup and exact text limits without counting a removed block newline', async ({
   page,
